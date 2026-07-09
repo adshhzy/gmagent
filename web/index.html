@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>GM Agent</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <h1>GM Agent</h1>
+          <p id="runtimeLine">Intent monitor</p>
+        </div>
+        <div class="topbar-actions">
+          <button id="realDemoBtn" type="button">真实 OpenAI 示例</button>
+          <button id="demoBtn" type="button" class="secondary">Mock 示例</button>
+          <button id="resetBtn" type="button" class="secondary">重置</button>
+        </div>
+      </header>
+
+      <section class="metrics" id="metrics"></section>
+
+      <section class="panel agent-task-panel">
+        <div class="panel-head">
+          <h2>Agent 任务</h2>
+          <span id="agentTaskCount" class="counter muted-counter">0</span>
+        </div>
+        <div id="agentTaskList" class="agent-task-list"></div>
+      </section>
+
+      <section class="panel preset-panel">
+        <div class="panel-head">
+          <h2>预设多人对话</h2>
+          <span id="presetProgress" class="counter muted-counter">未加载</span>
+        </div>
+        <div class="preset-controls">
+          <select id="presetSelect" aria-label="选择预设对话"></select>
+          <button id="loadPresetBtn" type="button">加载预设</button>
+          <button id="prevPresetBtn" type="button" class="secondary">上一句</button>
+          <button id="nextPresetBtn" type="button" class="secondary">下一句</button>
+        </div>
+        <div id="presetCurrent" class="preset-current">加载后会把当前句子填入左侧输入框，你可以逐句发送并识别。</div>
+      </section>
+
+      <section class="workspace">
+        <div class="panel stream-panel">
+          <div class="panel-head">
+            <h2>消息流</h2>
+          </div>
+          <form id="messageForm" class="composer">
+            <label>
+              <span>发送人</span>
+              <input id="authorInput" name="author" value="Alice" autocomplete="off">
+            </label>
+            <label>
+              <span>群聊消息</span>
+              <textarea id="textInput" name="text" rows="4" placeholder="@Bob 本周五前把发布方案初稿整理出来，我来 review"></textarea>
+            </label>
+            <button type="submit">发送并识别</button>
+          </form>
+          <div id="messageList" class="message-list"></div>
+        </div>
+
+        <div class="panel tasks-panel">
+          <div class="panel-head">
+            <h2>任务状态</h2>
+            <span id="taskCount" class="counter">0</span>
+          </div>
+          <div id="taskList" class="task-list"></div>
+        </div>
+
+        <div class="panel decision-panel">
+          <div class="tabs">
+            <button class="tab active" type="button" data-tab="decisions">决策</button>
+            <button class="tab" type="button" data-tab="candidates">意图轨迹</button>
+          </div>
+          <div id="decisionList" class="decision-list"></div>
+          <div id="candidateList" class="candidate-list hidden"></div>
+        </div>
+      </section>
+
+      <section class="panel llm-panel">
+        <div class="panel-head">
+          <h2>LLM 调用统计</h2>
+          <span id="llmSummary" class="counter muted-counter">0 次</span>
+        </div>
+        <div id="llmCallList" class="llm-call-list"></div>
+      </section>
+    </main>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>

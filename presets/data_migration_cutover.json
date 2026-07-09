@@ -1,0 +1,58 @@
+{
+  "id": "data_migration_cutover",
+  "title": "数据迁移：切换窗口与回滚预案",
+  "description": "覆盖切换窗口、审批依赖、回滚方案、跨团队验收与 Agent 插话澄清冲突。",
+  "tags": ["migration", "cutover", "approval", "rollback"],
+  "messages": [
+    {
+      "id": "mig_001",
+      "author": "DBA-Mia",
+      "text": "订单历史表迁移窗口暂定周六 00:30 到 02:00，期间写入会双写，新老链路都要校验。"
+    },
+    {
+      "id": "mig_002",
+      "author": "Backend-Nick",
+      "text": "我负责双写开关和读链路灰度，验收标准是新老库订单数差异为 0，金额汇总误差小于 0.01%。"
+    },
+    {
+      "id": "mig_003",
+      "author": "QA-Carol",
+      "text": "回归需要覆盖下单、退款、售后、导出四条链路，周五 18:00 前必须拿到测试环境数据。"
+    },
+    {
+      "id": "mig_004",
+      "author": "PM-Alice",
+      "text": "@Mia 你负责迁移执行 runbook，今天 20:00 前给初稿；@Nick 补双写和回滚步骤；@Carol 补验收用例。"
+    },
+    {
+      "id": "mig_005",
+      "author": "Security-Oscar",
+      "text": "生产数据导出需要安全审批，审批单现在还没看到，未审批不能做全量导出。"
+    },
+    {
+      "id": "mig_006",
+      "author": "DBA-Mia",
+      "text": "如果审批今晚不过，周六窗口可能要取消；或者只迁移脱敏样本做演练。"
+    },
+    {
+      "id": "mig_007",
+      "author": "PM-Alice",
+      "text": "先别取消窗口，今天 21:00 前补齐审批单和演练方案，明天 11:00 再决定是否全量迁移。"
+    },
+    {
+      "id": "mig_008",
+      "author": "Backend-Nick",
+      "text": "回滚条件我建议写成：差异超过 100 条或金额误差超过 0.01%，立即切回旧读链路。"
+    },
+    {
+      "id": "mig_009",
+      "author": "QA-Carol",
+      "text": "差异 100 条太宽了，订单数差异应该为 0，否则验收没法过。"
+    },
+    {
+      "id": "mig_010",
+      "author": "GM-Agent",
+      "text": "@GM 请帮忙判断当前 runbook 任务是否可执行，并在群里指出回滚条件冲突需要谁拍板。"
+    }
+  ]
+}

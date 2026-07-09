@@ -1,0 +1,63 @@
+{
+  "id": "release_readiness_complex",
+  "title": "发布准入：跨职能方案收敛",
+  "description": "覆盖任务创建、owner/deadline/验收标准补全、法务阻塞、deadline 漂移，以及 GM Agent 需要总结确认的协作场景。",
+  "tags": ["release", "alignment", "runnable-task", "clarification"],
+  "messages": [
+    {
+      "id": "rel_001",
+      "author": "PM-Alice",
+      "text": "这周五 18:00 前我们要完成新版会员灰度发布准入，目标是能给老板一个可执行的上线判断。"
+    },
+    {
+      "id": "rel_002",
+      "author": "Dev-Bob",
+      "text": "我可以负责后端开关和回滚脚本，但发布方案文档谁来主笔？"
+    },
+    {
+      "id": "rel_003",
+      "author": "QA-Carol",
+      "text": "验收标准我先列一下：支付链路回归通过、会员权益补偿脚本 dry-run 通过、灰度 5% 监控看 30 分钟无 P0/P1。"
+    },
+    {
+      "id": "rel_004",
+      "author": "PM-Alice",
+      "text": "@Bob 你今天 17:00 前把发布方案初稿整理出来，必须包含开关、回滚、监控指标、验收标准；@Carol 负责补测试结论，我来最终 review。"
+    },
+    {
+      "id": "rel_005",
+      "author": "Legal-Dave",
+      "text": "法务这边卡一个点：会员权益补偿文案还没确认，不能直接外发给全部用户。"
+    },
+    {
+      "id": "rel_006",
+      "author": "Dev-Bob",
+      "text": "那我是不是先别写外发文案？只写灰度方案和回滚方案？"
+    },
+    {
+      "id": "rel_007",
+      "author": "PM-Alice",
+      "text": "对，外发文案先标记为依赖法务确认，不影响灰度准入文档。"
+    },
+    {
+      "id": "rel_008",
+      "author": "SRE-Erin",
+      "text": "@Bob 监控部分请加上支付成功率、会员权益发放失败率、补偿队列积压，阈值分别按 99.5%、0.3%、1000 条写。"
+    },
+    {
+      "id": "rel_009",
+      "author": "Dev-Bob",
+      "text": "我担心 17:00 前来不及，能不能改到明天上午 10:00？"
+    },
+    {
+      "id": "rel_010",
+      "author": "PM-Alice",
+      "text": "先别改 deadline，17:00 给一个可评审初稿，监控阈值可以作为待确认项。"
+    },
+    {
+      "id": "rel_011",
+      "author": "GM-Agent",
+      "text": "@GM 请帮忙看下现在任务是否已经可执行，如果有缺口在群里提醒一下。"
+    }
+  ]
+}

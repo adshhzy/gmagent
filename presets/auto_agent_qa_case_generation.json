@@ -1,0 +1,47 @@
+{
+  "id": "auto_agent_qa_case_generation",
+  "title": "自动建议 Agent 执行：优惠券测试用例",
+  "description": "产品、后端、前端、QA 逐步补齐优惠券叠加规则；最后没有 @GM，也没有点名具体 Agent，GM Agent 应主动判断是否可交给合适 Agent 生成测试用例。",
+  "tags": ["auto-suggest", "agent-task", "qa", "test-cases"],
+  "expected_agent_task": {
+    "decision_action": "suggest_agent_task",
+    "status": "pending_human_confirmation",
+    "target_agent": "TestCaseAgent",
+    "task_title": "优惠券叠加规则测试用例清单",
+    "deadline": "今晚 20:00 前",
+    "objective": "基于已确认的优惠券叠加规则，生成冒烟和回归测试用例清单，覆盖互斥、可叠加、金额上限和禁用品类。",
+    "human_confirmation_needed": true
+  },
+  "messages": [
+    {
+      "id": "qa_auto_001",
+      "author": "Product-Sue",
+      "text": "优惠券叠加这版今天要把测试口径定下来：新人券、会员券、运费券、品类券四种，不想再靠 QA 自己猜。"
+    },
+    {
+      "id": "qa_auto_002",
+      "author": "Backend-Ray",
+      "text": "规则是：新人券和会员券互斥；运费券可以和任意券叠加；品类券只能用于对应品类；总优惠金额不能超过订单实付前金额的 30%，最高 200。"
+    },
+    {
+      "id": "qa_auto_003",
+      "author": "Frontend-Mika",
+      "text": "前端还要覆盖不可用原因展示：互斥、品类不符、超过上限、已过期。购物车和结算页都要看。"
+    },
+    {
+      "id": "qa_auto_004",
+      "author": "QA-Jin",
+      "text": "补充两个边界：酒类商品不能用任何营销券；如果用户手动取消某张券，系统不能自动重新勾选。"
+    },
+    {
+      "id": "qa_auto_005",
+      "author": "Product-Sue",
+      "text": "用例字段就按场景、前置条件、操作步骤、预期结果、优先级、覆盖页面来，不需要现在写自动化脚本。"
+    },
+    {
+      "id": "qa_auto_006",
+      "author": "QA-Lead-Kai",
+      "text": "按这个口径定了，今晚 20:00 前要一版冒烟 + 回归用例清单，先覆盖购物车和结算页，P0/P1 标清楚。"
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "id": "agent_customer_email_draft",
+  "title": "Agent 任务生成：客户邮件草稿",
+  "description": "客服、销售、法务、产品分别补充背景和限制，最终 GM Agent 确认可交给 Writing Agent 起草客户邮件。",
+  "tags": ["agent-task", "writing", "customer", "compliance"],
+  "expected_agent_task": {
+    "target_agent": "WritingAgent",
+    "task_title": "起草 A 客户延期说明和补偿沟通邮件",
+    "objective": "生成一封语气诚恳、不过度承诺、可由销售发送给 A 客户的说明邮件。",
+    "deadline": "今天 16:30 前",
+    "inputs": [
+      "延期原因是数据同步稳定性问题",
+      "新 demo 时间改为下周二 15:00",
+      "补偿方案是延长试用 14 天",
+      "不能承诺 SLA 或赔偿金额"
+    ],
+    "acceptance_criteria": [
+      "邮件包含道歉、原因、下一步安排、补偿、联系人",
+      "不出现 SLA、赔偿金额、责任归咎表述",
+      "输出中文邮件正文和 3 个标题备选"
+    ]
+  },
+  "messages": [
+    {
+      "id": "mail_001",
+      "author": "Sales-Ivy",
+      "text": "A 客户 demo 原定明天，但数据同步稳定性还没过，我们要发一封延期说明，不能让客户觉得我们失控。"
+    },
+    {
+      "id": "mail_002",
+      "author": "PM-Alice",
+      "text": "新时间先定下周二 15:00，内容要说明我们在做稳定性验证，不是功能没做完。"
+    },
+    {
+      "id": "mail_003",
+      "author": "CS-Luna",
+      "text": "客户最关心影响采购节奏，建议邮件里明确下周二 demo 会包含客户健康分、风险列表、销售跟进建议。"
+    },
+    {
+      "id": "mail_004",
+      "author": "Legal-Dave",
+      "text": "注意不要写 SLA，不要承诺赔偿金额，也不要说是我们某个团队失误。补偿可以写延长试用 14 天。"
+    },
+    {
+      "id": "mail_005",
+      "author": "Sales-Ivy",
+      "text": "语气要诚恳但别太长，最好给 3 个邮件标题备选。今天 16:30 前我需要拿去给 VP 过一眼。"
+    },
+    {
+      "id": "mail_006",
+      "author": "PM-Alice",
+      "text": "收件人是客户项目负责人王总，发件人是 Ivy。联系人写 Ivy 和 Luna。"
+    },
+    {
+      "id": "mail_007",
+      "author": "Sales-Ivy",
+      "text": "@GM 现在请确认能否生成一个给 WritingAgent 的任务，目标是起草这封客户邮件，并总结完整任务卡。"
+    }
+  ]
+}

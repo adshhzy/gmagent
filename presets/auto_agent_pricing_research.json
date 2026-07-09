@@ -1,0 +1,47 @@
+{
+  "id": "auto_agent_pricing_research",
+  "title": "自动建议 Agent 执行：竞品价格调研",
+  "description": "多人分散补充调研范围、数据源、限制和验收标准；最后没有 @GM，也没有点名具体 Agent，GM Agent 应主动判断是否可交给合适 Agent 执行并等待确认。",
+  "tags": ["auto-suggest", "agent-task", "research", "pricing"],
+  "expected_agent_task": {
+    "decision_action": "suggest_agent_task",
+    "status": "pending_human_confirmation",
+    "target_agent": "ResearchAgent",
+    "task_title": "竞品企业版价格调研表和定价建议",
+    "deadline": "明天 9:00 前",
+    "objective": "整理 Notion、Airtable、ClickUp 的公开企业版价格和 AI 加购信息，输出一页表格和三条定价建议，供 10:30 定价会使用。",
+    "human_confirmation_needed": true
+  },
+  "messages": [
+    {
+      "id": "price_auto_001",
+      "author": "PM-Nora",
+      "text": "周五定价会要对齐我们的企业版套餐，我需要一份竞品价格调研，先看 Notion、Airtable、ClickUp 三家，重点是 Starter/Pro/Enterprise 的公开价格和 AI add-on。"
+    },
+    {
+      "id": "price_auto_002",
+      "author": "Sales-Hana",
+      "text": "范围只看官网公开页、帮助中心和新闻稿，不要用登录后页面，也不要假设销售私下报价。APAC 年付价格如果公开就标出来。"
+    },
+    {
+      "id": "price_auto_003",
+      "author": "Finance-Ming",
+      "text": "表格字段需要包含标价、最低 seat 数、免费试用、超额计费、是否需要询价；查不到就写 unknown，不要编。"
+    },
+    {
+      "id": "price_auto_004",
+      "author": "Growth-Lena",
+      "text": "输出别太长，最好是一页表格加三条建议：我们是否应该保留免费层、AI add-on 是否单独收费、Enterprise 是否继续 quote-only。"
+    },
+    {
+      "id": "price_auto_005",
+      "author": "PM-Nora",
+      "text": "这类公开资料收集只要来源链接和 unknown 标记清楚就可以，我后面会人工复核，不需要先做深度分析。"
+    },
+    {
+      "id": "price_auto_006",
+      "author": "Director-Yu",
+      "text": "那就这样定：只用公开来源，必须带引用链接，明天 9:00 前给 Nora 和财务一页竞品价盘加三条建议，10:30 定价会要用。"
+    }
+  ]
+}

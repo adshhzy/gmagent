@@ -1,0 +1,58 @@
+{
+  "id": "incident_hotfix_war_room",
+  "title": "故障热修：高压群聊中的职责切换",
+  "description": "覆盖故障响应、临时 owner、热修/回滚方案冲突、风险升级，以及需要 Agent 追问最终裁决人的协作意图。",
+  "tags": ["incident", "hotfix", "risk", "escalation"],
+  "messages": [
+    {
+      "id": "inc_001",
+      "author": "SRE-Erin",
+      "text": "告警：支付回调延迟从 2s 升到 40s，影响会员开通，先按 P1 处理。"
+    },
+    {
+      "id": "inc_002",
+      "author": "Dev-Bob",
+      "text": "我看是昨天合入的 retry 逻辑导致队列积压，先扩容消费者可能能缓住。"
+    },
+    {
+      "id": "inc_003",
+      "author": "Ops-Frank",
+      "text": "扩容有风险，昨天这个消费者有重复发放隐患。要不要直接回滚？"
+    },
+    {
+      "id": "inc_004",
+      "author": "PM-Alice",
+      "text": "先止血，用户开通失败不能继续扩大。谁来做最终方案？"
+    },
+    {
+      "id": "inc_005",
+      "author": "Lead-Helen",
+      "text": "@Bob 你 20 分钟内给出热修和回滚两个方案的对比，必须写清风险、执行步骤、回退条件；@Erin 负责监控指标。"
+    },
+    {
+      "id": "inc_006",
+      "author": "Dev-Bob",
+      "text": "我可以做，但如果选热修，需要 @Frank 先确认消费者幂等脚本能不能跑。"
+    },
+    {
+      "id": "inc_007",
+      "author": "Ops-Frank",
+      "text": "幂等脚本还没在生产跑过，最多能 dry-run，不能保证 100%。"
+    },
+    {
+      "id": "inc_008",
+      "author": "SRE-Erin",
+      "text": "当前失败率还在涨，建议 10 分钟内必须决策，否则影响会超过 5000 单。"
+    },
+    {
+      "id": "inc_009",
+      "author": "Lead-Helen",
+      "text": "那先准备回滚，我来裁决；Bob 同步热修风险，Frank 给 dry-run 结果，Erin 看队列和失败率。"
+    },
+    {
+      "id": "inc_010",
+      "author": "GM-Agent",
+      "text": "@GM 现在信息很多，请在群里帮大家总结当前责任人、决策点和 10 分钟内必须确认的问题。"
+    }
+  ]
+}

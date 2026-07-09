@@ -1,0 +1,67 @@
+{
+  "id": "agent_release_runbook",
+  "title": "Agent 任务生成：发布 Runbook",
+  "description": "发布任务的目标、步骤、验收、回滚和风险分散在多人讨论中，最终由 GM Agent 生成可执行的 Ops Agent 任务。",
+  "tags": ["agent-task", "release", "runbook", "runnable-task"],
+  "expected_agent_task": {
+    "target_agent": "OpsRunbookAgent",
+    "task_title": "生成新版会员灰度发布 Runbook",
+    "objective": "整理一份可直接用于周五灰度发布的执行 runbook。",
+    "deadline": "今天 19:00 前",
+    "inputs": [
+      "灰度范围 5%",
+      "后端开关和回滚脚本",
+      "监控指标和阈值",
+      "QA 验收标准",
+      "法务外发文案依赖"
+    ],
+    "acceptance_criteria": [
+      "包含发布前检查、发布步骤、监控窗口、回滚条件、责任人",
+      "标注法务文案依赖不阻塞灰度但阻塞全量外发",
+      "输出 Markdown checklist",
+      "每个步骤必须有 owner 和预期结果"
+    ]
+  },
+  "messages": [
+    {
+      "id": "run_001",
+      "author": "PM-Alice",
+      "text": "周五会员新版只做 5% 灰度，目标是验证支付链路和权益补偿，不做全量外发。"
+    },
+    {
+      "id": "run_002",
+      "author": "Dev-Bob",
+      "text": "后端发布步骤：先开配置中心灰度开关，再发补偿 worker，最后打开会员页入口。回滚就是关入口、关 worker、回滚配置。"
+    },
+    {
+      "id": "run_003",
+      "author": "SRE-Erin",
+      "text": "监控窗口至少 30 分钟。指标：支付成功率低于 99.5%、权益发放失败率高于 0.3%、补偿队列超过 1000 都要回滚。"
+    },
+    {
+      "id": "run_004",
+      "author": "QA-Carol",
+      "text": "发布前检查要包含支付回归、权益补偿 dry-run、灰度用户白名单、回滚脚本 dry-run。"
+    },
+    {
+      "id": "run_005",
+      "author": "Legal-Dave",
+      "text": "法务文案还没过，不影响 5% 灰度，但不能给全部用户发营销外呼。"
+    },
+    {
+      "id": "run_006",
+      "author": "PM-Alice",
+      "text": "Runbook 今天 19:00 前要出来，格式用 Markdown checklist，每一步写 owner、操作、预期结果、失败处理。"
+    },
+    {
+      "id": "run_007",
+      "author": "Dev-Bob",
+      "text": "Owner 分工：Bob 负责开关和 worker，Erin 负责监控和回滚确认，Carol 负责验收结论，Alice 最终拍板。"
+    },
+    {
+      "id": "run_008",
+      "author": "PM-Alice",
+      "text": "@GM 请判断 Runbook 任务是否可以交给 OpsRunbookAgent 生成。如果可以，请汇总任务描述、输入、约束、验收标准、风险和证据。"
+    }
+  ]
+}

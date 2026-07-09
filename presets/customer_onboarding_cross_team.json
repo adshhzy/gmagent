@@ -1,0 +1,58 @@
+{
+  "id": "customer_onboarding_cross_team",
+  "title": "客户上线：产品/设计/研发/数据协作",
+  "description": "覆盖需求拆解、验收标准、设计依赖、数据权限审批，以及 Agent 需要追问缺失 owner 的情况。",
+  "tags": ["customer", "onboarding", "multi-team", "missing-owner"],
+  "messages": [
+    {
+      "id": "cust_001",
+      "author": "Sales-Ivy",
+      "text": "A 客户要求下周三前看到专属数据看板 demo，否则采购会延期。"
+    },
+    {
+      "id": "cust_002",
+      "author": "PM-Alice",
+      "text": "范围先收敛：只做登录后的客户健康分、最近 7 天活跃、风险客户列表，不做全量自定义报表。"
+    },
+    {
+      "id": "cust_003",
+      "author": "Design-Jack",
+      "text": "我今天 16:00 前出低保真原型，验收标准是销售能用 demo 讲清楚客户状态，不追求视觉完稿。"
+    },
+    {
+      "id": "cust_004",
+      "author": "Data-Kate",
+      "text": "风险客户列表依赖数据权限审批，A 客户数据不能直接进 demo 环境，需要脱敏样例。"
+    },
+    {
+      "id": "cust_005",
+      "author": "PM-Alice",
+      "text": "@Leo 你负责前端 demo 页面，明天下班前接入 mock 数据；@Kate 明天 12:00 前给脱敏样例字段和口径。"
+    },
+    {
+      "id": "cust_006",
+      "author": "Engineer-Leo",
+      "text": "可以，但客户健康分算法口径谁定？我没有公式就只能先写占位。"
+    },
+    {
+      "id": "cust_007",
+      "author": "Sales-Ivy",
+      "text": "销售侧只需要红黄绿三档，能解释风险原因就行。"
+    },
+    {
+      "id": "cust_008",
+      "author": "Data-Kate",
+      "text": "口径我可以给，但需要产品确认：红色是健康分低于 60 还是近 7 天无活跃？"
+    },
+    {
+      "id": "cust_009",
+      "author": "PM-Alice",
+      "text": "先按健康分低于 60 为红色，近 7 天无活跃作为风险原因之一，后续再调。"
+    },
+    {
+      "id": "cust_010",
+      "author": "GM-Agent",
+      "text": "@GM 如果当前任务已经能执行，请帮忙生成一版群内同步；如果还有缺 owner 或验收标准，也请指出。"
+    }
+  ]
+}

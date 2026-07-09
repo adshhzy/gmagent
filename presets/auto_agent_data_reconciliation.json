@@ -1,0 +1,47 @@
+{
+  "id": "auto_agent_data_reconciliation",
+  "title": "自动建议 Agent 执行：支付数据核对",
+  "description": "运营、财务、工程逐步补齐数据核对任务的来源、规则、限制和输出；最后没有 @GM，也没有点名具体 Agent，GM Agent 应主动判断是否可交给合适 Agent 执行。",
+  "tags": ["auto-suggest", "agent-task", "data", "reconciliation"],
+  "expected_agent_task": {
+    "decision_action": "suggest_agent_task",
+    "status": "pending_human_confirmation",
+    "target_agent": "DataOpsAgent",
+    "task_title": "7 月 1-8 日支付成功但订单未关闭的核对报告",
+    "deadline": "明天 11:00 前",
+    "objective": "用只读方式核对支付流水和订单状态，输出异常订单列表、金额汇总、可能原因和可复核 SQL。",
+    "human_confirmation_needed": true
+  },
+  "messages": [
+    {
+      "id": "data_auto_001",
+      "author": "Ops-Yan",
+      "text": "这周客服报了几单支付成功但订单还显示待支付的问题，需要核对 7 月 1 日到 7 月 8 日的订单，先确认规模。"
+    },
+    {
+      "id": "data_auto_002",
+      "author": "Finance-Luo",
+      "text": "财务只关心微信和支付宝两条渠道，字段要有 order_id、pay_channel、paid_amount、paid_at、order_status、用户手机号后四位。"
+    },
+    {
+      "id": "data_auto_003",
+      "author": "Engineer-Tao",
+      "text": "可以查 read replica，不能写生产。判断规则：支付流水 status=SUCCESS，但订单状态仍是 PENDING_PAYMENT 或 CANCELLED，就列为异常。"
+    },
+    {
+      "id": "data_auto_004",
+      "author": "Ops-Yan",
+      "text": "输出里请按渠道和日期汇总金额，明细表只保留必要字段，手机号只能后四位，避免导出隐私。"
+    },
+    {
+      "id": "data_auto_005",
+      "author": "Engineer-Tao",
+      "text": "异常原因先按支付回调缺失、订单状态回滚、未知三类归因；SQL 要能复核，别自动做修复动作。"
+    },
+    {
+      "id": "data_auto_006",
+      "author": "Finance-Luo",
+      "text": "规则齐了，明天 11:00 前给一份核对报告：异常订单明细、渠道日期汇总、可能原因、可复核 SQL，先发给财务和运营确认。"
+    }
+  ]
+}

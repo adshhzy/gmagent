@@ -1,0 +1,20 @@
+[project]
+name = "gm-agent-intent-poc"
+version = "0.1.0"
+description = "FastAPI-based GM Agent intent recognition POC for IM group chats"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi==0.116.1",
+  "uvicorn[standard]==0.35.0",
+  "httpx==0.28.1",
+  "pydantic==2.11.7"
+]
+
+[tool.pyright]
+venvPath = "."
+venv = ".venv"
+pythonVersion = "3.12"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"

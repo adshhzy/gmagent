@@ -1,0 +1,332 @@
+from __future__ import annotations
+
+import re
+from typing import Any
+
+from .schema import (
+    CollaborationIntent,
+    GmAgentDecision,
+    IntentResult,
+    StateDelta,
+    TaskEvent,
+    empty_intent_result,
+)
+
+
+DEADLINE_PATTERN = re.compile(
+    r"(今天|明天|后天|本周[一二三四五六日天五]?|这周[一二三四五六日天五]?|下周[一二三四五六日天五]?|周[一二三四五六日天]|星期[一二三四五六日天]|月底|今晚|明早|\d{1,2}[./-]\d{1,2}|\d{1,2}[:：]\d{2})",
+    re.I,
+)
+
+
+def mock_intent_skill(payload: dict[str, Any]) -> IntentResult:
+    message = payload["current_message"]
+    text = str(message.get("text") or "")
+    evidence = [str(message.get("id"))]
+
+    if not text.strip():
+        return empty_intent_result("empty message")
+
+    mentions = re.findall(r"@([^\s，,。:：]+)", text)
+    deadline_match = DEADLINE_PATTERN.search(text)
+    deadline = deadline_match.group(0) if deadline_match else None
+    owner = _extract_owner(text, mentions)
+    title = _infer_task_title(text)
+    risks = [_trim_reason(text)] if re.search(r"(风险|卡住|阻塞|blocked|blocker|来不及|故障|异常|bug)", text, re.I) else []
+    constraints = [_trim_reason(text)] if re.search(r"(法务|财务|审批|确认|review|评审)", text, re.I) else []
+    is_cancel = bool(re.search(r"(取消|暂停|先别|不要|不做|cancel)", text, re.I))
+    is_change = bool(re.search(r"(改成|变更|调整|推迟|提前|换成|不行|先别)", text, re.I))
+    is_risk = bool(risks)
+    is_task = bool(
+        re.search(
+            r"(帮我|帮忙|需要|请|麻烦|推进|处理|整理|输出|提交|同步|跟进|确认|review|评审|上线|发版|发布|排查|修复|实现|接入|对接|验证|测试|设计|负责|谁来|我来|你来|卡住|风险|改成|取消|审批)",
+            text,
+            re.I,
+        )
+        or mentions
+        or deadline
+    )
+
+    if not is_task:
+        return empty_intent_result("mock skill found no task signal")
+
+    if _looks_like_agent_task_request(text):
+        target_agent = _extract_target_agent(text) or _infer_target_agent(text) or "GeneralTaskAgent"
+        title = _infer_task_title(text)
+        return IntentResult(
+            is_task_related=True,
+            message_role_in_task="ask_help",
+            task_events=[
+                TaskEvent(
+                    event_type="create",
+                    task_title=title,
+                    task_ref_id=None,
+                    owner=target_agent,
+                    participants=_unique([*mentions, str(message.get("author") or "")]),
+                    deadline=deadline,
+                    constraints=["mock summary: use accumulated group context as task inputs"],
+                    dependencies=[],
+                    risks=["mock summary: verify missing fields before dispatch"],
+                    evidence_message_ids=evidence,
+                    confidence=0.9,
+                )
+            ],
+            collaboration_intents=[
+                CollaborationIntent(
+                    intent_type="call_tool",
+                    target_user=None,
+                    target_scope="agent_only",
+                    reason="mock detected a request to create an executable Agent task",
+                    urgency="medium",
+                    confidence=0.9,
+                )
+            ],
+            state_delta=StateDelta(
+                operation="commit_update",
+                affected_fields=["owner", "scope", "constraints"],
+                reason="mock agent task request",
+                confidence=0.9,
+            ),
+            should_gm_agent_speak=True,
+            gm_agent_decision=GmAgentDecision(
+                action="create_agent_task",
+                target_scope="agent_only",
+                message_draft=(
+                    f"任务卡：{title}\n"
+                    f"执行者：{target_agent}\n"
+                    "目标：根据群聊上下文生成可执行交付物。\n"
+                    "输入：群聊中已确认的背景、约束、验收标准和风险。\n"
+                    "验收标准：输出可直接交给目标 Agent 执行的任务描述。"
+                ),
+                reason="mock detected enough signal to create an Agent task",
+                confidence=0.9,
+            ),
+        )
+
+    if _looks_like_agent_task_suggestion(text):
+        target_agent = _extract_target_agent(text) or _infer_target_agent(text) or "GeneralTaskAgent"
+        title = _infer_task_title(text)
+        return IntentResult(
+            is_task_related=True,
+            message_role_in_task="decision",
+            task_events=[
+                TaskEvent(
+                    event_type="create",
+                    task_title=title,
+                    task_ref_id=None,
+                    owner=target_agent,
+                    participants=_unique([*mentions, str(message.get("author") or "")]),
+                    deadline=deadline,
+                    constraints=["mock summary: group context appears complete enough for execution"],
+                    dependencies=["mock summary: wait for human confirmation before dispatch"],
+                    risks=["mock summary: verify accumulated context before execution"],
+                    evidence_message_ids=evidence,
+                    confidence=0.86,
+                )
+            ],
+            collaboration_intents=[
+                CollaborationIntent(
+                    intent_type="group_sync",
+                    target_user=None,
+                    target_scope="group",
+                    reason="mock detected a runnable Agent task without an explicit GM request",
+                    urgency="medium",
+                    confidence=0.86,
+                )
+            ],
+            state_delta=StateDelta(
+                operation="require_confirmation",
+                affected_fields=["owner", "scope", "constraints"],
+                reason="mock proactive agent task suggestion",
+                confidence=0.86,
+            ),
+            should_gm_agent_speak=True,
+            gm_agent_decision=GmAgentDecision(
+                action="suggest_agent_task",
+                target_scope="group",
+                message_draft=(
+                    f"当前任务信息已基本完整，建议交给 {target_agent} 执行。请确认是否执行：\n"
+                    f"任务卡：{title}\n"
+                    f"执行者：{target_agent}\n"
+                    "目标：根据群聊上下文生成可执行交付物。\n"
+                    "输入：群聊中已确认的背景、约束、验收标准和风险。\n"
+                    "验收标准：输出可直接交给目标 Agent 执行的任务描述。"
+                ),
+                reason="mock detected enough context for a proactive Agent execution suggestion",
+                confidence=0.86,
+            ),
+        )
+
+    if is_cancel:
+        event_type = "cancel"
+        role = "cancel_task"
+    elif is_risk:
+        event_type = "block"
+        role = "raise_risk"
+    elif owner:
+        event_type = "assign"
+        role = "assign_owner"
+    elif deadline or is_change:
+        event_type = "deadline_change"
+        role = "set_deadline"
+    else:
+        event_type = "create"
+        role = "new_task"
+
+    if event_type == "cancel" or is_change:
+        confidence = 0.68
+    elif owner and deadline:
+        confidence = 0.92
+    elif owner or deadline:
+        confidence = 0.84
+    else:
+        confidence = 0.72
+
+    sensitive = bool(owner or deadline or is_cancel or is_change)
+    should_speak = sensitive and confidence < 0.8
+    operation = "require_confirmation" if should_speak else "commit_update"
+
+    return IntentResult(
+        is_task_related=True,
+        message_role_in_task=role,  # type: ignore[arg-type]
+        task_events=[
+            TaskEvent(
+                event_type=event_type,  # type: ignore[arg-type]
+                task_title=title,
+                task_ref_id=None,
+                owner=owner,
+                participants=_unique([*mentions, str(message.get("author") or "")]),
+                deadline=deadline,
+                constraints=constraints,
+                dependencies=[],
+                risks=risks,
+                evidence_message_ids=evidence,
+                confidence=confidence,
+            )
+        ],
+        collaboration_intents=[
+            CollaborationIntent(
+                intent_type="ask_clarification" if should_speak else "no_action",
+                target_user=None,
+                target_scope="group" if should_speak else "agent_only",
+                reason="sensitive task field may need explicit confirmation"
+                if should_speak
+                else "task event can be merged without GM speaking",
+                urgency="high" if is_risk else "medium",
+                confidence=confidence,
+            )
+        ],
+        state_delta=StateDelta(
+            operation=operation,  # type: ignore[arg-type]
+            affected_fields=_infer_affected_fields(owner, deadline, risks, constraints, is_cancel),
+            reason="mock skill heuristic result",
+            confidence=confidence,
+        ),
+        should_gm_agent_speak=should_speak,
+        gm_agent_decision=GmAgentDecision(
+            action="ask_clarification" if should_speak else "update_task",
+            target_scope="group" if should_speak else "agent_only",
+            message_draft="这里涉及任务关键信息变更，需要确认后再更新状态。" if should_speak else None,
+            reason="mock skill generated local decision",
+            confidence=confidence,
+        ),
+    )
+
+
+def _extract_owner(text: str, mentions: list[str]) -> str | None:
+    if mentions and re.search(r"(负责|处理|跟进|review|评审|整理|输出|修复|实现|对接|同步)", text, re.I):
+        return mentions[0]
+    if mentions and "你来" in text:
+        return mentions[0]
+    if "我来" in text:
+        return "self"
+    return None
+
+
+def _looks_like_agent_task_request(text: str) -> bool:
+    return bool(
+        re.search(r"(@GM|GM).*(Agent|agent).*(任务|执行|生成|交给|派发)", text, re.I)
+        or re.search(
+            r"((Agent|agent|智能体|机器人|助手).{0,16}(领|接|做|跑|执行|生成|处理|完成|产出|干活)"
+            r"|((领一下|接一下|认领|派发).{0,16}(任务|活|这个))"
+            r"|((交给|让|给).{0,16}(Agent|agent|智能体|机器人|助手))"
+            r"|((任务|活|这个).{0,16}(Agent|agent|智能体|机器人|助手)))",
+            text,
+            re.I,
+        )
+    )
+
+
+def _looks_like_agent_task_suggestion(text: str) -> bool:
+    if re.search(r"(@GM|GM)", text, re.I):
+        return False
+    finalizing = bool(re.search(r"(就这样|这样定|按这个|信息齐|规则齐|口径齐|可以执行|交给|让).*", text, re.I))
+    executable = bool(re.search(r"(执行|生成|整理|输出|起草|跑|产出|任务|报告|用例|清单|方案|草稿|核对|调研|价盘|发布说明)", text, re.I))
+    return finalizing and executable
+
+
+def _extract_target_agent(text: str) -> str | None:
+    match = re.search(r"([A-Za-z][A-Za-z0-9_-]*Agent)", text)
+    return match.group(1) if match else None
+
+
+def _infer_target_agent(text: str) -> str | None:
+    if re.search(r"(竞品|价格|价盘|公开来源|引用链接|调研)", text, re.I):
+        return "ResearchAgent"
+    if re.search(r"(用例|测试|冒烟|回归|P0|P1|覆盖)", text, re.I):
+        return "TestCaseAgent"
+    if re.search(r"(核对|对账|SQL|流水|订单|异常|read replica|只读|汇总)", text, re.I):
+        return "DataOpsAgent"
+    if re.search(r"(邮件|草稿|发布说明|公告|客户|标题|文案)", text, re.I):
+        return "WritingAgent"
+    if re.search(r"(纪要|总结|行动项|决策)", text, re.I):
+        return "SummaryAgent"
+    return None
+
+
+def _infer_task_title(text: str) -> str:
+    cleaned = re.sub(r"@\S+", "", text)
+    cleaned = re.sub(
+        r"(今天|明天|后天|本周[一二三四五六日天五]?|这周[一二三四五六日天五]?|下周[一二三四五六日天五]?|周[一二三四五六日天]|星期[一二三四五六日天]|月底|今晚|明早|截止|前)",
+        "",
+        cleaned,
+        flags=re.I,
+    )
+    cleaned = re.sub(r"(请|麻烦|帮我|帮忙|需要)", "", cleaned, flags=re.I).strip()
+    return f"{cleaned[:36]}..." if len(cleaned) > 36 else cleaned or "未命名任务"
+
+
+def _infer_affected_fields(
+    owner: str | None,
+    deadline: str | None,
+    risks: list[str],
+    constraints: list[str],
+    is_cancel: bool,
+) -> list[str]:
+    fields: list[str] = []
+    if owner:
+        fields.append("owner")
+    if deadline:
+        fields.append("deadline")
+    if risks:
+        fields.append("risk")
+    if constraints:
+        fields.append("constraints")
+    if is_cancel:
+        fields.append("status")
+    return fields or ["scope"]
+
+
+def _trim_reason(text: str) -> str:
+    return f"{text[:80]}..." if len(text) > 80 else text
+
+
+def _unique(values: list[str]) -> list[str]:
+    seen: set[str] = set()
+    result: list[str] = []
+    for value in values:
+        normalized = str(value).strip()
+        if normalized and normalized not in seen:
+            result.append(normalized)
+            seen.add(normalized)
+    return result

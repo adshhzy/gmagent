@@ -1,0 +1,66 @@
+{
+  "id": "agent_customer_risk_report",
+  "title": "Agent 任务生成：客户风险周报",
+  "description": "信息分散在销售、数据、CS、产品的讨论中，最终 GM Agent 需要确认可以交给 Data Agent 生成客户风险周报。",
+  "tags": ["agent-task", "report", "distributed-context", "runnable-task"],
+  "expected_agent_task": {
+    "target_agent": "DataAnalysisAgent",
+    "task_title": "生成 A/B/C 三类客户本周风险周报",
+    "objective": "基于本周客户行为、工单和续费风险，生成可给销售晨会使用的风险周报。",
+    "deadline": "明天 10:00 前",
+    "inputs": [
+      "CRM 中 A/B/C 三类客户清单",
+      "最近 7 天登录、活跃、关键功能使用数据",
+      "本周 P0/P1 工单和未关闭工单",
+      "续费日期在 45 天内的客户"
+    ],
+    "acceptance_criteria": [
+      "输出 Markdown 表格和 5 条重点风险摘要",
+      "每个客户包含风险等级、风险原因、建议跟进行动、负责人",
+      "排除内部测试客户和已流失客户",
+      "高风险客户必须给出证据字段"
+    ]
+  },
+  "messages": [
+    {
+      "id": "risk_001",
+      "author": "Sales-Ivy",
+      "text": "明天晨会我需要一份 A/B/C 三类客户的风险周报，不要太长，能直接指导销售跟进。"
+    },
+    {
+      "id": "risk_002",
+      "author": "CS-Luna",
+      "text": "CS 这边判断高风险主要看三件事：最近 7 天无登录、本周有 P0/P1 工单、续费 45 天内但还没有明确 owner。"
+    },
+    {
+      "id": "risk_003",
+      "author": "Data-Kate",
+      "text": "数据源我可以提供：CRM 客户分层表、usage_daily、ticket_weekly、renewal_pipeline。内部测试客户和已流失客户要排除。"
+    },
+    {
+      "id": "risk_004",
+      "author": "PM-Alice",
+      "text": "输出格式建议 Markdown：客户名、层级、风险等级、风险原因、建议动作、销售负责人，最后加 5 条重点摘要。"
+    },
+    {
+      "id": "risk_005",
+      "author": "Sales-Ivy",
+      "text": "时间上明天 10:00 前要给到，我 10:30 晨会会用。"
+    },
+    {
+      "id": "risk_006",
+      "author": "Data-Kate",
+      "text": "注意：高风险不能只给结论，至少要带上证据字段，比如登录天数、工单编号、续费日期。"
+    },
+    {
+      "id": "risk_007",
+      "author": "CS-Luna",
+      "text": "建议跟进行动可以固定成三类：安排回访、拉技术排障、升级续费风险。"
+    },
+    {
+      "id": "risk_008",
+      "author": "PM-Alice",
+      "text": "@GM 信息应该够了，请确认能不能生成一个 Agent 任务。如果可以，交给 DataAnalysisAgent 执行，并在群里总结任务描述和关键属性。"
+    }
+  ]
+}

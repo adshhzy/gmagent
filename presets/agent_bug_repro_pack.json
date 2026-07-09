@@ -1,0 +1,67 @@
+{
+  "id": "agent_bug_repro_pack",
+  "title": "Agent 任务生成：Bug 复现包",
+  "description": "Bug 复现条件、环境、日志、期望输出分散在多人排查中，最终 GM Agent 生成可交给 QA Agent 的复现包任务。",
+  "tags": ["agent-task", "qa", "bug", "repro"],
+  "expected_agent_task": {
+    "target_agent": "QAAgent",
+    "task_title": "整理支付回调重复发放 Bug 复现包",
+    "objective": "生成可供研发和 QA 复现的测试步骤、数据准备、日志定位和验收标准。",
+    "deadline": "今天 18:00 前",
+    "inputs": [
+      "测试环境 stg-pay-02",
+      "订单类型为年费会员升级",
+      "回调重试间隔小于 3 秒",
+      "使用订单样例 ORD-9281/ORD-9307",
+      "日志 traceId 位于 pay-callback 和 benefit-worker"
+    ],
+    "acceptance_criteria": [
+      "复现步骤可以稳定触发重复权益发放",
+      "包含前置数据、操作步骤、预期/实际结果、日志查询语句",
+      "包含修复验证用例和回归边界",
+      "不使用生产真实用户数据"
+    ]
+  },
+  "messages": [
+    {
+      "id": "bug_001",
+      "author": "Support-Mike",
+      "text": "客户反馈会员权益被重复发放，订单看起来都是年费会员升级，不是新购。"
+    },
+    {
+      "id": "bug_002",
+      "author": "Dev-Bob",
+      "text": "我查到重复发生在回调重试间隔小于 3 秒的时候，benefit-worker 会收到两次同一个订单事件。"
+    },
+    {
+      "id": "bug_003",
+      "author": "QA-Carol",
+      "text": "测试环境用 stg-pay-02，样例订单可以用 ORD-9281 和 ORD-9307，但不能复制生产真实用户数据。"
+    },
+    {
+      "id": "bug_004",
+      "author": "SRE-Erin",
+      "text": "日志要查 pay-callback 和 benefit-worker 两个服务，traceId 在 callback_received 和 benefit_granted 两个事件里。"
+    },
+    {
+      "id": "bug_005",
+      "author": "Dev-Bob",
+      "text": "预期结果是同一订单只发一次权益；实际结果是 benefit_granted 出现两次，第二次没有被幂等拦住。"
+    },
+    {
+      "id": "bug_006",
+      "author": "QA-Carol",
+      "text": "我需要一个复现包：前置数据、操作步骤、预期/实际结果、日志查询语句、修复后回归用例。今天 18:00 前要。"
+    },
+    {
+      "id": "bug_007",
+      "author": "PM-Alice",
+      "text": "边界用例也要覆盖：新购、续费、升级三种订单；重试 1 次和 3 次；worker 重启一次。"
+    },
+    {
+      "id": "bug_008",
+      "author": "QA-Carol",
+      "text": "@GM 请确认可以生成 QAAgent 的任务了吗？如果可以，请总结任务描述、输入、步骤要求、验收标准、风险和证据消息。"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "id": "auto_agent_release_note_summary",
+  "title": "自动建议 Agent 执行：客户发布说明",
+  "description": "支持、产品、法务补充发布说明的素材和禁区；最后没有 @GM，也没有点名具体 Agent，GM Agent 应主动判断是否可交给合适 Agent 生成待确认稿。",
+  "tags": ["auto-suggest", "agent-task", "writing", "release-note"],
+  "expected_agent_task": {
+    "decision_action": "suggest_agent_task",
+    "status": "pending_human_confirmation",
+    "target_agent": "WritingAgent",
+    "task_title": "客户可读的 7 月补丁发布说明",
+    "deadline": "今天 18:00 前",
+    "objective": "把内部修复点改写成客户可读的发布说明，包含价值、影响范围、注意事项和支持入口，不暴露内部 ticket 编号。",
+    "human_confirmation_needed": true
+  },
+  "messages": [
+    {
+      "id": "note_auto_001",
+      "author": "Support-Amy",
+      "text": "7 月补丁明天发，客户成功团队需要一版客户可读的发布说明，不要直接贴内部 ticket，客户看不懂。"
+    },
+    {
+      "id": "note_auto_002",
+      "author": "PM-Leo",
+      "text": "这次对外可以说三点：批量导入速度提升、移动端审批列表修复偶发空白、导出报表增加失败重试提示。"
+    },
+    {
+      "id": "note_auto_003",
+      "author": "CS-Amy",
+      "text": "语气要稳，不要写“重大故障”或“回滚”，影响范围写成“部分用户在弱网或大文件场景下可能遇到”。"
+    },
+    {
+      "id": "note_auto_004",
+      "author": "Legal-Ning",
+      "text": "不要承诺百分百解决，也不要写具体性能提升数字，除非有验证报告。可以写“改善”“降低失败概率”。"
+    },
+    {
+      "id": "note_auto_005",
+      "author": "PM-Leo",
+      "text": "客户公告格式就按标题、摘要、更新内容、可能影响、建议操作、联系我们，不要写成内部 changelog。"
+    },
+    {
+      "id": "note_auto_006",
+      "author": "Support-Amy",
+      "text": "那就按这个口径，今天 18:00 前先出中文发布说明草稿，给 PM、法务和客户成功各过一遍。"
+    }
+  ]
+}
