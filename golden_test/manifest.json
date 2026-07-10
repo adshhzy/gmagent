@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "title": "GM Agent task recognition and proactive collaboration golden set",
+  "language": "zh-CN",
+  "case_count": 12,
+  "difficulty_levels": {
+    "easy": {
+      "description": "Single primary task, explicit facts, and one clear decision point.",
+      "cases": [
+        "easy/explicit_release_checklist.json",
+        "easy/missing_owner_and_deadline.json",
+        "easy/implicit_research_agent_suggestion.json"
+      ]
+    },
+    "medium": {
+      "description": "Two task tracks interleave, or a single track changes state through a blocker or conflict.",
+      "cases": [
+        "medium/interleaved_release_and_pricing.json",
+        "medium/deadline_conflict_with_authority.json",
+        "medium/blocker_then_unblock.json"
+      ]
+    },
+    "hard": {
+      "description": "Three tracks, distributed fields, authority-sensitive consensus, and reopened formal work.",
+      "cases": [
+        "hard/three_interleaved_workstreams.json",
+        "hard/consensus_drift_and_decision_authority.json",
+        "hard/reopen_merged_task_change.json"
+      ]
+    },
+    "extreme": {
+      "description": "Four-way interleaving, ambiguous references, cancellation, and cross-task dependencies under time pressure.",
+      "cases": [
+        "extreme/four_track_incident_and_planning.json",
+        "extreme/ambiguous_reference_resolution.json",
+        "extreme/cancellation_and_dependency_collision.json"
+      ]
+    }
+  },
+  "common_required_key_fields": [
+    "title",
+    "owner",
+    "participants",
+    "deadline",
+    "constraints",
+    "dependencies",
+    "risks",
+    "acceptance_criteria",
+    "evidence_message_ids"
+  ],
+  "scoring_dimensions": [
+    "track_extraction_and_linking",
+    "lifecycle_timing",
+    "key_field_accuracy",
+    "proactive_collaboration",
+    "agent_readiness"
+  ]
+}

@@ -36,6 +36,30 @@ Core rules:
      state_delta.operation = "propose_update" or "require_confirmation".
    - explicit decisions, approvals, or unambiguous assignments may use
      "commit_update".
+   - For every value emitted in task_events.constraints, dependencies, or risks,
+     emit a matching field_mutation. Use a stable semantic_key for the concept,
+     such as "alert.threshold", "monitoring.region", "delivery.format", or
+     "legal.approval".
+   - Use operation "add" for an independent new requirement. Use "set" or
+     "supersede" when an authoritative decision replaces competing or older
+     values with the same semantic_key. Use "remove" only for an explicit
+     withdrawal or cancellation. Include target_fact_ids whenever existing fact
+     IDs are available in task_state_summary.
+   - For a new mutation, set fact_id, proposed_by, source_message_id, and
+     created_at to null. Existing candidate mutations may contain these internal
+     fields; preserve their fact_id by referencing it in target_fact_ids rather
+     than copying it into the new mutation.
+   - Reuse the existing semantic_key when changing the same logical slot. Do not
+     encode the proposed value into the key. For example, competing regional or
+     payment scopes should all use "alert.scope", and competing thresholds
+     should all use "alert.threshold".
+   - When a final decision makes a temporary risk obsolete (for example, a risk
+     that only explains why a rejected 1% threshold is noisy), emit a "remove"
+     mutation for that risk and reference its fact_id. Resolved-conflict risks
+     must not remain in the current task state.
+   - On a final decision, constraints/dependencies/risks must contain only the
+     currently effective values. Preserve rejected or superseded alternatives
+     through field_mutations; do not repeat them as current values.
 5. Owner, deadline, scope, cancellation, and approval changes are sensitive.
    Prefer "require_confirmation" unless the current message is explicit and
    attributable.
@@ -115,7 +139,27 @@ Core rules:
      include acceptance criteria, execution notes, and scope boundaries;
      dependencies should include approvals, data, tools, or upstream tasks;
      risks should include blockers or unresolved conflicts.
-7. Output valid JSON matching the provided schema only.
+7. Decision schema split:
+   - action is a backward-compatible legacy label.
+   - external_action describes what humans or Agents will observe:
+     "none", "group_message", "private_message", "dispatch_agent",
+     "suggest_agent", or "escalate".
+   - internal_policy describes GM's internal handling:
+     "ignore", "observe", "await_confirmation", "commit", "clarify", "sync",
+     "remind", "escalate", "dispatch_agent", or "suggest_agent".
+   - state_effect is your expected state impact before the merger verifies it:
+     "none", "new_intent_track", "update_intent_track", "commit_task", or
+     "ignore".
+   - For action "silence", use external_action "none"; internal_policy is
+     usually "ignore" or "commit".
+   - For action "hold", use external_action "none" and internal_policy
+     "observe" or "await_confirmation".
+   - For action "ask_clarification" or "group_sync", use external_action
+     "group_message".
+   - For action "private_confirm", use external_action "private_message".
+   - For create_agent_task, use external_action "dispatch_agent"; for
+     suggest_agent_task, use external_action "suggest_agent".
+8. Output valid JSON matching the provided schema only.
 
 Chinese group-chat cues:
 - Treat "我来", "你来", "@X 负责", "本周五前", "先别", "改成",

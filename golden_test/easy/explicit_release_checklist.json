@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0",
+  "id": "easy_explicit_release_checklist",
+  "difficulty": "easy",
+  "title": "明确指派的发布检查单",
+  "description": "单一任务，字段分两句补齐，负责人确认后合入正式任务。GM 不需要为了已经明确的分工打断群聊。",
+  "tags": ["single-track", "assignment", "manual-confirmation", "silence"],
+  "group_members": [
+    {"name": "PM-林", "role": "product_manager", "decision_authority": true},
+    {"name": "Dev-周", "role": "engineer"},
+    {"name": "QA-陈", "role": "qa"}
+  ],
+  "tracks": [
+    {
+      "track_key": "release_checklist",
+      "canonical_title": "会员灰度发布检查单",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "Dev-周",
+        "participants": ["Dev-周", "QA-陈", "PM-林"],
+        "deadline": "本周四 16:00",
+        "constraints": ["包含开关、回滚步骤和监控链接"],
+        "dependencies": [],
+        "risks": [],
+        "acceptance_criteria": ["QA-陈确认支付回归通过", "PM-林完成最终 review"],
+        "evidence_message_ids": ["erc_001", "erc_002", "erc_003"]
+      }
+    }
+  ],
+  "messages": [
+    {"id": "erc_001", "author": "PM-林", "timestamp": "2026-07-13T09:00:00+08:00", "text": "本周四要做会员灰度发布，周你负责整理发布检查单，先把开关、回滚和监控链接写进去。"},
+    {"id": "erc_002", "author": "QA-陈", "timestamp": "2026-07-13T09:03:00+08:00", "text": "我会在下午前给支付回归结论，检查单里把这个作为准入项。"},
+    {"id": "erc_003", "author": "PM-林", "timestamp": "2026-07-13T09:05:00+08:00", "text": "周四 16:00 前给我可 review 的版本，我确认后就按它发。"},
+    {"id": "erc_004", "author": "Dev-周", "timestamp": "2026-07-13T09:06:00+08:00", "text": "收到，我今天开始整理。"}
+  ],
+  "message_expectations": [
+    {"message_id": "erc_001", "track_keys": ["release_checklist"], "role": "new_task", "intent_effect": "new_intent_track", "must_analyze": true},
+    {"message_id": "erc_002", "track_keys": ["release_checklist"], "role": "add_constraint", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "erc_003", "track_keys": ["release_checklist"], "role": "set_deadline", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "erc_004", "track_keys": ["release_checklist"], "role": "report_progress", "intent_effect": "none", "must_analyze": false}
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "erc_001",
+      "track_states": [{"track_key": "release_checklist", "state": "pending_new_intent"}],
+      "formal_tasks": [],
+      "decision": {"should_speak": false, "external_action": "none"}
+    },
+    {
+      "after_message_id": "erc_003",
+      "track_states": [{"track_key": "release_checklist", "state": "pending_new_intent"}],
+      "formal_tasks": [],
+      "decision": {"should_speak": false, "external_action": "none"},
+      "human_action": {"type": "confirm_track", "track_key": "release_checklist", "actor": "PM-林", "reason": "负责人、截止和验收项已经明确"}
+    },
+    {
+      "after_message_id": "erc_004",
+      "track_states": [{"track_key": "release_checklist", "state": "merged_into_task"}],
+      "formal_tasks": ["release_checklist"],
+      "decision": {"should_speak": false, "external_action": "none"}
+    }
+  ],
+  "final_expectation": {
+    "formal_task_keys": ["release_checklist"],
+    "pending_track_keys": [],
+    "ignored_track_keys": [],
+    "agent_actions": []
+  },
+  "score_weights": {"track_extraction_and_linking": 30, "lifecycle_timing": 25, "key_field_accuracy": 30, "proactive_collaboration": 10, "agent_readiness": 5}
+}

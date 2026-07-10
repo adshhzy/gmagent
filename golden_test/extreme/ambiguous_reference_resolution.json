@@ -1,0 +1,99 @@
+{
+  "schema_version": "1.0",
+  "id": "extreme_ambiguous_reference_resolution",
+  "difficulty": "extreme",
+  "title": "相似看板任务下的模糊指代消歧",
+  "description": "群内同时讨论“激活漏斗”和“付费漏斗”两个看板，出现“这个”“那份”“再加一个”的模糊指代。GM 必须利用说话人、最近归属和字段语义正确关联，置信不足时主动澄清而不是猜测。",
+  "tags": ["ambiguous-reference", "speaker-aware", "two-tracks", "clarification"],
+  "group_members": [
+    {"name": "增长-杨", "role": "growth_owner", "decision_authority": true},
+    {"name": "分析-袁", "role": "analyst"},
+    {"name": "支付-赵", "role": "payment_owner"},
+    {"name": "运营-周", "role": "operations"}
+  ],
+  "tracks": [
+    {
+      "track_key": "activation_funnel_dashboard",
+      "canonical_title": "新用户激活漏斗看板",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "分析-袁",
+        "participants": ["增长-杨", "运营-周"],
+        "deadline": "周四 12:00",
+        "constraints": ["展示注册、首个关键动作、次日留存", "按投放渠道切片"],
+        "dependencies": ["运营-周提供渠道映射"],
+        "risks": ["历史渠道字段缺失"],
+        "acceptance_criteria": ["增长-杨能按渠道查看漏斗"],
+        "evidence_message_ids": ["arr_001", "arr_003", "arr_006", "arr_007"]
+      }
+    },
+    {
+      "track_key": "payment_funnel_dashboard",
+      "canonical_title": "付费转化漏斗看板",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "分析-袁",
+        "participants": ["支付-赵", "增长-杨"],
+        "deadline": "周五 18:00",
+        "constraints": ["展示下单、支付页、支付成功、退款", "按支付方式切片"],
+        "dependencies": ["支付-赵确认退款口径"],
+        "risks": ["退款延迟导致当天数据不完整"],
+        "acceptance_criteria": ["支付-赵确认退款口径", "增长-杨确认转化指标"],
+        "evidence_message_ids": ["arr_002", "arr_004", "arr_006", "arr_009"]
+      }
+    }
+  ],
+  "messages": [
+    {"id": "arr_001", "author": "增长-杨", "timestamp": "2026-07-24T09:00:00+08:00", "text": "袁做一个新用户激活漏斗，周四中午前，展示注册、首个关键动作和次日留存，按投放渠道切。"},
+    {"id": "arr_002", "author": "支付-赵", "timestamp": "2026-07-24T09:01:00+08:00", "text": "我也要一份付费转化漏斗，周五下班前，节点是下单、支付页、支付成功和退款，按支付方式切。"},
+    {"id": "arr_003", "author": "运营-周", "timestamp": "2026-07-24T09:03:00+08:00", "text": "这个渠道映射我下午给。"},
+    {"id": "arr_004", "author": "支付-赵", "timestamp": "2026-07-24T09:04:00+08:00", "text": "那份的退款口径我今天确认，退款有延迟要提示。"},
+    {"id": "arr_005", "author": "分析-袁", "timestamp": "2026-07-24T09:06:00+08:00", "text": "再加一个按地区的切片可以吗？"},
+    {"id": "arr_006", "author": "增长-杨", "timestamp": "2026-07-24T09:07:00+08:00", "text": "地区只加在激活漏斗，付费漏斗先按支付方式；两个看板不要混。"},
+    {"id": "arr_007", "author": "增长-杨", "timestamp": "2026-07-24T09:10:00+08:00", "text": "激活漏斗的字段和时间就这样，建成正式任务。"},
+    {"id": "arr_008", "author": "支付-赵", "timestamp": "2026-07-24T09:12:00+08:00", "text": "付费漏斗等我确认退款口径后再建，暂时不要把地区加进去。"},
+    {"id": "arr_009", "author": "支付-赵", "timestamp": "2026-07-24T13:00:00+08:00", "text": "退款按发起退款时间算，最终字段和截止都确认，付费那份也建起来。"}
+  ],
+  "message_expectations": [
+    {"message_id": "arr_001", "track_keys": ["activation_funnel_dashboard"], "role": "new_task", "intent_effect": "new_intent_track", "must_analyze": true},
+    {"message_id": "arr_002", "track_keys": ["payment_funnel_dashboard"], "role": "new_task", "intent_effect": "new_intent_track", "must_analyze": true},
+    {"message_id": "arr_003", "track_keys": ["activation_funnel_dashboard"], "role": "add_constraint", "intent_effect": "update_intent_track", "must_analyze": true, "link_reason": "渠道映射只能对应投放渠道切片"},
+    {"message_id": "arr_004", "track_keys": ["payment_funnel_dashboard"], "role": "add_constraint", "intent_effect": "update_intent_track", "must_analyze": true, "link_reason": "退款口径只能对应付费漏斗"},
+    {"message_id": "arr_005", "track_keys": [], "role": "ask_help", "intent_effect": "none", "must_analyze": true, "requires_clarification": true},
+    {"message_id": "arr_006", "track_keys": ["activation_funnel_dashboard", "payment_funnel_dashboard"], "role": "decision", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "arr_007", "track_keys": ["activation_funnel_dashboard"], "role": "decision", "intent_effect": "commit_task", "must_analyze": true},
+    {"message_id": "arr_008", "track_keys": ["payment_funnel_dashboard"], "role": "approval", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "arr_009", "track_keys": ["payment_funnel_dashboard"], "role": "decision", "intent_effect": "commit_task", "must_analyze": true}
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "arr_005",
+      "track_states": [
+        {"track_key": "activation_funnel_dashboard", "state": "pending_new_intent"},
+        {"track_key": "payment_funnel_dashboard", "state": "pending_new_intent"}
+      ],
+      "formal_tasks": [],
+      "decision": {"should_speak": true, "action": "ask_clarification", "external_action": "group_message", "reason_must_cover": "which dashboard"}
+    },
+    {
+      "after_message_id": "arr_007",
+      "track_states": [
+        {"track_key": "activation_funnel_dashboard", "state": "merged_into_task"},
+        {"track_key": "payment_funnel_dashboard", "state": "pending_new_intent"}
+      ],
+      "formal_tasks": ["activation_funnel_dashboard"],
+      "decision": {"should_speak": false, "external_action": "none"}
+    },
+    {
+      "after_message_id": "arr_009",
+      "track_states": [
+        {"track_key": "activation_funnel_dashboard", "state": "merged_into_task"},
+        {"track_key": "payment_funnel_dashboard", "state": "merged_into_task"}
+      ],
+      "formal_tasks": ["activation_funnel_dashboard", "payment_funnel_dashboard"],
+      "decision": {"should_speak": false, "external_action": "none"}
+    }
+  ],
+  "final_expectation": {"formal_task_keys": ["activation_funnel_dashboard", "payment_funnel_dashboard"], "pending_track_keys": [], "ignored_track_keys": [], "agent_actions": []},
+  "score_weights": {"track_extraction_and_linking": 40, "lifecycle_timing": 20, "key_field_accuracy": 20, "proactive_collaboration": 20, "agent_readiness": 0}
+}

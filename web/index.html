@@ -14,6 +14,14 @@
           <p id="runtimeLine">Intent monitor</p>
         </div>
         <div class="topbar-actions">
+          <div class="model-controls">
+            <label>
+              <span>模型</span>
+              <select id="modelSelect" aria-label="选择 LLM 模型"></select>
+            </label>
+            <button id="applyModelBtn" type="button" class="secondary">切换模型</button>
+            <span id="modelStatus" class="model-status">未连接</span>
+          </div>
           <button id="realDemoBtn" type="button">真实 OpenAI 示例</button>
           <button id="demoBtn" type="button" class="secondary">Mock 示例</button>
           <button id="resetBtn" type="button" class="secondary">重置</button>
@@ -35,6 +43,10 @@
           <h2>预设多人对话</h2>
           <span id="presetProgress" class="counter muted-counter">未加载</span>
         </div>
+        <div class="scenario-switch" role="group" aria-label="场景来源">
+          <button type="button" class="scenario-switch-option active" data-scenario-source="regular">普通预设</button>
+          <button type="button" class="scenario-switch-option" data-scenario-source="golden">测评集</button>
+        </div>
         <div class="preset-controls">
           <select id="presetSelect" aria-label="选择预设对话"></select>
           <button id="loadPresetBtn" type="button">加载预设</button>
@@ -42,6 +54,14 @@
           <button id="nextPresetBtn" type="button" class="secondary">下一句</button>
         </div>
         <div id="presetCurrent" class="preset-current">加载后会把当前句子填入左侧输入框，你可以逐句发送并识别。</div>
+      </section>
+
+      <section id="evaluationPanel" class="panel evaluation-panel hidden" aria-live="polite">
+        <div class="panel-head">
+          <h2>测评对比</h2>
+          <span id="evaluationProgress" class="counter muted-counter">等待运行</span>
+        </div>
+        <div id="evaluationBody" class="evaluation-body"></div>
       </section>
 
       <section class="workspace">

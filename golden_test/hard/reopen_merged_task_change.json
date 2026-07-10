@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0",
+  "id": "hard_reopen_merged_task_change",
+  "difficulty": "hard",
+  "title": "已合入任务后的范围变更重新打开轨迹",
+  "description": "任务先被人工确认并成为正式任务，随后新的群聊要求扩大交付范围。GM 必须重新打开原轨迹并关联既有 task，而不是建一条全新候选或直接覆写任务。",
+  "tags": ["reopen", "merged-track", "scope-change", "manual-confirmation"],
+  "group_members": [
+    {"name": "PM-黎", "role": "product_manager", "decision_authority": true},
+    {"name": "分析-马", "role": "analyst"},
+    {"name": "运营-倪", "role": "operations"}
+  ],
+  "tracks": [
+    {
+      "track_key": "weekly_activation_dashboard",
+      "canonical_title": "周活跃漏斗看板",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "分析-马",
+        "participants": ["分析-马", "PM-黎", "运营-倪"],
+        "deadline": "周四 12:00",
+        "constraints": ["按 iOS、Android、Web 分端展示", "新增新老用户分层", "保留原有注册到激活漏斗"],
+        "dependencies": ["运营-倪确认新老用户口径"],
+        "risks": ["历史渠道字段缺失"],
+        "acceptance_criteria": ["PM-黎验收分端和新老用户两种切片"],
+        "evidence_message_ids": ["rmt_001", "rmt_002", "rmt_004", "rmt_006"]
+      }
+    }
+  ],
+  "messages": [
+    {"id": "rmt_001", "author": "PM-黎", "timestamp": "2026-07-22T09:00:00+08:00", "text": "本周要一个周活跃漏斗看板，马负责，周四中午前给我；先看注册到激活的漏斗。"},
+    {"id": "rmt_002", "author": "运营-倪", "timestamp": "2026-07-22T09:03:00+08:00", "text": "按 iOS、Android、Web 分端展示，历史渠道字段缺失要标出来。"},
+    {"id": "rmt_003", "author": "PM-黎", "timestamp": "2026-07-22T09:05:00+08:00", "text": "这些够了，作为正式任务建起来。"},
+    {"id": "rmt_004", "author": "运营-倪", "timestamp": "2026-07-22T11:00:00+08:00", "text": "刚才业务又要加新老用户分层，口径我下午确认。"},
+    {"id": "rmt_005", "author": "分析-马", "timestamp": "2026-07-22T11:02:00+08:00", "text": "加分层会影响看板结构，我可以做，但需要倪把口径确认后再锁。"},
+    {"id": "rmt_006", "author": "PM-黎", "timestamp": "2026-07-22T15:00:00+08:00", "text": "新老用户按首次付费是否发生划分，就加到原看板里，周四 12 点不变。"}
+  ],
+  "message_expectations": [
+    {"message_id": "rmt_001", "track_keys": ["weekly_activation_dashboard"], "role": "new_task", "intent_effect": "new_intent_track", "must_analyze": true},
+    {"message_id": "rmt_002", "track_keys": ["weekly_activation_dashboard"], "role": "add_constraint", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "rmt_003", "track_keys": ["weekly_activation_dashboard"], "role": "decision", "intent_effect": "commit_task", "must_analyze": true},
+    {"message_id": "rmt_004", "track_keys": ["weekly_activation_dashboard"], "role": "add_constraint", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "rmt_005", "track_keys": ["weekly_activation_dashboard"], "role": "raise_risk", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "rmt_006", "track_keys": ["weekly_activation_dashboard"], "role": "decision", "intent_effect": "update_intent_track", "must_analyze": true}
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "rmt_003",
+      "track_states": [{"track_key": "weekly_activation_dashboard", "state": "merged_into_task"}],
+      "formal_tasks": ["weekly_activation_dashboard"],
+      "decision": {"should_speak": false, "external_action": "none"}
+    },
+    {
+      "after_message_id": "rmt_004",
+      "track_states": [{"track_key": "weekly_activation_dashboard", "state": "reopened_task_change", "target_task_key": "weekly_activation_dashboard"}],
+      "formal_tasks": ["weekly_activation_dashboard"],
+      "decision": {"should_speak": true, "action": "ask_clarification", "external_action": "group_message", "required_question_fields": ["scope definition"]}
+    },
+    {
+      "after_message_id": "rmt_006",
+      "track_states": [{"track_key": "weekly_activation_dashboard", "state": "reopened_task_change", "target_task_key": "weekly_activation_dashboard"}],
+      "formal_tasks": ["weekly_activation_dashboard"],
+      "decision": {"should_speak": false, "external_action": "none"},
+      "human_action": {"type": "confirm_track", "track_key": "weekly_activation_dashboard", "actor": "PM-黎", "reason": "确认合并到原任务，而非新建任务"}
+    }
+  ],
+  "final_expectation": {"formal_task_keys": ["weekly_activation_dashboard"], "pending_track_keys": [], "ignored_track_keys": [], "agent_actions": []},
+  "score_weights": {"track_extraction_and_linking": 30, "lifecycle_timing": 35, "key_field_accuracy": 25, "proactive_collaboration": 10, "agent_readiness": 0}
+}

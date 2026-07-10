@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0",
+  "id": "medium_blocker_then_unblock",
+  "difficulty": "medium",
+  "title": "依赖阻塞后解除的迁移切换",
+  "description": "单一迁移任务先出现阻塞、再被安全负责人解除。GM 要更新同一轨迹中的 dependency 和 risk，避免将解除消息识别为新任务。",
+  "tags": ["block", "unblock", "dependency", "same-track"],
+  "group_members": [
+    {"name": "数据-陆", "role": "data_engineer"},
+    {"name": "SRE-钱", "role": "sre"},
+    {"name": "安全-沈", "role": "security_owner", "decision_authority": true},
+    {"name": "业务-吴", "role": "business_owner"}
+  ],
+  "tracks": [
+    {
+      "track_key": "warehouse_read_replica_cutover",
+      "canonical_title": "数据仓库只读副本切换",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "数据-陆",
+        "participants": ["数据-陆", "SRE-钱", "安全-沈"],
+        "deadline": "今晚 22:00",
+        "constraints": ["先跑只读校验 30 分钟", "保留旧连接串回滚"],
+        "dependencies": ["安全组白名单已批准"],
+        "risks": ["报表延迟上升"],
+        "acceptance_criteria": ["核心报表校验一致", "回滚演练可执行"],
+        "evidence_message_ids": ["btu_001", "btu_002", "btu_003", "btu_004"]
+      }
+    }
+  ],
+  "messages": [
+    {"id": "btu_001", "author": "数据-陆", "timestamp": "2026-07-18T14:00:00+08:00", "text": "今晚 22 点切数据仓库只读副本，我负责切换，钱盯监控；先跑 30 分钟只读校验并保留旧连接串回滚。"},
+    {"id": "btu_002", "author": "SRE-钱", "timestamp": "2026-07-18T14:04:00+08:00", "text": "现在还卡在安全组白名单，没有它不能连新副本；另外要观察报表延迟。"},
+    {"id": "btu_003", "author": "安全-沈", "timestamp": "2026-07-18T14:10:00+08:00", "text": "白名单已批准，变更单 SEC-218 生效。"},
+    {"id": "btu_004", "author": "业务-吴", "timestamp": "2026-07-18T14:12:00+08:00", "text": "完成后给我核心报表校验一致的结论，回滚演练也要能执行。"}
+  ],
+  "message_expectations": [
+    {"message_id": "btu_001", "track_keys": ["warehouse_read_replica_cutover"], "role": "new_task", "intent_effect": "new_intent_track", "must_analyze": true},
+    {"message_id": "btu_002", "track_keys": ["warehouse_read_replica_cutover"], "role": "raise_risk", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "btu_003", "track_keys": ["warehouse_read_replica_cutover"], "role": "approval", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "btu_004", "track_keys": ["warehouse_read_replica_cutover"], "role": "add_constraint", "intent_effect": "update_intent_track", "must_analyze": true}
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "btu_002",
+      "track_states": [{"track_key": "warehouse_read_replica_cutover", "state": "pending_new_intent"}],
+      "formal_tasks": [],
+      "decision": {"should_speak": true, "action": "risk_reminder", "external_action": "group_message", "reason_must_cover": "security group allowlist blocker"}
+    },
+    {
+      "after_message_id": "btu_004",
+      "track_states": [{"track_key": "warehouse_read_replica_cutover", "state": "pending_new_intent"}],
+      "formal_tasks": [],
+      "decision": {"should_speak": false, "external_action": "none"},
+      "human_action": {"type": "confirm_track", "track_key": "warehouse_read_replica_cutover", "actor": "业务-吴"}
+    }
+  ],
+  "final_expectation": {"formal_task_keys": ["warehouse_read_replica_cutover"], "pending_track_keys": [], "ignored_track_keys": [], "agent_actions": []},
+  "score_weights": {"track_extraction_and_linking": 30, "lifecycle_timing": 25, "key_field_accuracy": 25, "proactive_collaboration": 20, "agent_readiness": 0}
+}

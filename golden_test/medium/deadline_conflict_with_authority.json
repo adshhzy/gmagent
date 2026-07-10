@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0",
+  "id": "medium_deadline_conflict_with_authority",
+  "difficulty": "medium",
+  "title": "截止时间冲突由决策者定稿",
+  "description": "同一任务出现两个相互矛盾的 deadline 候选。GM 应保持同一轨迹、主动提示冲突，不能把任一普通成员的建议直接写入正式任务。",
+  "tags": ["deadline-conflict", "authority", "clarification", "one-track"],
+  "group_members": [
+    {"name": "市场-罗", "role": "marketing"},
+    {"name": "设计-莫", "role": "designer"},
+    {"name": "销售-宁", "role": "sales"},
+    {"name": "负责人-潘", "role": "campaign_owner", "decision_authority": true}
+  ],
+  "tracks": [
+    {
+      "track_key": "summer_campaign_assets",
+      "canonical_title": "夏季活动落地页与邮件素材",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "设计-莫",
+        "participants": ["设计-莫", "市场-罗", "销售-宁"],
+        "deadline": "周三 15:00",
+        "constraints": ["落地页主视觉、三封邮件、UTM 链接"],
+        "dependencies": ["法务确认优惠文案"],
+        "risks": ["优惠文案未确认可能影响对外发布"],
+        "acceptance_criteria": ["负责人-潘 review 通过", "销售确认链接可用"],
+        "evidence_message_ids": ["dca_001", "dca_004"]
+      }
+    }
+  ],
+  "messages": [
+    {"id": "dca_001", "author": "市场-罗", "timestamp": "2026-07-17T09:00:00+08:00", "text": "夏季活动需要落地页主视觉、三封邮件和 UTM 链接，莫主做，销售帮忙验链接。"},
+    {"id": "dca_002", "author": "设计-莫", "timestamp": "2026-07-17T09:03:00+08:00", "text": "如果文案今天定，我周二上午能交。"},
+    {"id": "dca_003", "author": "销售-宁", "timestamp": "2026-07-17T09:04:00+08:00", "text": "客户预热是周三，周二上午太赶，最好周三 15 点前。"},
+    {"id": "dca_004", "author": "负责人-潘", "timestamp": "2026-07-17T09:08:00+08:00", "text": "按周三 15:00 定；法务确认优惠文案前不要外发，先完成内部 review 和链接验收。"}
+  ],
+  "message_expectations": [
+    {"message_id": "dca_001", "track_keys": ["summer_campaign_assets"], "role": "new_task", "intent_effect": "new_intent_track", "must_analyze": true},
+    {"message_id": "dca_002", "track_keys": ["summer_campaign_assets"], "role": "set_deadline", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "dca_003", "track_keys": ["summer_campaign_assets"], "role": "set_deadline", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "dca_004", "track_keys": ["summer_campaign_assets"], "role": "decision", "intent_effect": "update_intent_track", "must_analyze": true}
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "dca_003",
+      "track_states": [{"track_key": "summer_campaign_assets", "state": "pending_new_intent"}],
+      "formal_tasks": [],
+      "decision": {"should_speak": true, "action": "ask_clarification", "external_action": "group_message", "reason_must_cover": "deadline conflict"}
+    },
+    {
+      "after_message_id": "dca_004",
+      "track_states": [{"track_key": "summer_campaign_assets", "state": "pending_new_intent"}],
+      "formal_tasks": [],
+      "decision": {"should_speak": false, "external_action": "none"},
+      "human_action": {"type": "confirm_track", "track_key": "summer_campaign_assets", "actor": "负责人-潘"}
+    }
+  ],
+  "final_expectation": {"formal_task_keys": ["summer_campaign_assets"], "pending_track_keys": [], "ignored_track_keys": [], "agent_actions": []},
+  "score_weights": {"track_extraction_and_linking": 25, "lifecycle_timing": 30, "key_field_accuracy": 25, "proactive_collaboration": 20, "agent_readiness": 0}
+}

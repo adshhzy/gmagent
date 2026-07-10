@@ -1,15 +1,16 @@
 from __future__ import annotations
 
 import re
+import os
 import uuid
 from datetime import UTC, datetime
 from typing import Any
 
 from .intent_skill import build_intent_skill_payload
-from .openai_client import run_intent_skill
+from .openai_client import DEFAULT_AVAILABLE_MODELS, DEFAULT_OPENAI_MODEL, run_intent_skill
 from .pre_filter import prefilter_message
-from .schema import ChatMessage, ChatMessageIn, IntentResult
-from .state_merger import TaskStateStore
+from .schema import ChatMessage, ChatMessageIn, IntentResult, split_gm_action
+from .state_merger import TaskStateStore, _score_task_readiness
 
 
 class GMAgentEngine:
@@ -23,10 +24,46 @@ class GMAgentEngine:
         self.recent_message_limit = recent_message_limit
         self.expanded_recent_message_limit = expanded_recent_message_limit
         self.group_members = group_members or []
+        self.available_models = _load_available_models()
+        self.selected_model = _initial_model(self.available_models)
         self.store = TaskStateStore()
 
     def reset(self) -> None:
         self.store.reset()
+
+    def set_group_members(self, group_members: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
+        self.group_members = [
+            dict(member)
+            for member in (group_members or [])
+            if isinstance(member, dict) and member.get("name")
+        ]
+        return self.group_members
+
+    def confirm_candidate(
+        self,
+        candidate_id: str,
+        *,
+        actor: str = "human",
+        reason: str | None = None,
+    ) -> dict[str, Any]:
+        result = self.store.confirm_candidate(candidate_id, actor=actor, reason=reason)
+        return {
+            **result,
+            "snapshot": self.snapshot(),
+        }
+
+    def reject_candidate(
+        self,
+        candidate_id: str,
+        *,
+        actor: str = "human",
+        reason: str | None = None,
+    ) -> dict[str, Any]:
+        result = self.store.reject_candidate(candidate_id, actor=actor, reason=reason)
+        return {
+            **result,
+            "snapshot": self.snapshot(),
+        }
 
     async def ingest_message(
         self,
@@ -66,7 +103,11 @@ class GMAgentEngine:
             group_members=self.group_members,
         )
 
-        result, meta = await run_intent_skill(payload, force_mock=force_mock)
+        result, meta = await run_intent_skill(
+            payload,
+            force_mock=force_mock,
+            model=self.selected_model,
+        )
         _normalize_agent_task_action(result, prefilter.to_dict(), message, meta)
         merge_result = self.store.merge_intent(message, result, meta)
 
@@ -81,7 +122,32 @@ class GMAgentEngine:
         }
 
     def snapshot(self) -> dict[str, Any]:
-        return self.store.snapshot()
+        snapshot = self.store.snapshot()
+        model_config = self.get_model_config()
+        snapshot["modelConfig"] = model_config
+        snapshot["model_config"] = model_config
+        return snapshot
+
+    def get_model_config(self) -> dict[str, Any]:
+        return {
+            "current_model": self.selected_model,
+            "currentModel": self.selected_model,
+            "default_model": DEFAULT_OPENAI_MODEL,
+            "defaultModel": DEFAULT_OPENAI_MODEL,
+            "available_models": self.available_models,
+            "availableModels": self.available_models,
+            "api_key_configured": bool(os.getenv("OPENAI_API_KEY")),
+            "apiKeyConfigured": bool(os.getenv("OPENAI_API_KEY")),
+        }
+
+    def set_model(self, model: str) -> dict[str, Any]:
+        normalized = str(model or "").strip()
+        if not normalized:
+            raise ValueError("model_required")
+        if normalized not in self.available_models:
+            raise ValueError("model_not_available")
+        self.selected_model = normalized
+        return self.get_model_config()
 
 
 def _normalize_agent_task_action(
@@ -99,7 +165,7 @@ def _normalize_agent_task_action(
         and "GM Agent" not in message.text
     ):
         decision = result.gm_agent_decision
-        decision.action = "suggest_agent_task"
+        _set_decision_action(decision, "suggest_agent_task")
         decision.target_scope = "group"
         _apply_inferred_target_agent(result, message)
         if not decision.message_draft:
@@ -117,7 +183,7 @@ def _normalize_agent_task_action(
             target_agent = _apply_inferred_target_agent(result, message)
             decision = result.gm_agent_decision
             prior_action = decision.action
-            decision.action = "suggest_agent_task"
+            _set_decision_action(decision, "suggest_agent_task")
             decision.target_scope = "group"
             decision.confidence = max(
                 decision.confidence,
@@ -146,7 +212,7 @@ def _normalize_agent_task_action(
         return
 
     decision = result.gm_agent_decision
-    decision.action = "create_agent_task"
+    _set_decision_action(decision, "create_agent_task")
     decision.target_scope = "agent_only"
     _apply_inferred_target_agent(result, message)
     if not decision.message_draft:
@@ -158,6 +224,24 @@ def _normalize_agent_task_action(
     ).strip()
     result.should_gm_agent_speak = False
     meta["decision_override"] = "agent_handoff_promoted_to_create_agent_task"
+
+
+def _set_decision_action(decision: Any, action: str) -> None:
+    decision.action = action
+    decision.external_action, decision.internal_policy = split_gm_action(action)
+
+
+def _load_available_models() -> list[str]:
+    raw = os.getenv("GM_AGENT_AVAILABLE_MODELS", "")
+    configured = [item.strip() for item in raw.split(",") if item.strip()]
+    return _unique(configured or DEFAULT_AVAILABLE_MODELS)
+
+
+def _initial_model(available_models: list[str]) -> str:
+    selected = os.getenv("GM_AGENT_MODEL", DEFAULT_OPENAI_MODEL).strip() or DEFAULT_OPENAI_MODEL
+    if selected not in available_models:
+        available_models.insert(0, selected)
+    return selected
 
 
 def _should_promote_converged_task_to_suggestion(result: IntentResult, message: ChatMessage) -> bool:
@@ -174,16 +258,8 @@ def _should_promote_converged_task_to_suggestion(result: IntentResult, message: 
     if not target_agent:
         return False
 
-    combined = _combined_task_text(result, message)
-    has_deadline = bool(
-        any(event.deadline for event in result.task_events)
-        or re.search(r"(今天|明天|今晚|明早|本周|这周|下周|截止|\d{1,2}[:：]\d{2})", combined)
-    )
-    has_deliverable = bool(
-        re.search(r"(报告|用例|清单|草稿|说明|邮件|价盘|建议|SQL|表格|发布说明|核对)", combined, re.I)
-    )
-    has_constraints = any(event.constraints or event.dependencies or event.risks for event in result.task_events)
-    return has_deadline and has_deliverable and has_constraints
+    readiness = _result_readiness_score(result, message, target_agent)
+    return readiness["score"] >= 75
 
 
 def _apply_inferred_target_agent(result: IntentResult, message: ChatMessage) -> str | None:
@@ -196,6 +272,35 @@ def _apply_inferred_target_agent(result: IntentResult, message: ChatMessage) -> 
             event.participants = _unique([*event.participants, event.owner])
         event.owner = target_agent
     return target_agent
+
+
+def _result_readiness_score(result: IntentResult, message: ChatMessage, target_agent: str | None) -> dict[str, Any]:
+    title = result.task_events[0].task_title if result.task_events else "未命名任务"
+    constraints: list[str] = []
+    dependencies: list[str] = []
+    risks: list[str] = []
+    evidence: list[str] = []
+    deadline = None
+    for event in result.task_events:
+        deadline = deadline or event.deadline
+        constraints.extend(event.constraints)
+        dependencies.extend(event.dependencies)
+        risks.extend(event.risks)
+        evidence.extend(event.evidence_message_ids)
+    if not deadline and re.search(r"(今天|明天|今晚|明早|本周|这周|下周|截止|\d{1,2}[:：]\d{2})", _combined_task_text(result, message)):
+        deadline = "见群聊时间约定"
+    return _score_task_readiness(
+        {
+            "title": title,
+            "owner": target_agent,
+            "deadline": deadline,
+            "constraints": _unique(constraints),
+            "dependencies": _unique(dependencies),
+            "risks": _unique(risks),
+            "evidence_message_ids": _unique(evidence or [message.id]),
+            "status": "active",
+        }
+    )
 
 
 def _infer_target_agent(result: IntentResult, message: ChatMessage) -> str | None:

@@ -13,6 +13,63 @@ from .schema import INTENT_OUTPUT_SCHEMA, IntentResult
 
 
 OPENAI_RESPONSES_URL = "https://api.openai.com/v1/responses"
+DEFAULT_OPENAI_MODEL = "gpt-5.4-mini"
+DEFAULT_AVAILABLE_MODELS = [
+    "gpt-5.4-mini",
+    "gpt-5.4-mini-2026-03-17",
+    "gpt-5-nano",
+    "gpt-5-nano-2025-08-07",
+    "gpt-5.4",
+    "gpt-5.4-2026-03-05",
+    "gpt-5.4-nano",
+    "gpt-5.4-nano-2026-03-17",
+    "gpt-5.4-pro",
+    "gpt-5.4-pro-2026-03-05",
+    "gpt-5.5",
+    "gpt-5.5-2026-04-23",
+    "gpt-5.5-pro",
+    "gpt-5.5-pro-2026-04-23",
+    "gpt-5.6-luna",
+    "gpt-5.6-sol",
+    "gpt-5.6-terra",
+    "gpt-5.3-chat-latest",
+    "gpt-5.2",
+    "gpt-5.2-2025-12-11",
+    "gpt-5.2-chat-latest",
+    "gpt-5.2-pro",
+    "gpt-5.2-pro-2025-12-11",
+    "gpt-5.1",
+    "gpt-5.1-2025-11-13",
+    "gpt-5.1-chat-latest",
+    "gpt-5",
+    "gpt-5-2025-08-07",
+    "gpt-5-chat-latest",
+    "gpt-5-mini",
+    "gpt-5-mini-2025-08-07",
+    "gpt-5-pro",
+    "gpt-5-pro-2025-10-06",
+    "gpt-4.1",
+    "gpt-4.1-2025-04-14",
+    "gpt-4.1-mini",
+    "gpt-4.1-mini-2025-04-14",
+    "gpt-4.1-nano",
+    "gpt-4.1-nano-2025-04-14",
+    "gpt-4o",
+    "gpt-4o-2024-08-06",
+    "gpt-4o-2024-11-20",
+    "gpt-4o-mini",
+    "gpt-4o-mini-2024-07-18",
+    "o1",
+    "o1-2024-12-17",
+    "o1-pro",
+    "o1-pro-2025-03-19",
+    "o3",
+    "o3-2025-04-16",
+    "o3-mini",
+    "o3-mini-2025-01-31",
+    "o4-mini",
+    "o4-mini-2025-04-16",
+]
 
 
 async def run_intent_skill(
@@ -42,7 +99,7 @@ async def run_intent_skill(
         result, response_meta = await _call_openai_responses(
             payload,
             api_key=api_key,
-            model=model or os.getenv("GM_AGENT_MODEL", "gpt-5.4-mini"),
+            model=model or os.getenv("GM_AGENT_MODEL", DEFAULT_OPENAI_MODEL),
             reasoning_effort=reasoning_effort
             or os.getenv("GM_AGENT_REASONING_EFFORT", "low"),
             timeout_seconds=timeout_seconds
@@ -50,7 +107,7 @@ async def run_intent_skill(
         )
         return result, {
             "provider": "openai",
-            "model": model or os.getenv("GM_AGENT_MODEL", "gpt-5.4-mini"),
+            "model": model or os.getenv("GM_AGENT_MODEL", DEFAULT_OPENAI_MODEL),
             "usedMock": False,
             "used_mock": False,
             "latency_ms": _elapsed_ms(started_at),

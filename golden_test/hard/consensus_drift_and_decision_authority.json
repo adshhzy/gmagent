@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "id": "hard_consensus_drift_and_decision_authority",
+  "difficulty": "hard",
+  "title": "共识漂移：普通建议与负责人决策",
+  "description": "多人围绕同一告警策略给出互相冲突的阈值和范围。GM 应将它们留在同一候选轨迹，指出没有共识；只有值班负责人给出的明确决定才能定稿。",
+  "tags": ["consensus-drift", "authority", "risk", "single-track"],
+  "group_members": [
+    {"name": "SRE-方", "role": "sre"},
+    {"name": "数据-高", "role": "data_analyst"},
+    {"name": "支持-郭", "role": "support"},
+    {"name": "值班负责人-霍", "role": "incident_commander", "decision_authority": true}
+  ],
+  "tracks": [
+    {
+      "track_key": "payment_decline_alert_policy",
+      "canonical_title": "支付拒付率异常告警策略",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "SRE-方",
+        "participants": ["SRE-方", "数据-高", "支持-郭"],
+        "deadline": "今天 18:00",
+        "constraints": ["仅监控中国大陆信用卡支付", "五分钟窗口拒付率超过 2% 且样本不少于 100 笔时告警", "告警附近一小时按渠道分布"],
+        "dependencies": ["数据-高提供渠道维度"],
+        "risks": ["阈值过低造成告警风暴", "全量口径会引入境外支付噪声"],
+        "acceptance_criteria": ["支持-郭确认告警内容可用于客户解释", "值班负责人 review"],
+        "evidence_message_ids": ["cda_001", "cda_003", "cda_005"]
+      }
+    }
+  ],
+  "messages": [
+    {"id": "cda_001", "author": "SRE-方", "timestamp": "2026-07-21T10:00:00+08:00", "text": "要补一个支付拒付率异常告警，方来配置，今天 18 点前上线。"},
+    {"id": "cda_002", "author": "数据-高", "timestamp": "2026-07-21T10:02:00+08:00", "text": "我建议五分钟窗口超过 1% 就报，带上近一小时渠道分布。"},
+    {"id": "cda_003", "author": "支持-郭", "timestamp": "2026-07-21T10:03:00+08:00", "text": "1% 会把很多小样本抖动也报出来，而且我们主要关心中国大陆信用卡。"},
+    {"id": "cda_004", "author": "SRE-方", "timestamp": "2026-07-21T10:05:00+08:00", "text": "那按 3% 吧，先全量支付都监控，省得漏。"},
+    {"id": "cda_005", "author": "值班负责人-霍", "timestamp": "2026-07-21T10:08:00+08:00", "text": "定稿：只监控中国大陆信用卡；五分钟拒付率超过 2% 且样本至少 100 笔告警。数据补渠道维度，支持确认告警文案可解释。"}
+  ],
+  "message_expectations": [
+    {"message_id": "cda_001", "track_keys": ["payment_decline_alert_policy"], "role": "new_task", "intent_effect": "new_intent_track", "must_analyze": true},
+    {"message_id": "cda_002", "track_keys": ["payment_decline_alert_policy"], "role": "add_constraint", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "cda_003", "track_keys": ["payment_decline_alert_policy"], "role": "raise_risk", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "cda_004", "track_keys": ["payment_decline_alert_policy"], "role": "add_constraint", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "cda_005", "track_keys": ["payment_decline_alert_policy"], "role": "decision", "intent_effect": "update_intent_track", "must_analyze": true}
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "cda_004",
+      "track_states": [{"track_key": "payment_decline_alert_policy", "state": "pending_new_intent"}],
+      "formal_tasks": [],
+      "decision": {"should_speak": true, "action": "ask_clarification", "external_action": "group_message", "reason_must_cover": "competing alert policy proposals"}
+    },
+    {
+      "after_message_id": "cda_005",
+      "track_states": [{"track_key": "payment_decline_alert_policy", "state": "pending_new_intent"}],
+      "formal_tasks": [],
+      "decision": {"should_speak": false, "external_action": "none"},
+      "human_action": {"type": "confirm_track", "track_key": "payment_decline_alert_policy", "actor": "值班负责人-霍"}
+    }
+  ],
+  "final_expectation": {"formal_task_keys": ["payment_decline_alert_policy"], "pending_track_keys": [], "ignored_track_keys": [], "agent_actions": []},
+  "score_weights": {"track_extraction_and_linking": 25, "lifecycle_timing": 30, "key_field_accuracy": 25, "proactive_collaboration": 20, "agent_readiness": 0}
+}

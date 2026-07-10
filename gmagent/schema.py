@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 
 MessageRoleType = Literal[
@@ -34,6 +34,9 @@ TaskEventType = Literal[
     "decision",
     "approval_required",
 ]
+
+TaskListField = Literal["constraints", "dependencies", "risks"]
+FieldMutationOperation = Literal["add", "set", "supersede", "remove"]
 
 CollaborationIntentType = Literal[
     "no_action",
@@ -67,6 +70,55 @@ GmAction = Literal[
     "escalate",
 ]
 
+ExternalAction = Literal[
+    "none",
+    "group_message",
+    "private_message",
+    "dispatch_agent",
+    "suggest_agent",
+    "escalate",
+]
+
+InternalPolicy = Literal[
+    "ignore",
+    "observe",
+    "await_confirmation",
+    "commit",
+    "clarify",
+    "sync",
+    "remind",
+    "escalate",
+    "dispatch_agent",
+    "suggest_agent",
+]
+
+DecisionStateEffect = Literal[
+    "none",
+    "new_intent_track",
+    "update_intent_track",
+    "commit_task",
+    "ignore",
+]
+
+
+def split_gm_action(action: str) -> tuple[str, str]:
+    mapping = {
+        "silence": ("none", "ignore"),
+        "hold": ("none", "observe"),
+        "update_task": ("none", "commit"),
+        "ask_clarification": ("group_message", "clarify"),
+        "private_confirm": ("private_message", "await_confirmation"),
+        "group_sync": ("group_message", "sync"),
+        "risk_reminder": ("group_message", "remind"),
+        "escalate": ("escalate", "escalate"),
+        "create_agent_task": ("dispatch_agent", "dispatch_agent"),
+        "suggest_agent_task": ("suggest_agent", "suggest_agent"),
+    }
+    return mapping.get(action, ("none", "ignore"))
+
+
+_split_action = split_gm_action
+
 
 class ChatMessage(BaseModel):
     id: str
@@ -92,6 +144,20 @@ class ChatMessageIn(BaseModel):
     }
 
 
+class FieldMutation(BaseModel):
+    fact_id: str | None = None
+    proposed_by: str | None = None
+    source_message_id: str | None = None
+    created_at: str | None = None
+    field: TaskListField
+    operation: FieldMutationOperation = "add"
+    semantic_key: str
+    value: str | None = None
+    target_fact_ids: list[str] = Field(default_factory=list)
+    reason: str = ""
+    evidence_message_ids: list[str] = Field(default_factory=list)
+
+
 class TaskEvent(BaseModel):
     event_type: TaskEventType = "update"
     task_title: str = "未命名任务"
@@ -102,6 +168,7 @@ class TaskEvent(BaseModel):
     constraints: list[str] = Field(default_factory=list)
     dependencies: list[str] = Field(default_factory=list)
     risks: list[str] = Field(default_factory=list)
+    field_mutations: list[FieldMutation] = Field(default_factory=list)
     evidence_message_ids: list[str] = Field(default_factory=list)
     confidence: float = Field(default=0, ge=0, le=1)
 
@@ -137,10 +204,22 @@ class StateDelta(BaseModel):
 
 class GmAgentDecision(BaseModel):
     action: GmAction = "silence"
+    external_action: ExternalAction = "none"
+    internal_policy: InternalPolicy = "ignore"
+    state_effect: DecisionStateEffect = "none"
     target_scope: Literal["group", "private", "agent_only"] = "agent_only"
     message_draft: str | None = None
     reason: str = ""
     confidence: float = Field(default=0, ge=0, le=1)
+
+    @model_validator(mode="after")
+    def infer_split_fields(self) -> "GmAgentDecision":
+        external, policy = _split_action(self.action)
+        if self.external_action == "none" and external != "none":
+            self.external_action = external
+        if self.internal_policy == "ignore" and policy != "ignore":
+            self.internal_policy = policy
+        return self
 
 
 class IntentResult(BaseModel):
@@ -156,6 +235,24 @@ class IntentResult(BaseModel):
 class DemoRequest(BaseModel):
     force_mock: bool = Field(default=False, alias="forceMock")
     preset_id: str | None = Field(default=None, alias="presetId")
+    preset_source: Literal["regular", "golden"] = Field(default="regular", alias="presetSource")
+
+    model_config = {
+        "populate_by_name": True,
+    }
+
+
+class ModelSelectionRequest(BaseModel):
+    model: str
+
+
+class CandidateActionRequest(BaseModel):
+    actor: str = "human"
+    reason: str | None = None
+
+
+class ScenarioContextRequest(BaseModel):
+    group_members: list[dict[str, Any]] = Field(default_factory=list, alias="groupMembers")
 
     model_config = {
         "populate_by_name": True,
@@ -208,6 +305,7 @@ INTENT_OUTPUT_SCHEMA: dict[str, Any] = {
                     "constraints",
                     "dependencies",
                     "risks",
+                    "field_mutations",
                     "evidence_message_ids",
                     "confidence",
                 ],
@@ -237,6 +335,51 @@ INTENT_OUTPUT_SCHEMA: dict[str, Any] = {
                     "constraints": {"type": "array", "items": {"type": "string"}},
                     "dependencies": {"type": "array", "items": {"type": "string"}},
                     "risks": {"type": "array", "items": {"type": "string"}},
+                    "field_mutations": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "additionalProperties": False,
+                            "required": [
+                                "fact_id",
+                                "proposed_by",
+                                "source_message_id",
+                                "created_at",
+                                "field",
+                                "operation",
+                                "semantic_key",
+                                "value",
+                                "target_fact_ids",
+                                "reason",
+                                "evidence_message_ids",
+                            ],
+                            "properties": {
+                                "fact_id": {"type": ["string", "null"]},
+                                "proposed_by": {"type": ["string", "null"]},
+                                "source_message_id": {"type": ["string", "null"]},
+                                "created_at": {"type": ["string", "null"]},
+                                "field": {
+                                    "type": "string",
+                                    "enum": ["constraints", "dependencies", "risks"],
+                                },
+                                "operation": {
+                                    "type": "string",
+                                    "enum": ["add", "set", "supersede", "remove"],
+                                },
+                                "semantic_key": {"type": "string"},
+                                "value": {"type": ["string", "null"]},
+                                "target_fact_ids": {
+                                    "type": "array",
+                                    "items": {"type": "string"},
+                                },
+                                "reason": {"type": "string"},
+                                "evidence_message_ids": {
+                                    "type": "array",
+                                    "items": {"type": "string"},
+                                },
+                            },
+                        },
+                    },
                     "evidence_message_ids": {"type": "array", "items": {"type": "string"}},
                     "confidence": {"type": "number", "minimum": 0, "maximum": 1},
                 },
@@ -313,7 +456,16 @@ INTENT_OUTPUT_SCHEMA: dict[str, Any] = {
         "gm_agent_decision": {
             "type": "object",
             "additionalProperties": False,
-            "required": ["action", "target_scope", "message_draft", "reason", "confidence"],
+            "required": [
+                "action",
+                "external_action",
+                "internal_policy",
+                "state_effect",
+                "target_scope",
+                "message_draft",
+                "reason",
+                "confidence",
+            ],
             "properties": {
                 "action": {
                     "type": "string",
@@ -328,6 +480,42 @@ INTENT_OUTPUT_SCHEMA: dict[str, Any] = {
                         "suggest_agent_task",
                         "risk_reminder",
                         "escalate",
+                    ],
+                },
+                "external_action": {
+                    "type": "string",
+                    "enum": [
+                        "none",
+                        "group_message",
+                        "private_message",
+                        "dispatch_agent",
+                        "suggest_agent",
+                        "escalate",
+                    ],
+                },
+                "internal_policy": {
+                    "type": "string",
+                    "enum": [
+                        "ignore",
+                        "observe",
+                        "await_confirmation",
+                        "commit",
+                        "clarify",
+                        "sync",
+                        "remind",
+                        "escalate",
+                        "dispatch_agent",
+                        "suggest_agent",
+                    ],
+                },
+                "state_effect": {
+                    "type": "string",
+                    "enum": [
+                        "none",
+                        "new_intent_track",
+                        "update_intent_track",
+                        "commit_task",
+                        "ignore",
                     ],
                 },
                 "target_scope": {"type": "string", "enum": ["group", "private", "agent_only"]},
@@ -364,6 +552,9 @@ def empty_intent_result(reason: str = "no task signal") -> IntentResult:
         should_gm_agent_speak=False,
         gm_agent_decision=GmAgentDecision(
             action="silence",
+            external_action="none",
+            internal_policy="ignore",
+            state_effect="none",
             target_scope="agent_only",
             message_draft=None,
             reason=reason,

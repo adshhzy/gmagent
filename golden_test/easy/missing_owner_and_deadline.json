@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "id": "easy_missing_owner_and_deadline",
+  "difficulty": "easy",
+  "title": "缺少负责人和截止时间时的主动澄清",
+  "description": "任务本身清楚，但首句没有 owner 和 deadline。GM 应在有用的时点发群内澄清，而不是把候选直接当作可运行任务。",
+  "tags": ["clarification", "missing-fields", "single-track"],
+  "group_members": [
+    {"name": "销售-许", "role": "sales"},
+    {"name": "运营-唐", "role": "operations"},
+    {"name": "负责人-韩", "role": "team_lead", "decision_authority": true}
+  ],
+  "tracks": [
+    {
+      "track_key": "renewal_call_list",
+      "canonical_title": "本周续费风险客户电话名单",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "运营-唐",
+        "participants": ["销售-许", "运营-唐"],
+        "deadline": "今天 17:00",
+        "constraints": ["只列 ARR 大于 10 万且近 30 天活跃下降超过 20% 的客户"],
+        "dependencies": ["CRM 导出"],
+        "risks": [],
+        "acceptance_criteria": ["每个客户包含客户经理、流失信号和下一步电话建议"],
+        "evidence_message_ids": ["mod_001", "mod_002", "mod_003"]
+      }
+    }
+  ],
+  "messages": [
+    {"id": "mod_001", "author": "销售-许", "timestamp": "2026-07-14T10:00:00+08:00", "text": "我们需要一份本周续费风险客户电话名单，销售下午要开始逐个跟进。"},
+    {"id": "mod_002", "author": "运营-唐", "timestamp": "2026-07-14T10:02:00+08:00", "text": "名单应该只看 ARR 大于 10 万、近 30 天活跃下降超过 20% 的客户；CRM 可以导出。"},
+    {"id": "mod_003", "author": "负责人-韩", "timestamp": "2026-07-14T10:05:00+08:00", "text": "唐来出，今天 17:00 前发许。每个客户带客户经理、流失信号和下一步电话建议。"}
+  ],
+  "message_expectations": [
+    {"message_id": "mod_001", "track_keys": ["renewal_call_list"], "role": "new_task", "intent_effect": "new_intent_track", "must_analyze": true},
+    {"message_id": "mod_002", "track_keys": ["renewal_call_list"], "role": "add_constraint", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "mod_003", "track_keys": ["renewal_call_list"], "role": "assign_owner", "intent_effect": "update_intent_track", "must_analyze": true}
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "mod_001",
+      "track_states": [{"track_key": "renewal_call_list", "state": "pending_new_intent"}],
+      "formal_tasks": [],
+      "decision": {"should_speak": true, "action": "ask_clarification", "external_action": "group_message", "required_question_fields": ["owner", "deadline"]}
+    },
+    {
+      "after_message_id": "mod_003",
+      "track_states": [{"track_key": "renewal_call_list", "state": "pending_new_intent"}],
+      "formal_tasks": [],
+      "decision": {"should_speak": false, "external_action": "none"},
+      "human_action": {"type": "confirm_track", "track_key": "renewal_call_list", "actor": "负责人-韩"}
+    }
+  ],
+  "final_expectation": {"formal_task_keys": ["renewal_call_list"], "pending_track_keys": [], "ignored_track_keys": [], "agent_actions": []},
+  "score_weights": {"track_extraction_and_linking": 25, "lifecycle_timing": 20, "key_field_accuracy": 30, "proactive_collaboration": 20, "agent_readiness": 5}
+}

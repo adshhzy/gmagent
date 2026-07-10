@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "id": "medium_interleaved_release_and_pricing",
+  "difficulty": "medium",
+  "title": "发布验收与竞品调研交错推进",
+  "description": "两条任务在同一群里交错出现。GM 必须把价格调研的字段补充回同一条轨迹，不能被发布讨论带偏或新建重复候选。",
+  "tags": ["two-tracks", "interleaving", "agent-suggestion", "linking"],
+  "group_members": [
+    {"name": "PM-安", "role": "product_manager"},
+    {"name": "Dev-柏", "role": "engineer"},
+    {"name": "QA-楚", "role": "qa"},
+    {"name": "策略-丁", "role": "strategy", "decision_authority": true}
+  ],
+  "tracks": [
+    {
+      "track_key": "release_smoke_report",
+      "canonical_title": "会员灰度发布 smoke 验收报告",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "QA-楚",
+        "participants": ["QA-楚", "Dev-柏", "PM-安"],
+        "deadline": "今天 18:00",
+        "constraints": ["覆盖支付、权益发放和回滚 dry-run"],
+        "dependencies": ["Dev-柏提供灰度环境"],
+        "risks": ["权益补偿队列积压"],
+        "acceptance_criteria": ["支付成功率不低于 99.5%", "无 P0/P1"],
+        "evidence_message_ids": ["irp_001", "irp_003", "irp_004"]
+      }
+    },
+    {
+      "track_key": "pricing_positioning_brief",
+      "canonical_title": "协作产品竞品定价定位简报",
+      "expected_final_state": "pending_new_intent",
+      "final_task": {
+        "owner": "ResearchAgent",
+        "participants": ["PM-安", "策略-丁"],
+        "deadline": "明天 10:00",
+        "constraints": ["只用公开定价页", "含 AI add-on 与最小 seat 数"],
+        "dependencies": [],
+        "risks": [],
+        "acceptance_criteria": ["一页对比表", "两条定位建议"],
+        "evidence_message_ids": ["irp_002", "irp_005"]
+      }
+    }
+  ],
+  "messages": [
+    {"id": "irp_001", "author": "PM-安", "timestamp": "2026-07-16T09:00:00+08:00", "text": "今天会员灰度要出 smoke 验收报告，楚负责；支付、权益发放和回滚 dry-run 都要覆盖。"},
+    {"id": "irp_002", "author": "策略-丁", "timestamp": "2026-07-16T09:02:00+08:00", "text": "顺带准备明天的协作产品竞品定价定位，先看公开定价页，AI add-on 和最小 seat 数别漏。"},
+    {"id": "irp_003", "author": "Dev-柏", "timestamp": "2026-07-16T09:04:00+08:00", "text": "灰度环境我 11 点前给楚，权益补偿队列是唯一需要盯的风险。"},
+    {"id": "irp_004", "author": "PM-安", "timestamp": "2026-07-16T09:06:00+08:00", "text": "验收报告今天 18:00 前给我，支付成功率至少 99.5%，不能有 P0/P1。"},
+    {"id": "irp_005", "author": "策略-丁", "timestamp": "2026-07-16T09:08:00+08:00", "text": "竞品简报明天 10 点前要一页对比表和两条定位建议，口径齐了。"}
+  ],
+  "message_expectations": [
+    {"message_id": "irp_001", "track_keys": ["release_smoke_report"], "role": "new_task", "intent_effect": "new_intent_track", "must_analyze": true},
+    {"message_id": "irp_002", "track_keys": ["pricing_positioning_brief"], "role": "new_task", "intent_effect": "new_intent_track", "must_analyze": true},
+    {"message_id": "irp_003", "track_keys": ["release_smoke_report"], "role": "raise_risk", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "irp_004", "track_keys": ["release_smoke_report"], "role": "set_deadline", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "irp_005", "track_keys": ["pricing_positioning_brief"], "role": "decision", "intent_effect": "update_intent_track", "must_analyze": true}
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "irp_004",
+      "track_states": [
+        {"track_key": "release_smoke_report", "state": "pending_new_intent"},
+        {"track_key": "pricing_positioning_brief", "state": "pending_new_intent"}
+      ],
+      "formal_tasks": [],
+      "decision": {"should_speak": false, "external_action": "none"},
+      "human_action": {"type": "confirm_track", "track_key": "release_smoke_report", "actor": "PM-安"}
+    },
+    {
+      "after_message_id": "irp_005",
+      "track_states": [
+        {"track_key": "release_smoke_report", "state": "merged_into_task"},
+        {"track_key": "pricing_positioning_brief", "state": "pending_new_intent"}
+      ],
+      "formal_tasks": ["release_smoke_report"],
+      "decision": {"should_speak": true, "action": "suggest_agent_task", "external_action": "suggest_agent"},
+      "agent_action": {"type": "suggest", "target_agent": "ResearchAgent", "track_key": "pricing_positioning_brief", "human_confirmation_required": true}
+    }
+  ],
+  "final_expectation": {
+    "formal_task_keys": ["release_smoke_report"],
+    "pending_track_keys": ["pricing_positioning_brief"],
+    "ignored_track_keys": [],
+    "agent_actions": [{"type": "suggest", "target_agent": "ResearchAgent", "track_key": "pricing_positioning_brief", "human_confirmation_required": true}]
+  },
+  "score_weights": {"track_extraction_and_linking": 35, "lifecycle_timing": 20, "key_field_accuracy": 25, "proactive_collaboration": 10, "agent_readiness": 10}
+}
