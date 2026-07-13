@@ -5,10 +5,13 @@ import re
 from pathlib import Path
 from typing import Any
 
+from .evaluation import build_evaluation_contract
+
 
 ROOT = Path(__file__).resolve().parent.parent
 PRESET_DIR = ROOT / "presets"
 GOLDEN_TEST_DIR = ROOT / "golden_test"
+EVALUATION_CONTRACTS_PATH = GOLDEN_TEST_DIR / "evaluation_contracts.json"
 PRESET_ID_PATTERN = re.compile(r"^[a-zA-Z0-9_-]+$")
 SCENARIO_SOURCES = {"regular", "golden"}
 
@@ -83,6 +86,7 @@ def _scenario_summary(path: Path, source: str) -> dict[str, Any]:
 
 def _golden_evaluation_payload(case: dict[str, Any]) -> dict[str, Any]:
     tracks = case.get("tracks") or []
+    contract_overrides = load_evaluation_contract(str(case.get("id") or ""))
     return {
         "case_id": case.get("id"),
         "difficulty": case.get("difficulty"),
@@ -99,4 +103,20 @@ def _golden_evaluation_payload(case: dict[str, Any]) -> dict[str, Any]:
         "checkpoints": case.get("checkpoints") or [],
         "final_expectation": case.get("final_expectation") or {},
         "score_weights": case.get("score_weights") or {},
+        "evaluation_contract": build_evaluation_contract(case, contract_overrides),
+    }
+
+
+def load_evaluation_contract(case_id: str) -> dict[str, Any]:
+    if not EVALUATION_CONTRACTS_PATH.exists():
+        return {}
+    contracts = _read_preset(EVALUATION_CONTRACTS_PATH)
+    case_contract = (contracts.get("cases") or {}).get(case_id) or {}
+    return {
+        "weights": contracts.get("weights") or {},
+        "hard_invariants": [
+            *(contracts.get("hard_invariants") or []),
+            *(case_contract.get("hard_invariants") or []),
+        ],
+        "opportunity_windows": case_contract.get("opportunity_windows") or [],
     }

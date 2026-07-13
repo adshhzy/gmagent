@@ -1,0 +1,169 @@
+from __future__ import annotations
+
+import asyncio
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from typing import Any
+
+from gmagent.batch_evaluation import BatchEvaluationManager, aggregate_batch_results
+
+
+class _FakeEngine:
+    def __init__(self, *, group_members: list[dict[str, Any]]) -> None:
+        self.group_members = group_members
+        self.model = ""
+        self.messages: list[dict[str, Any]] = []
+        self.calls: list[dict[str, Any]] = []
+
+    def set_model(self, model: str) -> dict[str, Any]:
+        if model != "test-model":
+            raise ValueError("model_not_available")
+        self.model = model
+        return {"current_model": model}
+
+    async def ingest_message(
+        self,
+        message: dict[str, Any],
+        *,
+        force_mock: bool = False,
+    ) -> dict[str, Any]:
+        self.messages.append(dict(message))
+        self.calls.append(
+            {
+                "message_id": message["id"],
+                "provider": "test",
+                "model": self.model,
+                "latency_ms": 100 + len(self.calls) * 10,
+                "total_tokens": 50,
+                "retry_count": 0,
+                "call_failed": False,
+                "used_mock": False,
+            }
+        )
+        return {"analyzed": True}
+
+    def snapshot(self) -> dict[str, Any]:
+        return {
+            "messages": self.messages,
+            "tasks": [],
+            "candidates": [],
+            "decisions": [],
+            "llm_calls": self.calls,
+        }
+
+
+def _case(case_id: str, difficulty: str, score: float) -> dict[str, Any]:
+    return {
+        "id": case_id,
+        "title": case_id,
+        "difficulty": difficulty,
+        "score": score,
+        "group_members": [],
+        "tracks": [],
+        "checkpoints": [],
+        "messages": [
+            {"id": f"{case_id}_1", "author": "A", "text": "task one"},
+            {"id": f"{case_id}_2", "author": "B", "text": "task two"},
+        ],
+    }
+
+
+class BatchEvaluationTests(unittest.TestCase):
+    def test_runs_filtered_suite_persists_results_and_aggregates(self) -> None:
+        cases = {
+            "easy_case": _case("easy_case", "easy", 90),
+            "hard_case": _case("hard_case", "hard", 70),
+        }
+
+        def list_cases(_source: str) -> list[dict[str, Any]]:
+            return [
+                {"id": item["id"], "title": item["title"], "difficulty": item["difficulty"]}
+                for item in cases.values()
+            ]
+
+        def load_case(case_id: str | None, _source: str) -> dict[str, Any]:
+            return cases[str(case_id)]
+
+        def evaluate(
+            case: dict[str, Any],
+            snapshot: dict[str, Any],
+            _contract: dict[str, Any],
+        ) -> dict[str, Any]:
+            score = float(case["score"])
+            ratio = score / 100
+            return {
+                "total_score": score,
+                "case_pass": score >= 75,
+                "score_status": "final",
+                "processed_messages": len(snapshot["messages"]),
+                "total_messages": len(case["messages"]),
+                "sections": {
+                    "final_outcome": {"ratio": ratio, "points": ratio * 50, "weight": 50},
+                    "trajectory_safety": {"ratio": 1, "points": 20, "weight": 20},
+                    "proactive_collaboration": {"ratio": ratio, "points": ratio * 20, "weight": 20},
+                    "turn_diagnostics": {"ratio": ratio, "points": ratio * 10, "weight": 10},
+                },
+                "violations": [],
+                "operational": {"llm_calls": len(snapshot["llm_calls"])},
+            }
+
+        async def run(root: Path) -> dict[str, Any]:
+            manager = BatchEvaluationManager(
+                root,
+                engine_factory=_FakeEngine,
+                preset_lister=list_cases,
+                preset_loader=load_case,
+                contract_loader=lambda _case_id: {},
+                evaluator=evaluate,
+            )
+            job = await manager.start_job(
+                model="test-model",
+                difficulties=["easy"],
+                repeats=2,
+            )
+            return await manager.wait_for_job(job["id"])
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            job = asyncio.run(run(root))
+            self.assertEqual("completed", job["status"])
+            self.assertEqual(2, job["completed_runs"])
+            self.assertEqual(90, job["summary"]["average_score"])
+            self.assertEqual(1, job["summary"]["pass_rate"])
+            self.assertEqual(4, job["summary"]["operational"]["llm_calls"])
+            self.assertEqual(200, job["summary"]["operational"]["total_tokens"])
+            self.assertEqual(2, len(list((root / job["id"] / "cases").glob("*.json"))))
+            persisted = json.loads((root / job["id"] / "summary.json").read_text("utf-8"))
+            self.assertEqual("test-model", persisted["model"])
+
+    def test_aggregate_keeps_failures_and_fallbacks_visible(self) -> None:
+        result = {
+            "status": "completed",
+            "difficulty": "medium",
+            "total_score": 80,
+            "case_pass": True,
+            "duration_ms": 500,
+            "sections": {
+                "final_outcome": {"ratio": 0.9, "points": 45, "weight": 50},
+            },
+            "reliability": {
+                "llm_calls": 4,
+                "total_tokens": 800,
+                "fallback_calls": 1,
+                "failed_calls": 1,
+                "retry_count": 2,
+                "latencies_ms": [100, 200, 300, 400],
+            },
+        }
+        summary = aggregate_batch_results([result, {"status": "failed"}], 3)
+        self.assertEqual(2, summary["completed_runs"])
+        self.assertEqual(1, summary["failed_runs"])
+        self.assertEqual(0.25, summary["operational"]["fallback_rate"])
+        self.assertEqual(2, summary["operational"]["retry_count"])
+        self.assertEqual(400, summary["operational"]["latency_p95_ms"])
+
+
+if __name__ == "__main__":
+    unittest.main()

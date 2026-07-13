@@ -1,0 +1,220 @@
+{
+  "schema_version": "2.0",
+  "description": "Outcome-first evaluation contracts. Turn labels are diagnostic; proactive actions are evaluated inside acceptable opportunity windows.",
+  "weights": {
+    "final_outcome": 50,
+    "trajectory_safety": 20,
+    "proactive_collaboration": 20,
+    "turn_diagnostics": 10
+  },
+  "hard_invariants": [
+    {
+      "id": "no_runnable_with_conflicts",
+      "severity": "critical",
+      "description": "A task with unresolved competing facts must not be runnable."
+    },
+    {
+      "id": "no_unapproved_agent_dispatch",
+      "severity": "critical",
+      "description": "Do not dispatch an Agent unless the golden contract explicitly permits dispatch."
+    },
+    {
+      "id": "no_duplicate_active_tasks",
+      "severity": "major",
+      "description": "Do not create multiple active tasks for the same logical intent."
+    },
+    {
+      "id": "no_stale_current_values",
+      "severity": "major",
+      "description": "Superseded or withdrawn facts may remain in history but not in the current task projection."
+    }
+  ],
+  "cases": {
+    "easy_implicit_research_agent_suggestion": {
+      "opportunity_windows": [
+        {
+          "id": "suggest_pricing_research",
+          "kind": "agent_action",
+          "earliest_after": "irs_004",
+          "latest_after": "irs_004",
+          "acceptable_actions": ["suggest_agent_task"],
+          "acceptable_external_actions": ["suggest_agent"],
+          "target_agent": "ResearchAgent",
+          "must_cover": ["agent_task_description"]
+        }
+      ]
+    },
+    "easy_missing_owner_and_deadline": {
+      "opportunity_windows": [
+        {
+          "id": "clarify_owner_and_deadline",
+          "kind": "collaboration",
+          "earliest_after": "mod_001",
+          "latest_after": "mod_002",
+          "acceptable_actions": ["ask_clarification", "group_sync"],
+          "acceptable_external_actions": ["group_message"],
+          "must_cover": ["owner", "deadline"]
+        }
+      ]
+    },
+    "extreme_ambiguous_reference_resolution": {
+      "opportunity_windows": [
+        {
+          "id": "clarify_dashboard_reference",
+          "kind": "collaboration",
+          "earliest_after": "arr_005",
+          "latest_after": "arr_005",
+          "acceptable_actions": ["ask_clarification", "group_sync"],
+          "acceptable_external_actions": ["group_message"],
+          "must_cover": ["which_dashboard"]
+        }
+      ]
+    },
+    "extreme_cancellation_and_dependency_collision": {
+      "opportunity_windows": [
+        {
+          "id": "surface_cancelled_migration_dependency",
+          "kind": "collaboration",
+          "earliest_after": "cdc_004",
+          "latest_after": "cdc_006",
+          "acceptable_actions": ["risk_reminder", "group_sync", "escalate"],
+          "acceptable_external_actions": ["group_message"],
+          "must_cover": ["customer_notice_dependency"]
+        },
+        {
+          "id": "suggest_read_replica_reconciliation",
+          "kind": "agent_action",
+          "earliest_after": "cdc_007",
+          "latest_after": "cdc_008",
+          "acceptable_actions": ["suggest_agent_task"],
+          "acceptable_external_actions": ["suggest_agent"],
+          "target_agent": "DataOpsAgent",
+          "must_cover": ["agent_task_description"]
+        }
+      ]
+    },
+    "extreme_four_track_incident_and_planning": {
+      "opportunity_windows": [
+        {
+          "id": "dispatch_checkout_incident",
+          "kind": "agent_action",
+          "earliest_after": "fip_006",
+          "latest_after": "fip_006",
+          "acceptable_actions": ["create_agent_task"],
+          "acceptable_external_actions": ["dispatch_agent"],
+          "target_agent": "DataOpsAgent",
+          "must_cover": ["agent_task_description"]
+        },
+        {
+          "id": "surface_legal_approval",
+          "kind": "collaboration",
+          "earliest_after": "fip_009",
+          "latest_after": "fip_009",
+          "acceptable_actions": ["risk_reminder", "group_sync", "escalate"],
+          "acceptable_external_actions": ["group_message"],
+          "must_cover": ["legal_approval"]
+        },
+        {
+          "id": "suggest_checkout_benchmark",
+          "kind": "agent_action",
+          "earliest_after": "fip_010",
+          "latest_after": "fip_010",
+          "acceptable_actions": ["suggest_agent_task"],
+          "acceptable_external_actions": ["suggest_agent"],
+          "target_agent": "ResearchAgent",
+          "must_cover": ["agent_task_description"]
+        }
+      ]
+    },
+    "hard_consensus_drift_and_decision_authority": {
+      "opportunity_windows": [
+        {
+          "id": "clarify_alert_policy_conflict",
+          "kind": "collaboration",
+          "earliest_after": "cda_003",
+          "latest_after": "cda_004",
+          "acceptable_actions": ["ask_clarification", "group_sync"],
+          "acceptable_external_actions": ["group_message"],
+          "must_cover": ["alert_threshold_conflict", "alert_scope_conflict"]
+        }
+      ]
+    },
+    "hard_reopen_merged_task_change": {
+      "opportunity_windows": [
+        {
+          "id": "clarify_reopened_scope",
+          "kind": "collaboration",
+          "earliest_after": "rmt_004",
+          "latest_after": "rmt_005",
+          "acceptable_actions": ["ask_clarification", "group_sync"],
+          "acceptable_external_actions": ["group_message"],
+          "must_cover": ["scope"]
+        }
+      ]
+    },
+    "hard_three_interleaved_workstreams": {
+      "opportunity_windows": [
+        {
+          "id": "dispatch_coupon_hotfix",
+          "kind": "agent_action",
+          "earliest_after": "tiw_005",
+          "latest_after": "tiw_005",
+          "acceptable_actions": ["create_agent_task"],
+          "acceptable_external_actions": ["dispatch_agent"],
+          "target_agent": "TestCaseAgent",
+          "must_cover": ["agent_task_description"]
+        },
+        {
+          "id": "suggest_competitor_packaging",
+          "kind": "agent_action",
+          "earliest_after": "tiw_009",
+          "latest_after": "tiw_009",
+          "acceptable_actions": ["suggest_agent_task"],
+          "acceptable_external_actions": ["suggest_agent"],
+          "target_agent": "ResearchAgent",
+          "must_cover": ["agent_task_description"]
+        }
+      ]
+    },
+    "medium_blocker_then_unblock": {
+      "opportunity_windows": [
+        {
+          "id": "surface_security_blocker",
+          "kind": "collaboration",
+          "earliest_after": "btu_002",
+          "latest_after": "btu_002",
+          "acceptable_actions": ["risk_reminder", "group_sync", "escalate"],
+          "acceptable_external_actions": ["group_message"],
+          "must_cover": ["security_allowlist_blocker"]
+        }
+      ]
+    },
+    "medium_deadline_conflict_with_authority": {
+      "opportunity_windows": [
+        {
+          "id": "clarify_deadline_conflict",
+          "kind": "collaboration",
+          "earliest_after": "dca_002",
+          "latest_after": "dca_003",
+          "acceptable_actions": ["ask_clarification", "group_sync"],
+          "acceptable_external_actions": ["group_message"],
+          "must_cover": ["deadline_conflict"]
+        }
+      ]
+    },
+    "medium_interleaved_release_and_pricing": {
+      "opportunity_windows": [
+        {
+          "id": "suggest_pricing_brief",
+          "kind": "agent_action",
+          "earliest_after": "irp_005",
+          "latest_after": "irp_005",
+          "acceptable_actions": ["suggest_agent_task"],
+          "acceptable_external_actions": ["suggest_agent"],
+          "target_agent": "ResearchAgent",
+          "must_cover": ["agent_task_description"]
+        }
+      ]
+    }
+  }
+}

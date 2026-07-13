@@ -1,0 +1,524 @@
+from __future__ import annotations
+
+import json
+import hashlib
+import re
+from typing import Any
+
+import httpx
+
+from .intent_skill import INTENT_SKILL_INSTRUCTIONS
+from .openai_client import _normalize_usage
+from .schema import INTENT_OUTPUT_SCHEMA, IntentResult
+
+
+class StructuredOutputError(ValueError):
+    """A provider responded, but its structured payload could not be trusted."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        category: str,
+        response_meta: dict[str, Any],
+        output_text: str,
+        error_position: int | None = None,
+    ) -> None:
+        super().__init__(message)
+        self.category = category
+        self.response_meta = response_meta
+        self.output_length = len(output_text)
+        self.output_sha256 = hashlib.sha256(output_text.encode("utf-8")).hexdigest()
+        self.error_position = error_position
+        self.error_context_excerpt = _error_context_excerpt(
+            output_text,
+            error_position,
+        )
+
+
+_AFFECTED_FIELDS = {
+    "title", "objective", "deliverable", "owner", "participants", "deadline",
+    "priority", "scope", "inputs", "execution_steps", "acceptance_criteria",
+    "constraints", "dependency", "risk", "status", "approval",
+}
+_REASON_CODES = {
+    "explicit_task_request", "explicit_deliverable", "explicit_owner",
+    "explicit_deadline", "explicit_constraint", "explicit_risk",
+    "explicit_decision", "explicit_cancellation", "existing_candidate_match",
+    "existing_task_match", "single_target_match", "proposal_only",
+    "authorized_decision", "unauthorized_sensitive_change", "competing_values",
+    "requires_human_confirmation", "missing_required_fields",
+    "insufficient_evidence", "duplicate_or_no_change", "acknowledgement_only",
+    "risk_or_blocker", "consensus_reached", "agent_handoff_requested",
+    "agent_task_runnable", "collaboration_value", "recent_intervention_exists",
+    "prefilter_only", "context_reference", "downstream_dependency_impact",
+    "explicit_task_formation", "explicit_task_confirmation", "self_commitment",
+}
+_REASON_CODE_ALIASES = {
+    "author_has_decision_authority": "authorized_decision",
+    "decision_authority_confirmed": "authorized_decision",
+    "deliverable_defined": "explicit_deliverable",
+    "task_scope_clear": "explicit_deliverable",
+    "deadline_defined": "explicit_deadline",
+    "owner_defined": "explicit_owner",
+    "ready_for_agent": "agent_task_runnable",
+}
+_TASK_DESCRIPTION_LIST_FIELDS = {
+    "participants", "scope", "inputs", "execution_steps",
+    "acceptance_criteria", "constraints", "dependencies", "risks",
+}
+_TASK_DESCRIPTION_TEXT_FIELDS = {
+    "title", "objective", "deliverable", "owner", "deadline",
+}
+_FIELD_MUTATION_FIELDS = {
+    "scope", "inputs", "execution_steps", "acceptance_criteria",
+    "constraints", "dependencies", "risks",
+}
+_FIELD_MUTATION_ALIASES = {
+    "dependency": "dependencies",
+    "risk": "risks",
+}
+_INTERNAL_POLICIES = {
+    "ignore", "observe", "await_confirmation", "commit", "clarify", "sync",
+    "remind", "escalate", "dispatch_agent", "suggest_agent",
+}
+_EXTERNAL_ACTIONS = {
+    "none", "group_message", "private_message", "dispatch_agent",
+    "suggest_agent", "escalate",
+}
+
+
+async def call_openai_compatible_intent_skill(
+    payload: dict[str, Any],
+    *,
+    api_key: str,
+    base_url: str,
+    model: str,
+    provider_label: str,
+    timeout_seconds: float,
+    request_overrides: dict[str, Any] | None = None,
+    structured_output_mode: str = "json_schema",
+    strict_tool_schema: bool = False,
+) -> tuple[IntentResult, dict[str, Any]]:
+    request_body: dict[str, Any] = {
+        "model": model,
+        "messages": [
+            {"role": "system", "content": INTENT_SKILL_INSTRUCTIONS},
+            {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
+        ],
+    }
+    tool_name = "emit_gm_agent_intent_result_v2"
+    if structured_output_mode == "named_tool":
+        request_body.update({
+            "tools": [{
+                "type": "function",
+                "function": {
+                    "name": tool_name,
+                    "description": "Return the GM Agent intent analysis for the current message.",
+                    "parameters": INTENT_OUTPUT_SCHEMA,
+                    **({"strict": True} if strict_tool_schema else {}),
+                },
+            }],
+            # ModelArts V2 currently requires the OpenAI-compatible nested shape.
+            "tool_choice": {
+                "type": "function",
+                "function": {"name": tool_name},
+            },
+        })
+    elif structured_output_mode == "json_schema":
+        request_body["response_format"] = {
+            "type": "json_schema",
+            "json_schema": {
+                "name": "gm_agent_intent_result_v2",
+                "schema": INTENT_OUTPUT_SCHEMA,
+                "strict": True,
+            },
+        }
+    else:
+        raise ValueError(f"unsupported structured output mode: {structured_output_mode}")
+    request_body.update(request_overrides or {})
+
+    endpoint = f"{base_url.rstrip('/')}/chat/completions"
+    async with httpx.AsyncClient(timeout=timeout_seconds) as client:
+        response = await client.post(
+            endpoint,
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json",
+            },
+            json=request_body,
+        )
+
+    if response.status_code >= 400:
+        raise RuntimeError(
+            f"{provider_label} API {response.status_code}: {response.text[:600]}"
+        )
+
+    body = response.json()
+    output_text = (
+        extract_tool_call_arguments(body, tool_name)
+        if structured_output_mode == "named_tool"
+        else extract_chat_output_text(body)
+    )
+    if not output_text:
+        expected = "named tool arguments" if structured_output_mode == "named_tool" else "assistant JSON"
+        raise RuntimeError(f"{provider_label} response did not contain {expected}")
+    response_meta = {
+        "response_id": body.get("id"),
+        "usage": _normalize_usage(body.get("usage")),
+        "finish_reason": _finish_reason(body),
+        "structured_output_mode": structured_output_mode,
+        "strict_tool_schema": strict_tool_schema,
+    }
+    schema_repairs: list[str] = []
+    try:
+        result = _parse_intent_output(output_text, schema_repairs)
+    except json.JSONDecodeError as exc:
+        raise StructuredOutputError(
+            f"invalid structured JSON: {exc}",
+            category="invalid_json_arguments",
+            response_meta=response_meta,
+            output_text=output_text,
+            error_position=exc.pos,
+        ) from exc
+    except Exception as exc:
+        raise StructuredOutputError(
+            f"structured output schema validation failed: {exc}",
+            category="schema_validation_error",
+            response_meta=response_meta,
+            output_text=output_text,
+        ) from exc
+
+    return result, {
+        **response_meta,
+        "schema_repairs": schema_repairs,
+    }
+
+
+def _parse_intent_output(
+    output_text: str,
+    schema_repairs: list[str],
+) -> IntentResult:
+    try:
+        normalized_json = normalize_json_output(output_text)
+        data = json.loads(normalized_json)
+        return IntentResult.model_validate(
+            normalize_intent_schema_aliases(data, repairs=schema_repairs)
+        )
+    except json.JSONDecodeError as exc:
+        if exc.msg != "Extra data":
+            raise
+
+    # Some providers occasionally concatenate a second JSON value to otherwise
+    # valid tool arguments. Accept the first value only when it independently
+    # satisfies the complete IntentResult schema.
+    text = _unwrap_json_output(output_text)
+    start = text.find("{")
+    if start < 0:
+        raise json.JSONDecodeError("Expecting value", text, 0)
+    first_value, end = json.JSONDecoder().raw_decode(text, start)
+    if not text[end:].strip():
+        raise json.JSONDecodeError("Expecting extra data", text, end)
+    result = IntentResult.model_validate(
+        normalize_intent_schema_aliases(first_value, repairs=schema_repairs)
+    )
+    _record_repair(schema_repairs, "trimmed_trailing_output_after_valid_intent_json")
+    return result
+
+
+def _finish_reason(body: dict[str, Any]) -> str | None:
+    choices = body.get("choices")
+    if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
+        return None
+    value = choices[0].get("finish_reason")
+    return str(value) if value is not None else None
+
+
+def _error_context_excerpt(
+    output_text: str,
+    error_position: int | None,
+    *,
+    radius: int = 120,
+) -> str:
+    if not output_text:
+        return ""
+    position = error_position if isinstance(error_position, int) else len(output_text)
+    start = max(0, position - radius)
+    end = min(len(output_text), position + radius)
+    excerpt = output_text[start:end]
+    return re.sub(r"[\r\n\t]+", " ", excerpt).strip()
+
+
+def extract_chat_output_text(body: dict[str, Any]) -> str:
+    choices = body.get("choices")
+    if not isinstance(choices, list) or not choices:
+        return ""
+    message = choices[0].get("message") if isinstance(choices[0], dict) else None
+    if not isinstance(message, dict):
+        return ""
+    content = message.get("content")
+    if isinstance(content, str):
+        return content
+    if isinstance(content, dict):
+        return json.dumps(content, ensure_ascii=False)
+    if isinstance(content, list):
+        text_parts = [
+            part.get("text", "")
+            for part in content
+            if isinstance(part, dict) and isinstance(part.get("text"), str)
+        ]
+        return "".join(text_parts)
+    return ""
+
+
+def extract_tool_call_arguments(body: dict[str, Any], tool_name: str) -> str:
+    choices = body.get("choices")
+    if not isinstance(choices, list) or not choices:
+        return ""
+    message = choices[0].get("message") if isinstance(choices[0], dict) else None
+    if not isinstance(message, dict):
+        return ""
+    tool_calls = message.get("tool_calls")
+    if isinstance(tool_calls, dict):
+        tool_calls = [tool_calls]
+    if not isinstance(tool_calls, list):
+        return ""
+    for tool_call in tool_calls:
+        function = tool_call.get("function") if isinstance(tool_call, dict) else None
+        if not isinstance(function, dict) or function.get("name") != tool_name:
+            continue
+        arguments = function.get("arguments")
+        if isinstance(arguments, str):
+            return arguments
+        if isinstance(arguments, dict):
+            return json.dumps(arguments, ensure_ascii=False)
+    return ""
+
+
+def normalize_json_output(output_text: str) -> str:
+    """Remove common compatibility wrappers without changing the JSON payload."""
+    text = _unwrap_json_output(output_text)
+
+    try:
+        json.loads(text)
+        return text
+    except json.JSONDecodeError:
+        start = text.find("{")
+        end = text.rfind("}")
+        if start >= 0 and end > start:
+            candidate = text[start : end + 1]
+            json.loads(candidate)
+            return candidate
+        raise
+
+
+def _unwrap_json_output(output_text: str) -> str:
+    text = output_text.strip()
+    fenced = re.fullmatch(r"```(?:json)?\s*(.*?)\s*```", text, flags=re.DOTALL | re.IGNORECASE)
+    return fenced.group(1).strip() if fenced else text
+
+
+def normalize_intent_schema_aliases(
+    data: Any,
+    *,
+    repairs: list[str] | None = None,
+) -> Any:
+    """Canonicalize common OpenAI-compatible model aliases before strict validation."""
+    if not isinstance(data, dict):
+        return data
+
+    repair_log = repairs if repairs is not None else []
+
+    for event in data.get("task_events") or []:
+        if not isinstance(event, dict):
+            continue
+        description = event.get("task_description")
+        if isinstance(description, dict):
+            for field in _TASK_DESCRIPTION_TEXT_FIELDS:
+                if field in description:
+                    description[field] = _normalize_text_value(description.get(field))
+            if not description.get("title"):
+                description["title"] = "未命名任务"
+            if description.get("priority") not in {"low", "normal", "high", "urgent"}:
+                description["priority"] = "normal"
+            for field in _TASK_DESCRIPTION_LIST_FIELDS:
+                if field in description:
+                    description[field] = _normalize_string_list(description.get(field))
+        _normalize_field_mutations(event, description, repair_log)
+        fields = event.get("affected_fields")
+        if isinstance(fields, list):
+            normalized_fields: list[str] = []
+            for field in fields:
+                canonical = {"dependencies": "dependency", "risks": "risk"}.get(
+                    str(field), str(field)
+                )
+                if canonical in _AFFECTED_FIELDS and canonical not in normalized_fields:
+                    normalized_fields.append(canonical)
+            event["affected_fields"] = normalized_fields
+        _normalize_reason_codes(event)
+
+    for item in data.get("context_links") or []:
+        if isinstance(item, dict):
+            _normalize_reason_codes(item)
+    for item in data.get("collaboration_intents") or []:
+        if isinstance(item, dict):
+            _normalize_reason_codes(item)
+
+    decision = data.get("gm_agent_decision")
+    if isinstance(decision, dict):
+        decision["action"] = {
+            "suggest_agent": "suggest_agent_task",
+            "dispatch_agent": "create_agent_task",
+            "clarify": "ask_clarification",
+        }.get(decision.get("action"), decision.get("action"))
+        normalized_action = decision.get("action")
+        internal_policy = {
+            "suggest_agent_task": "suggest_agent",
+            "create_agent_task": "dispatch_agent",
+            "ask_clarification": "clarify",
+        }.get(decision.get("internal_policy"), decision.get("internal_policy"))
+        if internal_policy == "create_or_update_agent_task":
+            internal_policy = {
+                "create_agent_task": "dispatch_agent",
+                "suggest_agent_task": "suggest_agent",
+            }.get(normalized_action, "commit")
+        if internal_policy not in _INTERNAL_POLICIES:
+            internal_policy = {
+                "silence": "ignore",
+                "hold": "observe",
+                "ask_clarification": "clarify",
+                "private_confirm": "await_confirmation",
+                "group_sync": "sync",
+                "update_task": "commit",
+                "create_agent_task": "dispatch_agent",
+                "suggest_agent_task": "suggest_agent",
+                "risk_reminder": "remind",
+                "escalate": "escalate",
+            }.get(normalized_action, "ignore")
+        decision["internal_policy"] = internal_policy
+        external_action = decision.get("external_action")
+        if external_action not in _EXTERNAL_ACTIONS:
+            decision["external_action"] = {
+                "ask_clarification": "group_message",
+                "private_confirm": "private_message",
+                "group_sync": "group_message",
+                "create_agent_task": "dispatch_agent",
+                "suggest_agent_task": "suggest_agent",
+                "risk_reminder": "group_message",
+                "escalate": "escalate",
+            }.get(normalized_action, "none")
+        _normalize_reason_codes(decision)
+    return data
+
+
+def _normalize_field_mutations(
+    event: dict[str, Any],
+    description: Any,
+    repairs: list[str],
+) -> None:
+    """Repair provider schema drift without inventing task facts."""
+    mutations = event.get("field_mutations")
+    if isinstance(mutations, dict):
+        mutations = [mutations]
+        _record_repair(repairs, "wrapped_field_mutations_object")
+    if not isinstance(mutations, list):
+        return
+
+    normalized: list[dict[str, Any]] = []
+    for mutation in mutations:
+        if not isinstance(mutation, dict):
+            _record_repair(repairs, "dropped_invalid_field_mutation")
+            continue
+        raw_field = str(mutation.get("field") or "")
+        field = _FIELD_MUTATION_ALIASES.get(raw_field, raw_field)
+        if field in _FIELD_MUTATION_FIELDS:
+            if field != raw_field:
+                mutation["field"] = field
+                _record_repair(repairs, f"aliased_field_mutation:{raw_field}->{field}")
+            normalized.append(mutation)
+            continue
+
+        moved = _move_scalar_mutation_to_description(mutation, description)
+        action = "moved" if moved else "dropped"
+        label = raw_field or "missing_field"
+        _record_repair(repairs, f"{action}_scalar_field_mutation:{label}")
+
+    event["field_mutations"] = normalized
+
+
+def _move_scalar_mutation_to_description(
+    mutation: dict[str, Any],
+    description: Any,
+) -> bool:
+    if not isinstance(description, dict) or mutation.get("operation") == "remove":
+        return False
+    field = str(mutation.get("field") or "")
+    value = mutation.get("value")
+    if field in _TASK_DESCRIPTION_TEXT_FIELDS:
+        if description.get(field):
+            return False
+        normalized = _normalize_text_value(value)
+        if normalized:
+            description[field] = normalized
+            return True
+    if field == "participants" and not description.get(field):
+        normalized_list = _normalize_string_list(value)
+        if normalized_list:
+            description[field] = normalized_list
+            return True
+    if field == "priority" and not description.get(field):
+        if value in {"low", "normal", "high", "urgent"}:
+            description[field] = value
+            return True
+    return False
+
+
+def _record_repair(repairs: list[str], repair: str) -> None:
+    if repair not in repairs:
+        repairs.append(repair)
+
+
+def _normalize_reason_codes(item: dict[str, Any]) -> None:
+    values = item.get("reason_codes")
+    if not isinstance(values, list):
+        return
+    result: list[str] = []
+    for value in values:
+        canonical = _REASON_CODE_ALIASES.get(str(value), str(value))
+        if canonical in _REASON_CODES and canonical not in result:
+            result.append(canonical)
+    item["reason_codes"] = result
+
+
+def _normalize_string_list(value: Any) -> list[str]:
+    values = value if isinstance(value, list) else [value]
+    result: list[str] = []
+    preferred_keys = (
+        "value", "text", "description", "name", "title", "after", "fact_value",
+    )
+    for item in values:
+        candidates: list[Any]
+        if isinstance(item, str):
+            candidates = [item]
+        elif isinstance(item, dict):
+            candidates = [item.get(key) for key in preferred_keys]
+        else:
+            candidates = []
+        for candidate in candidates:
+            nested = candidate if isinstance(candidate, list) else [candidate]
+            for nested_item in nested:
+                text = nested_item.strip() if isinstance(nested_item, str) else ""
+                if text and text not in result:
+                    result.append(text)
+            if any(isinstance(value, (str, list)) and value for value in nested):
+                break
+    return result
+
+
+def _normalize_text_value(value: Any) -> str | None:
+    if value is None:
+        return None
+    if isinstance(value, str):
+        return value.strip() or None
+    values = _normalize_string_list(value)
+    return "；".join(values) or None

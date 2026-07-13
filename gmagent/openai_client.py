@@ -14,6 +14,7 @@ from .schema import INTENT_OUTPUT_SCHEMA, IntentResult
 
 OPENAI_RESPONSES_URL = "https://api.openai.com/v1/responses"
 DEFAULT_OPENAI_MODEL = "gpt-5.4-mini"
+DEFAULT_OPENAI_TIMEOUT_SECONDS = 30.0
 DEFAULT_AVAILABLE_MODELS = [
     "gpt-5.4-mini",
     "gpt-5.4-mini-2026-03-17",
@@ -103,7 +104,7 @@ async def run_intent_skill(
             reasoning_effort=reasoning_effort
             or os.getenv("GM_AGENT_REASONING_EFFORT", "low"),
             timeout_seconds=timeout_seconds
-            or float(os.getenv("GM_AGENT_TIMEOUT_SECONDS", "20")),
+            or float(os.getenv("GM_AGENT_TIMEOUT_SECONDS", str(DEFAULT_OPENAI_TIMEOUT_SECONDS))),
         )
         return result, {
             "provider": "openai",
@@ -123,7 +124,7 @@ async def run_intent_skill(
                 "used_mock": True,
                 "fallbackFrom": "openai",
                 "fallback_from": "openai",
-                "error": str(exc),
+                "error": _exception_message(exc),
                 "latency_ms": _elapsed_ms(started_at),
                 "usage": _empty_usage(),
             }
@@ -156,7 +157,7 @@ async def _call_openai_responses(
         "text": {
             "format": {
                 "type": "json_schema",
-                "name": "gm_agent_intent_result",
+                "name": "gm_agent_intent_result_v2",
                 "schema": INTENT_OUTPUT_SCHEMA,
                 "strict": True,
             }
@@ -210,6 +211,11 @@ def _extract_output_text(body: dict[str, Any]) -> str:
 
 def _elapsed_ms(started_at: float) -> int:
     return int(round((time.perf_counter() - started_at) * 1000))
+
+
+def _exception_message(exc: Exception) -> str:
+    detail = str(exc).strip()
+    return f"{type(exc).__name__}: {detail}" if detail else type(exc).__name__
 
 
 def _empty_usage() -> dict[str, Any]:

@@ -7,7 +7,7 @@ from .schema import (
     CollaborationIntent,
     GmAgentDecision,
     IntentResult,
-    StateDelta,
+    StructuredTaskDescription,
     TaskEvent,
     empty_intent_result,
 )
@@ -59,15 +59,23 @@ def mock_intent_skill(payload: dict[str, Any]) -> IntentResult:
             task_events=[
                 TaskEvent(
                     event_type="create",
-                    task_title=title,
-                    task_ref_id=None,
-                    owner=target_agent,
-                    participants=_unique([*mentions, str(message.get("author") or "")]),
-                    deadline=deadline,
-                    constraints=["mock summary: use accumulated group context as task inputs"],
-                    dependencies=[],
-                    risks=["mock summary: verify missing fields before dispatch"],
+                    operation="require_confirmation",
+                    affected_fields=["title", "deliverable", "owner", "participants", "deadline", "inputs", "risk"],
+                    link_type="new_intent",
+                    link_id=None,
+                    task_description=StructuredTaskDescription(
+                        title=title,
+                        objective="根据群聊上下文生成可执行交付物",
+                        deliverable=title,
+                        owner=target_agent,
+                        participants=_unique([*mentions, str(message.get("author") or "")]),
+                        deadline=deadline,
+                        inputs=["群聊中已确认的背景、约束、验收标准和风险"],
+                        risks=["执行前核对缺失字段"],
+                    ),
                     evidence_message_ids=evidence,
+                    reason_codes=["explicit_task_request", "agent_handoff_requested", "requires_human_confirmation"],
+                    reason_summary="mock detected an explicit Agent task request",
                     confidence=0.9,
                 )
             ],
@@ -77,16 +85,11 @@ def mock_intent_skill(payload: dict[str, Any]) -> IntentResult:
                     target_user=None,
                     target_scope="agent_only",
                     reason="mock detected a request to create an executable Agent task",
+                    reason_codes=["agent_handoff_requested", "collaboration_value"],
                     urgency="medium",
                     confidence=0.9,
                 )
             ],
-            state_delta=StateDelta(
-                operation="commit_update",
-                affected_fields=["owner", "scope", "constraints"],
-                reason="mock agent task request",
-                confidence=0.9,
-            ),
             should_gm_agent_speak=True,
             gm_agent_decision=GmAgentDecision(
                 action="create_agent_task",
@@ -99,6 +102,7 @@ def mock_intent_skill(payload: dict[str, Any]) -> IntentResult:
                     "验收标准：输出可直接交给目标 Agent 执行的任务描述。"
                 ),
                 reason="mock detected enough signal to create an Agent task",
+                reason_codes=["agent_handoff_requested", "agent_task_runnable"],
                 confidence=0.9,
             ),
         )
@@ -112,15 +116,24 @@ def mock_intent_skill(payload: dict[str, Any]) -> IntentResult:
             task_events=[
                 TaskEvent(
                     event_type="create",
-                    task_title=title,
-                    task_ref_id=None,
-                    owner=target_agent,
-                    participants=_unique([*mentions, str(message.get("author") or "")]),
-                    deadline=deadline,
-                    constraints=["mock summary: group context appears complete enough for execution"],
-                    dependencies=["mock summary: wait for human confirmation before dispatch"],
-                    risks=["mock summary: verify accumulated context before execution"],
+                    operation="require_confirmation",
+                    affected_fields=["title", "deliverable", "owner", "participants", "deadline", "constraints", "dependency", "risk"],
+                    link_type="new_intent",
+                    link_id=None,
+                    task_description=StructuredTaskDescription(
+                        title=title,
+                        objective="根据群聊上下文生成可执行交付物",
+                        deliverable=title,
+                        owner=target_agent,
+                        participants=_unique([*mentions, str(message.get("author") or "")]),
+                        deadline=deadline,
+                        constraints=["群聊上下文已基本收敛"],
+                        dependencies=["等待人类确认后派发"],
+                        risks=["执行前复核累计上下文"],
+                    ),
                     evidence_message_ids=evidence,
+                    reason_codes=["consensus_reached", "agent_task_runnable", "requires_human_confirmation"],
+                    reason_summary="mock detected a runnable Agent task suggestion",
                     confidence=0.86,
                 )
             ],
@@ -130,16 +143,11 @@ def mock_intent_skill(payload: dict[str, Any]) -> IntentResult:
                     target_user=None,
                     target_scope="group",
                     reason="mock detected a runnable Agent task without an explicit GM request",
+                    reason_codes=["agent_task_runnable", "collaboration_value"],
                     urgency="medium",
                     confidence=0.86,
                 )
             ],
-            state_delta=StateDelta(
-                operation="require_confirmation",
-                affected_fields=["owner", "scope", "constraints"],
-                reason="mock proactive agent task suggestion",
-                confidence=0.86,
-            ),
             should_gm_agent_speak=True,
             gm_agent_decision=GmAgentDecision(
                 action="suggest_agent_task",
@@ -153,6 +161,7 @@ def mock_intent_skill(payload: dict[str, Any]) -> IntentResult:
                     "验收标准：输出可直接交给目标 Agent 执行的任务描述。"
                 ),
                 reason="mock detected enough context for a proactive Agent execution suggestion",
+                reason_codes=["agent_task_runnable", "collaboration_value"],
                 confidence=0.86,
             ),
         )
@@ -184,7 +193,7 @@ def mock_intent_skill(payload: dict[str, Any]) -> IntentResult:
 
     sensitive = bool(owner or deadline or is_cancel or is_change)
     should_speak = sensitive and confidence < 0.8
-    operation = "require_confirmation" if should_speak else "commit_update"
+    operation = "require_confirmation" if should_speak else "propose_update"
 
     return IntentResult(
         is_task_related=True,
@@ -192,15 +201,23 @@ def mock_intent_skill(payload: dict[str, Any]) -> IntentResult:
         task_events=[
             TaskEvent(
                 event_type=event_type,  # type: ignore[arg-type]
-                task_title=title,
-                task_ref_id=None,
-                owner=owner,
-                participants=_unique([*mentions, str(message.get("author") or "")]),
-                deadline=deadline,
-                constraints=constraints,
-                dependencies=[],
-                risks=risks,
+                operation=operation,  # type: ignore[arg-type]
+                affected_fields=_infer_affected_fields(owner, deadline, risks, constraints, is_cancel),
+                link_type="new_intent",
+                link_id=None,
+                task_description=StructuredTaskDescription(
+                    title=title,
+                    deliverable=title,
+                    owner=owner,
+                    participants=_unique([*mentions, str(message.get("author") or "")]),
+                    deadline=deadline,
+                    constraints=constraints,
+                    dependencies=[],
+                    risks=risks,
+                ),
                 evidence_message_ids=evidence,
+                reason_codes=_mock_reason_codes(owner, deadline, is_risk, is_cancel, should_speak),
+                reason_summary="mock skill heuristic result",
                 confidence=confidence,
             )
         ],
@@ -212,22 +229,18 @@ def mock_intent_skill(payload: dict[str, Any]) -> IntentResult:
                 reason="sensitive task field may need explicit confirmation"
                 if should_speak
                 else "task event can be merged without GM speaking",
+                reason_codes=["requires_human_confirmation"] if should_speak else ["explicit_task_request"],
                 urgency="high" if is_risk else "medium",
                 confidence=confidence,
             )
         ],
-        state_delta=StateDelta(
-            operation=operation,  # type: ignore[arg-type]
-            affected_fields=_infer_affected_fields(owner, deadline, risks, constraints, is_cancel),
-            reason="mock skill heuristic result",
-            confidence=confidence,
-        ),
         should_gm_agent_speak=should_speak,
         gm_agent_decision=GmAgentDecision(
             action="ask_clarification" if should_speak else "update_task",
             target_scope="group" if should_speak else "agent_only",
             message_draft="这里涉及任务关键信息变更，需要确认后再更新状态。" if should_speak else None,
             reason="mock skill generated local decision",
+            reason_codes=["requires_human_confirmation"] if should_speak else ["explicit_task_request"],
             confidence=confidence,
         ),
     )
@@ -315,6 +328,27 @@ def _infer_affected_fields(
     if is_cancel:
         fields.append("status")
     return fields or ["scope"]
+
+
+def _mock_reason_codes(
+    owner: str | None,
+    deadline: str | None,
+    is_risk: bool,
+    is_cancel: bool,
+    should_speak: bool,
+) -> list[str]:
+    codes = ["explicit_task_request"]
+    if owner:
+        codes.append("explicit_owner")
+    if deadline:
+        codes.append("explicit_deadline")
+    if is_risk:
+        codes.extend(["explicit_risk", "risk_or_blocker"])
+    if is_cancel:
+        codes.append("explicit_cancellation")
+    if should_speak:
+        codes.append("requires_human_confirmation")
+    return codes
 
 
 def _trim_reason(text: str) -> str:

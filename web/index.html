@@ -22,7 +22,7 @@
             <button id="applyModelBtn" type="button" class="secondary">切换模型</button>
             <span id="modelStatus" class="model-status">未连接</span>
           </div>
-          <button id="realDemoBtn" type="button">真实 OpenAI 示例</button>
+          <button id="realDemoBtn" type="button">真实模型示例</button>
           <button id="demoBtn" type="button" class="secondary">Mock 示例</button>
           <button id="resetBtn" type="button" class="secondary">重置</button>
         </div>
@@ -50,6 +50,7 @@
         <div class="preset-controls">
           <select id="presetSelect" aria-label="选择预设对话"></select>
           <button id="loadPresetBtn" type="button">加载预设</button>
+          <button id="autoRunPresetBtn" type="button">自动跑完</button>
           <button id="prevPresetBtn" type="button" class="secondary">上一句</button>
           <button id="nextPresetBtn" type="button" class="secondary">下一句</button>
         </div>
@@ -62,6 +63,41 @@
           <span id="evaluationProgress" class="counter muted-counter">等待运行</span>
         </div>
         <div id="evaluationBody" class="evaluation-body"></div>
+      </section>
+
+      <section id="batchEvaluationPanel" class="panel batch-evaluation-panel" aria-live="polite">
+        <div class="panel-head">
+          <h2>批量黄金测评</h2>
+          <span id="batchEvaluationStatus" class="counter muted-counter">未运行</span>
+        </div>
+        <div class="batch-evaluation-controls">
+          <label>
+            <span>测评模型</span>
+            <select id="batchModelSelect" aria-label="选择批量测评模型"></select>
+          </label>
+          <fieldset>
+            <legend>难度</legend>
+            <label><input type="checkbox" name="batchDifficulty" value="easy" checked>容易</label>
+            <label><input type="checkbox" name="batchDifficulty" value="medium" checked>中等</label>
+            <label><input type="checkbox" name="batchDifficulty" value="hard" checked>困难</label>
+            <label><input type="checkbox" name="batchDifficulty" value="extreme" checked>极难</label>
+          </fieldset>
+          <label class="batch-repeat-control">
+            <span>每例运行次数</span>
+            <input id="batchRepeats" type="number" min="1" max="5" step="1" value="1">
+          </label>
+          <div class="batch-command-group">
+            <button id="startBatchEvaluationBtn" type="button">一键运行全部</button>
+            <button id="cancelBatchEvaluationBtn" type="button" class="danger" disabled>取消</button>
+          </div>
+          <label class="batch-history-control">
+            <span>历史报告</span>
+            <select id="batchHistorySelect" aria-label="选择批量测评历史报告"></select>
+          </label>
+        </div>
+        <div id="batchEvaluationBody" class="batch-evaluation-body">
+          <div class="evaluation-score-empty">选择模型后可一键顺序运行全部 12 个黄金样本。</div>
+        </div>
       </section>
 
       <section class="workspace">
@@ -78,7 +114,7 @@
               <span>群聊消息</span>
               <textarea id="textInput" name="text" rows="4" placeholder="@Bob 本周五前把发布方案初稿整理出来，我来 review"></textarea>
             </label>
-            <button type="submit">发送并识别</button>
+            <button id="messageSubmitBtn" type="submit">发送并识别</button>
           </form>
           <div id="messageList" class="message-list"></div>
         </div>

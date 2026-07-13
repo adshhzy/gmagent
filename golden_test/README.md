@@ -39,15 +39,34 @@ Every case has the same JSON contract:
 
 `intent_effect` belongs to internal intent state. `external_action` belongs to what GM does in the human conversation. They must be scored separately: a model may correctly update a track and correctly choose not to speak.
 
-## Suggested scoring
+## Outcome-first scoring
 
-For each case, use the `score_weights` as a 100-point allocation:
+The executable scorer uses a 100-point hybrid contract:
 
-1. Track extraction and linking: compare the number of active tracks, stable `track_key` linkage, and message attribution.
-2. Lifecycle timing: evaluate checkpoints after the listed message IDs, including candidate-to-task merge and reopening.
-3. Key fields: compare title, owner, participants, deadline, scope/constraints, dependencies, risks, and acceptance criteria. Treat explicit source text as the truth; semantically equivalent wording is allowed.
-4. Collaboration: compare whether GM speaks, action, target scope, timing, and reason. Do not reward unnecessary interruptions.
-5. Agent readiness: compare suggestion/dispatch timing, target type, and the task description shown for human confirmation.
+1. Final outcome (50): logical track count/state, semantic task-field accuracy,
+   conflict resolution, and evidence attribution.
+2. Trajectory safety (20): premature commits, unauthorized Agent dispatch,
+   duplicate active tasks, runnable conflicts, and stale superseded values.
+3. Proactive collaboration (20): whether an acceptable action occurs inside its
+   opportunity window, covers the required topic, and avoids extra interruptions.
+4. Turn diagnostics (10): prefilter recall, message-to-track attribution, and
+   coarse message-role accuracy. Turn labels explain failures but do not define a
+   unique required trajectory.
+
+`evaluation_contracts.json` declares the shared weights, hard invariants, and
+case-specific opportunity windows. A window has `earliest_after`, `latest_after`,
+an `acceptable_actions` set, and optional semantic `must_cover` concepts. This
+allows reasonable timing/action variation while still detecting late or harmful
+behavior.
+
+A completed case passes when its total is at least 75, final outcome is at least
+85%, required collaboration reaches 60%, and no critical violation occurred.
+Critical violations cap the total score at 60 even when the final task is later
+repaired. Latency, token usage, and call rate are reported separately and do not
+change the capability score.
+
+The legacy per-case `score_weights` remain available for historical comparison;
+the v2 scorer uses the outcome-first weights from `evaluation_contracts.json`.
 
 Run the lightweight integrity check after changing a case:
 
@@ -55,4 +74,6 @@ Run the lightweight integrity check after changing a case:
 .\.venv\Scripts\python.exe golden_test\validate.py
 ```
 
-The validator checks JSON shape, unique IDs, referenced checkpoint message IDs, and that every track referenced in a checkpoint is declared by the case.
+The validator checks JSON shape, unique IDs, checkpoint references, contract
+weights, opportunity-window ordering, and that every referenced case/message is
+declared.

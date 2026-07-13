@@ -5,11 +5,20 @@ const state = {
   presets: [],
   selectedPresetId: "",
   presetMessages: [],
+  presetGroupMembers: [],
   presetIndex: -1,
   scenarioSource: "regular",
   scenarioEvaluation: null,
+  evaluationScore: null,
   evaluationRuntime: null,
-  lastLoadedScenarioSource: null
+  lastLoadedScenarioSource: null,
+  presetCompleted: false,
+  autoRunActive: false,
+  autoRunStopRequested: false,
+  messageSubmitting: false,
+  batchJobs: [],
+  batchJob: null,
+  batchRefreshing: false
 };
 
 const els = {
@@ -26,6 +35,7 @@ const els = {
   decisionList: document.querySelector("#decisionList"),
   candidateList: document.querySelector("#candidateList"),
   loadPresetBtn: document.querySelector("#loadPresetBtn"),
+  autoRunPresetBtn: document.querySelector("#autoRunPresetBtn"),
   presetSelect: document.querySelector("#presetSelect"),
   prevPresetBtn: document.querySelector("#prevPresetBtn"),
   nextPresetBtn: document.querySelector("#nextPresetBtn"),
@@ -34,6 +44,13 @@ const els = {
   evaluationPanel: document.querySelector("#evaluationPanel"),
   evaluationProgress: document.querySelector("#evaluationProgress"),
   evaluationBody: document.querySelector("#evaluationBody"),
+  batchEvaluationStatus: document.querySelector("#batchEvaluationStatus"),
+  batchEvaluationBody: document.querySelector("#batchEvaluationBody"),
+  batchModelSelect: document.querySelector("#batchModelSelect"),
+  batchRepeats: document.querySelector("#batchRepeats"),
+  batchHistorySelect: document.querySelector("#batchHistorySelect"),
+  startBatchEvaluationBtn: document.querySelector("#startBatchEvaluationBtn"),
+  cancelBatchEvaluationBtn: document.querySelector("#cancelBatchEvaluationBtn"),
   llmSummary: document.querySelector("#llmSummary"),
   llmCallList: document.querySelector("#llmCallList"),
   modelSelect: document.querySelector("#modelSelect"),
@@ -41,36 +58,55 @@ const els = {
   modelStatus: document.querySelector("#modelStatus"),
   realDemoBtn: document.querySelector("#realDemoBtn"),
   demoBtn: document.querySelector("#demoBtn"),
-  resetBtn: document.querySelector("#resetBtn")
+  resetBtn: document.querySelector("#resetBtn"),
+  messageSubmitBtn: document.querySelector("#messageSubmitBtn")
 };
+
+els.startBatchEvaluationBtn.addEventListener("click", async () => {
+  const model = els.batchModelSelect.value;
+  const difficulties = [...document.querySelectorAll('input[name="batchDifficulty"]:checked')]
+    .map((input) => input.value);
+  if (!model || !difficulties.length) return;
+  const repeats = Math.max(1, Math.min(5, Number(els.batchRepeats.value || 1)));
+  els.startBatchEvaluationBtn.disabled = true;
+  try {
+    state.batchJob = await postJson("/api/evaluation/batch", {
+      model,
+      difficulties,
+      repeats
+    });
+    await loadBatchEvaluationJobs(state.batchJob.id);
+  } finally {
+    renderBatchEvaluation();
+  }
+});
+
+els.cancelBatchEvaluationBtn.addEventListener("click", async () => {
+  if (!state.batchJob?.id) return;
+  state.batchJob = await postJson(`/api/evaluation/batch/${encodeURIComponent(state.batchJob.id)}/cancel`, {});
+  renderBatchEvaluation();
+});
+
+els.batchHistorySelect.addEventListener("change", async () => {
+  const jobId = els.batchHistorySelect.value;
+  if (!jobId) return;
+  state.batchJob = await fetchJson(`/api/evaluation/batch/${encodeURIComponent(jobId)}`);
+  renderBatchEvaluation();
+});
 
 els.messageForm.addEventListener("submit", async (event) => {
   event.preventDefault();
-  const text = els.textInput.value.trim();
-  if (!text) return;
-  const author = els.authorInput.value.trim() || "anonymous";
-  const currentPreset = state.presetMessages[state.presetIndex];
-  const payload = {
-    author,
-    text,
-    groupId: state.presetMessages.length ? getSelectedPresetId() : "web"
-  };
-  const isCurrentPresetMessage = Boolean(
-    currentPreset && currentPreset.author === author && currentPreset.text === text
-  );
-  if (isCurrentPresetMessage) {
-    payload.id = currentPreset.id;
+  if (state.autoRunActive || state.messageSubmitting) return;
+  await sendCurrentMessage();
+});
+
+els.autoRunPresetBtn.addEventListener("click", async () => {
+  if (state.autoRunActive) {
+    state.autoRunStopRequested = true;
+    updateInteractionLocks();
+    return;
   }
-  const result = await postJson("/api/messages", payload);
-  if (state.scenarioSource === "golden" && isCurrentPresetMessage) {
-    state.evaluationRuntime = {
-      messageId: currentPreset.id,
-      result
-    };
-  }
-  els.textInput.value = "";
-  advancePresetAfterSend();
-  await refresh();
+  await runPresetToEnd();
 });
 
 els.demoBtn.addEventListener("click", async () => {
@@ -125,7 +161,9 @@ document.querySelectorAll("[data-scenario-source]").forEach((button) => {
     state.presetMessages = [];
     state.presetIndex = -1;
     state.scenarioEvaluation = null;
+    state.evaluationScore = null;
     state.evaluationRuntime = null;
+    state.presetCompleted = false;
     renderScenarioSourceToggle();
     await loadPresetCatalog();
   });
@@ -133,18 +171,24 @@ document.querySelectorAll("[data-scenario-source]").forEach((button) => {
 
 els.prevPresetBtn.addEventListener("click", () => {
   if (!state.presetMessages.length) return;
+  state.presetCompleted = false;
   state.presetIndex = Math.max(0, state.presetIndex - 1);
   loadCurrentPresetMessage();
 });
 
 els.nextPresetBtn.addEventListener("click", () => {
   if (!state.presetMessages.length) return;
+  state.presetCompleted = false;
   state.presetIndex = Math.min(state.presetMessages.length - 1, state.presetIndex + 1);
   loadCurrentPresetMessage();
 });
 
 els.resetBtn.addEventListener("click", async () => {
   await postJson("/api/reset", {});
+  state.presetIndex = state.presetMessages.length ? 0 : -1;
+  state.presetCompleted = false;
+  state.evaluationRuntime = null;
+  loadCurrentPresetMessage();
   await refresh();
 });
 
@@ -176,11 +220,20 @@ document.querySelectorAll(".tab").forEach((tab) => {
 
 await loadModelConfig();
 await loadPresetCatalog();
+await loadBatchEvaluationJobs();
 await refresh();
 setInterval(refresh, 5000);
+setInterval(refreshBatchEvaluation, 2000);
 
 async function refresh() {
   const snapshot = await fetchJson("/api/state");
+  if (state.scenarioSource === "golden" && getSelectedPresetId()) {
+    try {
+      state.evaluationScore = await fetchJson(`/api/evaluation?presetId=${encodeURIComponent(getSelectedPresetId())}`);
+    } catch (_error) {
+      state.evaluationScore = null;
+    }
+  }
   render(snapshot);
 }
 
@@ -211,22 +264,281 @@ async function loadModelConfig() {
 function renderModelConfig(config = {}) {
   const models = config.available_models || config.availableModels || [];
   const current = config.current_model || config.currentModel || "";
-  const options = models.includes(current) ? models : [current, ...models].filter(Boolean);
-  const existingOptions = Array.from(els.modelSelect.options).map((option) => option.value);
-  if (existingOptions.join("\n") !== options.join("\n")) {
-    els.modelSelect.innerHTML = options.map((model) => `
-      <option value="${escapeHtml(model)}">${escapeHtml(model)}</option>
-    `).join("");
+  const currentName = config.current_model_name || config.currentModelName || current;
+  const currentProvider = config.current_provider || config.currentProvider || "openai";
+  const configuredOptions = config.model_options || config.modelOptions || [];
+  const modelOptions = configuredOptions.length
+    ? [...configuredOptions]
+    : models.map((model) => ({ id: model, label: model, provider: "openai" }));
+  if (current && !modelOptions.some((option) => option.id === current)) {
+    modelOptions.unshift({ id: current, label: current, provider: currentProvider });
+  }
+  const optionSignature = JSON.stringify(modelOptions);
+  if (els.modelSelect.dataset.signature !== optionSignature) {
+    const providerLabels = {
+      deepseek: "DeepSeek 官方",
+      modelarts: "华为云 ModelArts",
+      bailian: "阿里云百炼",
+      openai: "OpenAI"
+    };
+    const grouped = modelOptions.reduce((result, option) => {
+      const provider = option.provider || "openai";
+      if (!result[provider]) result[provider] = [];
+      result[provider].push(option);
+      return result;
+    }, {});
+    els.modelSelect.innerHTML = ["deepseek", "modelarts", "bailian", "openai"]
+      .filter((provider) => grouped[provider]?.length)
+      .map((provider) => `
+        <optgroup label="${escapeHtml(providerLabels[provider] || provider)}">
+          ${grouped[provider].map((option) => `
+            <option value="${escapeHtml(option.id)}" ${option.accessible === false ? "disabled" : ""}>
+              ${escapeHtml(option.label || option.id)}${option.accessible === false ? "（当前 Key 无权限）" : ""}
+            </option>
+          `).join("")}
+        </optgroup>
+      `).join("");
+    els.modelSelect.dataset.signature = optionSignature;
+  }
+  if (els.batchModelSelect.dataset.signature !== optionSignature) {
+    const previousBatchModel = els.batchModelSelect.value;
+    els.batchModelSelect.innerHTML = els.modelSelect.innerHTML;
+    els.batchModelSelect.dataset.signature = optionSignature;
+    els.batchModelSelect.value = previousBatchModel || current;
   }
   if (document.activeElement !== els.modelSelect) {
     els.modelSelect.value = current;
   }
+  if (!els.batchModelSelect.value) {
+    els.batchModelSelect.value = current;
+  }
   const apiReady = Boolean(config.api_key_configured ?? config.apiKeyConfigured);
+  const providerStatus = config.provider_status || config.providerStatus || {};
+  const currentStatus = providerStatus[currentProvider] || {};
+  const providerNames = { deepseek: "DeepSeek 官方", modelarts: "ModelArts", bailian: "百炼", openai: "OpenAI" };
+  const providerName = providerNames[currentProvider] || currentProvider;
+  const providerModelCount = currentStatus.selected_model_count
+    || modelOptions.filter((option) => option.provider === currentProvider).length;
+  const verifiedCount = currentStatus.verified_accessible_count;
+  const catalogSuffix = currentStatus.catalog_model_count
+    ? ` / 目录 ${currentStatus.catalog_model_count}`
+    : "";
   els.modelStatus.textContent = apiReady
-    ? `OpenAI 已配置 · ${options.length} 个模型`
-    : `无 API Key · ${options.length} 个模型`;
+    ? `${providerName} 已配置 · ${verifiedCount ? `可调用 ${verifiedCount} / 展示 ${providerModelCount}` : `精选 ${providerModelCount}`}${catalogSuffix} · 任务形成 ${formatFormationPolicy(config.task_formation_policy || config.taskFormationPolicy)}`
+    : `${providerName} 无 API Key · ${providerModelCount} 个模型`;
   els.modelStatus.classList.toggle("ready", apiReady);
-  els.modelStatus.title = current ? `当前模型：${current}` : "";
+  els.modelStatus.title = current ? `当前模型：${currentName} · ${providerName}` : "";
+}
+
+async function loadBatchEvaluationJobs(preferredJobId = "") {
+  const payload = await fetchJson("/api/evaluation/batch?limit=50");
+  state.batchJobs = payload.jobs || [];
+  const currentId = preferredJobId || state.batchJob?.id || state.batchJobs[0]?.id || "";
+  els.batchHistorySelect.innerHTML = state.batchJobs.length
+    ? state.batchJobs.map((job) => `
+        <option value="${escapeHtml(job.id)}">
+          ${escapeHtml(formatBatchHistoryLabel(job))}
+        </option>
+      `).join("")
+    : '<option value="">暂无历史报告</option>';
+  if (currentId && state.batchJobs.some((job) => job.id === currentId)) {
+    els.batchHistorySelect.value = currentId;
+    state.batchJob = await fetchJson(`/api/evaluation/batch/${encodeURIComponent(currentId)}`);
+  } else if (!state.batchJobs.length) {
+    state.batchJob = null;
+  }
+  renderBatchEvaluation();
+}
+
+async function refreshBatchEvaluation() {
+  if (state.batchRefreshing) return;
+  const activeStatuses = new Set(["queued", "running", "cancelling"]);
+  if (!state.batchJob || !activeStatuses.has(state.batchJob.status)) return;
+  state.batchRefreshing = true;
+  try {
+    state.batchJob = await fetchJson(`/api/evaluation/batch/${encodeURIComponent(state.batchJob.id)}`);
+    if (!activeStatuses.has(state.batchJob.status)) {
+      await loadBatchEvaluationJobs(state.batchJob.id);
+    } else {
+      renderBatchEvaluation();
+    }
+  } finally {
+    state.batchRefreshing = false;
+  }
+}
+
+function renderBatchEvaluation() {
+  const job = state.batchJob;
+  const activeStatuses = new Set(["queued", "running", "cancelling"]);
+  const anyActive = state.batchJobs.some((item) => activeStatuses.has(item.status))
+    || Boolean(job && activeStatuses.has(job.status));
+  const currentActive = Boolean(job && activeStatuses.has(job.status));
+  els.startBatchEvaluationBtn.disabled = anyActive;
+  els.cancelBatchEvaluationBtn.disabled = !currentActive;
+  els.batchModelSelect.disabled = anyActive;
+  els.batchRepeats.disabled = anyActive;
+  document.querySelectorAll('input[name="batchDifficulty"]').forEach((input) => {
+    input.disabled = anyActive;
+  });
+
+  if (!job) {
+    els.batchEvaluationStatus.textContent = "未运行";
+    els.batchEvaluationBody.innerHTML = '<div class="evaluation-score-empty">选择模型后可一键顺序运行全部 12 个黄金样本。</div>';
+    return;
+  }
+
+  const summary = job.summary || {};
+  const operational = summary.operational || {};
+  const totalRuns = Number(job.total_runs || summary.total_runs || 0);
+  const completedRuns = Number(job.completed_runs || summary.completed_runs || 0);
+  const progressRatio = totalRuns ? completedRuns / totalRuns : 0;
+  els.batchEvaluationStatus.textContent = `${formatBatchStatus(job.status)} ${completedRuns}/${totalRuns}`;
+
+  const current = job.current;
+  const currentLine = current
+    ? `${current.title || current.case_id} · 第 ${current.message_index || 0}/${current.total_messages || 0} 句 · 总进度 ${current.run_number}/${totalRuns}`
+    : job.status === "completed"
+      ? `全部 ${totalRuns} 次运行完成`
+      : job.error || "等待调度";
+  const difficultyRows = ["easy", "medium", "hard", "extreme"].map((difficulty) => {
+    const item = summary.by_difficulty?.[difficulty] || {};
+    return `
+      <tr>
+        <td>${escapeHtml(formatGoldenDifficulty(difficulty))}</td>
+        <td>${escapeHtml(item.runs || 0)}</td>
+        <td>${escapeHtml(formatScore(item.average_score))}</td>
+        <td>${escapeHtml(percent(item.pass_rate || 0))}</td>
+      </tr>
+    `;
+  }).join("");
+  const sectionLabels = {
+    final_outcome: "最终任务结果",
+    trajectory_safety: "轨迹安全性",
+    proactive_collaboration: "主动协作",
+    turn_diagnostics: "逐句诊断"
+  };
+  const sectionRows = Object.entries(sectionLabels).map(([key, label]) => {
+    const item = summary.sections?.[key] || {};
+    return `
+      <div class="batch-section-row">
+        <span>${escapeHtml(label)}</span>
+        <strong>${escapeHtml(percent(item.average_ratio || 0))}</strong>
+        <div class="batch-mini-track"><i style="width:${Math.round(Number(item.average_ratio || 0) * 100)}%"></i></div>
+      </div>
+    `;
+  }).join("");
+  const caseRows = (job.case_results || []).map((item) => {
+    const fallbackCalls = Number(item.reliability?.fallback_calls || 0);
+    const failedCalls = Number(item.reliability?.failed_calls || 0);
+    const reliabilityClass = fallbackCalls || failedCalls ? "warning" : "ok";
+    const reliabilityText = failedCalls
+      ? `${failedCalls} 失败 / ${fallbackCalls} 降级`
+      : fallbackCalls
+        ? `${fallbackCalls} 次 Mock 降级`
+        : "真实调用正常";
+    return `
+      <tr>
+        <td><strong>${escapeHtml(item.title || item.case_id)}</strong><small>${escapeHtml(item.case_id)} · R${escapeHtml(item.repeat_index || 1)}</small></td>
+        <td>${escapeHtml(formatGoldenDifficulty(item.difficulty))}</td>
+        <td><strong>${escapeHtml(formatScore(item.total_score))}</strong></td>
+        <td><span class="batch-result-status ${item.case_pass ? "passed" : "failed"}">${item.case_pass ? "通过" : item.status === "failed" ? "运行失败" : "未通过"}</span></td>
+        <td><span class="batch-reliability ${reliabilityClass}">${escapeHtml(reliabilityText)}</span></td>
+        <td>${escapeHtml(formatTokenCount(item.reliability?.total_tokens || 0))}</td>
+        <td>${escapeHtml(formatDuration(item.duration_ms || 0))}</td>
+      </tr>
+    `;
+  }).join("");
+  const jobError = job.error
+    ? `<div class="batch-error"><strong>作业错误</strong><span>${escapeHtml(job.error)}</span></div>`
+    : "";
+
+  els.batchEvaluationBody.innerHTML = `
+    <div class="batch-run-head">
+      <div><strong>${escapeHtml(job.model)}</strong><span>${escapeHtml(formatBatchStatus(job.status))} · ${escapeHtml((job.difficulties || []).map(formatGoldenDifficulty).join("、"))} · 每例 ${escapeHtml(job.repeats || 1)} 次</span></div>
+      <span>${escapeHtml(formatBatchTime(job.created_at))}</span>
+    </div>
+    <div class="batch-progress" aria-label="批量测评进度"><i style="width:${Math.round(progressRatio * 100)}%"></i></div>
+    <div class="batch-current">${escapeHtml(currentLine)}</div>
+    ${jobError}
+    <div class="batch-summary-strip">
+      ${batchSummaryMetric("平均分", formatScore(summary.average_score))}
+      ${batchSummaryMetric("通过率", percent(summary.pass_rate || 0))}
+      ${batchSummaryMetric("完成", `${completedRuns}/${totalRuns}`)}
+      ${batchSummaryMetric("Token", formatTokenCount(operational.total_tokens || 0))}
+      ${batchSummaryMetric("Mock 降级", operational.fallback_calls || 0, Number(operational.fallback_calls || 0) ? "warning" : "")}
+      ${batchSummaryMetric("P95 延迟", formatDuration(operational.latency_p95_ms || 0))}
+    </div>
+    <div class="batch-summary-grid">
+      <section>
+        <h3>按难度</h3>
+        <table class="batch-compact-table">
+          <thead><tr><th>难度</th><th>样本</th><th>均分</th><th>通过率</th></tr></thead>
+          <tbody>${difficultyRows}</tbody>
+        </table>
+      </section>
+      <section>
+        <h3>能力维度</h3>
+        <div class="batch-section-list">${sectionRows}</div>
+      </section>
+    </div>
+    <section class="batch-case-section">
+      <div class="batch-section-head"><h3>逐例结果</h3><span>${escapeHtml(`${(job.case_results || []).length} 条`)}</span></div>
+      <div class="batch-table-scroll">
+        <table class="batch-case-table">
+          <thead><tr><th>样本</th><th>难度</th><th>得分</th><th>结果</th><th>调用可靠性</th><th>Token</th><th>耗时</th></tr></thead>
+          <tbody>${caseRows || '<tr><td colspan="7" class="muted">等待首个样本完成</td></tr>'}</tbody>
+        </table>
+      </div>
+    </section>
+  `;
+}
+
+function batchSummaryMetric(label, value, className = "") {
+  return `<div class="batch-summary-metric ${escapeHtml(className)}"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`;
+}
+
+function formatBatchStatus(status) {
+  const labels = {
+    queued: "排队中",
+    running: "运行中",
+    cancelling: "正在取消",
+    cancelled: "已取消",
+    completed: "已完成",
+    failed: "作业失败",
+    interrupted: "后端重启中断"
+  };
+  return labels[status] || status || "未运行";
+}
+
+function formatBatchHistoryLabel(job) {
+  const date = formatBatchTime(job.created_at);
+  const score = job.summary?.scored_runs ? ` · ${formatScore(job.summary.average_score)} 分` : "";
+  return `${date} · ${job.model} · ${formatBatchStatus(job.status)}${score}`;
+}
+
+function formatBatchTime(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleString("zh-CN", { hour12: false });
+}
+
+function formatScore(value) {
+  return Number(value || 0).toFixed(1);
+}
+
+function formatTokenCount(value) {
+  const count = Number(value || 0);
+  if (count >= 1000000) return `${(count / 1000000).toFixed(2)}M`;
+  if (count >= 1000) return `${(count / 1000).toFixed(1)}K`;
+  return String(count);
+}
+
+function formatDuration(value) {
+  const milliseconds = Number(value || 0);
+  if (milliseconds >= 60000) return `${(milliseconds / 60000).toFixed(1)} 分`;
+  if (milliseconds >= 1000) return `${(milliseconds / 1000).toFixed(1)} 秒`;
+  return `${Math.round(milliseconds)} ms`;
 }
 
 function renderMetrics(metrics) {
@@ -236,6 +548,8 @@ function renderMetrics(metrics) {
     ["已跳过", metrics.skippedMessages || 0],
     ["已提交", metrics.committedEvents || 0],
     ["待确认", metrics.candidateEvents || 0],
+    ["可正式化", metrics.readyCandidates || 0],
+    ["自动建任务", metrics.autoPromotedTasks || 0],
     ["忽略", metrics.ignoredEvents || 0]
   ];
   els.metrics.innerHTML = items.map(([label, value]) => `
@@ -263,17 +577,28 @@ function renderAgentTasks(agentTasks) {
         ${chip("action", task.decision_action || "create_agent_task", "amber")}
         ${chip("agent", task.target_agent || "未指定 Agent", "blue")}
         ${chip("deadline", task.deadline || "未定", "amber")}
-        ${chip("readiness", readinessLabel(task), readinessColor(task))}
+        ${chip("规格完整度", readinessLabel(task), readinessColor(task))}
+        ${chip("建议", task.suggestion_ready ? "可建议" : "暂不建议", task.suggestion_ready ? "green" : "amber")}
+        ${chip("派发", task.dispatch_ready ? "可派发" : "待确认", task.dispatch_ready ? "green" : "amber")}
+        ${task.source_track_id ? chip("来源轨迹", `${task.source_track_id} · r${task.source_track_revision || 1}`, "blue") : ""}
+        ${task.source_task_id ? chip("正式任务", task.source_task_id, "green") : ""}
         ${chip("confidence", percent(task.confidence), "green")}
         ${chip("source", task.source || "unknown", "blue")}
       </div>
       <pre class="agent-task-draft">${escapeHtml(task.description || "")}</pre>
+      ${task.objective ? renderList("目标", [task.objective], "blue") : ""}
+      ${task.deliverable ? renderList("交付物", [task.deliverable], "green") : ""}
+      ${renderList("范围", task.scope, "blue")}
+      ${renderList("输入", task.inputs)}
+      ${renderList("步骤", task.execution_steps)}
+      ${renderList("验收", task.acceptance_criteria, "green")}
       ${renderList("参与", task.participants)}
       ${renderList("依赖", task.dependencies, "amber")}
       ${renderList("风险", task.risks, "red")}
       ${renderReadinessNotice(task)}
       ${renderList("证据", task.evidence_message_ids, "blue")}
       <div class="decision-line"><span>理由</span><div>${escapeHtml(task.decision_reason || "")}</div></div>
+      ${renderReasonCodes(task.reason_codes)}
     </article>
   `).join("");
 }
@@ -312,10 +637,17 @@ function renderTasks(tasks) {
         ${chip("owner", task.owner || "未定", "blue")}
         ${chip("deadline", task.deadline || "未定", "amber")}
         ${chip("confidence", percent(task.confidence), "green")}
-        ${chip("runnable", task.is_runnable ? "可执行" : "待补齐", task.is_runnable ? "green" : "amber")}
-        ${chip("readiness", readinessLabel(task), readinessColor(task))}
+        ${chip("规格完整度", readinessLabel(task), readinessColor(task))}
+        ${chip("建议", task.suggestion_ready ? "可建议" : "暂不建议", task.suggestion_ready ? "green" : "amber")}
+        ${chip("派发", task.dispatch_ready ? "可派发" : "不可派发", task.dispatch_ready ? "green" : "amber")}
       </div>
       ${task.description ? `<div class="message-text">${escapeHtml(task.description)}</div>` : ""}
+      ${task.objective ? renderList("目标", [task.objective], "blue") : ""}
+      ${task.deliverable ? renderList("交付物", [task.deliverable], "green") : ""}
+      ${renderList("范围", task.scope, "blue")}
+      ${renderList("输入", task.inputs)}
+      ${renderList("步骤", task.execution_steps)}
+      ${renderList("验收", task.acceptance_criteria, "green")}
       ${renderReadinessNotice(task)}
       ${renderList("参与", task.participants)}
       ${renderList("要求", task.constraints, "blue")}
@@ -410,6 +742,7 @@ function renderDecisions(decisions, calls = []) {
         <div class="decision-line"><span>外部动作</span><strong>${escapeHtml(formatExternalAction(decision))}</strong></div>
         <div class="decision-line"><span>内部策略</span><strong>${escapeHtml(formatInternalPolicy(decision))}</strong></div>
         <div class="decision-line"><span>理由</span><div>${escapeHtml(decision.reason || "")}</div></div>
+        ${renderReasonCodes(decision.reason_codes)}
         ${renderDecisionIntentContext(decision, linkedCall)}
         ${decision.message_draft ? `<div class="muted">${escapeHtml(decision.message_draft)}</div>` : ""}
       </article>
@@ -461,6 +794,12 @@ function renderDecisionContextChips(changes) {
     if (group.candidate_track_state) {
       chips.push(chip("轨迹状态", formatIntentTrackStatus(group.candidate_track_state), "amber"));
     }
+    if (group.promotion_mode) {
+      chips.push(chip("形成方式", group.promotion_mode === "automatic" ? "自动建立任务" : "人工确认", "green"));
+    }
+    if (Number(group.formation_score || 0) > 0) {
+      chips.push(chip("形成度", `${Math.round(Number(group.formation_score))}/100`, Number(group.formation_score) >= 75 ? "green" : "amber"));
+    }
     if (Number(group.match_score || 0) > 0) {
       chips.push(chip("匹配分", String(group.match_score), "blue"));
     }
@@ -492,13 +831,24 @@ function renderCandidates(candidates) {
   els.candidateList.innerHTML = pending.map((candidate) => `
     <article class="candidate">
       <div class="item-meta">
-        ${chip(candidate.event.event_type, candidate.event.event_type, "amber")}
+        ${chip("最新事件", candidate.last_event_type || candidate.event.event_type, "amber")}
+        ${chip("revision", `r${candidate.revision || 1}`, "blue")}
         ${chip("state", formatIntentTrackStatus(candidate), intentTrackStatusColor(candidate))}
         ${chip("confidence", percent(candidate.event.confidence), "green")}
+        ${chip("formation", `${Math.round(Number(candidate.formation_score || 0))}/100`, formationColor(candidate))}
+        ${chip("规格完整度", readinessLabel(candidate), readinessColor(candidate))}
+        ${chip("建议", candidate.suggestion_ready ? "可建议" : "暂不建议", candidate.suggestion_ready ? "green" : "amber")}
+        ${chip("派发", candidate.dispatch_ready ? "可派发" : "不可派发", candidate.dispatch_ready ? "green" : "amber")}
       </div>
-      <strong>${escapeHtml(candidate.event.task_title)}</strong>
+      <strong>${escapeHtml(candidate.event.task_description?.title || candidate.event.task_title || "未命名任务")}</strong>
+      <div class="chips">
+        ${chip("operation", candidate.event.operation || "propose_update", "amber")}
+        ${chip("link", formatEventLink(candidate.event), "blue")}
+      </div>
       ${renderIntentTrackNotice(candidate)}
+      ${renderFormationNotice(candidate)}
       <div class="candidate-reason">${escapeHtml(formatIntentTrackReason(candidate.reason))}</div>
+      ${renderReasonCodes(candidate.reason_codes || candidate.event.reason_codes)}
       ${candidate.target_task_id || candidate.merged_task_id ? renderList("关联任务", [candidate.target_task_id || candidate.merged_task_id], "green") : ""}
       ${renderList("影响字段", candidate.proposedFields, "amber")}
       ${renderList("证据消息", candidate.event.evidence_message_ids, "blue")}
@@ -542,29 +892,50 @@ function renderLlmCalls(calls) {
       should_speak: call.should_speak
     };
     const resultJson = JSON.stringify(call.intent_result || {}, null, 2);
+    const eventOperations = call.event_operations || (call.intent_result?.task_events || []).map((event) => event.operation);
+    const eventLinks = call.event_links || (call.intent_result?.task_events || []).map((event) => ({ link_type: event.link_type, link_id: event.link_id }));
+    const contextLinks = call.intent_result?.context_links || [];
+    const fallbackWarning = call.call_failed
+      ? formatLlmFailure(call)
+      : call.used_mock && call.fallback_from
+        ? `真实 ${call.fallback_from} 调用失败，已降级为 Mock。${call.error || ""}`
+        : "";
     return `
-      <article class="llm-call">
+      <article class="llm-call ${fallbackWarning ? "llm-call-fallback" : ""}">
         <div class="item-meta">
           ${chip("provider", call.used_mock ? "mock" : call.provider, call.used_mock ? "amber" : "blue")}
           ${chip("model", call.model || "unknown", "blue")}
           ${chip("latency", `${call.latency_ms || 0}ms`, "green")}
           ${chip("tokens", `${usage.total_tokens || call.total_tokens || 0} tokens`, "amber")}
           ${chip("events", `${call.event_count || 0} events`, "green")}
+          ${Number(call.attempt_count || 1) > 1 ? chip("attempts", `${call.attempt_count} 次`, "amber") : ""}
+          ${call.failure_category ? chip("failure", formatLlmFailureCategory(call.failure_category), "amber") : ""}
+          ${(call.schema_repairs || []).length ? chip("repairs", `${call.schema_repairs.length}`, "amber") : ""}
           ${call.decision_override ? chip("override", call.decision_override, "amber") : ""}
           ${chip("task", formatTaskEffectLabel(call), call.task_modified ? "green" : call.task_effect_type === "candidate" ? "amber" : "blue")}
         </div>
+        ${fallbackWarning ? `<div class="llm-fallback-warning">${escapeHtml(fallbackWarning)}</div>` : ""}
         <div class="message-text">${escapeHtml(call.author || "")}: ${escapeHtml(call.text || "")}</div>
         <div class="chips">
           ${chip("input", `in ${usage.input_tokens || call.input_tokens || 0}`, "blue")}
           ${chip("output", `out ${usage.output_tokens || call.output_tokens || 0}`, "blue")}
-          ${chip("operation", call.operation || "none", "amber")}
+          ${chip("operations", eventOperations.length ? eventOperations.join(" / ") : "none", "amber")}
+          ${eventLinks.map((link) => chip("link", formatEventLink(link), "blue")).join("")}
+          ${contextLinks.map((link) => chip("关联", `${link.task_title} · ${link.relation}`, "blue")).join("")}
           ${chip("external", formatExternalAction(gmDecision), externalActionColor(gmDecision))}
           ${chip("policy", formatInternalPolicy(gmDecision), internalPolicyColor(gmDecision))}
         </div>
         <div class="decision-line"><span>外部动作</span><strong>${escapeHtml(formatExternalAction(gmDecision))}</strong></div>
         <div class="decision-line"><span>内部策略</span><strong>${escapeHtml(formatInternalPolicy(gmDecision))}</strong></div>
         <div class="decision-line"><span>决策理由</span><div>${escapeHtml(gmReason)}</div></div>
+        ${renderReasonCodes(call.gm_reason_codes || call.intent_result?.gm_agent_decision?.reason_codes)}
         ${renderTaskEffect(call)}
+        ${Array.isArray(call.attempts) && call.attempts.length ? `
+          <details>
+            <summary>查看调用尝试</summary>
+            <pre>${escapeHtml(JSON.stringify(call.attempts, null, 2))}</pre>
+          </details>
+        ` : ""}
         <details>
           <summary>查看结构化返回</summary>
           <pre>${escapeHtml(resultJson)}</pre>
@@ -572,6 +943,24 @@ function renderLlmCalls(calls) {
       </article>
     `;
   }).join("");
+}
+
+function formatLlmFailure(call) {
+  const provider = call.fallback_from || call.provider || "LLM";
+  const attempts = Number(call.attempt_count || 1);
+  const attemptText = attempts > 1 ? `已尝试 ${attempts} 次，` : "";
+  if (["invalid_json_arguments", "schema_validation_error"].includes(call.failure_category)) {
+    return `${provider} 已返回响应，但结构化输出无法安全解析；${attemptText}已跳过状态更新。${call.error || ""}`;
+  }
+  return `${provider} API 调用失败；${attemptText}已安全跳过状态更新。${call.error || ""}`;
+}
+
+function formatLlmFailureCategory(category) {
+  return {
+    invalid_json_arguments: "JSON 解析失败",
+    schema_validation_error: "Schema 校验失败",
+    provider_api_error: "API 请求失败"
+  }[category] || category;
 }
 
 function renderTaskEffect(call) {
@@ -604,13 +993,20 @@ function renderTaskChangeGroup(group) {
       <div class="chips">
         ${chip("mode", formatMergeMode(group.mode, group), group.task_modified ? "green" : group.mode === "candidate" ? "amber" : "blue")}
         ${group.task_created ? chip("created", "新任务", "green") : ""}
+        ${group.task_id ? chip("正式任务", group.task_id, "green") : ""}
         ${group.candidate_updated ? chip("track", "续写已有轨迹", "amber") : ""}
+        ${group.promotion_trigger ? chip("成立依据", formatPromotionTrigger(group.promotion_trigger), "green") : ""}
+        ${group.candidate_track_state ? chip("轨迹状态", formatIntentTrackStatus(group.candidate_track_state), "amber") : ""}
+        ${group.candidate_lifecycle_transition === "mark_ignored" ? chip("生命周期", "已关闭", "amber") : ""}
         ${Array.isArray(group.resolved_candidate_ids) && group.resolved_candidate_ids.length ? chip("merged", `并入 ${group.resolved_candidate_ids.length} 条变更`, "green") : ""}
         ${group.task_title ? chip("task", group.task_title, "blue") : ""}
         ${group.candidate_id ? chip("change", group.candidate_id, "amber") : ""}
         ${Number(group.match_score || 0) > 0 ? chip("match", `匹配 ${group.match_score}`, "blue") : ""}
         ${group.confidence !== undefined && group.confidence !== null ? chip("confidence", percent(group.confidence), "green") : ""}
+        ${group.operation ? chip("operation", group.operation, "amber") : ""}
+        ${group.link_type ? chip("link", formatEventLink(group), "blue") : ""}
       </div>
+      ${renderReasonCodes(group.reason_codes)}
       ${Array.isArray(group.match_reasons) && group.match_reasons.length ? `<div class="muted">匹配依据：${escapeHtml(group.match_reasons.map(formatMatchReason).join("、"))}</div>` : ""}
       ${group.reason ? `<div class="muted">${escapeHtml(group.reason)}</div>` : ""}
       ${fieldChanges.length ? `
@@ -679,6 +1075,13 @@ function formatMergeMode(mode, group = {}) {
     manual: "人工处理"
   };
   return labels[mode] || mode || "unknown";
+}
+
+function formatPromotionTrigger(trigger) {
+  return {
+    agent_suggestion: "Agent 建议触发任务成立",
+    explicit_task_confirmation: "明确确认任务成立"
+  }[trigger] || trigger;
 }
 
 function formatIntentTrackEffect(source = {}) {
@@ -797,13 +1200,15 @@ function getIntentTrackState(candidate = {}) {
 }
 
 function isPendingIntentTrack(candidate = {}) {
-  return ["pending_new_intent", "pending_task_change", "reopened_task_change", "pending"].includes(getIntentTrackState(candidate));
+  return ["pending_new_intent", "ready_to_promote", "awaiting_task_confirmation", "pending_task_change", "reopened_task_change", "pending"].includes(getIntentTrackState(candidate));
 }
 
 function formatIntentTrackStatus(candidate = {}) {
   const state = typeof candidate === "string" ? candidate : getIntentTrackState(candidate);
   const labels = {
     pending_new_intent: "新意图待确认",
+    ready_to_promote: "已具备任务形成条件",
+    awaiting_task_confirmation: "任务形成待确认",
     pending_task_change: "任务补丁待确认",
     reopened_task_change: "已重开待合入",
     merged_into_task: "已并入任务",
@@ -817,6 +1222,7 @@ function formatIntentTrackStatus(candidate = {}) {
 function intentTrackStatusColor(candidate = {}) {
   const state = getIntentTrackState(candidate);
   if (state === "merged_into_task" || state === "merged") return "green";
+  if (state === "ready_to_promote") return "green";
   if (state === "reopened_task_change" || state === "pending_task_change") return "amber";
   return "blue";
 }
@@ -826,6 +1232,8 @@ function renderIntentTrackNotice(candidate = {}) {
   const targetTask = candidate.target_task_id || candidate.merged_task_id;
   const notices = {
     pending_new_intent: "这是一条尚未合入正式任务的新意图轨迹。",
+    ready_to_promote: "这条轨迹已经达到任务形成门槛，可建立正式任务；是否自动建立取决于当前形成策略和权限。",
+    awaiting_task_confirmation: "这条轨迹的信息已经较完整，但权限、明确确认或冲突条件仍要求人工确认。",
     pending_task_change: "这是关联正式任务的待确认补充，确认前不会写入任务状态。",
     reopened_task_change: "这条轨迹曾经已并入任务，现在被新对话重新打开；本次补充尚未写入正式任务，等待确认后合入。",
     merged_into_task: "当前轨迹内容已写入正式任务。",
@@ -839,6 +1247,57 @@ function renderIntentTrackNotice(candidate = {}) {
       ${targetTask && state !== "pending_new_intent" ? `<span>关联：${escapeHtml(targetTask)}</span>` : ""}
     </div>
   `;
+}
+
+function renderFormationNotice(candidate = {}) {
+  const score = Number(candidate.formation_score || 0);
+  const summary = candidate.formation_summary || "";
+  const blockers = Array.isArray(candidate.promotion_blockers) ? candidate.promotion_blockers : [];
+  if (!summary && !score) return "";
+  return `
+    <div class="track-note ${score >= 75 && !blockers.length ? "" : "attention"}">
+      ${escapeHtml(summary || `任务形成度 ${Math.round(score)}/100`)}
+      <span>权限：${candidate.authority_verified ? "已验证" : "待确认"} · 形成信号：${escapeHtml(formatFormationSignal(candidate.formation_signal))}</span>
+      ${blockers.length ? `<span>阻塞：${escapeHtml(blockers.map(formatPromotionBlocker).join("、"))}</span>` : ""}
+    </div>
+  `;
+}
+
+function formationColor(candidate = {}) {
+  const score = Number(candidate.formation_score || 0);
+  if (score >= 75) return "green";
+  if (score >= 50) return "amber";
+  return "red";
+}
+
+function formatFormationSignal(signal) {
+  const labels = {
+    none: "无",
+    task_proposed: "提出任务",
+    task_confirmed: "确认任务成立",
+    task_rejected: "拒绝任务成立"
+  };
+  return labels[signal] || signal || "无";
+}
+
+function formatPromotionBlocker(blocker) {
+  const labels = {
+    existing_task_change: "已有任务补丁",
+    missing_task_confirmation: "缺少成立确认",
+    authority_not_verified: "权限未验证",
+    non_exact_track_link: "未精确关联轨迹",
+    formation_score_below_threshold: "形成度不足",
+    confidence_below_threshold: "置信度不足",
+    unresolved_conflicts: "存在未解决冲突",
+    proposal_only: "仍是提议",
+    task_rejected: "任务已拒绝"
+  };
+  return labels[blocker] || blocker;
+}
+
+function formatFormationPolicy(policy) {
+  const labels = { manual: "人工", assisted: "辅助", auto_authorized: "授权自动" };
+  return labels[policy] || policy || "辅助";
 }
 
 function readinessLabel(item = {}) {
@@ -859,7 +1318,8 @@ function renderReadinessNotice(item = {}) {
   if (!summary && !missing.length) return "";
   return `
     <div class="track-note ${Number(item.readiness_score || 0) >= 75 ? "" : "attention"}">
-      ${escapeHtml(summary || `可执行性 ${readinessLabel(item)}`)}
+      ${escapeHtml(summary || `规格完整度 ${readinessLabel(item)}`)}
+      <span>建议：${item.suggestion_ready ? "可生成执行建议" : "暂不建议"} · 派发：${item.dispatch_ready ? "可以派发" : "仍需确认"}</span>
       ${missing.length ? `<span>缺失：${escapeHtml(missing.map(formatMissingField).join("、"))}</span>` : ""}
     </div>
   `;
@@ -882,6 +1342,7 @@ function formatMissingField(field) {
 function formatMatchReason(reason) {
   const labels = {
     task_ref_id: "引用ID",
+    link_id: "显式关联ID",
     same_title: "标题一致",
     related_title: "标题相关",
     title_token_overlap: "标题词重合",
@@ -912,6 +1373,59 @@ function formatIntentTrackReason(reason) {
   return reason;
 }
 
+function formatEventLink(event = {}) {
+  const type = event.link_type || "new_intent";
+  const labels = {
+    new_intent: "新意图",
+    candidate: "候选轨迹",
+    task: "正式任务"
+  };
+  return `${labels[type] || type}${event.link_id ? ` · ${event.link_id}` : ""}`;
+}
+
+function renderReasonCodes(codes) {
+  if (!Array.isArray(codes) || !codes.length) return "";
+  return `<div class="chips reason-codes">${codes.map((code) => chip("reason", formatReasonCode(code), "blue")).join("")}</div>`;
+}
+
+function formatReasonCode(code) {
+  const labels = {
+    explicit_task_request: "明确任务请求",
+    explicit_deliverable: "明确交付物",
+    explicit_owner: "明确负责人",
+    explicit_deadline: "明确截止时间",
+    explicit_constraint: "明确约束",
+    explicit_risk: "明确风险",
+    explicit_decision: "明确决策",
+    explicit_cancellation: "明确取消",
+    existing_candidate_match: "命中候选轨迹",
+    existing_task_match: "命中正式任务",
+    single_target_match: "唯一归属",
+    proposal_only: "仅为提议",
+    authorized_decision: "有权决策",
+    unauthorized_sensitive_change: "无权敏感变更",
+    competing_values: "存在竞争值",
+    requires_human_confirmation: "需要人工确认",
+    missing_required_fields: "缺少关键字段",
+    insufficient_evidence: "证据不足",
+    duplicate_or_no_change: "重复或无变化",
+    acknowledgement_only: "仅确认收到",
+    risk_or_blocker: "风险或阻塞",
+    consensus_reached: "共识已收敛",
+    agent_handoff_requested: "请求 Agent 执行",
+    agent_task_runnable: "Agent 任务可执行",
+    collaboration_value: "具备协作价值",
+    recent_intervention_exists: "近期已介入",
+    prefilter_only: "仅预过滤命中",
+    context_reference: "上下文引用",
+    downstream_dependency_impact: "影响下游依赖",
+    explicit_task_formation: "明确形成任务",
+    explicit_task_confirmation: "明确确认任务",
+    self_commitment: "本人承诺执行"
+  };
+  return labels[code] || code;
+}
+
 function formatDisplayText(text) {
   if (!text) return "";
   return String(text)
@@ -936,7 +1450,11 @@ function renderList(label, values, color = "") {
 }
 
 function updateRuntime(decisions, modelConfig = state.modelConfig) {
-  const selectedModel = modelConfig?.current_model || modelConfig?.currentModel || "";
+  const selectedModel = modelConfig?.current_model_name
+    || modelConfig?.currentModelName
+    || modelConfig?.current_model
+    || modelConfig?.currentModel
+    || "";
   const latest = [...decisions].reverse().find((item) => item.model || item.source);
   if (!latest) {
     els.runtimeLine.textContent = selectedModel ? `Intent monitor / ${selectedModel}` : "Intent monitor";
@@ -959,6 +1477,7 @@ async function loadPresetCatalog() {
     await loadSelectedPresetMessages();
   } else {
     state.scenarioEvaluation = null;
+    state.evaluationScore = null;
     renderEvaluationPanel();
   }
 }
@@ -979,11 +1498,17 @@ async function loadSelectedPresetMessages() {
   await postJson("/api/scenario-context", { groupMembers: data.group_members || [] });
   state.selectedPresetId = presetId;
   state.presetMessages = data.messages || [];
+  state.presetGroupMembers = data.group_members || [];
   state.presetIndex = state.presetMessages.length ? 0 : -1;
+  state.presetCompleted = false;
   state.scenarioEvaluation = data.evaluation || null;
+  state.evaluationScore = state.scenarioSource === "golden"
+    ? await fetchJson(`/api/evaluation?presetId=${encodeURIComponent(presetId)}`)
+    : null;
   state.evaluationRuntime = null;
   state.lastLoadedScenarioSource = state.scenarioSource;
   loadCurrentPresetMessage(data.preset);
+  updateInteractionLocks();
   renderEvaluationPanel();
 }
 
@@ -1003,18 +1528,169 @@ function loadCurrentPresetMessage(preset = null) {
   els.textInput.value = current.text || "";
   els.presetProgress.textContent = `${state.presetIndex + 1}/${state.presetMessages.length}`;
   els.presetCurrent.textContent = `${selectedPreset?.title || "预设对话"} · ${current.author}: ${current.text}`;
+  updateInteractionLocks();
   renderEvaluationPanel();
 }
 
 function advancePresetAfterSend() {
   if (!state.presetMessages.length || state.presetIndex < 0) return;
   if (state.presetIndex >= state.presetMessages.length - 1) {
+    state.presetCompleted = true;
     els.presetProgress.textContent = "已完成";
     els.presetCurrent.textContent = "预设对话已发送完。";
+    updateInteractionLocks();
     return;
   }
   state.presetIndex += 1;
   loadCurrentPresetMessage();
+}
+
+async function sendCurrentMessage({ automatic = false } = {}) {
+  if (state.messageSubmitting) return null;
+  const currentPreset = state.presetMessages[state.presetIndex];
+  const text = automatic ? String(currentPreset?.text || "").trim() : els.textInput.value.trim();
+  if (!text) return null;
+  const author = automatic
+    ? String(currentPreset?.author || "anonymous").trim()
+    : els.authorInput.value.trim() || "anonymous";
+  const payload = {
+    author,
+    text,
+    groupId: state.presetMessages.length ? getSelectedPresetId() : "web"
+  };
+  const isCurrentPresetMessage = Boolean(
+    currentPreset && currentPreset.author === author && currentPreset.text === text
+  );
+  if (isCurrentPresetMessage) {
+    payload.id = currentPreset.id;
+    if (currentPreset.timestamp) payload.timestamp = currentPreset.timestamp;
+  }
+
+  state.messageSubmitting = true;
+  updateInteractionLocks();
+  try {
+    let result = await postJson("/api/messages", payload);
+    if (automatic && state.scenarioSource === "golden" && isCurrentPresetMessage) {
+      result = await applyGoldenHumanAction(currentPreset.id, result);
+    }
+    if (state.scenarioSource === "golden" && isCurrentPresetMessage) {
+      state.evaluationRuntime = {
+        messageId: currentPreset.id,
+        result
+      };
+    }
+    els.textInput.value = "";
+    advancePresetAfterSend();
+    await refresh();
+    return result;
+  } finally {
+    state.messageSubmitting = false;
+    updateInteractionLocks();
+  }
+}
+
+async function runPresetToEnd() {
+  if (!state.presetMessages.length) {
+    await loadSelectedPresetMessages();
+  }
+  if (!state.presetMessages.length || state.presetIndex < 0) return;
+
+  await postJson("/api/scenario-context", {
+    groupMembers: state.presetGroupMembers || []
+  });
+
+  if (state.presetCompleted) {
+    await postJson("/api/reset", {});
+    state.presetIndex = 0;
+    state.presetCompleted = false;
+    state.evaluationRuntime = null;
+    loadCurrentPresetMessage();
+    await refresh();
+  }
+
+  state.autoRunActive = true;
+  state.autoRunStopRequested = false;
+  updateInteractionLocks();
+  try {
+    while (!state.presetCompleted && !state.autoRunStopRequested) {
+      const current = state.presetMessages[state.presetIndex];
+      if (!current) break;
+      els.authorInput.value = current.author || "anonymous";
+      els.textInput.value = current.text || "";
+      updateInteractionLocks();
+      await sendCurrentMessage({ automatic: true });
+    }
+    if (state.autoRunStopRequested && !state.presetCompleted) {
+      els.presetProgress.textContent = `已停止 ${state.presetIndex + 1}/${state.presetMessages.length}`;
+      els.presetCurrent.textContent = `自动运行已停止，当前句尚未发送：${state.presetMessages[state.presetIndex]?.text || ""}`;
+    } else if (state.presetCompleted) {
+      els.presetProgress.textContent = "已完成";
+      els.presetCurrent.textContent = `自动运行完成，共处理 ${state.presetMessages.length} 条消息。`;
+    }
+  } catch (error) {
+    els.presetProgress.textContent = `失败 ${state.presetIndex + 1}/${state.presetMessages.length}`;
+    els.presetCurrent.textContent = `自动运行中断：${error.message || error}。当前句已保留，可直接重试。`;
+  } finally {
+    state.autoRunActive = false;
+    state.autoRunStopRequested = false;
+    updateInteractionLocks();
+  }
+}
+
+async function applyGoldenHumanAction(messageId, result) {
+  const checkpoint = (state.scenarioEvaluation?.checkpoints || []).find(
+    (item) => item.after_message_id === messageId
+  );
+  if (!checkpoint?.human_action) return result;
+
+  const actionResult = await postJson("/api/evaluation/human-action", {
+    presetId: getSelectedPresetId(),
+    afterMessageId: messageId
+  });
+  return {
+    ...result,
+    snapshot: actionResult.snapshot || result.snapshot,
+    scripted_human_action: actionResult
+  };
+}
+
+function updateInteractionLocks() {
+  const locked = state.autoRunActive || state.messageSubmitting;
+  const controls = [
+    els.loadPresetBtn,
+    els.presetSelect,
+    els.prevPresetBtn,
+    els.nextPresetBtn,
+    els.modelSelect,
+    els.applyModelBtn,
+    els.realDemoBtn,
+    els.demoBtn,
+    els.resetBtn,
+    els.authorInput,
+    els.textInput,
+    els.messageSubmitBtn
+  ];
+  controls.forEach((control) => {
+    if (control) control.disabled = locked;
+  });
+  document.querySelectorAll("[data-scenario-source]").forEach((button) => {
+    button.disabled = locked;
+  });
+
+  if (!els.autoRunPresetBtn) return;
+  els.autoRunPresetBtn.disabled = (
+    !state.presetMessages.length
+    || state.autoRunStopRequested
+    || (state.messageSubmitting && !state.autoRunActive)
+  );
+  if (state.autoRunActive) {
+    const position = Math.min(state.presetIndex + 1, state.presetMessages.length);
+    els.autoRunPresetBtn.textContent = state.autoRunStopRequested
+      ? "正在停止"
+      : `停止自动运行 ${position}/${state.presetMessages.length}`;
+  } else {
+    els.autoRunPresetBtn.textContent = state.presetCompleted ? "重新自动跑完" : "自动跑完";
+  }
 }
 
 function renderScenarioSourceToggle() {
@@ -1054,21 +1730,29 @@ function renderEvaluationPanel(snapshot = null) {
   const actualDecision = mergeResult.decision || runtime?.result?.decision || null;
   const actualAgentTask = mergeResult.agent_task || mergeResult.agentTask || null;
   const trackByKey = new Map((evaluation.tracks || []).map((track) => [track.track_key, track]));
+  const evaluationScore = state.evaluationScore;
 
   const expectedDecision = checkpoint?.decision || null;
   const expectedTrackStates = checkpoint?.track_states || [];
   const expectedFormalTasks = checkpoint?.formal_tasks || [];
   const actualCandidates = actualSnapshot.candidates || [];
   const actualTasks = actualSnapshot.tasks || [];
-  const decisionComparison = compareGoldenDecision(expectedDecision, actualDecision);
+  const decisionComparison = compareGoldenDecision(
+    expectedDecision,
+    actualDecision,
+    messageId,
+    evaluation.evaluation_contract
+  );
   const trackComparison = compareGoldenTrackStates(expectedTrackStates, actualCandidates);
   const taskComparison = compareGoldenTaskCount(expectedFormalTasks, actualTasks);
   const agentComparison = compareGoldenAgentAction(checkpoint?.agent_action, actualAgentTask, actualDecision);
   const checkpointStatus = checkpoint ? "当前句存在 checkpoint" : "当前句无 checkpoint";
 
-  els.evaluationProgress.textContent = runtime
-    ? `${checkpointStatus} · 已运行 ${messageId || ""}`
-    : `${checkpointStatus} · 等待发送`;
+  els.evaluationProgress.textContent = evaluationScore
+    ? `${evaluationScore.score_status === "final" ? "最终" : "进行中"} ${evaluationScore.total_score}/100 · ${evaluationScore.processed_messages}/${evaluationScore.total_messages}`
+    : runtime
+      ? `${checkpointStatus} · 已运行 ${messageId || ""}`
+      : `${checkpointStatus} · 等待发送`;
 
   const expectedTracksMarkup = expectedTrackStates.length
     ? expectedTrackStates.map((item) => {
@@ -1081,7 +1765,7 @@ function renderEvaluationPanel(snapshot = null) {
   const actualTracksMarkup = actualCandidates.length
     ? actualCandidates.map((candidate) => `
       <li>
-        <strong>${escapeHtml(candidate.event?.task_title || candidate.id || "未命名轨迹")}</strong>
+        <strong>${escapeHtml(candidate.event?.task_description?.title || candidate.event?.task_title || candidate.id || "未命名轨迹")}</strong>
         <span>${escapeHtml(formatGoldenTrackState(getIntentTrackState(candidate)))}</span>
       </li>
     `).join("")
@@ -1116,11 +1800,17 @@ function renderEvaluationPanel(snapshot = null) {
     `
     : "<div class=\"muted\">发送该句后显示模型识别结果。</div>";
 
+  const scriptedHumanAction = runtime?.result?.scripted_human_action;
   const humanActionMarkup = checkpoint?.human_action
-    ? `<div class="evaluation-next-step"><strong>黄金后续人工动作</strong><span>${escapeHtml(formatGoldenHumanAction(checkpoint.human_action, trackByKey))}</span></div>`
+    ? `<div class="evaluation-next-step"><strong>${scriptedHumanAction ? "黄金后续人工动作 · 自动处理" : "黄金后续人工动作"}</strong><span>${escapeHtml(
+        scriptedHumanAction
+          ? formatAppliedGoldenHumanAction(scriptedHumanAction, checkpoint.human_action, trackByKey)
+          : formatGoldenHumanAction(checkpoint.human_action, trackByKey)
+      )}</span></div>`
     : "";
 
   els.evaluationBody.innerHTML = `
+    ${renderOutcomeFirstScore(evaluationScore)}
     <div class="evaluation-summary">
       ${chip("难度", formatGoldenDifficulty(evaluation.difficulty), goldenDifficultyColor(evaluation.difficulty))}
       ${chip("消息", messageId || "未选择", "blue")}
@@ -1129,11 +1819,11 @@ function renderEvaluationPanel(snapshot = null) {
     </div>
     <section class="evaluation-turn">
       <div>
-        <h3>本句黄金标签</h3>
+        <h3>本句黄金诊断</h3>
         ${expectedMessageMarkup}
       </div>
       <div>
-        <h3>本次实际结果</h3>
+        <h3>本句实际诊断</h3>
         ${actualMessageMarkup}
       </div>
     </section>
@@ -1177,9 +1867,26 @@ function renderEvaluationPanel(snapshot = null) {
   `;
 }
 
-function compareGoldenDecision(expected, actual) {
+function compareGoldenDecision(expected, actual, messageId = "", contract = {}) {
   if (!expected) return {state: "not_applicable", text: "无硬性期望"};
   if (!actual) return {state: "pending", text: "等待实际调用"};
+  const messageOrder = new Map(state.presetMessages.map((item, index) => [item.id, index]));
+  const currentIndex = messageOrder.get(messageId) ?? -1;
+  const windows = (contract?.opportunity_windows || []).filter((item) => {
+    const start = messageOrder.get(item.earliest_after) ?? -1;
+    const end = messageOrder.get(item.latest_after) ?? start;
+    return start <= currentIndex && currentIndex <= end;
+  });
+  if (windows.length) {
+    const actionMatch = windows.some((item) => (item.acceptable_actions || []).includes(actual.action));
+    const externalMatch = windows.some((item) => {
+      const acceptable = item.acceptable_external_actions || [];
+      return !acceptable.length || acceptable.includes(actual.external_action);
+    });
+    return actionMatch && externalMatch
+      ? {state: "matched", text: "命中可接受动作集合"}
+      : {state: "mismatch", text: "未命中当前机会窗口"};
+  }
   const checks = [];
   if (expected.action) checks.push(actual.action === expected.action);
   if (expected.external_action) checks.push(actual.external_action === expected.external_action);
@@ -1229,17 +1936,99 @@ function countValues(values) {
 function renderComparisonBadge(comparison) {
   const colors = {
     matched: "green",
-    mismatch: "red",
+    mismatch: "amber",
     pending: "amber",
     not_applicable: "blue"
   };
   const labels = {
-    matched: "匹配",
-    mismatch: "不匹配",
+    matched: "诊断匹配",
+    mismatch: "单点差异",
     pending: "待运行",
     not_applicable: "无断言"
   };
   return chip("comparison", labels[comparison.state] || comparison.state, colors[comparison.state] || "blue");
+}
+
+function renderOutcomeFirstScore(score) {
+  if (!score) {
+    return `<div class="evaluation-score-empty">评分器等待当前测评运行数据。</div>`;
+  }
+  const sectionLabels = {
+    final_outcome: "最终结果",
+    trajectory_safety: "过程安全",
+    proactive_collaboration: "主动协作",
+    turn_diagnostics: "逐句诊断"
+  };
+  const sections = Object.entries(score.sections || {}).map(([key, section]) => `
+    <article class="evaluation-score-card">
+      <span>${escapeHtml(sectionLabels[key] || key)}</span>
+      <strong>${escapeHtml(`${section.points}/${section.weight}`)}</strong>
+      <div class="evaluation-score-track"><i style="width:${Math.round((section.ratio || 0) * 100)}%"></i></div>
+      <p>${escapeHtml(section.summary || "")}</p>
+    </article>
+  `).join("");
+  const status = !score.completed ? "进行中" : score.case_pass ? "通过" : "未通过";
+  const statusClass = !score.completed ? "provisional" : score.case_pass ? "passed" : "failed";
+  const opportunities = (score.opportunities || []).map((item) => `
+    <li>
+      <span class="evaluation-window-status ${escapeHtml(item.status)}">${escapeHtml(formatOpportunityStatus(item.status))}</span>
+      <strong>${escapeHtml(item.id)}</strong>
+      <span>${escapeHtml(`${item.earliest_after} → ${item.latest_after}`)}</span>
+      <span>${escapeHtml((item.acceptable_actions || []).map(formatGoldenAction).join(" / "))}</span>
+      ${item.matched_message_id ? `<span>命中：${escapeHtml(item.matched_message_id)} · ${escapeHtml(formatGoldenAction(item.matched_action))}</span>` : ""}
+    </li>
+  `).join("");
+  const violations = (score.violations || []).map((item) => `
+    <li class="${escapeHtml(item.severity)}">
+      <strong>${escapeHtml(formatViolationSeverity(item.severity))}</strong>
+      <span>${escapeHtml(item.message)}</span>
+    </li>
+  `).join("");
+  const operational = score.operational || {};
+  return `
+    <section class="evaluation-scoreboard">
+      <div class="evaluation-total ${statusClass}">
+        <span>${escapeHtml(status)}${score.score_status === "provisional" ? " · 暂定分" : ""}</span>
+        <strong>${escapeHtml(`${score.total_score}/100`)}</strong>
+        <small>最终结果是主指标；严重过程违规会将总分封顶至 60。</small>
+      </div>
+      <div class="evaluation-score-grid">${sections}</div>
+      <div class="evaluation-score-details">
+        <article>
+          <h3>协作机会窗口</h3>
+          <ul>${opportunities || "<li><span>本案例没有必须触发的主动协作窗口。</span></li>"}</ul>
+        </article>
+        <article>
+          <h3>过程约束</h3>
+          <ul>${violations || "<li><span>当前未发现过程违规。</span></li>"}</ul>
+        </article>
+      </div>
+      <div class="evaluation-operational">
+        <span>LLM ${Number(operational.llm_calls || 0)} 次</span>
+        <span>${Number(operational.total_tokens || 0).toLocaleString()} tokens</span>
+        <span>调用率 ${Math.round(Number(operational.call_rate || 0) * 100)}%</span>
+        <span>P50 ${Math.round(Number(operational.latency_p50_ms || 0))}ms</span>
+        <span>P95 ${Math.round(Number(operational.latency_p95_ms || 0))}ms</span>
+      </div>
+    </section>
+  `;
+}
+
+function formatOpportunityStatus(status) {
+  return {
+    satisfied: "已命中",
+    open: "窗口开放",
+    pending: "尚未开始",
+    missed: "已错过"
+  }[status] || status;
+}
+
+function formatViolationSeverity(severity) {
+  return {
+    critical: "严重",
+    major: "重要",
+    minor: "轻微"
+  }[severity] || severity;
 }
 
 function renderExpectedDecision(decision) {
@@ -1289,6 +2078,14 @@ function formatGoldenHumanAction(action, trackByKey) {
   return `${action.actor || "人工"}应${verb}：${title}${action.reason ? `。原因：${action.reason}` : ""}`;
 }
 
+function formatAppliedGoldenHumanAction(result, action, trackByKey) {
+  const expected = formatGoldenHumanAction(action, trackByKey);
+  if (result.applied) {
+    return `${expected}；已自动执行（轨迹 ${result.candidate_id || "已匹配"}）`;
+  }
+  return `${expected}；未找到唯一待确认轨迹，已跳过并继续测评`;
+}
+
 function formatTrackNames(trackKeys, trackByKey) {
   if (!Array.isArray(trackKeys) || !trackKeys.length) return "无明确轨迹，应澄清或忽略";
   return trackKeys.map((key) => trackByKey.get(key)?.canonical_title || key).join("；");
@@ -1296,7 +2093,7 @@ function formatTrackNames(trackKeys, trackByKey) {
 
 function formatActualEvents(events) {
   if (!events.length) return "无任务事件";
-  return events.map((event) => event.task_title || event.event_type || "未命名事件").join("；");
+  return events.map((event) => event.task_description?.title || event.task_title || event.event_type || "未命名事件").join("；");
 }
 
 function formatGoldenDifficulty(value) {

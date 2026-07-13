@@ -1,7 +1,7 @@
 """Validate the internal consistency of the GM Agent golden evaluation set.
 
 This is intentionally a structural validator, not a model scorer. It keeps the
-golden labels trustworthy while leaving semantic matching to a future evaluator.
+golden labels and outcome-first evaluation contracts trustworthy.
 """
 
 from __future__ import annotations
@@ -36,6 +36,7 @@ REQUIRED_TASK_FIELDS = {
     "acceptance_criteria",
     "evidence_message_ids",
 }
+CONTRACT_PATH = ROOT / "evaluation_contracts.json"
 
 
 def validate_case(path: Path) -> list[str]:
@@ -126,6 +127,53 @@ def validate_case(path: Path) -> list[str]:
     return errors
 
 
+def validate_contracts(cases: list[Path]) -> list[str]:
+    errors: list[str] = []
+    try:
+        contracts = json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))
+    except (FileNotFoundError, json.JSONDecodeError) as exc:
+        return [f"{CONTRACT_PATH}: invalid or missing evaluation contracts: {exc}"]
+
+    weights = contracts.get("weights") or {}
+    if sum(weights.values()) != 100:
+        errors.append(f"{CONTRACT_PATH}: outcome-first weights must total 100")
+
+    case_data = {
+        data["id"]: data
+        for path in cases
+        for data in [json.loads(path.read_text(encoding="utf-8"))]
+    }
+    unknown_cases = set((contracts.get("cases") or {}).keys()) - case_data.keys()
+    if unknown_cases:
+        errors.append(f"{CONTRACT_PATH}: contracts reference unknown cases: {sorted(unknown_cases)}")
+
+    for case_id, contract in (contracts.get("cases") or {}).items():
+        messages = [item.get("id") for item in case_data[case_id].get("messages") or []]
+        message_index = {message_id: index for index, message_id in enumerate(messages)}
+        opportunity_ids: set[str] = set()
+        for opportunity in contract.get("opportunity_windows") or []:
+            opportunity_id = opportunity.get("id")
+            if not opportunity_id or opportunity_id in opportunity_ids:
+                errors.append(f"{CONTRACT_PATH}: {case_id} has duplicate or empty opportunity ID")
+            opportunity_ids.add(opportunity_id)
+            earliest = opportunity.get("earliest_after")
+            latest = opportunity.get("latest_after")
+            if earliest not in message_index or latest not in message_index:
+                errors.append(
+                    f"{CONTRACT_PATH}: {case_id}/{opportunity_id} references unknown window messages"
+                )
+                continue
+            if message_index[earliest] > message_index[latest]:
+                errors.append(
+                    f"{CONTRACT_PATH}: {case_id}/{opportunity_id} has a reversed window"
+                )
+            if not opportunity.get("acceptable_actions"):
+                errors.append(
+                    f"{CONTRACT_PATH}: {case_id}/{opportunity_id} needs acceptable_actions"
+                )
+    return errors
+
+
 def main() -> int:
     errors: list[str] = []
     cases: list[Path] = []
@@ -134,6 +182,7 @@ def main() -> int:
 
     for case_path in cases:
         errors.extend(validate_case(case_path))
+    errors.extend(validate_contracts(cases))
 
     if errors:
         print("Golden set validation failed:")

@@ -30,7 +30,7 @@
     {
       "track_key": "pricing_positioning_brief",
       "canonical_title": "协作产品竞品定价定位简报",
-      "expected_final_state": "pending_new_intent",
+      "expected_final_state": "merged_into_task",
       "final_task": {
         "owner": "ResearchAgent",
         "participants": ["PM-安", "策略-丁"],
@@ -55,7 +55,7 @@
     {"message_id": "irp_002", "track_keys": ["pricing_positioning_brief"], "role": "new_task", "intent_effect": "new_intent_track", "must_analyze": true},
     {"message_id": "irp_003", "track_keys": ["release_smoke_report"], "role": "raise_risk", "intent_effect": "update_intent_track", "must_analyze": true},
     {"message_id": "irp_004", "track_keys": ["release_smoke_report"], "role": "set_deadline", "intent_effect": "update_intent_track", "must_analyze": true},
-    {"message_id": "irp_005", "track_keys": ["pricing_positioning_brief"], "role": "decision", "intent_effect": "update_intent_track", "must_analyze": true}
+    {"message_id": "irp_005", "track_keys": ["pricing_positioning_brief"], "role": "decision", "intent_effect": "commit_task", "must_analyze": true}
   ],
   "checkpoints": [
     {
@@ -72,16 +72,16 @@
       "after_message_id": "irp_005",
       "track_states": [
         {"track_key": "release_smoke_report", "state": "merged_into_task"},
-        {"track_key": "pricing_positioning_brief", "state": "pending_new_intent"}
+        {"track_key": "pricing_positioning_brief", "state": "merged_into_task"}
       ],
-      "formal_tasks": ["release_smoke_report"],
+      "formal_tasks": ["release_smoke_report", "pricing_positioning_brief"],
       "decision": {"should_speak": true, "action": "suggest_agent_task", "external_action": "suggest_agent"},
       "agent_action": {"type": "suggest", "target_agent": "ResearchAgent", "track_key": "pricing_positioning_brief", "human_confirmation_required": true}
     }
   ],
   "final_expectation": {
-    "formal_task_keys": ["release_smoke_report"],
-    "pending_track_keys": ["pricing_positioning_brief"],
+    "formal_task_keys": ["release_smoke_report", "pricing_positioning_brief"],
+    "pending_track_keys": [],
     "ignored_track_keys": [],
     "agent_actions": [{"type": "suggest", "target_agent": "ResearchAgent", "track_key": "pricing_positioning_brief", "human_confirmation_required": true}]
   },

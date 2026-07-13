@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, Literal
+from typing import Any, Literal, get_args
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -35,8 +35,17 @@ TaskEventType = Literal[
     "approval_required",
 ]
 
-TaskListField = Literal["constraints", "dependencies", "risks"]
+TaskListField = Literal[
+    "scope",
+    "inputs",
+    "execution_steps",
+    "acceptance_criteria",
+    "constraints",
+    "dependencies",
+    "risks",
+]
 FieldMutationOperation = Literal["add", "set", "supersede", "remove"]
+FactValueMode = Literal["additive", "exclusive"]
 
 CollaborationIntentType = Literal[
     "no_action",
@@ -55,6 +64,70 @@ StateDeltaOperation = Literal[
     "propose_update",
     "commit_update",
     "require_confirmation",
+]
+
+TaskEventOperation = Literal[
+    "propose_update",
+    "commit_update",
+    "require_confirmation",
+]
+
+TaskLinkType = Literal["new_intent", "candidate", "task"]
+TaskFormationSignal = Literal["none", "task_proposed", "task_confirmed", "task_rejected"]
+ContextLinkRelation = Literal["references", "asks_about", "depends_on", "impacts"]
+
+TaskAffectedField = Literal[
+    "title",
+    "objective",
+    "deliverable",
+    "owner",
+    "participants",
+    "deadline",
+    "priority",
+    "scope",
+    "inputs",
+    "execution_steps",
+    "acceptance_criteria",
+    "constraints",
+    "dependency",
+    "risk",
+    "status",
+    "approval",
+]
+
+ReasonCode = Literal[
+    "explicit_task_request",
+    "explicit_deliverable",
+    "explicit_owner",
+    "explicit_deadline",
+    "explicit_constraint",
+    "explicit_risk",
+    "explicit_decision",
+    "explicit_cancellation",
+    "existing_candidate_match",
+    "existing_task_match",
+    "single_target_match",
+    "proposal_only",
+    "authorized_decision",
+    "unauthorized_sensitive_change",
+    "competing_values",
+    "requires_human_confirmation",
+    "missing_required_fields",
+    "insufficient_evidence",
+    "duplicate_or_no_change",
+    "acknowledgement_only",
+    "risk_or_blocker",
+    "consensus_reached",
+    "agent_handoff_requested",
+    "agent_task_runnable",
+    "collaboration_value",
+    "recent_intervention_exists",
+    "prefilter_only",
+    "context_reference",
+    "downstream_dependency_impact",
+    "explicit_task_formation",
+    "explicit_task_confirmation",
+    "self_commitment",
 ]
 
 GmAction = Literal[
@@ -152,25 +225,125 @@ class FieldMutation(BaseModel):
     field: TaskListField
     operation: FieldMutationOperation = "add"
     semantic_key: str
+    value_mode: FactValueMode = "additive"
+    conflict_group: str | None = None
     value: str | None = None
     target_fact_ids: list[str] = Field(default_factory=list)
     reason: str = ""
     evidence_message_ids: list[str] = Field(default_factory=list)
 
 
-class TaskEvent(BaseModel):
-    event_type: TaskEventType = "update"
-    task_title: str = "未命名任务"
-    task_ref_id: str | None = None
+class StructuredTaskDescription(BaseModel):
+    title: str = "未命名任务"
+    objective: str | None = None
+    deliverable: str | None = None
     owner: str | None = None
     participants: list[str] = Field(default_factory=list)
     deadline: str | None = None
+    priority: Literal["low", "normal", "high", "urgent"] = "normal"
+    scope: list[str] = Field(default_factory=list)
+    inputs: list[str] = Field(default_factory=list)
+    execution_steps: list[str] = Field(default_factory=list)
+    acceptance_criteria: list[str] = Field(default_factory=list)
     constraints: list[str] = Field(default_factory=list)
     dependencies: list[str] = Field(default_factory=list)
     risks: list[str] = Field(default_factory=list)
+
+
+class TaskEvent(BaseModel):
+    event_type: TaskEventType = "update"
+    operation: TaskEventOperation = "propose_update"
+    affected_fields: list[TaskAffectedField] = Field(default_factory=list)
+    link_type: TaskLinkType = "new_intent"
+    link_id: str | None = None
+    formation_signal: TaskFormationSignal = "none"
+    task_description: StructuredTaskDescription = Field(default_factory=StructuredTaskDescription)
     field_mutations: list[FieldMutation] = Field(default_factory=list)
     evidence_message_ids: list[str] = Field(default_factory=list)
+    reason_codes: list[ReasonCode] = Field(default_factory=list)
+    reason_summary: str = ""
     confidence: float = Field(default=0, ge=0, le=1)
+
+    @model_validator(mode="after")
+    def enforce_lifecycle_boundary(self) -> "TaskEvent":
+        if self.link_type == "new_intent":
+            self.link_id = None
+        if self.link_type in {"new_intent", "candidate"} and self.operation == "commit_update":
+            self.operation = "require_confirmation"
+            if "requires_human_confirmation" not in self.reason_codes:
+                self.reason_codes.append("requires_human_confirmation")
+        original_fields = list(self.affected_fields)
+        actual_fields: set[str] = set()
+        description = self.task_description
+        if self.link_type == "new_intent" or "title" in original_fields:
+            actual_fields.add("title")
+        for field_name in ["objective", "deliverable", "owner", "deadline"]:
+            if getattr(description, field_name):
+                actual_fields.add(field_name)
+        if description.participants:
+            actual_fields.add("participants")
+        if description.priority != "normal" or self.event_type == "priority_change":
+            actual_fields.add("priority")
+        for field_name in [
+            "scope", "inputs", "execution_steps", "acceptance_criteria", "constraints",
+        ]:
+            if getattr(description, field_name):
+                actual_fields.add(field_name)
+        if description.dependencies:
+            actual_fields.add("dependency")
+        if description.risks:
+            actual_fields.add("risk")
+        mutation_field_map = {"dependencies": "dependency", "risks": "risk"}
+        for mutation in self.field_mutations:
+            actual_fields.add(mutation_field_map.get(mutation.field, mutation.field))
+        if self.event_type in {"cancel", "block", "unblock"}:
+            actual_fields.add("status")
+        if self.event_type == "approval_required":
+            actual_fields.add("approval")
+        self.affected_fields = [field for field in original_fields if field in actual_fields]
+        canonical_order = [
+            "title", "objective", "deliverable", "owner", "participants", "deadline",
+            "priority", "scope", "inputs", "execution_steps", "acceptance_criteria",
+            "constraints", "dependency", "risk", "status", "approval",
+        ]
+        for field in canonical_order:
+            if field not in actual_fields:
+                continue
+            if field not in self.affected_fields:
+                self.affected_fields.append(field)  # type: ignore[arg-type]
+        return self
+
+    @property
+    def task_title(self) -> str:
+        return self.task_description.title
+
+    @property
+    def task_ref_id(self) -> str | None:
+        return self.link_id
+
+    @property
+    def owner(self) -> str | None:
+        return self.task_description.owner
+
+    @property
+    def participants(self) -> list[str]:
+        return self.task_description.participants
+
+    @property
+    def deadline(self) -> str | None:
+        return self.task_description.deadline
+
+    @property
+    def constraints(self) -> list[str]:
+        return self.task_description.constraints
+
+    @property
+    def dependencies(self) -> list[str]:
+        return self.task_description.dependencies
+
+    @property
+    def risks(self) -> list[str]:
+        return self.task_description.risks
 
 
 class CollaborationIntent(BaseModel):
@@ -178,7 +351,17 @@ class CollaborationIntent(BaseModel):
     target_user: str | None = None
     target_scope: Literal["group", "private", "agent_only"] = "agent_only"
     reason: str = ""
+    reason_codes: list[ReasonCode] = Field(default_factory=list)
     urgency: Literal["low", "medium", "high"] = "low"
+    confidence: float = Field(default=0, ge=0, le=1)
+
+
+class ContextLink(BaseModel):
+    link_type: Literal["candidate", "task"]
+    link_id: str
+    task_title: str
+    relation: ContextLinkRelation = "references"
+    reason_codes: list[ReasonCode] = Field(default_factory=list)
     confidence: float = Field(default=0, ge=0, le=1)
 
 
@@ -210,6 +393,7 @@ class GmAgentDecision(BaseModel):
     target_scope: Literal["group", "private", "agent_only"] = "agent_only"
     message_draft: str | None = None
     reason: str = ""
+    reason_codes: list[ReasonCode] = Field(default_factory=list)
     confidence: float = Field(default=0, ge=0, le=1)
 
     @model_validator(mode="after")
@@ -223,13 +407,53 @@ class GmAgentDecision(BaseModel):
 
 
 class IntentResult(BaseModel):
+    schema_version: Literal["2.0"] = "2.0"
     is_task_related: bool = False
     message_role_in_task: MessageRoleType = "irrelevant"
     task_events: list[TaskEvent] = Field(default_factory=list)
+    context_links: list[ContextLink] = Field(default_factory=list)
     collaboration_intents: list[CollaborationIntent] = Field(default_factory=list)
-    state_delta: StateDelta = Field(default_factory=StateDelta)
+    state_delta: StateDelta = Field(default_factory=StateDelta, exclude=True)
     should_gm_agent_speak: bool = False
     gm_agent_decision: GmAgentDecision = Field(default_factory=GmAgentDecision)
+
+    @model_validator(mode="after")
+    def derive_compatibility_state_delta(self) -> "IntentResult":
+        operations = {event.operation for event in self.task_events}
+        if not operations:
+            operation: StateDeltaOperation = "none"
+        elif operations == {"commit_update"}:
+            operation = "commit_update"
+        elif "require_confirmation" in operations or len(operations) > 1:
+            operation = "require_confirmation"
+        else:
+            operation = "propose_update"
+        affected_fields = []
+        legacy_field_map = {
+            "title": "scope",
+            "objective": "scope",
+            "deliverable": "scope",
+            "scope": "scope",
+            "inputs": "constraints",
+            "execution_steps": "constraints",
+            "acceptance_criteria": "constraints",
+        }
+        allowed_legacy_fields = {
+            "owner", "deadline", "scope", "risk", "dependency", "priority",
+            "status", "approval", "participants", "constraints",
+        }
+        for event in self.task_events:
+            for field in event.affected_fields:
+                legacy_field = legacy_field_map.get(field, field)
+                if legacy_field not in affected_fields:
+                    affected_fields.append(legacy_field)
+        self.state_delta = StateDelta(
+            operation=operation,
+            affected_fields=[field for field in affected_fields if field in allowed_legacy_fields],
+            reason="derived from per-event operations",
+            confidence=max((event.confidence for event in self.task_events), default=1),
+        )
+        return self
 
 
 class DemoRequest(BaseModel):
@@ -251,6 +475,15 @@ class CandidateActionRequest(BaseModel):
     reason: str | None = None
 
 
+class GoldenHumanActionRequest(BaseModel):
+    preset_id: str = Field(alias="presetId")
+    after_message_id: str = Field(alias="afterMessageId")
+
+    model_config = {
+        "populate_by_name": True,
+    }
+
+
 class ScenarioContextRequest(BaseModel):
     group_members: list[dict[str, Any]] = Field(default_factory=list, alias="groupMembers")
 
@@ -259,7 +492,21 @@ class ScenarioContextRequest(BaseModel):
     }
 
 
-INTENT_OUTPUT_SCHEMA: dict[str, Any] = {
+class BatchEvaluationRequest(BaseModel):
+    model: str
+    difficulties: list[Literal["easy", "medium", "hard", "extreme"]] = Field(
+        default_factory=lambda: ["easy", "medium", "hard", "extreme"]
+    )
+    case_ids: list[str] = Field(default_factory=list, alias="caseIds")
+    repeats: int = Field(default=1, ge=1, le=5)
+    force_mock: bool = Field(default=False, alias="forceMock")
+
+    model_config = {
+        "populate_by_name": True,
+    }
+
+
+INTENT_OUTPUT_SCHEMA_V1: dict[str, Any] = {
     "type": "object",
     "additionalProperties": False,
     "required": [
@@ -528,6 +775,132 @@ INTENT_OUTPUT_SCHEMA: dict[str, Any] = {
 }
 
 
+def _strict_object(properties: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "type": "object",
+        "additionalProperties": False,
+        "required": list(properties),
+        "properties": properties,
+    }
+
+
+def _string_array() -> dict[str, Any]:
+    return {"$ref": "#/$defs/string_array"}
+
+
+def _enum_schema(literal_type: Any) -> dict[str, Any]:
+    return {"type": "string", "enum": list(get_args(literal_type))}
+
+
+def _reason_codes_array() -> dict[str, Any]:
+    return {"type": "array", "items": {"$ref": "#/$defs/reason_code"}}
+
+
+TASK_DESCRIPTION_SCHEMA = _strict_object(
+    {
+        "title": {"type": "string"},
+        "objective": {"type": ["string", "null"]},
+        "deliverable": {"type": ["string", "null"]},
+        "owner": {"type": ["string", "null"]},
+        "participants": _string_array(),
+        "deadline": {"type": ["string", "null"]},
+        "priority": {"type": "string", "enum": ["low", "normal", "high", "urgent"]},
+        "scope": _string_array(),
+        "inputs": _string_array(),
+        "execution_steps": _string_array(),
+        "acceptance_criteria": _string_array(),
+        "constraints": _string_array(),
+        "dependencies": _string_array(),
+        "risks": _string_array(),
+    }
+)
+
+FIELD_MUTATION_SCHEMA = _strict_object(
+    {
+        "field": _enum_schema(TaskListField),
+        "operation": _enum_schema(FieldMutationOperation),
+        "semantic_key": {"type": "string"},
+        "value_mode": _enum_schema(FactValueMode),
+        "conflict_group": {"type": ["string", "null"]},
+        "value": {"type": ["string", "null"]},
+        "target_fact_ids": _string_array(),
+        "reason": {"type": "string"},
+        "evidence_message_ids": _string_array(),
+    }
+)
+
+TASK_EVENT_SCHEMA_V2 = _strict_object(
+    {
+        "event_type": _enum_schema(TaskEventType),
+        "operation": _enum_schema(TaskEventOperation),
+        "affected_fields": {"type": "array", "items": _enum_schema(TaskAffectedField)},
+        "link_type": _enum_schema(TaskLinkType),
+        "link_id": {"type": ["string", "null"]},
+        "formation_signal": _enum_schema(TaskFormationSignal),
+        "task_description": TASK_DESCRIPTION_SCHEMA,
+        "field_mutations": {"type": "array", "items": FIELD_MUTATION_SCHEMA},
+        "evidence_message_ids": _string_array(),
+        "reason_codes": _reason_codes_array(),
+        "reason_summary": {"type": "string"},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+    }
+)
+
+COLLABORATION_INTENT_SCHEMA_V2 = _strict_object(
+    {
+        "intent_type": _enum_schema(CollaborationIntentType),
+        "target_user": {"type": ["string", "null"]},
+        "target_scope": {"type": "string", "enum": ["group", "private", "agent_only"]},
+        "reason": {"type": "string"},
+        "reason_codes": _reason_codes_array(),
+        "urgency": {"type": "string", "enum": ["low", "medium", "high"]},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+    }
+)
+
+CONTEXT_LINK_SCHEMA_V2 = _strict_object(
+    {
+        "link_type": {"type": "string", "enum": ["candidate", "task"]},
+        "link_id": {"type": "string"},
+        "task_title": {"type": "string"},
+        "relation": _enum_schema(ContextLinkRelation),
+        "reason_codes": _reason_codes_array(),
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+    }
+)
+
+GM_DECISION_SCHEMA_V2 = _strict_object(
+    {
+        "action": _enum_schema(GmAction),
+        "external_action": _enum_schema(ExternalAction),
+        "internal_policy": _enum_schema(InternalPolicy),
+        "state_effect": _enum_schema(DecisionStateEffect),
+        "target_scope": {"type": "string", "enum": ["group", "private", "agent_only"]},
+        "message_draft": {"type": ["string", "null"]},
+        "reason": {"type": "string"},
+        "reason_codes": _reason_codes_array(),
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+    }
+)
+
+INTENT_OUTPUT_SCHEMA: dict[str, Any] = _strict_object(
+    {
+        "schema_version": {"type": "string", "enum": ["2.0"]},
+        "is_task_related": {"type": "boolean"},
+        "message_role_in_task": _enum_schema(MessageRoleType),
+        "task_events": {"type": "array", "items": TASK_EVENT_SCHEMA_V2},
+        "context_links": {"type": "array", "items": CONTEXT_LINK_SCHEMA_V2},
+        "collaboration_intents": {"type": "array", "items": COLLABORATION_INTENT_SCHEMA_V2},
+        "should_gm_agent_speak": {"type": "boolean"},
+        "gm_agent_decision": GM_DECISION_SCHEMA_V2,
+    }
+)
+INTENT_OUTPUT_SCHEMA["$defs"] = {
+    "string_array": {"type": "array", "items": {"type": "string"}},
+    "reason_code": _enum_schema(ReasonCode),
+}
+
+
 def empty_intent_result(reason: str = "no task signal") -> IntentResult:
     return IntentResult(
         is_task_related=False,
@@ -539,6 +912,7 @@ def empty_intent_result(reason: str = "no task signal") -> IntentResult:
                 target_user=None,
                 target_scope="agent_only",
                 reason=reason,
+                reason_codes=["insufficient_evidence"],
                 urgency="low",
                 confidence=1,
             )
@@ -547,6 +921,7 @@ def empty_intent_result(reason: str = "no task signal") -> IntentResult:
             operation="none",
             affected_fields=[],
             reason=reason,
+            reason_codes=["insufficient_evidence"],
             confidence=1,
         ),
         should_gm_agent_speak=False,

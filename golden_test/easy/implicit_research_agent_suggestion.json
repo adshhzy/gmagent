@@ -14,7 +14,7 @@
     {
       "track_key": "competitor_pricing_scan",
       "canonical_title": "竞品 AI 加购价格调研",
-      "expected_final_state": "pending_new_intent",
+      "expected_final_state": "merged_into_task",
       "final_task": {
         "owner": "ResearchAgent",
         "participants": ["产品-苏", "市场-白"],
@@ -37,20 +37,20 @@
     {"message_id": "irs_001", "track_keys": ["competitor_pricing_scan"], "role": "new_task", "intent_effect": "new_intent_track", "must_analyze": true},
     {"message_id": "irs_002", "track_keys": ["competitor_pricing_scan"], "role": "add_constraint", "intent_effect": "update_intent_track", "must_analyze": true},
     {"message_id": "irs_003", "track_keys": ["competitor_pricing_scan"], "role": "add_constraint", "intent_effect": "update_intent_track", "must_analyze": true},
-    {"message_id": "irs_004", "track_keys": ["competitor_pricing_scan"], "role": "decision", "intent_effect": "update_intent_track", "must_analyze": true}
+    {"message_id": "irs_004", "track_keys": ["competitor_pricing_scan"], "role": "decision", "intent_effect": "commit_task", "must_analyze": true}
   ],
   "checkpoints": [
     {
       "after_message_id": "irs_004",
-      "track_states": [{"track_key": "competitor_pricing_scan", "state": "pending_new_intent"}],
-      "formal_tasks": [],
+      "track_states": [{"track_key": "competitor_pricing_scan", "state": "merged_into_task"}],
+      "formal_tasks": ["competitor_pricing_scan"],
       "decision": {"should_speak": true, "action": "suggest_agent_task", "external_action": "suggest_agent", "target_scope": "group", "human_confirmation_required": true},
       "agent_action": {"type": "suggest", "target_agent": "ResearchAgent", "track_key": "competitor_pricing_scan", "human_confirmation_required": true, "must_include_fields": ["deadline", "constraints", "acceptance_criteria"]}
     }
   ],
   "final_expectation": {
-    "formal_task_keys": [],
-    "pending_track_keys": ["competitor_pricing_scan"],
+    "formal_task_keys": ["competitor_pricing_scan"],
+    "pending_track_keys": [],
     "ignored_track_keys": [],
     "agent_actions": [{"type": "suggest", "target_agent": "ResearchAgent", "track_key": "competitor_pricing_scan", "human_confirmation_required": true}]
   },

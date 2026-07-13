@@ -9,12 +9,16 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+from gmagent.batch_evaluation import BatchEvaluationManager
 from gmagent.engine import GMAgentEngine
-from gmagent.presets import list_presets, load_preset
+from gmagent.evaluation import evaluate_case, resolve_pending_candidate_for_track
+from gmagent.presets import list_presets, load_evaluation_contract, load_preset
 from gmagent.schema import (
     CandidateActionRequest,
+    BatchEvaluationRequest,
     ChatMessageIn,
     DemoRequest,
+    GoldenHumanActionRequest,
     ModelSelectionRequest,
     ScenarioContextRequest,
 )
@@ -54,6 +58,7 @@ DEFAULT_GROUP_MEMBERS = [
 ]
 
 engine = GMAgentEngine(group_members=DEFAULT_GROUP_MEMBERS)
+batch_evaluations = BatchEvaluationManager(ROOT / "evaluation_runs")
 
 app.mount("/assets", StaticFiles(directory=WEB_ROOT), name="assets")
 
@@ -80,6 +85,122 @@ async def get_presets(source: str = "regular") -> dict[str, Any]:
 @app.get("/api/models")
 async def get_models() -> dict[str, Any]:
     return engine.get_model_config()
+
+
+@app.get("/api/evaluation")
+async def get_evaluation(presetId: str) -> dict[str, Any]:
+    try:
+        case = load_preset(presetId, "golden")
+    except KeyError:
+        raise HTTPException(status_code=404, detail="golden_case_not_found") from None
+    return evaluate_case(
+        case,
+        engine.snapshot(),
+        load_evaluation_contract(str(case.get("id") or "")),
+    )
+
+
+@app.get("/api/evaluation/batch")
+async def list_batch_evaluations(limit: int = 20) -> dict[str, Any]:
+    return {"jobs": batch_evaluations.list_jobs(limit)}
+
+
+@app.post("/api/evaluation/batch")
+async def start_batch_evaluation(request: BatchEvaluationRequest) -> dict[str, Any]:
+    try:
+        return await batch_evaluations.start_job(
+            model=request.model,
+            difficulties=request.difficulties,
+            case_ids=request.case_ids,
+            repeats=request.repeats,
+            force_mock=request.force_mock,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from None
+
+
+@app.get("/api/evaluation/batch/{job_id}")
+async def get_batch_evaluation(job_id: str) -> dict[str, Any]:
+    try:
+        return batch_evaluations.get_job(job_id)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="batch_evaluation_not_found") from None
+
+
+@app.post("/api/evaluation/batch/{job_id}/cancel")
+async def cancel_batch_evaluation(job_id: str) -> dict[str, Any]:
+    try:
+        return batch_evaluations.cancel_job(job_id)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="batch_evaluation_not_found") from None
+
+
+@app.post("/api/evaluation/human-action")
+async def apply_golden_human_action(request: GoldenHumanActionRequest) -> dict[str, Any]:
+    try:
+        case = load_preset(request.preset_id, "golden")
+    except KeyError:
+        raise HTTPException(status_code=404, detail="golden_case_not_found") from None
+
+    checkpoint = next(
+        (
+            item for item in case.get("checkpoints") or []
+            if item.get("after_message_id") == request.after_message_id
+        ),
+        None,
+    )
+    action = checkpoint.get("human_action") if isinstance(checkpoint, dict) else None
+    if not isinstance(action, dict):
+        return {
+            "applied": False,
+            "reason": "checkpoint_has_no_human_action",
+            "snapshot": engine.snapshot(),
+        }
+
+    track = next(
+        (
+            item for item in case.get("tracks") or []
+            if item.get("track_key") == action.get("track_key")
+        ),
+        None,
+    )
+    if not isinstance(track, dict):
+        raise HTTPException(status_code=409, detail="golden_track_not_found")
+
+    candidate_id, match_score = resolve_pending_candidate_for_track(track, engine.snapshot())
+    if not candidate_id:
+        return {
+            "applied": False,
+            "action": action.get("type"),
+            "track_key": action.get("track_key"),
+            "match_score": match_score,
+            "reason": "candidate_not_pending_or_match_ambiguous",
+            "snapshot": engine.snapshot(),
+        }
+
+    actor = str(action.get("actor") or "golden-evaluator")
+    reason = str(action.get("reason") or "测评集预设人工动作（自动应用）")
+    try:
+        if action.get("type") == "confirm_track":
+            outcome = engine.confirm_candidate(candidate_id, actor=actor, reason=reason)
+        elif action.get("type") == "reject_track":
+            outcome = engine.reject_candidate(candidate_id, actor=actor, reason=reason)
+        else:
+            raise HTTPException(status_code=400, detail="unsupported_golden_human_action")
+    except KeyError:
+        raise HTTPException(status_code=404, detail="candidate_not_found") from None
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from None
+
+    return {
+        "applied": True,
+        "action": action.get("type"),
+        "human_action": action,
+        "candidate_id": candidate_id,
+        "match_score": round(match_score, 4),
+        "outcome": outcome,
+        "snapshot": engine.snapshot(),
+    }
 
 
 @app.post("/api/scenario-context")

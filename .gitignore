@@ -5,3 +5,4 @@ data/runtime-state.json
 __pycache__/
 *.pyc
 .pytest_cache/
+evaluation_runs/

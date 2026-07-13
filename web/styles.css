@@ -46,6 +46,14 @@ button:hover {
   filter: brightness(0.96);
 }
 
+button:disabled,
+input:disabled,
+textarea:disabled,
+select:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+
 button.secondary,
 button.tab {
   color: var(--text);
@@ -129,7 +137,7 @@ button.danger {
 
 .metrics {
   display: grid;
-  grid-template-columns: repeat(6, minmax(120px, 1fr));
+  grid-template-columns: repeat(8, minmax(100px, 1fr));
   gap: 10px;
   margin: 12px 0 16px;
 }
@@ -205,8 +213,255 @@ button.danger {
 .preset-panel,
 .agent-task-panel,
 .llm-panel,
-.evaluation-panel {
+.evaluation-panel,
+.batch-evaluation-panel {
   margin: 0 0 16px;
+}
+
+.batch-evaluation-controls {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.25fr) minmax(320px, 1.4fr) 130px auto minmax(240px, 1fr);
+  gap: 12px;
+  align-items: end;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.batch-evaluation-controls > label,
+.batch-repeat-control,
+.batch-history-control {
+  display: grid;
+  gap: 5px;
+}
+
+.batch-evaluation-controls > label > span,
+.batch-evaluation-controls legend {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.batch-evaluation-controls fieldset {
+  display: flex;
+  min-width: 0;
+  min-height: 38px;
+  gap: 14px;
+  align-items: center;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+
+.batch-evaluation-controls fieldset label {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.batch-evaluation-controls input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--blue);
+}
+
+.batch-command-group {
+  display: flex;
+  gap: 8px;
+}
+
+.batch-evaluation-body {
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+}
+
+.batch-run-head,
+.batch-section-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.batch-run-head > div {
+  display: grid;
+  gap: 3px;
+}
+
+.batch-run-head span,
+.batch-section-head span,
+.batch-current {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.batch-progress,
+.batch-mini-track {
+  height: 6px;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+
+.batch-progress i,
+.batch-mini-track i {
+  display: block;
+  height: 100%;
+  background: var(--blue);
+  transition: width 180ms ease;
+}
+
+.batch-current {
+  margin-top: -10px;
+}
+
+.batch-error {
+  display: grid;
+  gap: 4px;
+  border-left: 3px solid var(--red);
+  padding: 9px 11px;
+  color: var(--red);
+  background: #fff1f1;
+  font-size: 12px;
+}
+
+.batch-summary-strip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(100px, 1fr));
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.batch-summary-metric {
+  min-width: 0;
+  padding: 11px 12px;
+  border-right: 1px solid var(--line);
+}
+
+.batch-summary-metric:last-child {
+  border-right: 0;
+}
+
+.batch-summary-metric span,
+.batch-summary-metric strong {
+  display: block;
+}
+
+.batch-summary-metric span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.batch-summary-metric strong {
+  margin-top: 4px;
+  font-size: 18px;
+}
+
+.batch-summary-metric.warning strong,
+.batch-reliability.warning {
+  color: var(--amber);
+}
+
+.batch-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.batch-summary-grid h3,
+.batch-case-section h3 {
+  margin: 0 0 10px;
+  font-size: 13px;
+}
+
+.batch-compact-table,
+.batch-case-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.batch-compact-table th,
+.batch-compact-table td,
+.batch-case-table th,
+.batch-case-table td {
+  border-bottom: 1px solid var(--line);
+  padding: 8px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.batch-compact-table th,
+.batch-case-table th {
+  color: var(--muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.batch-section-list {
+  display: grid;
+  gap: 11px;
+}
+
+.batch-section-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) auto;
+  gap: 5px 12px;
+  align-items: center;
+  font-size: 12px;
+}
+
+.batch-section-row .batch-mini-track {
+  grid-column: 1 / -1;
+  height: 4px;
+}
+
+.batch-case-section {
+  min-width: 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.batch-section-head h3 {
+  margin-bottom: 0;
+}
+
+.batch-table-scroll {
+  overflow-x: auto;
+}
+
+.batch-case-table {
+  min-width: 920px;
+}
+
+.batch-case-table td:first-child {
+  min-width: 250px;
+}
+
+.batch-case-table td:first-child strong,
+.batch-case-table td:first-child small {
+  display: block;
+}
+
+.batch-case-table td:first-child small {
+  margin-top: 3px;
+  color: var(--muted);
+}
+
+.batch-result-status {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.batch-result-status.passed,
+.batch-reliability.ok {
+  color: var(--green);
+}
+
+.batch-result-status.failed {
+  color: var(--red);
 }
 
 .scenario-switch {
@@ -239,7 +494,7 @@ button.scenario-switch-option.active {
 
 .preset-controls {
   display: grid;
-  grid-template-columns: minmax(260px, 1fr) auto auto auto;
+  grid-template-columns: minmax(260px, 1fr) auto auto auto auto;
   gap: 10px;
   padding: 12px 16px;
   border-bottom: 1px solid var(--line);
@@ -262,6 +517,164 @@ button.scenario-switch-option.active {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+}
+
+.evaluation-scoreboard {
+  display: grid;
+  gap: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.evaluation-score-empty {
+  padding: 12px;
+  color: var(--muted);
+  background: var(--surface-2);
+}
+
+.evaluation-total {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 14px;
+  align-items: baseline;
+  padding: 12px 14px;
+  border-left: 4px solid var(--amber);
+  background: #fff8e8;
+}
+
+.evaluation-total.passed {
+  border-left-color: var(--green);
+  background: #edf9f2;
+}
+
+.evaluation-total.failed {
+  border-left-color: var(--red);
+  background: #fff1f1;
+}
+
+.evaluation-total > span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.evaluation-total > strong {
+  justify-self: end;
+  font-size: 24px;
+}
+
+.evaluation-total > small {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.evaluation-score-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.evaluation-score-card {
+  min-width: 0;
+  padding-left: 10px;
+  border-left: 2px solid var(--blue);
+}
+
+.evaluation-score-card > span {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.evaluation-score-card > strong {
+  display: block;
+  margin: 3px 0 7px;
+  font-size: 18px;
+}
+
+.evaluation-score-card > p {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.evaluation-score-track {
+  height: 4px;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+
+.evaluation-score-track i {
+  display: block;
+  height: 100%;
+  background: var(--blue);
+}
+
+.evaluation-score-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.evaluation-score-details h3 {
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+
+.evaluation-score-details ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.evaluation-score-details li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 8px;
+  align-items: baseline;
+  padding: 7px 8px;
+  background: var(--surface-2);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.evaluation-score-details li > span {
+  color: var(--muted);
+}
+
+.evaluation-score-details li.critical,
+.evaluation-score-details li.major {
+  background: #fff1f1;
+}
+
+.evaluation-window-status {
+  font-weight: 700;
+}
+
+.evaluation-window-status.satisfied {
+  color: var(--green);
+}
+
+.evaluation-window-status.open,
+.evaluation-window-status.pending {
+  color: #8a5b00;
+}
+
+.evaluation-window-status.missed {
+  color: var(--red);
+}
+
+.evaluation-operational {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
 }
 
 .evaluation-turn,
@@ -441,6 +854,21 @@ select:focus {
 .message {
   display: grid;
   gap: 8px;
+}
+
+.llm-call-fallback {
+  border-color: #d84a4a;
+  background: #fffafa;
+}
+
+.llm-fallback-warning {
+  padding: 9px 10px;
+  border-left: 3px solid #c93636;
+  background: #fff0f0;
+  color: #8f2020;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .message-meta,
@@ -774,7 +1202,7 @@ button.tab.active {
 
 @media (max-width: 1180px) {
   .metrics {
-    grid-template-columns: repeat(3, minmax(120px, 1fr));
+    grid-template-columns: repeat(4, minmax(120px, 1fr));
   }
 
   .workspace {
@@ -786,6 +1214,22 @@ button.tab.active {
   .decision-list,
   .candidate-list {
     max-height: none;
+  }
+
+  .evaluation-score-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .batch-evaluation-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .batch-history-control {
+    grid-column: 1 / -1;
+  }
+
+  .batch-summary-strip {
+    grid-template-columns: repeat(3, minmax(100px, 1fr));
   }
 }
 
@@ -803,11 +1247,26 @@ button.tab.active {
   .topbar-actions,
   .topbar-actions button {
     width: 100%;
+    max-width: 100%;
   }
 
   .model-controls {
     width: 100%;
+    min-width: 0;
     grid-template-columns: 1fr;
+  }
+
+  .model-controls label,
+  .model-controls select,
+  .model-status {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .model-status {
+    width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   .metrics {
@@ -820,8 +1279,33 @@ button.tab.active {
 
   .evaluation-turn,
   .evaluation-columns,
-  .evaluation-grid {
+  .evaluation-grid,
+  .evaluation-score-grid,
+  .evaluation-score-details {
     grid-template-columns: 1fr;
+  }
+
+  .batch-evaluation-controls,
+  .batch-summary-grid,
+  .batch-summary-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .batch-history-control {
+    grid-column: auto;
+  }
+
+  .batch-evaluation-controls fieldset {
+    flex-wrap: wrap;
+  }
+
+  .batch-command-group button {
+    flex: 1;
+  }
+
+  .batch-summary-metric {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
   }
 
   .evaluation-turn > div + div,

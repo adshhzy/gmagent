@@ -1,16 +1,42 @@
 from __future__ import annotations
 
-import re
 import os
+import re
 import uuid
 from datetime import UTC, datetime
 from typing import Any
 
 from .intent_skill import build_intent_skill_payload
-from .openai_client import DEFAULT_AVAILABLE_MODELS, DEFAULT_OPENAI_MODEL, run_intent_skill
+from .llm_client import run_intent_skill
+from .model_catalog import (
+    BAILIAN_DISCOVERED_MODEL_COUNT,
+    BAILIAN_MODELS,
+    BAILIAN_VERIFIED_ACCESSIBLE_MODELS,
+    DEEPSEEK_DISCOVERED_MODEL_COUNT,
+    DEEPSEEK_MODELS,
+    DEEPSEEK_VERIFIED_ACCESSIBLE_MODELS,
+    DEFAULT_GM_MODEL,
+    MODELARTS_DISCOVERED_MODEL_COUNT,
+    MODELARTS_MODELS,
+    MODELARTS_VERIFIED_ACCESSIBLE_MODELS,
+    api_model_name,
+    build_model_options,
+    default_available_models,
+    is_model_accessible,
+    provider_for_model,
+)
 from .pre_filter import prefilter_message
-from .schema import ChatMessage, ChatMessageIn, IntentResult, split_gm_action
-from .state_merger import TaskStateStore, _score_task_readiness
+from .schema import (
+    ChatMessage,
+    ChatMessageIn,
+    CollaborationIntent,
+    FieldMutation,
+    IntentResult,
+    StructuredTaskDescription,
+    TaskEvent,
+    split_gm_action,
+)
+from .state_merger import TaskStateStore, _merge_candidate_event, _score_task_readiness
 
 
 class GMAgentEngine:
@@ -24,9 +50,13 @@ class GMAgentEngine:
         self.recent_message_limit = recent_message_limit
         self.expanded_recent_message_limit = expanded_recent_message_limit
         self.group_members = group_members or []
+        self.task_formation_policy = _load_task_formation_policy()
         self.available_models = _load_available_models()
         self.selected_model = _initial_model(self.available_models)
-        self.store = TaskStateStore()
+        self.store = TaskStateStore(
+            group_members=self.group_members,
+            formation_policy=self.task_formation_policy,
+        )
 
     def reset(self) -> None:
         self.store.reset()
@@ -37,6 +67,7 @@ class GMAgentEngine:
             for member in (group_members or [])
             if isinstance(member, dict) and member.get("name")
         ]
+        self.store.set_formation_context(group_members=self.group_members)
         return self.group_members
 
     def confirm_candidate(
@@ -98,7 +129,10 @@ class GMAgentEngine:
             current_message=message,
             recent_messages=recent_messages,
             task_state_summary=self.store.build_state_summary(),
-            unresolved_candidates=self.store.get_unresolved_candidates(5),
+            unresolved_candidates=self.store.get_unresolved_candidates(
+                5,
+                include_recent_ignored=True,
+            ),
             prefilter_result=prefilter.to_dict(),
             group_members=self.group_members,
         )
@@ -108,7 +142,34 @@ class GMAgentEngine:
             force_mock=force_mock,
             model=self.selected_model,
         )
-        _normalize_agent_task_action(result, prefilter.to_dict(), message, meta)
+        _repair_implementation_change_links(
+            result,
+            message,
+            self.store.candidates,
+            meta,
+        )
+        _normalize_task_event_semantics(result, message, meta, self.group_members)
+        _repair_authoritative_context_updates(
+            result,
+            message,
+            self.group_members,
+            self.store.candidates,
+            meta,
+        )
+        _enforce_downstream_impact_action(
+            result,
+            message,
+            self.store.candidates,
+            meta,
+        )
+        _normalize_agent_task_action(
+            result,
+            prefilter.to_dict(),
+            message,
+            meta,
+            candidate_context=self.store.candidates,
+            state_store=self.store,
+        )
         merge_result = self.store.merge_intent(message, result, meta)
 
         return {
@@ -129,15 +190,66 @@ class GMAgentEngine:
         return snapshot
 
     def get_model_config(self) -> dict[str, Any]:
+        current_provider = provider_for_model(self.selected_model)
+        provider_status = {
+            "deepseek": {
+                "configured": bool(os.getenv("DEEPSEEK_API_KEY")),
+                "selected_model_count": len(DEEPSEEK_MODELS),
+                "verified_accessible_count": len(DEEPSEEK_VERIFIED_ACCESSIBLE_MODELS),
+                "catalog_model_count": DEEPSEEK_DISCOVERED_MODEL_COUNT,
+                "api_mode": "strict-function-calling",
+            },
+            "modelarts": {
+                "configured": bool(
+                    os.getenv("MODELARTS_API_KEY")
+                    or os.getenv("HUAWEI_MODELARTS_API_KEY")
+                ),
+                "selected_model_count": len(MODELARTS_MODELS),
+                "verified_accessible_count": len(
+                    MODELARTS_VERIFIED_ACCESSIBLE_MODELS
+                ),
+                "catalog_model_count": MODELARTS_DISCOVERED_MODEL_COUNT,
+                "api_mode": os.getenv(
+                    "MODELARTS_API_MODE", "openai-completions"
+                ),
+            },
+            "openai": {
+                "configured": bool(os.getenv("OPENAI_API_KEY")),
+                "selected_model_count": len([
+                    model for model in self.available_models
+                    if provider_for_model(model) == "openai"
+                ]),
+            },
+            "bailian": {
+                "configured": bool(
+                    os.getenv("DASHSCOPE_API_KEY") or os.getenv("BAILIAN_API_KEY")
+                ),
+                "selected_model_count": len(BAILIAN_MODELS),
+                "verified_accessible_count": len(BAILIAN_VERIFIED_ACCESSIBLE_MODELS),
+                "catalog_model_count": BAILIAN_DISCOVERED_MODEL_COUNT,
+                "api_key_id_configured": bool(os.getenv("BAILIAN_API_KEY_ID")),
+            },
+        }
+        current_api_ready = bool(provider_status[current_provider]["configured"])
         return {
             "current_model": self.selected_model,
             "currentModel": self.selected_model,
-            "default_model": DEFAULT_OPENAI_MODEL,
-            "defaultModel": DEFAULT_OPENAI_MODEL,
+            "current_model_name": api_model_name(self.selected_model),
+            "currentModelName": api_model_name(self.selected_model),
+            "current_provider": current_provider,
+            "currentProvider": current_provider,
+            "default_model": DEFAULT_GM_MODEL,
+            "defaultModel": DEFAULT_GM_MODEL,
             "available_models": self.available_models,
             "availableModels": self.available_models,
-            "api_key_configured": bool(os.getenv("OPENAI_API_KEY")),
-            "apiKeyConfigured": bool(os.getenv("OPENAI_API_KEY")),
+            "model_options": build_model_options(self.available_models),
+            "modelOptions": build_model_options(self.available_models),
+            "provider_status": provider_status,
+            "providerStatus": provider_status,
+            "api_key_configured": current_api_ready,
+            "apiKeyConfigured": current_api_ready,
+            "task_formation_policy": self.task_formation_policy,
+            "taskFormationPolicy": self.task_formation_policy,
         }
 
     def set_model(self, model: str) -> dict[str, Any]:
@@ -146,8 +258,521 @@ class GMAgentEngine:
             raise ValueError("model_required")
         if normalized not in self.available_models:
             raise ValueError("model_not_available")
+        if not is_model_accessible(normalized):
+            raise ValueError("model_access_denied")
         self.selected_model = normalized
         return self.get_model_config()
+
+
+def _repair_authoritative_context_updates(
+    result: IntentResult,
+    message: ChatMessage,
+    group_members: list[dict[str, Any]],
+    candidates: list[dict[str, Any]],
+    meta: dict[str, Any],
+) -> None:
+    """Repair an explicit acceptance clause that the model returned as context-only."""
+    if not _author_has_decision_authority(message.author, group_members):
+        return
+    acceptance_phrases = _unique([
+        match.strip(" ，；。")
+        for match in re.findall(r"[^，；。]{0,16}验收[^，；。]{0,24}", message.text)
+        if match.strip(" ，；。")
+    ])
+    if not acceptance_phrases:
+        return
+
+    event_link_ids = {event.link_id for event in result.task_events if event.link_id}
+    unmatched_links = [
+        link
+        for link in result.context_links
+        if link.link_type == "candidate"
+        and link.link_id not in event_link_ids
+        and any(item.get("id") == link.link_id and item.get("status") == "pending" for item in candidates)
+    ]
+    if len(unmatched_links) != 1:
+        return
+
+    link = unmatched_links[0]
+    participants = _participants_named_by_acceptance(acceptance_phrases, group_members)
+    mutations = [
+        FieldMutation(
+            field="acceptance_criteria",
+            operation="add",
+            semantic_key=f"acceptance.{_safe_semantic_slug(phrase)}",
+            value_mode="additive",
+            conflict_group=None,
+            value=phrase,
+            reason="权威消息明确补充验收要求",
+            evidence_message_ids=[message.id],
+        )
+        for phrase in acceptance_phrases
+    ]
+    result.task_events.append(TaskEvent(
+        event_type="update",
+        operation="propose_update",
+        affected_fields=["participants", "acceptance_criteria"] if participants else ["acceptance_criteria"],
+        link_type="candidate",
+        link_id=link.link_id,
+        formation_signal="none",
+        task_description=StructuredTaskDescription(
+            title=link.task_title,
+            participants=participants,
+            acceptance_criteria=acceptance_phrases,
+        ),
+        field_mutations=mutations,
+        evidence_message_ids=[message.id],
+        reason_codes=[
+            "existing_candidate_match",
+            "authorized_decision",
+            "explicit_constraint",
+            "context_reference",
+        ],
+        reason_summary="从权威多子句决策中补全被遗漏的验收状态增量。",
+        confidence=max(0.9, link.confidence),
+    ))
+    if result.gm_agent_decision.state_effect == "none":
+        result.gm_agent_decision.state_effect = "update_intent_track"
+    meta["coverage_repair"] = "authoritative_acceptance_context_promoted_to_event"
+
+
+def _repair_implementation_change_links(
+    result: IntentResult,
+    message: ChatMessage,
+    candidates: list[dict[str, Any]],
+    meta: dict[str, Any],
+) -> None:
+    """Turn a model-split implementation change back into an update of its deliverable track."""
+    if not re.search(r"(改为|改成|换成|调整为|切换到|不再.{0,16}改)", message.text):
+        return
+    pending_by_id = {
+        str(item.get("id")): item
+        for item in candidates
+        if item.get("id") and item.get("status") == "pending"
+    }
+    repaired: list[str] = []
+    for event in result.task_events:
+        if event.link_type != "new_intent" or event.event_type not in {"create", "update"}:
+            continue
+        possible: list[tuple[Any, dict[str, Any], str]] = []
+        for link in result.context_links:
+            candidate = pending_by_id.get(link.link_id)
+            if not candidate or link.relation not in {"references", "impacts"}:
+                continue
+            event_data = candidate.get("event") if isinstance(candidate.get("event"), dict) else {}
+            description = (
+                event_data.get("task_description")
+                if isinstance(event_data.get("task_description"), dict)
+                else event_data
+            )
+            canonical_title = str(description.get("title") or link.task_title or "").strip()
+            comparison_text = " ".join([
+                event.task_title,
+                str(event.task_description.objective or ""),
+                str(event.task_description.deliverable or ""),
+            ])
+            candidate_text = " ".join([
+                canonical_title,
+                str(description.get("objective") or ""),
+                str(description.get("deliverable") or ""),
+            ])
+            if _shared_work_object(comparison_text, candidate_text):
+                possible.append((link, candidate, canonical_title))
+        if len(possible) != 1:
+            continue
+
+        link, _, canonical_title = possible[0]
+        event.link_type = "candidate"
+        event.link_id = link.link_id
+        event.event_type = "update"
+        event.formation_signal = "none"
+        event.task_description.title = canonical_title or event.task_title
+        event.affected_fields = [field for field in event.affected_fields if field != "title"]
+        if "explicit_owner" not in event.reason_codes and "self_commitment" not in event.reason_codes:
+            event.task_description.owner = None
+            event.affected_fields = [field for field in event.affected_fields if field != "owner"]
+        event.reason_codes = _unique([
+            *[code for code in event.reason_codes if code != "explicit_task_formation"],
+            "existing_candidate_match",
+            "context_reference",
+        ])
+        repaired.append(link.link_id)
+
+    if repaired:
+        meta["link_repairs"] = _unique([
+            *meta.get("link_repairs", []),
+            *[f"implementation_change_to_candidate:{candidate_id}" for candidate_id in repaired],
+        ])
+
+
+def _shared_work_object(left: str, right: str) -> bool:
+    work_objects = {
+        "对账", "调研", "报告", "公告", "测试", "回归", "看板", "页面", "文档",
+        "接口", "迁移", "上线", "发布", "审批", "邮件", "分析", "监控", "告警",
+        "reconciliation", "research", "report", "notice", "test", "dashboard",
+        "page", "document", "api", "migration", "release", "analysis", "alert",
+    }
+    left_value = str(left or "").lower()
+    right_value = str(right or "").lower()
+    return bool({item for item in work_objects if item in left_value and item in right_value})
+
+
+def _normalize_task_event_semantics(
+    result: IntentResult,
+    message: ChatMessage,
+    meta: dict[str, Any],
+    group_members: list[dict[str, Any]],
+) -> None:
+    normalized: list[str] = []
+    for event in result.task_events:
+        if _event_cites_message(event, message.id):
+            reason_codes = list(event.reason_codes)
+            deadline = str(event.task_description.deadline or "").strip()
+            if (
+                deadline
+                and "deadline" in event.affected_fields
+                and _message_has_deadline_evidence(message.text)
+                and "explicit_deadline" not in reason_codes
+            ):
+                reason_codes.append("explicit_deadline")
+                normalized.append("explicit_deadline_from_current_message")
+
+            deliverable_value = str(event.task_description.deliverable or "").strip()
+            if (
+                deliverable_value
+                and "deliverable" in event.affected_fields
+                and _message_supports_deliverable(deliverable_value, message.text)
+                and "explicit_deliverable" not in reason_codes
+            ):
+                reason_codes.append("explicit_deliverable")
+                normalized.append("explicit_deliverable_from_current_message")
+
+            owner = str(event.task_description.owner or "").strip()
+            canonical_owner = _canonical_member_name(owner, group_members)
+            if canonical_owner and canonical_owner != owner:
+                event.task_description.owner = canonical_owner
+                owner = canonical_owner
+                normalized.append("owner_canonicalized_from_group_members")
+            if owner:
+                event.task_description.participants = _unique([
+                    *event.task_description.participants,
+                    owner,
+                ])
+            if (
+                owner
+                and "owner" in event.affected_fields
+                and _message_assigns_owner(message.text, owner, message.author)
+                and "explicit_owner" not in reason_codes
+            ):
+                reason_codes.append("explicit_owner")
+                normalized.append("explicit_owner_from_current_message")
+
+            if (
+                _author_has_decision_authority(message.author, group_members)
+                and "authorized_decision" not in reason_codes
+            ):
+                reason_codes.append("authorized_decision")
+                normalized.append("author_decision_authority_verified")
+            event.reason_codes = _unique(reason_codes)
+
+        deliverable = str(event.task_description.deliverable or "").strip()
+        if deliverable and re.search(r"(停机|中断|维护窗口).{0,12}(小时|分钟|窗口)", deliverable):
+            event.task_description.deliverable = None
+            event.task_description.constraints = _unique([
+                *event.task_description.constraints,
+                deliverable,
+            ])
+            event.field_mutations.append(FieldMutation(
+                field="constraints",
+                operation="add",
+                semantic_key=f"constraint.{_safe_semantic_slug(deliverable)}",
+                value_mode="additive",
+                conflict_group=None,
+                value=deliverable,
+                reason="停机或维护时长属于执行约束，不是交付物",
+                evidence_message_ids=[message.id],
+            ))
+            event.affected_fields = [
+                field for field in event.affected_fields if field != "deliverable"
+            ]
+            if "constraints" not in event.affected_fields:
+                event.affected_fields.append("constraints")
+            event.reason_codes = _unique([*event.reason_codes, "explicit_constraint"])
+            normalized.append("downtime_deliverable_to_constraint")
+
+    dependency_links = [link for link in result.context_links if link.relation == "depends_on"]
+    if len(result.task_events) == 1:
+        event = result.task_events[0]
+        for link in dependency_links:
+            if event.link_id == link.link_id or link.task_title in event.dependencies:
+                continue
+            event.task_description.dependencies = _unique([
+                *event.task_description.dependencies,
+                link.task_title,
+            ])
+            event.field_mutations.append(FieldMutation(
+                field="dependencies",
+                operation="add",
+                semantic_key=f"dependency.{_safe_semantic_slug(link.task_title)}",
+                value_mode="additive",
+                conflict_group=None,
+                value=link.task_title,
+                reason="模型已明确识别上游 depends_on 关系",
+                evidence_message_ids=[message.id],
+            ))
+            if "dependency" not in event.affected_fields:
+                event.affected_fields.append("dependency")
+            event.reason_codes = _unique([
+                *event.reason_codes,
+                "context_reference",
+                "downstream_dependency_impact",
+            ])
+            normalized.append("context_dependency_materialized")
+
+    if normalized:
+        meta["semantic_normalizations"] = _unique([
+            *meta.get("semantic_normalizations", []),
+            *normalized,
+        ])
+
+
+def _event_cites_message(event: TaskEvent, message_id: str) -> bool:
+    if message_id in event.evidence_message_ids:
+        return True
+    return any(message_id in mutation.evidence_message_ids for mutation in event.field_mutations)
+
+
+def _message_has_deadline_evidence(text: str) -> bool:
+    return bool(re.search(
+        r"(今天|明天|今晚|明早|本周|这周|下周|截止|下班前|"
+        r"\d{1,2}\s*[点时：:]\s*\d{0,2}|\d{4}[-/.]\d{1,2}[-/.]\d{1,2})",
+        str(text or ""),
+    ))
+
+
+def _message_supports_deliverable(deliverable: str, text: str) -> bool:
+    normalized_value = re.sub(r"[^0-9a-z\u4e00-\u9fff]+", "", deliverable.lower())
+    normalized_text = re.sub(r"[^0-9a-z\u4e00-\u9fff]+", "", str(text or "").lower())
+    if normalized_value and normalized_value in normalized_text:
+        return True
+    phrases = [
+        item for item in re.split(r"[+＋、，；;和与/]", deliverable)
+        if len(re.sub(r"\s+", "", item)) >= 2
+    ]
+    return bool(phrases and all(
+        re.sub(r"[^0-9a-z\u4e00-\u9fff]+", "", phrase.lower()) in normalized_text
+        for phrase in phrases
+    ))
+
+
+def _canonical_member_name(value: str, group_members: list[dict[str, Any]]) -> str:
+    normalized = str(value or "").strip().lstrip("@").casefold()
+    if not normalized:
+        return ""
+    exact = [
+        str(member.get("name") or "").strip()
+        for member in group_members
+        if str(member.get("name") or "").strip().lstrip("@").casefold() == normalized
+    ]
+    if len(exact) == 1:
+        return exact[0]
+    suffix_matches = [
+        str(member.get("name") or "").strip()
+        for member in group_members
+        if re.split(r"[-—_·:：]", str(member.get("name") or "").strip().casefold())[-1]
+        == re.split(r"[-—_·:：]", normalized)[-1]
+    ]
+    return suffix_matches[0] if len(suffix_matches) == 1 else str(value or "").strip()
+
+
+def _message_assigns_owner(text: str, owner: str, author: str) -> bool:
+    aliases = _unique([
+        str(owner or "").strip().lstrip("@"),
+        re.split(r"[-—_·:：]", str(owner or "").strip().lstrip("@"))[-1],
+    ])
+    for alias in aliases:
+        if not alias:
+            continue
+        escaped = re.escape(alias)
+        if re.search(
+            rf"(@?{escaped}.{{0,8}}(负责|完成|承接|执行|交付)|"
+            rf"(由|请|让|安排|指定)\s*@?{escaped})",
+            str(text or ""),
+        ):
+            return True
+    return bool(
+        _canonical_member_name(owner, [{"name": author}]) == str(author or "").strip()
+        and re.search(r"(我来|我负责|我会完成|我来做|我承接)", str(text or ""))
+    )
+
+
+def _enforce_downstream_impact_action(
+    result: IntentResult,
+    message: ChatMessage,
+    candidates: list[dict[str, Any]],
+    meta: dict[str, Any],
+) -> None:
+    decision = result.gm_agent_decision
+    if not any(event.event_type == "cancel" for event in result.task_events):
+        return
+
+    changed_ids = {event.link_id for event in result.task_events if event.link_id}
+    candidate_by_id = {str(item.get("id")): item for item in candidates}
+    cancelled_titles = _unique([
+        event.task_title for event in result.task_events if event.event_type == "cancel"
+    ])
+    impacted_by_id: dict[str, str] = {}
+    for link in result.context_links:
+        if link.link_id in changed_ids:
+            continue
+        if "downstream_dependency_impact" not in link.reason_codes:
+            continue
+        candidate = candidate_by_id.get(link.link_id)
+        if not candidate or candidate.get("status") != "pending":
+            continue
+        impacted_by_id[link.link_id] = link.task_title
+
+    for candidate in candidates:
+        candidate_id = str(candidate.get("id") or "")
+        if not candidate_id or candidate_id in changed_ids or candidate.get("status") != "pending":
+            continue
+        event_data = candidate.get("event") if isinstance(candidate.get("event"), dict) else {}
+        description = (
+            event_data.get("task_description")
+            if isinstance(event_data.get("task_description"), dict)
+            else event_data
+        )
+        dependencies = description.get("dependencies") or []
+        if not any(
+            _dependency_refers_to_cancelled(str(dependency), cancelled_title)
+            for dependency in dependencies
+            for cancelled_title in cancelled_titles
+        ):
+            continue
+        impacted_by_id[candidate_id] = str(
+            description.get("title") or event_data.get("task_title") or "下游事项"
+        )
+
+    if not impacted_by_id:
+        return
+
+    impacted_titles = _unique(list(impacted_by_id.values()))
+    cancelled_text = "、".join(cancelled_titles) or "上游任务"
+    impacted_text = "、".join(impacted_titles)
+    draft = (
+        f"{cancelled_text}已取消，但{impacted_text}仍受到该变更影响。"
+        f"请确认这些下游事项是否同步取消或调整，避免继续执行失效方案。"
+    )
+    reason = f"上游取消已经影响仍处于活跃状态的下游意图：{impacted_text}。"
+    if decision.external_action != "none":
+        if decision.external_action == "group_message":
+            combined = f"{decision.reason or ''} {decision.message_draft or ''}"
+            missing_titles = [title for title in impacted_titles if title not in combined]
+            if missing_titles:
+                impact_sentence = (
+                    f"另外，{'、'.join(missing_titles)}依赖已取消的{cancelled_text}，"
+                    "请确认是否同步取消或调整。"
+                )
+                decision.message_draft = "".join([
+                    str(decision.message_draft or "").rstrip(),
+                    " " if decision.message_draft else "",
+                    impact_sentence,
+                ])
+                decision.reason = " ".join([
+                    str(decision.reason or "").strip(),
+                    reason,
+                ]).strip()
+                decision.reason_codes = _unique([
+                    *decision.reason_codes,
+                    "explicit_cancellation",
+                    "downstream_dependency_impact",
+                    "collaboration_value",
+                ])
+                result.should_gm_agent_speak = True
+                meta["decision_override"] = "downstream_dependency_context_augmented"
+        return
+
+    _set_decision_action(decision, "risk_reminder")
+    decision.target_scope = "group"
+    decision.message_draft = draft
+    decision.reason = reason
+    decision.reason_codes = _unique([
+        *decision.reason_codes,
+        "explicit_cancellation",
+        "downstream_dependency_impact",
+        "collaboration_value",
+    ])
+    decision.confidence = max(decision.confidence, 0.92)
+    result.collaboration_intents = [CollaborationIntent(
+        intent_type="remind",
+        target_scope="group",
+        reason=reason,
+        reason_codes=["downstream_dependency_impact", "collaboration_value"],
+        urgency="high",
+        confidence=0.92,
+    )]
+    result.should_gm_agent_speak = True
+    meta["decision_override"] = "downstream_dependency_risk_reminder"
+
+
+def _dependency_refers_to_cancelled(dependency: str, cancelled_title: str) -> bool:
+    left = re.sub(r"[^0-9A-Za-z\u4e00-\u9fff]+", "", str(dependency or "")).lower()
+    right = re.sub(r"[^0-9A-Za-z\u4e00-\u9fff]+", "", str(cancelled_title or "")).lower()
+    if not left or not right:
+        return False
+    if left in right or right in left:
+        return True
+    stop_bigrams = {"任务", "计划", "确认", "完成", "相关", "系统", "数据"}
+    left_bigrams = {left[index:index + 2] for index in range(max(0, len(left) - 1))}
+    right_bigrams = {right[index:index + 2] for index in range(max(0, len(right) - 1))}
+    if (left_bigrams & right_bigrams) - stop_bigrams:
+        return True
+    left_words = {item for item in re.findall(r"[a-z0-9]+", left) if len(item) >= 4}
+    right_words = {item for item in re.findall(r"[a-z0-9]+", right) if len(item) >= 4}
+    return bool(left_words & right_words)
+
+
+def _author_has_decision_authority(author: str, group_members: list[dict[str, Any]]) -> bool:
+    authority_roles = {
+        "decision_maker", "incident_commander", "project_manager", "product_owner",
+        "domain_owner", "technical_lead", "负责人", "项目经理", "产品负责人", "决策人",
+    }
+    for member in group_members:
+        if str(member.get("name") or "").strip() != str(author or "").strip():
+            continue
+        role = str(member.get("role") or "").strip().lower()
+        return bool(
+            member.get("decision_authority") is True
+            or member.get("decisionAuthority") is True
+            or role in authority_roles
+        )
+    return False
+
+
+def _participants_named_by_acceptance(
+    phrases: list[str],
+    group_members: list[dict[str, Any]],
+) -> list[str]:
+    prefixes = _unique([
+        phrase.split("验收", 1)[0].strip("由 ，；。")
+        for phrase in phrases
+        if "验收" in phrase and phrase.split("验收", 1)[0].strip("由 ，；。")
+    ])
+    participants: list[str] = []
+    for prefix in prefixes:
+        for member in group_members:
+            name = str(member.get("name") or "")
+            role = str(member.get("role") or "")
+            if prefix in name or (prefix == "财务" and "finance" in role.lower()):
+                participants.append(name)
+    return _unique(participants)
+
+
+def _safe_semantic_slug(value: str) -> str:
+    ascii_slug = re.sub(r"[^a-z0-9]+", ".", value.lower()).strip(".")
+    if ascii_slug:
+        return ascii_slug[:48]
+    return uuid.uuid5(uuid.NAMESPACE_URL, value).hex[:16]
 
 
 def _normalize_agent_task_action(
@@ -155,31 +780,44 @@ def _normalize_agent_task_action(
     prefilter: dict[str, Any],
     message: ChatMessage,
     meta: dict[str, Any],
+    candidate_context: list[dict[str, Any]] | None = None,
+    state_store: TaskStateStore | None = None,
 ) -> None:
     matched = set(prefilter.get("matched_signals") or prefilter.get("matchedSignals") or [])
+    explicit_dispatch = _is_explicit_agent_dispatch(message.text)
 
     if (
         result.gm_agent_decision.action == "create_agent_task"
-        and "agent_handoff" not in matched
-        and "@GM" not in message.text
-        and "GM Agent" not in message.text
+        and not explicit_dispatch
     ):
         decision = result.gm_agent_decision
+        target_agent = _apply_inferred_target_agent(result, message)
+        projection = _agent_task_projection(
+            result, message, target_agent, state_store, candidate_context
+        )
+        if not _projection_allows_agent_suggestion(projection):
+            _demote_agent_action_for_projection(result, projection, meta)
+            return
         _set_decision_action(decision, "suggest_agent_task")
         decision.target_scope = "group"
-        _apply_inferred_target_agent(result, message)
         if not decision.message_draft:
-            decision.message_draft = _build_suggestion_draft(result, _infer_target_agent(result, message))
+            decision.message_draft = _build_suggestion_draft(result, target_agent)
         decision.reason = (
             "no explicit GM request or Agent handoff was detected; keep the "
             f"runnable task as a human-confirmed suggestion. {decision.reason}"
         ).strip()
+        decision.reason_codes = _unique([*decision.reason_codes, "requires_human_confirmation"])
         result.should_gm_agent_speak = True
         meta["decision_override"] = "auto_create_demoted_to_suggest_agent_task"
         return
 
     if "agent_handoff" not in matched:
-        if _should_promote_converged_task_to_suggestion(result, message):
+        if _should_promote_converged_task_to_suggestion(
+            result,
+            message,
+            state_store=state_store,
+            candidate_context=candidate_context,
+        ):
             target_agent = _apply_inferred_target_agent(result, message)
             decision = result.gm_agent_decision
             prior_action = decision.action
@@ -195,13 +833,71 @@ def _normalize_agent_task_action(
                 "convergence signal plus runnable task fields detected; promoted "
                 f"from {prior_action} to suggest_agent_task for human confirmation."
             )
+            decision.reason_codes = _unique([
+                *decision.reason_codes,
+                "consensus_reached",
+                "agent_task_runnable",
+                "collaboration_value",
+            ])
             result.should_gm_agent_speak = True
             meta["decision_override"] = "converged_task_promoted_to_suggest_agent_task"
         return
 
+    if not explicit_dispatch:
+        if result.gm_agent_decision.action in {"suggest_agent_task", "ask_clarification"}:
+            if result.gm_agent_decision.action == "suggest_agent_task":
+                target_agent = _apply_inferred_target_agent(result, message)
+                projection = _agent_task_projection(
+                    result, message, target_agent, state_store, candidate_context
+                )
+                if not _projection_allows_agent_suggestion(projection):
+                    _demote_agent_action_for_projection(result, projection, meta)
+                    return
+                result.should_gm_agent_speak = True
+            return
+        if not result.task_events:
+            return
+        confidence = max((event.confidence for event in result.task_events), default=0)
+        target_agent = _infer_target_agent(result, message)
+        _apply_inferred_target_agent(result, message)
+        projection = _agent_task_projection(
+            result, message, target_agent, state_store, candidate_context
+        )
+        if (
+            confidence < 0.7
+            or not target_agent
+            or not _projection_allows_agent_suggestion(projection)
+        ):
+            return
+        decision = result.gm_agent_decision
+        prior_action = decision.action
+        _set_decision_action(decision, "suggest_agent_task")
+        decision.target_scope = "group"
+        _apply_inferred_target_agent(result, message)
+        decision.message_draft = decision.message_draft or _build_suggestion_draft(result, target_agent)
+        decision.confidence = max(decision.confidence, confidence, 0.85)
+        decision.reason = (
+            "the message expresses Agent readiness rather than an imperative dispatch; "
+            f"promoted from {prior_action} to a human-confirmed suggestion."
+        )
+        decision.reason_codes = _unique([
+            *decision.reason_codes,
+            "agent_handoff_requested",
+            "agent_task_runnable",
+            "requires_human_confirmation",
+        ])
+        result.should_gm_agent_speak = True
+        meta["decision_override"] = "agent_readiness_promoted_to_suggest_agent_task"
+        return
+
     if result.gm_agent_decision.action in {"create_agent_task", "ask_clarification"}:
         if result.gm_agent_decision.action == "create_agent_task":
-            _apply_inferred_target_agent(result, message)
+            target_agent = _apply_inferred_target_agent(result, message)
+            projection = _agent_task_projection(
+                result, message, target_agent, state_store, candidate_context
+            )
+            if not _projection_allows_agent_suggestion(projection):
+                _demote_agent_action_for_projection(result, projection, meta)
         return
 
     if not result.task_events:
@@ -212,18 +908,131 @@ def _normalize_agent_task_action(
         return
 
     decision = result.gm_agent_decision
+    target_agent = _apply_inferred_target_agent(result, message)
+    projection = _agent_task_projection(
+        result, message, target_agent, state_store, candidate_context
+    )
+    if not _projection_allows_agent_suggestion(projection):
+        _demote_agent_action_for_projection(result, projection, meta)
+        return
     _set_decision_action(decision, "create_agent_task")
     decision.target_scope = "agent_only"
-    _apply_inferred_target_agent(result, message)
     if not decision.message_draft:
-        decision.message_draft = _build_suggestion_draft(result, _infer_target_agent(result, message))
+        decision.message_draft = _build_suggestion_draft(result, target_agent)
     decision.confidence = max(decision.confidence, confidence, 0.85)
     decision.reason = (
         "prefilter detected an explicit Agent handoff, and the skill extracted "
         f"a runnable task event; promoted from model action to create_agent_task. {decision.reason}"
     ).strip()
+    decision.reason_codes = _unique([
+        *decision.reason_codes,
+        "agent_handoff_requested",
+        "agent_task_runnable",
+    ])
     result.should_gm_agent_speak = False
     meta["decision_override"] = "agent_handoff_promoted_to_create_agent_task"
+
+
+def _agent_task_projection(
+    result: IntentResult,
+    message: ChatMessage,
+    target_agent: str | None,
+    state_store: TaskStateStore | None,
+    candidate_context: list[dict[str, Any]] | None,
+) -> dict[str, Any]:
+    if state_store and result.task_events:
+        return state_store.preview_event_projection(message, result.task_events[0])
+    readiness = _result_readiness_score(
+        result,
+        message,
+        target_agent,
+        candidate_context=candidate_context,
+    )
+    return {
+        "readiness_score": readiness["score"],
+        "spec_readiness_score": readiness["score"],
+        "missing_fields": readiness["missing_fields"],
+        "has_unresolved_conflicts": False,
+        "conflicts": [],
+        "status": "active",
+        "suggestion_ready": readiness["is_runnable"],
+    }
+
+
+def _projection_allows_agent_suggestion(projection: dict[str, Any]) -> bool:
+    return bool(
+        projection.get("suggestion_ready")
+        and not projection.get("has_unresolved_conflicts")
+        and projection.get("status") not in {"cancelled", "ignored"}
+    )
+
+
+def _demote_agent_action_for_projection(
+    result: IntentResult,
+    projection: dict[str, Any],
+    meta: dict[str, Any],
+) -> None:
+    decision = result.gm_agent_decision
+    conflicts = projection.get("conflicts") or []
+    missing = projection.get("missing_fields") or []
+    if conflicts:
+        slots = _unique([
+            str(item.get("conflict_group") or item.get("semantic_key") or item.get("field") or "")
+            for item in conflicts
+        ])
+        detail = "、".join(slots) or "关键字段"
+        draft = f"任务仍存在未解决的互斥信息（{detail}），请先确认当前有效值，再决定是否交给 Agent 执行。"
+        reason_codes = ["competing_values", "requires_human_confirmation"]
+    else:
+        detail = "、".join(str(item) for item in missing) or "关键任务信息"
+        draft = f"任务信息尚未达到可建议执行的条件，仍需补充或确认：{detail}。"
+        reason_codes = ["missing_required_fields", "requires_human_confirmation"]
+    _set_decision_action(decision, "ask_clarification")
+    decision.target_scope = "group"
+    decision.message_draft = draft
+    decision.reason = draft
+    decision.reason_codes = _unique([*decision.reason_codes, *reason_codes])
+    decision.confidence = max(decision.confidence, 0.9)
+    result.collaboration_intents = [CollaborationIntent(
+        intent_type="ask_clarification",
+        target_scope="group",
+        reason=draft,
+        reason_codes=reason_codes,
+        urgency="high" if conflicts else "medium",
+        confidence=0.9,
+    )]
+    result.should_gm_agent_speak = True
+    meta["decision_override"] = "agent_action_blocked_by_track_projection"
+
+
+def _is_explicit_agent_dispatch(text: str) -> bool:
+    normalized = str(text or "").strip()
+    if not normalized:
+        return False
+    strong_imperative = re.search(
+        r"(立即|马上|现在就|直接开始|直接执行|请立即|请马上|务必).{0,20}"
+        r"(Agent|agent|智能体|机器人|助手)|"
+        r"(Agent|agent|智能体|机器人|助手).{0,20}(立即|马上|现在就|直接开始|直接执行)",
+        normalized,
+        re.I,
+    )
+    if strong_imperative:
+        return True
+    permissive = re.search(
+        r"(可以|可由|能够|能由|适合|条件满足|数据齐了|信息齐了|准备好|之后|以后|再)"
+        r".{0,24}(Agent|agent|智能体|机器人|助手)",
+        normalized,
+        re.I,
+    )
+    if permissive:
+        return False
+    return bool(re.search(
+        r"(请|麻烦|交给|让|派给|安排).{0,20}(Agent|agent|智能体|机器人|助手)"
+        r".{0,16}(执行|跑|处理|生成|完成|产出|开始)|"
+        r"(Agent|agent|智能体|机器人|助手).{0,16}(请|现在|开始)?(执行|跑|处理|生成|完成|产出)",
+        normalized,
+        re.I,
+    ))
 
 
 def _set_decision_action(decision: Any, action: str) -> None:
@@ -231,20 +1040,33 @@ def _set_decision_action(decision: Any, action: str) -> None:
     decision.external_action, decision.internal_policy = split_gm_action(action)
 
 
+def _load_task_formation_policy() -> str:
+    value = os.getenv("GM_AGENT_TASK_FORMATION_POLICY", "assisted").strip().lower()
+    if value not in {"manual", "assisted", "auto_authorized"}:
+        return "assisted"
+    return value
+
+
 def _load_available_models() -> list[str]:
     raw = os.getenv("GM_AGENT_AVAILABLE_MODELS", "")
     configured = [item.strip() for item in raw.split(",") if item.strip()]
-    return _unique(configured or DEFAULT_AVAILABLE_MODELS)
+    return default_available_models(configured or None)
 
 
 def _initial_model(available_models: list[str]) -> str:
-    selected = os.getenv("GM_AGENT_MODEL", DEFAULT_OPENAI_MODEL).strip() or DEFAULT_OPENAI_MODEL
+    selected = os.getenv("GM_AGENT_MODEL", DEFAULT_GM_MODEL).strip() or DEFAULT_GM_MODEL
     if selected not in available_models:
         available_models.insert(0, selected)
     return selected
 
 
-def _should_promote_converged_task_to_suggestion(result: IntentResult, message: ChatMessage) -> bool:
+def _should_promote_converged_task_to_suggestion(
+    result: IntentResult,
+    message: ChatMessage,
+    *,
+    state_store: TaskStateStore | None = None,
+    candidate_context: list[dict[str, Any]] | None = None,
+) -> bool:
     if result.gm_agent_decision.action in {"create_agent_task", "suggest_agent_task", "ask_clarification"}:
         return False
     if not result.task_events or not _has_convergence_signal(message.text):
@@ -258,8 +1080,15 @@ def _should_promote_converged_task_to_suggestion(result: IntentResult, message: 
     if not target_agent:
         return False
 
-    readiness = _result_readiness_score(result, message, target_agent)
-    return readiness["score"] >= 75
+    _apply_inferred_target_agent(result, message)
+    projection = _agent_task_projection(
+        result,
+        message,
+        target_agent,
+        state_store,
+        candidate_context,
+    )
+    return _projection_allows_agent_suggestion(projection)
 
 
 def _apply_inferred_target_agent(result: IntentResult, message: ChatMessage) -> str | None:
@@ -269,21 +1098,38 @@ def _apply_inferred_target_agent(result: IntentResult, message: ChatMessage) -> 
 
     for event in result.task_events:
         if event.owner and not event.owner.endswith("Agent"):
-            event.participants = _unique([*event.participants, event.owner])
-        event.owner = target_agent
+            event.task_description.participants = _unique([*event.participants, event.owner])
+        event.task_description.owner = target_agent
+        if "owner" not in event.affected_fields:
+            event.affected_fields.append("owner")
+        event.reason_codes = _unique([*event.reason_codes, "agent_task_runnable"])
     return target_agent
 
 
-def _result_readiness_score(result: IntentResult, message: ChatMessage, target_agent: str | None) -> dict[str, Any]:
+def _result_readiness_score(
+    result: IntentResult,
+    message: ChatMessage,
+    target_agent: str | None,
+    *,
+    candidate_context: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     title = result.task_events[0].task_title if result.task_events else "未命名任务"
     constraints: list[str] = []
+    scope: list[str] = []
+    acceptance_criteria: list[str] = []
     dependencies: list[str] = []
     risks: list[str] = []
     evidence: list[str] = []
     deadline = None
-    for event in result.task_events:
+    effective_events = [
+        _event_with_candidate_context(event, candidate_context or [])
+        for event in result.task_events
+    ]
+    for event in effective_events:
         deadline = deadline or event.deadline
         constraints.extend(event.constraints)
+        scope.extend(event.task_description.scope)
+        acceptance_criteria.extend(event.task_description.acceptance_criteria)
         dependencies.extend(event.dependencies)
         risks.extend(event.risks)
         evidence.extend(event.evidence_message_ids)
@@ -295,12 +1141,29 @@ def _result_readiness_score(result: IntentResult, message: ChatMessage, target_a
             "owner": target_agent,
             "deadline": deadline,
             "constraints": _unique(constraints),
+            "scope": _unique(scope),
+            "acceptance_criteria": _unique(acceptance_criteria),
             "dependencies": _unique(dependencies),
             "risks": _unique(risks),
             "evidence_message_ids": _unique(evidence or [message.id]),
             "status": "active",
         }
     )
+
+
+def _event_with_candidate_context(
+    event: Any,
+    candidates: list[dict[str, Any]],
+) -> Any:
+    if event.link_type != "candidate" or not event.link_id:
+        return event
+    candidate = next(
+        (item for item in candidates if item.get("id") == event.link_id),
+        None,
+    )
+    if not candidate or not isinstance(candidate.get("event"), dict):
+        return event
+    return type(event).model_validate(_merge_candidate_event(candidate["event"], event))
 
 
 def _infer_target_agent(result: IntentResult, message: ChatMessage) -> str | None:
@@ -310,7 +1173,7 @@ def _infer_target_agent(result: IntentResult, message: ChatMessage) -> str | Non
         return explicit.group(1)
     if re.search(r"(竞品|价格|价盘|公开来源|引用链接|调研|官网|帮助中心|新闻稿)", text, re.I):
         return "ResearchAgent"
-    if re.search(r"(用例|测试|冒烟|回归|P0|P1|覆盖|QA)", text, re.I):
+    if re.search(r"(用例|测试|冒烟|回归|P0|P1|QA)", text, re.I):
         return "TestCaseAgent"
     if re.search(r"(核对|对账|SQL|流水|订单|异常|read replica|只读|汇总|脱敏)", text, re.I):
         return "DataOpsAgent"
@@ -329,6 +1192,12 @@ def _combined_task_text(result: IntentResult, message: ChatMessage) -> str:
             event.owner or "",
             event.deadline or "",
             " ".join(event.participants),
+            event.task_description.objective or "",
+            event.task_description.deliverable or "",
+            " ".join(event.task_description.scope),
+            " ".join(event.task_description.inputs),
+            " ".join(event.task_description.execution_steps),
+            " ".join(event.task_description.acceptance_criteria),
             " ".join(event.constraints),
             " ".join(event.dependencies),
             " ".join(event.risks),
@@ -337,7 +1206,12 @@ def _combined_task_text(result: IntentResult, message: ChatMessage) -> str:
 
 
 def _has_convergence_signal(text: str) -> bool:
-    return bool(re.search(r"(那就这样定|这样定|按这个口径|规则齐了|信息齐了|信息够了|就按这个|口径定了)", text))
+    return bool(re.search(
+        r"(那就这样定|这样定|按这个口径|规则齐了|信息齐了|信息够了|就按这个|"
+        r"口径定了|口径齐了|口径已齐|口径就按这些|范围齐了|条件齐了|"
+        r"范围和交付都定了|信息够用了|可以执行了|可以开始了)",
+        text,
+    ))
 
 
 def _build_suggestion_draft(result: IntentResult, target_agent: str | None) -> str:
@@ -345,15 +1219,23 @@ def _build_suggestion_draft(result: IntentResult, target_agent: str | None) -> s
     title = event.task_title if event else "未命名任务"
     deadline = event.deadline if event else None
     constraints = "；".join(event.constraints[:5]) if event and event.constraints else "见群聊上下文"
+    objective = event.task_description.objective if event else None
+    deliverable = event.task_description.deliverable if event else None
+    scope = "；".join(event.task_description.scope[:4]) if event and event.task_description.scope else "见任务描述"
+    acceptance = "；".join(event.task_description.acceptance_criteria[:4]) if event and event.task_description.acceptance_criteria else "待人类确认"
     dependencies = "；".join(event.dependencies[:4]) if event and event.dependencies else "无明确阻塞依赖"
     risks = "；".join(event.risks[:4]) if event and event.risks else "暂无明确风险"
     evidence = "，".join(event.evidence_message_ids) if event and event.evidence_message_ids else "见最近上下文"
     return (
         f"当前任务信息已基本完整，建议交给 {target_agent or 'GeneralTaskAgent'} 执行。请确认是否执行：\n"
         f"- 任务：{title}\n"
+        f"- 目标：{objective or title}\n"
+        f"- 交付物：{deliverable or title}\n"
         f"- 执行者：{target_agent or 'GeneralTaskAgent'}\n"
         f"- 截止：{deadline or '见群聊约定'}\n"
+        f"- 范围：{scope}\n"
         f"- 要求：{constraints}\n"
+        f"- 验收：{acceptance}\n"
         f"- 依赖：{dependencies}\n"
         f"- 风险：{risks}\n"
         f"- 证据：{evidence}"

@@ -1,0 +1,440 @@
+from __future__ import annotations
+
+import asyncio
+import json
+
+import gmagent.deepseek_client as deepseek_client
+from gmagent.bailian_client import _extract_chat_output_text
+from gmagent.deepseek_client import _strict_inference_base_url
+from gmagent.engine import GMAgentEngine
+from gmagent.model_catalog import (
+    BAILIAN_DISCOVERED_MODEL_COUNT,
+    BAILIAN_MODELS,
+    BAILIAN_VERIFIED_ACCESSIBLE_MODELS,
+    DEEPSEEK_DISCOVERED_MODEL_COUNT,
+    DEEPSEEK_MODELS,
+    DEEPSEEK_VERIFIED_ACCESSIBLE_MODELS,
+    DEFAULT_GM_MODEL,
+    MODELARTS_DISCOVERED_MODEL_COUNT,
+    MODELARTS_MODELS,
+    MODELARTS_VERIFIED_ACCESSIBLE_MODELS,
+    api_model_name,
+    build_model_options,
+    is_model_accessible,
+    provider_for_model,
+)
+from gmagent.openai_compatible_chat import (
+    StructuredOutputError,
+    _parse_intent_output,
+    extract_tool_call_arguments,
+    normalize_intent_schema_aliases,
+    normalize_json_output,
+)
+from gmagent.schema import empty_intent_result
+
+
+def test_bailian_catalog_keeps_verified_models() -> None:
+    assert len(BAILIAN_MODELS) == 10
+    assert BAILIAN_DISCOVERED_MODEL_COUNT == 60
+    assert BAILIAN_VERIFIED_ACCESSIBLE_MODELS == {"glm-5.1", "glm-5.2"}
+    assert is_model_accessible("glm-5.1") is True
+    assert is_model_accessible("deepseek-v4-pro") is False
+    assert provider_for_model("glm-5.1") == "bailian"
+    assert provider_for_model("gpt-5.4-mini") == "openai"
+
+
+def test_deepseek_official_catalog_defaults_to_latest_model() -> None:
+    assert DEFAULT_GM_MODEL == "deepseek:deepseek-v4-pro"
+    assert DEEPSEEK_MODELS == ["deepseek-v4-pro", "deepseek-v4-flash"]
+    assert DEEPSEEK_DISCOVERED_MODEL_COUNT == 2
+    assert DEEPSEEK_VERIFIED_ACCESSIBLE_MODELS == set(DEEPSEEK_MODELS)
+    assert provider_for_model(DEFAULT_GM_MODEL) == "deepseek"
+    assert api_model_name(DEFAULT_GM_MODEL) == "deepseek-v4-pro"
+    assert is_model_accessible(DEFAULT_GM_MODEL) is True
+    assert _strict_inference_base_url("https://api.deepseek.com") == (
+        "https://api.deepseek.com/beta"
+    )
+
+    options = build_model_options([DEFAULT_GM_MODEL])
+    assert options == [{
+        "id": "deepseek:deepseek-v4-pro",
+        "label": "deepseek-v4-pro",
+        "api_model": "deepseek-v4-pro",
+        "provider": "deepseek",
+        "is_default": True,
+        "accessible": True,
+        "access_status": "verified",
+    }]
+
+
+def test_modelarts_catalog_keeps_latest_models() -> None:
+    assert len(MODELARTS_MODELS) == 10
+    assert MODELARTS_DISCOVERED_MODEL_COUNT == 15
+    assert len(MODELARTS_VERIFIED_ACCESSIBLE_MODELS) == 10
+    assert is_model_accessible("modelarts:deepseek-v3.2") is True
+
+
+def test_engine_exposes_provider_aware_model_config(monkeypatch) -> None:
+    monkeypatch.setenv("GM_AGENT_MODEL", "glm-5.1")
+    monkeypatch.setenv("DASHSCOPE_API_KEY", "test-key")
+    engine = GMAgentEngine()
+
+    config = engine.get_model_config()
+
+    assert config["current_model"] == "glm-5.1"
+    assert config["current_provider"] == "bailian"
+    assert config["api_key_configured"] is True
+    assert config["provider_status"]["bailian"]["catalog_model_count"] == 60
+    assert config["provider_status"]["bailian"]["verified_accessible_count"] == 2
+    assert len([
+        option for option in config["model_options"]
+        if option["provider"] == "bailian"
+    ]) == 10
+
+
+def test_engine_exposes_modelarts_config(monkeypatch) -> None:
+    monkeypatch.setenv("GM_AGENT_MODEL", "modelarts:deepseek-v4-pro")
+    monkeypatch.setenv("MODELARTS_API_KEY", "test-key")
+    engine = GMAgentEngine()
+
+    config = engine.get_model_config()
+
+    assert config["current_model"] == "modelarts:deepseek-v4-pro"
+    assert config["current_model_name"] == "deepseek-v4-pro"
+    assert config["current_provider"] == "modelarts"
+    assert config["api_key_configured"] is True
+    assert config["provider_status"]["modelarts"]["catalog_model_count"] == 15
+    assert config["provider_status"]["modelarts"]["verified_accessible_count"] == 10
+    assert len([
+        option for option in config["model_options"]
+        if option["provider"] == "modelarts"
+    ]) == 10
+
+
+def test_engine_exposes_deepseek_official_config(monkeypatch) -> None:
+    monkeypatch.setenv("GM_AGENT_MODEL", "deepseek:deepseek-v4-pro")
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "test-key")
+    engine = GMAgentEngine()
+
+    config = engine.get_model_config()
+
+    assert config["current_model"] == "deepseek:deepseek-v4-pro"
+    assert config["current_model_name"] == "deepseek-v4-pro"
+    assert config["current_provider"] == "deepseek"
+    assert config["api_key_configured"] is True
+    assert config["provider_status"]["deepseek"]["catalog_model_count"] == 2
+    assert config["provider_status"]["deepseek"]["verified_accessible_count"] == 2
+    assert len([
+        option for option in config["model_options"]
+        if option["provider"] == "deepseek"
+    ]) == 2
+
+
+def test_engine_rejects_verified_access_denied_bailian_model(monkeypatch) -> None:
+    monkeypatch.setenv("GM_AGENT_MODEL", "glm-5.1")
+    engine = GMAgentEngine()
+
+    try:
+        engine.set_model("deepseek-v4-pro")
+    except ValueError as exc:
+        assert str(exc) == "model_access_denied"
+    else:
+        raise AssertionError("expected model_access_denied")
+
+
+def test_extracts_openai_compatible_chat_content() -> None:
+    body = {
+        "choices": [
+            {
+                "message": {
+                    "role": "assistant",
+                    "content": '{"schema_version":"2.0"}',
+                }
+            }
+        ]
+    }
+
+    assert _extract_chat_output_text(body) == '{"schema_version":"2.0"}'
+
+
+def test_extracts_named_tool_arguments() -> None:
+    body = {
+        "choices": [{
+            "message": {
+                "tool_calls": [{
+                    "type": "function",
+                    "function": {
+                        "name": "emit_gm_agent_intent_result_v2",
+                        "arguments": '{"schema_version":"2.0"}',
+                    },
+                }],
+            },
+        }],
+    }
+
+    assert extract_tool_call_arguments(
+        body, "emit_gm_agent_intent_result_v2"
+    ) == '{"schema_version":"2.0"}'
+
+
+def test_extracts_named_tool_arguments_from_modelarts_object_shape() -> None:
+    body = {
+        "choices": [{
+            "message": {
+                "tool_calls": {
+                    "type": "function",
+                    "function": {
+                        "name": "emit_gm_agent_intent_result_v2",
+                        "arguments": {"schema_version": "2.0"},
+                    },
+                },
+            },
+        }],
+    }
+
+    assert extract_tool_call_arguments(
+        body, "emit_gm_agent_intent_result_v2"
+    ) == '{"schema_version": "2.0"}'
+
+
+def test_normalizes_fenced_compatible_json() -> None:
+    output = "```json\n{\"schema_version\":\"2.0\"}\n```"
+
+    assert normalize_json_output(output) == '{"schema_version":"2.0"}'
+
+
+def test_accepts_first_complete_intent_json_when_provider_appends_another_value() -> None:
+    expected = empty_intent_result("safe result")
+    output = (
+        json.dumps(expected.model_dump(), ensure_ascii=False)
+        + json.dumps({"unexpected_second_value": True})
+    )
+    repairs: list[str] = []
+
+    result = _parse_intent_output(output, repairs)
+
+    assert result.gm_agent_decision.reason == "safe result"
+    assert repairs == ["trimmed_trailing_output_after_valid_intent_json"]
+
+
+def test_does_not_guess_missing_json_delimiter() -> None:
+    broken = '{"schema_version":"2.0" "is_task_related":false}'
+
+    try:
+        _parse_intent_output(broken, [])
+    except json.JSONDecodeError as exc:
+        assert "delimiter" in str(exc)
+    else:
+        raise AssertionError("expected malformed JSON to remain invalid")
+
+
+def test_normalizes_modelarts_schema_aliases() -> None:
+    data = {
+        "task_events": [{
+            "affected_fields": ["task_description", "dependencies", "risks"],
+            "reason_codes": ["author_has_decision_authority", "custom_code"],
+            "task_description": {
+                "constraints": [{"value": "必须附官网来源", "status": "active"}],
+                "participants": [{"name": "Alice"}],
+                "deliverable": ["中文对比表", "三点采购建议"],
+            },
+        }],
+        "collaboration_intents": [{
+            "reason_codes": ["task_scope_clear", "deliverable_defined"],
+        }],
+        "gm_agent_decision": {
+            "action": "suggest_agent",
+            "internal_policy": None,
+            "external_action": None,
+            "reason_codes": ["ready_for_agent"],
+        },
+    }
+
+    assert normalize_intent_schema_aliases(data) == {
+        "task_events": [{
+            "affected_fields": ["dependency", "risk"],
+            "reason_codes": ["authorized_decision"],
+            "task_description": {
+                "constraints": ["必须附官网来源"],
+                "participants": ["Alice"],
+                "deliverable": "中文对比表；三点采购建议",
+                "title": "未命名任务",
+                "priority": "normal",
+            },
+        }],
+        "collaboration_intents": [{
+            "reason_codes": ["explicit_deliverable"],
+        }],
+        "gm_agent_decision": {
+            "action": "suggest_agent_task",
+            "internal_policy": "suggest_agent",
+            "external_action": "suggest_agent",
+            "reason_codes": ["agent_task_runnable"],
+        },
+    }
+
+
+def test_normalizes_scalar_fields_out_of_field_mutations() -> None:
+    repairs: list[str] = []
+    data = {
+        "task_events": [{
+            "task_description": {
+                "title": "竞品价格调研",
+                "deliverable": "一页对比表",
+                "deadline": None,
+            },
+            "field_mutations": [
+                {
+                    "field": "deliverable",
+                    "operation": "set",
+                    "value": "一页对比表",
+                },
+                {
+                    "field": "deadline",
+                    "operation": "set",
+                    "value": "明天 10 点前",
+                },
+                {
+                    "field": "dependency",
+                    "operation": "add",
+                    "value": "公开价格页",
+                },
+            ],
+        }],
+    }
+
+    normalized = normalize_intent_schema_aliases(data, repairs=repairs)
+
+    event = normalized["task_events"][0]
+    assert event["task_description"]["deliverable"] == "一页对比表"
+    assert event["task_description"]["deadline"] == "明天 10 点前"
+    assert [item["field"] for item in event["field_mutations"]] == ["dependencies"]
+    assert repairs == [
+        "dropped_scalar_field_mutation:deliverable",
+        "moved_scalar_field_mutation:deadline",
+        "aliased_field_mutation:dependency->dependencies",
+    ]
+
+
+def test_deepseek_failure_uses_safe_noop_fallback(monkeypatch) -> None:
+    async def fail_call(*args, **kwargs):
+        raise ValueError("invalid field_mutations field: deadline")
+
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "test-key")
+    monkeypatch.setenv("GM_AGENT_FALLBACK_TO_MOCK", "1")
+    monkeypatch.setattr(
+        deepseek_client,
+        "call_openai_compatible_intent_skill",
+        fail_call,
+    )
+
+    result, meta = asyncio.run(deepseek_client.run_deepseek_intent_skill({}))
+
+    assert result.task_events == []
+    assert result.should_gm_agent_speak is False
+    assert meta["provider"] == "deepseek"
+    assert meta["model"] == "deepseek-v4-pro"
+    assert meta["used_mock"] is False
+    assert meta["call_failed"] is True
+    assert meta["fallback_mode"] == "safe_noop"
+    assert "invalid field_mutations" in meta["error"]
+
+
+def test_deepseek_retries_structured_output_once_and_aggregates_usage(monkeypatch) -> None:
+    calls = 0
+
+    async def flaky_call(*args, **kwargs):
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            raise StructuredOutputError(
+                "invalid structured JSON: Extra data",
+                category="invalid_json_arguments",
+                response_meta={
+                    "response_id": "failed-response",
+                    "finish_reason": "tool_calls",
+                    "usage": {
+                        "input_tokens": 100,
+                        "output_tokens": 20,
+                        "total_tokens": 120,
+                        "raw": {"total_tokens": 120},
+                    },
+                },
+                output_text='{"first":true}{"second":true}',
+                error_position=14,
+            )
+        return empty_intent_result("retry succeeded"), {
+            "response_id": "successful-response",
+            "finish_reason": "tool_calls",
+            "usage": {
+                "input_tokens": 100,
+                "output_tokens": 30,
+                "total_tokens": 130,
+                "raw": {"total_tokens": 130},
+            },
+            "schema_repairs": [],
+        }
+
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "test-key")
+    monkeypatch.setenv("DEEPSEEK_STRUCTURED_OUTPUT_RETRIES", "1")
+    monkeypatch.setattr(
+        deepseek_client,
+        "call_openai_compatible_intent_skill",
+        flaky_call,
+    )
+
+    result, meta = asyncio.run(deepseek_client.run_deepseek_intent_skill({}))
+
+    assert result.gm_agent_decision.reason == "retry succeeded"
+    assert calls == 2
+    assert meta["attempt_count"] == 2
+    assert meta["retry_count"] == 1
+    assert meta["usage"]["total_tokens"] == 250
+    assert meta["response_ids"] == ["failed-response", "successful-response"]
+    assert meta["attempts"][0]["failure_category"] == "invalid_json_arguments"
+    assert "structured_output_retry_succeeded" in meta["schema_repairs"]
+
+
+def test_deepseek_final_structured_failure_keeps_provider_usage(monkeypatch) -> None:
+    calls = 0
+
+    async def malformed_call(*args, **kwargs):
+        nonlocal calls
+        calls += 1
+        raise StructuredOutputError(
+            "invalid structured JSON: missing comma",
+            category="invalid_json_arguments",
+            response_meta={
+                "response_id": f"response-{calls}",
+                "finish_reason": "tool_calls",
+                "usage": {
+                    "input_tokens": 80,
+                    "output_tokens": 10,
+                    "total_tokens": 90,
+                    "raw": {"total_tokens": 90},
+                },
+            },
+            output_text='{"broken" true}',
+            error_position=10,
+        )
+
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "test-key")
+    monkeypatch.setenv("DEEPSEEK_STRUCTURED_OUTPUT_RETRIES", "1")
+    monkeypatch.setenv("GM_AGENT_FALLBACK_TO_MOCK", "1")
+    monkeypatch.setattr(
+        deepseek_client,
+        "call_openai_compatible_intent_skill",
+        malformed_call,
+    )
+
+    result, meta = asyncio.run(deepseek_client.run_deepseek_intent_skill({}))
+
+    assert result.task_events == []
+    assert calls == 2
+    assert meta["call_failed"] is True
+    assert meta["failure_category"] == "invalid_json_arguments"
+    assert meta["provider_response_received"] is True
+    assert meta["attempt_count"] == 2
+    assert meta["usage"]["total_tokens"] == 180
+    assert meta["response_ids"] == ["response-1", "response-2"]
+    assert meta["error_context_excerpt"]
