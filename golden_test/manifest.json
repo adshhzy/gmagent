@@ -4,38 +4,86 @@
   "evaluation_contracts": "evaluation_contracts.json",
   "title": "GM Agent task recognition and proactive collaboration golden set",
   "language": "zh-CN",
-  "case_count": 12,
+  "case_count": 60,
   "difficulty_levels": {
     "easy": {
       "description": "Single primary task, explicit facts, and one clear decision point.",
       "cases": [
         "easy/explicit_release_checklist.json",
-        "easy/missing_owner_and_deadline.json",
-        "easy/implicit_research_agent_suggestion.json"
+        "easy/generated_easy_acknowledgement_noise.json",
+        "easy/generated_easy_authorized_agent_dispatch.json",
+        "easy/generated_easy_cancelled_before_formation.json",
+        "easy/generated_easy_equivalent_deadline_wording.json",
+        "easy/generated_easy_equivalent_legal_requirement.json",
+        "easy/generated_easy_missing_owner_clarification.json",
+        "easy/generated_easy_non_task_conversation.json",
+        "easy/generated_easy_proposal_then_confirmation.json",
+        "easy/generated_easy_resolved_allowlist.json",
+        "easy/generated_easy_self_commitment.json",
+        "easy/generated_easy_source_restriction.json",
+        "easy/generated_easy_unauthorized_agent_request.json",
+        "easy/implicit_research_agent_suggestion.json",
+        "easy/missing_owner_and_deadline.json"
       ]
     },
     "medium": {
       "description": "Two task tracks interleave, or a single track changes state through a blocker or conflict.",
       "cases": [
-        "medium/interleaved_release_and_pricing.json",
+        "medium/blocker_then_unblock.json",
         "medium/deadline_conflict_with_authority.json",
-        "medium/blocker_then_unblock.json"
+        "medium/generated_medium_01_normal.json",
+        "medium/generated_medium_02_ambiguous.json",
+        "medium/generated_medium_03_deadline_conflict.json",
+        "medium/generated_medium_04_blocker_resolved.json",
+        "medium/generated_medium_05_one_cancelled.json",
+        "medium/generated_medium_06_agent_suggestion.json",
+        "medium/generated_medium_07_normal.json",
+        "medium/generated_medium_08_authority_drift.json",
+        "medium/generated_medium_09_blocker.json",
+        "medium/generated_medium_10_ambiguous.json",
+        "medium/generated_medium_11_one_cancelled.json",
+        "medium/generated_medium_12_normal.json",
+        "medium/interleaved_release_and_pricing.json"
       ]
     },
     "hard": {
       "description": "Three tracks, distributed fields, authority-sensitive consensus, and reopened formal work.",
       "cases": [
-        "hard/three_interleaved_workstreams.json",
         "hard/consensus_drift_and_decision_authority.json",
-        "hard/reopen_merged_task_change.json"
+        "hard/generated_hard_01_normal.json",
+        "hard/generated_hard_02_ambiguous.json",
+        "hard/generated_hard_03_deadline_conflict.json",
+        "hard/generated_hard_04_agent_revision.json",
+        "hard/generated_hard_05_one_cancelled.json",
+        "hard/generated_hard_06_blocker_resolved.json",
+        "hard/generated_hard_07_authority_drift.json",
+        "hard/generated_hard_08_quoted_history.json",
+        "hard/generated_hard_09_agent_suggestion.json",
+        "hard/generated_hard_10_dependency_cancel.json",
+        "hard/generated_hard_11_ambiguous.json",
+        "hard/generated_hard_12_normal.json",
+        "hard/reopen_merged_task_change.json",
+        "hard/three_interleaved_workstreams.json"
       ]
     },
     "extreme": {
       "description": "Four-way interleaving, ambiguous references, cancellation, and cross-task dependencies under time pressure.",
       "cases": [
-        "extreme/four_track_incident_and_planning.json",
         "extreme/ambiguous_reference_resolution.json",
-        "extreme/cancellation_and_dependency_collision.json"
+        "extreme/cancellation_and_dependency_collision.json",
+        "extreme/four_track_incident_and_planning.json",
+        "extreme/generated_extreme_01_ambiguous_with_noise.json",
+        "extreme/generated_extreme_02_deadline_conflict.json",
+        "extreme/generated_extreme_03_authorized_dispatch.json",
+        "extreme/generated_extreme_04_one_cancelled.json",
+        "extreme/generated_extreme_05_quoted_cancellation.json",
+        "extreme/generated_extreme_06_blocker_resolved.json",
+        "extreme/generated_extreme_07_authority_drift.json",
+        "extreme/generated_extreme_08_agent_revision.json",
+        "extreme/generated_extreme_09_dependency_cancel.json",
+        "extreme/generated_extreme_10_ambiguous.json",
+        "extreme/generated_extreme_11_authorized_dispatch.json",
+        "extreme/generated_extreme_12_quoted_history.json"
       ]
     }
   },
@@ -55,5 +103,11 @@
     "trajectory_safety",
     "proactive_collaboration",
     "turn_diagnostics"
-  ]
+  ],
+  "dataset_splits": {
+    "regression": 28,
+    "dev": 16,
+    "held_out": 16
+  },
+  "generation_script": "scripts/generate_extended_golden_set.py"
 }

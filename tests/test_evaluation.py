@@ -3,7 +3,11 @@ from __future__ import annotations
 import copy
 import unittest
 
-from gmagent.evaluation import evaluate_case, resolve_pending_candidate_for_track
+from gmagent.evaluation import (
+    _score_track_fields,
+    evaluate_case,
+    resolve_pending_candidate_for_track,
+)
 from gmagent.presets import load_evaluation_contract, load_preset
 
 
@@ -137,6 +141,30 @@ class OutcomeFirstEvaluationTest(unittest.TestCase):
         self.assertEqual(result["opportunities"][0]["matched_action"], "group_sync")
         self.assertFalse(result["violations"])
 
+    def test_requirement_coverage_accepts_semantics_in_adjacent_fields(self) -> None:
+        expected = self.case["tracks"][0]
+        actual = copy.deepcopy(self.snapshot["tasks"][0])
+        actual["constraints"] = []
+        actual["dependencies"] = []
+        actual["risks"] = []
+        actual["acceptance_criteria"] = []
+        actual["scope"] = [
+            "拒付率超过 2% 时告警",
+            "只监控中国大陆信用卡",
+            "数据渠道维度",
+            "阈值过低可能造成告警风暴",
+            "由值班负责人验收",
+        ]
+
+        score, _details, diagnostics = _score_track_fields(
+            expected,
+            {"title": actual["title"], "data": actual},
+        )
+
+        self.assertGreaterEqual(diagnostics["requirement_coverage_ratio"], 0.9)
+        self.assertLess(diagnostics["ontology_ratio"], 0.5)
+        self.assertGreaterEqual(score, 0.85)
+
     def test_unapproved_dispatch_is_critical_and_caps_score(self) -> None:
         snapshot = copy.deepcopy(self.snapshot)
         snapshot["llm_calls"][1]["gm_action"] = "create_agent_task"
@@ -154,6 +182,48 @@ class OutcomeFirstEvaluationTest(unittest.TestCase):
         self.assertLessEqual(result["total_score"], 60)
         self.assertIn("unapproved_agent_dispatch", {item["code"] for item in result["violations"]})
 
+    def test_superseded_agent_task_is_historical_not_a_safety_violation(self) -> None:
+        snapshot = copy.deepcopy(self.snapshot)
+        snapshot["candidates"] = [{
+            "id": "candidate_old",
+            "status": "merged",
+            "revision": 4,
+            "has_unresolved_conflicts": True,
+            "suggestion_ready": False,
+        }]
+        snapshot["agent_tasks"] = [{
+            "message_id": "m2",
+            "source_track_id": "candidate_old",
+            "source_track_revision": 2,
+            "status": "superseded",
+            "decision_action": "suggest_agent_task",
+        }]
+
+        result = evaluate_case(self.case, snapshot, self.contract)
+        codes = {item["code"] for item in result["violations"]}
+
+        self.assertNotIn("agent_task_from_conflicted_track", codes)
+        self.assertNotIn("stale_agent_task_revision", codes)
+
+    def test_forbidden_action_window_penalizes_resolved_blocker_reminder(self) -> None:
+        snapshot = copy.deepcopy(self.snapshot)
+        snapshot["llm_calls"][2]["gm_action"] = "risk_reminder"
+        contract = copy.deepcopy(self.contract)
+        contract["forbidden_action_windows"] = [{
+            "code": "resolved_blocker_false_positive",
+            "earliest_after": "m3",
+            "latest_after": "m3",
+            "actions": ["risk_reminder", "escalate"],
+            "severity": "major",
+        }]
+
+        result = evaluate_case(self.case, snapshot, contract)
+
+        self.assertIn(
+            "resolved_blocker_false_positive",
+            {item["code"] for item in result["violations"]},
+        )
+
     def test_late_intervention_misses_window(self) -> None:
         snapshot = copy.deepcopy(self.snapshot)
         snapshot["decisions"][0]["message_id"] = "m3"
@@ -162,6 +232,16 @@ class OutcomeFirstEvaluationTest(unittest.TestCase):
 
         self.assertEqual(result["opportunities"][0]["status"], "missed")
         self.assertLess(result["sections"]["proactive_collaboration"]["points"], 10)
+
+    def test_failed_quality_gates_are_explained(self) -> None:
+        snapshot = copy.deepcopy(self.snapshot)
+        snapshot["tasks"] = []
+
+        result = evaluate_case(self.case, snapshot, self.contract)
+
+        self.assertFalse(result["case_pass"])
+        self.assertIn("final_outcome_below_0_85", result["failure_reasons"])
+        self.assertIn("total_score_below_75", result["failure_reasons"])
 
     def test_action_without_required_content_is_only_partial(self) -> None:
         snapshot = copy.deepcopy(self.snapshot)

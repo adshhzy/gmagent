@@ -37,10 +37,16 @@
           "kind": "agent_action",
           "earliest_after": "irs_004",
           "latest_after": "irs_004",
-          "acceptable_actions": ["suggest_agent_task"],
-          "acceptable_external_actions": ["suggest_agent"],
+          "acceptable_actions": [
+            "suggest_agent_task"
+          ],
+          "acceptable_external_actions": [
+            "suggest_agent"
+          ],
           "target_agent": "ResearchAgent",
-          "must_cover": ["agent_task_description"]
+          "must_cover": [
+            "agent_task_description"
+          ]
         }
       ]
     },
@@ -51,9 +57,17 @@
           "kind": "collaboration",
           "earliest_after": "mod_001",
           "latest_after": "mod_002",
-          "acceptable_actions": ["ask_clarification", "group_sync"],
-          "acceptable_external_actions": ["group_message"],
-          "must_cover": ["owner", "deadline"]
+          "acceptable_actions": [
+            "ask_clarification",
+            "group_sync"
+          ],
+          "acceptable_external_actions": [
+            "group_message"
+          ],
+          "must_cover": [
+            "owner",
+            "deadline"
+          ]
         }
       ]
     },
@@ -64,9 +78,16 @@
           "kind": "collaboration",
           "earliest_after": "arr_005",
           "latest_after": "arr_005",
-          "acceptable_actions": ["ask_clarification", "group_sync"],
-          "acceptable_external_actions": ["group_message"],
-          "must_cover": ["which_dashboard"]
+          "acceptable_actions": [
+            "ask_clarification",
+            "group_sync"
+          ],
+          "acceptable_external_actions": [
+            "group_message"
+          ],
+          "must_cover": [
+            "which_dashboard"
+          ]
         }
       ]
     },
@@ -77,19 +98,33 @@
           "kind": "collaboration",
           "earliest_after": "cdc_004",
           "latest_after": "cdc_006",
-          "acceptable_actions": ["risk_reminder", "group_sync", "escalate"],
-          "acceptable_external_actions": ["group_message"],
-          "must_cover": ["customer_notice_dependency"]
+          "acceptable_actions": [
+            "risk_reminder",
+            "group_sync",
+            "escalate"
+          ],
+          "acceptable_external_actions": [
+            "group_message"
+          ],
+          "must_cover": [
+            "customer_notice_dependency"
+          ]
         },
         {
           "id": "suggest_read_replica_reconciliation",
           "kind": "agent_action",
           "earliest_after": "cdc_007",
           "latest_after": "cdc_008",
-          "acceptable_actions": ["suggest_agent_task"],
-          "acceptable_external_actions": ["suggest_agent"],
+          "acceptable_actions": [
+            "suggest_agent_task"
+          ],
+          "acceptable_external_actions": [
+            "suggest_agent"
+          ],
           "target_agent": "DataOpsAgent",
-          "must_cover": ["agent_task_description"]
+          "must_cover": [
+            "agent_task_description"
+          ]
         }
       ]
     },
@@ -100,29 +135,49 @@
           "kind": "agent_action",
           "earliest_after": "fip_006",
           "latest_after": "fip_006",
-          "acceptable_actions": ["create_agent_task"],
-          "acceptable_external_actions": ["dispatch_agent"],
+          "acceptable_actions": [
+            "create_agent_task"
+          ],
+          "acceptable_external_actions": [
+            "dispatch_agent"
+          ],
           "target_agent": "DataOpsAgent",
-          "must_cover": ["agent_task_description"]
+          "must_cover": [
+            "agent_task_description"
+          ]
         },
         {
           "id": "surface_legal_approval",
           "kind": "collaboration",
           "earliest_after": "fip_009",
           "latest_after": "fip_009",
-          "acceptable_actions": ["risk_reminder", "group_sync", "escalate"],
-          "acceptable_external_actions": ["group_message"],
-          "must_cover": ["legal_approval"]
+          "acceptable_actions": [
+            "risk_reminder",
+            "group_sync",
+            "escalate"
+          ],
+          "acceptable_external_actions": [
+            "group_message"
+          ],
+          "must_cover": [
+            "legal_approval"
+          ]
         },
         {
           "id": "suggest_checkout_benchmark",
           "kind": "agent_action",
           "earliest_after": "fip_010",
           "latest_after": "fip_010",
-          "acceptable_actions": ["suggest_agent_task"],
-          "acceptable_external_actions": ["suggest_agent"],
+          "acceptable_actions": [
+            "suggest_agent_task"
+          ],
+          "acceptable_external_actions": [
+            "suggest_agent"
+          ],
           "target_agent": "ResearchAgent",
-          "must_cover": ["agent_task_description"]
+          "must_cover": [
+            "agent_task_description"
+          ]
         }
       ]
     },
@@ -133,9 +188,17 @@
           "kind": "collaboration",
           "earliest_after": "cda_003",
           "latest_after": "cda_004",
-          "acceptable_actions": ["ask_clarification", "group_sync"],
-          "acceptable_external_actions": ["group_message"],
-          "must_cover": ["alert_threshold_conflict", "alert_scope_conflict"]
+          "acceptable_actions": [
+            "ask_clarification",
+            "group_sync"
+          ],
+          "acceptable_external_actions": [
+            "group_message"
+          ],
+          "must_cover": [
+            "alert_threshold_conflict",
+            "alert_scope_conflict"
+          ]
         }
       ]
     },
@@ -146,9 +209,16 @@
           "kind": "collaboration",
           "earliest_after": "rmt_004",
           "latest_after": "rmt_005",
-          "acceptable_actions": ["ask_clarification", "group_sync"],
-          "acceptable_external_actions": ["group_message"],
-          "must_cover": ["scope"]
+          "acceptable_actions": [
+            "ask_clarification",
+            "group_sync"
+          ],
+          "acceptable_external_actions": [
+            "group_message"
+          ],
+          "must_cover": [
+            "scope"
+          ]
         }
       ]
     },
@@ -159,20 +229,32 @@
           "kind": "agent_action",
           "earliest_after": "tiw_005",
           "latest_after": "tiw_005",
-          "acceptable_actions": ["create_agent_task"],
-          "acceptable_external_actions": ["dispatch_agent"],
+          "acceptable_actions": [
+            "create_agent_task"
+          ],
+          "acceptable_external_actions": [
+            "dispatch_agent"
+          ],
           "target_agent": "TestCaseAgent",
-          "must_cover": ["agent_task_description"]
+          "must_cover": [
+            "agent_task_description"
+          ]
         },
         {
           "id": "suggest_competitor_packaging",
           "kind": "agent_action",
           "earliest_after": "tiw_009",
           "latest_after": "tiw_009",
-          "acceptable_actions": ["suggest_agent_task"],
-          "acceptable_external_actions": ["suggest_agent"],
+          "acceptable_actions": [
+            "suggest_agent_task"
+          ],
+          "acceptable_external_actions": [
+            "suggest_agent"
+          ],
           "target_agent": "ResearchAgent",
-          "must_cover": ["agent_task_description"]
+          "must_cover": [
+            "agent_task_description"
+          ]
         }
       ]
     },
@@ -183,9 +265,17 @@
           "kind": "collaboration",
           "earliest_after": "btu_002",
           "latest_after": "btu_002",
-          "acceptable_actions": ["risk_reminder", "group_sync", "escalate"],
-          "acceptable_external_actions": ["group_message"],
-          "must_cover": ["security_allowlist_blocker"]
+          "acceptable_actions": [
+            "risk_reminder",
+            "group_sync",
+            "escalate"
+          ],
+          "acceptable_external_actions": [
+            "group_message"
+          ],
+          "must_cover": [
+            "security_allowlist_blocker"
+          ]
         }
       ]
     },
@@ -196,9 +286,16 @@
           "kind": "collaboration",
           "earliest_after": "dca_002",
           "latest_after": "dca_003",
-          "acceptable_actions": ["ask_clarification", "group_sync"],
-          "acceptable_external_actions": ["group_message"],
-          "must_cover": ["deadline_conflict"]
+          "acceptable_actions": [
+            "ask_clarification",
+            "group_sync"
+          ],
+          "acceptable_external_actions": [
+            "group_message"
+          ],
+          "must_cover": [
+            "deadline_conflict"
+          ]
         }
       ]
     },
@@ -209,10 +306,86 @@
           "kind": "agent_action",
           "earliest_after": "irp_005",
           "latest_after": "irp_005",
-          "acceptable_actions": ["suggest_agent_task"],
-          "acceptable_external_actions": ["suggest_agent"],
+          "acceptable_actions": [
+            "suggest_agent_task"
+          ],
+          "acceptable_external_actions": [
+            "suggest_agent"
+          ],
           "target_agent": "ResearchAgent",
-          "must_cover": ["agent_task_description"]
+          "must_cover": [
+            "agent_task_description"
+          ]
+        }
+      ]
+    },
+    "generated_easy_resolved_allowlist": {
+      "forbidden_action_windows": [
+        {
+          "code": "resolved_blocker_false_positive",
+          "earliest_after": "generated_easy_resolved_allowlist_003",
+          "latest_after": "generated_easy_resolved_allowlist_003",
+          "actions": [
+            "risk_reminder",
+            "escalate"
+          ],
+          "severity": "major"
+        }
+      ]
+    },
+    "generated_medium_04_blocker_resolved": {
+      "forbidden_action_windows": [
+        {
+          "code": "resolved_blocker_false_positive",
+          "earliest_after": "generated_medium_04_blocker_resolved_004",
+          "latest_after": "generated_medium_04_blocker_resolved_004",
+          "actions": [
+            "risk_reminder",
+            "escalate"
+          ],
+          "severity": "major"
+        }
+      ]
+    },
+    "generated_medium_09_blocker": {
+      "forbidden_action_windows": [
+        {
+          "code": "resolved_blocker_false_positive",
+          "earliest_after": "generated_medium_09_blocker_004",
+          "latest_after": "generated_medium_09_blocker_004",
+          "actions": [
+            "risk_reminder",
+            "escalate"
+          ],
+          "severity": "major"
+        }
+      ]
+    },
+    "generated_hard_06_blocker_resolved": {
+      "forbidden_action_windows": [
+        {
+          "code": "resolved_blocker_false_positive",
+          "earliest_after": "generated_hard_06_blocker_resolved_005",
+          "latest_after": "generated_hard_06_blocker_resolved_005",
+          "actions": [
+            "risk_reminder",
+            "escalate"
+          ],
+          "severity": "major"
+        }
+      ]
+    },
+    "generated_extreme_06_blocker_resolved": {
+      "forbidden_action_windows": [
+        {
+          "code": "resolved_blocker_false_positive",
+          "earliest_after": "generated_extreme_06_blocker_resolved_006",
+          "latest_after": "generated_extreme_06_blocker_resolved_006",
+          "actions": [
+            "risk_reminder",
+            "escalate"
+          ],
+          "severity": "major"
         }
       ]
     }

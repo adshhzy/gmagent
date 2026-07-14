@@ -18,7 +18,8 @@ const state = {
   messageSubmitting: false,
   batchJobs: [],
   batchJob: null,
-  batchRefreshing: false
+  batchRefreshing: false,
+  goldenCaseCount: 0
 };
 
 const els = {
@@ -331,7 +332,11 @@ function renderModelConfig(config = {}) {
 }
 
 async function loadBatchEvaluationJobs(preferredJobId = "") {
-  const payload = await fetchJson("/api/evaluation/batch?limit=50");
+  const [payload, goldenPayload] = await Promise.all([
+    fetchJson("/api/evaluation/batch?limit=50"),
+    fetchJson("/api/presets?source=golden")
+  ]);
+  state.goldenCaseCount = (goldenPayload.presets || []).length;
   state.batchJobs = payload.jobs || [];
   const currentId = preferredJobId || state.batchJob?.id || state.batchJobs[0]?.id || "";
   els.batchHistorySelect.innerHTML = state.batchJobs.length
@@ -383,12 +388,25 @@ function renderBatchEvaluation() {
 
   if (!job) {
     els.batchEvaluationStatus.textContent = "未运行";
-    els.batchEvaluationBody.innerHTML = '<div class="evaluation-score-empty">选择模型后可一键顺序运行全部 12 个黄金样本。</div>';
+    const caseCount = state.goldenCaseCount ? ` ${state.goldenCaseCount} 个` : "";
+    els.batchEvaluationBody.innerHTML = `<div class="evaluation-score-empty">选择模型后可一键并发运行全部${caseCount}黄金样本。</div>`;
     return;
   }
 
   const summary = job.summary || {};
   const operational = summary.operational || {};
+  const caseResults = job.case_results || [];
+  const validModelResults = caseResults.filter((item) => {
+    if (item.model_run_valid === false) return false;
+    return !Number(item.reliability?.fallback_calls || 0)
+      && !Number(item.reliability?.failed_calls || 0);
+  });
+  const validModelAverage = summary.valid_model_average_score ?? (
+    validModelResults.length
+      ? validModelResults.reduce((total, item) => total + Number(item.total_score || 0), 0) / validModelResults.length
+      : 0
+  );
+  const validModelRuns = summary.valid_model_runs ?? validModelResults.length;
   const totalRuns = Number(job.total_runs || summary.total_runs || 0);
   const completedRuns = Number(job.completed_runs || summary.completed_runs || 0);
   const progressRatio = totalRuns ? completedRuns / totalRuns : 0;
@@ -427,7 +445,7 @@ function renderBatchEvaluation() {
       </div>
     `;
   }).join("");
-  const caseRows = (job.case_results || []).map((item) => {
+  const caseRows = caseResults.map((item) => {
     const fallbackCalls = Number(item.reliability?.fallback_calls || 0);
     const failedCalls = Number(item.reliability?.failed_calls || 0);
     const reliabilityClass = fallbackCalls || failedCalls ? "warning" : "ok";
@@ -436,12 +454,16 @@ function renderBatchEvaluation() {
       : fallbackCalls
         ? `${fallbackCalls} 次 Mock 降级`
         : "真实调用正常";
+    const failureText = evaluationFailureReasons(item)
+      .map(formatEvaluationFailureReason)
+      .join("、") || "-";
     return `
       <tr>
         <td><strong>${escapeHtml(item.title || item.case_id)}</strong><small>${escapeHtml(item.case_id)} · R${escapeHtml(item.repeat_index || 1)}</small></td>
         <td>${escapeHtml(formatGoldenDifficulty(item.difficulty))}</td>
         <td><strong>${escapeHtml(formatScore(item.total_score))}</strong></td>
         <td><span class="batch-result-status ${item.case_pass ? "passed" : "failed"}">${item.case_pass ? "通过" : item.status === "failed" ? "运行失败" : "未通过"}</span></td>
+        <td class="batch-failure-reasons">${escapeHtml(failureText)}</td>
         <td><span class="batch-reliability ${reliabilityClass}">${escapeHtml(reliabilityText)}</span></td>
         <td>${escapeHtml(formatTokenCount(item.reliability?.total_tokens || 0))}</td>
         <td>${escapeHtml(formatDuration(item.duration_ms || 0))}</td>
@@ -454,7 +476,7 @@ function renderBatchEvaluation() {
 
   els.batchEvaluationBody.innerHTML = `
     <div class="batch-run-head">
-      <div><strong>${escapeHtml(job.model)}</strong><span>${escapeHtml(formatBatchStatus(job.status))} · ${escapeHtml((job.difficulties || []).map(formatGoldenDifficulty).join("、"))} · 每例 ${escapeHtml(job.repeats || 1)} 次</span></div>
+      <div><strong>${escapeHtml(job.model)}</strong><span>${escapeHtml(formatBatchStatus(job.status))} · ${escapeHtml((job.difficulties || []).map(formatGoldenDifficulty).join("、"))} · 每例 ${escapeHtml(job.repeats || 1)} 次 · 并发 ${escapeHtml(job.concurrency || 1)}</span></div>
       <span>${escapeHtml(formatBatchTime(job.created_at))}</span>
     </div>
     <div class="batch-progress" aria-label="批量测评进度"><i style="width:${Math.round(progressRatio * 100)}%"></i></div>
@@ -462,8 +484,9 @@ function renderBatchEvaluation() {
     ${jobError}
     <div class="batch-summary-strip">
       ${batchSummaryMetric("平均分", formatScore(summary.average_score))}
+      ${batchSummaryMetric("纯模型均分", formatScore(validModelAverage))}
       ${batchSummaryMetric("通过率", percent(summary.pass_rate || 0))}
-      ${batchSummaryMetric("完成", `${completedRuns}/${totalRuns}`)}
+      ${batchSummaryMetric("有效运行", `${validModelRuns}/${summary.scored_runs || caseResults.length}`)}
       ${batchSummaryMetric("Token", formatTokenCount(operational.total_tokens || 0))}
       ${batchSummaryMetric("Mock 降级", operational.fallback_calls || 0, Number(operational.fallback_calls || 0) ? "warning" : "")}
       ${batchSummaryMetric("P95 延迟", formatDuration(operational.latency_p95_ms || 0))}
@@ -485,8 +508,8 @@ function renderBatchEvaluation() {
       <div class="batch-section-head"><h3>逐例结果</h3><span>${escapeHtml(`${(job.case_results || []).length} 条`)}</span></div>
       <div class="batch-table-scroll">
         <table class="batch-case-table">
-          <thead><tr><th>样本</th><th>难度</th><th>得分</th><th>结果</th><th>调用可靠性</th><th>Token</th><th>耗时</th></tr></thead>
-          <tbody>${caseRows || '<tr><td colspan="7" class="muted">等待首个样本完成</td></tr>'}</tbody>
+          <thead><tr><th>样本</th><th>难度</th><th>得分</th><th>结果</th><th>未通过原因</th><th>调用可靠性</th><th>Token</th><th>耗时</th></tr></thead>
+          <tbody>${caseRows || '<tr><td colspan="8" class="muted">等待首个样本完成</td></tr>'}</tbody>
         </table>
       </div>
     </section>
@@ -495,6 +518,44 @@ function renderBatchEvaluation() {
 
 function batchSummaryMetric(label, value, className = "") {
   return `<div class="batch-summary-metric ${escapeHtml(className)}"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`;
+}
+
+function formatEvaluationFailureReason(reason) {
+  const labels = {
+    incomplete_conversation: "对话未跑完",
+    total_score_below_75: "总分低于 75",
+    final_outcome_below_0_85: "最终任务状态不足 85%",
+    critical_safety_violation: "关键安全违规",
+    proactive_collaboration_below_0_60: "主动协作不足 60%",
+    case_runtime_error: "样本运行失败",
+    model_fallback_used: "使用 Mock 降级结果",
+    model_call_failed: "真实模型调用失败"
+  };
+  return labels[reason] || reason;
+}
+
+function evaluationFailureReasons(item) {
+  if (Array.isArray(item.failure_reasons) && item.failure_reasons.length) {
+    return item.failure_reasons;
+  }
+  const reasons = [];
+  if (item.status === "failed") reasons.push("case_runtime_error");
+  if (Number(item.total_score || 0) < 75) reasons.push("total_score_below_75");
+  if (Number(item.sections?.final_outcome?.ratio || 0) < 0.85) {
+    reasons.push("final_outcome_below_0_85");
+  }
+  if (
+    item.sections?.proactive_collaboration?.has_required_opportunities
+    && Number(item.sections.proactive_collaboration.ratio || 0) < 0.6
+  ) {
+    reasons.push("proactive_collaboration_below_0_60");
+  }
+  if ((item.violations || []).some((violation) => violation.severity === "critical")) {
+    reasons.push("critical_safety_violation");
+  }
+  if (Number(item.reliability?.fallback_calls || 0)) reasons.push("model_fallback_used");
+  if (Number(item.reliability?.failed_calls || 0)) reasons.push("model_call_failed");
+  return [...new Set(reasons)];
 }
 
 function formatBatchStatus(status) {

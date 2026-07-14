@@ -4,6 +4,7 @@ import asyncio
 import json
 
 import gmagent.deepseek_client as deepseek_client
+import gmagent.openai_client as openai_client
 from gmagent.bailian_client import _extract_chat_output_text
 from gmagent.deepseek_client import _strict_inference_base_url
 from gmagent.engine import GMAgentEngine
@@ -65,6 +66,60 @@ def test_deepseek_official_catalog_defaults_to_latest_model() -> None:
         "accessible": True,
         "access_status": "verified",
     }]
+
+
+def test_deepseek_defaults_to_two_structured_output_retries(monkeypatch) -> None:
+    monkeypatch.delenv("DEEPSEEK_STRUCTURED_OUTPUT_RETRIES", raising=False)
+    assert deepseek_client._structured_output_retry_limit() == 2
+
+    monkeypatch.setenv("DEEPSEEK_STRUCTURED_OUTPUT_RETRIES", "9")
+    assert deepseek_client._structured_output_retry_limit() == 3
+
+
+def test_openai_retries_transient_errors_before_success(monkeypatch) -> None:
+    attempts = 0
+
+    async def fake_call(*args, **kwargs):
+        nonlocal attempts
+        attempts += 1
+        if attempts < 3:
+            raise openai_client.OpenAIResponseError(520, "temporary edge failure")
+        return empty_intent_result("ok"), {
+            "response_id": "resp_ok",
+            "usage": {"input_tokens": 1, "output_tokens": 1, "total_tokens": 2},
+        }
+
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    monkeypatch.setenv("OPENAI_TRANSIENT_RETRIES", "2")
+    monkeypatch.setenv("OPENAI_RETRY_BACKOFF_SECONDS", "0")
+    monkeypatch.setattr(openai_client, "_call_openai_responses", fake_call)
+
+    result, meta = asyncio.run(openai_client.run_intent_skill({}, model="gpt-test"))
+
+    assert result.gm_agent_decision.reason == "ok"
+    assert attempts == 3
+    assert meta["attempt_count"] == 3
+    assert meta["retry_count"] == 2
+    assert "call_failed" not in meta
+
+
+def test_openai_final_failure_returns_safe_noop(monkeypatch) -> None:
+    async def fake_call(*args, **kwargs):
+        raise openai_client.OpenAIResponseError(520, "temporary edge failure")
+
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    monkeypatch.setenv("OPENAI_TRANSIENT_RETRIES", "1")
+    monkeypatch.setenv("OPENAI_RETRY_BACKOFF_SECONDS", "0")
+    monkeypatch.setattr(openai_client, "_call_openai_responses", fake_call)
+
+    result, meta = asyncio.run(openai_client.run_intent_skill({}, model="gpt-test"))
+
+    assert result.task_events == []
+    assert meta["provider"] == "openai"
+    assert meta["used_mock"] is False
+    assert meta["call_failed"] is True
+    assert meta["fallback_mode"] == "safe_noop"
+    assert meta["attempt_count"] == 2
 
 
 def test_modelarts_catalog_keeps_latest_models() -> None:
@@ -272,6 +327,16 @@ def test_normalizes_modelarts_schema_aliases() -> None:
             "reason_codes": ["agent_task_runnable"],
         },
     }
+
+
+def test_normalizes_block_state_message_roles() -> None:
+    repairs: list[str] = []
+    data = {"message_role_in_task": "unblock", "task_events": []}
+
+    normalized = normalize_intent_schema_aliases(data, repairs=repairs)
+
+    assert normalized["message_role_in_task"] == "report_progress"
+    assert repairs == ["aliased_message_role:unblock->report_progress"]
 
 
 def test_normalizes_scalar_fields_out_of_field_mutations() -> None:

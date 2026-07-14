@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import json
 import os
 import time
@@ -9,7 +10,7 @@ import httpx
 
 from .intent_skill import INTENT_SKILL_INSTRUCTIONS
 from .mock_skill import mock_intent_skill
-from .schema import INTENT_OUTPUT_SCHEMA, IntentResult
+from .schema import INTENT_OUTPUT_SCHEMA, IntentResult, empty_intent_result
 
 
 OPENAI_RESPONSES_URL = "https://api.openai.com/v1/responses"
@@ -73,6 +74,12 @@ DEFAULT_AVAILABLE_MODELS = [
 ]
 
 
+class OpenAIResponseError(RuntimeError):
+    def __init__(self, status_code: int, detail: str) -> None:
+        super().__init__(f"OpenAI API {status_code}: {detail}")
+        self.status_code = status_code
+
+
 async def run_intent_skill(
     payload: dict[str, Any],
     *,
@@ -96,34 +103,74 @@ async def run_intent_skill(
             "usage": _empty_usage(),
         }
 
+    selected_model = model or os.getenv("GM_AGENT_MODEL", DEFAULT_OPENAI_MODEL)
+    attempt_history: list[dict[str, Any]] = []
+    retry_limit = _transient_retry_limit()
     try:
-        result, response_meta = await _call_openai_responses(
-            payload,
-            api_key=api_key,
-            model=model or os.getenv("GM_AGENT_MODEL", DEFAULT_OPENAI_MODEL),
-            reasoning_effort=reasoning_effort
-            or os.getenv("GM_AGENT_REASONING_EFFORT", "low"),
-            timeout_seconds=timeout_seconds
-            or float(os.getenv("GM_AGENT_TIMEOUT_SECONDS", str(DEFAULT_OPENAI_TIMEOUT_SECONDS))),
-        )
+        for attempt in range(1, retry_limit + 2):
+            try:
+                result, response_meta = await _call_openai_responses(
+                    payload,
+                    api_key=api_key,
+                    model=selected_model,
+                    reasoning_effort=reasoning_effort
+                    or os.getenv("GM_AGENT_REASONING_EFFORT", "low"),
+                    timeout_seconds=timeout_seconds
+                    or float(os.getenv("GM_AGENT_TIMEOUT_SECONDS", str(DEFAULT_OPENAI_TIMEOUT_SECONDS))),
+                )
+                attempt_history.append({
+                    "attempt": attempt,
+                    "status": "succeeded",
+                    "response_id": response_meta.get("response_id"),
+                })
+                break
+            except Exception as exc:
+                attempt_history.append({
+                    "attempt": attempt,
+                    "status": "failed",
+                    "error": _exception_message(exc),
+                    "transient": _is_transient_openai_error(exc),
+                })
+                if attempt > retry_limit or not _is_transient_openai_error(exc):
+                    raise
+                await asyncio.sleep(_retry_backoff_seconds(attempt))
+        else:  # pragma: no cover
+            raise RuntimeError("OpenAI retry loop exhausted")
         return result, {
             "provider": "openai",
-            "model": model or os.getenv("GM_AGENT_MODEL", DEFAULT_OPENAI_MODEL),
+            "model": selected_model,
             "usedMock": False,
             "used_mock": False,
             "latency_ms": _elapsed_ms(started_at),
+            "attempt_count": len(attempt_history),
+            "retry_count": max(0, len(attempt_history) - 1),
+            "attempts": attempt_history,
             **response_meta,
         }
     except Exception as exc:
         if os.getenv("GM_AGENT_FALLBACK_TO_MOCK", "1") != "0":
-            result = mock_intent_skill(payload)
+            result = empty_intent_result(
+                "OpenAI call failed; state update skipped for safety"
+            )
             return result, {
-                "provider": "mock",
-                "model": "local-heuristic",
-                "usedMock": True,
-                "used_mock": True,
+                "provider": "openai",
+                "model": selected_model,
+                "usedMock": False,
+                "used_mock": False,
+                "callFailed": True,
+                "call_failed": True,
                 "fallbackFrom": "openai",
                 "fallback_from": "openai",
+                "fallbackMode": "safe_noop",
+                "fallback_mode": "safe_noop",
+                "failure_category": (
+                    "transient_api_error"
+                    if _is_transient_openai_error(exc)
+                    else "provider_api_error"
+                ),
+                "attempt_count": max(1, len(attempt_history)),
+                "retry_count": max(0, len(attempt_history) - 1),
+                "attempts": attempt_history,
                 "error": _exception_message(exc),
                 "latency_ms": _elapsed_ms(started_at),
                 "usage": _empty_usage(),
@@ -175,7 +222,7 @@ async def _call_openai_responses(
         )
 
     if response.status_code >= 400:
-        raise RuntimeError(f"OpenAI API {response.status_code}: {response.text[:600]}")
+        raise OpenAIResponseError(response.status_code, response.text[:600])
 
     body = response.json()
     output_text = _extract_output_text(body)
@@ -240,3 +287,34 @@ def _normalize_usage(usage: Any) -> dict[str, Any]:
         "total_tokens": total_tokens,
         "raw": usage,
     }
+
+
+def _transient_retry_limit() -> int:
+    try:
+        value = int(os.getenv("OPENAI_TRANSIENT_RETRIES", "2"))
+    except ValueError:
+        value = 2
+    return max(0, min(value, 4))
+
+
+def _retry_backoff_seconds(attempt: int) -> float:
+    try:
+        base = float(os.getenv("OPENAI_RETRY_BACKOFF_SECONDS", "0.5"))
+    except ValueError:
+        base = 0.5
+    return max(0.0, min(base * (2 ** max(0, attempt - 1)), 8.0))
+
+
+def _is_transient_openai_error(exc: BaseException) -> bool:
+    if isinstance(exc, OpenAIResponseError):
+        return exc.status_code in {408, 409, 425, 429} or exc.status_code >= 500
+    return isinstance(exc, (
+        httpx.ConnectError,
+        httpx.ReadError,
+        httpx.WriteError,
+        httpx.PoolTimeout,
+        httpx.ConnectTimeout,
+        httpx.ReadTimeout,
+        httpx.WriteTimeout,
+        httpx.RemoteProtocolError,
+    ))

@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import json
 import math
+import os
 import time
 import uuid
 from collections.abc import Callable
@@ -36,6 +37,7 @@ class BatchEvaluationManager:
         preset_loader: Callable[[str | None, str], dict[str, Any]] = load_preset,
         contract_loader: Callable[[str], dict[str, Any]] = load_evaluation_contract,
         evaluator: Callable[[dict[str, Any], dict[str, Any], dict[str, Any]], dict[str, Any]] = evaluate_case,
+        concurrency: int | None = None,
     ) -> None:
         self.root = root
         self.root.mkdir(parents=True, exist_ok=True)
@@ -44,6 +46,10 @@ class BatchEvaluationManager:
         self.preset_loader = preset_loader
         self.contract_loader = contract_loader
         self.evaluator = evaluator
+        configured_concurrency = concurrency or int(
+            os.getenv("GM_AGENT_BATCH_CONCURRENCY", "1") or "1"
+        )
+        self.concurrency = max(1, min(int(configured_concurrency), 8))
         self.jobs: dict[str, dict[str, Any]] = {}
         self._queue: asyncio.Queue[str] | None = None
         self._worker: asyncio.Task[None] | None = None
@@ -89,6 +95,7 @@ class BatchEvaluationManager:
             "case_ids": [str(item.get("id")) for item in selected],
             "repeats": repeats,
             "force_mock": bool(force_mock),
+            "concurrency": self.concurrency,
             "total_cases": len(selected),
             "total_runs": len(selected) * repeats,
             "completed_runs": 0,
@@ -170,30 +177,51 @@ class BatchEvaluationManager:
         job["started_at"] = _now()
         self._persist_job(job)
         try:
+            queue: asyncio.Queue[tuple[int, int, str]] = asyncio.Queue()
             run_number = 0
             for repeat_index in range(1, int(job["repeats"]) + 1):
                 for case_id in job["case_ids"]:
-                    if job_id in self._cancel_requested:
-                        self._finish_cancelled(job)
-                        return
                     run_number += 1
-                    case = self.preset_loader(case_id, "golden")
-                    result = await self._run_case(
-                        job,
-                        case,
-                        repeat_index=repeat_index,
-                        run_number=run_number,
-                    )
-                    job["case_results"].append(result["summary"])
-                    job["completed_runs"] = run_number
-                    job["summary"] = aggregate_batch_results(
-                        job["case_results"], int(job["total_runs"])
-                    )
-                    job["current"] = None
-                    self._persist_case(job_id, result)
-                    self._persist_job(job)
+                    queue.put_nowait((run_number, repeat_index, case_id))
+
+            async def run_worker() -> None:
+                while not queue.empty():
+                    if job_id in self._cancel_requested:
+                        return
+                    try:
+                        current_run, repeat_index, case_id = queue.get_nowait()
+                    except asyncio.QueueEmpty:
+                        return
+                    try:
+                        case = self.preset_loader(case_id, "golden")
+                        try:
+                            result = await self._run_case(
+                                job,
+                                case,
+                                repeat_index=repeat_index,
+                                run_number=current_run,
+                            )
+                        except _BatchCancelled:
+                            return
+                        job["case_results"].append(result["summary"])
+                        job["completed_runs"] = len(job["case_results"])
+                        job["summary"] = aggregate_batch_results(
+                            job["case_results"], int(job["total_runs"])
+                        )
+                        self._persist_case(job_id, result)
+                        self._persist_job(job)
+                    finally:
+                        queue.task_done()
+
+            workers = min(self.concurrency, int(job["total_runs"]))
+            await asyncio.gather(*(run_worker() for _ in range(workers)))
+            if job_id in self._cancel_requested:
+                self._finish_cancelled(job)
+                return
             job["status"] = "completed"
+            job["completed_runs"] = int(job["total_runs"])
             job["completed_at"] = _now()
+            job["current"] = None
             self._persist_job(job)
             self._persist_summary(job)
         except _BatchCancelled:
@@ -219,7 +247,7 @@ class BatchEvaluationManager:
         started = time.perf_counter()
         case_id = str(case.get("id") or "unknown")
         messages = list(case.get("messages") or [])
-        job["current"] = {
+        progress = {
             "case_id": case_id,
             "title": case.get("title") or case_id,
             "difficulty": case.get("difficulty"),
@@ -228,6 +256,7 @@ class BatchEvaluationManager:
             "message_index": 0,
             "total_messages": len(messages),
         }
+        job["current"] = progress
         self._persist_job(job)
 
         engine = self.engine_factory(group_members=case.get("group_members") or [])
@@ -248,7 +277,8 @@ class BatchEvaluationManager:
                 action = _apply_golden_human_action(engine, case, str(message.get("id") or ""))
                 if action:
                     human_actions.append(action)
-                job["current"]["message_index"] = message_index
+                progress["message_index"] = message_index
+                job["current"] = progress
                 self._persist_job(job)
         except _BatchCancelled:
             raise
@@ -264,6 +294,18 @@ class BatchEvaluationManager:
         duration_ms = int(round((time.perf_counter() - started) * 1000))
         calls = snapshot.get("llm_calls") or snapshot.get("llmCalls") or []
         reliability = _call_reliability(calls)
+        model_run_valid = bool(
+            reliability["fallback_calls"] == 0
+            and reliability["failed_calls"] == 0
+        )
+        failure_reasons = list(evaluation.get("failure_reasons") or [])
+        if case_error:
+            failure_reasons.append("case_runtime_error")
+        if reliability["fallback_calls"]:
+            failure_reasons.append("model_fallback_used")
+        if reliability["failed_calls"]:
+            failure_reasons.append("model_call_failed")
+        failure_reasons = list(dict.fromkeys(failure_reasons))
         summary = {
             "run_id": f"{case_id}__r{repeat_index}",
             "case_id": case_id,
@@ -273,7 +315,10 @@ class BatchEvaluationManager:
             "status": "failed" if case_error else "completed",
             "error": case_error,
             "total_score": float(evaluation.get("total_score") or 0),
-            "case_pass": bool(evaluation.get("case_pass")) and not case_error,
+            "case_pass": bool(evaluation.get("case_pass")) and not case_error and model_run_valid,
+            "quality_case_pass": bool(evaluation.get("case_pass")) and not case_error,
+            "model_run_valid": model_run_valid,
+            "failure_reasons": failure_reasons,
             "score_status": evaluation.get("score_status"),
             "sections": evaluation.get("sections") or {},
             "violations": evaluation.get("violations") or [],
@@ -348,6 +393,7 @@ def aggregate_batch_results(
     total_runs: int,
 ) -> dict[str, Any]:
     scored = [item for item in results if item.get("status") == "completed"]
+    valid_model_runs = [item for item in scored if item.get("model_run_valid", True)]
     scores = [float(item.get("total_score") or 0) for item in scored]
     passed = sum(bool(item.get("case_pass")) for item in scored)
     failed_runs = sum(item.get("status") == "failed" for item in results)
@@ -388,18 +434,31 @@ def aggregate_batch_results(
         for item in reliability_items
         for latency in item.get("latencies_ms") or []
     ]
+    failure_reason_counts: dict[str, int] = {}
+    for item in results:
+        for reason in item.get("failure_reasons") or []:
+            failure_reason_counts[str(reason)] = failure_reason_counts.get(str(reason), 0) + 1
 
     return {
         "total_runs": total_runs,
         "completed_runs": len(results),
         "scored_runs": len(scored),
+        "valid_model_runs": len(valid_model_runs),
         "failed_runs": failed_runs,
         "remaining_runs": max(0, total_runs - len(results)),
         "average_score": _mean(scores),
+        "valid_model_average_score": _mean([
+            float(item.get("total_score") or 0) for item in valid_model_runs
+        ]),
         "min_score": round(min(scores), 1) if scores else 0,
         "max_score": round(max(scores), 1) if scores else 0,
         "passed_runs": passed,
         "pass_rate": _ratio(passed, len(scored)),
+        "valid_model_pass_rate": _ratio(
+            sum(bool(item.get("case_pass")) for item in valid_model_runs),
+            len(valid_model_runs),
+        ),
+        "failure_reason_counts": failure_reason_counts,
         "by_difficulty": by_difficulty,
         "sections": sections,
         "operational": {
@@ -470,14 +529,17 @@ def _apply_golden_human_action(
 
 def _call_reliability(calls: list[dict[str, Any]]) -> dict[str, Any]:
     latencies = [float(item.get("latency_ms") or 0) for item in calls]
+    fallback_calls = sum(
+        bool(item.get("used_mock") or item.get("usedMock") or item.get("fallback_from"))
+        for item in calls
+    )
+    failed_calls = sum(bool(item.get("call_failed") or item.get("callFailed")) for item in calls)
     return {
         "llm_calls": len(calls),
         "total_tokens": sum(int(item.get("total_tokens") or 0) for item in calls),
-        "fallback_calls": sum(
-            bool(item.get("used_mock") or item.get("usedMock") or item.get("fallback_from"))
-            for item in calls
-        ),
-        "failed_calls": sum(bool(item.get("call_failed") or item.get("callFailed")) for item in calls),
+        "fallback_calls": fallback_calls,
+        "failed_calls": failed_calls,
+        "model_run_valid": fallback_calls == 0 and failed_calls == 0,
         "retry_count": sum(int(item.get("retry_count") or item.get("retryCount") or 0) for item in calls),
         "latencies_ms": latencies,
     }
@@ -512,6 +574,7 @@ def _job_overview(job: dict[str, Any]) -> dict[str, Any]:
         "model": job.get("model"),
         "difficulties": job.get("difficulties") or [],
         "repeats": job.get("repeats"),
+        "concurrency": job.get("concurrency", 1),
         "total_runs": job.get("total_runs"),
         "completed_runs": job.get("completed_runs"),
         "created_at": job.get("created_at"),

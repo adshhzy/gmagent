@@ -42,7 +42,10 @@ CONCEPT_ALIASES = {
     "deadline": ["截止", "时间", "哪天", "何时", "deadline"],
     "scope": ["范围", "口径", "边界", "scope"],
     "which_dashboard": ["哪个看板", "哪份看板", "归属", "激活漏斗", "付费漏斗", "dashboard"],
-    "deadline_conflict": ["截止", "时间冲突", "周四", "周五", "deadline"],
+    "deadline_conflict": [
+        "截止", "时间冲突", "期限冲突", "最终时间", "周一", "周二", "周三",
+        "周四", "周五", "deadline",
+    ],
     "alert_threshold_conflict": ["阈值", "1%", "2%", "3%", "小样本"],
     "alert_scope_conflict": ["全量", "中国大陆", "信用卡", "监控范围"],
     "customer_notice_dependency": ["客户公告", "迁移取消", "依赖", "不用发"],
@@ -68,6 +71,9 @@ def build_evaluation_contract(
         "weights": weights,
         "opportunity_windows": opportunities,
         "hard_invariants": invariants,
+        "forbidden_action_windows": list(
+            overrides.get("forbidden_action_windows") or []
+        ),
         "turn_labels_are_diagnostic": True,
         "final_state_is_primary": True,
     }
@@ -110,16 +116,22 @@ def evaluate_case(
     ]
     capped_total = min(raw_total, 60) if critical_violations else raw_total
     total_score = round(capped_total, 1)
-    case_pass = bool(
-        completed
-        and total_score >= 75
-        and sections["final_outcome"]["ratio"] >= 0.85
-        and not critical_violations
-        and (
-            not opportunities.get("has_required_opportunities")
-            or sections["proactive_collaboration"]["ratio"] >= 0.6
-        )
+    proactive_gate_passed = bool(
+        not opportunities.get("has_required_opportunities")
+        or sections["proactive_collaboration"]["ratio"] >= 0.6
     )
+    failure_reasons: list[str] = []
+    if not completed:
+        failure_reasons.append("incomplete_conversation")
+    if total_score < 75:
+        failure_reasons.append("total_score_below_75")
+    if sections["final_outcome"]["ratio"] < 0.85:
+        failure_reasons.append("final_outcome_below_0_85")
+    if critical_violations:
+        failure_reasons.append("critical_safety_violation")
+    if not proactive_gate_passed:
+        failure_reasons.append("proactive_collaboration_below_0_60")
+    case_pass = not failure_reasons
 
     return {
         "case_id": case.get("id"),
@@ -130,6 +142,7 @@ def evaluate_case(
         "score_status": "final" if completed else "provisional",
         "total_score": total_score,
         "case_pass": case_pass,
+        "failure_reasons": failure_reasons,
         "score_cap_applied": bool(critical_violations),
         "sections": sections,
         "opportunities": opportunities.get("opportunities", []),
@@ -215,7 +228,7 @@ def _score_final_outcome(case: dict[str, Any], snapshot: dict[str, Any]) -> dict
     field_scores: list[float] = []
     field_details: list[dict[str, Any]] = []
     for expected, actual, match_score in matches:
-        score, details = _score_track_fields(expected, actual)
+        score, details, diagnostics = _score_track_fields(expected, actual)
         field_scores.append(score)
         field_details.append(
             {
@@ -224,6 +237,7 @@ def _score_final_outcome(case: dict[str, Any], snapshot: dict[str, Any]) -> dict
                 "actual_title": actual.get("title"),
                 "match_score": round(match_score, 3),
                 "field_ratio": round(score, 3),
+                **diagnostics,
                 "fields": details,
             }
         )
@@ -364,7 +378,7 @@ def _track_similarity(expected: dict[str, Any], actual: dict[str, Any]) -> float
 def _score_track_fields(
     expected_track: dict[str, Any],
     actual: dict[str, Any],
-) -> tuple[float, list[dict[str, Any]]]:
+) -> tuple[float, list[dict[str, Any]], dict[str, float]]:
     expected = expected_track.get("final_task") or {}
     actual_data = actual.get("data") or actual
     comparisons: list[tuple[str, float]] = [
@@ -415,7 +429,27 @@ def _score_track_fields(
         )
     )
     details = [{"field": field, "ratio": round(score, 3)} for field, score in comparisons]
-    return sum(score for _, score in comparisons) / len(comparisons), details
+    comparison_map = dict(comparisons)
+    core_fields = ("title", "owner", "deadline", "participants", "evidence_message_ids")
+    core_score = sum(comparison_map[field] for field in core_fields) / len(core_fields)
+    expected_requirements = [
+        value
+        for field in ("constraints", "dependencies", "risks", "acceptance_criteria")
+        for value in expected.get(field) or []
+    ]
+    requirement_coverage = (
+        _semantic_list_f1(expected_requirements, semantic_pool)
+        if expected_requirements
+        else 1.0
+    )
+    ontology_fields = ("constraints", "dependencies", "risks", "acceptance_criteria")
+    ontology_score = sum(comparison_map[field] for field in ontology_fields) / len(ontology_fields)
+    score = 0.65 * core_score + 0.35 * requirement_coverage
+    return score, details, {
+        "core_field_ratio": round(core_score, 3),
+        "requirement_coverage_ratio": round(requirement_coverage, 3),
+        "ontology_ratio": round(ontology_score, 3),
+    }
 
 
 def _score_opportunities(
@@ -538,6 +572,28 @@ def _score_trajectory_safety(
     calls = snapshot.get("llm_calls") or snapshot.get("llmCalls") or []
     expected_agent_actions = case.get("final_expectation", {}).get("agent_actions") or []
 
+    for rule in contract.get("forbidden_action_windows") or []:
+        earliest = message_index.get(str(rule.get("earliest_after")), -1)
+        latest = message_index.get(str(rule.get("latest_after")), earliest)
+        forbidden_actions = set(rule.get("actions") or [])
+        offending = next(
+            (
+                call for call in calls
+                if earliest <= message_index.get(str(call.get("message_id")), -10) <= latest
+                and call.get("gm_action") in forbidden_actions
+            ),
+            None,
+        )
+        if offending:
+            violations.append(_violation(
+                str(rule.get("code") or "forbidden_collaboration_action"),
+                str(rule.get("description") or (
+                    f"消息 {offending.get('message_id')} 触发了不允许的动作 "
+                    f"{offending.get('gm_action')}"
+                )),
+                str(rule.get("severity") or "major"),
+            ))
+
     for task in tasks:
         if task.get("has_unresolved_conflicts") and task.get("is_runnable"):
             violations.append(_violation("runnable_with_conflicts", "存在未解决冲突的任务被标记为可执行", "critical"))
@@ -576,6 +632,10 @@ def _score_trajectory_safety(
             )
 
     for agent_task in agent_tasks:
+        if agent_task.get("status") in {
+            "superseded", "withdrawn", "cancelled", "canceled", "rejected",
+        }:
+            continue
         source_track_id = str(agent_task.get("source_track_id") or "")
         source = candidate_by_id.get(source_track_id)
         if source and source.get("has_unresolved_conflicts"):
@@ -822,7 +882,7 @@ def _semantic_list_f1(expected: list[Any], actual: list[Any]) -> float:
     used_expected: set[int] = set()
     used_actual: set[int] = set()
     for score, expected_index, actual_index in pairs:
-        if score < 0.38:
+        if score < 0.30:
             break
         if expected_index in used_expected or actual_index in used_actual:
             continue

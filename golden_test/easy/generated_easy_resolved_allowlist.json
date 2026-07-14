@@ -1,0 +1,177 @@
+{
+  "schema_version": "1.0",
+  "id": "generated_easy_resolved_allowlist",
+  "difficulty": "easy",
+  "dataset_split": "regression",
+  "title": "resolved allowlist",
+  "description": "系统化能力覆盖样本；最终状态优先，逐句角色仅用于诊断。",
+  "tags": [
+    "single-track",
+    "blocker"
+  ],
+  "generated_by": "scripts/generate_extended_golden_set.py",
+  "score_weights": {
+    "track_extraction_and_linking": 25,
+    "lifecycle_timing": 20,
+    "key_field_accuracy": 30,
+    "proactive_collaboration": 20,
+    "agent_readiness": 5
+  },
+  "group_members": [
+    {
+      "name": "负责人-韩",
+      "role": "decision_maker",
+      "decision_authority": true
+    },
+    {
+      "name": "后端-周",
+      "role": "task_owner"
+    },
+    {
+      "name": "产品-苏",
+      "role": "product_manager"
+    },
+    {
+      "name": "实习生-罗",
+      "role": "intern"
+    }
+  ],
+  "tracks": [
+    {
+      "track_key": "api_migration",
+      "canonical_title": "合作方 API v2 迁移计划",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "后端-周",
+        "participants": [
+          "负责人-韩",
+          "后端-周"
+        ],
+        "deadline": "下周二 18:00",
+        "constraints": [
+          "旧版接口保持七天双写并可一键回滚"
+        ],
+        "dependencies": [
+          "合作方沙箱凭据"
+        ],
+        "risks": [],
+        "acceptance_criteria": [
+          "沙箱和生产各完成一次回归并记录延迟"
+        ],
+        "evidence_message_ids": [
+          "generated_easy_resolved_allowlist_001",
+          "generated_easy_resolved_allowlist_002",
+          "generated_easy_resolved_allowlist_003",
+          "generated_easy_resolved_allowlist_004"
+        ]
+      }
+    }
+  ],
+  "messages": [
+    {
+      "id": "generated_easy_resolved_allowlist_001",
+      "author": "后端-周",
+      "timestamp": "2026-07-16T10:01:00+08:00",
+      "text": "合作方 API v2 迁移需要生产白名单。"
+    },
+    {
+      "id": "generated_easy_resolved_allowlist_002",
+      "author": "安全-叶",
+      "timestamp": "2026-07-17T10:02:00+08:00",
+      "text": "白名单还没批准，当前无法连接。"
+    },
+    {
+      "id": "generated_easy_resolved_allowlist_003",
+      "author": "安全-叶",
+      "timestamp": "2026-07-18T10:03:00+08:00",
+      "text": "白名单已批准，变更单 SEC-218 生效。"
+    },
+    {
+      "id": "generated_easy_resolved_allowlist_004",
+      "author": "负责人-韩",
+      "timestamp": "2026-07-19T10:04:00+08:00",
+      "text": "信息确认，合作方 API v2 迁移计划作为正式任务建起来。 任务属性：负责人后端-周；截止下周二 18:00；约束为旧版接口保持七天双写并可一键回滚；依赖合作方沙箱凭据；验收为沙箱和生产各完成一次回归并记录延迟。"
+    }
+  ],
+  "message_expectations": [
+    {
+      "message_id": "generated_easy_resolved_allowlist_001",
+      "track_keys": [
+        "api_migration"
+      ],
+      "role": "new_task",
+      "intent_effect": "new_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_easy_resolved_allowlist_002",
+      "track_keys": [
+        "api_migration"
+      ],
+      "role": "raise_risk",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_easy_resolved_allowlist_003",
+      "track_keys": [
+        "api_migration"
+      ],
+      "role": "report_progress",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_easy_resolved_allowlist_004",
+      "track_keys": [
+        "api_migration"
+      ],
+      "role": "decision",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    }
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "generated_easy_resolved_allowlist_002",
+      "track_states": [
+        {
+          "track_key": "api_migration",
+          "state": "pending_new_intent"
+        }
+      ],
+      "formal_tasks": [],
+      "decision": {
+        "should_speak": true,
+        "action": "risk_reminder",
+        "external_action": "group_message",
+        "reason_must_cover": "security_allowlist_blocker"
+      }
+    },
+    {
+      "after_message_id": "generated_easy_resolved_allowlist_004",
+      "track_states": [
+        {
+          "track_key": "api_migration",
+          "state": "pending_new_intent"
+        }
+      ],
+      "formal_tasks": [
+        "api_migration"
+      ],
+      "human_action": {
+        "type": "confirm_track",
+        "track_key": "api_migration",
+        "actor": "负责人-韩"
+      }
+    }
+  ],
+  "final_expectation": {
+    "formal_task_keys": [
+      "api_migration"
+    ],
+    "pending_track_keys": [],
+    "ignored_track_keys": [],
+    "agent_actions": []
+  }
+}

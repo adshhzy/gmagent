@@ -250,6 +250,49 @@ class TaskFormationPolicyTest(unittest.TestCase):
         self.assertEqual([], list(store.tasks.values()))
         self.assertIn("missing_task_confirmation", store.candidates[0]["promotion_blockers"])
 
+    def test_authoritative_convergence_overrides_provider_formation_labels(self) -> None:
+        store = self.store("auto_authorized")
+        event = self.event(
+            formation_signal="task_confirmed",
+            reason_codes=[
+                "explicit_task_request",
+                "explicit_deliverable",
+                "explicit_owner",
+                "explicit_deadline",
+                "explicit_task_confirmation",
+                "authorized_decision",
+                "agent_task_runnable",
+                "proposal_only",
+            ],
+        )
+        event.task_description.owner = "ResearchAgent"
+        message = self.message(
+            "m1",
+            "口径就按这些，明天中午前给产品和市场，会议直接用。",
+        )
+        store.add_message(message)
+
+        result = store.merge_intent(
+            message,
+            IntentResult(
+                is_task_related=True,
+                message_role_in_task="decision",
+                task_events=[event],
+                should_gm_agent_speak=True,
+                gm_agent_decision=GmAgentDecision(
+                    action="suggest_agent_task",
+                    reason_codes=["consensus_reached", "agent_task_runnable"],
+                    confidence=0.9,
+                ),
+            ),
+            {"provider": "provider-agnostic", "model": "test"},
+        )
+
+        self.assertEqual("committed", result["mergeActions"][0]["mode"])
+        self.assertEqual("agent_suggestion", result["mergeActions"][0]["promotion_trigger"])
+        self.assertEqual([], store.candidates[0]["promotion_blockers"])
+        self.assertEqual("pending_human_confirmation", result["agent_task"]["status"])
+
     def test_task_formation_reuses_existing_agent_suggestion(self) -> None:
         store = self.store("auto_authorized")
         first_event = self.event(
@@ -389,6 +432,61 @@ class TaskFormationPolicyTest(unittest.TestCase):
         self.assertEqual(candidate_id, second["mergeActions"][0]["candidate_id"])
         self.assertEqual(1, len(store.tasks))
         self.assertEqual(1, len(store.candidates))
+
+    def test_authorized_build_it_as_formal_task_promotes_existing_candidate(self) -> None:
+        store = self.store("auto_authorized")
+        first = self.merge(
+            store,
+            self.message("m1", "建议 Bob 今天完成灰度验收报告。"),
+            self.event(
+                formation_signal="task_proposed",
+                reason_codes=[
+                    "explicit_task_request", "explicit_deliverable", "explicit_owner",
+                    "explicit_deadline", "proposal_only",
+                ],
+            ),
+        )
+        candidate_id = first["mergeActions"][0]["candidate_id"]
+        confirmed = self.event(
+            formation_signal="task_confirmed",
+            link_type="candidate",
+            link_id=candidate_id,
+        )
+        confirmed.evidence_message_ids = ["m2"]
+
+        second = self.merge(
+            store,
+            self.message("m2", "这些够了，作为正式任务建起来。"),
+            confirmed,
+        )
+
+        self.assertEqual("committed", second["mergeActions"][0]["mode"])
+        self.assertEqual(1, len(store.tasks))
+
+    def test_post_merge_conflict_overrides_silent_decision(self) -> None:
+        store = self.store("assisted")
+        store.candidates.append({
+            "id": "candidate_conflict",
+            "status": "pending",
+            "has_unresolved_conflicts": True,
+            "conflicts": [{"field": "deadline", "values": ["周四", "周五"]}],
+            "event": {"task_description": {"title": "发布计划"}},
+        })
+        intent = IntentResult(
+            is_task_related=True,
+            gm_agent_decision=GmAgentDecision(action="silence"),
+        )
+        meta: dict = {}
+
+        store._enforce_post_merge_conflict_action(
+            intent,
+            [{"candidate_id": "candidate_conflict", "mode": "candidate"}],
+            meta,
+        )
+
+        self.assertEqual("ask_clarification", intent.gm_agent_decision.action)
+        self.assertIn("周四", intent.gm_agent_decision.message_draft)
+        self.assertTrue(intent.should_gm_agent_speak)
 
     def test_historical_plan_does_not_auto_promote_from_model_signal(self) -> None:
         store = self.store("auto_authorized")

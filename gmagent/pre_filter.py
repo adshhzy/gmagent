@@ -84,7 +84,12 @@ SIGNALS = [
     ),
     Signal(
         "risk",
-        re.compile(r"(风险|卡住|阻塞|blocked|blocker|依赖|等.*确认|不确定|来不及|延期|问题|故障|异常|bug|事故)", re.I),
+        re.compile(
+            r"(风险|卡住|卡在|卡着|受阻|阻塞|blocked|blocker|依赖|依赖未满足|"
+            r"等.*确认|等待审批|待审批|白名单|未批准|没批|未开通|不能连|无法连接|"
+            r"前置条件|不确定|来不及|延期|延迟|问题|故障|异常|bug|事故)",
+            re.I,
+        ),
         "high",
     ),
     Signal("change", re.compile(r"(改成|变更|调整|先别|取消|暂停|重做|换成|不要|不行|推迟|提前|delay|cancel|change)", re.I), "high"),
@@ -166,7 +171,9 @@ def _is_punctuation_or_emoji_only(text: str) -> bool:
 def _looks_like_chinese_work_context(text: str) -> bool:
     return bool(
         re.search(
-            r"(明天|今天|本周|周[一二三四五六日天]|范围|字段|来源|链接|表格|报告|方案|用例|调研|测试|上线|客户|价格|页面|接口|数据|确认|复核|整理|输出)",
+            r"(明天|今天|本周|周[一二三四五六日天]|范围|字段|来源|链接|表格|报告|报表|"
+            r"方案|用例|调研|测试|上线|客户|价格|页面|接口|数据|确认|复核|整理|输出|"
+            r"审批|法务|安全组|白名单|依赖|阻塞|无法|不能|未开通)",
             text,
         )
     )

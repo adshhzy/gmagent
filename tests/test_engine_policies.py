@@ -3,6 +3,7 @@ from __future__ import annotations
 import unittest
 
 from gmagent.engine import (
+    _enforce_collaboration_action,
     _enforce_downstream_impact_action,
     _has_convergence_signal,
     _infer_target_agent,
@@ -100,6 +101,117 @@ class EnginePolicyTest(unittest.TestCase):
         self.assertEqual("dispatch_agent", result.gm_agent_decision.external_action)
         self.assertFalse(result.should_gm_agent_speak)
 
+    def test_chinese_dispatch_with_agent_qualifier_can_dispatch(self) -> None:
+        message = ChatMessage(
+            id="m1",
+            groupId="engine-policy-test",
+            author="值班-冉",
+            text="@GM 先派数据 Agent，15 分钟内给我影响范围和最近 deploy。",
+            timestamp="2026-07-13T00:00:00Z",
+        )
+        result = self.runnable_result()
+        meta: dict = {}
+
+        _normalize_agent_task_action(
+            result,
+            {"matched_signals": ["mention", "agent_handoff"]},
+            message,
+            meta,
+            group_members=[{
+                "name": "值班-冉",
+                "role": "incident_commander",
+                "decision_authority": True,
+            }],
+        )
+
+        self.assertEqual("create_agent_task", result.gm_agent_decision.action)
+        self.assertEqual("dispatch_agent", result.gm_agent_decision.external_action)
+        self.assertFalse(result.should_gm_agent_speak)
+
+    def test_known_non_authority_cannot_dispatch_agent(self) -> None:
+        message = ChatMessage(
+            id="m1",
+            groupId="engine-policy-test",
+            author="Observer",
+            text="请派数据 Agent 立即执行对账。",
+            timestamp="2026-07-13T00:00:00Z",
+        )
+        result = self.runnable_result()
+        result.gm_agent_decision.action = "create_agent_task"
+        meta: dict = {}
+
+        _normalize_agent_task_action(
+            result,
+            {"matched_signals": ["agent_handoff"]},
+            message,
+            meta,
+            group_members=[{"name": "Observer", "role": "participant"}],
+        )
+
+        self.assertEqual("suggest_agent_task", result.gm_agent_decision.action)
+        self.assertIn("authorized imperative", result.gm_agent_decision.reason)
+
+    def test_current_message_deferral_overrides_historical_agent_handoff(self) -> None:
+        message = ChatMessage(
+            id="m1",
+            groupId="engine-policy-test",
+            author="负责人-韩",
+            text="先作为正式任务记录，Agent 是否执行由我稍后确认。",
+            timestamp="2026-07-13T00:00:00Z",
+        )
+        result = self.runnable_result()
+        result.gm_agent_decision.action = "create_agent_task"
+        meta: dict = {}
+
+        _normalize_agent_task_action(
+            result,
+            {"matched_signals": ["agent_handoff"]},
+            message,
+            meta,
+            group_members=[{
+                "name": "负责人-韩",
+                "role": "decision_maker",
+                "decision_authority": True,
+            }],
+        )
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertEqual("none", result.gm_agent_decision.external_action)
+        self.assertFalse(result.should_gm_agent_speak)
+        self.assertIn("agent_execution_deferred", result.gm_agent_decision.reason_codes)
+        self.assertEqual("agent_execution_deferral_blocks_action", meta["decision_override"])
+
+    def test_blocking_allowlist_forces_risk_reminder(self) -> None:
+        message = self.message("现在还卡在安全组白名单，没有它不能连新副本。")
+        result = self.runnable_result()
+        result.task_events[0].task_description.dependencies = ["安全组白名单"]
+        result.task_events[0].task_description.risks = ["无法连接新副本"]
+        meta: dict = {}
+
+        _enforce_collaboration_action(result, message, [], meta)
+
+        self.assertEqual("risk_reminder", result.gm_agent_decision.action)
+        self.assertIn("安全组白名单", result.gm_agent_decision.message_draft)
+        self.assertTrue(result.should_gm_agent_speak)
+
+    def test_unresolved_change_to_merged_track_forces_clarification(self) -> None:
+        message = self.message("刚才业务又要加新老用户分层，口径我下午确认。")
+        result = self.runnable_result()
+        result.task_events[0].affected_fields = ["scope"]
+        result.task_events[0].reason_codes = ["existing_candidate_match", "proposal_only"]
+        meta: dict = {}
+
+        _enforce_collaboration_action(
+            result,
+            message,
+            [{"id": "candidate_1", "status": "merged", "merged_task_id": "task_1"}],
+            meta,
+        )
+
+        self.assertEqual("ask_clarification", result.gm_agent_decision.action)
+        self.assertIn("口径", result.gm_agent_decision.message_draft)
+        self.assertEqual("reopened_task_change_clarification", meta["decision_override"])
+
     def test_sql_reconciliation_routes_to_data_ops_even_with_coverage_word(self) -> None:
         message = self.message("覆盖订单退款范围，并用 SQL 做对账")
         self.assertEqual("DataOpsAgent", _infer_target_agent(self.runnable_result(), message))
@@ -168,6 +280,113 @@ class EnginePolicyTest(unittest.TestCase):
         self.assertIn("agent_task_runnable", result.task_events[0].reason_codes)
         self.assertEqual(
             "converged_task_promoted_to_suggest_agent_task",
+            meta["decision_override"],
+        )
+
+    def test_existing_agent_suggestion_gets_deterministic_consensus_codes(self) -> None:
+        message = self.message("口径就按这些，会议直接用。")
+        result = self.runnable_result()
+        result.gm_agent_decision.action = "suggest_agent_task"
+        result.gm_agent_decision.external_action = "suggest_agent"
+        result.gm_agent_decision.internal_policy = "suggest_agent"
+        meta: dict = {}
+
+        _normalize_agent_task_action(result, {"matched_signals": []}, message, meta)
+
+        self.assertIn("consensus_reached", result.gm_agent_decision.reason_codes)
+        self.assertIn("agent_task_runnable", result.gm_agent_decision.reason_codes)
+        self.assertEqual("converged_agent_suggestion_normalized", meta["decision_override"])
+
+    def test_converged_runnable_task_overrides_owner_clarification_with_agent_suggestion(self) -> None:
+        message = self.message("信息齐了，会议直接用。")
+        result = self.runnable_result()
+        result.gm_agent_decision = GmAgentDecision(
+            action="ask_clarification",
+            target_scope="group",
+            message_draft="请确认由谁执行",
+            reason="owner missing",
+            reason_codes=["missing_required_fields"],
+            confidence=0.82,
+        )
+        result.task_events[0].task_description.owner = None
+        meta: dict = {}
+
+        _normalize_agent_task_action(result, {"matched_signals": []}, message, meta)
+
+        self.assertEqual("suggest_agent_task", result.gm_agent_decision.action)
+        self.assertEqual("DataOpsAgent", result.task_events[0].owner)
+        self.assertIn("consensus_reached", result.gm_agent_decision.reason_codes)
+
+    def test_candidate_deadline_difference_forces_clarification_without_model_conflict_code(self) -> None:
+        message = self.message("我周五下班前能交初稿。")
+        result = self.runnable_result()
+        result.task_events[0].affected_fields = ["deadline"]
+        result.task_events[0].task_description.deadline = "周五下班前"
+        result.task_events[0].reason_codes = ["self_commitment", "existing_candidate_match"]
+        candidates = [{
+            "id": "candidate_1",
+            "status": "pending",
+            "event": {
+                "task_description": {
+                    "title": "活动素材",
+                    "deadline": "周四下班前",
+                },
+            },
+        }]
+        meta: dict = {}
+
+        _enforce_collaboration_action(result, message, candidates, meta)
+
+        self.assertEqual("ask_clarification", result.gm_agent_decision.action)
+        self.assertIn("competing_values", result.task_events[0].reason_codes)
+        self.assertEqual("competing_values_clarification", meta["decision_override"])
+
+    def test_resolved_allowlist_does_not_trigger_blocker_reminder(self) -> None:
+        message = self.message("白名单已批准，变更单 SEC-218 生效。")
+        result = self.runnable_result()
+        meta: dict = {}
+
+        _enforce_collaboration_action(result, message, [], meta)
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertNotIn("decision_override", meta)
+
+    def test_competing_values_force_clarification(self) -> None:
+        message = self.message("截止时间周四还是周五都有人提，先保留。")
+        result = self.runnable_result()
+        result.task_events[0].reason_codes.append("competing_values")
+        meta: dict = {}
+
+        _enforce_collaboration_action(result, message, [], meta)
+
+        self.assertEqual("ask_clarification", result.gm_agent_decision.action)
+        self.assertIn("competing_values", result.gm_agent_decision.reason_codes)
+        self.assertTrue(result.should_gm_agent_speak)
+
+    def test_ambiguous_scope_change_across_tracks_forces_clarification(self) -> None:
+        message = self.message("再加一个按地区的切片可以吗？")
+        result = self.runnable_result()
+        result.task_events[0].affected_fields = ["scope"]
+        candidates = [
+            {
+                "id": "candidate_1",
+                "status": "pending",
+                "event": {"task_description": {"title": "渠道价格分析"}},
+            },
+            {
+                "id": "candidate_2",
+                "status": "pending",
+                "event": {"task_description": {"title": "客户地区报告"}},
+            },
+        ]
+        meta: dict = {}
+
+        _enforce_collaboration_action(result, message, candidates, meta)
+
+        self.assertEqual("ask_clarification", result.gm_agent_decision.action)
+        self.assertIn("渠道价格分析", result.gm_agent_decision.message_draft)
+        self.assertEqual(
+            "ambiguous_multi_track_reference_clarification",
             meta["decision_override"],
         )
 

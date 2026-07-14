@@ -140,10 +140,10 @@ def _strict_inference_base_url(base_url: str) -> str:
 
 def _structured_output_retry_limit() -> int:
     try:
-        value = int(os.getenv("DEEPSEEK_STRUCTURED_OUTPUT_RETRIES", "1"))
+        value = int(os.getenv("DEEPSEEK_STRUCTURED_OUTPUT_RETRIES", "2"))
     except ValueError:
-        value = 1
-    return max(0, min(value, 2))
+        value = 2
+    return max(0, min(value, 3))
 
 
 def _append_response_usage(

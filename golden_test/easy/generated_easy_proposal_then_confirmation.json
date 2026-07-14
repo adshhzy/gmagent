@@ -1,0 +1,144 @@
+{
+  "schema_version": "1.0",
+  "id": "generated_easy_proposal_then_confirmation",
+  "difficulty": "easy",
+  "dataset_split": "dev",
+  "title": "proposal then confirmation",
+  "description": "系统化能力覆盖样本；最终状态优先，逐句角色仅用于诊断。",
+  "tags": [
+    "single-track"
+  ],
+  "generated_by": "scripts/generate_extended_golden_set.py",
+  "score_weights": {
+    "track_extraction_and_linking": 25,
+    "lifecycle_timing": 20,
+    "key_field_accuracy": 30,
+    "proactive_collaboration": 20,
+    "agent_readiness": 5
+  },
+  "group_members": [
+    {
+      "name": "负责人-韩",
+      "role": "decision_maker",
+      "decision_authority": true
+    },
+    {
+      "name": "设计-姚",
+      "role": "task_owner"
+    },
+    {
+      "name": "产品-苏",
+      "role": "product_manager"
+    },
+    {
+      "name": "实习生-罗",
+      "role": "intern"
+    }
+  ],
+  "tracks": [
+    {
+      "track_key": "campaign_assets",
+      "canonical_title": "夏季活动落地页与邮件素材",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "设计-姚",
+        "participants": [
+          "负责人-韩",
+          "设计-姚"
+        ],
+        "deadline": "周三 15:00",
+        "constraints": [
+          "主视觉、三封邮件和 UTM 链接使用同一活动口径"
+        ],
+        "dependencies": [
+          "品牌色规范和法务免责声明"
+        ],
+        "risks": [],
+        "acceptance_criteria": [
+          "市场负责人验收桌面端与移动端素材"
+        ],
+        "evidence_message_ids": [
+          "generated_easy_proposal_then_confirmation_001",
+          "generated_easy_proposal_then_confirmation_002",
+          "generated_easy_proposal_then_confirmation_003"
+        ]
+      }
+    }
+  ],
+  "messages": [
+    {
+      "id": "generated_easy_proposal_then_confirmation_001",
+      "author": "市场-白",
+      "timestamp": "2026-07-16T10:01:00+08:00",
+      "text": "要不周三做完夏季活动素材？"
+    },
+    {
+      "id": "generated_easy_proposal_then_confirmation_002",
+      "author": "设计-姚",
+      "timestamp": "2026-07-17T10:02:00+08:00",
+      "text": "主视觉、三封邮件和 UTM 链接我都可以出。"
+    },
+    {
+      "id": "generated_easy_proposal_then_confirmation_003",
+      "author": "负责人-韩",
+      "timestamp": "2026-07-18T10:03:00+08:00",
+      "text": "确认周三 15 点截止，按这套范围正式立项。 任务属性：负责人设计-姚；截止周三 15:00；约束为主视觉、三封邮件和 UTM 链接使用同一活动口径；依赖品牌色规范和法务免责声明；验收为市场负责人验收桌面端与移动端素材。"
+    }
+  ],
+  "message_expectations": [
+    {
+      "message_id": "generated_easy_proposal_then_confirmation_001",
+      "track_keys": [
+        "campaign_assets"
+      ],
+      "role": "new_task",
+      "intent_effect": "new_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_easy_proposal_then_confirmation_002",
+      "track_keys": [
+        "campaign_assets"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_easy_proposal_then_confirmation_003",
+      "track_keys": [
+        "campaign_assets"
+      ],
+      "role": "decision",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    }
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "generated_easy_proposal_then_confirmation_003",
+      "track_states": [
+        {
+          "track_key": "campaign_assets",
+          "state": "pending_new_intent"
+        }
+      ],
+      "formal_tasks": [
+        "campaign_assets"
+      ],
+      "human_action": {
+        "type": "confirm_track",
+        "track_key": "campaign_assets",
+        "actor": "负责人-韩"
+      }
+    }
+  ],
+  "final_expectation": {
+    "formal_task_keys": [
+      "campaign_assets"
+    ],
+    "pending_track_keys": [],
+    "ignored_track_keys": [],
+    "agent_actions": []
+  }
+}

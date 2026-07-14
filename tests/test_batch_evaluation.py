@@ -54,6 +54,28 @@ class _FakeEngine:
         }
 
 
+class _ConcurrencyEngine(_FakeEngine):
+    active_calls = 0
+    max_active_calls = 0
+
+    async def ingest_message(
+        self,
+        message: dict[str, Any],
+        *,
+        force_mock: bool = False,
+    ) -> dict[str, Any]:
+        type(self).active_calls += 1
+        type(self).max_active_calls = max(
+            type(self).max_active_calls,
+            type(self).active_calls,
+        )
+        try:
+            await asyncio.sleep(0.02)
+            return await super().ingest_message(message, force_mock=force_mock)
+        finally:
+            type(self).active_calls -= 1
+
+
 def _case(case_id: str, difficulty: str, score: float) -> dict[str, Any]:
     return {
         "id": case_id,
@@ -117,6 +139,7 @@ class BatchEvaluationTests(unittest.TestCase):
                 preset_loader=load_case,
                 contract_loader=lambda _case_id: {},
                 evaluator=evaluate,
+                concurrency=2,
             )
             job = await manager.start_job(
                 model="test-model",
@@ -130,6 +153,7 @@ class BatchEvaluationTests(unittest.TestCase):
             job = asyncio.run(run(root))
             self.assertEqual("completed", job["status"])
             self.assertEqual(2, job["completed_runs"])
+            self.assertEqual(2, job["concurrency"])
             self.assertEqual(90, job["summary"]["average_score"])
             self.assertEqual(1, job["summary"]["pass_rate"])
             self.assertEqual(4, job["summary"]["operational"]["llm_calls"])
@@ -138,12 +162,65 @@ class BatchEvaluationTests(unittest.TestCase):
             persisted = json.loads((root / job["id"] / "summary.json").read_text("utf-8"))
             self.assertEqual("test-model", persisted["model"])
 
+    def test_configured_workers_execute_cases_concurrently_without_mixing_snapshots(self) -> None:
+        cases = {
+            "case_a": _case("case_a", "easy", 90),
+            "case_b": _case("case_b", "easy", 90),
+        }
+        observed_message_ids: list[list[str]] = []
+
+        def evaluate(
+            case: dict[str, Any],
+            snapshot: dict[str, Any],
+            _contract: dict[str, Any],
+        ) -> dict[str, Any]:
+            ids = [item["id"] for item in snapshot["messages"]]
+            observed_message_ids.append(ids)
+            assert all(message_id.startswith(case["id"]) for message_id in ids)
+            return {
+                "total_score": 90,
+                "case_pass": True,
+                "score_status": "final",
+                "processed_messages": len(ids),
+                "total_messages": len(case["messages"]),
+                "sections": {},
+                "violations": [],
+                "operational": {},
+            }
+
+        async def run(root: Path) -> dict[str, Any]:
+            manager = BatchEvaluationManager(
+                root,
+                engine_factory=_ConcurrencyEngine,
+                preset_lister=lambda _source: [
+                    {"id": item["id"], "title": item["title"], "difficulty": "easy"}
+                    for item in cases.values()
+                ],
+                preset_loader=lambda case_id, _source: cases[str(case_id)],
+                contract_loader=lambda _case_id: {},
+                evaluator=evaluate,
+                concurrency=2,
+            )
+            job = await manager.start_job(model="test-model", difficulties=["easy"])
+            return await manager.wait_for_job(job["id"])
+
+        _ConcurrencyEngine.active_calls = 0
+        _ConcurrencyEngine.max_active_calls = 0
+        with tempfile.TemporaryDirectory() as directory:
+            job = asyncio.run(run(Path(directory)))
+
+        self.assertEqual("completed", job["status"])
+        self.assertEqual(2, _ConcurrencyEngine.max_active_calls)
+        self.assertEqual(2, len(observed_message_ids))
+
     def test_aggregate_keeps_failures_and_fallbacks_visible(self) -> None:
         result = {
             "status": "completed",
             "difficulty": "medium",
             "total_score": 80,
             "case_pass": True,
+            "model_run_valid": False,
+            "failure_reasons": ["model_fallback_used"],
             "duration_ms": 500,
             "sections": {
                 "final_outcome": {"ratio": 0.9, "points": 45, "weight": 50},
@@ -163,6 +240,8 @@ class BatchEvaluationTests(unittest.TestCase):
         self.assertEqual(0.25, summary["operational"]["fallback_rate"])
         self.assertEqual(2, summary["operational"]["retry_count"])
         self.assertEqual(400, summary["operational"]["latency_p95_ms"])
+        self.assertEqual(0, summary["valid_model_runs"])
+        self.assertEqual(1, summary["failure_reason_counts"]["model_fallback_used"])
 
 
 if __name__ == "__main__":

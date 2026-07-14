@@ -5,15 +5,18 @@ import time
 import uuid
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
+from difflib import SequenceMatcher
 from typing import Any
 
 from .schema import (
     ChatMessage,
+    CollaborationIntent,
     GmAgentDecision,
     IntentResult,
     StateDelta,
     TaskEvent,
     empty_intent_result,
+    split_gm_action,
 )
 
 
@@ -302,6 +305,7 @@ class TaskStateStore:
         if not normalized.task_events:
             self.metrics["ignoredEvents"] += 1
 
+        self._enforce_post_merge_conflict_action(normalized, merge_actions, meta)
         agent_task = self._record_agent_task_if_ready(message, normalized, meta, merge_actions)
         decision = self._record_gm_decision(message, normalized, meta, merge_actions)
         llm_call = self._record_llm_call(message, normalized, meta, merge_actions)
@@ -315,6 +319,83 @@ class TaskStateStore:
             "llmCall": llm_call,
             "llm_call": llm_call,
         }
+
+    def _enforce_post_merge_conflict_action(
+        self,
+        intent_result: IntentResult,
+        merge_actions: list[dict[str, Any]],
+        meta: dict[str, Any],
+    ) -> None:
+        """Escalate conflicts discovered only after candidate/task facts are merged."""
+        decision = intent_result.gm_agent_decision
+        if decision.external_action != "none":
+            return
+
+        candidate_ids = {
+            str(action.get("candidate_id"))
+            for action in merge_actions
+            if action.get("candidate_id")
+        }
+        task_ids = {
+            str(action.get("task_id"))
+            for action in merge_actions
+            if action.get("task_id")
+        }
+        records = [
+            candidate for candidate in self.candidates
+            if str(candidate.get("id")) in candidate_ids
+        ] + [
+            task for task_id, task in self.tasks.items()
+            if str(task_id) in task_ids
+        ]
+        conflicted = next(
+            (record for record in records if record.get("has_unresolved_conflicts")),
+            None,
+        )
+        if not conflicted:
+            return
+
+        conflict_values = _unique([
+            str(value)
+            for conflict in conflicted.get("conflicts") or []
+            for value in conflict.get("values") or []
+            if value
+        ])
+        title = str(
+            conflicted.get("title")
+            or (conflicted.get("event") or {}).get("task_description", {}).get("title")
+            or "当前任务"
+        )
+        values_text = "、".join(conflict_values[:4])
+        suffix = f"（当前候选：{values_text}）" if values_text else ""
+        decision.action = "ask_clarification"
+        decision.external_action, decision.internal_policy = split_gm_action(decision.action)
+        decision.target_scope = "group"
+        decision.message_draft = (
+            f"{title}仍有互斥信息未决{suffix}。请有决策权的负责人明确最终值后再更新任务。"
+        )
+        decision.reason = "状态合并后检测到同一语义字段存在多个有效值，需要澄清最终共识。"
+        decision.reason_codes = _unique([
+            *decision.reason_codes,
+            "competing_values",
+            "requires_human_confirmation",
+            "collaboration_value",
+        ])
+        decision.confidence = max(decision.confidence, 0.92)
+        intent_result.collaboration_intents = [CollaborationIntent(
+            intent_type="ask_clarification",
+            target_scope="group",
+            reason=decision.reason,
+            reason_codes=[
+                "competing_values",
+                "requires_human_confirmation",
+                "collaboration_value",
+            ],
+            urgency="medium",
+            confidence=0.92,
+        )]
+        intent_result.should_gm_agent_speak = True
+        meta["decision_override"] = "post_merge_conflict_clarification"
 
     def confirm_candidate(
         self,
@@ -761,16 +842,22 @@ class TaskStateStore:
 
         blockers = _unique(blockers)
         policy_allows = self.formation_policy == "auto_authorized"
+        suggestion_overrideable_blockers = {
+            "missing_task_confirmation",
+            "formation_not_explicit",
+            "proposal_only",
+        }
         suggestion_auto_formation = bool(
             policy_allows
             and decision.action == "suggest_agent_task"
             and decision.confidence >= FORMATION_CONFIDENCE_THRESHOLD
             and authority_verified
             and readiness["is_runnable"]
-            and set(blockers) == {"missing_task_confirmation"}
+            and set(blockers).issubset(suggestion_overrideable_blockers)
             and {"consensus_reached", "agent_task_runnable"}.issubset(
                 set(decision.reason_codes)
             )
+            and _has_task_convergence_evidence(message)
         )
         if suggestion_auto_formation:
             blockers = []
@@ -1307,6 +1394,18 @@ class TaskStateStore:
         promoted_task_id = candidate.get("target_task_id") or candidate.get("merged_task_id")
         promoted_task = self.tasks.get(promoted_task_id) if promoted_task_id else None
         if candidate.get("status") == "merged" and promoted_task:
+            if (
+                promoted_task.get("has_unresolved_conflicts")
+                or not promoted_task.get("is_runnable")
+            ):
+                for item in related:
+                    item["status"] = "superseded"
+                    item["suggestion_ready"] = False
+                    item["dispatch_ready"] = False
+                    item["updated_at"] = _now_iso()
+                    item["refresh_message_id"] = message.id
+                    item["superseded_reason"] = "promoted_task_no_longer_runnable"
+                return
             for item in related:
                 item.update({
                     "source_task_id": promoted_task_id,
@@ -2511,11 +2610,27 @@ def _semantic_key_family(semantic_key: str) -> str:
 
 
 def _active_fact_values(facts: list[dict[str, Any]], field_name: str) -> list[str]:
-    return _unique([
+    values = _unique([
         str(fact.get("value") or "")
         for fact in facts
         if fact.get("status") == "active" and fact.get("field") == field_name
     ])
+    deduplicated: list[str] = []
+    for value in values:
+        equivalent_index = next(
+            (
+                index for index, existing in enumerate(deduplicated)
+                if _exclusive_fact_values_equivalent(existing, value)
+            ),
+            None,
+        )
+        if equivalent_index is None:
+            deduplicated.append(value)
+        elif len(_normalize_fact_value(value)) > len(
+            _normalize_fact_value(deduplicated[equivalent_index])
+        ):
+            deduplicated[equivalent_index] = value
+    return deduplicated
 
 
 def _find_active_fact_conflicts(facts: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -2532,7 +2647,14 @@ def _find_active_fact_conflicts(facts: list[dict[str, Any]]) -> list[dict[str, A
     conflicts: list[dict[str, Any]] = []
     for (field_name, conflict_group), items in groups.items():
         values = _unique([str(item.get("value") or "") for item in items])
-        if len(values) <= 1:
+        distinct_values: list[str] = []
+        for value in values:
+            if not any(
+                _exclusive_fact_values_equivalent(existing, value)
+                for existing in distinct_values
+            ):
+                distinct_values.append(value)
+        if len(distinct_values) <= 1:
             continue
         conflicts.append(
             {
@@ -2540,10 +2662,47 @@ def _find_active_fact_conflicts(facts: list[dict[str, Any]]) -> list[dict[str, A
                 "semantic_key": conflict_group,
                 "conflict_group": conflict_group,
                 "fact_ids": [str(item.get("id")) for item in items],
-                "values": values,
+                "values": distinct_values,
             }
         )
     return conflicts
+
+
+def _exclusive_fact_values_equivalent(left: str, right: str) -> bool:
+    """Treat wording refinements as one fact while preserving material contradictions."""
+    left_norm = _normalize_fact_value(left)
+    right_norm = _normalize_fact_value(right)
+    if not left_norm or not right_norm:
+        return left_norm == right_norm
+    left_anchors = _fact_value_anchors(left)
+    right_anchors = _fact_value_anchors(right)
+    if left_anchors and right_anchors and left_anchors != right_anchors:
+        return False
+    if _fact_polarity(left) != _fact_polarity(right):
+        return False
+    if left_norm == right_norm or left_norm in right_norm or right_norm in left_norm:
+        return True
+    return SequenceMatcher(None, left_norm, right_norm).ratio() >= 0.9
+
+
+def _normalize_fact_value(value: str) -> str:
+    return re.sub(r"[^0-9a-z\u4e00-\u9fff%]+", "", str(value or "").lower())
+
+
+def _fact_value_anchors(value: str) -> set[str]:
+    return set(re.findall(
+        r"(?:周|星期)[一二三四五六日天]|\d+(?:\.\d+)?%|\d{1,2}[:：]\d{2}|"
+        r"\d{1,2}点|P[0-3]|S[1-4]|\d+(?:\.\d+)?",
+        str(value or ""),
+        re.I,
+    ))
+
+
+def _fact_polarity(value: str) -> str:
+    text = str(value or "")
+    if re.search(r"(不需要|无需|不必|禁止|不得|不能|取消|排除)", text):
+        return "negative"
+    return "positive"
 
 
 def _new_task_record(task_id: str, title: str) -> dict[str, Any]:
@@ -2785,6 +2944,8 @@ def _has_explicit_task_formation_evidence(event: TaskEvent, message: ChatMessage
     ))
     explicit_activation = bool(re.search(
         r"(建成|建立|创建|转成|转为).{0,8}(正式)?任务|"
+        r"(正式)?任务.{0,8}(建起来|建一下|建立起来|立起来)|"
+        r"(建起来|建一下|建为|立为).{0,8}(正式)?任务|"
         r"(确认立项|正式立项|任务成立|就这样执行|按这个执行|"
         r"按此执行|开始推进|直接推进|现在开始|立即执行)",
         text,
@@ -2819,6 +2980,25 @@ def _has_explicit_task_formation_evidence(event: TaskEvent, message: ChatMessage
         )
     )
     return bool(assigned_now or committed_now)
+
+
+def _has_task_convergence_evidence(message: ChatMessage) -> bool:
+    """Recognize authoritative semantic convergence without treating tentative proposals as confirmation."""
+    text = str(message.text or "").strip()
+    tentative = bool(re.search(
+        r"((^|[，。；！？])\s*(我)?(建议|要不|可以考虑|先看看|先讨论|讨论下)|"
+        r"差不多|基本齐|待确认|还没定|尚未确定|之后再定)",
+        text,
+    ))
+    if tentative:
+        return False
+    return bool(re.search(
+        r"(口径.{0,8}(就按|按这些|定了|已定|齐了)|"
+        r"(范围|交付|规则|信息).{0,12}(都定了|已定|齐了|确认了)|"
+        r"就按.{0,20}(执行|推进|交付|做)|不用等|可以开始|可以执行|"
+        r"会议.{0,8}(直接用|使用)|直接用于.{0,8}会议)",
+        text,
+    ))
 
 
 def _author_can_form_task(

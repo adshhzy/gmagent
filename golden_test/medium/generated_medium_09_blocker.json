@@ -1,0 +1,262 @@
+{
+  "schema_version": "1.0",
+  "id": "generated_medium_09_blocker",
+  "difficulty": "medium",
+  "dataset_split": "held_out",
+  "title": "2 条交错轨迹：blocker",
+  "description": "系统化能力覆盖样本；最终状态优先，逐句角色仅用于诊断。",
+  "tags": [
+    "multi-track",
+    "interleaved",
+    "blocker"
+  ],
+  "generated_by": "scripts/generate_extended_golden_set.py",
+  "score_weights": {
+    "track_extraction_and_linking": 25,
+    "lifecycle_timing": 20,
+    "key_field_accuracy": 30,
+    "proactive_collaboration": 20,
+    "agent_readiness": 5
+  },
+  "group_members": [
+    {
+      "name": "负责人-韩",
+      "role": "decision_maker",
+      "decision_authority": true
+    },
+    {
+      "name": "产品-苏",
+      "role": "product_manager"
+    },
+    {
+      "name": "QA-楚",
+      "role": "task_owner"
+    },
+    {
+      "name": "产品-苏",
+      "role": "task_owner"
+    },
+    {
+      "name": "市场-白",
+      "role": "marketing"
+    },
+    {
+      "name": "安全-叶",
+      "role": "security_owner"
+    }
+  ],
+  "tracks": [
+    {
+      "track_key": "release_checklist",
+      "canonical_title": "会员中心灰度发布检查清单",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "QA-楚",
+        "participants": [
+          "负责人-韩",
+          "QA-楚"
+        ],
+        "deadline": "周四 18:00",
+        "constraints": [
+          "覆盖登录、支付和权益发放 smoke"
+        ],
+        "dependencies": [
+          "灰度环境和候选构建包"
+        ],
+        "risks": [],
+        "acceptance_criteria": [
+          "P0/P1 用例全部通过并附失败截图"
+        ],
+        "evidence_message_ids": [
+          "generated_medium_09_blocker_001",
+          "generated_medium_09_blocker_003",
+          "generated_medium_09_blocker_004",
+          "generated_medium_09_blocker_005"
+        ]
+      }
+    },
+    {
+      "track_key": "pricing_scan",
+      "canonical_title": "协作产品公开价格调研",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "产品-苏",
+        "participants": [
+          "负责人-韩",
+          "产品-苏"
+        ],
+        "deadline": "周五 12:00",
+        "constraints": [
+          "来源仅限官网价格页和帮助中心"
+        ],
+        "dependencies": [
+          "下周定价评审会"
+        ],
+        "risks": [],
+        "acceptance_criteria": [
+          "输出价格对比表、来源链接和三条定位建议"
+        ],
+        "evidence_message_ids": [
+          "generated_medium_09_blocker_002",
+          "generated_medium_09_blocker_006"
+        ]
+      }
+    }
+  ],
+  "messages": [
+    {
+      "id": "generated_medium_09_blocker_001",
+      "author": "产品-苏",
+      "timestamp": "2026-08-02T09:01:00+08:00",
+      "text": "新增一项：会员中心灰度发布检查清单，QA-楚负责，截止周四 18:00。"
+    },
+    {
+      "id": "generated_medium_09_blocker_002",
+      "author": "产品-苏",
+      "timestamp": "2026-08-03T09:02:00+08:00",
+      "text": "新增一项：协作产品公开价格调研，产品-苏负责，截止周五 12:00。"
+    },
+    {
+      "id": "generated_medium_09_blocker_003",
+      "author": "安全-叶",
+      "timestamp": "2026-08-04T09:03:00+08:00",
+      "text": "会员中心灰度发布检查清单卡在生产白名单未开通。"
+    },
+    {
+      "id": "generated_medium_09_blocker_004",
+      "author": "安全-叶",
+      "timestamp": "2026-08-05T09:04:00+08:00",
+      "text": "生产白名单已经开通，SEC-318 已生效。"
+    },
+    {
+      "id": "generated_medium_09_blocker_005",
+      "author": "负责人-韩",
+      "timestamp": "2026-08-06T09:05:00+08:00",
+      "text": "确认会员中心灰度发布检查清单按这个口径建成正式任务：负责人QA-楚；截止周四 18:00；覆盖登录、支付和权益发放 smoke；依赖灰度环境和候选构建包；验收为P0/P1 用例全部通过并附失败截图。"
+    },
+    {
+      "id": "generated_medium_09_blocker_006",
+      "author": "负责人-韩",
+      "timestamp": "2026-08-07T09:06:00+08:00",
+      "text": "确认协作产品公开价格调研按这个口径建成正式任务：负责人产品-苏；截止周五 12:00；来源仅限官网价格页和帮助中心；依赖下周定价评审会；验收为输出价格对比表、来源链接和三条定位建议。"
+    }
+  ],
+  "message_expectations": [
+    {
+      "message_id": "generated_medium_09_blocker_001",
+      "track_keys": [
+        "release_checklist"
+      ],
+      "role": "new_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_medium_09_blocker_002",
+      "track_keys": [
+        "pricing_scan"
+      ],
+      "role": "new_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_medium_09_blocker_003",
+      "track_keys": [
+        "release_checklist"
+      ],
+      "role": "raise_risk",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_medium_09_blocker_004",
+      "track_keys": [
+        "release_checklist"
+      ],
+      "role": "report_progress",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_medium_09_blocker_005",
+      "track_keys": [
+        "release_checklist"
+      ],
+      "role": "decision",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_medium_09_blocker_006",
+      "track_keys": [
+        "pricing_scan"
+      ],
+      "role": "decision",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    }
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "generated_medium_09_blocker_003",
+      "track_states": [
+        {
+          "track_key": "release_checklist",
+          "state": "pending_new_intent"
+        }
+      ],
+      "formal_tasks": [],
+      "decision": {
+        "should_speak": true,
+        "action": "risk_reminder",
+        "external_action": "group_message",
+        "reason_must_cover": "security_allowlist_blocker"
+      }
+    },
+    {
+      "after_message_id": "generated_medium_09_blocker_005",
+      "track_states": [
+        {
+          "track_key": "release_checklist",
+          "state": "pending_new_intent"
+        }
+      ],
+      "formal_tasks": [
+        "release_checklist"
+      ],
+      "human_action": {
+        "type": "confirm_track",
+        "track_key": "release_checklist",
+        "actor": "负责人-韩"
+      }
+    },
+    {
+      "after_message_id": "generated_medium_09_blocker_006",
+      "track_states": [
+        {
+          "track_key": "pricing_scan",
+          "state": "pending_new_intent"
+        }
+      ],
+      "formal_tasks": [
+        "release_checklist",
+        "pricing_scan"
+      ],
+      "human_action": {
+        "type": "confirm_track",
+        "track_key": "pricing_scan",
+        "actor": "负责人-韩"
+      }
+    }
+  ],
+  "final_expectation": {
+    "formal_task_keys": [
+      "release_checklist",
+      "pricing_scan"
+    ],
+    "pending_track_keys": [],
+    "ignored_track_keys": [],
+    "agent_actions": []
+  }
+}

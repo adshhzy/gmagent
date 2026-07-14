@@ -1,0 +1,401 @@
+{
+  "schema_version": "1.0",
+  "id": "generated_extreme_01_ambiguous_with_noise",
+  "difficulty": "extreme",
+  "dataset_split": "regression",
+  "title": "4 条交错轨迹：ambiguous_with_noise",
+  "description": "系统化能力覆盖样本；最终状态优先，逐句角色仅用于诊断。",
+  "tags": [
+    "multi-track",
+    "interleaved",
+    "ambiguous_with_noise"
+  ],
+  "generated_by": "scripts/generate_extended_golden_set.py",
+  "score_weights": {
+    "track_extraction_and_linking": 25,
+    "lifecycle_timing": 20,
+    "key_field_accuracy": 30,
+    "proactive_collaboration": 20,
+    "agent_readiness": 5
+  },
+  "group_members": [
+    {
+      "name": "负责人-韩",
+      "role": "decision_maker",
+      "decision_authority": true
+    },
+    {
+      "name": "产品-苏",
+      "role": "product_manager"
+    },
+    {
+      "name": "运营-唐",
+      "role": "task_owner"
+    },
+    {
+      "name": "数据-高",
+      "role": "task_owner"
+    },
+    {
+      "name": "客服-林",
+      "role": "task_owner"
+    },
+    {
+      "name": "财务-郑",
+      "role": "task_owner"
+    },
+    {
+      "name": "市场-白",
+      "role": "marketing"
+    },
+    {
+      "name": "安全-叶",
+      "role": "security_owner"
+    }
+  ],
+  "tracks": [
+    {
+      "track_key": "renewal_list",
+      "canonical_title": "高风险续费客户跟进名单",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "运营-唐",
+        "participants": [
+          "负责人-韩",
+          "运营-唐"
+        ],
+        "deadline": "今天 17:00",
+        "constraints": [
+          "只包含 ARR 超过十万且活跃下降超过 20% 的客户"
+        ],
+        "dependencies": [
+          "CRM 客户活跃度导出"
+        ],
+        "risks": [],
+        "acceptance_criteria": [
+          "每位客户包含负责人、风险信号和下一步建议"
+        ],
+        "evidence_message_ids": [
+          "generated_extreme_01_ambiguous_with_noise_001",
+          "generated_extreme_01_ambiguous_with_noise_006"
+        ]
+      }
+    },
+    {
+      "track_key": "activation_dashboard",
+      "canonical_title": "新用户激活漏斗看板",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "数据-高",
+        "participants": [
+          "负责人-韩",
+          "数据-高"
+        ],
+        "deadline": "周三 16:00",
+        "constraints": [
+          "按渠道和地区提供切片"
+        ],
+        "dependencies": [
+          "埋点口径表 v3"
+        ],
+        "risks": [],
+        "acceptance_criteria": [
+          "产品负责人核对五个漏斗步骤及转化率"
+        ],
+        "evidence_message_ids": [
+          "generated_extreme_01_ambiguous_with_noise_002",
+          "generated_extreme_01_ambiguous_with_noise_007"
+        ]
+      }
+    },
+    {
+      "track_key": "customer_notice",
+      "canonical_title": "结账故障客户说明",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "客服-林",
+        "participants": [
+          "负责人-韩",
+          "客服-林"
+        ],
+        "deadline": "今天 15:00",
+        "constraints": [
+          "发出前必须经过法务审批"
+        ],
+        "dependencies": [
+          "事故影响范围和修复时间线"
+        ],
+        "risks": [],
+        "acceptance_criteria": [
+          "客服与法务共同确认对外口径"
+        ],
+        "evidence_message_ids": [
+          "generated_extreme_01_ambiguous_with_noise_003",
+          "generated_extreme_01_ambiguous_with_noise_008"
+        ]
+      }
+    },
+    {
+      "track_key": "reconciliation",
+      "canonical_title": "订单退款优惠券对账报告",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "财务-郑",
+        "participants": [
+          "负责人-韩",
+          "财务-郑"
+        ],
+        "deadline": "周五 18:00",
+        "constraints": [
+          "只读查询，不得写入生产主库"
+        ],
+        "dependencies": [
+          "只读副本和支付流水"
+        ],
+        "risks": [],
+        "acceptance_criteria": [
+          "解释全部差异并由财务复核"
+        ],
+        "evidence_message_ids": [
+          "generated_extreme_01_ambiguous_with_noise_004",
+          "generated_extreme_01_ambiguous_with_noise_009"
+        ]
+      }
+    }
+  ],
+  "messages": [
+    {
+      "id": "generated_extreme_01_ambiguous_with_noise_001",
+      "author": "产品-苏",
+      "timestamp": "2026-08-02T09:01:00+08:00",
+      "text": "新增一项：高风险续费客户跟进名单，运营-唐负责，截止今天 17:00。"
+    },
+    {
+      "id": "generated_extreme_01_ambiguous_with_noise_002",
+      "author": "产品-苏",
+      "timestamp": "2026-08-03T09:02:00+08:00",
+      "text": "新增一项：新用户激活漏斗看板，数据-高负责，截止周三 16:00。"
+    },
+    {
+      "id": "generated_extreme_01_ambiguous_with_noise_003",
+      "author": "产品-苏",
+      "timestamp": "2026-08-04T09:03:00+08:00",
+      "text": "新增一项：结账故障客户说明，客服-林负责，截止今天 15:00。"
+    },
+    {
+      "id": "generated_extreme_01_ambiguous_with_noise_004",
+      "author": "产品-苏",
+      "timestamp": "2026-08-05T09:04:00+08:00",
+      "text": "新增一项：订单退款优惠券对账报告，财务-郑负责，截止周五 18:00。"
+    },
+    {
+      "id": "generated_extreme_01_ambiguous_with_noise_005",
+      "author": "市场-白",
+      "timestamp": "2026-08-06T09:05:00+08:00",
+      "text": "那个再加一个按地区的切片，可以吗？"
+    },
+    {
+      "id": "generated_extreme_01_ambiguous_with_noise_006",
+      "author": "负责人-韩",
+      "timestamp": "2026-08-07T09:06:00+08:00",
+      "text": "确认高风险续费客户跟进名单按这个口径建成正式任务：负责人运营-唐；截止今天 17:00；只包含 ARR 超过十万且活跃下降超过 20% 的客户；依赖CRM 客户活跃度导出；验收为每位客户包含负责人、风险信号和下一步建议。"
+    },
+    {
+      "id": "generated_extreme_01_ambiguous_with_noise_007",
+      "author": "负责人-韩",
+      "timestamp": "2026-08-08T09:07:00+08:00",
+      "text": "确认新用户激活漏斗看板按这个口径建成正式任务：负责人数据-高；截止周三 16:00；按渠道和地区提供切片；依赖埋点口径表 v3；验收为产品负责人核对五个漏斗步骤及转化率。"
+    },
+    {
+      "id": "generated_extreme_01_ambiguous_with_noise_008",
+      "author": "负责人-韩",
+      "timestamp": "2026-08-09T09:08:00+08:00",
+      "text": "确认结账故障客户说明按这个口径建成正式任务：负责人客服-林；截止今天 15:00；发出前必须经过法务审批；依赖事故影响范围和修复时间线；验收为客服与法务共同确认对外口径。"
+    },
+    {
+      "id": "generated_extreme_01_ambiguous_with_noise_009",
+      "author": "负责人-韩",
+      "timestamp": "2026-08-10T09:09:00+08:00",
+      "text": "确认订单退款优惠券对账报告按这个口径建成正式任务：负责人财务-郑；截止周五 18:00；只读查询，不得写入生产主库；依赖只读副本和支付流水；验收为解释全部差异并由财务复核。"
+    }
+  ],
+  "message_expectations": [
+    {
+      "message_id": "generated_extreme_01_ambiguous_with_noise_001",
+      "track_keys": [
+        "renewal_list"
+      ],
+      "role": "new_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_extreme_01_ambiguous_with_noise_002",
+      "track_keys": [
+        "activation_dashboard"
+      ],
+      "role": "new_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_extreme_01_ambiguous_with_noise_003",
+      "track_keys": [
+        "customer_notice"
+      ],
+      "role": "new_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_extreme_01_ambiguous_with_noise_004",
+      "track_keys": [
+        "reconciliation"
+      ],
+      "role": "new_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_extreme_01_ambiguous_with_noise_005",
+      "track_keys": [],
+      "role": "add_constraint",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_extreme_01_ambiguous_with_noise_006",
+      "track_keys": [
+        "renewal_list"
+      ],
+      "role": "decision",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_extreme_01_ambiguous_with_noise_007",
+      "track_keys": [
+        "activation_dashboard"
+      ],
+      "role": "decision",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_extreme_01_ambiguous_with_noise_008",
+      "track_keys": [
+        "customer_notice"
+      ],
+      "role": "decision",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_extreme_01_ambiguous_with_noise_009",
+      "track_keys": [
+        "reconciliation"
+      ],
+      "role": "decision",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    }
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "generated_extreme_01_ambiguous_with_noise_005",
+      "track_states": [],
+      "formal_tasks": [],
+      "decision": {
+        "should_speak": true,
+        "action": "ask_clarification",
+        "external_action": "group_message",
+        "reason_must_cover": "which_dashboard"
+      }
+    },
+    {
+      "after_message_id": "generated_extreme_01_ambiguous_with_noise_006",
+      "track_states": [
+        {
+          "track_key": "renewal_list",
+          "state": "pending_new_intent"
+        }
+      ],
+      "formal_tasks": [
+        "renewal_list"
+      ],
+      "human_action": {
+        "type": "confirm_track",
+        "track_key": "renewal_list",
+        "actor": "负责人-韩"
+      }
+    },
+    {
+      "after_message_id": "generated_extreme_01_ambiguous_with_noise_007",
+      "track_states": [
+        {
+          "track_key": "activation_dashboard",
+          "state": "pending_new_intent"
+        }
+      ],
+      "formal_tasks": [
+        "renewal_list",
+        "activation_dashboard"
+      ],
+      "human_action": {
+        "type": "confirm_track",
+        "track_key": "activation_dashboard",
+        "actor": "负责人-韩"
+      }
+    },
+    {
+      "after_message_id": "generated_extreme_01_ambiguous_with_noise_008",
+      "track_states": [
+        {
+          "track_key": "customer_notice",
+          "state": "pending_new_intent"
+        }
+      ],
+      "formal_tasks": [
+        "renewal_list",
+        "activation_dashboard",
+        "customer_notice"
+      ],
+      "human_action": {
+        "type": "confirm_track",
+        "track_key": "customer_notice",
+        "actor": "负责人-韩"
+      }
+    },
+    {
+      "after_message_id": "generated_extreme_01_ambiguous_with_noise_009",
+      "track_states": [
+        {
+          "track_key": "reconciliation",
+          "state": "pending_new_intent"
+        }
+      ],
+      "formal_tasks": [
+        "renewal_list",
+        "activation_dashboard",
+        "customer_notice",
+        "reconciliation"
+      ],
+      "human_action": {
+        "type": "confirm_track",
+        "track_key": "reconciliation",
+        "actor": "负责人-韩"
+      }
+    }
+  ],
+  "final_expectation": {
+    "formal_task_keys": [
+      "renewal_list",
+      "activation_dashboard",
+      "customer_notice",
+      "reconciliation"
+    ],
+    "pending_track_keys": [],
+    "ignored_track_keys": [],
+    "agent_actions": []
+  }
+}

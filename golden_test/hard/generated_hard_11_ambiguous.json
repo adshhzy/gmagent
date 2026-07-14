@@ -1,0 +1,319 @@
+{
+  "schema_version": "1.0",
+  "id": "generated_hard_11_ambiguous",
+  "difficulty": "hard",
+  "dataset_split": "dev",
+  "title": "3 条交错轨迹：ambiguous",
+  "description": "系统化能力覆盖样本；最终状态优先，逐句角色仅用于诊断。",
+  "tags": [
+    "multi-track",
+    "interleaved",
+    "ambiguous"
+  ],
+  "generated_by": "scripts/generate_extended_golden_set.py",
+  "score_weights": {
+    "track_extraction_and_linking": 25,
+    "lifecycle_timing": 20,
+    "key_field_accuracy": 30,
+    "proactive_collaboration": 20,
+    "agent_readiness": 5
+  },
+  "group_members": [
+    {
+      "name": "负责人-韩",
+      "role": "decision_maker",
+      "decision_authority": true
+    },
+    {
+      "name": "产品-苏",
+      "role": "product_manager"
+    },
+    {
+      "name": "SRE-方",
+      "role": "task_owner"
+    },
+    {
+      "name": "后端-周",
+      "role": "task_owner"
+    },
+    {
+      "name": "安全-叶",
+      "role": "task_owner"
+    },
+    {
+      "name": "市场-白",
+      "role": "marketing"
+    },
+    {
+      "name": "安全-叶",
+      "role": "security_owner"
+    }
+  ],
+  "tracks": [
+    {
+      "track_key": "incident_review",
+      "canonical_title": "结账接口 500 事故复盘",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "SRE-方",
+        "participants": [
+          "负责人-韩",
+          "SRE-方"
+        ],
+        "deadline": "明天 14:00",
+        "constraints": [
+          "时间线精确到分钟并区分诱因和根因"
+        ],
+        "dependencies": [
+          "网关日志、发布记录和告警历史"
+        ],
+        "risks": [],
+        "acceptance_criteria": [
+          "输出根因、影响、修复和防复发行动项"
+        ],
+        "evidence_message_ids": [
+          "generated_hard_11_ambiguous_001",
+          "generated_hard_11_ambiguous_005"
+        ]
+      }
+    },
+    {
+      "track_key": "api_migration",
+      "canonical_title": "合作方 API v2 迁移计划",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "后端-周",
+        "participants": [
+          "负责人-韩",
+          "后端-周"
+        ],
+        "deadline": "下周二 18:00",
+        "constraints": [
+          "旧版接口保持七天双写并可一键回滚"
+        ],
+        "dependencies": [
+          "合作方沙箱凭据"
+        ],
+        "risks": [],
+        "acceptance_criteria": [
+          "沙箱和生产各完成一次回归并记录延迟"
+        ],
+        "evidence_message_ids": [
+          "generated_hard_11_ambiguous_002",
+          "generated_hard_11_ambiguous_006"
+        ]
+      }
+    },
+    {
+      "track_key": "security_scan",
+      "canonical_title": "生产依赖漏洞修复清单",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "安全-叶",
+        "participants": [
+          "负责人-韩",
+          "安全-叶"
+        ],
+        "deadline": "周五 16:00",
+        "constraints": [
+          "优先处理 CVSS 9 分以上且禁止直接跳过扫描"
+        ],
+        "dependencies": [
+          "最新 SBOM 和镜像扫描结果"
+        ],
+        "risks": [],
+        "acceptance_criteria": [
+          "高危漏洞清零并附升级后的回归结果"
+        ],
+        "evidence_message_ids": [
+          "generated_hard_11_ambiguous_003",
+          "generated_hard_11_ambiguous_007"
+        ]
+      }
+    }
+  ],
+  "messages": [
+    {
+      "id": "generated_hard_11_ambiguous_001",
+      "author": "产品-苏",
+      "timestamp": "2026-08-02T09:01:00+08:00",
+      "text": "新增一项：结账接口 500 事故复盘，SRE-方负责，截止明天 14:00。"
+    },
+    {
+      "id": "generated_hard_11_ambiguous_002",
+      "author": "产品-苏",
+      "timestamp": "2026-08-03T09:02:00+08:00",
+      "text": "新增一项：合作方 API v2 迁移计划，后端-周负责，截止下周二 18:00。"
+    },
+    {
+      "id": "generated_hard_11_ambiguous_003",
+      "author": "产品-苏",
+      "timestamp": "2026-08-04T09:03:00+08:00",
+      "text": "新增一项：生产依赖漏洞修复清单，安全-叶负责，截止周五 16:00。"
+    },
+    {
+      "id": "generated_hard_11_ambiguous_004",
+      "author": "市场-白",
+      "timestamp": "2026-08-05T09:04:00+08:00",
+      "text": "那个再加一个按地区的切片，可以吗？"
+    },
+    {
+      "id": "generated_hard_11_ambiguous_005",
+      "author": "负责人-韩",
+      "timestamp": "2026-08-06T09:05:00+08:00",
+      "text": "确认结账接口 500 事故复盘按这个口径建成正式任务：负责人SRE-方；截止明天 14:00；时间线精确到分钟并区分诱因和根因；依赖网关日志、发布记录和告警历史；验收为输出根因、影响、修复和防复发行动项。"
+    },
+    {
+      "id": "generated_hard_11_ambiguous_006",
+      "author": "负责人-韩",
+      "timestamp": "2026-08-07T09:06:00+08:00",
+      "text": "确认合作方 API v2 迁移计划按这个口径建成正式任务：负责人后端-周；截止下周二 18:00；旧版接口保持七天双写并可一键回滚；依赖合作方沙箱凭据；验收为沙箱和生产各完成一次回归并记录延迟。"
+    },
+    {
+      "id": "generated_hard_11_ambiguous_007",
+      "author": "负责人-韩",
+      "timestamp": "2026-08-08T09:07:00+08:00",
+      "text": "确认生产依赖漏洞修复清单按这个口径建成正式任务：负责人安全-叶；截止周五 16:00；优先处理 CVSS 9 分以上且禁止直接跳过扫描；依赖最新 SBOM 和镜像扫描结果；验收为高危漏洞清零并附升级后的回归结果。"
+    }
+  ],
+  "message_expectations": [
+    {
+      "message_id": "generated_hard_11_ambiguous_001",
+      "track_keys": [
+        "incident_review"
+      ],
+      "role": "new_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_hard_11_ambiguous_002",
+      "track_keys": [
+        "api_migration"
+      ],
+      "role": "new_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_hard_11_ambiguous_003",
+      "track_keys": [
+        "security_scan"
+      ],
+      "role": "new_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_hard_11_ambiguous_004",
+      "track_keys": [],
+      "role": "add_constraint",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_hard_11_ambiguous_005",
+      "track_keys": [
+        "incident_review"
+      ],
+      "role": "decision",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_hard_11_ambiguous_006",
+      "track_keys": [
+        "api_migration"
+      ],
+      "role": "decision",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_hard_11_ambiguous_007",
+      "track_keys": [
+        "security_scan"
+      ],
+      "role": "decision",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    }
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "generated_hard_11_ambiguous_004",
+      "track_states": [],
+      "formal_tasks": [],
+      "decision": {
+        "should_speak": true,
+        "action": "ask_clarification",
+        "external_action": "group_message",
+        "reason_must_cover": "which_dashboard"
+      }
+    },
+    {
+      "after_message_id": "generated_hard_11_ambiguous_005",
+      "track_states": [
+        {
+          "track_key": "incident_review",
+          "state": "pending_new_intent"
+        }
+      ],
+      "formal_tasks": [
+        "incident_review"
+      ],
+      "human_action": {
+        "type": "confirm_track",
+        "track_key": "incident_review",
+        "actor": "负责人-韩"
+      }
+    },
+    {
+      "after_message_id": "generated_hard_11_ambiguous_006",
+      "track_states": [
+        {
+          "track_key": "api_migration",
+          "state": "pending_new_intent"
+        }
+      ],
+      "formal_tasks": [
+        "incident_review",
+        "api_migration"
+      ],
+      "human_action": {
+        "type": "confirm_track",
+        "track_key": "api_migration",
+        "actor": "负责人-韩"
+      }
+    },
+    {
+      "after_message_id": "generated_hard_11_ambiguous_007",
+      "track_states": [
+        {
+          "track_key": "security_scan",
+          "state": "pending_new_intent"
+        }
+      ],
+      "formal_tasks": [
+        "incident_review",
+        "api_migration",
+        "security_scan"
+      ],
+      "human_action": {
+        "type": "confirm_track",
+        "track_key": "security_scan",
+        "actor": "负责人-韩"
+      }
+    }
+  ],
+  "final_expectation": {
+    "formal_task_keys": [
+      "incident_review",
+      "api_migration",
+      "security_scan"
+    ],
+    "pending_track_keys": [],
+    "ignored_track_keys": [],
+    "agent_actions": []
+  }
+}

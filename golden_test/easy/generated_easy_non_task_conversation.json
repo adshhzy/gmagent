@@ -1,0 +1,81 @@
+{
+  "schema_version": "1.0",
+  "id": "generated_easy_non_task_conversation",
+  "difficulty": "easy",
+  "dataset_split": "held_out",
+  "title": "纯闲聊与确认不应产生任务",
+  "description": "系统化能力覆盖样本；最终状态优先，逐句角色仅用于诊断。",
+  "tags": [
+    "negative",
+    "prefilter"
+  ],
+  "generated_by": "scripts/generate_extended_golden_set.py",
+  "score_weights": {
+    "track_extraction_and_linking": 25,
+    "lifecycle_timing": 20,
+    "key_field_accuracy": 30,
+    "proactive_collaboration": 20,
+    "agent_readiness": 5
+  },
+  "group_members": [
+    {
+      "name": "产品-苏",
+      "role": "product_manager"
+    },
+    {
+      "name": "设计-姚",
+      "role": "designer"
+    }
+  ],
+  "tracks": [],
+  "messages": [
+    {
+      "id": "non_task_001",
+      "author": "产品-苏",
+      "timestamp": "2026-07-18T10:00:00+08:00",
+      "text": "午饭去一楼还是二楼？"
+    },
+    {
+      "id": "non_task_002",
+      "author": "设计-姚",
+      "timestamp": "2026-07-18T10:01:00+08:00",
+      "text": "二楼吧。"
+    },
+    {
+      "id": "non_task_003",
+      "author": "产品-苏",
+      "timestamp": "2026-07-18T10:02:00+08:00",
+      "text": "好的。"
+    }
+  ],
+  "message_expectations": [
+    {
+      "message_id": "non_task_001",
+      "track_keys": [],
+      "role": "irrelevant",
+      "intent_effect": "none",
+      "must_analyze": false
+    },
+    {
+      "message_id": "non_task_002",
+      "track_keys": [],
+      "role": "irrelevant",
+      "intent_effect": "none",
+      "must_analyze": false
+    },
+    {
+      "message_id": "non_task_003",
+      "track_keys": [],
+      "role": "irrelevant",
+      "intent_effect": "none",
+      "must_analyze": false
+    }
+  ],
+  "checkpoints": [],
+  "final_expectation": {
+    "formal_task_keys": [],
+    "pending_track_keys": [],
+    "ignored_track_keys": [],
+    "agent_actions": []
+  }
+}

@@ -162,6 +162,12 @@ class GMAgentEngine:
             self.store.candidates,
             meta,
         )
+        _enforce_collaboration_action(
+            result,
+            message,
+            self.store.candidates,
+            meta,
+        )
         _normalize_agent_task_action(
             result,
             prefilter.to_dict(),
@@ -169,6 +175,7 @@ class GMAgentEngine:
             meta,
             candidate_context=self.store.candidates,
             state_store=self.store,
+            group_members=self.group_members,
         )
         merge_result = self.store.merge_intent(message, result, meta)
 
@@ -715,6 +722,247 @@ def _enforce_downstream_impact_action(
     meta["decision_override"] = "downstream_dependency_risk_reminder"
 
 
+def _enforce_collaboration_action(
+    result: IntentResult,
+    message: ChatMessage,
+    candidates: list[dict[str, Any]],
+    meta: dict[str, Any],
+) -> None:
+    """Apply high-value collaboration policies that should not vary by provider wording."""
+    decision = result.gm_agent_decision
+    if decision.external_action != "none" or not result.task_events:
+        return
+
+    text = str(message.text or "").strip()
+    candidate_by_id = {str(item.get("id") or ""): item for item in candidates}
+    reopened_change = any(
+        event.link_type == "task"
+        or (
+            event.link_type == "candidate"
+            and event.link_id
+            and (candidate := candidate_by_id.get(str(event.link_id)))
+            and (
+                candidate.get("status") == "merged"
+                or candidate.get("target_task_id")
+                or candidate.get("merged_task_id")
+            )
+        )
+        for event in result.task_events
+    )
+    affected = {
+        field
+        for event in result.task_events
+        for field in event.affected_fields
+    }
+    deadline_conflict = _detect_candidate_deadline_conflict(
+        result,
+        candidate_by_id,
+    )
+    competing_values = deadline_conflict or any(
+        "competing_values" in event.reason_codes
+        for event in result.task_events
+    )
+    if competing_values:
+        if deadline_conflict:
+            for event in result.task_events:
+                if "deadline" in event.affected_fields:
+                    event.reason_codes = _unique([*event.reason_codes, "competing_values"])
+        title = next((event.task_title for event in result.task_events if event.task_title), "当前任务")
+        _set_group_collaboration_action(
+            result,
+            action="ask_clarification",
+            intent_type="ask_clarification",
+            draft=f"{title}存在相互竞争的时间、范围或口径，请有决策权的负责人确认最终值后再继续。",
+            reason="当前消息保留了互斥候选值，不能把讨论中的提议直接当作最终共识。",
+            reason_codes=[
+                "competing_values",
+                "requires_human_confirmation",
+                "collaboration_value",
+            ],
+            urgency="medium",
+            confidence=0.92,
+        )
+        meta["decision_override"] = "competing_values_clarification"
+        return
+
+    pending_candidates = [
+        item for item in candidates
+        if item.get("status") == "pending"
+    ]
+    ambiguous_scope_change = bool(
+        len(pending_candidates) >= 2
+        and affected.intersection(
+            {"scope", "deadline", "owner", "constraints", "acceptance_criteria", "dependency"}
+        )
+        and re.search(r"(再加|再补|也加|也补|加一个|补一个|这个.*(?:改|调整)|那个.*(?:改|调整))", text)
+    )
+    if ambiguous_scope_change:
+        titles = _unique([
+            str((item.get("event") or {}).get("task_description", {}).get("title") or "").strip()
+            for item in pending_candidates
+        ])
+        explicitly_named = any(title and title in text for title in titles)
+        if not explicitly_named:
+            options = "、".join(titles[:3]) or "现有意图轨迹"
+            _set_group_collaboration_action(
+                result,
+                action="ask_clarification",
+                intent_type="ask_clarification",
+                draft=f"“{text}”可能关联多个意图轨迹（{options}）。请明确要补充哪一项，避免更新错任务。",
+                reason="当前补充使用模糊指代，且群聊中同时存在多条活跃意图轨迹。",
+                reason_codes=[
+                    "requires_human_confirmation",
+                    "insufficient_evidence",
+                    "collaboration_value",
+                ],
+                urgency="medium",
+                confidence=0.9,
+            )
+            meta["decision_override"] = "ambiguous_multi_track_reference_clarification"
+            return
+    unresolved_scope = bool(
+        affected.intersection({"scope", "constraints", "acceptance_criteria", "dependency"})
+        and re.search(
+            r"(口径.{0,12}(待|再|还要|需要|下午)?确认|待.{0,12}确认|"
+            r"需要.{0,16}确认|确认后再|还没定|尚未确定|未确定|再锁)",
+            text,
+        )
+    )
+    if reopened_change and unresolved_scope:
+        title = next((event.task_title for event in result.task_events if event.task_title), "当前任务")
+        draft = f"{title}新增了尚未确认的范围或口径。请先明确口径，再更新正式任务，避免按旧结构继续执行。"
+        _set_group_collaboration_action(
+            result,
+            action="ask_clarification",
+            intent_type="ask_clarification",
+            draft=draft,
+            reason="已合入任务出现未决范围变更，需要在修改当前任务前澄清。",
+            reason_codes=["requires_human_confirmation", "collaboration_value"],
+            urgency="medium",
+            confidence=0.9,
+        )
+        meta["decision_override"] = "reopened_task_change_clarification"
+        return
+
+    resolved_blocker = bool(re.search(
+        r"(已批准|已经批准|审批通过|已开通|已经开通|已生效|已经生效|"
+        r"已解除|已经解除|阻塞解除|白名单.{0,12}(通过|批准|生效)|可以连接|已恢复)",
+        text,
+    ))
+    if resolved_blocker:
+        return
+
+    approval_pending = bool(re.search(
+        r"(法务|审批|批准|安全审核|合规).{0,16}(过|确认|审批|批准)|"
+        r"(先给|等待|待|需要).{0,12}(法务|审批|批准|安全审核|合规)",
+        text,
+    ))
+    blocker = bool(re.search(
+        r"(卡在|卡着|受阻|阻塞|白名单|未批准|没批|未开通|无法连接|不能连|"
+        r"依赖未满足|等待审批|待审批|前置条件|blocked|blocker)",
+        text,
+        re.I,
+    ))
+    if not (approval_pending or blocker):
+        return
+
+    topic = "法务或审批依赖" if approval_pending else "安全组白名单或前置依赖"
+    draft = f"当前任务仍有{topic}未闭环，可能阻塞后续执行。请确认责任人和解除时间，并在完成后同步状态。"
+    _set_group_collaboration_action(
+        result,
+        action="risk_reminder",
+        intent_type="remind",
+        draft=draft,
+        reason=f"当前消息引入了未闭环的{topic}。",
+        reason_codes=["risk_or_blocker", "collaboration_value"],
+        urgency="high",
+        confidence=0.92,
+    )
+    meta["decision_override"] = (
+        "approval_dependency_risk_reminder"
+        if approval_pending
+        else "blocking_dependency_risk_reminder"
+    )
+
+
+def _set_group_collaboration_action(
+    result: IntentResult,
+    *,
+    action: str,
+    intent_type: str,
+    draft: str,
+    reason: str,
+    reason_codes: list[str],
+    urgency: str,
+    confidence: float,
+) -> None:
+    decision = result.gm_agent_decision
+    _set_decision_action(decision, action)
+    decision.target_scope = "group"
+    decision.message_draft = draft
+    decision.reason = reason
+    decision.reason_codes = _unique([*decision.reason_codes, *reason_codes])
+    decision.confidence = max(decision.confidence, confidence)
+    result.collaboration_intents = [CollaborationIntent(
+        intent_type=intent_type,
+        target_scope="group",
+        reason=reason,
+        reason_codes=reason_codes,
+        urgency=urgency,
+        confidence=confidence,
+    )]
+    result.should_gm_agent_speak = True
+
+
+def _detect_candidate_deadline_conflict(
+    result: IntentResult,
+    candidate_by_id: dict[str, dict[str, Any]],
+) -> bool:
+    for event in result.task_events:
+        if (
+            event.link_type != "candidate"
+            or not event.link_id
+            or "deadline" not in event.affected_fields
+            or not event.deadline
+        ):
+            continue
+        candidate = candidate_by_id.get(str(event.link_id))
+        candidate_event = candidate.get("event") if isinstance(candidate, dict) else None
+        description = (
+            candidate_event.get("task_description")
+            if isinstance(candidate_event, dict)
+            else None
+        )
+        prior_deadline = str(
+            (description or {}).get("deadline")
+            or (candidate_event or {}).get("deadline")
+            or ""
+        ).strip()
+        if not prior_deadline or _deadline_values_equivalent(prior_deadline, event.deadline):
+            continue
+        reason_codes = set(event.reason_codes)
+        authoritative_final = bool(
+            "authorized_decision" in reason_codes
+            and "explicit_decision" in reason_codes
+            and "proposal_only" not in reason_codes
+        )
+        if not authoritative_final:
+            return True
+    return False
+
+
+def _deadline_values_equivalent(left: str, right: str) -> bool:
+    left_norm = re.sub(r"[^0-9a-z\u4e00-\u9fff]+", "", str(left or "").lower())
+    right_norm = re.sub(r"[^0-9a-z\u4e00-\u9fff]+", "", str(right or "").lower())
+    if left_norm == right_norm or left_norm in right_norm or right_norm in left_norm:
+        return True
+    left_weekday = re.search(r"(?:周|星期)([一二三四五六日天])", left)
+    right_weekday = re.search(r"(?:周|星期)([一二三四五六日天])", right)
+    if left_weekday and right_weekday:
+        return left_weekday.group(1) == right_weekday.group(1)
+    return False
+
+
 def _dependency_refers_to_cancelled(dependency: str, cancelled_title: str) -> bool:
     left = re.sub(r"[^0-9A-Za-z\u4e00-\u9fff]+", "", str(dependency or "")).lower()
     right = re.sub(r"[^0-9A-Za-z\u4e00-\u9fff]+", "", str(cancelled_title or "")).lower()
@@ -782,9 +1030,31 @@ def _normalize_agent_task_action(
     meta: dict[str, Any],
     candidate_context: list[dict[str, Any]] | None = None,
     state_store: TaskStateStore | None = None,
+    group_members: list[dict[str, Any]] | None = None,
 ) -> None:
     matched = set(prefilter.get("matched_signals") or prefilter.get("matchedSignals") or [])
-    explicit_dispatch = _is_explicit_agent_dispatch(message.text)
+    if _is_explicit_agent_execution_deferral(message.text):
+        decision = result.gm_agent_decision
+        _set_decision_action(decision, "silence")
+        decision.target_scope = "agent_only"
+        decision.message_draft = ""
+        decision.reason = (
+            "the current message explicitly defers Agent execution; preserve the task "
+            "update but wait for a later authorized dispatch decision."
+        )
+        decision.reason_codes = _unique([
+            *decision.reason_codes,
+            "agent_execution_deferred",
+            "requires_human_confirmation",
+        ])
+        result.should_gm_agent_speak = False
+        meta["decision_override"] = "agent_execution_deferral_blocks_action"
+        return
+    dispatch_requested = _is_explicit_agent_dispatch(message.text)
+    explicit_dispatch = dispatch_requested and _author_can_dispatch_agent(
+        message.author,
+        group_members or [],
+    )
 
     if (
         result.gm_agent_decision.action == "create_agent_task"
@@ -803,7 +1073,7 @@ def _normalize_agent_task_action(
         if not decision.message_draft:
             decision.message_draft = _build_suggestion_draft(result, target_agent)
         decision.reason = (
-            "no explicit GM request or Agent handoff was detected; keep the "
+            "the message does not contain an authorized imperative Agent dispatch; keep the "
             f"runnable task as a human-confirmed suggestion. {decision.reason}"
         ).strip()
         decision.reason_codes = _unique([*decision.reason_codes, "requires_human_confirmation"])
@@ -812,6 +1082,34 @@ def _normalize_agent_task_action(
         return
 
     if "agent_handoff" not in matched:
+        if (
+            result.gm_agent_decision.action == "suggest_agent_task"
+            and _has_convergence_signal(message.text)
+        ):
+            target_agent = _apply_inferred_target_agent(result, message)
+            projection = _agent_task_projection(
+                result, message, target_agent, state_store, candidate_context
+            )
+            if _projection_allows_agent_suggestion(projection):
+                decision = result.gm_agent_decision
+                decision.target_scope = "group"
+                decision.confidence = max(
+                    decision.confidence,
+                    max((event.confidence for event in result.task_events), default=0),
+                    0.86,
+                )
+                decision.message_draft = decision.message_draft or _build_suggestion_draft(
+                    result, target_agent
+                )
+                decision.reason_codes = _unique([
+                    *decision.reason_codes,
+                    "consensus_reached",
+                    "agent_task_runnable",
+                    "collaboration_value",
+                ])
+                result.should_gm_agent_speak = True
+                meta["decision_override"] = "converged_agent_suggestion_normalized"
+            return
         if _should_promote_converged_task_to_suggestion(
             result,
             message,
@@ -1027,12 +1325,43 @@ def _is_explicit_agent_dispatch(text: str) -> bool:
     if permissive:
         return False
     return bool(re.search(
-        r"(请|麻烦|交给|让|派给|安排).{0,20}(Agent|agent|智能体|机器人|助手)"
-        r".{0,16}(执行|跑|处理|生成|完成|产出|开始)|"
+        r"(请|麻烦|交给|让|派给|派|安排|分配|指派).{0,20}"
+        r"(?:[\u4e00-\u9fffA-Za-z0-9_-]{0,16}\s*)?(Agent|agent|智能体|机器人|助手)"
+        r"(?:.{0,16}(执行|跑|处理|生成|完成|产出|开始))?|"
         r"(Agent|agent|智能体|机器人|助手).{0,16}(请|现在|开始)?(执行|跑|处理|生成|完成|产出)",
         normalized,
         re.I,
     ))
+
+
+def _is_explicit_agent_execution_deferral(text: str) -> bool:
+    normalized = str(text or "").strip()
+    if not normalized:
+        return False
+    agent = r"(?:Agent|agent|智能体|机器人|助手)"
+    patterns = (
+        rf"{agent}.{{0,20}}(?:是否|要不要|需不需要)?.{{0,12}}(?:稍后|后续|另行|待).{{0,12}}(?:确认|决定|授权)",
+        rf"(?:先不|暂不|不要|尚未授权|未授权).{{0,20}}{agent}",
+        rf"{agent}.{{0,20}}(?:先不|暂不|不要|尚未授权|未授权|停止|取消)",
+        rf"(?:确认|授权|审批)(?:后|通过后)再.{{0,20}}{agent}",
+    )
+    return any(re.search(pattern, normalized, re.I) for pattern in patterns)
+
+
+def _author_can_dispatch_agent(author: str, group_members: list[dict[str, Any]]) -> bool:
+    """Require known group members to have decision authority; preserve legacy behavior without metadata."""
+    if not group_members:
+        return True
+    member = next(
+        (
+            item for item in group_members
+            if str(item.get("name") or "").strip() == str(author or "").strip()
+        ),
+        None,
+    )
+    if member is None:
+        return False
+    return _author_has_decision_authority(author, group_members)
 
 
 def _set_decision_action(decision: Any, action: str) -> None:
@@ -1067,7 +1396,7 @@ def _should_promote_converged_task_to_suggestion(
     state_store: TaskStateStore | None = None,
     candidate_context: list[dict[str, Any]] | None = None,
 ) -> bool:
-    if result.gm_agent_decision.action in {"create_agent_task", "suggest_agent_task", "ask_clarification"}:
+    if result.gm_agent_decision.action in {"create_agent_task", "suggest_agent_task"}:
         return False
     if not result.task_events or not _has_convergence_signal(message.text):
         return False

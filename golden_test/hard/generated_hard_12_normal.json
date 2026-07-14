@@ -1,0 +1,295 @@
+{
+  "schema_version": "1.0",
+  "id": "generated_hard_12_normal",
+  "difficulty": "hard",
+  "dataset_split": "held_out",
+  "title": "3 条交错轨迹：normal",
+  "description": "系统化能力覆盖样本；最终状态优先，逐句角色仅用于诊断。",
+  "tags": [
+    "multi-track",
+    "interleaved",
+    "normal"
+  ],
+  "generated_by": "scripts/generate_extended_golden_set.py",
+  "score_weights": {
+    "track_extraction_and_linking": 25,
+    "lifecycle_timing": 20,
+    "key_field_accuracy": 30,
+    "proactive_collaboration": 20,
+    "agent_readiness": 5
+  },
+  "group_members": [
+    {
+      "name": "负责人-韩",
+      "role": "decision_maker",
+      "decision_authority": true
+    },
+    {
+      "name": "产品-苏",
+      "role": "product_manager"
+    },
+    {
+      "name": "文档-乔",
+      "role": "task_owner"
+    },
+    {
+      "name": "架构-秦",
+      "role": "task_owner"
+    },
+    {
+      "name": "QA-楚",
+      "role": "task_owner"
+    },
+    {
+      "name": "市场-白",
+      "role": "marketing"
+    },
+    {
+      "name": "安全-叶",
+      "role": "security_owner"
+    }
+  ],
+  "tracks": [
+    {
+      "track_key": "onboarding_guide",
+      "canonical_title": "企业客户管理员上手指南",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "文档-乔",
+        "participants": [
+          "负责人-韩",
+          "文档-乔"
+        ],
+        "deadline": "下周一 12:00",
+        "constraints": [
+          "中文和英文版本结构保持一致"
+        ],
+        "dependencies": [
+          "权限配置截图和最新产品术语表"
+        ],
+        "risks": [],
+        "acceptance_criteria": [
+          "客户成功团队完成可读性验收"
+        ],
+        "evidence_message_ids": [
+          "generated_hard_12_normal_001",
+          "generated_hard_12_normal_004"
+        ]
+      }
+    },
+    {
+      "track_key": "capacity_plan",
+      "canonical_title": "大促容量与降级预案",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "架构-秦",
+        "participants": [
+          "负责人-韩",
+          "架构-秦"
+        ],
+        "deadline": "周四 12:00",
+        "constraints": [
+          "按三倍峰值估算并给出核心链路降级顺序"
+        ],
+        "dependencies": [
+          "去年大促流量和当前压测报告"
+        ],
+        "risks": [],
+        "acceptance_criteria": [
+          "容量负责人确认资源、阈值和演练计划"
+        ],
+        "evidence_message_ids": [
+          "generated_hard_12_normal_002",
+          "generated_hard_12_normal_005"
+        ]
+      }
+    },
+    {
+      "track_key": "release_checklist",
+      "canonical_title": "会员中心灰度发布检查清单",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "QA-楚",
+        "participants": [
+          "负责人-韩",
+          "QA-楚"
+        ],
+        "deadline": "周四 18:00",
+        "constraints": [
+          "覆盖登录、支付和权益发放 smoke"
+        ],
+        "dependencies": [
+          "灰度环境和候选构建包"
+        ],
+        "risks": [],
+        "acceptance_criteria": [
+          "P0/P1 用例全部通过并附失败截图"
+        ],
+        "evidence_message_ids": [
+          "generated_hard_12_normal_003",
+          "generated_hard_12_normal_006"
+        ]
+      }
+    }
+  ],
+  "messages": [
+    {
+      "id": "generated_hard_12_normal_001",
+      "author": "产品-苏",
+      "timestamp": "2026-08-02T09:01:00+08:00",
+      "text": "新增一项：企业客户管理员上手指南，文档-乔负责，截止下周一 12:00。"
+    },
+    {
+      "id": "generated_hard_12_normal_002",
+      "author": "产品-苏",
+      "timestamp": "2026-08-03T09:02:00+08:00",
+      "text": "新增一项：大促容量与降级预案，架构-秦负责，截止周四 12:00。"
+    },
+    {
+      "id": "generated_hard_12_normal_003",
+      "author": "产品-苏",
+      "timestamp": "2026-08-04T09:03:00+08:00",
+      "text": "新增一项：会员中心灰度发布检查清单，QA-楚负责，截止周四 18:00。"
+    },
+    {
+      "id": "generated_hard_12_normal_004",
+      "author": "负责人-韩",
+      "timestamp": "2026-08-05T09:04:00+08:00",
+      "text": "确认企业客户管理员上手指南按这个口径建成正式任务：负责人文档-乔；截止下周一 12:00；中文和英文版本结构保持一致；依赖权限配置截图和最新产品术语表；验收为客户成功团队完成可读性验收。"
+    },
+    {
+      "id": "generated_hard_12_normal_005",
+      "author": "负责人-韩",
+      "timestamp": "2026-08-06T09:05:00+08:00",
+      "text": "确认大促容量与降级预案按这个口径建成正式任务：负责人架构-秦；截止周四 12:00；按三倍峰值估算并给出核心链路降级顺序；依赖去年大促流量和当前压测报告；验收为容量负责人确认资源、阈值和演练计划。"
+    },
+    {
+      "id": "generated_hard_12_normal_006",
+      "author": "负责人-韩",
+      "timestamp": "2026-08-07T09:06:00+08:00",
+      "text": "确认会员中心灰度发布检查清单按这个口径建成正式任务：负责人QA-楚；截止周四 18:00；覆盖登录、支付和权益发放 smoke；依赖灰度环境和候选构建包；验收为P0/P1 用例全部通过并附失败截图。"
+    }
+  ],
+  "message_expectations": [
+    {
+      "message_id": "generated_hard_12_normal_001",
+      "track_keys": [
+        "onboarding_guide"
+      ],
+      "role": "new_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_hard_12_normal_002",
+      "track_keys": [
+        "capacity_plan"
+      ],
+      "role": "new_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_hard_12_normal_003",
+      "track_keys": [
+        "release_checklist"
+      ],
+      "role": "new_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_hard_12_normal_004",
+      "track_keys": [
+        "onboarding_guide"
+      ],
+      "role": "decision",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_hard_12_normal_005",
+      "track_keys": [
+        "capacity_plan"
+      ],
+      "role": "decision",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_hard_12_normal_006",
+      "track_keys": [
+        "release_checklist"
+      ],
+      "role": "decision",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    }
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "generated_hard_12_normal_004",
+      "track_states": [
+        {
+          "track_key": "onboarding_guide",
+          "state": "pending_new_intent"
+        }
+      ],
+      "formal_tasks": [
+        "onboarding_guide"
+      ],
+      "human_action": {
+        "type": "confirm_track",
+        "track_key": "onboarding_guide",
+        "actor": "负责人-韩"
+      }
+    },
+    {
+      "after_message_id": "generated_hard_12_normal_005",
+      "track_states": [
+        {
+          "track_key": "capacity_plan",
+          "state": "pending_new_intent"
+        }
+      ],
+      "formal_tasks": [
+        "onboarding_guide",
+        "capacity_plan"
+      ],
+      "human_action": {
+        "type": "confirm_track",
+        "track_key": "capacity_plan",
+        "actor": "负责人-韩"
+      }
+    },
+    {
+      "after_message_id": "generated_hard_12_normal_006",
+      "track_states": [
+        {
+          "track_key": "release_checklist",
+          "state": "pending_new_intent"
+        }
+      ],
+      "formal_tasks": [
+        "onboarding_guide",
+        "capacity_plan",
+        "release_checklist"
+      ],
+      "human_action": {
+        "type": "confirm_track",
+        "track_key": "release_checklist",
+        "actor": "负责人-韩"
+      }
+    }
+  ],
+  "final_expectation": {
+    "formal_task_keys": [
+      "onboarding_guide",
+      "capacity_plan",
+      "release_checklist"
+    ],
+    "pending_track_keys": [],
+    "ignored_track_keys": [],
+    "agent_actions": []
+  }
+}

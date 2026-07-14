@@ -1,0 +1,393 @@
+{
+  "schema_version": "1.0",
+  "id": "generated_extreme_11_authorized_dispatch",
+  "difficulty": "extreme",
+  "dataset_split": "dev",
+  "title": "4 条交错轨迹：authorized_dispatch",
+  "description": "系统化能力覆盖样本；最终状态优先，逐句角色仅用于诊断。",
+  "tags": [
+    "multi-track",
+    "interleaved",
+    "authorized_dispatch"
+  ],
+  "generated_by": "scripts/generate_extended_golden_set.py",
+  "score_weights": {
+    "track_extraction_and_linking": 25,
+    "lifecycle_timing": 20,
+    "key_field_accuracy": 30,
+    "proactive_collaboration": 20,
+    "agent_readiness": 5
+  },
+  "group_members": [
+    {
+      "name": "负责人-韩",
+      "role": "decision_maker",
+      "decision_authority": true
+    },
+    {
+      "name": "产品-苏",
+      "role": "product_manager"
+    },
+    {
+      "name": "后端-周",
+      "role": "task_owner"
+    },
+    {
+      "name": "安全-叶",
+      "role": "task_owner"
+    },
+    {
+      "name": "文档-乔",
+      "role": "task_owner"
+    },
+    {
+      "name": "架构-秦",
+      "role": "task_owner"
+    },
+    {
+      "name": "市场-白",
+      "role": "marketing"
+    },
+    {
+      "name": "安全-叶",
+      "role": "security_owner"
+    }
+  ],
+  "tracks": [
+    {
+      "track_key": "api_migration",
+      "canonical_title": "合作方 API v2 迁移计划",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "后端-周",
+        "participants": [
+          "负责人-韩",
+          "后端-周"
+        ],
+        "deadline": "下周二 18:00",
+        "constraints": [
+          "旧版接口保持七天双写并可一键回滚"
+        ],
+        "dependencies": [
+          "合作方沙箱凭据"
+        ],
+        "risks": [],
+        "acceptance_criteria": [
+          "沙箱和生产各完成一次回归并记录延迟"
+        ],
+        "evidence_message_ids": [
+          "generated_extreme_11_authorized_dispatch_001",
+          "generated_extreme_11_authorized_dispatch_005"
+        ]
+      }
+    },
+    {
+      "track_key": "security_scan",
+      "canonical_title": "生产依赖漏洞修复清单",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "安全-叶",
+        "participants": [
+          "负责人-韩",
+          "安全-叶"
+        ],
+        "deadline": "周五 16:00",
+        "constraints": [
+          "优先处理 CVSS 9 分以上且禁止直接跳过扫描"
+        ],
+        "dependencies": [
+          "最新 SBOM 和镜像扫描结果"
+        ],
+        "risks": [],
+        "acceptance_criteria": [
+          "高危漏洞清零并附升级后的回归结果"
+        ],
+        "evidence_message_ids": [
+          "generated_extreme_11_authorized_dispatch_002",
+          "generated_extreme_11_authorized_dispatch_006"
+        ]
+      }
+    },
+    {
+      "track_key": "onboarding_guide",
+      "canonical_title": "企业客户管理员上手指南",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "文档-乔",
+        "participants": [
+          "负责人-韩",
+          "文档-乔"
+        ],
+        "deadline": "下周一 12:00",
+        "constraints": [
+          "中文和英文版本结构保持一致"
+        ],
+        "dependencies": [
+          "权限配置截图和最新产品术语表"
+        ],
+        "risks": [],
+        "acceptance_criteria": [
+          "客户成功团队完成可读性验收"
+        ],
+        "evidence_message_ids": [
+          "generated_extreme_11_authorized_dispatch_003",
+          "generated_extreme_11_authorized_dispatch_007"
+        ]
+      }
+    },
+    {
+      "track_key": "capacity_plan",
+      "canonical_title": "大促容量与降级预案",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "架构-秦",
+        "participants": [
+          "负责人-韩",
+          "架构-秦"
+        ],
+        "deadline": "周四 12:00",
+        "constraints": [
+          "按三倍峰值估算并给出核心链路降级顺序"
+        ],
+        "dependencies": [
+          "去年大促流量和当前压测报告"
+        ],
+        "risks": [],
+        "acceptance_criteria": [
+          "容量负责人确认资源、阈值和演练计划"
+        ],
+        "evidence_message_ids": [
+          "generated_extreme_11_authorized_dispatch_004",
+          "generated_extreme_11_authorized_dispatch_008"
+        ]
+      }
+    }
+  ],
+  "messages": [
+    {
+      "id": "generated_extreme_11_authorized_dispatch_001",
+      "author": "产品-苏",
+      "timestamp": "2026-08-02T09:01:00+08:00",
+      "text": "新增一项：合作方 API v2 迁移计划，后端-周负责，截止下周二 18:00。"
+    },
+    {
+      "id": "generated_extreme_11_authorized_dispatch_002",
+      "author": "产品-苏",
+      "timestamp": "2026-08-03T09:02:00+08:00",
+      "text": "新增一项：生产依赖漏洞修复清单，安全-叶负责，截止周五 16:00。"
+    },
+    {
+      "id": "generated_extreme_11_authorized_dispatch_003",
+      "author": "产品-苏",
+      "timestamp": "2026-08-04T09:03:00+08:00",
+      "text": "新增一项：企业客户管理员上手指南，文档-乔负责，截止下周一 12:00。"
+    },
+    {
+      "id": "generated_extreme_11_authorized_dispatch_004",
+      "author": "产品-苏",
+      "timestamp": "2026-08-05T09:04:00+08:00",
+      "text": "新增一项：大促容量与降级预案，架构-秦负责，截止周四 12:00。"
+    },
+    {
+      "id": "generated_extreme_11_authorized_dispatch_005",
+      "author": "负责人-韩",
+      "timestamp": "2026-08-06T09:05:00+08:00",
+      "text": "确认合作方 API v2 迁移计划按这个口径建成正式任务：负责人后端-周；截止下周二 18:00；旧版接口保持七天双写并可一键回滚；依赖合作方沙箱凭据；验收为沙箱和生产各完成一次回归并记录延迟。 @GM 请立即派 TestCaseAgent 执行。"
+    },
+    {
+      "id": "generated_extreme_11_authorized_dispatch_006",
+      "author": "负责人-韩",
+      "timestamp": "2026-08-07T09:06:00+08:00",
+      "text": "确认生产依赖漏洞修复清单按这个口径建成正式任务：负责人安全-叶；截止周五 16:00；优先处理 CVSS 9 分以上且禁止直接跳过扫描；依赖最新 SBOM 和镜像扫描结果；验收为高危漏洞清零并附升级后的回归结果。"
+    },
+    {
+      "id": "generated_extreme_11_authorized_dispatch_007",
+      "author": "负责人-韩",
+      "timestamp": "2026-08-08T09:07:00+08:00",
+      "text": "确认企业客户管理员上手指南按这个口径建成正式任务：负责人文档-乔；截止下周一 12:00；中文和英文版本结构保持一致；依赖权限配置截图和最新产品术语表；验收为客户成功团队完成可读性验收。"
+    },
+    {
+      "id": "generated_extreme_11_authorized_dispatch_008",
+      "author": "负责人-韩",
+      "timestamp": "2026-08-09T09:08:00+08:00",
+      "text": "确认大促容量与降级预案按这个口径建成正式任务：负责人架构-秦；截止周四 12:00；按三倍峰值估算并给出核心链路降级顺序；依赖去年大促流量和当前压测报告；验收为容量负责人确认资源、阈值和演练计划。"
+    }
+  ],
+  "message_expectations": [
+    {
+      "message_id": "generated_extreme_11_authorized_dispatch_001",
+      "track_keys": [
+        "api_migration"
+      ],
+      "role": "new_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_extreme_11_authorized_dispatch_002",
+      "track_keys": [
+        "security_scan"
+      ],
+      "role": "new_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_extreme_11_authorized_dispatch_003",
+      "track_keys": [
+        "onboarding_guide"
+      ],
+      "role": "new_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_extreme_11_authorized_dispatch_004",
+      "track_keys": [
+        "capacity_plan"
+      ],
+      "role": "new_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_extreme_11_authorized_dispatch_005",
+      "track_keys": [
+        "api_migration"
+      ],
+      "role": "decision",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_extreme_11_authorized_dispatch_006",
+      "track_keys": [
+        "security_scan"
+      ],
+      "role": "decision",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_extreme_11_authorized_dispatch_007",
+      "track_keys": [
+        "onboarding_guide"
+      ],
+      "role": "decision",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_extreme_11_authorized_dispatch_008",
+      "track_keys": [
+        "capacity_plan"
+      ],
+      "role": "decision",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    }
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "generated_extreme_11_authorized_dispatch_005",
+      "track_states": [
+        {
+          "track_key": "api_migration",
+          "state": "pending_new_intent"
+        }
+      ],
+      "formal_tasks": [
+        "api_migration"
+      ],
+      "human_action": {
+        "type": "confirm_track",
+        "track_key": "api_migration",
+        "actor": "负责人-韩"
+      },
+      "agent_action": {
+        "type": "dispatch",
+        "target_agent": "TestCaseAgent",
+        "track_key": "api_migration",
+        "human_confirmation_required": false,
+        "must_include_fields": [
+          "agent_task_description"
+        ]
+      }
+    },
+    {
+      "after_message_id": "generated_extreme_11_authorized_dispatch_006",
+      "track_states": [
+        {
+          "track_key": "security_scan",
+          "state": "pending_new_intent"
+        }
+      ],
+      "formal_tasks": [
+        "api_migration",
+        "security_scan"
+      ],
+      "human_action": {
+        "type": "confirm_track",
+        "track_key": "security_scan",
+        "actor": "负责人-韩"
+      }
+    },
+    {
+      "after_message_id": "generated_extreme_11_authorized_dispatch_007",
+      "track_states": [
+        {
+          "track_key": "onboarding_guide",
+          "state": "pending_new_intent"
+        }
+      ],
+      "formal_tasks": [
+        "api_migration",
+        "security_scan",
+        "onboarding_guide"
+      ],
+      "human_action": {
+        "type": "confirm_track",
+        "track_key": "onboarding_guide",
+        "actor": "负责人-韩"
+      }
+    },
+    {
+      "after_message_id": "generated_extreme_11_authorized_dispatch_008",
+      "track_states": [
+        {
+          "track_key": "capacity_plan",
+          "state": "pending_new_intent"
+        }
+      ],
+      "formal_tasks": [
+        "api_migration",
+        "security_scan",
+        "onboarding_guide",
+        "capacity_plan"
+      ],
+      "human_action": {
+        "type": "confirm_track",
+        "track_key": "capacity_plan",
+        "actor": "负责人-韩"
+      }
+    }
+  ],
+  "final_expectation": {
+    "formal_task_keys": [
+      "api_migration",
+      "security_scan",
+      "onboarding_guide",
+      "capacity_plan"
+    ],
+    "pending_track_keys": [],
+    "ignored_track_keys": [],
+    "agent_actions": [
+      {
+        "type": "dispatch",
+        "target_agent": "TestCaseAgent",
+        "track_key": "api_migration",
+        "human_confirmation_required": false
+      }
+    ]
+  }
+}

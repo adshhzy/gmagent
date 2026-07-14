@@ -119,4 +119,5 @@ def load_evaluation_contract(case_id: str) -> dict[str, Any]:
             *(case_contract.get("hard_invariants") or []),
         ],
         "opportunity_windows": case_contract.get("opportunity_windows") or [],
+        "forbidden_action_windows": case_contract.get("forbidden_action_windows") or [],
     }

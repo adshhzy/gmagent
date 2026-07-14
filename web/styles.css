@@ -445,6 +445,13 @@ button.danger {
   display: block;
 }
 
+.batch-failure-reasons {
+  min-width: 180px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
 .batch-case-table td:first-child small {
   margin-top: 3px;
   color: var(--muted);

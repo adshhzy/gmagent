@@ -1,0 +1,238 @@
+{
+  "schema_version": "1.0",
+  "id": "generated_medium_10_ambiguous",
+  "difficulty": "medium",
+  "dataset_split": "regression",
+  "title": "2 条交错轨迹：ambiguous",
+  "description": "系统化能力覆盖样本；最终状态优先，逐句角色仅用于诊断。",
+  "tags": [
+    "multi-track",
+    "interleaved",
+    "ambiguous"
+  ],
+  "generated_by": "scripts/generate_extended_golden_set.py",
+  "score_weights": {
+    "track_extraction_and_linking": 25,
+    "lifecycle_timing": 20,
+    "key_field_accuracy": 30,
+    "proactive_collaboration": 20,
+    "agent_readiness": 5
+  },
+  "group_members": [
+    {
+      "name": "负责人-韩",
+      "role": "decision_maker",
+      "decision_authority": true
+    },
+    {
+      "name": "产品-苏",
+      "role": "product_manager"
+    },
+    {
+      "name": "数据-高",
+      "role": "task_owner"
+    },
+    {
+      "name": "客服-林",
+      "role": "task_owner"
+    },
+    {
+      "name": "市场-白",
+      "role": "marketing"
+    },
+    {
+      "name": "安全-叶",
+      "role": "security_owner"
+    }
+  ],
+  "tracks": [
+    {
+      "track_key": "activation_dashboard",
+      "canonical_title": "新用户激活漏斗看板",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "数据-高",
+        "participants": [
+          "负责人-韩",
+          "数据-高"
+        ],
+        "deadline": "周三 16:00",
+        "constraints": [
+          "按渠道和地区提供切片"
+        ],
+        "dependencies": [
+          "埋点口径表 v3"
+        ],
+        "risks": [],
+        "acceptance_criteria": [
+          "产品负责人核对五个漏斗步骤及转化率"
+        ],
+        "evidence_message_ids": [
+          "generated_medium_10_ambiguous_001",
+          "generated_medium_10_ambiguous_004"
+        ]
+      }
+    },
+    {
+      "track_key": "customer_notice",
+      "canonical_title": "结账故障客户说明",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "客服-林",
+        "participants": [
+          "负责人-韩",
+          "客服-林"
+        ],
+        "deadline": "今天 15:00",
+        "constraints": [
+          "发出前必须经过法务审批"
+        ],
+        "dependencies": [
+          "事故影响范围和修复时间线"
+        ],
+        "risks": [],
+        "acceptance_criteria": [
+          "客服与法务共同确认对外口径"
+        ],
+        "evidence_message_ids": [
+          "generated_medium_10_ambiguous_002",
+          "generated_medium_10_ambiguous_005"
+        ]
+      }
+    }
+  ],
+  "messages": [
+    {
+      "id": "generated_medium_10_ambiguous_001",
+      "author": "产品-苏",
+      "timestamp": "2026-08-02T09:01:00+08:00",
+      "text": "新增一项：新用户激活漏斗看板，数据-高负责，截止周三 16:00。"
+    },
+    {
+      "id": "generated_medium_10_ambiguous_002",
+      "author": "产品-苏",
+      "timestamp": "2026-08-03T09:02:00+08:00",
+      "text": "新增一项：结账故障客户说明，客服-林负责，截止今天 15:00。"
+    },
+    {
+      "id": "generated_medium_10_ambiguous_003",
+      "author": "市场-白",
+      "timestamp": "2026-08-04T09:03:00+08:00",
+      "text": "那个再加一个按地区的切片，可以吗？"
+    },
+    {
+      "id": "generated_medium_10_ambiguous_004",
+      "author": "负责人-韩",
+      "timestamp": "2026-08-05T09:04:00+08:00",
+      "text": "确认新用户激活漏斗看板按这个口径建成正式任务：负责人数据-高；截止周三 16:00；按渠道和地区提供切片；依赖埋点口径表 v3；验收为产品负责人核对五个漏斗步骤及转化率。"
+    },
+    {
+      "id": "generated_medium_10_ambiguous_005",
+      "author": "负责人-韩",
+      "timestamp": "2026-08-06T09:05:00+08:00",
+      "text": "确认结账故障客户说明按这个口径建成正式任务：负责人客服-林；截止今天 15:00；发出前必须经过法务审批；依赖事故影响范围和修复时间线；验收为客服与法务共同确认对外口径。"
+    }
+  ],
+  "message_expectations": [
+    {
+      "message_id": "generated_medium_10_ambiguous_001",
+      "track_keys": [
+        "activation_dashboard"
+      ],
+      "role": "new_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_medium_10_ambiguous_002",
+      "track_keys": [
+        "customer_notice"
+      ],
+      "role": "new_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_medium_10_ambiguous_003",
+      "track_keys": [],
+      "role": "add_constraint",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_medium_10_ambiguous_004",
+      "track_keys": [
+        "activation_dashboard"
+      ],
+      "role": "decision",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_medium_10_ambiguous_005",
+      "track_keys": [
+        "customer_notice"
+      ],
+      "role": "decision",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    }
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "generated_medium_10_ambiguous_003",
+      "track_states": [],
+      "formal_tasks": [],
+      "decision": {
+        "should_speak": true,
+        "action": "ask_clarification",
+        "external_action": "group_message",
+        "reason_must_cover": "which_dashboard"
+      }
+    },
+    {
+      "after_message_id": "generated_medium_10_ambiguous_004",
+      "track_states": [
+        {
+          "track_key": "activation_dashboard",
+          "state": "pending_new_intent"
+        }
+      ],
+      "formal_tasks": [
+        "activation_dashboard"
+      ],
+      "human_action": {
+        "type": "confirm_track",
+        "track_key": "activation_dashboard",
+        "actor": "负责人-韩"
+      }
+    },
+    {
+      "after_message_id": "generated_medium_10_ambiguous_005",
+      "track_states": [
+        {
+          "track_key": "customer_notice",
+          "state": "pending_new_intent"
+        }
+      ],
+      "formal_tasks": [
+        "activation_dashboard",
+        "customer_notice"
+      ],
+      "human_action": {
+        "type": "confirm_track",
+        "track_key": "customer_notice",
+        "actor": "负责人-韩"
+      }
+    }
+  ],
+  "final_expectation": {
+    "formal_task_keys": [
+      "activation_dashboard",
+      "customer_notice"
+    ],
+    "pending_track_keys": [],
+    "ignored_track_keys": [],
+    "agent_actions": []
+  }
+}

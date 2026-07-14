@@ -7,6 +7,12 @@ This directory contains held-out golden cases for evaluating two GM Agent capabi
 
 The files are grouped by difficulty and are intended for regression evaluation, not prompt fine-tuning. Keep them isolated from any model-training corpus so the scores remain meaningful.
 
+The suite currently contains 60 cases: 15 cases at each difficulty. Cases are
+also assigned to `regression`, `dev`, or `held_out` through `dataset_split`.
+Use regression cases for frequent checks, dev cases while tuning deterministic
+policies or prompts, and held-out cases only for release comparisons. Do not
+move a held-out case into prompt examples after inspecting its model output.
+
 ## Directory layout
 
 ```text
@@ -77,3 +83,19 @@ Run the lightweight integrity check after changing a case:
 The validator checks JSON shape, unique IDs, checkpoint references, contract
 weights, opportunity-window ordering, and that every referenced case/message is
 declared.
+
+## Repeated model comparisons
+
+For stochastic model evaluation, run every selected case at least three times.
+After the durable batch jobs complete, create a machine-readable comparison with:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\analyze_batch_comparison.py `
+  <job-id-1> <job-id-2> <job-id-3> `
+  --output reports\batch-comparison.json
+```
+
+The comparison separates semantic quality from provider reliability and reports
+repeat variance, worst-case score, difficulty, dataset split, latency, tokens,
+retries, and fallback calls. Prefer mean plus standard deviation and worst-case
+performance over a single aggregate score.

@@ -1,0 +1,157 @@
+{
+  "schema_version": "1.0",
+  "id": "generated_easy_acknowledgement_noise",
+  "difficulty": "easy",
+  "dataset_split": "dev",
+  "title": "acknowledgement noise",
+  "description": "系统化能力覆盖样本；最终状态优先，逐句角色仅用于诊断。",
+  "tags": [
+    "single-track"
+  ],
+  "generated_by": "scripts/generate_extended_golden_set.py",
+  "score_weights": {
+    "track_extraction_and_linking": 25,
+    "lifecycle_timing": 20,
+    "key_field_accuracy": 30,
+    "proactive_collaboration": 20,
+    "agent_readiness": 5
+  },
+  "group_members": [
+    {
+      "name": "负责人-韩",
+      "role": "decision_maker",
+      "decision_authority": true
+    },
+    {
+      "name": "运营-唐",
+      "role": "task_owner"
+    },
+    {
+      "name": "产品-苏",
+      "role": "product_manager"
+    },
+    {
+      "name": "实习生-罗",
+      "role": "intern"
+    }
+  ],
+  "tracks": [
+    {
+      "track_key": "renewal_list",
+      "canonical_title": "高风险续费客户跟进名单",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "运营-唐",
+        "participants": [
+          "负责人-韩",
+          "运营-唐"
+        ],
+        "deadline": "今天 17:00",
+        "constraints": [
+          "只包含 ARR 超过十万且活跃下降超过 20% 的客户"
+        ],
+        "dependencies": [
+          "CRM 客户活跃度导出"
+        ],
+        "risks": [],
+        "acceptance_criteria": [
+          "每位客户包含负责人、风险信号和下一步建议"
+        ],
+        "evidence_message_ids": [
+          "generated_easy_acknowledgement_noise_001",
+          "generated_easy_acknowledgement_noise_003",
+          "generated_easy_acknowledgement_noise_004"
+        ]
+      }
+    }
+  ],
+  "messages": [
+    {
+      "id": "generated_easy_acknowledgement_noise_001",
+      "author": "产品-苏",
+      "timestamp": "2026-07-16T10:01:00+08:00",
+      "text": "请准备高风险续费客户跟进名单。"
+    },
+    {
+      "id": "generated_easy_acknowledgement_noise_002",
+      "author": "销售-许",
+      "timestamp": "2026-07-17T10:02:00+08:00",
+      "text": "收到。"
+    },
+    {
+      "id": "generated_easy_acknowledgement_noise_003",
+      "author": "运营-唐",
+      "timestamp": "2026-07-18T10:03:00+08:00",
+      "text": "我负责，今天 17 点前给，只看 ARR 十万以上且活跃下降超过 20%。"
+    },
+    {
+      "id": "generated_easy_acknowledgement_noise_004",
+      "author": "负责人-韩",
+      "timestamp": "2026-07-19T10:04:00+08:00",
+      "text": "确认建成正式任务，按 CRM 导出结果验收。 任务属性：负责人运营-唐；截止今天 17:00；约束为只包含 ARR 超过十万且活跃下降超过 20% 的客户；依赖CRM 客户活跃度导出；验收为每位客户包含负责人、风险信号和下一步建议。"
+    }
+  ],
+  "message_expectations": [
+    {
+      "message_id": "generated_easy_acknowledgement_noise_001",
+      "track_keys": [
+        "renewal_list"
+      ],
+      "role": "new_task",
+      "intent_effect": "new_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_easy_acknowledgement_noise_002",
+      "track_keys": [],
+      "role": "irrelevant",
+      "intent_effect": "none",
+      "must_analyze": false
+    },
+    {
+      "message_id": "generated_easy_acknowledgement_noise_003",
+      "track_keys": [
+        "renewal_list"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_easy_acknowledgement_noise_004",
+      "track_keys": [
+        "renewal_list"
+      ],
+      "role": "decision",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    }
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "generated_easy_acknowledgement_noise_004",
+      "track_states": [
+        {
+          "track_key": "renewal_list",
+          "state": "pending_new_intent"
+        }
+      ],
+      "formal_tasks": [
+        "renewal_list"
+      ],
+      "human_action": {
+        "type": "confirm_track",
+        "track_key": "renewal_list",
+        "actor": "负责人-韩"
+      }
+    }
+  ],
+  "final_expectation": {
+    "formal_task_keys": [
+      "renewal_list"
+    ],
+    "pending_track_keys": [],
+    "ignored_track_keys": [],
+    "agent_actions": []
+  }
+}

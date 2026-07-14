@@ -328,6 +328,16 @@ def normalize_intent_schema_aliases(
         return data
 
     repair_log = repairs if repairs is not None else []
+    raw_role = str(data.get("message_role_in_task") or "")
+    normalized_role = {
+        "block": "raise_risk",
+        "blocked": "raise_risk",
+        "unblock": "report_progress",
+        "unblocked": "report_progress",
+    }.get(raw_role, raw_role)
+    if normalized_role != raw_role:
+        data["message_role_in_task"] = normalized_role
+        _record_repair(repair_log, f"aliased_message_role:{raw_role}->{normalized_role}")
 
     for event in data.get("task_events") or []:
         if not isinstance(event, dict):

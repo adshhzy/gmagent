@@ -10,7 +10,12 @@ from gmagent.schema import (
     StructuredTaskDescription,
     TaskEvent,
 )
-from gmagent.state_merger import TaskStateStore, _new_task_record
+from gmagent.state_merger import (
+    TaskStateStore,
+    _active_fact_values,
+    _find_active_fact_conflicts,
+    _new_task_record,
+)
 
 
 class TaskFactResolutionTest(unittest.TestCase):
@@ -257,6 +262,61 @@ class TaskFactResolutionTest(unittest.TestCase):
         self.assertTrue(task["has_unresolved_conflicts"])
         self.assertEqual("alert.threshold", task["conflicts"][0]["semantic_key"])
         self.assertFalse(task["is_runnable"])
+
+    def test_equivalent_exclusive_wording_is_not_a_conflict(self) -> None:
+        facts = [
+            {
+                "id": "fact_1",
+                "field": "constraints",
+                "semantic_key": "customer_communication.approval_requirement",
+                "value_mode": "exclusive",
+                "conflict_group": "customer_communication.approval_requirement",
+                "value": "客户说明发出前必须经法务审批",
+                "status": "active",
+            },
+            {
+                "id": "fact_2",
+                "field": "constraints",
+                "semantic_key": "customer_communication.approval_requirement",
+                "value_mode": "exclusive",
+                "conflict_group": "customer_communication.approval_requirement",
+                "value": "客户说明发出前必须经法务-叶审批",
+                "status": "active",
+            },
+        ]
+
+        self.assertEqual([], _find_active_fact_conflicts(facts))
+        self.assertEqual(
+            ["客户说明发出前必须经法务-叶审批"],
+            _active_fact_values(facts, "constraints"),
+        )
+
+    def test_material_numeric_difference_remains_a_conflict(self) -> None:
+        facts = [
+            {
+                "id": "fact_1",
+                "field": "constraints",
+                "semantic_key": "alert.threshold",
+                "value_mode": "exclusive",
+                "conflict_group": "alert.threshold",
+                "value": "拒付率超过 1% 告警",
+                "status": "active",
+            },
+            {
+                "id": "fact_2",
+                "field": "constraints",
+                "semantic_key": "alert.threshold",
+                "value_mode": "exclusive",
+                "conflict_group": "alert.threshold",
+                "value": "拒付率超过 2% 告警",
+                "status": "active",
+            },
+        ]
+
+        conflicts = _find_active_fact_conflicts(facts)
+
+        self.assertEqual(1, len(conflicts))
+        self.assertEqual(["拒付率超过 1% 告警", "拒付率超过 2% 告警"], conflicts[0]["values"])
 
     def test_additive_values_with_same_semantic_key_do_not_conflict(self) -> None:
         message = self.message("m_additive", "Finance")

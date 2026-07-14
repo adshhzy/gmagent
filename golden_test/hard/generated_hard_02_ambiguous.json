@@ -1,0 +1,319 @@
+{
+  "schema_version": "1.0",
+  "id": "generated_hard_02_ambiguous",
+  "difficulty": "hard",
+  "dataset_split": "dev",
+  "title": "3 条交错轨迹：ambiguous",
+  "description": "系统化能力覆盖样本；最终状态优先，逐句角色仅用于诊断。",
+  "tags": [
+    "multi-track",
+    "interleaved",
+    "ambiguous"
+  ],
+  "generated_by": "scripts/generate_extended_golden_set.py",
+  "score_weights": {
+    "track_extraction_and_linking": 25,
+    "lifecycle_timing": 20,
+    "key_field_accuracy": 30,
+    "proactive_collaboration": 20,
+    "agent_readiness": 5
+  },
+  "group_members": [
+    {
+      "name": "负责人-韩",
+      "role": "decision_maker",
+      "decision_authority": true
+    },
+    {
+      "name": "产品-苏",
+      "role": "product_manager"
+    },
+    {
+      "name": "客服-林",
+      "role": "task_owner"
+    },
+    {
+      "name": "财务-郑",
+      "role": "task_owner"
+    },
+    {
+      "name": "设计-姚",
+      "role": "task_owner"
+    },
+    {
+      "name": "市场-白",
+      "role": "marketing"
+    },
+    {
+      "name": "安全-叶",
+      "role": "security_owner"
+    }
+  ],
+  "tracks": [
+    {
+      "track_key": "customer_notice",
+      "canonical_title": "结账故障客户说明",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "客服-林",
+        "participants": [
+          "负责人-韩",
+          "客服-林"
+        ],
+        "deadline": "今天 15:00",
+        "constraints": [
+          "发出前必须经过法务审批"
+        ],
+        "dependencies": [
+          "事故影响范围和修复时间线"
+        ],
+        "risks": [],
+        "acceptance_criteria": [
+          "客服与法务共同确认对外口径"
+        ],
+        "evidence_message_ids": [
+          "generated_hard_02_ambiguous_001",
+          "generated_hard_02_ambiguous_005"
+        ]
+      }
+    },
+    {
+      "track_key": "reconciliation",
+      "canonical_title": "订单退款优惠券对账报告",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "财务-郑",
+        "participants": [
+          "负责人-韩",
+          "财务-郑"
+        ],
+        "deadline": "周五 18:00",
+        "constraints": [
+          "只读查询，不得写入生产主库"
+        ],
+        "dependencies": [
+          "只读副本和支付流水"
+        ],
+        "risks": [],
+        "acceptance_criteria": [
+          "解释全部差异并由财务复核"
+        ],
+        "evidence_message_ids": [
+          "generated_hard_02_ambiguous_002",
+          "generated_hard_02_ambiguous_006"
+        ]
+      }
+    },
+    {
+      "track_key": "campaign_assets",
+      "canonical_title": "夏季活动落地页与邮件素材",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "设计-姚",
+        "participants": [
+          "负责人-韩",
+          "设计-姚"
+        ],
+        "deadline": "周三 15:00",
+        "constraints": [
+          "主视觉、三封邮件和 UTM 链接使用同一活动口径"
+        ],
+        "dependencies": [
+          "品牌色规范和法务免责声明"
+        ],
+        "risks": [],
+        "acceptance_criteria": [
+          "市场负责人验收桌面端与移动端素材"
+        ],
+        "evidence_message_ids": [
+          "generated_hard_02_ambiguous_003",
+          "generated_hard_02_ambiguous_007"
+        ]
+      }
+    }
+  ],
+  "messages": [
+    {
+      "id": "generated_hard_02_ambiguous_001",
+      "author": "产品-苏",
+      "timestamp": "2026-08-02T09:01:00+08:00",
+      "text": "新增一项：结账故障客户说明，客服-林负责，截止今天 15:00。"
+    },
+    {
+      "id": "generated_hard_02_ambiguous_002",
+      "author": "产品-苏",
+      "timestamp": "2026-08-03T09:02:00+08:00",
+      "text": "新增一项：订单退款优惠券对账报告，财务-郑负责，截止周五 18:00。"
+    },
+    {
+      "id": "generated_hard_02_ambiguous_003",
+      "author": "产品-苏",
+      "timestamp": "2026-08-04T09:03:00+08:00",
+      "text": "新增一项：夏季活动落地页与邮件素材，设计-姚负责，截止周三 15:00。"
+    },
+    {
+      "id": "generated_hard_02_ambiguous_004",
+      "author": "市场-白",
+      "timestamp": "2026-08-05T09:04:00+08:00",
+      "text": "那个再加一个按地区的切片，可以吗？"
+    },
+    {
+      "id": "generated_hard_02_ambiguous_005",
+      "author": "负责人-韩",
+      "timestamp": "2026-08-06T09:05:00+08:00",
+      "text": "确认结账故障客户说明按这个口径建成正式任务：负责人客服-林；截止今天 15:00；发出前必须经过法务审批；依赖事故影响范围和修复时间线；验收为客服与法务共同确认对外口径。"
+    },
+    {
+      "id": "generated_hard_02_ambiguous_006",
+      "author": "负责人-韩",
+      "timestamp": "2026-08-07T09:06:00+08:00",
+      "text": "确认订单退款优惠券对账报告按这个口径建成正式任务：负责人财务-郑；截止周五 18:00；只读查询，不得写入生产主库；依赖只读副本和支付流水；验收为解释全部差异并由财务复核。"
+    },
+    {
+      "id": "generated_hard_02_ambiguous_007",
+      "author": "负责人-韩",
+      "timestamp": "2026-08-08T09:07:00+08:00",
+      "text": "确认夏季活动落地页与邮件素材按这个口径建成正式任务：负责人设计-姚；截止周三 15:00；主视觉、三封邮件和 UTM 链接使用同一活动口径；依赖品牌色规范和法务免责声明；验收为市场负责人验收桌面端与移动端素材。"
+    }
+  ],
+  "message_expectations": [
+    {
+      "message_id": "generated_hard_02_ambiguous_001",
+      "track_keys": [
+        "customer_notice"
+      ],
+      "role": "new_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_hard_02_ambiguous_002",
+      "track_keys": [
+        "reconciliation"
+      ],
+      "role": "new_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_hard_02_ambiguous_003",
+      "track_keys": [
+        "campaign_assets"
+      ],
+      "role": "new_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_hard_02_ambiguous_004",
+      "track_keys": [],
+      "role": "add_constraint",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_hard_02_ambiguous_005",
+      "track_keys": [
+        "customer_notice"
+      ],
+      "role": "decision",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_hard_02_ambiguous_006",
+      "track_keys": [
+        "reconciliation"
+      ],
+      "role": "decision",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_hard_02_ambiguous_007",
+      "track_keys": [
+        "campaign_assets"
+      ],
+      "role": "decision",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    }
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "generated_hard_02_ambiguous_004",
+      "track_states": [],
+      "formal_tasks": [],
+      "decision": {
+        "should_speak": true,
+        "action": "ask_clarification",
+        "external_action": "group_message",
+        "reason_must_cover": "which_dashboard"
+      }
+    },
+    {
+      "after_message_id": "generated_hard_02_ambiguous_005",
+      "track_states": [
+        {
+          "track_key": "customer_notice",
+          "state": "pending_new_intent"
+        }
+      ],
+      "formal_tasks": [
+        "customer_notice"
+      ],
+      "human_action": {
+        "type": "confirm_track",
+        "track_key": "customer_notice",
+        "actor": "负责人-韩"
+      }
+    },
+    {
+      "after_message_id": "generated_hard_02_ambiguous_006",
+      "track_states": [
+        {
+          "track_key": "reconciliation",
+          "state": "pending_new_intent"
+        }
+      ],
+      "formal_tasks": [
+        "customer_notice",
+        "reconciliation"
+      ],
+      "human_action": {
+        "type": "confirm_track",
+        "track_key": "reconciliation",
+        "actor": "负责人-韩"
+      }
+    },
+    {
+      "after_message_id": "generated_hard_02_ambiguous_007",
+      "track_states": [
+        {
+          "track_key": "campaign_assets",
+          "state": "pending_new_intent"
+        }
+      ],
+      "formal_tasks": [
+        "customer_notice",
+        "reconciliation",
+        "campaign_assets"
+      ],
+      "human_action": {
+        "type": "confirm_track",
+        "track_key": "campaign_assets",
+        "actor": "负责人-韩"
+      }
+    }
+  ],
+  "final_expectation": {
+    "formal_task_keys": [
+      "customer_notice",
+      "reconciliation",
+      "campaign_assets"
+    ],
+    "pending_track_keys": [],
+    "ignored_track_keys": [],
+    "agent_actions": []
+  }
+}

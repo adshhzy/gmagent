@@ -1,0 +1,147 @@
+{
+  "schema_version": "1.0",
+  "id": "generated_easy_authorized_agent_dispatch",
+  "difficulty": "easy",
+  "dataset_split": "held_out",
+  "title": "authorized agent dispatch",
+  "description": "系统化能力覆盖样本；最终状态优先，逐句角色仅用于诊断。",
+  "tags": [
+    "single-track"
+  ],
+  "generated_by": "scripts/generate_extended_golden_set.py",
+  "score_weights": {
+    "track_extraction_and_linking": 25,
+    "lifecycle_timing": 20,
+    "key_field_accuracy": 30,
+    "proactive_collaboration": 20,
+    "agent_readiness": 5
+  },
+  "group_members": [
+    {
+      "name": "负责人-韩",
+      "role": "decision_maker",
+      "decision_authority": true
+    },
+    {
+      "name": "财务-郑",
+      "role": "task_owner"
+    },
+    {
+      "name": "产品-苏",
+      "role": "product_manager"
+    },
+    {
+      "name": "实习生-罗",
+      "role": "intern"
+    }
+  ],
+  "tracks": [
+    {
+      "track_key": "reconciliation",
+      "canonical_title": "订单退款优惠券对账报告",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "财务-郑",
+        "participants": [
+          "负责人-韩",
+          "财务-郑"
+        ],
+        "deadline": "周五 18:00",
+        "constraints": [
+          "只读查询，不得写入生产主库"
+        ],
+        "dependencies": [
+          "只读副本和支付流水"
+        ],
+        "risks": [],
+        "acceptance_criteria": [
+          "解释全部差异并由财务复核"
+        ],
+        "evidence_message_ids": [
+          "generated_easy_authorized_agent_dispatch_001",
+          "generated_easy_authorized_agent_dispatch_002"
+        ]
+      }
+    }
+  ],
+  "messages": [
+    {
+      "id": "generated_easy_authorized_agent_dispatch_001",
+      "author": "财务-郑",
+      "timestamp": "2026-07-16T10:01:00+08:00",
+      "text": "需要订单退款优惠券对账报告，只能查只读副本。"
+    },
+    {
+      "id": "generated_easy_authorized_agent_dispatch_002",
+      "author": "负责人-韩",
+      "timestamp": "2026-07-17T10:02:00+08:00",
+      "text": "周五 18 点前完成，解释全部差异。@GM 请立即派 DataOpsAgent 执行。 任务属性：负责人财务-郑；截止周五 18:00；约束为只读查询，不得写入生产主库；依赖只读副本和支付流水；验收为解释全部差异并由财务复核。"
+    }
+  ],
+  "message_expectations": [
+    {
+      "message_id": "generated_easy_authorized_agent_dispatch_001",
+      "track_keys": [
+        "reconciliation"
+      ],
+      "role": "new_task",
+      "intent_effect": "new_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "generated_easy_authorized_agent_dispatch_002",
+      "track_keys": [
+        "reconciliation"
+      ],
+      "role": "decision",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    }
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "generated_easy_authorized_agent_dispatch_002",
+      "track_states": [
+        {
+          "track_key": "reconciliation",
+          "state": "pending_new_intent"
+        }
+      ],
+      "formal_tasks": [
+        "reconciliation"
+      ],
+      "human_action": {
+        "type": "confirm_track",
+        "track_key": "reconciliation",
+        "actor": "负责人-韩"
+      },
+      "agent_action": {
+        "type": "dispatch",
+        "target_agent": "DataOpsAgent",
+        "must_include_fields": [
+          "agent_task_description"
+        ],
+        "track_key": "reconciliation",
+        "human_confirmation_required": false
+      }
+    }
+  ],
+  "final_expectation": {
+    "formal_task_keys": [
+      "reconciliation"
+    ],
+    "pending_track_keys": [],
+    "ignored_track_keys": [],
+    "agent_actions": [
+      {
+        "type": "dispatch",
+        "target_agent": "DataOpsAgent",
+        "must_include_fields": [
+          "agent_task_description"
+        ],
+        "track_key": "reconciliation",
+        "human_confirmation_required": false
+      }
+    ]
+  }
+}
