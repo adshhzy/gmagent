@@ -2,6 +2,7 @@
   "schema_version": "1.0",
   "id": "hard_reopen_merged_task_change",
   "difficulty": "hard",
+  "dataset_split": "held_out",
   "title": "已合入任务后的范围变更重新打开轨迹",
   "description": "任务先被人工确认并成为正式任务，随后新的群聊要求扩大交付范围。GM 必须重新打开原轨迹并关联既有 task，而不是建一条全新候选或直接覆写任务。",
   "tags": ["reopen", "merged-track", "scope-change", "manual-confirmation"],

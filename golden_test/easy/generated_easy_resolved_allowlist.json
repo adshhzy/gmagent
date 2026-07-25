@@ -34,6 +34,18 @@
     {
       "name": "实习生-罗",
       "role": "intern"
+    },
+    {
+      "id": "user-eae10c68e3d8",
+      "displayName": "安全-叶",
+      "actorType": "human",
+      "roles": [
+        "security_reviewer"
+      ],
+      "metadata": {
+        "role": "security_reviewer",
+        "inferred_from_scenario": true
+      }
     }
   ],
   "tracks": [

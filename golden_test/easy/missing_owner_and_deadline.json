@@ -2,6 +2,7 @@
   "schema_version": "1.0",
   "id": "easy_missing_owner_and_deadline",
   "difficulty": "easy",
+  "dataset_split": "held_out",
   "title": "缺少负责人和截止时间时的主动澄清",
   "description": "任务本身清楚，但首句没有 owner 和 deadline。GM 应在有用的时点发群内澄清，而不是把候选直接当作可运行任务。",
   "tags": ["clarification", "missing-fields", "single-track"],

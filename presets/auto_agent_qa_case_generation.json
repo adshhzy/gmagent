@@ -2,7 +2,12 @@
   "id": "auto_agent_qa_case_generation",
   "title": "自动建议 Agent 执行：优惠券测试用例",
   "description": "产品、后端、前端、QA 逐步补齐优惠券叠加规则；最后没有 @GM，也没有点名具体 Agent，GM Agent 应主动判断是否可交给合适 Agent 生成测试用例。",
-  "tags": ["auto-suggest", "agent-task", "qa", "test-cases"],
+  "tags": [
+    "auto-suggest",
+    "agent-task",
+    "qa",
+    "test-cases"
+  ],
   "expected_agent_task": {
     "decision_action": "suggest_agent_task",
     "status": "pending_human_confirmation",
@@ -42,6 +47,98 @@
       "id": "qa_auto_006",
       "author": "QA-Lead-Kai",
       "text": "按这个口径定了，今晚 20:00 前要一版冒烟 + 回归用例清单，先覆盖购物车和结算页，P0/P1 标清楚。"
+    }
+  ],
+  "group_members": [
+    {
+      "id": "user-product-sue",
+      "displayName": "Product-Sue",
+      "actorType": "human",
+      "roles": [
+        "member"
+      ],
+      "metadata": {
+        "role": "member",
+        "inferred_from_scenario": true
+      }
+    },
+    {
+      "id": "user-backend-ray",
+      "displayName": "Backend-Ray",
+      "actorType": "human",
+      "roles": [
+        "engineer"
+      ],
+      "metadata": {
+        "role": "engineer",
+        "inferred_from_scenario": true
+      }
+    },
+    {
+      "id": "user-frontend-mika",
+      "displayName": "Frontend-Mika",
+      "actorType": "human",
+      "roles": [
+        "engineer"
+      ],
+      "metadata": {
+        "role": "engineer",
+        "inferred_from_scenario": true
+      }
+    },
+    {
+      "id": "user-qa-jin",
+      "displayName": "QA-Jin",
+      "actorType": "human",
+      "roles": [
+        "qa"
+      ],
+      "metadata": {
+        "role": "qa",
+        "inferred_from_scenario": true
+      }
+    },
+    {
+      "id": "user-qa-lead-kai",
+      "displayName": "QA-Lead-Kai",
+      "actorType": "human",
+      "roles": [
+        "decision_maker"
+      ],
+      "metadata": {
+        "role": "decision_maker",
+        "inferred_from_scenario": true,
+        "decision_authority": true
+      }
+    },
+    {
+      "id": "agent-testcaseagent",
+      "displayName": "TestCaseAgent",
+      "actorType": "agent",
+      "roles": [
+        "test_specialist"
+      ],
+      "metadata": {
+        "role": "test_specialist",
+        "inferred_from_scenario": true,
+        "capabilities": [
+          {
+            "id": "test_case_generation",
+            "name": "测试用例生成"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "test",
+          "agent_name": "TestCaseAgent",
+          "context_policy": "provided_context_only",
+          "runtime_profile": "hermes_oneshot",
+          "execution_mode": "hermes_oneshot",
+          "artifact_transfer_mode": "inline",
+          "timeout_seconds": 1800,
+          "max_concurrency": 1
+        }
+      }
     }
   ]
 }

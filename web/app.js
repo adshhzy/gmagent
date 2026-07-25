@@ -4,6 +4,9 @@ const state = {
   modelConfig: null,
   presets: [],
   selectedPresetId: "",
+  loadedPresetId: "",
+  loadedPresetSource: "",
+  loadedPresetGroupKey: "",
   presetMessages: [],
   presetGroupMembers: [],
   presetIndex: -1,
@@ -19,7 +22,30 @@ const state = {
   batchJobs: [],
   batchJob: null,
   batchRefreshing: false,
-  goldenCaseCount: 0
+  goldenCaseCount: 0,
+  taskGraphJobs: [],
+  taskGraphJob: null,
+  taskGraphRefreshing: false,
+  taskGraphCaseCount: 0,
+  taskGraphSuiteHash: "",
+  groups: [],
+  activeGroupKey: "",
+  groupProfiles: [],
+  activeGroupProfileId: "",
+  activeMembers: [],
+  selectedMemberId: "",
+  selectedMentions: [],
+  mentionActiveIndex: 0,
+  mentionCandidates: [],
+  mentionContext: null,
+  agentTasks: [],
+  executionGraphRecords: {},
+  executionGraphResult: null,
+  executionGraphTaskId: "",
+  executionGraphForceMock: false,
+  executionGraphLoading: false,
+  executionGraphError: "",
+  executionGraphErrorDetails: null
 };
 
 const els = {
@@ -27,6 +53,8 @@ const els = {
   metrics: document.querySelector("#metrics"),
   agentTaskCount: document.querySelector("#agentTaskCount"),
   agentTaskList: document.querySelector("#agentTaskList"),
+  executionGraphStatus: document.querySelector("#executionGraphStatus"),
+  executionGraphBody: document.querySelector("#executionGraphBody"),
   taskCount: document.querySelector("#taskCount"),
   messageForm: document.querySelector("#messageForm"),
   authorInput: document.querySelector("#authorInput"),
@@ -52,6 +80,13 @@ const els = {
   batchHistorySelect: document.querySelector("#batchHistorySelect"),
   startBatchEvaluationBtn: document.querySelector("#startBatchEvaluationBtn"),
   cancelBatchEvaluationBtn: document.querySelector("#cancelBatchEvaluationBtn"),
+  taskGraphEvaluationStatus: document.querySelector("#taskGraphEvaluationStatus"),
+  taskGraphEvaluationBody: document.querySelector("#taskGraphEvaluationBody"),
+  taskGraphModelSelect: document.querySelector("#taskGraphModelSelect"),
+  taskGraphRepeats: document.querySelector("#taskGraphRepeats"),
+  taskGraphHistorySelect: document.querySelector("#taskGraphHistorySelect"),
+  startTaskGraphEvaluationBtn: document.querySelector("#startTaskGraphEvaluationBtn"),
+  cancelTaskGraphEvaluationBtn: document.querySelector("#cancelTaskGraphEvaluationBtn"),
   llmSummary: document.querySelector("#llmSummary"),
   llmCallList: document.querySelector("#llmCallList"),
   modelSelect: document.querySelector("#modelSelect"),
@@ -60,8 +95,136 @@ const els = {
   realDemoBtn: document.querySelector("#realDemoBtn"),
   demoBtn: document.querySelector("#demoBtn"),
   resetBtn: document.querySelector("#resetBtn"),
-  messageSubmitBtn: document.querySelector("#messageSubmitBtn")
+  messageSubmitBtn: document.querySelector("#messageSubmitBtn"),
+  groupSelect: document.querySelector("#groupSelect"),
+  refreshGroupsBtn: document.querySelector("#refreshGroupsBtn"),
+  integrationStatus: document.querySelector("#integrationStatus"),
+  integrationBody: document.querySelector("#integrationBody"),
+  simulatorGroupBadge: document.querySelector("#simulatorGroupBadge"),
+  groupProfileSelect: document.querySelector("#groupProfileSelect"),
+  activateGroupProfileBtn: document.querySelector("#activateGroupProfileBtn"),
+  resetGroupOnLoad: document.querySelector("#resetGroupOnLoad"),
+  groupProfilePreview: document.querySelector("#groupProfilePreview"),
+  memberCount: document.querySelector("#memberCount"),
+  memberRoster: document.querySelector("#memberRoster"),
+  selectedSpeaker: document.querySelector("#selectedSpeaker"),
+  mentionTriggerBtn: document.querySelector("#mentionTriggerBtn"),
+  mentionMenu: document.querySelector("#mentionMenu")
 };
+
+els.groupProfileSelect.addEventListener("change", () => {
+  renderGroupProfilePreview();
+});
+
+els.activateGroupProfileBtn.addEventListener("click", async () => {
+  const profileId = els.groupProfileSelect.value;
+  if (!profileId) return;
+  els.activateGroupProfileBtn.disabled = true;
+  try {
+    const result = await postJson(
+      `/api/simulator/group-profiles/${encodeURIComponent(profileId)}/activate`,
+      { reset: els.resetGroupOnLoad.checked }
+    );
+    state.activeGroupKey = result.group?.groupKey || state.activeGroupKey;
+    state.activeGroupProfileId = profileId;
+    clearExecutionGraph();
+    state.loadedPresetId = "";
+    state.loadedPresetSource = "";
+    state.loadedPresetGroupKey = "";
+    state.presetMessages = [];
+    state.presetIndex = -1;
+    state.presetCompleted = false;
+    state.scenarioEvaluation = null;
+    state.evaluationScore = null;
+    state.evaluationRuntime = null;
+    setComposerText("");
+    els.presetProgress.textContent = "未加载";
+    els.presetCurrent.textContent = "当前为自由群聊模拟。";
+    await loadGroups();
+    render(result.snapshot || await fetchJson(scopedUrl("/api/state")));
+  } finally {
+    els.activateGroupProfileBtn.disabled = false;
+  }
+});
+
+els.memberRoster.addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-member-id]");
+  if (!button || button.disabled) return;
+  selectMember(button.dataset.memberId);
+});
+
+els.mentionTriggerBtn.addEventListener("click", () => {
+  if (els.textInput.disabled) return;
+  insertMentionTrigger();
+});
+
+els.mentionTriggerBtn.addEventListener("mousedown", (event) => {
+  event.preventDefault();
+});
+
+els.mentionMenu.addEventListener("mousedown", (event) => {
+  const button = event.target.closest("button[data-mention-member-id]");
+  if (!button) return;
+  event.preventDefault();
+  chooseMention(button.dataset.mentionMemberId);
+});
+
+els.textInput.addEventListener("input", () => {
+  syncSelectedMentions(els.textInput.value);
+  updateMentionMenu();
+});
+
+els.textInput.addEventListener("click", () => {
+  updateMentionMenu();
+});
+
+els.textInput.addEventListener("keydown", (event) => {
+  if (els.mentionMenu.classList.contains("hidden")) return;
+  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    event.preventDefault();
+    const direction = event.key === "ArrowDown" ? 1 : -1;
+    const count = state.mentionCandidates.length;
+    state.mentionActiveIndex = count
+      ? (state.mentionActiveIndex + direction + count) % count
+      : 0;
+    renderMentionMenu();
+    return;
+  }
+  if (event.key === "Enter" || event.key === "Tab") {
+    const member = state.mentionCandidates[state.mentionActiveIndex];
+    if (!member) return;
+    event.preventDefault();
+    chooseMention(member.id);
+    return;
+  }
+  if (event.key === "Escape") {
+    event.preventDefault();
+    closeMentionMenu();
+  }
+});
+
+els.textInput.addEventListener("blur", () => {
+  window.setTimeout(() => closeMentionMenu(), 120);
+});
+
+els.groupSelect.addEventListener("change", async () => {
+  state.activeGroupKey = els.groupSelect.value;
+  state.evaluationRuntime = null;
+  state.autoRunStopRequested = true;
+  clearExecutionGraph();
+  stageSelectedPreset();
+  await refresh();
+});
+
+els.refreshGroupsBtn.addEventListener("click", async () => {
+  els.refreshGroupsBtn.disabled = true;
+  try {
+    await loadGroups();
+    await refresh();
+  } finally {
+    els.refreshGroupsBtn.disabled = false;
+  }
+});
 
 els.startBatchEvaluationBtn.addEventListener("click", async () => {
   const model = els.batchModelSelect.value;
@@ -95,6 +258,46 @@ els.batchHistorySelect.addEventListener("change", async () => {
   renderBatchEvaluation();
 });
 
+els.startTaskGraphEvaluationBtn.addEventListener("click", async () => {
+  const model = els.taskGraphModelSelect.value;
+  const difficulties = [...document.querySelectorAll('input[name="taskGraphDifficulty"]:checked')]
+    .map((input) => input.value);
+  const datasetSplits = [...document.querySelectorAll('input[name="taskGraphSplit"]:checked')]
+    .map((input) => input.value);
+  if (!model || !difficulties.length || !datasetSplits.length) return;
+  const repeats = Math.max(1, Math.min(5, Number(els.taskGraphRepeats.value || 3)));
+  els.startTaskGraphEvaluationBtn.disabled = true;
+  try {
+    state.taskGraphJob = await postJson("/api/evaluation/task-graph/batch", {
+      model,
+      difficulties,
+      datasetSplits,
+      repeats
+    });
+    await loadTaskGraphEvaluationJobs(state.taskGraphJob.id);
+  } finally {
+    renderTaskGraphEvaluation();
+  }
+});
+
+els.cancelTaskGraphEvaluationBtn.addEventListener("click", async () => {
+  if (!state.taskGraphJob?.id) return;
+  state.taskGraphJob = await postJson(
+    `/api/evaluation/task-graph/batch/${encodeURIComponent(state.taskGraphJob.id)}/cancel`,
+    {}
+  );
+  renderTaskGraphEvaluation();
+});
+
+els.taskGraphHistorySelect.addEventListener("change", async () => {
+  const jobId = els.taskGraphHistorySelect.value;
+  if (!jobId) return;
+  state.taskGraphJob = await fetchJson(
+    `/api/evaluation/task-graph/batch/${encodeURIComponent(jobId)}`
+  );
+  renderTaskGraphEvaluation();
+});
+
 els.messageForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (state.autoRunActive || state.messageSubmitting) return;
@@ -111,7 +314,7 @@ els.autoRunPresetBtn.addEventListener("click", async () => {
 });
 
 els.demoBtn.addEventListener("click", async () => {
-  await postJson("/api/demo", {
+  await postJson(scopedUrl("/api/demo"), {
     forceMock: true,
     presetId: getSelectedPresetId(),
     presetSource: state.scenarioSource
@@ -120,7 +323,7 @@ els.demoBtn.addEventListener("click", async () => {
 });
 
 els.realDemoBtn.addEventListener("click", async () => {
-  await postJson("/api/demo", {
+  await postJson(scopedUrl("/api/demo"), {
     forceMock: false,
     presetId: getSelectedPresetId(),
     presetSource: state.scenarioSource
@@ -148,9 +351,9 @@ els.loadPresetBtn.addEventListener("click", async () => {
   await loadSelectedPresetMessages();
 });
 
-els.presetSelect.addEventListener("change", async () => {
+els.presetSelect.addEventListener("change", () => {
   state.selectedPresetId = getSelectedPresetId();
-  await loadSelectedPresetMessages();
+  stageSelectedPreset();
 });
 
 document.querySelectorAll("[data-scenario-source]").forEach((button) => {
@@ -159,6 +362,9 @@ document.querySelectorAll("[data-scenario-source]").forEach((button) => {
     if (!source || source === state.scenarioSource) return;
     state.scenarioSource = source;
     state.selectedPresetId = "";
+    state.loadedPresetId = "";
+    state.loadedPresetSource = "";
+    state.loadedPresetGroupKey = "";
     state.presetMessages = [];
     state.presetIndex = -1;
     state.scenarioEvaluation = null;
@@ -185,12 +391,60 @@ els.nextPresetBtn.addEventListener("click", () => {
 });
 
 els.resetBtn.addEventListener("click", async () => {
-  await postJson("/api/reset", {});
+  await postJson(scopedUrl("/api/reset"), {});
   state.presetIndex = state.presetMessages.length ? 0 : -1;
   state.presetCompleted = false;
   state.evaluationRuntime = null;
+  clearExecutionGraph();
   loadCurrentPresetMessage();
   await refresh();
+});
+
+els.agentTaskList.addEventListener("click", async (event) => {
+  const button = event.target.closest(
+    "button[data-agent-task-action], button[data-agent-task-graph-action]"
+  );
+  if (!button || state.executionGraphLoading) return;
+  const taskId = button.dataset.agentTaskId;
+  if (!taskId) return;
+  const action = button.dataset.agentTaskAction || button.dataset.agentTaskGraphAction;
+  if (action === "confirm") {
+    button.disabled = true;
+    try {
+      await postJson(
+        scopedUrl(`/api/agent-tasks/${encodeURIComponent(taskId)}/confirm`),
+        {
+          actor: "web-ui",
+          reason: "用户在执行图面板确认允许 GM Agent 规划"
+        }
+      );
+      await refresh();
+    } finally {
+      button.disabled = false;
+    }
+    return;
+  }
+  if (action === "view") {
+    selectExecutionGraph(taskId);
+    return;
+  }
+  const forceMock = action === "mock";
+  await generateExecutionGraph(taskId, forceMock);
+});
+
+els.executionGraphBody.addEventListener("click", async (event) => {
+  const button = event.target.closest("button[data-execution-graph-action]");
+  if (!button || state.executionGraphLoading) return;
+  const action = button.dataset.executionGraphAction;
+  if (action === "download") {
+    downloadExecutionGraph();
+    return;
+  }
+  if (action === "regenerate" || action === "mock") {
+    const taskId = state.executionGraphTaskId;
+    if (!taskId) return;
+    await generateExecutionGraph(taskId, action === "mock");
+  }
 });
 
 els.candidateList.addEventListener("click", async (event) => {
@@ -201,7 +455,7 @@ els.candidateList.addEventListener("click", async (event) => {
   if (!candidateId || !action) return;
   button.disabled = true;
   try {
-    await postJson(`/api/candidates/${encodeURIComponent(candidateId)}/${action}`, {
+    await postJson(scopedUrl(`/api/candidates/${encodeURIComponent(candidateId)}/${action}`), {
       actor: "web-ui"
     });
     await refresh();
@@ -219,18 +473,23 @@ document.querySelectorAll(".tab").forEach((tab) => {
   });
 });
 
+await loadGroups();
+await loadGroupProfiles();
 await loadModelConfig();
 await loadPresetCatalog();
 await loadBatchEvaluationJobs();
+await loadTaskGraphEvaluationJobs();
 await refresh();
 setInterval(refresh, 5000);
 setInterval(refreshBatchEvaluation, 2000);
+setInterval(refreshTaskGraphEvaluation, 2000);
+setInterval(() => loadGroups().catch(() => {}), 10000);
 
 async function refresh() {
-  const snapshot = await fetchJson("/api/state");
+  const snapshot = await fetchJson(scopedUrl("/api/state"));
   if (state.scenarioSource === "golden" && getSelectedPresetId()) {
     try {
-      state.evaluationScore = await fetchJson(`/api/evaluation?presetId=${encodeURIComponent(getSelectedPresetId())}`);
+      state.evaluationScore = await fetchJson(scopedUrl(`/api/evaluation?presetId=${encodeURIComponent(getSelectedPresetId())}`));
     } catch (_error) {
       state.evaluationScore = null;
     }
@@ -246,14 +505,351 @@ function render(snapshot) {
     renderModelConfig(modelConfig);
   }
   renderMetrics(snapshot.metrics || {});
+  renderGroupSimulator(snapshot.group || {});
   renderAgentTasks(snapshot.agentTasks || snapshot.agent_tasks || []);
+  renderExecutionGraph();
   renderMessages(snapshot.messages || []);
   renderTasks(snapshot.tasks || []);
   renderDecisions(snapshot.decisions || [], llmCalls);
   renderCandidates(snapshot.candidates || []);
   renderLlmCalls(llmCalls);
   renderEvaluationPanel(snapshot);
+  renderIntegration(snapshot.integration || {}, snapshot.group || {});
   updateRuntime(snapshot.decisions || [], modelConfig);
+}
+
+async function loadGroups() {
+  const payload = await fetchJson("/api/v1/groups");
+  state.groups = payload.groups || [];
+  if (!state.activeGroupKey || !state.groups.some((item) => item.groupKey === state.activeGroupKey)) {
+    state.activeGroupKey = payload.defaultGroupKey || state.groups[0]?.groupKey || "";
+  }
+  els.groupSelect.innerHTML = state.groups.map((group) => `
+    <option value="${escapeHtml(group.groupKey)}">
+      ${escapeHtml(group.displayName)} · ${escapeHtml(group.platform)}
+    </option>
+  `).join("");
+  els.groupSelect.value = state.activeGroupKey;
+}
+
+async function loadGroupProfiles() {
+  const payload = await fetchJson("/api/simulator/group-profiles");
+  state.groupProfiles = payload.profiles || [];
+  els.groupProfileSelect.innerHTML = state.groupProfiles.length
+    ? state.groupProfiles.map((profile) => `
+        <option value="${escapeHtml(profile.id)}">${escapeHtml(profile.displayName)}</option>
+      `).join("")
+    : '<option value="">暂无群组设定</option>';
+  if (state.activeGroupProfileId && state.groupProfiles.some((item) => item.id === state.activeGroupProfileId)) {
+    els.groupProfileSelect.value = state.activeGroupProfileId;
+  }
+  renderGroupProfilePreview();
+}
+
+function renderGroupProfilePreview() {
+  const profile = state.groupProfiles.find((item) => item.id === els.groupProfileSelect.value);
+  if (!profile) {
+    els.groupProfilePreview.innerHTML = '<span class="muted">暂无可用群组设定</span>';
+    return;
+  }
+  const humanCount = (profile.members || []).filter((member) => member.actorType !== "agent").length;
+  const agentCount = (profile.members || []).length - humanCount;
+  els.groupProfilePreview.innerHTML = `
+    <div>
+      <strong>${escapeHtml(profile.displayName)}</strong>
+      <span>${escapeHtml(profile.description || "")}</span>
+    </div>
+    <span>${humanCount} 人${agentCount ? ` · ${agentCount} Agent` : ""}</span>
+  `;
+}
+
+function normalizeMember(member = {}) {
+  const metadata = member.metadata || {};
+  const roles = Array.isArray(member.roles) ? member.roles : [];
+  return {
+    id: String(member.id || member.user_id || member.name || member.displayName || ""),
+    name: String(member.name || member.displayName || member.display_name || member.id || "未命名成员"),
+    actorType: member.actorType || member.actor_type || "human",
+    role: metadata.role || member.role || roles[0] || "member",
+    roles,
+    title: metadata.title || member.title || metadata.role || member.role || roles[0] || "群成员",
+    department: metadata.department || "",
+    decisionAuthority: Boolean(
+      member.decisionAuthority
+      || member.decision_authority
+      || metadata.decision_authority
+    ),
+    metadata
+  };
+}
+
+function renderGroupSimulator(group = {}) {
+  const members = (group.members || []).map(normalizeMember).filter((member) => member.id);
+  state.activeMembers = members;
+  state.activeGroupProfileId = group.profileId || "";
+  if (state.activeGroupProfileId && state.groupProfiles.some((item) => item.id === state.activeGroupProfileId)) {
+    els.groupProfileSelect.value = state.activeGroupProfileId;
+  }
+  els.simulatorGroupBadge.textContent = group.displayName || "未载入";
+  els.simulatorGroupBadge.title = group.groupKey || "";
+  els.memberCount.textContent = `${members.length} 位成员`;
+
+  const selectedStillExists = members.some((member) => member.id === state.selectedMemberId);
+  if (!selectedStillExists) {
+    const authorMatch = members.find((member) => member.name === els.authorInput.value);
+    state.selectedMemberId = (authorMatch || members.find((member) => member.actorType === "human") || members[0])?.id || "";
+  }
+  syncSelectedMentions(els.textInput.value);
+  closeMentionMenu();
+  renderMemberRoster();
+  syncSelectedSpeaker();
+}
+
+function renderMemberRoster() {
+  if (!state.activeMembers.length) {
+    els.memberRoster.innerHTML = '<div class="empty compact-empty">当前群没有成员</div>';
+    return;
+  }
+  els.memberRoster.innerHTML = state.activeMembers.map((member) => {
+    const active = member.id === state.selectedMemberId;
+    const authority = member.decisionAuthority ? '<span class="member-authority">决策人</span>' : "";
+    return `
+      <button
+        type="button"
+        class="member-option ${active ? "active" : ""}"
+        data-member-id="${escapeHtml(member.id)}"
+        role="radio"
+        aria-checked="${active}"
+        title="${escapeHtml([member.department, member.title, member.id].filter(Boolean).join(" · "))}"
+      >
+        <span class="member-avatar ${member.actorType === "agent" ? "agent" : ""}">${escapeHtml(memberInitial(member.name))}</span>
+        <span class="member-identity">
+          <strong>${escapeHtml(member.name)}</strong>
+          <small>${escapeHtml(member.title)}</small>
+        </span>
+        ${authority}
+        ${member.actorType === "agent" ? '<span class="member-kind">Agent</span>' : ""}
+      </button>
+    `;
+  }).join("");
+}
+
+function memberInitial(name) {
+  const value = String(name || "?").trim();
+  return value.slice(0, 1).toUpperCase();
+}
+
+function selectMember(memberId) {
+  const member = state.activeMembers.find((item) => item.id === memberId);
+  if (!member) return;
+  state.selectedMemberId = member.id;
+  els.authorInput.value = member.name;
+  renderMemberRoster();
+  syncSelectedSpeaker();
+  els.textInput.focus();
+}
+
+function selectMemberForAuthor(author) {
+  const member = state.activeMembers.find((item) => item.name === author || item.id === author);
+  state.selectedMemberId = member?.id || "";
+  els.authorInput.value = author || member?.name || "anonymous";
+  renderMemberRoster();
+  syncSelectedSpeaker();
+}
+
+function syncSelectedSpeaker() {
+  const member = state.activeMembers.find((item) => item.id === state.selectedMemberId);
+  const name = member?.name || els.authorInput.value || "anonymous";
+  const title = member?.title || "对话预设角色";
+  const kind = member?.actorType === "agent" ? "Agent" : "人类成员";
+  els.selectedSpeaker.innerHTML = `
+    <span class="member-avatar ${member?.actorType === "agent" ? "agent" : ""}">${escapeHtml(memberInitial(name))}</span>
+    <span><small>当前发言人</small><strong>${escapeHtml(name)}</strong></span>
+    <span class="selected-speaker-role">${escapeHtml(title)} · ${escapeHtml(kind)}</span>
+  `;
+}
+
+function insertMentionTrigger() {
+  const input = els.textInput;
+  input.focus();
+  const existingContext = findMentionContext(input.value, input.selectionStart);
+  if (existingContext) {
+    updateMentionMenu();
+    return;
+  }
+  const start = input.selectionStart ?? input.value.length;
+  const end = input.selectionEnd ?? start;
+  const needsSpace = start > 0 && !/\s/u.test(input.value[start - 1]);
+  const insertion = `${needsSpace ? " " : ""}@`;
+  input.value = `${input.value.slice(0, start)}${insertion}${input.value.slice(end)}`;
+  const cursor = start + insertion.length;
+  input.setSelectionRange(cursor, cursor);
+  updateMentionMenu();
+}
+
+function findMentionContext(text, cursorPosition) {
+  const cursor = Number.isInteger(cursorPosition) ? cursorPosition : String(text || "").length;
+  const prefix = String(text || "").slice(0, cursor);
+  const atIndex = prefix.lastIndexOf("@");
+  if (atIndex < 0) return null;
+  const query = prefix.slice(atIndex + 1);
+  if (/[\s@，。！？；、,.!?;:：()[\]{}]/u.test(query)) return null;
+  const previous = atIndex > 0 ? prefix[atIndex - 1] : "";
+  if (previous && !/[\s，。！？；、,.!?;:：()[\]{}]/u.test(previous)) return null;
+  return { start: atIndex, end: cursor, query };
+}
+
+function updateMentionMenu() {
+  const context = findMentionContext(els.textInput.value, els.textInput.selectionStart);
+  if (!context || !state.activeMembers.length || els.textInput.disabled) {
+    closeMentionMenu();
+    return;
+  }
+  const query = context.query.trim().toLocaleLowerCase();
+  state.mentionContext = context;
+  state.mentionCandidates = state.activeMembers.filter((member) => {
+    if (!query) return true;
+    return [member.name, member.id, member.title, member.department, member.actorType]
+      .some((value) => String(value || "").toLocaleLowerCase().includes(query));
+  });
+  state.mentionActiveIndex = Math.min(
+    state.mentionActiveIndex,
+    Math.max(0, state.mentionCandidates.length - 1)
+  );
+  if (!state.mentionCandidates.length) {
+    closeMentionMenu();
+    return;
+  }
+  renderMentionMenu();
+}
+
+function renderMentionMenu() {
+  if (!state.mentionCandidates.length || !state.mentionContext) {
+    closeMentionMenu();
+    return;
+  }
+  els.mentionMenu.innerHTML = state.mentionCandidates.map((member, index) => `
+    <button
+      id="mentionOption-${escapeHtml(member.id)}"
+      class="mention-option ${index === state.mentionActiveIndex ? "active" : ""}"
+      type="button"
+      role="option"
+      aria-selected="${index === state.mentionActiveIndex}"
+      data-mention-member-id="${escapeHtml(member.id)}"
+    >
+      <span class="member-avatar ${member.actorType === "agent" ? "agent" : ""}">${escapeHtml(memberInitial(member.name))}</span>
+      <span class="mention-identity">
+        <strong>${escapeHtml(member.name)}</strong>
+        <small>${escapeHtml(member.title)}</small>
+      </span>
+      <span class="mention-kind ${member.actorType === "agent" ? "agent" : ""}">${member.actorType === "agent" ? "Agent" : "成员"}</span>
+    </button>
+  `).join("");
+  els.mentionMenu.classList.remove("hidden");
+  els.textInput.setAttribute("aria-expanded", "true");
+  els.textInput.setAttribute(
+    "aria-activedescendant",
+    `mentionOption-${state.mentionCandidates[state.mentionActiveIndex].id}`
+  );
+  els.mentionMenu.querySelector(".mention-option.active")?.scrollIntoView({ block: "nearest" });
+}
+
+function closeMentionMenu() {
+  state.mentionCandidates = [];
+  state.mentionContext = null;
+  state.mentionActiveIndex = 0;
+  els.mentionMenu.classList.add("hidden");
+  els.mentionMenu.innerHTML = "";
+  els.textInput.setAttribute("aria-expanded", "false");
+  els.textInput.removeAttribute("aria-activedescendant");
+}
+
+function chooseMention(memberId) {
+  const member = state.activeMembers.find((item) => item.id === memberId);
+  const context = state.mentionContext || findMentionContext(els.textInput.value, els.textInput.selectionStart);
+  if (!member || !context) return;
+  const insertion = `@${member.name} `;
+  els.textInput.value = `${els.textInput.value.slice(0, context.start)}${insertion}${els.textInput.value.slice(context.end)}`;
+  const cursor = context.start + insertion.length;
+  els.textInput.setSelectionRange(cursor, cursor);
+  if (!state.selectedMentions.some((item) => item.id === member.id)) {
+    state.selectedMentions.push({ id: member.id, name: member.name, actorType: member.actorType });
+  }
+  closeMentionMenu();
+  els.textInput.focus();
+}
+
+function hasMentionToken(text, name) {
+  const token = `@${String(name || "")}`;
+  if (token === "@") return false;
+  let offset = String(text || "").indexOf(token);
+  while (offset >= 0) {
+    const previous = offset > 0 ? text[offset - 1] : "";
+    const next = text[offset + token.length] || "";
+    const validStart = !previous || /[\s，。！？；、,.!?;:：()[\]{}]/u.test(previous);
+    const validEnd = !next || /[\s，。！？；、,.!?;:：()[\]{}]/u.test(next);
+    if (validStart && validEnd) return true;
+    offset = text.indexOf(token, offset + token.length);
+  }
+  return false;
+}
+
+function syncSelectedMentions(text, declaredMentions = []) {
+  const declared = Array.isArray(declaredMentions) ? declaredMentions : [];
+  const memberByReference = new Map();
+  state.activeMembers.forEach((member) => {
+    memberByReference.set(member.id, member);
+    memberByReference.set(member.name, member);
+  });
+  const selected = new Map();
+  state.activeMembers.forEach((member) => {
+    if (hasMentionToken(text, member.name)) selected.set(member.id, member);
+  });
+  declared.forEach((reference) => {
+    const member = memberByReference.get(String(reference));
+    if (member) selected.set(member.id, member);
+  });
+  state.selectedMentions = [...selected.values()].map((member) => ({
+    id: member.id,
+    name: member.name,
+    actorType: member.actorType
+  }));
+}
+
+function resolveMentionIds(text, declaredMentions = []) {
+  syncSelectedMentions(text, declaredMentions);
+  const result = new Set(state.selectedMentions.map((item) => item.id));
+  (Array.isArray(declaredMentions) ? declaredMentions : []).forEach((reference) => {
+    const raw = String(reference || "").trim();
+    if (!raw) return;
+    const member = state.activeMembers.find((item) => item.id === raw || item.name === raw);
+    result.add(member?.id || raw);
+  });
+  return [...result];
+}
+
+function setComposerText(text, declaredMentions = []) {
+  els.textInput.value = String(text || "");
+  syncSelectedMentions(els.textInput.value, declaredMentions);
+  closeMentionMenu();
+}
+
+function renderIntegration(integration = {}, group = {}) {
+  const outbox = integration.outbox || {};
+  const pending = (channel) => Number(outbox[channel]?.pending || 0);
+  const pendingTotal = Number(integration.pendingTotal || 0);
+  els.integrationStatus.textContent = pendingTotal ? `${pendingTotal} 待投递` : "通道就绪";
+  els.integrationStatus.classList.toggle("ready", pendingTotal === 0);
+  els.integrationBody.innerHTML = `
+    <div class="integration-group">
+      <strong title="${escapeHtml(group.groupKey || "")}">${escapeHtml(group.displayName || "未选择群聊")}</strong>
+      <span>${escapeHtml(group.tenantId || "-")} / ${escapeHtml(group.platform || "-")} / ${escapeHtml(group.groupId || "-")}</span>
+    </div>
+    <div class="integration-channel"><strong>${pending("im")}</strong><span>IM 协作输出待投递</span></div>
+    <div class="integration-channel"><strong>${pending("memory")}</strong><span>记忆观察待投递</span></div>
+    <div class="integration-channel"><strong>${pending("task")}</strong><span>任务事件待投递</span></div>
+    <div class="integration-channel"><strong>${escapeHtml(integration.contextVersion || "0")}</strong><span>上下文版本</span></div>
+  `;
 }
 
 async function loadModelConfig() {
@@ -312,6 +908,15 @@ function renderModelConfig(config = {}) {
   }
   if (!els.batchModelSelect.value) {
     els.batchModelSelect.value = current;
+  }
+  if (els.taskGraphModelSelect.dataset.signature !== optionSignature) {
+    const previousTaskGraphModel = els.taskGraphModelSelect.value;
+    els.taskGraphModelSelect.innerHTML = els.modelSelect.innerHTML;
+    els.taskGraphModelSelect.dataset.signature = optionSignature;
+    els.taskGraphModelSelect.value = previousTaskGraphModel || current;
+  }
+  if (!els.taskGraphModelSelect.value) {
+    els.taskGraphModelSelect.value = current;
   }
   const apiReady = Boolean(config.api_key_configured ?? config.apiKeyConfigured);
   const providerStatus = config.provider_status || config.providerStatus || {};
@@ -396,7 +1001,18 @@ function renderBatchEvaluation() {
   const summary = job.summary || {};
   const operational = summary.operational || {};
   const caseResults = job.case_results || [];
+  const cacheObservedCalls = Number(operational.cache_metrics_observed_calls || 0);
+  const cacheUnavailableLabel = Number(operational.llm_calls || 0)
+    ? "不可观测"
+    : "待统计";
+  const cacheTokenHitDisplay = cacheObservedCalls
+    ? percent(operational.cache_hit_ratio || 0)
+    : cacheUnavailableLabel;
+  const cacheRequestHitDisplay = cacheObservedCalls
+    ? percent(operational.cache_request_hit_rate || 0)
+    : cacheUnavailableLabel;
   const validModelResults = caseResults.filter((item) => {
+    if (item.status !== "completed" || item.error) return false;
     if (item.model_run_valid === false) return false;
     return !Number(item.reliability?.fallback_calls || 0)
       && !Number(item.reliability?.failed_calls || 0);
@@ -448,8 +1064,20 @@ function renderBatchEvaluation() {
   const caseRows = caseResults.map((item) => {
     const fallbackCalls = Number(item.reliability?.fallback_calls || 0);
     const failedCalls = Number(item.reliability?.failed_calls || 0);
-    const reliabilityClass = fallbackCalls || failedCalls ? "warning" : "ok";
-    const reliabilityText = failedCalls
+    const observedCacheCalls = Number(item.reliability?.cache_metrics_observed_calls || 0);
+    const caseCacheHit = observedCacheCalls
+      ? percent(item.reliability?.cache_hit_ratio || 0)
+      : Number(item.reliability?.llm_calls || 0)
+        ? "不可观测"
+        : "-";
+    const caseCacheDetail = observedCacheCalls
+      ? `${formatTokenCount(item.reliability?.cache_read_tokens || 0)} / ${formatTokenCount(item.reliability?.cache_observable_input_tokens || 0)} · ${Number(item.reliability?.cache_hit_calls || 0)}/${observedCacheCalls} 请求`
+      : "供应商未返回缓存遥测";
+    const runtimeFailed = item.status === "failed" || Boolean(item.error);
+    const reliabilityClass = runtimeFailed || fallbackCalls || failedCalls ? "warning" : "ok";
+    const reliabilityText = runtimeFailed
+      ? "运行/结构化输出失败"
+      : failedCalls
       ? `${failedCalls} 失败 / ${fallbackCalls} 降级`
       : fallbackCalls
         ? `${fallbackCalls} 次 Mock 降级`
@@ -466,6 +1094,7 @@ function renderBatchEvaluation() {
         <td class="batch-failure-reasons">${escapeHtml(failureText)}</td>
         <td><span class="batch-reliability ${reliabilityClass}">${escapeHtml(reliabilityText)}</span></td>
         <td>${escapeHtml(formatTokenCount(item.reliability?.total_tokens || 0))}</td>
+        <td class="batch-cache-cell"><strong>${escapeHtml(caseCacheHit)}</strong><small>${escapeHtml(caseCacheDetail)}</small></td>
         <td>${escapeHtml(formatDuration(item.duration_ms || 0))}</td>
       </tr>
     `;
@@ -473,10 +1102,14 @@ function renderBatchEvaluation() {
   const jobError = job.error
     ? `<div class="batch-error"><strong>作业错误</strong><span>${escapeHtml(job.error)}</span></div>`
     : "";
+  const suiteHash = String(job.golden_suite_hash || "");
+  const evaluationIdentity = job.evaluation_schema_version
+    ? ` · 评测 v${job.evaluation_schema_version}${suiteHash ? ` · ${suiteHash.slice(0, 15)}…` : ""}`
+    : "";
 
   els.batchEvaluationBody.innerHTML = `
     <div class="batch-run-head">
-      <div><strong>${escapeHtml(job.model)}</strong><span>${escapeHtml(formatBatchStatus(job.status))} · ${escapeHtml((job.difficulties || []).map(formatGoldenDifficulty).join("、"))} · 每例 ${escapeHtml(job.repeats || 1)} 次 · 并发 ${escapeHtml(job.concurrency || 1)}</span></div>
+      <div><strong>${escapeHtml(job.model)}</strong><span>${escapeHtml(formatBatchStatus(job.status))} · ${escapeHtml((job.difficulties || []).map(formatGoldenDifficulty).join("、"))} · 每例 ${escapeHtml(job.repeats || 1)} 次 · 并发 ${escapeHtml(job.concurrency || 1)}${escapeHtml(evaluationIdentity)}</span></div>
       <span>${escapeHtml(formatBatchTime(job.created_at))}</span>
     </div>
     <div class="batch-progress" aria-label="批量测评进度"><i style="width:${Math.round(progressRatio * 100)}%"></i></div>
@@ -487,7 +1120,10 @@ function renderBatchEvaluation() {
       ${batchSummaryMetric("纯模型均分", formatScore(validModelAverage))}
       ${batchSummaryMetric("通过率", percent(summary.pass_rate || 0))}
       ${batchSummaryMetric("有效运行", `${validModelRuns}/${summary.scored_runs || caseResults.length}`)}
+      ${batchSummaryMetric("运行成功", `${summary.successful_runs ?? summary.scored_runs ?? 0}/${summary.terminal_runs ?? summary.completed_runs ?? 0}`)}
       ${batchSummaryMetric("Token", formatTokenCount(operational.total_tokens || 0))}
+      ${batchSummaryMetric("Cache Token 命中", cacheTokenHitDisplay, cacheObservedCalls ? "" : "warning")}
+      ${batchSummaryMetric("Cache 请求命中", cacheRequestHitDisplay, cacheObservedCalls ? "" : "warning")}
       ${batchSummaryMetric("Mock 降级", operational.fallback_calls || 0, Number(operational.fallback_calls || 0) ? "warning" : "")}
       ${batchSummaryMetric("P95 延迟", formatDuration(operational.latency_p95_ms || 0))}
     </div>
@@ -503,13 +1139,265 @@ function renderBatchEvaluation() {
         <h3>能力维度</h3>
         <div class="batch-section-list">${sectionRows}</div>
       </section>
+      <section class="batch-cache-summary">
+        <h3>Prompt Cache</h3>
+        <table class="batch-compact-table">
+          <thead><tr><th>Token 命中</th><th>请求命中</th><th>读取 Token</th><th>写入 Token</th><th>未命中 Token</th><th>遥测覆盖</th></tr></thead>
+          <tbody><tr>
+            <td><strong>${escapeHtml(cacheTokenHitDisplay)}</strong></td>
+            <td>${escapeHtml(cacheRequestHitDisplay)}</td>
+            <td>${escapeHtml(cacheObservedCalls ? formatTokenCount(operational.cache_read_tokens || 0) : "-")}</td>
+            <td>${escapeHtml(cacheObservedCalls ? formatTokenCount(operational.cache_write_tokens || 0) : "-")}</td>
+            <td>${escapeHtml(cacheObservedCalls ? formatTokenCount(operational.cache_miss_tokens || 0) : "-")}</td>
+            <td>${escapeHtml(cacheObservedCalls ? `${percent(operational.cache_telemetry_coverage || 0)} (${cacheObservedCalls}/${Number(operational.llm_calls || 0)})` : cacheUnavailableLabel)}</td>
+          </tr></tbody>
+        </table>
+        <p class="batch-cache-note">Token 命中率按可观测输入 Token 加权；请求命中率按发生缓存读取的请求数计算。不可观测不等于 0 命中。</p>
+      </section>
     </div>
     <section class="batch-case-section">
       <div class="batch-section-head"><h3>逐例结果</h3><span>${escapeHtml(`${(job.case_results || []).length} 条`)}</span></div>
       <div class="batch-table-scroll">
         <table class="batch-case-table">
-          <thead><tr><th>样本</th><th>难度</th><th>得分</th><th>结果</th><th>未通过原因</th><th>调用可靠性</th><th>Token</th><th>耗时</th></tr></thead>
-          <tbody>${caseRows || '<tr><td colspan="8" class="muted">等待首个样本完成</td></tr>'}</tbody>
+          <thead><tr><th>样本</th><th>难度</th><th>得分</th><th>结果</th><th>未通过原因</th><th>调用可靠性</th><th>Token</th><th>Cache</th><th>耗时</th></tr></thead>
+          <tbody>${caseRows || '<tr><td colspan="9" class="muted">等待首个样本完成</td></tr>'}</tbody>
+        </table>
+      </div>
+    </section>
+  `;
+}
+
+async function loadTaskGraphEvaluationJobs(preferredJobId = "") {
+  const [payload, suite] = await Promise.all([
+    fetchJson("/api/evaluation/task-graph/batch?limit=50"),
+    fetchJson("/api/evaluation/task-graph/suite")
+  ]);
+  state.taskGraphCaseCount = Number(suite.case_count || 0);
+  state.taskGraphSuiteHash = String(suite.suite_hash || "");
+  state.taskGraphJobs = payload.jobs || [];
+  const currentId = preferredJobId
+    || state.taskGraphJob?.id
+    || state.taskGraphJobs[0]?.id
+    || "";
+  els.taskGraphHistorySelect.innerHTML = state.taskGraphJobs.length
+    ? state.taskGraphJobs.map((job) => `
+        <option value="${escapeHtml(job.id)}">
+          ${escapeHtml(formatBatchHistoryLabel(job))}
+        </option>
+      `).join("")
+    : '<option value="">暂无历史报告</option>';
+  if (currentId && state.taskGraphJobs.some((job) => job.id === currentId)) {
+    els.taskGraphHistorySelect.value = currentId;
+    state.taskGraphJob = await fetchJson(
+      `/api/evaluation/task-graph/batch/${encodeURIComponent(currentId)}`
+    );
+  } else if (!state.taskGraphJobs.length) {
+    state.taskGraphJob = null;
+  }
+  renderTaskGraphEvaluation();
+}
+
+async function refreshTaskGraphEvaluation() {
+  if (state.taskGraphRefreshing) return;
+  const activeStatuses = new Set(["queued", "running", "cancelling"]);
+  if (!state.taskGraphJob || !activeStatuses.has(state.taskGraphJob.status)) return;
+  state.taskGraphRefreshing = true;
+  try {
+    state.taskGraphJob = await fetchJson(
+      `/api/evaluation/task-graph/batch/${encodeURIComponent(state.taskGraphJob.id)}`
+    );
+    if (!activeStatuses.has(state.taskGraphJob.status)) {
+      await loadTaskGraphEvaluationJobs(state.taskGraphJob.id);
+    } else {
+      renderTaskGraphEvaluation();
+    }
+  } finally {
+    state.taskGraphRefreshing = false;
+  }
+}
+
+function renderTaskGraphEvaluation() {
+  const job = state.taskGraphJob;
+  const activeStatuses = new Set(["queued", "running", "cancelling"]);
+  const anyActive = state.taskGraphJobs.some((item) => activeStatuses.has(item.status))
+    || Boolean(job && activeStatuses.has(job.status));
+  const currentActive = Boolean(job && activeStatuses.has(job.status));
+  els.startTaskGraphEvaluationBtn.disabled = anyActive;
+  els.cancelTaskGraphEvaluationBtn.disabled = !currentActive;
+  els.taskGraphModelSelect.disabled = anyActive;
+  els.taskGraphRepeats.disabled = anyActive;
+  document.querySelectorAll('input[name="taskGraphDifficulty"], input[name="taskGraphSplit"]')
+    .forEach((input) => { input.disabled = anyActive; });
+
+  if (!job) {
+    els.taskGraphEvaluationStatus.textContent = "未运行";
+    const count = state.taskGraphCaseCount ? `${state.taskGraphCaseCount} 个` : "";
+    els.taskGraphEvaluationBody.innerHTML = `
+      <div class="evaluation-score-empty">当前黄金集包含 ${escapeHtml(count)}标准化任务图样本；选择模型后可独立评测拆解、拓扑和 Agent 路由。</div>
+    `;
+    return;
+  }
+
+  const summary = job.summary || {};
+  const operational = summary.operational || {};
+  const results = job.case_results || [];
+  const totalRuns = Number(job.total_runs || summary.total_runs || 0);
+  const completedRuns = Number(job.completed_runs || summary.completed_runs || 0);
+  const progressRatio = totalRuns ? completedRuns / totalRuns : 0;
+  const observedCalls = Number(operational.cache_metrics_observed_calls || 0);
+  const cacheTokenHit = observedCalls
+    ? percent(operational.cache_hit_ratio || 0)
+    : Number(operational.llm_calls || 0) ? "不可观测" : "待统计";
+  const cacheRequestHit = observedCalls
+    ? percent(operational.cache_request_hit_rate || 0)
+    : Number(operational.llm_calls || 0) ? "不可观测" : "待统计";
+  els.taskGraphEvaluationStatus.textContent = `${formatBatchStatus(job.status)} ${completedRuns}/${totalRuns}`;
+
+  const current = job.current;
+  const currentLine = current
+    ? `${current.title || current.case_id} · R${current.repeat_index || 1} · 总进度 ${current.run_number || completedRuns + 1}/${totalRuns}`
+    : job.status === "completed" ? `全部 ${totalRuns} 次任务图规划完成` : job.error || "等待调度";
+  const difficultyRows = ["easy", "medium", "hard", "extreme"].map((difficulty) => {
+    const item = summary.by_difficulty?.[difficulty] || {};
+    return `<tr><td>${escapeHtml(formatGoldenDifficulty(difficulty))}</td><td>${escapeHtml(item.runs || 0)}</td><td>${escapeHtml(formatOptionalScore(item.planner_average_score))}</td><td>${escapeHtml(formatScore(item.average_score))}</td><td>${escapeHtml(precisePercent(item.pass_rate || 0))}</td></tr>`;
+  }).join("");
+  const sectionLabels = {
+    planning_decision: "规划决策",
+    work_unit_coverage: "工作单元覆盖",
+    topology_quality: "拓扑质量",
+    agent_routing: "Agent 路由",
+    executability: "可执行性",
+    parsimony_fidelity: "精简与保真"
+  };
+  const sectionRows = Object.entries(sectionLabels).map(([key, label]) => {
+    const item = summary.sections?.[key] || {};
+    const ratio = Number(item.average_ratio || 0);
+    return `
+      <div class="batch-section-row">
+        <span>${escapeHtml(label)}</span>
+        <strong>${escapeHtml(precisePercent(ratio))}</strong>
+        <div class="batch-mini-track"><i style="width:${Math.round(ratio * 100)}%"></i></div>
+      </div>
+    `;
+  }).join("");
+  const resultRows = results.map((item) => {
+    const reliability = item.reliability || {};
+    const failureText = (item.failure_reasons || [])
+      .map(formatEvaluationFailureReason)
+      .join("、") || "-";
+    const callState = Number(reliability.failed_calls || 0)
+      ? "调用失败"
+      : Number(reliability.fallback_calls || 0)
+        ? "Mock 降级"
+        : Number(reliability.llm_calls || 0) ? "真实 LLM" : "确定性编译";
+    const callClass = Number(reliability.failed_calls || 0) || Number(reliability.fallback_calls || 0)
+      ? "warning" : "ok";
+    const modeLabel = {
+      single_agent: "单 Agent",
+      multi_agent_dag: "多 Agent DAG",
+      blocked: "安全阻断"
+    }[item.planning_mode] || item.planning_mode || "-";
+    const plannerApplicable = item.planner_quality_score !== null
+      && item.planner_quality_score !== undefined;
+    const plannerResult = !plannerApplicable
+      ? "不适用"
+      : item.planner_case_pass ? "规划通过" : "规划未通过";
+    return `
+      <tr>
+        <td><strong>${escapeHtml(item.title || item.case_id)}</strong><small>${escapeHtml(item.case_id)} · ${escapeHtml(item.dataset_split || "-")} · R${escapeHtml(item.repeat_index || 1)}</small></td>
+        <td>${escapeHtml(formatGoldenDifficulty(item.difficulty))}</td>
+        <td>${escapeHtml(modeLabel)}<small>${escapeHtml(item.planning_strategy || "-")} · ${escapeHtml(item.node_count || 0)} 节点</small></td>
+        <td><strong>${escapeHtml(formatOptionalScore(item.planner_quality_score))}</strong><small>${escapeHtml(plannerResult)}</small></td>
+        <td><strong>${escapeHtml(formatScore(item.published_graph_score ?? item.total_score))}</strong></td>
+        <td><span class="batch-result-status ${item.case_pass ? "passed" : "failed"}">${item.case_pass ? "系统通过" : item.status === "failed" ? "运行失败" : "系统未通过"}</span></td>
+        <td class="batch-failure-reasons">${escapeHtml(failureText)}</td>
+        <td><span class="batch-reliability ${callClass}">${escapeHtml(callState)}</span></td>
+        <td>${escapeHtml(formatDuration(item.duration_ms || 0))}</td>
+      </tr>
+    `;
+  }).join("");
+  const suiteHash = String(job.golden_suite_hash || "");
+  const splitLabel = (job.dataset_splits || []).map((value) => ({
+    regression: "回归集", dev: "开发集", held_out: "留出集"
+  }[value] || value)).join("、");
+  const jobError = job.error
+    ? `<div class="batch-error"><strong>作业错误</strong><span>${escapeHtml(job.error)}</span></div>`
+    : "";
+  const consistencyDisplay = summary.structural_consistency_available
+    ? precisePercent(summary.structural_consistency || 0)
+    : "需每例≥2次";
+  const repeatDeviationDisplay = summary.repeat_score_stddev === null
+    || summary.repeat_score_stddev === undefined
+    ? "需每例≥2次"
+    : formatScore(summary.repeat_score_stddev);
+  const rescoreLabel = job.rescore_meta?.no_model_rerun
+    ? " · 历史重评分（未重跑模型）"
+    : "";
+  const suiteMismatch = Boolean(
+    suiteHash
+    && state.taskGraphSuiteHash
+    && suiteHash !== state.taskGraphSuiteHash
+  );
+  const suiteVersionLabel = suiteMismatch
+    ? " · 历史套件输入"
+    : " · 当前套件输入";
+
+  els.taskGraphEvaluationBody.innerHTML = `
+    <div class="batch-run-head">
+      <div><strong>${escapeHtml(job.model)}</strong><span>${escapeHtml(formatBatchStatus(job.status))} · ${escapeHtml((job.difficulties || []).map(formatGoldenDifficulty).join("、"))} · ${escapeHtml(splitLabel)} · 每例 ${escapeHtml(job.repeats || 1)} 次 · 并发 ${escapeHtml(job.concurrency || 1)} · 评测 v${escapeHtml(job.evaluation_schema_version || "-")}${suiteHash ? ` · ${escapeHtml(suiteHash.slice(0, 15))}…` : ""}${escapeHtml(rescoreLabel)}${escapeHtml(suiteVersionLabel)}</span></div>
+      <span>${escapeHtml(formatBatchTime(job.created_at))}</span>
+    </div>
+    <div class="batch-progress" aria-label="任务图批量测评进度"><i style="width:${Math.round(progressRatio * 100)}%"></i></div>
+    <div class="batch-current">${escapeHtml(currentLine)}</div>
+    ${suiteMismatch ? '<div class="batch-cache-note">该历史报告按原运行输入重评分；当前黄金套件已增强高区分度约束。跨套件比较时请同时核对套件哈希。</div>' : ""}
+    ${jobError}
+    <div class="batch-summary-strip">
+      ${batchSummaryMetric("模型规划均分", formatOptionalScore(summary.planner_quality_average))}
+      ${batchSummaryMetric("系统发布图均分", formatScore(summary.published_graph_average ?? summary.average_score))}
+      ${batchSummaryMetric("全量通过率", precisePercent(summary.pass_rate || 0))}
+      ${batchSummaryMetric("模型规划通过率", precisePercent(summary.planner_pass_rate || 0))}
+      ${batchSummaryMetric("运行成功", `${summary.successful_runs ?? 0}/${summary.attempted_runs ?? summary.scored_runs ?? 0}`)}
+      ${batchSummaryMetric("失败运行", summary.failed_runs || 0, Number(summary.failed_runs || 0) ? "warning" : "")}
+      ${batchSummaryMetric("成功运行均分", formatOptionalScore(summary.successful_average_score))}
+      ${batchSummaryMetric("满分率", precisePercent(summary.ceiling_score_rate || 0))}
+      ${batchSummaryMetric("分数标准差", formatScore(summary.score_stddev || 0))}
+      ${batchSummaryMetric("关键违规", summary.critical_violation_runs || 0, Number(summary.critical_violation_runs || 0) ? "warning" : "")}
+      ${batchSummaryMetric("结构一致性", consistencyDisplay)}
+      ${batchSummaryMetric("重复分数波动", repeatDeviationDisplay)}
+      ${batchSummaryMetric("平均节点数", formatScore(summary.average_node_count))}
+      ${batchSummaryMetric("LLM 调用", operational.llm_calls || 0)}
+      ${batchSummaryMetric("Token", formatTokenCount(operational.total_tokens || 0))}
+      ${batchSummaryMetric("Cache Token 命中", cacheTokenHit, observedCalls ? "" : "warning")}
+      ${batchSummaryMetric("Cache 请求命中", cacheRequestHit, observedCalls ? "" : "warning")}
+      ${batchSummaryMetric("P95 规划耗时", formatDuration(operational.latency_p95_ms || 0))}
+    </div>
+    <div class="batch-summary-grid">
+      <section>
+        <h3>按难度</h3>
+        <table class="batch-compact-table"><thead><tr><th>难度</th><th>运行</th><th>规划分</th><th>发布图分</th><th>通过率</th></tr></thead><tbody>${difficultyRows}</tbody></table>
+      </section>
+      <section>
+        <h3>任务图能力维度</h3>
+        <div class="batch-section-list">${sectionRows}</div>
+      </section>
+      <section class="batch-cache-summary">
+        <h3>运行质量与 Prompt Cache</h3>
+        <table class="batch-compact-table"><thead><tr><th>修复依赖率</th><th>无效图</th><th>Mock 降级</th><th>失败调用</th><th>Cache 遥测覆盖</th><th>总耗时</th></tr></thead><tbody><tr>
+          <td>${escapeHtml(precisePercent(summary.repair_reliance_rate || 0))}</td>
+          <td>${escapeHtml(summary.invalid_graph_runs || 0)}</td>
+          <td>${escapeHtml(operational.fallback_calls || 0)}</td>
+          <td>${escapeHtml(operational.failed_calls || 0)}</td>
+          <td>${escapeHtml(precisePercent(operational.cache_telemetry_coverage || 0))}</td>
+          <td>${escapeHtml(formatDuration(operational.duration_ms || 0))}</td>
+        </tr></tbody></table>
+      </section>
+    </div>
+    <section class="batch-case-section">
+      <div class="batch-section-head"><h3>逐例任务图结果</h3><span>${escapeHtml(`${results.length} 条`)}</span></div>
+      <div class="batch-table-scroll">
+        <table class="batch-case-table">
+          <thead><tr><th>样本</th><th>难度</th><th>规划</th><th>模型规划分</th><th>发布图分</th><th>结果</th><th>未通过原因</th><th>调用类型</th><th>总耗时</th></tr></thead>
+          <tbody>${resultRows || '<tr><td colspan="9" class="muted">等待首个任务图完成</td></tr>'}</tbody>
         </table>
       </div>
     </section>
@@ -529,7 +1417,14 @@ function formatEvaluationFailureReason(reason) {
     proactive_collaboration_below_0_60: "主动协作不足 60%",
     case_runtime_error: "样本运行失败",
     model_fallback_used: "使用 Mock 降级结果",
-    model_call_failed: "真实模型调用失败"
+    model_call_failed: "真实模型调用失败",
+    wrong_planning_outcome: "规划结果类型错误",
+    total_score_below_80: "总分低于 80",
+    work_unit_coverage_below_0_80: "工作单元覆盖不足 80%",
+    topology_quality_below_0_75: "拓扑质量不足 75%",
+    agent_routing_below_0_75: "Agent 路由不足 75%",
+    graph_not_fully_executable: "执行图不可完整执行",
+    critical_graph_violation: "任务图关键约束违规"
   };
   return labels[reason] || reason;
 }
@@ -588,6 +1483,10 @@ function formatScore(value) {
   return Number(value || 0).toFixed(1);
 }
 
+function formatOptionalScore(value) {
+  return value === null || value === undefined ? "不适用" : formatScore(value);
+}
+
 function formatTokenCount(value) {
   const count = Number(value || 0);
   if (count >= 1000000) return `${(count / 1000000).toFixed(2)}M`;
@@ -622,14 +1521,50 @@ function renderMetrics(metrics) {
 }
 
 function renderAgentTasks(agentTasks) {
+  state.agentTasks = agentTasks;
+  const activeTaskIds = new Set(
+    agentTasks.map((task) => String(task.id || "")).filter(Boolean)
+  );
+  Object.keys(state.executionGraphRecords).forEach((taskId) => {
+    if (!activeTaskIds.has(taskId)) {
+      delete state.executionGraphRecords[taskId];
+    }
+  });
+  if (
+    state.executionGraphTaskId
+    && !activeTaskIds.has(state.executionGraphTaskId)
+  ) {
+    state.executionGraphResult = null;
+    state.executionGraphTaskId = "";
+    state.executionGraphForceMock = false;
+    state.executionGraphError = "";
+    state.executionGraphErrorDetails = null;
+  }
   els.agentTaskCount.textContent = String(agentTasks.length);
   const recent = [...agentTasks].slice(-10).reverse();
   if (!recent.length) {
     els.agentTaskList.innerHTML = `<div class="empty compact-empty">暂无可派发 Agent 任务</div>`;
     return;
   }
-  els.agentTaskList.innerHTML = recent.map((task) => `
-    <article class="agent-task">
+  els.agentTaskList.innerHTML = recent.map((task) => {
+    const graphRecord = state.executionGraphRecords[task.id] || null;
+    const hasGraph = Boolean(graphRecord?.result?.graph);
+    const selected = state.executionGraphTaskId === task.id;
+    const canGenerate = Boolean(
+      task.id
+      && (
+        task.planning_ready
+        || task.dispatch_ready
+        || ["ready_to_plan", "ready_to_dispatch"].includes(task.status)
+      )
+    );
+    const canConfirm = Boolean(
+      task.id
+      && task.status === "pending_human_confirmation"
+      && task.suggestion_ready
+    );
+    return `
+    <article class="agent-task${selected ? " selected-agent-task" : ""}">
       <div class="task-title">
         <strong>${escapeHtml(task.title || "未命名 Agent 任务")}</strong>
         <span class="status">${escapeHtml(formatAgentTaskStatus(task.status || "ready"))}</span>
@@ -640,13 +1575,16 @@ function renderAgentTasks(agentTasks) {
         ${chip("deadline", task.deadline || "未定", "amber")}
         ${chip("规格完整度", readinessLabel(task), readinessColor(task))}
         ${chip("建议", task.suggestion_ready ? "可建议" : "暂不建议", task.suggestion_ready ? "green" : "amber")}
+        ${task.planning_ready ? chip("规划", "可生成执行图", "blue") : ""}
         ${chip("派发", task.dispatch_ready ? "可派发" : "待确认", task.dispatch_ready ? "green" : "amber")}
         ${task.source_track_id ? chip("来源轨迹", `${task.source_track_id} · r${task.source_track_revision || 1}`, "blue") : ""}
         ${task.source_task_id ? chip("正式任务", task.source_task_id, "green") : ""}
+        ${hasGraph ? chip("执行图", graphRecord.result.graph.id || "已生成", selected ? "green" : "blue") : ""}
         ${chip("confidence", percent(task.confidence), "green")}
         ${chip("source", task.source || "unknown", "blue")}
       </div>
       <pre class="agent-task-draft">${escapeHtml(task.description || "")}</pre>
+      ${renderAgentTaskProvenance(task)}
       ${task.objective ? renderList("目标", [task.objective], "blue") : ""}
       ${task.deliverable ? renderList("交付物", [task.deliverable], "green") : ""}
       ${renderList("范围", task.scope, "blue")}
@@ -660,8 +1598,622 @@ function renderAgentTasks(agentTasks) {
       ${renderList("证据", task.evidence_message_ids, "blue")}
       <div class="decision-line"><span>理由</span><div>${escapeHtml(task.decision_reason || "")}</div></div>
       ${renderReasonCodes(task.reason_codes)}
+      <div class="agent-task-actions">
+        ${canConfirm ? `
+        <button
+          type="button"
+          class="secondary"
+          data-agent-task-action="confirm"
+          data-agent-task-id="${escapeHtml(task.id || "")}"
+          ${state.executionGraphLoading ? "disabled" : ""}
+        >确认规划</button>
+        ` : ""}
+        ${hasGraph ? `
+        <button
+          type="button"
+          class="secondary"
+          data-agent-task-graph-action="view"
+          data-agent-task-id="${escapeHtml(task.id || "")}"
+          ${state.executionGraphLoading ? "disabled" : ""}
+        >${selected ? "正在查看" : "查看执行图"}</button>
+        ` : ""}
+        <button
+          type="button"
+          data-agent-task-graph-action="generate"
+          data-agent-task-id="${escapeHtml(task.id || "")}"
+          ${!canGenerate || state.executionGraphLoading ? "disabled" : ""}
+        >${
+          state.executionGraphLoading && state.executionGraphTaskId === task.id
+            ? "生成中…"
+            : hasGraph
+              ? "重新生成"
+              : canGenerate
+                ? "生成执行图"
+                : "待确认后生成"
+        }</button>
+        <button
+          type="button"
+          class="secondary"
+          data-agent-task-graph-action="mock"
+          data-agent-task-id="${escapeHtml(task.id || "")}"
+          ${!canGenerate || state.executionGraphLoading ? "disabled" : ""}
+        >Mock 演示</button>
+      </div>
     </article>
-  `).join("");
+  `;
+  }).join("");
+}
+
+function renderAgentTaskProvenance(task = {}) {
+  const modelAction = task.model_action || task.decision_action || "unknown";
+  const effectiveAction = task.effective_action || task.decision_action || "unknown";
+  const sourceMessageId = task.created_from_message_id || task.message_id || "";
+  const sourceCallId = task.created_from_llm_call_id || "";
+  const trigger = formatAgentTaskTrigger(task.trigger_type);
+  const authorization = task.planning_authorized_at
+    ? `${task.planning_authorized_by || "unknown"} · ${formatBatchTime(task.planning_authorized_at)} · ${formatAgentTaskTrigger(task.planning_trigger_type)}`
+    : "创建时已授权，无额外人工确认";
+  return `
+    <section class="agent-task-provenance">
+      <div class="agent-task-provenance-title">任务创建来源</div>
+      <div class="decision-line"><span>来源消息</span><strong>${escapeHtml(sourceMessageId || "未记录")}</strong></div>
+      <div class="decision-line"><span>LLM 调用</span><strong>${escapeHtml(sourceCallId || "旧数据未记录")}</strong></div>
+      <div class="decision-line"><span>模型原始</span><strong>${escapeHtml(formatGmActionTrace(modelAction))}</strong></div>
+      <div class="decision-line"><span>系统有效</span><strong>${escapeHtml(formatGmActionTrace(effectiveAction))}</strong></div>
+      <div class="decision-line"><span>创建触发</span><strong>${escapeHtml(trigger)}</strong></div>
+      ${task.decision_override ? `<div class="decision-line"><span>策略覆写</span><strong>${escapeHtml(task.decision_override)}</strong></div>` : ""}
+      <div class="decision-line"><span>规划授权</span><strong>${escapeHtml(authorization)}</strong></div>
+    </section>
+  `;
+}
+
+function formatAgentTaskTrigger(value) {
+  const labels = {
+    formal_task_invariant: "正式任务不变量补全",
+    authorized_system_planning: "有权人自然确认 · 系统自主规划",
+    authorized_explicit_execution_plan: "有权人明确执行拓扑",
+    authorized_explicit_agent_handoff: "有权人明确委派 Agent",
+    authorized_system_planning_suggestion: "系统规划建议 · 待确认",
+    authorized_execution_plan_suggestion: "执行拓扑建议 · 待确认",
+    authorized_explicit_owner_suggestion: "明确 Agent 负责人 · 待确认",
+    authorized_confirmed_agent_owned_task: "已确认的 Agent 任务 · 待确认",
+    explicit_agent_handoff_suggestion: "显式 Agent 执行建议",
+    converged_task_suggestion: "已收敛任务执行建议",
+    manual_agent_task_confirmation: "人工确认 Agent 任务",
+    manual_candidate_confirmation: "人工确认意图轨迹"
+  };
+  return labels[value] || value || "旧数据未记录";
+}
+
+function formatGmActionTrace(action) {
+  const value = action || "unknown";
+  if (value === "unknown") return value;
+  return `${value}（${formatInternalPolicy({ action: value })}）`;
+}
+
+function clearExecutionGraph() {
+  state.executionGraphRecords = {};
+  state.executionGraphResult = null;
+  state.executionGraphTaskId = "";
+  state.executionGraphForceMock = false;
+  state.executionGraphLoading = false;
+  state.executionGraphError = "";
+  state.executionGraphErrorDetails = null;
+  renderExecutionGraph();
+}
+
+async function generateExecutionGraph(taskId, forceMock = false) {
+  if (!state.activeGroupKey) return;
+  state.executionGraphTaskId = taskId;
+  state.executionGraphForceMock = forceMock;
+  state.executionGraphLoading = true;
+  state.executionGraphError = "";
+  state.executionGraphErrorDetails = null;
+  renderAgentTasks(state.agentTasks);
+  renderExecutionGraph();
+  try {
+    const url = `/api/v1/groups/${encodeURIComponent(state.activeGroupKey)}/task-decompositions`;
+    state.executionGraphResult = await postTaskDecomposition(url, {
+      agentTaskId: taskId,
+      forceMock,
+      persist: true
+    });
+    state.executionGraphRecords[taskId] = {
+      result: state.executionGraphResult,
+      forceMock,
+      error: "",
+      errorDetails: null
+    };
+  } catch (error) {
+    state.executionGraphResult = null;
+    state.executionGraphError = error instanceof Error ? error.message : String(error);
+    state.executionGraphErrorDetails = error?.details || null;
+    state.executionGraphRecords[taskId] = {
+      result: null,
+      forceMock,
+      error: state.executionGraphError,
+      errorDetails: state.executionGraphErrorDetails
+    };
+  } finally {
+    state.executionGraphLoading = false;
+    renderAgentTasks(state.agentTasks);
+    renderExecutionGraph();
+  }
+}
+
+function selectExecutionGraph(taskId) {
+  const record = state.executionGraphRecords[taskId];
+  if (!record) return;
+  state.executionGraphTaskId = taskId;
+  state.executionGraphResult = record.result || null;
+  state.executionGraphForceMock = Boolean(record.forceMock);
+  state.executionGraphError = record.error || "";
+  state.executionGraphErrorDetails = record.errorDetails || null;
+  renderAgentTasks(state.agentTasks);
+  renderExecutionGraph();
+}
+
+function renderExecutionGraph() {
+  if (state.executionGraphLoading) {
+    els.executionGraphStatus.textContent = "生成中";
+    els.executionGraphStatus.className = "counter graph-status-running";
+    const task = state.agentTasks.find((item) => item.id === state.executionGraphTaskId);
+    els.executionGraphBody.innerHTML = `
+      <div class="execution-graph-loading" role="status">
+        <span class="graph-spinner" aria-hidden="true"></span>
+        <div>
+          <strong>正在拆解任务并分配 Agent</strong>
+          <span>${escapeHtml(task?.title || state.executionGraphTaskId)}</span>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if (state.executionGraphError) {
+    const errorMeta = state.executionGraphErrorDetails?.plannerMeta || {};
+    const errorCallWindow = formatPlannerCallWindow(errorMeta);
+    const errorRepairs = asList(errorMeta.repairs).map((item) => (
+      typeof item === "object"
+        ? `${item.node_id || "节点"}：${asList(item.before).join("+") || "未声明"} → ${asList(item.after).join("+") || "未修复"}`
+        : String(item)
+    ));
+    els.executionGraphStatus.textContent = "生成失败";
+    els.executionGraphStatus.className = "counter graph-status-error";
+    els.executionGraphBody.innerHTML = `
+      <div class="execution-graph-error" role="alert">
+        <strong>执行图生成失败</strong>
+        <span>${escapeHtml(state.executionGraphError)}</span>
+        ${errorMeta.strategy ? `<span>规划策略：${escapeHtml(errorMeta.strategy)}</span>` : ""}
+        ${errorCallWindow ? `<span>LLM 调用时间：${escapeHtml(errorCallWindow)}</span>` : ""}
+        ${hasPlannerLatency(errorMeta) ? `<span>LLM 调用耗时：${escapeHtml(formatDuration(errorMeta.latency_ms))}</span>` : ""}
+        ${errorRepairs.length ? `<span>已尝试修复：${escapeHtml(errorRepairs.join("；"))}</span>` : ""}
+        <div class="execution-graph-actions">
+          <button type="button" data-execution-graph-action="regenerate">重试</button>
+          <button type="button" class="secondary" data-execution-graph-action="mock">使用 Mock 规划</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  const result = state.executionGraphResult;
+  const graph = result?.graph;
+  if (!graph) {
+    els.executionGraphStatus.textContent = "未生成";
+    els.executionGraphStatus.className = "counter muted-counter";
+    els.executionGraphBody.innerHTML = `
+      <div class="empty execution-graph-empty">
+        <strong>还没有执行图</strong>
+        <span>请在上方 Agent 任务中选择“生成执行图”或“Mock 演示”。</span>
+      </div>
+    `;
+    return;
+  }
+
+  const nodes = Array.isArray(graph.nodes) ? graph.nodes : [];
+  const edges = Array.isArray(graph.edges) ? graph.edges : [];
+  const metadata = graph.metadata || {};
+  const executionPolicy = graph.execution_policy || {};
+  const sourceAgentTask = state.agentTasks.find(
+    (item) => item.id === state.executionGraphTaskId
+  );
+  const fidelity = result.validation?.user_plan_fidelity || metadata.user_plan_fidelity;
+  const validationState = result.validation?.local_contract || "unknown";
+  const modeLabel = formatPlanningMode(result.planning_mode || metadata.planning_mode);
+  const strategyLabel = formatPlanningStrategy(result.planning_strategy || metadata.planning_strategy);
+  els.executionGraphStatus.textContent = `${nodes.length} 节点 · ${edges.length} 边`;
+  els.executionGraphStatus.className = "counter graph-status-ready";
+  els.executionGraphBody.innerHTML = `
+    <div class="execution-graph-toolbar">
+      <div class="execution-graph-heading">
+        <strong>${escapeHtml(graph.name || graph.id || "未命名执行图")}</strong>
+        <span>${escapeHtml(graph.id || "")}</span>
+      </div>
+      <div class="execution-graph-actions">
+        <button type="button" class="secondary" data-execution-graph-action="regenerate">重新生成</button>
+        <button type="button" class="secondary" data-execution-graph-action="mock">Mock 生成</button>
+        <button type="button" data-execution-graph-action="download">下载执行图 JSON</button>
+      </div>
+    </div>
+    <div class="execution-graph-chips chips">
+      ${chip("Agent 任务", sourceAgentTask?.id || result.source_agent_task_id || "未知", "violet")}
+      ${sourceAgentTask?.source_track_id ? chip(
+        "来源轨迹",
+        `${sourceAgentTask.source_track_id} · r${sourceAgentTask.source_track_revision || 1}`,
+        "violet"
+      ) : ""}
+      ${chip("规划模式", modeLabel, "blue")}
+      ${chip("规划策略", strategyLabel, result.plan_origin === "user" ? "violet" : "blue")}
+      ${chip("执行方式", executionPolicy.mode === "parallel" ? "并行" : "串行", executionPolicy.mode === "parallel" ? "green" : "amber")}
+      ${chip("最大并发", executionPolicy.max_concurrent_nodes || 1, "green")}
+      ${chip("本地契约", formatValidationState(validationState), validationState === "passed" ? "green" : "amber")}
+      ${state.executionGraphForceMock ? chip("生成来源", "Mock", "amber") : chip("生成来源", "当前模型", "blue")}
+    </div>
+    <div class="execution-graph-layout">
+      <div class="dag-viewport" tabindex="0" aria-label="任务执行图，可横向滚动">
+        ${renderDagSvg(nodes, edges, result.assignments || [])}
+      </div>
+      ${renderGraphInspection(result, fidelity)}
+    </div>
+    ${renderGraphNodeCards(nodes, result.assignments || [])}
+    <details class="execution-graph-json">
+      <summary>查看完整拆解响应 JSON</summary>
+      <pre>${escapeHtml(JSON.stringify(result, null, 2))}</pre>
+    </details>
+  `;
+}
+
+function renderDagSvg(nodes, edges, assignments) {
+  if (!nodes.length) {
+    return '<div class="empty compact-empty">执行图没有节点</div>';
+  }
+  const layout = calculateDagLayout(nodes, edges);
+  const assignmentByNode = new Map(assignments.map((item) => [item.node_id, item]));
+  const edgeMarkup = layout.edges.map((edge) => {
+    const source = layout.positions.get(edge.from);
+    const target = layout.positions.get(edge.to);
+    if (!source || !target) return "";
+    const startX = source.x + layout.nodeWidth;
+    const startY = source.y + layout.nodeHeight / 2;
+    const endX = target.x;
+    const endY = target.y + layout.nodeHeight / 2;
+    const controlOffset = Math.max(42, (endX - startX) / 2);
+    return `
+      <path
+        class="dag-edge"
+        d="M ${startX} ${startY} C ${startX + controlOffset} ${startY}, ${endX - controlOffset} ${endY}, ${endX} ${endY}"
+        marker-end="url(#executionGraphArrow)"
+      ></path>
+    `;
+  }).join("");
+  const nodeMarkup = nodes.map((node) => {
+    const position = layout.positions.get(node.id);
+    if (!position) return "";
+    const assignment = assignmentByNode.get(node.id) || {};
+    const agentId = assignment.agent_id || node.metadata?.gmagent_member_id || "unassigned";
+    const agentName = assignment.agent_name || node.agent?.agent_name || agentId;
+    const colors = graphAgentColors(agentId);
+    const lines = splitGraphLabel(node.label || node.id, 15, 2);
+    const capability = (node.metadata?.required_capabilities || []).slice(0, 2).join(" · ") || "通用能力";
+    return `
+      <g class="dag-node" transform="translate(${position.x} ${position.y})">
+        <rect width="${layout.nodeWidth}" height="${layout.nodeHeight}" rx="10" fill="${colors.fill}" stroke="${colors.stroke}"></rect>
+        <rect width="5" height="${layout.nodeHeight}" rx="2.5" fill="${colors.stroke}"></rect>
+        <text class="dag-node-title" x="18" y="26">
+          ${lines.map((line, index) => `<tspan x="18" dy="${index === 0 ? 0 : 18}">${escapeHtml(line)}</tspan>`).join("")}
+        </text>
+        <text class="dag-node-agent" x="18" y="${lines.length > 1 ? 68 : 52}">${escapeHtml(agentName)}</text>
+        <text class="dag-node-capability" x="18" y="${lines.length > 1 ? 87 : 73}">${escapeHtml(capability)}</text>
+      </g>
+    `;
+  }).join("");
+  return `
+    <svg
+      class="execution-dag"
+      style="min-width: ${layout.width}px"
+      viewBox="0 0 ${layout.width} ${layout.height}"
+      role="img"
+      aria-label="${escapeHtml(`${nodes.length} 个节点、${layout.edges.length} 条依赖边的执行图`)}"
+    >
+      <defs>
+        <marker id="executionGraphArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" class="dag-arrow"></path>
+        </marker>
+      </defs>
+      ${edgeMarkup}
+      ${nodeMarkup}
+    </svg>
+  `;
+}
+
+function calculateDagLayout(nodes, edges) {
+  const nodeWidth = 224;
+  const nodeHeight = 102;
+  const columnGap = 96;
+  const rowGap = 30;
+  const padding = 30;
+  const ids = new Set(nodes.map((node) => node.id));
+  const validEdges = edges
+    .filter((edge) => ids.has(edge.from) && ids.has(edge.to))
+    .map((edge) => ({ from: edge.from, to: edge.to }));
+  const depsByNode = new Map(nodes.map((node) => [node.id, new Set()]));
+  validEdges.forEach((edge) => depsByNode.get(edge.to).add(edge.from));
+  nodes.forEach((node) => {
+    (node.deps || []).filter((dep) => ids.has(dep)).forEach((dep) => {
+      depsByNode.get(node.id).add(dep);
+      if (!validEdges.some((edge) => edge.from === dep && edge.to === node.id)) {
+        validEdges.push({ from: dep, to: node.id });
+      }
+    });
+  });
+
+  const levels = new Map();
+  const unresolved = new Set(nodes.map((node) => node.id));
+  while (unresolved.size) {
+    const ready = [...unresolved].filter((nodeId) => (
+      [...depsByNode.get(nodeId)].every((dep) => levels.has(dep))
+    ));
+    if (!ready.length) {
+      [...unresolved].forEach((nodeId) => levels.set(nodeId, 0));
+      break;
+    }
+    ready.forEach((nodeId) => {
+      const deps = [...depsByNode.get(nodeId)];
+      levels.set(nodeId, deps.length ? Math.max(...deps.map((dep) => levels.get(dep))) + 1 : 0);
+      unresolved.delete(nodeId);
+    });
+  }
+
+  const maxLevel = Math.max(0, ...levels.values());
+  const columns = Array.from({ length: maxLevel + 1 }, () => []);
+  nodes.forEach((node) => columns[levels.get(node.id) || 0].push(node.id));
+  const maxRows = Math.max(1, ...columns.map((column) => column.length));
+  const width = padding * 2 + columns.length * nodeWidth + Math.max(0, columns.length - 1) * columnGap;
+  const height = padding * 2 + maxRows * nodeHeight + Math.max(0, maxRows - 1) * rowGap;
+  const positions = new Map();
+  columns.forEach((column, columnIndex) => {
+    const columnHeight = column.length * nodeHeight + Math.max(0, column.length - 1) * rowGap;
+    const startY = padding + (height - padding * 2 - columnHeight) / 2;
+    column.forEach((nodeId, rowIndex) => positions.set(nodeId, {
+      x: padding + columnIndex * (nodeWidth + columnGap),
+      y: startY + rowIndex * (nodeHeight + rowGap)
+    }));
+  });
+  return { nodeWidth, nodeHeight, width, height, positions, edges: validEdges };
+}
+
+function renderGraphInspection(result, fidelity) {
+  const graph = result.graph || {};
+  const metadata = graph.metadata || {};
+  const validation = result.validation || {};
+  const planner = result.planner_meta || {};
+  const plannerCache = normalizedCacheUsage({ usage: planner.usage || {} });
+  const plannerCallWindow = formatPlannerCallWindow(planner);
+  const checks = fidelity?.checks || {};
+  const preferredBindings = Object.entries(fidelity?.preferred_agent_references || {})
+    .map(([nodeId, agent]) => `${nodeId} → ${agent}`);
+  const repairs = asList(planner.repairs)
+    .map((item) => typeof item === "object"
+      ? `${item.node_id || "节点"}：${asList(item.before).join("+") || "未声明"} → ${asList(item.after).join("+") || "未修复"}`
+      : String(item));
+  const fidelityRows = fidelity
+    ? `
+      <div class="graph-inspection-section">
+        <div class="graph-inspection-title">
+          <strong>用户方案保真度</strong>
+          <span class="inspection-state ${fidelity.status === "passed" ? "passed" : "failed"}">${fidelity.status === "passed" ? "通过" : "未通过"}</span>
+        </div>
+        ${inspectionRow("节点保持", checks.nodes_preserved)}
+        ${inspectionRow("依赖保持", checks.edges_preserved)}
+        ${inspectionRow("指定 Agent 保持", checks.specified_agents_preserved)}
+        ${renderInspectionValues("自动补全 Agent", fidelity.auto_filled_agent_nodes)}
+        ${renderInspectionValues("模型建议（软约束）", preferredBindings)}
+      </div>
+    `
+    : `
+      <div class="graph-inspection-section">
+        <div class="graph-inspection-title"><strong>方案来源</strong></div>
+        <p>系统根据任务复杂度和群组 Agent 技能生成。</p>
+      </div>
+    `;
+  return `
+    <aside class="graph-inspection" aria-label="执行图核验信息">
+      <div class="graph-inspection-section">
+        <div class="graph-inspection-title"><strong>图核验</strong></div>
+        ${inspectionRow("本地契约", validation.local_contract === "passed")}
+        <div class="inspection-row"><span>远端预检</span><strong>${escapeHtml(formatRemotePreview(validation.remote_preview))}</strong></div>
+        <div class="inspection-row"><span>起始节点</span><strong>${escapeHtml(asList(graph.start).join("、") || "无")}</strong></div>
+        <div class="inspection-row"><span>终止节点</span><strong>${escapeHtml(asList(metadata.terminal_nodes).join("、") || "无")}</strong></div>
+      </div>
+      ${fidelityRows}
+      <div class="graph-inspection-section">
+        <div class="graph-inspection-title"><strong>规划与修复</strong></div>
+        <div class="inspection-row"><span>规划器</span><strong>${escapeHtml(planner.llm_called ? `${planner.provider || "LLM"} / ${planner.model || "默认模型"}` : "确定性编译")}</strong></div>
+        <div class="inspection-row"><span>策略</span><strong>${escapeHtml(planner.strategy || result.planning_strategy || "未知")}</strong></div>
+        ${planner.llm_called ? `<div class="inspection-row"><span>调用时间</span><strong>${escapeHtml(plannerCallWindow || "未记录（旧结果）")}</strong></div>` : ""}
+        ${planner.llm_called && hasPlannerLatency(planner) ? `<div class="inspection-row"><span>调用耗时</span><strong>${escapeHtml(formatDuration(planner.latency_ms))}</strong></div>` : ""}
+        ${planner.llm_called ? `<div class="inspection-row"><span>输入缓存</span><strong>${plannerCache.read} / ${plannerCache.input} (${plannerCache.percent}%)</strong></div>` : ""}
+        ${renderInspectionValues("能力修复", repairs)}
+      </div>
+      <div class="graph-inspection-section">
+        <div class="graph-inspection-title"><strong>产物</strong></div>
+        <div class="inspection-row"><span>版本</span><strong>v${escapeHtml(metadata.plan_version || 1)}</strong></div>
+        <div class="inspection-row"><span>SHA-256</span><code title="${escapeHtml(result.graph_sha256 || "")}">${escapeHtml(shortHash(result.graph_sha256))}</code></div>
+        <div class="inspection-row"><span>文件</span><strong title="${escapeHtml(result.graph_path || "")}">${result.graph_path ? "已持久化" : "未持久化"}</strong></div>
+      </div>
+    </aside>
+  `;
+}
+
+function formatPlannerCallWindow(planner) {
+  const started = formatBatchTime(planner?.started_at);
+  const completed = formatBatchTime(planner?.completed_at);
+  if (started && completed) return `${started} → ${completed}`;
+  if (started) return `${started} → 进行中`;
+  if (completed) return `完成于 ${completed}`;
+  return "";
+}
+
+function hasPlannerLatency(planner) {
+  return (
+    planner?.latency_ms !== undefined
+    && planner?.latency_ms !== null
+    && Number.isFinite(Number(planner.latency_ms))
+  );
+}
+
+function inspectionRow(label, passed) {
+  const known = typeof passed === "boolean";
+  const text = known ? (passed ? "通过" : "未通过") : "未检查";
+  const className = known ? (passed ? "passed" : "failed") : "unknown";
+  return `<div class="inspection-row"><span>${escapeHtml(label)}</span><strong class="inspection-state ${className}">${text}</strong></div>`;
+}
+
+function renderInspectionValues(label, values) {
+  if (!Array.isArray(values) || !values.length) return "";
+  return `<div class="inspection-row"><span>${escapeHtml(label)}</span><strong>${escapeHtml(values.join("、"))}</strong></div>`;
+}
+
+function renderGraphNodeCards(nodes, assignments) {
+  const assignmentByNode = new Map(assignments.map((item) => [item.node_id, item]));
+  return `
+    <div class="graph-node-section">
+      <div class="graph-node-section-head"><strong>节点与 Agent 分配</strong><span>${nodes.length} 个可执行节点</span></div>
+      <div class="graph-node-grid">
+        ${nodes.map((node) => {
+          const assignment = assignmentByNode.get(node.id) || {};
+          const agentId = assignment.agent_id || node.metadata?.gmagent_member_id || "未分配";
+          const colors = graphAgentColors(agentId);
+          const deps = asList(node.deps);
+          const capabilities = asList(node.metadata?.required_capabilities);
+          return `
+            <article class="graph-node-card" style="--agent-color: ${colors.stroke}">
+              <div class="graph-node-card-head">
+                <div><strong>${escapeHtml(node.label || node.id)}</strong><code>${escapeHtml(node.id)}</code></div>
+                <span>${escapeHtml(assignment.agent_name || node.agent?.agent_name || agentId)}</span>
+              </div>
+              <div class="graph-node-card-meta">
+                <span>依赖：${escapeHtml(deps.join("、") || "无（起始节点）")}</span>
+                <span>能力：${escapeHtml(capabilities.join("、") || "通用")}</span>
+                <span>匹配：${escapeHtml(formatMatchScore(assignment.match_score ?? node.metadata?.match_score))}</span>
+                <span>后端：${escapeHtml(node.agent?.backend || "-")}</span>
+              </div>
+              ${assignment.assignment_reason || node.metadata?.assignment_reason ? `<p>${escapeHtml(assignment.assignment_reason || node.metadata.assignment_reason)}</p>` : ""}
+            </article>
+          `;
+        }).join("")}
+      </div>
+    </div>
+  `;
+}
+
+function graphAgentColors(agentId) {
+  const palette = [
+    { stroke: "#2458a6", fill: "#edf4ff" },
+    { stroke: "#1f7a4d", fill: "#edf8f2" },
+    { stroke: "#6650a4", fill: "#f3f0fb" },
+    { stroke: "#a45b17", fill: "#fff5e9" },
+    { stroke: "#a63d63", fill: "#fff0f5" },
+    { stroke: "#26767a", fill: "#ebf8f8" }
+  ];
+  const hash = Array.from(String(agentId || "")).reduce((total, char) => (
+    ((total << 5) - total + char.codePointAt(0)) | 0
+  ), 0);
+  return palette[Math.abs(hash) % palette.length];
+}
+
+function splitGraphLabel(value, maxLength, maxLines) {
+  const chars = Array.from(String(value || ""));
+  const lines = [];
+  while (chars.length && lines.length < maxLines) {
+    lines.push(chars.splice(0, maxLength).join(""));
+  }
+  if (chars.length && lines.length) {
+    lines[lines.length - 1] = `${Array.from(lines[lines.length - 1]).slice(0, Math.max(1, maxLength - 1)).join("")}…`;
+  }
+  return lines.length ? lines : ["未命名节点"];
+}
+
+function formatPlanningMode(value) {
+  const labels = { single_agent: "单 Agent", multi_agent_dag: "多 Agent DAG" };
+  return labels[value] || value || "未知";
+}
+
+function formatPlanningStrategy(value) {
+  const labels = { llm_planned: "模型规划", user_defined: "用户指定", user_guided: "用户引导" };
+  return labels[value] || value || "未知";
+}
+
+function formatValidationState(value) {
+  const labels = { passed: "通过", failed: "未通过", unknown: "未检查" };
+  return labels[value] || value || "未检查";
+}
+
+function formatRemotePreview(value) {
+  if (typeof value === "string") {
+    const labels = { not_requested: "未请求", passed: "通过", failed: "未通过" };
+    return labels[value] || value;
+  }
+  if (value && typeof value === "object") {
+    return value.status === "passed" ? "通过" : value.status === "failed" ? "未通过" : "已返回";
+  }
+  return "未检查";
+}
+
+function formatMatchScore(value) {
+  const score = Number(value);
+  if (!Number.isFinite(score)) return "-";
+  return score <= 1 ? percent(score) : score.toFixed(2);
+}
+
+function shortHash(value) {
+  const hash = String(value || "");
+  return hash ? `${hash.slice(0, 10)}…${hash.slice(-6)}` : "-";
+}
+
+function asList(value) {
+  if (Array.isArray(value)) return value;
+  return value === undefined || value === null || value === "" ? [] : [value];
+}
+
+async function postTaskDecomposition(url, payload) {
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json; charset=utf-8" },
+    body: JSON.stringify(payload)
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const detail = body.detail;
+    const issueText = Array.isArray(detail?.issues)
+      ? detail.issues.map((issue) => typeof issue === "string" ? issue : JSON.stringify(issue)).join("；")
+      : "";
+    const validationText = Array.isArray(detail)
+      ? detail.map((issue) => issue.msg || JSON.stringify(issue)).join("；")
+      : "";
+    const message = typeof detail === "string"
+      ? detail
+      : detail?.message || issueText || validationText || "请求失败";
+    const error = new Error(message);
+    error.details = detail;
+    throw error;
+  }
+  return body;
+}
+
+function downloadExecutionGraph() {
+  const graph = state.executionGraphResult?.graph;
+  if (!graph) return;
+  const blob = new Blob([`${JSON.stringify(graph, null, 2)}\n`], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${String(graph.id || "task-graph").replace(/[^A-Za-z0-9_-]+/g, "-")}.json`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
 }
 
 function renderMessages(messages) {
@@ -670,16 +2222,68 @@ function renderMessages(messages) {
     els.messageList.innerHTML = `<div class="empty">暂无消息</div>`;
     return;
   }
-  els.messageList.innerHTML = recent.map((message) => `
+  els.messageList.innerHTML = recent.map((message) => {
+    const member = state.activeMembers.find((item) => (
+      item.id === (message.authorId || message.author_id) || item.name === message.author
+    ));
+    const mentionedMembers = (message.mentions || []).map((reference) => {
+      const matched = state.activeMembers.find((item) => item.id === reference || item.name === reference);
+      return matched || { id: String(reference), name: String(reference), actorType: "human" };
+    });
+    return `
     <article class="message">
       <div class="message-meta">
         <span class="message-author">${escapeHtml(message.author)}</span>
+        ${member ? `<span class="chip blue">${escapeHtml(member.title)}</span>` : ""}
         <span class="message-time">${formatTime(message.timestamp)}</span>
         <span class="chip">${escapeHtml(message.id)}</span>
       </div>
-      <div class="message-text">${escapeHtml(message.text)}</div>
+      <div class="message-text">${renderMessageText(message.text)}</div>
+      ${mentionedMembers.length ? `
+        <div class="message-mentions">
+          <span>提及</span>
+          ${mentionedMembers.map((mentioned) => `
+            <span class="mention-chip ${mentioned.actorType === "agent" ? "agent" : ""}" title="${escapeHtml(mentioned.id)}">@${escapeHtml(mentioned.name)}</span>
+          `).join("")}
+        </div>
+      ` : ""}
     </article>
-  `).join("");
+  `;
+  }).join("");
+}
+
+function renderMessageText(text) {
+  const source = String(text || "");
+  const members = [...state.activeMembers]
+    .filter((member) => member.name)
+    .sort((left, right) => right.name.length - left.name.length);
+  const ranges = [];
+  members.forEach((member) => {
+    const token = `@${member.name}`;
+    let offset = source.indexOf(token);
+    while (offset >= 0) {
+      const previous = offset > 0 ? source[offset - 1] : "";
+      const next = source[offset + token.length] || "";
+      if (
+        (!previous || /[\s，。！？；、,.!?;:：()[\]{}]/u.test(previous))
+        && (!next || /[\s，。！？；、,.!?;:：()[\]{}]/u.test(next))
+      ) {
+        ranges.push({ start: offset, end: offset + token.length, member });
+      }
+      offset = source.indexOf(token, offset + token.length);
+    }
+  });
+  ranges.sort((left, right) => left.start - right.start || right.end - left.end);
+  let cursor = 0;
+  const parts = [];
+  ranges.forEach((range) => {
+    if (range.start < cursor) return;
+    parts.push(escapeHtml(source.slice(cursor, range.start)));
+    parts.push(`<mark class="inline-mention ${range.member.actorType === "agent" ? "agent" : ""}">${escapeHtml(source.slice(range.start, range.end))}</mark>`);
+    cursor = range.end;
+  });
+  parts.push(escapeHtml(source.slice(cursor)));
+  return parts.join("");
 }
 
 function renderTasks(tasks) {
@@ -791,6 +2395,9 @@ function renderDecisions(decisions, calls = []) {
   }
   els.decisionList.innerHTML = recent.map((decision) => {
     const linkedCall = callsByMessage.get(decision.message_id) || null;
+    const modelAction = decision.model_action || decision.action || "silence";
+    const effectiveAction = decision.effective_action || decision.action || "silence";
+    const actionChanged = modelAction !== effectiveAction;
     return `
       <article class="decision">
         <div class="item-meta">
@@ -798,8 +2405,12 @@ function renderDecisions(decisions, calls = []) {
           ${chip("policy", formatInternalPolicy(decision), internalPolicyColor(decision))}
           ${chip(decision.source, decision.used_mock ? "mock" : decision.source, "blue")}
           ${decision.decision_override ? chip("override", decision.decision_override, "amber") : ""}
+          ${actionChanged ? chip("模型原始", modelAction, "amber") : ""}
+          ${actionChanged ? chip("系统有效", effectiveAction, "green") : ""}
+          ${decision.agent_task_id ? chip("Agent Task", decision.agent_task_id, "green") : ""}
           ${chip("confidence", percent(decision.confidence), "green")}
         </div>
+        ${actionChanged ? `<div class="decision-line"><span>动作链路</span><strong>${escapeHtml(`${formatGmActionTrace(modelAction)} → ${formatGmActionTrace(effectiveAction)}`)}</strong></div>` : ""}
         <div class="decision-line"><span>外部动作</span><strong>${escapeHtml(formatExternalAction(decision))}</strong></div>
         <div class="decision-line"><span>内部策略</span><strong>${escapeHtml(formatInternalPolicy(decision))}</strong></div>
         <div class="decision-line"><span>理由</span><div>${escapeHtml(decision.reason || "")}</div></div>
@@ -930,11 +2541,16 @@ function renderCandidateActions(candidate = {}) {
 
 function renderLlmCalls(calls) {
   const totalTokens = calls.reduce((sum, call) => sum + Number(call.total_tokens || call.usage?.total_tokens || 0), 0);
+  const totalInputTokens = calls.reduce((sum, call) => sum + Number(call.input_tokens || call.usage?.input_tokens || 0), 0);
+  const totalCacheRead = calls.reduce((sum, call) => sum + normalizedCacheUsage(call).read, 0);
+  const cacheHitPercent = totalInputTokens > 0
+    ? Math.round(totalCacheRead * 1000 / totalInputTokens) / 10
+    : 0;
   const latencies = calls.map((call) => Number(call.latency_ms || 0)).filter((value) => value > 0);
   const avgLatency = latencies.length
     ? Math.round(latencies.reduce((sum, value) => sum + value, 0) / latencies.length)
     : 0;
-  els.llmSummary.textContent = `${calls.length} 次 / ${totalTokens} tokens / avg ${avgLatency}ms`;
+  els.llmSummary.textContent = `${calls.length} 次 / ${totalTokens} tokens / cache ${cacheHitPercent}% / avg ${avgLatency}ms`;
 
   const recent = [...calls].slice(-30).reverse();
   if (!recent.length) {
@@ -944,8 +2560,12 @@ function renderLlmCalls(calls) {
 
   els.llmCallList.innerHTML = recent.map((call) => {
     const usage = call.usage || {};
+    const cache = normalizedCacheUsage(call);
     const gmReason = call.gm_reason || call.intent_result?.gm_agent_decision?.reason || "";
     const gmAction = call.gm_action || call.intent_result?.gm_agent_decision?.action || "silence";
+    const modelAction = call.model_action || gmAction;
+    const effectiveAction = call.effective_action || gmAction;
+    const actionChanged = modelAction !== effectiveAction;
     const gmDecision = {
       action: gmAction,
       external_action: call.external_action || call.intent_result?.gm_agent_decision?.external_action,
@@ -973,6 +2593,9 @@ function renderLlmCalls(calls) {
           ${call.failure_category ? chip("failure", formatLlmFailureCategory(call.failure_category), "amber") : ""}
           ${(call.schema_repairs || []).length ? chip("repairs", `${call.schema_repairs.length}`, "amber") : ""}
           ${call.decision_override ? chip("override", call.decision_override, "amber") : ""}
+          ${actionChanged ? chip("模型原始", modelAction, "amber") : ""}
+          ${actionChanged ? chip("系统有效", effectiveAction, "green") : ""}
+          ${call.agent_task_id ? chip("Agent Task", call.agent_task_id, "green") : ""}
           ${chip("task", formatTaskEffectLabel(call), call.task_modified ? "green" : call.task_effect_type === "candidate" ? "amber" : "blue")}
         </div>
         ${fallbackWarning ? `<div class="llm-fallback-warning">${escapeHtml(fallbackWarning)}</div>` : ""}
@@ -980,12 +2603,16 @@ function renderLlmCalls(calls) {
         <div class="chips">
           ${chip("input", `in ${usage.input_tokens || call.input_tokens || 0}`, "blue")}
           ${chip("output", `out ${usage.output_tokens || call.output_tokens || 0}`, "blue")}
+          ${cache.read > 0 ? chip("cache", `hit ${cache.read} (${cache.percent}%)`, "green") : chip("cache", "hit 0", "amber")}
+          ${cache.write > 0 ? chip("cache-write", `write ${cache.write}`, "amber") : ""}
+          ${cache.miss > 0 ? chip("cache-miss", `miss ${cache.miss}`, "blue") : ""}
           ${chip("operations", eventOperations.length ? eventOperations.join(" / ") : "none", "amber")}
           ${eventLinks.map((link) => chip("link", formatEventLink(link), "blue")).join("")}
           ${contextLinks.map((link) => chip("关联", `${link.task_title} · ${link.relation}`, "blue")).join("")}
           ${chip("external", formatExternalAction(gmDecision), externalActionColor(gmDecision))}
           ${chip("policy", formatInternalPolicy(gmDecision), internalPolicyColor(gmDecision))}
         </div>
+        ${actionChanged ? `<div class="decision-line"><span>动作链路</span><strong>${escapeHtml(`${formatGmActionTrace(modelAction)} → ${formatGmActionTrace(effectiveAction)}`)}</strong></div>` : ""}
         <div class="decision-line"><span>外部动作</span><strong>${escapeHtml(formatExternalAction(gmDecision))}</strong></div>
         <div class="decision-line"><span>内部策略</span><strong>${escapeHtml(formatInternalPolicy(gmDecision))}</strong></div>
         <div class="decision-line"><span>决策理由</span><div>${escapeHtml(gmReason)}</div></div>
@@ -1004,6 +2631,42 @@ function renderLlmCalls(calls) {
       </article>
     `;
   }).join("");
+}
+
+function normalizedCacheUsage(call = {}) {
+  const usage = call.usage || {};
+  const raw = usage.raw || {};
+  const attempts = Array.isArray(raw.attempts) ? raw.attempts : [raw];
+  const rawRead = attempts.reduce((sum, item) => {
+    const details = item?.input_tokens_details || item?.prompt_tokens_details || {};
+    return sum + Number(
+      item?.prompt_cache_hit_tokens
+      ?? details.cached_tokens
+      ?? item?.cached_tokens
+      ?? item?.cache_read_input_tokens
+      ?? 0
+    );
+  }, 0);
+  const rawWrite = attempts.reduce((sum, item) => {
+    const details = item?.input_tokens_details || item?.prompt_tokens_details || {};
+    return sum + Number(
+      details.cache_write_tokens
+      ?? details.cache_creation_input_tokens
+      ?? item?.cache_write_tokens
+      ?? item?.cache_creation_input_tokens
+      ?? 0
+    );
+  }, 0);
+  const rawMiss = attempts.reduce((sum, item) => (
+    sum + Number(item?.prompt_cache_miss_tokens ?? item?.cache_miss_tokens ?? 0)
+  ), 0);
+  const input = Number(usage.input_tokens || call.input_tokens || 0);
+  const read = Number(usage.cache_read_tokens ?? call.cache_read_tokens ?? rawRead ?? 0);
+  const write = Number(usage.cache_write_tokens ?? call.cache_write_tokens ?? rawWrite ?? 0);
+  const explicitMiss = Number(usage.cache_miss_tokens ?? call.cache_miss_tokens ?? rawMiss ?? 0);
+  const miss = explicitMiss || Math.max(0, input - read);
+  const percent = input > 0 ? Math.round(read * 1000 / input) / 10 : 0;
+  return { input, read, write, miss, percent };
 }
 
 function formatLlmFailure(call) {
@@ -1535,7 +3198,7 @@ async function loadPresetCatalog() {
   renderScenarioSourceToggle();
   if (state.selectedPresetId) {
     els.presetSelect.value = state.selectedPresetId;
-    await loadSelectedPresetMessages();
+    stageSelectedPreset();
   } else {
     state.scenarioEvaluation = null;
     state.evaluationScore = null;
@@ -1551,24 +3214,49 @@ async function loadSelectedPresetMessages() {
     source: state.scenarioSource
   });
   const data = await fetchJson(`/api/preset-messages?${query.toString()}`);
-  const shouldReset = state.scenarioSource === "golden"
-    || (state.lastLoadedScenarioSource && state.lastLoadedScenarioSource !== state.scenarioSource);
-  if (shouldReset) {
-    await postJson("/api/reset", {});
-  }
-  await postJson("/api/scenario-context", { groupMembers: data.group_members || [] });
+  const contextResult = await postJson(scopedUrl("/api/scenario-context"), {
+    groupMembers: data.group_members || [],
+    reset: true
+  });
+  clearExecutionGraph();
   state.selectedPresetId = presetId;
+  state.loadedPresetId = presetId;
+  state.loadedPresetSource = state.scenarioSource;
+  state.loadedPresetGroupKey = state.activeGroupKey;
   state.presetMessages = data.messages || [];
-  state.presetGroupMembers = data.group_members || [];
+  state.presetGroupMembers = contextResult.groupMembers || data.group_members || [];
+  state.activeMembers = state.presetGroupMembers.map(normalizeMember);
   state.presetIndex = state.presetMessages.length ? 0 : -1;
   state.presetCompleted = false;
   state.scenarioEvaluation = data.evaluation || null;
   state.evaluationScore = state.scenarioSource === "golden"
-    ? await fetchJson(`/api/evaluation?presetId=${encodeURIComponent(presetId)}`)
+    ? await fetchJson(scopedUrl(`/api/evaluation?presetId=${encodeURIComponent(presetId)}`))
     : null;
   state.evaluationRuntime = null;
   state.lastLoadedScenarioSource = state.scenarioSource;
   loadCurrentPresetMessage(data.preset);
+  updateInteractionLocks();
+  renderEvaluationPanel();
+}
+
+function stageSelectedPreset() {
+  const selectedPreset = state.presets.find((item) => item.id === getSelectedPresetId());
+  state.loadedPresetId = "";
+  state.loadedPresetSource = "";
+  state.loadedPresetGroupKey = "";
+  state.presetMessages = [];
+  state.presetGroupMembers = [];
+  state.presetIndex = -1;
+  state.presetCompleted = false;
+  state.scenarioEvaluation = null;
+  state.evaluationScore = null;
+  state.evaluationRuntime = null;
+  setComposerText("");
+  clearExecutionGraph();
+  els.presetProgress.textContent = "未加载";
+  els.presetCurrent.textContent = selectedPreset
+    ? `已选择“${selectedPreset.title}”，点击“加载预设”或“自动跑完”后将清空当前运行状态并载入对应群成员。`
+    : "当前没有可用预设。";
   updateInteractionLocks();
   renderEvaluationPanel();
 }
@@ -1586,7 +3274,8 @@ function loadCurrentPresetMessage(preset = null) {
     return;
   }
   els.authorInput.value = current.author || "anonymous";
-  els.textInput.value = current.text || "";
+  selectMemberForAuthor(current.author || "anonymous");
+  setComposerText(current.text || "", current.mentions || []);
   els.presetProgress.textContent = `${state.presetIndex + 1}/${state.presetMessages.length}`;
   els.presetCurrent.textContent = `${selectedPreset?.title || "预设对话"} · ${current.author}: ${current.text}`;
   updateInteractionLocks();
@@ -1614,9 +3303,15 @@ async function sendCurrentMessage({ automatic = false } = {}) {
   const author = automatic
     ? String(currentPreset?.author || "anonymous").trim()
     : els.authorInput.value.trim() || "anonymous";
+  const selectedMember = state.activeMembers.find((item) => (
+    item.id === state.selectedMemberId || item.name === author
+  ));
   const payload = {
     author,
+    authorId: selectedMember?.id || undefined,
+    authorType: selectedMember?.actorType || "human",
     text,
+    mentions: resolveMentionIds(text, currentPreset?.mentions || []),
     groupId: state.presetMessages.length ? getSelectedPresetId() : "web"
   };
   const isCurrentPresetMessage = Boolean(
@@ -1630,7 +3325,7 @@ async function sendCurrentMessage({ automatic = false } = {}) {
   state.messageSubmitting = true;
   updateInteractionLocks();
   try {
-    let result = await postJson("/api/messages", payload);
+    let result = await postJson(scopedUrl("/api/messages"), payload);
     if (automatic && state.scenarioSource === "golden" && isCurrentPresetMessage) {
       result = await applyGoldenHumanAction(currentPreset.id, result);
     }
@@ -1640,7 +3335,7 @@ async function sendCurrentMessage({ automatic = false } = {}) {
         result
       };
     }
-    els.textInput.value = "";
+    setComposerText("");
     advancePresetAfterSend();
     await refresh();
     return result;
@@ -1651,17 +3346,23 @@ async function sendCurrentMessage({ automatic = false } = {}) {
 }
 
 async function runPresetToEnd() {
-  if (!state.presetMessages.length) {
+  const presetIsActive = (
+    state.loadedPresetId === getSelectedPresetId()
+    && state.loadedPresetSource === state.scenarioSource
+    && state.loadedPresetGroupKey === state.activeGroupKey
+  );
+  if (!state.presetMessages.length || !presetIsActive) {
     await loadSelectedPresetMessages();
   }
   if (!state.presetMessages.length || state.presetIndex < 0) return;
 
-  await postJson("/api/scenario-context", {
+  const contextResult = await postJson(scopedUrl("/api/scenario-context"), {
     groupMembers: state.presetGroupMembers || []
   });
+  state.activeMembers = (contextResult.groupMembers || state.presetGroupMembers || []).map(normalizeMember);
 
   if (state.presetCompleted) {
-    await postJson("/api/reset", {});
+    await postJson(scopedUrl("/api/reset"), {});
     state.presetIndex = 0;
     state.presetCompleted = false;
     state.evaluationRuntime = null;
@@ -1677,7 +3378,7 @@ async function runPresetToEnd() {
       const current = state.presetMessages[state.presetIndex];
       if (!current) break;
       els.authorInput.value = current.author || "anonymous";
-      els.textInput.value = current.text || "";
+      setComposerText(current.text || "", current.mentions || []);
       updateInteractionLocks();
       await sendCurrentMessage({ automatic: true });
     }
@@ -1704,7 +3405,7 @@ async function applyGoldenHumanAction(messageId, result) {
   );
   if (!checkpoint?.human_action) return result;
 
-  const actionResult = await postJson("/api/evaluation/human-action", {
+  const actionResult = await postJson(scopedUrl("/api/evaluation/human-action"), {
     presetId: getSelectedPresetId(),
     afterMessageId: messageId
   });
@@ -1727,20 +3428,28 @@ function updateInteractionLocks() {
     els.realDemoBtn,
     els.demoBtn,
     els.resetBtn,
+    els.groupProfileSelect,
+    els.activateGroupProfileBtn,
+    els.resetGroupOnLoad,
     els.authorInput,
     els.textInput,
+    els.mentionTriggerBtn,
     els.messageSubmitBtn
   ];
   controls.forEach((control) => {
     if (control) control.disabled = locked;
   });
+  document.querySelectorAll("[data-member-id]").forEach((button) => {
+    button.disabled = locked;
+  });
   document.querySelectorAll("[data-scenario-source]").forEach((button) => {
     button.disabled = locked;
   });
+  if (locked) closeMentionMenu();
 
   if (!els.autoRunPresetBtn) return;
   els.autoRunPresetBtn.disabled = (
-    !state.presetMessages.length
+    !getSelectedPresetId()
     || state.autoRunStopRequested
     || (state.messageSubmitting && !state.autoRunActive)
   );
@@ -2229,6 +3938,12 @@ async function fetchJson(url) {
   return response.json();
 }
 
+function scopedUrl(url) {
+  if (!state.activeGroupKey) return url;
+  const separator = url.includes("?") ? "&" : "?";
+  return `${url}${separator}groupKey=${encodeURIComponent(state.activeGroupKey)}`;
+}
+
 async function postJson(url, payload) {
   const response = await fetch(url, {
     method: "POST",
@@ -2252,8 +3967,13 @@ function percent(value) {
   return `${Math.round(Number(value || 0) * 100)}%`;
 }
 
+function precisePercent(value) {
+  return `${(Number(value || 0) * 100).toFixed(1)}%`;
+}
+
 function formatAgentTaskStatus(status) {
   const labels = {
+    ready_to_plan: "可生成执行图",
     ready_to_dispatch: "可派发执行",
     pending_human_confirmation: "等待人类确认"
   };

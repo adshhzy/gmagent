@@ -1,0 +1,428 @@
+{
+  "id": "system_planned_enterprise_onboarding",
+  "title": "系统自主规划：企业客户上线交付",
+  "description": "群聊只确认客户上线目标、业务约束和验收产物，不指定 Agent、子任务或依赖关系；GM Agent 需要调用规划模型，自主生成多 Agent 协同执行图。",
+  "tags": [
+    "agent-task",
+    "system-planned",
+    "llm-planned",
+    "multi-agent",
+    "enterprise-onboarding"
+  ],
+  "expected_agent_task": {
+    "decision_action": "create_agent_task",
+    "target_agent": null,
+    "task_title": "完成北辰制造企业版上线交付",
+    "objective": "在不影响客户现网的前提下完成身份、数据、集成、安全与验收准备，并形成可审批的上线切换包。",
+    "deliverable": "北辰制造企业版上线切换包",
+    "deadline": "本周五 18:00",
+    "status": "ready_to_plan",
+    "human_confirmation_needed": false
+  },
+  "messages": [
+    {
+      "id": "onboard_001",
+      "author": "销售-林岚",
+      "text": "北辰制造已经签署企业版，本周要完成上线准备。首批范围是华东区 600 名员工，客户要求下周一可以正式使用。"
+    },
+    {
+      "id": "onboard_002",
+      "author": "方案-周启",
+      "text": "客户会提供员工主数据 CSV、部门编码表和现有 SSO 配置。历史数据只迁最近 12 个月，重复员工需要按工号合并。"
+    },
+    {
+      "id": "onboard_003",
+      "author": "安全-沈宁",
+      "text": "安全底线是全程使用脱敏样本做联调，生产密钥不能出客户环境；上线材料必须包含权限矩阵、审计日志检查和回退说明。"
+    },
+    {
+      "id": "onboard_004",
+      "author": "客户成功-顾言",
+      "text": "客户验收会抽查 SSO 登录、部门同步、三个核心业务流程和管理员操作记录。还需要一页值守联系人与问题升级方式。"
+    },
+    {
+      "id": "onboard_005",
+      "author": "销售-林岚",
+      "text": "范围不要扩大到海外组织，也不要在本周启用高级分析模块。所有会影响现网的动作都要先有可回退证据。"
+    },
+    {
+      "id": "onboard_006",
+      "author": "交付负责人-唐悦",
+      "text": "目标、输入、范围和验收口径已经确定。最终交付物是一份包含上线条件、验收证据、风险和回退办法的切换包，截止本周五 18:00。"
+    },
+    {
+      "id": "onboard_007",
+      "author": "交付负责人-唐悦",
+      "text": "范围和验收口径确认无误，本周五 18:00 前把北辰制造的上线切换包准备好。"
+    }
+  ],
+  "group_members": [
+    {
+      "id": "user-sales-lin",
+      "displayName": "销售-林岚",
+      "actorType": "human",
+      "roles": [
+        "sales_lead"
+      ],
+      "metadata": {
+        "role": "sales_lead"
+      }
+    },
+    {
+      "id": "user-solution-zhou",
+      "displayName": "方案-周启",
+      "actorType": "human",
+      "roles": [
+        "solution_architect"
+      ],
+      "metadata": {
+        "role": "solution_architect"
+      }
+    },
+    {
+      "id": "user-security-shen",
+      "displayName": "安全-沈宁",
+      "actorType": "human",
+      "roles": [
+        "security_owner"
+      ],
+      "metadata": {
+        "role": "security_owner"
+      }
+    },
+    {
+      "id": "user-cs-gu",
+      "displayName": "客户成功-顾言",
+      "actorType": "human",
+      "roles": [
+        "customer_success"
+      ],
+      "metadata": {
+        "role": "customer_success"
+      }
+    },
+    {
+      "id": "user-delivery-tang",
+      "displayName": "交付负责人-唐悦",
+      "actorType": "human",
+      "roles": [
+        "decision_maker",
+        "delivery_owner"
+      ],
+      "metadata": {
+        "role": "decision_maker",
+        "decision_authority": true
+      }
+    },
+    {
+      "id": "agent-data-mapping",
+      "displayName": "DataMappingAgent",
+      "actorType": "agent",
+      "roles": [
+        "data_mapping_specialist"
+      ],
+      "metadata": {
+        "capabilities": [
+          {
+            "id": "data_mapping",
+            "name": "数据映射与质量基线"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "data_mapping",
+          "agent_name": "DataMappingAgent",
+          "context_policy": "provided_context_only",
+          "runtime_profile": "hermes_oneshot",
+          "execution_mode": "hermes_oneshot",
+          "artifact_transfer_mode": "inline",
+          "timeout_seconds": 1800,
+          "max_concurrency": 1
+        }
+      }
+    },
+    {
+      "id": "agent-integration",
+      "displayName": "IntegrationAgent",
+      "actorType": "agent",
+      "roles": [
+        "integration_specialist"
+      ],
+      "metadata": {
+        "capabilities": [
+          {
+            "id": "integration_implementation",
+            "name": "企业集成实施"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "integration",
+          "agent_name": "IntegrationAgent",
+          "context_policy": "provided_context_only",
+          "runtime_profile": "hermes_oneshot",
+          "execution_mode": "hermes_oneshot",
+          "artifact_transfer_mode": "inline",
+          "timeout_seconds": 1800,
+          "max_concurrency": 1
+        }
+      }
+    },
+    {
+      "id": "agent-security-review",
+      "displayName": "SecurityReviewAgent",
+      "actorType": "agent",
+      "roles": [
+        "security_reviewer"
+      ],
+      "metadata": {
+        "capabilities": [
+          {
+            "id": "security_review",
+            "name": "安全与权限审查"
+          }
+        ],
+        "execution": {
+          "backend": "multica",
+          "agent_key": "security_review",
+          "agent_name": "SecurityReviewAgent",
+          "context_policy": "provided_context_only",
+          "runtime_profile": "multica_oneshot",
+          "execution_mode": "multica_oneshot",
+          "artifact_transfer_mode": "inline",
+          "timeout_seconds": 1800,
+          "max_concurrency": 1
+        }
+      }
+    },
+    {
+      "id": "agent-acceptance-test",
+      "displayName": "AcceptanceTestAgent",
+      "actorType": "agent",
+      "roles": [
+        "acceptance_test_specialist"
+      ],
+      "metadata": {
+        "capabilities": [
+          {
+            "id": "acceptance_testing",
+            "name": "业务验收测试"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "acceptance_test",
+          "agent_name": "AcceptanceTestAgent",
+          "context_policy": "provided_context_only",
+          "runtime_profile": "hermes_oneshot",
+          "execution_mode": "hermes_oneshot",
+          "artifact_transfer_mode": "inline",
+          "timeout_seconds": 1800,
+          "max_concurrency": 1
+        }
+      }
+    },
+    {
+      "id": "agent-onboarding-coordinator",
+      "displayName": "OnboardingCoordinatorAgent",
+      "actorType": "agent",
+      "roles": [
+        "onboarding_coordinator"
+      ],
+      "metadata": {
+        "capabilities": [
+          {
+            "id": "onboarding_coordination",
+            "name": "上线交付整合"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "onboarding_coordinator",
+          "agent_name": "OnboardingCoordinatorAgent",
+          "context_policy": "provided_context_only",
+          "runtime_profile": "hermes_oneshot",
+          "execution_mode": "hermes_oneshot",
+          "artifact_transfer_mode": "inline",
+          "timeout_seconds": 1800,
+          "max_concurrency": 1
+        }
+      }
+    }
+  ],
+  "expected_tracks": [
+    {
+      "track_key": "beichen_enterprise_onboarding",
+      "final_state": "ready_to_dispatch",
+      "final_task": {
+        "title": "完成北辰制造企业版上线交付",
+        "objective": "在不影响客户现网的前提下完成身份、数据、集成、安全与验收准备，并形成可审批的上线切换包。",
+        "deliverable": "北辰制造企业版上线切换包",
+        "deadline": "本周五 18:00",
+        "inputs": [
+          "员工主数据 CSV",
+          "部门编码表",
+          "现有 SSO 配置"
+        ],
+        "scope": [
+          "华东区 600 名员工",
+          "最近 12 个月历史数据"
+        ],
+        "acceptance_criteria": [
+          "SSO 登录、部门同步和三个核心业务流程通过抽查",
+          "管理员操作记录可审计",
+          "切换包包含上线条件、验收证据、风险、值守联系人和回退办法"
+        ],
+        "constraints": [
+          "联调只使用脱敏样本",
+          "生产密钥不得离开客户环境",
+          "不包含海外组织和高级分析模块",
+          "影响现网前必须具备可回退证据"
+        ],
+        "status": "ready_to_dispatch"
+      }
+    }
+  ],
+  "expected_decompositions": [
+    {
+      "track_key": "beichen_enterprise_onboarding",
+      "planning_strategy": "llm_planned",
+      "plan_draft": {
+        "schema_version": "1.0",
+        "mode": "multi_agent_dag",
+        "rationale": [
+          "数据映射、集成实施、安全审查和业务验收需要不同专业能力，并在末端汇总为一个上线切换包。"
+        ],
+        "subtasks": [
+          {
+            "id": "prepare_data_mapping",
+            "label": "建立数据映射与质量基线",
+            "objective": "核对员工、部门和历史数据口径，形成可实施的数据映射。",
+            "deliverable": "数据映射与质量基线",
+            "acceptance_criteria": [
+              "覆盖员工、部门和最近 12 个月数据",
+              "重复员工的工号合并规则明确"
+            ],
+            "required_capabilities": [
+              "data_mapping"
+            ],
+            "optional_capabilities": [],
+            "deps": [],
+            "estimated_complexity": "medium"
+          },
+          {
+            "id": "configure_enterprise_integration",
+            "label": "配置企业集成",
+            "objective": "基于数据映射完成 SSO、部门同步和数据接入配置。",
+            "deliverable": "可验证的企业集成配置",
+            "acceptance_criteria": [
+              "只使用脱敏样本完成联调",
+              "生产密钥不离开客户环境"
+            ],
+            "required_capabilities": [
+              "integration_implementation"
+            ],
+            "optional_capabilities": [],
+            "deps": [
+              "prepare_data_mapping"
+            ],
+            "estimated_complexity": "high"
+          },
+          {
+            "id": "review_security_controls",
+            "label": "审查安全控制",
+            "objective": "检查权限矩阵、审计日志和回退控制是否满足上线要求。",
+            "deliverable": "安全审查结论",
+            "acceptance_criteria": [
+              "权限、审计和回退证据齐全",
+              "明确阻断上线的风险项"
+            ],
+            "required_capabilities": [
+              "security_review"
+            ],
+            "optional_capabilities": [],
+            "deps": [
+              "prepare_data_mapping"
+            ],
+            "estimated_complexity": "medium"
+          },
+          {
+            "id": "validate_customer_acceptance",
+            "label": "执行业务验收",
+            "objective": "验证 SSO、部门同步、核心流程和管理员操作记录。",
+            "deliverable": "客户验收证据与结论",
+            "acceptance_criteria": [
+              "所有抽查项有可追溯证据",
+              "未通过项包含影响和处置建议"
+            ],
+            "required_capabilities": [
+              "acceptance_testing"
+            ],
+            "optional_capabilities": [],
+            "deps": [
+              "configure_enterprise_integration",
+              "review_security_controls"
+            ],
+            "estimated_complexity": "high"
+          },
+          {
+            "id": "assemble_go_live_package",
+            "label": "整合上线切换包",
+            "objective": "汇总实施、安全和验收结果，给出上线或暂缓建议。",
+            "deliverable": "北辰制造企业版上线切换包",
+            "acceptance_criteria": [
+              "包含上线条件、证据、风险、值守联系人和回退办法"
+            ],
+            "required_capabilities": [
+              "onboarding_coordination"
+            ],
+            "optional_capabilities": [],
+            "deps": [
+              "validate_customer_acceptance"
+            ],
+            "estimated_complexity": "medium"
+          }
+        ],
+        "uncovered_requirements": [],
+        "confidence": 0.94
+      },
+      "nodes": [
+        "prepare_data_mapping",
+        "configure_enterprise_integration",
+        "review_security_controls",
+        "validate_customer_acceptance",
+        "assemble_go_live_package"
+      ],
+      "edges": [
+        [
+          "prepare_data_mapping",
+          "configure_enterprise_integration"
+        ],
+        [
+          "prepare_data_mapping",
+          "review_security_controls"
+        ],
+        [
+          "configure_enterprise_integration",
+          "validate_customer_acceptance"
+        ],
+        [
+          "review_security_controls",
+          "validate_customer_acceptance"
+        ],
+        [
+          "validate_customer_acceptance",
+          "assemble_go_live_package"
+        ]
+      ],
+      "assignments": {
+        "prepare_data_mapping": "agent-data-mapping",
+        "configure_enterprise_integration": "agent-integration",
+        "review_security_controls": "agent-security-review",
+        "validate_customer_acceptance": "agent-acceptance-test",
+        "assemble_go_live_package": "agent-onboarding-coordinator"
+      },
+      "auto_filled_agent_nodes": []
+    }
+  ]
+}

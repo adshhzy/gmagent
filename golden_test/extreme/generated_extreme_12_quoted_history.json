@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "id": "generated_extreme_12_quoted_history",
   "difficulty": "extreme",
-  "dataset_split": "held_out",
+  "dataset_split": "regression",
   "title": "4 条交错轨迹：quoted_history",
   "description": "系统化能力覆盖样本；最终状态优先，逐句角色仅用于诊断。",
   "tags": [
@@ -51,6 +51,18 @@
     {
       "name": "安全-叶",
       "role": "security_owner"
+    },
+    {
+      "id": "user-d83f3c36494d",
+      "displayName": "项目助理-孟",
+      "actorType": "human",
+      "roles": [
+        "member"
+      ],
+      "metadata": {
+        "role": "member",
+        "inferred_from_scenario": true
+      }
     }
   ],
   "tracks": [

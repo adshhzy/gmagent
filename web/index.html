@@ -14,6 +14,13 @@
           <p id="runtimeLine">Intent monitor</p>
         </div>
         <div class="topbar-actions">
+          <div class="group-controls">
+            <label>
+              <span>当前群聊运行时</span>
+              <select id="groupSelect" aria-label="选择群聊运行时"></select>
+            </label>
+            <button id="refreshGroupsBtn" type="button" class="secondary" title="刷新群聊列表">刷新群聊</button>
+          </div>
           <div class="model-controls">
             <label>
               <span>模型</span>
@@ -30,12 +37,36 @@
 
       <section class="metrics" id="metrics"></section>
 
+      <section class="panel integration-panel">
+        <div class="panel-head">
+          <h2>微服务集成</h2>
+          <span id="integrationStatus" class="counter muted-counter">等待连接</span>
+        </div>
+        <div id="integrationBody" class="integration-body"></div>
+      </section>
+
       <section class="panel agent-task-panel">
         <div class="panel-head">
           <h2>Agent 任务</h2>
           <span id="agentTaskCount" class="counter muted-counter">0</span>
         </div>
         <div id="agentTaskList" class="agent-task-list"></div>
+      </section>
+
+      <section id="executionGraphPanel" class="panel execution-graph-panel" aria-live="polite">
+        <div class="panel-head">
+          <div class="panel-title-group">
+            <h2>执行图</h2>
+            <span>从 Agent 任务生成可执行 DAG</span>
+          </div>
+          <span id="executionGraphStatus" class="counter muted-counter">未生成</span>
+        </div>
+        <div id="executionGraphBody" class="execution-graph-body">
+          <div class="empty execution-graph-empty">
+            <strong>还没有执行图</strong>
+            <span>请在上方 Agent 任务中选择“生成执行图”或“Mock 演示”。</span>
+          </div>
+        </div>
       </section>
 
       <section class="panel preset-panel">
@@ -100,20 +131,97 @@
         </div>
       </section>
 
+      <section id="taskGraphEvaluationPanel" class="panel batch-evaluation-panel task-graph-evaluation-panel" aria-live="polite">
+        <div class="panel-head">
+          <h2>任务图黄金测评</h2>
+          <span id="taskGraphEvaluationStatus" class="counter muted-counter">未运行</span>
+        </div>
+        <div class="batch-evaluation-controls">
+          <label>
+            <span>规划模型</span>
+            <select id="taskGraphModelSelect" aria-label="选择任务图测评模型"></select>
+          </label>
+          <fieldset>
+            <legend>难度</legend>
+            <label><input type="checkbox" name="taskGraphDifficulty" value="easy" checked>容易</label>
+            <label><input type="checkbox" name="taskGraphDifficulty" value="medium" checked>中等</label>
+            <label><input type="checkbox" name="taskGraphDifficulty" value="hard" checked>困难</label>
+            <label><input type="checkbox" name="taskGraphDifficulty" value="extreme" checked>极难</label>
+          </fieldset>
+          <fieldset>
+            <legend>数据分区</legend>
+            <label><input type="checkbox" name="taskGraphSplit" value="regression" checked>回归集</label>
+            <label><input type="checkbox" name="taskGraphSplit" value="dev" checked>开发集</label>
+            <label><input type="checkbox" name="taskGraphSplit" value="held_out" checked>留出集</label>
+          </fieldset>
+          <label class="batch-repeat-control">
+            <span>每例运行次数</span>
+            <input id="taskGraphRepeats" type="number" min="1" max="5" step="1" value="3">
+          </label>
+          <div class="batch-command-group">
+            <button id="startTaskGraphEvaluationBtn" type="button">运行任务图测评</button>
+            <button id="cancelTaskGraphEvaluationBtn" type="button" class="danger" disabled>取消</button>
+          </div>
+          <label class="batch-history-control">
+            <span>历史报告</span>
+            <select id="taskGraphHistorySelect" aria-label="选择任务图测评历史报告"></select>
+          </label>
+        </div>
+        <div id="taskGraphEvaluationBody" class="batch-evaluation-body">
+          <div class="evaluation-score-empty">使用标准化 AgentTask 和群成员能力，独立评测任务拆解与执行图生成。</div>
+        </div>
+      </section>
+
       <section class="workspace">
         <div class="panel stream-panel">
           <div class="panel-head">
-            <h2>消息流</h2>
+            <h2>群聊模拟器</h2>
+            <span id="simulatorGroupBadge" class="counter muted-counter">未载入</span>
+          </div>
+          <div class="simulator-setup">
+            <div class="simulator-profile-controls">
+              <label>
+                <span>群组设定</span>
+                <select id="groupProfileSelect" aria-label="选择群组设定"></select>
+              </label>
+              <button id="activateGroupProfileBtn" type="button">载入群设定</button>
+              <label class="simulator-reset-option">
+                <input id="resetGroupOnLoad" type="checkbox" checked>
+                <span>全新会话</span>
+              </label>
+            </div>
+            <div id="groupProfilePreview" class="group-profile-preview"></div>
+            <div class="member-roster-head">
+              <strong>选择发言人</strong>
+              <span id="memberCount">0 位成员</span>
+            </div>
+            <div id="memberRoster" class="member-roster" role="radiogroup" aria-label="群聊成员"></div>
           </div>
           <form id="messageForm" class="composer">
-            <label>
-              <span>发送人</span>
-              <input id="authorInput" name="author" value="Alice" autocomplete="off">
-            </label>
-            <label>
-              <span>群聊消息</span>
-              <textarea id="textInput" name="text" rows="4" placeholder="@Bob 本周五前把发布方案初稿整理出来，我来 review"></textarea>
-            </label>
+            <input id="authorInput" name="author" value="Alice" type="hidden">
+            <div id="selectedSpeaker" class="selected-speaker" aria-live="polite"></div>
+            <div class="message-field">
+              <label for="textInput">群聊消息</label>
+              <div class="message-input-shell">
+                <textarea
+                  id="textInput"
+                  name="text"
+                  rows="4"
+                  placeholder="输入 @ 提及群成员或 Agent"
+                  aria-autocomplete="list"
+                  aria-controls="mentionMenu"
+                  aria-expanded="false"
+                ></textarea>
+                <button
+                  id="mentionTriggerBtn"
+                  class="mention-trigger"
+                  type="button"
+                  title="提及群成员或 Agent"
+                  aria-label="提及群成员或 Agent"
+                >@</button>
+                <div id="mentionMenu" class="mention-menu hidden" role="listbox" aria-label="选择要提及的成员"></div>
+              </div>
+            </div>
             <button id="messageSubmitBtn" type="submit">发送并识别</button>
           </form>
           <div id="messageList" class="message-list"></div>

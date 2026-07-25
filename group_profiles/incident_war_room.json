@@ -1,0 +1,85 @@
+{
+  "id": "incident_war_room",
+  "displayName": "支付故障应急群",
+  "description": "面向线上支付故障处置、信息同步和复盘任务形成的应急群。",
+  "tenantId": "demo-company",
+  "platform": "gm-simulator",
+  "groupId": "payment-incident-war-room",
+  "metadata": {
+    "domain": "incident_response",
+    "timezone": "Asia/Shanghai"
+  },
+  "members": [
+    {
+      "id": "user-gao-yan",
+      "displayName": "高岩",
+      "actorType": "human",
+      "roles": ["incident_commander", "decision_maker"],
+      "metadata": {
+        "title": "事故指挥官",
+        "department": "技术委员会",
+        "role": "incident_commander",
+        "decision_authority": true,
+        "responsibilities": ["处置决策", "优先级", "恢复确认"]
+      }
+    },
+    {
+      "id": "user-song-jie",
+      "displayName": "宋杰",
+      "actorType": "human",
+      "roles": ["sre_lead", "owner_candidate"],
+      "metadata": {
+        "title": "SRE 负责人",
+        "department": "基础架构",
+        "role": "sre_lead",
+        "responsibilities": ["监控", "止损", "变更执行"]
+      }
+    },
+    {
+      "id": "user-wu-tong",
+      "displayName": "吴桐",
+      "actorType": "human",
+      "roles": ["backend_owner"],
+      "metadata": {
+        "title": "支付后端负责人",
+        "department": "支付研发",
+        "role": "backend_owner",
+        "responsibilities": ["根因定位", "代码修复", "数据校验"]
+      }
+    },
+    {
+      "id": "user-qiao-an",
+      "displayName": "乔安",
+      "actorType": "human",
+      "roles": ["customer_communications"],
+      "metadata": {
+        "title": "客户运营负责人",
+        "department": "客户成功",
+        "role": "customer_communications",
+        "responsibilities": ["客户影响", "公告口径", "重点客户同步"]
+      }
+    },
+    {
+      "id": "agent-incident",
+      "displayName": "IncidentAgent",
+      "actorType": "agent",
+      "roles": ["incident_assistant"],
+      "metadata": {
+        "title": "事故协作 Agent",
+        "role": "incident_assistant",
+        "capabilities": ["时间线整理", "影响汇总", "复盘草稿"],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "incident",
+          "agent_name": "IncidentAgent",
+          "context_policy": "provided_context_only",
+          "runtime_profile": "hermes_oneshot",
+          "execution_mode": "hermes_oneshot",
+          "artifact_transfer_mode": "inline",
+          "timeout_seconds": 1800,
+          "max_concurrency": 1
+        }
+      }
+    }
+  ]
+}

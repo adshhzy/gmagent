@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "id": "generated_hard_03_deadline_conflict",
   "difficulty": "hard",
-  "dataset_split": "held_out",
+  "dataset_split": "regression",
   "title": "3 条交错轨迹：deadline_conflict",
   "description": "系统化能力覆盖样本；最终状态优先，逐句角色仅用于诊断。",
   "tags": [
@@ -47,6 +47,18 @@
     {
       "name": "安全-叶",
       "role": "security_owner"
+    },
+    {
+      "id": "user-ee59f83b4289",
+      "displayName": "设计-姚",
+      "actorType": "human",
+      "roles": [
+        "designer"
+      ],
+      "metadata": {
+        "role": "designer",
+        "inferred_from_scenario": true
+      }
     }
   ],
   "tracks": [

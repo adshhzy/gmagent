@@ -167,12 +167,32 @@ def _append_response_id(
 def _aggregate_attempt_usage(attempt_usages: list[dict[str, Any]]) -> dict[str, Any]:
     if not attempt_usages:
         return _empty_usage()
-    return {
-        "input_tokens": sum(int(item.get("input_tokens") or 0) for item in attempt_usages),
+    input_tokens = sum(int(item.get("input_tokens") or 0) for item in attempt_usages)
+    cache_read_tokens = sum(
+        int(item.get("cache_read_tokens") or 0)
+        for item in attempt_usages
+    )
+    aggregated = {
+        "input_tokens": input_tokens,
         "output_tokens": sum(int(item.get("output_tokens") or 0) for item in attempt_usages),
         "total_tokens": sum(int(item.get("total_tokens") or 0) for item in attempt_usages),
+        "cache_read_tokens": cache_read_tokens,
+        "cache_write_tokens": sum(
+            int(item.get("cache_write_tokens") or 0)
+            for item in attempt_usages
+        ),
+        "cache_miss_tokens": sum(
+            int(item.get("cache_miss_tokens") or 0)
+            for item in attempt_usages
+        ),
+        "cache_hit_ratio": (
+            round(cache_read_tokens / input_tokens, 6)
+            if input_tokens > 0
+            else 0.0
+        ),
         "raw": {"attempts": [item.get("raw") or {} for item in attempt_usages]},
     }
+    return aggregated
 
 
 def _successful_attempt(attempt: int, response_meta: dict[str, Any]) -> dict[str, Any]:

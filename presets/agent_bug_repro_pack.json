@@ -2,7 +2,12 @@
   "id": "agent_bug_repro_pack",
   "title": "Agent 任务生成：Bug 复现包",
   "description": "Bug 复现条件、环境、日志、期望输出分散在多人排查中，最终 GM Agent 生成可交给 QA Agent 的复现包任务。",
-  "tags": ["agent-task", "qa", "bug", "repro"],
+  "tags": [
+    "agent-task",
+    "qa",
+    "bug",
+    "repro"
+  ],
   "expected_agent_task": {
     "target_agent": "QAAgent",
     "task_title": "整理支付回调重复发放 Bug 复现包",
@@ -62,6 +67,99 @@
       "id": "bug_008",
       "author": "QA-Carol",
       "text": "@GM 请确认可以生成 QAAgent 的任务了吗？如果可以，请总结任务描述、输入、步骤要求、验收标准、风险和证据消息。"
+    }
+  ],
+  "group_members": [
+    {
+      "id": "user-support-mike",
+      "displayName": "Support-Mike",
+      "actorType": "human",
+      "roles": [
+        "member"
+      ],
+      "metadata": {
+        "role": "member",
+        "inferred_from_scenario": true
+      }
+    },
+    {
+      "id": "user-dev-bob",
+      "displayName": "Dev-Bob",
+      "actorType": "human",
+      "roles": [
+        "engineer"
+      ],
+      "metadata": {
+        "role": "engineer",
+        "inferred_from_scenario": true
+      }
+    },
+    {
+      "id": "user-qa-carol",
+      "displayName": "QA-Carol",
+      "actorType": "human",
+      "roles": [
+        "decision_maker"
+      ],
+      "metadata": {
+        "role": "decision_maker",
+        "inferred_from_scenario": true,
+        "decision_authority": true
+      }
+    },
+    {
+      "id": "user-sre-erin",
+      "displayName": "SRE-Erin",
+      "actorType": "human",
+      "roles": [
+        "operations"
+      ],
+      "metadata": {
+        "role": "operations",
+        "inferred_from_scenario": true
+      }
+    },
+    {
+      "id": "user-pm-alice",
+      "displayName": "PM-Alice",
+      "actorType": "human",
+      "roles": [
+        "decision_maker"
+      ],
+      "metadata": {
+        "role": "decision_maker",
+        "inferred_from_scenario": true,
+        "decision_authority": true
+      }
+    },
+    {
+      "id": "agent-qaagent",
+      "displayName": "QAAgent",
+      "actorType": "agent",
+      "roles": [
+        "test_specialist"
+      ],
+      "metadata": {
+        "role": "test_specialist",
+        "inferred_from_scenario": true,
+        "capabilities": [
+          {
+            "id": "test_case_generation",
+            "name": "测试用例生成"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "test",
+          "agent_name": "QAAgent",
+          "context_policy": "provided_context_only",
+          "runtime_profile": "hermes_oneshot",
+          "execution_mode": "hermes_oneshot",
+          "artifact_transfer_mode": "inline",
+          "timeout_seconds": 1800,
+          "max_concurrency": 1
+        }
+      }
     }
   ]
 }

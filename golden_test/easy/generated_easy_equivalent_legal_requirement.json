@@ -33,6 +33,18 @@
     {
       "name": "实习生-罗",
       "role": "intern"
+    },
+    {
+      "id": "user-6f80b7199533",
+      "displayName": "法务-叶",
+      "actorType": "human",
+      "roles": [
+        "legal_reviewer"
+      ],
+      "metadata": {
+        "role": "legal_reviewer",
+        "inferred_from_scenario": true
+      }
     }
   ],
   "tracks": [

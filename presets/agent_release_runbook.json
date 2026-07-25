@@ -2,7 +2,12 @@
   "id": "agent_release_runbook",
   "title": "Agent 任务生成：发布 Runbook",
   "description": "发布任务的目标、步骤、验收、回滚和风险分散在多人讨论中，最终由 GM Agent 生成可执行的 Ops Agent 任务。",
-  "tags": ["agent-task", "release", "runbook", "runnable-task"],
+  "tags": [
+    "agent-task",
+    "release",
+    "runbook",
+    "runnable-task"
+  ],
   "expected_agent_task": {
     "target_agent": "OpsRunbookAgent",
     "task_title": "生成新版会员灰度发布 Runbook",
@@ -62,6 +67,98 @@
       "id": "run_008",
       "author": "PM-Alice",
       "text": "@GM 请判断 Runbook 任务是否可以交给 OpsRunbookAgent 生成。如果可以，请汇总任务描述、输入、约束、验收标准、风险和证据。"
+    }
+  ],
+  "group_members": [
+    {
+      "id": "user-pm-alice",
+      "displayName": "PM-Alice",
+      "actorType": "human",
+      "roles": [
+        "decision_maker"
+      ],
+      "metadata": {
+        "role": "decision_maker",
+        "inferred_from_scenario": true,
+        "decision_authority": true
+      }
+    },
+    {
+      "id": "user-dev-bob",
+      "displayName": "Dev-Bob",
+      "actorType": "human",
+      "roles": [
+        "engineer"
+      ],
+      "metadata": {
+        "role": "engineer",
+        "inferred_from_scenario": true
+      }
+    },
+    {
+      "id": "user-sre-erin",
+      "displayName": "SRE-Erin",
+      "actorType": "human",
+      "roles": [
+        "operations"
+      ],
+      "metadata": {
+        "role": "operations",
+        "inferred_from_scenario": true
+      }
+    },
+    {
+      "id": "user-qa-carol",
+      "displayName": "QA-Carol",
+      "actorType": "human",
+      "roles": [
+        "qa"
+      ],
+      "metadata": {
+        "role": "qa",
+        "inferred_from_scenario": true
+      }
+    },
+    {
+      "id": "user-legal-dave",
+      "displayName": "Legal-Dave",
+      "actorType": "human",
+      "roles": [
+        "legal_reviewer"
+      ],
+      "metadata": {
+        "role": "legal_reviewer",
+        "inferred_from_scenario": true
+      }
+    },
+    {
+      "id": "agent-opsrunbookagent",
+      "displayName": "OpsRunbookAgent",
+      "actorType": "agent",
+      "roles": [
+        "operations_specialist"
+      ],
+      "metadata": {
+        "role": "operations_specialist",
+        "inferred_from_scenario": true,
+        "capabilities": [
+          {
+            "id": "runbook_generation",
+            "name": "运行手册生成"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "incident",
+          "agent_name": "OpsRunbookAgent",
+          "context_policy": "provided_context_only",
+          "runtime_profile": "hermes_oneshot",
+          "execution_mode": "hermes_oneshot",
+          "artifact_transfer_mode": "inline",
+          "timeout_seconds": 1800,
+          "max_concurrency": 1
+        }
+      }
     }
   ]
 }

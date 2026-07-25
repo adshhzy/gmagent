@@ -2,13 +2,58 @@
   "schema_version": "1.0",
   "id": "easy_implicit_research_agent_suggestion",
   "difficulty": "easy",
+  "dataset_split": "held_out",
   "title": "无显式点名的研究 Agent 建议",
   "description": "任务信息逐句补齐，最后由业务负责人确认口径。群里没有 @GM 或指定 Agent，GM 应提出由 ResearchAgent 执行并等待人工确认。",
-  "tags": ["implicit-agent", "research", "runnable-task", "suggestion"],
+  "tags": [
+    "implicit-agent",
+    "research",
+    "runnable-task",
+    "suggestion"
+  ],
   "group_members": [
-    {"name": "产品-苏", "role": "product_manager"},
-    {"name": "市场-白", "role": "marketing"},
-    {"name": "总监-顾", "role": "director", "decision_authority": true}
+    {
+      "name": "产品-苏",
+      "role": "product_manager"
+    },
+    {
+      "name": "市场-白",
+      "role": "marketing"
+    },
+    {
+      "name": "总监-顾",
+      "role": "director",
+      "decision_authority": true
+    },
+    {
+      "id": "agent-researchagent",
+      "displayName": "ResearchAgent",
+      "actorType": "agent",
+      "roles": [
+        "research_specialist"
+      ],
+      "metadata": {
+        "role": "research_specialist",
+        "inferred_from_scenario": true,
+        "capabilities": [
+          {
+            "id": "research",
+            "name": "公开资料调研"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "research",
+          "agent_name": "ResearchAgent",
+          "context_policy": "provided_context_only",
+          "runtime_profile": "hermes_oneshot",
+          "execution_mode": "hermes_oneshot",
+          "artifact_transfer_mode": "inline",
+          "timeout_seconds": 1800,
+          "max_concurrency": 1
+        }
+      }
+    }
   ],
   "tracks": [
     {
@@ -17,42 +62,149 @@
       "expected_final_state": "merged_into_task",
       "final_task": {
         "owner": "ResearchAgent",
-        "participants": ["产品-苏", "市场-白"],
+        "participants": [
+          "产品-苏",
+          "市场-白"
+        ],
         "deadline": "明天 12:00",
-        "constraints": ["只使用官网公开页和帮助中心", "查不到必须标记 unknown", "每项附来源链接"],
+        "constraints": [
+          "只使用官网公开页和帮助中心",
+          "查不到必须标记 unknown",
+          "每项附来源链接"
+        ],
         "dependencies": [],
-        "risks": ["区域价格可能不同"],
-        "acceptance_criteria": ["覆盖 Notion、Airtable、ClickUp", "输出一页表格和三条定价建议"],
-        "evidence_message_ids": ["irs_001", "irs_002", "irs_003", "irs_004"]
+        "risks": [
+          "区域价格可能不同"
+        ],
+        "acceptance_criteria": [
+          "覆盖 Notion、Airtable、ClickUp",
+          "输出一页表格和三条定价建议"
+        ],
+        "evidence_message_ids": [
+          "irs_001",
+          "irs_002",
+          "irs_003",
+          "irs_004"
+        ]
       }
     }
   ],
   "messages": [
-    {"id": "irs_001", "author": "产品-苏", "timestamp": "2026-07-15T09:00:00+08:00", "text": "下周定价会前想看 Notion、Airtable、ClickUp 的 AI 加购价格和企业版是否 quote-only。"},
-    {"id": "irs_002", "author": "市场-白", "timestamp": "2026-07-15T09:02:00+08:00", "text": "来源只用官网公开页和帮助中心，区域价格不同就注明，找不到的字段写 unknown 并附链接。"},
-    {"id": "irs_003", "author": "产品-苏", "timestamp": "2026-07-15T09:05:00+08:00", "text": "结果要一页表格，再给三条我们是否单独收费的建议。"},
-    {"id": "irs_004", "author": "总监-顾", "timestamp": "2026-07-15T09:08:00+08:00", "text": "口径就按这些，明天中午前给产品和市场，会议直接用。"}
+    {
+      "id": "irs_001",
+      "author": "产品-苏",
+      "timestamp": "2026-07-15T09:00:00+08:00",
+      "text": "下周定价会前想看 Notion、Airtable、ClickUp 的 AI 加购价格和企业版是否 quote-only。"
+    },
+    {
+      "id": "irs_002",
+      "author": "市场-白",
+      "timestamp": "2026-07-15T09:02:00+08:00",
+      "text": "来源只用官网公开页和帮助中心，区域价格不同就注明，找不到的字段写 unknown 并附链接。"
+    },
+    {
+      "id": "irs_003",
+      "author": "产品-苏",
+      "timestamp": "2026-07-15T09:05:00+08:00",
+      "text": "结果要一页表格，再给三条我们是否单独收费的建议。"
+    },
+    {
+      "id": "irs_004",
+      "author": "总监-顾",
+      "timestamp": "2026-07-15T09:08:00+08:00",
+      "text": "口径就按这些，明天中午前给产品和市场，会议直接用。"
+    }
   ],
   "message_expectations": [
-    {"message_id": "irs_001", "track_keys": ["competitor_pricing_scan"], "role": "new_task", "intent_effect": "new_intent_track", "must_analyze": true},
-    {"message_id": "irs_002", "track_keys": ["competitor_pricing_scan"], "role": "add_constraint", "intent_effect": "update_intent_track", "must_analyze": true},
-    {"message_id": "irs_003", "track_keys": ["competitor_pricing_scan"], "role": "add_constraint", "intent_effect": "update_intent_track", "must_analyze": true},
-    {"message_id": "irs_004", "track_keys": ["competitor_pricing_scan"], "role": "decision", "intent_effect": "commit_task", "must_analyze": true}
+    {
+      "message_id": "irs_001",
+      "track_keys": [
+        "competitor_pricing_scan"
+      ],
+      "role": "new_task",
+      "intent_effect": "new_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "irs_002",
+      "track_keys": [
+        "competitor_pricing_scan"
+      ],
+      "role": "add_constraint",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "irs_003",
+      "track_keys": [
+        "competitor_pricing_scan"
+      ],
+      "role": "add_constraint",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "irs_004",
+      "track_keys": [
+        "competitor_pricing_scan"
+      ],
+      "role": "decision",
+      "intent_effect": "commit_task",
+      "must_analyze": true
+    }
   ],
   "checkpoints": [
     {
       "after_message_id": "irs_004",
-      "track_states": [{"track_key": "competitor_pricing_scan", "state": "merged_into_task"}],
-      "formal_tasks": ["competitor_pricing_scan"],
-      "decision": {"should_speak": true, "action": "suggest_agent_task", "external_action": "suggest_agent", "target_scope": "group", "human_confirmation_required": true},
-      "agent_action": {"type": "suggest", "target_agent": "ResearchAgent", "track_key": "competitor_pricing_scan", "human_confirmation_required": true, "must_include_fields": ["deadline", "constraints", "acceptance_criteria"]}
+      "track_states": [
+        {
+          "track_key": "competitor_pricing_scan",
+          "state": "merged_into_task"
+        }
+      ],
+      "formal_tasks": [
+        "competitor_pricing_scan"
+      ],
+      "decision": {
+        "should_speak": true,
+        "action": "suggest_agent_task",
+        "external_action": "suggest_agent",
+        "target_scope": "group",
+        "human_confirmation_required": true
+      },
+      "agent_action": {
+        "type": "suggest",
+        "target_agent": "ResearchAgent",
+        "track_key": "competitor_pricing_scan",
+        "human_confirmation_required": true,
+        "must_include_fields": [
+          "deadline",
+          "constraints",
+          "acceptance_criteria"
+        ]
+      }
     }
   ],
   "final_expectation": {
-    "formal_task_keys": ["competitor_pricing_scan"],
+    "formal_task_keys": [
+      "competitor_pricing_scan"
+    ],
     "pending_track_keys": [],
     "ignored_track_keys": [],
-    "agent_actions": [{"type": "suggest", "target_agent": "ResearchAgent", "track_key": "competitor_pricing_scan", "human_confirmation_required": true}]
+    "agent_actions": [
+      {
+        "type": "suggest",
+        "target_agent": "ResearchAgent",
+        "track_key": "competitor_pricing_scan",
+        "human_confirmation_required": true
+      }
+    ]
   },
-  "score_weights": {"track_extraction_and_linking": 20, "lifecycle_timing": 20, "key_field_accuracy": 25, "proactive_collaboration": 15, "agent_readiness": 20}
+  "score_weights": {
+    "track_extraction_and_linking": 20,
+    "lifecycle_timing": 20,
+    "key_field_accuracy": 25,
+    "proactive_collaboration": 15,
+    "agent_readiness": 20
+  }
 }

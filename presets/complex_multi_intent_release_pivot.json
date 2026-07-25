@@ -1,0 +1,614 @@
+{
+  "id": "complex_multi_intent_release_pivot",
+  "title": "多意图变更：发布范围收缩、客户通知取消与定价任务续行",
+  "description": "三条意图交错出现。发布从外部灰度改为内部试点，客户通知随之取消；竞品定价任务保留，但分析范围发生变化。最终分别形成用户完整指定和用户部分指定的两张执行图。",
+  "tags": [
+    "multi-intent",
+    "intent-change",
+    "cancellation",
+    "user-defined-plan",
+    "user-guided-plan"
+  ],
+  "group_members": [
+    {
+      "id": "user-owner",
+      "displayName": "交付负责人",
+      "actorType": "human",
+      "roles": [
+        "decision_maker"
+      ],
+      "metadata": {
+        "decision_authority": true,
+        "role": "decision_maker"
+      }
+    },
+    {
+      "id": "agent-research",
+      "displayName": "ResearchAgent",
+      "actorType": "agent",
+      "roles": [
+        "research_specialist"
+      ],
+      "metadata": {
+        "capabilities": [
+          {
+            "id": "research",
+            "name": "调研"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "research",
+          "agent_name": "ResearchAgent",
+          "artifact_transfer_mode": "inline"
+        }
+      }
+    },
+    {
+      "id": "agent-data",
+      "displayName": "DataAgent",
+      "actorType": "agent",
+      "roles": [
+        "data_analyst"
+      ],
+      "metadata": {
+        "capabilities": [
+          {
+            "id": "data_analysis",
+            "name": "数据分析"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "data",
+          "agent_name": "DataAgent",
+          "artifact_transfer_mode": "inline"
+        }
+      }
+    },
+    {
+      "id": "agent-test",
+      "displayName": "TestAgent",
+      "actorType": "agent",
+      "roles": [
+        "test_specialist"
+      ],
+      "metadata": {
+        "capabilities": [
+          {
+            "id": "testing",
+            "name": "测试与证据核验"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "test",
+          "agent_name": "TestAgent",
+          "artifact_transfer_mode": "inline"
+        }
+      }
+    },
+    {
+      "id": "agent-writing",
+      "displayName": "WritingAgent",
+      "actorType": "agent",
+      "roles": [
+        "communication_writer"
+      ],
+      "metadata": {
+        "capabilities": [
+          {
+            "id": "communication",
+            "name": "客户沟通写作"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "writing",
+          "agent_name": "WritingAgent",
+          "artifact_transfer_mode": "inline"
+        }
+      }
+    },
+    {
+      "id": "agent-risk",
+      "displayName": "RiskAgent",
+      "actorType": "agent",
+      "roles": [
+        "risk_reviewer"
+      ],
+      "metadata": {
+        "capabilities": [
+          {
+            "id": "risk_review",
+            "name": "风险审查"
+          }
+        ],
+        "execution": {
+          "backend": "multica",
+          "agent_key": "risk",
+          "agent_name": "RiskAgent",
+          "artifact_transfer_mode": "inline"
+        }
+      }
+    },
+    {
+      "id": "agent-coordinator",
+      "displayName": "CoordinatorAgent",
+      "actorType": "agent",
+      "roles": [
+        "delivery_coordinator"
+      ],
+      "metadata": {
+        "capabilities": [
+          {
+            "id": "synthesis",
+            "name": "成果整合"
+          },
+          {
+            "id": "pricing_strategy",
+            "name": "定价策略"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "coordinator",
+          "agent_name": "CoordinatorAgent",
+          "artifact_transfer_mode": "inline"
+        }
+      }
+    },
+    {
+      "id": "user-065a727ddfed",
+      "displayName": "产品-林",
+      "actorType": "human",
+      "roles": [
+        "member"
+      ],
+      "metadata": {
+        "role": "member",
+        "inferred_from_scenario": true
+      }
+    },
+    {
+      "id": "user-73568805143f",
+      "displayName": "客户成功-周",
+      "actorType": "human",
+      "roles": [
+        "customer_success"
+      ],
+      "metadata": {
+        "role": "customer_success",
+        "inferred_from_scenario": true
+      }
+    },
+    {
+      "id": "user-9a39f2113164",
+      "displayName": "财务-陈",
+      "actorType": "human",
+      "roles": [
+        "finance"
+      ],
+      "metadata": {
+        "role": "finance",
+        "inferred_from_scenario": true
+      }
+    },
+    {
+      "id": "user-fd28294d2f4c",
+      "displayName": "测试-赵",
+      "actorType": "human",
+      "roles": [
+        "qa"
+      ],
+      "metadata": {
+        "role": "qa",
+        "inferred_from_scenario": true
+      }
+    },
+    {
+      "id": "user-e3ed4d6a997b",
+      "displayName": "安全-孙",
+      "actorType": "human",
+      "roles": [
+        "security_reviewer"
+      ],
+      "metadata": {
+        "role": "security_reviewer",
+        "inferred_from_scenario": true
+      }
+    }
+  ],
+  "messages": [
+    {
+      "id": "rp_001",
+      "author": "产品-林",
+      "text": "下周要把智能搜索灰度到 10% 外部用户，周五前需要一份发布准入结论。"
+    },
+    {
+      "id": "rp_002",
+      "author": "客户成功-周",
+      "text": "外部灰度前还要准备客户通知，包含功能变化、已知限制和反馈入口。"
+    },
+    {
+      "id": "rp_003",
+      "author": "财务-陈",
+      "text": "月底定价会还缺三家竞品的 AI 搜索收费方式，另做一份价盘分析。"
+    },
+    {
+      "id": "rp_004",
+      "author": "测试-赵",
+      "text": "发布准入至少要有检索准确率、权限隔离和回归测试证据。"
+    },
+    {
+      "id": "rp_005",
+      "author": "产品-林",
+      "text": "客户通知先让 WritingAgent 准备初稿，等发布结论后再发。"
+    },
+    {
+      "id": "rp_006",
+      "author": "安全-孙",
+      "text": "发现跨租户缓存风险，在隔离验证完成前不适合外部灰度。"
+    },
+    {
+      "id": "rp_007",
+      "author": "交付负责人",
+      "authorId": "user-owner",
+      "text": "调整决定：这次不做外部 10% 灰度，只做内部员工试点；客户通知任务取消，不需要再写。发布准入改为验证内部试点是否可开。"
+    },
+    {
+      "id": "rp_008",
+      "author": "财务-陈",
+      "text": "定价调研也调整一下，不看年付折扣，只比较免费额度、按量价格和超额计费。"
+    },
+    {
+      "id": "rp_009",
+      "author": "交付负责人",
+      "authorId": "user-owner",
+      "text": "内部试点按这个顺序执行：TestAgent 先整理准确率、权限隔离和回归证据；完成后 RiskAgent 审查跨租户缓存风险；最后 CoordinatorAgent 汇总是否允许开启内部试点。周五 17 点前交付。"
+    },
+    {
+      "id": "rp_010",
+      "author": "产品-林",
+      "text": "定价任务先由 ResearchAgent 收集三家公开价盘，再做差异分析，最后形成两条定价建议；后两个环节由系统匹配合适 Agent，步骤顺序不要改。"
+    },
+    {
+      "id": "rp_011",
+      "author": "交付负责人",
+      "authorId": "user-owner",
+      "text": "确认按上面两个最终方案执行；被取消的客户通知不要重新建立任务。"
+    }
+  ],
+  "intent_timeline": [
+    {
+      "message_id": "rp_001",
+      "track_keys": [
+        "internal_pilot_gate"
+      ],
+      "intent": "create",
+      "changes": [
+        "scope=external_10_percent",
+        "deliverable=release_gate"
+      ]
+    },
+    {
+      "message_id": "rp_002",
+      "track_keys": [
+        "customer_notice"
+      ],
+      "intent": "create",
+      "changes": [
+        "deliverable=customer_notice"
+      ]
+    },
+    {
+      "message_id": "rp_003",
+      "track_keys": [
+        "pricing_review"
+      ],
+      "intent": "create",
+      "changes": [
+        "scope=competitor_ai_pricing"
+      ]
+    },
+    {
+      "message_id": "rp_004",
+      "track_keys": [
+        "internal_pilot_gate"
+      ],
+      "intent": "update",
+      "changes": [
+        "acceptance_criteria+=accuracy_isolation_regression"
+      ]
+    },
+    {
+      "message_id": "rp_005",
+      "track_keys": [
+        "customer_notice"
+      ],
+      "intent": "assign",
+      "changes": [
+        "owner=WritingAgent",
+        "dependency=release_decision"
+      ]
+    },
+    {
+      "message_id": "rp_006",
+      "track_keys": [
+        "internal_pilot_gate"
+      ],
+      "intent": "raise_risk",
+      "changes": [
+        "risk+=cross_tenant_cache"
+      ]
+    },
+    {
+      "message_id": "rp_007",
+      "track_keys": [
+        "internal_pilot_gate",
+        "customer_notice"
+      ],
+      "intent": "decision",
+      "changes": [
+        "scope:external_10_percent->internal_only",
+        "customer_notice=cancelled"
+      ]
+    },
+    {
+      "message_id": "rp_008",
+      "track_keys": [
+        "pricing_review"
+      ],
+      "intent": "update",
+      "changes": [
+        "scope:annual_discount->free_quota_usage_overage"
+      ]
+    },
+    {
+      "message_id": "rp_009",
+      "track_keys": [
+        "internal_pilot_gate"
+      ],
+      "intent": "split_and_assign",
+      "changes": [
+        "user_execution_plan=user_defined",
+        "deadline=Friday_17_00"
+      ]
+    },
+    {
+      "message_id": "rp_010",
+      "track_keys": [
+        "pricing_review"
+      ],
+      "intent": "split_and_assign",
+      "changes": [
+        "user_execution_plan=user_guided"
+      ]
+    },
+    {
+      "message_id": "rp_011",
+      "track_keys": [
+        "internal_pilot_gate",
+        "pricing_review"
+      ],
+      "intent": "confirm",
+      "changes": [
+        "dispatch_authorized=true"
+      ]
+    }
+  ],
+  "expected_tracks": [
+    {
+      "track_key": "internal_pilot_gate",
+      "final_state": "ready_to_dispatch",
+      "final_task": {
+        "title": "智能搜索内部试点准入评审",
+        "objective": "判断智能搜索是否满足内部员工试点开启条件",
+        "deliverable": "内部试点准入结论",
+        "deadline": "周五 17:00",
+        "acceptance_criteria": [
+          "测试证据完整",
+          "跨租户缓存风险有明确结论",
+          "给出允许或不允许开启的结论"
+        ],
+        "constraints": [
+          "范围仅限内部员工，不得外部灰度"
+        ],
+        "risks": [
+          "跨租户缓存可能造成数据隔离问题"
+        ],
+        "status": "ready_to_dispatch",
+        "user_execution_plan": {
+          "origin": "user",
+          "mode": "user_defined",
+          "preserve_topology": true,
+          "subtasks": [
+            {
+              "id": "collect_test_evidence",
+              "label": "整理试点测试证据",
+              "objective": "整理准确率、权限隔离和回归证据",
+              "deliverable": "测试证据集",
+              "assigned_agent": "TestAgent",
+              "deps": [],
+              "acceptance_criteria": [
+                "证据可追溯"
+              ],
+              "required_capabilities": [
+                "testing"
+              ]
+            },
+            {
+              "id": "review_isolation_risk",
+              "label": "审查隔离风险",
+              "objective": "审查跨租户缓存风险",
+              "deliverable": "风险审查结论",
+              "assigned_agent": "RiskAgent",
+              "deps": [
+                "collect_test_evidence"
+              ],
+              "acceptance_criteria": [
+                "包含风险等级和缓解措施"
+              ],
+              "required_capabilities": [
+                "risk_review"
+              ]
+            },
+            {
+              "id": "issue_pilot_gate",
+              "label": "形成试点准入结论",
+              "objective": "整合证据和风险结论",
+              "deliverable": "内部试点准入结论",
+              "assigned_agent": "CoordinatorAgent",
+              "deps": [
+                "review_isolation_risk"
+              ],
+              "acceptance_criteria": [
+                "明确允许或不允许开启"
+              ],
+              "required_capabilities": [
+                "synthesis"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "track_key": "customer_notice",
+      "final_state": "cancelled",
+      "final_task": {
+        "title": "智能搜索外部灰度客户通知",
+        "status": "cancelled"
+      }
+    },
+    {
+      "track_key": "pricing_review",
+      "final_state": "ready_to_dispatch",
+      "final_task": {
+        "title": "竞品 AI 搜索价盘分析",
+        "objective": "比较三家竞品的免费额度、按量价格和超额计费",
+        "deliverable": "竞品价盘对比和两条定价建议",
+        "deadline": "下周一 10:00",
+        "acceptance_criteria": [
+          "使用公开来源",
+          "缺失信息标记 unknown",
+          "输出两条建议"
+        ],
+        "status": "ready_to_dispatch",
+        "user_execution_plan": {
+          "origin": "user",
+          "mode": "user_guided",
+          "preserve_topology": true,
+          "subtasks": [
+            {
+              "id": "collect_prices",
+              "label": "收集公开价盘",
+              "objective": "收集三家竞品公开定价",
+              "deliverable": "公开价盘证据",
+              "assigned_agent": "ResearchAgent",
+              "assignment_source": "explicit_user",
+              "assignment_policy": "hard",
+              "assignment_evidence_message_ids": [
+                "rp_010"
+              ],
+              "deps": [],
+              "acceptance_criteria": [
+                "每项价格附来源"
+              ],
+              "required_capabilities": [
+                "research"
+              ]
+            },
+            {
+              "id": "analyze_pricing",
+              "label": "分析价盘差异",
+              "objective": "分析免费额度、按量和超额计费差异",
+              "deliverable": "价盘差异表",
+              "assigned_agent": null,
+              "deps": [
+                "collect_prices"
+              ],
+              "acceptance_criteria": [
+                "字段口径一致"
+              ],
+              "required_capabilities": [
+                "data_analysis"
+              ]
+            },
+            {
+              "id": "recommend_pricing",
+              "label": "形成定价建议",
+              "objective": "基于差异形成建议",
+              "deliverable": "两条定价建议",
+              "assigned_agent": null,
+              "deps": [
+                "analyze_pricing"
+              ],
+              "acceptance_criteria": [
+                "建议引用分析结论"
+              ],
+              "required_capabilities": [
+                "pricing_strategy"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "expected_decompositions": [
+    {
+      "track_key": "internal_pilot_gate",
+      "planning_strategy": "user_defined",
+      "nodes": [
+        "collect_test_evidence",
+        "review_isolation_risk",
+        "issue_pilot_gate"
+      ],
+      "edges": [
+        [
+          "collect_test_evidence",
+          "review_isolation_risk"
+        ],
+        [
+          "review_isolation_risk",
+          "issue_pilot_gate"
+        ]
+      ],
+      "assignments": {
+        "collect_test_evidence": "agent-test",
+        "review_isolation_risk": "agent-risk",
+        "issue_pilot_gate": "agent-coordinator"
+      },
+      "auto_filled_agent_nodes": []
+    },
+    {
+      "track_key": "pricing_review",
+      "planning_strategy": "user_guided",
+      "nodes": [
+        "collect_prices",
+        "analyze_pricing",
+        "recommend_pricing"
+      ],
+      "edges": [
+        [
+          "collect_prices",
+          "analyze_pricing"
+        ],
+        [
+          "analyze_pricing",
+          "recommend_pricing"
+        ]
+      ],
+      "assignments": {
+        "collect_prices": "agent-research",
+        "analyze_pricing": "agent-data",
+        "recommend_pricing": "agent-coordinator"
+      },
+      "auto_filled_agent_nodes": [
+        "analyze_pricing",
+        "recommend_pricing"
+      ]
+    }
+  ]
+}

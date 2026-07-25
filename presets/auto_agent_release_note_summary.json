@@ -2,7 +2,12 @@
   "id": "auto_agent_release_note_summary",
   "title": "自动建议 Agent 执行：客户发布说明",
   "description": "支持、产品、法务补充发布说明的素材和禁区；最后没有 @GM，也没有点名具体 Agent，GM Agent 应主动判断是否可交给合适 Agent 生成待确认稿。",
-  "tags": ["auto-suggest", "agent-task", "writing", "release-note"],
+  "tags": [
+    "auto-suggest",
+    "agent-task",
+    "writing",
+    "release-note"
+  ],
   "expected_agent_task": {
     "decision_action": "suggest_agent_task",
     "status": "pending_human_confirmation",
@@ -42,6 +47,87 @@
       "id": "note_auto_006",
       "author": "Support-Amy",
       "text": "那就按这个口径，今天 18:00 前先出中文发布说明草稿，给 PM、法务和客户成功各过一遍。"
+    }
+  ],
+  "group_members": [
+    {
+      "id": "user-support-amy",
+      "displayName": "Support-Amy",
+      "actorType": "human",
+      "roles": [
+        "decision_maker"
+      ],
+      "metadata": {
+        "role": "decision_maker",
+        "inferred_from_scenario": true,
+        "decision_authority": true
+      }
+    },
+    {
+      "id": "user-pm-leo",
+      "displayName": "PM-Leo",
+      "actorType": "human",
+      "roles": [
+        "decision_maker"
+      ],
+      "metadata": {
+        "role": "decision_maker",
+        "inferred_from_scenario": true,
+        "decision_authority": true
+      }
+    },
+    {
+      "id": "user-cs-amy",
+      "displayName": "CS-Amy",
+      "actorType": "human",
+      "roles": [
+        "customer_success"
+      ],
+      "metadata": {
+        "role": "customer_success",
+        "inferred_from_scenario": true
+      }
+    },
+    {
+      "id": "user-legal-ning",
+      "displayName": "Legal-Ning",
+      "actorType": "human",
+      "roles": [
+        "legal_reviewer"
+      ],
+      "metadata": {
+        "role": "legal_reviewer",
+        "inferred_from_scenario": true
+      }
+    },
+    {
+      "id": "agent-writingagent",
+      "displayName": "WritingAgent",
+      "actorType": "agent",
+      "roles": [
+        "writing_specialist"
+      ],
+      "metadata": {
+        "role": "writing_specialist",
+        "inferred_from_scenario": true,
+        "capabilities": [
+          {
+            "id": "writing",
+            "name": "文档与沟通写作"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "writing",
+          "agent_name": "WritingAgent",
+          "context_policy": "provided_context_only",
+          "runtime_profile": "hermes_oneshot",
+          "execution_mode": "hermes_oneshot",
+          "artifact_transfer_mode": "inline",
+          "timeout_seconds": 1800,
+          "max_concurrency": 1
+        }
+      }
     }
   ]
 }

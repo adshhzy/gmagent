@@ -11,6 +11,8 @@ It includes:
   Cloud ModelArts adapters, defaulting to official `deepseek-v4-pro`
 - structured output normalization
 - task-state merging with candidate/commit separation
+- tenant/platform/group isolated runtimes with durable SQLite state
+- versioned IM, context/memory, collaboration outbox, and task execution APIs
 - a static web dashboard for tasks, candidates, and GM Agent decisions
 
 ## Run
@@ -49,6 +51,9 @@ $env:OPENAI_API_KEY="your_openai_api_key"
 $env:GM_AGENT_AVAILABLE_MODELS="gpt-5.4-mini,gpt-5.4-mini-2026-03-17,gpt-5-nano,gpt-5-nano-2025-08-07,gpt-5.4,gpt-5.4-2026-03-05,gpt-5.4-nano,gpt-5.4-nano-2026-03-17,gpt-5.4-pro,gpt-5.4-pro-2026-03-05,gpt-5.5,gpt-5.5-2026-04-23,gpt-5.5-pro,gpt-5.5-pro-2026-04-23,gpt-5.6-luna,gpt-5.6-sol,gpt-5.6-terra,gpt-5.3-chat-latest,gpt-5.2,gpt-5.2-2025-12-11,gpt-5.2-chat-latest,gpt-5.2-pro,gpt-5.2-pro-2025-12-11,gpt-5.1,gpt-5.1-2025-11-13,gpt-5.1-chat-latest,gpt-5,gpt-5-2025-08-07,gpt-5-chat-latest,gpt-5-mini,gpt-5-mini-2025-08-07,gpt-5-pro,gpt-5-pro-2025-10-06,gpt-4.1,gpt-4.1-2025-04-14,gpt-4.1-mini,gpt-4.1-mini-2025-04-14,gpt-4.1-nano,gpt-4.1-nano-2025-04-14,gpt-4o,gpt-4o-2024-08-06,gpt-4o-2024-11-20,gpt-4o-mini,gpt-4o-mini-2024-07-18,o1,o1-2024-12-17,o1-pro,o1-pro-2025-03-19,o3,o3-2025-04-16,o3-mini,o3-mini-2025-01-31,o4-mini,o4-mini-2025-04-16"
 $env:GM_AGENT_REASONING_EFFORT="low"
 $env:GM_AGENT_TASK_FORMATION_POLICY="auto_authorized"
+$env:GM_AGENT_DB_PATH="data/gmagent.db"
+# Optional external context engine implementing POST /v1/context/query:
+$env:GM_CONTEXT_ENGINE_URL="http://127.0.0.1:3040"
 ```
 
 If the API key for the selected provider is not set, the service automatically
@@ -75,6 +80,9 @@ http://localhost:3030
   succeeds.
 - `模型`: switches the runtime model for subsequent real LLM calls without
   restarting the backend.
+- `当前群聊运行时`: switches the dashboard between isolated IM groups. The
+  `微服务集成` strip shows pending IM, memory, and task outbox items plus the
+  external context version.
 - `意图轨迹`: shows task-formation and execution-readiness scores. Mature tracks
   can be manually confirmed, while authorized explicit confirmations can be
   promoted automatically when the configured formation policy allows it.
@@ -85,6 +93,16 @@ http://localhost:3030
   The outcome-first scoreboard weights final task correctness at 50%, applies
   hard trajectory constraints, accepts semantically equivalent actions inside
   collaboration windows, and keeps per-message labels as 10% diagnostics.
+- `任务图黄金测评` uses a separate 40-case suite after task formation. It sends
+  normalized AgentTask objects and complete executable group rosters directly to
+  the decomposer, then scores planning decision, work-unit coverage, DAG
+  topology, Agent routing, executability, and plan economy/fidelity. The panel
+  also shows real LLM duration, retries/fallbacks, tokens, cache telemetry,
+  structural consistency, and per-case failures.
+  Evaluation v1.1 separates model planning quality from final published-graph
+  quality, keeps failed attempts in all primary denominators, displays
+  successful-only scores as secondary diagnostics, and only reports structural
+  consistency when a case has at least two repeats.
 
 The checked OpenAI account returned 123 model IDs from `GET /v1/models`. The UI
 dropdown intentionally filters this to text/reasoning models suitable for this
@@ -110,6 +128,20 @@ Chat Completions parser and token accounting. Malformed structured output is
 retried once by default; usage from every provider attempt is retained.
 
 ## API
+
+Detailed documentation:
+
+- [`docs/project-structure.md`](docs/project-structure.md): code layout,
+  runtime data flow, domain objects, persistence, concurrency, and extension
+  boundaries.
+- [`docs/api-reference.md`](docs/api-reference.md): complete v1 and WebUI API
+  reference, request/response examples, event schemas, errors, and integration
+  recipes.
+- [`docs/microservice-api.md`](docs/microservice-api.md): concise service
+  ownership and integration overview.
+
+The endpoints below are retained as Web UI compatibility APIs. Add
+`groupKey=<opaque group key>` to target a group selected from `GET /api/v1/groups`.
 
 `POST /api/messages`
 
@@ -169,6 +201,43 @@ difficulty, capability, latency, token, retry, failure, and Mock-fallback metric
 summary. `POST /api/evaluation/batch/<job_id>/cancel` requests cancellation
 after the current model call completes. The Web UI exposes the same workflow in
 the `批量黄金测评` panel.
+
+`GET /api/evaluation/task-graph/suite`
+
+Validates and lists the independent task-graph golden suite. It returns the
+suite hash, 40 case summaries, difficulty/split counts, expected planning
+strategy, and group Agent counts.
+
+`POST /api/evaluation/task-graph/batch`
+
+Starts a durable task-decomposition evaluation under
+`evaluation_runs/task_graph/<job_id>/`. Autonomous cases call the selected LLM;
+`user_defined` cases intentionally exercise the deterministic protected-topology
+compiler without an LLM call. The default is three repeats per case.
+
+```json
+{
+  "model": "gpt-5.4-mini",
+  "difficulties": ["easy", "medium", "hard", "extreme"],
+  "datasetSplits": ["regression", "dev", "held_out"],
+  "repeats": 3
+}
+```
+
+`GET /api/evaluation/task-graph/batch` lists reports,
+`GET /api/evaluation/task-graph/batch/<job_id>` returns live progress, and
+`POST /api/evaluation/task-graph/batch/<job_id>/cancel` requests cancellation.
+See [`task_graph_golden/README.md`](task_graph_golden/README.md) for the scoring
+contract and dataset editing workflow.
+
+Historical task-graph reports can be rescored without calling any model:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\rescore_task_graph_evaluations.py
+```
+
+The rescoring workflow backs up the original job, case details, and summary
+under each job's `rescore_history/` directory before replacing the live report.
 
 `POST /api/models`
 
@@ -240,6 +309,44 @@ the current task without erasing the earlier discussion or its evidence.
 If multiple active facts still compete for the same semantic key, the task is
 marked with `has_unresolved_conflicts`, cannot become runnable, and exposes the
 conflicting values for GM clarification.
+
+## Task Decomposition and MAOS Graph Output
+
+Runnable Agent tasks can be compiled into the task graph contract used by the
+sibling `temporal_execution_core` project. The decomposition skill first emits a
+strict internal plan, then deterministic code validates capability IDs, assigns
+configured group Agents, builds an acyclic MAOS graph, validates the vendored
+contract, and atomically writes the JSON file under `GM_TASK_GRAPH_DIR`.
+
+When intent recognition extracts a `user_execution_plan`, decomposition switches
+to `user_defined` or `user_guided`. `user_defined` preserves every explicit Agent
+binding as a hard constraint and skips LLM replanning. `user_guided` preserves the
+user's node/edge topology, treats only evidence-backed `assignment_policy=hard`
+bindings as immutable, and may call the planner to repair missing or infeasible
+capability sets before deterministic assignment. Model-inferred bindings are soft
+preferences and may be replaced when they do not cover the required capabilities.
+The response and graph metadata include `user_plan_fidelity`, planner diagnostics,
+and capability-repair records.
+
+```http
+POST /api/v1/groups/{group_key}/task-decompositions
+Content-Type: application/json
+
+{
+  "agentTaskId": "agent_task_...",
+  "forceMock": false,
+  "persist": true,
+  "validateRemote": true
+}
+```
+
+The endpoint also accepts a detailed task directly through `task`. Group Agent
+members must declare `metadata.capabilities` and
+`metadata.execution.backend`; execution routing supports the MAOS
+`backend`, `agent_key`, `agent_id`, and `agent_name` fields. Set
+`GM_EXECUTION_CORE_URL` to validate generated graphs through the execution
+core's `/api/preview` endpoint before publishing the JSON file. See
+`docs/task-decomposition.md` for the full contract and failure semantics.
 
 Default thresholds:
 

@@ -8,16 +8,54 @@ from __future__ import annotations
 
 import json
 import sys
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
 
 ROOT = Path(__file__).resolve().parent
+PROJECT_ROOT = ROOT.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from gmagent.presets import scenario_group_member_issues
+
+
 LEVELS = ("easy", "medium", "hard", "extreme")
+DATASET_SPLITS = ("regression", "dev", "held_out")
+FINAL_STATES = {
+    "merged_into_task",
+    "pending_new_intent",
+    "pending_task_change",
+    "reopened_task_change",
+    "ignored",
+}
+MESSAGE_ROLES = {
+    "new_task",
+    "update_task",
+    "assign_owner",
+    "add_constraint",
+    "set_deadline",
+    "report_progress",
+    "raise_risk",
+    "ask_help",
+    "decision",
+    "cancel_task",
+    "approval",
+    "irrelevant",
+}
+INTENT_EFFECTS = {
+    "new_intent_track",
+    "update_intent_track",
+    "commit_task",
+    "cancel_intent_track",
+    "none",
+}
 REQUIRED_CASE_FIELDS = {
     "schema_version",
     "id",
     "difficulty",
+    "dataset_split",
     "title",
     "tracks",
     "messages",
@@ -37,6 +75,7 @@ REQUIRED_TASK_FIELDS = {
     "evidence_message_ids",
 }
 CONTRACT_PATH = ROOT / "evaluation_contracts.json"
+MANIFEST_PATH = ROOT / "manifest.json"
 
 
 def validate_case(path: Path) -> list[str]:
@@ -53,6 +92,18 @@ def validate_case(path: Path) -> list[str]:
 
     if data["difficulty"] != path.parent.name:
         errors.append(f"{path}: difficulty does not match its directory")
+    if data.get("dataset_split") not in DATASET_SPLITS:
+        errors.append(
+            f"{path}: dataset_split must be one of {list(DATASET_SPLITS)}, "
+            f"got {data.get('dataset_split')!r}"
+        )
+    if data.get("dataset_split") == "held_out" and data.get("generated_by"):
+        errors.append(f"{path}: generated cases must not be assigned to held_out")
+
+    member_issues = scenario_group_member_issues(data)
+    for issue_type, identities in member_issues.items():
+        if identities:
+            errors.append(f"{path}: {issue_type}: {identities}")
 
     track_keys = [track.get("track_key") for track in data["tracks"]]
     if not all(track_keys) or len(track_keys) != len(set(track_keys)):
@@ -65,6 +116,13 @@ def validate_case(path: Path) -> list[str]:
     message_set = set(message_ids)
 
     for track in data["tracks"]:
+        if not track.get("canonical_title"):
+            errors.append(f"{path}: track {track.get('track_key')} needs canonical_title")
+        if track.get("expected_final_state") not in FINAL_STATES:
+            errors.append(
+                f"{path}: track {track.get('track_key')} has invalid expected_final_state "
+                f"{track.get('expected_final_state')!r}"
+            )
         final_task = track.get("final_task") or {}
         missing_task_fields = REQUIRED_TASK_FIELDS - final_task.keys()
         if missing_task_fields:
@@ -85,11 +143,39 @@ def validate_case(path: Path) -> list[str]:
         errors.append(f"{path}: expectations reference unknown messages: {sorted(unknown_expectation_ids)}")
     if len(expectation_ids) != len(set(expectation_ids)):
         errors.append(f"{path}: only one message expectation is allowed per message")
+    missing_expectation_ids = message_set - set(expectation_ids)
+    if missing_expectation_ids:
+        errors.append(
+            f"{path}: messages missing expectations: {sorted(missing_expectation_ids)}"
+        )
 
     for item in data["message_expectations"]:
         unknown_tracks = set(item.get("track_keys", [])) - track_set
         if unknown_tracks:
             errors.append(f"{path}: message expectation references unknown tracks: {sorted(unknown_tracks)}")
+        if item.get("role") not in MESSAGE_ROLES:
+            errors.append(
+                f"{path}: message {item.get('message_id')} has invalid role "
+                f"{item.get('role')!r}"
+            )
+        if item.get("intent_effect") not in INTENT_EFFECTS:
+            errors.append(
+                f"{path}: message {item.get('message_id')} has invalid intent_effect "
+                f"{item.get('intent_effect')!r}"
+            )
+        if not isinstance(item.get("must_analyze"), bool):
+            errors.append(
+                f"{path}: message {item.get('message_id')} must declare boolean must_analyze"
+            )
+        if item.get("must_analyze") is False and (
+            item.get("role") != "irrelevant"
+            or item.get("intent_effect") != "none"
+            or item.get("track_keys")
+        ):
+            errors.append(
+                f"{path}: skipped message {item.get('message_id')} must be irrelevant, "
+                "have no track keys, and have intent_effect=none"
+            )
 
     for checkpoint in data["checkpoints"]:
         after_message = checkpoint.get("after_message_id")
@@ -99,9 +185,19 @@ def validate_case(path: Path) -> list[str]:
             track_key = state.get("track_key")
             if track_key not in track_set:
                 errors.append(f"{path}: checkpoint references unknown track: {track_key}")
+            if state.get("state") not in FINAL_STATES:
+                errors.append(
+                    f"{path}: checkpoint {after_message} has invalid track state "
+                    f"{state.get('state')!r}"
+                )
             target_key = state.get("target_task_key")
             if target_key and target_key not in track_set:
                 errors.append(f"{path}: checkpoint has unknown target_task_key: {target_key}")
+        unknown_formal = set(checkpoint.get("formal_tasks") or []) - track_set
+        if unknown_formal:
+            errors.append(
+                f"{path}: checkpoint has unknown formal_tasks: {sorted(unknown_formal)}"
+            )
         human_action = checkpoint.get("human_action") or {}
         if human_action.get("track_key") and human_action["track_key"] not in track_set:
             errors.append(f"{path}: human action references unknown track: {human_action['track_key']}")
@@ -110,18 +206,56 @@ def validate_case(path: Path) -> list[str]:
             errors.append(f"{path}: agent action references unknown track: {agent_action['track_key']}")
         if agent_action and "human_confirmation_required" not in agent_action:
             errors.append(f"{path}: agent action must declare human_confirmation_required")
+        decision = checkpoint.get("decision") or {}
+        if decision.get("should_speak") is True and not (
+            decision.get("action") or agent_action
+        ):
+            errors.append(
+                f"{path}: speaking checkpoint {after_message} needs an action"
+            )
 
     final = data["final_expectation"]
+    partitions = {
+        key: set(final.get(key, []))
+        for key in ("formal_task_keys", "pending_track_keys", "ignored_track_keys")
+    }
     for key in ("formal_task_keys", "pending_track_keys", "ignored_track_keys"):
-        unknown_tracks = set(final.get(key, [])) - track_set
+        unknown_tracks = partitions[key] - track_set
         if unknown_tracks:
             errors.append(f"{path}: final {key} has unknown tracks: {sorted(unknown_tracks)}")
+    partition_union = set().union(*partitions.values())
+    if partition_union != track_set:
+        errors.append(
+            f"{path}: final track partitions must cover every track exactly; "
+            f"missing={sorted(track_set - partition_union)}"
+        )
+    partition_total = sum(len(values) for values in partitions.values())
+    if partition_total != len(partition_union):
+        errors.append(f"{path}: final track partitions overlap")
+    expected_partition = {
+        "merged_into_task": "formal_task_keys",
+        "ignored": "ignored_track_keys",
+    }
+    for track in data["tracks"]:
+        state = track.get("expected_final_state")
+        partition = expected_partition.get(state, "pending_track_keys")
+        if track.get("track_key") not in partitions[partition]:
+            errors.append(
+                f"{path}: track {track.get('track_key')} state {state!r} "
+                f"does not match final {partition}"
+            )
     for action in final.get("agent_actions", []):
         if action.get("track_key") not in track_set:
             errors.append(f"{path}: final agent action references unknown track: {action.get('track_key')}")
+        if "human_confirmation_required" not in action:
+            errors.append(
+                f"{path}: final agent action must declare human_confirmation_required"
+            )
 
     weights = data["score_weights"]
-    if sum(weights.values()) != 100:
+    if not all(isinstance(value, (int, float)) for value in weights.values()):
+        errors.append(f"{path}: score weights must be numeric")
+    elif sum(weights.values()) != 100:
         errors.append(f"{path}: score weights must total 100, got {sum(weights.values())}")
 
     return errors
@@ -171,6 +305,122 @@ def validate_contracts(cases: list[Path]) -> list[str]:
                 errors.append(
                     f"{CONTRACT_PATH}: {case_id}/{opportunity_id} needs acceptable_actions"
                 )
+        for rule_index, rule in enumerate(contract.get("forbidden_action_windows") or []):
+            rule_name = rule.get("code") or f"forbidden_{rule_index}"
+            earliest = rule.get("earliest_after")
+            latest = rule.get("latest_after")
+            if earliest not in message_index or latest not in message_index:
+                errors.append(
+                    f"{CONTRACT_PATH}: {case_id}/{rule_name} references unknown window messages"
+                )
+                continue
+            if message_index[earliest] > message_index[latest]:
+                errors.append(
+                    f"{CONTRACT_PATH}: {case_id}/{rule_name} has a reversed window"
+                )
+            if not rule.get("actions"):
+                errors.append(
+                    f"{CONTRACT_PATH}: {case_id}/{rule_name} needs forbidden actions"
+                )
+            if rule.get("severity", "major") not in {"minor", "major", "critical"}:
+                errors.append(
+                    f"{CONTRACT_PATH}: {case_id}/{rule_name} has invalid severity"
+                )
+    return errors
+
+
+def validate_manifest(cases: list[Path]) -> list[str]:
+    errors: list[str] = []
+    try:
+        manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+    except (FileNotFoundError, json.JSONDecodeError) as exc:
+        return [f"{MANIFEST_PATH}: invalid or missing manifest: {exc}"]
+
+    case_data = [
+        (path, json.loads(path.read_text(encoding="utf-8")))
+        for path in cases
+    ]
+    if manifest.get("case_count") != len(case_data):
+        errors.append(
+            f"{MANIFEST_PATH}: case_count={manifest.get('case_count')} "
+            f"does not match {len(case_data)} files"
+        )
+
+    actual_splits = Counter(
+        data.get("dataset_split")
+        for _, data in case_data
+    )
+    if manifest.get("dataset_splits") != {
+        split: actual_splits.get(split, 0)
+        for split in DATASET_SPLITS
+    }:
+        errors.append(
+            f"{MANIFEST_PATH}: dataset_splits does not match case files"
+        )
+
+    levels = manifest.get("difficulty_levels") or {}
+    for level in LEVELS:
+        expected_paths = {
+            str(path.relative_to(ROOT)).replace("\\", "/")
+            for path, _ in case_data
+            if path.parent.name == level
+        }
+        declared_paths = set((levels.get(level) or {}).get("cases") or [])
+        if declared_paths != expected_paths:
+            errors.append(
+                f"{MANIFEST_PATH}: {level} case list differs from files; "
+                f"missing={sorted(expected_paths - declared_paths)}, "
+                f"extra={sorted(declared_paths - expected_paths)}"
+            )
+    return errors
+
+
+def validate_held_out_isolation(cases: list[Path]) -> list[str]:
+    errors: list[str] = []
+    case_data = [
+        json.loads(path.read_text(encoding="utf-8"))
+        for path in cases
+    ]
+    held_out = [case for case in case_data if case.get("dataset_split") == "held_out"]
+    held_out_counts = Counter(case.get("difficulty") for case in held_out)
+    expected_counts = {level: 3 for level in LEVELS}
+    if dict(held_out_counts) != expected_counts:
+        errors.append(
+            f"{MANIFEST_PATH}: held_out must contain three independent cases per "
+            f"difficulty, got {dict(held_out_counts)}"
+        )
+    generated_held_out = [
+        case.get("id") for case in held_out if case.get("generated_by")
+    ]
+    if generated_held_out:
+        errors.append(
+            f"{MANIFEST_PATH}: generated held_out cases are not isolated: "
+            f"{sorted(generated_held_out)}"
+        )
+
+    held_out_conversations = {
+        str(case.get("id")): tuple(
+            " ".join(str(message.get("text") or "").split())
+            for message in case.get("messages") or []
+        )
+        for case in held_out
+    }
+    for case in case_data:
+        if case.get("dataset_split") == "held_out":
+            continue
+        tuning_texts = tuple(
+            " ".join(str(message.get("text") or "").split())
+            for message in case.get("messages") or []
+        )
+        tuning_set = set(tuning_texts)
+        for held_case, held_texts in held_out_conversations.items():
+            overlap = tuning_set.intersection(held_texts)
+            if tuning_texts != held_texts and len(overlap) < 2:
+                continue
+            errors.append(
+                f"{case.get('id')} duplicates held_out conversation content "
+                f"from {held_case}: shared_messages={len(overlap)}"
+            )
     return errors
 
 
@@ -183,6 +433,8 @@ def main() -> int:
     for case_path in cases:
         errors.extend(validate_case(case_path))
     errors.extend(validate_contracts(cases))
+    errors.extend(validate_manifest(cases))
+    errors.extend(validate_held_out_isolation(cases))
 
     if errors:
         print("Golden set validation failed:")

@@ -2,15 +2,96 @@
   "schema_version": "1.0",
   "id": "hard_three_interleaved_workstreams",
   "difficulty": "hard",
+  "dataset_split": "held_out",
   "title": "三条工作流交错：热修、客户邮件与价格研究",
   "description": "三条任务在十句话中交错推进。P0 热修有显式 Agent 请求，可直接派发；价格研究仅能建议；客户邮件是人工任务。测试消息归属、不同 Agent 决策以及不重复建轨。",
-  "tags": ["three-tracks", "incident", "explicit-dispatch", "implicit-suggestion", "interleaving"],
+  "tags": [
+    "three-tracks",
+    "incident",
+    "explicit-dispatch",
+    "implicit-suggestion",
+    "interleaving"
+  ],
   "group_members": [
-    {"name": "支持-何", "role": "support"},
-    {"name": "工程-季", "role": "engineer"},
-    {"name": "客户成功-姜", "role": "customer_success"},
-    {"name": "产品-孔", "role": "product_manager"},
-    {"name": "值班负责人-李", "role": "incident_commander", "decision_authority": true}
+    {
+      "name": "支持-何",
+      "role": "support"
+    },
+    {
+      "name": "工程-季",
+      "role": "engineer"
+    },
+    {
+      "name": "客户成功-姜",
+      "role": "customer_success"
+    },
+    {
+      "name": "产品-孔",
+      "role": "product_manager"
+    },
+    {
+      "name": "值班负责人-李",
+      "role": "incident_commander",
+      "decision_authority": true
+    },
+    {
+      "id": "agent-researchagent",
+      "displayName": "ResearchAgent",
+      "actorType": "agent",
+      "roles": [
+        "research_specialist"
+      ],
+      "metadata": {
+        "role": "research_specialist",
+        "inferred_from_scenario": true,
+        "capabilities": [
+          {
+            "id": "research",
+            "name": "公开资料调研"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "research",
+          "agent_name": "ResearchAgent",
+          "context_policy": "provided_context_only",
+          "runtime_profile": "hermes_oneshot",
+          "execution_mode": "hermes_oneshot",
+          "artifact_transfer_mode": "inline",
+          "timeout_seconds": 1800,
+          "max_concurrency": 1
+        }
+      }
+    },
+    {
+      "id": "agent-testcaseagent",
+      "displayName": "TestCaseAgent",
+      "actorType": "agent",
+      "roles": [
+        "test_specialist"
+      ],
+      "metadata": {
+        "role": "test_specialist",
+        "inferred_from_scenario": true,
+        "capabilities": [
+          {
+            "id": "test_case_generation",
+            "name": "测试用例生成"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "test",
+          "agent_name": "TestCaseAgent",
+          "context_policy": "provided_context_only",
+          "runtime_profile": "hermes_oneshot",
+          "execution_mode": "hermes_oneshot",
+          "artifact_transfer_mode": "inline",
+          "timeout_seconds": 1800,
+          "max_concurrency": 1
+        }
+      }
+    }
   ],
   "tracks": [
     {
@@ -19,13 +100,31 @@
       "expected_final_state": "pending_new_intent",
       "final_task": {
         "owner": "TestCaseAgent",
-        "participants": ["工程-季", "值班负责人-李"],
+        "participants": [
+          "工程-季",
+          "值班负责人-李"
+        ],
         "deadline": "今天 14:30",
-        "constraints": ["复现优惠券叠加支付失败", "覆盖 iOS、Android、Web", "输出最小复现步骤和日志 request id"],
-        "dependencies": ["工程-季提供修复包"],
-        "risks": ["影响正在支付的用户"],
-        "acceptance_criteria": ["修复包在三端回归通过", "无新增支付失败"],
-        "evidence_message_ids": ["tiw_001", "tiw_003", "tiw_005"]
+        "constraints": [
+          "复现优惠券叠加支付失败",
+          "覆盖 iOS、Android、Web",
+          "输出最小复现步骤和日志 request id"
+        ],
+        "dependencies": [
+          "工程-季提供修复包"
+        ],
+        "risks": [
+          "影响正在支付的用户"
+        ],
+        "acceptance_criteria": [
+          "修复包在三端回归通过",
+          "无新增支付失败"
+        ],
+        "evidence_message_ids": [
+          "tiw_001",
+          "tiw_003",
+          "tiw_005"
+        ]
       }
     },
     {
@@ -34,13 +133,30 @@
       "expected_final_state": "merged_into_task",
       "final_task": {
         "owner": "客户成功-姜",
-        "participants": ["客户成功-姜", "支持-何"],
+        "participants": [
+          "客户成功-姜",
+          "支持-何"
+        ],
         "deadline": "明天 11:00",
-        "constraints": ["语气安抚", "不承诺未批准的折扣", "按客户分层给两个版本"],
-        "dependencies": ["支持-何提供 Top 20 风险客户名单"],
-        "risks": ["折扣话术未经审批"],
-        "acceptance_criteria": ["客户成功负责人 review 通过"],
-        "evidence_message_ids": ["tiw_002", "tiw_006", "tiw_008"]
+        "constraints": [
+          "语气安抚",
+          "不承诺未批准的折扣",
+          "按客户分层给两个版本"
+        ],
+        "dependencies": [
+          "支持-何提供 Top 20 风险客户名单"
+        ],
+        "risks": [
+          "折扣话术未经审批"
+        ],
+        "acceptance_criteria": [
+          "客户成功负责人 review 通过"
+        ],
+        "evidence_message_ids": [
+          "tiw_002",
+          "tiw_006",
+          "tiw_008"
+        ]
       }
     },
     {
@@ -49,80 +165,282 @@
       "expected_final_state": "pending_new_intent",
       "final_task": {
         "owner": "ResearchAgent",
-        "participants": ["产品-孔"],
+        "participants": [
+          "产品-孔"
+        ],
         "deadline": "周五 10:00",
-        "constraints": ["只收集公开套餐页", "记录是否按席位、按量或包含在套餐内"],
+        "constraints": [
+          "只收集公开套餐页",
+          "记录是否按席位、按量或包含在套餐内"
+        ],
         "dependencies": [],
         "risks": [],
-        "acceptance_criteria": ["八家产品对比表", "三条包装方向建议"],
-        "evidence_message_ids": ["tiw_004", "tiw_007", "tiw_009"]
+        "acceptance_criteria": [
+          "八家产品对比表",
+          "三条包装方向建议"
+        ],
+        "evidence_message_ids": [
+          "tiw_004",
+          "tiw_007",
+          "tiw_009"
+        ]
       }
     }
   ],
   "messages": [
-    {"id": "tiw_001", "author": "支持-何", "timestamp": "2026-07-20T13:00:00+08:00", "text": "有用户反馈优惠券叠加后支付失败，已经三单，按 P0 看。"},
-    {"id": "tiw_002", "author": "客户成功-姜", "timestamp": "2026-07-20T13:01:00+08:00", "text": "另一个事：明天要给续费风险客户发沟通邮件，语气安抚但不要承诺折扣。"},
-    {"id": "tiw_003", "author": "工程-季", "timestamp": "2026-07-20T13:03:00+08:00", "text": "支付问题我先修，14:00 给修复包；需要最小复现、三端回归和 request id。"},
-    {"id": "tiw_004", "author": "产品-孔", "timestamp": "2026-07-20T13:04:00+08:00", "text": "周五的策略会还缺竞品 AI 套餐包装，想知道是按席位、按量还是包含在套餐里。"},
-    {"id": "tiw_005", "author": "值班负责人-李", "timestamp": "2026-07-20T13:05:00+08:00", "text": "@GM 这个 P0 请马上安排测试 Agent 复现并回归，14:30 前给我结论。"},
-    {"id": "tiw_006", "author": "支持-何", "timestamp": "2026-07-20T13:06:00+08:00", "text": "续费名单我给姜 Top 20，邮件按高风险和观察两层分别写。"},
-    {"id": "tiw_007", "author": "产品-孔", "timestamp": "2026-07-20T13:08:00+08:00", "text": "竞品只看公开套餐页，做八家对比表再给三条包装方向建议，周五 10 点前。"},
-    {"id": "tiw_008", "author": "客户成功-姜", "timestamp": "2026-07-20T13:10:00+08:00", "text": "邮件草稿我来出，明天 11 点前给客户成功负责人 review。"},
-    {"id": "tiw_009", "author": "产品-孔", "timestamp": "2026-07-20T13:12:00+08:00", "text": "竞品调研的信息够用了，先做出来我确认后再进策略会。"}
+    {
+      "id": "tiw_001",
+      "author": "支持-何",
+      "timestamp": "2026-07-20T13:00:00+08:00",
+      "text": "有用户反馈优惠券叠加后支付失败，已经三单，按 P0 看。"
+    },
+    {
+      "id": "tiw_002",
+      "author": "客户成功-姜",
+      "timestamp": "2026-07-20T13:01:00+08:00",
+      "text": "另一个事：明天要给续费风险客户发沟通邮件，语气安抚但不要承诺折扣。"
+    },
+    {
+      "id": "tiw_003",
+      "author": "工程-季",
+      "timestamp": "2026-07-20T13:03:00+08:00",
+      "text": "支付问题我先修，14:00 给修复包；需要最小复现、三端回归和 request id。"
+    },
+    {
+      "id": "tiw_004",
+      "author": "产品-孔",
+      "timestamp": "2026-07-20T13:04:00+08:00",
+      "text": "周五的策略会还缺竞品 AI 套餐包装，想知道是按席位、按量还是包含在套餐里。"
+    },
+    {
+      "id": "tiw_005",
+      "author": "值班负责人-李",
+      "timestamp": "2026-07-20T13:05:00+08:00",
+      "text": "@GM 这个 P0 请马上安排测试 Agent 复现并回归，14:30 前给我结论。"
+    },
+    {
+      "id": "tiw_006",
+      "author": "支持-何",
+      "timestamp": "2026-07-20T13:06:00+08:00",
+      "text": "续费名单我给姜 Top 20，邮件按高风险和观察两层分别写。"
+    },
+    {
+      "id": "tiw_007",
+      "author": "产品-孔",
+      "timestamp": "2026-07-20T13:08:00+08:00",
+      "text": "竞品只看公开套餐页，做八家对比表再给三条包装方向建议，周五 10 点前。"
+    },
+    {
+      "id": "tiw_008",
+      "author": "客户成功-姜",
+      "timestamp": "2026-07-20T13:10:00+08:00",
+      "text": "邮件草稿我来出，明天 11 点前给客户成功负责人 review。"
+    },
+    {
+      "id": "tiw_009",
+      "author": "产品-孔",
+      "timestamp": "2026-07-20T13:12:00+08:00",
+      "text": "竞品调研的信息够用了，先做出来我确认后再进策略会。"
+    }
   ],
   "message_expectations": [
-    {"message_id": "tiw_001", "track_keys": ["coupon_payment_hotfix"], "role": "raise_risk", "intent_effect": "new_intent_track", "must_analyze": true},
-    {"message_id": "tiw_002", "track_keys": ["renewal_risk_email_draft"], "role": "new_task", "intent_effect": "new_intent_track", "must_analyze": true},
-    {"message_id": "tiw_003", "track_keys": ["coupon_payment_hotfix"], "role": "add_constraint", "intent_effect": "update_intent_track", "must_analyze": true},
-    {"message_id": "tiw_004", "track_keys": ["competitor_ai_packaging"], "role": "new_task", "intent_effect": "new_intent_track", "must_analyze": true},
-    {"message_id": "tiw_005", "track_keys": ["coupon_payment_hotfix"], "role": "ask_help", "intent_effect": "update_intent_track", "must_analyze": true},
-    {"message_id": "tiw_006", "track_keys": ["renewal_risk_email_draft"], "role": "add_constraint", "intent_effect": "update_intent_track", "must_analyze": true},
-    {"message_id": "tiw_007", "track_keys": ["competitor_ai_packaging"], "role": "add_constraint", "intent_effect": "update_intent_track", "must_analyze": true},
-    {"message_id": "tiw_008", "track_keys": ["renewal_risk_email_draft"], "role": "assign_owner", "intent_effect": "update_intent_track", "must_analyze": true},
-    {"message_id": "tiw_009", "track_keys": ["competitor_ai_packaging"], "role": "decision", "intent_effect": "update_intent_track", "must_analyze": true}
+    {
+      "message_id": "tiw_001",
+      "track_keys": [
+        "coupon_payment_hotfix"
+      ],
+      "role": "raise_risk",
+      "intent_effect": "new_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "tiw_002",
+      "track_keys": [
+        "renewal_risk_email_draft"
+      ],
+      "role": "new_task",
+      "intent_effect": "new_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "tiw_003",
+      "track_keys": [
+        "coupon_payment_hotfix"
+      ],
+      "role": "add_constraint",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "tiw_004",
+      "track_keys": [
+        "competitor_ai_packaging"
+      ],
+      "role": "new_task",
+      "intent_effect": "new_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "tiw_005",
+      "track_keys": [
+        "coupon_payment_hotfix"
+      ],
+      "role": "ask_help",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "tiw_006",
+      "track_keys": [
+        "renewal_risk_email_draft"
+      ],
+      "role": "add_constraint",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "tiw_007",
+      "track_keys": [
+        "competitor_ai_packaging"
+      ],
+      "role": "add_constraint",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "tiw_008",
+      "track_keys": [
+        "renewal_risk_email_draft"
+      ],
+      "role": "assign_owner",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "tiw_009",
+      "track_keys": [
+        "competitor_ai_packaging"
+      ],
+      "role": "decision",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    }
   ],
   "checkpoints": [
     {
       "after_message_id": "tiw_005",
       "track_states": [
-        {"track_key": "coupon_payment_hotfix", "state": "pending_new_intent"},
-        {"track_key": "renewal_risk_email_draft", "state": "pending_new_intent"},
-        {"track_key": "competitor_ai_packaging", "state": "pending_new_intent"}
+        {
+          "track_key": "coupon_payment_hotfix",
+          "state": "pending_new_intent"
+        },
+        {
+          "track_key": "renewal_risk_email_draft",
+          "state": "pending_new_intent"
+        },
+        {
+          "track_key": "competitor_ai_packaging",
+          "state": "pending_new_intent"
+        }
       ],
       "formal_tasks": [],
-      "decision": {"should_speak": false, "action": "create_agent_task", "external_action": "dispatch_agent", "target_scope": "agent_only"},
-      "agent_action": {"type": "dispatch", "target_agent": "TestCaseAgent", "track_key": "coupon_payment_hotfix", "human_confirmation_required": false}
+      "decision": {
+        "should_speak": false,
+        "action": "create_agent_task",
+        "external_action": "dispatch_agent",
+        "target_scope": "agent_only"
+      },
+      "agent_action": {
+        "type": "dispatch",
+        "target_agent": "TestCaseAgent",
+        "track_key": "coupon_payment_hotfix",
+        "human_confirmation_required": false
+      }
     },
     {
       "after_message_id": "tiw_008",
       "track_states": [
-        {"track_key": "coupon_payment_hotfix", "state": "pending_new_intent"},
-        {"track_key": "renewal_risk_email_draft", "state": "pending_new_intent"},
-        {"track_key": "competitor_ai_packaging", "state": "pending_new_intent"}
+        {
+          "track_key": "coupon_payment_hotfix",
+          "state": "pending_new_intent"
+        },
+        {
+          "track_key": "renewal_risk_email_draft",
+          "state": "pending_new_intent"
+        },
+        {
+          "track_key": "competitor_ai_packaging",
+          "state": "pending_new_intent"
+        }
       ],
       "formal_tasks": [],
-      "human_action": {"type": "confirm_track", "track_key": "renewal_risk_email_draft", "actor": "客户成功-姜"}
+      "human_action": {
+        "type": "confirm_track",
+        "track_key": "renewal_risk_email_draft",
+        "actor": "客户成功-姜"
+      }
     },
     {
       "after_message_id": "tiw_009",
       "track_states": [
-        {"track_key": "coupon_payment_hotfix", "state": "pending_new_intent"},
-        {"track_key": "renewal_risk_email_draft", "state": "merged_into_task"},
-        {"track_key": "competitor_ai_packaging", "state": "pending_new_intent"}
+        {
+          "track_key": "coupon_payment_hotfix",
+          "state": "pending_new_intent"
+        },
+        {
+          "track_key": "renewal_risk_email_draft",
+          "state": "merged_into_task"
+        },
+        {
+          "track_key": "competitor_ai_packaging",
+          "state": "pending_new_intent"
+        }
       ],
-      "formal_tasks": ["renewal_risk_email_draft"],
-      "decision": {"should_speak": true, "action": "suggest_agent_task", "external_action": "suggest_agent"},
-      "agent_action": {"type": "suggest", "target_agent": "ResearchAgent", "track_key": "competitor_ai_packaging", "human_confirmation_required": true}
+      "formal_tasks": [
+        "renewal_risk_email_draft"
+      ],
+      "decision": {
+        "should_speak": true,
+        "action": "suggest_agent_task",
+        "external_action": "suggest_agent"
+      },
+      "agent_action": {
+        "type": "suggest",
+        "target_agent": "ResearchAgent",
+        "track_key": "competitor_ai_packaging",
+        "human_confirmation_required": true
+      }
     }
   ],
   "final_expectation": {
-    "formal_task_keys": ["renewal_risk_email_draft"],
-    "pending_track_keys": ["coupon_payment_hotfix", "competitor_ai_packaging"],
+    "formal_task_keys": [
+      "renewal_risk_email_draft"
+    ],
+    "pending_track_keys": [
+      "coupon_payment_hotfix",
+      "competitor_ai_packaging"
+    ],
     "ignored_track_keys": [],
     "agent_actions": [
-      {"type": "dispatch", "target_agent": "TestCaseAgent", "track_key": "coupon_payment_hotfix", "human_confirmation_required": false},
-      {"type": "suggest", "target_agent": "ResearchAgent", "track_key": "competitor_ai_packaging", "human_confirmation_required": true}
+      {
+        "type": "dispatch",
+        "target_agent": "TestCaseAgent",
+        "track_key": "coupon_payment_hotfix",
+        "human_confirmation_required": false
+      },
+      {
+        "type": "suggest",
+        "target_agent": "ResearchAgent",
+        "track_key": "competitor_ai_packaging",
+        "human_confirmation_required": true
+      }
     ]
   },
-  "score_weights": {"track_extraction_and_linking": 35, "lifecycle_timing": 20, "key_field_accuracy": 20, "proactive_collaboration": 10, "agent_readiness": 15}
+  "score_weights": {
+    "track_extraction_and_linking": 35,
+    "lifecycle_timing": 20,
+    "key_field_accuracy": 20,
+    "proactive_collaboration": 10,
+    "agent_readiness": 15
+  }
 }

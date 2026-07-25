@@ -35,7 +35,38 @@ def test_golden_suite_has_balanced_sixty_case_distribution() -> None:
         "extreme": 15,
     }
     split_counts = Counter(case.get("dataset_split", "regression") for _, case in cases)
-    assert split_counts == {"regression": 28, "dev": 16, "held_out": 16}
+    assert split_counts == {"regression": 32, "dev": 16, "held_out": 12}
+
+
+def test_held_out_cases_are_independent_and_balanced() -> None:
+    cases = [case for _, case in _cases()]
+    held_out = [case for case in cases if case["dataset_split"] == "held_out"]
+
+    assert Counter(case["difficulty"] for case in held_out) == {
+        "easy": 3,
+        "medium": 3,
+        "hard": 3,
+        "extreme": 3,
+    }
+    assert all(not case.get("generated_by") for case in held_out)
+
+    held_out_conversations = {
+        case["id"]: tuple(
+            " ".join(message["text"].split())
+            for message in case["messages"]
+        )
+        for case in held_out
+    }
+    for case in cases:
+        if case["dataset_split"] == "held_out":
+            continue
+        tuning_texts = tuple(
+            " ".join(message["text"].split())
+            for message in case["messages"]
+        )
+        for held_texts in held_out_conversations.values():
+            assert tuning_texts != held_texts
+            assert len(set(tuning_texts).intersection(held_texts)) < 2
 
 
 def test_golden_cases_have_valid_references_and_required_final_fields() -> None:
@@ -45,6 +76,7 @@ def test_golden_cases_have_valid_references_and_required_final_fields() -> None:
         assert case["id"] not in case_ids
         case_ids.add(case["id"])
         assert case["difficulty"] == path.parent.name
+        assert case["dataset_split"] in {"regression", "dev", "held_out"}
         assert case.get("messages")
 
         message_ids = [item["id"] for item in case["messages"]]
@@ -66,6 +98,10 @@ def test_golden_cases_have_valid_references_and_required_final_fields() -> None:
         for expectation in case.get("message_expectations") or []:
             assert expectation["message_id"] in message_ids
             assert set(expectation.get("track_keys") or []).issubset(track_keys)
+            if not expectation["must_analyze"]:
+                assert expectation["role"] == "irrelevant"
+                assert expectation["intent_effect"] == "none"
+                assert not expectation["track_keys"]
         for checkpoint in case.get("checkpoints") or []:
             assert checkpoint["after_message_id"] in message_ids
             action = checkpoint.get("human_action") or {}

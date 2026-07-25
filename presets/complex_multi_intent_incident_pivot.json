@@ -1,0 +1,591 @@
+{
+  "id": "complex_multi_intent_incident_pivot",
+  "title": "事故多意图：从回滚切换热修、客户口径收敛与复盘延期",
+  "description": "事故处置、客户通知和复盘准备三条意图交错。处置方案由回滚改为热修；客户说明增加合规审查；复盘任务被明确延期。最终生成事故恢复与客户说明两张执行图。",
+  "tags": [
+    "multi-intent",
+    "incident",
+    "plan-pivot",
+    "dependency-change",
+    "deferred-intent"
+  ],
+  "group_members": [
+    {
+      "id": "user-commander",
+      "displayName": "事故指挥官",
+      "actorType": "human",
+      "roles": [
+        "incident_commander",
+        "decision_maker"
+      ],
+      "metadata": {
+        "decision_authority": true,
+        "role": "incident_commander"
+      }
+    },
+    {
+      "id": "agent-data",
+      "displayName": "DataAgent",
+      "actorType": "agent",
+      "roles": [
+        "data_analyst"
+      ],
+      "metadata": {
+        "capabilities": [
+          {
+            "id": "incident_analysis",
+            "name": "事故数据分析"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "data",
+          "agent_name": "DataAgent",
+          "artifact_transfer_mode": "inline"
+        }
+      }
+    },
+    {
+      "id": "agent-engineering",
+      "displayName": "EngineeringAgent",
+      "actorType": "agent",
+      "roles": [
+        "implementation_specialist"
+      ],
+      "metadata": {
+        "capabilities": [
+          {
+            "id": "implementation",
+            "name": "热修实现"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "engineering",
+          "agent_name": "EngineeringAgent",
+          "artifact_transfer_mode": "inline"
+        }
+      }
+    },
+    {
+      "id": "agent-test",
+      "displayName": "TestAgent",
+      "actorType": "agent",
+      "roles": [
+        "test_specialist"
+      ],
+      "metadata": {
+        "capabilities": [
+          {
+            "id": "testing",
+            "name": "测试验证"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "test",
+          "agent_name": "TestAgent",
+          "artifact_transfer_mode": "inline"
+        }
+      }
+    },
+    {
+      "id": "agent-writing",
+      "displayName": "WritingAgent",
+      "actorType": "agent",
+      "roles": [
+        "communication_writer"
+      ],
+      "metadata": {
+        "capabilities": [
+          {
+            "id": "communication",
+            "name": "客户沟通写作"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "writing",
+          "agent_name": "WritingAgent",
+          "artifact_transfer_mode": "inline"
+        }
+      }
+    },
+    {
+      "id": "agent-risk",
+      "displayName": "RiskAgent",
+      "actorType": "agent",
+      "roles": [
+        "risk_reviewer"
+      ],
+      "metadata": {
+        "capabilities": [
+          {
+            "id": "risk_review",
+            "name": "风险与合规审查"
+          }
+        ],
+        "execution": {
+          "backend": "multica",
+          "agent_key": "risk",
+          "agent_name": "RiskAgent",
+          "artifact_transfer_mode": "inline"
+        }
+      }
+    },
+    {
+      "id": "agent-coordinator",
+      "displayName": "CoordinatorAgent",
+      "actorType": "agent",
+      "roles": [
+        "incident_coordinator"
+      ],
+      "metadata": {
+        "capabilities": [
+          {
+            "id": "recovery_decision",
+            "name": "恢复决策整合"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "coordinator",
+          "agent_name": "CoordinatorAgent",
+          "artifact_transfer_mode": "inline"
+        }
+      }
+    },
+    {
+      "id": "user-e460ffdff4d6",
+      "displayName": "监控-宋",
+      "actorType": "human",
+      "roles": [
+        "member"
+      ],
+      "metadata": {
+        "role": "member",
+        "inferred_from_scenario": true
+      }
+    },
+    {
+      "id": "user-b854fe3842ce",
+      "displayName": "客户成功-乔",
+      "actorType": "human",
+      "roles": [
+        "customer_success"
+      ],
+      "metadata": {
+        "role": "customer_success",
+        "inferred_from_scenario": true
+      }
+    },
+    {
+      "id": "user-f9d58318744a",
+      "displayName": "研发-吴",
+      "actorType": "human",
+      "roles": [
+        "engineer"
+      ],
+      "metadata": {
+        "role": "engineer",
+        "inferred_from_scenario": true
+      }
+    },
+    {
+      "id": "user-5ea6898befa5",
+      "displayName": "质量-赵",
+      "actorType": "human",
+      "roles": [
+        "qa"
+      ],
+      "metadata": {
+        "role": "qa",
+        "inferred_from_scenario": true
+      }
+    },
+    {
+      "id": "user-1234c1b83035",
+      "displayName": "运维-何",
+      "actorType": "human",
+      "roles": [
+        "operations"
+      ],
+      "metadata": {
+        "role": "operations",
+        "inferred_from_scenario": true
+      }
+    }
+  ],
+  "messages": [
+    {
+      "id": "ip_001",
+      "author": "监控-宋",
+      "text": "支付回调延迟升到 45 秒，会员开通失败率超过 8%，按 P0 处置。"
+    },
+    {
+      "id": "ip_002",
+      "author": "客户成功-乔",
+      "text": "重点客户已经在问，需要一份故障说明和临时替代支付方式。"
+    },
+    {
+      "id": "ip_003",
+      "author": "研发-吴",
+      "text": "初步看是昨晚 retry 版本导致积压，我建议先回滚。"
+    },
+    {
+      "id": "ip_004",
+      "author": "质量-赵",
+      "text": "复盘材料也先开一个任务，记录时间线、根因和改进项。"
+    },
+    {
+      "id": "ip_005",
+      "author": "运维-何",
+      "text": "直接回滚会丢掉新幂等保护，可能重新触发重复发放，回滚不是无风险。"
+    },
+    {
+      "id": "ip_006",
+      "author": "客户成功-乔",
+      "text": "客户说明里先不要写确定根因，也不要承诺赔偿，发送前需要风险审查。"
+    },
+    {
+      "id": "ip_007",
+      "author": "研发-吴",
+      "text": "我查到只需要关闭新 retry 分支并清理积压，不必整版回滚；可以做一个最小热修。"
+    },
+    {
+      "id": "ip_008",
+      "author": "事故指挥官",
+      "authorId": "user-commander",
+      "text": "方案改变：放弃整版回滚，改为最小热修。DataAgent 先确认影响范围和积压批次，EngineeringAgent 基于结论关闭 retry 分支并清理积压，TestAgent 随后回归支付和重复发放，CoordinatorAgent 最后给恢复结论。严格按依赖执行。"
+    },
+    {
+      "id": "ip_009",
+      "author": "事故指挥官",
+      "authorId": "user-commander",
+      "text": "客户说明由 WritingAgent 根据已确认事实起草，再由 RiskAgent 审查根因表述、赔偿承诺和替代方案；审查通过才能发送。"
+    },
+    {
+      "id": "ip_010",
+      "author": "事故指挥官",
+      "authorId": "user-commander",
+      "text": "复盘任务先延期，不在故障恢复前启动；当前只执行恢复和客户说明两条任务。恢复 30 分钟内给结论，客户说明 20 分钟内完成审查。"
+    }
+  ],
+  "intent_timeline": [
+    {
+      "message_id": "ip_001",
+      "track_keys": [
+        "payment_recovery"
+      ],
+      "intent": "create_and_escalate",
+      "changes": [
+        "priority=P0",
+        "risk=payment_failures"
+      ]
+    },
+    {
+      "message_id": "ip_002",
+      "track_keys": [
+        "customer_incident_notice"
+      ],
+      "intent": "create",
+      "changes": [
+        "deliverable=customer_notice"
+      ]
+    },
+    {
+      "message_id": "ip_003",
+      "track_keys": [
+        "payment_recovery"
+      ],
+      "intent": "propose_update",
+      "changes": [
+        "strategy=rollback"
+      ]
+    },
+    {
+      "message_id": "ip_004",
+      "track_keys": [
+        "incident_postmortem"
+      ],
+      "intent": "create",
+      "changes": [
+        "deliverable=postmortem"
+      ]
+    },
+    {
+      "message_id": "ip_005",
+      "track_keys": [
+        "payment_recovery"
+      ],
+      "intent": "raise_risk",
+      "changes": [
+        "risk+=rollback_duplicate_grant"
+      ]
+    },
+    {
+      "message_id": "ip_006",
+      "track_keys": [
+        "customer_incident_notice"
+      ],
+      "intent": "add_constraint",
+      "changes": [
+        "constraints+=no_confirmed_root_cause,no_compensation",
+        "dependency=risk_review"
+      ]
+    },
+    {
+      "message_id": "ip_007",
+      "track_keys": [
+        "payment_recovery"
+      ],
+      "intent": "propose_update",
+      "changes": [
+        "strategy=minimum_hotfix"
+      ]
+    },
+    {
+      "message_id": "ip_008",
+      "track_keys": [
+        "payment_recovery"
+      ],
+      "intent": "decision_and_split",
+      "changes": [
+        "strategy:rollback->minimum_hotfix",
+        "user_execution_plan=user_defined"
+      ]
+    },
+    {
+      "message_id": "ip_009",
+      "track_keys": [
+        "customer_incident_notice"
+      ],
+      "intent": "decision_and_split",
+      "changes": [
+        "user_execution_plan=user_defined"
+      ]
+    },
+    {
+      "message_id": "ip_010",
+      "track_keys": [
+        "incident_postmortem",
+        "payment_recovery",
+        "customer_incident_notice"
+      ],
+      "intent": "decision",
+      "changes": [
+        "postmortem=deferred",
+        "deadlines=confirmed",
+        "dispatch_authorized=true"
+      ]
+    }
+  ],
+  "expected_tracks": [
+    {
+      "track_key": "payment_recovery",
+      "final_state": "ready_to_dispatch",
+      "final_task": {
+        "title": "支付回调 P0 热修恢复",
+        "objective": "通过最小热修恢复支付回调并避免重复发放",
+        "deliverable": "支付恢复结论",
+        "deadline": "30 分钟内",
+        "acceptance_criteria": [
+          "支付回调恢复正常",
+          "无重复权益发放",
+          "积压批次处理完成"
+        ],
+        "constraints": [
+          "不得执行整版回滚",
+          "先确认影响范围再热修"
+        ],
+        "risks": [
+          "错误回滚可能重新触发重复发放"
+        ],
+        "status": "ready_to_dispatch",
+        "user_execution_plan": {
+          "origin": "user",
+          "mode": "user_defined",
+          "preserve_topology": true,
+          "subtasks": [
+            {
+              "id": "analyze_impact",
+              "label": "确认影响范围",
+              "objective": "确认失败订单、积压批次和影响时间",
+              "deliverable": "影响范围分析",
+              "assigned_agent": "DataAgent",
+              "deps": [],
+              "acceptance_criteria": [
+                "包含订单数和积压批次"
+              ],
+              "required_capabilities": [
+                "incident_analysis"
+              ]
+            },
+            {
+              "id": "apply_hotfix",
+              "label": "实施最小热修",
+              "objective": "关闭 retry 分支并清理积压",
+              "deliverable": "热修结果",
+              "assigned_agent": "EngineeringAgent",
+              "deps": [
+                "analyze_impact"
+              ],
+              "acceptance_criteria": [
+                "变更范围仅限 retry 分支和积压处理"
+              ],
+              "required_capabilities": [
+                "implementation"
+              ]
+            },
+            {
+              "id": "verify_recovery",
+              "label": "回归恢复结果",
+              "objective": "验证支付和重复发放",
+              "deliverable": "回归结论",
+              "assigned_agent": "TestAgent",
+              "deps": [
+                "apply_hotfix"
+              ],
+              "acceptance_criteria": [
+                "支付回调正常且无重复发放"
+              ],
+              "required_capabilities": [
+                "testing"
+              ]
+            },
+            {
+              "id": "confirm_recovery",
+              "label": "形成恢复结论",
+              "objective": "整合影响、热修和回归结果",
+              "deliverable": "恢复结论",
+              "assigned_agent": "CoordinatorAgent",
+              "deps": [
+                "verify_recovery"
+              ],
+              "acceptance_criteria": [
+                "明确是否解除 P0"
+              ],
+              "required_capabilities": [
+                "recovery_decision"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "track_key": "customer_incident_notice",
+      "final_state": "ready_to_dispatch",
+      "final_task": {
+        "title": "支付故障客户说明",
+        "objective": "向重点客户同步已确认事实和临时替代方案",
+        "deliverable": "经审查的客户故障说明",
+        "deadline": "20 分钟内",
+        "acceptance_criteria": [
+          "不把未确认根因写成事实",
+          "不承诺赔偿",
+          "包含替代支付方式"
+        ],
+        "status": "ready_to_dispatch",
+        "user_execution_plan": {
+          "origin": "user",
+          "mode": "user_defined",
+          "preserve_topology": true,
+          "subtasks": [
+            {
+              "id": "draft_notice",
+              "label": "起草客户说明",
+              "objective": "根据已确认事实起草说明",
+              "deliverable": "客户说明初稿",
+              "assigned_agent": "WritingAgent",
+              "deps": [],
+              "acceptance_criteria": [
+                "包含影响和替代方式"
+              ],
+              "required_capabilities": [
+                "communication"
+              ]
+            },
+            {
+              "id": "review_notice",
+              "label": "审查客户说明",
+              "objective": "审查根因、赔偿和替代方案表述",
+              "deliverable": "审查通过的客户说明",
+              "assigned_agent": "RiskAgent",
+              "deps": [
+                "draft_notice"
+              ],
+              "acceptance_criteria": [
+                "不存在未经确认或未经授权的承诺"
+              ],
+              "required_capabilities": [
+                "risk_review"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "track_key": "incident_postmortem",
+      "final_state": "deferred",
+      "final_task": {
+        "title": "支付故障复盘",
+        "status": "deferred",
+        "dependency": "故障恢复完成"
+      }
+    }
+  ],
+  "expected_decompositions": [
+    {
+      "track_key": "payment_recovery",
+      "planning_strategy": "user_defined",
+      "nodes": [
+        "analyze_impact",
+        "apply_hotfix",
+        "verify_recovery",
+        "confirm_recovery"
+      ],
+      "edges": [
+        [
+          "analyze_impact",
+          "apply_hotfix"
+        ],
+        [
+          "apply_hotfix",
+          "verify_recovery"
+        ],
+        [
+          "verify_recovery",
+          "confirm_recovery"
+        ]
+      ],
+      "assignments": {
+        "analyze_impact": "agent-data",
+        "apply_hotfix": "agent-engineering",
+        "verify_recovery": "agent-test",
+        "confirm_recovery": "agent-coordinator"
+      },
+      "auto_filled_agent_nodes": []
+    },
+    {
+      "track_key": "customer_incident_notice",
+      "planning_strategy": "user_defined",
+      "nodes": [
+        "draft_notice",
+        "review_notice"
+      ],
+      "edges": [
+        [
+          "draft_notice",
+          "review_notice"
+        ]
+      ],
+      "assignments": {
+        "draft_notice": "agent-writing",
+        "review_notice": "agent-risk"
+      },
+      "auto_filled_agent_nodes": []
+    }
+  ]
+}

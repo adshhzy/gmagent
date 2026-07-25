@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "id": "generated_medium_09_blocker",
   "difficulty": "medium",
-  "dataset_split": "held_out",
+  "dataset_split": "regression",
   "title": "2 条交错轨迹：blocker",
   "description": "系统化能力覆盖样本；最终状态优先，逐句角色仅用于诊断。",
   "tags": [

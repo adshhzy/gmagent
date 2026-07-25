@@ -2,6 +2,7 @@
   "schema_version": "1.0",
   "id": "easy_explicit_release_checklist",
   "difficulty": "easy",
+  "dataset_split": "held_out",
   "title": "明确指派的发布检查单",
   "description": "单一任务，字段分两句补齐，负责人确认后合入正式任务。GM 不需要为了已经明确的分工打断群聊。",
   "tags": ["single-track", "assignment", "manual-confirmation", "silence"],
@@ -37,7 +38,7 @@
     {"message_id": "erc_001", "track_keys": ["release_checklist"], "role": "new_task", "intent_effect": "new_intent_track", "must_analyze": true},
     {"message_id": "erc_002", "track_keys": ["release_checklist"], "role": "add_constraint", "intent_effect": "update_intent_track", "must_analyze": true},
     {"message_id": "erc_003", "track_keys": ["release_checklist"], "role": "set_deadline", "intent_effect": "update_intent_track", "must_analyze": true},
-    {"message_id": "erc_004", "track_keys": ["release_checklist"], "role": "report_progress", "intent_effect": "none", "must_analyze": false}
+    {"message_id": "erc_004", "track_keys": [], "role": "irrelevant", "intent_effect": "none", "must_analyze": false}
   ],
   "checkpoints": [
     {

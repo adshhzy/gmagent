@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import re
 import time
 import uuid
@@ -8,6 +9,8 @@ from datetime import UTC, datetime
 from difflib import SequenceMatcher
 from typing import Any
 
+from .execution_intent import is_natural_task_execution_commitment
+from .pre_filter import has_explicit_agent_handoff
 from .schema import (
     ChatMessage,
     CollaborationIntent,
@@ -90,6 +93,44 @@ class TaskStateStore:
             "manualPromotedTasks": 0,
         }
 
+    def restore(self, snapshot: dict[str, Any] | None) -> None:
+        """Restore a persisted snapshot without replaying messages through the LLM."""
+        data = snapshot if isinstance(snapshot, dict) else {}
+        self.messages = copy.deepcopy(data.get("messages") or [])[-MAX_MESSAGES:]
+        self.tasks = {
+            str(item["id"]): copy.deepcopy(item)
+            for item in (data.get("tasks") or [])
+            if isinstance(item, dict) and item.get("id")
+        }
+        self.candidates = copy.deepcopy(data.get("candidates") or [])[-MAX_CANDIDATES:]
+        self.decisions = copy.deepcopy(data.get("decisions") or [])[-MAX_DECISIONS:]
+        self.llm_calls = copy.deepcopy(
+            data.get("llmCalls") or data.get("llm_calls") or []
+        )[-MAX_LLM_CALLS:]
+        self.agent_tasks = copy.deepcopy(
+            data.get("agentTasks") or data.get("agent_tasks") or []
+        )[-MAX_AGENT_TASKS:]
+        persisted_members = data.get("groupMembers") or data.get("group_members")
+        if isinstance(persisted_members, list):
+            self.group_members = copy.deepcopy(persisted_members)
+        default_metrics = {
+            "totalMessages": 0,
+            "analyzedMessages": 0,
+            "skippedMessages": 0,
+            "committedEvents": 0,
+            "candidateEvents": 0,
+            "ignoredEvents": 0,
+            "autoPromotedTasks": 0,
+            "manualPromotedTasks": 0,
+        }
+        persisted_metrics = data.get("metrics") if isinstance(data.get("metrics"), dict) else {}
+        self.metrics = {
+            key: int(persisted_metrics.get(key, value) or 0)
+            for key, value in default_metrics.items()
+        }
+        self._normalize_restored_guided_plans()
+        self._reconcile_restored_agent_tasks()
+
     def add_message(self, message: ChatMessage) -> None:
         self.metrics["totalMessages"] += 1
         self.messages.append(message.model_dump(by_alias=True))
@@ -104,9 +145,10 @@ class TaskStateStore:
         limit: int = 5,
         *,
         include_recent_ignored: bool = False,
+        query_text: str | None = None,
     ) -> list[dict[str, Any]]:
-        candidates = []
-        for candidate in self.candidates:
+        candidates: list[tuple[float, int, dict[str, Any]]] = []
+        for index, candidate in enumerate(self.candidates):
             status = candidate.get("status")
             if status != "pending" and not (include_recent_ignored and status == "ignored"):
                 continue
@@ -165,11 +207,46 @@ class TaskStateStore:
                     for code in candidate.get("reason_codes", [])
                     if code in {"explicit_cancellation", "authorized_decision", "existing_candidate_match"}
                 ])
-            candidates.append(compact_candidate)
-        return candidates[-limit:]
+            relevance = _prompt_context_relevance(
+                query_text,
+                description,
+                extra_values=[
+                    candidate.get("message_id"),
+                    candidate.get("target_task_id"),
+                ],
+            )
+            candidates.append((relevance, index, compact_candidate))
+        if query_text:
+            candidates.sort(key=lambda item: (item[0], item[1]), reverse=True)
+            return [item[2] for item in candidates[:limit]]
+        return [item[2] for item in candidates[-limit:]]
 
-    def build_state_summary(self) -> dict[str, Any]:
+    def build_state_summary(
+        self,
+        *,
+        query_text: str | None = None,
+        limit: int = 4,
+    ) -> dict[str, Any]:
+        ranked_tasks: list[tuple[float, int, dict[str, Any]]] = []
+        all_tasks = list(self.tasks.values())
+        for index, task in enumerate(all_tasks):
+            relevance = _prompt_context_relevance(query_text, task)
+            ranked_tasks.append((relevance, index, task))
+        if query_text:
+            ranked_tasks.sort(key=lambda item: (item[0], item[1]), reverse=True)
+            selected_tasks = [item[2] for item in ranked_tasks[:limit]]
+        else:
+            selected_tasks = all_tasks
         return {
+            "task_index": [
+                {
+                    "id": task["id"],
+                    "title": task["title"],
+                    "status": task["status"],
+                    "owner": task.get("owner"),
+                }
+                for task in all_tasks[-20:]
+            ],
             "tasks": [
                 {
                     "id": task["id"],
@@ -184,13 +261,14 @@ class TaskStateStore:
                     "scope": task.get("scope", []),
                     "inputs": task.get("inputs", []),
                     "execution_steps": task.get("execution_steps", []),
+                    "user_execution_plan": task.get("user_execution_plan"),
                     "acceptance_criteria": task.get("acceptance_criteria", []),
                     "risks": task["risks"],
                     "dependencies": task["dependencies"],
                     "constraints": task.get("constraints", []),
                     "field_items": [
                         _compact_task_fact(item)
-                        for item in task.get("field_items", [])[-12:]
+                        for item in _prompt_field_items(task, compact=bool(query_text))
                         if isinstance(item, dict)
                     ],
                     "has_unresolved_conflicts": task.get("has_unresolved_conflicts", False),
@@ -206,7 +284,7 @@ class TaskStateStore:
                     "is_runnable": task.get("is_runnable", False),
                     "last_event": task["history"][-1]["event_type"] if task["history"] else None,
                 }
-                for task in self.tasks.values()
+                for task in selected_tasks
             ],
         }
 
@@ -290,6 +368,8 @@ class TaskStateStore:
         meta = meta or {}
         normalized = _normalize_intent_result(intent_result)
         merge_actions: list[dict[str, Any]] = []
+        meta.setdefault("llm_call_id", _new_id("llm"))
+        meta.setdefault("agent_task_record_action", "none")
 
         self.metrics["analyzedMessages"] += 1
 
@@ -422,6 +502,12 @@ class TaskStateStore:
             reason=reason or "human confirmed intent track",
             promotion_mode="manual",
         )
+        self._refresh_agent_tasks_for_candidate(
+            candidate,
+            message,
+            authorize_planning=True,
+        )
+        self._reconcile_restored_agent_tasks()
         resolved_candidate_ids = [candidate_id]
 
         candidate["confirmed_by"] = actor
@@ -451,6 +537,234 @@ class TaskStateStore:
             "resolved_candidate_ids": resolved_candidate_ids,
             "decision": decision,
         }
+
+    def confirm_agent_task(
+        self,
+        agent_task_id: str,
+        *,
+        actor: str = "human",
+        reason: str | None = None,
+    ) -> dict[str, Any]:
+        agent_task = next(
+            (
+                item for item in self.agent_tasks
+                if str(item.get("id") or "") == agent_task_id
+            ),
+            None,
+        )
+        if agent_task is None:
+            raise KeyError("agent_task_not_found")
+        if (
+            agent_task.get("status") == "ready_to_plan"
+            and agent_task.get("planning_ready")
+            and "manual_agent_task_confirmation"
+            in set(agent_task.get("reason_codes") or [])
+        ):
+            self._clear_unsupported_agent_owner(
+                agent_task,
+                actor=actor,
+                reason_code="manual_agent_task_confirmation",
+            )
+            return {
+                "agent_task": agent_task,
+                "agentTask": agent_task,
+                "decision": None,
+                "idempotent": True,
+            }
+        if agent_task.get("status") != "pending_human_confirmation":
+            raise ValueError("agent_task_not_pending")
+        if not agent_task.get("suggestion_ready"):
+            raise ValueError("agent_task_not_runnable")
+
+        reason_codes = _unique([
+            *agent_task.get("reason_codes", []),
+            "authorized_decision",
+            "system_planning_requested",
+            "manual_agent_task_confirmation",
+            "agent_task_runnable",
+        ])
+        has_explicit_owner = {
+            "explicit_owner",
+            "authorized_decision",
+        }.issubset(set(agent_task.get("reason_codes") or []))
+        if not has_explicit_owner and agent_task.get("target_agent"):
+            self._clear_unsupported_agent_owner(
+                agent_task,
+                actor=actor,
+                reason_code="manual_agent_task_confirmation",
+            )
+            reason_codes = [
+                code for code in reason_codes if code != "explicit_owner"
+            ]
+
+        now = _now_iso()
+        agent_task.update({
+            "decision_action": "create_agent_task",
+            "effective_action": "create_agent_task",
+            "status": "ready_to_plan",
+            "planning_ready": True,
+            "dispatch_ready": False,
+            "reason_codes": reason_codes,
+            "confirmed_by": actor,
+            "confirmed_at": now,
+            "confirmation_reason": reason or "human authorized execution-graph planning",
+            "planning_authorized_by": actor,
+            "planning_authorized_at": now,
+            "planning_trigger_type": "manual_agent_task_confirmation",
+            "updated_at": now,
+        })
+        agent_task["provenance_history"] = [
+            *(agent_task.get("provenance_history") or []),
+            {
+                "at": now,
+                "message_id": agent_task.get("message_id"),
+                "llm_call_id": None,
+                "model_action": None,
+                "effective_action": "create_agent_task",
+                "decision_override": None,
+                "trigger_type": "manual_agent_task_confirmation",
+                "record_action": "planning_authorized",
+                "actor": actor,
+            },
+        ][-20:]
+        decision = {
+            "id": _new_id("decision"),
+            "at": now,
+            "message_id": agent_task.get("message_id"),
+            "action": "confirm_agent_task",
+            "external_action": "none",
+            "internal_policy": "commit",
+            "state_effect": "authorize_planning",
+            "should_speak": False,
+            "target_scope": "agent_only",
+            "message_draft": None,
+            "reason": agent_task["confirmation_reason"],
+            "reason_codes": [
+                "authorized_decision",
+                "manual_agent_task_confirmation",
+                "system_planning_requested",
+            ],
+            "confidence": 1,
+            "source": "human",
+            "model": None,
+            "actor": actor,
+            "used_mock": False,
+            "usedMock": False,
+            "merge_modes": ["manual"],
+            "task_modified": False,
+            "task_effect_type": "planning_authorized",
+            "task_change_summary": (
+                f"人工确认 Agent Task，已允许生成执行图：{agent_task_id}。"
+            ),
+            "task_changes": [],
+            "agent_task_id": agent_task_id,
+        }
+        self._push_decision(decision)
+        return {
+            "agent_task": agent_task,
+            "agentTask": agent_task,
+            "decision": decision,
+        }
+
+    def _clear_unsupported_agent_owner(
+        self,
+        agent_task: dict[str, Any],
+        *,
+        actor: str,
+        reason_code: str,
+    ) -> None:
+        suggested_agent = str(
+            agent_task.get("target_agent")
+            or agent_task.get("suggested_target_agent")
+            or ""
+        ).strip()
+        if agent_task.get("target_agent"):
+            agent_task["suggested_target_agent"] = suggested_agent
+            agent_task["target_agent"] = None
+        if suggested_agent:
+            original_description = str(agent_task.get("description") or "").strip()
+            if original_description and not agent_task.get("pre_confirmation_description"):
+                agent_task["pre_confirmation_description"] = original_description
+            agent_task["description"] = (
+                "已确认由 GM Agent 自主生成执行图，并依据群内 Agent 能力完成"
+                f"子任务分配；{suggested_agent} 仅为模型路由建议，不是用户指定的负责人。"
+            )
+
+        source_track_id = str(agent_task.get("source_track_id") or "").strip()
+        source_candidate = next(
+            (
+                item for item in self.candidates
+                if str(item.get("id") or "") == source_track_id
+            ),
+            None,
+        )
+        if source_candidate and isinstance(source_candidate.get("event"), dict):
+            candidate_event = source_candidate["event"]
+            description = candidate_event.get("task_description")
+            if not isinstance(description, dict):
+                description = candidate_event
+            candidate_owner = str(description.get("owner") or "").strip()
+            if not suggested_agent or candidate_owner == suggested_agent:
+                if candidate_owner:
+                    source_candidate["suggested_owner"] = candidate_owner
+                description["owner"] = None
+                candidate_event["affected_fields"] = [
+                    field
+                    for field in candidate_event.get("affected_fields", [])
+                    if field != "owner"
+                ]
+                candidate_event["reason_codes"] = [
+                    code
+                    for code in candidate_event.get("reason_codes", [])
+                    if code != "explicit_owner"
+                ]
+
+        source_task_id = str(agent_task.get("source_task_id") or "").strip()
+        source_task = self.tasks.get(source_task_id) if source_task_id else None
+        if source_task:
+            task_owner = str(source_task.get("owner") or "").strip()
+            if not suggested_agent or task_owner == suggested_agent:
+                if task_owner:
+                    source_task["suggested_owner"] = task_owner
+                source_task["owner"] = None
+                source_task["reason_codes"] = _unique([
+                    *source_task.get("reason_codes", []),
+                    "authorized_decision",
+                    "system_planning_requested",
+                    reason_code,
+                ])
+                source_task["history"] = [
+                    *source_task.get("history", []),
+                    {
+                        "at": _now_iso(),
+                        "message_id": agent_task.get("message_id"),
+                        "event_type": "decision",
+                        "operation": "authorize_planning",
+                        "link_type": "task",
+                        "link_id": source_task_id,
+                        "reason_codes": [
+                            "authorized_decision",
+                            "system_planning_requested",
+                            reason_code,
+                        ],
+                        "reason_summary": (
+                            "Removed an unsupported model-inferred Agent owner "
+                            "before execution-graph planning."
+                        ),
+                        "actor": actor,
+                    },
+                ]
+                readiness = _score_task_readiness(source_task)
+                source_task.update({
+                    "readiness_score": readiness["score"],
+                    "spec_readiness_score": readiness["score"],
+                    "is_runnable": readiness["is_runnable"],
+                    "suggestion_ready": readiness["is_runnable"],
+                    "dispatch_ready": False,
+                    "missing_fields": readiness["missing_fields"],
+                    "readiness_summary": readiness["summary"],
+                    "updated_at": _now_iso(),
+                })
 
     def _commit_candidate_record(
         self,
@@ -1121,11 +1435,28 @@ class TaskStateStore:
             "id": _new_id("decision"),
             "at": _now_iso(),
             "message_id": message.id,
+            "llm_call_id": meta.get("llm_call_id"),
             "action": model_decision.action,
+            "model_action": meta.get("model_action", model_decision.action),
+            "effective_action": model_decision.action,
             "external_action": model_decision.external_action,
+            "model_external_action": meta.get(
+                "model_external_action",
+                model_decision.external_action,
+            ),
+            "effective_external_action": model_decision.external_action,
             "internal_policy": model_decision.internal_policy,
+            "model_internal_policy": meta.get(
+                "model_internal_policy",
+                model_decision.internal_policy,
+            ),
+            "effective_internal_policy": model_decision.internal_policy,
             "state_effect": state_effect,
             "should_speak": intent_result.should_gm_agent_speak,
+            "model_should_speak": meta.get(
+                "model_should_speak",
+                intent_result.should_gm_agent_speak,
+            ),
             "target_scope": model_decision.target_scope,
             "message_draft": model_decision.message_draft,
             "reason": model_decision.reason,
@@ -1134,6 +1465,10 @@ class TaskStateStore:
             "source": meta.get("provider", "unknown"),
             "model": meta.get("model"),
             "decision_override": meta.get("decision_override"),
+            "decision_override_chain": meta.get("decision_override_chain") or [],
+            "agent_task_id": meta.get("agent_task_id"),
+            "agent_task_record_action": meta.get("agent_task_record_action", "none"),
+            "agent_task_gate": meta.get("agent_task_gate"),
             "used_mock": bool(meta.get("used_mock") or meta.get("usedMock")),
             "usedMock": bool(meta.get("used_mock") or meta.get("usedMock")),
             "call_failed": bool(meta.get("call_failed") or meta.get("callFailed")),
@@ -1162,7 +1497,7 @@ class TaskStateStore:
         usage = meta.get("usage") if isinstance(meta.get("usage"), dict) else {}
         task_effect = _build_task_effect_summary(intent_result, merge_actions)
         call = {
-            "id": _new_id("llm"),
+            "id": meta.get("llm_call_id") or _new_id("llm"),
             "at": _now_iso(),
             "message_id": message.id,
             "author": message.author,
@@ -1187,11 +1522,21 @@ class TaskStateStore:
             "output_length": meta.get("output_length"),
             "output_sha256": meta.get("output_sha256"),
             "decision_override": meta.get("decision_override"),
+            "decision_override_chain": meta.get("decision_override_chain") or [],
             "latency_ms": meta.get("latency_ms"),
             "usage": usage,
             "input_tokens": usage.get("input_tokens", 0),
             "output_tokens": usage.get("output_tokens", 0),
             "total_tokens": usage.get("total_tokens", 0),
+            "cache_read_tokens": usage.get("cache_read_tokens", 0),
+            "cache_write_tokens": usage.get("cache_write_tokens", 0),
+            "cache_miss_tokens": usage.get("cache_miss_tokens", 0),
+            "cache_hit_ratio": usage.get("cache_hit_ratio", 0),
+            "prompt_cache_key": meta.get("prompt_cache_key"),
+            "prompt_cache_key_sent": bool(meta.get("prompt_cache_key_sent")),
+            "prompt_prefix_fingerprints": meta.get("prompt_prefix_fingerprints") or {},
+            "stable_context_chars": meta.get("stable_context_chars", 0),
+            "payload_chars": meta.get("payload_chars", 0),
             "event_count": len(intent_result.task_events),
             "operation": intent_result.state_delta.operation,
             "event_operations": [event.operation for event in intent_result.task_events],
@@ -1201,8 +1546,23 @@ class TaskStateStore:
             ],
             "should_speak": intent_result.should_gm_agent_speak,
             "gm_action": intent_result.gm_agent_decision.action,
+            "model_action": meta.get(
+                "model_action",
+                intent_result.gm_agent_decision.action,
+            ),
+            "effective_action": intent_result.gm_agent_decision.action,
             "external_action": intent_result.gm_agent_decision.external_action,
+            "model_external_action": meta.get(
+                "model_external_action",
+                intent_result.gm_agent_decision.external_action,
+            ),
+            "effective_external_action": intent_result.gm_agent_decision.external_action,
             "internal_policy": intent_result.gm_agent_decision.internal_policy,
+            "model_internal_policy": meta.get(
+                "model_internal_policy",
+                intent_result.gm_agent_decision.internal_policy,
+            ),
+            "effective_internal_policy": intent_result.gm_agent_decision.internal_policy,
             "state_effect": _state_effect_from_merge_actions(merge_actions, task_effect["effect_type"]),
             "gm_reason": intent_result.gm_agent_decision.reason,
             "gm_reason_codes": intent_result.gm_agent_decision.reason_codes,
@@ -1212,6 +1572,11 @@ class TaskStateStore:
             "task_effect_type": task_effect["effect_type"],
             "task_change_summary": task_effect["summary"],
             "task_changes": task_effect["changes"],
+            "agent_task_id": meta.get("agent_task_id"),
+            "agent_task_record_action": meta.get("agent_task_record_action", "none"),
+            "agent_task_gate": meta.get("agent_task_gate"),
+            "prefilter_matched_signals": meta.get("prefilter_matched_signals") or [],
+            "ignored_prefilter_signals": meta.get("ignored_prefilter_signals") or [],
             "intent_result": intent_result.model_dump(),
             "error": meta.get("error"),
         }
@@ -1228,7 +1593,66 @@ class TaskStateStore:
         merge_actions: list[dict[str, Any]],
     ) -> dict[str, Any] | None:
         decision = intent_result.gm_agent_decision
+        invariant_reconciled = False
         if decision.action not in {"create_agent_task", "suggest_agent_task"}:
+            invariant_task = self._agent_task_invariant_task(
+                intent_result,
+                merge_actions,
+            )
+            if invariant_task is None:
+                return None
+            decision.action = "create_agent_task"
+            decision.external_action, decision.internal_policy = split_gm_action(decision.action)
+            decision.target_scope = "agent_only"
+            decision.message_draft = None
+            decision.reason = (
+                f"formal task is runnable and explicitly assigned to Agent "
+                f"{invariant_task.get('owner')}; create the missing execution envelope."
+            )
+            decision.reason_codes = _unique([
+                *decision.reason_codes,
+                "explicit_owner",
+                "authorized_decision",
+                "agent_handoff_requested",
+                "agent_task_runnable",
+            ])
+            decision.confidence = max(decision.confidence, 0.9)
+            intent_result.should_gm_agent_speak = False
+            meta["decision_override"] = "runnable_agent_owned_task_envelope_reconciled"
+            invariant_reconciled = True
+
+        creation_gate = _agent_task_creation_gate(
+            message=message,
+            decision=decision,
+            intent_result=intent_result,
+            invariant_reconciled=invariant_reconciled,
+        )
+        meta["agent_task_gate"] = creation_gate
+        if not creation_gate["allowed"]:
+            prior_override = meta.get("decision_override")
+            meta["decision_override_chain"] = _unique([
+                *(meta.get("decision_override_chain") or []),
+                *([str(prior_override)] if prior_override else []),
+                "agent_task_creation_blocked_missing_authorization",
+            ])
+            meta["decision_override"] = "agent_task_creation_blocked_missing_authorization"
+            meta["agent_task_record_action"] = "blocked"
+            decision.action = "silence"
+            decision.external_action, decision.internal_policy = split_gm_action(
+                decision.action
+            )
+            decision.target_scope = "agent_only"
+            decision.message_draft = None
+            decision.reason = (
+                "Agent task creation was blocked because the current evidence contains "
+                "neither an explicit Agent handoff nor an authorized converged-task "
+                "planning trigger."
+            )
+            decision.reason_codes = _unique([
+                *decision.reason_codes,
+                "insufficient_evidence",
+            ])
+            intent_result.should_gm_agent_speak = False
             return None
 
         primary_event = intent_result.task_events[0] if intent_result.task_events else None
@@ -1238,12 +1662,36 @@ class TaskStateStore:
             existing_evidence.update(event.evidence_message_ids)
         existing_evidence.update(_extract_evidence_ids(decision.message_draft))
         existing_evidence.add(message.id)
-        status = "ready_to_dispatch" if decision.action == "create_agent_task" else "pending_human_confirmation"
         target_agent = (
             primary_event.owner
             if primary_event and primary_event.owner and primary_event.owner.endswith("Agent")
             else effective_event.owner if effective_event and effective_event.owner and effective_event.owner.endswith("Agent")
             else _extract_target_agent(decision.message_draft)
+        )
+        execution_plan = (
+            effective_event.task_description.user_execution_plan
+            if effective_event
+            else None
+        )
+        needs_system_planning = bool(
+            "system_planning_requested" in set(decision.reason_codes)
+            or (
+                execution_plan
+                and (
+                    execution_plan.mode == "user_guided"
+                    or any(
+                        item.assignment_policy != "hard"
+                        for item in execution_plan.subtasks
+                    )
+                )
+            )
+        )
+        status = (
+            "ready_to_plan"
+            if decision.action == "create_agent_task" and needs_system_planning
+            else "ready_to_dispatch"
+            if decision.action == "create_agent_task"
+            else "pending_human_confirmation"
         )
         if effective_event:
             decision.message_draft = _build_agent_task_message(
@@ -1291,6 +1739,11 @@ class TaskStateStore:
                     "scope": effective_event.task_description.scope if effective_event else [],
                     "inputs": effective_event.task_description.inputs if effective_event else [],
                     "execution_steps": effective_event.task_description.execution_steps if effective_event else [],
+                    "user_execution_plan": (
+                        effective_event.task_description.user_execution_plan.model_dump()
+                        if effective_event and effective_event.task_description.user_execution_plan
+                        else None
+                    ),
                     "acceptance_criteria": effective_event.task_description.acceptance_criteria if effective_event else [],
                     "dependencies": effective_event.dependencies if effective_event else [],
                     "risks": effective_event.risks if effective_event else [],
@@ -1306,11 +1759,41 @@ class TaskStateStore:
         ):
             return None
 
+        created_at = _now_iso()
+        provenance_entry = {
+            "at": created_at,
+            "message_id": message.id,
+            "llm_call_id": meta.get("llm_call_id"),
+            "model_action": meta.get("model_action", decision.action),
+            "effective_action": decision.action,
+            "model_external_action": meta.get(
+                "model_external_action",
+                decision.external_action,
+            ),
+            "effective_external_action": decision.external_action,
+            "decision_override": meta.get("decision_override"),
+            "trigger_type": creation_gate["trigger_type"],
+            "record_action": "created",
+        }
         agent_task = {
             "id": _new_id("agent_task"),
-            "created_at": _now_iso(),
+            "created_at": created_at,
             "message_id": message.id,
+            "created_from_message_id": message.id,
+            "created_from_llm_call_id": meta.get("llm_call_id"),
             "decision_action": decision.action,
+            "model_action": meta.get("model_action", decision.action),
+            "effective_action": decision.action,
+            "model_external_action": meta.get(
+                "model_external_action",
+                decision.external_action,
+            ),
+            "effective_external_action": decision.external_action,
+            "decision_override": meta.get("decision_override"),
+            "decision_override_chain": meta.get("decision_override_chain") or [],
+            "trigger_type": creation_gate["trigger_type"],
+            "creation_gate": creation_gate,
+            "provenance_history": [provenance_entry],
             "title": effective_event.task_title if effective_event else _extract_task_title(decision.message_draft),
             "objective": effective_event.task_description.objective if effective_event else None,
             "deliverable": effective_event.task_description.deliverable if effective_event else None,
@@ -1324,6 +1807,11 @@ class TaskStateStore:
             "scope": effective_event.task_description.scope if effective_event else [],
             "inputs": effective_event.task_description.inputs if effective_event else [],
             "execution_steps": effective_event.task_description.execution_steps if effective_event else [],
+            "user_execution_plan": (
+                effective_event.task_description.user_execution_plan.model_dump()
+                if effective_event and effective_event.task_description.user_execution_plan
+                else None
+            ),
             "acceptance_criteria": effective_event.task_description.acceptance_criteria if effective_event else [],
             "constraints": effective_event.constraints if effective_event else [],
             "dependencies": effective_event.dependencies if effective_event else [],
@@ -1337,7 +1825,11 @@ class TaskStateStore:
             "spec_readiness_score": readiness["score"],
             "suggestion_ready": bool(readiness["is_runnable"]),
             "dispatch_ready": bool(
-                decision.action == "create_agent_task"
+                status == "ready_to_dispatch"
+                and readiness["is_runnable"]
+            ),
+            "planning_ready": bool(
+                status == "ready_to_plan"
                 and readiness["is_runnable"]
             ),
             "missing_fields": readiness["missing_fields"],
@@ -1353,31 +1845,300 @@ class TaskStateStore:
         existing_agent_task = next(
             (
                 item for item in reversed(self.agent_tasks)
-                if candidate_record
-                and item.get("source_track_id") == candidate_record.get("id")
-                and item.get("status") in {"pending_human_confirmation", "ready_to_dispatch"}
+                if (
+                    (
+                        candidate_record
+                        and item.get("source_track_id") == candidate_record.get("id")
+                    )
+                    or (
+                        task_record
+                        and item.get("source_task_id") == task_record.get("id")
+                    )
+                )
+                and item.get("status") in {
+                    "pending_human_confirmation",
+                    "ready_to_plan",
+                    "ready_to_dispatch",
+                }
             ),
             None,
         )
         if existing_agent_task:
             preserved_id = existing_agent_task.get("id")
             preserved_created_at = existing_agent_task.get("created_at")
+            preserved_creation_fields = {
+                key: existing_agent_task.get(key)
+                for key in (
+                    "created_from_message_id",
+                    "created_from_llm_call_id",
+                    "model_action",
+                    "model_external_action",
+                    "trigger_type",
+                    "creation_gate",
+                )
+            }
+            provenance_history = list(
+                existing_agent_task.get("provenance_history") or []
+            )
+            provenance_entry["record_action"] = "refreshed"
+            provenance_history.append(provenance_entry)
             existing_agent_task.update(agent_task)
             existing_agent_task["id"] = preserved_id
             existing_agent_task["created_at"] = preserved_created_at
+            for key, value in preserved_creation_fields.items():
+                existing_agent_task[key] = value
+            existing_agent_task["provenance_history"] = provenance_history[-20:]
             existing_agent_task["updated_at"] = _now_iso()
             existing_agent_task["refresh_message_id"] = message.id
             existing_agent_task["refresh_count"] = int(existing_agent_task.get("refresh_count") or 0) + 1
+            meta["agent_task_id"] = preserved_id
+            meta["agent_task_record_action"] = "refreshed"
             return existing_agent_task
         self.agent_tasks.append(agent_task)
         if len(self.agent_tasks) > MAX_AGENT_TASKS:
             del self.agent_tasks[: len(self.agent_tasks) - MAX_AGENT_TASKS]
+        meta["agent_task_id"] = agent_task["id"]
+        meta["agent_task_record_action"] = "created"
         return agent_task
+
+    def _agent_task_invariant_task(
+        self,
+        intent_result: IntentResult,
+        merge_actions: list[dict[str, Any]],
+    ) -> dict[str, Any] | None:
+        decision = intent_result.gm_agent_decision
+        if decision.action not in {"silence", "hold", "update_task"}:
+            return None
+        if "agent_execution_deferred" in decision.reason_codes:
+            return None
+        relevant_task_ids = _unique([
+            *[
+                str(action.get("task_id"))
+                for action in merge_actions
+                if action.get("task_id")
+            ],
+            *[
+                str(event.link_id)
+                for event in intent_result.task_events
+                if event.link_type == "task" and event.link_id
+            ],
+        ])
+        for task_id in relevant_task_ids:
+            task = self.tasks.get(task_id)
+            if not task or not self._task_qualifies_for_agent_envelope(task):
+                continue
+            if any(item.get("source_task_id") == task_id for item in self.agent_tasks):
+                continue
+            return task
+        return None
+
+    def _task_qualifies_for_agent_envelope(self, task: dict[str, Any]) -> bool:
+        owner = str(task.get("owner") or "").strip()
+        execution_plan_agents = _execution_plan_assignees(task)
+        ready_for_system_planning = (
+            _has_system_plannable_execution_plan(task)
+            or _has_explicit_system_planning_request(task)
+        )
+        if (
+            not owner and not execution_plan_agents and not ready_for_system_planning
+            or task.get("status") != "active"
+            or not task.get("dispatch_ready")
+            or task.get("has_unresolved_conflicts")
+            or task.get("agent_dispatch_deferred")
+        ):
+            return False
+        known_agents = {
+            value
+            for member in self.group_members
+            if isinstance(member, dict)
+            and str(member.get("actor_type") or member.get("actorType") or "").lower() == "agent"
+            for value in {
+                str(member.get("id") or "").strip(),
+                str(member.get("name") or member.get("displayName") or "").strip(),
+            }
+            if value
+        }
+        requested_agents = ({owner} if owner else set()) | set(execution_plan_agents)
+        if known_agents and not requested_agents.issubset(known_agents):
+            return False
+        if not known_agents and any(
+            not reference.endswith("Agent") for reference in requested_agents
+        ):
+            return False
+        return any(
+            "authorized_decision" in set(item.get("reason_codes") or [])
+            and (
+                "explicit_owner" in set(item.get("reason_codes") or [])
+                or (
+                    ready_for_system_planning
+                    and bool({
+                        "explicit_execution_plan",
+                        "system_planning_requested",
+                    }.intersection(item.get("reason_codes") or []))
+                )
+            )
+            for item in task.get("history", [])
+            if isinstance(item, dict)
+        )
+
+    def _reconcile_restored_agent_tasks(self) -> None:
+        existing_task_ids = {
+            str(item.get("source_task_id"))
+            for item in self.agent_tasks
+            if item.get("source_task_id")
+        }
+        for task in self.tasks.values():
+            task_id = str(task.get("id") or "")
+            if (
+                not task_id
+                or task_id in existing_task_ids
+                or not self._task_qualifies_for_agent_envelope(task)
+            ):
+                continue
+            latest_history = next(
+                (item for item in reversed(task.get("history", [])) if isinstance(item, dict)),
+                {},
+            )
+            message = ChatMessage(
+                id=str(latest_history.get("message_id") or f"reconcile:{task_id}"),
+                groupId=str(
+                    (self.messages[-1].get("groupId") if self.messages else None)
+                    or "restored"
+                ),
+                author=str(latest_history.get("authority_actor") or "GM Agent"),
+                text=f"Restore executable Agent task for {task.get('title') or task_id}",
+                timestamp=str(latest_history.get("at") or _now_iso()),
+            )
+            event = self._task_record_event(task, None)
+            ready_for_system_planning = bool(
+                _has_system_plannable_execution_plan(task)
+                or _has_explicit_system_planning_request(task)
+            )
+            intent = IntentResult(
+                is_task_related=True,
+                message_role_in_task=(
+                    "add_constraint"
+                    if ready_for_system_planning
+                    else "assign_owner"
+                ),
+                task_events=[event],
+                should_gm_agent_speak=False,
+                gm_agent_decision=GmAgentDecision(
+                    action="create_agent_task",
+                    target_scope="agent_only",
+                    reason=(
+                        "restored runnable task is authorized for system planning"
+                        if ready_for_system_planning
+                        else "restored runnable task already has an authorized Agent owner"
+                    ),
+                    reason_codes=[
+                        (
+                            "system_planning_requested"
+                            if _has_explicit_system_planning_request(task)
+                            else "explicit_execution_plan"
+                            if ready_for_system_planning
+                            else "explicit_owner"
+                        ),
+                        "authorized_decision",
+                        "agent_handoff_requested", "agent_task_runnable",
+                    ],
+                    confidence=max(float(task.get("confidence") or 0), 0.9),
+                ),
+            )
+            self._record_agent_task_if_ready(
+                message,
+                intent,
+                {
+                    "provider": "gm_policy",
+                    "model": "state-reconciliation",
+                    "decision_override": "restored_agent_task_envelope_reconciled",
+                },
+                [{"mode": "committed", "task_id": task_id, "task_created": False}],
+            )
+            existing_task_ids.add(task_id)
+
+    def _normalize_restored_guided_plans(self) -> None:
+        records = [*self.tasks.values(), *self.agent_tasks]
+        for record in records:
+            plan = record.get("user_execution_plan")
+            if (
+                not isinstance(plan, dict)
+                or plan.get("mode") != "user_guided"
+                or not isinstance(plan.get("subtasks"), list)
+            ):
+                continue
+            has_hard_assignment = False
+            for subtask in plan["subtasks"]:
+                if not isinstance(subtask, dict):
+                    continue
+                assigned_agent = str(
+                    subtask.get("assigned_agent") or ""
+                ).strip()
+                if "assignment_source" not in subtask:
+                    subtask["assignment_source"] = (
+                        "inferred_model" if assigned_agent else "unassigned"
+                    )
+                if "assignment_policy" not in subtask:
+                    subtask["assignment_policy"] = (
+                        "preferred" if assigned_agent else "auto"
+                    )
+                if "assignment_evidence_message_ids" not in subtask:
+                    subtask["assignment_evidence_message_ids"] = []
+                has_hard_assignment = has_hard_assignment or bool(
+                    assigned_agent
+                    and subtask.get("assignment_source") == "explicit_user"
+                    and subtask.get("assignment_policy") == "hard"
+                )
+
+            if record in self.agent_tasks:
+                record["status"] = "ready_to_plan"
+                record["planning_ready"] = bool(
+                    record.get("suggestion_ready")
+                    or record.get("readiness_score", 0) >= 75
+                )
+                record["dispatch_ready"] = False
+                record["decision_reason"] = (
+                    "任务已获授权，等待系统按用户拓扑匹配 Agent 并生成执行图。"
+                )
+                description = str(record.get("description") or "")
+                description = description.replace(
+                    "已形成可执行任务，按用户指定的执行计划派发给各 Agent：",
+                    "已形成可规划任务，将保留用户拓扑并根据群内 Agent 能力生成执行图：",
+                ).replace(
+                    "- 执行者：GeneralTaskAgent",
+                    "- 执行者：由执行图逐节点分配",
+                )
+                record["description"] = description
+                if not has_hard_assignment:
+                    record["reason_codes"] = _unique([
+                        *[
+                            item
+                            for item in record.get("reason_codes", [])
+                            if item != "explicit_owner"
+                        ],
+                        "explicit_execution_plan",
+                    ])
+                continue
+
+            if not has_hard_assignment:
+                for history_item in record.get("history", []):
+                    if not isinstance(history_item, dict):
+                        continue
+                    history_item["reason_codes"] = _unique([
+                        *[
+                            item
+                            for item in history_item.get("reason_codes", [])
+                            if item != "explicit_owner"
+                        ],
+                        "explicit_execution_plan",
+                    ])
 
     def _refresh_agent_tasks_for_candidate(
         self,
         candidate: dict[str, Any],
         message: ChatMessage,
+        *,
+        authorize_planning: bool = False,
     ) -> None:
         """Keep unconfirmed Agent suggestions aligned with their source track revision."""
         source_id = candidate.get("id")
@@ -1386,7 +2147,11 @@ class TaskStateStore:
         related = [
             item for item in self.agent_tasks
             if item.get("source_track_id") == source_id
-            and item.get("status") in {"pending_human_confirmation", "ready_to_dispatch"}
+            and item.get("status") in {
+                "pending_human_confirmation",
+                "ready_to_plan",
+                "ready_to_dispatch",
+            }
         ]
         if not related:
             return
@@ -1407,17 +2172,91 @@ class TaskStateStore:
                     item["superseded_reason"] = "promoted_task_no_longer_runnable"
                 return
             for item in related:
+                reason_codes = list(item.get("reason_codes") or [])
+                updated_at = _now_iso()
+                has_explicit_owner = {
+                    "explicit_owner",
+                    "authorized_decision",
+                }.issubset(set(reason_codes))
+                target_agent = item.get("target_agent")
+                if authorize_planning and target_agent and not has_explicit_owner:
+                    item["suggested_target_agent"] = target_agent
+                    target_agent = None
+                    reason_codes = [
+                        code for code in reason_codes if code != "explicit_owner"
+                    ]
+                status = (
+                    "ready_to_plan"
+                    if authorize_planning
+                    else "pending_human_confirmation"
+                )
+                if authorize_planning:
+                    reason_codes = _unique([
+                        *reason_codes,
+                        "authorized_decision",
+                        "system_planning_requested",
+                        "manual_candidate_confirmation",
+                        "agent_task_runnable",
+                    ])
                 item.update({
                     "source_task_id": promoted_task_id,
                     "source_track_revision": int(candidate.get("revision") or 1),
                     "suggestion_ready": bool(promoted_task.get("is_runnable")),
                     "dispatch_ready": False,
-                    "status": "pending_human_confirmation",
-                    "updated_at": _now_iso(),
+                    "planning_ready": bool(authorize_planning),
+                    "effective_action": (
+                        "create_agent_task"
+                        if authorize_planning
+                        else item.get("effective_action")
+                    ),
+                    "decision_action": (
+                        "create_agent_task"
+                        if authorize_planning
+                        else item.get("decision_action")
+                    ),
+                    "target_agent": target_agent,
+                    "reason_codes": reason_codes,
+                    "status": status,
+                    "updated_at": updated_at,
                     "refresh_message_id": message.id,
                     "refresh_count": int(item.get("refresh_count") or 0) + 1,
                     "rebound_after_task_formation": True,
+                    "planning_authorized_by_candidate_confirmation": bool(
+                        authorize_planning
+                    ),
+                    "planning_authorized_by": (
+                        message.author if authorize_planning else None
+                    ),
+                    "planning_authorized_at": (
+                        updated_at if authorize_planning else None
+                    ),
+                    "planning_trigger_type": (
+                        "manual_candidate_confirmation"
+                        if authorize_planning
+                        else None
+                    ),
                 })
+                if authorize_planning:
+                    item["provenance_history"] = [
+                        *(item.get("provenance_history") or []),
+                        {
+                            "at": updated_at,
+                            "message_id": message.id,
+                            "llm_call_id": None,
+                            "model_action": None,
+                            "effective_action": "create_agent_task",
+                            "decision_override": None,
+                            "trigger_type": "manual_candidate_confirmation",
+                            "record_action": "planning_authorized",
+                            "actor": message.author,
+                        },
+                    ][-20:]
+                if authorize_planning and not has_explicit_owner:
+                    self._clear_unsupported_agent_owner(
+                        item,
+                        actor=message.author,
+                        reason_code="manual_candidate_confirmation",
+                    )
             return
 
         unavailable = bool(
@@ -1465,6 +2304,11 @@ class TaskStateStore:
                 "scope": event.task_description.scope,
                 "inputs": event.task_description.inputs,
                 "execution_steps": event.task_description.execution_steps,
+                "user_execution_plan": (
+                    event.task_description.user_execution_plan.model_dump()
+                    if event.task_description.user_execution_plan
+                    else None
+                ),
                 "acceptance_criteria": event.task_description.acceptance_criteria,
                 "constraints": event.constraints,
                 "dependencies": event.dependencies,
@@ -1475,6 +2319,7 @@ class TaskStateStore:
                 "spec_readiness_score": candidate.get("spec_readiness_score", candidate.get("readiness_score", 0)),
                 "suggestion_ready": True,
                 "dispatch_ready": False,
+                "planning_ready": False,
                 "missing_fields": candidate.get("missing_fields", []),
                 "readiness_summary": candidate.get("readiness_summary", ""),
                 "source_track_revision": revision,
@@ -1486,6 +2331,12 @@ class TaskStateStore:
         primary_event: TaskEvent | None,
         merge_actions: list[dict[str, Any]],
     ) -> TaskEvent | None:
+        task_id = next(
+            (action.get("task_id") for action in merge_actions if action.get("task_id")),
+            None,
+        )
+        if task_id and task_id in self.tasks:
+            return self._task_record_event(self.tasks[task_id], primary_event)
         candidate_id = next(
             (action.get("candidate_id") for action in merge_actions if action.get("candidate_id")),
             None,
@@ -1498,6 +2349,62 @@ class TaskStateStore:
             if candidate and isinstance(candidate.get("event"), dict):
                 return TaskEvent.model_validate(candidate["event"])
         return primary_event
+
+    @staticmethod
+    def _task_record_event(
+        task: dict[str, Any],
+        primary_event: TaskEvent | None,
+    ) -> TaskEvent:
+        evidence = _unique([
+            *task.get("evidence_message_ids", []),
+            *(primary_event.evidence_message_ids if primary_event else []),
+        ])
+        return TaskEvent.model_validate({
+            "event_type": primary_event.event_type if primary_event else "update",
+            "operation": "commit_update",
+            "affected_fields": [
+                "title", "objective", "deliverable", "owner", "participants", "deadline",
+                "priority", "scope", "inputs", "execution_steps", "acceptance_criteria",
+                "constraints", "dependency", "risk",
+            ],
+            "link_type": "task",
+            "link_id": task.get("id"),
+            "formation_signal": "none",
+            "task_description": {
+                "title": task.get("title") or "未命名任务",
+                "objective": task.get("objective"),
+                "deliverable": task.get("deliverable"),
+                "owner": task.get("owner"),
+                "participants": task.get("participants", []),
+                "deadline": task.get("deadline"),
+                "priority": task.get("priority", "normal"),
+                "scope": task.get("scope", []),
+                "inputs": task.get("inputs", []),
+                "execution_steps": task.get("execution_steps", []),
+                "user_execution_plan": task.get("user_execution_plan"),
+                "acceptance_criteria": task.get("acceptance_criteria", []),
+                "constraints": task.get("constraints", []),
+                "dependencies": task.get("dependencies", []),
+                "risks": task.get("risks", []),
+            },
+            "field_mutations": [],
+            "evidence_message_ids": evidence,
+            "reason_codes": (
+                primary_event.reason_codes
+                if primary_event
+                else ["existing_task_match", "explicit_owner", "authorized_decision"]
+            ),
+            "reason_summary": (
+                primary_event.reason_summary
+                if primary_event
+                else "formal task projection for Agent execution"
+            ),
+            "confidence": max(
+                float(task.get("confidence") or 0),
+                primary_event.confidence if primary_event else 0,
+                0.9,
+            ),
+        })
 
     def snapshot(self) -> dict[str, Any]:
         metrics = dict(self.metrics)
@@ -1538,6 +2445,7 @@ def _event_state_delta(event: TaskEvent, operation: str | None = None) -> StateD
         "scope": "scope",
         "inputs": "constraints",
         "execution_steps": "constraints",
+        "execution_plan": "constraints",
         "acceptance_criteria": "constraints",
     }
     allowed = {
@@ -1567,6 +2475,7 @@ TASK_FIELD_LABELS = {
     "scope": "范围",
     "inputs": "输入",
     "execution_steps": "执行步骤",
+    "execution_plan": "用户执行计划",
     "acceptance_criteria": "验收标准",
     "priority": "优先级",
     "is_runnable": "可执行状态",
@@ -1717,6 +2626,13 @@ def _diff_task_records(
         if before_value != after_value:
             changes.append(_change_item(field_name, before_value, after_value, "set"))
 
+    before_plan = None if task_created else before.get("user_execution_plan")
+    after_plan = after.get("user_execution_plan")
+    if before_plan != after_plan:
+        changes.append(
+            _change_item("execution_plan", before_plan, after_plan, "set")
+        )
+
     for field_name in [
         "participants",
         "scope",
@@ -1805,6 +2721,13 @@ def _event_change_items(event: TaskEvent) -> list[dict[str, Any]]:
     for field_name, value in scalar_values.items():
         if value:
             changes.append(_change_item(field_name, None, value, "propose"))
+    if event.task_description.user_execution_plan is not None:
+        changes.append(_change_item(
+            "execution_plan",
+            None,
+            event.task_description.user_execution_plan.model_dump(),
+            "propose",
+        ))
 
     list_values = {
         "participants": event.participants,
@@ -1919,6 +2842,7 @@ def _event_record_description(event: dict[str, Any]) -> dict[str, Any]:
         "scope": event.get("scope") or [],
         "inputs": event.get("inputs") or [],
         "execution_steps": event.get("execution_steps") or [],
+        "user_execution_plan": event.get("user_execution_plan"),
         "acceptance_criteria": event.get("acceptance_criteria") or [],
         "constraints": event.get("constraints") or [],
         "dependencies": event.get("dependencies") or [],
@@ -1940,6 +2864,8 @@ def _compact_task_description(description: dict[str, Any]) -> dict[str, Any]:
         values = _list_value(description.get(field_name))
         if values:
             compact[field_name] = values
+    if isinstance(description.get("user_execution_plan"), dict):
+        compact["user_execution_plan"] = description["user_execution_plan"]
     return compact
 
 
@@ -2240,6 +3166,18 @@ def _merge_candidate_event(existing_event: dict[str, Any], event: TaskEvent) -> 
             *_list_value(existing_description.get(field_name)),
             *_list_value(incoming_description.get(field_name)),
         ])
+    incoming_plan = incoming_description.get("user_execution_plan")
+    authorized_system_planning = (
+        "system_planning_requested" in set(event.reason_codes)
+        and "authorized_decision" in set(event.reason_codes)
+    )
+    if authorized_system_planning:
+        description["owner"] = None
+        description["user_execution_plan"] = None
+    elif incoming_plan is not None and "execution_plan" in event.affected_fields:
+        description["user_execution_plan"] = incoming_plan
+    else:
+        description["user_execution_plan"] = existing_description.get("user_execution_plan")
     merged["task_description"] = description
 
     merged["operation"] = incoming.get("operation") or merged.get("operation") or "propose_update"
@@ -2368,6 +3306,64 @@ def _title_tokens(title: str) -> set[str]:
     return ascii_tokens | chinese_tokens
 
 
+def _prompt_context_relevance(
+    query_text: str | None,
+    record: dict[str, Any],
+    *,
+    extra_values: list[Any] | None = None,
+) -> float:
+    """Rank prompt context without changing the merger's authoritative match policy."""
+    if not query_text:
+        return 0
+    title = str(record.get("title") or "")
+    query_normalized = _normalize_title(query_text)
+    title_normalized = _normalize_title(title)
+    score = 0.0
+    if title_normalized and title_normalized in query_normalized:
+        score += 8.0
+    score += _title_token_overlap(query_text, title) * 5.0
+
+    searchable_values: list[Any] = [
+        record.get("objective"),
+        record.get("deliverable"),
+        record.get("owner"),
+        record.get("participants"),
+        record.get("scope"),
+        record.get("inputs"),
+        record.get("constraints"),
+        record.get("dependencies"),
+        record.get("risks"),
+        *(extra_values or []),
+    ]
+    blob_parts: list[str] = []
+    for value in searchable_values:
+        if isinstance(value, list):
+            blob_parts.extend(str(item) for item in value)
+        elif value not in (None, ""):
+            blob_parts.append(str(value))
+    query_tokens = _title_tokens(query_text)
+    blob_tokens = _title_tokens(" ".join(blob_parts))
+    if query_tokens and blob_tokens:
+        score += min(4.0, len(query_tokens & blob_tokens) * 0.35)
+    return score
+
+
+def _prompt_field_items(task: dict[str, Any], *, compact: bool) -> list[dict[str, Any]]:
+    items = [item for item in task.get("field_items", []) if isinstance(item, dict)]
+    if not compact:
+        return items[-12:]
+    important = [
+        item
+        for item in items
+        if item.get("status") == "active"
+        and (
+            item.get("value_mode") == "exclusive"
+            or item.get("conflict_group")
+        )
+    ]
+    return important[-8:]
+
+
 def _resolve_task_id(event: TaskEvent, tasks: dict[str, dict[str, Any]]) -> str:
     if event.link_type == "task" and event.link_id:
         return event.link_id
@@ -2442,6 +3438,7 @@ def _apply_task_field_mutations(
 ) -> list[dict[str, Any]]:
     facts = _task_fact_items(task)
     mutations = [mutation.model_dump() for mutation in event.field_mutations]
+    repair_composable_conflict_groups(mutations)
     mutated_fields = {
         str(item.get("field"))
         for item in mutations
@@ -2646,6 +3643,8 @@ def _find_active_fact_conflicts(facts: list[dict[str, Any]]) -> list[dict[str, A
 
     conflicts: list[dict[str, Any]] = []
     for (field_name, conflict_group), items in groups.items():
+        if conflict_group_is_composable(items):
+            continue
         values = _unique([str(item.get("value") or "") for item in items])
         distinct_values: list[str] = []
         for value in values:
@@ -2721,6 +3720,7 @@ def _new_task_record(task_id: str, title: str) -> dict[str, Any]:
         "scope": [],
         "inputs": [],
         "execution_steps": [],
+        "user_execution_plan": None,
         "acceptance_criteria": [],
         "constraints": [],
         "dependencies": [],
@@ -2753,14 +3753,38 @@ def _apply_event_to_task(
     field_items = _apply_task_field_mutations(task, event, message)
     next_task = {
         **task,
-        "title": event.task_title or task["title"],
+        "title": (
+            event.task_title
+            if "title" in event.affected_fields and event.task_title
+            else task["title"]
+        ),
         "updated_at": _now_iso(),
         "confidence": max(task.get("confidence", 0), event.confidence or 0),
-        "owner": event.owner or task.get("owner"),
-        "participants": _unique([*task.get("participants", []), *event.participants]),
-        "deadline": event.deadline or task.get("deadline"),
-        "objective": event.task_description.objective or task.get("objective"),
-        "deliverable": event.task_description.deliverable or task.get("deliverable"),
+        "owner": (
+            event.owner
+            if "owner" in event.affected_fields and event.owner
+            else task.get("owner")
+        ),
+        "participants": (
+            _unique([*task.get("participants", []), *event.participants])
+            if "participants" in event.affected_fields
+            else task.get("participants", [])
+        ),
+        "deadline": (
+            event.deadline
+            if "deadline" in event.affected_fields and event.deadline
+            else task.get("deadline")
+        ),
+        "objective": (
+            event.task_description.objective
+            if "objective" in event.affected_fields and event.task_description.objective
+            else task.get("objective")
+        ),
+        "deliverable": (
+            event.task_description.deliverable
+            if "deliverable" in event.affected_fields and event.task_description.deliverable
+            else task.get("deliverable")
+        ),
         "priority": (
             event.task_description.priority
             if "priority" in event.affected_fields
@@ -2769,6 +3793,12 @@ def _apply_event_to_task(
         "scope": _active_fact_values(field_items, "scope"),
         "inputs": _active_fact_values(field_items, "inputs"),
         "execution_steps": _active_fact_values(field_items, "execution_steps"),
+        "user_execution_plan": (
+            event.task_description.user_execution_plan.model_dump()
+            if "execution_plan" in event.affected_fields
+            and event.task_description.user_execution_plan is not None
+            else task.get("user_execution_plan")
+        ),
         "acceptance_criteria": _active_fact_values(field_items, "acceptance_criteria"),
         "constraints": _active_fact_values(field_items, "constraints"),
         "dependencies": _active_fact_values(field_items, "dependencies"),
@@ -2867,7 +3897,12 @@ def _score_task_formation(task: dict[str, Any], event: TaskEvent) -> dict[str, A
     score = 0
     missing: list[str] = []
     reason_codes = set(event.reason_codes)
-    if reason_codes.intersection({"explicit_task_request", "explicit_task_formation"}):
+    if reason_codes.intersection({
+        "explicit_task_request",
+        "explicit_task_formation",
+        "explicit_task_confirmation",
+        "natural_execution_commitment",
+    }):
         score += 15
     else:
         missing.append("task_request")
@@ -2884,7 +3919,11 @@ def _score_task_formation(task: dict[str, Any], event: TaskEvent) -> dict[str, A
     else:
         missing.append("deliverable")
 
-    if task.get("owner"):
+    if (
+        task.get("owner")
+        or _execution_plan_assignees(task)
+        or "system_planning_requested" in reason_codes
+    ):
         score += 15
     else:
         missing.append("owner")
@@ -2947,7 +3986,9 @@ def _has_explicit_task_formation_evidence(event: TaskEvent, message: ChatMessage
         r"(正式)?任务.{0,8}(建起来|建一下|建立起来|立起来)|"
         r"(建起来|建一下|建为|立为).{0,8}(正式)?任务|"
         r"(确认立项|正式立项|任务成立|就这样执行|按这个执行|"
-        r"按此执行|开始推进|直接推进|现在开始|立即执行)",
+        r"按此执行|开始推进|直接推进|现在开始|立即执行)|"
+        r"(请|让|由|交给).{0,40}(系统|Agent|智能体).{0,40}"
+        r"(拆解|安排|分配|执行|处理|完成).{0,20}(任务)?",
         text,
     ))
     historical = bool(re.search(
@@ -2956,7 +3997,7 @@ def _has_explicit_task_formation_evidence(event: TaskEvent, message: ChatMessage
     ))
     if proposal or (historical and not explicit_activation):
         return False
-    if explicit_activation:
+    if explicit_activation or is_natural_task_execution_commitment(text):
         return True
 
     reason_codes = set(event.reason_codes)
@@ -2992,13 +4033,16 @@ def _has_task_convergence_evidence(message: ChatMessage) -> bool:
     ))
     if tentative:
         return False
-    return bool(re.search(
+    return bool(
+        is_natural_task_execution_commitment(text)
+        or re.search(
         r"(口径.{0,8}(就按|按这些|定了|已定|齐了)|"
         r"(范围|交付|规则|信息).{0,12}(都定了|已定|齐了|确认了)|"
         r"就按.{0,20}(执行|推进|交付|做)|不用等|可以开始|可以执行|"
         r"会议.{0,8}(直接用|使用)|直接用于.{0,8}会议)",
         text,
-    ))
+        )
+    )
 
 
 def _author_can_form_task(
@@ -3013,7 +4057,12 @@ def _author_can_form_task(
         "domain_owner", "technical_lead", "负责人", "项目经理", "产品负责人", "决策人",
     }
     for member in group_members:
-        if not _same_person(author, str(member.get("name") or "")):
+        stable_id_match = bool(
+            message.author_id
+            and member.get("id")
+            and str(message.author_id).strip() == str(member.get("id")).strip()
+        )
+        if not stable_id_match and not _same_person(author, str(member.get("name") or "")):
             continue
         role = str(member.get("role") or "").strip().lower()
         if (
@@ -3038,6 +4087,52 @@ def _same_person(left: str, right: str) -> bool:
         return True
     splitter = r"[-—_·:：]"
     return re.split(splitter, left_value)[-1] == re.split(splitter, right_value)[-1]
+
+
+def _execution_plan_assignees(task: dict[str, Any]) -> list[str]:
+    plan = task.get("user_execution_plan")
+    if not isinstance(plan, dict):
+        return []
+    legacy_user_defined = plan.get("mode") == "user_defined"
+    subtasks = plan.get("subtasks")
+    if not isinstance(subtasks, list) or not subtasks:
+        return []
+    assignees = [
+        str(item.get("assigned_agent") or "").strip()
+        for item in subtasks
+        if isinstance(item, dict)
+        and str(
+            item.get("assignment_policy")
+            or ("hard" if legacy_user_defined else "")
+        ).strip() == "hard"
+        and str(
+            item.get("assignment_source")
+            or ("explicit_user" if legacy_user_defined else "")
+        ).strip() == "explicit_user"
+    ]
+    if len(assignees) != len(subtasks) or any(not item for item in assignees):
+        return []
+    return _unique(assignees)
+
+
+def _has_system_plannable_execution_plan(task: dict[str, Any]) -> bool:
+    plan = task.get("user_execution_plan")
+    return bool(
+        isinstance(plan, dict)
+        and plan.get("mode") == "user_guided"
+        and isinstance(plan.get("subtasks"), list)
+        and plan["subtasks"]
+    )
+
+
+def _has_explicit_system_planning_request(task: dict[str, Any]) -> bool:
+    if "system_planning_requested" in set(task.get("reason_codes") or []):
+        return True
+    return any(
+        "system_planning_requested" in set(item.get("reason_codes") or [])
+        for item in task.get("history") or []
+        if isinstance(item, dict)
+    )
 
 
 def _formation_summary(
@@ -3069,7 +4164,12 @@ def _score_task_readiness(task: dict[str, Any]) -> dict[str, Any]:
     else:
         missing.append("objective")
 
-    if task.get("owner"):
+    if (
+        task.get("owner")
+        or _execution_plan_assignees(task)
+        or _has_system_plannable_execution_plan(task)
+        or _has_explicit_system_planning_request(task)
+    ):
         score += 15
     else:
         missing.append("owner")
@@ -3158,6 +4258,15 @@ def _build_task_description(task: dict[str, Any]) -> str:
         parts.append(f"输入：{'；'.join(task['inputs'])}")
     if task.get("execution_steps"):
         parts.append(f"步骤：{'；'.join(task['execution_steps'])}")
+    plan = task.get("user_execution_plan")
+    if isinstance(plan, dict) and isinstance(plan.get("subtasks"), list):
+        plan_items = [
+            f"{item.get('id')}:{item.get('label')}→{item.get('assigned_agent') or '待匹配'}"
+            for item in plan["subtasks"]
+            if isinstance(item, dict)
+        ]
+        if plan_items:
+            parts.append(f"用户执行计划：{'；'.join(plan_items)}")
     if task.get("acceptance_criteria"):
         parts.append(f"验收：{'；'.join(task['acceptance_criteria'])}")
     if task.get("constraints"):
@@ -3176,11 +4285,37 @@ def _build_agent_task_message(
     evidence_message_ids: list[str],
 ) -> str:
     description = event.task_description
-    prefix = (
-        f"已形成可执行任务，交给 {target_agent or 'GeneralTaskAgent'} 执行："
-        if action == "create_agent_task"
-        else f"当前任务信息已基本完整，建议交给 {target_agent or 'GeneralTaskAgent'} 执行。请确认是否执行："
+    has_user_plan = description.user_execution_plan is not None
+    needs_system_planning = bool(
+        description.user_execution_plan
+        and (
+            description.user_execution_plan.mode == "user_guided"
+            or any(
+                item.assignment_policy != "hard"
+                for item in description.user_execution_plan.subtasks
+            )
+        )
     )
+    if action == "create_agent_task":
+        prefix = (
+            "已形成可规划任务，将保留用户拓扑并根据群内 Agent 能力生成执行图："
+            if needs_system_planning
+            else "已形成可执行任务，按用户指定的执行计划派发给各 Agent："
+            if has_user_plan
+            else "已形成可规划任务，GM Agent 将根据群内能力自主生成执行图："
+            if not target_agent
+            else f"已形成可执行任务，交给 {target_agent or 'GeneralTaskAgent'} 执行："
+        )
+    else:
+        prefix = (
+            "当前用户拓扑已基本完整，请确认是否由系统匹配 Agent 并生成执行图："
+            if needs_system_planning
+            else "当前用户执行计划已基本完整，请确认是否按计划派发给各 Agent："
+            if has_user_plan
+            else "当前任务信息已基本完整，请确认是否由 GM Agent 自主生成执行图："
+            if not target_agent
+            else f"当前任务信息已基本完整，建议交给 {target_agent or 'GeneralTaskAgent'} 执行。请确认是否执行："
+        )
 
     def values(items: list[str], fallback: str = "未明确") -> str:
         return "；".join(items) if items else fallback
@@ -3191,7 +4326,15 @@ def _build_agent_task_message(
         f"- 任务：{description.title}\n"
         f"- 目标：{description.objective or description.title}\n"
         f"- 交付物：{description.deliverable or description.title}\n"
-        f"- 执行者：{target_agent or 'GeneralTaskAgent'}\n"
+        f"- 执行者：{
+            '由执行图逐节点分配'
+            if needs_system_planning
+            else '按用户执行计划逐节点分配'
+            if has_user_plan
+            else '由执行图逐节点分配'
+            if not target_agent
+            else target_agent or 'GeneralTaskAgent'
+        }\n"
         f"- 截止：{description.deadline or '未明确'}\n"
         f"- 范围：{values(description.scope)}\n"
         f"- 输入：{values(description.inputs)}\n"
@@ -3264,6 +4407,107 @@ def _slugify(value: str) -> str:
     return value.strip("_")
 
 
+def _agent_task_creation_gate(
+    *,
+    message: ChatMessage,
+    decision: GmAgentDecision,
+    intent_result: IntentResult,
+    invariant_reconciled: bool,
+) -> dict[str, Any]:
+    """Require auditable evidence before an Agent execution envelope is created."""
+    reason_codes = {
+        *(decision.reason_codes or []),
+        *[
+            reason_code
+            for event in intent_result.task_events
+            for reason_code in (event.reason_codes or [])
+        ],
+    }
+    authorized = "authorized_decision" in reason_codes
+    explicit_handoff = has_explicit_agent_handoff(message.text)
+    confirmed_agent_owner = any(
+        event.formation_signal == "task_confirmed"
+        and bool(event.owner and event.owner.endswith("Agent"))
+        for event in intent_result.task_events
+    )
+
+    if invariant_reconciled:
+        return {
+            "allowed": True,
+            "trigger_type": "formal_task_invariant",
+            "reason": "A runnable formal task already has an authorized explicit Agent owner.",
+        }
+
+    if decision.action == "create_agent_task":
+        if authorized and "system_planning_requested" in reason_codes:
+            return {
+                "allowed": True,
+                "trigger_type": "authorized_system_planning",
+                "reason": "An authorized actor naturally confirmed a converged task for system planning.",
+            }
+        if authorized and "explicit_execution_plan" in reason_codes:
+            return {
+                "allowed": True,
+                "trigger_type": "authorized_explicit_execution_plan",
+                "reason": "An authorized actor supplied an execution topology.",
+            }
+        if authorized and (
+            explicit_handoff or "explicit_owner" in reason_codes
+        ):
+            return {
+                "allowed": True,
+                "trigger_type": "authorized_explicit_agent_handoff",
+                "reason": "An authorized actor explicitly delegated work to an Agent.",
+            }
+        return {
+            "allowed": False,
+            "trigger_type": "blocked_missing_create_authorization",
+            "reason": "create_agent_task lacks authorized planning, topology, or explicit Agent handoff evidence.",
+        }
+
+    if authorized and "system_planning_requested" in reason_codes:
+        return {
+            "allowed": True,
+            "trigger_type": "authorized_system_planning_suggestion",
+            "reason": "An authorized system-planning request is awaiting human confirmation.",
+        }
+    if authorized and "explicit_execution_plan" in reason_codes:
+        return {
+            "allowed": True,
+            "trigger_type": "authorized_execution_plan_suggestion",
+            "reason": "An authorized execution topology is awaiting human confirmation.",
+        }
+    if authorized and "explicit_owner" in reason_codes:
+        return {
+            "allowed": True,
+            "trigger_type": "authorized_explicit_owner_suggestion",
+            "reason": "An authorized explicit Agent assignment is awaiting human confirmation.",
+        }
+    if authorized and confirmed_agent_owner:
+        return {
+            "allowed": True,
+            "trigger_type": "authorized_confirmed_agent_owned_task",
+            "reason": "An authorized confirmed task already carries an Agent owner and awaits confirmation.",
+        }
+    if explicit_handoff:
+        return {
+            "allowed": True,
+            "trigger_type": "explicit_agent_handoff_suggestion",
+            "reason": "The current message explicitly proposes Agent execution and still requires confirmation.",
+        }
+    if "consensus_reached" in reason_codes:
+        return {
+            "allowed": True,
+            "trigger_type": "converged_task_suggestion",
+            "reason": "A converged runnable task was suggested for human confirmation.",
+        }
+    return {
+        "allowed": False,
+        "trigger_type": "blocked_missing_suggestion_evidence",
+        "reason": "suggest_agent_task lacks an explicit handoff or convergence signal.",
+    }
+
+
 def _unique(values: list[str]) -> list[str]:
     seen: set[str] = set()
     result: list[str] = []
@@ -3281,3 +4525,7 @@ def _now_iso() -> str:
 
 def _new_id(prefix: str) -> str:
     return f"{prefix}_{int(time.time() * 1000)}_{uuid.uuid4().hex[:6]}"
+from .fact_semantics import (
+    conflict_group_is_composable,
+    repair_composable_conflict_groups,
+)

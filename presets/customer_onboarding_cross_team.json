@@ -2,7 +2,12 @@
   "id": "customer_onboarding_cross_team",
   "title": "客户上线：产品/设计/研发/数据协作",
   "description": "覆盖需求拆解、验收标准、设计依赖、数据权限审批，以及 Agent 需要追问缺失 owner 的情况。",
-  "tags": ["customer", "onboarding", "multi-team", "missing-owner"],
+  "tags": [
+    "customer",
+    "onboarding",
+    "multi-team",
+    "missing-owner"
+  ],
   "messages": [
     {
       "id": "cust_001",
@@ -53,6 +58,81 @@
       "id": "cust_010",
       "author": "GM-Agent",
       "text": "@GM 如果当前任务已经能执行，请帮忙生成一版群内同步；如果还有缺 owner 或验收标准，也请指出。"
+    }
+  ],
+  "group_members": [
+    {
+      "id": "user-sales-ivy",
+      "displayName": "Sales-Ivy",
+      "actorType": "human",
+      "roles": [
+        "sales"
+      ],
+      "metadata": {
+        "role": "sales",
+        "inferred_from_scenario": true
+      }
+    },
+    {
+      "id": "user-pm-alice",
+      "displayName": "PM-Alice",
+      "actorType": "human",
+      "roles": [
+        "decision_maker"
+      ],
+      "metadata": {
+        "role": "decision_maker",
+        "inferred_from_scenario": true,
+        "decision_authority": true
+      }
+    },
+    {
+      "id": "user-design-jack",
+      "displayName": "Design-Jack",
+      "actorType": "human",
+      "roles": [
+        "designer"
+      ],
+      "metadata": {
+        "role": "designer",
+        "inferred_from_scenario": true
+      }
+    },
+    {
+      "id": "user-data-kate",
+      "displayName": "Data-Kate",
+      "actorType": "human",
+      "roles": [
+        "data_owner"
+      ],
+      "metadata": {
+        "role": "data_owner",
+        "inferred_from_scenario": true
+      }
+    },
+    {
+      "id": "user-engineer-leo",
+      "displayName": "Engineer-Leo",
+      "actorType": "human",
+      "roles": [
+        "engineer"
+      ],
+      "metadata": {
+        "role": "engineer",
+        "inferred_from_scenario": true
+      }
+    },
+    {
+      "id": "system-gm-agent",
+      "displayName": "GM-Agent",
+      "actorType": "system",
+      "roles": [
+        "group_moderator"
+      ],
+      "metadata": {
+        "role": "group_moderator",
+        "system_actor": true
+      }
     }
   ]
 }

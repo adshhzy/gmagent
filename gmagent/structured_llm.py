@@ -1,0 +1,313 @@
+from __future__ import annotations
+
+import asyncio
+import os
+import time
+from collections.abc import Callable
+from datetime import datetime, timezone
+from typing import Any, TypeVar
+
+from .bailian_client import DEFAULT_BAILIAN_BASE_URL
+from .deepseek_client import DEFAULT_DEEPSEEK_BASE_URL, _strict_inference_base_url
+from .model_catalog import (
+    BAILIAN_PROVIDER,
+    DEEPSEEK_PROVIDER,
+    MODELARTS_PROVIDER,
+    api_model_name,
+    provider_for_model,
+)
+from .modelarts_client import (
+    DEFAULT_MODELARTS_BASE_URL,
+    _modelarts_request_overrides,
+    _wait_for_modelarts_rate_slot,
+)
+from .openai_client import (
+    _elapsed_ms,
+    _empty_usage,
+    call_openai_structured_skill,
+)
+from .openai_compatible_chat import (
+    StructuredOutputError,
+    call_openai_compatible_structured_skill,
+)
+
+
+T = TypeVar("T")
+
+
+class StructuredSkillConfigurationError(RuntimeError):
+    """A structured skill cannot run because its selected provider is not configured."""
+
+
+async def run_structured_skill(
+    payload: dict[str, Any],
+    *,
+    instructions: str,
+    output_name: str,
+    output_schema: dict[str, Any],
+    parse_output: Callable[[str], T],
+    model: str,
+    force_mock: bool = False,
+    mock_factory: Callable[[dict[str, Any]], T] | None = None,
+    reasoning_effort: str | None = None,
+    timeout_seconds: float | None = None,
+) -> tuple[T, dict[str, Any]]:
+    """Run any strict JSON skill through the existing provider catalog.
+
+    Intent recognition remains wrapped by ``run_intent_skill``. This function is
+    the provider-neutral entry point for new structured skills such as task
+    decomposition.
+    """
+    started_at = time.perf_counter()
+    started_at_utc = _utc_now_iso()
+    if force_mock or os.getenv("GM_AGENT_MOCK_LLM") == "1":
+        if mock_factory is None:
+            raise StructuredSkillConfigurationError(
+                f"structured skill {output_name} has no mock implementation"
+            )
+        completed_at_utc = _utc_now_iso()
+        return mock_factory(payload), {
+            "provider": "mock",
+            "model": "local-task-planner",
+            "usedMock": True,
+            "used_mock": True,
+            "started_at": started_at_utc,
+            "completed_at": completed_at_utc,
+            "latency_ms": _elapsed_ms(started_at),
+            "usage": _empty_usage(),
+        }
+
+    provider = provider_for_model(model)
+    actual_model = api_model_name(model)
+    api_key = _api_key(provider)
+    if not api_key:
+        raise StructuredSkillConfigurationError(
+            f"{_api_key_label(provider)} is not set for structured skill {output_name}"
+        )
+
+    attempts: list[dict[str, Any]] = []
+    retry_limit = _structured_retry_limit()
+    for attempt in range(1, retry_limit + 2):
+        try:
+            result, response_meta = await _call_provider(
+                payload,
+                provider=provider,
+                api_key=api_key,
+                model=actual_model,
+                instructions=instructions,
+                output_name=output_name,
+                output_schema=output_schema,
+                parse_output=parse_output,
+                reasoning_effort=reasoning_effort,
+                timeout_seconds=timeout_seconds,
+            )
+            attempts.append({
+                "attempt": attempt,
+                "status": "succeeded",
+                "response_id": response_meta.get("response_id"),
+            })
+            completed_at_utc = _utc_now_iso()
+            return result, {
+                "provider": provider,
+                "model": actual_model,
+                "usedMock": False,
+                "used_mock": False,
+                "started_at": started_at_utc,
+                "completed_at": completed_at_utc,
+                "latency_ms": _elapsed_ms(started_at),
+                "attempt_count": attempt,
+                "retry_count": attempt - 1,
+                "attempts": attempts,
+                **response_meta,
+            }
+        except StructuredOutputError as exc:
+            attempts.append({
+                "attempt": attempt,
+                "status": "failed",
+                "failure_category": exc.category,
+                "error": str(exc),
+                "response_id": exc.response_meta.get("response_id"),
+            })
+            if attempt > retry_limit:
+                _attach_failure_meta(
+                    exc,
+                    provider=provider,
+                    model=actual_model,
+                    started_at=started_at,
+                    started_at_utc=started_at_utc,
+                    attempt=attempt,
+                    attempts=attempts,
+                    response_meta=exc.response_meta,
+                )
+                raise
+            await asyncio.sleep(_retry_backoff_seconds(attempt))
+        except Exception as exc:
+            attempts.append({
+                "attempt": attempt,
+                "status": "failed",
+                "failure_category": type(exc).__name__,
+                "error": str(exc),
+            })
+            _attach_failure_meta(
+                exc,
+                provider=provider,
+                model=actual_model,
+                started_at=started_at,
+                started_at_utc=started_at_utc,
+                attempt=attempt,
+                attempts=attempts,
+                response_meta={},
+            )
+            raise
+
+    raise RuntimeError("structured skill retry loop exhausted")  # pragma: no cover
+
+
+async def _call_provider(
+    payload: dict[str, Any],
+    *,
+    provider: str,
+    api_key: str,
+    model: str,
+    instructions: str,
+    output_name: str,
+    output_schema: dict[str, Any],
+    parse_output: Callable[[str], T],
+    reasoning_effort: str | None,
+    timeout_seconds: float | None,
+) -> tuple[T, dict[str, Any]]:
+    if provider not in {DEEPSEEK_PROVIDER, MODELARTS_PROVIDER, BAILIAN_PROVIDER}:
+        return await call_openai_structured_skill(
+            payload,
+            api_key=api_key,
+            model=model,
+            reasoning_effort=reasoning_effort
+            or os.getenv("GM_AGENT_REASONING_EFFORT", "low"),
+            timeout_seconds=timeout_seconds
+            or float(os.getenv("GM_AGENT_TIMEOUT_SECONDS", "30")),
+            instructions=instructions,
+            output_name=output_name,
+            output_schema=output_schema,
+            parse_output=parse_output,
+        )
+
+    base_url: str
+    provider_label: str
+    request_overrides: dict[str, Any]
+    structured_output_mode = "json_schema"
+    strict_tool_schema = False
+    if provider == DEEPSEEK_PROVIDER:
+        base_url = _strict_inference_base_url(
+            os.getenv("DEEPSEEK_BASE_URL", DEFAULT_DEEPSEEK_BASE_URL)
+        )
+        provider_label = "DeepSeek"
+        request_overrides = {"thinking": {"type": "disabled"}}
+        structured_output_mode = "named_tool"
+        strict_tool_schema = True
+        default_timeout = float(os.getenv("DEEPSEEK_TIMEOUT_SECONDS", "90"))
+    elif provider == MODELARTS_PROVIDER:
+        base_url = os.getenv("MODELARTS_BASE_URL", DEFAULT_MODELARTS_BASE_URL)
+        provider_label = "ModelArts"
+        request_overrides = _modelarts_request_overrides(model)
+        structured_output_mode = "named_tool"
+        default_timeout = float(os.getenv("MODELARTS_TIMEOUT_SECONDS", "90"))
+    else:
+        base_url = os.getenv("BAILIAN_BASE_URL", DEFAULT_BAILIAN_BASE_URL)
+        provider_label = "Bailian"
+        request_overrides = {}
+        if model.startswith(("glm-", "qwen")):
+            request_overrides["enable_thinking"] = False
+        if model.startswith("glm-"):
+            request_overrides["reasoning_effort"] = reasoning_effort or "none"
+        default_timeout = float(os.getenv("BAILIAN_TIMEOUT_SECONDS", "60"))
+
+    if provider == MODELARTS_PROVIDER:
+        await _wait_for_modelarts_rate_slot()
+    return await call_openai_compatible_structured_skill(
+        payload,
+        api_key=api_key,
+        base_url=base_url,
+        model=model,
+        provider_label=provider_label,
+        timeout_seconds=timeout_seconds or default_timeout,
+        instructions=instructions,
+        output_name=output_name,
+        output_schema=output_schema,
+        tool_name=f"emit_{output_name}",
+        tool_description="Return the executable task decomposition plan.",
+        parse_output=parse_output,
+        request_overrides=request_overrides,
+        structured_output_mode=structured_output_mode,
+        strict_tool_schema=strict_tool_schema,
+    )
+
+
+def _api_key(provider: str) -> str | None:
+    if provider == DEEPSEEK_PROVIDER:
+        return os.getenv("DEEPSEEK_API_KEY")
+    if provider == MODELARTS_PROVIDER:
+        return os.getenv("MODELARTS_API_KEY") or os.getenv("HUAWEI_MODELARTS_API_KEY")
+    if provider == BAILIAN_PROVIDER:
+        return os.getenv("DASHSCOPE_API_KEY") or os.getenv("BAILIAN_API_KEY")
+    return os.getenv("OPENAI_API_KEY")
+
+
+def _api_key_label(provider: str) -> str:
+    return {
+        DEEPSEEK_PROVIDER: "DEEPSEEK_API_KEY",
+        MODELARTS_PROVIDER: "MODELARTS_API_KEY",
+        BAILIAN_PROVIDER: "DASHSCOPE_API_KEY",
+    }.get(provider, "OPENAI_API_KEY")
+
+
+def _structured_retry_limit() -> int:
+    try:
+        value = int(os.getenv("GM_STRUCTURED_SKILL_RETRIES", "1"))
+    except ValueError:
+        value = 1
+    return max(0, min(value, 3))
+
+
+def _retry_backoff_seconds(attempt: int) -> float:
+    try:
+        base = float(os.getenv("GM_STRUCTURED_SKILL_RETRY_BACKOFF_SECONDS", "0.25"))
+    except ValueError:
+        base = 0.25
+    return max(0.0, min(base * (2 ** max(0, attempt - 1)), 4.0))
+
+
+def _attach_failure_meta(
+    exc: BaseException,
+    *,
+    provider: str,
+    model: str,
+    started_at: float,
+    started_at_utc: str,
+    attempt: int,
+    attempts: list[dict[str, Any]],
+    response_meta: dict[str, Any],
+) -> None:
+    meta = {
+        "provider": provider,
+        "model": model,
+        "usedMock": False,
+        "used_mock": False,
+        "started_at": started_at_utc,
+        "completed_at": _utc_now_iso(),
+        "latency_ms": _elapsed_ms(started_at),
+        "attempt_count": attempt,
+        "retry_count": max(0, attempt - 1),
+        "attempts": list(attempts),
+        "llm_called": True,
+        **response_meta,
+    }
+    if not isinstance(meta.get("usage"), dict):
+        meta["usage"] = _empty_usage()
+    try:
+        setattr(exc, "planner_meta", meta)
+    except (AttributeError, TypeError):
+        return
+
+
+def _utc_now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")

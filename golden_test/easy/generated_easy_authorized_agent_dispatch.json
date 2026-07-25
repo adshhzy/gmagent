@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "id": "generated_easy_authorized_agent_dispatch",
   "difficulty": "easy",
-  "dataset_split": "held_out",
+  "dataset_split": "regression",
   "title": "authorized agent dispatch",
   "description": "系统化能力覆盖样本；最终状态优先，逐句角色仅用于诊断。",
   "tags": [
@@ -33,6 +33,35 @@
     {
       "name": "实习生-罗",
       "role": "intern"
+    },
+    {
+      "id": "agent-dataopsagent",
+      "displayName": "DataOpsAgent",
+      "actorType": "agent",
+      "roles": [
+        "data_analyst"
+      ],
+      "metadata": {
+        "role": "data_analyst",
+        "inferred_from_scenario": true,
+        "capabilities": [
+          {
+            "id": "data_analysis",
+            "name": "数据分析"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "data",
+          "agent_name": "DataOpsAgent",
+          "context_policy": "provided_context_only",
+          "runtime_profile": "hermes_oneshot",
+          "execution_mode": "hermes_oneshot",
+          "artifact_transfer_mode": "inline",
+          "timeout_seconds": 1800,
+          "max_concurrency": 1
+        }
+      }
     }
   ],
   "tracks": [

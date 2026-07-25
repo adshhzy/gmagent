@@ -354,6 +354,87 @@ class TaskFactResolutionTest(unittest.TestCase):
         self.assertFalse(task["has_unresolved_conflicts"])
         self.assertEqual(["Orders", "Refunds", "Coupons"], task["inputs"])
 
+    def test_composable_execution_steps_do_not_create_false_conflict(self) -> None:
+        message = self.message("m_composable_steps", "项目负责人")
+        self.merge(
+            message,
+            TaskEvent(
+                event_type="create",
+                operation="commit_update",
+                affected_fields=["title", "owner", "deadline", "execution_steps"],
+                link_type="task",
+                link_id="task_migration_steps",
+                task_description=StructuredTaskDescription(
+                    title="会员画像迁移",
+                    owner="MigrationAgent",
+                    deadline="周五 18 点",
+                    execution_steps=[
+                        "先迁 5% 会员做 canary",
+                        "验证一天后再扩大",
+                    ],
+                ),
+                field_mutations=[
+                    FieldMutation(
+                        field="execution_steps",
+                        operation="supersede",
+                        semantic_key="step_canary_5pct",
+                        value_mode="exclusive",
+                        conflict_group="migration_strategy",
+                        value="先迁 5% 会员做 canary",
+                        target_fact_ids=["old_full_cutover"],
+                        evidence_message_ids=["m_composable_steps"],
+                    ),
+                    FieldMutation(
+                        field="execution_steps",
+                        operation="supersede",
+                        semantic_key="step_validate_one_day",
+                        value_mode="exclusive",
+                        conflict_group="migration_strategy",
+                        value="验证一天后再扩大",
+                        target_fact_ids=["old_immediate_expansion"],
+                        evidence_message_ids=["m_composable_steps"],
+                    ),
+                ],
+                evidence_message_ids=["m_composable_steps"],
+                confidence=0.95,
+            ),
+        )
+
+        task = self.store.tasks["task_migration_steps"]
+        self.assertFalse(task["has_unresolved_conflicts"])
+        active = [
+            item for item in task["field_items"]
+            if item["status"] == "active" and item["field"] == "execution_steps"
+        ]
+        self.assertEqual(
+            {"step_canary_5pct", "step_validate_one_day"},
+            {item["conflict_group"] for item in active},
+        )
+
+    def test_source_and_target_scope_facts_do_not_conflict(self) -> None:
+        facts = [
+            {
+                "id": "source_fact",
+                "field": "scope",
+                "semantic_key": "source_system",
+                "value_mode": "exclusive",
+                "conflict_group": "source_target",
+                "value": "旧仓",
+                "status": "active",
+            },
+            {
+                "id": "target_fact",
+                "field": "scope",
+                "semantic_key": "target_system",
+                "value_mode": "exclusive",
+                "conflict_group": "source_target",
+                "value": "新湖仓",
+                "status": "active",
+            },
+        ]
+
+        self.assertEqual([], _find_active_fact_conflicts(facts))
+
     def test_mixed_event_operations_do_not_share_a_global_commit_policy(self) -> None:
         seed_message = self.message("m1", "Owner")
         self.merge(
@@ -517,7 +598,10 @@ class TaskFactResolutionTest(unittest.TestCase):
         )
         candidate_id = first_result["mergeActions"][0]["candidate_id"]
 
-        handoff_message = self.message("m2", "PM")
+        handoff_message = self.message(
+            "m2",
+            "Please let DataOpsAgent run the reconciliation by Friday 18:00.",
+        )
         handoff_result = self.store.merge_intent(
             handoff_message,
             IntentResult(
@@ -547,7 +631,11 @@ class TaskFactResolutionTest(unittest.TestCase):
                     action="create_agent_task",
                     target_scope="agent_only",
                     reason="Dispatch the accumulated task",
-                    reason_codes=["agent_handoff_requested", "agent_task_runnable"],
+                    reason_codes=[
+                        "authorized_decision",
+                        "agent_handoff_requested",
+                        "agent_task_runnable",
+                    ],
                     confidence=0.95,
                 ),
             ),
@@ -562,6 +650,178 @@ class TaskFactResolutionTest(unittest.TestCase):
         self.assertIn("Each discrepancy includes SQL", agent_task["description"])
         self.assertNotIn("见群聊上下文", agent_task["description"])
         self.assertNotIn("见任务描述", agent_task["description"])
+
+    def test_restore_reconciles_missing_agent_task_for_authorized_agent_owner(self) -> None:
+        task = _new_task_record("task_report", "合作意向确认书")
+        task.update({
+            "objective": "提交合作意向确认书",
+            "deliverable": "合作意向确认书",
+            "owner": "ReleaseAgent",
+            "deadline": "今天下午4点",
+            "evidence_message_ids": ["m-owner"],
+            "confidence": 0.95,
+            "readiness_score": 91,
+            "spec_readiness_score": 91,
+            "is_runnable": True,
+            "suggestion_ready": True,
+            "dispatch_ready": True,
+            "authorization_status": "verified",
+            "missing_fields": [],
+            "readiness_summary": "任务信息已基本完整。",
+            "history": [{
+                "at": "2026-07-16T10:00:00+08:00",
+                "message_id": "m-owner",
+                "event_type": "assign",
+                "reason_codes": ["explicit_owner", "authorized_decision"],
+                "authority_actor": "林悦",
+            }],
+        })
+        snapshot = {
+            "tasks": [task],
+            "agentTasks": [],
+            "groupMembers": [
+                {"id": "user-lin-yue", "name": "林悦", "actor_type": "human", "decision_authority": True},
+                {"id": "agent-release", "name": "ReleaseAgent", "actor_type": "agent"},
+            ],
+        }
+        restored = TaskStateStore()
+
+        restored.restore(snapshot)
+
+        self.assertEqual(1, len(restored.agent_tasks))
+        agent_task = restored.agent_tasks[0]
+        self.assertEqual("task_report", agent_task["source_task_id"])
+        self.assertEqual("ReleaseAgent", agent_task["target_agent"])
+        self.assertEqual("ready_to_dispatch", agent_task["status"])
+        self.assertEqual("create_agent_task", agent_task["decision_action"])
+
+        restored.restore(restored.snapshot())
+        self.assertEqual(1, len(restored.agent_tasks))
+
+    def test_restore_creates_ready_to_plan_envelope_without_fake_owner(self) -> None:
+        task = _new_task_record("task_migration", "会员画像迁移")
+        task.update({
+            "objective": "完成会员画像迁移",
+            "deliverable": "切换包",
+            "owner": None,
+            "deadline": "周五 18 点",
+            "evidence_message_ids": ["m-plan"],
+            "confidence": 0.95,
+            "readiness_score": 90,
+            "spec_readiness_score": 90,
+            "is_runnable": True,
+            "suggestion_ready": True,
+            "dispatch_ready": True,
+            "authorization_status": "verified",
+            "missing_fields": ["owner"],
+            "readiness_summary": "任务规格完整，可以进入系统规划。",
+            "user_execution_plan": {
+                "origin": "user",
+                "mode": "user_guided",
+                "preserve_topology": True,
+                "subtasks": [{
+                    "id": "canary_validation",
+                    "label": "Canary 验证",
+                    "objective": "验证迁移结果",
+                    "deliverable": "验证报告",
+                    "assigned_agent": None,
+                    "assignment_source": "unassigned",
+                    "assignment_policy": "auto",
+                    "assignment_evidence_message_ids": [],
+                    "deps": [],
+                    "acceptance_criteria": [],
+                    "required_capabilities": ["migration_validation"],
+                }],
+            },
+            "history": [{
+                "at": "2026-07-23T10:00:00+08:00",
+                "message_id": "m-plan",
+                "event_type": "split",
+                "reason_codes": [
+                    "explicit_execution_plan",
+                    "authorized_decision",
+                ],
+                "authority_actor": "项目负责人",
+            }],
+        })
+        restored = TaskStateStore()
+
+        restored.restore({
+            "tasks": [task],
+            "agentTasks": [],
+            "groupMembers": [
+                {
+                    "id": "user-owner",
+                    "name": "项目负责人",
+                    "actor_type": "human",
+                    "decision_authority": True,
+                },
+                {
+                    "id": "agent-test",
+                    "name": "TestAgent",
+                    "actor_type": "agent",
+                },
+            ],
+        })
+
+        self.assertEqual(1, len(restored.agent_tasks))
+        agent_task = restored.agent_tasks[0]
+        self.assertIsNone(agent_task["target_agent"])
+        self.assertEqual("ready_to_plan", agent_task["status"])
+        self.assertTrue(agent_task["planning_ready"])
+        self.assertFalse(agent_task["dispatch_ready"])
+
+    def test_restore_downgrades_legacy_guided_bindings_to_preferences(self) -> None:
+        restored = TaskStateStore()
+        restored.restore({
+            "tasks": [],
+            "agentTasks": [{
+                "id": "agent_task_legacy",
+                "title": "迁移任务",
+                "status": "ready_to_dispatch",
+                "dispatch_ready": True,
+                "suggestion_ready": True,
+                "readiness_score": 90,
+                "reason_codes": [
+                    "explicit_owner",
+                    "authorized_decision",
+                ],
+                "decision_reason": "restored runnable task already has an authorized Agent owner",
+                "description": (
+                    "已形成可执行任务，按用户指定的执行计划派发给各 Agent：\n"
+                    "- 执行者：GeneralTaskAgent"
+                ),
+                "user_execution_plan": {
+                    "origin": "user",
+                    "mode": "user_guided",
+                    "preserve_topology": True,
+                    "subtasks": [{
+                        "id": "canary_validation",
+                        "label": "Canary 验证",
+                        "objective": "验证迁移结果",
+                        "deliverable": "验证报告",
+                        "assigned_agent": "agent-migration",
+                        "deps": [],
+                        "acceptance_criteria": [],
+                        "required_capabilities": [
+                            "migration",
+                            "migration_validation",
+                        ],
+                    }],
+                },
+            }],
+        })
+
+        agent_task = restored.agent_tasks[0]
+        subtask = agent_task["user_execution_plan"]["subtasks"][0]
+        self.assertEqual("inferred_model", subtask["assignment_source"])
+        self.assertEqual("preferred", subtask["assignment_policy"])
+        self.assertEqual("ready_to_plan", agent_task["status"])
+        self.assertTrue(agent_task["planning_ready"])
+        self.assertFalse(agent_task["dispatch_ready"])
+        self.assertNotIn("explicit_owner", agent_task["reason_codes"])
+        self.assertIn("explicit_execution_plan", agent_task["reason_codes"])
+        self.assertIn("由执行图逐节点分配", agent_task["description"])
 
     def test_prompt_context_does_not_duplicate_or_expand_candidate_records(self) -> None:
         message = self.message("m1", "PM")

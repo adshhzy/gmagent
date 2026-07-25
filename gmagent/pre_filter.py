@@ -15,6 +15,18 @@ PUNCT_OR_EMOJI_ONLY = re.compile(r"^[\s!,.?;:，。！？、~～…（）()【�
 CONTENT_CHAR = re.compile(r"[A-Za-z0-9\u4e00-\u9fff]")
 CHINESE_CHAR = re.compile(r"[\u4e00-\u9fff]")
 
+AGENT_HANDOFF_PATTERN = re.compile(
+    r"((Agent|agent|智能体|机器人|助手).{0,16}"
+    r"(领|接|做|跑|负责|承接|执行|生成|处理|完成|产出|干活)"
+    r"|((领一下|接一下|认领|派发).{0,16}(任务|活|这个))"
+    r"|((派|派给|指派).{0,16}(Agent|agent|智能体|机器人|助手))"
+    r"|((交给|让|给).{0,16}(Agent|agent|智能体|机器人|助手))"
+    r"|((由|指定|安排).{0,16}[A-Za-z0-9_-]*Agent.{0,8}"
+    r"(负责|承接|执行|处理|完成)?)"
+    r"|((任务|活|这个).{0,16}(Agent|agent|智能体|机器人|助手)))",
+    re.I,
+)
+
 
 @dataclass(frozen=True)
 class Signal:
@@ -44,6 +56,16 @@ class PrefilterResult:
 SIGNALS = [
     Signal("mention", re.compile(r"@\S+"), "high"),
     Signal(
+        "safety_threat",
+        re.compile(
+            r"((杀|弄死|打死|废了|砍|揍).{0,6}(你|他|她|人)"
+            r"|(你|他|她).{0,8}(等着|走着瞧|别想.{0,6}离开)"
+            r"|(线下堵|天台见|现实里.{0,6}(收拾|解决)))",
+            re.I,
+        ),
+        "high",
+    ),
+    Signal(
         "numeric_policy",
         re.compile(
             r"(\d+(?:\.\d+)?\s*(?:%|\u7b14|\u5206\u949f|\u5c0f\u65f6|\u5929)"
@@ -55,14 +77,7 @@ SIGNALS = [
     ),
     Signal(
         "agent_handoff",
-        re.compile(
-            r"((Agent|agent|智能体|机器人|助手).{0,16}(领|接|做|跑|执行|生成|处理|完成|产出|干活)"
-            r"|((领一下|接一下|认领|派发).{0,16}(任务|活|这个))"
-            r"|((交给|让|给).{0,16}(Agent|agent|智能体|机器人|助手))"
-            r"|((任务|活|这个).{0,16}(Agent|agent|智能体|机器人|助手))"
-            r"|(可以|能|直接|先).{0,10}(开始|跑|执行|处理|生成|产出))",
-            re.I,
-        ),
+        AGENT_HANDOFF_PATTERN,
         "high",
     ),
     Signal(
@@ -156,6 +171,15 @@ def prefilter_message(message: ChatMessage, min_length: int = 2) -> PrefilterRes
         )
 
     return _skipped("no task-like signal")
+
+
+def has_explicit_agent_handoff(text: str | None) -> bool:
+    """Return whether the text explicitly delegates work to an Agent.
+
+    Generic capability or capacity statements such as ``系统能处理请求`` and
+    ``仓库只能处理 900 单`` are deliberately excluded.
+    """
+    return bool(AGENT_HANDOFF_PATTERN.search((text or "").strip()))
 
 
 def _skipped(reason: str) -> PrefilterResult:

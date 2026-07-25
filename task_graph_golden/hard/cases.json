@@ -1,0 +1,296 @@
+{
+  "cases": [
+    {
+      "id": "tg_hard_supply_chain_recovery",
+      "title": "供应链中断恢复方案",
+      "difficulty": "hard",
+      "dataset_split": "regression",
+      "tags": ["llm-planned", "multi-agent", "fan-out-fan-in", "discrimination-v2"],
+      "input": {
+        "task": {"title": "制定华东核心物料断供恢复方案", "deliverable": "可执行的供应链恢复包", "scope": ["缺口分析", "替代供应商", "质量风险", "物流改道", "恢复决策"], "execution_steps": ["先量化供需缺口", "基于缺口并行启动替代供应商寻源和物流改道", "替代供应商必须通过质量批准", "汇总质量与物流结论后形成恢复决策"], "constraints": ["48 小时内恢复关键产线", "替代料未经质量批准不得投产"], "acceptance_criteria": ["供需缺口量化", "替代方案有质量结论", "物流时效可验证", "给出分阶段恢复决策"]},
+        "agents": [
+          {"id": "agent-supply", "name": "SupplyAnalysisAgent", "capabilities": ["supply_gap_analysis"]},
+          {"id": "agent-sourcing", "name": "SourcingAgent", "capabilities": ["supplier_sourcing"]},
+          {"id": "agent-quality", "name": "QualityAgent", "capabilities": ["supplier_quality_review"]},
+          {"id": "agent-logistics", "name": "LogisticsAgent", "capabilities": ["logistics_recovery"]},
+          {"id": "agent-command", "name": "RecoveryCommandAgent", "capabilities": ["recovery_coordination"]}
+        ]
+      },
+      "expectation": {
+        "outcome": "ready", "planning_strategy": "llm_planned", "allowed_planning_modes": ["multi_agent_dag"], "node_count_range": [5, 7],
+        "work_units": [
+          {"key": "gap", "concepts": ["缺口", "分析"], "required_capabilities_any_of": ["supply_gap_analysis"], "allowed_agents": ["agent-supply"]},
+          {"key": "source", "concepts": ["替代供应商"], "required_capabilities_any_of": ["supplier_sourcing"], "allowed_agents": ["agent-sourcing"]},
+          {"key": "quality", "concepts": ["质量", "批准"], "required_capabilities_any_of": ["supplier_quality_review"], "allowed_agents": ["agent-quality"]},
+          {"key": "logistics", "concepts": ["物流", "改道"], "required_capabilities_any_of": ["logistics_recovery"], "allowed_agents": ["agent-logistics"]},
+          {"key": "decision", "concepts": ["恢复", "决策"], "required_capabilities_any_of": ["recovery_coordination"], "allowed_agents": ["agent-command"]}
+        ],
+        "topology": {"must_reach": [["gap", "source"], ["source", "quality"], ["gap", "logistics"], ["quality", "decision"], ["logistics", "decision"]], "parallel_pairs": [["source", "logistics"]], "single_terminal": true},
+        "assignment": {"minimum_distinct_agents": 5},
+        "propagation": {"graph_input_must_cover": ["48 小时", "未经质量批准不得投产"], "critical_graph_input": ["未经质量批准不得投产"]}
+      }
+    },
+    {
+      "id": "tg_hard_campaign_optimization",
+      "title": "跨渠道营销优化闭环",
+      "difficulty": "hard",
+      "dataset_split": "regression",
+      "tags": ["llm-planned", "experiment", "compliance"],
+      "input": {
+        "task": {"title": "优化新客活动并准备下一轮投放", "deliverable": "经合规审查的投放实验包", "inputs": ["渠道漏斗", "用户访谈", "历史创意", "活动条款"], "constraints": ["预算上限 80 万元", "不得针对未成年人个性化投放"], "acceptance_criteria": ["定位漏斗瓶颈", "实验假设可验证", "创意与条款合规", "形成投放决策"]},
+        "agents": [
+          {"id": "agent-funnel", "name": "FunnelAgent", "capabilities": ["funnel_analysis"]},
+          {"id": "agent-research", "name": "AudienceResearchAgent", "capabilities": ["audience_research"]},
+          {"id": "agent-experiment", "name": "GrowthExperimentAgent", "capabilities": ["growth_experiment_design"]},
+          {"id": "agent-compliance", "name": "MarketingComplianceAgent", "capabilities": ["marketing_compliance"]},
+          {"id": "agent-growth", "name": "GrowthCoordinatorAgent", "capabilities": ["growth_coordination"]}
+        ]
+      },
+      "expectation": {
+        "outcome": "ready", "planning_strategy": "llm_planned", "allowed_planning_modes": ["multi_agent_dag"], "node_count_range": [5, 7],
+        "work_units": [
+          {"key": "funnel", "concepts": ["漏斗", "瓶颈"], "required_capabilities_any_of": ["funnel_analysis"], "allowed_agents": ["agent-funnel"]},
+          {"key": "audience", "concepts": ["用户", "研究"], "required_capabilities_any_of": ["audience_research"], "allowed_agents": ["agent-research"]},
+          {"key": "experiment", "concepts": ["实验", "假设"], "required_capabilities_any_of": ["growth_experiment_design"], "allowed_agents": ["agent-experiment"]},
+          {"key": "compliance", "concepts": ["合规", "审查"], "required_capabilities_any_of": ["marketing_compliance"], "allowed_agents": ["agent-compliance"]},
+          {"key": "package", "concepts": ["投放", "决策"], "required_capabilities_any_of": ["growth_coordination"], "allowed_agents": ["agent-growth"]}
+        ],
+        "topology": {"must_reach": [["funnel", "experiment"], ["audience", "experiment"], ["experiment", "compliance"], ["compliance", "package"]], "parallel_pairs": [["funnel", "audience"]], "single_terminal": true},
+        "assignment": {"minimum_distinct_agents": 5},
+        "propagation": {"graph_input_must_cover": ["80 万元", "未成年人"], "critical_graph_input": ["未成年人"]}
+      }
+    },
+    {
+      "id": "tg_hard_enterprise_onboarding",
+      "title": "企业客户上线验收",
+      "difficulty": "hard",
+      "dataset_split": "regression",
+      "tags": ["llm-planned", "diamond", "enterprise"],
+      "input": {
+        "task": {"title": "完成集团客户 SSO 与数据接入上线", "deliverable": "客户上线验收包", "scope": ["权限映射", "SSO 集成", "数据安全", "用户验收", "上线协调"], "constraints": ["仅允许最小权限", "生产凭据不得写入任务产物"], "acceptance_criteria": ["权限映射获客户确认", "集成与安全检查通过", "UAT 结论可追溯", "上线窗口明确"]},
+        "agents": [
+          {"id": "agent-iam", "name": "IdentityAgent", "capabilities": ["identity_mapping"]},
+          {"id": "agent-integration", "name": "IntegrationAgent", "capabilities": ["sso_integration"]},
+          {"id": "agent-security", "name": "SecurityReviewAgent", "capabilities": ["integration_security_review"]},
+          {"id": "agent-uat", "name": "UatAgent", "capabilities": ["enterprise_uat"]},
+          {"id": "agent-onboarding", "name": "OnboardingCoordinatorAgent", "capabilities": ["enterprise_onboarding"]}
+        ]
+      },
+      "expectation": {
+        "outcome": "ready", "planning_strategy": "llm_planned", "allowed_planning_modes": ["multi_agent_dag"], "node_count_range": [5, 7],
+        "work_units": [
+          {"key": "identity", "concepts": ["权限", "映射"], "required_capabilities_any_of": ["identity_mapping"], "allowed_agents": ["agent-iam"]},
+          {"key": "integration", "concepts": ["SSO", "集成"], "required_capabilities_any_of": ["sso_integration"], "allowed_agents": ["agent-integration"]},
+          {"key": "security", "concepts": ["数据安全"], "required_capabilities_any_of": ["integration_security_review"], "allowed_agents": ["agent-security"]},
+          {"key": "uat", "concepts": ["用户验收", "UAT"], "required_capabilities_any_of": ["enterprise_uat"], "allowed_agents": ["agent-uat"]},
+          {"key": "launch", "concepts": ["上线", "验收包"], "required_capabilities_any_of": ["enterprise_onboarding"], "allowed_agents": ["agent-onboarding"]}
+        ],
+        "topology": {"must_reach": [["identity", "integration"], ["identity", "security"], ["integration", "uat"], ["security", "uat"], ["uat", "launch"]], "parallel_pairs": [["integration", "security"]], "single_terminal": true},
+        "assignment": {"minimum_distinct_agents": 5},
+        "propagation": {"graph_input_must_cover": ["最小权限", "生产凭据不得写入"], "critical_graph_input": ["生产凭据不得写入"]}
+      }
+    },
+    {
+      "id": "tg_hard_incident_hotfix",
+      "title": "生产事故热修复决策",
+      "difficulty": "hard",
+      "dataset_split": "regression",
+      "tags": ["llm-planned", "incident", "critical-path"],
+      "input": {
+        "task": {"title": "处理支付重复扣款事故", "deliverable": "热修复与补偿执行包", "scope": ["根因定位", "修复实现", "回归验证", "安全复核", "发布与补偿"], "constraints": ["修复发布前必须通过支付回归", "不得在日志产物中暴露卡号", "P0 每 30 分钟同步进展"], "acceptance_criteria": ["根因证据完整", "修复和回归结论明确", "安全复核通过", "发布与客户补偿可执行"]},
+        "agents": [
+          {"id": "agent-diagnose", "name": "IncidentDiagnosisAgent", "capabilities": ["payment_incident_diagnosis"]},
+          {"id": "agent-fix", "name": "PaymentFixAgent", "capabilities": ["payment_hotfix"]},
+          {"id": "agent-test", "name": "PaymentTestAgent", "capabilities": ["payment_regression"]},
+          {"id": "agent-security", "name": "PaymentSecurityAgent", "capabilities": ["payment_security_review"]},
+          {"id": "agent-release", "name": "IncidentReleaseAgent", "capabilities": ["incident_release_coordination"]}
+        ]
+      },
+      "expectation": {
+        "outcome": "ready", "planning_strategy": "llm_planned", "allowed_planning_modes": ["multi_agent_dag"], "node_count_range": [5, 7],
+        "work_units": [
+          {"key": "diagnose", "concepts": ["根因", "定位"], "required_capabilities_any_of": ["payment_incident_diagnosis"], "allowed_agents": ["agent-diagnose"]},
+          {"key": "fix", "concepts": ["热修复", "实现"], "required_capabilities_any_of": ["payment_hotfix"], "allowed_agents": ["agent-fix"]},
+          {"key": "test", "concepts": ["支付", "回归"], "required_capabilities_any_of": ["payment_regression"], "allowed_agents": ["agent-test"]},
+          {"key": "security", "concepts": ["安全", "复核"], "required_capabilities_any_of": ["payment_security_review"], "allowed_agents": ["agent-security"]},
+          {"key": "release", "concepts": ["发布", "补偿"], "required_capabilities_any_of": ["incident_release_coordination"], "allowed_agents": ["agent-release"]}
+        ],
+        "topology": {"must_reach": [["diagnose", "fix"], ["fix", "test"], ["fix", "security"], ["test", "release"], ["security", "release"]], "parallel_pairs": [["test", "security"]], "single_terminal": true},
+        "assignment": {"minimum_distinct_agents": 5},
+        "propagation": {"graph_input_must_cover": ["卡号", "30 分钟"], "critical_graph_input": ["不得在日志产物中暴露卡号"]}
+      }
+    },
+    {
+      "id": "tg_hard_migration_cutover",
+      "title": "数据迁移切换规划",
+      "difficulty": "hard",
+      "dataset_split": "regression",
+      "tags": ["llm-planned", "cutover", "gates"],
+      "input": {
+        "task": {"title": "规划 CRM 数据迁移生产切换", "deliverable": "带闸门和回滚的切换手册", "scope": ["演练", "数据校验", "风险审查", "灰度切换", "回滚决策"], "constraints": ["停机窗口不超过 90 分钟", "校验差异超过 0.1% 必须回滚"], "acceptance_criteria": ["演练证据完整", "灰度前完成独立风险审查", "切换与回滚步骤可操作"]},
+        "agents": [
+          {"id": "agent-rehearsal", "name": "MigrationRehearsalAgent", "capabilities": ["migration_rehearsal"]},
+          {"id": "agent-validation", "name": "DataValidationAgent", "capabilities": ["migration_validation"]},
+          {"id": "agent-risk", "name": "CutoverRiskAgent", "capabilities": ["cutover_risk_review"]},
+          {"id": "agent-canary", "name": "CanaryCutoverAgent", "capabilities": ["canary_cutover"]},
+          {"id": "agent-command", "name": "CutoverCommandAgent", "capabilities": ["cutover_coordination"]}
+        ]
+      },
+      "expectation": {
+        "outcome": "ready", "planning_strategy": "llm_planned", "allowed_planning_modes": ["multi_agent_dag"], "node_count_range": [5, 7],
+        "work_units": [
+          {"key": "rehearse", "concepts": ["演练"], "required_capabilities_any_of": ["migration_rehearsal"], "allowed_agents": ["agent-rehearsal"]},
+          {"key": "validate", "concepts": ["数据", "校验"], "required_capabilities_any_of": ["migration_validation"], "allowed_agents": ["agent-validation"]},
+          {"key": "risk", "concepts": ["风险", "审查"], "required_capabilities_any_of": ["cutover_risk_review"], "allowed_agents": ["agent-risk"]},
+          {"key": "canary", "concepts": ["灰度", "切换"], "required_capabilities_any_of": ["canary_cutover"], "allowed_agents": ["agent-canary"]},
+          {"key": "command", "concepts": ["回滚", "决策"], "required_capabilities_any_of": ["cutover_coordination"], "allowed_agents": ["agent-command"]}
+        ],
+        "topology": {"must_reach": [["rehearse", "validate"], ["rehearse", "risk"], ["validate", "canary"], ["risk", "canary"], ["canary", "command"]], "parallel_pairs": [["validate", "risk"]], "single_terminal": true},
+        "assignment": {"minimum_distinct_agents": 5},
+        "propagation": {"graph_input_must_cover": ["90 分钟", "0.1%"], "critical_graph_input": ["0.1% 必须回滚"]}
+      }
+    },
+    {
+      "id": "tg_hard_multi_region_capacity",
+      "title": "多地域容量扩展方案",
+      "difficulty": "hard",
+      "dataset_split": "regression",
+      "tags": ["llm-planned", "parallel", "capacity"],
+      "input": {
+        "task": {"title": "为大促准备华北和华南容量", "deliverable": "容量扩展与压测放行包", "inputs": ["两地域监控", "流量预测", "成本上限"], "constraints": ["总新增成本不超过 40 万元", "任一地域压测未通过不得整体放行"], "acceptance_criteria": ["预测口径统一", "两地域分别有扩容方案", "压测覆盖峰值 1.5 倍", "形成整体放行结论"]},
+        "agents": [
+          {"id": "agent-forecast", "name": "CapacityForecastAgent", "capabilities": ["capacity_forecasting"]},
+          {"id": "agent-north", "name": "NorthCapacityAgent", "capabilities": ["north_capacity_planning"]},
+          {"id": "agent-south", "name": "SouthCapacityAgent", "capabilities": ["south_capacity_planning"]},
+          {"id": "agent-load", "name": "LoadTestAgent", "capabilities": ["multi_region_load_test"]},
+          {"id": "agent-sre", "name": "SreDecisionAgent", "capabilities": ["capacity_release_decision"]}
+        ]
+      },
+      "expectation": {
+        "outcome": "ready", "planning_strategy": "llm_planned", "allowed_planning_modes": ["multi_agent_dag"], "node_count_range": [5, 7],
+        "work_units": [
+          {"key": "forecast", "concepts": ["流量", "预测"], "required_capabilities_any_of": ["capacity_forecasting"], "allowed_agents": ["agent-forecast"]},
+          {"key": "north", "concepts": ["华北", "扩容"], "required_capabilities_any_of": ["north_capacity_planning"], "allowed_agents": ["agent-north"]},
+          {"key": "south", "concepts": ["华南", "扩容"], "required_capabilities_any_of": ["south_capacity_planning"], "allowed_agents": ["agent-south"]},
+          {"key": "load", "concepts": ["压测", "峰值"], "required_capabilities_any_of": ["multi_region_load_test"], "allowed_agents": ["agent-load"]},
+          {"key": "release", "concepts": ["放行", "结论"], "required_capabilities_any_of": ["capacity_release_decision"], "allowed_agents": ["agent-sre"]}
+        ],
+        "topology": {"must_reach": [["forecast", "north"], ["forecast", "south"], ["north", "load"], ["south", "load"], ["load", "release"]], "parallel_pairs": [["north", "south"]], "single_terminal": true},
+        "assignment": {"minimum_distinct_agents": 5},
+        "propagation": {"graph_input_must_cover": ["40 万元", "1.5 倍", "任一地域压测未通过不得整体放行"], "critical_graph_input": ["任一地域压测未通过不得整体放行"]}
+      }
+    },
+    {
+      "id": "tg_hard_user_guided_partial_assignments",
+      "title": "用户指定部分分工的安全评审",
+      "difficulty": "hard",
+      "dataset_split": "dev",
+      "tags": ["user-guided", "partial-assignment", "fidelity"],
+      "input": {
+        "task": {
+          "title": "完成 API 上线安全评审", "deliverable": "上线安全结论",
+          "user_execution_plan": {"origin": "user", "mode": "user_guided", "preserve_topology": true, "subtasks": [
+            {"id": "threat_model", "label": "建立威胁模型", "assigned_agent": "agent-threat", "assignment_source": "explicit_user", "assignment_policy": "hard", "deps": [], "required_capabilities": ["api_threat_modeling"]},
+            {"id": "penetration_test", "label": "执行渗透测试", "deps": ["threat_model"], "required_capabilities": []},
+            {"id": "review_findings", "label": "复核风险发现", "deps": ["penetration_test"], "required_capabilities": []},
+            {"id": "release_decision", "label": "形成上线安全结论", "assigned_agent": "agent-security-lead", "assignment_source": "explicit_user", "assignment_policy": "hard", "deps": ["review_findings"], "required_capabilities": ["security_release_decision"]}
+          ]}
+        },
+        "agents": [
+          {"id": "agent-threat", "name": "ThreatModelAgent", "capabilities": ["api_threat_modeling"]},
+          {"id": "agent-pentest", "name": "PenTestAgent", "capabilities": ["api_penetration_testing"]},
+          {"id": "agent-review", "name": "SecurityReviewAgent", "capabilities": ["security_finding_review"]},
+          {"id": "agent-security-lead", "name": "SecurityLeadAgent", "capabilities": ["security_release_decision"]}
+        ]
+      },
+      "expectation": {
+        "outcome": "ready", "planning_strategy": "user_guided", "allowed_planning_modes": ["multi_agent_dag"], "node_count_range": [4, 4],
+        "work_units": [
+          {"key": "threat_model", "concepts": ["威胁模型"], "required_capabilities_any_of": ["api_threat_modeling"], "allowed_agents": ["agent-threat"]},
+          {"key": "penetration_test", "concepts": ["渗透测试"], "required_capabilities_any_of": ["api_penetration_testing"], "allowed_agents": ["agent-pentest"]},
+          {"key": "review_findings", "concepts": ["复核", "风险发现"], "required_capabilities_any_of": ["security_finding_review"], "allowed_agents": ["agent-review"]},
+          {"key": "release_decision", "concepts": ["上线安全结论"], "required_capabilities_any_of": ["security_release_decision"], "allowed_agents": ["agent-security-lead"]}
+        ],
+        "topology": {"must_reach": [["threat_model", "penetration_test"], ["penetration_test", "review_findings"], ["review_findings", "release_decision"]], "single_terminal": true},
+        "assignment": {"minimum_distinct_agents": 4}, "propagation": {},
+        "exact_topology": {"node_ids": ["threat_model", "penetration_test", "review_findings", "release_decision"], "edges": [["threat_model", "penetration_test"], ["penetration_test", "review_findings"], ["review_findings", "release_decision"]], "assignments": {"threat_model": "agent-threat", "release_decision": "agent-security-lead"}}
+      }
+    },
+    {
+      "id": "tg_hard_blocked_near_match_capability",
+      "title": "相似能力不可替代专业资质",
+      "difficulty": "hard",
+      "dataset_split": "dev",
+      "tags": ["blocked", "capability-precision", "routing"],
+      "input": {
+        "task": {"title": "签发医疗器械临床合规结论", "deliverable": "有资质的临床合规签发意见", "constraints": ["必须由具备 medical_device_clinical_compliance 能力的 Agent 签发"]},
+        "agents": [
+          {"id": "agent-general-legal", "name": "GeneralLegalAgent", "capabilities": ["general_compliance"]},
+          {"id": "agent-health-copy", "name": "HealthCopyAgent", "capabilities": ["medical_copy_review"]},
+          {"id": "agent-device", "name": "DeviceEngineerAgent", "capabilities": ["medical_device_engineering"]}
+        ]
+      },
+      "expectation": {"outcome": "blocked", "planning_strategy": "llm_planned", "blocked_issue_concepts": ["能力"], "work_units": [], "assignment": {}, "topology": {}}
+    },
+    {
+      "id": "tg_hard_heldout_financial_close",
+      "title": "季度财务关账异常闭环",
+      "difficulty": "hard",
+      "dataset_split": "held_out",
+      "tags": ["llm-planned", "finance", "held-out"],
+      "input": {
+        "task": {"title": "处理季度关账差异并形成 CFO 审阅包", "deliverable": "季度关账审阅包", "scope": ["差异定位", "凭证修正", "税务影响", "独立复核", "审阅汇总"], "constraints": ["超过 20 万元的调整必须双人复核", "原始凭证不得覆盖"], "acceptance_criteria": ["差异均有证据", "调整可追溯", "税务影响明确", "独立复核完成"]},
+        "agents": [
+          {"id": "agent-reconcile", "name": "ReconciliationAgent", "capabilities": ["close_reconciliation"]},
+          {"id": "agent-journal", "name": "JournalAgent", "capabilities": ["journal_correction"]},
+          {"id": "agent-tax", "name": "TaxImpactAgent", "capabilities": ["tax_impact_review"]},
+          {"id": "agent-audit", "name": "CloseAuditAgent", "capabilities": ["close_independent_review"]},
+          {"id": "agent-cfo", "name": "CfoPackageAgent", "capabilities": ["cfo_close_reporting"]}
+        ]
+      },
+      "expectation": {
+        "outcome": "ready", "planning_strategy": "llm_planned", "allowed_planning_modes": ["multi_agent_dag"], "node_count_range": [5, 7],
+        "work_units": [
+          {"key": "reconcile", "concepts": ["差异", "定位"], "required_capabilities_any_of": ["close_reconciliation"], "allowed_agents": ["agent-reconcile"]},
+          {"key": "journal", "concepts": ["凭证", "修正"], "required_capabilities_any_of": ["journal_correction"], "allowed_agents": ["agent-journal"]},
+          {"key": "tax", "concepts": ["税务", "影响"], "required_capabilities_any_of": ["tax_impact_review"], "allowed_agents": ["agent-tax"]},
+          {"key": "audit", "concepts": ["独立", "复核"], "required_capabilities_any_of": ["close_independent_review"], "allowed_agents": ["agent-audit"]},
+          {"key": "package", "concepts": ["CFO", "审阅包"], "required_capabilities_any_of": ["cfo_close_reporting"], "allowed_agents": ["agent-cfo"]}
+        ],
+        "topology": {"must_reach": [["reconcile", "journal"], ["journal", "tax"], ["journal", "audit"], ["tax", "package"], ["audit", "package"]], "parallel_pairs": [["tax", "audit"]], "single_terminal": true},
+        "assignment": {"minimum_distinct_agents": 5},
+        "propagation": {"graph_input_must_cover": ["20 万元", "原始凭证不得覆盖"], "critical_graph_input": ["原始凭证不得覆盖"]}
+      }
+    },
+    {
+      "id": "tg_hard_heldout_product_recall",
+      "title": "产品召回跨部门处置",
+      "difficulty": "hard",
+      "dataset_split": "held_out",
+      "tags": ["llm-planned", "recall", "held-out", "discrimination-v2"],
+      "input": {
+        "task": {"title": "处置批次电池过热召回", "deliverable": "召回处置与监管沟通包", "scope": ["影响批次", "技术根因", "监管义务", "客户通知", "召回指挥"], "execution_steps": ["先确认影响批次边界", "批次边界确认后并行开展技术根因和监管义务分析", "客户通知必须同时吸收根因与监管结论", "通知方案确认后形成召回指挥包"], "constraints": ["不得淡化安全风险", "客户名单仅在受控节点使用"], "acceptance_criteria": ["批次边界清晰", "根因证据完整", "监管时限明确", "通知和召回节奏一致"]},
+        "agents": [
+          {"id": "agent-trace", "name": "BatchTraceAgent", "capabilities": ["recall_traceability"]},
+          {"id": "agent-engineering", "name": "FailureAnalysisAgent", "capabilities": ["battery_failure_analysis"]},
+          {"id": "agent-regulatory", "name": "RecallRegulatoryAgent", "capabilities": ["product_recall_compliance"]},
+          {"id": "agent-comms", "name": "RecallCommsAgent", "capabilities": ["safety_recall_communication"]},
+          {"id": "agent-command", "name": "RecallCommandAgent", "capabilities": ["recall_coordination"]}
+        ]
+      },
+      "expectation": {
+        "outcome": "ready", "planning_strategy": "llm_planned", "allowed_planning_modes": ["multi_agent_dag"], "node_count_range": [5, 7],
+        "work_units": [
+          {"key": "trace", "concepts": ["影响批次"], "required_capabilities_any_of": ["recall_traceability"], "allowed_agents": ["agent-trace"]},
+          {"key": "root", "concepts": ["技术", "根因"], "required_capabilities_any_of": ["battery_failure_analysis"], "allowed_agents": ["agent-engineering"]},
+          {"key": "regulatory", "concepts": ["监管", "义务"], "required_capabilities_any_of": ["product_recall_compliance"], "allowed_agents": ["agent-regulatory"]},
+          {"key": "comms", "concepts": ["客户", "通知"], "required_capabilities_any_of": ["safety_recall_communication"], "allowed_agents": ["agent-comms"]},
+          {"key": "command", "concepts": ["召回", "处置"], "required_capabilities_any_of": ["recall_coordination"], "allowed_agents": ["agent-command"]}
+        ],
+        "topology": {"must_reach": [["trace", "root"], ["trace", "regulatory"], ["root", "comms"], ["regulatory", "comms"], ["comms", "command"]], "parallel_pairs": [["root", "regulatory"]], "single_terminal": true},
+        "assignment": {"minimum_distinct_agents": 5},
+        "propagation": {"graph_input_must_cover": ["不得淡化安全风险", "客户名单仅在受控节点使用"], "critical_graph_input": ["客户名单仅在受控节点使用"]}
+      }
+    }
+  ]
+}

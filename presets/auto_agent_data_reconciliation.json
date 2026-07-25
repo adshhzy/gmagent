@@ -2,7 +2,12 @@
   "id": "auto_agent_data_reconciliation",
   "title": "自动建议 Agent 执行：支付数据核对",
   "description": "运营、财务、工程逐步补齐数据核对任务的来源、规则、限制和输出；最后没有 @GM，也没有点名具体 Agent，GM Agent 应主动判断是否可交给合适 Agent 执行。",
-  "tags": ["auto-suggest", "agent-task", "data", "reconciliation"],
+  "tags": [
+    "auto-suggest",
+    "agent-task",
+    "data",
+    "reconciliation"
+  ],
   "expected_agent_task": {
     "decision_action": "suggest_agent_task",
     "status": "pending_human_confirmation",
@@ -42,6 +47,74 @@
       "id": "data_auto_006",
       "author": "Finance-Luo",
       "text": "规则齐了，明天 11:00 前给一份核对报告：异常订单明细、渠道日期汇总、可能原因、可复核 SQL，先发给财务和运营确认。"
+    }
+  ],
+  "group_members": [
+    {
+      "id": "user-ops-yan",
+      "displayName": "Ops-Yan",
+      "actorType": "human",
+      "roles": [
+        "operations"
+      ],
+      "metadata": {
+        "role": "operations",
+        "inferred_from_scenario": true
+      }
+    },
+    {
+      "id": "user-finance-luo",
+      "displayName": "Finance-Luo",
+      "actorType": "human",
+      "roles": [
+        "decision_maker"
+      ],
+      "metadata": {
+        "role": "decision_maker",
+        "inferred_from_scenario": true,
+        "decision_authority": true
+      }
+    },
+    {
+      "id": "user-engineer-tao",
+      "displayName": "Engineer-Tao",
+      "actorType": "human",
+      "roles": [
+        "engineer"
+      ],
+      "metadata": {
+        "role": "engineer",
+        "inferred_from_scenario": true
+      }
+    },
+    {
+      "id": "agent-dataopsagent",
+      "displayName": "DataOpsAgent",
+      "actorType": "agent",
+      "roles": [
+        "data_analyst"
+      ],
+      "metadata": {
+        "role": "data_analyst",
+        "inferred_from_scenario": true,
+        "capabilities": [
+          {
+            "id": "data_analysis",
+            "name": "数据分析"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "data",
+          "agent_name": "DataOpsAgent",
+          "context_policy": "provided_context_only",
+          "runtime_profile": "hermes_oneshot",
+          "execution_mode": "hermes_oneshot",
+          "artifact_transfer_mode": "inline",
+          "timeout_seconds": 1800,
+          "max_concurrency": 1
+        }
+      }
     }
   ]
 }

@@ -33,6 +33,18 @@
     {
       "name": "实习生-罗",
       "role": "intern"
+    },
+    {
+      "id": "user-966a934e5d41",
+      "displayName": "销售-许",
+      "actorType": "human",
+      "roles": [
+        "sales"
+      ],
+      "metadata": {
+        "role": "sales",
+        "inferred_from_scenario": true
+      }
     }
   ],
   "tracks": [

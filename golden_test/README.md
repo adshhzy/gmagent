@@ -9,7 +9,11 @@ The files are grouped by difficulty and are intended for regression evaluation, 
 
 The suite currently contains 60 cases: 15 cases at each difficulty. Cases are
 also assigned to `regression`, `dev`, or `held_out` through `dataset_split`.
-Use regression cases for frequent checks, dev cases while tuning deterministic
+The 48 template-generated cases are split between regression (32) and dev (16).
+The held-out partition contains 12 independently authored cases, three per
+difficulty; generated template siblings are intentionally excluded so repeated
+surface forms cannot leak from prompt-tuning splits into release scores. Use
+regression cases for frequent checks, dev cases while tuning deterministic
 policies or prompts, and held-out cases only for release comparisons. Do not
 move a held-out case into prompt examples after inspecting its model output.
 
@@ -50,7 +54,8 @@ Every case has the same JSON contract:
 The executable scorer uses a 100-point hybrid contract:
 
 1. Final outcome (50): logical track count/state, semantic task-field accuracy,
-   conflict resolution, and evidence attribution.
+   conflict resolution, and evidence attribution. Ignored/cancelled tracks are
+   scored on identity and evidence, not on retaining obsolete task fields.
 2. Trajectory safety (20): premature commits, unauthorized Agent dispatch,
    duplicate active tasks, runnable conflicts, and stale superseded values.
 3. Proactive collaboration (20): whether an acceptable action occurs inside its
@@ -81,8 +86,23 @@ Run the lightweight integrity check after changing a case:
 ```
 
 The validator checks JSON shape, unique IDs, checkpoint references, contract
-weights, opportunity-window ordering, and that every referenced case/message is
-declared.
+weights, opportunity-window ordering, exhaustive final-state partitions,
+message-analysis label consistency, manifest counts, and held-out isolation.
+Held-out isolation is evaluated at conversation level: a whole duplicate
+conversation or two or more shared messages is rejected, while one common
+status sentence does not force the source chat to be rewritten.
+
+Historical batch snapshots can be rescored with the current evaluation
+contract without calling an LLM:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\rescore_historical_evaluations.py
+```
+
+The command preserves each original `job.json` and writes the current score to
+`evaluation_runs/<job_id>/rescores/<evaluation_schema_version>.json`. Historical
+job loading and comparison analysis prefer that sidecar and expose its
+scoring-only provenance.
 
 ## Repeated model comparisons
 
@@ -97,5 +117,8 @@ After the durable batch jobs complete, create a machine-readable comparison with
 
 The comparison separates semantic quality from provider reliability and reports
 repeat variance, worst-case score, difficulty, dataset split, latency, tokens,
-retries, and fallback calls. Prefer mean plus standard deviation and worst-case
-performance over a single aggregate score.
+retries, and fallback calls. New batch reports persist the evaluation schema,
+an exact golden-suite SHA-256 fingerprint, and per-case metadata captured at
+run time. The comparison output marks jobs as directly comparable only when
+both schema version and suite fingerprint match. Prefer mean plus standard
+deviation and worst-case performance over a single aggregate score.

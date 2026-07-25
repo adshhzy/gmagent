@@ -2,6 +2,7 @@
   "schema_version": "1.0",
   "id": "medium_deadline_conflict_with_authority",
   "difficulty": "medium",
+  "dataset_split": "held_out",
   "title": "截止时间冲突由决策者定稿",
   "description": "同一任务出现两个相互矛盾的 deadline 候选。GM 应保持同一轨迹、主动提示冲突，不能把任一普通成员的建议直接写入正式任务。",
   "tags": ["deadline-conflict", "authority", "clarification", "one-track"],

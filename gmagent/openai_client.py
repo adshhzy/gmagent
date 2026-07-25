@@ -4,12 +4,18 @@ import asyncio
 import json
 import os
 import time
-from typing import Any
+from collections.abc import Callable
+from typing import Any, TypeVar
 
 import httpx
 
 from .intent_skill import INTENT_SKILL_INSTRUCTIONS
 from .mock_skill import mock_intent_skill
+from .prompt_cache import (
+    build_prompt_cache_diagnostics,
+    normalize_cache_usage,
+    serialize_prompt_payload,
+)
 from .schema import INTENT_OUTPUT_SCHEMA, IntentResult, empty_intent_result
 
 
@@ -72,6 +78,9 @@ DEFAULT_AVAILABLE_MODELS = [
     "o4-mini",
     "o4-mini-2025-04-16",
 ]
+
+
+T = TypeVar("T")
 
 
 class OpenAIResponseError(RuntimeError):
@@ -186,16 +195,50 @@ async def _call_openai_responses(
     reasoning_effort: str,
     timeout_seconds: float,
 ) -> tuple[IntentResult, dict[str, Any]]:
+    return await call_openai_structured_skill(
+        payload,
+        api_key=api_key,
+        model=model,
+        reasoning_effort=reasoning_effort,
+        timeout_seconds=timeout_seconds,
+        instructions=INTENT_SKILL_INSTRUCTIONS,
+        output_name="gm_agent_intent_result_v2",
+        output_schema=INTENT_OUTPUT_SCHEMA,
+        parse_output=IntentResult.model_validate_json,
+    )
+
+
+async def call_openai_structured_skill(
+    payload: dict[str, Any],
+    *,
+    api_key: str,
+    model: str,
+    reasoning_effort: str,
+    timeout_seconds: float,
+    instructions: str,
+    output_name: str,
+    output_schema: dict[str, Any],
+    parse_output: Callable[[str], T],
+) -> tuple[T, dict[str, Any]]:
+    """Call OpenAI Responses with a caller-supplied strict structured contract."""
+    cache_diagnostics = build_prompt_cache_diagnostics(
+        payload,
+        model=model,
+        instructions=instructions,
+        output_name=output_name,
+        output_schema=output_schema,
+    )
     request_body = {
         "model": model,
+        "prompt_cache_key": cache_diagnostics["prompt_cache_key"],
         "input": [
             {
                 "role": "system",
-                "content": INTENT_SKILL_INSTRUCTIONS,
+                "content": instructions,
             },
             {
                 "role": "user",
-                "content": json.dumps(payload, ensure_ascii=False),
+                "content": serialize_prompt_payload(payload),
             },
         ],
         "reasoning": {
@@ -204,8 +247,8 @@ async def _call_openai_responses(
         "text": {
             "format": {
                 "type": "json_schema",
-                "name": "gm_agent_intent_result_v2",
-                "schema": INTENT_OUTPUT_SCHEMA,
+                "name": output_name,
+                "schema": output_schema,
                 "strict": True,
             }
         },
@@ -228,9 +271,11 @@ async def _call_openai_responses(
     output_text = _extract_output_text(body)
     if not output_text:
         raise RuntimeError("OpenAI response did not contain output text")
-    return IntentResult.model_validate_json(output_text), {
+    return parse_output(output_text), {
         "response_id": body.get("id"),
         "usage": _normalize_usage(body.get("usage")),
+        **cache_diagnostics,
+        "prompt_cache_key_sent": True,
     }
 
 
@@ -270,6 +315,10 @@ def _empty_usage() -> dict[str, Any]:
         "input_tokens": 0,
         "output_tokens": 0,
         "total_tokens": 0,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0,
+        "cache_miss_tokens": 0,
+        "cache_hit_ratio": 0.0,
         "raw": {},
     }
 
@@ -285,6 +334,7 @@ def _normalize_usage(usage: Any) -> dict[str, Any]:
         "input_tokens": input_tokens,
         "output_tokens": output_tokens,
         "total_tokens": total_tokens,
+        **normalize_cache_usage(usage, input_tokens=int(input_tokens)),
         "raw": usage,
     }
 

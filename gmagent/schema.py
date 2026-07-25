@@ -87,6 +87,7 @@ TaskAffectedField = Literal[
     "scope",
     "inputs",
     "execution_steps",
+    "execution_plan",
     "acceptance_criteria",
     "constraints",
     "dependency",
@@ -103,6 +104,7 @@ ReasonCode = Literal[
     "explicit_constraint",
     "explicit_risk",
     "explicit_decision",
+    "explicit_execution_plan",
     "explicit_cancellation",
     "existing_candidate_match",
     "existing_task_match",
@@ -120,6 +122,9 @@ ReasonCode = Literal[
     "consensus_reached",
     "agent_handoff_requested",
     "agent_task_runnable",
+    "system_planning_requested",
+    "system_planning_defaulted",
+    "natural_execution_commitment",
     "collaboration_value",
     "recent_intervention_exists",
     "prefilter_only",
@@ -128,7 +133,21 @@ ReasonCode = Literal[
     "explicit_task_formation",
     "explicit_task_confirmation",
     "self_commitment",
+    "social_or_non_task",
+    "joke_or_banter",
+    "harassment_or_threat",
+    "mixed_noise_and_task_fact",
+    "no_state_change",
 ]
+
+UserExecutionPlanMode = Literal["user_defined", "user_guided"]
+UserPlanAssignmentSource = Literal[
+    "explicit_user",
+    "inferred_model",
+    "system_assignment",
+    "unassigned",
+]
+UserPlanAssignmentPolicy = Literal["hard", "preferred", "auto"]
 
 GmAction = Literal[
     "silence",
@@ -197,8 +216,14 @@ class ChatMessage(BaseModel):
     id: str
     group_id: str = Field(default="default", alias="groupId")
     author: str
+    author_id: str | None = Field(default=None, alias="authorId")
+    author_type: Literal["human", "agent", "system"] = Field(default="human", alias="authorType")
     text: str
     timestamp: str
+    mentions: list[str] = Field(default_factory=list)
+    reply_to_message_id: str | None = Field(default=None, alias="replyToMessageId")
+    thread_id: str | None = Field(default=None, alias="threadId")
+    metadata: dict[str, Any] = Field(default_factory=dict)
 
     model_config = {
         "populate_by_name": True,
@@ -209,8 +234,14 @@ class ChatMessageIn(BaseModel):
     id: str | None = None
     group_id: str = Field(default="default", alias="groupId")
     author: str = "anonymous"
+    author_id: str | None = Field(default=None, alias="authorId")
+    author_type: Literal["human", "agent", "system"] = Field(default="human", alias="authorType")
     text: str
     timestamp: str | None = None
+    mentions: list[str] = Field(default_factory=list)
+    reply_to_message_id: str | None = Field(default=None, alias="replyToMessageId")
+    thread_id: str | None = Field(default=None, alias="threadId")
+    metadata: dict[str, Any] = Field(default_factory=dict)
 
     model_config = {
         "populate_by_name": True,
@@ -224,13 +255,125 @@ class FieldMutation(BaseModel):
     created_at: str | None = None
     field: TaskListField
     operation: FieldMutationOperation = "add"
-    semantic_key: str
-    value_mode: FactValueMode = "additive"
-    conflict_group: str | None = None
+    semantic_key: str = Field(
+        description="稳定的事实槽位标识；可组合的不同列表项应使用不同标识",
+    )
+    value_mode: FactValueMode = Field(
+        default="additive",
+        description="可同时成立用 additive；只有同一决策槽位的互斥当前值才用 exclusive",
+    )
+    conflict_group: str | None = Field(
+        default=None,
+        description="仅互斥且不能同时成立的事实共享；顺序、并行、源/目标事实必须为 null 或分槽",
+    )
     value: str | None = None
     target_fact_ids: list[str] = Field(default_factory=list)
     reason: str = ""
     evidence_message_ids: list[str] = Field(default_factory=list)
+
+
+class UserPlanSubtask(BaseModel):
+    """A subtask topology explicitly provided by the user in the current conversation."""
+
+    id: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
+    label: str
+    objective: str | None = None
+    deliverable: str | None = None
+    assigned_agent: str | None = None
+    assignment_source: UserPlanAssignmentSource = "unassigned"
+    assignment_policy: UserPlanAssignmentPolicy = "auto"
+    assignment_evidence_message_ids: list[str] = Field(default_factory=list)
+    deps: list[str] = Field(default_factory=list)
+    acceptance_criteria: list[str] = Field(default_factory=list)
+    required_capabilities: list[str] = Field(default_factory=list)
+
+    model_config = {"extra": "forbid"}
+
+    @model_validator(mode="after")
+    def validate_dependencies(self) -> "UserPlanSubtask":
+        if self.id in self.deps:
+            raise ValueError(f"user plan subtask {self.id} cannot depend on itself")
+        self.deps = list(dict.fromkeys(self.deps))
+        self.acceptance_criteria = list(dict.fromkeys(self.acceptance_criteria))
+        self.required_capabilities = list(dict.fromkeys(self.required_capabilities))
+        self.assignment_evidence_message_ids = list(dict.fromkeys(
+            self.assignment_evidence_message_ids
+        ))
+        if not str(self.assigned_agent or "").strip():
+            self.assigned_agent = None
+            self.assignment_source = "unassigned"
+            self.assignment_policy = "auto"
+            self.assignment_evidence_message_ids = []
+        elif self.assignment_policy == "hard" and self.assignment_source != "explicit_user":
+            raise ValueError("hard Agent assignment must come from explicit_user")
+        return self
+
+
+class UserExecutionPlan(BaseModel):
+    """An atomic user-authored execution plan that downstream planning must preserve."""
+
+    origin: Literal["user"] = "user"
+    mode: UserExecutionPlanMode
+    preserve_topology: bool = True
+    subtasks: list[UserPlanSubtask] = Field(default_factory=list)
+
+    model_config = {"extra": "forbid"}
+
+    @model_validator(mode="after")
+    def validate_graph(self) -> "UserExecutionPlan":
+        if not self.subtasks:
+            raise ValueError("user execution plan must contain at least one subtask")
+        ids = [item.id for item in self.subtasks]
+        if len(ids) != len(set(ids)):
+            raise ValueError("user execution plan subtask ids must be unique")
+        known = set(ids)
+        for item in self.subtasks:
+            missing = [dep for dep in item.deps if dep not in known]
+            if missing:
+                raise ValueError(
+                    f"user plan subtask {item.id} references unknown dependencies: "
+                    + ", ".join(missing)
+                )
+            if item.assigned_agent:
+                if "assignment_source" not in item.model_fields_set:
+                    item.assignment_source = (
+                        "explicit_user" if self.mode == "user_defined" else "inferred_model"
+                    )
+                if "assignment_policy" not in item.model_fields_set:
+                    item.assignment_policy = (
+                        "hard" if self.mode == "user_defined" else "preferred"
+                    )
+            elif self.mode == "user_defined":
+                raise ValueError(
+                    f"user_defined subtask {item.id} must assign an Agent"
+                )
+        remaining = {item.id: set(item.deps) for item in self.subtasks}
+        completed: set[str] = set()
+        while remaining:
+            ready = sorted(
+                node_id for node_id, deps in remaining.items() if deps.issubset(completed)
+            )
+            if not ready:
+                raise ValueError(
+                    "user execution plan contains a cycle involving: "
+                    + ", ".join(sorted(remaining))
+                )
+            completed.update(ready)
+            for node_id in ready:
+                remaining.pop(node_id)
+        if self.mode == "user_defined" and any(
+            not str(item.assigned_agent or "").strip() for item in self.subtasks
+        ):
+            raise ValueError("user_defined plans must assign every subtask to an Agent")
+        if self.mode == "user_defined" and any(
+            item.assignment_policy != "hard"
+            or item.assignment_source != "explicit_user"
+            for item in self.subtasks
+        ):
+            raise ValueError(
+                "user_defined plans require explicit_user hard assignments for every subtask"
+            )
+        return self
 
 
 class StructuredTaskDescription(BaseModel):
@@ -248,6 +391,7 @@ class StructuredTaskDescription(BaseModel):
     constraints: list[str] = Field(default_factory=list)
     dependencies: list[str] = Field(default_factory=list)
     risks: list[str] = Field(default_factory=list)
+    user_execution_plan: UserExecutionPlan | None = None
 
 
 class TaskEvent(BaseModel):
@@ -293,6 +437,8 @@ class TaskEvent(BaseModel):
             actual_fields.add("dependency")
         if description.risks:
             actual_fields.add("risk")
+        if description.user_execution_plan is not None:
+            actual_fields.add("execution_plan")
         mutation_field_map = {"dependencies": "dependency", "risks": "risk"}
         for mutation in self.field_mutations:
             actual_fields.add(mutation_field_map.get(mutation.field, mutation.field))
@@ -304,7 +450,7 @@ class TaskEvent(BaseModel):
         canonical_order = [
             "title", "objective", "deliverable", "owner", "participants", "deadline",
             "priority", "scope", "inputs", "execution_steps", "acceptance_criteria",
-            "constraints", "dependency", "risk", "status", "approval",
+            "execution_plan", "constraints", "dependency", "risk", "status", "approval",
         ]
         for field in canonical_order:
             if field not in actual_fields:
@@ -436,6 +582,7 @@ class IntentResult(BaseModel):
             "scope": "scope",
             "inputs": "constraints",
             "execution_steps": "constraints",
+            "execution_plan": "constraints",
             "acceptance_criteria": "constraints",
         }
         allowed_legacy_fields = {
@@ -485,7 +632,8 @@ class GoldenHumanActionRequest(BaseModel):
 
 
 class ScenarioContextRequest(BaseModel):
-    group_members: list[dict[str, Any]] = Field(default_factory=list, alias="groupMembers")
+    group_members: list[dict[str, Any]] | None = Field(default=None, alias="groupMembers")
+    reset: bool = False
 
     model_config = {
         "populate_by_name": True,
@@ -499,6 +647,24 @@ class BatchEvaluationRequest(BaseModel):
     )
     case_ids: list[str] = Field(default_factory=list, alias="caseIds")
     repeats: int = Field(default=1, ge=1, le=5)
+    force_mock: bool = Field(default=False, alias="forceMock")
+
+    model_config = {
+        "populate_by_name": True,
+    }
+
+
+class TaskGraphBatchEvaluationRequest(BaseModel):
+    model: str
+    difficulties: list[Literal["easy", "medium", "hard", "extreme"]] = Field(
+        default_factory=lambda: ["easy", "medium", "hard", "extreme"]
+    )
+    dataset_splits: list[Literal["regression", "dev", "held_out"]] = Field(
+        default_factory=lambda: ["regression", "dev", "held_out"],
+        alias="datasetSplits",
+    )
+    case_ids: list[str] = Field(default_factory=list, alias="caseIds")
+    repeats: int = Field(default=3, ge=1, le=5)
     force_mock: bool = Field(default=False, alias="forceMock")
 
     model_config = {
@@ -796,6 +962,39 @@ def _reason_codes_array() -> dict[str, Any]:
     return {"type": "array", "items": {"$ref": "#/$defs/reason_code"}}
 
 
+USER_PLAN_SUBTASK_SCHEMA = _strict_object(
+    {
+        "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+        },
+        "label": {"type": "string"},
+        "objective": {"type": ["string", "null"]},
+        "deliverable": {"type": ["string", "null"]},
+        "assigned_agent": {"type": ["string", "null"]},
+        "deps": _string_array(),
+        "acceptance_criteria": _string_array(),
+        "required_capabilities": _string_array(),
+    }
+)
+
+USER_EXECUTION_PLAN_SCHEMA = _strict_object(
+    {
+        "origin": {"type": "string", "enum": ["user"]},
+        "mode": {
+            "type": "string",
+            "enum": ["user_defined", "user_guided"],
+        },
+        "preserve_topology": {"type": "boolean"},
+        "subtasks": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": USER_PLAN_SUBTASK_SCHEMA,
+        },
+    }
+)
+
 TASK_DESCRIPTION_SCHEMA = _strict_object(
     {
         "title": {"type": "string"},
@@ -812,6 +1011,9 @@ TASK_DESCRIPTION_SCHEMA = _strict_object(
         "constraints": _string_array(),
         "dependencies": _string_array(),
         "risks": _string_array(),
+        "user_execution_plan": {
+            "anyOf": [USER_EXECUTION_PLAN_SCHEMA, {"type": "null"}],
+        },
     }
 )
 
@@ -819,9 +1021,22 @@ FIELD_MUTATION_SCHEMA = _strict_object(
     {
         "field": _enum_schema(TaskListField),
         "operation": _enum_schema(FieldMutationOperation),
-        "semantic_key": {"type": "string"},
-        "value_mode": _enum_schema(FactValueMode),
-        "conflict_group": {"type": ["string", "null"]},
+        "semantic_key": {
+            "type": "string",
+            "description": "稳定的事实槽位标识；可组合的不同列表项使用不同标识",
+        },
+        "value_mode": {
+            **_enum_schema(FactValueMode),
+            "description": (
+                "可同时成立用 additive；只有同一决策槽位中不能同时成立的当前值才用 exclusive"
+            ),
+        },
+        "conflict_group": {
+            "type": ["string", "null"],
+            "description": (
+                "仅真正互斥的事实共享；顺序步骤、并行步骤、源与目标使用 null 或不同槽位"
+            ),
+        },
         "value": {"type": ["string", "null"]},
         "target_fact_ids": _string_array(),
         "reason": {"type": "string"},
@@ -890,7 +1105,11 @@ INTENT_OUTPUT_SCHEMA: dict[str, Any] = _strict_object(
         "message_role_in_task": _enum_schema(MessageRoleType),
         "task_events": {"type": "array", "items": TASK_EVENT_SCHEMA_V2},
         "context_links": {"type": "array", "items": CONTEXT_LINK_SCHEMA_V2},
-        "collaboration_intents": {"type": "array", "items": COLLABORATION_INTENT_SCHEMA_V2},
+        "collaboration_intents": {
+            "type": "array",
+            "items": COLLABORATION_INTENT_SCHEMA_V2,
+            "maxItems": 1,
+        },
         "should_gm_agent_speak": {"type": "boolean"},
         "gm_agent_decision": GM_DECISION_SCHEMA_V2,
     }

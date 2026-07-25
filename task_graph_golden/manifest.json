@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "evaluation_schema_version": "1.1",
+  "title": "GM Agent task graph decomposition golden set",
+  "language": "zh-CN",
+  "case_count": 40,
+  "difficulty_counts": {
+    "easy": 10,
+    "medium": 10,
+    "hard": 10,
+    "extreme": 10
+  },
+  "split_counts": {
+    "regression": 24,
+    "dev": 8,
+    "held_out": 8
+  },
+  "case_files": [
+    "easy/cases.json",
+    "medium/cases.json",
+    "hard/cases.json",
+    "extreme/cases.json"
+  ],
+  "evaluation_contracts": "evaluation_contracts.json"
+}

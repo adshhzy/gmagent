@@ -2,7 +2,12 @@
   "id": "incident_hotfix_war_room",
   "title": "故障热修：高压群聊中的职责切换",
   "description": "覆盖故障响应、临时 owner、热修/回滚方案冲突、风险升级，以及需要 Agent 追问最终裁决人的协作意图。",
-  "tags": ["incident", "hotfix", "risk", "escalation"],
+  "tags": [
+    "incident",
+    "hotfix",
+    "risk",
+    "escalation"
+  ],
   "messages": [
     {
       "id": "inc_001",
@@ -53,6 +58,82 @@
       "id": "inc_010",
       "author": "GM-Agent",
       "text": "@GM 现在信息很多，请在群里帮大家总结当前责任人、决策点和 10 分钟内必须确认的问题。"
+    }
+  ],
+  "group_members": [
+    {
+      "id": "user-sre-erin",
+      "displayName": "SRE-Erin",
+      "actorType": "human",
+      "roles": [
+        "operations"
+      ],
+      "metadata": {
+        "role": "operations",
+        "inferred_from_scenario": true
+      }
+    },
+    {
+      "id": "user-dev-bob",
+      "displayName": "Dev-Bob",
+      "actorType": "human",
+      "roles": [
+        "engineer"
+      ],
+      "metadata": {
+        "role": "engineer",
+        "inferred_from_scenario": true
+      }
+    },
+    {
+      "id": "user-ops-frank",
+      "displayName": "Ops-Frank",
+      "actorType": "human",
+      "roles": [
+        "operations"
+      ],
+      "metadata": {
+        "role": "operations",
+        "inferred_from_scenario": true
+      }
+    },
+    {
+      "id": "user-pm-alice",
+      "displayName": "PM-Alice",
+      "actorType": "human",
+      "roles": [
+        "decision_maker"
+      ],
+      "metadata": {
+        "role": "decision_maker",
+        "inferred_from_scenario": true,
+        "decision_authority": true
+      }
+    },
+    {
+      "id": "user-lead-helen",
+      "displayName": "Lead-Helen",
+      "actorType": "human",
+      "roles": [
+        "decision_maker"
+      ],
+      "metadata": {
+        "role": "decision_maker",
+        "inferred_from_scenario": true,
+        "decision_authority": true
+      }
+    },
+    {
+      "id": "system-gm-agent",
+      "displayName": "GM-Agent",
+      "actorType": "system",
+      "roles": [
+        "group_moderator"
+      ],
+      "metadata": {
+        "role": "group_moderator",
+        "system_actor": true
+      }
     }
   ]
 }

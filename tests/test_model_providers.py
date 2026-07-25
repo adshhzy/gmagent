@@ -4,6 +4,7 @@ import asyncio
 import json
 
 import gmagent.deepseek_client as deepseek_client
+import gmagent.modelarts_client as modelarts_client
 import gmagent.openai_client as openai_client
 from gmagent.bailian_client import _extract_chat_output_text
 from gmagent.deepseek_client import _strict_inference_base_url
@@ -381,6 +382,130 @@ def test_normalizes_scalar_fields_out_of_field_mutations() -> None:
     ]
 
 
+def test_repairs_composable_steps_from_broad_exclusive_group() -> None:
+    repairs: list[str] = []
+    data = {
+        "task_events": [{
+            "task_description": {
+                "title": "会员画像迁移",
+                "execution_steps": [
+                    "先迁 5% 会员做 canary",
+                    "验证一天后再扩大",
+                ],
+            },
+            "field_mutations": [
+                {
+                    "field": "execution_steps",
+                    "operation": "supersede",
+                    "semantic_key": "step_canary_5pct",
+                    "value_mode": "exclusive",
+                    "conflict_group": "migration_strategy",
+                    "value": "先迁 5% 会员做 canary",
+                    "target_fact_ids": ["fact_full_cutover"],
+                },
+                {
+                    "field": "execution_steps",
+                    "operation": "supersede",
+                    "semantic_key": "step_validate_one_day",
+                    "value_mode": "exclusive",
+                    "conflict_group": "migration_strategy",
+                    "value": "验证一天后再扩大",
+                    "target_fact_ids": ["fact_immediate_expansion"],
+                },
+            ],
+        }],
+    }
+
+    normalized = normalize_intent_schema_aliases(data, repairs=repairs)
+
+    mutations = normalized["task_events"][0]["field_mutations"]
+    assert [item["conflict_group"] for item in mutations] == [
+        "step_canary_5pct",
+        "step_validate_one_day",
+    ]
+    assert [item["value_mode"] for item in mutations] == ["exclusive", "exclusive"]
+    assert repairs == [
+        "split_composable_conflict_group:execution_steps:migration_strategy",
+    ]
+
+
+def test_repairs_source_and_target_as_additive_scope_facts() -> None:
+    repairs: list[str] = []
+    data = {
+        "task_events": [{
+            "task_description": {
+                "title": "会员画像迁移",
+                "scope": ["旧仓", "新湖仓"],
+            },
+            "field_mutations": [
+                {
+                    "field": "scope",
+                    "operation": "add",
+                    "semantic_key": "source_system",
+                    "value_mode": "exclusive",
+                    "conflict_group": "source_target",
+                    "value": "旧仓",
+                },
+                {
+                    "field": "scope",
+                    "operation": "add",
+                    "semantic_key": "target_system",
+                    "value_mode": "exclusive",
+                    "conflict_group": "source_target",
+                    "value": "新湖仓",
+                },
+            ],
+        }],
+    }
+
+    normalized = normalize_intent_schema_aliases(data, repairs=repairs)
+
+    mutations = normalized["task_events"][0]["field_mutations"]
+    assert [item["value_mode"] for item in mutations] == ["additive", "additive"]
+    assert [item["conflict_group"] for item in mutations] == [None, None]
+    assert repairs == ["split_composable_conflict_group:scope:source_target"]
+
+
+def test_preserves_true_exclusive_threshold_alternatives() -> None:
+    repairs: list[str] = []
+    data = {
+        "task_events": [{
+            "task_description": {
+                "title": "支付告警",
+                "constraints": ["拒付率超过 1% 告警", "拒付率超过 2% 告警"],
+            },
+            "field_mutations": [
+                {
+                    "field": "constraints",
+                    "operation": "add",
+                    "semantic_key": "alert.threshold.one",
+                    "value_mode": "exclusive",
+                    "conflict_group": "alert.threshold",
+                    "value": "拒付率超过 1% 告警",
+                },
+                {
+                    "field": "constraints",
+                    "operation": "add",
+                    "semantic_key": "alert.threshold.two",
+                    "value_mode": "exclusive",
+                    "conflict_group": "alert.threshold",
+                    "value": "拒付率超过 2% 告警",
+                },
+            ],
+        }],
+    }
+
+    normalized = normalize_intent_schema_aliases(data, repairs=repairs)
+
+    mutations = normalized["task_events"][0]["field_mutations"]
+    assert [item["value_mode"] for item in mutations] == ["exclusive", "exclusive"]
+    assert [item["conflict_group"] for item in mutations] == [
+        "alert.threshold",
+        "alert.threshold",
+    ]
+    assert repairs == []
+
+
 def test_deepseek_failure_uses_safe_noop_fallback(monkeypatch) -> None:
     async def fail_call(*args, **kwargs):
         raise ValueError("invalid field_mutations field: deadline")
@@ -403,6 +528,47 @@ def test_deepseek_failure_uses_safe_noop_fallback(monkeypatch) -> None:
     assert meta["call_failed"] is True
     assert meta["fallback_mode"] == "safe_noop"
     assert "invalid field_mutations" in meta["error"]
+
+
+def test_modelarts_rate_limit_is_retried_without_mock_fallback(monkeypatch) -> None:
+    calls = 0
+
+    async def rate_limited_once(*args, **kwargs):
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            raise RuntimeError(
+                "ModelArts API 429: ModelArts.81101 Too many requests"
+            )
+        return empty_intent_result("retry succeeded"), {
+            "usage": {
+                "input_tokens": 10,
+                "output_tokens": 5,
+                "total_tokens": 15,
+            },
+        }
+
+    monkeypatch.setenv("MODELARTS_API_KEY", "test-key")
+    monkeypatch.setenv("GM_AGENT_FALLBACK_TO_MOCK", "0")
+    monkeypatch.setenv("MODELARTS_MIN_REQUEST_INTERVAL_SECONDS", "0")
+    monkeypatch.setenv("MODELARTS_RATE_LIMIT_RETRY_SECONDS", "0")
+    monkeypatch.setenv("MODELARTS_RATE_LIMIT_RETRIES", "2")
+    monkeypatch.setattr(
+        modelarts_client,
+        "call_openai_compatible_intent_skill",
+        rate_limited_once,
+    )
+
+    result, meta = asyncio.run(
+        modelarts_client.run_modelarts_intent_skill({})
+    )
+
+    assert result.collaboration_intents[0].reason == "retry succeeded"
+    assert calls == 2
+    assert meta["provider"] == "modelarts"
+    assert meta["used_mock"] is False
+    assert meta["rate_limit_retries"] == 1
+    assert meta["retry_count"] == 1
 
 
 def test_deepseek_retries_structured_output_once_and_aggregates_usage(monkeypatch) -> None:

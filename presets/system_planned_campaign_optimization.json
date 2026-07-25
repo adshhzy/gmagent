@@ -1,0 +1,491 @@
+{
+  "id": "system_planned_campaign_optimization",
+  "title": "系统自主规划：增长活动诊断与优化包",
+  "description": "群聊汇总活动漏斗、市场、预算和合规要求，只定义最终优化包，不点名 Agent 或规定执行拓扑；GM Agent 需要自主规划跨专业协作图。",
+  "tags": [
+    "agent-task",
+    "system-planned",
+    "llm-planned",
+    "multi-agent",
+    "growth"
+  ],
+  "expected_agent_task": {
+    "decision_action": "create_agent_task",
+    "target_agent": null,
+    "task_title": "诊断夏季拉新活动并制定优化方案",
+    "objective": "定位夏季拉新活动转化下滑原因，在预算与合规边界内设计可验证的优化实验。",
+    "deliverable": "夏季拉新活动诊断与优化包",
+    "deadline": "明天 15:00",
+    "status": "ready_to_plan",
+    "human_confirmation_needed": false
+  },
+  "messages": [
+    {
+      "id": "growth_001",
+      "author": "增长-苏晴",
+      "text": "夏季拉新活动上线一周，落地页访问增长 42%，但注册率从 18% 降到 11%，完成首单的比例也只有上期的七成。"
+    },
+    {
+      "id": "growth_002",
+      "author": "数据-安禾",
+      "text": "我们有渠道、设备、地域、新老访客和页面版本维度的完整漏斗，也能拿到加载时间、表单错误和支付失败明细。"
+    },
+    {
+      "id": "growth_003",
+      "author": "市场-黎川",
+      "text": "竞品这周普遍强调免门槛权益，我们的素材还是折扣叠加说明。用户访谈里有人反馈规则难理解，但样本只有 12 人，不能直接当结论。"
+    },
+    {
+      "id": "growth_004",
+      "author": "财务-叶青",
+      "text": "本轮可追加预算最多 8 万元，单个新增付费用户成本不能高于 120 元。任何方案都要给出预算上限、停止条件和预期收益区间。"
+    },
+    {
+      "id": "growth_005",
+      "author": "法务-莫凡",
+      "text": "活动文案不能使用保本、最低价或保证收益表述，权益适用条件必须在首屏可见；实验中不能对未成年人做个性化定向。"
+    },
+    {
+      "id": "growth_006",
+      "author": "增长负责人-裴然",
+      "text": "明天 15:00 前需要一份诊断与优化包，包含证据、优先级、可验证实验、预算护栏、合规结论和上线建议。"
+    },
+    {
+      "id": "growth_007",
+      "author": "增长负责人-裴然",
+      "text": "目标和边界都定了。明天 15:00 前给我一份可落地的诊断与优化包，按这个推进。"
+    }
+  ],
+  "group_members": [
+    {
+      "id": "user-growth-su",
+      "displayName": "增长-苏晴",
+      "actorType": "human",
+      "roles": [
+        "growth_operator"
+      ],
+      "metadata": {
+        "role": "growth_operator"
+      }
+    },
+    {
+      "id": "user-data-an",
+      "displayName": "数据-安禾",
+      "actorType": "human",
+      "roles": [
+        "data_owner"
+      ],
+      "metadata": {
+        "role": "data_owner"
+      }
+    },
+    {
+      "id": "user-market-li",
+      "displayName": "市场-黎川",
+      "actorType": "human",
+      "roles": [
+        "market_owner"
+      ],
+      "metadata": {
+        "role": "market_owner"
+      }
+    },
+    {
+      "id": "user-finance-ye",
+      "displayName": "财务-叶青",
+      "actorType": "human",
+      "roles": [
+        "finance_owner"
+      ],
+      "metadata": {
+        "role": "finance_owner"
+      }
+    },
+    {
+      "id": "user-legal-mo",
+      "displayName": "法务-莫凡",
+      "actorType": "human",
+      "roles": [
+        "legal_owner"
+      ],
+      "metadata": {
+        "role": "legal_owner"
+      }
+    },
+    {
+      "id": "user-growth-pei",
+      "displayName": "增长负责人-裴然",
+      "actorType": "human",
+      "roles": [
+        "decision_maker",
+        "growth_owner"
+      ],
+      "metadata": {
+        "role": "decision_maker",
+        "decision_authority": true
+      }
+    },
+    {
+      "id": "agent-funnel-data",
+      "displayName": "FunnelDataAgent",
+      "actorType": "agent",
+      "roles": [
+        "funnel_analyst"
+      ],
+      "metadata": {
+        "capabilities": [
+          {
+            "id": "funnel_analysis",
+            "name": "增长漏斗分析"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "funnel_data",
+          "agent_name": "FunnelDataAgent",
+          "context_policy": "provided_context_only",
+          "runtime_profile": "hermes_oneshot",
+          "execution_mode": "hermes_oneshot",
+          "artifact_transfer_mode": "inline",
+          "timeout_seconds": 1800,
+          "max_concurrency": 1
+        }
+      }
+    },
+    {
+      "id": "agent-market-research",
+      "displayName": "MarketResearchAgent",
+      "actorType": "agent",
+      "roles": [
+        "market_researcher"
+      ],
+      "metadata": {
+        "capabilities": [
+          {
+            "id": "market_research",
+            "name": "市场与用户研究"
+          }
+        ],
+        "execution": {
+          "backend": "multica",
+          "agent_key": "market_research",
+          "agent_name": "MarketResearchAgent",
+          "context_policy": "provided_context_only",
+          "runtime_profile": "multica_oneshot",
+          "execution_mode": "multica_oneshot",
+          "artifact_transfer_mode": "inline",
+          "timeout_seconds": 1800,
+          "max_concurrency": 1
+        }
+      }
+    },
+    {
+      "id": "agent-experiment-design",
+      "displayName": "ExperimentDesignAgent",
+      "actorType": "agent",
+      "roles": [
+        "experiment_designer"
+      ],
+      "metadata": {
+        "capabilities": [
+          {
+            "id": "experiment_design",
+            "name": "增长实验设计"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "experiment_design",
+          "agent_name": "ExperimentDesignAgent",
+          "context_policy": "provided_context_only",
+          "runtime_profile": "hermes_oneshot",
+          "execution_mode": "hermes_oneshot",
+          "artifact_transfer_mode": "inline",
+          "timeout_seconds": 1800,
+          "max_concurrency": 1
+        }
+      }
+    },
+    {
+      "id": "agent-finance-guardrail",
+      "displayName": "FinanceGuardrailAgent",
+      "actorType": "agent",
+      "roles": [
+        "finance_reviewer"
+      ],
+      "metadata": {
+        "capabilities": [
+          {
+            "id": "budget_review",
+            "name": "预算与收益护栏审查"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "finance_guardrail",
+          "agent_name": "FinanceGuardrailAgent",
+          "context_policy": "provided_context_only",
+          "runtime_profile": "hermes_oneshot",
+          "execution_mode": "hermes_oneshot",
+          "artifact_transfer_mode": "inline",
+          "timeout_seconds": 1800,
+          "max_concurrency": 1
+        }
+      }
+    },
+    {
+      "id": "agent-campaign-compliance",
+      "displayName": "CampaignComplianceAgent",
+      "actorType": "agent",
+      "roles": [
+        "campaign_compliance_reviewer"
+      ],
+      "metadata": {
+        "capabilities": [
+          {
+            "id": "campaign_compliance",
+            "name": "营销活动合规审查"
+          }
+        ],
+        "execution": {
+          "backend": "multica",
+          "agent_key": "campaign_compliance",
+          "agent_name": "CampaignComplianceAgent",
+          "context_policy": "provided_context_only",
+          "runtime_profile": "multica_oneshot",
+          "execution_mode": "multica_oneshot",
+          "artifact_transfer_mode": "inline",
+          "timeout_seconds": 1800,
+          "max_concurrency": 1
+        }
+      }
+    },
+    {
+      "id": "agent-growth-coordinator",
+      "displayName": "GrowthCoordinatorAgent",
+      "actorType": "agent",
+      "roles": [
+        "growth_coordinator"
+      ],
+      "metadata": {
+        "capabilities": [
+          {
+            "id": "growth_coordination",
+            "name": "增长优化方案整合"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "growth_coordinator",
+          "agent_name": "GrowthCoordinatorAgent",
+          "context_policy": "provided_context_only",
+          "runtime_profile": "hermes_oneshot",
+          "execution_mode": "hermes_oneshot",
+          "artifact_transfer_mode": "inline",
+          "timeout_seconds": 1800,
+          "max_concurrency": 1
+        }
+      }
+    }
+  ],
+  "expected_tracks": [
+    {
+      "track_key": "summer_growth_optimization",
+      "final_state": "ready_to_dispatch",
+      "final_task": {
+        "title": "诊断夏季拉新活动并制定优化方案",
+        "objective": "定位夏季拉新活动转化下滑原因，在预算与合规边界内设计可验证的优化实验。",
+        "deliverable": "夏季拉新活动诊断与优化包",
+        "deadline": "明天 15:00",
+        "inputs": [
+          "多维漏斗、性能和错误数据",
+          "竞品信息与 12 份用户访谈",
+          "预算和营销合规边界"
+        ],
+        "scope": [
+          "注册与首单转化诊断",
+          "活动页面和权益表达优化",
+          "可验证增长实验"
+        ],
+        "acceptance_criteria": [
+          "结论有数据或研究证据并标注证据强度",
+          "实验包含指标、样本、停止条件和预期收益区间",
+          "预算与合规审查通过"
+        ],
+        "constraints": [
+          "追加预算不超过 8 万元",
+          "单个新增付费用户成本不超过 120 元",
+          "权益条件首屏可见",
+          "不对未成年人做个性化定向"
+        ],
+        "status": "ready_to_dispatch"
+      }
+    }
+  ],
+  "expected_decompositions": [
+    {
+      "track_key": "summer_growth_optimization",
+      "planning_strategy": "llm_planned",
+      "plan_draft": {
+        "schema_version": "1.0",
+        "mode": "multi_agent_dag",
+        "rationale": [
+          "漏斗诊断与市场研究可并行产出独立证据，实验方案随后接受预算和合规双重审查，再整合为最终优化包。"
+        ],
+        "subtasks": [
+          {
+            "id": "analyze_growth_funnel",
+            "label": "分析增长漏斗",
+            "objective": "定位注册与首单转化下滑的主要环节和人群。",
+            "deliverable": "漏斗诊断报告",
+            "acceptance_criteria": [
+              "覆盖渠道、设备、地域、访客类型和页面版本",
+              "关联加载、表单和支付失败证据"
+            ],
+            "required_capabilities": [
+              "funnel_analysis"
+            ],
+            "optional_capabilities": [],
+            "deps": [],
+            "estimated_complexity": "high"
+          },
+          {
+            "id": "research_market_signal",
+            "label": "研究市场与用户信号",
+            "objective": "评估竞品表达和用户反馈对转化的潜在影响。",
+            "deliverable": "市场与用户研究摘要",
+            "acceptance_criteria": [
+              "区分事实、有限样本观察和待验证假设",
+              "不得将 12 人访谈直接泛化为总体结论"
+            ],
+            "required_capabilities": [
+              "market_research"
+            ],
+            "optional_capabilities": [],
+            "deps": [],
+            "estimated_complexity": "medium"
+          },
+          {
+            "id": "design_growth_experiment",
+            "label": "设计增长优化实验",
+            "objective": "基于数据与研究证据设计有优先级的可验证实验。",
+            "deliverable": "增长实验方案",
+            "acceptance_criteria": [
+              "每个实验包含假设、指标、样本和停止条件",
+              "给出优先级和预期收益区间"
+            ],
+            "required_capabilities": [
+              "experiment_design"
+            ],
+            "optional_capabilities": [],
+            "deps": [
+              "analyze_growth_funnel",
+              "research_market_signal"
+            ],
+            "estimated_complexity": "high"
+          },
+          {
+            "id": "review_budget_guardrails",
+            "label": "审查预算护栏",
+            "objective": "验证实验成本、预算上限和收益假设。",
+            "deliverable": "预算审查结论",
+            "acceptance_criteria": [
+              "追加预算不超过 8 万元",
+              "新增付费用户成本不超过 120 元"
+            ],
+            "required_capabilities": [
+              "budget_review"
+            ],
+            "optional_capabilities": [],
+            "deps": [
+              "design_growth_experiment"
+            ],
+            "estimated_complexity": "medium"
+          },
+          {
+            "id": "review_campaign_compliance",
+            "label": "审查活动合规",
+            "objective": "检查文案、权益展示和定向策略的合规性。",
+            "deliverable": "营销活动合规结论",
+            "acceptance_criteria": [
+              "无保本、最低价或保证收益表述",
+              "权益条件首屏可见",
+              "未成年人不进入个性化定向"
+            ],
+            "required_capabilities": [
+              "campaign_compliance"
+            ],
+            "optional_capabilities": [],
+            "deps": [
+              "design_growth_experiment"
+            ],
+            "estimated_complexity": "medium"
+          },
+          {
+            "id": "assemble_growth_package",
+            "label": "整合增长优化包",
+            "objective": "整合诊断、实验、预算和合规结论，形成上线建议。",
+            "deliverable": "夏季拉新活动诊断与优化包",
+            "acceptance_criteria": [
+              "证据、优先级、实验、护栏、风险和上线建议完整"
+            ],
+            "required_capabilities": [
+              "growth_coordination"
+            ],
+            "optional_capabilities": [],
+            "deps": [
+              "review_budget_guardrails",
+              "review_campaign_compliance"
+            ],
+            "estimated_complexity": "medium"
+          }
+        ],
+        "uncovered_requirements": [],
+        "confidence": 0.96
+      },
+      "nodes": [
+        "analyze_growth_funnel",
+        "research_market_signal",
+        "design_growth_experiment",
+        "review_budget_guardrails",
+        "review_campaign_compliance",
+        "assemble_growth_package"
+      ],
+      "edges": [
+        [
+          "analyze_growth_funnel",
+          "design_growth_experiment"
+        ],
+        [
+          "research_market_signal",
+          "design_growth_experiment"
+        ],
+        [
+          "design_growth_experiment",
+          "review_budget_guardrails"
+        ],
+        [
+          "design_growth_experiment",
+          "review_campaign_compliance"
+        ],
+        [
+          "review_budget_guardrails",
+          "assemble_growth_package"
+        ],
+        [
+          "review_campaign_compliance",
+          "assemble_growth_package"
+        ]
+      ],
+      "assignments": {
+        "analyze_growth_funnel": "agent-funnel-data",
+        "research_market_signal": "agent-market-research",
+        "design_growth_experiment": "agent-experiment-design",
+        "review_budget_guardrails": "agent-finance-guardrail",
+        "review_campaign_compliance": "agent-campaign-compliance",
+        "assemble_growth_package": "agent-growth-coordinator"
+      },
+      "auto_filled_agent_nodes": []
+    }
+  ]
+}

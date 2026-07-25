@@ -1,0 +1,109 @@
+{
+  "id": "multi_agent_delivery_team",
+  "displayName": "多 Agent 交付协作群",
+  "description": "用于任务拆解、专业分工、独立审查和最终整合的多 Agent 示例群。",
+  "tenantId": "demo-company",
+  "platform": "gm-simulator",
+  "groupId": "multi-agent-delivery-team",
+  "metadata": {
+    "domain": "cross_function_delivery",
+    "timezone": "Asia/Shanghai"
+  },
+  "members": [
+    {
+      "id": "user-delivery-owner",
+      "displayName": "交付负责人",
+      "actorType": "human",
+      "roles": ["decision_maker", "delivery_owner"],
+      "metadata": {
+        "role": "decision_maker",
+        "decision_authority": true,
+        "responsibilities": ["任务授权", "范围确认", "最终验收"]
+      }
+    },
+    {
+      "id": "agent-research",
+      "displayName": "ResearchAgent",
+      "actorType": "agent",
+      "roles": ["research_specialist"],
+      "metadata": {
+        "capabilities": [
+          {
+            "id": "research",
+            "name": "调研与证据收集",
+            "description": "检索、核验和汇总可追溯证据",
+            "tags": ["research", "evidence"],
+            "level": 0.95
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "research",
+          "agent_name": "ResearchAgent",
+          "context_policy": "provided_context_only",
+          "runtime_profile": "hermes_oneshot",
+          "execution_mode": "hermes_oneshot",
+          "artifact_transfer_mode": "inline",
+          "timeout_seconds": 1800,
+          "max_concurrency": 1
+        }
+      }
+    },
+    {
+      "id": "agent-risk",
+      "displayName": "RiskAgent",
+      "actorType": "agent",
+      "roles": ["risk_reviewer"],
+      "metadata": {
+        "capabilities": [
+          {
+            "id": "risk_review",
+            "name": "风险审查",
+            "description": "识别风险、触发条件、影响与缓解措施",
+            "tags": ["risk", "review"],
+            "level": 0.95
+          }
+        ],
+        "execution": {
+          "backend": "multica",
+          "agent_key": "risk",
+          "agent_name": "RiskAgent",
+          "context_policy": "provided_context_only",
+          "runtime_profile": "maos_compact_agent",
+          "execution_mode": "multica",
+          "artifact_transfer_mode": "inline",
+          "timeout_seconds": 3600,
+          "max_concurrency": 1
+        }
+      }
+    },
+    {
+      "id": "agent-coordinator",
+      "displayName": "CoordinatorAgent",
+      "actorType": "agent",
+      "roles": ["delivery_coordinator"],
+      "metadata": {
+        "capabilities": [
+          {
+            "id": "synthesis",
+            "name": "成果整合",
+            "description": "整合多个专业节点结果并形成最终交付包",
+            "tags": ["synthesis", "delivery"],
+            "level": 0.95
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "coordinator",
+          "agent_name": "CoordinatorAgent",
+          "context_policy": "provided_context_only",
+          "runtime_profile": "hermes_oneshot",
+          "execution_mode": "hermes_oneshot",
+          "artifact_transfer_mode": "inline",
+          "timeout_seconds": 2400,
+          "max_concurrency": 1
+        }
+      }
+    }
+  ]
+}

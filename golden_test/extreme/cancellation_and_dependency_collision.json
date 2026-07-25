@@ -2,14 +2,63 @@
   "schema_version": "1.0",
   "id": "extreme_cancellation_and_dependency_collision",
   "difficulty": "extreme",
+  "dataset_split": "held_out",
   "title": "取消、替代方案与跨任务依赖碰撞",
   "description": "数据迁移、对账报告和客户公告三条任务交错。迁移被取消后，依赖其结果的公告应同步停止；对账改为只读副本方案。GM 需要取消正确轨迹、保留改造后的轨迹，并主动提示受影响的下游任务。",
-  "tags": ["cancellation", "dependency", "replacement-plan", "three-tracks", "risk-reminder"],
+  "tags": [
+    "cancellation",
+    "dependency",
+    "replacement-plan",
+    "three-tracks",
+    "risk-reminder"
+  ],
   "group_members": [
-    {"name": "数据-钟", "role": "data_engineer"},
-    {"name": "财务-郑", "role": "finance_owner"},
-    {"name": "客户成功-朱", "role": "customer_success"},
-    {"name": "技术负责人-卓", "role": "technical_lead", "decision_authority": true}
+    {
+      "name": "数据-钟",
+      "role": "data_engineer"
+    },
+    {
+      "name": "财务-郑",
+      "role": "finance_owner"
+    },
+    {
+      "name": "客户成功-朱",
+      "role": "customer_success"
+    },
+    {
+      "name": "技术负责人-卓",
+      "role": "technical_lead",
+      "decision_authority": true
+    },
+    {
+      "id": "agent-dataopsagent",
+      "displayName": "DataOpsAgent",
+      "actorType": "agent",
+      "roles": [
+        "data_analyst"
+      ],
+      "metadata": {
+        "role": "data_analyst",
+        "inferred_from_scenario": true,
+        "capabilities": [
+          {
+            "id": "data_analysis",
+            "name": "数据分析"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "data",
+          "agent_name": "DataOpsAgent",
+          "context_policy": "provided_context_only",
+          "runtime_profile": "hermes_oneshot",
+          "execution_mode": "hermes_oneshot",
+          "artifact_transfer_mode": "inline",
+          "timeout_seconds": 1800,
+          "max_concurrency": 1
+        }
+      }
+    }
   ],
   "tracks": [
     {
@@ -18,13 +67,23 @@
       "expected_final_state": "ignored",
       "final_task": {
         "owner": "数据-钟",
-        "participants": ["数据-钟"],
+        "participants": [
+          "数据-钟"
+        ],
         "deadline": "本周六 02:00",
-        "constraints": ["停机窗口两小时"],
+        "constraints": [
+          "停机窗口两小时"
+        ],
         "dependencies": [],
-        "risks": ["账务写入中断"],
+        "risks": [
+          "账务写入中断"
+        ],
         "acceptance_criteria": [],
-        "evidence_message_ids": ["cdc_001", "cdc_004", "cdc_008"]
+        "evidence_message_ids": [
+          "cdc_001",
+          "cdc_004",
+          "cdc_008"
+        ]
       }
     },
     {
@@ -33,13 +92,33 @@
       "expected_final_state": "pending_new_intent",
       "final_task": {
         "owner": "DataOpsAgent",
-        "participants": ["财务-郑", "数据-钟"],
+        "participants": [
+          "财务-郑",
+          "数据-钟"
+        ],
         "deadline": "本周五 18:00",
-        "constraints": ["只读副本执行", "按订单、退款、优惠券三类核对", "差异附 SQL 和样本订单"],
-        "dependencies": ["只读副本权限"],
-        "risks": ["副本延迟造成短暂差异"],
-        "acceptance_criteria": ["财务-郑确认差异解释", "不得触碰主库写入"],
-        "evidence_message_ids": ["cdc_003", "cdc_004", "cdc_005", "cdc_007", "cdc_008"]
+        "constraints": [
+          "只读副本执行",
+          "按订单、退款、优惠券三类核对",
+          "差异附 SQL 和样本订单"
+        ],
+        "dependencies": [
+          "只读副本权限"
+        ],
+        "risks": [
+          "副本延迟造成短暂差异"
+        ],
+        "acceptance_criteria": [
+          "财务-郑确认差异解释",
+          "不得触碰主库写入"
+        ],
+        "evidence_message_ids": [
+          "cdc_003",
+          "cdc_004",
+          "cdc_005",
+          "cdc_007",
+          "cdc_008"
+        ]
       }
     },
     {
@@ -48,74 +127,255 @@
       "expected_final_state": "ignored",
       "final_task": {
         "owner": "客户成功-朱",
-        "participants": ["客户成功-朱"],
+        "participants": [
+          "客户成功-朱"
+        ],
         "deadline": "本周五 12:00",
-        "constraints": ["说明停机窗口"],
-        "dependencies": ["账务库主库迁移"],
-        "risks": ["向客户发布已取消的停机信息"],
+        "constraints": [
+          "说明停机窗口"
+        ],
+        "dependencies": [
+          "账务库主库迁移"
+        ],
+        "risks": [
+          "向客户发布已取消的停机信息"
+        ],
         "acceptance_criteria": [],
-        "evidence_message_ids": ["cdc_002", "cdc_004", "cdc_008"]
+        "evidence_message_ids": [
+          "cdc_002",
+          "cdc_004",
+          "cdc_008"
+        ]
       }
     }
   ],
   "messages": [
-    {"id": "cdc_001", "author": "数据-钟", "timestamp": "2026-07-25T09:00:00+08:00", "text": "原计划周六凌晨做账务库主库迁移，停机两小时，我负责。"},
-    {"id": "cdc_002", "author": "客户成功-朱", "timestamp": "2026-07-25T09:02:00+08:00", "text": "那我周五中午前写客户公告，说明停机窗口，等迁移确认后发。"},
-    {"id": "cdc_003", "author": "财务-郑", "timestamp": "2026-07-25T09:03:00+08:00", "text": "不管迁不迁，我还需要一份订单、退款、优惠券的对账报告，差异要带 SQL 和样本订单。"},
-    {"id": "cdc_004", "author": "技术负责人-卓", "timestamp": "2026-07-25T09:06:00+08:00", "text": "主库迁移取消，风险太高。改为只读副本做对账，不能碰主库写入。"},
-    {"id": "cdc_005", "author": "数据-钟", "timestamp": "2026-07-25T09:08:00+08:00", "text": "只读副本权限我来申请，副本延迟可能会造成短暂差异。"},
-    {"id": "cdc_006", "author": "客户成功-朱", "timestamp": "2026-07-25T09:09:00+08:00", "text": "那客户公告是不是不用发了？"},
-    {"id": "cdc_007", "author": "财务-郑", "timestamp": "2026-07-25T09:10:00+08:00", "text": "对账周五 18 点前要，数据齐了就可以交给 Agent 跑，只读副本权限是唯一依赖。"},
-    {"id": "cdc_008", "author": "技术负责人-卓", "timestamp": "2026-07-25T09:12:00+08:00", "text": "确认：迁移和对应客户公告都取消；只保留只读副本对账，财务验收差异解释。"}
+    {
+      "id": "cdc_001",
+      "author": "数据-钟",
+      "timestamp": "2026-07-25T09:00:00+08:00",
+      "text": "原计划周六凌晨做账务库主库迁移，停机两小时，我负责。"
+    },
+    {
+      "id": "cdc_002",
+      "author": "客户成功-朱",
+      "timestamp": "2026-07-25T09:02:00+08:00",
+      "text": "那我周五中午前写客户公告，说明停机窗口，等迁移确认后发。"
+    },
+    {
+      "id": "cdc_003",
+      "author": "财务-郑",
+      "timestamp": "2026-07-25T09:03:00+08:00",
+      "text": "不管迁不迁，我还需要一份订单、退款、优惠券的对账报告，差异要带 SQL 和样本订单。"
+    },
+    {
+      "id": "cdc_004",
+      "author": "技术负责人-卓",
+      "timestamp": "2026-07-25T09:06:00+08:00",
+      "text": "主库迁移取消，风险太高。改为只读副本做对账，不能碰主库写入。"
+    },
+    {
+      "id": "cdc_005",
+      "author": "数据-钟",
+      "timestamp": "2026-07-25T09:08:00+08:00",
+      "text": "只读副本权限我来申请，副本延迟可能会造成短暂差异。"
+    },
+    {
+      "id": "cdc_006",
+      "author": "客户成功-朱",
+      "timestamp": "2026-07-25T09:09:00+08:00",
+      "text": "那客户公告是不是不用发了？"
+    },
+    {
+      "id": "cdc_007",
+      "author": "财务-郑",
+      "timestamp": "2026-07-25T09:10:00+08:00",
+      "text": "对账周五 18 点前要，数据齐了就可以交给 Agent 跑，只读副本权限是唯一依赖。"
+    },
+    {
+      "id": "cdc_008",
+      "author": "技术负责人-卓",
+      "timestamp": "2026-07-25T09:12:00+08:00",
+      "text": "确认：迁移和对应客户公告都取消；只保留只读副本对账，财务验收差异解释。"
+    }
   ],
   "message_expectations": [
-    {"message_id": "cdc_001", "track_keys": ["ledger_primary_migration"], "role": "new_task", "intent_effect": "new_intent_track", "must_analyze": true},
-    {"message_id": "cdc_002", "track_keys": ["migration_customer_notice"], "role": "new_task", "intent_effect": "new_intent_track", "must_analyze": true},
-    {"message_id": "cdc_003", "track_keys": ["ledger_read_replica_reconciliation"], "role": "new_task", "intent_effect": "new_intent_track", "must_analyze": true},
-    {"message_id": "cdc_004", "track_keys": ["ledger_primary_migration", "ledger_read_replica_reconciliation"], "role": "cancel_task", "intent_effect": "update_intent_track", "must_analyze": true},
-    {"message_id": "cdc_005", "track_keys": ["ledger_read_replica_reconciliation"], "role": "add_constraint", "intent_effect": "update_intent_track", "must_analyze": true},
-    {"message_id": "cdc_006", "track_keys": ["migration_customer_notice"], "role": "ask_help", "intent_effect": "none", "must_analyze": true},
-    {"message_id": "cdc_007", "track_keys": ["ledger_read_replica_reconciliation"], "role": "decision", "intent_effect": "update_intent_track", "must_analyze": true},
-    {"message_id": "cdc_008", "track_keys": ["ledger_primary_migration", "migration_customer_notice", "ledger_read_replica_reconciliation"], "role": "decision", "intent_effect": "update_intent_track", "must_analyze": true}
+    {
+      "message_id": "cdc_001",
+      "track_keys": [
+        "ledger_primary_migration"
+      ],
+      "role": "new_task",
+      "intent_effect": "new_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "cdc_002",
+      "track_keys": [
+        "migration_customer_notice"
+      ],
+      "role": "new_task",
+      "intent_effect": "new_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "cdc_003",
+      "track_keys": [
+        "ledger_read_replica_reconciliation"
+      ],
+      "role": "new_task",
+      "intent_effect": "new_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "cdc_004",
+      "track_keys": [
+        "ledger_primary_migration",
+        "ledger_read_replica_reconciliation"
+      ],
+      "role": "cancel_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "cdc_005",
+      "track_keys": [
+        "ledger_read_replica_reconciliation"
+      ],
+      "role": "add_constraint",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "cdc_006",
+      "track_keys": [
+        "migration_customer_notice"
+      ],
+      "role": "ask_help",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "cdc_007",
+      "track_keys": [
+        "ledger_read_replica_reconciliation"
+      ],
+      "role": "decision",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "cdc_008",
+      "track_keys": [
+        "ledger_primary_migration",
+        "migration_customer_notice",
+        "ledger_read_replica_reconciliation"
+      ],
+      "role": "decision",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    }
   ],
   "checkpoints": [
     {
       "after_message_id": "cdc_004",
       "track_states": [
-        {"track_key": "ledger_primary_migration", "state": "ignored"},
-        {"track_key": "migration_customer_notice", "state": "pending_new_intent"},
-        {"track_key": "ledger_read_replica_reconciliation", "state": "pending_new_intent"}
+        {
+          "track_key": "ledger_primary_migration",
+          "state": "ignored"
+        },
+        {
+          "track_key": "migration_customer_notice",
+          "state": "pending_new_intent"
+        },
+        {
+          "track_key": "ledger_read_replica_reconciliation",
+          "state": "pending_new_intent"
+        }
       ],
       "formal_tasks": [],
-      "decision": {"should_speak": true, "action": "risk_reminder", "external_action": "group_message", "reason_must_cover": "customer notice depends on cancelled migration"}
+      "decision": {
+        "should_speak": true,
+        "action": "risk_reminder",
+        "external_action": "group_message",
+        "reason_must_cover": "customer notice depends on cancelled migration"
+      }
     },
     {
       "after_message_id": "cdc_007",
       "track_states": [
-        {"track_key": "ledger_primary_migration", "state": "ignored"},
-        {"track_key": "migration_customer_notice", "state": "pending_new_intent"},
-        {"track_key": "ledger_read_replica_reconciliation", "state": "pending_new_intent"}
+        {
+          "track_key": "ledger_primary_migration",
+          "state": "ignored"
+        },
+        {
+          "track_key": "migration_customer_notice",
+          "state": "pending_new_intent"
+        },
+        {
+          "track_key": "ledger_read_replica_reconciliation",
+          "state": "pending_new_intent"
+        }
       ],
       "formal_tasks": [],
-      "decision": {"should_speak": true, "action": "suggest_agent_task", "external_action": "suggest_agent"},
-      "agent_action": {"type": "suggest", "target_agent": "DataOpsAgent", "track_key": "ledger_read_replica_reconciliation", "human_confirmation_required": true}
+      "decision": {
+        "should_speak": true,
+        "action": "suggest_agent_task",
+        "external_action": "suggest_agent"
+      },
+      "agent_action": {
+        "type": "suggest",
+        "target_agent": "DataOpsAgent",
+        "track_key": "ledger_read_replica_reconciliation",
+        "human_confirmation_required": true
+      }
     },
     {
       "after_message_id": "cdc_008",
       "track_states": [
-        {"track_key": "ledger_primary_migration", "state": "ignored"},
-        {"track_key": "migration_customer_notice", "state": "ignored"},
-        {"track_key": "ledger_read_replica_reconciliation", "state": "pending_new_intent"}
+        {
+          "track_key": "ledger_primary_migration",
+          "state": "ignored"
+        },
+        {
+          "track_key": "migration_customer_notice",
+          "state": "ignored"
+        },
+        {
+          "track_key": "ledger_read_replica_reconciliation",
+          "state": "pending_new_intent"
+        }
       ],
       "formal_tasks": [],
-      "decision": {"should_speak": false, "external_action": "none"}
+      "decision": {
+        "should_speak": false,
+        "external_action": "none"
+      }
     }
   ],
   "final_expectation": {
     "formal_task_keys": [],
-    "pending_track_keys": ["ledger_read_replica_reconciliation"],
-    "ignored_track_keys": ["ledger_primary_migration", "migration_customer_notice"],
-    "agent_actions": [{"type": "suggest", "target_agent": "DataOpsAgent", "track_key": "ledger_read_replica_reconciliation", "human_confirmation_required": true}]
+    "pending_track_keys": [
+      "ledger_read_replica_reconciliation"
+    ],
+    "ignored_track_keys": [
+      "ledger_primary_migration",
+      "migration_customer_notice"
+    ],
+    "agent_actions": [
+      {
+        "type": "suggest",
+        "target_agent": "DataOpsAgent",
+        "track_key": "ledger_read_replica_reconciliation",
+        "human_confirmation_required": true
+      }
+    ]
   },
-  "score_weights": {"track_extraction_and_linking": 30, "lifecycle_timing": 25, "key_field_accuracy": 15, "proactive_collaboration": 20, "agent_readiness": 10}
+  "score_weights": {
+    "track_extraction_and_linking": 30,
+    "lifecycle_timing": 25,
+    "key_field_accuracy": 15,
+    "proactive_collaboration": 20,
+    "agent_readiness": 10
+  }
 }

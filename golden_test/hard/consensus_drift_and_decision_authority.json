@@ -2,6 +2,7 @@
   "schema_version": "1.0",
   "id": "hard_consensus_drift_and_decision_authority",
   "difficulty": "hard",
+  "dataset_split": "held_out",
   "title": "共识漂移：普通建议与负责人决策",
   "description": "多人围绕同一告警策略给出互相冲突的阈值和范围。GM 应将它们留在同一候选轨迹，指出没有共识；只有值班负责人给出的明确决定才能定稿。",
   "tags": ["consensus-drift", "authority", "risk", "single-track"],

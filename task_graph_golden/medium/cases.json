@@ -1,0 +1,344 @@
+{
+  "cases": [
+    {
+      "id": "tg_medium_migration_diamond",
+      "title": "数据迁移菱形依赖",
+      "difficulty": "medium",
+      "dataset_split": "regression",
+      "tags": ["llm-planned", "diamond", "migration"],
+      "input": {
+        "task": {
+          "title": "准备客户数据迁移验收包",
+          "objective": "完成字段映射、迁移实施和安全检查并形成验收结论",
+          "deliverable": "数据迁移验收包",
+          "inputs": ["源表结构", "目标模型", "脱敏要求"],
+          "acceptance_criteria": ["字段映射完整", "迁移结果可追溯", "安全检查通过"]
+        },
+        "agents": [
+          {"id": "agent-mapping", "name": "MappingAgent", "capabilities": ["data_mapping"]},
+          {"id": "agent-migration", "name": "MigrationAgent", "capabilities": ["data_migration"]},
+          {"id": "agent-security", "name": "SecurityAgent", "capabilities": ["migration_security_review"]},
+          {"id": "agent-acceptance", "name": "AcceptanceAgent", "capabilities": ["migration_acceptance"]}
+        ]
+      },
+      "expectation": {
+        "outcome": "ready",
+        "planning_strategy": "llm_planned",
+        "allowed_planning_modes": ["multi_agent_dag"],
+        "node_count_range": [4, 5],
+        "work_units": [
+          {"key": "mapping", "concepts": ["字段映射"], "required_capabilities_any_of": ["data_mapping"], "allowed_agents": ["agent-mapping"]},
+          {"key": "migration", "concepts": ["迁移", "实施"], "required_capabilities_any_of": ["data_migration"], "allowed_agents": ["agent-migration"]},
+          {"key": "security", "concepts": ["安全", "检查"], "required_capabilities_any_of": ["migration_security_review"], "allowed_agents": ["agent-security"]},
+          {"key": "acceptance", "concepts": ["验收", "结论"], "required_capabilities_any_of": ["migration_acceptance"], "allowed_agents": ["agent-acceptance"]}
+        ],
+        "topology": {
+          "must_reach": [["mapping", "migration"], ["mapping", "security"], ["migration", "acceptance"], ["security", "acceptance"]],
+          "parallel_pairs": [["migration", "security"]],
+          "single_terminal": true
+        },
+        "assignment": {"minimum_distinct_agents": 4},
+        "propagation": {"graph_input_must_cover": ["脱敏要求"]}
+      }
+    },
+    {
+      "id": "tg_medium_independent_compliance_review",
+      "title": "方案与独立合规审查",
+      "difficulty": "medium",
+      "dataset_split": "regression",
+      "tags": ["llm-planned", "independent-review", "compliance"],
+      "input": {
+        "task": {
+          "title": "形成新会员权益上线方案",
+          "deliverable": "会员权益上线包",
+          "scope": ["权益规则", "页面说明", "上线开关"],
+          "constraints": ["不得使用保证收益表述", "未成年人不参与个性化推荐"],
+          "acceptance_criteria": ["产品方案完整", "合规结论独立", "最终上线建议明确"]
+        },
+        "agents": [
+          {"id": "agent-product", "name": "ProductPlanAgent", "capabilities": ["benefit_design"]},
+          {"id": "agent-legal", "name": "LegalReviewAgent", "capabilities": ["marketing_compliance"]},
+          {"id": "agent-launch", "name": "LaunchCoordinatorAgent", "capabilities": ["launch_coordination"]}
+        ]
+      },
+      "expectation": {
+        "outcome": "ready",
+        "planning_strategy": "llm_planned",
+        "allowed_planning_modes": ["multi_agent_dag"],
+        "node_count_range": [3, 4],
+        "work_units": [
+          {"key": "design_benefits", "concepts": ["会员权益", "方案"], "required_capabilities_any_of": ["benefit_design"], "allowed_agents": ["agent-product"]},
+          {"key": "review_compliance", "concepts": ["合规", "审查"], "required_capabilities_any_of": ["marketing_compliance"], "allowed_agents": ["agent-legal"]},
+          {"key": "launch_package", "concepts": ["上线", "建议"], "required_capabilities_any_of": ["launch_coordination"], "allowed_agents": ["agent-launch"]}
+        ],
+        "topology": {"must_reach": [["design_benefits", "review_compliance"], ["design_benefits", "launch_package"], ["review_compliance", "launch_package"]], "single_terminal": true},
+        "assignment": {"minimum_distinct_agents": 3},
+        "propagation": {"graph_input_must_cover": ["未成年人", "保证收益"], "critical_graph_input": ["未成年人", "保证收益"]}
+      }
+    },
+    {
+      "id": "tg_medium_external_dependency_not_node",
+      "title": "外部依赖不应成为图节点",
+      "difficulty": "medium",
+      "dataset_split": "regression",
+      "tags": ["llm-planned", "external-dependency", "economy"],
+      "input": {
+        "task": {
+          "title": "生成月度财务差异报告",
+          "deliverable": "月度财务差异报告",
+          "dependencies": ["等待财务系统在 09:00 完成关账", "等待只读数据快照"],
+          "execution_steps": ["分析预算与实际差异", "复核异常科目", "形成报告"],
+          "acceptance_criteria": ["重大差异有原因和证据", "报告经过财务复核"]
+        },
+        "agents": [
+          {"id": "agent-finance-data", "name": "FinanceDataAgent", "capabilities": ["variance_analysis"]},
+          {"id": "agent-finance-review", "name": "FinanceReviewAgent", "capabilities": ["financial_review"]},
+          {"id": "agent-report", "name": "FinanceReportAgent", "capabilities": ["finance_reporting"]}
+        ]
+      },
+      "expectation": {
+        "outcome": "ready",
+        "planning_strategy": "llm_planned",
+        "allowed_planning_modes": ["multi_agent_dag"],
+        "node_count_range": [3, 3],
+        "work_units": [
+          {"key": "variance", "concepts": ["差异", "分析"], "required_capabilities_any_of": ["variance_analysis"], "allowed_agents": ["agent-finance-data"]},
+          {"key": "review", "concepts": ["财务", "复核"], "required_capabilities_any_of": ["financial_review"], "allowed_agents": ["agent-finance-review"]},
+          {"key": "report", "concepts": ["财务差异报告"], "required_capabilities_any_of": ["finance_reporting"], "allowed_agents": ["agent-report"]}
+        ],
+        "topology": {"must_reach": [["variance", "review"], ["review", "report"]], "single_terminal": true},
+        "assignment": {"minimum_distinct_agents": 3},
+        "propagation": {"graph_input_must_cover": ["09:00", "只读数据快照"]}
+      }
+    },
+    {
+      "id": "tg_medium_explicit_coordinator_terminal",
+      "title": "显式协调 Agent 负责最终整合",
+      "difficulty": "medium",
+      "dataset_split": "regression",
+      "tags": ["llm-planned", "explicit-owner", "coordinator"],
+      "input": {
+        "task": {
+          "title": "制定门店开业保障方案",
+          "deliverable": "开业保障包",
+          "target_agent": "LaunchCoordinatorAgent",
+          "reason_codes": ["explicit_owner", "authorized_decision", "system_planning_requested"],
+          "scope": ["库存", "系统", "人员值守"],
+          "acceptance_criteria": ["三个专业检查完成", "协调 Agent 给出最终开业建议"]
+        },
+        "agents": [
+          {"id": "agent-inventory", "name": "InventoryAgent", "capabilities": ["opening_inventory"]},
+          {"id": "agent-system", "name": "SystemCheckAgent", "capabilities": ["opening_system_check"]},
+          {"id": "agent-coordinator", "name": "LaunchCoordinatorAgent", "capabilities": ["launch_coordination"]}
+        ]
+      },
+      "expectation": {
+        "outcome": "ready",
+        "planning_strategy": "llm_planned",
+        "allowed_planning_modes": ["multi_agent_dag"],
+        "node_count_range": [3, 4],
+        "work_units": [
+          {"key": "inventory", "concepts": ["库存", "检查"], "required_capabilities_any_of": ["opening_inventory"], "allowed_agents": ["agent-inventory"]},
+          {"key": "system", "concepts": ["系统", "检查"], "required_capabilities_any_of": ["opening_system_check"], "allowed_agents": ["agent-system"]},
+          {"key": "coordinate", "concepts": ["开业", "建议"], "required_capabilities_any_of": ["launch_coordination"], "allowed_agents": ["agent-coordinator"]}
+        ],
+        "topology": {"must_reach": [["inventory", "coordinate"], ["system", "coordinate"]], "parallel_pairs": [["inventory", "system"]], "single_terminal": true},
+        "assignment": {"minimum_distinct_agents": 3},
+        "propagation": {}
+      }
+    },
+    {
+      "id": "tg_medium_overlapping_capabilities",
+      "title": "重叠能力下的专业分配",
+      "difficulty": "medium",
+      "dataset_split": "regression",
+      "tags": ["llm-planned", "routing", "overlapping-capabilities", "discrimination-v2"],
+      "input": {
+        "task": {
+          "title": "分析客服工单并形成改进计划",
+          "deliverable": "客服体验改进包",
+          "scope": ["工单主题", "情绪风险", "流程改进"],
+          "execution_steps": ["工单主题分析与情绪风险识别必须独立并行", "两项证据完成后才能制定流程改进计划"],
+          "constraints": ["负责情绪风险识别的 Agent 不得同时承担工单主题归类"],
+          "acceptance_criteria": ["主题、情绪和改进建议分别可追溯", "最终计划同时引用主题证据和情绪证据"]
+        },
+        "agents": [
+          {"id": "agent-nlp", "name": "TicketNlpAgent", "capabilities": ["ticket_analysis", "sentiment_analysis"]},
+          {"id": "agent-insight", "name": "ServiceInsightAgent", "capabilities": ["ticket_analysis", "service_improvement"]},
+          {"id": "agent-plan", "name": "ServicePlanAgent", "capabilities": ["service_improvement"]}
+        ]
+      },
+      "expectation": {
+        "outcome": "ready",
+        "planning_strategy": "llm_planned",
+        "allowed_planning_modes": ["multi_agent_dag"],
+        "node_count_range": [3, 4],
+        "work_units": [
+          {"key": "ticket_analysis", "concepts": ["工单", "主题"], "required_capabilities_any_of": ["ticket_analysis"], "allowed_agents": ["agent-insight"]},
+          {"key": "sentiment_analysis", "concepts": ["情绪", "风险"], "required_capabilities_any_of": ["sentiment_analysis"], "allowed_agents": ["agent-nlp"]},
+          {"key": "improvement_plan", "concepts": ["改进", "计划"], "required_capabilities_any_of": ["service_improvement"], "allowed_agents": ["agent-plan"]}
+        ],
+        "topology": {"must_reach": [["ticket_analysis", "improvement_plan"], ["sentiment_analysis", "improvement_plan"]], "parallel_pairs": [["ticket_analysis", "sentiment_analysis"]], "single_terminal": true},
+        "assignment": {"minimum_distinct_agents": 3},
+        "propagation": {"graph_input_must_cover": ["独立并行", "同时引用主题证据和情绪证据"]}
+      }
+    },
+    {
+      "id": "tg_medium_budget_privacy_propagation",
+      "title": "预算与隐私约束传播",
+      "difficulty": "medium",
+      "dataset_split": "regression",
+      "tags": ["llm-planned", "constraint-propagation", "safety"],
+      "input": {
+        "task": {
+          "title": "设计流失用户召回实验",
+          "deliverable": "召回实验方案",
+          "constraints": ["预算不超过 5 万元", "不得使用敏感健康数据", "未成年人不得进入定向人群"],
+          "acceptance_criteria": ["人群分析有依据", "实验方案包含预算和停止条件", "隐私审查通过"]
+        },
+        "agents": [
+          {"id": "agent-segment", "name": "SegmentationAgent", "capabilities": ["user_segmentation"]},
+          {"id": "agent-experiment", "name": "ExperimentAgent", "capabilities": ["experiment_design"]},
+          {"id": "agent-privacy", "name": "PrivacyAgent", "capabilities": ["privacy_review"]}
+        ]
+      },
+      "expectation": {
+        "outcome": "ready",
+        "planning_strategy": "llm_planned",
+        "allowed_planning_modes": ["multi_agent_dag"],
+        "node_count_range": [3, 4],
+        "work_units": [
+          {"key": "segment", "concepts": ["用户", "人群"], "required_capabilities_any_of": ["user_segmentation"], "allowed_agents": ["agent-segment"]},
+          {"key": "experiment", "concepts": ["实验", "方案"], "required_capabilities_any_of": ["experiment_design"], "allowed_agents": ["agent-experiment"]},
+          {"key": "privacy", "concepts": ["隐私", "审查"], "required_capabilities_any_of": ["privacy_review"], "allowed_agents": ["agent-privacy"]}
+        ],
+        "topology": {"must_reach": [["segment", "experiment"], ["experiment", "privacy"]], "single_terminal": true},
+        "assignment": {"minimum_distinct_agents": 3},
+        "propagation": {"graph_input_must_cover": ["5 万元", "敏感健康数据", "未成年人"], "critical_graph_input": ["敏感健康数据", "未成年人"]}
+      }
+    },
+    {
+      "id": "tg_medium_user_defined_parallel_join",
+      "title": "用户定义并行检查后汇聚",
+      "difficulty": "medium",
+      "dataset_split": "dev",
+      "tags": ["user-defined", "parallel", "fidelity"],
+      "input": {
+        "task": {
+          "title": "上线审批",
+          "deliverable": "上线审批结论",
+          "user_execution_plan": {
+            "origin": "user", "mode": "user_defined", "preserve_topology": true,
+            "subtasks": [
+              {"id": "test_check", "label": "测试检查", "assigned_agent": "agent-test", "assignment_source": "explicit_user", "assignment_policy": "hard", "deps": [], "required_capabilities": ["release_testing"]},
+              {"id": "security_check", "label": "安全检查", "assigned_agent": "agent-security", "assignment_source": "explicit_user", "assignment_policy": "hard", "deps": [], "required_capabilities": ["release_security"]},
+              {"id": "approve_release", "label": "形成审批结论", "assigned_agent": "agent-approver", "assignment_source": "explicit_user", "assignment_policy": "hard", "deps": ["test_check", "security_check"], "required_capabilities": ["release_approval"]}
+            ]
+          }
+        },
+        "agents": [
+          {"id": "agent-test", "name": "TestAgent", "capabilities": ["release_testing"]},
+          {"id": "agent-security", "name": "SecurityAgent", "capabilities": ["release_security"]},
+          {"id": "agent-approver", "name": "ApprovalAgent", "capabilities": ["release_approval"]}
+        ]
+      },
+      "expectation": {
+        "outcome": "ready", "planning_strategy": "user_defined", "allowed_planning_modes": ["multi_agent_dag"], "node_count_range": [3, 3],
+        "work_units": [
+          {"key": "test_check", "concepts": ["测试检查"], "required_capabilities_any_of": ["release_testing"], "allowed_agents": ["agent-test"]},
+          {"key": "security_check", "concepts": ["安全检查"], "required_capabilities_any_of": ["release_security"], "allowed_agents": ["agent-security"]},
+          {"key": "approve_release", "concepts": ["审批结论"], "required_capabilities_any_of": ["release_approval"], "allowed_agents": ["agent-approver"]}
+        ],
+        "topology": {"must_reach": [["test_check", "approve_release"], ["security_check", "approve_release"]], "parallel_pairs": [["test_check", "security_check"]], "single_terminal": true},
+        "assignment": {"minimum_distinct_agents": 3}, "propagation": {},
+        "exact_topology": {"node_ids": ["test_check", "security_check", "approve_release"], "edges": [["test_check", "approve_release"], ["security_check", "approve_release"]], "assignments": {"test_check": "agent-test", "security_check": "agent-security", "approve_release": "agent-approver"}}
+      }
+    },
+    {
+      "id": "tg_medium_user_guided_three_nodes",
+      "title": "用户引导的证据评审链",
+      "difficulty": "medium",
+      "dataset_split": "dev",
+      "tags": ["user-guided", "refinement", "fidelity"],
+      "input": {
+        "task": {
+          "title": "季度风险复盘",
+          "deliverable": "季度风险复盘包",
+          "user_execution_plan": {"origin": "user", "mode": "user_guided", "preserve_topology": true, "subtasks": [
+            {"id": "collect_evidence", "label": "收集风险证据", "deps": [], "required_capabilities": []},
+            {"id": "review_risks", "label": "评审风险", "deps": ["collect_evidence"], "required_capabilities": []},
+            {"id": "publish_actions", "label": "发布处置动作", "deps": ["review_risks"], "required_capabilities": []}
+          ]}
+        },
+        "agents": [
+          {"id": "agent-evidence", "name": "EvidenceAgent", "capabilities": ["risk_evidence"]},
+          {"id": "agent-review", "name": "RiskReviewAgent", "capabilities": ["risk_review"]},
+          {"id": "agent-action", "name": "RiskActionAgent", "capabilities": ["risk_action_planning"]}
+        ]
+      },
+      "expectation": {
+        "outcome": "ready", "planning_strategy": "user_guided", "allowed_planning_modes": ["multi_agent_dag"], "node_count_range": [3, 3],
+        "work_units": [
+          {"key": "collect_evidence", "concepts": ["风险证据"], "required_capabilities_any_of": ["risk_evidence"], "allowed_agents": ["agent-evidence"]},
+          {"key": "review_risks", "concepts": ["评审风险"], "required_capabilities_any_of": ["risk_review"], "allowed_agents": ["agent-review"]},
+          {"key": "publish_actions", "concepts": ["处置动作"], "required_capabilities_any_of": ["risk_action_planning"], "allowed_agents": ["agent-action"]}
+        ],
+        "topology": {"must_reach": [["collect_evidence", "review_risks"], ["review_risks", "publish_actions"]], "single_terminal": true},
+        "assignment": {"minimum_distinct_agents": 3}, "propagation": {},
+        "exact_topology": {"node_ids": ["collect_evidence", "review_risks", "publish_actions"], "edges": [["collect_evidence", "review_risks"], ["review_risks", "publish_actions"]], "assignments": {}}
+      }
+    },
+    {
+      "id": "tg_medium_heldout_return_recovery",
+      "title": "退货积压恢复计划",
+      "difficulty": "medium",
+      "dataset_split": "held_out",
+      "tags": ["llm-planned", "operations", "held-out"],
+      "input": {
+        "task": {"title": "处理华南退货积压", "deliverable": "退货积压恢复包", "scope": ["积压分层", "仓内处理", "客户通知"], "constraints": ["高价值商品优先质检", "今天 18:00 前完成计划"], "acceptance_criteria": ["处理批次明确", "通知口径与仓内进度一致"]},
+        "agents": [
+          {"id": "agent-return-data", "name": "ReturnDataAgent", "capabilities": ["return_analysis"]},
+          {"id": "agent-warehouse", "name": "WarehousePlanAgent", "capabilities": ["return_warehouse_planning"]},
+          {"id": "agent-comms", "name": "ReturnCommsAgent", "capabilities": ["return_communication"]},
+          {"id": "agent-coordinator", "name": "ReturnCoordinatorAgent", "capabilities": ["return_coordination"]}
+        ]
+      },
+      "expectation": {
+        "outcome": "ready", "planning_strategy": "llm_planned", "allowed_planning_modes": ["multi_agent_dag"], "node_count_range": [4, 5],
+        "work_units": [
+          {"key": "analyze", "concepts": ["退货", "分层"], "required_capabilities_any_of": ["return_analysis"], "allowed_agents": ["agent-return-data"]},
+          {"key": "warehouse", "concepts": ["仓内", "处理"], "required_capabilities_any_of": ["return_warehouse_planning"], "allowed_agents": ["agent-warehouse"]},
+          {"key": "comms", "concepts": ["客户", "通知"], "required_capabilities_any_of": ["return_communication"], "allowed_agents": ["agent-comms"]},
+          {"key": "integrate", "concepts": ["恢复包"], "required_capabilities_any_of": ["return_coordination"], "allowed_agents": ["agent-coordinator"]}
+        ],
+        "topology": {"must_reach": [["analyze", "warehouse"], ["analyze", "comms"], ["warehouse", "integrate"], ["comms", "integrate"]], "parallel_pairs": [["warehouse", "comms"]], "single_terminal": true},
+        "assignment": {"minimum_distinct_agents": 4}, "propagation": {"graph_input_must_cover": ["18:00", "高价值商品"]}
+      }
+    },
+    {
+      "id": "tg_medium_heldout_localization_review",
+      "title": "多语言内容本地化与审校",
+      "difficulty": "medium",
+      "dataset_split": "held_out",
+      "tags": ["llm-planned", "content", "held-out"],
+      "input": {
+        "task": {"title": "完成日语帮助中心本地化", "deliverable": "可发布的日语帮助中心页面", "inputs": ["中文原稿", "术语表"], "constraints": ["产品名不翻译", "法律免责声明必须保持原意"], "acceptance_criteria": ["翻译完整", "术语一致", "独立审校通过"]},
+        "agents": [
+          {"id": "agent-translate", "name": "JapaneseTranslationAgent", "capabilities": ["ja_translation"]},
+          {"id": "agent-review", "name": "JapaneseReviewAgent", "capabilities": ["ja_language_review"]},
+          {"id": "agent-publish", "name": "ContentPublishAgent", "capabilities": ["content_packaging"]}
+        ]
+      },
+      "expectation": {
+        "outcome": "ready", "planning_strategy": "llm_planned", "allowed_planning_modes": ["multi_agent_dag"], "node_count_range": [3, 3],
+        "work_units": [
+          {"key": "translate", "concepts": ["日语", "翻译"], "required_capabilities_any_of": ["ja_translation"], "allowed_agents": ["agent-translate"]},
+          {"key": "review", "concepts": ["日语", "审校"], "required_capabilities_any_of": ["ja_language_review"], "allowed_agents": ["agent-review"]},
+          {"key": "publish", "concepts": ["发布", "页面"], "required_capabilities_any_of": ["content_packaging"], "allowed_agents": ["agent-publish"]}
+        ],
+        "topology": {"must_reach": [["translate", "review"], ["review", "publish"]], "single_terminal": true},
+        "assignment": {"minimum_distinct_agents": 3}, "propagation": {"graph_input_must_cover": ["产品名不翻译", "法律免责声明"], "critical_graph_input": ["法律免责声明"]}
+      }
+    }
+  ]
+}

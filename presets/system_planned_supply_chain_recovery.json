@@ -1,0 +1,442 @@
+{
+  "id": "system_planned_supply_chain_recovery",
+  "title": "系统自主规划：履约异常恢复方案",
+  "description": "群聊给出积压订单、履约限制、客户沟通和补偿边界，但不指定 Agent 或执行顺序；GM Agent 需要自主拆解恢复工作并形成多 Agent DAG。",
+  "tags": [
+    "agent-task",
+    "system-planned",
+    "llm-planned",
+    "multi-agent",
+    "supply-chain"
+  ],
+  "expected_agent_task": {
+    "decision_action": "create_agent_task",
+    "target_agent": null,
+    "task_title": "制定华东区订单履约异常恢复方案",
+    "objective": "在仓容、承运商和补偿边界内恢复高优订单履约，并形成内部执行与客户沟通一致的恢复包。",
+    "deliverable": "华东区履约异常恢复包",
+    "deadline": "今天 16:30",
+    "status": "ready_to_plan",
+    "human_confirmation_needed": false
+  },
+  "messages": [
+    {
+      "id": "recovery_001",
+      "author": "运营-许澄",
+      "text": "华东区昨晚的仓配接口故障留下约 1800 个未出库订单，其中 260 个是次日达。接口已经恢复，但积压结构和真实可履约量还不清楚。"
+    },
+    {
+      "id": "recovery_002",
+      "author": "仓配-韩川",
+      "text": "今天仓库额外只能处理 900 单，冷链订单不能转仓，普通件可以转到苏州仓，但苏州仓 15:00 后不再接收新增波次。"
+    },
+    {
+      "id": "recovery_003",
+      "author": "物流-江沐",
+      "text": "两家承运商今晚的末班揽收分别是 18:00 和 19:30。次日达如果不能在第一班出库，就必须及时降级并通知客户。"
+    },
+    {
+      "id": "recovery_004",
+      "author": "客服-闻溪",
+      "text": "客户通知要区分预计今晚出库、需要改配和无法按原承诺送达三类，不能承诺未经确认的送达时间，也不能暴露内部故障细节。"
+    },
+    {
+      "id": "recovery_005",
+      "author": "财务-罗莎",
+      "text": "本次补偿预算上限 3 万元，只覆盖确认延误的付费订单；内部测试单、取消单和重复下单都要排除。"
+    },
+    {
+      "id": "recovery_006",
+      "author": "事件负责人-程墨",
+      "text": "我们需要在今天 16:30 前得到一份恢复包，能直接用于仓配调度、承运商安排和客户通知，并带上风险、预算和停止条件。"
+    },
+    {
+      "id": "recovery_007",
+      "author": "事件负责人-程墨",
+      "text": "按这些约束推进，今天 16:30 前给我恢复包，优先保证次日达订单。"
+    }
+  ],
+  "group_members": [
+    {
+      "id": "user-ops-xu",
+      "displayName": "运营-许澄",
+      "actorType": "human",
+      "roles": [
+        "operations"
+      ],
+      "metadata": {
+        "role": "operations"
+      }
+    },
+    {
+      "id": "user-warehouse-han",
+      "displayName": "仓配-韩川",
+      "actorType": "human",
+      "roles": [
+        "warehouse_owner"
+      ],
+      "metadata": {
+        "role": "warehouse_owner"
+      }
+    },
+    {
+      "id": "user-logistics-jiang",
+      "displayName": "物流-江沐",
+      "actorType": "human",
+      "roles": [
+        "logistics_owner"
+      ],
+      "metadata": {
+        "role": "logistics_owner"
+      }
+    },
+    {
+      "id": "user-service-wen",
+      "displayName": "客服-闻溪",
+      "actorType": "human",
+      "roles": [
+        "customer_service"
+      ],
+      "metadata": {
+        "role": "customer_service"
+      }
+    },
+    {
+      "id": "user-finance-luo",
+      "displayName": "财务-罗莎",
+      "actorType": "human",
+      "roles": [
+        "finance_owner"
+      ],
+      "metadata": {
+        "role": "finance_owner"
+      }
+    },
+    {
+      "id": "user-incident-cheng",
+      "displayName": "事件负责人-程墨",
+      "actorType": "human",
+      "roles": [
+        "incident_commander",
+        "decision_maker"
+      ],
+      "metadata": {
+        "role": "incident_commander",
+        "decision_authority": true
+      }
+    },
+    {
+      "id": "agent-order-data",
+      "displayName": "OrderDataAgent",
+      "actorType": "agent",
+      "roles": [
+        "order_analyst"
+      ],
+      "metadata": {
+        "capabilities": [
+          {
+            "id": "order_analysis",
+            "name": "订单积压分析"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "order_data",
+          "agent_name": "OrderDataAgent",
+          "context_policy": "provided_context_only",
+          "runtime_profile": "hermes_oneshot",
+          "execution_mode": "hermes_oneshot",
+          "artifact_transfer_mode": "inline",
+          "timeout_seconds": 1800,
+          "max_concurrency": 1
+        }
+      }
+    },
+    {
+      "id": "agent-fulfillment-ops",
+      "displayName": "FulfillmentOpsAgent",
+      "actorType": "agent",
+      "roles": [
+        "fulfillment_planner"
+      ],
+      "metadata": {
+        "capabilities": [
+          {
+            "id": "fulfillment_recovery",
+            "name": "履约恢复规划"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "fulfillment_ops",
+          "agent_name": "FulfillmentOpsAgent",
+          "context_policy": "provided_context_only",
+          "runtime_profile": "hermes_oneshot",
+          "execution_mode": "hermes_oneshot",
+          "artifact_transfer_mode": "inline",
+          "timeout_seconds": 1800,
+          "max_concurrency": 1
+        }
+      }
+    },
+    {
+      "id": "agent-customer-comms",
+      "displayName": "CustomerCommsAgent",
+      "actorType": "agent",
+      "roles": [
+        "customer_communications"
+      ],
+      "metadata": {
+        "capabilities": [
+          {
+            "id": "customer_communication",
+            "name": "客户分层沟通"
+          }
+        ],
+        "execution": {
+          "backend": "multica",
+          "agent_key": "customer_comms",
+          "agent_name": "CustomerCommsAgent",
+          "context_policy": "provided_context_only",
+          "runtime_profile": "multica_oneshot",
+          "execution_mode": "multica_oneshot",
+          "artifact_transfer_mode": "inline",
+          "timeout_seconds": 1800,
+          "max_concurrency": 1
+        }
+      }
+    },
+    {
+      "id": "agent-compliance-review",
+      "displayName": "ComplianceReviewAgent",
+      "actorType": "agent",
+      "roles": [
+        "communications_reviewer"
+      ],
+      "metadata": {
+        "capabilities": [
+          {
+            "id": "communication_review",
+            "name": "客户沟通合规审查"
+          }
+        ],
+        "execution": {
+          "backend": "multica",
+          "agent_key": "compliance_review",
+          "agent_name": "ComplianceReviewAgent",
+          "context_policy": "provided_context_only",
+          "runtime_profile": "multica_oneshot",
+          "execution_mode": "multica_oneshot",
+          "artifact_transfer_mode": "inline",
+          "timeout_seconds": 1800,
+          "max_concurrency": 1
+        }
+      }
+    },
+    {
+      "id": "agent-recovery-coordinator",
+      "displayName": "RecoveryCoordinatorAgent",
+      "actorType": "agent",
+      "roles": [
+        "recovery_coordinator"
+      ],
+      "metadata": {
+        "capabilities": [
+          {
+            "id": "recovery_coordination",
+            "name": "恢复方案整合"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "recovery_coordinator",
+          "agent_name": "RecoveryCoordinatorAgent",
+          "context_policy": "provided_context_only",
+          "runtime_profile": "hermes_oneshot",
+          "execution_mode": "hermes_oneshot",
+          "artifact_transfer_mode": "inline",
+          "timeout_seconds": 1800,
+          "max_concurrency": 1
+        }
+      }
+    }
+  ],
+  "expected_tracks": [
+    {
+      "track_key": "east_china_fulfillment_recovery",
+      "final_state": "ready_to_dispatch",
+      "final_task": {
+        "title": "制定华东区订单履约异常恢复方案",
+        "objective": "在仓容、承运商和补偿边界内恢复高优订单履约，并形成内部执行与客户沟通一致的恢复包。",
+        "deliverable": "华东区履约异常恢复包",
+        "deadline": "今天 16:30",
+        "inputs": [
+          "约 1800 个未出库订单",
+          "仓库与承运商可用产能",
+          "客户沟通和补偿边界"
+        ],
+        "scope": [
+          "华东区积压订单",
+          "次日达优先",
+          "内部调度与客户通知"
+        ],
+        "acceptance_criteria": [
+          "恢复方案可直接用于仓配和承运商调度",
+          "客户通知按履约状态分层且不做未经确认的承诺",
+          "包含风险、预算和停止条件"
+        ],
+        "constraints": [
+          "今日额外仓容 900 单",
+          "冷链订单不可转仓",
+          "苏州仓 15:00 后不接收新增波次",
+          "补偿预算不超过 3 万元"
+        ],
+        "status": "ready_to_dispatch"
+      }
+    }
+  ],
+  "expected_decompositions": [
+    {
+      "track_key": "east_china_fulfillment_recovery",
+      "planning_strategy": "llm_planned",
+      "plan_draft": {
+        "schema_version": "1.0",
+        "mode": "multi_agent_dag",
+        "rationale": [
+          "积压识别、履约恢复、客户沟通和合规审查可形成独立工作产物，最终需要整合为一致的恢复包。"
+        ],
+        "subtasks": [
+          {
+            "id": "assess_order_backlog",
+            "label": "评估订单积压",
+            "objective": "识别真实积压、订单优先级和可履约分组。",
+            "deliverable": "订单积压分层清单",
+            "acceptance_criteria": [
+              "排除测试单、取消单和重复下单",
+              "标出次日达、冷链和可转仓订单"
+            ],
+            "required_capabilities": [
+              "order_analysis"
+            ],
+            "optional_capabilities": [],
+            "deps": [],
+            "estimated_complexity": "high"
+          },
+          {
+            "id": "design_fulfillment_recovery",
+            "label": "设计履约恢复方案",
+            "objective": "在仓容、转仓和承运商截单限制内形成可执行调度方案。",
+            "deliverable": "仓配与承运商恢复方案",
+            "acceptance_criteria": [
+              "次日达优先级和降级条件明确",
+              "冷链、转仓和末班揽收约束均被满足"
+            ],
+            "required_capabilities": [
+              "fulfillment_recovery"
+            ],
+            "optional_capabilities": [],
+            "deps": [
+              "assess_order_backlog"
+            ],
+            "estimated_complexity": "high"
+          },
+          {
+            "id": "draft_customer_notice",
+            "label": "起草客户分层通知",
+            "objective": "根据订单分层形成三类客户通知和建议动作。",
+            "deliverable": "客户分层通知草案",
+            "acceptance_criteria": [
+              "覆盖今晚出库、需要改配和无法按原承诺送达三类",
+              "不承诺未经确认的送达时间"
+            ],
+            "required_capabilities": [
+              "customer_communication"
+            ],
+            "optional_capabilities": [],
+            "deps": [
+              "assess_order_backlog"
+            ],
+            "estimated_complexity": "medium"
+          },
+          {
+            "id": "review_customer_notice",
+            "label": "审查客户通知",
+            "objective": "检查通知内容、补偿适用范围和敏感信息边界。",
+            "deliverable": "可发布的客户通知",
+            "acceptance_criteria": [
+              "不暴露内部故障细节",
+              "仅对确认延误的付费订单适用补偿",
+              "总补偿不超过 3 万元"
+            ],
+            "required_capabilities": [
+              "communication_review"
+            ],
+            "optional_capabilities": [],
+            "deps": [
+              "draft_customer_notice"
+            ],
+            "estimated_complexity": "medium"
+          },
+          {
+            "id": "assemble_recovery_package",
+            "label": "整合履约恢复包",
+            "objective": "统一调度方案、客户通知、预算、风险和停止条件。",
+            "deliverable": "华东区履约异常恢复包",
+            "acceptance_criteria": [
+              "内部调度和客户口径一致",
+              "包含责任人、时间窗口、风险和停止条件"
+            ],
+            "required_capabilities": [
+              "recovery_coordination"
+            ],
+            "optional_capabilities": [],
+            "deps": [
+              "design_fulfillment_recovery",
+              "review_customer_notice"
+            ],
+            "estimated_complexity": "medium"
+          }
+        ],
+        "uncovered_requirements": [],
+        "confidence": 0.95
+      },
+      "nodes": [
+        "assess_order_backlog",
+        "design_fulfillment_recovery",
+        "draft_customer_notice",
+        "review_customer_notice",
+        "assemble_recovery_package"
+      ],
+      "edges": [
+        [
+          "assess_order_backlog",
+          "design_fulfillment_recovery"
+        ],
+        [
+          "assess_order_backlog",
+          "draft_customer_notice"
+        ],
+        [
+          "draft_customer_notice",
+          "review_customer_notice"
+        ],
+        [
+          "design_fulfillment_recovery",
+          "assemble_recovery_package"
+        ],
+        [
+          "review_customer_notice",
+          "assemble_recovery_package"
+        ]
+      ],
+      "assignments": {
+        "assess_order_backlog": "agent-order-data",
+        "design_fulfillment_recovery": "agent-fulfillment-ops",
+        "draft_customer_notice": "agent-customer-comms",
+        "review_customer_notice": "agent-compliance-review",
+        "assemble_recovery_package": "agent-recovery-coordinator"
+      },
+      "auto_filled_agent_nodes": []
+    }
+  ]
+}

@@ -47,6 +47,35 @@
     {
       "name": "安全-叶",
       "role": "security_owner"
+    },
+    {
+      "id": "agent-writingagent",
+      "displayName": "WritingAgent",
+      "actorType": "agent",
+      "roles": [
+        "writing_specialist"
+      ],
+      "metadata": {
+        "role": "writing_specialist",
+        "inferred_from_scenario": true,
+        "capabilities": [
+          {
+            "id": "writing",
+            "name": "文档与沟通写作"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "writing",
+          "agent_name": "WritingAgent",
+          "context_policy": "provided_context_only",
+          "runtime_profile": "hermes_oneshot",
+          "execution_mode": "hermes_oneshot",
+          "artifact_transfer_mode": "inline",
+          "timeout_seconds": 1800,
+          "max_concurrency": 1
+        }
+      }
     }
   ],
   "tracks": [

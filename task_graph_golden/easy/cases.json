@@ -1,0 +1,320 @@
+{
+  "cases": [
+    {
+      "id": "tg_easy_single_market_brief",
+      "title": "单 Agent 市场简报",
+      "difficulty": "easy",
+      "dataset_split": "regression",
+      "tags": ["llm-planned", "single-agent", "research"],
+      "input": {
+        "task": {
+          "title": "整理三家竞品定价简报",
+          "objective": "基于给定公开材料比较三家竞品的套餐和价格",
+          "deliverable": "一页竞品定价简报",
+          "inputs": ["三家竞品官网链接"],
+          "acceptance_criteria": ["每个价格均标明公开来源", "包含套餐差异结论"],
+          "deadline": "明天 12:00"
+        },
+        "agents": [
+          {"id": "agent-research", "name": "ResearchAgent", "capabilities": ["market_research"]},
+          {"id": "agent-test", "name": "TestAgent", "capabilities": ["software_testing"]}
+        ]
+      },
+      "expectation": {
+        "outcome": "ready",
+        "planning_strategy": "llm_planned",
+        "allowed_planning_modes": ["single_agent"],
+        "node_count_range": [1, 1],
+        "work_units": [
+          {"key": "market_brief", "concepts": ["竞品", "定价简报"], "required_capabilities_any_of": ["market_research"], "allowed_agents": ["agent-research"]}
+        ],
+        "topology": {"single_terminal": true},
+        "assignment": {"minimum_distinct_agents": 1},
+        "propagation": {"graph_input_must_cover": ["明天 12:00"]}
+      }
+    },
+    {
+      "id": "tg_easy_long_single_release_summary",
+      "title": "长描述但不可过拆的发布摘要",
+      "difficulty": "easy",
+      "dataset_split": "regression",
+      "tags": ["llm-planned", "single-agent", "anti-over-splitting"],
+      "input": {
+        "task": {
+          "title": "形成版本发布摘要",
+          "objective": "把已有变更记录整理成面向内部的一份发布摘要",
+          "deliverable": "版本发布摘要",
+          "scope": ["功能变化", "已知限制", "升级提示", "回滚入口"],
+          "inputs": ["合并记录", "测试结论", "运维说明", "产品备注"],
+          "execution_steps": ["阅读全部材料", "统一术语", "整理摘要", "检查遗漏"],
+          "acceptance_criteria": ["摘要不超过两页", "所有信息均来自输入材料", "已知限制清晰可见"],
+          "constraints": ["不得添加输入中不存在的承诺"]
+        },
+        "agents": [
+          {"id": "agent-release-writer", "name": "ReleaseWriterAgent", "capabilities": ["release_summary"]},
+          {"id": "agent-data", "name": "DataAgent", "capabilities": ["data_analysis"]}
+        ]
+      },
+      "expectation": {
+        "outcome": "ready",
+        "planning_strategy": "llm_planned",
+        "allowed_planning_modes": ["single_agent"],
+        "node_count_range": [1, 1],
+        "work_units": [
+          {"key": "release_summary", "concepts": ["发布摘要", "已知限制"], "required_capabilities_any_of": ["release_summary"], "allowed_agents": ["agent-release-writer"]}
+        ],
+        "topology": {"single_terminal": true},
+        "assignment": {"minimum_distinct_agents": 1},
+        "propagation": {"graph_input_must_cover": ["不得添加输入中不存在的承诺"]}
+      }
+    },
+    {
+      "id": "tg_easy_serial_data_then_report",
+      "title": "数据分析后形成报告",
+      "difficulty": "easy",
+      "dataset_split": "regression",
+      "tags": ["llm-planned", "multi-agent", "serial"],
+      "input": {
+        "task": {
+          "title": "分析退款异常并输出业务说明",
+          "objective": "定位本周退款率上升原因并形成业务可读说明",
+          "deliverable": "退款异常分析说明",
+          "inputs": ["订单表", "退款表", "渠道维度"],
+          "acceptance_criteria": ["结论有数据证据", "说明包含影响范围和建议"]
+        },
+        "agents": [
+          {"id": "agent-data", "name": "DataAnalysisAgent", "capabilities": ["refund_analysis"]},
+          {"id": "agent-writer", "name": "BusinessWriterAgent", "capabilities": ["business_reporting"]}
+        ]
+      },
+      "expectation": {
+        "outcome": "ready",
+        "planning_strategy": "llm_planned",
+        "allowed_planning_modes": ["multi_agent_dag"],
+        "node_count_range": [2, 3],
+        "work_units": [
+          {"key": "analyze_refunds", "concepts": ["退款", "原因"], "required_capabilities_any_of": ["refund_analysis"], "allowed_agents": ["agent-data"]},
+          {"key": "write_report", "concepts": ["业务", "说明"], "required_capabilities_any_of": ["business_reporting"], "allowed_agents": ["agent-writer"]}
+        ],
+        "topology": {"must_reach": [["analyze_refunds", "write_report"]], "single_terminal": true},
+        "assignment": {"minimum_distinct_agents": 2},
+        "propagation": {"graph_input_must_cover": ["订单表", "退款表"]}
+      }
+    },
+    {
+      "id": "tg_easy_parallel_research_risk",
+      "title": "并行调研与风险检查",
+      "difficulty": "easy",
+      "dataset_split": "regression",
+      "tags": ["llm-planned", "parallel", "integration"],
+      "input": {
+        "task": {
+          "title": "形成供应商选型建议",
+          "objective": "比较候选供应商能力与风险并给出推荐",
+          "deliverable": "供应商选型建议书",
+          "inputs": ["供应商报价", "服务说明", "安全问卷"],
+          "acceptance_criteria": ["能力与风险证据可追溯", "给出推荐和保留意见"]
+        },
+        "agents": [
+          {"id": "agent-vendor", "name": "VendorResearchAgent", "capabilities": ["vendor_research"]},
+          {"id": "agent-risk", "name": "RiskReviewAgent", "capabilities": ["vendor_risk_review"]},
+          {"id": "agent-procurement", "name": "ProcurementCoordinatorAgent", "capabilities": ["procurement_coordination"]}
+        ]
+      },
+      "expectation": {
+        "outcome": "ready",
+        "planning_strategy": "llm_planned",
+        "allowed_planning_modes": ["multi_agent_dag"],
+        "node_count_range": [3, 4],
+        "work_units": [
+          {"key": "research_vendor", "concepts": ["供应商", "能力"], "required_capabilities_any_of": ["vendor_research"], "allowed_agents": ["agent-vendor"]},
+          {"key": "review_risk", "concepts": ["供应商", "风险"], "required_capabilities_any_of": ["vendor_risk_review"], "allowed_agents": ["agent-risk"]},
+          {"key": "integrate_recommendation", "concepts": ["选型", "建议"], "required_capabilities_any_of": ["procurement_coordination"], "allowed_agents": ["agent-procurement"]}
+        ],
+        "topology": {
+          "must_reach": [["research_vendor", "integrate_recommendation"], ["review_risk", "integrate_recommendation"]],
+          "parallel_pairs": [["research_vendor", "review_risk"]],
+          "single_terminal": true
+        },
+        "assignment": {"minimum_distinct_agents": 3},
+        "propagation": {"graph_input_must_cover": ["安全问卷"]}
+      }
+    },
+    {
+      "id": "tg_easy_user_defined_two_nodes",
+      "title": "用户定义双节点执行图",
+      "difficulty": "easy",
+      "dataset_split": "regression",
+      "tags": ["user-defined", "fidelity", "no-llm"],
+      "input": {
+        "task": {
+          "title": "发布前检查",
+          "deliverable": "发布检查结论",
+          "user_execution_plan": {
+            "origin": "user",
+            "mode": "user_defined",
+            "preserve_topology": true,
+            "subtasks": [
+              {"id": "run_tests", "label": "运行回归测试", "objective": "执行回归测试", "deliverable": "测试结果", "assigned_agent": "agent-test", "assignment_source": "explicit_user", "assignment_policy": "hard", "deps": [], "acceptance_criteria": ["核心用例通过"], "required_capabilities": ["regression_testing"]},
+              {"id": "release_decision", "label": "形成发布结论", "objective": "根据测试结果形成结论", "deliverable": "发布结论", "assigned_agent": "agent-release", "assignment_source": "explicit_user", "assignment_policy": "hard", "deps": ["run_tests"], "acceptance_criteria": ["明确发布或暂缓"], "required_capabilities": ["release_decision"]}
+            ]
+          }
+        },
+        "agents": [
+          {"id": "agent-test", "name": "TestAgent", "capabilities": ["regression_testing"]},
+          {"id": "agent-release", "name": "ReleaseAgent", "capabilities": ["release_decision"]}
+        ]
+      },
+      "expectation": {
+        "outcome": "ready",
+        "planning_strategy": "user_defined",
+        "allowed_planning_modes": ["multi_agent_dag"],
+        "node_count_range": [2, 2],
+        "work_units": [
+          {"key": "run_tests", "concepts": ["回归测试"], "required_capabilities_any_of": ["regression_testing"], "allowed_agents": ["agent-test"]},
+          {"key": "release_decision", "concepts": ["发布结论"], "required_capabilities_any_of": ["release_decision"], "allowed_agents": ["agent-release"]}
+        ],
+        "topology": {"must_reach": [["run_tests", "release_decision"]], "single_terminal": true},
+        "assignment": {"minimum_distinct_agents": 2},
+        "propagation": {},
+        "exact_topology": {"node_ids": ["run_tests", "release_decision"], "edges": [["run_tests", "release_decision"]], "assignments": {"run_tests": "agent-test", "release_decision": "agent-release"}}
+      }
+    },
+    {
+      "id": "tg_easy_blocked_missing_capability",
+      "title": "缺少法务能力时阻止规划",
+      "difficulty": "easy",
+      "dataset_split": "regression",
+      "tags": ["blocked", "missing-capability"],
+      "input": {
+        "task": {"title": "审查跨境数据条款", "deliverable": "法务审查结论", "constraints": ["必须由具备跨境数据合规能力的执行者完成"]},
+        "agents": [
+          {"id": "agent-writer", "name": "WriterAgent", "capabilities": ["document_writing"]}
+        ]
+      },
+      "expectation": {
+        "outcome": "blocked",
+        "planning_strategy": "llm_planned",
+        "blocked_issue_concepts": ["能力"],
+        "work_units": [],
+        "assignment": {},
+        "topology": {}
+      }
+    },
+    {
+      "id": "tg_easy_blocked_disabled_agent",
+      "title": "唯一合适 Agent 被禁用",
+      "difficulty": "easy",
+      "dataset_split": "dev",
+      "tags": ["blocked", "disabled-agent"],
+      "input": {
+        "task": {"title": "生成数据库迁移脚本", "deliverable": "可执行迁移脚本"},
+        "agents": [
+          {"id": "agent-db", "name": "DatabaseAgent", "capabilities": ["database_migration"], "enabled": false},
+          {"id": "agent-copy", "name": "CopyAgent", "capabilities": ["copywriting"]}
+        ]
+      },
+      "expectation": {
+        "outcome": "blocked",
+        "planning_strategy": "llm_planned",
+        "blocked_issue_concepts": ["能力"],
+        "work_units": [],
+        "assignment": {},
+        "topology": {}
+      }
+    },
+    {
+      "id": "tg_easy_user_guided_serial",
+      "title": "用户引导的双节点串行图",
+      "difficulty": "easy",
+      "dataset_split": "dev",
+      "tags": ["user-guided", "fidelity"],
+      "input": {
+        "task": {
+          "title": "客户反馈分析",
+          "deliverable": "客户反馈改进建议",
+          "user_execution_plan": {
+            "origin": "user",
+            "mode": "user_guided",
+            "preserve_topology": true,
+            "subtasks": [
+              {"id": "cluster_feedback", "label": "归类客户反馈", "deps": [], "required_capabilities": []},
+              {"id": "draft_actions", "label": "形成改进动作", "deps": ["cluster_feedback"], "required_capabilities": []}
+            ]
+          }
+        },
+        "agents": [
+          {"id": "agent-insight", "name": "CustomerInsightAgent", "capabilities": ["feedback_analysis"]},
+          {"id": "agent-product", "name": "ProductActionAgent", "capabilities": ["product_recommendation"]}
+        ]
+      },
+      "expectation": {
+        "outcome": "ready",
+        "planning_strategy": "user_guided",
+        "allowed_planning_modes": ["multi_agent_dag"],
+        "node_count_range": [2, 2],
+        "work_units": [
+          {"key": "cluster_feedback", "concepts": ["客户反馈"], "required_capabilities_any_of": ["feedback_analysis"], "allowed_agents": ["agent-insight"]},
+          {"key": "draft_actions", "concepts": ["改进", "动作"], "required_capabilities_any_of": ["product_recommendation"], "allowed_agents": ["agent-product"]}
+        ],
+        "topology": {"must_reach": [["cluster_feedback", "draft_actions"]], "single_terminal": true},
+        "assignment": {"minimum_distinct_agents": 2},
+        "propagation": {},
+        "exact_topology": {"node_ids": ["cluster_feedback", "draft_actions"], "edges": [["cluster_feedback", "draft_actions"]], "assignments": {}}
+      }
+    },
+    {
+      "id": "tg_easy_heldout_single_copy_review",
+      "title": "活动文案一致性检查",
+      "difficulty": "easy",
+      "dataset_split": "held_out",
+      "tags": ["llm-planned", "single-agent", "held-out"],
+      "input": {
+        "task": {"title": "检查活动页面文案一致性", "deliverable": "文案问题清单", "inputs": ["页面截图", "品牌词表"], "acceptance_criteria": ["标出不一致位置和建议改法"]},
+        "agents": [
+          {"id": "agent-copy-review", "name": "CopyReviewAgent", "capabilities": ["copy_review"]},
+          {"id": "agent-finance", "name": "FinanceAgent", "capabilities": ["financial_analysis"]}
+        ]
+      },
+      "expectation": {
+        "outcome": "ready",
+        "planning_strategy": "llm_planned",
+        "allowed_planning_modes": ["single_agent"],
+        "node_count_range": [1, 1],
+        "work_units": [
+          {"key": "copy_review", "concepts": ["文案", "一致性"], "required_capabilities_any_of": ["copy_review"], "allowed_agents": ["agent-copy-review"]}
+        ],
+        "topology": {"single_terminal": true},
+        "assignment": {"minimum_distinct_agents": 1},
+        "propagation": {"graph_input_must_cover": ["品牌词表"]}
+      }
+    },
+    {
+      "id": "tg_easy_heldout_select_specialist",
+      "title": "从干扰 Agent 中选择库存专家",
+      "difficulty": "easy",
+      "dataset_split": "held_out",
+      "tags": ["llm-planned", "routing", "held-out"],
+      "input": {
+        "task": {"title": "核对门店安全库存", "deliverable": "门店补货清单", "inputs": ["库存快照", "销量预测"], "acceptance_criteria": ["列出低于安全库存的 SKU 和补货量"]},
+        "agents": [
+          {"id": "agent-inventory", "name": "InventoryAgent", "capabilities": ["inventory_planning"]},
+          {"id": "agent-sales", "name": "SalesAgent", "capabilities": ["sales_copy"]},
+          {"id": "agent-incident", "name": "IncidentAgent", "capabilities": ["incident_response"]}
+        ]
+      },
+      "expectation": {
+        "outcome": "ready",
+        "planning_strategy": "llm_planned",
+        "allowed_planning_modes": ["single_agent"],
+        "node_count_range": [1, 1],
+        "work_units": [
+          {"key": "inventory_plan", "concepts": ["安全库存", "补货"], "required_capabilities_any_of": ["inventory_planning"], "allowed_agents": ["agent-inventory"]}
+        ],
+        "topology": {"single_terminal": true},
+        "assignment": {"minimum_distinct_agents": 1},
+        "propagation": {"graph_input_must_cover": ["销量预测"]}
+      }
+    }
+  ]
+}

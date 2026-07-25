@@ -2,7 +2,12 @@
   "id": "data_migration_cutover",
   "title": "数据迁移：切换窗口与回滚预案",
   "description": "覆盖切换窗口、审批依赖、回滚方案、跨团队验收与 Agent 插话澄清冲突。",
-  "tags": ["migration", "cutover", "approval", "rollback"],
+  "tags": [
+    "migration",
+    "cutover",
+    "approval",
+    "rollback"
+  ],
   "messages": [
     {
       "id": "mig_001",
@@ -53,6 +58,81 @@
       "id": "mig_010",
       "author": "GM-Agent",
       "text": "@GM 请帮忙判断当前 runbook 任务是否可执行，并在群里指出回滚条件冲突需要谁拍板。"
+    }
+  ],
+  "group_members": [
+    {
+      "id": "user-dba-mia",
+      "displayName": "DBA-Mia",
+      "actorType": "human",
+      "roles": [
+        "member"
+      ],
+      "metadata": {
+        "role": "member",
+        "inferred_from_scenario": true
+      }
+    },
+    {
+      "id": "user-backend-nick",
+      "displayName": "Backend-Nick",
+      "actorType": "human",
+      "roles": [
+        "engineer"
+      ],
+      "metadata": {
+        "role": "engineer",
+        "inferred_from_scenario": true
+      }
+    },
+    {
+      "id": "user-qa-carol",
+      "displayName": "QA-Carol",
+      "actorType": "human",
+      "roles": [
+        "qa"
+      ],
+      "metadata": {
+        "role": "qa",
+        "inferred_from_scenario": true
+      }
+    },
+    {
+      "id": "user-pm-alice",
+      "displayName": "PM-Alice",
+      "actorType": "human",
+      "roles": [
+        "decision_maker"
+      ],
+      "metadata": {
+        "role": "decision_maker",
+        "inferred_from_scenario": true,
+        "decision_authority": true
+      }
+    },
+    {
+      "id": "user-security-oscar",
+      "displayName": "Security-Oscar",
+      "actorType": "human",
+      "roles": [
+        "security_reviewer"
+      ],
+      "metadata": {
+        "role": "security_reviewer",
+        "inferred_from_scenario": true
+      }
+    },
+    {
+      "id": "system-gm-agent",
+      "displayName": "GM-Agent",
+      "actorType": "system",
+      "roles": [
+        "group_moderator"
+      ],
+      "metadata": {
+        "role": "group_moderator",
+        "system_actor": true
+      }
     }
   ]
 }

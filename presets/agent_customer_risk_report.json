@@ -3,6 +3,80 @@
   "title": "Agent 任务生成：客户风险周报",
   "description": "信息分散在销售、数据、CS、产品的讨论中，最终 GM Agent 需要确认可以交给 Data Agent 生成客户风险周报。",
   "tags": ["agent-task", "report", "distributed-context", "runnable-task"],
+  "group_members": [
+    {
+      "id": "user-sales-ivy",
+      "displayName": "Sales-Ivy",
+      "actorType": "human",
+      "roles": ["sales_lead", "task_requester"],
+      "metadata": {
+        "title": "销售负责人"
+      }
+    },
+    {
+      "id": "user-cs-luna",
+      "displayName": "CS-Luna",
+      "actorType": "human",
+      "roles": ["customer_success_specialist", "domain_expert"],
+      "metadata": {
+        "title": "客户成功负责人"
+      }
+    },
+    {
+      "id": "user-data-kate",
+      "displayName": "Data-Kate",
+      "actorType": "human",
+      "roles": ["data_owner", "domain_expert"],
+      "metadata": {
+        "title": "数据负责人"
+      }
+    },
+    {
+      "id": "user-pm-alice",
+      "displayName": "PM-Alice",
+      "actorType": "human",
+      "roles": ["product_manager", "decision_maker"],
+      "metadata": {
+        "title": "产品负责人",
+        "role": "product_owner",
+        "decision_authority": true
+      }
+    },
+    {
+      "id": "agent-data-analysis",
+      "displayName": "DataAnalysisAgent",
+      "actorType": "agent",
+      "roles": ["data_analyst", "report_specialist"],
+      "metadata": {
+        "title": "客户风险分析 Agent",
+        "capabilities": [
+          {
+            "id": "data_analysis",
+            "name": "数据分析"
+          },
+          {
+            "id": "customer_risk_analysis",
+            "name": "客户风险分析"
+          },
+          {
+            "id": "report_generation",
+            "name": "风险周报生成"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "data",
+          "agent_name": "DataAnalysisAgent",
+          "context_policy": "provided_context_only",
+          "runtime_profile": "hermes_oneshot",
+          "execution_mode": "hermes_oneshot",
+          "artifact_transfer_mode": "inline",
+          "timeout_seconds": 1800,
+          "max_concurrency": 1
+        }
+      }
+    }
+  ],
   "expected_agent_task": {
     "target_agent": "DataAnalysisAgent",
     "task_title": "生成 A/B/C 三类客户本周风险周报",

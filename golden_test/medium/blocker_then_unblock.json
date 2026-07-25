@@ -2,6 +2,7 @@
   "schema_version": "1.0",
   "id": "medium_blocker_then_unblock",
   "difficulty": "medium",
+  "dataset_split": "held_out",
   "title": "依赖阻塞后解除的迁移切换",
   "description": "单一迁移任务先出现阻塞、再被安全负责人解除。GM 要更新同一轨迹中的 dependency 和 risk，避免将解除消息识别为新任务。",
   "tags": ["block", "unblock", "dependency", "same-track"],

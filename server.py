@@ -9,9 +9,12 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+from gmagent.api import create_integration_router
 from gmagent.batch_evaluation import BatchEvaluationManager
-from gmagent.engine import GMAgentEngine
+from gmagent.core_service import GMAgentCoreService
 from gmagent.evaluation import evaluate_case, resolve_pending_candidate_for_track
+from gmagent.group_profiles import list_group_profiles, load_group_profile
+from gmagent.integration_schema import GroupProfileActivationRequest
 from gmagent.presets import list_presets, load_evaluation_contract, load_preset
 from gmagent.schema import (
     CandidateActionRequest,
@@ -21,6 +24,13 @@ from gmagent.schema import (
     GoldenHumanActionRequest,
     ModelSelectionRequest,
     ScenarioContextRequest,
+    TaskGraphBatchEvaluationRequest,
+)
+from gmagent.task_graph_batch_evaluation import TaskGraphBatchEvaluationManager
+from gmagent.task_graph_golden import (
+    list_task_graph_cases,
+    load_task_graph_manifest,
+    validate_task_graph_golden_suite,
 )
 
 
@@ -57,10 +67,22 @@ DEFAULT_GROUP_MEMBERS = [
     {"name": "Dave", "role": "project_manager"},
 ]
 
-engine = GMAgentEngine(group_members=DEFAULT_GROUP_MEMBERS)
+core = GMAgentCoreService(
+    db_path=os.getenv("GM_AGENT_DB_PATH", str(ROOT / "data" / "gmagent.db")),
+    default_group_members=DEFAULT_GROUP_MEMBERS,
+)
 batch_evaluations = BatchEvaluationManager(ROOT / "evaluation_runs")
+task_graph_batch_evaluations = TaskGraphBatchEvaluationManager(
+    ROOT / "evaluation_runs" / "task_graph"
+)
 
 app.mount("/assets", StaticFiles(directory=WEB_ROOT), name="assets")
+app.include_router(create_integration_router(core))
+
+
+@app.get("/healthz")
+async def healthz() -> dict[str, Any]:
+    return {"status": "ok", "service": "gm-agent-core"}
 
 
 @app.get("/")
@@ -69,8 +91,11 @@ async def index() -> FileResponse:
 
 
 @app.get("/api/state")
-async def get_state() -> dict[str, Any]:
-    return engine.snapshot()
+async def get_state(groupKey: str | None = None) -> dict[str, Any]:
+    try:
+        return core.state(groupKey)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="group_not_found") from None
 
 
 @app.get("/api/presets")
@@ -82,20 +107,52 @@ async def get_presets(source: str = "regular") -> dict[str, Any]:
     return {"source": source, "presets": presets}
 
 
+@app.get("/api/simulator/group-profiles")
+async def get_group_profiles() -> dict[str, Any]:
+    profiles = list_group_profiles()
+    return {
+        "profiles": [profile.model_dump(by_alias=True) for profile in profiles],
+    }
+
+
+@app.post("/api/simulator/group-profiles/{profile_id}/activate")
+async def activate_group_profile(
+    profile_id: str,
+    request: GroupProfileActivationRequest | None = None,
+) -> dict[str, Any]:
+    try:
+        profile = load_group_profile(profile_id)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="group_profile_not_found") from None
+    except ValueError as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from None
+    activation = request or GroupProfileActivationRequest()
+    snapshot = await core.activate_group_profile(profile, reset=activation.reset)
+    return {
+        "profile": profile.model_dump(by_alias=True),
+        "group": snapshot["group"],
+        "snapshot": snapshot,
+    }
+
+
 @app.get("/api/models")
 async def get_models() -> dict[str, Any]:
-    return engine.get_model_config()
+    return core.default_engine.get_model_config()
 
 
 @app.get("/api/evaluation")
-async def get_evaluation(presetId: str) -> dict[str, Any]:
+async def get_evaluation(presetId: str, groupKey: str | None = None) -> dict[str, Any]:
     try:
         case = load_preset(presetId, "golden")
     except KeyError:
         raise HTTPException(status_code=404, detail="golden_case_not_found") from None
+    try:
+        snapshot = core.state(groupKey)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="group_not_found") from None
     return evaluate_case(
         case,
-        engine.snapshot(),
+        snapshot,
         load_evaluation_contract(str(case.get("id") or "")),
     )
 
@@ -135,8 +192,90 @@ async def cancel_batch_evaluation(job_id: str) -> dict[str, Any]:
         raise HTTPException(status_code=404, detail="batch_evaluation_not_found") from None
 
 
+@app.get("/api/evaluation/task-graph/suite")
+async def get_task_graph_evaluation_suite() -> dict[str, Any]:
+    try:
+        validation = validate_task_graph_golden_suite()
+        manifest = load_task_graph_manifest()
+        cases = list_task_graph_cases()
+    except ValueError as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from None
+    return {
+        **validation,
+        "title": manifest.get("title"),
+        "language": manifest.get("language"),
+        "cases": [
+            {
+                "id": case.get("id"),
+                "title": case.get("title"),
+                "difficulty": case.get("difficulty"),
+                "dataset_split": case.get("dataset_split"),
+                "tags": case.get("tags") or [],
+                "planning_strategy": (case.get("expectation") or {}).get(
+                    "planning_strategy"
+                ),
+                "expected_outcome": (case.get("expectation") or {}).get("outcome"),
+                "agent_count": len(case.get("group_members") or []),
+            }
+            for case in cases
+        ],
+    }
+
+
+@app.get("/api/evaluation/task-graph/batch")
+async def list_task_graph_batch_evaluations(limit: int = 20) -> dict[str, Any]:
+    return {"jobs": task_graph_batch_evaluations.list_jobs(limit)}
+
+
+@app.post("/api/evaluation/task-graph/batch")
+async def start_task_graph_batch_evaluation(
+    request: TaskGraphBatchEvaluationRequest,
+) -> dict[str, Any]:
+    try:
+        return await task_graph_batch_evaluations.start_job(
+            model=request.model,
+            difficulties=request.difficulties,
+            dataset_splits=request.dataset_splits,
+            case_ids=request.case_ids,
+            repeats=request.repeats,
+            force_mock=request.force_mock,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from None
+
+
+@app.get("/api/evaluation/task-graph/batch/{job_id}")
+async def get_task_graph_batch_evaluation(job_id: str) -> dict[str, Any]:
+    try:
+        return task_graph_batch_evaluations.get_job(job_id)
+    except KeyError:
+        raise HTTPException(
+            status_code=404,
+            detail="task_graph_batch_evaluation_not_found",
+        ) from None
+
+
+@app.post("/api/evaluation/task-graph/batch/{job_id}/cancel")
+async def cancel_task_graph_batch_evaluation(job_id: str) -> dict[str, Any]:
+    try:
+        return task_graph_batch_evaluations.cancel_job(job_id)
+    except KeyError:
+        raise HTTPException(
+            status_code=404,
+            detail="task_graph_batch_evaluation_not_found",
+        ) from None
+
+
 @app.post("/api/evaluation/human-action")
-async def apply_golden_human_action(request: GoldenHumanActionRequest) -> dict[str, Any]:
+async def apply_golden_human_action(
+    request: GoldenHumanActionRequest,
+    groupKey: str | None = None,
+) -> dict[str, Any]:
+    try:
+        runtime = core.get_runtime(groupKey)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="group_not_found") from None
+    engine = runtime.engine
     try:
         case = load_preset(request.preset_id, "golden")
     except KeyError:
@@ -154,7 +293,7 @@ async def apply_golden_human_action(request: GoldenHumanActionRequest) -> dict[s
         return {
             "applied": False,
             "reason": "checkpoint_has_no_human_action",
-            "snapshot": engine.snapshot(),
+            "snapshot": core.state(runtime.group_key),
         }
 
     track = next(
@@ -167,7 +306,7 @@ async def apply_golden_human_action(request: GoldenHumanActionRequest) -> dict[s
     if not isinstance(track, dict):
         raise HTTPException(status_code=409, detail="golden_track_not_found")
 
-    candidate_id, match_score = resolve_pending_candidate_for_track(track, engine.snapshot())
+    candidate_id, match_score = resolve_pending_candidate_for_track(track, core.state(runtime.group_key))
     if not candidate_id:
         return {
             "applied": False,
@@ -175,16 +314,28 @@ async def apply_golden_human_action(request: GoldenHumanActionRequest) -> dict[s
             "track_key": action.get("track_key"),
             "match_score": match_score,
             "reason": "candidate_not_pending_or_match_ambiguous",
-            "snapshot": engine.snapshot(),
+            "snapshot": core.state(runtime.group_key),
         }
 
     actor = str(action.get("actor") or "golden-evaluator")
     reason = str(action.get("reason") or "测评集预设人工动作（自动应用）")
     try:
         if action.get("type") == "confirm_track":
-            outcome = engine.confirm_candidate(candidate_id, actor=actor, reason=reason)
+            outcome = await core.review_candidate(
+                runtime.group_key,
+                candidate_id,
+                confirm=True,
+                actor=actor,
+                reason=reason,
+            )
         elif action.get("type") == "reject_track":
-            outcome = engine.reject_candidate(candidate_id, actor=actor, reason=reason)
+            outcome = await core.review_candidate(
+                runtime.group_key,
+                candidate_id,
+                confirm=False,
+                actor=actor,
+                reason=reason,
+            )
         else:
             raise HTTPException(status_code=400, detail="unsupported_golden_human_action")
     except KeyError:
@@ -199,20 +350,38 @@ async def apply_golden_human_action(request: GoldenHumanActionRequest) -> dict[s
         "candidate_id": candidate_id,
         "match_score": round(match_score, 4),
         "outcome": outcome,
-        "snapshot": engine.snapshot(),
+        "snapshot": core.state(runtime.group_key),
     }
 
 
 @app.post("/api/scenario-context")
-async def set_scenario_context(request: ScenarioContextRequest) -> dict[str, Any]:
-    group_members = request.group_members or DEFAULT_GROUP_MEMBERS
-    return {"groupMembers": engine.set_group_members(group_members)}
+async def set_scenario_context(
+    request: ScenarioContextRequest,
+    groupKey: str | None = None,
+) -> dict[str, Any]:
+    group_members = (
+        request.group_members
+        if request.group_members is not None
+        else DEFAULT_GROUP_MEMBERS
+    )
+    try:
+        runtime = core.get_runtime(groupKey)
+        if request.reset:
+            await core.reset_group(runtime.group_key)
+        await core.update_members(runtime.group_key, group_members)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="group_not_found") from None
+    return {
+        "groupMembers": runtime.group_members,
+        "reset": request.reset,
+        "snapshot": core.state(runtime.group_key),
+    }
 
 
 @app.post("/api/models")
 async def set_model(request: ModelSelectionRequest) -> dict[str, Any]:
     try:
-        return engine.set_model(request.model)
+        return core.set_model(request.model)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from None
 
@@ -221,10 +390,18 @@ async def set_model(request: ModelSelectionRequest) -> dict[str, Any]:
 async def confirm_candidate(
     candidate_id: str,
     request: CandidateActionRequest | None = None,
+    groupKey: str | None = None,
 ) -> dict[str, Any]:
     request = request or CandidateActionRequest()
     try:
-        return engine.confirm_candidate(candidate_id, actor=request.actor, reason=request.reason)
+        runtime = core.get_runtime(groupKey)
+        return await core.review_candidate(
+            runtime.group_key,
+            candidate_id,
+            confirm=True,
+            actor=request.actor,
+            reason=request.reason,
+        )
     except KeyError:
         raise HTTPException(status_code=404, detail="candidate_not_found") from None
     except ValueError as exc:
@@ -235,14 +412,43 @@ async def confirm_candidate(
 async def reject_candidate(
     candidate_id: str,
     request: CandidateActionRequest | None = None,
+    groupKey: str | None = None,
 ) -> dict[str, Any]:
     request = request or CandidateActionRequest()
     try:
-        return engine.reject_candidate(candidate_id, actor=request.actor, reason=request.reason)
+        runtime = core.get_runtime(groupKey)
+        return await core.review_candidate(
+            runtime.group_key,
+            candidate_id,
+            confirm=False,
+            actor=request.actor,
+            reason=request.reason,
+        )
     except KeyError:
         raise HTTPException(status_code=404, detail="candidate_not_found") from None
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from None
+
+
+@app.post("/api/agent-tasks/{agent_task_id}/confirm")
+async def confirm_agent_task(
+    agent_task_id: str,
+    request: CandidateActionRequest | None = None,
+    groupKey: str | None = None,
+) -> dict[str, Any]:
+    request = request or CandidateActionRequest()
+    try:
+        runtime = core.get_runtime(groupKey)
+        return await core.confirm_agent_task(
+            runtime.group_key,
+            agent_task_id,
+            actor=request.actor,
+            reason=request.reason,
+        )
+    except KeyError:
+        raise HTTPException(status_code=404, detail="agent_task_not_found") from None
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from None
 
 
 @app.get("/api/preset-messages")
@@ -278,31 +484,46 @@ async def get_preset_messages(
 
 
 @app.post("/api/messages")
-async def post_message(message: ChatMessageIn) -> dict[str, Any]:
+async def post_message(message: ChatMessageIn, groupKey: str | None = None) -> dict[str, Any]:
     if not message.text.strip():
         raise HTTPException(status_code=400, detail="text_required")
-    return await engine.ingest_message(message)
+    try:
+        return await core.ingest_legacy(message, group_key=groupKey)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="group_not_found") from None
 
 
 @app.post("/api/demo")
-async def load_demo(request: DemoRequest | None = None) -> dict[str, Any]:
+async def load_demo(
+    request: DemoRequest | None = None,
+    groupKey: str | None = None,
+) -> dict[str, Any]:
     request = request or DemoRequest()
     try:
         preset = load_preset(request.preset_id, request.preset_source)
     except KeyError:
         raise HTTPException(status_code=404, detail="preset_not_found") from None
 
-    engine.set_group_members(preset.get("group_members") or DEFAULT_GROUP_MEMBERS)
-    engine.reset()
+    try:
+        runtime = core.get_runtime(groupKey)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="group_not_found") from None
+    await core.reset_group(runtime.group_key)
+    preset_members = preset.get("group_members")
+    await core.update_members(
+        runtime.group_key,
+        preset_members if isinstance(preset_members, list) else DEFAULT_GROUP_MEMBERS,
+    )
     results = []
     for item in preset.get("messages", []):
         results.append(
-            await engine.ingest_message(
-                {
+            await core.ingest_legacy(
+                ChatMessageIn.model_validate({
                     **item,
-                    "groupId": preset.get("id") or "demo",
+                    "groupId": runtime.group_id,
                     "timestamp": datetime.now(UTC).isoformat().replace("+00:00", "Z"),
-                },
+                }),
+                group_key=runtime.group_key,
                 force_mock=request.force_mock,
             )
         )
@@ -314,14 +535,16 @@ async def load_demo(request: DemoRequest | None = None) -> dict[str, Any]:
         },
         "loaded": len(preset.get("messages", [])),
         "results": results,
-        "snapshot": engine.snapshot(),
+        "snapshot": core.state(runtime.group_key),
     }
 
 
 @app.post("/api/reset")
-async def reset() -> dict[str, Any]:
-    engine.reset()
-    return engine.snapshot()
+async def reset(groupKey: str | None = None) -> dict[str, Any]:
+    try:
+        return await core.reset_group(groupKey)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="group_not_found") from None
 
 
 @app.get("/{file_name:path}")

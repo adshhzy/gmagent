@@ -1,0 +1,85 @@
+{
+  "id": "growth_campaign_team",
+  "displayName": "夏季增长活动群",
+  "description": "市场、设计、数据和财务共同推进增长活动的业务协作群。",
+  "tenantId": "demo-company",
+  "platform": "gm-simulator",
+  "groupId": "summer-growth-campaign",
+  "metadata": {
+    "domain": "growth_campaign",
+    "timezone": "Asia/Shanghai"
+  },
+  "members": [
+    {
+      "id": "user-yu-nan",
+      "displayName": "余楠",
+      "actorType": "human",
+      "roles": ["decision_maker", "growth_lead"],
+      "metadata": {
+        "title": "增长负责人",
+        "department": "增长中心",
+        "role": "decision_maker",
+        "decision_authority": true,
+        "responsibilities": ["活动目标", "预算决策", "最终验收"]
+      }
+    },
+    {
+      "id": "user-luo-xi",
+      "displayName": "罗曦",
+      "actorType": "human",
+      "roles": ["campaign_manager", "owner_candidate"],
+      "metadata": {
+        "title": "活动项目经理",
+        "department": "市场部",
+        "role": "campaign_manager",
+        "responsibilities": ["活动排期", "跨团队推进", "渠道上线"]
+      }
+    },
+    {
+      "id": "user-he-miao",
+      "displayName": "何淼",
+      "actorType": "human",
+      "roles": ["design_lead"],
+      "metadata": {
+        "title": "视觉设计负责人",
+        "department": "设计部",
+        "role": "design_lead",
+        "responsibilities": ["活动视觉", "素材规格", "品牌一致性"]
+      }
+    },
+    {
+      "id": "user-peng-yi",
+      "displayName": "彭毅",
+      "actorType": "human",
+      "roles": ["finance_reviewer"],
+      "metadata": {
+        "title": "财务 BP",
+        "department": "财务部",
+        "role": "finance_reviewer",
+        "responsibilities": ["预算审核", "成本口径", "ROI 复核"]
+      }
+    },
+    {
+      "id": "agent-data",
+      "displayName": "DataAgent",
+      "actorType": "agent",
+      "roles": ["analytics_assistant"],
+      "metadata": {
+        "title": "数据分析 Agent",
+        "role": "analytics_assistant",
+        "capabilities": ["指标查询", "实验汇总", "效果报告"],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "data",
+          "agent_name": "DataAgent",
+          "context_policy": "provided_context_only",
+          "runtime_profile": "hermes_oneshot",
+          "execution_mode": "hermes_oneshot",
+          "artifact_transfer_mode": "inline",
+          "timeout_seconds": 1800,
+          "max_concurrency": 1
+        }
+      }
+    }
+  ]
+}

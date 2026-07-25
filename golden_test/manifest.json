@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "evaluation_schema_version": "2.0",
+  "evaluation_schema_version": "2.1",
   "evaluation_contracts": "evaluation_contracts.json",
   "title": "GM Agent task recognition and proactive collaboration golden set",
   "language": "zh-CN",
@@ -105,9 +105,9 @@
     "turn_diagnostics"
   ],
   "dataset_splits": {
-    "regression": 28,
+    "regression": 32,
     "dev": 16,
-    "held_out": 16
+    "held_out": 12
   },
   "generation_script": "scripts/generate_extended_golden_set.py"
 }

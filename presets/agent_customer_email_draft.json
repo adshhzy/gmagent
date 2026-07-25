@@ -2,7 +2,12 @@
   "id": "agent_customer_email_draft",
   "title": "Agent 任务生成：客户邮件草稿",
   "description": "客服、销售、法务、产品分别补充背景和限制，最终 GM Agent 确认可交给 Writing Agent 起草客户邮件。",
-  "tags": ["agent-task", "writing", "customer", "compliance"],
+  "tags": [
+    "agent-task",
+    "writing",
+    "customer",
+    "compliance"
+  ],
   "expected_agent_task": {
     "target_agent": "WritingAgent",
     "task_title": "起草 A 客户延期说明和补偿沟通邮件",
@@ -55,6 +60,87 @@
       "id": "mail_007",
       "author": "Sales-Ivy",
       "text": "@GM 现在请确认能否生成一个给 WritingAgent 的任务，目标是起草这封客户邮件，并总结完整任务卡。"
+    }
+  ],
+  "group_members": [
+    {
+      "id": "user-sales-ivy",
+      "displayName": "Sales-Ivy",
+      "actorType": "human",
+      "roles": [
+        "decision_maker"
+      ],
+      "metadata": {
+        "role": "decision_maker",
+        "inferred_from_scenario": true,
+        "decision_authority": true
+      }
+    },
+    {
+      "id": "user-pm-alice",
+      "displayName": "PM-Alice",
+      "actorType": "human",
+      "roles": [
+        "decision_maker"
+      ],
+      "metadata": {
+        "role": "decision_maker",
+        "inferred_from_scenario": true,
+        "decision_authority": true
+      }
+    },
+    {
+      "id": "user-cs-luna",
+      "displayName": "CS-Luna",
+      "actorType": "human",
+      "roles": [
+        "customer_success"
+      ],
+      "metadata": {
+        "role": "customer_success",
+        "inferred_from_scenario": true
+      }
+    },
+    {
+      "id": "user-legal-dave",
+      "displayName": "Legal-Dave",
+      "actorType": "human",
+      "roles": [
+        "legal_reviewer"
+      ],
+      "metadata": {
+        "role": "legal_reviewer",
+        "inferred_from_scenario": true
+      }
+    },
+    {
+      "id": "agent-writingagent",
+      "displayName": "WritingAgent",
+      "actorType": "agent",
+      "roles": [
+        "writing_specialist"
+      ],
+      "metadata": {
+        "role": "writing_specialist",
+        "inferred_from_scenario": true,
+        "capabilities": [
+          {
+            "id": "writing",
+            "name": "文档与沟通写作"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "writing",
+          "agent_name": "WritingAgent",
+          "context_policy": "provided_context_only",
+          "runtime_profile": "hermes_oneshot",
+          "execution_mode": "hermes_oneshot",
+          "artifact_transfer_mode": "inline",
+          "timeout_seconds": 1800,
+          "max_concurrency": 1
+        }
+      }
     }
   ]
 }

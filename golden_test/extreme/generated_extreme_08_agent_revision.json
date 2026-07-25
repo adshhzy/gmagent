@@ -51,6 +51,35 @@
     {
       "name": "安全-叶",
       "role": "security_owner"
+    },
+    {
+      "id": "agent-dataopsagent",
+      "displayName": "DataOpsAgent",
+      "actorType": "agent",
+      "roles": [
+        "data_analyst"
+      ],
+      "metadata": {
+        "role": "data_analyst",
+        "inferred_from_scenario": true,
+        "capabilities": [
+          {
+            "id": "data_analysis",
+            "name": "数据分析"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "data",
+          "agent_name": "DataOpsAgent",
+          "context_policy": "provided_context_only",
+          "runtime_profile": "hermes_oneshot",
+          "execution_mode": "hermes_oneshot",
+          "artifact_transfer_mode": "inline",
+          "timeout_seconds": 1800,
+          "max_concurrency": 1
+        }
+      }
     }
   ],
   "tracks": [

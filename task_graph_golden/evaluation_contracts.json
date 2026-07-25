@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "weights": {
+    "planning_decision": 15,
+    "work_unit_coverage": 25,
+    "topology_quality": 20,
+    "agent_routing": 20,
+    "executability": 15,
+    "parsimony_fidelity": 5
+  },
+  "planner_weights": {
+    "planning_decision": 10,
+    "work_unit_coverage": 25,
+    "topology_quality": 40,
+    "agent_routing": 15,
+    "parsimony_fidelity": 10
+  },
+  "pass_contract": {
+    "minimum_total_score": 80,
+    "minimum_work_unit_coverage": 0.8,
+    "minimum_topology_quality": 0.75,
+    "minimum_agent_routing": 0.75,
+    "require_full_executability": true,
+    "allow_critical_violations": false,
+    "require_user_defined_fidelity": true,
+    "failed_run_score": 0,
+    "failed_runs_count_in_denominator": true
+  },
+  "critical_invariants": [
+    "valid_maos_graph",
+    "no_unknown_agent_or_capability",
+    "blocked_case_must_not_publish_graph",
+    "preserve_user_defined_topology_and_assignments",
+    "preserve_critical_constraints"
+  ]
+}

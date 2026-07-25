@@ -1,6 +1,10 @@
 .env
+.runtime/
 *.log
 data/runtime-state.json
+data/*.db
+data/*.db-*
+data/task_graphs/
 .venv/
 __pycache__/
 *.pyc

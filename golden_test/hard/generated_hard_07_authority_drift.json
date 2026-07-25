@@ -47,6 +47,18 @@
     {
       "name": "安全-叶",
       "role": "security_owner"
+    },
+    {
+      "id": "user-ee59f83b4289",
+      "displayName": "设计-姚",
+      "actorType": "human",
+      "roles": [
+        "designer"
+      ],
+      "metadata": {
+        "role": "designer",
+        "inferred_from_scenario": true
+      }
     }
   ],
   "tracks": [

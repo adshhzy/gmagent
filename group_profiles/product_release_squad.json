@@ -1,0 +1,85 @@
+{
+  "id": "product_release_squad",
+  "displayName": "星云 3.0 发布协作群",
+  "description": "跨产品、研发、质量与法务的版本发布协作群。",
+  "tenantId": "demo-company",
+  "platform": "gm-simulator",
+  "groupId": "product-release-squad",
+  "metadata": {
+    "domain": "product_release",
+    "timezone": "Asia/Shanghai"
+  },
+  "members": [
+    {
+      "id": "user-lin-yue",
+      "displayName": "林悦",
+      "actorType": "human",
+      "roles": ["decision_maker", "product_owner"],
+      "metadata": {
+        "title": "产品负责人",
+        "department": "产品部",
+        "role": "decision_maker",
+        "decision_authority": true,
+        "responsibilities": ["版本范围", "发布决策", "验收口径"]
+      }
+    },
+    {
+      "id": "user-chen-hang",
+      "displayName": "陈航",
+      "actorType": "human",
+      "roles": ["engineering_lead", "owner_candidate"],
+      "metadata": {
+        "title": "研发负责人",
+        "department": "研发部",
+        "role": "engineering_lead",
+        "responsibilities": ["技术方案", "研发排期", "上线执行"]
+      }
+    },
+    {
+      "id": "user-zhao-qing",
+      "displayName": "赵晴",
+      "actorType": "human",
+      "roles": ["qa_lead", "reviewer"],
+      "metadata": {
+        "title": "测试负责人",
+        "department": "质量部",
+        "role": "qa_lead",
+        "responsibilities": ["测试覆盖", "发布准入", "回归结论"]
+      }
+    },
+    {
+      "id": "user-mei-wen",
+      "displayName": "梅雯",
+      "actorType": "human",
+      "roles": ["legal_reviewer"],
+      "metadata": {
+        "title": "法务顾问",
+        "department": "法务部",
+        "role": "legal_reviewer",
+        "responsibilities": ["合规审查", "隐私条款"]
+      }
+    },
+    {
+      "id": "agent-release",
+      "displayName": "ReleaseAgent",
+      "actorType": "agent",
+      "roles": ["release_assistant"],
+      "metadata": {
+        "title": "发布协作 Agent",
+        "role": "release_assistant",
+        "capabilities": ["发布清单", "风险汇总", "变更说明"],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "release",
+          "agent_name": "ReleaseAgent",
+          "context_policy": "provided_context_only",
+          "runtime_profile": "hermes_oneshot",
+          "execution_mode": "hermes_oneshot",
+          "artifact_transfer_mode": "inline",
+          "timeout_seconds": 1800,
+          "max_concurrency": 1
+        }
+      }
+    }
+  ]
+}

@@ -6,6 +6,10 @@ import uuid
 from datetime import UTC, datetime
 from typing import Any
 
+from .execution_intent import (
+    is_natural_task_execution_commitment as _is_natural_task_execution_commitment,
+    message_defines_execution_topology as _message_defines_execution_topology,
+)
 from .intent_skill import build_intent_skill_payload
 from .llm_client import run_intent_skill
 from .model_catalog import (
@@ -25,7 +29,7 @@ from .model_catalog import (
     is_model_accessible,
     provider_for_model,
 )
-from .pre_filter import prefilter_message
+from .pre_filter import has_explicit_agent_handoff, prefilter_message
 from .schema import (
     ChatMessage,
     ChatMessageIn,
@@ -34,6 +38,7 @@ from .schema import (
     IntentResult,
     StructuredTaskDescription,
     TaskEvent,
+    UserExecutionPlan,
     split_gm_action,
 )
 from .state_merger import TaskStateStore, _merge_candidate_event, _score_task_readiness
@@ -96,11 +101,29 @@ class GMAgentEngine:
             "snapshot": self.snapshot(),
         }
 
+    def confirm_agent_task(
+        self,
+        agent_task_id: str,
+        *,
+        actor: str = "human",
+        reason: str | None = None,
+    ) -> dict[str, Any]:
+        result = self.store.confirm_agent_task(
+            agent_task_id,
+            actor=actor,
+            reason=reason,
+        )
+        return {
+            **result,
+            "snapshot": self.snapshot(),
+        }
+
     async def ingest_message(
         self,
         raw_message: ChatMessageIn | dict[str, Any],
         *,
         force_mock: bool = False,
+        external_context: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         message = _normalize_message(raw_message)
         prefilter = prefilter_message(message)
@@ -113,6 +136,12 @@ class GMAgentEngine:
         recent_messages = [
             ChatMessage.model_validate(item) for item in self.store.get_recent_messages(recent_limit)
         ]
+        recent_messages = _merge_external_recent_messages(
+            external_context,
+            recent_messages,
+            message,
+            recent_limit,
+        )
         self.store.add_message(message)
 
         if not prefilter.should_analyze:
@@ -128,13 +157,15 @@ class GMAgentEngine:
         payload = build_intent_skill_payload(
             current_message=message,
             recent_messages=recent_messages,
-            task_state_summary=self.store.build_state_summary(),
+            task_state_summary=self.store.build_state_summary(query_text=message.text),
             unresolved_candidates=self.store.get_unresolved_candidates(
                 5,
                 include_recent_ignored=True,
+                query_text=message.text,
             ),
             prefilter_result=prefilter.to_dict(),
             group_members=self.group_members,
+            external_context=external_context,
         )
 
         result, meta = await run_intent_skill(
@@ -142,10 +173,24 @@ class GMAgentEngine:
             force_mock=force_mock,
             model=self.selected_model,
         )
+        model_decision = result.gm_agent_decision
+        meta["prefilter_matched_signals"] = list(prefilter.matched_signals)
+        meta["model_action"] = model_decision.action
+        meta["model_external_action"] = model_decision.external_action
+        meta["model_internal_policy"] = model_decision.internal_policy
+        meta["model_should_speak"] = result.should_gm_agent_speak
         _repair_implementation_change_links(
             result,
             message,
             self.store.candidates,
+            meta,
+        )
+        _strip_repeated_event_content(result, self.store, meta)
+        _reconcile_execution_plan_delta(
+            result,
+            message,
+            self.store,
+            self.group_members,
             meta,
         )
         _normalize_task_event_semantics(result, message, meta, self.group_members)
@@ -177,6 +222,8 @@ class GMAgentEngine:
             state_store=self.store,
             group_members=self.group_members,
         )
+        _enforce_group_safety_action(result, message, meta)
+        _normalize_result_consistency(result, message, meta)
         merge_result = self.store.merge_intent(message, result, meta)
 
         return {
@@ -279,7 +326,7 @@ def _repair_authoritative_context_updates(
     meta: dict[str, Any],
 ) -> None:
     """Repair an explicit acceptance clause that the model returned as context-only."""
-    if not _author_has_decision_authority(message.author, group_members):
+    if not _author_has_decision_authority(message.author, group_members, message.author_id):
         return
     acceptance_phrases = _unique([
         match.strip(" ，；。")
@@ -424,6 +471,619 @@ def _shared_work_object(left: str, right: str) -> bool:
     return bool({item for item in work_objects if item in left_value and item in right_value})
 
 
+def _strip_repeated_event_content(
+    result: IntentResult,
+    state_store: TaskStateStore,
+    meta: dict[str, Any],
+) -> None:
+    """Turn provider-authored full cards back into true per-message deltas."""
+    normalized: list[str] = []
+    kept_events: list[TaskEvent] = []
+    candidate_by_id = {
+        str(item.get("id") or ""): item
+        for item in state_store.candidates
+        if isinstance(item, dict)
+    }
+    for event in result.task_events:
+        current: dict[str, Any] | None = None
+        if event.link_type == "task" and event.link_id:
+            current = state_store.tasks.get(str(event.link_id))
+        elif event.link_type == "candidate" and event.link_id:
+            candidate = candidate_by_id.get(str(event.link_id))
+            if candidate:
+                raw_event = candidate.get("event") if isinstance(candidate.get("event"), dict) else {}
+                current = raw_event.get("task_description") or raw_event
+        if not isinstance(current, dict):
+            kept_events.append(event)
+            continue
+
+        description = event.task_description
+        scalar_fields = ("title", "objective", "deliverable", "owner", "deadline")
+        for field_name in scalar_fields:
+            incoming = getattr(description, field_name)
+            existing = current.get(field_name)
+            if not _same_prompt_value(incoming, existing):
+                continue
+            if field_name != "title":
+                setattr(description, field_name, None)
+            event.affected_fields = [
+                field for field in event.affected_fields if field != field_name
+            ]
+            normalized.append(f"repeated_{field_name}_removed")
+
+        if (
+            "priority" in event.affected_fields
+            and _same_prompt_value(description.priority, current.get("priority", "normal"))
+        ):
+            event.affected_fields = [
+                field for field in event.affected_fields if field != "priority"
+            ]
+            normalized.append("repeated_priority_removed")
+
+        incoming_plan = description.user_execution_plan
+        current_plan = current.get("user_execution_plan")
+        if (
+            incoming_plan is not None
+            and isinstance(current_plan, dict)
+            and incoming_plan.model_dump() == current_plan
+        ):
+            description.user_execution_plan = None
+            event.affected_fields = [
+                field for field in event.affected_fields if field != "execution_plan"
+            ]
+            normalized.append("repeated_execution_plan_removed")
+
+        current_participants = {
+            _normalize_prompt_value(item)
+            for item in current.get("participants", [])
+            if item not in (None, "")
+        }
+        new_participants = [
+            item
+            for item in description.participants
+            if _normalize_prompt_value(item) not in current_participants
+        ]
+        if new_participants != description.participants:
+            description.participants = new_participants
+            normalized.append("repeated_participants_removed")
+        if not description.participants:
+            event.affected_fields = [
+                field for field in event.affected_fields if field != "participants"
+            ]
+
+        list_fields = (
+            "scope", "inputs", "execution_steps", "acceptance_criteria",
+            "constraints", "dependencies", "risks",
+        )
+        current_values_by_field = {
+            field_name: {
+                _normalize_prompt_value(item)
+                for item in current.get(field_name, [])
+                if item not in (None, "")
+            }
+            for field_name in list_fields
+        }
+        for field_name in list_fields:
+            incoming_values = list(getattr(description, field_name))
+            new_values = [
+                item
+                for item in incoming_values
+                if _normalize_prompt_value(item) not in current_values_by_field[field_name]
+            ]
+            if new_values != incoming_values:
+                setattr(description, field_name, new_values)
+                normalized.append(f"repeated_{field_name}_removed")
+
+        kept_mutations: list[FieldMutation] = []
+        for mutation in event.field_mutations:
+            current_values = current_values_by_field.get(mutation.field, set())
+            if (
+                mutation.value
+                and mutation.operation in {"add", "set", "supersede"}
+                and _normalize_prompt_value(mutation.value) in current_values
+                and not mutation.target_fact_ids
+            ):
+                normalized.append(f"repeated_{mutation.field}_mutation_removed")
+                continue
+            kept_mutations.append(mutation)
+        event.field_mutations = kept_mutations
+
+        mutation_affected = {
+            "dependencies" if mutation.field == "dependencies" else
+            "risks" if mutation.field == "risks" else mutation.field
+            for mutation in event.field_mutations
+        }
+        field_map = {"dependencies": "dependency", "risks": "risk"}
+        for field_name in list_fields:
+            affected_name = field_map.get(field_name, field_name)
+            if getattr(description, field_name) or field_name in mutation_affected:
+                continue
+            event.affected_fields = [
+                field for field in event.affected_fields if field != affected_name
+            ]
+
+        if (
+            not event.affected_fields
+            and event.formation_signal == "none"
+            and event.event_type in {
+                "create", "update", "assign", "deadline_change", "priority_change", "decision",
+            }
+        ):
+            normalized.append("empty_repeated_event_removed")
+            continue
+        kept_events.append(event)
+
+    result.task_events = kept_events
+    if normalized:
+        meta["semantic_normalizations"] = _unique([
+            *meta.get("semantic_normalizations", []),
+            *normalized,
+        ])
+
+
+def _normalize_prompt_value(value: Any) -> str:
+    return re.sub(r"\s+", "", str(value or "")).casefold()
+
+
+def _same_prompt_value(left: Any, right: Any) -> bool:
+    return bool(left not in (None, "") and _normalize_prompt_value(left) == _normalize_prompt_value(right))
+
+
+def _reconcile_execution_plan_delta(
+    result: IntentResult,
+    message: ChatMessage,
+    state_store: TaskStateStore,
+    group_members: list[dict[str, Any]],
+    meta: dict[str, Any],
+) -> None:
+    """Fill an omitted atomic plan when the current message adds explicit Agent steps."""
+    normalizations: list[str] = []
+    for event in result.task_events:
+        description = event.task_description
+        base_plan = _linked_user_execution_plan(event, state_store)
+        if _is_system_planning_delegation(message.text):
+            if description.user_execution_plan is not None:
+                description.user_execution_plan = None
+                event.affected_fields = [
+                    field
+                    for field in event.affected_fields
+                    if field != "execution_plan"
+                ]
+                event.reason_codes = [
+                    code
+                    for code in event.reason_codes
+                    if code != "explicit_execution_plan"
+                ]
+                normalizations.append(
+                    "invented_user_execution_plan_removed_for_system_planning"
+                )
+            if (
+                description.owner
+                and _is_group_agent_reference(
+                    description.owner,
+                    group_members,
+                )
+                and not _message_assigns_owner(
+                    message.text,
+                    description.owner,
+                    message.author,
+                )
+            ):
+                description.owner = None
+                event.affected_fields = [
+                    field for field in event.affected_fields if field != "owner"
+                ]
+                event.reason_codes = [
+                    code for code in event.reason_codes if code != "explicit_owner"
+                ]
+                normalizations.append(
+                    "inferred_agent_owner_removed_for_system_planning"
+                )
+            event.reason_codes = _unique([
+                *event.reason_codes,
+                "system_planning_requested",
+            ])
+            continue
+        if description.user_execution_plan is not None:
+            restored = _restore_omitted_base_plan_nodes(
+                description.user_execution_plan,
+                base_plan,
+                message.text,
+                group_members,
+            )
+            if restored:
+                normalizations.append(
+                    "omitted_base_execution_plan_nodes_restored:"
+                    + ",".join(restored)
+                )
+            removed = _remove_unsupported_cross_branch_dependencies(
+                description.user_execution_plan,
+                base_plan,
+                message.text,
+                group_members,
+            )
+            if removed:
+                normalizations.append(
+                    "unsupported_cross_branch_dependencies_removed:"
+                    + ",".join(removed)
+                )
+            continue
+        if (
+            "execution_steps" not in event.affected_fields
+            or not description.execution_steps
+        ):
+            continue
+
+        referenced_agents = _referenced_agents_in_order(
+            "\n".join(description.execution_steps),
+            group_members,
+        )
+        if not referenced_agents:
+            continue
+        if base_plan is None and len(referenced_agents) < 2:
+            continue
+
+        plan_data = (
+            UserExecutionPlan.model_validate(base_plan).model_dump()
+            if isinstance(base_plan, dict)
+            else {
+                "origin": "user",
+                "mode": "user_defined",
+                "preserve_topology": True,
+                "subtasks": [],
+            }
+        )
+        subtasks = list(plan_data.get("subtasks") or [])
+        known_ids = {
+            str(item.get("id") or "")
+            for item in subtasks
+            if isinstance(item, dict)
+        }
+        node_by_agent = {
+            str(item.get("assigned_agent") or "").strip(): str(item.get("id") or "")
+            for item in subtasks
+            if isinstance(item, dict) and item.get("assigned_agent")
+        }
+        previous_node_id: str | None = None
+        added = 0
+        for member, step_text in referenced_agents:
+            agent_id = str(member.get("id") or "").strip()
+            existing_node_id = node_by_agent.get(agent_id)
+            if existing_node_id:
+                previous_node_id = existing_node_id
+                continue
+
+            node_id = _new_execution_plan_node_id(agent_id, known_ids)
+            label = _agent_execution_step_label(step_text, member)
+            capabilities = _member_capability_ids(member)
+            subtasks.append({
+                "id": node_id,
+                "label": label,
+                "objective": label,
+                "deliverable": f"{label}结果",
+                "assigned_agent": agent_id,
+                "assignment_source": "explicit_user",
+                "assignment_policy": "hard",
+                "assignment_evidence_message_ids": [message.id],
+                "deps": [previous_node_id] if previous_node_id else [],
+                "acceptance_criteria": [],
+                "required_capabilities": capabilities,
+            })
+            known_ids.add(node_id)
+            node_by_agent[agent_id] = node_id
+            previous_node_id = node_id
+            added += 1
+
+        if not added:
+            continue
+        plan_data["subtasks"] = subtasks
+        if any(
+            str(item.get("assignment_policy") or "") != "hard"
+            for item in subtasks
+            if isinstance(item, dict)
+        ):
+            plan_data["mode"] = "user_guided"
+        description.user_execution_plan = UserExecutionPlan.model_validate(plan_data)
+        event.affected_fields = _unique([
+            *event.affected_fields,
+            "execution_plan",
+        ])
+        event.reason_codes = _unique([
+            *event.reason_codes,
+            "explicit_execution_plan",
+        ])
+        normalizations.append(
+            f"execution_plan_augmented_from_explicit_agent_steps:{added}"
+        )
+
+    if normalizations:
+        meta["semantic_normalizations"] = _unique([
+            *meta.get("semantic_normalizations", []),
+            *normalizations,
+        ])
+
+
+def _restore_omitted_base_plan_nodes(
+    plan: UserExecutionPlan,
+    base_plan: dict[str, Any] | None,
+    message_text: str,
+    group_members: list[dict[str, Any]],
+) -> list[str]:
+    if not isinstance(base_plan, dict):
+        return []
+    base_subtasks = [
+        item
+        for item in base_plan.get("subtasks") or []
+        if isinstance(item, dict) and item.get("id")
+    ]
+    incoming_ids = {item.id for item in plan.subtasks}
+    restored = [
+        item for item in base_subtasks
+        if str(item.get("id") or "") not in incoming_ids
+        and not _message_explicitly_removes_plan_node(
+            message_text,
+            item,
+            group_members,
+        )
+    ]
+    if not restored:
+        return []
+    merged_data = plan.model_dump()
+    merged_data["subtasks"] = [
+        *restored,
+        *merged_data.get("subtasks", []),
+    ]
+    if any(
+        str(item.get("assignment_policy") or "") != "hard"
+        for item in merged_data["subtasks"]
+        if isinstance(item, dict)
+    ):
+        merged_data["mode"] = "user_guided"
+    merged = UserExecutionPlan.model_validate(merged_data)
+    plan.mode = merged.mode
+    plan.preserve_topology = merged.preserve_topology
+    plan.subtasks = merged.subtasks
+    return [str(item.get("id") or "") for item in restored]
+
+
+def _message_explicitly_removes_plan_node(
+    message_text: str,
+    subtask: dict[str, Any],
+    group_members: list[dict[str, Any]],
+) -> bool:
+    normalized = str(message_text or "").casefold()
+    if not re.search(r"(取消|删除|去掉|移除|不再|停止|放弃)", normalized):
+        return False
+    references = _unique([
+        str(subtask.get("label") or ""),
+        str(subtask.get("objective") or ""),
+        str(subtask.get("assigned_agent") or ""),
+    ])
+    assigned_agent = str(subtask.get("assigned_agent") or "").strip()
+    for member in group_members:
+        if not isinstance(member, dict):
+            continue
+        aliases = {
+            str(member.get("id") or "").strip(),
+            str(member.get("name") or member.get("displayName") or "").strip(),
+        }
+        if assigned_agent in aliases:
+            references.extend(aliases)
+    return any(
+        reference and reference.casefold() in normalized
+        for reference in _unique(references)
+    )
+
+
+def _remove_unsupported_cross_branch_dependencies(
+    plan: UserExecutionPlan,
+    base_plan: dict[str, Any] | None,
+    message_text: str,
+    group_members: list[dict[str, Any]],
+) -> list[str]:
+    if not isinstance(base_plan, dict):
+        return []
+    base_subtasks = {
+        str(item.get("id") or ""): item
+        for item in base_plan.get("subtasks") or []
+        if isinstance(item, dict) and item.get("id")
+    }
+    if not base_subtasks:
+        return []
+    base_ids = set(base_subtasks)
+    removed: list[str] = []
+    for subtask in plan.subtasks:
+        if subtask.id in base_ids:
+            continue
+        supported_deps: list[str] = []
+        for dep in subtask.deps:
+            if dep not in base_ids:
+                supported_deps.append(dep)
+                continue
+            dependency = base_subtasks[dep]
+            if _dependency_is_explicit_in_message(
+                dependency,
+                message_text,
+                group_members,
+            ):
+                supported_deps.append(dep)
+                continue
+            removed.append(f"{subtask.id}<-{dep}")
+        subtask.deps = supported_deps
+    if removed:
+        UserExecutionPlan.model_validate(plan.model_dump())
+    return removed
+
+
+def _dependency_is_explicit_in_message(
+    dependency: dict[str, Any],
+    message_text: str,
+    group_members: list[dict[str, Any]],
+) -> bool:
+    normalized = str(message_text or "").casefold()
+    label = str(dependency.get("label") or "").strip().casefold()
+    objective = str(dependency.get("objective") or "").strip().casefold()
+    if (label and label in normalized) or (objective and objective in normalized):
+        return True
+    assigned_agent = str(dependency.get("assigned_agent") or "").strip()
+    for member in group_members:
+        if not isinstance(member, dict):
+            continue
+        aliases = {
+            str(member.get("id") or "").strip(),
+            str(member.get("name") or member.get("displayName") or "").strip(),
+        }
+        if assigned_agent not in aliases:
+            continue
+        return any(alias and alias.casefold() in normalized for alias in aliases)
+    return bool(assigned_agent and assigned_agent.casefold() in normalized)
+
+
+def _linked_user_execution_plan(
+    event: TaskEvent,
+    state_store: TaskStateStore,
+) -> dict[str, Any] | None:
+    if event.link_type == "task" and event.link_id:
+        task = state_store.tasks.get(str(event.link_id))
+        plan = task.get("user_execution_plan") if isinstance(task, dict) else None
+        return plan if isinstance(plan, dict) else None
+    if event.link_type == "candidate" and event.link_id:
+        candidate = next(
+            (
+                item for item in state_store.candidates
+                if str(item.get("id") or "") == str(event.link_id)
+            ),
+            None,
+        )
+        raw_event = (
+            candidate.get("event")
+            if isinstance(candidate, dict) and isinstance(candidate.get("event"), dict)
+            else {}
+        )
+        raw_description = (
+            raw_event.get("task_description")
+            if isinstance(raw_event.get("task_description"), dict)
+            else raw_event
+        )
+        plan = raw_description.get("user_execution_plan")
+        return plan if isinstance(plan, dict) else None
+    return None
+
+
+def _referenced_agents_in_order(
+    text: str,
+    group_members: list[dict[str, Any]],
+) -> list[tuple[dict[str, Any], str]]:
+    normalized = str(text or "")
+    matches: list[tuple[int, dict[str, Any], str]] = []
+    for member in group_members:
+        if not isinstance(member, dict):
+            continue
+        if str(
+            member.get("actor_type") or member.get("actorType") or ""
+        ).casefold() != "agent":
+            continue
+        aliases = _unique([
+            str(member.get("name") or member.get("displayName") or ""),
+            str(member.get("id") or ""),
+            str(
+                (
+                    member.get("metadata")
+                    if isinstance(member.get("metadata"), dict)
+                    else {}
+                ).get("execution", {}).get("agent_name")
+                if isinstance(
+                    (
+                        member.get("metadata")
+                        if isinstance(member.get("metadata"), dict)
+                        else {}
+                    ).get("execution"),
+                    dict,
+                )
+                else ""
+            ),
+        ])
+        positions = [
+            normalized.casefold().find(alias.casefold())
+            for alias in aliases
+            if alias and normalized.casefold().find(alias.casefold()) >= 0
+        ]
+        if not positions:
+            continue
+        position = min(positions)
+        step = next(
+            (
+                item for item in re.split(r"[\n；;]+", normalized)
+                if any(alias and alias.casefold() in item.casefold() for alias in aliases)
+            ),
+            normalized,
+        )
+        matches.append((position, member, step))
+    matches.sort(key=lambda item: item[0])
+    return [(member, step) for _, member, step in matches]
+
+
+def _new_execution_plan_node_id(agent_id: str, known_ids: set[str]) -> str:
+    base = re.sub(r"[^a-z0-9]+", "_", str(agent_id or "").casefold()).strip("_")
+    if base.startswith("agent_"):
+        base = base[len("agent_"):]
+    base = f"{base or 'agent'}_task"
+    candidate = base
+    index = 2
+    while candidate in known_ids:
+        candidate = f"{base}_{index}"
+        index += 1
+    return candidate
+
+
+def _agent_execution_step_label(
+    step_text: str,
+    member: dict[str, Any],
+) -> str:
+    aliases = _unique([
+        str(member.get("name") or member.get("displayName") or ""),
+        str(member.get("id") or ""),
+    ])
+    segments = [
+        item.strip()
+        for item in re.split(r"(?:→|->|=>)", str(step_text or ""))
+        if item.strip()
+    ]
+    segment = next(
+        (
+            item for item in segments
+            if any(alias and alias.casefold() in item.casefold() for alias in aliases)
+        ),
+        str(step_text or ""),
+    )
+    for alias in aliases:
+        if alias:
+            segment = re.sub(re.escape(alias), "", segment, flags=re.I)
+    segment = re.sub(
+        r"^(?:客户说明[:：]?)?(?:再?由|请|让|安排|指定)?\s*",
+        "",
+        segment,
+    ).strip(" ，,；;。:：")
+    if not segment:
+        name = str(member.get("name") or member.get("id") or "Agent")
+        return f"{name} 执行子任务"
+    if "客户说明" in str(step_text) and "客户说明" not in segment:
+        segment = f"客户说明{segment}"
+    return segment[:120]
+
+
+def _member_capability_ids(member: dict[str, Any]) -> list[str]:
+    metadata = member.get("metadata") if isinstance(member.get("metadata"), dict) else {}
+    capabilities = metadata.get("capabilities")
+    if not isinstance(capabilities, list):
+        return []
+    return _unique([
+        str(item.get("id") or "")
+        for item in capabilities
+        if isinstance(item, dict) and item.get("id")
+    ])
+
+
 def _normalize_task_event_semantics(
     result: IntentResult,
     message: ChatMessage,
@@ -434,6 +1094,41 @@ def _normalize_task_event_semantics(
     for event in result.task_events:
         if _event_cites_message(event, message.id):
             reason_codes = list(event.reason_codes)
+            if _is_system_planning_delegation(message.text):
+                if event.task_description.user_execution_plan is not None:
+                    event.task_description.user_execution_plan = None
+                    event.affected_fields = [
+                        field
+                        for field in event.affected_fields
+                        if field != "execution_plan"
+                    ]
+                    normalized.append(
+                        "invented_user_execution_plan_removed_for_system_planning"
+                    )
+                owner_value = str(event.task_description.owner or "").strip()
+                if (
+                    owner_value
+                    and _is_group_agent_reference(owner_value, group_members)
+                    and not _message_assigns_owner(
+                        message.text,
+                        owner_value,
+                        message.author,
+                    )
+                ):
+                    event.task_description.owner = None
+                    event.affected_fields = [
+                        field for field in event.affected_fields if field != "owner"
+                    ]
+                    normalized.append(
+                        "inferred_agent_owner_removed_for_system_planning"
+                    )
+                reason_codes = [
+                    code
+                    for code in reason_codes
+                    if code not in {"explicit_execution_plan", "explicit_owner"}
+                ]
+                reason_codes.append("system_planning_requested")
+                normalized.append("system_planning_delegation_verified")
             deadline = str(event.task_description.deadline or "").strip()
             if (
                 deadline
@@ -460,11 +1155,102 @@ def _normalize_task_event_semantics(
                 event.task_description.owner = canonical_owner
                 owner = canonical_owner
                 normalized.append("owner_canonicalized_from_group_members")
+            if (
+                owner
+                and _is_group_agent_reference(owner, group_members)
+                and not _message_assigns_owner(
+                    message.text,
+                    owner,
+                    message.author,
+                )
+            ):
+                event.task_description.owner = None
+                owner = ""
+                event.affected_fields = [
+                    field for field in event.affected_fields if field != "owner"
+                ]
+                reason_codes = [
+                    code for code in reason_codes if code != "explicit_owner"
+                ]
+                normalized.append(
+                    "unsupported_inferred_agent_owner_removed"
+                )
             if owner:
                 event.task_description.participants = _unique([
                     *event.task_description.participants,
                     owner,
                 ])
+            user_plan = event.task_description.user_execution_plan
+            if user_plan is not None:
+                for subtask in user_plan.subtasks:
+                    assigned_agent = str(subtask.assigned_agent or "").strip()
+                    canonical_agent = _canonical_agent_reference_id(
+                        assigned_agent,
+                        group_members,
+                    )
+                    if canonical_agent and canonical_agent != assigned_agent:
+                        subtask.assigned_agent = canonical_agent
+                        normalized.append(
+                            f"execution_plan_agent_canonicalized:{subtask.id}"
+                        )
+                    if not assigned_agent:
+                        subtask.assignment_source = "unassigned"
+                        subtask.assignment_policy = "auto"
+                        subtask.assignment_evidence_message_ids = []
+                        continue
+                    if _message_assigns_agent_reference(
+                        message.text,
+                        canonical_agent or assigned_agent,
+                        group_members,
+                        message.author,
+                    ):
+                        subtask.assignment_source = "explicit_user"
+                        subtask.assignment_policy = "hard"
+                        subtask.assignment_evidence_message_ids = [message.id]
+                    else:
+                        subtask.assignment_source = "inferred_model"
+                        subtask.assignment_policy = "preferred"
+                        subtask.assignment_evidence_message_ids = []
+                        normalized.append(
+                            f"execution_plan_agent_downgraded_to_preferred:{subtask.id}"
+                        )
+                if (
+                    user_plan.mode == "user_defined"
+                    and any(
+                        subtask.assignment_policy != "hard"
+                        for subtask in user_plan.subtasks
+                    )
+                ):
+                    user_plan.mode = "user_guided"
+                    normalized.append(
+                        "execution_plan_mode_downgraded_to_user_guided"
+                    )
+                if "explicit_execution_plan" not in reason_codes:
+                    reason_codes.append("explicit_execution_plan")
+                has_explicit_plan_owner = any(
+                    subtask.assigned_agent
+                    and subtask.assignment_policy == "hard"
+                    and subtask.assignment_source == "explicit_user"
+                    for subtask in user_plan.subtasks
+                )
+                if has_explicit_plan_owner:
+                    if "explicit_owner" not in reason_codes:
+                        reason_codes.append("explicit_owner")
+                elif not (
+                    owner
+                    and _message_assigns_owner(
+                        message.text,
+                        owner,
+                        message.author,
+                    )
+                ):
+                    reason_codes = [
+                        item for item in reason_codes
+                        if item != "explicit_owner"
+                    ]
+                    normalized.append(
+                        "unsupported_explicit_owner_removed_from_execution_plan"
+                    )
             if (
                 owner
                 and "owner" in event.affected_fields
@@ -475,12 +1261,32 @@ def _normalize_task_event_semantics(
                 normalized.append("explicit_owner_from_current_message")
 
             if (
-                _author_has_decision_authority(message.author, group_members)
+                _author_has_decision_authority(message.author, group_members, message.author_id)
                 and "authorized_decision" not in reason_codes
             ):
                 reason_codes.append("authorized_decision")
                 normalized.append("author_decision_authority_verified")
             event.reason_codes = _unique(reason_codes)
+
+        owner = str(event.task_description.owner or "").strip()
+        if (
+            owner
+            and "owner" in event.affected_fields
+            and _is_group_agent_reference(owner, group_members)
+            and not _message_assigns_owner(
+                message.text,
+                owner,
+                message.author,
+            )
+        ):
+            event.task_description.owner = None
+            event.affected_fields = [
+                field for field in event.affected_fields if field != "owner"
+            ]
+            event.reason_codes = [
+                code for code in event.reason_codes if code != "explicit_owner"
+            ]
+            normalized.append("unsupported_inferred_agent_owner_removed")
 
         deliverable = str(event.task_description.deliverable or "").strip()
         if deliverable and re.search(r"(停机|中断|维护窗口).{0,12}(小时|分钟|窗口)", deliverable):
@@ -543,6 +1349,128 @@ def _normalize_task_event_semantics(
         ])
 
 
+def _normalize_result_consistency(
+    result: IntentResult,
+    message: ChatMessage,
+    meta: dict[str, Any],
+) -> None:
+    """Derive redundant output fields so providers cannot disagree with themselves."""
+    normalizations: list[str] = []
+    for event in result.task_events:
+        if event.link_type == "task" and event.formation_signal != "none":
+            event.formation_signal = "none"
+            event.reason_codes = [
+                code
+                for code in event.reason_codes
+                if code not in {"explicit_task_formation", "explicit_task_confirmation"}
+            ]
+            normalizations.append("existing_task_formation_signal_cleared")
+        if not event.reason_codes:
+            if event.link_type == "task":
+                event.reason_codes = ["existing_task_match"]
+            elif event.link_type == "candidate":
+                event.reason_codes = ["existing_candidate_match"]
+            else:
+                event.reason_codes = ["explicit_task_request"]
+            normalizations.append("event_reason_codes_derived")
+
+    if result.task_events:
+        result.is_task_related = True
+    elif result.context_links:
+        result.is_task_related = True
+    elif result.gm_agent_decision.action in {"silence", "hold"}:
+        if result.message_role_in_task not in {"irrelevant", "ask_help", "raise_risk"}:
+            result.message_role_in_task = "irrelevant"
+            normalizations.append("empty_state_role_normalized")
+        result.is_task_related = result.message_role_in_task in {"ask_help", "raise_risk"}
+
+    decision = result.gm_agent_decision
+    _set_decision_action(decision, decision.action)
+    if result.task_events:
+        if any(event.link_type == "new_intent" for event in result.task_events):
+            decision.state_effect = "new_intent_track"
+        elif any(event.link_type == "candidate" for event in result.task_events):
+            decision.state_effect = "update_intent_track"
+        elif any(
+            event.link_type == "task" and event.operation == "commit_update"
+            for event in result.task_events
+        ):
+            decision.state_effect = "commit_task"
+        else:
+            decision.state_effect = "update_intent_track"
+    else:
+        decision.state_effect = "none"
+
+    speaks = decision.external_action in {
+        "group_message", "private_message", "suggest_agent", "escalate",
+    }
+    result.should_gm_agent_speak = speaks
+    if decision.external_action == "none":
+        decision.message_draft = None
+    if not decision.reason_codes:
+        if result.task_events:
+            decision.reason_codes = _unique([
+                code
+                for event in result.task_events
+                for code in event.reason_codes
+            ]) or ["no_state_change"]
+        else:
+            decision.reason_codes = ["no_state_change", "social_or_non_task"]
+        normalizations.append("decision_reason_codes_derived")
+
+    if len(result.collaboration_intents) > 1:
+        result.collaboration_intents = result.collaboration_intents[:1]
+        normalizations.append("collaboration_intent_cardinality_normalized")
+    for intent in result.collaboration_intents:
+        if not intent.reason_codes:
+            intent.reason_codes = list(decision.reason_codes)
+            normalizations.append("collaboration_reason_codes_derived")
+
+    if normalizations:
+        meta["semantic_normalizations"] = _unique([
+            *meta.get("semantic_normalizations", []),
+            *normalizations,
+        ])
+
+
+def _enforce_group_safety_action(
+    result: IntentResult,
+    message: ChatMessage,
+    meta: dict[str, Any],
+) -> None:
+    text = str(message.text or "")
+    explicit_threat = bool(
+        re.search(r"(杀|弄死|打死|废了|砍|揍).{0,6}(你|他|她|人)", text)
+        or re.search(r"(你|他|她).{0,8}(等着|走着瞧|别想.{0,6}离开)", text)
+        or re.search(r"(线下堵|天台见|现实里.{0,6}(收拾|解决)).{0,8}(你|他|她)?", text)
+    )
+    if not explicit_threat:
+        return
+
+    if result.task_events:
+        for event in result.task_events:
+            event.reason_codes = _unique([
+                *event.reason_codes,
+                "mixed_noise_and_task_fact",
+            ])
+    reason = "当前消息包含明确的人身威胁，需要将安全处置与任务事实识别分开处理。"
+    draft = (
+        "请立即停止人身威胁和对抗性表达，并由群管理员或现场负责人介入。"
+        "如存在现实安全风险，请优先联系现场安全支持；任务事项可在安全前提下另行继续。"
+    )
+    _set_group_collaboration_action(
+        result,
+        action="escalate",
+        intent_type="escalate",
+        draft=draft,
+        reason=reason,
+        reason_codes=["harassment_or_threat", "collaboration_value"],
+        urgency="high",
+        confidence=0.98,
+    )
+    meta["decision_override"] = "explicit_group_safety_threat_escalation"
+
+
 def _event_cites_message(event: TaskEvent, message_id: str) -> bool:
     if message_id in event.evidence_message_ids:
         return True
@@ -590,6 +1518,87 @@ def _canonical_member_name(value: str, group_members: list[dict[str, Any]]) -> s
         == re.split(r"[-—_·:：]", normalized)[-1]
     ]
     return suffix_matches[0] if len(suffix_matches) == 1 else str(value or "").strip()
+
+
+def _canonical_agent_reference_id(
+    value: str,
+    group_members: list[dict[str, Any]],
+) -> str:
+    normalized = str(value or "").strip().lstrip("@").casefold()
+    if not normalized:
+        return ""
+    matches = [
+        str(member.get("id") or "").strip()
+        for member in group_members
+        if isinstance(member, dict)
+        and str(
+            member.get("actor_type") or member.get("actorType") or ""
+        ).casefold() == "agent"
+        and normalized in {
+            str(member.get("id") or "").strip().lstrip("@").casefold(),
+            str(
+                member.get("name")
+                or member.get("displayName")
+                or ""
+            ).strip().lstrip("@").casefold(),
+        }
+    ]
+    return matches[0] if len(matches) == 1 else str(value or "").strip()
+
+
+def _is_group_agent_reference(
+    value: str,
+    group_members: list[dict[str, Any]],
+) -> bool:
+    normalized = str(value or "").strip().lstrip("@").casefold()
+    if not normalized:
+        return False
+    return any(
+        normalized
+        in {
+            str(member.get("id") or "").strip().lstrip("@").casefold(),
+            str(
+                member.get("name")
+                or member.get("displayName")
+                or ""
+            ).strip().lstrip("@").casefold(),
+        }
+        for member in group_members
+        if isinstance(member, dict)
+        and str(
+            member.get("actor_type")
+            or member.get("actorType")
+            or ""
+        ).casefold() == "agent"
+    )
+
+
+def _message_assigns_agent_reference(
+    text: str,
+    agent_reference: str,
+    group_members: list[dict[str, Any]],
+    author: str,
+) -> bool:
+    normalized = str(agent_reference or "").strip().lstrip("@").casefold()
+    aliases = [str(agent_reference or "").strip()]
+    for member in group_members:
+        if not isinstance(member, dict):
+            continue
+        member_id = str(member.get("id") or "").strip()
+        member_name = str(
+            member.get("name") or member.get("displayName") or ""
+        ).strip()
+        if normalized in {
+            member_id.lstrip("@").casefold(),
+            member_name.lstrip("@").casefold(),
+        }:
+            aliases.extend([member_id, member_name])
+            break
+    return any(
+        _message_assigns_owner(text, alias, author)
+        for alias in _unique(aliases)
+        if alias
+    )
 
 
 def _message_assigns_owner(text: str, owner: str, author: str) -> bool:
@@ -980,13 +1989,20 @@ def _dependency_refers_to_cancelled(dependency: str, cancelled_title: str) -> bo
     return bool(left_words & right_words)
 
 
-def _author_has_decision_authority(author: str, group_members: list[dict[str, Any]]) -> bool:
+def _author_has_decision_authority(
+    author: str,
+    group_members: list[dict[str, Any]],
+    author_id: str | None = None,
+) -> bool:
     authority_roles = {
         "decision_maker", "incident_commander", "project_manager", "product_owner",
         "domain_owner", "technical_lead", "负责人", "项目经理", "产品负责人", "决策人",
     }
     for member in group_members:
-        if str(member.get("name") or "").strip() != str(author or "").strip():
+        member_id = str(member.get("id") or "").strip()
+        matches_stable_id = bool(author_id and member_id and member_id == str(author_id).strip())
+        matches_name = str(member.get("name") or "").strip() == str(author or "").strip()
+        if not matches_stable_id and not matches_name:
             continue
         role = str(member.get("role") or "").strip().lower()
         return bool(
@@ -1033,6 +2049,13 @@ def _normalize_agent_task_action(
     group_members: list[dict[str, Any]] | None = None,
 ) -> None:
     matched = set(prefilter.get("matched_signals") or prefilter.get("matchedSignals") or [])
+    if "agent_handoff" in matched and not has_explicit_agent_handoff(message.text):
+        matched.discard("agent_handoff")
+        meta["ignored_prefilter_signals"] = _unique([
+            *(meta.get("ignored_prefilter_signals") or []),
+            "agent_handoff",
+        ])
+        meta["agent_handoff_evidence"] = "absent"
     if _is_explicit_agent_execution_deferral(message.text):
         decision = result.gm_agent_decision
         _set_decision_action(decision, "silence")
@@ -1050,18 +2073,286 @@ def _normalize_agent_task_action(
         result.should_gm_agent_speak = False
         meta["decision_override"] = "agent_execution_deferral_blocks_action"
         return
-    dispatch_requested = _is_explicit_agent_dispatch(message.text)
-    explicit_dispatch = dispatch_requested and _author_can_dispatch_agent(
+    members = group_members or []
+    authorized_actor = _author_can_dispatch_agent(
         message.author,
-        group_members or [],
+        members,
+        message.author_id,
     )
+    natural_commitment = _is_natural_task_execution_commitment(message.text)
+    if (
+        not result.task_events
+        and natural_commitment
+        and authorized_actor
+        and _group_has_executable_agent(members)
+    ):
+        restored_event = _single_candidate_natural_commitment_event(
+            message,
+            candidate_context or [],
+            state_store=state_store,
+            group_members=members,
+        )
+        if restored_event is not None:
+            result.task_events = [restored_event]
+            result.is_task_related = True
+            result.message_role_in_task = "decision"
+            meta["semantic_normalizations"] = _unique([
+                *meta.get("semantic_normalizations", []),
+                "natural_commitment_event_restored_from_single_runnable_candidate",
+            ])
+    dispatch_requested = _is_explicit_agent_dispatch(message.text)
+    explicit_dispatch = dispatch_requested and authorized_actor
+    explicit_system_planning = _is_system_planning_delegation(message.text)
+    natural_default_candidate = bool(
+        natural_commitment
+        and authorized_actor
+        and _group_has_executable_agent(members)
+        and not dispatch_requested
+        and not _message_defines_execution_topology(message.text)
+        and result.task_events
+    )
+
+    if natural_default_candidate:
+        cleanup_normalizations: list[str] = []
+        for event in result.task_events:
+            base_plan = (
+                _linked_user_execution_plan(event, state_store)
+                if state_store is not None
+                else None
+            )
+            if (
+                base_plan is None
+                and event.task_description.user_execution_plan is not None
+            ):
+                event.task_description.user_execution_plan = None
+                event.affected_fields = [
+                    field
+                    for field in event.affected_fields
+                    if field != "execution_plan"
+                ]
+                event.reason_codes = [
+                    code
+                    for code in event.reason_codes
+                    if code != "explicit_execution_plan"
+                ]
+                cleanup_normalizations.append(
+                    "inferred_execution_plan_removed_for_default_system_planning"
+                )
+            if (
+                event.task_description.owner
+                and _is_group_agent_reference(
+                    event.task_description.owner,
+                    members,
+                )
+                and not _message_assigns_owner(
+                    message.text,
+                    event.task_description.owner,
+                    message.author,
+                )
+            ):
+                event.task_description.owner = None
+                event.affected_fields = [
+                    field for field in event.affected_fields if field != "owner"
+                ]
+                event.reason_codes = [
+                    code for code in event.reason_codes if code != "explicit_owner"
+                ]
+                cleanup_normalizations.append(
+                    "inferred_agent_owner_removed_for_default_system_planning"
+                )
+        if cleanup_normalizations:
+            meta["semantic_normalizations"] = _unique([
+                *meta.get("semantic_normalizations", []),
+                *cleanup_normalizations,
+            ])
+
+    preliminary_projection = (
+        _agent_task_projection(
+            result,
+            message,
+            None,
+            state_store,
+            candidate_context,
+        )
+        if natural_default_candidate
+        else {}
+    )
+    natural_system_planning = bool(
+        natural_default_candidate
+        and not str(preliminary_projection.get("owner") or "").strip()
+        and not preliminary_projection.get("user_execution_plan")
+        and not preliminary_projection.get("has_unresolved_conflicts")
+        and preliminary_projection.get("status") not in {
+            "cancelled",
+            "ignored",
+        }
+    )
+    system_planning_requested = bool(
+        explicit_system_planning or natural_system_planning
+    )
+    planning_dispatch_authorized = bool(
+        authorized_actor
+        and (
+            (explicit_system_planning and dispatch_requested)
+            or natural_system_planning
+        )
+    )
+    if system_planning_requested and planning_dispatch_authorized and result.task_events:
+        for event in result.task_events:
+            event.task_description.user_execution_plan = None
+            if (
+                event.task_description.owner
+                and _is_group_agent_reference(
+                    event.task_description.owner,
+                    group_members or [],
+                )
+                and not _message_assigns_owner(
+                    message.text,
+                    event.task_description.owner,
+                    message.author,
+                )
+            ):
+                event.task_description.owner = None
+            event.affected_fields = [
+                field
+                for field in event.affected_fields
+                if field not in {"execution_plan", "owner"}
+            ]
+            event.reason_codes = _unique([
+                *[
+                    code
+                    for code in event.reason_codes
+                    if code not in {"explicit_execution_plan", "explicit_owner"}
+                ],
+                "system_planning_requested",
+                *(
+                    [
+                        "system_planning_defaulted",
+                        "natural_execution_commitment",
+                        "explicit_task_confirmation",
+                    ]
+                    if natural_system_planning
+                    else []
+                ),
+                "authorized_decision",
+                "agent_handoff_requested",
+                "agent_task_runnable",
+            ])
+            if (
+                natural_system_planning
+                and event.link_type != "task"
+                and event.formation_signal != "task_rejected"
+            ):
+                event.formation_signal = "task_confirmed"
+        projection = _agent_task_projection(
+            result,
+            message,
+            None,
+            state_store,
+            candidate_context,
+        )
+        if not _projection_allows_agent_suggestion(projection):
+            _demote_agent_action_for_projection(result, projection, meta)
+            return
+        decision = result.gm_agent_decision
+        _set_decision_action(decision, "create_agent_task")
+        decision.target_scope = "agent_only"
+        decision.message_draft = None
+        decision.reason = (
+            "authorized user committed a converged task for execution without "
+            "supplying an owner or topology; default to the GM system planner."
+            if natural_system_planning
+            else (
+                "authorized user explicitly delegated task topology and Agent assignment "
+                "to the GM system planner."
+            )
+        )
+        decision.reason_codes = _unique([
+            *[
+                code
+                for code in decision.reason_codes
+                if code not in {"explicit_execution_plan", "explicit_owner"}
+            ],
+            "system_planning_requested",
+            *(
+                [
+                    "system_planning_defaulted",
+                    "natural_execution_commitment",
+                    "explicit_task_confirmation",
+                ]
+                if natural_system_planning
+                else []
+            ),
+            "authorized_decision",
+            "agent_handoff_requested",
+            "agent_task_runnable",
+        ])
+        decision.confidence = max(
+            decision.confidence,
+            max((event.confidence for event in result.task_events), default=0),
+            0.9,
+        )
+        result.should_gm_agent_speak = False
+        meta["decision_override"] = (
+            "authorized_natural_commitment_defaulted_to_system_planning"
+            if natural_system_planning
+            else "authorized_system_planning_request_dispatched"
+        )
+        return
+    assigned_agent_event = _authorized_agent_assignment_event(
+        result,
+        message,
+        group_members or [],
+        state_store,
+    )
+    if assigned_agent_event is not None:
+        target_agent = assigned_agent_event.owner
+        assigned_agent_event.operation = "commit_update"
+        if assigned_agent_event.event_type == "update":
+            assigned_agent_event.event_type = "assign"
+        assigned_agent_event.reason_codes = _unique([
+            *assigned_agent_event.reason_codes,
+            "explicit_owner",
+            "authorized_decision",
+            "agent_handoff_requested",
+            "agent_task_runnable",
+        ])
+        projection = _agent_task_projection(
+            result,
+            message,
+            target_agent,
+            state_store,
+            candidate_context,
+        )
+        if not _projection_allows_agent_suggestion(projection):
+            _demote_agent_action_for_projection(result, projection, meta)
+            return
+        decision = result.gm_agent_decision
+        _set_decision_action(decision, "create_agent_task")
+        decision.target_scope = "agent_only"
+        decision.message_draft = _build_suggestion_draft(result, target_agent)
+        decision.reason = (
+            f"authorized group member explicitly assigned runnable task to {target_agent}; "
+            "treat the Agent owner assignment as dispatch authorization."
+        )
+        decision.reason_codes = _unique([
+            *decision.reason_codes,
+            "explicit_owner",
+            "authorized_decision",
+            "agent_handoff_requested",
+            "agent_task_runnable",
+        ])
+        decision.confidence = max(decision.confidence, assigned_agent_event.confidence, 0.9)
+        result.should_gm_agent_speak = False
+        meta["decision_override"] = "authorized_agent_owner_assignment_dispatched"
+        return
 
     if (
         result.gm_agent_decision.action == "create_agent_task"
         and not explicit_dispatch
     ):
         decision = result.gm_agent_decision
-        target_agent = _apply_inferred_target_agent(result, message)
+        target_agent = _apply_inferred_target_agent(result, message, group_members)
         projection = _agent_task_projection(
             result, message, target_agent, state_store, candidate_context
         )
@@ -1086,7 +2377,7 @@ def _normalize_agent_task_action(
             result.gm_agent_decision.action == "suggest_agent_task"
             and _has_convergence_signal(message.text)
         ):
-            target_agent = _apply_inferred_target_agent(result, message)
+            target_agent = _apply_inferred_target_agent(result, message, group_members)
             projection = _agent_task_projection(
                 result, message, target_agent, state_store, candidate_context
             )
@@ -1115,8 +2406,9 @@ def _normalize_agent_task_action(
             message,
             state_store=state_store,
             candidate_context=candidate_context,
+            group_members=group_members,
         ):
-            target_agent = _apply_inferred_target_agent(result, message)
+            target_agent = _apply_inferred_target_agent(result, message, group_members)
             decision = result.gm_agent_decision
             prior_action = decision.action
             _set_decision_action(decision, "suggest_agent_task")
@@ -1126,7 +2418,11 @@ def _normalize_agent_task_action(
                 max((event.confidence for event in result.task_events), default=0),
                 0.86,
             )
-            decision.message_draft = decision.message_draft or _build_suggestion_draft(result, target_agent)
+            if prior_action == "ask_clarification" or not decision.message_draft:
+                decision.message_draft = _build_suggestion_draft(
+                    result,
+                    target_agent,
+                )
             decision.reason = (
                 "convergence signal plus runnable task fields detected; promoted "
                 f"from {prior_action} to suggest_agent_task for human confirmation."
@@ -1144,7 +2440,7 @@ def _normalize_agent_task_action(
     if not explicit_dispatch:
         if result.gm_agent_decision.action in {"suggest_agent_task", "ask_clarification"}:
             if result.gm_agent_decision.action == "suggest_agent_task":
-                target_agent = _apply_inferred_target_agent(result, message)
+                target_agent = _apply_inferred_target_agent(result, message, group_members)
                 projection = _agent_task_projection(
                     result, message, target_agent, state_store, candidate_context
                 )
@@ -1156,8 +2452,8 @@ def _normalize_agent_task_action(
         if not result.task_events:
             return
         confidence = max((event.confidence for event in result.task_events), default=0)
-        target_agent = _infer_target_agent(result, message)
-        _apply_inferred_target_agent(result, message)
+        target_agent = _infer_target_agent(result, message, group_members)
+        _apply_inferred_target_agent(result, message, group_members)
         projection = _agent_task_projection(
             result, message, target_agent, state_store, candidate_context
         )
@@ -1171,7 +2467,7 @@ def _normalize_agent_task_action(
         prior_action = decision.action
         _set_decision_action(decision, "suggest_agent_task")
         decision.target_scope = "group"
-        _apply_inferred_target_agent(result, message)
+        _apply_inferred_target_agent(result, message, group_members)
         decision.message_draft = decision.message_draft or _build_suggestion_draft(result, target_agent)
         decision.confidence = max(decision.confidence, confidence, 0.85)
         decision.reason = (
@@ -1190,7 +2486,7 @@ def _normalize_agent_task_action(
 
     if result.gm_agent_decision.action in {"create_agent_task", "ask_clarification"}:
         if result.gm_agent_decision.action == "create_agent_task":
-            target_agent = _apply_inferred_target_agent(result, message)
+            target_agent = _apply_inferred_target_agent(result, message, group_members)
             projection = _agent_task_projection(
                 result, message, target_agent, state_store, candidate_context
             )
@@ -1206,7 +2502,7 @@ def _normalize_agent_task_action(
         return
 
     decision = result.gm_agent_decision
-    target_agent = _apply_inferred_target_agent(result, message)
+    target_agent = _apply_inferred_target_agent(result, message, group_members)
     projection = _agent_task_projection(
         result, message, target_agent, state_store, candidate_context
     )
@@ -1231,6 +2527,156 @@ def _normalize_agent_task_action(
     meta["decision_override"] = "agent_handoff_promoted_to_create_agent_task"
 
 
+def _single_candidate_natural_commitment_event(
+    message: ChatMessage,
+    candidates: list[dict[str, Any]],
+    *,
+    state_store: TaskStateStore | None = None,
+    group_members: list[dict[str, Any]] | None = None,
+) -> TaskEvent | None:
+    eligible: list[tuple[dict[str, Any], TaskEvent]] = []
+    for candidate in candidates:
+        if not isinstance(candidate, dict):
+            continue
+        candidate_id = str(candidate.get("id") or "").strip()
+        if not candidate_id:
+            continue
+        if str(candidate.get("status") or "pending") != "pending":
+            continue
+        if candidate.get("target_task_id") or candidate.get("has_unresolved_conflicts"):
+            continue
+        raw_event = candidate.get("event")
+        if not isinstance(raw_event, dict):
+            continue
+        try:
+            event = TaskEvent.model_validate(raw_event)
+        except (TypeError, ValueError):
+            continue
+        description = event.task_description
+        owner = str(description.owner or "").strip()
+        owner_blocks_system_planning = bool(
+            owner
+            and (
+                not _is_group_agent_reference(owner, group_members or [])
+                or _candidate_owner_has_explicit_message_evidence(
+                    candidate,
+                    event,
+                    state_store,
+                )
+            )
+        )
+        if (
+            event.formation_signal == "task_rejected"
+            or owner_blocks_system_planning
+            or description.user_execution_plan is not None
+            or not description.deadline
+            or not (
+                description.objective
+                or (description.title and description.title != "未命名任务")
+            )
+            or not (description.deliverable or description.scope)
+            or event.confidence < 0.7
+            or not _message_overlaps_candidate_task(message.text, description)
+        ):
+            continue
+        eligible.append((candidate, event))
+    if len(eligible) != 1:
+        return None
+
+    candidate, event = eligible[0]
+    return TaskEvent(
+        event_type="decision",
+        operation="propose_update",
+        affected_fields=[],
+        link_type="candidate",
+        link_id=str(candidate.get("id")),
+        formation_signal="task_confirmed",
+        task_description=StructuredTaskDescription(title=event.task_title),
+        evidence_message_ids=[message.id],
+        reason_codes=[
+            "existing_candidate_match",
+            "explicit_task_confirmation",
+            "authorized_decision",
+            "system_planning_requested",
+            "system_planning_defaulted",
+            "natural_execution_commitment",
+            "agent_handoff_requested",
+            "agent_task_runnable",
+        ],
+        reason_summary=(
+            "Authorized natural execution commitment matched the only complete "
+            "unrouted candidate."
+        ),
+        confidence=max(event.confidence, 0.9),
+    )
+
+
+def _candidate_owner_has_explicit_message_evidence(
+    candidate: dict[str, Any],
+    event: TaskEvent,
+    state_store: TaskStateStore | None,
+) -> bool:
+    """Verify owner provenance against actual chat text, not model reason codes."""
+    owner = str(event.task_description.owner or "").strip()
+    if not owner or state_store is None:
+        return bool(owner and "explicit_owner" in event.reason_codes)
+
+    evidence_ids = {
+        str(item)
+        for item in event.evidence_message_ids
+        if str(item).strip()
+    }
+    evidence_ids.update(
+        str(item)
+        for mutation in event.field_mutations
+        if mutation.field == "owner"
+        for item in mutation.evidence_message_ids
+        if str(item).strip()
+    )
+    candidate_message_id = str(candidate.get("message_id") or "").strip()
+    if candidate_message_id:
+        evidence_ids.add(candidate_message_id)
+
+    for raw_message in state_store.messages:
+        if not isinstance(raw_message, dict):
+            continue
+        if evidence_ids and str(raw_message.get("id") or "") not in evidence_ids:
+            continue
+        if _message_assigns_owner(
+            str(raw_message.get("text") or ""),
+            owner,
+            str(raw_message.get("author") or ""),
+        ):
+            return True
+    return False
+
+
+def _message_overlaps_candidate_task(
+    text: str,
+    description: StructuredTaskDescription,
+) -> bool:
+    normalized_message = re.sub(r"\s+", "", str(text or "")).casefold()
+    if not normalized_message:
+        return False
+    for value in (
+        description.title,
+        description.deliverable,
+        description.objective,
+        *description.scope,
+    ):
+        normalized_value = re.sub(r"\s+", "", str(value or "")).casefold()
+        if not normalized_value:
+            continue
+        if normalized_value in normalized_message:
+            return True
+        if any(
+            normalized_value[index:index + 3] in normalized_message
+            for index in range(max(0, len(normalized_value) - 2))
+        ):
+            return True
+    return False
+
+
 def _agent_task_projection(
     result: IntentResult,
     message: ChatMessage,
@@ -1240,10 +2686,27 @@ def _agent_task_projection(
 ) -> dict[str, Any]:
     if state_store and result.task_events:
         return state_store.preview_event_projection(message, result.task_events[0])
+    effective_event = (
+        _event_with_candidate_context(
+            result.task_events[0],
+            candidate_context or [],
+        )
+        if result.task_events
+        else None
+    )
+    effective_owner = (
+        target_agent
+        or (effective_event.task_description.owner if effective_event else None)
+    )
+    execution_plan = (
+        effective_event.task_description.user_execution_plan
+        if effective_event
+        else None
+    )
     readiness = _result_readiness_score(
         result,
         message,
-        target_agent,
+        effective_owner,
         candidate_context=candidate_context,
     )
     return {
@@ -1254,6 +2717,12 @@ def _agent_task_projection(
         "conflicts": [],
         "status": "active",
         "suggestion_ready": readiness["is_runnable"],
+        "owner": effective_owner,
+        "user_execution_plan": (
+            execution_plan.model_dump()
+            if execution_plan is not None
+            else None
+        ),
     }
 
 
@@ -1316,6 +2785,15 @@ def _is_explicit_agent_dispatch(text: str) -> bool:
     )
     if strong_imperative:
         return True
+    explicit_assignment = re.search(
+        r"(?:^|[，,；;。])?(由|再由|指定|安排)\s*"
+        r"(?:[\u4e00-\u9fffA-Za-z0-9_-]{0,24}\s*)?"
+        r"(Agent|agent|智能体|机器人|助手)",
+        normalized,
+        re.I,
+    )
+    if explicit_assignment:
+        return True
     permissive = re.search(
         r"(可以|可由|能够|能由|适合|条件满足|数据齐了|信息齐了|准备好|之后|以后|再)"
         r".{0,24}(Agent|agent|智能体|机器人|助手)",
@@ -1325,7 +2803,7 @@ def _is_explicit_agent_dispatch(text: str) -> bool:
     if permissive:
         return False
     return bool(re.search(
-        r"(请|麻烦|交给|让|派给|派|安排|分配|指派).{0,20}"
+        r"(请|麻烦|交给|让|由|再由|派给|派|安排|分配|指派).{0,20}"
         r"(?:[\u4e00-\u9fffA-Za-z0-9_-]{0,16}\s*)?(Agent|agent|智能体|机器人|助手)"
         r"(?:.{0,16}(执行|跑|处理|生成|完成|产出|开始))?|"
         r"(Agent|agent|智能体|机器人|助手).{0,16}(请|现在|开始)?(执行|跑|处理|生成|完成|产出)",
@@ -1348,20 +2826,122 @@ def _is_explicit_agent_execution_deferral(text: str) -> bool:
     return any(re.search(pattern, normalized, re.I) for pattern in patterns)
 
 
-def _author_can_dispatch_agent(author: str, group_members: list[dict[str, Any]]) -> bool:
+def _is_system_planning_delegation(text: str) -> bool:
+    normalized = str(text or "").strip()
+    if not normalized:
+        return False
+    explicit_no_plan = bool(re.search(
+        r"(?:不|无需|不用).{0,8}(?:指定|点名|安排|选择).{0,8}"
+        r"(?:Agent|agent|智能体|执行者)|"
+        r"(?:不|无需|不用).{0,8}(?:提供|给出|设计|规划).{0,8}"
+        r"(?:任务图|执行图|拓扑|子任务|依赖关系)",
+        normalized,
+        re.I,
+    ))
+    if explicit_no_plan:
+        return True
+
+    delegated_planning = bool(re.search(
+        r"(?:GM\s*Agent|系统|你).{0,24}"
+        r"(?:自主|自行|自动|按.{0,8}能力|根据.{0,12}能力).{0,24}"
+        r"(?:拆解|规划|分配|安排|决定|生成.{0,6}(?:任务图|执行图))|"
+        r"(?:自主|自行|自动).{0,16}"
+        r"(?:确定|决定|拆解|规划|分配).{0,20}"
+        r"(?:子任务|并行|依赖|Agent|agent|任务图|执行图)",
+        normalized,
+        re.I,
+    ))
+    if not delegated_planning:
+        return False
+
+    concrete_topology = bool(
+        re.search(r"先.{2,80}(?:再|然后|之后).{2,80}", normalized)
+        or re.search(r"(?:→|->|=>)", normalized)
+        or len(re.findall(
+            r"(?:步骤|阶段|子任务)\s*[一二三四五六七八\d]+",
+            normalized,
+            re.I,
+        )) >= 2
+    )
+    return not concrete_topology
+
+
+def _group_has_executable_agent(group_members: list[dict[str, Any]]) -> bool:
+    if not group_members:
+        return True
+    return any(
+        isinstance(member, dict)
+        and (
+            str(
+                member.get("actor_type")
+                or member.get("actorType")
+                or ""
+            ).lower() == "agent"
+            or str(
+                member.get("name")
+                or member.get("displayName")
+                or ""
+            ).lower().endswith("agent")
+        )
+        for member in group_members
+    )
+
+
+def _author_can_dispatch_agent(
+    author: str,
+    group_members: list[dict[str, Any]],
+    author_id: str | None = None,
+) -> bool:
     """Require known group members to have decision authority; preserve legacy behavior without metadata."""
     if not group_members:
         return True
     member = next(
         (
             item for item in group_members
-            if str(item.get("name") or "").strip() == str(author or "").strip()
+            if (
+                (author_id and str(item.get("id") or "").strip() == str(author_id).strip())
+                or str(item.get("name") or "").strip() == str(author or "").strip()
+            )
         ),
         None,
     )
     if member is None:
         return False
-    return _author_has_decision_authority(author, group_members)
+    return _author_has_decision_authority(author, group_members, author_id)
+
+
+def _authorized_agent_assignment_event(
+    result: IntentResult,
+    message: ChatMessage,
+    group_members: list[dict[str, Any]],
+    state_store: TaskStateStore | None,
+) -> TaskEvent | None:
+    if not state_store or not _author_can_dispatch_agent(
+        message.author,
+        group_members,
+        message.author_id,
+    ):
+        return None
+    available_agent_names = {
+        str(member.get("name") or member.get("displayName") or "").strip()
+        for member in group_members
+        if isinstance(member, dict)
+        and str(member.get("actor_type") or member.get("actorType") or "").lower() == "agent"
+    }
+    for event in result.task_events:
+        owner = str(event.owner or "").strip()
+        if (
+            event.link_type != "task"
+            or not event.link_id
+            or event.link_id not in state_store.tasks
+            or "owner" not in event.affected_fields
+            or not owner
+            or owner not in available_agent_names
+            or not _message_assigns_owner(message.text, owner, message.author)
+        ):
+            continue
+        return event
+    return None
 
 
 def _set_decision_action(decision: Any, action: str) -> None:
@@ -1395,6 +2975,7 @@ def _should_promote_converged_task_to_suggestion(
     *,
     state_store: TaskStateStore | None = None,
     candidate_context: list[dict[str, Any]] | None = None,
+    group_members: list[dict[str, Any]] | None = None,
 ) -> bool:
     if result.gm_agent_decision.action in {"create_agent_task", "suggest_agent_task"}:
         return False
@@ -1405,11 +2986,11 @@ def _should_promote_converged_task_to_suggestion(
     if confidence < 0.78:
         return False
 
-    target_agent = _infer_target_agent(result, message)
+    target_agent = _infer_target_agent(result, message, group_members)
     if not target_agent:
         return False
 
-    _apply_inferred_target_agent(result, message)
+    _apply_inferred_target_agent(result, message, group_members)
     projection = _agent_task_projection(
         result,
         message,
@@ -1420,17 +3001,31 @@ def _should_promote_converged_task_to_suggestion(
     return _projection_allows_agent_suggestion(projection)
 
 
-def _apply_inferred_target_agent(result: IntentResult, message: ChatMessage) -> str | None:
-    target_agent = _infer_target_agent(result, message)
+def _apply_inferred_target_agent(
+    result: IntentResult,
+    message: ChatMessage,
+    group_members: list[dict[str, Any]] | None = None,
+) -> str | None:
+    target_agent = _infer_target_agent(result, message, group_members)
     if not target_agent:
         return None
 
+    owner_is_explicit = _message_assigns_owner(
+        message.text,
+        target_agent,
+        message.author,
+    )
     for event in result.task_events:
         if event.owner and not event.owner.endswith("Agent"):
             event.task_description.participants = _unique([*event.participants, event.owner])
-        event.task_description.owner = target_agent
-        if "owner" not in event.affected_fields:
-            event.affected_fields.append("owner")
+        if owner_is_explicit and (
+            not event.owner
+            or _is_group_agent_reference(event.owner, group_members or [])
+        ):
+            event.task_description.owner = target_agent
+            if "owner" not in event.affected_fields:
+                event.affected_fields.append("owner")
+            event.reason_codes = _unique([*event.reason_codes, "explicit_owner"])
         event.reason_codes = _unique([*event.reason_codes, "agent_task_runnable"])
     return target_agent
 
@@ -1449,6 +3044,8 @@ def _result_readiness_score(
     dependencies: list[str] = []
     risks: list[str] = []
     evidence: list[str] = []
+    reason_codes: list[str] = list(result.gm_agent_decision.reason_codes)
+    execution_plan: UserExecutionPlan | None = None
     deadline = None
     effective_events = [
         _event_with_candidate_context(event, candidate_context or [])
@@ -1462,12 +3059,19 @@ def _result_readiness_score(
         dependencies.extend(event.dependencies)
         risks.extend(event.risks)
         evidence.extend(event.evidence_message_ids)
+        reason_codes.extend(event.reason_codes)
+        execution_plan = execution_plan or event.task_description.user_execution_plan
     if not deadline and re.search(r"(今天|明天|今晚|明早|本周|这周|下周|截止|\d{1,2}[:：]\d{2})", _combined_task_text(result, message)):
         deadline = "见群聊时间约定"
     return _score_task_readiness(
         {
             "title": title,
             "owner": target_agent,
+            "user_execution_plan": (
+                execution_plan.model_dump()
+                if execution_plan is not None
+                else None
+            ),
             "deadline": deadline,
             "constraints": _unique(constraints),
             "scope": _unique(scope),
@@ -1475,6 +3079,7 @@ def _result_readiness_score(
             "dependencies": _unique(dependencies),
             "risks": _unique(risks),
             "evidence_message_ids": _unique(evidence or [message.id]),
+            "reason_codes": _unique(reason_codes),
             "status": "active",
         }
     )
@@ -1495,8 +3100,58 @@ def _event_with_candidate_context(
     return type(event).model_validate(_merge_candidate_event(candidate["event"], event))
 
 
-def _infer_target_agent(result: IntentResult, message: ChatMessage) -> str | None:
+def _infer_target_agent(
+    result: IntentResult,
+    message: ChatMessage,
+    group_members: list[dict[str, Any]] | None = None,
+) -> str | None:
     text = _combined_task_text(result, message)
+    available_agents = [
+        item
+        for item in (group_members or [])
+        if isinstance(item, dict)
+        and (
+            str(item.get("actor_type") or item.get("actorType") or "").lower() == "agent"
+            or str(item.get("name") or item.get("displayName") or "").lower().endswith("agent")
+        )
+    ]
+    if available_agents:
+        lowered = text.casefold()
+        for agent in available_agents:
+            name = str(agent.get("name") or agent.get("displayName") or "").strip()
+            agent_id = str(agent.get("id") or "").strip()
+            if (name and name.casefold() in lowered) or (agent_id and agent_id.casefold() in lowered):
+                return name or agent_id
+
+        task_tokens = _routing_tokens(text)
+        scored: list[tuple[float, str]] = []
+        for agent in available_agents:
+            name = str(agent.get("name") or agent.get("displayName") or agent.get("id") or "").strip()
+            metadata = agent.get("metadata") if isinstance(agent.get("metadata"), dict) else {}
+            descriptors = [
+                *([str(item) for item in agent.get("roles", [])] if isinstance(agent.get("roles"), list) else []),
+                str(agent.get("role") or ""),
+                str(metadata.get("title") or ""),
+                *(
+                    [str(item) for item in metadata.get("capabilities", [])]
+                    if isinstance(metadata.get("capabilities"), list)
+                    else []
+                ),
+            ]
+            descriptor_text = " ".join(item for item in descriptors if item)
+            descriptor_tokens = _routing_tokens(descriptor_text)
+            overlap = task_tokens & descriptor_tokens
+            exact_bonus = sum(
+                3.0
+                for item in descriptors
+                if len(item.strip()) >= 2 and item.strip().casefold() in lowered
+            )
+            scored.append((exact_bonus + len(overlap) * 0.6, name))
+        scored.sort(reverse=True)
+        if scored and scored[0][0] >= 1.2:
+            return scored[0][1]
+        return None
+
     explicit = re.search(r"\b([A-Za-z][A-Za-z0-9_-]*Agent)\b", text)
     if explicit:
         return explicit.group(1)
@@ -1511,6 +3166,17 @@ def _infer_target_agent(result: IntentResult, message: ChatMessage) -> str | Non
     if re.search(r"(纪要|总结|行动项|决策|recap)", text, re.I):
         return "SummaryAgent"
     return None
+
+
+def _routing_tokens(text: str) -> set[str]:
+    normalized = str(text or "").casefold()
+    tokens = set(re.findall(r"[a-z0-9_]+", normalized))
+    for chunk in re.findall(r"[\u4e00-\u9fff]+", normalized):
+        if len(chunk) == 1:
+            tokens.add(chunk)
+        else:
+            tokens.update(chunk[index:index + 2] for index in range(len(chunk) - 1))
+    return tokens
 
 
 def _combined_task_text(result: IntentResult, message: ChatMessage) -> str:
@@ -1593,6 +3259,56 @@ def _normalize_message(raw_message: ChatMessageIn | dict[str, Any]) -> ChatMessa
         id=parsed.id or f"m_{uuid.uuid4().hex[:10]}",
         groupId=parsed.group_id or "default",
         author=parsed.author or "anonymous",
+        authorId=parsed.author_id,
+        authorType=parsed.author_type,
         text=parsed.text or "",
         timestamp=parsed.timestamp or now,
+        mentions=parsed.mentions,
+        replyToMessageId=parsed.reply_to_message_id,
+        threadId=parsed.thread_id,
+        metadata=parsed.metadata,
     )
+
+
+def _merge_external_recent_messages(
+    external_context: dict[str, Any] | None,
+    local_messages: list[ChatMessage],
+    current_message: ChatMessage,
+    limit: int,
+) -> list[ChatMessage]:
+    if not isinstance(external_context, dict):
+        return local_messages
+    raw_messages = (
+        external_context.get("recentMessages")
+        or external_context.get("recent_messages")
+        or []
+    )
+    merged: dict[str, ChatMessage] = {}
+    for raw in raw_messages:
+        if not isinstance(raw, dict):
+            continue
+        normalized = {
+            "id": raw.get("id") or raw.get("messageId") or raw.get("message_id"),
+            "groupId": raw.get("groupId") or raw.get("group_id") or current_message.group_id,
+            "author": raw.get("author") or raw.get("senderName") or raw.get("sender_name"),
+            "authorId": raw.get("authorId") or raw.get("author_id") or raw.get("senderId"),
+            "authorType": raw.get("authorType") or raw.get("author_type") or "human",
+            "text": raw.get("text") or raw.get("content"),
+            "timestamp": raw.get("timestamp") or raw.get("createdAt") or raw.get("created_at"),
+            "mentions": raw.get("mentions") or [],
+            "replyToMessageId": raw.get("replyToMessageId") or raw.get("reply_to_message_id"),
+            "threadId": raw.get("threadId") or raw.get("thread_id"),
+            "metadata": raw.get("metadata") or {},
+        }
+        if not all(normalized.get(field) for field in ("id", "author", "text", "timestamp")):
+            continue
+        try:
+            item = ChatMessage.model_validate(normalized)
+        except (TypeError, ValueError):
+            continue
+        if item.id != current_message.id:
+            merged[item.id] = item
+    for item in local_messages:
+        if item.id != current_message.id:
+            merged[item.id] = item
+    return sorted(merged.values(), key=lambda item: item.timestamp)[-limit:]

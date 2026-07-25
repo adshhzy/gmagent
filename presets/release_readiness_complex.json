@@ -2,7 +2,12 @@
   "id": "release_readiness_complex",
   "title": "发布准入：跨职能方案收敛",
   "description": "覆盖任务创建、owner/deadline/验收标准补全、法务阻塞、deadline 漂移，以及 GM Agent 需要总结确认的协作场景。",
-  "tags": ["release", "alignment", "runnable-task", "clarification"],
+  "tags": [
+    "release",
+    "alignment",
+    "runnable-task",
+    "clarification"
+  ],
   "messages": [
     {
       "id": "rel_001",
@@ -58,6 +63,81 @@
       "id": "rel_011",
       "author": "GM-Agent",
       "text": "@GM 请帮忙看下现在任务是否已经可执行，如果有缺口在群里提醒一下。"
+    }
+  ],
+  "group_members": [
+    {
+      "id": "user-pm-alice",
+      "displayName": "PM-Alice",
+      "actorType": "human",
+      "roles": [
+        "decision_maker"
+      ],
+      "metadata": {
+        "role": "decision_maker",
+        "inferred_from_scenario": true,
+        "decision_authority": true
+      }
+    },
+    {
+      "id": "user-dev-bob",
+      "displayName": "Dev-Bob",
+      "actorType": "human",
+      "roles": [
+        "engineer"
+      ],
+      "metadata": {
+        "role": "engineer",
+        "inferred_from_scenario": true
+      }
+    },
+    {
+      "id": "user-qa-carol",
+      "displayName": "QA-Carol",
+      "actorType": "human",
+      "roles": [
+        "qa"
+      ],
+      "metadata": {
+        "role": "qa",
+        "inferred_from_scenario": true
+      }
+    },
+    {
+      "id": "user-legal-dave",
+      "displayName": "Legal-Dave",
+      "actorType": "human",
+      "roles": [
+        "legal_reviewer"
+      ],
+      "metadata": {
+        "role": "legal_reviewer",
+        "inferred_from_scenario": true
+      }
+    },
+    {
+      "id": "user-sre-erin",
+      "displayName": "SRE-Erin",
+      "actorType": "human",
+      "roles": [
+        "operations"
+      ],
+      "metadata": {
+        "role": "operations",
+        "inferred_from_scenario": true
+      }
+    },
+    {
+      "id": "system-gm-agent",
+      "displayName": "GM-Agent",
+      "actorType": "system",
+      "roles": [
+        "group_moderator"
+      ],
+      "metadata": {
+        "role": "group_moderator",
+        "system_actor": true
+      }
     }
   ]
 }

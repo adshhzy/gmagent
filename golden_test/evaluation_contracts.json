@@ -1,5 +1,5 @@
 {
-  "schema_version": "2.0",
+  "schema_version": "2.1",
   "description": "Outcome-first evaluation contracts. Turn labels are diagnostic; proactive actions are evaluated inside acceptable opportunity windows.",
   "weights": {
     "final_outcome": 50,

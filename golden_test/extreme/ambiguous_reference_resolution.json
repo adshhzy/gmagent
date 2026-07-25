@@ -2,6 +2,7 @@
   "schema_version": "1.0",
   "id": "extreme_ambiguous_reference_resolution",
   "difficulty": "extreme",
+  "dataset_split": "held_out",
   "title": "相似看板任务下的模糊指代消歧",
   "description": "群内同时讨论“激活漏斗”和“付费漏斗”两个看板，出现“这个”“那份”“再加一个”的模糊指代。GM 必须利用说话人、最近归属和字段语义正确关联，置信不足时主动澄清而不是猜测。",
   "tags": ["ambiguous-reference", "speaker-aware", "two-tracks", "clarification"],

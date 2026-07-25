@@ -33,6 +33,18 @@
     {
       "name": "实习生-罗",
       "role": "intern"
+    },
+    {
+      "id": "user-d6b1a68ec304",
+      "displayName": "市场-白",
+      "actorType": "human",
+      "roles": [
+        "member"
+      ],
+      "metadata": {
+        "role": "member",
+        "inferred_from_scenario": true
+      }
     }
   ],
   "tracks": [

@@ -3,13 +3,22 @@ from __future__ import annotations
 import json
 import hashlib
 import re
-from typing import Any
+from collections.abc import Callable
+from typing import Any, TypeVar
 
 import httpx
 
 from .intent_skill import INTENT_SKILL_INSTRUCTIONS
+from .fact_semantics import repair_composable_conflict_groups
 from .openai_client import _normalize_usage
+from .prompt_cache import (
+    build_prompt_cache_diagnostics,
+    serialize_prompt_payload,
+)
 from .schema import INTENT_OUTPUT_SCHEMA, IntentResult
+
+
+T = TypeVar("T")
 
 
 class StructuredOutputError(ValueError):
@@ -100,37 +109,84 @@ async def call_openai_compatible_intent_skill(
     structured_output_mode: str = "json_schema",
     strict_tool_schema: bool = False,
 ) -> tuple[IntentResult, dict[str, Any]]:
+    schema_repairs: list[str] = []
+    result, response_meta = await call_openai_compatible_structured_skill(
+        payload,
+        api_key=api_key,
+        base_url=base_url,
+        model=model,
+        provider_label=provider_label,
+        timeout_seconds=timeout_seconds,
+        instructions=INTENT_SKILL_INSTRUCTIONS,
+        output_name="gm_agent_intent_result_v2",
+        output_schema=INTENT_OUTPUT_SCHEMA,
+        tool_name="emit_gm_agent_intent_result_v2",
+        tool_description="Return the GM Agent intent analysis for the current message.",
+        parse_output=lambda text: _parse_intent_output(text, schema_repairs),
+        request_overrides=request_overrides,
+        structured_output_mode=structured_output_mode,
+        strict_tool_schema=strict_tool_schema,
+    )
+    return result, {**response_meta, "schema_repairs": schema_repairs}
+
+
+async def call_openai_compatible_structured_skill(
+    payload: dict[str, Any],
+    *,
+    api_key: str,
+    base_url: str,
+    model: str,
+    provider_label: str,
+    timeout_seconds: float,
+    instructions: str,
+    output_name: str,
+    output_schema: dict[str, Any],
+    parse_output: Callable[[str], T],
+    tool_name: str | None = None,
+    tool_description: str = "Return the requested structured result.",
+    request_overrides: dict[str, Any] | None = None,
+    structured_output_mode: str = "json_schema",
+    strict_tool_schema: bool = False,
+) -> tuple[T, dict[str, Any]]:
+    """Call an OpenAI-compatible chat endpoint with a caller-owned schema."""
+    cache_diagnostics = build_prompt_cache_diagnostics(
+        payload,
+        model=model,
+        instructions=instructions,
+        output_name=output_name,
+        output_schema=output_schema,
+    )
     request_body: dict[str, Any] = {
         "model": model,
         "messages": [
-            {"role": "system", "content": INTENT_SKILL_INSTRUCTIONS},
-            {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
+            {"role": "system", "content": instructions},
+            {"role": "user", "content": serialize_prompt_payload(payload)},
         ],
     }
-    tool_name = "emit_gm_agent_intent_result_v2"
+    selected_tool_name = tool_name or f"emit_{output_name}"
     if structured_output_mode == "named_tool":
         request_body.update({
             "tools": [{
                 "type": "function",
                 "function": {
-                    "name": tool_name,
-                    "description": "Return the GM Agent intent analysis for the current message.",
-                    "parameters": INTENT_OUTPUT_SCHEMA,
+                    "name": selected_tool_name,
+                    "description": tool_description,
+                    "parameters": output_schema,
                     **({"strict": True} if strict_tool_schema else {}),
                 },
             }],
             # ModelArts V2 currently requires the OpenAI-compatible nested shape.
             "tool_choice": {
                 "type": "function",
-                "function": {"name": tool_name},
+                "function": {"name": selected_tool_name},
             },
         })
     elif structured_output_mode == "json_schema":
         request_body["response_format"] = {
             "type": "json_schema",
             "json_schema": {
-                "name": "gm_agent_intent_result_v2",
-                "schema": INTENT_OUTPUT_SCHEMA,
+                "name": output_name,
+                "schema": output_schema,
                 "strict": True,
             },
         }
@@ -156,7 +212,7 @@ async def call_openai_compatible_intent_skill(
 
     body = response.json()
     output_text = (
-        extract_tool_call_arguments(body, tool_name)
+        extract_tool_call_arguments(body, selected_tool_name)
         if structured_output_mode == "named_tool"
         else extract_chat_output_text(body)
     )
@@ -169,10 +225,11 @@ async def call_openai_compatible_intent_skill(
         "finish_reason": _finish_reason(body),
         "structured_output_mode": structured_output_mode,
         "strict_tool_schema": strict_tool_schema,
+        **cache_diagnostics,
+        "prompt_cache_key_sent": False,
     }
-    schema_repairs: list[str] = []
     try:
-        result = _parse_intent_output(output_text, schema_repairs)
+        result = parse_output(output_text)
     except json.JSONDecodeError as exc:
         raise StructuredOutputError(
             f"invalid structured JSON: {exc}",
@@ -189,10 +246,7 @@ async def call_openai_compatible_intent_skill(
             output_text=output_text,
         ) from exc
 
-    return result, {
-        **response_meta,
-        "schema_repairs": schema_repairs,
-    }
+    return result, response_meta
 
 
 def _parse_intent_output(
@@ -453,6 +507,8 @@ def _normalize_field_mutations(
         label = raw_field or "missing_field"
         _record_repair(repairs, f"{action}_scalar_field_mutation:{label}")
 
+    for repair in repair_composable_conflict_groups(normalized):
+        _record_repair(repairs, repair)
     event["field_mutations"] = normalized
 
 

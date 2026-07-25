@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from gmagent.batch_evaluation import BatchEvaluationManager, aggregate_batch_results
+from gmagent.evaluation import EVALUATION_SCHEMA_VERSION
 
 
 class _FakeEngine:
@@ -154,6 +155,12 @@ class BatchEvaluationTests(unittest.TestCase):
             self.assertEqual("completed", job["status"])
             self.assertEqual(2, job["completed_runs"])
             self.assertEqual(2, job["concurrency"])
+            self.assertEqual(
+                EVALUATION_SCHEMA_VERSION,
+                job["evaluation_schema_version"],
+            )
+            self.assertTrue(job["golden_suite_hash"].startswith("sha256:"))
+            self.assertIn("easy_case", job["case_metadata"])
             self.assertEqual(90, job["summary"]["average_score"])
             self.assertEqual(1, job["summary"]["pass_rate"])
             self.assertEqual(4, job["summary"]["operational"]["llm_calls"])
@@ -161,6 +168,7 @@ class BatchEvaluationTests(unittest.TestCase):
             self.assertEqual(2, len(list((root / job["id"] / "cases").glob("*.json"))))
             persisted = json.loads((root / job["id"] / "summary.json").read_text("utf-8"))
             self.assertEqual("test-model", persisted["model"])
+            self.assertEqual(job["golden_suite_hash"], persisted["golden_suite_hash"])
 
     def test_configured_workers_execute_cases_concurrently_without_mixing_snapshots(self) -> None:
         cases = {
@@ -227,21 +235,52 @@ class BatchEvaluationTests(unittest.TestCase):
             },
             "reliability": {
                 "llm_calls": 4,
+                "input_tokens": 700,
+                "output_tokens": 100,
                 "total_tokens": 800,
+                "cache_read_tokens": 400,
+                "cache_write_tokens": 100,
+                "cache_miss_tokens": 300,
+                "cache_observable_input_tokens": 700,
+                "cache_metrics_observed_calls": 3,
+                "cache_hit_calls": 2,
                 "fallback_calls": 1,
                 "failed_calls": 1,
                 "retry_count": 2,
                 "latencies_ms": [100, 200, 300, 400],
             },
         }
-        summary = aggregate_batch_results([result, {"status": "failed"}], 3)
+        summary = aggregate_batch_results(
+            [
+                result,
+                {
+                    "status": "failed",
+                    "error": (
+                        "StructuredOutputError: invalid structured JSON: "
+                        "Expecting ',' delimiter"
+                    ),
+                },
+            ],
+            3,
+        )
         self.assertEqual(2, summary["completed_runs"])
+        self.assertEqual(2, summary["terminal_runs"])
+        self.assertEqual(1, summary["successful_runs"])
         self.assertEqual(1, summary["failed_runs"])
         self.assertEqual(0.25, summary["operational"]["fallback_rate"])
+        self.assertEqual(400, summary["operational"]["cache_read_tokens"])
+        self.assertEqual(0.571429, summary["operational"]["cache_hit_ratio"])
+        self.assertEqual(0.666667, summary["operational"]["cache_request_hit_rate"])
+        self.assertEqual(0.75, summary["operational"]["cache_telemetry_coverage"])
         self.assertEqual(2, summary["operational"]["retry_count"])
         self.assertEqual(400, summary["operational"]["latency_p95_ms"])
         self.assertEqual(0, summary["valid_model_runs"])
         self.assertEqual(1, summary["failure_reason_counts"]["model_fallback_used"])
+        self.assertEqual(
+            1,
+            summary["error_category_counts"]["structured_output_invalid_json"],
+        )
+        self.assertEqual(1, summary["operational"]["case_runtime_errors"])
 
 
 if __name__ == "__main__":

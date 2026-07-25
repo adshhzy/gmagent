@@ -1,14 +1,25 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 from typing import Any
 
-
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from gmagent.presets import complete_group_members
+
+
 GOLDEN = ROOT / "golden_test"
 LEVELS = ("easy", "medium", "hard", "extreme")
-SPLITS = ("regression", "dev", "held_out")
+DATASET_SPLITS = ("regression", "dev", "held_out")
+# Generated cases intentionally stay out of held_out.  The generated medium,
+# hard, and extreme cases reuse task templates and surface forms, so placing
+# siblings in held_out would leak regression/dev wording into release scores.
+# The 12 independently authored cases form the held-out partition instead.
+GENERATED_SPLITS = ("regression", "dev", "regression")
 WEIGHTS = {
     "track_extraction_and_linking": 25,
     "lifecycle_timing": 20,
@@ -143,6 +154,11 @@ TASKS = [
 
 
 def _write(path: Path, payload: dict[str, Any]) -> None:
+    if isinstance(payload.get("messages"), list):
+        payload = {
+            **payload,
+            "group_members": complete_group_members(payload),
+        }
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
@@ -666,7 +682,7 @@ def _easy_cases() -> list[tuple[dict[str, Any], dict[str, Any]]]:
         cases.append(_single_case(
             case_id=f"generated_easy_{slug}",
             difficulty="easy",
-            split=SPLITS[index % len(SPLITS)],
+            split=GENERATED_SPLITS[index % len(GENERATED_SPLITS)],
             title=slug.replace("_", " "),
             task=task,
             texts=texts,
@@ -680,7 +696,7 @@ def _easy_cases() -> list[tuple[dict[str, Any], dict[str, Any]]]:
         "generated_easy_non_task_conversation",
         "easy",
         "纯闲聊与确认不应产生任务",
-        "held_out",
+        "regression",
         ["negative", "prefilter"],
     )
     messages = [
@@ -730,7 +746,7 @@ def _generated_multi_cases(difficulty: str, count: int, track_count: int) -> lis
         cases.append(_multi_case(
             case_id=f"generated_{difficulty}_{index + 1:02d}_{variant}",
             difficulty=difficulty,
-            split=SPLITS[index % len(SPLITS)],
+            split=GENERATED_SPLITS[index % len(GENERATED_SPLITS)],
             tasks=selected,
             variant=variant,
         ))
@@ -766,7 +782,7 @@ def main() -> None:
 
     manifest_path = GOLDEN / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    split_counts = {split: 0 for split in SPLITS}
+    split_counts = {split: 0 for split in DATASET_SPLITS}
     total = 0
     for level in LEVELS:
         paths = sorted((GOLDEN / level).glob("*.json"))

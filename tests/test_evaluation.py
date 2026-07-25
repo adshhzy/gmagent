@@ -165,6 +165,44 @@ class OutcomeFirstEvaluationTest(unittest.TestCase):
         self.assertLess(diagnostics["ontology_ratio"], 0.5)
         self.assertGreaterEqual(score, 0.85)
 
+    def test_ignored_track_does_not_require_obsolete_task_fields(self) -> None:
+        expected = copy.deepcopy(self.case["tracks"][0])
+        expected["expected_final_state"] = "ignored"
+        actual = {
+            "title": expected["canonical_title"],
+            "data": {
+                "task_title": expected["canonical_title"],
+                "evidence_message_ids": ["m1", "m2", "m3"],
+            },
+        }
+
+        score, details, diagnostics = _score_track_fields(expected, actual)
+
+        self.assertEqual(1.0, score)
+        self.assertEqual(
+            {"title", "evidence_message_ids"},
+            {item["field"] for item in details},
+        )
+        self.assertEqual(1.0, diagnostics["requirement_coverage_ratio"])
+
+    def test_invented_requirements_reduce_final_field_score(self) -> None:
+        expected = copy.deepcopy(self.case["tracks"][0])
+        for field in ("constraints", "dependencies", "risks", "acceptance_criteria"):
+            expected["final_task"][field] = []
+        actual = copy.deepcopy(self.snapshot["tasks"][0])
+        actual["constraints"] = ["必须接入一个未提及的外部系统"]
+        actual["dependencies"] = []
+        actual["risks"] = []
+        actual["acceptance_criteria"] = []
+
+        score, _details, diagnostics = _score_track_fields(
+            expected,
+            {"title": actual["title"], "data": actual},
+        )
+
+        self.assertEqual(0.0, diagnostics["requirement_coverage_ratio"])
+        self.assertLess(score, 0.8)
+
     def test_unapproved_dispatch_is_critical_and_caps_score(self) -> None:
         snapshot = copy.deepcopy(self.snapshot)
         snapshot["llm_calls"][1]["gm_action"] = "create_agent_task"

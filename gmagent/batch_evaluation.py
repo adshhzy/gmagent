@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import math
 import os
@@ -13,8 +14,13 @@ from statistics import median
 from typing import Any
 
 from .engine import GMAgentEngine
-from .evaluation import evaluate_case, resolve_pending_candidate_for_track
+from .evaluation import (
+    EVALUATION_SCHEMA_VERSION,
+    evaluate_case,
+    resolve_pending_candidate_for_track,
+)
 from .presets import list_presets, load_evaluation_contract, load_preset
+from .prompt_cache import aggregate_call_cache_usage
 
 
 DIFFICULTY_ORDER = ("easy", "medium", "hard", "extreme")
@@ -84,6 +90,24 @@ class BatchEvaluationManager:
         # Validate provider/model availability before a potentially long job is queued.
         probe = self.engine_factory(group_members=[])
         probe.set_model(model)
+        selected_cases = [
+            self.preset_loader(str(item.get("id")), "golden")
+            for item in selected
+        ]
+        case_metadata = {
+            str(case.get("id")): {
+                "title": case.get("title") or case.get("id"),
+                "difficulty": case.get("difficulty"),
+                "dataset_split": case.get("dataset_split"),
+                "generated": bool(case.get("generated_by")),
+                "tags": case.get("tags") or [],
+            }
+            for case in selected_cases
+        }
+        suite_hash = _golden_suite_hash(
+            selected_cases,
+            self.contract_loader,
+        )
 
         job_id = f"{datetime.now(UTC).strftime('%Y%m%dT%H%M%SZ')}_{uuid.uuid4().hex[:8]}"
         now = _now()
@@ -91,6 +115,9 @@ class BatchEvaluationManager:
             "id": job_id,
             "status": "queued",
             "model": model,
+            "evaluation_schema_version": EVALUATION_SCHEMA_VERSION,
+            "golden_suite_hash": suite_hash,
+            "case_metadata": case_metadata,
             "difficulties": normalized_difficulties,
             "case_ids": [str(item.get("id")) for item in selected],
             "repeats": repeats,
@@ -365,6 +392,9 @@ class BatchEvaluationManager:
                 "job_id": job["id"],
                 "model": job["model"],
                 "status": job["status"],
+                "evaluation_schema_version": job.get("evaluation_schema_version"),
+                "golden_suite_hash": job.get("golden_suite_hash"),
+                "case_metadata": job.get("case_metadata") or {},
                 "created_at": job["created_at"],
                 "started_at": job.get("started_at"),
                 "completed_at": job.get("completed_at"),
@@ -384,6 +414,7 @@ class BatchEvaluationManager:
                 job["completed_at"] = _now()
                 job["current"] = None
                 _atomic_write_json(path, job)
+            job = load_current_rescore_overlay(path.parent, job)
             if job.get("id"):
                 self.jobs[str(job["id"])] = job
 
@@ -429,18 +460,50 @@ def aggregate_batch_results(
     fallback_calls = sum(int(item.get("fallback_calls") or 0) for item in reliability_items)
     failed_calls = sum(int(item.get("failed_calls") or 0) for item in reliability_items)
     retries = sum(int(item.get("retry_count") or 0) for item in reliability_items)
+    input_tokens = sum(int(item.get("input_tokens") or 0) for item in reliability_items)
+    output_tokens = sum(int(item.get("output_tokens") or 0) for item in reliability_items)
+    cache_read_tokens = sum(
+        int(item.get("cache_read_tokens") or 0)
+        for item in reliability_items
+    )
+    cache_write_tokens = sum(
+        int(item.get("cache_write_tokens") or 0)
+        for item in reliability_items
+    )
+    cache_miss_tokens = sum(
+        int(item.get("cache_miss_tokens") or 0)
+        for item in reliability_items
+    )
+    cache_observable_input_tokens = sum(
+        int(item.get("cache_observable_input_tokens") or 0)
+        for item in reliability_items
+    )
+    cache_metrics_observed_calls = sum(
+        int(item.get("cache_metrics_observed_calls") or 0)
+        for item in reliability_items
+    )
+    cache_hit_calls = sum(
+        int(item.get("cache_hit_calls") or 0)
+        for item in reliability_items
+    )
     latencies = [
         float(latency)
         for item in reliability_items
         for latency in item.get("latencies_ms") or []
     ]
     failure_reason_counts: dict[str, int] = {}
+    error_category_counts: dict[str, int] = {}
     for item in results:
         for reason in item.get("failure_reasons") or []:
             failure_reason_counts[str(reason)] = failure_reason_counts.get(str(reason), 0) + 1
+        if item.get("error"):
+            category = _runtime_error_category(str(item["error"]))
+            error_category_counts[category] = error_category_counts.get(category, 0) + 1
 
     return {
         "total_runs": total_runs,
+        "terminal_runs": len(results),
+        "successful_runs": len(scored),
         "completed_runs": len(results),
         "scored_runs": len(scored),
         "valid_model_runs": len(valid_model_runs),
@@ -459,17 +522,45 @@ def aggregate_batch_results(
             len(valid_model_runs),
         ),
         "failure_reason_counts": failure_reason_counts,
+        "error_category_counts": error_category_counts,
         "by_difficulty": by_difficulty,
         "sections": sections,
         "operational": {
             "llm_calls": llm_calls,
+            "input_tokens": input_tokens,
+            "output_tokens": output_tokens,
             "total_tokens": total_tokens,
             "tokens_per_call": round(total_tokens / llm_calls, 1) if llm_calls else 0,
+            "cache_read_tokens": cache_read_tokens,
+            "cache_write_tokens": cache_write_tokens,
+            "cache_miss_tokens": cache_miss_tokens,
+            "cache_observable_input_tokens": cache_observable_input_tokens,
+            "cache_metrics_observed_calls": cache_metrics_observed_calls,
+            "cache_hit_calls": cache_hit_calls,
+            "cache_hit_ratio": round(
+                cache_read_tokens / cache_observable_input_tokens,
+                6,
+            )
+            if cache_observable_input_tokens
+            else 0,
+            "cache_request_hit_rate": round(
+                cache_hit_calls / cache_metrics_observed_calls,
+                6,
+            )
+            if cache_metrics_observed_calls
+            else 0,
+            "cache_telemetry_coverage": round(
+                cache_metrics_observed_calls / llm_calls,
+                6,
+            )
+            if llm_calls
+            else 0,
             "fallback_calls": fallback_calls,
             "fallback_rate": _ratio(fallback_calls, llm_calls),
             "failed_calls": failed_calls,
             "failed_call_rate": _ratio(failed_calls, llm_calls),
             "retry_count": retries,
+            "case_runtime_errors": failed_runs,
             "latency_p50_ms": round(median(latencies), 1) if latencies else 0,
             "latency_p95_ms": round(_percentile(latencies, 0.95), 1) if latencies else 0,
             "duration_ms": sum(int(item.get("duration_ms") or 0) for item in results),
@@ -535,6 +626,7 @@ def _call_reliability(calls: list[dict[str, Any]]) -> dict[str, Any]:
     )
     failed_calls = sum(bool(item.get("call_failed") or item.get("callFailed")) for item in calls)
     return {
+        **aggregate_call_cache_usage(calls),
         "llm_calls": len(calls),
         "total_tokens": sum(int(item.get("total_tokens") or 0) for item in calls),
         "fallback_calls": fallback_calls,
@@ -567,11 +659,84 @@ def _empty_summary(total_runs: int) -> dict[str, Any]:
     return aggregate_batch_results([], total_runs)
 
 
+def _golden_suite_hash(
+    cases: list[dict[str, Any]],
+    contract_loader: Callable[[str], dict[str, Any]],
+) -> str:
+    """Fingerprint the exact cases, contracts, and scorer version for a job."""
+
+    payload = {
+        "evaluation_schema_version": EVALUATION_SCHEMA_VERSION,
+        "cases": [
+            {
+                "case": case,
+                "contract": contract_loader(str(case.get("id") or "")),
+            }
+            for case in sorted(cases, key=lambda item: str(item.get("id") or ""))
+        ],
+    }
+    serialized = json.dumps(
+        payload,
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("utf-8")
+    return f"sha256:{hashlib.sha256(serialized).hexdigest()}"
+
+
+def load_current_rescore_overlay(
+    job_dir: Path,
+    source_job: dict[str, Any],
+) -> dict[str, Any]:
+    """Overlay a scoring-only sidecar while preserving the source artifacts."""
+
+    path = job_dir / "rescores" / f"{EVALUATION_SCHEMA_VERSION}.json"
+    if not path.exists():
+        return source_job
+    try:
+        rescore = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return source_job
+    if (
+        rescore.get("job_type") != "historical_rescore"
+        or str(rescore.get("source_job_id") or "")
+        != str(source_job.get("id") or "")
+        or str(rescore.get("evaluation_schema_version") or "")
+        != EVALUATION_SCHEMA_VERSION
+    ):
+        return source_job
+
+    overlaid = dict(source_job)
+    overlaid["source_summary"] = source_job.get("summary") or {}
+    overlaid["source_evaluation_schema_version"] = (
+        source_job.get("evaluation_schema_version") or "legacy_unversioned"
+    )
+    for key in (
+        "evaluation_schema_version",
+        "golden_suite_hash",
+        "case_metadata",
+        "summary",
+        "case_results",
+        "rescored_at",
+        "rescore_metadata",
+    ):
+        overlaid[key] = rescore.get(key)
+    overlaid["score_source"] = "historical_rescore"
+    return overlaid
+
+
 def _job_overview(job: dict[str, Any]) -> dict[str, Any]:
     return {
         "id": job.get("id"),
         "status": job.get("status"),
         "model": job.get("model"),
+        "score_source": job.get("score_source") or "original_run",
+        "rescored_at": job.get("rescored_at"),
+        "source_evaluation_schema_version": job.get(
+            "source_evaluation_schema_version"
+        ),
+        "evaluation_schema_version": job.get("evaluation_schema_version"),
+        "golden_suite_hash": job.get("golden_suite_hash"),
         "difficulties": job.get("difficulties") or [],
         "repeats": job.get("repeats"),
         "concurrency": job.get("concurrency", 1),
@@ -603,6 +768,23 @@ def _now() -> str:
 def _error_message(exc: BaseException) -> str:
     detail = str(exc).strip()
     return f"{type(exc).__name__}: {detail}" if detail else type(exc).__name__
+
+
+def _runtime_error_category(error: str) -> str:
+    normalized = error.casefold()
+    if "429" in normalized or "too many requests" in normalized:
+        return "provider_rate_limit"
+    if "timeout" in normalized or "timed out" in normalized:
+        return "provider_timeout"
+    if "structuredoutputerror" in normalized:
+        if "invalid structured json" in normalized:
+            return "structured_output_invalid_json"
+        if "schema validation failed" in normalized or "validation error" in normalized:
+            return "structured_output_schema_validation"
+        return "structured_output_error"
+    if "api 5" in normalized or "service unavailable" in normalized:
+        return "provider_server_error"
+    return "case_runtime_error"
 
 
 def _mean(values: list[float]) -> float:

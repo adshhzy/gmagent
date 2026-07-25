@@ -7,8 +7,12 @@ dependencies = [
   "fastapi==0.116.1",
   "uvicorn[standard]==0.35.0",
   "httpx==0.28.1",
-  "pydantic==2.11.7"
+  "pydantic==2.11.7",
+  "jsonschema>=4.22,<5.0"
 ]
+
+[tool.setuptools.package-data]
+gmagent = ["contracts/*.json"]
 
 [tool.pyright]
 venvPath = "."

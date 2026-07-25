@@ -8,6 +8,8 @@ from gmagent.schema import (
     IntentResult,
     StructuredTaskDescription,
     TaskEvent,
+    UserExecutionPlan,
+    UserPlanSubtask,
 )
 from gmagent.state_merger import TaskStateStore
 
@@ -112,6 +114,85 @@ class TaskFormationPolicyTest(unittest.TestCase):
         self.assertEqual("merged_into_task", store.candidates[0]["track_state"])
         self.assertEqual(1, store.metrics["autoPromotedTasks"])
         self.assertEqual([], store.agent_tasks)
+
+    def test_authorized_system_planning_request_forms_agent_task(self) -> None:
+        store = self.store("auto_authorized")
+        event = self.event(
+            formation_signal="none",
+            reason_codes=[
+                "explicit_deliverable",
+                "explicit_owner",
+                "explicit_deadline",
+                "explicit_execution_plan",
+                "authorized_decision",
+            ],
+        )
+        event.task_description.owner = None
+        event.task_description.title = "会员画像迁移"
+        event.task_description.objective = "将会员画像迁移到新湖仓"
+        event.task_description.deliverable = "切换包"
+        event.task_description.user_execution_plan = UserExecutionPlan(
+            origin="user",
+            mode="user_defined",
+            preserve_topology=True,
+            subtasks=[
+                UserPlanSubtask(
+                    id="dry_run",
+                    label="迁移 dry-run",
+                    assigned_agent="MigrationAgent",
+                    required_capabilities=["migration"],
+                ),
+                UserPlanSubtask(
+                    id="risk_review",
+                    label="风险审查",
+                    assigned_agent="RiskAgent",
+                    required_capabilities=["risk_review"],
+                ),
+                UserPlanSubtask(
+                    id="canary",
+                    label="Canary 验证",
+                    assigned_agent="TestAgent",
+                    deps=["dry_run", "risk_review"],
+                    required_capabilities=["migration_validation"],
+                ),
+            ],
+        )
+        message = self.message(
+            "m1",
+            "请系统根据群里 Agent 的能力合理拆解迁移任务，最终给我一份切换包。",
+        )
+        store.add_message(message)
+
+        result = store.merge_intent(
+            message,
+            IntentResult(
+                is_task_related=True,
+                message_role_in_task="decision",
+                task_events=[event],
+                should_gm_agent_speak=True,
+                gm_agent_decision=GmAgentDecision(
+                    action="suggest_agent_task",
+                    external_action="suggest_agent",
+                    internal_policy="suggest_agent",
+                    state_effect="update_intent_track",
+                    target_scope="group",
+                    message_draft="建议按群内 Agent 能力执行迁移任务。",
+                    reason="任务已收敛",
+                    reason_codes=["authorized_decision"],
+                    confidence=0.93,
+                ),
+            ),
+            {"provider": "deepseek", "model": "deepseek-v4-pro"},
+        )
+
+        action = result["mergeActions"][0]
+        self.assertEqual("committed", action["mode"])
+        self.assertTrue(action["task_created"])
+        self.assertEqual("automatic", action["promotion_mode"])
+        self.assertEqual("task_confirmed", store.candidates[0]["formation_signal"])
+        self.assertEqual([], store.candidates[0]["promotion_blockers"])
+        self.assertIsNotNone(result["agent_task"])
+        self.assertEqual("pending_human_confirmation", result["agent_task"]["status"])
 
     def test_authorized_agent_suggestion_forms_task_before_dispatch_for_all_providers(self) -> None:
         for provider in ["openai", "deepseek", "modelarts", "bailian"]:
@@ -598,6 +679,401 @@ class TaskFormationPolicyTest(unittest.TestCase):
         self.assertEqual(2, store.agent_tasks[0]["source_track_revision"])
         self.assertIn("财务确认差异解释", store.agent_tasks[0]["acceptance_criteria"])
         self.assertEqual("pending_human_confirmation", store.agent_tasks[0]["status"])
+
+    def test_manual_candidate_confirmation_authorizes_existing_agent_task_planning(
+        self,
+    ) -> None:
+        store = self.store("assisted")
+        event = self.event(
+            formation_signal="task_confirmed",
+            reason_codes=[
+                "explicit_task_request",
+                "explicit_deliverable",
+                "explicit_deadline",
+                "authorized_decision",
+                "agent_task_runnable",
+            ],
+        )
+        event.task_description.owner = "DataOpsAgent"
+        message = self.message("m1", "数据、范围和截止时间都齐了，建议开始处理。")
+        store.add_message(message)
+        result = store.merge_intent(
+            message,
+            IntentResult(
+                is_task_related=True,
+                message_role_in_task="decision",
+                task_events=[event],
+                should_gm_agent_speak=True,
+                gm_agent_decision=GmAgentDecision(
+                    action="suggest_agent_task",
+                    reason_codes=[
+                        "agent_task_runnable",
+                        "requires_human_confirmation",
+                    ],
+                    confidence=0.9,
+                ),
+            ),
+            {"provider": "test", "model": "test"},
+        )
+        candidate_id = result["mergeActions"][0]["candidate_id"]
+
+        confirmed = store.confirm_candidate(candidate_id, actor="web-ui")
+
+        agent_task = store.agent_tasks[0]
+        self.assertEqual("ready_to_plan", agent_task["status"])
+        self.assertTrue(agent_task["planning_ready"])
+        self.assertFalse(agent_task["dispatch_ready"])
+        self.assertEqual("create_agent_task", agent_task["decision_action"])
+        self.assertEqual(confirmed["task"]["id"], agent_task["source_task_id"])
+        self.assertIsNone(agent_task["target_agent"])
+        self.assertEqual("DataOpsAgent", agent_task["suggested_target_agent"])
+        self.assertIsNone(confirmed["task"]["owner"])
+        self.assertEqual("DataOpsAgent", confirmed["task"]["suggested_owner"])
+        self.assertIn(
+            "system_planning_requested",
+            confirmed["task"]["reason_codes"],
+        )
+
+    def test_pending_agent_task_can_be_confirmed_for_execution_graph_planning(
+        self,
+    ) -> None:
+        store = self.store("assisted")
+        store.agent_tasks.append({
+            "id": "agent-task-pending",
+            "message_id": "m1",
+            "title": "履约恢复包",
+            "target_agent": "FulfillmentOpsAgent",
+            "suggestion_ready": True,
+            "planning_ready": False,
+            "dispatch_ready": False,
+            "reason_codes": [
+                "agent_task_runnable",
+                "requires_human_confirmation",
+            ],
+            "status": "pending_human_confirmation",
+        })
+
+        result = store.confirm_agent_task(
+            "agent-task-pending",
+            actor="web-ui",
+        )
+
+        agent_task = result["agent_task"]
+        self.assertEqual("ready_to_plan", agent_task["status"])
+        self.assertTrue(agent_task["planning_ready"])
+        self.assertFalse(agent_task["dispatch_ready"])
+        self.assertIsNone(agent_task["target_agent"])
+        self.assertEqual(
+            "FulfillmentOpsAgent",
+            agent_task["suggested_target_agent"],
+        )
+        self.assertEqual("authorize_planning", result["decision"]["state_effect"])
+
+    def test_ready_to_plan_agent_task_is_reused_for_same_track_revision(self) -> None:
+        store = self.store("assisted")
+        plan = UserExecutionPlan(
+            origin="user",
+            mode="user_guided",
+            preserve_topology=True,
+            subtasks=[
+                UserPlanSubtask(
+                    id="impact_analysis",
+                    label="影响分析",
+                    assigned_agent="DataOpsAgent",
+                    required_capabilities=["analysis"],
+                ),
+            ],
+        )
+        event = self.event(
+            formation_signal="task_confirmed",
+            reason_codes=[
+                "explicit_task_request",
+                "explicit_execution_plan",
+                "authorized_decision",
+                "agent_task_runnable",
+            ],
+        )
+        event.task_description.owner = None
+        event.task_description.user_execution_plan = plan
+        event.affected_fields.append("execution_plan")
+        candidate = {
+            "id": "candidate-ready-plan",
+            "status": "pending",
+            "revision": 1,
+            "event": event.model_dump(),
+            "suggestion_ready": True,
+            "spec_readiness_score": 100,
+            "missing_fields": [],
+            "readiness_summary": "可执行",
+            "has_unresolved_conflicts": False,
+        }
+        store.candidates.append(candidate)
+        first_message = self.message(
+            "m-plan-1",
+            "请 DataOpsAgent 按计划执行。",
+        )
+        first_intent = IntentResult(
+            is_task_related=True,
+            message_role_in_task="decision",
+            task_events=[event],
+            gm_agent_decision=GmAgentDecision(
+                action="create_agent_task",
+                target_scope="agent_only",
+                reason="已授权执行",
+                reason_codes=[
+                    "authorized_decision",
+                    "agent_handoff_requested",
+                    "agent_task_runnable",
+                ],
+                confidence=0.96,
+            ),
+        )
+
+        first = store._record_agent_task_if_ready(
+            first_message,
+            first_intent,
+            {"provider": "test", "model": "test"},
+            [{"candidate_id": candidate["id"], "mode": "candidate"}],
+        )
+        self.assertIsNotNone(first)
+        self.assertEqual("ready_to_plan", first["status"])
+        original_id = first["id"]
+
+        candidate["revision"] = 2
+        second_message = self.message(
+            "m-plan-2",
+            "补充客户说明执行链。",
+        )
+        second = store._record_agent_task_if_ready(
+            second_message,
+            first_intent,
+            {"provider": "test", "model": "test"},
+            [{"candidate_id": candidate["id"], "mode": "candidate"}],
+        )
+
+        self.assertEqual(1, len(store.agent_tasks))
+        self.assertEqual(original_id, second["id"])
+        self.assertEqual(2, second["source_track_revision"])
+        self.assertEqual(1, second["refresh_count"])
+
+    def test_natural_execution_commitment_creates_ready_to_plan_without_user_topology(
+        self,
+    ) -> None:
+        store = self.store("auto_authorized")
+        event = self.event(
+            formation_signal="task_confirmed",
+            reason_codes=[
+                "explicit_task_confirmation",
+                "explicit_deadline",
+                "authorized_decision",
+                "system_planning_requested",
+                "system_planning_defaulted",
+                "natural_execution_commitment",
+                "agent_task_runnable",
+            ],
+        )
+        event.task_description.owner = None
+        event.task_description.user_execution_plan = None
+        event.affected_fields = [
+            field
+            for field in event.affected_fields
+            if field not in {"owner", "execution_plan"}
+        ]
+        message = self.message(
+            "m-system-plan",
+            "范围和验收口径确认无误，本周五 18:00 前把上线切换包准备好。",
+        )
+        intent = IntentResult(
+            is_task_related=True,
+            message_role_in_task="decision",
+            task_events=[event],
+            should_gm_agent_speak=False,
+            gm_agent_decision=GmAgentDecision(
+                action="create_agent_task",
+                target_scope="agent_only",
+                reason="已授权系统自主规划",
+                reason_codes=[
+                    "authorized_decision",
+                    "system_planning_requested",
+                    "system_planning_defaulted",
+                    "natural_execution_commitment",
+                    "agent_handoff_requested",
+                    "agent_task_runnable",
+                ],
+                confidence=0.96,
+            ),
+        )
+
+        agent_task = store._record_agent_task_if_ready(
+            message,
+            intent,
+            {"provider": "test", "model": "test"},
+            [],
+        )
+
+        self.assertIsNotNone(agent_task)
+        self.assertEqual("ready_to_plan", agent_task["status"])
+        self.assertTrue(agent_task["planning_ready"])
+        self.assertFalse(agent_task["dispatch_ready"])
+        self.assertIsNone(agent_task["target_agent"])
+        self.assertIsNone(agent_task["user_execution_plan"])
+        self.assertIn("自主生成执行图", agent_task["description"])
+        self.assertIn("由执行图逐节点分配", agent_task["description"])
+
+    def test_natural_system_planning_commitment_promotes_track_and_records_envelope(
+        self,
+    ) -> None:
+        store = self.store("auto_authorized")
+        store.set_formation_context(group_members=[
+            {
+                "id": "user-alice",
+                "name": "Alice",
+                "actor_type": "human",
+                "decision_authority": True,
+            },
+            {
+                "id": "agent-data",
+                "name": "DataOpsAgent",
+                "actor_type": "agent",
+            },
+        ])
+        event = self.event(
+            formation_signal="task_confirmed",
+            reason_codes=[
+                "explicit_task_confirmation",
+                "explicit_deliverable",
+                "explicit_deadline",
+                "authorized_decision",
+                "system_planning_requested",
+                "system_planning_defaulted",
+                "natural_execution_commitment",
+                "agent_handoff_requested",
+                "agent_task_runnable",
+            ],
+        )
+        event.task_description.owner = None
+        event.affected_fields = [
+            field for field in event.affected_fields if field != "owner"
+        ]
+        message = self.message(
+            "m-natural-merge",
+            "范围和验收口径确认无误，今天 18:00 前把验收报告准备好。",
+        )
+        intent = IntentResult(
+            is_task_related=True,
+            message_role_in_task="decision",
+            task_events=[event],
+            should_gm_agent_speak=False,
+            gm_agent_decision=GmAgentDecision(
+                action="create_agent_task",
+                target_scope="agent_only",
+                reason="授权后的自然执行确认默认进入系统规划",
+                reason_codes=[
+                    "explicit_task_confirmation",
+                    "authorized_decision",
+                    "system_planning_requested",
+                    "system_planning_defaulted",
+                    "natural_execution_commitment",
+                    "agent_handoff_requested",
+                    "agent_task_runnable",
+                ],
+                confidence=0.96,
+            ),
+        )
+
+        store.add_message(message)
+        meta = {
+            "provider": "test",
+            "model": "test",
+            "model_action": "silence",
+            "model_external_action": "none",
+        }
+        merge_result = store.merge_intent(
+            message,
+            intent,
+            meta,
+        )
+
+        self.assertEqual("committed", merge_result["mergeActions"][0]["mode"])
+        self.assertEqual(1, len(store.tasks))
+        self.assertEqual(1, len(store.agent_tasks))
+        self.assertEqual("ready_to_plan", store.agent_tasks[0]["status"])
+        self.assertIsNone(store.agent_tasks[0]["target_agent"])
+        self.assertEqual("silence", store.agent_tasks[0]["model_action"])
+        self.assertEqual(
+            "create_agent_task",
+            store.agent_tasks[0]["effective_action"],
+        )
+        self.assertEqual(
+            "authorized_system_planning",
+            store.agent_tasks[0]["trigger_type"],
+        )
+        self.assertEqual(
+            "m-natural-merge",
+            store.agent_tasks[0]["created_from_message_id"],
+        )
+        self.assertEqual(
+            merge_result["llm_call"]["id"],
+            store.agent_tasks[0]["created_from_llm_call_id"],
+        )
+        self.assertEqual(
+            store.agent_tasks[0]["id"],
+            merge_result["llm_call"]["agent_task_id"],
+        )
+
+    def test_capacity_constraint_cannot_create_agent_task_envelope(self) -> None:
+        store = self.store("assisted")
+        event = self.event(
+            formation_signal="none",
+            reason_codes=[
+                "explicit_constraint",
+                "agent_handoff_requested",
+                "agent_task_runnable",
+            ],
+        )
+        event.task_description.owner = "FulfillmentOpsAgent"
+        message = self.message(
+            "m-capacity",
+            "今天仓库额外只能处理 900 单，冷链订单不能转仓，普通件可以转到苏州仓。",
+        )
+        intent = IntentResult(
+            is_task_related=True,
+            message_role_in_task="update_task",
+            task_events=[event],
+            should_gm_agent_speak=True,
+            gm_agent_decision=GmAgentDecision(
+                action="suggest_agent_task",
+                reason="模型把容量事实误判为 Agent 接手",
+                reason_codes=[
+                    "agent_handoff_requested",
+                    "agent_task_runnable",
+                    "requires_human_confirmation",
+                ],
+                confidence=0.9,
+            ),
+        )
+        meta = {
+            "provider": "test",
+            "model": "test",
+            "model_action": "silence",
+            "model_external_action": "none",
+        }
+
+        agent_task = store._record_agent_task_if_ready(
+            message,
+            intent,
+            meta,
+            [],
+        )
+
+        self.assertIsNone(agent_task)
+        self.assertEqual("silence", intent.gm_agent_decision.action)
+        self.assertEqual("blocked", meta["agent_task_record_action"])
+        self.assertFalse(meta["agent_task_gate"]["allowed"])
+        self.assertEqual(
+            "agent_task_creation_blocked_missing_authorization",
+            meta["decision_override"],
+        )
 
 
 if __name__ == "__main__":

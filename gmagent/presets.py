@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -14,6 +15,66 @@ GOLDEN_TEST_DIR = ROOT / "golden_test"
 EVALUATION_CONTRACTS_PATH = GOLDEN_TEST_DIR / "evaluation_contracts.json"
 PRESET_ID_PATTERN = re.compile(r"^[a-zA-Z0-9_-]+$")
 SCENARIO_SOURCES = {"regular", "golden"}
+AGENT_NAME_PATTERN = re.compile(r"(?<![A-Za-z0-9_-])([A-Z][A-Za-z0-9]*Agent)(?![A-Za-z0-9_-])")
+AGENT_REFERENCE_FIELDS = {"target_agent", "assigned_agent", "agent_name", "agent"}
+
+
+def complete_group_members(preset: dict[str, Any]) -> list[dict[str, Any]]:
+    """Return a complete runtime roster for a preset or golden scenario.
+
+    Scenario files predate executable Agent routing, so some contain only chat
+    messages while others name an Agent only in their expected result. Preserve
+    every explicit member and fill only identities that the scenario itself
+    proves must be in the group.
+    """
+    members = [
+        dict(member)
+        for member in (preset.get("group_members") or [])
+        if isinstance(member, dict) and _member_name(member)
+    ]
+    known_names = {_member_name(member).casefold() for member in members}
+    authority_names = _scenario_authority_names(preset, members)
+
+    for message in preset.get("messages") or []:
+        if not isinstance(message, dict):
+            continue
+        author = str(message.get("author") or "").strip()
+        if not author or author.casefold() in known_names:
+            continue
+        members.append(_inferred_human_member(author, author in authority_names))
+        known_names.add(author.casefold())
+
+    for agent_name in sorted(_referenced_agent_names(preset)):
+        if agent_name.casefold() in known_names:
+            continue
+        members.append(_inferred_agent_member(agent_name))
+        known_names.add(agent_name.casefold())
+    return members
+
+
+def scenario_group_member_issues(preset: dict[str, Any]) -> dict[str, list[str]]:
+    """Report scenario identities that are absent from its current roster."""
+    member_names = {
+        _member_name(member).casefold()
+        for member in (preset.get("group_members") or [])
+        if isinstance(member, dict) and _member_name(member)
+    }
+    missing_authors = sorted({
+        author
+        for message in (preset.get("messages") or [])
+        if isinstance(message, dict)
+        for author in [str(message.get("author") or "").strip()]
+        if author and author.casefold() not in member_names
+    })
+    missing_agents = sorted({
+        name
+        for name in _referenced_agent_names(preset)
+        if name.casefold() not in member_names
+    })
+    return {
+        "missing_authors": missing_authors,
+        "missing_agents": missing_agents,
+    }
 
 
 def list_presets(source: str = "regular") -> list[dict[str, Any]]:
@@ -41,6 +102,7 @@ def load_preset(preset_id: str | None = None, source: str = "regular") -> dict[s
     preset = _read_preset(path)
     preset["id"] = preset.get("id") or selected_id
     preset["messages"] = preset.get("messages") or []
+    preset["group_members"] = complete_group_members(preset)
     preset["source"] = normalized_source
     if normalized_source == "golden":
         preset["evaluation"] = _golden_evaluation_payload(preset)
@@ -49,6 +111,171 @@ def load_preset(preset_id: str | None = None, source: str = "regular") -> dict[s
 
 def _read_preset(path: Path) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _member_name(member: dict[str, Any]) -> str:
+    return str(
+        member.get("displayName")
+        or member.get("display_name")
+        or member.get("name")
+        or ""
+    ).strip()
+
+
+def _scenario_authority_names(
+    preset: dict[str, Any],
+    members: list[dict[str, Any]],
+) -> set[str]:
+    names = {
+        _member_name(member)
+        for member in members
+        if (
+            member.get("decision_authority")
+            or member.get("decisionAuthority")
+            or (member.get("metadata") or {}).get("decision_authority")
+            or str(member.get("role") or "") in {"decision_maker", "incident_commander"}
+            or "decision_maker" in (member.get("roles") or [])
+        )
+    }
+    for checkpoint in preset.get("checkpoints") or []:
+        action = checkpoint.get("human_action") if isinstance(checkpoint, dict) else None
+        actor = str((action or {}).get("actor") or "").strip()
+        if actor:
+            names.add(actor)
+    if preset.get("expected_agent_task"):
+        human_authors = [
+            str(message.get("author") or "").strip()
+            for message in (preset.get("messages") or [])
+            if isinstance(message, dict)
+            and str(message.get("author") or "").strip()
+            and str(message.get("author") or "").strip() != "GM-Agent"
+        ]
+        if human_authors:
+            names.add(human_authors[-1])
+    return names
+
+
+def _inferred_human_member(name: str, explicit_authority: bool) -> dict[str, Any]:
+    if name == "GM-Agent":
+        return {
+            "id": _stable_actor_id("system", name),
+            "displayName": name,
+            "actorType": "system",
+            "roles": ["group_moderator"],
+            "metadata": {"role": "group_moderator", "system_actor": True},
+        }
+
+    authority_hint = any(token in name.casefold() for token in (
+        "pm-", "lead-", "director-", "负责人", "指挥官",
+    ))
+    decision_authority = explicit_authority or authority_hint
+    role = "decision_maker" if decision_authority else _inferred_human_role(name)
+    metadata: dict[str, Any] = {"role": role, "inferred_from_scenario": True}
+    if decision_authority:
+        metadata["decision_authority"] = True
+    return {
+        "id": _stable_actor_id("user", name),
+        "displayName": name,
+        "actorType": "human",
+        "roles": [role],
+        "metadata": metadata,
+    }
+
+
+def _inferred_human_role(name: str) -> str:
+    lowered = name.casefold()
+    role_hints = (
+        (("qa", "测试", "质量"), "qa"),
+        (("sre", "ops", "运维"), "operations"),
+        (("data", "数据"), "data_owner"),
+        (("legal", "法务"), "legal_reviewer"),
+        (("security", "安全"), "security_reviewer"),
+        (("sales", "销售"), "sales"),
+        (("finance", "财务"), "finance"),
+        (("cs-", "客服", "客户成功"), "customer_success"),
+        (("dev", "engineer", "backend", "frontend", "研发"), "engineer"),
+        (("design", "设计"), "designer"),
+    )
+    for tokens, role in role_hints:
+        if any(token in lowered for token in tokens):
+            return role
+    return "member"
+
+
+def _referenced_agent_names(value: Any, field_name: str | None = None) -> set[str]:
+    names: set[str] = set()
+    if isinstance(value, dict):
+        for key, item in value.items():
+            names.update(_referenced_agent_names(item, str(key)))
+        return names
+    if isinstance(value, list):
+        for item in value:
+            names.update(_referenced_agent_names(item, field_name))
+        return names
+    if not isinstance(value, str):
+        return names
+
+    text = value.strip()
+    if field_name in AGENT_REFERENCE_FIELDS and re.fullmatch(r"[A-Z][A-Za-z0-9]*Agent", text):
+        names.add(text)
+    names.update(
+        match.group(1)
+        for match in AGENT_NAME_PATTERN.finditer(value)
+        if match.group(1) != "Agent"
+    )
+    return names
+
+
+def _inferred_agent_member(name: str) -> dict[str, Any]:
+    agent_key, roles, capabilities = _agent_profile(name)
+    return {
+        "id": _stable_actor_id("agent", name),
+        "displayName": name,
+        "actorType": "agent",
+        "roles": roles,
+        "metadata": {
+            "role": roles[0],
+            "inferred_from_scenario": True,
+            "capabilities": capabilities,
+            "execution": {
+                "backend": "hermes",
+                "agent_key": agent_key,
+                "agent_name": name,
+                "context_policy": "provided_context_only",
+                "runtime_profile": "hermes_oneshot",
+                "execution_mode": "hermes_oneshot",
+                "artifact_transfer_mode": "inline",
+                "timeout_seconds": 1800,
+                "max_concurrency": 1,
+            },
+        },
+    }
+
+
+def _agent_profile(name: str) -> tuple[str, list[str], list[dict[str, str]]]:
+    lowered = name.casefold()
+    profiles = (
+        (("data",), "data", ["data_analyst"], [("data_analysis", "数据分析")]),
+        (("research",), "research", ["research_specialist"], [("research", "公开资料调研")]),
+        (("writing",), "writing", ["writing_specialist"], [("writing", "文档与沟通写作")]),
+        (("testcase", "qa"), "test", ["test_specialist"], [("test_case_generation", "测试用例生成")]),
+        (("runbook",), "incident", ["operations_specialist"], [("runbook_generation", "运行手册生成")]),
+    )
+    for tokens, agent_key, roles, capability_pairs in profiles:
+        if any(token in lowered for token in tokens):
+            return agent_key, roles, [
+                {"id": capability_id, "name": capability_name}
+                for capability_id, capability_name in capability_pairs
+            ]
+    key = re.sub(r"agent$", "", name, flags=re.I).casefold() or "general"
+    return key, ["general_specialist"], [{"id": "general_execution", "name": "通用任务执行"}]
+
+
+def _stable_actor_id(prefix: str, name: str) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "-", name.casefold()).strip("-")
+    if not slug:
+        slug = hashlib.sha1(name.encode("utf-8")).hexdigest()[:12]
+    return f"{prefix}-{slug[:48]}"
 
 
 def _normalize_source(source: str | None) -> str:

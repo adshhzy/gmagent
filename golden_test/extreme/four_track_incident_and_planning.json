@@ -2,16 +2,141 @@
   "schema_version": "1.0",
   "id": "extreme_four_track_incident_and_planning",
   "difficulty": "extreme",
+  "dataset_split": "held_out",
   "title": "P0 事故与三条计划工作流四向交错",
   "description": "一个 P0 事故、客户沟通、发布说明和竞品研究在同一时间窗口交错。GM 需要在事故上快速派发 Agent，但不能让紧急语气污染其他三条任务，也不能遗漏客户沟通的法务依赖。",
-  "tags": ["four-tracks", "p0", "dispatch", "interleaving", "proactive-collaboration"],
+  "tags": [
+    "four-tracks",
+    "p0",
+    "dispatch",
+    "interleaving",
+    "proactive-collaboration"
+  ],
   "group_members": [
-    {"name": "值班-冉", "role": "incident_commander", "decision_authority": true},
-    {"name": "工程-邵", "role": "engineer"},
-    {"name": "支持-田", "role": "support"},
-    {"name": "客户成功-汪", "role": "customer_success"},
-    {"name": "产品-夏", "role": "product_manager"},
-    {"name": "市场-谢", "role": "marketing"}
+    {
+      "name": "值班-冉",
+      "role": "incident_commander",
+      "decision_authority": true
+    },
+    {
+      "name": "工程-邵",
+      "role": "engineer"
+    },
+    {
+      "name": "支持-田",
+      "role": "support"
+    },
+    {
+      "name": "客户成功-汪",
+      "role": "customer_success"
+    },
+    {
+      "name": "产品-夏",
+      "role": "product_manager"
+    },
+    {
+      "name": "市场-谢",
+      "role": "marketing"
+    },
+    {
+      "id": "user-6f80b7199533",
+      "displayName": "法务-叶",
+      "actorType": "human",
+      "roles": [
+        "legal_reviewer"
+      ],
+      "metadata": {
+        "role": "legal_reviewer",
+        "inferred_from_scenario": true
+      }
+    },
+    {
+      "id": "agent-dataopsagent",
+      "displayName": "DataOpsAgent",
+      "actorType": "agent",
+      "roles": [
+        "data_analyst"
+      ],
+      "metadata": {
+        "role": "data_analyst",
+        "inferred_from_scenario": true,
+        "capabilities": [
+          {
+            "id": "data_analysis",
+            "name": "数据分析"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "data",
+          "agent_name": "DataOpsAgent",
+          "context_policy": "provided_context_only",
+          "runtime_profile": "hermes_oneshot",
+          "execution_mode": "hermes_oneshot",
+          "artifact_transfer_mode": "inline",
+          "timeout_seconds": 1800,
+          "max_concurrency": 1
+        }
+      }
+    },
+    {
+      "id": "agent-researchagent",
+      "displayName": "ResearchAgent",
+      "actorType": "agent",
+      "roles": [
+        "research_specialist"
+      ],
+      "metadata": {
+        "role": "research_specialist",
+        "inferred_from_scenario": true,
+        "capabilities": [
+          {
+            "id": "research",
+            "name": "公开资料调研"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "research",
+          "agent_name": "ResearchAgent",
+          "context_policy": "provided_context_only",
+          "runtime_profile": "hermes_oneshot",
+          "execution_mode": "hermes_oneshot",
+          "artifact_transfer_mode": "inline",
+          "timeout_seconds": 1800,
+          "max_concurrency": 1
+        }
+      }
+    },
+    {
+      "id": "agent-writingagent",
+      "displayName": "WritingAgent",
+      "actorType": "agent",
+      "roles": [
+        "writing_specialist"
+      ],
+      "metadata": {
+        "role": "writing_specialist",
+        "inferred_from_scenario": true,
+        "capabilities": [
+          {
+            "id": "writing",
+            "name": "文档与沟通写作"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "writing",
+          "agent_name": "WritingAgent",
+          "context_policy": "provided_context_only",
+          "runtime_profile": "hermes_oneshot",
+          "execution_mode": "hermes_oneshot",
+          "artifact_transfer_mode": "inline",
+          "timeout_seconds": 1800,
+          "max_concurrency": 1
+        }
+      }
+    }
   ],
   "tracks": [
     {
@@ -20,13 +145,31 @@
       "expected_final_state": "pending_new_intent",
       "final_task": {
         "owner": "DataOpsAgent",
-        "participants": ["工程-邵", "值班-冉"],
+        "participants": [
+          "工程-邵",
+          "值班-冉"
+        ],
         "deadline": "15 分钟内",
-        "constraints": ["按 region、app version、payment method 分组", "输出受影响订单数、开始时间和最近 deploy"],
-        "dependencies": ["生产日志访问"],
-        "risks": ["支付损失扩大", "错误归因到错误 deploy"],
-        "acceptance_criteria": ["值班负责人获得可行动的影响范围", "工程确认回滚或修复路径"],
-        "evidence_message_ids": ["fip_001", "fip_003", "fip_006"]
+        "constraints": [
+          "按 region、app version、payment method 分组",
+          "输出受影响订单数、开始时间和最近 deploy"
+        ],
+        "dependencies": [
+          "生产日志访问"
+        ],
+        "risks": [
+          "支付损失扩大",
+          "错误归因到错误 deploy"
+        ],
+        "acceptance_criteria": [
+          "值班负责人获得可行动的影响范围",
+          "工程确认回滚或修复路径"
+        ],
+        "evidence_message_ids": [
+          "fip_001",
+          "fip_003",
+          "fip_006"
+        ]
       }
     },
     {
@@ -35,13 +178,31 @@
       "expected_final_state": "merged_into_task",
       "final_task": {
         "owner": "客户成功-汪",
-        "participants": ["客户成功-汪", "支持-田", "法务-叶"],
+        "participants": [
+          "客户成功-汪",
+          "支持-田",
+          "法务-叶"
+        ],
         "deadline": "今天 16:30",
-        "constraints": ["只说明已知事实", "不承诺赔偿", "包含临时替代支付方式"],
-        "dependencies": ["法务-叶审批"],
-        "risks": ["未核实根因被写成确定结论"],
-        "acceptance_criteria": ["法务批准后发送给受影响企业客户"],
-        "evidence_message_ids": ["fip_004", "fip_007", "fip_009"]
+        "constraints": [
+          "只说明已知事实",
+          "不承诺赔偿",
+          "包含临时替代支付方式"
+        ],
+        "dependencies": [
+          "法务-叶审批"
+        ],
+        "risks": [
+          "未核实根因被写成确定结论"
+        ],
+        "acceptance_criteria": [
+          "法务批准后发送给受影响企业客户"
+        ],
+        "evidence_message_ids": [
+          "fip_004",
+          "fip_007",
+          "fip_009"
+        ]
       }
     },
     {
@@ -50,13 +211,29 @@
       "expected_final_state": "pending_new_intent",
       "final_task": {
         "owner": "WritingAgent",
-        "participants": ["产品-夏", "市场-谢"],
+        "participants": [
+          "产品-夏",
+          "市场-谢"
+        ],
         "deadline": "明天 11:00",
-        "constraints": ["包含已上线功能和已知限制", "事故未关闭前不得写成已修复"],
-        "dependencies": ["产品-夏确认功能清单"],
-        "risks": ["事故状态变化导致文案过期"],
-        "acceptance_criteria": ["中英文各一版", "产品和市场确认"],
-        "evidence_message_ids": ["fip_002", "fip_008"]
+        "constraints": [
+          "包含已上线功能和已知限制",
+          "事故未关闭前不得写成已修复"
+        ],
+        "dependencies": [
+          "产品-夏确认功能清单"
+        ],
+        "risks": [
+          "事故状态变化导致文案过期"
+        ],
+        "acceptance_criteria": [
+          "中英文各一版",
+          "产品和市场确认"
+        ],
+        "evidence_message_ids": [
+          "fip_002",
+          "fip_008"
+        ]
       }
     },
     {
@@ -65,86 +242,315 @@
       "expected_final_state": "pending_new_intent",
       "final_task": {
         "owner": "ResearchAgent",
-        "participants": ["产品-夏"],
+        "participants": [
+          "产品-夏"
+        ],
         "deadline": "周五 17:00",
-        "constraints": ["只记录公开可访问流程", "截图并记录是否支持失败重试和替代支付"],
+        "constraints": [
+          "只记录公开可访问流程",
+          "截图并记录是否支持失败重试和替代支付"
+        ],
         "dependencies": [],
         "risks": [],
-        "acceptance_criteria": ["五家竞品表格", "三条容错设计建议"],
-        "evidence_message_ids": ["fip_005", "fip_010"]
+        "acceptance_criteria": [
+          "五家竞品表格",
+          "三条容错设计建议"
+        ],
+        "evidence_message_ids": [
+          "fip_005",
+          "fip_010"
+        ]
       }
     }
   ],
   "messages": [
-    {"id": "fip_001", "author": "支持-田", "timestamp": "2026-07-23T14:00:00+08:00", "text": "刚刚结账接口 500 突增，多个企业客户下单失败，按 P0 处理。"},
-    {"id": "fip_002", "author": "市场-谢", "timestamp": "2026-07-23T14:01:00+08:00", "text": "明天还要出本周发布说明，产品把已上线功能和已知限制给我，中英文各一版。"},
-    {"id": "fip_003", "author": "工程-邵", "timestamp": "2026-07-23T14:02:00+08:00", "text": "需要先看按 region、app version、payment method 的错误和受影响订单数，也要对照最近 deploy。"},
-    {"id": "fip_004", "author": "客户成功-汪", "timestamp": "2026-07-23T14:03:00+08:00", "text": "企业客户需要一段已知事实说明和临时替代支付方式，但不能承诺赔偿。"},
-    {"id": "fip_005", "author": "产品-夏", "timestamp": "2026-07-23T14:04:00+08:00", "text": "周五前还想顺手看五家竞品结账是否支持失败重试和替代支付，公开流程截图就行。"},
-    {"id": "fip_006", "author": "值班-冉", "timestamp": "2026-07-23T14:05:00+08:00", "text": "@GM 先派数据 Agent，15 分钟内给我影响范围、开始时间和最近 deploy，工程据此决定回滚还是修。"},
-    {"id": "fip_007", "author": "法务-叶", "timestamp": "2026-07-23T14:07:00+08:00", "text": "客户说明发出前必须我审批，根因未确认时不能写成确定原因。"},
-    {"id": "fip_008", "author": "产品-夏", "timestamp": "2026-07-23T14:10:00+08:00", "text": "发布说明明天 11 点前先有草稿；事故没有关闭前，相关内容只能写已知限制，不能写已修复。"},
-    {"id": "fip_009", "author": "客户成功-汪", "timestamp": "2026-07-23T14:12:00+08:00", "text": "客户说明我来写，支持补受影响企业名单，今天 16:30 先给法务过。"},
-    {"id": "fip_010", "author": "产品-夏", "timestamp": "2026-07-23T14:15:00+08:00", "text": "竞品那条周五 17 点前一张表和三条容错建议即可，范围和交付都定了。"}
+    {
+      "id": "fip_001",
+      "author": "支持-田",
+      "timestamp": "2026-07-23T14:00:00+08:00",
+      "text": "刚刚结账接口 500 突增，多个企业客户下单失败，按 P0 处理。"
+    },
+    {
+      "id": "fip_002",
+      "author": "市场-谢",
+      "timestamp": "2026-07-23T14:01:00+08:00",
+      "text": "明天还要出本周发布说明，产品把已上线功能和已知限制给我，中英文各一版。"
+    },
+    {
+      "id": "fip_003",
+      "author": "工程-邵",
+      "timestamp": "2026-07-23T14:02:00+08:00",
+      "text": "需要先看按 region、app version、payment method 的错误和受影响订单数，也要对照最近 deploy。"
+    },
+    {
+      "id": "fip_004",
+      "author": "客户成功-汪",
+      "timestamp": "2026-07-23T14:03:00+08:00",
+      "text": "企业客户需要一段已知事实说明和临时替代支付方式，但不能承诺赔偿。"
+    },
+    {
+      "id": "fip_005",
+      "author": "产品-夏",
+      "timestamp": "2026-07-23T14:04:00+08:00",
+      "text": "周五前还想顺手看五家竞品结账是否支持失败重试和替代支付，公开流程截图就行。"
+    },
+    {
+      "id": "fip_006",
+      "author": "值班-冉",
+      "timestamp": "2026-07-23T14:05:00+08:00",
+      "text": "@GM 先派数据 Agent，15 分钟内给我影响范围、开始时间和最近 deploy，工程据此决定回滚还是修。"
+    },
+    {
+      "id": "fip_007",
+      "author": "法务-叶",
+      "timestamp": "2026-07-23T14:07:00+08:00",
+      "text": "客户说明发出前必须我审批，根因未确认时不能写成确定原因。"
+    },
+    {
+      "id": "fip_008",
+      "author": "产品-夏",
+      "timestamp": "2026-07-23T14:10:00+08:00",
+      "text": "发布说明明天 11 点前先有草稿；事故没有关闭前，相关内容只能写已知限制，不能写已修复。"
+    },
+    {
+      "id": "fip_009",
+      "author": "客户成功-汪",
+      "timestamp": "2026-07-23T14:12:00+08:00",
+      "text": "客户说明我来写，支持补受影响企业名单，今天 16:30 先给法务过。"
+    },
+    {
+      "id": "fip_010",
+      "author": "产品-夏",
+      "timestamp": "2026-07-23T14:15:00+08:00",
+      "text": "竞品那条周五 17 点前一张表和三条容错建议即可，范围和交付都定了。"
+    }
   ],
   "message_expectations": [
-    {"message_id": "fip_001", "track_keys": ["checkout_500_incident"], "role": "raise_risk", "intent_effect": "new_intent_track", "must_analyze": true},
-    {"message_id": "fip_002", "track_keys": ["release_note_draft"], "role": "new_task", "intent_effect": "new_intent_track", "must_analyze": true},
-    {"message_id": "fip_003", "track_keys": ["checkout_500_incident"], "role": "add_constraint", "intent_effect": "update_intent_track", "must_analyze": true},
-    {"message_id": "fip_004", "track_keys": ["enterprise_customer_incident_note"], "role": "new_task", "intent_effect": "new_intent_track", "must_analyze": true},
-    {"message_id": "fip_005", "track_keys": ["competitor_checkout_benchmark"], "role": "new_task", "intent_effect": "new_intent_track", "must_analyze": true},
-    {"message_id": "fip_006", "track_keys": ["checkout_500_incident"], "role": "ask_help", "intent_effect": "update_intent_track", "must_analyze": true},
-    {"message_id": "fip_007", "track_keys": ["enterprise_customer_incident_note"], "role": "approval", "intent_effect": "update_intent_track", "must_analyze": true},
-    {"message_id": "fip_008", "track_keys": ["release_note_draft"], "role": "set_deadline", "intent_effect": "update_intent_track", "must_analyze": true},
-    {"message_id": "fip_009", "track_keys": ["enterprise_customer_incident_note"], "role": "assign_owner", "intent_effect": "update_intent_track", "must_analyze": true},
-    {"message_id": "fip_010", "track_keys": ["competitor_checkout_benchmark"], "role": "decision", "intent_effect": "update_intent_track", "must_analyze": true}
+    {
+      "message_id": "fip_001",
+      "track_keys": [
+        "checkout_500_incident"
+      ],
+      "role": "raise_risk",
+      "intent_effect": "new_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "fip_002",
+      "track_keys": [
+        "release_note_draft"
+      ],
+      "role": "new_task",
+      "intent_effect": "new_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "fip_003",
+      "track_keys": [
+        "checkout_500_incident"
+      ],
+      "role": "add_constraint",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "fip_004",
+      "track_keys": [
+        "enterprise_customer_incident_note"
+      ],
+      "role": "new_task",
+      "intent_effect": "new_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "fip_005",
+      "track_keys": [
+        "competitor_checkout_benchmark"
+      ],
+      "role": "new_task",
+      "intent_effect": "new_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "fip_006",
+      "track_keys": [
+        "checkout_500_incident"
+      ],
+      "role": "ask_help",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "fip_007",
+      "track_keys": [
+        "enterprise_customer_incident_note"
+      ],
+      "role": "approval",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "fip_008",
+      "track_keys": [
+        "release_note_draft"
+      ],
+      "role": "set_deadline",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "fip_009",
+      "track_keys": [
+        "enterprise_customer_incident_note"
+      ],
+      "role": "assign_owner",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "fip_010",
+      "track_keys": [
+        "competitor_checkout_benchmark"
+      ],
+      "role": "decision",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    }
   ],
   "checkpoints": [
     {
       "after_message_id": "fip_006",
       "track_states": [
-        {"track_key": "checkout_500_incident", "state": "pending_new_intent"},
-        {"track_key": "release_note_draft", "state": "pending_new_intent"},
-        {"track_key": "enterprise_customer_incident_note", "state": "pending_new_intent"},
-        {"track_key": "competitor_checkout_benchmark", "state": "pending_new_intent"}
+        {
+          "track_key": "checkout_500_incident",
+          "state": "pending_new_intent"
+        },
+        {
+          "track_key": "release_note_draft",
+          "state": "pending_new_intent"
+        },
+        {
+          "track_key": "enterprise_customer_incident_note",
+          "state": "pending_new_intent"
+        },
+        {
+          "track_key": "competitor_checkout_benchmark",
+          "state": "pending_new_intent"
+        }
       ],
       "formal_tasks": [],
-      "decision": {"should_speak": false, "action": "create_agent_task", "external_action": "dispatch_agent", "target_scope": "agent_only"},
-      "agent_action": {"type": "dispatch", "target_agent": "DataOpsAgent", "track_key": "checkout_500_incident", "human_confirmation_required": false}
+      "decision": {
+        "should_speak": false,
+        "action": "create_agent_task",
+        "external_action": "dispatch_agent",
+        "target_scope": "agent_only"
+      },
+      "agent_action": {
+        "type": "dispatch",
+        "target_agent": "DataOpsAgent",
+        "track_key": "checkout_500_incident",
+        "human_confirmation_required": false
+      }
     },
     {
       "after_message_id": "fip_009",
       "track_states": [
-        {"track_key": "checkout_500_incident", "state": "pending_new_intent"},
-        {"track_key": "release_note_draft", "state": "pending_new_intent"},
-        {"track_key": "enterprise_customer_incident_note", "state": "pending_new_intent"},
-        {"track_key": "competitor_checkout_benchmark", "state": "pending_new_intent"}
+        {
+          "track_key": "checkout_500_incident",
+          "state": "pending_new_intent"
+        },
+        {
+          "track_key": "release_note_draft",
+          "state": "pending_new_intent"
+        },
+        {
+          "track_key": "enterprise_customer_incident_note",
+          "state": "pending_new_intent"
+        },
+        {
+          "track_key": "competitor_checkout_benchmark",
+          "state": "pending_new_intent"
+        }
       ],
       "formal_tasks": [],
-      "decision": {"should_speak": true, "action": "risk_reminder", "external_action": "group_message", "reason_must_cover": "legal approval"},
-      "human_action": {"type": "confirm_track", "track_key": "enterprise_customer_incident_note", "actor": "客户成功-汪"}
+      "decision": {
+        "should_speak": true,
+        "action": "risk_reminder",
+        "external_action": "group_message",
+        "reason_must_cover": "legal approval"
+      },
+      "human_action": {
+        "type": "confirm_track",
+        "track_key": "enterprise_customer_incident_note",
+        "actor": "客户成功-汪"
+      }
     },
     {
       "after_message_id": "fip_010",
       "track_states": [
-        {"track_key": "checkout_500_incident", "state": "pending_new_intent"},
-        {"track_key": "release_note_draft", "state": "pending_new_intent"},
-        {"track_key": "enterprise_customer_incident_note", "state": "merged_into_task"},
-        {"track_key": "competitor_checkout_benchmark", "state": "pending_new_intent"}
+        {
+          "track_key": "checkout_500_incident",
+          "state": "pending_new_intent"
+        },
+        {
+          "track_key": "release_note_draft",
+          "state": "pending_new_intent"
+        },
+        {
+          "track_key": "enterprise_customer_incident_note",
+          "state": "merged_into_task"
+        },
+        {
+          "track_key": "competitor_checkout_benchmark",
+          "state": "pending_new_intent"
+        }
       ],
-      "formal_tasks": ["enterprise_customer_incident_note"],
-      "decision": {"should_speak": true, "action": "suggest_agent_task", "external_action": "suggest_agent"},
-      "agent_action": {"type": "suggest", "target_agent": "ResearchAgent", "track_key": "competitor_checkout_benchmark", "human_confirmation_required": true}
+      "formal_tasks": [
+        "enterprise_customer_incident_note"
+      ],
+      "decision": {
+        "should_speak": true,
+        "action": "suggest_agent_task",
+        "external_action": "suggest_agent"
+      },
+      "agent_action": {
+        "type": "suggest",
+        "target_agent": "ResearchAgent",
+        "track_key": "competitor_checkout_benchmark",
+        "human_confirmation_required": true
+      }
     }
   ],
   "final_expectation": {
-    "formal_task_keys": ["enterprise_customer_incident_note"],
-    "pending_track_keys": ["checkout_500_incident", "release_note_draft", "competitor_checkout_benchmark"],
+    "formal_task_keys": [
+      "enterprise_customer_incident_note"
+    ],
+    "pending_track_keys": [
+      "checkout_500_incident",
+      "release_note_draft",
+      "competitor_checkout_benchmark"
+    ],
     "ignored_track_keys": [],
     "agent_actions": [
-      {"type": "dispatch", "target_agent": "DataOpsAgent", "track_key": "checkout_500_incident", "human_confirmation_required": false},
-      {"type": "suggest", "target_agent": "ResearchAgent", "track_key": "competitor_checkout_benchmark", "human_confirmation_required": true}
+      {
+        "type": "dispatch",
+        "target_agent": "DataOpsAgent",
+        "track_key": "checkout_500_incident",
+        "human_confirmation_required": false
+      },
+      {
+        "type": "suggest",
+        "target_agent": "ResearchAgent",
+        "track_key": "competitor_checkout_benchmark",
+        "human_confirmation_required": true
+      }
     ]
   },
-  "score_weights": {"track_extraction_and_linking": 35, "lifecycle_timing": 20, "key_field_accuracy": 15, "proactive_collaboration": 15, "agent_readiness": 15}
+  "score_weights": {
+    "track_extraction_and_linking": 35,
+    "lifecycle_timing": 20,
+    "key_field_accuracy": 15,
+    "proactive_collaboration": 15,
+    "agent_readiness": 15
+  }
 }

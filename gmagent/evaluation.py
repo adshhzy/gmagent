@@ -13,6 +13,7 @@ DEFAULT_WEIGHTS = {
     "proactive_collaboration": 20,
     "turn_diagnostics": 10,
 }
+EVALUATION_SCHEMA_VERSION = "2.1"
 
 ACTION_EQUIVALENTS = {
     "ask_clarification": ["ask_clarification", "group_sync"],
@@ -67,7 +68,7 @@ def build_evaluation_contract(
 
     invariants = list(overrides.get("hard_invariants") or [])
     return {
-        "schema_version": "2.0",
+        "schema_version": EVALUATION_SCHEMA_VERSION,
         "weights": weights,
         "opportunity_windows": opportunities,
         "hard_invariants": invariants,
@@ -381,6 +382,9 @@ def _score_track_fields(
 ) -> tuple[float, list[dict[str, Any]], dict[str, float]]:
     expected = expected_track.get("final_task") or {}
     actual_data = actual.get("data") or actual
+    if expected_track.get("expected_final_state") == "ignored":
+        return _score_ignored_track_fields(expected_track, actual, actual_data)
+
     comparisons: list[tuple[str, float]] = [
         (
             "title",
@@ -437,11 +441,11 @@ def _score_track_fields(
         for field in ("constraints", "dependencies", "risks", "acceptance_criteria")
         for value in expected.get(field) or []
     ]
-    requirement_coverage = (
-        _semantic_list_f1(expected_requirements, semantic_pool)
-        if expected_requirements
-        else 1.0
-    )
+    # Keep both recall and precision in the score.  An otherwise perfect task
+    # must not receive full requirement credit after inventing constraints,
+    # dependencies, risks, or acceptance criteria absent from the golden
+    # outcome.
+    requirement_coverage = _semantic_list_f1(expected_requirements, semantic_pool)
     ontology_fields = ("constraints", "dependencies", "risks", "acceptance_criteria")
     ontology_score = sum(comparison_map[field] for field in ontology_fields) / len(ontology_fields)
     score = 0.65 * core_score + 0.35 * requirement_coverage
@@ -449,6 +453,40 @@ def _score_track_fields(
         "core_field_ratio": round(core_score, 3),
         "requirement_coverage_ratio": round(requirement_coverage, 3),
         "ontology_ratio": round(ontology_score, 3),
+    }
+
+
+def _score_ignored_track_fields(
+    expected_track: dict[str, Any],
+    actual: dict[str, Any],
+    actual_data: dict[str, Any],
+) -> tuple[float, list[dict[str, Any]], dict[str, float]]:
+    """Score a closed track without requiring obsolete task specification.
+
+    Once an intent is cancelled or rejected, preserving its owner, deadline,
+    dependencies, and acceptance criteria is neither necessary nor desirable.
+    State compatibility is already enforced by track matching, so identity and
+    evidence attribution are the meaningful remaining outcome fields.
+    """
+
+    expected = expected_track.get("final_task") or {}
+    title_score = _semantic_similarity(
+        str(expected_track.get("canonical_title") or ""),
+        str(actual.get("title") or actual_data.get("task_title") or ""),
+    )
+    evidence_score = _exact_list_f1(
+        expected.get("evidence_message_ids") or [],
+        actual_data.get("evidence_message_ids") or [],
+    )
+    score = 0.65 * title_score + 0.35 * evidence_score
+    details = [
+        {"field": "title", "ratio": round(title_score, 3)},
+        {"field": "evidence_message_ids", "ratio": round(evidence_score, 3)},
+    ]
+    return score, details, {
+        "core_field_ratio": round(score, 3),
+        "requirement_coverage_ratio": 1.0,
+        "ontology_ratio": 1.0,
     }
 
 

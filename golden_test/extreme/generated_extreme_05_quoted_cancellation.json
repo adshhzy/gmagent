@@ -51,6 +51,18 @@
     {
       "name": "安全-叶",
       "role": "security_owner"
+    },
+    {
+      "id": "user-d83f3c36494d",
+      "displayName": "项目助理-孟",
+      "actorType": "human",
+      "roles": [
+        "member"
+      ],
+      "metadata": {
+        "role": "member",
+        "inferred_from_scenario": true
+      }
     }
   ],
   "tracks": [
