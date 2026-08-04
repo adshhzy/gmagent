@@ -1,0 +1,275 @@
+from __future__ import annotations
+
+import logging
+from typing import Any
+
+from .engine import GMAgentEngine
+from .integration_schema import IMMessageEvent
+from .orchestration_contract import (
+    ExecutionKind,
+    OrchestrationIntentEvaluationRequest,
+    OrchestrationIntentEvaluationResponse,
+)
+from .runtime_policy import ensure_mock_allowed
+
+logger = logging.getLogger(__name__)
+
+# semantic-schedule 当前没有直接回答通道，query 类统一派 Agent 执行。
+_QUERY_EXECUTION_KIND: ExecutionKind = "query"
+
+# 判定"需要 Agent 执行"的语义类型（goal lane 的可执行语义）。
+_EXECUTABLE_SEMANTIC_KINDS = {
+    "informational_query",
+    "realtime_query",
+    "business_lookup",
+    "diagnostic_request",
+    "transformation_request",
+    "one_shot_action",
+    "scheduled_action",
+    "privileged_action",
+    "durable_work",
+    "task_update",
+}
+
+# 明确的"不需要执行"动作。
+_NON_EXECUTABLE_DECISION_ACTIONS = {"silence"}
+_NON_EXECUTABLE_ACT_TYPES = {"acknowledge", "social"}
+
+
+class OrchestrationEvaluationService:
+    """Stateless intent evaluation for the orchestration chain.
+
+    Each call constructs a fresh in-memory engine (no persistence, no outbox)
+    and discards it afterwards. recent_messages are preloaded into the engine
+    store so the Intent Skill sees conversational context without any durable
+    state. The caller (semantic-schedule) remains the state owner.
+    """
+
+    def __init__(
+        self,
+        *,
+        default_model: str | None = None,
+        force_mock: bool = False,
+    ) -> None:
+        self.default_model = default_model
+        self.force_mock = force_mock
+
+    async def evaluate(
+        self,
+        request: OrchestrationIntentEvaluationRequest,
+    ) -> OrchestrationIntentEvaluationResponse:
+        engine = GMAgentEngine(group_members=_members_to_engine(request.members))
+        if self.default_model:
+            try:
+                engine.set_model(self.default_model)
+            except ValueError:
+                logger.warning("orchestration model %r unavailable; using default", self.default_model)
+        _preload_recent_messages(engine, request.recent_messages)
+
+        event = request.event
+        message = _event_to_chat_message(event)
+        external_context = {"conversationSummary": request.group_context} if request.group_context.strip() else None
+
+        try:
+            result = await engine.ingest_message(
+                message,
+                external_context=external_context,
+                force_mock=self.force_mock,
+            )
+        except Exception as exc:
+            logger.error(
+                "orchestration intent evaluation failed event_id=%s error=%s",
+                event.event_id,
+                exc,
+            )
+            raise
+
+        intent = result.get("skill_result") or {}
+        meta = result.get("model") or {}
+        decision = intent.get("gm_agent_decision") or {}
+        reason_codes = list(decision.get("reason_codes") or [])
+
+        needs_execution, kind = _evaluate_execution_need(intent, result)
+        confidence = float(decision.get("confidence") or 0.0)
+        primary_task = _primary_task(intent)
+
+        safety = _extract_safety(decision, intent)
+
+        diagnostics = {
+            "route": (meta.get("routing") or {}).get("route"),
+            "effect": (meta.get("routing") or {}).get("effectHint"),
+            "durability": (meta.get("routing") or {}).get("durabilityHint"),
+            "prefilter_signals": (result.get("prefilter") or {}).get("matchedSignals"),
+            "task_event_count": len(intent.get("task_events") or []),
+            "message_act_count": len(intent.get("message_acts") or []),
+        }
+
+        return OrchestrationIntentEvaluationResponse(
+            needs_agent_execution=needs_execution,
+            execution_kind=kind,
+            confidence=confidence,
+            reason_codes=reason_codes,
+            reason=str(decision.get("reason") or ""),
+            primary_task=primary_task,
+            safety=safety,
+            diagnostics=diagnostics,
+        )
+
+
+def _members_to_engine(members: list[Any]) -> list[dict[str, Any]]:
+    converted: list[dict[str, Any]] = []
+    for member in members:
+        data = member.model_dump(by_alias=True) if hasattr(member, "model_dump") else dict(member)
+        name = str(data.get("displayName") or data.get("name") or data.get("id") or "")
+        if not name:
+            continue
+        metadata = data.get("metadata") or {}
+        capabilities = metadata.get("capabilities") or []
+        converted.append({
+            "id": str(data.get("id") or name),
+            "name": name,
+            "actor_type": data.get("actorType") or "human",
+            "role": "agent" if (data.get("actorType") or "human") == "agent" else "member",
+            "roles": data.get("roles") or [],
+            "decision_authority": bool(metadata.get("decision_authority")),
+            "metadata": {
+                "capabilities": capabilities,
+                "execution": metadata.get("execution") or {},
+            },
+        })
+    return converted
+
+
+def _preload_recent_messages(engine: GMAgentEngine, recent_messages: list[dict[str, Any]]) -> None:
+    for raw in recent_messages:
+        if not isinstance(raw, dict):
+            continue
+        text = str(raw.get("text") or "").strip()
+        if not text:
+            continue
+        engine.store.add_message({
+            "id": str(raw.get("id") or f"m_{len(engine.store.messages)}"),
+            "groupId": str(raw.get("groupId") or "orchestration"),
+            "author": str(raw.get("author") or raw.get("displayName") or "unknown"),
+            "authorId": str(raw.get("authorId") or raw.get("senderId") or ""),
+            "authorType": str(raw.get("authorType") or "human"),
+            "text": text,
+            "timestamp": str(raw.get("timestamp") or ""),
+            "mentions": raw.get("mentions") or [],
+            "replyToMessageId": raw.get("replyToMessageId"),
+            "threadId": raw.get("threadId"),
+            "metadata": raw.get("metadata") or {},
+        })
+
+
+def _event_to_chat_message(event: IMMessageEvent) -> dict[str, Any]:
+    sender = event.sender
+    content = event.content
+    mentions = list(content.mentions or [])
+    conversation = event.conversation
+    return {
+        "id": event.message_id,
+        "groupId": conversation.id,
+        "author": sender.display_name or sender.id,
+        "authorId": sender.id,
+        "authorType": sender.actor_type,
+        "text": content.text or "",
+        "timestamp": event.timestamp,
+        "mentions": mentions,
+        "replyToMessageId": content.reply_to_message_id,
+        "threadId": conversation.thread_id,
+        "metadata": {
+            "attachments": content.attachments,
+        },
+    }
+
+
+def _evaluate_execution_need(
+    intent: dict[str, Any],
+    result: dict[str, Any],
+) -> tuple[bool, ExecutionKind]:
+    """Decide whether Agent execution is required.
+
+    Unlike the persistent path, there is no candidate/task state and no
+    direct-answer lane in the orchestrator, so every non-trivial request maps
+    to Agent execution. Pure social/acknowledge/no-state messages return False.
+    An explicit @-mention of an agent is itself an execution signal even when
+    the provider leaves semantic_kind unset (mock/providers vary).
+    """
+    acts = intent.get("message_acts") or []
+    task_events = intent.get("task_events") or []
+    decision = intent.get("gm_agent_decision") or {}
+    decision_action = str(decision.get("action") or "silence")
+    prefilter_signals = set((result.get("prefilter") or {}).get("matchedSignals") or [])
+    has_mention = "mention" in prefilter_signals
+    routing_meta = (result.get("model") or {}).get("routing") or {}
+    route = str(routing_meta.get("route") or "") if isinstance(routing_meta, dict) else ""
+    routed_to_task = route in {"task_intent", "hybrid", "deterministic"}
+
+    non_executable_acts = [
+        act for act in acts
+        if act.get("act_type") in _NON_EXECUTABLE_ACT_TYPES
+    ]
+    executable_acts = [act for act in acts if act not in non_executable_acts]
+
+    # 确定性执行信号：显式 @ 提及，或路由已判定为任务意图。
+    strong_execution_signal = has_mention or routed_to_task
+    if not executable_acts and not task_events and not strong_execution_signal:
+        return False, "none"
+    if (
+        decision_action in _NON_EXECUTABLE_DECISION_ACTIONS
+        and not task_events
+        and not strong_execution_signal
+    ):
+        return False, "none"
+
+    kinds = {str(act.get("semantic_kind") or "") for act in executable_acts}
+    has_task_update = any(
+        str(event.get("operation") or "") == "commit_update"
+        for event in task_events
+    )
+    durable = any(kind in {"durable_work", "task_update"} for kind in kinds) or has_task_update
+    scheduled = "scheduled_action" in kinds or "schedule" in {
+        str(act.get("goal_key") or "") for act in executable_acts
+    }
+    one_shot = "one_shot_action" in kinds
+    if scheduled:
+        kind: ExecutionKind = "scheduled"
+    elif durable:
+        kind = "task_update" if has_task_update else "durable"
+    elif one_shot:
+        kind = "one_shot"
+    elif strong_execution_signal:
+        # 显式 @ 提及或路由判定任务，即使 provider 未产出语义类型也执行。
+        kind = "durable"
+    else:
+        kind = _QUERY_EXECUTION_KIND
+    return True, kind
+
+
+def _primary_task(intent: dict[str, Any]) -> dict[str, Any] | None:
+    task_events = intent.get("task_events") or []
+    for event in task_events:
+        description = event.get("task_description")
+        if isinstance(description, dict) and description.get("title"):
+            return description
+    return None
+
+
+def _extract_safety(
+    decision: dict[str, Any],
+    intent: dict[str, Any],
+) -> dict[str, Any] | None:
+    action = str(decision.get("action") or "")
+    reason_codes = set(decision.get("reason_codes") or [])
+    safety_codes = {"harassment_or_threat", "privileged_owner_gap"}
+    if action not in {"escalate", "risk_reminder"} and not (reason_codes & safety_codes):
+        return None
+    return {
+        "action": action,
+        "draft": decision.get("message_draft"),
+        "reason": decision.get("reason"),
+        "reason_codes": sorted(reason_codes),
+        "urgency": "high" if action == "escalate" else "medium",
+        "confidence": float(decision.get("confidence") or 0.0),
+    }

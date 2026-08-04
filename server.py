@@ -18,6 +18,8 @@ from gmagent.evaluation import evaluate_case, resolve_pending_candidate_for_trac
 from gmagent.group_profiles import list_group_profiles, load_group_profile
 from gmagent.integration_schema import GroupProfileActivationRequest
 from gmagent.openai_compatible_chat import StructuredOutputError
+from gmagent.orchestration_decomposition_service import OrchestrationDecompositionService
+from gmagent.orchestration_evaluation_service import OrchestrationEvaluationService
 from gmagent.storage import create_integration_store
 from gmagent.presets import list_presets, load_evaluation_contract, load_preset
 from gmagent.runtime_policy import (
@@ -191,10 +193,32 @@ task_graph_batch_evaluations = TaskGraphBatchEvaluationManager(
 )
 
 app.mount("/assets", StaticFiles(directory=WEB_ROOT), name="assets")
+_gm_orchestration_enabled = os.getenv(
+    "GM_AGENT_ORCHESTRATION_ENABLED", "true"
+).lower() not in {"0", "false", "no"}
+orchestration_evaluation = (
+    OrchestrationEvaluationService(
+        default_model=os.getenv("GM_AGENT_MODEL"),
+        force_mock=os.getenv("GM_AGENT_ENVIRONMENT", "").lower() != "production"
+        or os.getenv("GM_AGENT_FORCE_MOCK") == "true",
+    )
+    if _gm_orchestration_enabled
+    else None
+)
+orchestration_decomposition = (
+    OrchestrationDecompositionService(
+        force_mock=os.getenv("GM_AGENT_ENVIRONMENT", "").lower() != "production"
+        or os.getenv("GM_AGENT_FORCE_MOCK") == "true",
+    )
+    if _gm_orchestration_enabled
+    else None
+)
 app.include_router(
     create_integration_router(
         core,
         processing_service=async_processing,
+        orchestration_evaluation=orchestration_evaluation,
+        orchestration_decomposition=orchestration_decomposition,
     )
 )
 
