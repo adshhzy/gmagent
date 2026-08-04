@@ -141,25 +141,27 @@ def _members_to_engine(members: list[Any]) -> list[dict[str, Any]]:
 
 
 def _preload_recent_messages(engine: GMAgentEngine, recent_messages: list[dict[str, Any]]) -> None:
+    from .schema import ChatMessage
+
     for raw in recent_messages:
         if not isinstance(raw, dict):
             continue
         text = str(raw.get("text") or "").strip()
         if not text:
             continue
-        engine.store.add_message({
-            "id": str(raw.get("id") or f"m_{len(engine.store.messages)}"),
-            "groupId": str(raw.get("groupId") or "orchestration"),
-            "author": str(raw.get("author") or raw.get("displayName") or "unknown"),
-            "authorId": str(raw.get("authorId") or raw.get("senderId") or ""),
-            "authorType": str(raw.get("authorType") or "human"),
-            "text": text,
-            "timestamp": str(raw.get("timestamp") or ""),
-            "mentions": raw.get("mentions") or [],
-            "replyToMessageId": raw.get("replyToMessageId"),
-            "threadId": raw.get("threadId"),
-            "metadata": raw.get("metadata") or {},
-        })
+        engine.store.add_message(ChatMessage(
+            id=str(raw.get("id") or f"m_{len(engine.store.messages)}"),
+            groupId=str(raw.get("groupId") or "orchestration"),
+            author=str(raw.get("author") or raw.get("displayName") or "unknown"),
+            authorId=str(raw.get("authorId") or raw.get("senderId") or ""),
+            authorType=str(raw.get("authorType") or "human"),
+            text=text,
+            timestamp=str(raw.get("timestamp") or ""),
+            mentions=raw.get("mentions") or [],
+            replyToMessageId=raw.get("replyToMessageId"),
+            threadId=raw.get("threadId"),
+            metadata=raw.get("metadata") or {},
+        ))
 
 
 def _event_to_chat_message(event: IMMessageEvent) -> dict[str, Any]:
