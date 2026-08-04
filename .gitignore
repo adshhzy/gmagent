@@ -5,6 +5,7 @@ data/runtime-state.json
 data/*.db
 data/*.db-*
 data/task_graphs/
+data/acceptance_runs/
 .venv/
 __pycache__/
 *.pyc

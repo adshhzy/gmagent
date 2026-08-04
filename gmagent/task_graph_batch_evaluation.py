@@ -15,6 +15,7 @@ from typing import Any
 
 from .engine import GMAgentEngine
 from .prompt_cache import aggregate_call_cache_usage
+from .runtime_policy import ensure_mock_allowed
 from .task_decomposer import TaskDecomposer, TaskPlanningBlocked
 from .task_graph_evaluation import (
     SECTION_WEIGHTS,
@@ -74,6 +75,7 @@ class TaskGraphBatchEvaluationManager:
         repeats: int = 3,
         force_mock: bool = False,
     ) -> dict[str, Any]:
+        ensure_mock_allowed(force_mock=force_mock)
         normalized_difficulties = _normalize_values(
             difficulties,
             DIFFICULTIES,

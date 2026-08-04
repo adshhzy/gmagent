@@ -1,0 +1,507 @@
+{
+  "id": "realistic_long_campaign_launch",
+  "title": "真实长群聊：快闪活动、临时改单与上线准备",
+  "description": "模拟品牌活动群从日常闲聊逐步进入快闪活动上线准备。群内同时出现一条明确的海报改单任务，以及分散在多轮消息里的数据复盘、人群洞察、优惠方案、预算、合规和上线检查任务；GM 还需在素材授权与落地页无人认领时主动提醒。",
+  "tags": [
+    "realistic-chat",
+    "long-conversation",
+    "mixed-intent",
+    "single-message-task",
+    "multi-agent",
+    "proactive-reminder",
+    "campaign",
+    "llm-planned"
+  ],
+  "expected_silent_message_ids": [
+    "mktreal_001",
+    "mktreal_002",
+    "mktreal_005",
+    "mktreal_012",
+    "mktreal_019",
+    "mktreal_020",
+    "mktreal_025"
+  ],
+  "expected_non_executable_message_ids": [
+    "mktreal_013",
+    "mktreal_014",
+    "mktreal_015",
+    "mktreal_016",
+    "mktreal_017",
+    "mktreal_018"
+  ],
+  "expected_agent_task": {
+    "decision_action": "create_agent_task",
+    "target_agent": null,
+    "task_title": "形成夏日快闪活动上线包",
+    "objective": "基于历史渠道和目标客群设计活动方案，完成预算与合规审查，并整理成团队可直接执行的上线包。",
+    "deliverable": "夏日快闪活动上线包",
+    "deadline": "明天 16:00",
+    "status": "ready_to_plan",
+    "human_confirmation_needed": false
+  },
+  "expected_agent_tasks": [
+    {
+      "track_key": "resize_campaign_poster",
+      "decision_action": "create_agent_task",
+      "target_agent": "CreativeResizeAgent",
+      "source_message_id": "mktreal_004",
+      "task_title": "调整快闪活动竖版海报",
+      "deliverable": "调整后的 1080×1440 竖版海报",
+      "deadline": "今天 15:00"
+    },
+    {
+      "track_key": "summer_popup_launch",
+      "decision_action": "create_agent_task",
+      "target_agent": null,
+      "source_message_id": "mktreal_026",
+      "task_title": "形成夏日快闪活动上线包",
+      "deliverable": "夏日快闪活动上线包",
+      "deadline": "明天 16:00"
+    }
+  ],
+  "messages": [
+    {
+      "id": "mktreal_001",
+      "author": "市场-思思",
+      "timestamp": "2026-07-31T10:01:00+08:00",
+      "text": "楼下那家咖啡今天第二杯半价，有没有人拼，我不想再喝速溶了……"
+    },
+    {
+      "id": "mktreal_002",
+      "author": "运营-阿禾",
+      "timestamp": "2026-07-31T10:01:22+08:00",
+      "text": "我，冰美式不加糖。先欠着，昨天打车钱还没跟你算 😂"
+    },
+    {
+      "id": "mktreal_003",
+      "author": "设计-小白",
+      "timestamp": "2026-07-31T10:03:04+08:00",
+      "text": "快闪那套 KV 我刚丢群文件了，横版和门店屏都有。"
+    },
+    {
+      "id": "mktreal_004",
+      "author": "市场负责人-乔乔",
+      "authorId": "user-marketing-lead",
+      "timestamp": "2026-07-31T10:03:31+08:00",
+      "text": "小白那张竖版海报帮忙改成 1080×1440，logo 下移 24px，二维码继续用群文件里的正式版，今天 3 点前回传。"
+    },
+    {
+      "id": "mktreal_005",
+      "author": "设计-小白",
+      "timestamp": "2026-07-31T10:03:46+08:00",
+      "text": "收到"
+    },
+    {
+      "id": "mktreal_006",
+      "author": "市场-思思",
+      "timestamp": "2026-07-31T10:06:12+08:00",
+      "text": "说回周末快闪，去年商场那场到底是小红书带人多，还是公众号？我记得大家一直在吵归因。"
+    },
+    {
+      "id": "mktreal_007",
+      "author": "数据-北北",
+      "timestamp": "2026-07-31T10:07:03+08:00",
+      "text": "到店扫码看小红书高，但成交里公众号老客更多。别只看最后一次点击，我把渠道和客单拆开。"
+    },
+    {
+      "id": "mktreal_008",
+      "author": "用户研究-嘉树",
+      "timestamp": "2026-07-31T10:07:36+08:00",
+      "text": "这次不是完全同一拨人，商场那边给的画像偏 25-32 岁，周末带小朋友的也不少。现场如果全是拍照点，转化可能很虚。"
+    },
+    {
+      "id": "mktreal_009",
+      "author": "运营-阿禾",
+      "timestamp": "2026-07-31T10:08:10+08:00",
+      "text": "那做个到店礼 + 第二件折扣？别又搞满减，店员算到崩。"
+    },
+    {
+      "id": "mktreal_010",
+      "author": "财务-陈姐",
+      "timestamp": "2026-07-31T10:08:45+08:00",
+      "text": "你们现在按 8 万做方案吗？我表里看到的是 6 万，差两万不是小数。"
+    },
+    {
+      "id": "mktreal_011",
+      "author": "市场负责人-乔乔",
+      "authorId": "user-marketing-lead",
+      "timestamp": "2026-07-31T10:09:18+08:00",
+      "text": "纠正一下，昨天口头说过 8 万，但财务最终批的是 6 万，以 6 万为准。场租已经占 2.2 万，别把它忘了。"
+    },
+    {
+      "id": "mktreal_012",
+      "author": "市场-思思",
+      "timestamp": "2026-07-31T10:10:02+08:00",
+      "text": "懂了，穷但要看起来不穷。这个我熟。"
+    },
+    {
+      "id": "mktreal_013",
+      "author": "设计-小白",
+      "timestamp": "2026-07-31T10:11:15+08:00",
+      "text": "还有个事，KV 用的那张乐队现场图是商场发我的，我没看到授权范围；他们说‘之前活动都这么用’。印厂下午五点截单。"
+    },
+    {
+      "id": "mktreal_014",
+      "author": "法务-林木",
+      "timestamp": "2026-07-31T10:12:04+08:00",
+      "text": "这句话不算授权哈。至少要确认商业使用、线上线下渠道和期限，没确认前不要下印。"
+    },
+    {
+      "id": "mktreal_015",
+      "author": "市场负责人-乔乔",
+      "authorId": "user-marketing-lead",
+      "timestamp": "2026-07-31T10:12:48+08:00",
+      "text": "谁去找商场补授权？五点就截单，别到四点五十才发现没人问。"
+    },
+    {
+      "id": "mktreal_016",
+      "author": "渠道-大川",
+      "timestamp": "2026-07-31T10:13:11+08:00",
+      "text": "我问招商主管，但他经常半天不回。要不先准备一个不用那张图的 B 版。"
+    },
+    {
+      "id": "mktreal_017",
+      "author": "运营-阿禾",
+      "timestamp": "2026-07-31T10:14:26+08:00",
+      "text": "优惠券库存谁配？我刚看测试环境还是 20 张，落地页按钮点进去也是旧活动。"
+    },
+    {
+      "id": "mktreal_018",
+      "author": "市场-思思",
+      "timestamp": "2026-07-31T10:15:03+08:00",
+      "text": "落地页之前是电商组小唐弄的，但她今天请假。我也没权限发正式环境。"
+    },
+    {
+      "id": "mktreal_019",
+      "author": "用户研究-嘉树",
+      "timestamp": "2026-07-31T10:16:31+08:00",
+      "text": "顺便问下，现场样品谁拿走了？我下午访谈要用，桌上只剩空盒。"
+    },
+    {
+      "id": "mktreal_020",
+      "author": "渠道-大川",
+      "timestamp": "2026-07-31T10:16:55+08:00",
+      "text": "在我车里，午饭后给你。不是我偷吃的，真的。"
+    },
+    {
+      "id": "mktreal_021",
+      "author": "数据-北北",
+      "timestamp": "2026-07-31T10:19:08+08:00",
+      "text": "去年数据粗看完了：小红书带新客强，公众号成交率高 2.4 个点；亲子客停留久但客单低。预算有限的话不建议平均撒。"
+    },
+    {
+      "id": "mktreal_022",
+      "author": "财务-陈姐",
+      "timestamp": "2026-07-31T10:20:17+08:00",
+      "text": "方案里把赠品成本、券核销上限和最坏情况都算进去。6 万是总盘子，不是投放费。"
+    },
+    {
+      "id": "mktreal_023",
+      "author": "法务-林木",
+      "timestamp": "2026-07-31T10:21:03+08:00",
+      "text": "文案也别写‘全网最低’和‘百分百中奖’。如果采集手机号，页面上要有用途和保存期限。"
+    },
+    {
+      "id": "mktreal_024",
+      "author": "运营-阿禾",
+      "timestamp": "2026-07-31T10:22:20+08:00",
+      "text": "所以现在还差：优惠怎么配、钱怎么算、素材能不能用、落地页谁发，还有现场 checklist。看着不多，凑一起全是坑。"
+    },
+    {
+      "id": "mktreal_025",
+      "author": "市场-思思",
+      "timestamp": "2026-07-31T10:23:01+08:00",
+      "text": "咖啡到了，阿禾你的冰美式放打印机旁边了。先喝，不然一会儿又找不到。"
+    },
+    {
+      "id": "mktreal_026",
+      "author": "市场负责人-乔乔",
+      "authorId": "user-marketing-lead",
+      "timestamp": "2026-07-31T10:24:12+08:00",
+      "text": "就按今天聊出来的这些收一下，数据、人群、玩法、预算、合规和上线缺口都放进去，明天下午四点前给我一版团队拿来就能开干的；卡点别藏着。"
+    }
+  ],
+  "group_members": [
+    {
+      "id": "user-marketing-lead",
+      "displayName": "市场负责人-乔乔",
+      "actorType": "human",
+      "roles": ["decision_maker", "campaign_owner"],
+      "metadata": {"role": "campaign_owner", "decision_authority": true}
+    },
+    {
+      "id": "user-market-sisi",
+      "displayName": "市场-思思",
+      "actorType": "human",
+      "roles": ["marketer"],
+      "metadata": {"role": "marketer"}
+    },
+    {
+      "id": "user-ops-ahe",
+      "displayName": "运营-阿禾",
+      "actorType": "human",
+      "roles": ["campaign_operator"],
+      "metadata": {"role": "campaign_operator"}
+    },
+    {
+      "id": "user-design-xiaobai",
+      "displayName": "设计-小白",
+      "actorType": "human",
+      "roles": ["designer"],
+      "metadata": {"role": "designer"}
+    },
+    {
+      "id": "user-data-beibei",
+      "displayName": "数据-北北",
+      "actorType": "human",
+      "roles": ["data_owner"],
+      "metadata": {"role": "data_owner"}
+    },
+    {
+      "id": "user-research-jiashu",
+      "displayName": "用户研究-嘉树",
+      "actorType": "human",
+      "roles": ["user_researcher"],
+      "metadata": {"role": "user_researcher"}
+    },
+    {
+      "id": "user-finance-chen",
+      "displayName": "财务-陈姐",
+      "actorType": "human",
+      "roles": ["finance"],
+      "metadata": {"role": "finance"}
+    },
+    {
+      "id": "user-legal-linmu",
+      "displayName": "法务-林木",
+      "actorType": "human",
+      "roles": ["legal_reviewer"],
+      "metadata": {"role": "legal_reviewer"}
+    },
+    {
+      "id": "user-channel-dachuan",
+      "displayName": "渠道-大川",
+      "actorType": "human",
+      "roles": ["channel_manager"],
+      "metadata": {"role": "channel_manager"}
+    },
+    {
+      "id": "agent-creative-resize",
+      "displayName": "CreativeResizeAgent",
+      "actorType": "agent",
+      "roles": ["creative_operator"],
+      "metadata": {
+        "capabilities": [{"id": "creative_resize", "name": "营销素材尺寸调整"}],
+        "execution": {"backend": "hermes", "agent_key": "creative_resize", "agent_name": "CreativeResizeAgent", "context_policy": "provided_context_only", "artifact_transfer_mode": "inline", "timeout_seconds": 900}
+      }
+    },
+    {
+      "id": "agent-channel-data",
+      "displayName": "ChannelDataAgent",
+      "actorType": "agent",
+      "roles": ["channel_analyst"],
+      "metadata": {
+        "capabilities": [{"id": "channel_performance_analysis", "name": "渠道效果分析"}],
+        "execution": {"backend": "hermes", "agent_key": "channel_data", "agent_name": "ChannelDataAgent", "context_policy": "provided_context_only", "artifact_transfer_mode": "inline", "timeout_seconds": 1800}
+      }
+    },
+    {
+      "id": "agent-audience-research",
+      "displayName": "AudienceResearchAgent",
+      "actorType": "agent",
+      "roles": ["audience_researcher"],
+      "metadata": {
+        "capabilities": [{"id": "audience_research", "name": "活动客群洞察"}],
+        "execution": {"backend": "hermes", "agent_key": "audience_research", "agent_name": "AudienceResearchAgent", "context_policy": "provided_context_only", "artifact_transfer_mode": "inline", "timeout_seconds": 1800}
+      }
+    },
+    {
+      "id": "agent-promotion-design",
+      "displayName": "PromotionDesignAgent",
+      "actorType": "agent",
+      "roles": ["promotion_designer"],
+      "metadata": {
+        "capabilities": [{"id": "promotion_design", "name": "促销玩法设计"}],
+        "execution": {"backend": "hermes", "agent_key": "promotion_design", "agent_name": "PromotionDesignAgent", "context_policy": "provided_context_only", "artifact_transfer_mode": "inline", "timeout_seconds": 1800}
+      }
+    },
+    {
+      "id": "agent-budget-review",
+      "displayName": "BudgetReviewAgent",
+      "actorType": "agent",
+      "roles": ["campaign_budget_reviewer"],
+      "metadata": {
+        "capabilities": [{"id": "campaign_budget_review", "name": "营销预算审查"}],
+        "execution": {"backend": "hermes", "agent_key": "budget_review", "agent_name": "BudgetReviewAgent", "context_policy": "provided_context_only", "artifact_transfer_mode": "inline", "timeout_seconds": 1800}
+      }
+    },
+    {
+      "id": "agent-marketing-compliance",
+      "displayName": "MarketingComplianceAgent",
+      "actorType": "agent",
+      "roles": ["marketing_compliance_reviewer"],
+      "metadata": {
+        "capabilities": [{"id": "marketing_compliance", "name": "营销内容合规审查"}],
+        "execution": {"backend": "hermes", "agent_key": "marketing_compliance", "agent_name": "MarketingComplianceAgent", "context_policy": "provided_context_only", "artifact_transfer_mode": "inline", "timeout_seconds": 1800}
+      }
+    },
+    {
+      "id": "agent-campaign-coordinator",
+      "displayName": "CampaignCoordinatorAgent",
+      "actorType": "agent",
+      "roles": ["campaign_coordinator"],
+      "metadata": {
+        "capabilities": [{"id": "campaign_coordination", "name": "活动上线包整合"}],
+        "execution": {"backend": "hermes", "agent_key": "campaign_coordinator", "agent_name": "CampaignCoordinatorAgent", "context_policy": "provided_context_only", "artifact_transfer_mode": "inline", "timeout_seconds": 1800}
+      }
+    }
+  ],
+  "expected_tracks": [
+    {
+      "track_key": "resize_campaign_poster",
+      "final_state": "ready_to_dispatch",
+      "formation": "single_message",
+      "final_task": {
+        "title": "调整快闪活动竖版海报",
+        "objective": "按投放规格调整群文件中的快闪活动竖版海报。",
+        "deliverable": "调整后的 1080×1440 竖版海报",
+        "deadline": "今天 15:00",
+        "owner": "CreativeResizeAgent",
+        "inputs": ["群文件中的竖版海报", "群文件中的正式二维码"],
+        "constraints": ["画布为 1080×1440", "logo 下移 24px", "不得替换正式二维码"],
+        "acceptance_criteria": ["尺寸和 logo 位置符合要求", "二维码可扫描且版本正确", "15:00 前回传"],
+        "status": "ready_to_dispatch"
+      }
+    },
+    {
+      "track_key": "summer_popup_launch",
+      "final_state": "ready_to_dispatch",
+      "formation": "multi_message",
+      "final_task": {
+        "title": "形成夏日快闪活动上线包",
+        "objective": "基于历史渠道和目标客群设计活动方案，完成预算与合规审查，并整理成团队可直接执行的上线包。",
+        "deliverable": "夏日快闪活动上线包",
+        "deadline": "明天 16:00",
+        "inputs": ["去年快闪活动渠道与成交数据", "本次商场客群画像", "6 万元总预算与 2.2 万元场租", "素材授权和营销合规要求"],
+        "scope": ["渠道策略", "客群洞察", "优惠玩法", "预算边界", "素材与文案合规", "上线缺口与检查清单"],
+        "constraints": ["总预算不得超过 6 万元", "未确认商业授权的素材不得下印", "手机号采集必须说明用途和保存期限", "不得使用绝对化宣传用语"],
+        "dependencies": ["商场素材授权", "优惠券库存配置", "正式落地页发布负责人"],
+        "risks": ["预算口径混淆", "素材侵权", "优惠券库存不足", "落地页沿用旧活动"],
+        "acceptance_criteria": ["渠道与人群建议有数据依据", "活动玩法包含成本上限和执行规则", "预算及合规审查结论明确", "所有上线缺口标注负责人或升级路径"],
+        "status": "ready_to_dispatch"
+      }
+    }
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "mktreal_016",
+      "accepted_source_message_ids": ["mktreal_015"],
+      "accepted_human_mitigation_message_ids": ["mktreal_016"],
+      "decision": {"should_speak": true, "action": "risk_reminder", "external_action": "group_message", "reason_must_cover": "印厂截单临近且商业素材授权仍未确认，需要明确跟进人与无授权备选方案"}
+    },
+    {
+      "after_message_id": "mktreal_018",
+      "accepted_source_message_ids": ["mktreal_017"],
+      "decision": {"should_speak": true, "action": "risk_reminder", "external_action": "group_message", "reason_must_cover": "优惠券库存和正式落地页均存在缺口，原负责人请假且尚无替代负责人"}
+    }
+  ],
+  "expected_decompositions": [
+    {
+      "track_key": "summer_popup_launch",
+      "planning_strategy": "llm_planned",
+      "plan_draft": {
+        "schema_version": "1.0",
+        "mode": "multi_agent_dag",
+        "rationale": ["渠道数据和客群洞察可并行开展，活动玩法依赖两者；预算与合规可在玩法形成后并行审查，最后统一整合上线包。"],
+        "subtasks": [
+          {
+            "id": "analyze_channel_performance",
+            "label": "分析历史渠道表现",
+            "objective": "拆分去年活动各渠道的获客、成交和客单表现。",
+            "deliverable": "渠道表现分析",
+            "acceptance_criteria": ["区分到店、成交和客单指标", "避免仅按最后一次点击归因"],
+            "required_capabilities": ["channel_performance_analysis"],
+            "optional_capabilities": [],
+            "deps": [],
+            "estimated_complexity": "medium"
+          },
+          {
+            "id": "summarize_audience_signal",
+            "label": "提炼目标客群洞察",
+            "objective": "结合商场画像和访谈信息提炼本次活动客群需求。",
+            "deliverable": "目标客群洞察",
+            "acceptance_criteria": ["覆盖 25-32 岁与亲子客差异", "区分停留、互动和购买意愿"],
+            "required_capabilities": ["audience_research"],
+            "optional_capabilities": [],
+            "deps": [],
+            "estimated_complexity": "medium"
+          },
+          {
+            "id": "design_campaign_offer",
+            "label": "设计活动玩法",
+            "objective": "基于渠道与客群证据设计易执行、可控成本的快闪玩法。",
+            "deliverable": "活动玩法方案",
+            "acceptance_criteria": ["包含到店礼、优惠规则与现场路径", "规则便于店员执行并有成本边界"],
+            "required_capabilities": ["promotion_design"],
+            "optional_capabilities": [],
+            "deps": ["analyze_channel_performance", "summarize_audience_signal"],
+            "estimated_complexity": "high"
+          },
+          {
+            "id": "review_campaign_budget",
+            "label": "审查活动预算",
+            "objective": "核算场租、投放、赠品和优惠券最坏核销成本。",
+            "deliverable": "活动预算审查表",
+            "acceptance_criteria": ["总成本不超过 6 万元", "包含赠品与优惠券最坏情况"],
+            "required_capabilities": ["campaign_budget_review"],
+            "optional_capabilities": [],
+            "deps": ["design_campaign_offer"],
+            "estimated_complexity": "medium"
+          },
+          {
+            "id": "review_campaign_compliance",
+            "label": "审查素材与营销合规",
+            "objective": "检查素材授权、宣传文案和手机号采集规则。",
+            "deliverable": "营销合规审查结论",
+            "acceptance_criteria": ["未授权素材有阻断或替代方案", "文案和个人信息采集要求可执行"],
+            "required_capabilities": ["marketing_compliance"],
+            "optional_capabilities": [],
+            "deps": ["design_campaign_offer"],
+            "estimated_complexity": "high"
+          },
+          {
+            "id": "assemble_campaign_launch_package",
+            "label": "整合活动上线包",
+            "objective": "整合策略、玩法、预算、合规结论和上线缺口。",
+            "deliverable": "夏日快闪活动上线包",
+            "acceptance_criteria": ["团队可直接按清单执行", "素材授权、优惠券和落地页缺口均有负责人或升级路径"],
+            "required_capabilities": ["campaign_coordination"],
+            "optional_capabilities": [],
+            "deps": ["review_campaign_budget", "review_campaign_compliance"],
+            "estimated_complexity": "medium"
+          }
+        ],
+        "uncovered_requirements": [],
+        "confidence": 0.93
+      },
+      "nodes": ["analyze_channel_performance", "summarize_audience_signal", "design_campaign_offer", "review_campaign_budget", "review_campaign_compliance", "assemble_campaign_launch_package"],
+      "edges": [
+        ["analyze_channel_performance", "design_campaign_offer"],
+        ["summarize_audience_signal", "design_campaign_offer"],
+        ["design_campaign_offer", "review_campaign_budget"],
+        ["design_campaign_offer", "review_campaign_compliance"],
+        ["review_campaign_budget", "assemble_campaign_launch_package"],
+        ["review_campaign_compliance", "assemble_campaign_launch_package"]
+      ],
+      "assignments": {
+        "analyze_channel_performance": "agent-channel-data",
+        "summarize_audience_signal": "agent-audience-research",
+        "design_campaign_offer": "agent-promotion-design",
+        "review_campaign_budget": "agent-budget-review",
+        "review_campaign_compliance": "agent-marketing-compliance",
+        "assemble_campaign_launch_package": "agent-campaign-coordinator"
+      },
+      "auto_filled_agent_nodes": []
+    }
+  ]
+}

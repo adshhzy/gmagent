@@ -15,7 +15,11 @@ from .prompt_cache import (
     build_prompt_cache_diagnostics,
     serialize_prompt_payload,
 )
-from .schema import INTENT_OUTPUT_SCHEMA, IntentResult
+from .schema import (
+    INTENT_OUTPUT_SCHEMA,
+    IntentResult,
+    canonical_task_affected_field,
+)
 
 
 T = TypeVar("T")
@@ -45,11 +49,6 @@ class StructuredOutputError(ValueError):
         )
 
 
-_AFFECTED_FIELDS = {
-    "title", "objective", "deliverable", "owner", "participants", "deadline",
-    "priority", "scope", "inputs", "execution_steps", "acceptance_criteria",
-    "constraints", "dependency", "risk", "status", "approval",
-}
 _REASON_CODES = {
     "explicit_task_request", "explicit_deliverable", "explicit_owner",
     "explicit_deadline", "explicit_constraint", "explicit_risk",
@@ -299,7 +298,12 @@ def _error_context_excerpt(
     position = error_position if isinstance(error_position, int) else len(output_text)
     start = max(0, position - radius)
     end = min(len(output_text), position + radius)
-    excerpt = output_text[start:end]
+    relative = max(0, min(position - start, end - start))
+    excerpt = (
+        output_text[start : start + relative]
+        + "<<<JSON_ERROR>>>"
+        + output_text[start + relative : end]
+    )
     return re.sub(r"[\r\n\t]+", " ", excerpt).strip()
 
 
@@ -388,6 +392,13 @@ def normalize_intent_schema_aliases(
         "blocked": "raise_risk",
         "unblock": "report_progress",
         "unblocked": "report_progress",
+        "accept_task": "decision",
+        "task_accepted": "decision",
+        "risk_escalation": "raise_risk",
+        "progress": "report_progress",
+        "clarification": "ask_help",
+        "assign": "assign_owner",
+        "constraint": "add_constraint",
     }.get(raw_role, raw_role)
     if normalized_role != raw_role:
         data["message_role_in_task"] = normalized_role
@@ -396,6 +407,16 @@ def normalize_intent_schema_aliases(
     for event in data.get("task_events") or []:
         if not isinstance(event, dict):
             continue
+        raw_event_type = str(event.get("event_type") or "")
+        normalized_event_type = {
+            "approval": "approval_required",
+        }.get(raw_event_type, raw_event_type)
+        if normalized_event_type != raw_event_type:
+            event["event_type"] = normalized_event_type
+            _record_repair(
+                repair_log,
+                f"aliased_task_event_type:{raw_event_type}->{normalized_event_type}",
+            )
         description = event.get("task_description")
         if isinstance(description, dict):
             for field in _TASK_DESCRIPTION_TEXT_FIELDS:
@@ -413,19 +434,55 @@ def normalize_intent_schema_aliases(
         if isinstance(fields, list):
             normalized_fields: list[str] = []
             for field in fields:
-                canonical = {"dependencies": "dependency", "risks": "risk"}.get(
-                    str(field), str(field)
-                )
-                if canonical in _AFFECTED_FIELDS and canonical not in normalized_fields:
+                canonical = canonical_task_affected_field(field)
+                if canonical and canonical not in normalized_fields:
                     normalized_fields.append(canonical)
             event["affected_fields"] = normalized_fields
         _normalize_reason_codes(event)
 
-    for item in data.get("context_links") or []:
-        if isinstance(item, dict):
-            _normalize_reason_codes(item)
+    normalized_context_links: list[dict[str, Any]] = []
+    for index, item in enumerate(data.get("context_links") or []):
+        if not isinstance(item, dict):
+            _record_repair(repair_log, f"dropped_invalid_context_link:{index}")
+            continue
+        # Context links are optional evidence aids. A null/missing identity
+        # cannot refer to any runtime object and is safer to discard than to
+        # invent; canonical task events and MessageActs remain fully validated.
+        if (
+            item.get("link_type") not in {"candidate", "task"}
+            or not str(item.get("link_id") or "").strip()
+            or not str(item.get("task_title") or "").strip()
+        ):
+            _record_repair(repair_log, f"dropped_invalid_context_link:{index}")
+            continue
+        _normalize_reason_codes(item)
+        normalized_context_links.append(item)
+    if isinstance(data.get("context_links"), list):
+        data["context_links"] = normalized_context_links
     for item in data.get("collaboration_intents") or []:
         if isinstance(item, dict):
+            raw_intent_type = str(item.get("intent_type") or "")
+            normalized_intent_type = {
+                "risk_reminder": "remind",
+                "reminder": "remind",
+                "clarification": "ask_clarification",
+                "sync": "group_sync",
+                "summary": "summarize",
+                "tool_call": "call_tool",
+                # Providers sometimes copy the outward GM action vocabulary
+                # into CollaborationIntent.  Both values describe assignment
+                # coordination; execution authority still comes exclusively
+                # from gm_agent_decision and the normal policy gates.
+                "suggest_agent": "assign",
+                "dispatch_agent": "assign",
+            }.get(raw_intent_type, raw_intent_type)
+            if normalized_intent_type != raw_intent_type:
+                item["intent_type"] = normalized_intent_type
+                _record_repair(
+                    repair_log,
+                    "aliased_collaboration_intent:"
+                    f"{raw_intent_type}->{normalized_intent_type}",
+                )
             _normalize_reason_codes(item)
 
     decision = data.get("gm_agent_decision")

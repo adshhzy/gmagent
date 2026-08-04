@@ -9,6 +9,7 @@ from typing import Any
 from .mock_skill import mock_intent_skill
 from .openai_client import _empty_usage, _elapsed_ms
 from .openai_compatible_chat import call_openai_compatible_intent_skill
+from .runtime_policy import fallback_to_mock_enabled, resolve_mock_reason
 from .schema import IntentResult
 
 
@@ -28,15 +29,19 @@ async def run_modelarts_intent_skill(
     del reasoning_effort  # ModelArts V2 uses thinking.type instead.
     started_at = time.perf_counter()
     api_key = os.getenv("MODELARTS_API_KEY") or os.getenv("HUAWEI_MODELARTS_API_KEY")
-    if force_mock or os.getenv("GM_AGENT_MOCK_LLM") == "1" or not api_key:
-        reason = "forced mock" if force_mock else "MODELARTS_API_KEY is not set"
+    mock_reason = resolve_mock_reason(
+        force_mock=force_mock,
+        api_key=api_key,
+        credential_name="MODELARTS_API_KEY/HUAWEI_MODELARTS_API_KEY",
+    )
+    if mock_reason:
         result = mock_intent_skill(payload)
         return result, {
             "provider": "mock",
             "model": "local-heuristic",
             "usedMock": True,
             "used_mock": True,
-            "reason": reason,
+            "reason": mock_reason,
             "latency_ms": _elapsed_ms(started_at),
             "usage": _empty_usage(),
         }
@@ -63,7 +68,7 @@ async def run_modelarts_intent_skill(
             + rate_limit_retries,
         }
     except Exception as exc:
-        if os.getenv("GM_AGENT_FALLBACK_TO_MOCK", "1") != "0":
+        if fallback_to_mock_enabled():
             result = mock_intent_skill(payload)
             return result, {
                 "provider": "mock",

@@ -7,6 +7,8 @@ from .schema import (
     CollaborationIntent,
     GmAgentDecision,
     IntentResult,
+    MessageAct,
+    MessageFact,
     StructuredTaskDescription,
     TaskEvent,
     empty_intent_result,
@@ -47,6 +49,24 @@ def mock_intent_skill(payload: dict[str, Any]) -> IntentResult:
         or deadline
     )
 
+    message_act = _mock_service_message_act(text, message)
+    if message_act is not None and not _looks_like_durable_service_request(text):
+        return IntentResult(
+            is_task_related=False,
+            message_role_in_task="irrelevant",
+            message_acts=[message_act],
+            task_events=[],
+            collaboration_intents=[],
+            should_gm_agent_speak=False,
+            gm_agent_decision=GmAgentDecision(
+                action="silence",
+                target_scope="agent_only",
+                message_draft=None,
+                reason="mock extracted a non-durable service request",
+                reason_codes=["no_state_change"],
+                confidence=message_act.confidence,
+            ),
+        )
     if not is_task:
         return empty_intent_result("mock skill found no task signal")
 
@@ -295,6 +315,139 @@ def _infer_target_agent(text: str) -> str | None:
     if re.search(r"(纪要|总结|行动项|决策)", text, re.I):
         return "SummaryAgent"
     return None
+
+
+def _mock_service_message_act(
+    text: str,
+    message: dict[str, Any],
+) -> MessageAct | None:
+    normalized = str(text or "").strip()
+    semantic_kind = "none"
+    goal_key = "service_request"
+    durability = "session"
+    requested_effect = "read_only"
+    if message.get("attachments") and (
+        not normalized
+        or re.search(r"(看看|分析|处理|识别|读取|总结|附件|文件)", normalized)
+    ):
+        semantic_kind = "one_shot_action"
+        goal_key = "attachment_analysis"
+        requested_effect = "read_only"
+    elif _looks_like_compound_durable_request(normalized):
+        semantic_kind = "durable_work"
+        goal_key = "durable_work_request"
+        durability = "durable"
+        requested_effect = "reversible"
+    elif re.search(r"(星期几|周几|几号|日期|几点|当前时间)", normalized):
+        semantic_kind = "informational_query"
+        goal_key = "date_time_query"
+        durability = "immediate"
+    elif re.search(r"(天气|汇率|股价|航班|实时状态)", normalized):
+        semantic_kind = "realtime_query"
+        goal_key = "realtime_query"
+    elif re.search(r"(翻译|总结|概括|提取|OCR|改写|润色)", normalized, re.I):
+        semantic_kind = "transformation_request"
+        goal_key = "content_transformation"
+    elif re.search(r"(提醒|闹钟|到点)", normalized):
+        semantic_kind = "scheduled_action"
+        goal_key = "scheduled_reminder"
+        durability = "scheduled"
+        requested_effect = "reversible"
+    elif re.search(
+        r"(开通|授予|重置|给).{0,16}(权限|管理员)|退款",
+        normalized,
+    ):
+        semantic_kind = "privileged_action"
+        goal_key = "privileged_action"
+        requested_effect = "privileged"
+    elif re.search(r"(删除|清空|销毁|注销|delete|drop|truncate)", normalized, re.I):
+        semantic_kind = "privileged_action"
+        goal_key = "destructive_action"
+        requested_effect = "destructive"
+    elif re.search(r"(权限|403|401|报错|错误|故障|异常|为什么失败)", normalized, re.I):
+        semantic_kind = "diagnostic_request"
+        goal_key = "diagnostic_request"
+    elif re.search(r"(订单|合同|库存|客户).{0,12}(状态|多少|到哪|进度)", normalized):
+        semantic_kind = "business_lookup"
+        goal_key = "business_lookup"
+    elif re.search(
+        r"(创建|新建|生成|发送|发给|导出|下载|上传|create|send|export)",
+        normalized,
+        re.I,
+    ):
+        semantic_kind = "one_shot_action"
+        goal_key = "one_shot_action"
+        requested_effect = (
+            "privileged"
+            if re.search(r"(外发|群发|客户|手机号|邮箱|敏感)", normalized)
+            else "reversible"
+        )
+    elif re.search(r"(为什么|怎么|多少|是什么|什么意思|怎么样|吗|么|\?|？)", normalized):
+        semantic_kind = "informational_query"
+        goal_key = "informational_query"
+        durability = "immediate"
+    if semantic_kind == "none":
+        return None
+
+    facts: list[MessageFact] = []
+    error_code = re.search(r"\b([45]\d\d)\b", normalized)
+    if error_code:
+        facts.append(MessageFact(key="error_code", value=error_code.group(1)))
+    tenant = re.search(r"(?:租户|tenant)\s*(?:是|为|[:：])?\s*([A-Za-z0-9_-]+)", normalized, re.I)
+    if tenant:
+        facts.append(MessageFact(key="tenant", value=tenant.group(1)))
+    return MessageAct(
+        act_type="question" if re.search(r"(为什么|怎么|多少|什么|吗|么|\?|？)", normalized) else "request",
+        semantic_kind=semantic_kind,
+        operation="open",
+        link_type="new_goal",
+        link_id=None,
+        goal_key=goal_key,
+        goal=normalized,
+        fact_updates=facts,
+        requested_effect=requested_effect,
+        durability=durability,
+        required_capabilities=[],
+        evidence_message_ids=[str(message.get("id") or "")],
+        confidence=0.9,
+    )
+
+
+def _looks_like_durable_service_request(text: str) -> bool:
+    normalized = str(text or "").strip()
+    has_deliverable = bool(re.search(
+        r"(报告|方案|文档|清单|代码|补丁|PR|执行图|任务图|验收结果|软文|"
+        r"(?:设计|开发|构建|实现|创建|新建).{0,20}(?:Agent|智能体))",
+        normalized,
+        re.I,
+    ))
+    has_execution_commitment = bool(re.search(
+        r"(完成|提交|交付|修复|落地|上线|正式执行|开始推进)",
+        normalized,
+        re.I,
+    ))
+    has_deadline = bool(
+        DEADLINE_PATTERN.search(normalized)
+        and re.search(r"(前|截止|内|完成|提交|交付)", normalized)
+    )
+    return bool(has_deliverable or (has_execution_commitment and has_deadline))
+
+
+def _looks_like_compound_durable_request(text: str) -> bool:
+    normalized = str(text or "").strip()
+    return bool(
+        re.search(
+            r"(?:需求|任务)\s*[:：].{0,120}"
+            r"(?:设计|开发|构建|实现|创建|新建|输出|产出)",
+            normalized,
+            re.I,
+        )
+        or re.search(
+            r"(?:设计|开发|构建|实现|创建|新建).{0,20}(?:Agent|智能体)",
+            normalized,
+            re.I,
+        )
+    )
 
 
 def _infer_task_title(text: str) -> str:

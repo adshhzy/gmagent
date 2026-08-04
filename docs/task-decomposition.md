@@ -83,6 +83,9 @@ Content-Type: application/json
 `{"graphs": [graph]}` 的裸任务图。`graph_path` 是原子持久化后的绝对路径，
 `graph_sha256` 用于内容幂等和审计。
 
+`forceMock=true` 仅供开发/测试。`GM_AGENT_ENVIRONMENT=production` 时接口返回
+HTTP 403，不允许在真实任务链路中伪装成 Provider 结果。
+
 ## 2. Agent 执行画像
 
 只有 `actorType=agent`、未被禁用且配置了执行 backend 的群成员可以参与分配：
@@ -206,17 +209,31 @@ data/task_graphs/{group_key}/{agent_task_id}/plan-v{version}-{sha256-prefix}.jso
 
 同一图内容会得到相同路径和 SHA-256，不会覆盖不同版本的计划。
 
-## 6. 与现有 outbox 的集成
+## 6. 与 outbox 和 Dispatcher 的集成
 
-现有 `gm.agent-task.dispatch-requested` payload 已包含：
+`gm.agent-task.planning-requested` payload 已包含：
 
 - `group.groupKey`
 - `group.members`
 - `agentTask`
 
-outbox 消费者可以直接调用 `TaskDecomposer.decompose_dispatch_payload()`，或者使用 payload 中的 `agentTask.id` 调用本模块 API。只有图文件成功写入，并且需要时通过远程 preview 后，才应确认原 outbox。
+Dispatcher 使用 payload 中的 `agentTask.id` 调用本模块 API。只有图文件成功写入，并且需要时通过远程
+preview 后，才回写：
 
-模块当前只负责规划和 JSON 输出，不会自动调用 execution core `/api/tasks`。提交执行应由独立投递器负责，以便分别保证“计划生成幂等”和“Temporal workflow 提交幂等”。
+```http
+POST /api/v1/groups/{group_key}/agent-tasks/{agent_task_id}/plan-events
+```
+
+planned 回执携带 plan/graph ID、SHA、URI、验证报告和 `dispatchReady`；blocked 回执携带稳定错误原因。
+Core 把 AgentTask 推进为 `ready_to_dispatch`、`awaiting_dispatch_authorization` 或
+`planning_blocked`。只有随后产生的 `gm.agent-task.dispatch-requested` 才授权 Dispatcher 调用 Execution
+Core `/api/tasks`。
+
+本模块本身只负责规划和 JSON 输出，不直接调用 execution core
+`/api/tasks`。仓库内置的独立
+[Task Execution Dispatcher](task-execution-dispatcher.md) 负责消费上述
+outbox、调用本模块、保存 `plan_ready` 检查点并幂等提交 Temporal，从而分别
+保证“计划生成幂等”和“workflow 提交幂等”。
 
 ## 7. 环境变量
 
@@ -224,6 +241,8 @@ outbox 消费者可以直接调用 `TaskDecomposer.decompose_dispatch_payload()`
 | --- | --- | --- |
 | `GM_TASK_GRAPH_DIR` | `data/task_graphs` | 执行图输出根目录 |
 | `GM_TASK_GRAPH_MAX_CONCURRENCY` | `4` | 单图最大并发节点数 |
+| `GM_TASK_GRAPH_S3_BUCKET` | 空 | 配置后将图发布到 S3/MinIO/COS/OBS 兼容对象存储 |
+| `GM_TASK_GRAPH_S3_PREFIX` | `task-graphs` | 对象键前缀 |
 | `GM_STRUCTURED_SKILL_RETRIES` | `1` | 通用结构化技能解析重试次数 |
 | `GM_EXECUTION_CORE_URL` | 空 | execution core 地址；配置后可远程 preview |
 | `GM_EXECUTION_CORE_PREVIEW_TIMEOUT_SECONDS` | `10` | preview 超时 |

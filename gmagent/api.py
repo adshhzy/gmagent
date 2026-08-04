@@ -1,27 +1,44 @@
 from __future__ import annotations
 
+import os
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Response, status
 
+from .async_processing import AsyncIMProcessingService
 from .core_service import GMAgentCoreService, OutOfOrderEventError
 from .integration_schema import (
+    AgentTaskPlanEvent,
     CandidateReviewRequest,
     ContextBundle,
     GroupCreateRequest,
     GroupMembersUpdate,
+    GoalExecutionEvent,
     IMMessageEvent,
     OutboxAckRequest,
+    OutboxClaimRequest,
     OutboxFailRequest,
+    OutboxLeaseRenewRequest,
+    OutboxReplayRequest,
     TaskDecompositionRequest,
     TaskExecutionEvent,
+)
+from .integration_store import OutboxLeaseConflictError
+from .runtime_policy import (
+    ProductionMockDisabledError,
+    ProductionModelCredentialError,
+    public_runtime_policy,
 )
 from .structured_llm import StructuredSkillConfigurationError
 from .task_decomposer import TaskPlanningBlocked
 from .task_decomposition_service import TaskDecompositionService
 
 
-def create_integration_router(core: GMAgentCoreService) -> APIRouter:
+def create_integration_router(
+    core: GMAgentCoreService,
+    *,
+    processing_service: AsyncIMProcessingService | None = None,
+) -> APIRouter:
     router = APIRouter(prefix="/api/v1")
     decomposition_service = TaskDecompositionService()
 
@@ -36,12 +53,82 @@ def create_integration_router(core: GMAgentCoreService) -> APIRouter:
                 "im-event-idempotency",
                 "external-context",
                 "collaboration-outbox",
+                "leased-outbox-relay",
+                "outbox-dead-letter-replay",
                 "memory-observation-outbox",
                 "task-command-outbox",
                 "task-execution-receipts",
+                "agent-task-plan-events",
+                "durable-task-execution-dispatcher",
                 "agent-task-decomposition",
                 "maos-task-graph-output",
+                "durable-async-im-processing",
+                "same-group-intent-micro-batching",
+                "message-act-goal-orchestration",
+                "single-agent-goal-invocation",
+                "state-aware-intent-routing",
+                "selective-batch-stage-routing",
+                "deterministic-simple-query-fast-path",
+                "goal-attempt-diagnostics",
+                "read-only-goal-inquiries",
+                "explainable-agent-matching",
+                "goal-input-preflight",
+                "revision-aware-goal-execution",
+                "outbox-command-supersession",
+                "goal-execution-amendment",
+                "stale-goal-receipt-protection",
+                "batch-final-action-arbitration",
+                "strict-serial-validation-fallback",
+                "message-edit-and-recall",
+                "postgresql-cloud-storage",
             ],
+            "asyncProcessing": processing_service is not None,
+            "localWorkerCount": (
+                processing_service.worker_count
+                if processing_service is not None
+                else 0
+            ),
+            "debounceMs": (
+                processing_service.debounce_ms
+                if processing_service is not None
+                else None
+            ),
+            "intentBatching": {
+                "enabled": bool(
+                    processing_service
+                    and processing_service.batching_enabled
+                ),
+                "maxMessages": (
+                    processing_service.batch_max_messages
+                    if processing_service is not None
+                    else 1
+                ),
+                "quietWindowMs": (
+                    processing_service.batch_quiet_window_ms
+                    if processing_service is not None
+                    else 0
+                ),
+                "maxWaitMs": (
+                    processing_service.batch_max_wait_ms
+                    if processing_service is not None
+                    else 0
+                ),
+                "fallbackMode": "strict_serial",
+            },
+            "outboxDelivery": {
+                "claimLeaseEnabled": True,
+                "defaultLeaseSeconds": int(
+                    os.getenv("GM_OUTBOX_LEASE_SECONDS", "30")
+                ),
+                "maxAttempts": int(
+                    os.getenv("GM_OUTBOX_MAX_ATTEMPTS", "5")
+                ),
+                "retryBaseSeconds": float(
+                    os.getenv("GM_OUTBOX_RETRY_BASE_SECONDS", "1")
+                ),
+                "deadLetterReplayEnabled": True,
+            },
+            "runtimePolicy": public_runtime_policy(),
             "defaultGroupKey": core.default_group_key,
         }
 
@@ -67,9 +154,18 @@ def create_integration_router(core: GMAgentCoreService) -> APIRouter:
     @router.get("/groups/{group_key}/state")
     async def group_state(group_key: str) -> dict[str, Any]:
         try:
-            return core.state(group_key)
+            await core.refresh_runtime_if_shared(group_key)
+            return await core.state_consistent(group_key)
         except KeyError:
             raise HTTPException(status_code=404, detail="group_not_found") from None
+
+    @router.get("/groups/{group_key}/processing-overview")
+    async def group_processing_overview(group_key: str) -> dict[str, Any]:
+        try:
+            core.get_runtime(group_key)
+        except KeyError:
+            raise HTTPException(status_code=404, detail="group_not_found") from None
+        return core.store.processing_overview(group_key)
 
     @router.post("/groups/{group_key}/reset")
     async def reset_group(group_key: str) -> dict[str, Any]:
@@ -77,6 +173,15 @@ def create_integration_router(core: GMAgentCoreService) -> APIRouter:
             return await core.reset_group(group_key)
         except KeyError:
             raise HTTPException(status_code=404, detail="group_not_found") from None
+
+    @router.delete("/groups/{group_key}")
+    async def delete_group(group_key: str) -> dict[str, Any]:
+        try:
+            return await core.delete_group(group_key)
+        except KeyError:
+            raise HTTPException(status_code=404, detail="group_not_found") from None
+        except ValueError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from None
 
     @router.put("/groups/{group_key}/context")
     async def update_context(group_key: str, request: ContextBundle) -> dict[str, Any]:
@@ -158,9 +263,35 @@ def create_integration_router(core: GMAgentCoreService) -> APIRouter:
         except ValueError as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from None
 
-    @router.post("/im/events")
-    async def ingest_im_event(request: IMMessageEvent) -> dict[str, Any]:
+    @router.post("/im/events", status_code=status.HTTP_202_ACCEPTED)
+    async def ingest_im_event(
+        request: IMMessageEvent,
+        response: Response,
+        wait: bool = Query(
+            default=False,
+            description="Compatibility mode: process in the request and return 200.",
+        ),
+    ) -> dict[str, Any]:
         try:
+            if processing_service is not None and not wait:
+                receipt = await processing_service.submit(request)
+                response.headers["Location"] = (
+                    f"/api/v1/im/events/{receipt['receiptId']}"
+                )
+                if receipt["status"] in {"queued", "processing"}:
+                    response.headers["Retry-After"] = "1"
+                return receipt
+            response.status_code = status.HTTP_200_OK
+            if request.event_type == "message.recalled":
+                return await core.apply_message_recall(request)
+            if request.event_type == "message.edited":
+                raise HTTPException(
+                    status_code=409,
+                    detail={
+                        "code": "message_edit_requires_async_processing",
+                        "message": "Submit without wait=true so versions are guarded by the durable queue.",
+                    },
+                )
             return await core.ingest_im_event(request)
         except OutOfOrderEventError as exc:
             raise HTTPException(
@@ -170,6 +301,39 @@ def create_integration_router(core: GMAgentCoreService) -> APIRouter:
                     "expectedSequence": exc.expected,
                     "actualSequence": exc.actual,
                 },
+            ) from None
+        except ProductionMockDisabledError as exc:
+            raise HTTPException(
+                status_code=403,
+                detail={
+                    "code": "production_mock_disabled",
+                    "message": str(exc),
+                },
+            ) from None
+        except ProductionModelCredentialError as exc:
+            raise HTTPException(
+                status_code=503,
+                detail={
+                    "code": "model_provider_not_configured",
+                    "message": str(exc),
+                },
+            ) from None
+        except ValueError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from None
+
+    @router.get("/im/events/{receipt_id}")
+    async def get_im_event_receipt(receipt_id: str) -> dict[str, Any]:
+        if processing_service is None:
+            raise HTTPException(
+                status_code=503,
+                detail="async_processing_not_configured",
+            )
+        try:
+            return await processing_service.get_receipt(receipt_id)
+        except KeyError:
+            raise HTTPException(
+                status_code=404,
+                detail="processing_receipt_not_found",
             ) from None
 
     @router.get("/outbox")
@@ -188,12 +352,47 @@ def create_integration_router(core: GMAgentCoreService) -> APIRouter:
             )
         }
 
+    @router.post("/outbox/claims")
+    async def claim_outbox(request: OutboxClaimRequest) -> dict[str, Any]:
+        return {
+            "items": core.store.claim_outbox(
+                channel=request.channel,
+                consumer=request.consumer,
+                lease_seconds=request.lease_seconds,
+                limit=request.limit,
+                group_key=request.group_key,
+                max_attempts=int(os.getenv("GM_OUTBOX_MAX_ATTEMPTS", "5")),
+                event_types=request.event_types,
+            )
+        }
+
+    @router.post("/outbox/{item_id}/lease/renew")
+    async def renew_outbox_lease(
+        item_id: str,
+        request: OutboxLeaseRenewRequest,
+    ) -> dict[str, Any]:
+        try:
+            return core.store.renew_outbox_lease(
+                item_id,
+                consumer=request.consumer,
+                lease_seconds=request.lease_seconds,
+            )
+        except KeyError:
+            raise HTTPException(
+                status_code=404,
+                detail="outbox_item_not_found",
+            ) from None
+        except OutboxLeaseConflictError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from None
+
     @router.post("/outbox/{item_id}/ack")
     async def acknowledge_outbox(item_id: str, request: OutboxAckRequest) -> dict[str, Any]:
         try:
             return core.store.acknowledge(item_id, request.consumer, request.delivery_id)
         except KeyError:
             raise HTTPException(status_code=404, detail="outbox_item_not_found") from None
+        except OutboxLeaseConflictError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from None
 
     @router.post("/outbox/{item_id}/fail")
     async def fail_outbox(item_id: str, request: OutboxFailRequest) -> dict[str, Any]:
@@ -203,9 +402,34 @@ def create_integration_router(core: GMAgentCoreService) -> APIRouter:
                 request.consumer,
                 request.error,
                 request.retryable,
+                retry_after_seconds=(
+                    request.retry_after_seconds
+                    if request.retry_after_seconds is not None
+                    else float(os.getenv("GM_OUTBOX_RETRY_BASE_SECONDS", "1"))
+                ),
+                max_attempts=int(os.getenv("GM_OUTBOX_MAX_ATTEMPTS", "5")),
             )
         except KeyError:
             raise HTTPException(status_code=404, detail="outbox_item_not_found") from None
+        except OutboxLeaseConflictError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from None
+
+    @router.post("/outbox/{item_id}/replay")
+    async def replay_outbox(
+        item_id: str,
+        request: OutboxReplayRequest,
+    ) -> dict[str, Any]:
+        try:
+            return core.store.replay_outbox(
+                item_id,
+                actor=request.actor,
+                reason=request.reason,
+                reset_attempts=request.reset_attempts,
+            )
+        except KeyError:
+            raise HTTPException(status_code=404, detail="outbox_item_not_found") from None
+        except OutboxLeaseConflictError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from None
 
     @router.get("/integration/overview")
     async def integration_overview(
@@ -223,13 +447,48 @@ def create_integration_router(core: GMAgentCoreService) -> APIRouter:
         except KeyError:
             raise HTTPException(status_code=404, detail="task_or_group_not_found") from None
 
+    @router.post(
+        "/groups/{group_key}/agent-tasks/{agent_task_id}/plan-events"
+    )
+    async def apply_agent_task_plan_event(
+        group_key: str,
+        agent_task_id: str,
+        request: AgentTaskPlanEvent,
+    ) -> dict[str, Any]:
+        if request.group_key and request.group_key != group_key:
+            raise HTTPException(status_code=409, detail="group_key_mismatch")
+        if request.agent_task_id != agent_task_id:
+            raise HTTPException(
+                status_code=409,
+                detail="agent_task_id_mismatch",
+            )
+        event = request.model_copy(update={"group_key": group_key})
+        try:
+            return await core.apply_agent_task_plan_event(event)
+        except KeyError as exc:
+            detail = (
+                "group_not_found"
+                if str(exc).strip("'") == group_key
+                else "agent_task_not_found"
+            )
+            raise HTTPException(status_code=404, detail=detail) from None
+        except ValueError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from None
+
+    @router.post("/goal-events")
+    async def apply_goal_event(request: GoalExecutionEvent) -> dict[str, Any]:
+        try:
+            return await core.apply_goal_execution_event(request)
+        except KeyError:
+            raise HTTPException(status_code=404, detail="goal_or_group_not_found") from None
+
     @router.post("/groups/{group_key}/task-decompositions")
     async def decompose_task(
         group_key: str,
         request: TaskDecompositionRequest,
     ) -> dict[str, Any]:
         try:
-            runtime = core.get_runtime(group_key)
+            runtime = await core.refresh_runtime_if_shared(group_key)
         except KeyError:
             raise HTTPException(status_code=404, detail="group_not_found") from None
         task = request.task
@@ -270,6 +529,14 @@ def create_integration_router(core: GMAgentCoreService) -> APIRouter:
             raise HTTPException(
                 status_code=503,
                 detail={"code": "task_planner_not_configured", "message": str(exc)},
+            ) from None
+        except ProductionMockDisabledError as exc:
+            raise HTTPException(
+                status_code=403,
+                detail={
+                    "code": "production_mock_disabled",
+                    "message": str(exc),
+                },
             ) from None
         return result.model_dump()
 

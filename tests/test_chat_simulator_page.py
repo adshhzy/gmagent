@@ -1,0 +1,68 @@
+from __future__ import annotations
+
+from fastapi.testclient import TestClient
+
+import server
+
+
+def test_independent_chat_simulator_page_and_assets_are_served() -> None:
+    with TestClient(server.app) as client:
+        page = client.get("/chat-simulator")
+        script = client.get("/chat-simulator.js")
+        styles = client.get("/chat-simulator.css")
+        main_page = client.get("/")
+
+    assert page.status_code == 200
+    assert "群聊模拟器 · GM Agent" in page.text
+    assert 'id="conversationList"' in page.text
+    assert 'id="messageTimeline"' in page.text
+    assert 'id="memberList"' in page.text
+    assert 'id="runtimeMetrics"' in page.text
+    assert 'id="toggleContextBtn"' in page.text
+    assert 'id="runModeSelect"' in page.text
+    assert 'src="/chat-simulator.js?v=20260804-1"' in page.text
+
+    assert script.status_code == 200
+    assert "/api/presets?source=regular" in script.text
+    assert "/api/preset-messages?" in script.text
+    assert "/api/scenario-context" in script.text
+    assert "/api/messages" in script.text
+    assert "/api/v1/groups" in script.text
+    assert (
+        "/api/v1/outbox?channel=im&status=&limit=500&groupKey="
+        in script.text
+    )
+    assert "encodeURIComponent(groupKey)" in script.text
+    assert "gm-chat-simulator" in script.text
+    assert "requestedGroupKey" in script.text
+    assert "scopedUrl" in script.text
+    assert "runPresetToEnd" in script.text
+    assert "postScriptMessageWithRetry" in script.text
+    assert "runPresetAsAsyncQueue" in script.text
+    assert '"/api/v1/im/events"' in script.text
+    assert "restoreLoadedPresetFromRuntime" in script.text
+    assert "findCommittedScriptMessage" in script.text
+    assert "从失败处继续" in script.text
+    assert "renderGroupContext" in script.text
+    assert "renderGmContext" in script.text
+    assert "mergeMessagesForTimeline" in script.text
+    assert "messageAutoFollow" in script.text
+    assert "captureMessageScrollAnchor" in script.text
+    assert "scheduleMessageTimelinePosition" in script.text
+    assert 'data-message-key=' in script.text
+    assert "scrollTop = elements.messageTimeline.scrollHeight" not in script.text
+    assert "planning_error || task.objective" in script.text
+    assert "recordedProviderCallCount(call)" in script.text
+    assert "provider_call_count || call.attempt_count" not in script.text
+
+    assert styles.status_code == 200
+    assert ".im-app" in styles.text
+    assert ".conversation-sidebar" in styles.text
+    assert "overflow-y: scroll" in styles.text
+    assert "scrollbar-gutter: stable" in styles.text
+    assert ".conversation-list::-webkit-scrollbar" in styles.text
+    assert ".message-bubble" in styles.text
+    assert ".context-sidebar" in styles.text
+
+    assert main_page.status_code == 200
+    assert 'href="/chat-simulator"' in main_page.text

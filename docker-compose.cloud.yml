@@ -1,0 +1,136 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: gmagent
+      POSTGRES_USER: gmagent
+      POSTGRES_PASSWORD: gmagent-local
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gmagent -d gmagent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - gmagent-postgres:/var/lib/postgresql/data
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: gmagent
+      MINIO_ROOT_PASSWORD: gmagent-local-secret
+    ports:
+      - "9001:9001"
+    volumes:
+      - gmagent-minio:/data
+
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      - minio
+    entrypoint:
+      - /bin/sh
+      - -c
+      - >
+        until mc alias set local http://minio:9000 gmagent gmagent-local-secret;
+        do sleep 1; done;
+        mc mb --ignore-existing local/gmagent-artifacts
+
+  api:
+    build: .
+    ports:
+      - "3030:3030"
+    env_file:
+      - path: .env
+        required: false
+    environment: &gmagent-environment
+      GM_AGENT_ENVIRONMENT: production
+      GM_AGENT_DATABASE_URL: postgresql://gmagent:gmagent-local@postgres:5432/gmagent
+      GM_AGENT_ASYNC_PROCESSING_ENABLED: "true"
+      GM_AGENT_EMBEDDED_WORKERS: "0"
+      GM_TASK_GRAPH_S3_BUCKET: gmagent-artifacts
+      GM_TASK_GRAPH_S3_ENDPOINT: http://minio:9000
+      GM_TASK_GRAPH_S3_REGION: us-east-1
+      GM_EXECUTION_CORE_URL: ${GM_EXECUTION_CORE_URL:-http://host.docker.internal:8766}
+      AWS_ACCESS_KEY_ID: gmagent
+      AWS_SECRET_ACCESS_KEY: gmagent-local-secret
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3030/healthz')"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  worker:
+    build: .
+    command: ["python", "scripts/run_async_worker.py", "--workers", "4"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      <<: *gmagent-environment
+      GM_AGENT_WORKER_ID_PREFIX: compose-worker
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+
+  relay:
+    build: .
+    command: ["python", "scripts/run_outbox_relay.py"]
+    profiles: ["im-relay"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      <<: *gmagent-environment
+      GM_OUTBOX_RELAY_CHANNEL: im
+      GM_IM_RELAY_WEBHOOK_URL: ${GM_IM_RELAY_WEBHOOK_URL:-}
+      GM_IM_RELAY_BEARER_TOKEN: ${GM_IM_RELAY_BEARER_TOKEN:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  task-dispatcher:
+    build: .
+    command: ["python", "scripts/run_task_dispatcher.py", "--port", "3040"]
+    profiles: ["task-dispatcher"]
+    ports:
+      - "3040:3040"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      <<: *gmagent-environment
+      GM_AGENT_API_BASE: http://api:3030
+      GM_TASK_DISPATCHER_HOST: 0.0.0.0
+      GM_TASK_DISPATCHER_PORT: "3040"
+      GM_TASK_DISPATCHER_WORKERS: ${GM_TASK_DISPATCHER_WORKERS:-2}
+      GM_TASK_DISPATCH_AUTO_SUBMIT: ${GM_TASK_DISPATCH_AUTO_SUBMIT:-true}
+    depends_on:
+      api:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3040/health')"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  gmagent-postgres:
+  gmagent-minio:

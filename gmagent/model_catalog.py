@@ -11,7 +11,7 @@ DEEPSEEK_PROVIDER = "deepseek"
 OPENAI_PROVIDER = "openai"
 MODELARTS_MODEL_PREFIX = f"{MODELARTS_PROVIDER}:"
 DEEPSEEK_MODEL_PREFIX = f"{DEEPSEEK_PROVIDER}:"
-DEFAULT_GM_MODEL = f"{DEEPSEEK_MODEL_PREFIX}deepseek-v4-pro"
+DEFAULT_GM_MODEL = f"{DEEPSEEK_MODEL_PREFIX}deepseek-v4-flash"
 
 # Queried from https://api.deepseek.com/models for the configured official key.
 DEEPSEEK_DISCOVERED_MODEL_COUNT = 2

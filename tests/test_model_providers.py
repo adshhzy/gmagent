@@ -9,6 +9,7 @@ import gmagent.openai_client as openai_client
 from gmagent.bailian_client import _extract_chat_output_text
 from gmagent.deepseek_client import _strict_inference_base_url
 from gmagent.engine import GMAgentEngine
+from gmagent.intent_skill import INTENT_SKILL_INSTRUCTIONS
 from gmagent.model_catalog import (
     BAILIAN_DISCOVERED_MODEL_COUNT,
     BAILIAN_MODELS,
@@ -25,6 +26,11 @@ from gmagent.model_catalog import (
     is_model_accessible,
     provider_for_model,
 )
+from gmagent.message_act_skill import (
+    MessageActBatchResult,
+    MessageActItem,
+    _parse_output as _parse_message_act_output,
+)
 from gmagent.openai_compatible_chat import (
     StructuredOutputError,
     _parse_intent_output,
@@ -32,7 +38,12 @@ from gmagent.openai_compatible_chat import (
     normalize_intent_schema_aliases,
     normalize_json_output,
 )
-from gmagent.schema import empty_intent_result
+from gmagent.schema import MessageAct, empty_intent_result
+
+
+def test_operational_prohibitions_are_not_prompted_as_harassment() -> None:
+    assert "别自动修复" in INTENT_SKILL_INSTRUCTIONS
+    assert "不得触发安全提醒" in INTENT_SKILL_INSTRUCTIONS
 
 
 def test_bailian_catalog_keeps_verified_models() -> None:
@@ -45,13 +56,13 @@ def test_bailian_catalog_keeps_verified_models() -> None:
     assert provider_for_model("gpt-5.4-mini") == "openai"
 
 
-def test_deepseek_official_catalog_defaults_to_latest_model() -> None:
-    assert DEFAULT_GM_MODEL == "deepseek:deepseek-v4-pro"
+def test_deepseek_official_catalog_defaults_to_flash_model() -> None:
+    assert DEFAULT_GM_MODEL == "deepseek:deepseek-v4-flash"
     assert DEEPSEEK_MODELS == ["deepseek-v4-pro", "deepseek-v4-flash"]
     assert DEEPSEEK_DISCOVERED_MODEL_COUNT == 2
     assert DEEPSEEK_VERIFIED_ACCESSIBLE_MODELS == set(DEEPSEEK_MODELS)
     assert provider_for_model(DEFAULT_GM_MODEL) == "deepseek"
-    assert api_model_name(DEFAULT_GM_MODEL) == "deepseek-v4-pro"
+    assert api_model_name(DEFAULT_GM_MODEL) == "deepseek-v4-flash"
     assert is_model_accessible(DEFAULT_GM_MODEL) is True
     assert _strict_inference_base_url("https://api.deepseek.com") == (
         "https://api.deepseek.com/beta"
@@ -59,9 +70,9 @@ def test_deepseek_official_catalog_defaults_to_latest_model() -> None:
 
     options = build_model_options([DEFAULT_GM_MODEL])
     assert options == [{
-        "id": "deepseek:deepseek-v4-pro",
-        "label": "deepseek-v4-pro",
-        "api_model": "deepseek-v4-pro",
+        "id": "deepseek:deepseek-v4-flash",
+        "label": "deepseek-v4-flash",
+        "api_model": "deepseek-v4-flash",
         "provider": "deepseek",
         "is_default": True,
         "accessible": True,
@@ -273,6 +284,40 @@ def test_accepts_first_complete_intent_json_when_provider_appends_another_value(
     assert repairs == ["trimmed_trailing_output_after_valid_intent_json"]
 
 
+def test_accepts_first_complete_message_act_json_when_provider_appends_value() -> None:
+    expected = MessageActBatchResult(
+        schema_version="1.0",
+        message_results=[MessageActItem(
+            message_id="m-compound",
+            sequence=None,
+            message_acts=[MessageAct(
+                act_type="request",
+                semantic_kind="durable_work",
+                operation="open",
+                link_type="new_goal",
+                goal_key="insight_agent_design",
+                goal="设计洞察 Agent",
+                requested_effect="reversible",
+                durability="durable",
+                evidence_message_ids=["m-compound"],
+                confidence=0.95,
+            )],
+        )],
+    )
+    output = (
+        json.dumps(expected.model_dump(), ensure_ascii=False)
+        + json.dumps({"unexpected_second_value": True})
+    )
+    repairs: list[str] = []
+
+    result = _parse_message_act_output(output, repairs)
+
+    assert result.message_results[0].message_acts[0].semantic_kind == "durable_work"
+    assert repairs == [
+        "trimmed_trailing_output_after_valid_message_act_json"
+    ]
+
+
 def test_does_not_guess_missing_json_delimiter() -> None:
     broken = '{"schema_version":"2.0" "is_task_related":false}'
 
@@ -338,6 +383,90 @@ def test_normalizes_block_state_message_roles() -> None:
 
     assert normalized["message_role_in_task"] == "report_progress"
     assert repairs == ["aliased_message_role:unblock->report_progress"]
+
+
+def test_normalizes_common_task_acceptance_role_alias() -> None:
+    repairs: list[str] = []
+    data = {"message_role_in_task": "accept_task", "task_events": []}
+
+    normalized = normalize_intent_schema_aliases(data, repairs=repairs)
+
+    assert normalized["message_role_in_task"] == "decision"
+    assert repairs == ["aliased_message_role:accept_task->decision"]
+
+
+def test_normalizes_lossless_task_event_type_alias() -> None:
+    repairs: list[str] = []
+    data = {
+        "task_events": [{
+            "event_type": "approval",
+            "affected_fields": [],
+            "reason_codes": [],
+            "task_description": {},
+        }],
+    }
+
+    normalized = normalize_intent_schema_aliases(data, repairs=repairs)
+
+    assert normalized["task_events"][0]["event_type"] == "approval_required"
+    assert repairs == ["aliased_task_event_type:approval->approval_required"]
+
+
+def test_normalizes_collaboration_alias_and_drops_unusable_context_link() -> None:
+    repairs: list[str] = []
+    data = {
+        "task_events": [],
+        "context_links": [
+            {
+                "link_type": "task",
+                "link_id": None,
+                "task_title": "支付故障",
+                "reason_codes": [],
+            },
+            {
+                "link_type": "candidate",
+                "link_id": "candidate-1",
+                "task_title": "支付故障",
+                "reason_codes": ["task_scope_clear"],
+            },
+        ],
+        "collaboration_intents": [{
+            "intent_type": "risk_reminder",
+            "reason_codes": ["risk_or_blocker"],
+        }],
+    }
+
+    normalized = normalize_intent_schema_aliases(data, repairs=repairs)
+
+    assert normalized["context_links"] == [{
+        "link_type": "candidate",
+        "link_id": "candidate-1",
+        "task_title": "支付故障",
+        "reason_codes": ["explicit_deliverable"],
+    }]
+    assert normalized["collaboration_intents"][0]["intent_type"] == "remind"
+    assert repairs == [
+        "dropped_invalid_context_link:0",
+        "aliased_collaboration_intent:risk_reminder->remind",
+    ]
+
+
+def test_normalizes_agent_suggestion_collaboration_alias() -> None:
+    repairs: list[str] = []
+    data = {
+        "task_events": [],
+        "collaboration_intents": [{
+            "intent_type": "suggest_agent",
+            "reason_codes": [],
+        }],
+    }
+
+    normalized = normalize_intent_schema_aliases(data, repairs=repairs)
+
+    assert normalized["collaboration_intents"][0]["intent_type"] == "assign"
+    assert repairs == [
+        "aliased_collaboration_intent:suggest_agent->assign",
+    ]
 
 
 def test_normalizes_scalar_fields_out_of_field_mutations() -> None:
@@ -523,7 +652,7 @@ def test_deepseek_failure_uses_safe_noop_fallback(monkeypatch) -> None:
     assert result.task_events == []
     assert result.should_gm_agent_speak is False
     assert meta["provider"] == "deepseek"
-    assert meta["model"] == "deepseek-v4-pro"
+    assert meta["model"] == "deepseek-v4-flash"
     assert meta["used_mock"] is False
     assert meta["call_failed"] is True
     assert meta["fallback_mode"] == "safe_noop"

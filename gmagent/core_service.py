@@ -13,14 +13,36 @@ from typing import Any, Callable
 
 import httpx
 
+from .agent_task_revision import agent_task_revision
 from .engine import GMAgentEngine
-from .integration_schema import ContextBundle, GroupProfile, IMMessageEvent, TaskExecutionEvent
+from .integration_schema import (
+    AgentTaskPlanEvent,
+    ContextBundle,
+    GoalExecutionEvent,
+    GroupProfile,
+    IMMessageEvent,
+    TaskExecutionEvent,
+)
 from .integration_store import IntegrationStore
+from .runtime_policy import ensure_mock_allowed
 from .schema import ChatMessageIn
+from .storage import IntegrationStorage
 
 
 def _now() -> str:
     return datetime.now(UTC).isoformat()
+
+
+def _agent_task_status(snapshot: dict[str, Any], agent_task_id: str) -> str:
+    tasks = snapshot.get("agentTasks") or snapshot.get("agent_tasks") or []
+    return next(
+        (
+            str(item.get("status") or "unknown")
+            for item in tasks
+            if str(item.get("id") or "") == agent_task_id
+        ),
+        "unknown",
+    )
 
 
 def group_key_for(tenant_id: str, platform: str, group_id: str) -> str:
@@ -117,12 +139,15 @@ class GMAgentCoreService:
     def __init__(
         self,
         *,
-        db_path: str | Path,
+        db_path: str | Path | None = None,
+        store: IntegrationStorage | None = None,
         default_group_members: list[dict[str, Any]] | None = None,
         engine_factory: Callable[..., GMAgentEngine] = GMAgentEngine,
         context_provider: ContextProvider | None = None,
     ) -> None:
-        self.store = IntegrationStore(db_path)
+        if store is None and db_path is None:
+            raise ValueError("db_path or store is required")
+        self.store: IntegrationStorage = store or IntegrationStore(db_path or "data/gmagent.db")
         self.engine_factory = engine_factory
         self.context_provider = context_provider or ContextProvider(os.getenv("GM_CONTEXT_ENGINE_URL"))
         self._registry_lock = RLock()
@@ -229,9 +254,64 @@ class GMAgentCoreService:
         snapshot = runtime.engine.snapshot()
         snapshot["group"] = self._public_runtime(runtime)
         snapshot["integration"] = self.integration_overview(runtime.group_key)
+        snapshot["processingBatches"] = self.store.list_processing_batches(
+            runtime.group_key
+        )
         return snapshot
 
-    async def ingest_im_event(self, event: IMMessageEvent) -> dict[str, Any]:
+    async def state_consistent(
+        self,
+        group_key: str | None = None,
+    ) -> dict[str, Any]:
+        """Return a committed group projection, never an in-flight batch view."""
+        runtime = self.get_runtime(group_key)
+        async with runtime.lock:
+            return self.state(runtime.group_key)
+
+    async def refresh_runtime(self, group_key: str) -> GroupRuntime:
+        """Reload a group snapshot before a database-leased worker mutates it.
+
+        A process may have cached this group during an earlier job while another
+        worker replica committed a newer revision. The durable job lease keeps
+        mutations serial; reloading here keeps the in-process projection current.
+        """
+        runtime = self.get_runtime(group_key)
+        async with runtime.lock:
+            record = self.store.load_group(group_key)
+            if not record:
+                raise KeyError(group_key)
+            runtime.tenant_id = record["tenant_id"]
+            runtime.platform = record["platform"]
+            runtime.group_id = record["group_id"]
+            runtime.display_name = record.get("display_name")
+            runtime.group_members = copy.deepcopy(record.get("group_members") or [])
+            runtime.metadata = copy.deepcopy(record.get("metadata") or {})
+            runtime.context = copy.deepcopy(record.get("context") or {})
+            runtime.created_at = record.get("created_at") or runtime.created_at
+            runtime.updated_at = record.get("updated_at") or runtime.updated_at
+            runtime.engine.store.restore(record.get("snapshot"))
+            runtime.engine.set_group_members(runtime.group_members)
+            if record.get("model"):
+                try:
+                    runtime.engine.set_model(str(record["model"]))
+                except ValueError:
+                    pass
+        return runtime
+
+    async def refresh_runtime_if_shared(self, group_key: str) -> GroupRuntime:
+        """Refresh replica-local caches only when the backend is shared."""
+        if self.store.shared_across_replicas:
+            return await self.refresh_runtime(group_key)
+        return self.get_runtime(group_key)
+
+    async def ingest_im_event(
+        self,
+        event: IMMessageEvent,
+        *,
+        processing_job_id: str | None = None,
+        processing_worker_id: str | None = None,
+    ) -> dict[str, Any]:
+        ensure_mock_allowed(force_mock=event.force_mock)
         runtime = self.ensure_group(
             tenant_id=event.tenant_id,
             platform=event.platform,
@@ -263,7 +343,7 @@ class GMAgentCoreService:
                 runtime.display_name = event.conversation.name
             if event.conversation.metadata:
                 runtime.metadata["conversation"] = copy.deepcopy(event.conversation.metadata)
-            before = runtime.engine.snapshot()
+            before = copy.deepcopy(runtime.engine.snapshot())
             previous_context = copy.deepcopy(runtime.context)
             previous_metadata = copy.deepcopy(runtime.metadata)
             try:
@@ -284,6 +364,9 @@ class GMAgentCoreService:
                             **event.content.metadata,
                             "attachments": event.content.attachments,
                             "traceId": event.trace_id,
+                            "messageVersion": event.message_version,
+                            "lifecycleStatus": "active",
+                            "sourceEventType": event.event_type,
                         },
                     ),
                     force_mock=event.force_mock,
@@ -318,6 +401,8 @@ class GMAgentCoreService:
                     message_id=event.message_id,
                     response_factory=build_response,
                     outbox_items=outbox_items,
+                    processing_job_id=processing_job_id,
+                    processing_worker_id=processing_worker_id,
                 )
             except Exception:
                 runtime.engine.store.restore(before)
@@ -326,6 +411,460 @@ class GMAgentCoreService:
                 runtime.metadata = previous_metadata
                 raise
 
+    async def ingest_im_event_batch(
+        self,
+        events: list[IMMessageEvent],
+        *,
+        processing_job_ids: list[str],
+        processing_worker_id: str,
+        batch_id: str,
+        analysis_mode: str = "micro_batch",
+        fallback_reason: str | None = None,
+        failure_meta: dict[str, Any] | None = None,
+    ) -> list[dict[str, Any]]:
+        """Analyze and atomically commit one ordered message-created cohort.
+
+        ``strict_serial_fallback`` keeps provider calls serial while staging all
+        external effects until the cohort's final state is known.
+        """
+        for event in events:
+            ensure_mock_allowed(force_mock=event.force_mock)
+        if len(events) < 2 or len(events) != len(processing_job_ids):
+            raise ValueError("invalid_processing_batch")
+        if any(event.event_type != "message.created" for event in events):
+            raise ValueError("batch_only_supports_message_created")
+        first = events[0]
+        runtime = self.ensure_group(
+            tenant_id=first.tenant_id,
+            platform=first.platform,
+            group_id=first.conversation.id,
+            display_name=first.conversation.name,
+            group_members=[
+                item.model_dump(by_alias=True)
+                for item in first.members
+            ],
+            metadata=first.conversation.metadata,
+        )
+        if any(
+            (
+                event.tenant_id,
+                event.platform,
+                event.conversation.id,
+            )
+            != (first.tenant_id, first.platform, first.conversation.id)
+            for event in events
+        ):
+            raise ValueError("batch_group_mismatch")
+
+        async with runtime.lock:
+            last_sequence = runtime.metadata.get("lastSequence")
+            expected = last_sequence + 1 if isinstance(last_sequence, int) else None
+            for event in events:
+                if event.sequence is not None and expected is not None:
+                    if event.sequence != expected:
+                        raise OutOfOrderEventError(expected, event.sequence)
+                    expected += 1
+
+            previous_group_members = copy.deepcopy(runtime.group_members)
+            previous_display_name = runtime.display_name
+            previous_context = copy.deepcopy(runtime.context)
+            previous_metadata = copy.deepcopy(runtime.metadata)
+            before_batch = copy.deepcopy(runtime.engine.snapshot())
+            try:
+                if first.members:
+                    runtime.group_members = [
+                        _member_to_engine(item.model_dump(by_alias=True))
+                        for item in first.members
+                    ]
+                    runtime.engine.set_group_members(runtime.group_members)
+                if first.conversation.name:
+                    runtime.display_name = first.conversation.name
+                if first.conversation.metadata:
+                    runtime.metadata["conversation"] = copy.deepcopy(
+                        first.conversation.metadata
+                    )
+
+                context, context_meta = await self.context_provider.resolve(
+                    runtime,
+                    events[-1],
+                )
+                raw_messages = [
+                    ChatMessageIn(
+                        id=event.message_id,
+                        groupId=runtime.group_id,
+                        author=event.sender.display_name,
+                        authorId=event.sender.id,
+                        authorType=event.sender.actor_type,
+                        text=event.content.text,
+                        timestamp=event.timestamp,
+                        mentions=event.content.mentions,
+                        replyToMessageId=event.content.reply_to_message_id,
+                        threadId=event.conversation.thread_id,
+                        metadata={
+                            **event.content.metadata,
+                            "attachments": event.content.attachments,
+                            "traceId": event.trace_id,
+                            "messageVersion": event.message_version,
+                            "sequence": event.sequence,
+                            "lifecycleStatus": "active",
+                            "sourceEventType": event.event_type,
+                            "batchId": batch_id,
+                        },
+                    )
+                    for event in events
+                ]
+                if analysis_mode == "micro_batch":
+                    batch_analysis = await runtime.engine.ingest_message_batch(
+                        raw_messages,
+                        force_mock=all(event.force_mock for event in events),
+                        external_context=context,
+                        batch_id=batch_id,
+                    )
+                elif analysis_mode == "strict_serial_fallback":
+                    projected_items: list[dict[str, Any]] = []
+                    for index, raw_message in enumerate(raw_messages):
+                        before_message = copy.deepcopy(runtime.engine.snapshot())
+                        analysis = await runtime.engine.ingest_message(
+                            raw_message,
+                            force_mock=events[index].force_mock,
+                            external_context=context,
+                        )
+                        projected_items.append({
+                            "messageId": events[index].message_id,
+                            "sequence": events[index].sequence,
+                            "before": before_message,
+                            "analysis": analysis,
+                            "after": copy.deepcopy(runtime.engine.snapshot()),
+                        })
+                    runtime.engine.finalize_projected_batch(projected_items)
+                    batch_analysis = {
+                        "schemaVersion": "1.0",
+                        "batchId": batch_id,
+                        "analysisMode": analysis_mode,
+                        "batchSize": len(events),
+                        "items": projected_items,
+                        "snapshot": runtime.engine.snapshot(),
+                        "model": {
+                            "fallback_reason": fallback_reason,
+                            "failure_meta": copy.deepcopy(failure_meta),
+                        },
+                    }
+                else:
+                    raise ValueError(f"unsupported_batch_analysis_mode:{analysis_mode}")
+                runtime.updated_at = _now()
+                last_event = events[-1]
+                runtime.metadata.update({
+                    "lastTraceId": last_event.trace_id,
+                    "lastEventId": last_event.event_id,
+                    "contextResolution": context_meta,
+                        "lastProcessingBatch": {
+                            "batchId": batch_id,
+                            "batchSize": len(events),
+                            "analysisMode": analysis_mode,
+                            **(
+                                {"fallbackReason": fallback_reason}
+                                if fallback_reason
+                                else {}
+                            ),
+                        },
+                })
+                if last_event.sequence is not None:
+                    runtime.metadata["lastSequence"] = last_event.sequence
+
+                commit_items: list[dict[str, Any]] = []
+                for event, projected in zip(
+                    events,
+                    batch_analysis["items"],
+                    strict=True,
+                ):
+                    analysis = projected["analysis"]
+                    outbox_items = self._derive_outbox(
+                        runtime,
+                        event,
+                        analysis,
+                        projected["before"],
+                        projected["after"],
+                    )
+                    response = {
+                        "schemaVersion": "1.0",
+                        "eventId": event.event_id,
+                        "group": self._public_runtime(runtime),
+                        "duplicate": False,
+                        "analysis": analysis,
+                        "context": context_meta,
+                        "processingBatch": {
+                            "batchId": batch_id,
+                            "batchSize": len(events),
+                            "batchIndex": len(commit_items),
+                            "analysisMode": analysis_mode,
+                            **(
+                                {"fallbackReason": fallback_reason}
+                                if fallback_reason
+                                else {}
+                            ),
+                            **(
+                                {"failureMeta": copy.deepcopy(failure_meta)}
+                                if failure_meta
+                                else {}
+                            ),
+                        },
+                        "emittedOutboxIds": [],
+                        "processedAt": _now(),
+                    }
+                    commit_items.append({
+                        "processing_job_id": processing_job_ids[len(commit_items)],
+                        "idempotency_key": (
+                            f"im:{runtime.group_key}:{event.event_id}"
+                        ),
+                        "message_id": event.message_id,
+                        "response": response,
+                        "outbox_items": outbox_items,
+                    })
+                self._finalize_batch_external_outbox(
+                    commit_items,
+                    batch_analysis["snapshot"],
+                )
+                return self.store.commit_processing_batch_result(
+                    group_record=self._group_record(runtime),
+                    items=commit_items,
+                    processing_worker_id=processing_worker_id,
+                )
+            except Exception:
+                runtime.engine.store.restore(before_batch)
+                runtime.group_members = previous_group_members
+                runtime.engine.set_group_members(previous_group_members)
+                runtime.display_name = previous_display_name
+                runtime.context = previous_context
+                runtime.metadata = previous_metadata
+                raise
+
+    async def apply_message_recall(
+        self,
+        event: IMMessageEvent,
+        *,
+        processing_job_id: str | None = None,
+        processing_worker_id: str | None = None,
+    ) -> dict[str, Any]:
+        """Apply a recall as a compensating event instead of deleting history."""
+        runtime = self.ensure_group(
+            tenant_id=event.tenant_id,
+            platform=event.platform,
+            group_id=event.conversation.id,
+            display_name=event.conversation.name,
+            group_members=[item.model_dump(by_alias=True) for item in event.members],
+            metadata=event.conversation.metadata,
+        )
+        idempotency_key = f"im:{runtime.group_key}:{event.event_id}"
+        async with runtime.lock:
+            replay = self.store.get_idempotent_response(idempotency_key)
+            if replay is not None:
+                replay = copy.deepcopy(replay)
+                replay["duplicate"] = True
+                return replay
+            last_sequence = runtime.metadata.get("lastSequence")
+            if event.sequence is not None and isinstance(last_sequence, int):
+                expected_sequence = last_sequence + 1
+                if event.sequence != expected_sequence:
+                    raise OutOfOrderEventError(expected_sequence, event.sequence)
+
+            before = copy.deepcopy(runtime.engine.snapshot())
+            previous_metadata = copy.deepcopy(runtime.metadata)
+            try:
+                affected = self._invalidate_recalled_message(
+                    runtime,
+                    event.message_id,
+                    message_version=event.message_version,
+                    recall_event_id=event.event_id,
+                    recalled_at=event.timestamp,
+                )
+                runtime.updated_at = _now()
+                runtime.metadata.update({
+                    "lastTraceId": event.trace_id,
+                    "lastEventId": event.event_id,
+                })
+                if event.sequence is not None:
+                    runtime.metadata["lastSequence"] = event.sequence
+                after = runtime.engine.snapshot()
+                outbox_items = [{
+                    "channel": "memory",
+                    "event_type": "gm.conversation.message-recalled",
+                    "payload": {
+                        "schemaVersion": "1.0",
+                        "group": self._public_runtime(runtime),
+                        "traceId": event.trace_id,
+                        "sourceMessageId": event.message_id,
+                        "messageVersion": event.message_version,
+                        "affected": affected,
+                    },
+                }]
+                outbox_items.extend(self._task_change_outbox(runtime, event, before, after))
+                if affected["taskIds"] or affected["agentTaskIds"]:
+                    outbox_items.append({
+                        "channel": "task",
+                        "event_type": "gm.task.revalidation-requested",
+                        "payload": {
+                            "schemaVersion": "1.0",
+                            "group": self._public_runtime(runtime),
+                            "sourceMessageId": event.message_id,
+                            "messageVersion": event.message_version,
+                            "taskIds": affected["taskIds"],
+                            "agentTaskIds": affected["agentTaskIds"],
+                            "reason": "source_message_recalled",
+                        },
+                    })
+
+                def build_response(outbox_ids: list[str]) -> dict[str, Any]:
+                    return {
+                        "schemaVersion": "1.0",
+                        "eventId": event.event_id,
+                        "eventType": event.event_type,
+                        "group": self._public_runtime(runtime),
+                        "messageId": event.message_id,
+                        "messageVersion": event.message_version,
+                        "duplicate": False,
+                        "affected": affected,
+                        "emittedOutboxIds": outbox_ids,
+                        "processedAt": _now(),
+                    }
+
+                return self.store.commit_processing_result(
+                    group_record=self._group_record(runtime),
+                    idempotency_key=idempotency_key,
+                    message_id=event.message_id,
+                    response_factory=build_response,
+                    outbox_items=outbox_items,
+                    processing_job_id=processing_job_id,
+                    processing_worker_id=processing_worker_id,
+                )
+            except Exception:
+                runtime.engine.store.restore(before)
+                runtime.engine.set_group_members(runtime.group_members)
+                runtime.metadata = previous_metadata
+                raise
+
+    @staticmethod
+    def _invalidate_recalled_message(
+        runtime: GroupRuntime,
+        message_id: str,
+        *,
+        message_version: int,
+        recall_event_id: str,
+        recalled_at: str,
+    ) -> dict[str, list[str]]:
+        store = runtime.engine.store
+        for message in store.messages:
+            if str(message.get("id") or "") != message_id:
+                continue
+            metadata = message.setdefault("metadata", {})
+            persisted_version = int(metadata.get("messageVersion") or 1)
+            if persisted_version <= message_version:
+                metadata.update({
+                    "lifecycleStatus": "recalled",
+                    "recallEventId": recall_event_id,
+                    "recalledAt": recalled_at,
+                })
+
+        affected_candidate_ids: list[str] = []
+        for candidate in store.candidates:
+            event = candidate.get("event") if isinstance(candidate.get("event"), dict) else {}
+            evidence = {
+                str(value)
+                for value in event.get("evidence_message_ids") or []
+                if value
+            }
+            field_items = candidate.get("field_items") or candidate.get("fieldItems") or []
+            sourced = any(
+                isinstance(item, dict)
+                and (
+                    str(item.get("source_message_id") or "") == message_id
+                    or message_id in {
+                        str(value)
+                        for value in item.get("evidence_message_ids") or []
+                    }
+                )
+                for item in field_items
+            )
+            if message_id not in evidence and not sourced:
+                continue
+            candidate_id = str(candidate.get("id") or "")
+            if candidate_id:
+                affected_candidate_ids.append(candidate_id)
+            candidate["evidence_revalidation_required"] = True
+            candidate["invalidated_by_message_id"] = message_id
+            candidate["invalidated_at"] = recalled_at
+            if candidate.get("status") == "pending":
+                candidate["status"] = "ignored"
+                candidate["track_state"] = "ignored"
+                candidate["promotion_status"] = "rejected"
+                candidate["promotion_blockers"] = [
+                    "source_message_recalled",
+                ]
+
+        affected_task_ids: list[str] = []
+        for task_id, task in store.tasks.items():
+            evidence = {
+                str(value)
+                for value in task.get("evidence_message_ids") or []
+                if value
+            }
+            if message_id not in evidence:
+                continue
+            affected_task_ids.append(str(task_id))
+            task["evidence_revalidation_required"] = True
+            task["invalidated_by_message_id"] = message_id
+            task.setdefault("history", []).append({
+                "event_type": "source_message_recalled",
+                "message_id": message_id,
+                "message_version": message_version,
+                "at": recalled_at,
+            })
+            if (
+                len(evidence) <= 1
+                and str(task.get("status") or "") not in {
+                    "running",
+                    "completed",
+                    "failed",
+                    "cancelled",
+                }
+            ):
+                task["status"] = "cancelled"
+                task["cancellation_reason"] = "source_message_recalled"
+
+        affected_agent_task_ids: list[str] = []
+        affected_candidates = set(affected_candidate_ids)
+        affected_tasks = set(affected_task_ids)
+        for agent_task in store.agent_tasks:
+            task_evidence = {
+                str(value)
+                for value in agent_task.get("evidence_message_ids") or []
+                if value
+            }
+            if (
+                str(agent_task.get("source_track_id") or "") not in affected_candidates
+                and str(agent_task.get("source_task_id") or "") not in affected_tasks
+                and message_id not in task_evidence
+            ):
+                continue
+            agent_task_id = str(agent_task.get("id") or "")
+            if agent_task_id:
+                affected_agent_task_ids.append(agent_task_id)
+            if str(agent_task.get("status") or "") not in {
+                "running",
+                "completed",
+                "failed",
+                "cancelled",
+            }:
+                agent_task["status"] = "cancelled"
+                agent_task["planning_ready"] = False
+                agent_task["cancellation_reason"] = "source_message_recalled"
+                agent_task["updated_at"] = recalled_at
+
+        return {
+            "candidateIds": affected_candidate_ids,
+            "taskIds": affected_task_ids,
+            "agentTaskIds": affected_agent_task_ids,
+        }
+
     async def ingest_legacy(
         self,
         message: ChatMessageIn,
@@ -333,7 +872,8 @@ class GMAgentCoreService:
         group_key: str | None = None,
         force_mock: bool = False,
     ) -> dict[str, Any]:
-        runtime = self.get_runtime(group_key)
+        ensure_mock_allowed(force_mock=force_mock)
+        runtime = await self.refresh_runtime_if_shared(group_key or self.default_group_key)
         member = next(
             (
                 item for item in runtime.group_members
@@ -376,7 +916,7 @@ class GMAgentCoreService:
         return response["analysis"]
 
     async def reset_group(self, group_key: str | None = None) -> dict[str, Any]:
-        runtime = self.get_runtime(group_key)
+        runtime = await self.refresh_runtime_if_shared(group_key or self.default_group_key)
         async with runtime.lock:
             runtime.engine.reset()
             runtime.context = {}
@@ -387,11 +927,61 @@ class GMAgentCoreService:
             self._persist(runtime)
         return self.state(runtime.group_key)
 
+    async def delete_group(self, group_key: str) -> dict[str, Any]:
+        if group_key == self.default_group_key:
+            raise ValueError("default_group_cannot_be_deleted")
+        runtime = await self.refresh_runtime_if_shared(group_key)
+        async with runtime.lock:
+            self.store.delete_group(group_key)
+        with self._registry_lock:
+            self._runtimes.pop(group_key, None)
+        return {
+            "schemaVersion": "1.0",
+            "groupKey": group_key,
+            "deleted": True,
+            "deletedAt": _now(),
+        }
+
     async def update_members(self, group_key: str, members: list[dict[str, Any]]) -> dict[str, Any]:
-        runtime = self.get_runtime(group_key)
+        runtime = await self.refresh_runtime_if_shared(group_key)
         async with runtime.lock:
             runtime.group_members = [_member_to_engine(item) for item in members]
             runtime.engine.set_group_members(runtime.group_members)
+            runtime.updated_at = _now()
+            self._persist(runtime)
+        return self.state(group_key)
+
+    async def update_simulator_scenario(
+        self,
+        group_key: str,
+        *,
+        preset_id: str | None,
+        preset_source: str | None,
+        title: str | None,
+        description: str | None,
+        tags: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Persist the scenario identity independently from browser state."""
+        runtime = await self.refresh_runtime_if_shared(group_key)
+        async with runtime.lock:
+            if preset_id:
+                runtime.metadata["simulatorProfileId"] = preset_id
+            else:
+                runtime.metadata.pop("simulatorProfileId", None)
+            if preset_source:
+                runtime.metadata["simulatorPresetSource"] = preset_source
+            else:
+                runtime.metadata.pop("simulatorPresetSource", None)
+            if title:
+                runtime.metadata["simulatorTitle"] = title
+                runtime.display_name = title
+            else:
+                runtime.metadata.pop("simulatorTitle", None)
+            if description:
+                runtime.metadata["simulatorDescription"] = description
+            else:
+                runtime.metadata.pop("simulatorDescription", None)
+            runtime.metadata["simulatorTags"] = list(tags or [])
             runtime.updated_at = _now()
             self._persist(runtime)
         return self.state(group_key)
@@ -429,7 +1019,7 @@ class GMAgentCoreService:
         return self.state(runtime.group_key)
 
     async def update_context(self, group_key: str, context: ContextBundle) -> dict[str, Any]:
-        runtime = self.get_runtime(group_key)
+        runtime = await self.refresh_runtime_if_shared(group_key)
         async with runtime.lock:
             runtime.context = context.model_dump(by_alias=True)
             runtime.updated_at = _now()
@@ -448,9 +1038,9 @@ class GMAgentCoreService:
         actor: str,
         reason: str | None,
     ) -> dict[str, Any]:
-        runtime = self.get_runtime(group_key)
+        runtime = await self.refresh_runtime_if_shared(group_key)
         async with runtime.lock:
-            before = runtime.engine.snapshot()
+            before = copy.deepcopy(runtime.engine.snapshot())
             result = (
                 runtime.engine.confirm_candidate(candidate_id, actor=actor, reason=reason)
                 if confirm
@@ -471,16 +1061,178 @@ class GMAgentCoreService:
         actor: str,
         reason: str | None,
     ) -> dict[str, Any]:
-        runtime = self.get_runtime(group_key)
+        runtime = await self.refresh_runtime_if_shared(group_key)
         async with runtime.lock:
+            before = copy.deepcopy(runtime.engine.snapshot())
             result = runtime.engine.confirm_agent_task(
                 agent_task_id,
                 actor=actor,
                 reason=reason,
             )
+            after = runtime.engine.snapshot()
             runtime.updated_at = _now()
-            self._persist(runtime)
-            return result
+            outbox_items = self._task_change_outbox(
+                runtime,
+                None,
+                before,
+                after,
+            )
+            idempotency_key = (
+                f"agent-task-confirm:{runtime.group_key}:{agent_task_id}:"
+                f"{_agent_task_status(before, agent_task_id)}"
+            )
+
+            def build_response(outbox_ids: list[str]) -> dict[str, Any]:
+                return {
+                    **result,
+                    "emittedOutboxIds": outbox_ids,
+                }
+
+            return self.store.commit_processing_result(
+                group_record=self._group_record(runtime),
+                idempotency_key=idempotency_key,
+                message_id=None,
+                response_factory=build_response,
+                outbox_items=outbox_items,
+            )
+
+    async def apply_agent_task_plan_event(
+        self,
+        event: AgentTaskPlanEvent,
+    ) -> dict[str, Any]:
+        runtime = self.get_runtime(str(event.group_key))
+        runtime = await self.refresh_runtime_if_shared(runtime.group_key)
+        idempotency_key = f"agent-task-plan:{event.event_id}"
+        async with runtime.lock:
+            replay = self.store.get_idempotent_response(idempotency_key)
+            if replay is not None:
+                replay = copy.deepcopy(replay)
+                replay["duplicate"] = True
+                return replay
+            agent_task = next(
+                (
+                    item
+                    for item in runtime.engine.store.agent_tasks
+                    if str(item.get("id") or "") == event.agent_task_id
+                ),
+                None,
+            )
+            if agent_task is None:
+                raise KeyError(event.agent_task_id)
+            expected_revision = str(
+                event.metadata.get("sourceRevision") or ""
+            )
+            if (
+                expected_revision
+                and expected_revision != agent_task_revision(agent_task)
+            ):
+                raise ValueError("stale_agent_task_revision")
+
+            now = _now()
+            plan = {
+                "event_id": event.event_id,
+                "status": event.status,
+                "plan_id": event.plan_id,
+                "plan_version": event.plan_version,
+                "graph_id": event.graph_id,
+                "graph_sha256": event.graph_sha256,
+                "graph_uri": event.graph_uri,
+                "planning_mode": event.planning_mode,
+                "planning_strategy": event.planning_strategy,
+                "validation": copy.deepcopy(event.validation),
+                "error": event.error,
+                "actor": event.actor,
+                "occurred_at": event.occurred_at,
+                "metadata": copy.deepcopy(event.metadata),
+            }
+            agent_task["planning"] = plan
+            agent_task["planning_ready"] = False
+            agent_task["dispatch_ready"] = (
+                event.status == "planned" and event.dispatch_ready
+            )
+            agent_task["updated_at"] = now
+            agent_task.setdefault("provenance_history", []).append({
+                "at": now,
+                "event_id": event.event_id,
+                "record_action": (
+                    "planning_completed"
+                    if event.status == "planned"
+                    else "planning_blocked"
+                ),
+                "actor": event.actor,
+                "graph_sha256": event.graph_sha256,
+            })
+            if event.status == "planned":
+                agent_task.pop("planning_error", None)
+                agent_task.update({
+                    "status": (
+                        "ready_to_dispatch"
+                        if event.dispatch_ready
+                        else "awaiting_dispatch_authorization"
+                    ),
+                    "plan_id": event.plan_id,
+                    "plan_version": event.plan_version,
+                    "graph_id": event.graph_id,
+                    "graph_sha256": event.graph_sha256,
+                    "graph_uri": event.graph_uri,
+                })
+            else:
+                agent_task["status"] = "planning_blocked"
+                agent_task["planning_error"] = event.error
+
+            runtime.updated_at = now
+            outbox_items = [{
+                "channel": "memory",
+                "event_type": "gm.agent-task.plan-observed",
+                "payload": {
+                    "schemaVersion": "1.0",
+                    "group": self._public_runtime(runtime),
+                    "planEvent": event.model_dump(by_alias=True),
+                    "agentTask": copy.deepcopy(agent_task),
+                },
+            }]
+            if event.status == "planned" and event.dispatch_ready:
+                outbox_items.append({
+                    "channel": "task",
+                    "event_type": "gm.agent-task.dispatch-requested",
+                    "payload": {
+                        "schemaVersion": "1.0",
+                        "group": self._public_runtime(runtime),
+                        "sourceMessageId": agent_task.get("message_id"),
+                        "requiresHumanConfirmation": False,
+                        "agentTask": copy.deepcopy(agent_task),
+                    },
+                })
+            elif event.status == "blocked":
+                outbox_items.append({
+                    "channel": "task",
+                    "event_type": "gm.agent-task.planning-blocked",
+                    "payload": {
+                        "schemaVersion": "1.0",
+                        "group": self._public_runtime(runtime),
+                        "requiresHumanConfirmation": True,
+                        "agentTask": copy.deepcopy(agent_task),
+                    },
+                })
+
+            def build_response(outbox_ids: list[str]) -> dict[str, Any]:
+                return {
+                    "schemaVersion": "1.0",
+                    "eventId": event.event_id,
+                    "group": self._public_runtime(runtime),
+                    "agentTask": copy.deepcopy(agent_task),
+                    "duplicate": False,
+                    "emittedOutboxIds": outbox_ids,
+                    "processedAt": _now(),
+                }
+
+            return self.store.commit_processing_result(
+                group_record=self._group_record(runtime),
+                idempotency_key=idempotency_key,
+                message_id=None,
+                response_factory=build_response,
+                outbox_items=outbox_items,
+            )
 
     def set_model(self, model: str) -> dict[str, Any]:
         config = self.default_engine.set_model(model)
@@ -507,6 +1259,7 @@ class GMAgentCoreService:
                 group_id=str(event.group_id),
             )
         )
+        runtime = await self.refresh_runtime_if_shared(runtime.group_key)
         idempotency_key = f"task:{event.event_id}"
         async with runtime.lock:
             replay = self.store.get_idempotent_response(idempotency_key)
@@ -563,6 +1316,99 @@ class GMAgentCoreService:
                 outbox_items=outbox_items,
             )
 
+    async def apply_goal_execution_event(self, event: GoalExecutionEvent) -> dict[str, Any]:
+        runtime = (
+            self.get_runtime(event.group_key)
+            if event.group_key
+            else self.ensure_group(
+                tenant_id=event.tenant_id,
+                platform=event.platform,
+                group_id=str(event.group_id),
+            )
+        )
+        runtime = await self.refresh_runtime_if_shared(runtime.group_key)
+        idempotency_key = f"goal:{runtime.group_key}:{event.event_id}"
+        async with runtime.lock:
+            replay = self.store.get_idempotent_response(idempotency_key)
+            if replay is not None:
+                replay = copy.deepcopy(replay)
+                replay["duplicate"] = True
+                return replay
+            changed = self._apply_goal_execution_state(runtime, event)
+            if not changed:
+                raise KeyError(event.goal_id)
+            runtime.updated_at = _now()
+            goal = changed["goal"]
+            outbox_items = [{
+                "channel": "memory",
+                "event_type": "gm.goal-execution.observed",
+                "payload": {
+                    "schemaVersion": "1.0",
+                    "group": self._public_runtime(runtime),
+                    "executionEvent": event.model_dump(by_alias=True),
+                    "changed": changed,
+                },
+            }]
+            if (
+                not changed.get("stale")
+                and event.status in {"completed", "blocked", "failed"}
+            ):
+                if event.status == "completed":
+                    result = event.result or {}
+                    detail = str(
+                        result.get("answer")
+                        or result.get("message")
+                        or result.get("summary")
+                        or "处理完成。"
+                    )
+                    content = detail
+                    interaction_type = "completed"
+                    reason_codes: list[str] = []
+                else:
+                    detail = event.error or str(
+                        (event.result or {}).get("summary")
+                        or "未提供原因"
+                    )
+                    label = "阻塞" if event.status == "blocked" else "失败"
+                    content = f"“{goal.get('goal') or '当前请求'}”处理{label}：{detail}。"
+                    interaction_type = event.status
+                    reason_codes = ["risk_or_blocker", "collaboration_value"]
+                outbox_items.append({
+                    "channel": "im",
+                    "event_type": "gm.collaboration.requested",
+                    "payload": {
+                        "schemaVersion": "1.0",
+                        "group": self._public_runtime(runtime),
+                        "goalId": event.goal_id,
+                        "mode": "group_message",
+                        "targetScope": "group",
+                        "replyToMessageId": goal.get("reply_to_message_id"),
+                        "interactionType": interaction_type,
+                        "content": content,
+                        "reasonCodes": reason_codes,
+                        "sourceExecutionId": event.execution_id,
+                    },
+                })
+
+            def build_response(outbox_ids: list[str]) -> dict[str, Any]:
+                return {
+                    "schemaVersion": "1.0",
+                    "eventId": event.event_id,
+                    "group": self._public_runtime(runtime),
+                    "duplicate": False,
+                    "changed": changed,
+                    "emittedOutboxIds": outbox_ids,
+                    "processedAt": _now(),
+                }
+
+            return self.store.commit_processing_result(
+                group_record=self._group_record(runtime),
+                idempotency_key=idempotency_key,
+                message_id=None,
+                response_factory=build_response,
+                outbox_items=outbox_items,
+            )
+
     def integration_overview(self, group_key: str | None = None) -> dict[str, Any]:
         overview = self.store.overview(group_key)
         if group_key:
@@ -586,6 +1432,17 @@ class GMAgentCoreService:
         decision = analysis.get("merge_result", {}).get("decision") or analysis.get("decision") or {}
         skill_result = analysis.get("skill_result") or analysis.get("merge_result", {}).get("intent") or {}
         task_events = skill_result.get("task_events") or []
+        merge_result = analysis.get("merge_result") or {}
+        action_plan = merge_result.get("actionPlan") or merge_result.get("action_plan") or {}
+        goal_outbox = self._goal_action_outbox(
+            runtime,
+            event,
+            action_plan,
+        )
+        has_goal_interaction = any(
+            item.get("event_type") == "gm.collaboration.requested"
+            for item in goal_outbox
+        )
         items = [{
             "channel": "memory",
             "event_type": "gm.conversation.observed",
@@ -610,7 +1467,18 @@ class GMAgentCoreService:
         }]
         external_action = str(decision.get("external_action") or decision.get("externalAction") or "none")
         message_draft = decision.get("message_draft") or decision.get("messageDraft")
-        if external_action in {"group_message", "private_message", "suggest_agent", "escalate"} and message_draft:
+        if (
+            not has_goal_interaction
+            and bool(decision.get("should_speak") or decision.get("shouldSpeak"))
+            and external_action in {
+                "group_message",
+                "private_message",
+                "suggest_agent",
+                "escalate",
+                "dispatch_agent",
+            }
+            and message_draft
+        ):
             collaboration = next(iter(skill_result.get("collaboration_intents") or []), {})
             items.append({
                 "channel": "im",
@@ -629,7 +1497,72 @@ class GMAgentCoreService:
                     "confidence": decision.get("confidence"),
                 },
             })
+        items.extend(goal_outbox)
         items.extend(self._task_change_outbox(runtime, event, before, after))
+        return items
+
+    def _goal_action_outbox(
+        self,
+        runtime: GroupRuntime,
+        event: IMMessageEvent,
+        action_plan: dict[str, Any],
+    ) -> list[dict[str, Any]]:
+        if not isinstance(action_plan, dict):
+            return []
+        goals = {
+            str(goal.get("id")): goal
+            for goal in runtime.engine.store.goal_tracks
+            if isinstance(goal, dict) and goal.get("id")
+        }
+        items: list[dict[str, Any]] = []
+        for command in action_plan.get("effective_execution_commands") or []:
+            if not isinstance(command, dict):
+                continue
+            command_type = str(command.get("command_type") or "")
+            event_type = {
+                "cancel_execution": "gm.goal-execution.cancel-requested",
+                "suspend_execution": "gm.goal-execution.suspend-requested",
+                "revise_execution": "gm.goal-execution.revision-requested",
+                "amend_execution": "gm.goal-execution.revision-requested",
+            }.get(command_type, "gm.goal-execution.requested")
+            goal_id = str(command.get("goal_id") or "")
+            items.append({
+                "channel": "task",
+                "event_type": event_type,
+                "payload": {
+                    "schemaVersion": "1.0",
+                    "group": self._public_runtime(runtime),
+                    "traceId": event.trace_id,
+                    "sourceMessageId": event.message_id,
+                    "goalId": goal_id,
+                    "goal": copy.deepcopy(goals.get(goal_id)),
+                    "command": copy.deepcopy(command),
+                },
+            })
+        for interaction in action_plan.get("effective_interaction_commands") or []:
+            if not isinstance(interaction, dict) or not interaction.get("content"):
+                continue
+            items.append({
+                "channel": "im",
+                "event_type": "gm.collaboration.requested",
+                "payload": {
+                    "schemaVersion": "1.0",
+                    "group": self._public_runtime(runtime),
+                    "traceId": event.trace_id,
+                    "sourceMessageId": event.message_id,
+                    "actionPlanId": action_plan.get("id"),
+                    "interactionId": interaction.get("id"),
+                    "goalId": interaction.get("goal_id"),
+                    "mode": "group_message",
+                    "targetScope": interaction.get("target_scope") or "group",
+                    "replyToMessageId": interaction.get("reply_to_message_id"),
+                    "interactionType": interaction.get("interaction_type"),
+                    "content": interaction.get("content"),
+                    "reason": "goal_interaction_policy",
+                    "reasonCodes": [],
+                    "confidence": 1,
+                },
+            })
         return items
 
     def _task_change_outbox(
@@ -663,6 +1596,10 @@ class GMAgentCoreService:
             event_type = (
                 "gm.agent-task.dispatch-requested"
                 if status in {"dispatched", "dispatch_ready", "ready", "ready_to_dispatch"}
+                else "gm.agent-task.planning-requested"
+                if status == "ready_to_plan" and agent_task.get("planning_ready")
+                else "gm.agent-task.planning-blocked"
+                if status == "planning_blocked"
                 else "gm.agent-task.proposed"
             )
             items.append({
@@ -677,6 +1614,183 @@ class GMAgentCoreService:
                 },
             })
         return items
+
+    @staticmethod
+    def _finalize_batch_external_outbox(
+        commit_items: list[dict[str, Any]],
+        final_snapshot: dict[str, Any],
+    ) -> None:
+        """Suppress intermediate task dispatches that are stale by batch end."""
+        final_agent_tasks = {
+            str(item.get("id")): item
+            for item in (
+                final_snapshot.get("agentTasks")
+                or final_snapshot.get("agent_tasks")
+                or []
+            )
+            if isinstance(item, dict) and item.get("id")
+        }
+        actionable_statuses = {
+            "dispatched",
+            "dispatch_ready",
+            "ready",
+            "ready_to_dispatch",
+            "ready_to_plan",
+            "planning_blocked",
+            "pending_human_confirmation",
+        }
+        last_task_location: dict[str, tuple[int, int]] = {}
+        for item_index, commit_item in enumerate(commit_items):
+            outbox_items = commit_item.get("outbox_items") or []
+            for outbox_index, outbox_item in enumerate(outbox_items):
+                if outbox_item.get("event_type") not in {
+                    "gm.agent-task.dispatch-requested",
+                    "gm.agent-task.planning-requested",
+                    "gm.agent-task.planning-blocked",
+                    "gm.agent-task.proposed",
+                }:
+                    continue
+                payload = outbox_item.get("payload") or {}
+                agent_task = payload.get("agentTask") or {}
+                task_id = str(agent_task.get("id") or "")
+                if task_id:
+                    last_task_location[task_id] = (item_index, outbox_index)
+
+        for item_index, commit_item in enumerate(commit_items):
+            retained: list[dict[str, Any]] = []
+            for outbox_index, outbox_item in enumerate(
+                commit_item.get("outbox_items") or []
+            ):
+                if outbox_item.get("event_type") not in {
+                    "gm.agent-task.dispatch-requested",
+                    "gm.agent-task.planning-requested",
+                    "gm.agent-task.planning-blocked",
+                    "gm.agent-task.proposed",
+                }:
+                    retained.append(outbox_item)
+                    continue
+                payload = outbox_item.get("payload") or {}
+                task_id = str((payload.get("agentTask") or {}).get("id") or "")
+                final_task = final_agent_tasks.get(task_id)
+                if (
+                    last_task_location.get(task_id) != (item_index, outbox_index)
+                    or final_task is None
+                    or str(final_task.get("status") or "") not in actionable_statuses
+                ):
+                    continue
+                payload["agentTask"] = copy.deepcopy(final_task)
+                retained.append(outbox_item)
+            commit_item["outbox_items"] = retained
+
+    @staticmethod
+    def _apply_goal_execution_state(
+        runtime: GroupRuntime,
+        event: GoalExecutionEvent,
+    ) -> dict[str, Any]:
+        goal = next(
+            (
+                item
+                for item in runtime.engine.store.goal_tracks
+                if str(item.get("id")) == event.goal_id
+            ),
+            None,
+        )
+        if goal is None:
+            return {}
+        matched_commands: list[dict[str, Any]] = []
+        for plan in runtime.engine.store.action_plans:
+            for key in (
+                "execution_commands",
+                "effective_execution_commands",
+            ):
+                for command in plan.get(key) or []:
+                    if (
+                        str(command.get("id")) == event.command_id
+                        and str(command.get("goal_id")) == event.goal_id
+                    ):
+                        matched_commands.append(command)
+        if not matched_commands:
+            return {}
+        binding = (
+            goal.get("execution_binding")
+            if isinstance(goal.get("execution_binding"), dict)
+            else {}
+        )
+        active_command_id = str(
+            binding.get("command_id")
+            or goal.get("last_execution_command_id")
+            or ""
+        )
+        if active_command_id and event.command_id != active_command_id:
+            for command in matched_commands:
+                command["last_stale_event_status"] = event.status
+                command["last_stale_event_at"] = event.occurred_at
+            goal.setdefault("history", []).append({
+                "at": event.occurred_at,
+                "event_type": "stale_execution_status",
+                "command_id": event.command_id,
+                "active_command_id": active_command_id,
+                "execution_id": event.execution_id,
+                "ignored_status": event.status,
+                "revision": int(goal.get("revision") or 0),
+            })
+            return {
+                "goal": copy.deepcopy(goal),
+                "stale": True,
+                "staleReason": "superseded_command_receipt",
+                "activeCommandId": active_command_id,
+                "eventCommandId": event.command_id,
+            }
+        for command in matched_commands:
+            command["status"] = event.status
+            command["execution_id"] = event.execution_id
+            command["updated_at"] = event.occurred_at
+        status_map = {
+            "accepted": "queued",
+            "queued": "queued",
+            "running": "executing",
+            "blocked": "waiting",
+            "completed": "completed",
+            "failed": "failed",
+            "cancelled": "cancelled",
+        }
+        prior_status = str(goal.get("status") or "")
+        command_type = str(matched_commands[0].get("command_type") or "")
+        if command_type == "suspend_execution":
+            goal["status"] = "waiting"
+        elif command_type == "cancel_execution":
+            goal["status"] = "cancelled"
+        else:
+            goal["status"] = status_map[event.status]
+        goal["updated_at"] = event.occurred_at
+        goal["execution"] = {
+            "command_id": event.command_id,
+            "execution_id": event.execution_id,
+            "status": event.status,
+            "progress": event.progress,
+            "result": copy.deepcopy(event.result),
+            "error": event.error,
+            "actor": event.actor,
+            "occurred_at": event.occurred_at,
+        }
+        goal["execution_binding"] = {
+            **binding,
+            "goal_revision": int(goal.get("revision") or 0),
+            "command_id": event.command_id,
+            "execution_id": event.execution_id,
+            "status": event.status,
+            "updated_at": event.occurred_at,
+        }
+        goal.setdefault("history", []).append({
+            "at": event.occurred_at,
+            "event_type": "execution_status",
+            "command_id": event.command_id,
+            "execution_id": event.execution_id,
+            "from_status": prior_status,
+            "to_status": goal["status"],
+            "revision": goal["revision"],
+        })
+        return {"goal": copy.deepcopy(goal), "stale": False}
 
     @staticmethod
     def _apply_execution_state(runtime: GroupRuntime, event: TaskExecutionEvent) -> dict[str, Any]:
@@ -715,6 +1829,17 @@ class GMAgentCoreService:
             None,
         ) if event.agent_task_id else None
         if agent_task:
+            expected_revision = str(
+                event.metadata.get("sourceRevision") or ""
+            )
+            if (
+                expected_revision
+                and expected_revision != agent_task_revision(agent_task)
+            ):
+                changed["agentTask"] = copy.deepcopy(agent_task)
+                changed["stale"] = True
+                changed["staleReason"] = "stale_agent_task_revision"
+                return changed
             agent_task["execution"] = execution
             agent_task["execution_status"] = event.status
             agent_task["execution_id"] = event.execution_id
@@ -762,7 +1887,10 @@ class GMAgentCoreService:
             "memberCount": len(runtime.group_members),
             "members": copy.deepcopy(runtime.group_members),
             "profileId": runtime.metadata.get("simulatorProfileId"),
+            "profileSource": runtime.metadata.get("simulatorPresetSource"),
+            "profileTitle": runtime.metadata.get("simulatorTitle"),
             "profileDescription": runtime.metadata.get("simulatorDescription"),
+            "profileTags": copy.deepcopy(runtime.metadata.get("simulatorTags") or []),
             "model": runtime.engine.selected_model,
             "createdAt": runtime.created_at,
             "updatedAt": runtime.updated_at,
@@ -778,6 +1906,8 @@ class GMAgentCoreService:
             "displayName": record.get("display_name") or record["group_id"],
             "memberCount": len(record.get("group_members") or []),
             "profileId": (record.get("metadata") or {}).get("simulatorProfileId"),
+            "profileSource": (record.get("metadata") or {}).get("simulatorPresetSource"),
+            "profileTitle": (record.get("metadata") or {}).get("simulatorTitle"),
             "model": record.get("model"),
             "metrics": record.get("metrics", {}),
             "createdAt": record.get("created_at"),

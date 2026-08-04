@@ -30,6 +30,7 @@ from .openai_compatible_chat import (
     StructuredOutputError,
     call_openai_compatible_structured_skill,
 )
+from .runtime_policy import ensure_mock_allowed, global_mock_requested
 
 
 T = TypeVar("T")
@@ -51,6 +52,8 @@ async def run_structured_skill(
     mock_factory: Callable[[dict[str, Any]], T] | None = None,
     reasoning_effort: str | None = None,
     timeout_seconds: float | None = None,
+    tool_description: str = "Return the executable task decomposition plan.",
+    retry_limit: int | None = None,
 ) -> tuple[T, dict[str, Any]]:
     """Run any strict JSON skill through the existing provider catalog.
 
@@ -60,7 +63,8 @@ async def run_structured_skill(
     """
     started_at = time.perf_counter()
     started_at_utc = _utc_now_iso()
-    if force_mock or os.getenv("GM_AGENT_MOCK_LLM") == "1":
+    ensure_mock_allowed(force_mock=force_mock)
+    if force_mock or global_mock_requested():
         if mock_factory is None:
             raise StructuredSkillConfigurationError(
                 f"structured skill {output_name} has no mock implementation"
@@ -86,8 +90,12 @@ async def run_structured_skill(
         )
 
     attempts: list[dict[str, Any]] = []
-    retry_limit = _structured_retry_limit()
-    for attempt in range(1, retry_limit + 2):
+    effective_retry_limit = (
+        _structured_retry_limit()
+        if retry_limit is None
+        else max(0, min(int(retry_limit), 3))
+    )
+    for attempt in range(1, effective_retry_limit + 2):
         try:
             result, response_meta = await _call_provider(
                 payload,
@@ -100,6 +108,7 @@ async def run_structured_skill(
                 parse_output=parse_output,
                 reasoning_effort=reasoning_effort,
                 timeout_seconds=timeout_seconds,
+                tool_description=tool_description,
             )
             attempts.append({
                 "attempt": attempt,
@@ -127,8 +136,12 @@ async def run_structured_skill(
                 "failure_category": exc.category,
                 "error": str(exc),
                 "response_id": exc.response_meta.get("response_id"),
+                "output_length": exc.output_length,
+                "output_sha256": exc.output_sha256,
+                "error_position": exc.error_position,
+                "error_context_excerpt": exc.error_context_excerpt,
             })
-            if attempt > retry_limit:
+            if attempt > effective_retry_limit:
                 _attach_failure_meta(
                     exc,
                     provider=provider,
@@ -175,6 +188,7 @@ async def _call_provider(
     parse_output: Callable[[str], T],
     reasoning_effort: str | None,
     timeout_seconds: float | None,
+    tool_description: str,
 ) -> tuple[T, dict[str, Any]]:
     if provider not in {DEEPSEEK_PROVIDER, MODELARTS_PROVIDER, BAILIAN_PROVIDER}:
         return await call_openai_structured_skill(
@@ -234,7 +248,7 @@ async def _call_provider(
         output_name=output_name,
         output_schema=output_schema,
         tool_name=f"emit_{output_name}",
-        tool_description="Return the executable task decomposition plan.",
+        tool_description=tool_description,
         parse_output=parse_output,
         request_overrides=request_overrides,
         structured_output_mode=structured_output_mode,

@@ -53,7 +53,10 @@ def test_task_decomposition_api_resolves_agent_task_and_writes_maos_graph() -> N
             "status": "ready_to_dispatch",
         })
         app = FastAPI()
-        with patch.dict("os.environ", {"GM_TASK_GRAPH_DIR": str(graph_dir)}):
+        with patch.dict("os.environ", {
+            "GM_TASK_GRAPH_DIR": str(graph_dir),
+            "GM_EXECUTION_CORE_URL": "",
+        }):
             app.include_router(create_integration_router(core))
             with TestClient(app) as client:
                 response = client.post(
@@ -90,15 +93,16 @@ def test_task_decomposition_api_reports_missing_agent_route() -> None:
         )
         app = FastAPI()
         app.include_router(create_integration_router(core))
-        with TestClient(app) as client:
-            response = client.post(
-                f"/api/v1/groups/{runtime.group_key}/task-decompositions",
-                json={
+        with patch.dict("os.environ", {"GM_EXECUTION_CORE_URL": ""}):
+            with TestClient(app) as client:
+                response = client.post(
+                    f"/api/v1/groups/{runtime.group_key}/task-decompositions",
+                    json={
                     "task": {"title": "调研任务"},
                     "forceMock": True,
                     "persist": False,
-                },
-            )
+                    },
+                )
 
         assert response.status_code == 409
         assert response.json()["detail"]["code"] == "task_planning_blocked"
@@ -145,6 +149,16 @@ def test_agent_task_confirmation_api_unlocks_execution_graph_planning() -> None:
         assert agent_task["dispatch_ready"] is False
         assert agent_task["target_agent"] is None
         assert agent_task["suggested_target_agent"] == "FulfillmentOpsAgent"
+        planning_outbox = core.store.list_outbox(
+            group_key=runtime.group_key,
+            channel="task",
+            status="pending",
+        )
+        assert len(planning_outbox) == 1
+        assert (
+            planning_outbox[0]["eventType"]
+            == "gm.agent-task.planning-requested"
+        )
 
 
 def test_task_decomposition_api_compiles_user_defined_plan_without_llm() -> None:
@@ -161,10 +175,11 @@ def test_task_decomposition_api_compiles_user_defined_plan_without_llm() -> None
         )
         app = FastAPI()
         app.include_router(create_integration_router(core))
-        with TestClient(app) as client:
-            response = client.post(
-                f"/api/v1/groups/{runtime.group_key}/task-decompositions",
-                json={
+        with patch.dict("os.environ", {"GM_EXECUTION_CORE_URL": ""}):
+            with TestClient(app) as client:
+                response = client.post(
+                    f"/api/v1/groups/{runtime.group_key}/task-decompositions",
+                    json={
                     "task": {
                         "title": "发布评审",
                         "deliverable": "发布评审包",
@@ -197,8 +212,8 @@ def test_task_decomposition_api_compiles_user_defined_plan_without_llm() -> None
                         },
                     },
                     "persist": False,
-                },
-            )
+                    },
+                )
 
         assert response.status_code == 200, response.text
         body = response.json()

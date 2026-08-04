@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>群聊模拟器 · GM Agent</title>
+    <link rel="stylesheet" href="/chat-simulator.css">
+  </head>
+  <body>
+    <main class="im-app" aria-label="GM Agent 群聊模拟器">
+      <nav class="app-rail" aria-label="应用导航">
+        <a class="rail-brand" href="/" aria-label="返回 GM Agent 控制台">GM</a>
+        <div class="rail-actions">
+          <button class="rail-button active" type="button" aria-label="群聊" title="群聊">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5h14v10H9l-4 3v-13Z"/><path d="M8 9h8M8 12h5"/></svg>
+          </button>
+          <a class="rail-button" href="/multi-group" aria-label="多群并发" title="多群并发">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="2.5"/><circle cx="16.5" cy="7" r="2"/><path d="M3.5 17c.5-3 2-4.5 4.5-4.5s4 1.5 4.5 4.5M13 14c.8-1.7 2-2.5 3.7-2.5 2 0 3.2 1.2 3.8 3.5"/></svg>
+          </a>
+          <a class="rail-button" href="/" aria-label="系统控制台" title="系统控制台">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>
+          </a>
+        </div>
+        <div class="rail-footer">
+          <span id="railConnection" class="connection-dot" title="服务连接状态"></span>
+          <div class="rail-avatar" title="GM Agent">G</div>
+        </div>
+      </nav>
+
+      <aside class="conversation-sidebar">
+        <header class="sidebar-header">
+          <div>
+            <strong>测试群聊</strong>
+            <span id="catalogCount">正在载入…</span>
+          </div>
+          <button id="refreshCatalogBtn" class="icon-button" type="button" aria-label="刷新范例" title="刷新范例">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 8a7 7 0 1 0 1 5M19 4v4h-4"/></svg>
+          </button>
+        </header>
+
+        <div class="conversation-search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg>
+          <input id="presetSearch" type="search" placeholder="搜索群名、业务或标签" aria-label="搜索测试群聊">
+        </div>
+
+        <div class="source-tabs" role="tablist" aria-label="测试范例来源">
+          <button class="source-tab active" type="button" role="tab" aria-selected="true" data-source="regular">普通范例</button>
+          <button class="source-tab" type="button" role="tab" aria-selected="false" data-source="golden">黄金测评</button>
+        </div>
+
+        <div id="conversationList" class="conversation-list" aria-live="polite">
+          <div class="sidebar-empty">正在读取测试范例…</div>
+        </div>
+      </aside>
+
+      <section class="chat-workspace">
+        <header class="chat-header">
+          <div class="chat-heading">
+            <div id="groupAvatar" class="group-avatar" aria-hidden="true">
+              <span>GM</span><span>AI</span><span>+</span>
+            </div>
+            <div>
+              <div class="chat-title-row">
+                <h1 id="groupTitle">WebUI 调试群</h1>
+                <span class="group-type">群聊</span>
+              </div>
+              <p id="groupSubtitle">连接群运行时中…</p>
+            </div>
+          </div>
+          <div class="chat-header-actions">
+            <label class="model-picker">
+              <span>识别模型</span>
+              <select id="modelSelect" aria-label="选择识别模型"></select>
+            </label>
+            <button id="applyModelBtn" class="header-button" type="button">应用</button>
+            <button id="loadConversationBtn" class="header-button primary" type="button">载入测试群</button>
+            <button id="resetConversationBtn" class="icon-button" type="button" aria-label="清空当前会话" title="清空当前会话">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M9 7V4h6v3M8 10v7M12 10v7M16 10v7M7 7l1 13h8l1-13"/></svg>
+            </button>
+            <button id="toggleContextBtn" class="icon-button mobile-context-toggle" type="button" aria-label="打开群资料与 GM 观察" title="群资料与 GM 观察">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <div id="scenarioBanner" class="scenario-banner" aria-live="polite">
+          <div>
+            <span class="banner-kicker">当前运行时</span>
+            <strong id="scenarioBannerTitle">可以自由发言，也可以从左侧载入测试群</strong>
+          </div>
+          <p id="scenarioBannerDescription">载入测试群会清空当前会话，并同步范例中的群成员、角色、Agent 与能力。</p>
+        </div>
+
+        <div id="messageTimeline" class="message-timeline" aria-live="polite">
+          <div class="chat-empty">
+            <div class="empty-illustration">💬</div>
+            <strong>群里还没有消息</strong>
+            <span>选择一个测试群，或直接在下方发起对话。</span>
+          </div>
+        </div>
+
+        <div id="scriptController" class="script-controller hidden">
+          <div class="script-progress-copy">
+            <span id="scriptProgress">测试对话 0/0</span>
+            <strong id="nextScriptPreview">等待载入</strong>
+          </div>
+          <div class="script-progress-track"><span id="scriptProgressBar"></span></div>
+          <div class="script-actions">
+            <label class="run-mode-picker" title="真实异步会先把消息送入队列，由 Worker 合并处理；严格串行会等待每条识别完成后再发送下一条。">
+              <span>运行方式</span>
+              <select id="runModeSelect" aria-label="自动运行方式">
+                <option value="async">真实异步</option>
+                <option value="serial">严格串行</option>
+              </select>
+            </label>
+            <button id="previousScriptBtn" type="button" class="quiet-button">上一句</button>
+            <button id="nextScriptBtn" type="button" class="quiet-button">填入下一句</button>
+            <button id="sendNextScriptBtn" type="button" class="accent-button">发送下一句</button>
+            <button id="autoRunBtn" type="button" class="quiet-button">自动跑完</button>
+          </div>
+        </div>
+
+        <form id="messageForm" class="message-composer">
+          <div class="composer-toolbar">
+            <label class="speaker-picker">
+              <span>以此成员身份发言</span>
+              <select id="speakerSelect" aria-label="选择发言人"></select>
+            </label>
+            <div class="composer-tools" aria-label="消息工具">
+              <button id="mentionBtn" type="button" aria-label="提及成员" title="提及成员">@</button>
+              <button id="emojiBtn" type="button" aria-label="插入表情" title="插入表情">☺</button>
+              <span id="composerHint">Enter 发送 · Shift+Enter 换行</span>
+            </div>
+          </div>
+          <div class="composer-body">
+            <textarea id="messageInput" rows="3" placeholder="输入消息，像真实群聊一样交流…" aria-label="群聊消息"></textarea>
+            <button id="sendMessageBtn" type="submit">发送</button>
+          </div>
+          <div id="memberMentionMenu" class="mention-popover hidden" role="listbox" aria-label="选择提及成员"></div>
+        </form>
+      </section>
+
+      <aside id="contextSidebar" class="context-sidebar">
+        <button id="closeContextBtn" class="context-close" type="button" aria-label="关闭群资料与 GM 观察">×</button>
+        <div class="context-tabs" role="tablist" aria-label="群聊侧边栏">
+          <button class="context-tab active" type="button" role="tab" aria-selected="true" data-panel="group">群资料</button>
+          <button class="context-tab" type="button" role="tab" aria-selected="false" data-panel="gm">GM 观察</button>
+        </div>
+
+        <div id="groupContextPanel" class="context-panel">
+          <section class="context-section group-card">
+            <div id="contextGroupAvatar" class="large-group-avatar">GM</div>
+            <h2 id="contextGroupTitle">WebUI 调试群</h2>
+            <p id="contextGroupDescription">选择左侧测试群可预览并载入对应群设定。</p>
+            <div id="contextTags" class="tag-list"></div>
+          </section>
+          <section class="context-section">
+            <div class="section-title">
+              <h3>群成员</h3>
+              <span id="memberCount">0</span>
+            </div>
+            <div id="memberList" class="member-list"></div>
+          </section>
+        </div>
+
+        <div id="gmContextPanel" class="context-panel hidden">
+          <section class="context-section">
+            <div class="section-title">
+              <h3>处理状态</h3>
+              <button id="refreshStateBtn" type="button" class="text-button">刷新</button>
+            </div>
+            <div id="runtimeMetrics" class="runtime-metrics"></div>
+          </section>
+          <section class="context-section">
+            <div class="section-title">
+              <h3>当前意图与任务</h3>
+              <span id="intentCount">0</span>
+            </div>
+            <div id="intentSummary" class="intent-summary"></div>
+          </section>
+          <section class="context-section">
+            <div class="section-title">
+              <h3>最近一次 GM 决策</h3>
+              <span id="latestDecisionTime">—</span>
+            </div>
+            <div id="latestDecision" class="decision-summary"></div>
+          </section>
+          <section class="context-section">
+            <div class="section-title">
+              <h3>LLM 调用</h3>
+              <span id="llmCallCount">0 次</span>
+            </div>
+            <div id="llmSummary" class="llm-summary"></div>
+          </section>
+        </div>
+      </aside>
+    </main>
+
+    <div id="toastRegion" class="toast-region" aria-live="polite"></div>
+    <script src="/chat-simulator.js?v=20260804-1" type="module"></script>
+  </body>
+</html>

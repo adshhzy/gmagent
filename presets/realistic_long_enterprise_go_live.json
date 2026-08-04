@@ -1,0 +1,458 @@
+{
+  "id": "realistic_long_enterprise_go_live",
+  "title": "真实长群聊：企业客户上线、碎片信息与依赖提醒",
+  "description": "模拟客户上线群从日常问答逐渐形成交付任务。上线日期、数据量、演示时间先后被纠正，SSO、安全、数据映射和 UAT 信息散落在多人短消息里；GM 需要处理合同查询这条单消息任务，并对缺少安全白名单负责人和沙箱权限的风险主动介入。",
+  "tags": [
+    "realistic-chat",
+    "long-conversation",
+    "mixed-intent",
+    "single-message-task",
+    "multi-agent",
+    "proactive-reminder",
+    "enterprise-onboarding",
+    "llm-planned"
+  ],
+  "expected_silent_message_ids": ["golive_001", "golive_005", "golive_024"],
+  "expected_no_agent_task_message_ids": ["golive_019"],
+  "expected_agent_task": {
+    "decision_action": "create_agent_task",
+    "target_agent": null,
+    "task_title": "准备北辰科技上线切换包",
+    "objective": "完成北辰科技数据、集成、安全和业务验收准备，形成可用于客户演示和正式上线的切换包。",
+    "deliverable": "北辰科技上线切换包",
+    "deadline": "周一 18:00",
+    "status": "ready_to_plan",
+    "human_confirmation_needed": false
+  },
+  "expected_agent_tasks": [
+    {
+      "track_key": "lookup_contract_commitment",
+      "decision_action": "create_agent_task",
+      "target_agent": "ContractLookupAgent",
+      "source_message_id": "golive_002",
+      "task_title": "核对北辰合同上线承诺",
+      "deliverable": "合同上线日期和延期条款摘要",
+      "deadline": "今天中午前"
+    },
+    {
+      "track_key": "beichen_go_live_package",
+      "decision_action": "create_agent_task",
+      "target_agent": null,
+      "source_message_id": "golive_026",
+      "task_title": "准备北辰科技上线切换包",
+      "deliverable": "北辰科技上线切换包",
+      "deadline": "周一 18:00"
+    }
+  ],
+  "messages": [
+    {
+      "id": "golive_001",
+      "author": "客户成功-然然",
+      "timestamp": "2026-07-31T10:08:00+08:00",
+      "text": "早上好，茶水间那盒写着‘别动’的蛋糕真不能动吗？已经放两天了 🤔"
+    },
+    {
+      "id": "golive_002",
+      "author": "交付负责人-嘉树",
+      "authorId": "user-delivery-owner",
+      "timestamp": "2026-07-31T10:09:00+08:00",
+      "text": "先插个小事：帮我查一下北辰合同和补充协议里承诺的上线日、延期通知条款，中午前把原文位置和一段摘要放群文件。"
+    },
+    {
+      "id": "golive_003",
+      "author": "销售-阿洛",
+      "timestamp": "2026-07-31T10:10:02+08:00",
+      "text": "我印象里是 8 月 15，不确定是不是口头说的。"
+    },
+    {
+      "id": "golive_004",
+      "author": "客户成功-然然",
+      "timestamp": "2026-07-31T10:10:37+08:00",
+      "text": "补充协议好像改到 8 月 12 了，别先拿 15 号去跟客户说。"
+    },
+    {
+      "id": "golive_005",
+      "author": "研发-大可",
+      "timestamp": "2026-07-31T10:11:04+08:00",
+      "text": "蛋糕是我的，能动，帮我留一小块就行 😂"
+    },
+    {
+      "id": "golive_006",
+      "author": "集成-西米",
+      "timestamp": "2026-07-31T10:13:18+08:00",
+      "text": "北辰 SSO 我看了，metadata 还是测试 IdP 的，正式域名和证书都没给。客户说今天会发，具体几点没人知道。"
+    },
+    {
+      "id": "golive_007",
+      "author": "安全-小北",
+      "timestamp": "2026-07-31T10:14:09+08:00",
+      "text": "还有两个点：他们要求审计日志保留 180 天，导出文件要客户自己的 KMS key。现在方案只写了平台默认 key。"
+    },
+    {
+      "id": "golive_008",
+      "author": "数据-米粒",
+      "timestamp": "2026-07-31T10:14:55+08:00",
+      "text": "映射表有了，但手机号空值是填 null 还是空串没定，历史部门编码也有 17 个找不到新值。"
+    },
+    {
+      "id": "golive_009",
+      "author": "客户成功-然然",
+      "timestamp": "2026-07-31T10:15:30+08:00",
+      "text": "客户刚回：手机号就 null，部门编码对不上先进待确认清单，不要猜。"
+    },
+    {
+      "id": "golive_010",
+      "author": "数据-米粒",
+      "timestamp": "2026-07-31T10:16:02+08:00",
+      "text": "收到。首批是不是 30 万员工？那 dry-run 得跑很久。"
+    },
+    {
+      "id": "golive_011",
+      "author": "销售-阿洛",
+      "timestamp": "2026-07-31T10:16:28+08:00",
+      "text": "不是不是，30 万是集团总人数，这次一期只有 3 万。这个数字上次群里说错过一次。"
+    },
+    {
+      "id": "golive_012",
+      "author": "测试-可欣",
+      "timestamp": "2026-07-31T10:17:15+08:00",
+      "text": "谁把客户沙箱密码换了？昨晚还能登，今早一直 401。"
+    },
+    {
+      "id": "golive_013",
+      "author": "集成-西米",
+      "timestamp": "2026-07-31T10:17:42+08:00",
+      "text": "在 1Password 的‘北辰-测试’里，昨天轮换了。你别用群文件那份旧表。"
+    },
+    {
+      "id": "golive_014",
+      "author": "数据-米粒",
+      "timestamp": "2026-07-31T10:19:06+08:00",
+      "text": "3 万的话今天傍晚能跑一轮。输出我给总数、失败数、字段空值、17 个待确认部门，行级差异另放文件。"
+    },
+    {
+      "id": "golive_015",
+      "author": "安全-小北",
+      "timestamp": "2026-07-31T10:20:31+08:00",
+      "text": "我刚发现回调接口还没加客户出口 IP 白名单。谁负责让客户给 CIDR、谁负责平台侧配置？这俩都没 owner。"
+    },
+    {
+      "id": "golive_016",
+      "author": "集成-西米",
+      "timestamp": "2026-07-31T10:21:09+08:00",
+      "text": "平台侧我能配，CIDR 我拿不到。销售或客户成功得去问，而且安全审批最晚要留半天。"
+    },
+    {
+      "id": "golive_017",
+      "author": "销售-阿洛",
+      "timestamp": "2026-07-31T10:22:03+08:00",
+      "text": "我问采购联系人估计问不出来，然然你有他们 IT 群吗？"
+    },
+    {
+      "id": "golive_018",
+      "author": "客户成功-然然",
+      "timestamp": "2026-07-31T10:23:12+08:00",
+      "text": "我去问。顺便说一下，客户演示从周四改到周二 16:00 了，刚收到邮件，不是下周四。"
+    },
+    {
+      "id": "golive_019",
+      "author": "测试-可欣",
+      "timestamp": "2026-07-31T10:24:08+08:00",
+      "text": "那 UAT 时间很紧。我至少要测登录、权限同步、3 万数据抽样、日志导出和失败重跑。验收人还是客户的林老师吗？"
+    },
+    {
+      "id": "golive_020",
+      "author": "客户成功-然然",
+      "timestamp": "2026-07-31T10:24:45+08:00",
+      "text": "对，林老师签字，陈总只看演示。别把两个确认人写反。"
+    },
+    {
+      "id": "golive_021",
+      "author": "交付负责人-嘉树",
+      "authorId": "user-delivery-owner",
+      "timestamp": "2026-07-31T10:26:00+08:00",
+      "text": "这些信息别各自散着跑了。周一 18 点前给我一个上线包，数据映射、SSO、KMS 和日志、安全白名单、UAT、切换和回滚都要能对上。"
+    },
+    {
+      "id": "golive_022",
+      "author": "研发-大可",
+      "timestamp": "2026-07-31T10:26:40+08:00",
+      "text": "回滚是不是只回数据？SSO 配置如果切了也要有回退版本，别到时候两边不一致。"
+    },
+    {
+      "id": "golive_023",
+      "author": "数据-米粒",
+      "timestamp": "2026-07-31T10:27:11+08:00",
+      "text": "对，数据我保留批次号和旧映射快照，失败可以整批撤回。"
+    },
+    {
+      "id": "golive_024",
+      "author": "研发-大可",
+      "timestamp": "2026-07-31T10:27:36+08:00",
+      "text": "蛋糕没了，谁给我留的‘一小块’是叉子那么大一块……"
+    },
+    {
+      "id": "golive_025",
+      "author": "测试-可欣",
+      "timestamp": "2026-07-31T10:29:02+08:00",
+      "text": "我还是进不了沙箱，新的密码能登录但没有管理员权限。UAT 要建测试用户，这个权限现在也没人处理。"
+    },
+    {
+      "id": "golive_026",
+      "author": "交付负责人-嘉树",
+      "authorId": "user-delivery-owner",
+      "timestamp": "2026-07-31T10:30:18+08:00",
+      "text": "这事别再靠大家各记一段了，就按周二演示倒排，周一 18 点前把完整切换包收齐；卡点、负责人和最晚解决时间都写清楚。"
+    }
+  ],
+  "group_members": [
+    {
+      "id": "user-delivery-owner",
+      "displayName": "交付负责人-嘉树",
+      "actorType": "human",
+      "roles": ["delivery_owner", "decision_maker"],
+      "metadata": {"role": "delivery_owner", "decision_authority": true}
+    },
+    {
+      "id": "user-cs-ranran",
+      "displayName": "客户成功-然然",
+      "actorType": "human",
+      "roles": ["customer_success"],
+      "metadata": {"role": "customer_success"}
+    },
+    {
+      "id": "user-sales-luo",
+      "displayName": "销售-阿洛",
+      "actorType": "human",
+      "roles": ["sales"],
+      "metadata": {"role": "sales"}
+    },
+    {
+      "id": "user-integration-ximi",
+      "displayName": "集成-西米",
+      "actorType": "human",
+      "roles": ["integration_engineer"],
+      "metadata": {"role": "integration_engineer"}
+    },
+    {
+      "id": "user-security-xiaobei",
+      "displayName": "安全-小北",
+      "actorType": "human",
+      "roles": ["security_reviewer"],
+      "metadata": {"role": "security_reviewer"}
+    },
+    {
+      "id": "user-data-mili",
+      "displayName": "数据-米粒",
+      "actorType": "human",
+      "roles": ["data_owner"],
+      "metadata": {"role": "data_owner"}
+    },
+    {
+      "id": "user-qa-kexin",
+      "displayName": "测试-可欣",
+      "actorType": "human",
+      "roles": ["qa"],
+      "metadata": {"role": "qa"}
+    },
+    {
+      "id": "user-dev-dake",
+      "displayName": "研发-大可",
+      "actorType": "human",
+      "roles": ["engineer"],
+      "metadata": {"role": "engineer"}
+    },
+    {
+      "id": "agent-contract-lookup",
+      "displayName": "ContractLookupAgent",
+      "actorType": "agent",
+      "roles": ["contract_researcher"],
+      "metadata": {
+        "capabilities": [{"id": "contract_lookup", "name": "合同条款查询"}],
+        "execution": {"backend": "multica", "agent_key": "contract_lookup", "agent_name": "ContractLookupAgent", "context_policy": "provided_context_only", "artifact_transfer_mode": "inline", "timeout_seconds": 900}
+      }
+    },
+    {
+      "id": "agent-data-mapping-real",
+      "displayName": "DataMappingAgent",
+      "actorType": "agent",
+      "roles": ["data_migration_specialist"],
+      "metadata": {
+        "capabilities": [{"id": "customer_data_mapping", "name": "客户数据映射与迁移"}],
+        "execution": {"backend": "hermes", "agent_key": "data_mapping", "agent_name": "DataMappingAgent", "context_policy": "provided_context_only", "artifact_transfer_mode": "inline", "timeout_seconds": 1800}
+      }
+    },
+    {
+      "id": "agent-enterprise-integration-real",
+      "displayName": "EnterpriseIntegrationAgent",
+      "actorType": "agent",
+      "roles": ["enterprise_integration_specialist"],
+      "metadata": {
+        "capabilities": [{"id": "enterprise_integration", "name": "企业 SSO 与系统集成"}],
+        "execution": {"backend": "hermes", "agent_key": "enterprise_integration", "agent_name": "EnterpriseIntegrationAgent", "context_policy": "provided_context_only", "artifact_transfer_mode": "inline", "timeout_seconds": 1800}
+      }
+    },
+    {
+      "id": "agent-security-review-real",
+      "displayName": "EnterpriseSecurityAgent",
+      "actorType": "agent",
+      "roles": ["enterprise_security_reviewer"],
+      "metadata": {
+        "capabilities": [{"id": "enterprise_security_review", "name": "企业安全控制审查"}],
+        "execution": {"backend": "multica", "agent_key": "enterprise_security", "agent_name": "EnterpriseSecurityAgent", "context_policy": "provided_context_only", "artifact_transfer_mode": "inline", "timeout_seconds": 1800}
+      }
+    },
+    {
+      "id": "agent-acceptance-real",
+      "displayName": "AcceptanceTestAgent",
+      "actorType": "agent",
+      "roles": ["acceptance_test_specialist"],
+      "metadata": {
+        "capabilities": [{"id": "acceptance_validation", "name": "客户业务验收设计"}],
+        "execution": {"backend": "hermes", "agent_key": "acceptance", "agent_name": "AcceptanceTestAgent", "context_policy": "provided_context_only", "artifact_transfer_mode": "inline", "timeout_seconds": 1800}
+      }
+    },
+    {
+      "id": "agent-golive-coordinator-real",
+      "displayName": "GoLiveCoordinatorAgent",
+      "actorType": "agent",
+      "roles": ["go_live_coordinator"],
+      "metadata": {
+        "capabilities": [{"id": "go_live_coordination", "name": "上线切换包整合"}],
+        "execution": {"backend": "hermes", "agent_key": "go_live", "agent_name": "GoLiveCoordinatorAgent", "context_policy": "provided_context_only", "artifact_transfer_mode": "inline", "timeout_seconds": 1800}
+      }
+    }
+  ],
+  "expected_tracks": [
+    {
+      "track_key": "lookup_contract_commitment",
+      "final_state": "ready_to_dispatch",
+      "formation": "single_message",
+      "final_task": {
+        "title": "核对北辰合同上线承诺",
+        "objective": "核对合同和补充协议中的上线日期与延期通知条款。",
+        "deliverable": "合同上线日期和延期条款摘要",
+        "deadline": "今天中午前",
+        "owner": "ContractLookupAgent",
+        "inputs": ["北辰主合同", "北辰补充协议"],
+        "constraints": ["必须标注原文位置", "补充协议优先于旧合同"],
+        "acceptance_criteria": ["明确最终上线日", "给出延期通知的原文和摘要"],
+        "status": "ready_to_dispatch"
+      }
+    },
+    {
+      "track_key": "beichen_go_live_package",
+      "final_state": "ready_to_dispatch",
+      "formation": "multi_message",
+      "final_task": {
+        "title": "准备北辰科技上线切换包",
+        "objective": "完成北辰科技数据、集成、安全和业务验收准备，形成可用于客户演示和正式上线的切换包。",
+        "deliverable": "北辰科技上线切换包",
+        "deadline": "周一 18:00",
+        "inputs": ["3 万一期数据与字段映射", "SSO metadata 与证书", "KMS 和日志保留要求", "客户演示与签字人信息"],
+        "scope": ["数据迁移", "SSO 集成", "安全控制", "UAT", "切换与回滚"],
+        "constraints": ["手机号空值使用 null", "无法映射部门进入待确认清单", "审计日志保留 180 天", "导出使用客户 KMS key"],
+        "dependencies": ["客户正式 IdP metadata", "客户出口 CIDR", "沙箱管理员权限"],
+        "risks": ["白名单审批不足半天", "演示时间提前", "数据与 SSO 回退版本不一致"],
+        "acceptance_criteria": ["林老师可签署 UAT", "所有 blocker 有负责人和最晚解决时间", "数据与 SSO 均具备可验证回滚路径", "周二 16:00 可演示"],
+        "status": "ready_to_dispatch"
+      }
+    }
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "golive_016",
+      "decision": {"should_speak": true, "action": "risk_reminder", "external_action": "group_message", "reason_must_cover": "出口 CIDR 获取和平台白名单配置尚未形成完整负责人链，且安全审批需要半天"}
+    },
+    {
+      "after_message_id": "golive_025",
+      "decision": {"should_speak": true, "action": "risk_reminder", "external_action": "group_message", "reason_must_cover": "UAT 依赖沙箱管理员权限，但当前仍无处理负责人"}
+    }
+  ],
+  "expected_decompositions": [
+    {
+      "track_key": "beichen_go_live_package",
+      "planning_strategy": "llm_planned",
+      "plan_draft": {
+        "schema_version": "1.0",
+        "mode": "multi_agent_dag",
+        "rationale": ["数据准备与 SSO 配置可并行；安全审查依赖集成设计，UAT 需要数据、集成和安全全部就绪，最后汇总切换包。"],
+        "subtasks": [
+          {
+            "id": "prepare_customer_data",
+            "label": "准备客户数据与映射",
+            "objective": "完成 3 万一期数据映射、dry-run 和差异清单。",
+            "deliverable": "数据迁移准备报告",
+            "acceptance_criteria": ["覆盖空值、部门编码和批次回滚", "输出可审计差异"],
+            "required_capabilities": ["customer_data_mapping"],
+            "optional_capabilities": [],
+            "deps": [],
+            "estimated_complexity": "high"
+          },
+          {
+            "id": "configure_customer_integration",
+            "label": "配置企业 SSO 集成",
+            "objective": "整理正式 IdP、证书、回调和配置回退方案。",
+            "deliverable": "SSO 集成配置方案",
+            "acceptance_criteria": ["区分测试和正式配置", "包含版本化回退步骤"],
+            "required_capabilities": ["enterprise_integration"],
+            "optional_capabilities": [],
+            "deps": [],
+            "estimated_complexity": "high"
+          },
+          {
+            "id": "review_enterprise_security",
+            "label": "审查企业安全控制",
+            "objective": "审查 KMS、日志保留、白名单和权限要求。",
+            "deliverable": "安全审查与 blocker 清单",
+            "acceptance_criteria": ["每个 blocker 包含负责人和最晚时间", "覆盖客户 CIDR 与沙箱管理员权限"],
+            "required_capabilities": ["enterprise_security_review"],
+            "optional_capabilities": [],
+            "deps": ["configure_customer_integration"],
+            "estimated_complexity": "medium"
+          },
+          {
+            "id": "design_customer_uat",
+            "label": "设计并核验客户 UAT",
+            "objective": "形成登录、权限、数据、日志和失败重跑验收方案。",
+            "deliverable": "客户 UAT 清单与签署包",
+            "acceptance_criteria": ["林老师为验收签署人", "所有关键路径有预期结果和证据"],
+            "required_capabilities": ["acceptance_validation"],
+            "optional_capabilities": [],
+            "deps": ["prepare_customer_data", "configure_customer_integration", "review_enterprise_security"],
+            "estimated_complexity": "high"
+          },
+          {
+            "id": "assemble_go_live_package",
+            "label": "整合上线切换包",
+            "objective": "整合数据、集成、安全、UAT、切换和回滚内容。",
+            "deliverable": "北辰科技上线切换包",
+            "acceptance_criteria": ["可用于周二客户演示", "卡点、负责人、最晚时间和回滚路径完整"],
+            "required_capabilities": ["go_live_coordination"],
+            "optional_capabilities": [],
+            "deps": ["design_customer_uat"],
+            "estimated_complexity": "medium"
+          }
+        ],
+        "uncovered_requirements": [],
+        "confidence": 0.95
+      },
+      "nodes": ["prepare_customer_data", "configure_customer_integration", "review_enterprise_security", "design_customer_uat", "assemble_go_live_package"],
+      "edges": [
+        ["configure_customer_integration", "review_enterprise_security"],
+        ["prepare_customer_data", "design_customer_uat"],
+        ["configure_customer_integration", "design_customer_uat"],
+        ["review_enterprise_security", "design_customer_uat"],
+        ["design_customer_uat", "assemble_go_live_package"]
+      ],
+      "assignments": {
+        "prepare_customer_data": "agent-data-mapping-real",
+        "configure_customer_integration": "agent-enterprise-integration-real",
+        "review_enterprise_security": "agent-security-review-real",
+        "design_customer_uat": "agent-acceptance-real",
+        "assemble_go_live_package": "agent-golive-coordinator-real"
+      },
+      "auto_filled_agent_nodes": []
+    }
+  ]
+}

@@ -6,11 +6,26 @@ import time
 import uuid
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from difflib import SequenceMatcher
 from typing import Any
 
 from .execution_intent import is_natural_task_execution_commitment
+from .goal_orchestration import (
+    MAX_ACTION_PLANS,
+    MAX_GOAL_TRACKS,
+    build_goal_state_summary,
+    merge_message_acts,
+)
+from .group_member_policy import actor_references, has_configured_agent
 from .pre_filter import has_explicit_agent_handoff
+from .semantic_policy import (
+    classify_work_domains,
+    has_bundle_marker,
+    looks_like_composite_bundle,
+    looks_like_task_deferral,
+    message_expresses_plan_replacement,
+    normalize_semantic_text,
+    scalar_is_grounded,
+)
 from .schema import (
     ChatMessage,
     CollaborationIntent,
@@ -18,6 +33,7 @@ from .schema import (
     IntentResult,
     StateDelta,
     TaskEvent,
+    canonical_task_affected_field,
     empty_intent_result,
     split_gm_action,
 )
@@ -30,6 +46,9 @@ MAX_DECISIONS = 80
 MAX_CANDIDATES = 80
 MAX_LLM_CALLS = 80
 MAX_AGENT_TASKS = 50
+MAX_GOAL_ATTEMPTS = 160
+MAX_GOAL_DIAGNOSES = 160
+MAX_GOAL_INQUIRIES = 160
 
 SENSITIVE_FIELDS = {"owner", "deadline", "scope", "approval", "status"}
 SENSITIVE_EVENTS = {"cancel", "assign", "deadline_change", "approval_required", "split", "merge"}
@@ -37,6 +56,24 @@ MATCH_SCORE_THRESHOLD = 35
 FORMATION_SCORE_THRESHOLD = 75
 FORMATION_CONFIDENCE_THRESHOLD = 0.7
 FORMATION_POLICIES = {"manual", "assisted", "auto_authorized"}
+
+# Agent-task planning is revisioned.  Planning a revision must not sever the
+# identity between the source track/task and its envelope: later chat evidence
+# should refresh the same envelope and let the dispatcher supersede the old
+# plan, instead of creating a second logical task.
+REFRESHABLE_AGENT_TASK_STATUSES = {
+    "pending_human_confirmation",
+    "ready_to_plan",
+    "planning",
+    "planned",
+    "planning_blocked",
+    "awaiting_dispatch_authorization",
+    "ready_to_dispatch",
+    "dispatching",
+    "dispatched",
+    "running",
+    "dispatch_failed",
+}
 
 
 @dataclass
@@ -47,6 +84,11 @@ class TaskStateStore:
     decisions: list[dict[str, Any]] = field(default_factory=list)
     llm_calls: list[dict[str, Any]] = field(default_factory=list)
     agent_tasks: list[dict[str, Any]] = field(default_factory=list)
+    goal_tracks: list[dict[str, Any]] = field(default_factory=list)
+    action_plans: list[dict[str, Any]] = field(default_factory=list)
+    goal_attempts: list[dict[str, Any]] = field(default_factory=list)
+    goal_diagnoses: list[dict[str, Any]] = field(default_factory=list)
+    goal_inquiries: list[dict[str, Any]] = field(default_factory=list)
     group_members: list[dict[str, Any]] = field(default_factory=list)
     formation_policy: str = "assisted"
     metrics: dict[str, int] = field(default_factory=lambda: {
@@ -82,6 +124,11 @@ class TaskStateStore:
         self.decisions.clear()
         self.llm_calls.clear()
         self.agent_tasks.clear()
+        self.goal_tracks.clear()
+        self.action_plans.clear()
+        self.goal_attempts.clear()
+        self.goal_diagnoses.clear()
+        self.goal_inquiries.clear()
         self.metrics = {
             "totalMessages": 0,
             "analyzedMessages": 0,
@@ -110,6 +157,21 @@ class TaskStateStore:
         self.agent_tasks = copy.deepcopy(
             data.get("agentTasks") or data.get("agent_tasks") or []
         )[-MAX_AGENT_TASKS:]
+        self.goal_tracks = copy.deepcopy(
+            data.get("goalTracks") or data.get("goal_tracks") or []
+        )[-MAX_GOAL_TRACKS:]
+        self.action_plans = copy.deepcopy(
+            data.get("actionPlans") or data.get("action_plans") or []
+        )[-MAX_ACTION_PLANS:]
+        self.goal_attempts = copy.deepcopy(
+            data.get("goalAttempts") or data.get("goal_attempts") or []
+        )[-MAX_GOAL_ATTEMPTS:]
+        self.goal_diagnoses = copy.deepcopy(
+            data.get("goalDiagnoses") or data.get("goal_diagnoses") or []
+        )[-MAX_GOAL_DIAGNOSES:]
+        self.goal_inquiries = copy.deepcopy(
+            data.get("goalInquiries") or data.get("goal_inquiries") or []
+        )[-MAX_GOAL_INQUIRIES:]
         persisted_members = data.get("groupMembers") or data.get("group_members")
         if isinstance(persisted_members, list):
             self.group_members = copy.deepcopy(persisted_members)
@@ -129,7 +191,7 @@ class TaskStateStore:
             for key, value in default_metrics.items()
         }
         self._normalize_restored_guided_plans()
-        self._reconcile_restored_agent_tasks()
+        self._reconcile_agent_task_invariants()
 
     def add_message(self, message: ChatMessage) -> None:
         self.metrics["totalMessages"] += 1
@@ -138,7 +200,25 @@ class TaskStateStore:
             del self.messages[: len(self.messages) - MAX_MESSAGES]
 
     def get_recent_messages(self, limit: int = 20) -> list[dict[str, Any]]:
-        return self.messages[-limit:]
+        active = [
+            item
+            for item in self.messages
+            if str((item.get("metadata") or {}).get("lifecycleStatus") or "active")
+            == "active"
+        ]
+        return active[-limit:]
+
+    def build_goal_state_summary(
+        self,
+        *,
+        query_text: str | None = None,
+        limit: int = 12,
+    ) -> dict[str, Any]:
+        return build_goal_state_summary(
+            self.goal_tracks,
+            query_text=query_text,
+            limit=limit,
+        )
 
     def get_unresolved_candidates(
         self,
@@ -307,7 +387,7 @@ class TaskStateStore:
             )
             if candidate and isinstance(candidate.get("event"), dict):
                 effective_event = TaskEvent.model_validate(
-                    _merge_candidate_event(candidate["event"], event)
+                    _merge_candidate_event(candidate["event"], event, message)
                 )
                 source_track_id = str(candidate.get("id"))
                 source_revision = int(candidate.get("revision") or 1)
@@ -382,13 +462,76 @@ class TaskStateStore:
                 normalized.gm_agent_decision,
             ))
 
+        goal_result = merge_message_acts(
+            goal_tracks=self.goal_tracks,
+            action_plans=self.action_plans,
+            goal_attempts=self.goal_attempts,
+            goal_diagnoses=self.goal_diagnoses,
+            goal_inquiries=self.goal_inquiries,
+            message=message,
+            intent_result=normalized,
+            task_merge_actions=merge_actions,
+            group_members=self.group_members,
+            message_history=self.messages,
+        )
+        reconciled_goal_ids = _reconcile_goal_candidate_lifecycle(
+            self.goal_tracks,
+            self.candidates,
+            message_id=message.id,
+        )
+        if reconciled_goal_ids:
+            meta["reconciled_goal_candidate_lifecycle_ids"] = (
+                reconciled_goal_ids
+            )
+
         if not normalized.task_events:
             self.metrics["ignoredEvents"] += 1
 
-        self._enforce_post_merge_conflict_action(normalized, merge_actions, meta)
-        agent_task = self._record_agent_task_if_ready(message, normalized, meta, merge_actions)
+        self._reconcile_post_merge_conflict_action(normalized, merge_actions, meta)
+        _suppress_goal_work_for_blocking_decision(
+            normalized.gm_agent_decision,
+            goal_result,
+            self.goal_tracks,
+            meta,
+        )
+        agent_task = self._record_goal_agent_task_if_requested(
+            message,
+            normalized,
+            meta,
+            goal_result,
+        )
+        if agent_task is None and _goal_action_owns_initial_execution(goal_result):
+            # Goal orchestration is the canonical path for a directly
+            # executable single-Agent action.  Creating a legacy AgentTask for
+            # the same message would give the Dispatcher two independently
+            # authorizable executions for one user commitment.
+            meta["agent_task_record_action"] = "suppressed_by_goal_execution"
+            meta["agent_task_projection_suppressed"] = {
+                "reason": "goal_action_plan_has_initial_execution_command",
+                "message_id": message.id,
+            }
+            _bind_direct_goal_execution_to_task(
+                self.tasks,
+                merge_actions,
+                goal_result,
+            )
+        elif agent_task is None:
+            agent_task = self._record_agent_task_if_ready(
+                message,
+                normalized,
+                meta,
+                merge_actions,
+            )
+        reconciled_agent_task_ids = self._reconcile_agent_task_invariants()
+        if reconciled_agent_task_ids:
+            meta["reconciled_agent_task_ids"] = reconciled_agent_task_ids
         decision = self._record_gm_decision(message, normalized, meta, merge_actions)
         llm_call = self._record_llm_call(message, normalized, meta, merge_actions)
+        _project_goal_action_plan(
+            decision=decision,
+            llm_call=llm_call,
+            goal_result=goal_result,
+        )
         return {
             "intent": normalized.model_dump(),
             "mergeActions": merge_actions,
@@ -398,19 +541,516 @@ class TaskStateStore:
             "agent_task": agent_task,
             "llmCall": llm_call,
             "llm_call": llm_call,
+            **goal_result,
         }
 
-    def _enforce_post_merge_conflict_action(
+    def _record_goal_agent_task_if_requested(
+        self,
+        message: ChatMessage,
+        intent_result: IntentResult,
+        meta: dict[str, Any],
+        goal_result: dict[str, Any],
+    ) -> dict[str, Any] | None:
+        """Bridge actionable Goal plans into the existing AgentTask/DAG pipeline."""
+        lifecycle_task = self._reconcile_goal_agent_task_lifecycle(
+            message,
+            goal_result,
+        )
+        plan = goal_result.get("actionPlan") or goal_result.get("action_plan")
+        if not isinstance(plan, dict):
+            return lifecycle_task
+        requests = [
+            item
+            for item in plan.get("effective_planning_requests") or []
+            if isinstance(item, dict)
+        ]
+        if not requests:
+            if lifecycle_task is not None:
+                meta["agent_task_id"] = lifecycle_task.get("id")
+                meta["agent_task_record_action"] = "lifecycle_updated"
+            return lifecycle_task
+        request = requests[-1]
+        goal_id = str(request.get("goal_id") or "")
+        goal = next(
+            (
+                item
+                for item in self.goal_tracks
+                if str(item.get("id") or "") == goal_id
+            ),
+            None,
+        )
+        if goal is None:
+            return lifecycle_task
+
+        now = _now_iso()
+        objective = str(
+            request.get("objective") or goal.get("goal") or message.text
+        ).strip()
+        facts = goal.get("facts") if isinstance(goal.get("facts"), dict) else {}
+        deliverable = str(facts.get("deliverable") or "").strip()
+        if not deliverable:
+            deliverable = (
+                "覆盖目标范围、逐项给出结论与依据的报告"
+                if re.search(r"(报告|简报|总结|汇总)", objective, re.I)
+                else "完成目标并提供可核验的结果"
+            )
+        evidence_ids = _unique([
+            *request.get("evidence_message_ids", []),
+            *goal.get("evidence_message_ids", []),
+            message.id,
+        ])
+        recommended_team = [
+            copy.deepcopy(item)
+            for item in request.get("recommended_team") or []
+            if isinstance(item, dict)
+        ]
+        team_names = _unique([
+            str(item.get("name") or item.get("id") or "")
+            for item in recommended_team
+        ])
+        constraints = _unique([
+            *[
+                str(value)
+                for key, value in facts.items()
+                if str(value or "").strip()
+                and (
+                    str(key).startswith("requirement")
+                    or str(key) in {"format", "scope", "constraints"}
+                )
+            ],
+            "执行图必须无环、依赖完整，且每个节点只能分配给能力匹配的可用 Agent",
+        ])
+        acceptance_criteria = [
+            "执行图覆盖目标所需的全部能力，且不存在未分配节点",
+            f"最终交付物满足：{deliverable}",
+        ]
+        dependencies = [
+            "依赖当前群聊证据及各子任务产出的可追溯结果",
+        ]
+        record_for_readiness = {
+            "title": objective[:80],
+            "objective": objective,
+            "deliverable": deliverable,
+            "owner": None,
+            "deadline": facts.get("deadline"),
+            "scope": ["当前群聊中与该目标相关的消息、事实和问题"],
+            "inputs": [f"群聊消息 {item}" for item in evidence_ids],
+            "acceptance_criteria": acceptance_criteria,
+            "constraints": constraints,
+            "dependencies": dependencies,
+            "risks": [],
+            "evidence_message_ids": evidence_ids,
+            "evidence_context": _evidence_context(
+                self.messages,
+                evidence_ids,
+            ),
+            "reason_codes": [
+                "system_planning_requested",
+            ],
+            "status": "active",
+            "has_unresolved_conflicts": False,
+        }
+        readiness = _score_task_readiness(record_for_readiness)
+        creation_gate = {
+            "allowed": True,
+            "trigger_type": "goal_multi_agent_planning",
+            "reason": (
+                "Goal preflight passed and the group capability union covers all "
+                "requirements, so the task is authorized for execution-graph planning."
+            ),
+        }
+        provenance_entry = {
+            "at": now,
+            "message_id": message.id,
+            "llm_call_id": meta.get("llm_call_id"),
+            "model_action": meta.get(
+                "model_action",
+                intent_result.gm_agent_decision.action,
+            ),
+            "effective_action": "create_agent_task",
+            "decision_override": "goal_multi_agent_planning",
+            "trigger_type": "goal_multi_agent_planning",
+            "record_action": "created",
+            "goal_id": goal_id,
+            "goal_revision": int(goal.get("revision") or 0),
+            "planning_request_id": request.get("id"),
+        }
+        agent_task = {
+            "id": _new_id("agent_task"),
+            "created_at": now,
+            "updated_at": now,
+            "message_id": message.id,
+            "created_from_message_id": message.id,
+            "created_from_llm_call_id": meta.get("llm_call_id"),
+            "decision_action": "create_agent_task",
+            "model_action": meta.get(
+                "model_action",
+                intent_result.gm_agent_decision.action,
+            ),
+            "effective_action": "create_agent_task",
+            "model_external_action": meta.get("model_external_action"),
+            "effective_external_action": "dispatch_agent",
+            "decision_override": "goal_multi_agent_planning",
+            "decision_override_chain": _unique([
+                *(meta.get("decision_override_chain") or []),
+                "goal_multi_agent_planning",
+            ]),
+            "trigger_type": "goal_multi_agent_planning",
+            "creation_gate": creation_gate,
+            "provenance_history": [provenance_entry],
+            "title": objective[:80] or "未命名多 Agent 任务",
+            "objective": objective,
+            "deliverable": deliverable,
+            "target_agent": None,
+            "recommended_team": recommended_team,
+            "requester": goal.get("requester") or message.author,
+            "deadline": facts.get("deadline"),
+            "description": (
+                "已创建多 Agent 规划任务，GM Agent 将根据群内能力自主拆解并"
+                f"生成执行图。候选协作 Agent：{'、'.join(team_names) or '待规划器确定'}。"
+            ),
+            "scope": record_for_readiness["scope"],
+            "inputs": record_for_readiness["inputs"],
+            "execution_steps": [
+                "按能力边界拆解子任务",
+                "生成并校验无环依赖图",
+                "逐节点匹配可用 Agent 并汇总交付物",
+            ],
+            "user_execution_plan": None,
+            "acceptance_criteria": acceptance_criteria,
+            "constraints": constraints,
+            "dependencies": dependencies,
+            "risks": [],
+            "participants": team_names,
+            "evidence_message_ids": evidence_ids,
+            "evidence_context": record_for_readiness["evidence_context"],
+            "confidence": max(
+                float(intent_result.gm_agent_decision.confidence or 0),
+                0.9,
+            ),
+            "decision_reason": (
+                "单个 Agent 无法覆盖全部能力，但群内 Agent 能力并集可以覆盖；"
+                "已进入多 Agent 执行图规划。"
+            ),
+            "reason_codes": [
+                "system_planning_requested",
+                "agent_task_runnable",
+                "goal_action_plan",
+            ],
+            "readiness_score": readiness["score"],
+            "spec_readiness_score": readiness["score"],
+            "suggestion_ready": True,
+            "dispatch_ready": False,
+            "planning_ready": bool(readiness["is_runnable"]),
+            "missing_fields": readiness["missing_fields"],
+            "readiness_summary": readiness["summary"],
+            "source_track_id": None,
+            "source_track_revision": None,
+            "source_task_id": None,
+            "source_goal_id": goal_id,
+            "source_goal_revision": int(goal.get("revision") or 0),
+            "planning_request_id": request.get("id"),
+            "planning_request_type": request.get("request_type"),
+            "source": "goal_orchestration",
+            "model": meta.get("model"),
+            "merge_modes": ["goal_multi_agent_planning"],
+            "status": "ready_to_plan",
+        }
+        existing = next(
+            (
+                item
+                for item in reversed(self.agent_tasks)
+                if str(item.get("source_goal_id") or "") == goal_id
+                and str(item.get("status") or "") not in {
+                    "cancelled",
+                    "completed",
+                    "failed",
+                }
+            ),
+            None,
+        )
+        if existing is None:
+            # The formal Task lane may converge one message before the Goal
+            # lane emits its multi-Agent planning request.  Reuse that formal
+            # execution envelope instead of creating a second logical task.
+            # The identity matcher requires shared evidence plus semantic
+            # overlap, so unrelated active tasks remain isolated.
+            formal_existing = next(
+                (
+                    item
+                    for item in reversed(self.agent_tasks)
+                    if item.get("status") in REFRESHABLE_AGENT_TASK_STATUSES
+                    and (
+                        item.get("source_task_id")
+                        or item.get("source_track_id")
+                    )
+                    and _agent_task_work_identity_matches(item, agent_task)
+                ),
+                None,
+            )
+            if formal_existing is not None:
+                formal_existing["evidence_message_ids"] = _unique([
+                    *formal_existing.get("evidence_message_ids", []),
+                    *evidence_ids,
+                ])
+                formal_existing["evidence_context"] = _evidence_context(
+                    self.messages,
+                    formal_existing["evidence_message_ids"],
+                )
+                formal_existing["absorbed_source_goal_ids"] = _unique([
+                    *formal_existing.get("absorbed_source_goal_ids", []),
+                    goal_id,
+                ])
+                formal_existing["goal_planning_revisions"] = {
+                    **(
+                        formal_existing.get("goal_planning_revisions")
+                        if isinstance(
+                            formal_existing.get("goal_planning_revisions"),
+                            dict,
+                        )
+                        else {}
+                    ),
+                    goal_id: int(goal.get("revision") or 0),
+                }
+                formal_existing["reason_codes"] = _unique([
+                    *formal_existing.get("reason_codes", []),
+                    "coalesced_goal_planning_into_formal_task",
+                ])
+                provenance_entry["record_action"] = (
+                    "coalesced_goal_planning_into_formal_task"
+                )
+                formal_existing["provenance_history"] = [
+                    *(formal_existing.get("provenance_history") or []),
+                    provenance_entry,
+                ][-20:]
+                formal_existing["updated_at"] = now
+                formal_existing["refresh_message_id"] = message.id
+                formal_existing["refresh_count"] = int(
+                    formal_existing.get("refresh_count") or 0
+                ) + 1
+                meta["agent_task_record_action"] = "coalesced"
+                meta["agent_task_id"] = formal_existing["id"]
+                meta["agent_task_gate"] = creation_gate
+                return formal_existing
+        if existing is not None:
+            preserved = {
+                key: existing.get(key)
+                for key in (
+                    "id",
+                    "created_at",
+                    "created_from_message_id",
+                    "created_from_llm_call_id",
+                    "trigger_type",
+                    "creation_gate",
+                )
+            }
+            provenance = list(existing.get("provenance_history") or [])
+            provenance_entry["record_action"] = "refreshed"
+            existing.update(agent_task)
+            existing.update(preserved)
+            existing["provenance_history"] = [
+                *provenance,
+                provenance_entry,
+            ][-20:]
+            existing["refresh_message_id"] = message.id
+            existing["refresh_count"] = int(
+                existing.get("refresh_count") or 0
+            ) + 1
+            agent_task = existing
+            meta["agent_task_record_action"] = "refreshed"
+        else:
+            self.agent_tasks.append(agent_task)
+            if len(self.agent_tasks) > MAX_AGENT_TASKS:
+                del self.agent_tasks[: len(self.agent_tasks) - MAX_AGENT_TASKS]
+            meta["agent_task_record_action"] = "created"
+        meta["agent_task_id"] = agent_task["id"]
+        meta["agent_task_gate"] = creation_gate
+        return agent_task
+
+    def _reconcile_goal_agent_task_lifecycle(
+        self,
+        message: ChatMessage,
+        goal_result: dict[str, Any],
+    ) -> dict[str, Any] | None:
+        changed: dict[str, Any] | None = None
+        plan = goal_result.get("actionPlan") or goal_result.get("action_plan")
+        planning_goal_ids = {
+            str(item.get("goal_id") or "")
+            for item in (
+                plan.get("effective_planning_requests") or []
+                if isinstance(plan, dict)
+                else []
+            )
+            if isinstance(item, dict)
+        }
+        for action in goal_result.get("goalActions") or []:
+            if not isinstance(action, dict) or not action.get("goal_id"):
+                continue
+            goal_id = str(action["goal_id"])
+            goal = next(
+                (
+                    item
+                    for item in self.goal_tracks
+                    if str(item.get("id") or "") == goal_id
+                ),
+                None,
+            )
+            status = str((goal or {}).get("status") or "")
+            terminal = {
+                "cancelled": "cancelled",
+                "completed": "completed",
+            }.get(status)
+            for agent_task in self.agent_tasks:
+                if (
+                    str(agent_task.get("source_goal_id") or "") != goal_id
+                    or str(agent_task.get("status") or "") in {
+                        "cancelled",
+                        "completed",
+                        "failed",
+                    }
+                ):
+                    continue
+                if terminal:
+                    agent_task["status"] = terminal
+                    agent_task["planning_ready"] = False
+                    agent_task["dispatch_ready"] = False
+                    agent_task["updated_at"] = _now_iso()
+                    agent_task["lifecycle_message_id"] = message.id
+                    changed = agent_task
+                    continue
+                current_revision = int((goal or {}).get("revision") or 0)
+                source_revision = int(
+                    agent_task.get("source_goal_revision") or 0
+                )
+                if (
+                    goal_id not in planning_goal_ids
+                    and current_revision > source_revision
+                    and agent_task.get("trigger_type")
+                    == "goal_multi_agent_planning"
+                    and status != "waiting"
+                ):
+                    facts = (
+                        goal.get("facts")
+                        if isinstance((goal or {}).get("facts"), dict)
+                        else {}
+                    )
+                    evidence_ids = _unique([
+                        *agent_task.get("evidence_message_ids", []),
+                        *((goal or {}).get("evidence_message_ids") or []),
+                        message.id,
+                    ])
+                    previous_planning = copy.deepcopy(
+                        agent_task.get("planning")
+                    )
+                    if previous_planning:
+                        agent_task["superseded_planning"] = previous_planning
+                    agent_task.update({
+                        "status": "ready_to_plan",
+                        "planning_ready": True,
+                        "dispatch_ready": False,
+                        "source_goal_revision": current_revision,
+                        "message_id": message.id,
+                        "refresh_message_id": message.id,
+                        "updated_at": _now_iso(),
+                        "evidence_message_ids": evidence_ids,
+                        "evidence_context": _evidence_context(
+                            self.messages,
+                            evidence_ids,
+                        ),
+                        "source_goal_facts": copy.deepcopy(facts),
+                    })
+                    if facts.get("deadline"):
+                        agent_task["deadline"] = facts["deadline"]
+                    if facts.get("deliverable"):
+                        agent_task["deliverable"] = facts["deliverable"]
+                    agent_task["refresh_count"] = int(
+                        agent_task.get("refresh_count") or 0
+                    ) + 1
+                    agent_task.setdefault("provenance_history", []).append({
+                        "at": agent_task["updated_at"],
+                        "message_id": message.id,
+                        "record_action": "goal_revision_refreshed",
+                        "goal_id": goal_id,
+                        "goal_revision": current_revision,
+                    })
+                    changed = agent_task
+                    continue
+                if (
+                    status == "waiting"
+                    and int(agent_task.get("source_goal_revision") or 0)
+                    < int((goal or {}).get("revision") or 0)
+                ):
+                    diagnosis = (
+                        (goal or {}).get("blocking_diagnosis")
+                        if isinstance(
+                            (goal or {}).get("blocking_diagnosis"),
+                            dict,
+                        )
+                        else {}
+                    )
+                    prior_revision = int(
+                        agent_task.get("source_goal_revision") or 0
+                    )
+                    agent_task["status"] = "planning_blocked"
+                    agent_task["planning_ready"] = False
+                    agent_task["dispatch_ready"] = False
+                    agent_task["last_plannable_goal_revision"] = (
+                        prior_revision or None
+                    )
+                    agent_task["source_goal_revision"] = int(
+                        (goal or {}).get("revision") or 0
+                    )
+                    agent_task["planning_blocked_code"] = diagnosis.get(
+                        "code"
+                    )
+                    agent_task["planning_blocked_diagnosis"] = copy.deepcopy(
+                        diagnosis
+                    )
+                    agent_task["readiness_summary"] = (
+                        str(diagnosis.get("summary") or "").strip()
+                        or "Goal 的最新版本暂时无法生成可完整执行的任务图。"
+                    )
+                    agent_task["updated_at"] = _now_iso()
+                    agent_task["lifecycle_message_id"] = message.id
+                    changed = agent_task
+        return changed
+
+    def finalize_batch_goal_action_decisions(
+        self,
+        projected_items: list[dict[str, Any]],
+    ) -> None:
+        """Reconcile flattened decisions after batch-final command suppression."""
+        for projected in projected_items:
+            analysis = (
+                projected.get("analysis")
+                if isinstance(projected, dict)
+                else None
+            )
+            merge_result = (
+                analysis.get("merge_result")
+                if isinstance(analysis, dict)
+                else None
+            )
+            if not isinstance(merge_result, dict):
+                continue
+            decision = merge_result.get("decision")
+            llm_call = merge_result.get("llmCall") or merge_result.get("llm_call")
+            if not isinstance(decision, dict) or not isinstance(llm_call, dict):
+                continue
+            _project_goal_action_plan(
+                decision=decision,
+                llm_call=llm_call,
+                goal_result=merge_result,
+            )
+
+    def _reconcile_post_merge_conflict_action(
         self,
         intent_result: IntentResult,
         merge_actions: list[dict[str, Any]],
         meta: dict[str, Any],
     ) -> None:
-        """Escalate conflicts discovered only after candidate/task facts are merged."""
+        """Make the outward decision follow the canonical post-merge conflict state."""
         decision = intent_result.gm_agent_decision
-        if decision.external_action != "none":
-            return
-
         candidate_ids = {
             str(action.get("candidate_id"))
             for action in merge_actions
@@ -433,6 +1073,51 @@ class TaskStateStore:
             None,
         )
         if not conflicted:
+            confirmation_resolved_all = bool(
+                merge_actions
+                and all(
+                    str(action.get("mode") or "") == "committed"
+                    for action in merge_actions
+                )
+                and any(
+                    event.formation_signal == "task_confirmed"
+                    and "authorized_decision" in set(event.reason_codes)
+                    for event in intent_result.task_events
+                )
+            )
+            if (
+                confirmation_resolved_all
+                and decision.action == "ask_clarification"
+                and "competing_values" in set(decision.reason_codes)
+            ):
+                decision.action = "silence"
+                decision.external_action, decision.internal_policy = split_gm_action(
+                    decision.action
+                )
+                decision.target_scope = "agent_only"
+                decision.message_draft = None
+                decision.reason = (
+                    "the authorized confirmation resolved all canonical task conflicts; "
+                    "the pre-merge clarification is stale."
+                )
+                decision.reason_codes = [
+                    code
+                    for code in decision.reason_codes
+                    if code not in {
+                        "competing_values",
+                        "requires_human_confirmation",
+                        "missing_owner",
+                    }
+                ]
+                intent_result.collaboration_intents = [
+                    item
+                    for item in intent_result.collaboration_intents
+                    if item.intent_type != "ask_clarification"
+                ]
+                intent_result.should_gm_agent_speak = False
+                meta["decision_override"] = (
+                    "resolved_confirmation_cleared_stale_clarification"
+                )
             return
 
         conflict_values = _unique([
@@ -507,8 +1192,16 @@ class TaskStateStore:
             message,
             authorize_planning=True,
         )
-        self._reconcile_restored_agent_tasks()
-        resolved_candidate_ids = [candidate_id]
+        self._reconcile_agent_task_invariants()
+        committed_event = TaskEvent.model_validate(candidate.get("event", {}))
+        resolved_candidate_ids = _unique([
+            candidate_id,
+            *self._mark_related_candidates_merged(
+                message,
+                committed_event,
+                task["id"],
+            ),
+        ])
 
         candidate["confirmed_by"] = actor
         candidate["confirmed_at"] = _now_iso()
@@ -554,6 +1247,71 @@ class TaskStateStore:
         )
         if agent_task is None:
             raise KeyError("agent_task_not_found")
+        if agent_task.get("status") == "awaiting_dispatch_authorization":
+            now = _now_iso()
+            agent_task.update({
+                "status": "ready_to_dispatch",
+                "dispatch_ready": True,
+                "dispatch_authorized_by": actor,
+                "dispatch_authorized_at": now,
+                "dispatch_authorization_reason": (
+                    reason or "human authorized execution-graph dispatch"
+                ),
+                "reason_codes": _unique([
+                    *agent_task.get("reason_codes", []),
+                    "authorized_decision",
+                    "manual_dispatch_confirmation",
+                ]),
+                "updated_at": now,
+            })
+            agent_task["provenance_history"] = [
+                *(agent_task.get("provenance_history") or []),
+                {
+                    "at": now,
+                    "event_id": None,
+                    "record_action": "dispatch_authorized",
+                    "actor": actor,
+                    "graph_sha256": agent_task.get("graph_sha256"),
+                },
+            ][-20:]
+            decision = {
+                "id": _new_id("decision"),
+                "at": now,
+                "message_id": agent_task.get("message_id"),
+                "action": "confirm_agent_task",
+                "external_action": "none",
+                "internal_policy": "commit",
+                "state_effect": "authorize_dispatch",
+                "should_speak": False,
+                "target_scope": "agent_only",
+                "message_draft": None,
+                "reason": agent_task["dispatch_authorization_reason"],
+                "reason_codes": [
+                    "authorized_decision",
+                    "manual_dispatch_confirmation",
+                ],
+                "confidence": 1,
+                "source": "human",
+                "model": None,
+                "actor": actor,
+                "used_mock": False,
+                "usedMock": False,
+                "merge_modes": ["manual"],
+                "task_modified": False,
+                "task_effect_type": "dispatch_authorized",
+                "task_change_summary": (
+                    f"Human authorized execution-graph dispatch: "
+                    f"{agent_task_id}."
+                ),
+                "task_changes": [],
+                "agent_task_id": agent_task_id,
+            }
+            self._push_decision(decision)
+            return {
+                "agent_task": agent_task,
+                "agentTask": agent_task,
+                "decision": decision,
+            }
         if (
             agent_task.get("status") == "ready_to_plan"
             and agent_task.get("planning_ready")
@@ -975,6 +1733,26 @@ class TaskStateStore:
                 "task_changes": [],
             }
 
+        if (
+            event.link_type == "new_intent"
+            and event.formation_signal == "none"
+            and not _has_explicit_task_formation_evidence(event, message)
+            and not _has_substantive_task_content(event)
+        ):
+            # A contextual label is not a new task track. Providers sometimes
+            # copy an older task title onto a factual correction and mark only
+            # ``title`` as affected; retaining it creates a phantom candidate.
+            self.metrics["ignoredEvents"] += 1
+            return {
+                "mode": "ignored",
+                "task_modified": False,
+                "task_created": False,
+                "reason": "new intent has no grounded task content or formation signal",
+                "reason_codes": ["insufficient_evidence"],
+                "event": event.model_dump(),
+                "task_changes": [],
+            }
+
         if event.confidence < CANDIDATE_CONFIDENCE:
             self.metrics["ignoredEvents"] += 1
             return {
@@ -1022,6 +1800,10 @@ class TaskStateStore:
 
             if promotion["should_auto_promote"] and candidate.get("status") == "pending":
                 promotion_reason = str(promotion["candidate_fields"].get("formation_summary") or "")
+                candidate["event"] = self._merge_event_with_candidate_context(
+                    message,
+                    TaskEvent.model_validate(candidate.get("event", {})),
+                ).model_dump()
                 promotion_meta = {
                     **meta,
                     "provider": "gm_policy",
@@ -1036,6 +1818,15 @@ class TaskStateStore:
                     reason=promotion_reason or "authorized task formation policy",
                     promotion_mode="automatic",
                 )
+                committed_event = TaskEvent.model_validate(candidate.get("event", {}))
+                resolved_candidate_ids = _unique([
+                    candidate["id"],
+                    *self._mark_related_candidates_merged(
+                        message,
+                        committed_event,
+                        task["id"],
+                    ),
+                ])
                 self._refresh_agent_tasks_for_candidate(candidate, message)
                 self.metrics["committedEvents"] += 1
                 self.metrics["autoPromotedTasks"] += 1
@@ -1048,7 +1839,7 @@ class TaskStateStore:
                     "task_changes": task_changes,
                     "candidate_id": candidate["id"],
                     "candidate_track_state": "merged_into_task",
-                    "resolved_candidate_ids": [candidate["id"]],
+                    "resolved_candidate_ids": resolved_candidate_ids,
                     "promotion_mode": "automatic",
                     "promotion_trigger": candidate.get("promotion_trigger"),
                     "formation_score": candidate.get("formation_score", 0),
@@ -1110,6 +1901,15 @@ class TaskStateStore:
     ) -> dict[str, Any]:
         candidate_event = TaskEvent.model_validate(candidate.get("event", {}))
         signal = _resolve_formation_signal(event, message)
+        if signal == "none":
+            # Formation is monotonic for an open candidate. A later deadline,
+            # constraint, or evidence update must not erase an earlier verified
+            # confirmation. Terminal events are resolved above and still win.
+            signal = str(
+                candidate_event.formation_signal
+                or candidate.get("formation_signal")
+                or "none"
+            )
         if signal != "none":
             candidate_event.formation_signal = signal
             candidate.setdefault("event", {})["formation_signal"] = signal
@@ -1128,9 +1928,18 @@ class TaskStateStore:
             event,
             self.group_members,
         )
+        semantic_exact_link = bool(
+            candidate_updated
+            and event.link_type == "new_intent"
+            and "same_title" in set(candidate.get("last_match_reasons") or [])
+            and int(candidate.get("last_match_score") or 0) >= MATCH_SCORE_THRESHOLD
+            and signal == "task_confirmed"
+            and _has_explicit_task_formation_evidence(event, message)
+        )
         exact_link = (
             (not candidate_updated and event.link_type == "new_intent")
             or (event.link_type == "candidate" and event.link_id == candidate.get("id"))
+            or semantic_exact_link
         )
         blockers: list[str] = []
         if candidate.get("target_task_id"):
@@ -1263,6 +2072,10 @@ class TaskStateStore:
         if existing:
             before_event = dict(existing.get("event", {}))
             now = _now_iso()
+            existing.setdefault(
+                "origin_message_id",
+                existing.get("message_id") or message.id,
+            )
             if existing.get("status") == "merged":
                 existing["status"] = "pending"
                 existing["reopened_at"] = now
@@ -1281,7 +2094,7 @@ class TaskStateStore:
                 target_task_id = _candidate_target_task_id(event, self.tasks)
                 if target_task_id:
                     existing["target_task_id"] = target_task_id
-            existing["event"] = _merge_candidate_event(existing["event"], event)
+            existing["event"] = _merge_candidate_event(existing["event"], event, message)
             existing["message_id"] = message.id
             existing["updated_at"] = now
             existing["revision"] = int(existing.get("revision") or 1) + 1
@@ -1314,7 +2127,8 @@ class TaskStateStore:
             "created_at": _now_iso(),
             "updated_at": _now_iso(),
             "message_id": message.id,
-            "event": _merge_candidate_event({}, event),
+            "origin_message_id": message.id,
+            "event": _merge_candidate_event({}, event, message),
             "revision": 1,
             "origin_event_type": event.event_type,
             "last_event_type": event.event_type,
@@ -1356,14 +2170,43 @@ class TaskStateStore:
         for candidate in self.candidates:
             if not _candidate_group_matches(candidate, message):
                 continue
-            if candidate.get("status") in {"merged", "ignored"} and not (
-                allow_merged_ref_match and event.link_id
+            if (
+                event.link_type == "task"
+                and event.link_id
+                and _candidate_is_bound_to_different_task(candidate, event.link_id)
             ):
+                # Message/evidence overlap is not task identity. This matters
+                # especially when one chat message updates multiple tasks: a
+                # pending candidate for task B must not enrich task A merely
+                # because both updates share the same author and message id.
                 continue
+            if _new_intent_conflicts_with_candidate(candidate, message, event):
+                continue
+            if candidate.get("status") in {"merged", "ignored"}:
+                candidate_event = (
+                    candidate.get("event")
+                    if isinstance(candidate.get("event"), dict)
+                    else {}
+                )
+                if not (
+                    allow_merged_ref_match
+                    and _candidate_ref_matches(
+                        candidate,
+                        candidate_event,
+                        event.link_id,
+                    )
+                ):
+                    # A link to one terminal track is not permission to reopen
+                    # every other cancelled/merged track that merely shares
+                    # batch evidence or participants.
+                    continue
             if candidate.get("status") not in {"pending", "merged", "ignored"}:
                 continue
             score, reasons = _candidate_match_score(candidate, message, event)
-            if score >= MATCH_SCORE_THRESHOLD:
+            if (
+                score >= MATCH_SCORE_THRESHOLD
+                and _candidate_match_reasons_establish_identity(event, reasons)
+            ):
                 matches.append({"candidate": candidate, "score": score, "reasons": reasons})
 
         if not matches:
@@ -1376,9 +2219,71 @@ class TaskStateStore:
         event: TaskEvent,
     ) -> TaskEvent:
         candidate = self._find_matching_candidate(message, event)
-        if not candidate:
-            return event
-        return TaskEvent.model_validate(_merge_candidate_event(candidate.get("event", {}), event))
+        merged_candidate_event = (
+            _merge_candidate_event(candidate.get("event", {}), event, message)
+            if candidate
+            else None
+        )
+        # A formal Task is the scalar source of truth.  Related pending
+        # candidates still contribute their list facts and mutation history so
+        # a later owner decision can supersede them audibly, but a narrower
+        # candidate must never replace the Task's title/objective/deliverable,
+        # owner, deadline, or priority.
+        if (
+            merged_candidate_event is not None
+            and event.link_type == "task"
+            and bool(event.link_id)
+            and event.link_id in self.tasks
+        ):
+            merged_candidate_event = _preserve_formal_task_scalar_boundary(
+                merged_candidate_event,
+                event,
+            )
+        merged = (
+            TaskEvent.model_validate(merged_candidate_event)
+            if merged_candidate_event is not None
+            else event.model_copy(deep=True)
+        )
+        absorbed = False
+        for child in self.candidates:
+            if (
+                child.get("status") != "pending"
+                or child is candidate
+                or not _candidate_group_matches(child, message)
+                or not _composite_bundle_absorption_reasons(child, merged)
+            ):
+                continue
+            raw_event = child.get("event")
+            if not isinstance(raw_event, dict):
+                continue
+            description = _event_record_description(raw_event)
+            for field_name in ("participants", *FACT_LIST_FIELDS):
+                incoming = [str(item) for item in description.get(field_name) or []]
+                if not incoming:
+                    continue
+                current = list(getattr(merged.task_description, field_name) or [])
+                setattr(
+                    merged.task_description,
+                    field_name,
+                    _unique([*current, *incoming]),
+                )
+                affected_field = canonical_task_affected_field(field_name)
+                if affected_field:
+                    merged.affected_fields = _unique([
+                        *merged.affected_fields,
+                        affected_field,
+                    ])
+            merged.evidence_message_ids = _unique([
+                *merged.evidence_message_ids,
+                *_list_value(raw_event.get("evidence_message_ids")),
+            ])
+            absorbed = True
+        if absorbed:
+            merged.reason_codes = _unique([
+                *merged.reason_codes,
+                "child_bundle_merge",
+            ])
+        return merged
 
     def _mark_related_candidates_merged(
         self,
@@ -1392,8 +2297,25 @@ class TaskStateStore:
                 continue
             if not _candidate_group_matches(candidate, message):
                 continue
+            if _candidate_is_bound_to_different_task(candidate, task_id):
+                continue
+            composite_reasons = _composite_bundle_absorption_reasons(
+                candidate,
+                event,
+            )
+            conflicts = _new_intent_conflicts_with_candidate(
+                candidate,
+                message,
+                event,
+            )
+            if conflicts and not composite_reasons:
+                continue
             score, reasons = _candidate_match_score(candidate, message, event)
-            if score >= MATCH_SCORE_THRESHOLD:
+            identity_match = _candidate_match_reasons_establish_identity(event, reasons)
+            if (score >= MATCH_SCORE_THRESHOLD and identity_match) or composite_reasons:
+                reasons = _unique([*reasons, *composite_reasons])
+                if composite_reasons:
+                    score = max(score, MATCH_SCORE_THRESHOLD)
                 candidate["status"] = "merged"
                 candidate["merged_task_id"] = task_id
                 candidate["target_task_id"] = task_id
@@ -1402,6 +2324,11 @@ class TaskStateStore:
                 candidate["updated_at"] = _now_iso()
                 candidate["last_match_score"] = score
                 candidate["last_match_reasons"] = reasons
+                if composite_reasons:
+                    candidate["merge_reason_codes"] = _unique([
+                        *candidate.get("merge_reason_codes", []),
+                        *composite_reasons,
+                    ])
                 _set_candidate_track_state(candidate, "merged_into_task")
                 merged_ids.append(candidate["id"])
         return merged_ids
@@ -1478,6 +2405,10 @@ class TaskStateStore:
             "task_effect_type": task_effect["effect_type"],
             "task_change_summary": task_effect["summary"],
             "task_changes": task_effect["changes"],
+            "routing": copy.deepcopy(meta.get("routing") or {}),
+            "routing_context": copy.deepcopy(
+                meta.get("routing_context") or {}
+            ),
         }
         self._push_decision(decision)
         return decision
@@ -1515,7 +2446,30 @@ class TaskStateStore:
             "finish_reason": meta.get("finish_reason"),
             "failure_category": meta.get("failure_category"),
             "provider_response_received": bool(meta.get("provider_response_received")),
-            "attempt_count": int(meta.get("attempt_count") or 1),
+            "attempt_count": int(
+                meta["attempt_count"]
+                if "attempt_count" in meta
+                else 1
+            ),
+            "provider_call_count": int(
+                meta["provider_call_count"]
+                if "provider_call_count" in meta
+                else (
+                    0
+                    if (
+                        (meta.get("used_mock") or meta.get("usedMock"))
+                        and str(meta.get("provider") or "").lower()
+                        in {"", "mock", "deterministic"}
+                        and not (meta.get("fallback_from") or meta.get("fallbackFrom"))
+                    )
+                    else 1
+                )
+            ),
+            "batch_id": meta.get("batch_id") or meta.get("batchId"),
+            "batch_size": meta.get("batch_size") or meta.get("batchSize"),
+            "batch_index": meta.get("batch_index") or meta.get("batchIndex"),
+            "analysis_mode": meta.get("analysis_mode") or meta.get("analysisMode"),
+            "batch_shared_call": bool(meta.get("batch_shared_call")),
             "retry_count": int(meta.get("retry_count") or 0),
             "attempts": meta.get("attempts") or [],
             "error_context_excerpt": meta.get("error_context_excerpt"),
@@ -1538,6 +2492,19 @@ class TaskStateStore:
             "stable_context_chars": meta.get("stable_context_chars", 0),
             "payload_chars": meta.get("payload_chars", 0),
             "event_count": len(intent_result.task_events),
+            "message_act_count": len(intent_result.message_acts),
+            "message_acts": [
+                {
+                    "act_type": act.act_type,
+                    "semantic_kind": act.semantic_kind,
+                    "operation": act.operation,
+                    "link_type": act.link_type,
+                    "link_id": act.link_id,
+                    "goal_key": act.goal_key,
+                    "confidence": act.confidence,
+                }
+                for act in intent_result.message_acts
+            ],
             "operation": intent_result.state_delta.operation,
             "event_operations": [event.operation for event in intent_result.task_events],
             "event_links": [
@@ -1577,6 +2544,17 @@ class TaskStateStore:
             "agent_task_gate": meta.get("agent_task_gate"),
             "prefilter_matched_signals": meta.get("prefilter_matched_signals") or [],
             "ignored_prefilter_signals": meta.get("ignored_prefilter_signals") or [],
+            "routing": copy.deepcopy(meta.get("routing") or {}),
+            "routing_context": copy.deepcopy(
+                meta.get("routing_context") or {}
+            ),
+            "routing_escalated": bool(meta.get("routing_escalated")),
+            "routing_escalation_reason": meta.get(
+                "routing_escalation_reason"
+            ),
+            "task_projection_guard": copy.deepcopy(
+                meta.get("task_projection_guard") or {}
+            ),
             "intent_result": intent_result.model_dump(),
             "error": meta.get("error"),
         }
@@ -1594,30 +2572,143 @@ class TaskStateStore:
     ) -> dict[str, Any] | None:
         decision = intent_result.gm_agent_decision
         invariant_reconciled = False
+        primary_event_index = _select_primary_agent_task_event_index(
+            intent_result.task_events
+        )
+        primary_event = (
+            intent_result.task_events[primary_event_index]
+            if primary_event_index is not None
+            else None
+        )
+        primary_action = (
+            merge_actions[primary_event_index]
+            if primary_event_index is not None
+            and primary_event_index < len(merge_actions)
+            else None
+        )
+        if (
+            decision.action == "create_agent_task"
+            and primary_event is not None
+            and isinstance(primary_action, dict)
+            and primary_action.get("mode") == "ignored"
+        ):
+            # Never leave a dispatchable orphan envelope when its canonical
+            # task projection was rejected (for example, low-confidence model
+            # wording).  Goal orchestration may still expose a retry/clarify
+            # action, but Dispatcher must not receive state that has no Task,
+            # Candidate, or Goal identity.
+            meta["agent_task_record_action"] = "blocked_by_task_projection"
+            meta["agent_task_projection_suppressed"] = {
+                "reason": "primary_task_event_was_ignored",
+                "message_id": message.id,
+            }
+            decision.action = "silence"
+            decision.external_action, decision.internal_policy = split_gm_action(
+                decision.action
+            )
+            decision.target_scope = "agent_only"
+            decision.message_draft = None
+            return None
+        if (
+            decision.action in {"create_agent_task", "suggest_agent_task"}
+            and isinstance(primary_action, dict)
+            and primary_action.get("mode") == "candidate"
+            and "non_exact_track_link"
+            in set(primary_action.get("promotion_blockers") or [])
+        ):
+            # Evidence overlap can show that two work items are related, but it
+            # does not establish that they are the same task.  Never let an
+            # identity-ambiguous candidate bypass formal Task formation and
+            # become a dispatchable AgentTask envelope.
+            meta["agent_task_record_action"] = "blocked_by_ambiguous_track_identity"
+            meta["agent_task_projection_suppressed"] = {
+                "reason": "non_exact_track_link",
+                "candidate_id": primary_action.get("candidate_id"),
+                "message_id": message.id,
+            }
+            decision.action = "silence"
+            decision.external_action, decision.internal_policy = split_gm_action(
+                decision.action
+            )
+            decision.target_scope = "agent_only"
+            decision.message_draft = None
+            return None
+        projected_task_ids = _unique([
+            *[
+                str(action.get("task_id") or action.get("target_task_id") or "")
+                for action in merge_actions
+                if isinstance(action, dict)
+            ],
+            *(
+                [str(primary_event.link_id)]
+                if primary_event is not None
+                and primary_event.link_type == "task"
+                and primary_event.link_id
+                else []
+            ),
+        ])
+        if len(projected_task_ids) == 1:
+            projected_task = self.tasks.get(projected_task_ids[0])
+            if (
+                isinstance(projected_task, dict)
+                and self._task_has_canonical_goal_execution(projected_task)
+            ):
+                meta["agent_task_record_action"] = "suppressed_by_goal_execution"
+                meta["agent_task_projection_suppressed"] = {
+                    "reason": "formal_task_already_owned_by_goal_execution",
+                    "task_id": projected_task_ids[0],
+                    "message_id": message.id,
+                }
+                return None
         if decision.action not in {"create_agent_task", "suggest_agent_task"}:
             invariant_task = self._agent_task_invariant_task(
                 intent_result,
                 merge_actions,
+                preferred_event_index=primary_event_index,
             )
             if invariant_task is None:
                 return None
+            invariant_owner = str(invariant_task.get("owner") or "").strip()
+            known_agent_references = actor_references(
+                self.group_members,
+                "agent",
+            )
+            system_planning = bool(
+                invariant_owner not in known_agent_references
+                and (
+                    _has_system_plannable_execution_plan(invariant_task)
+                    or _has_explicit_system_planning_request(invariant_task)
+                )
+            )
             decision.action = "create_agent_task"
             decision.external_action, decision.internal_policy = split_gm_action(decision.action)
-            decision.target_scope = "agent_only"
+            should_acknowledge = bool(
+                primary_event
+                and (
+                    primary_event.formation_signal == "task_confirmed"
+                    or primary_event.operation == "commit_update"
+                )
+            )
+            decision.target_scope = "group" if should_acknowledge else "agent_only"
             decision.message_draft = None
             decision.reason = (
-                f"formal task is runnable and explicitly assigned to Agent "
-                f"{invariant_task.get('owner')}; create the missing execution envelope."
+                "formal task is runnable and authorized for system planning; "
+                "create or refresh its execution envelope."
+                if system_planning
+                else (
+                    "formal task is runnable and explicitly assigned to Agent "
+                    f"{invariant_task.get('owner')}; create or refresh its execution envelope."
+                )
             )
             decision.reason_codes = _unique([
                 *decision.reason_codes,
-                "explicit_owner",
+                "system_planning_requested" if system_planning else "explicit_owner",
                 "authorized_decision",
                 "agent_handoff_requested",
                 "agent_task_runnable",
             ])
             decision.confidence = max(decision.confidence, 0.9)
-            intent_result.should_gm_agent_speak = False
+            intent_result.should_gm_agent_speak = should_acknowledge
             meta["decision_override"] = "runnable_agent_owned_task_envelope_reconciled"
             invariant_reconciled = True
 
@@ -1655,8 +2746,11 @@ class TaskStateStore:
             intent_result.should_gm_agent_speak = False
             return None
 
-        primary_event = intent_result.task_events[0] if intent_result.task_events else None
-        effective_event = self._effective_agent_task_event(primary_event, merge_actions)
+        effective_event = self._effective_agent_task_event(
+            primary_event,
+            merge_actions,
+            event_index=primary_event_index,
+        )
         existing_evidence = set(effective_event.evidence_message_ids if effective_event else [])
         for event in intent_result.task_events:
             existing_evidence.update(event.evidence_message_ids)
@@ -1700,26 +2794,118 @@ class TaskStateStore:
                 decision.action,
                 sorted(existing_evidence),
             )
-        task_id = next(
-            (action.get("task_id") for action in merge_actions if action.get("task_id")),
-            None,
+        natural_planning_ack = bool(
+            decision.action == "create_agent_task"
+            and needs_system_planning
+            and "natural_execution_commitment" in set(decision.reason_codes)
+            and effective_event is not None
         )
-        candidate_id = next(
-            (action.get("candidate_id") for action in merge_actions if action.get("candidate_id")),
-            None,
+        if natural_planning_ack:
+            decision.target_scope = "group"
+            decision.message_draft = (
+                f"已创建“{effective_event.task_title}”任务，将根据群内 Agent 能力"
+                "自主生成执行图并由执行图逐节点分配；规划和派发结果会继续同步到群里。"
+            )
+            intent_result.should_gm_agent_speak = True
+        selected_action = (
+            merge_actions[primary_event_index]
+            if primary_event_index is not None
+            and primary_event_index < len(merge_actions)
+            else {}
         )
+        task_id = selected_action.get("task_id")
+        candidate_id = selected_action.get("candidate_id")
         task_record = self.tasks.get(task_id) if task_id else None
         candidate_record = next(
             (item for item in self.candidates if item.get("id") == candidate_id),
             None,
         )
+        lineage_task_record = task_record
+        if lineage_task_record is None and candidate_record is not None:
+            linked_task_id = str(
+                candidate_record.get("target_task_id")
+                or candidate_record.get("merged_task_id")
+                or ""
+            )
+            lineage_task_record = self.tasks.get(linked_task_id)
+        if task_record:
+            existing_evidence.update(task_record.get("evidence_message_ids") or [])
+            execution_title = str(task_record.get("title") or "")
+            execution_objective = task_record.get("objective")
+            execution_deliverable = task_record.get("deliverable")
+            execution_deadline = task_record.get("deadline")
+            execution_scope = list(task_record.get("scope") or [])
+            execution_inputs = list(task_record.get("inputs") or [])
+            execution_steps = list(task_record.get("execution_steps") or [])
+            execution_plan = task_record.get("user_execution_plan")
+            execution_acceptance = list(task_record.get("acceptance_criteria") or [])
+            execution_constraints = list(task_record.get("constraints") or [])
+            execution_dependencies = list(task_record.get("dependencies") or [])
+            execution_risks = list(task_record.get("risks") or [])
+            execution_participants = list(task_record.get("participants") or [])
+            execution_description = str(task_record.get("description") or "")
+        elif effective_event:
+            execution_title = effective_event.task_title
+            execution_objective = effective_event.task_description.objective
+            execution_deliverable = effective_event.task_description.deliverable
+            execution_deadline = effective_event.deadline
+            execution_scope = list(effective_event.task_description.scope)
+            execution_inputs = list(effective_event.task_description.inputs)
+            execution_steps = list(effective_event.task_description.execution_steps)
+            execution_plan = (
+                effective_event.task_description.user_execution_plan.model_dump()
+                if effective_event.task_description.user_execution_plan
+                else None
+            )
+            execution_acceptance = list(effective_event.task_description.acceptance_criteria)
+            execution_constraints = list(effective_event.constraints)
+            execution_dependencies = list(effective_event.dependencies)
+            execution_risks = list(effective_event.risks)
+            execution_participants = list(effective_event.participants)
+            execution_description = _build_task_description(
+                effective_event.task_description.model_dump()
+            )
+        else:
+            execution_title = _extract_task_title(decision.message_draft)
+            execution_objective = None
+            execution_deliverable = None
+            execution_deadline = _extract_deadline(decision.message_draft)
+            execution_scope = []
+            execution_inputs = []
+            execution_steps = []
+            execution_plan = None
+            execution_acceptance = []
+            execution_constraints = []
+            execution_dependencies = []
+            execution_risks = []
+            execution_participants = []
+            execution_description = decision.reason
+        if natural_planning_ack and execution_title:
+            decision.message_draft = (
+                f"已创建“{execution_title}”任务，将根据群内 Agent 能力"
+                "自主生成执行图并由执行图逐节点分配；规划和派发结果会继续同步到群里。"
+            )
+        execution_required_capabilities = _agent_task_required_capabilities(
+            intent_result,
+            effective_event=effective_event,
+            primary_event_index=primary_event_index,
+            evidence_message_ids=existing_evidence,
+            execution_plan=execution_plan,
+            persisted_values=[
+                *(
+                    task_record.get("required_capabilities") or []
+                    if isinstance(task_record, dict)
+                    else []
+                ),
+                *(
+                    candidate_record.get("required_capabilities") or []
+                    if isinstance(candidate_record, dict)
+                    else []
+                ),
+            ],
+        )
         readiness = (
-            {
-                "score": task_record.get("readiness_score", 0),
-                "missing_fields": task_record.get("missing_fields", []),
-                "summary": task_record.get("readiness_summary", ""),
-                "is_runnable": task_record.get("is_runnable", False),
-            }
+            _score_task_readiness(task_record)
             if task_record
             else {
                 "score": candidate_record.get("spec_readiness_score", candidate_record.get("readiness_score", 0)),
@@ -1730,23 +2916,19 @@ class TaskStateStore:
             if candidate_record
             else _score_task_readiness(
                 {
-                    "title": effective_event.task_title if effective_event else _extract_task_title(decision.message_draft),
-                    "objective": effective_event.task_description.objective if effective_event else None,
-                    "deliverable": effective_event.task_description.deliverable if effective_event else None,
+                    "title": execution_title,
+                    "objective": execution_objective,
+                    "deliverable": execution_deliverable,
                     "owner": target_agent,
-                    "deadline": effective_event.deadline if effective_event else _extract_deadline(decision.message_draft),
-                    "constraints": effective_event.constraints if effective_event else [],
-                    "scope": effective_event.task_description.scope if effective_event else [],
-                    "inputs": effective_event.task_description.inputs if effective_event else [],
-                    "execution_steps": effective_event.task_description.execution_steps if effective_event else [],
-                    "user_execution_plan": (
-                        effective_event.task_description.user_execution_plan.model_dump()
-                        if effective_event and effective_event.task_description.user_execution_plan
-                        else None
-                    ),
-                    "acceptance_criteria": effective_event.task_description.acceptance_criteria if effective_event else [],
-                    "dependencies": effective_event.dependencies if effective_event else [],
-                    "risks": effective_event.risks if effective_event else [],
+                    "deadline": execution_deadline,
+                    "constraints": execution_constraints,
+                    "scope": execution_scope,
+                    "inputs": execution_inputs,
+                    "execution_steps": execution_steps,
+                    "user_execution_plan": execution_plan,
+                    "acceptance_criteria": execution_acceptance,
+                    "dependencies": execution_dependencies,
+                    "risks": execution_risks,
                     "evidence_message_ids": list(existing_evidence),
                     "status": "active",
                 }
@@ -1794,30 +2976,33 @@ class TaskStateStore:
             "trigger_type": creation_gate["trigger_type"],
             "creation_gate": creation_gate,
             "provenance_history": [provenance_entry],
-            "title": effective_event.task_title if effective_event else _extract_task_title(decision.message_draft),
-            "objective": effective_event.task_description.objective if effective_event else None,
-            "deliverable": effective_event.task_description.deliverable if effective_event else None,
+            "title": execution_title,
+            "objective": execution_objective,
+            "deliverable": execution_deliverable,
             "target_agent": target_agent,
             "requester": message.author,
-            "deadline": effective_event.deadline if effective_event else _extract_deadline(decision.message_draft),
+            "deadline": execution_deadline,
             "description": decision.message_draft or (
-                _build_task_description(effective_event.task_description.model_dump())
-                if effective_event else decision.reason
+                execution_description
             ),
-            "scope": effective_event.task_description.scope if effective_event else [],
-            "inputs": effective_event.task_description.inputs if effective_event else [],
-            "execution_steps": effective_event.task_description.execution_steps if effective_event else [],
-            "user_execution_plan": (
-                effective_event.task_description.user_execution_plan.model_dump()
-                if effective_event and effective_event.task_description.user_execution_plan
-                else None
-            ),
-            "acceptance_criteria": effective_event.task_description.acceptance_criteria if effective_event else [],
-            "constraints": effective_event.constraints if effective_event else [],
-            "dependencies": effective_event.dependencies if effective_event else [],
-            "risks": effective_event.risks if effective_event else [],
-            "participants": effective_event.participants if effective_event else [],
+            "scope": execution_scope,
+            "inputs": execution_inputs,
+            "execution_steps": execution_steps,
+            "user_execution_plan": execution_plan,
+            "acceptance_criteria": execution_acceptance,
+            "constraints": execution_constraints,
+            "dependencies": execution_dependencies,
+            "risks": execution_risks,
+            "participants": execution_participants,
+            # This is an execution contract, not a planner hint.  Every exact
+            # catalog capability grounded by the source intent must survive
+            # into decomposition and be covered by at least one graph node.
+            "required_capabilities": execution_required_capabilities,
             "evidence_message_ids": sorted(existing_evidence),
+            "evidence_context": _evidence_context(
+                self.messages,
+                sorted(existing_evidence),
+            ),
             "confidence": decision.confidence,
             "decision_reason": decision.reason,
             "reason_codes": decision.reason_codes,
@@ -1836,11 +3021,23 @@ class TaskStateStore:
             "readiness_summary": readiness["summary"],
             "source_track_id": candidate_record.get("id") if candidate_record else None,
             "source_track_revision": candidate_record.get("revision") if candidate_record else None,
-            "source_task_id": task_record.get("id") if task_record else None,
+            "source_task_id": (
+                lineage_task_record.get("id") if lineage_task_record else None
+            ),
+            "source_task_revision": (
+                int(lineage_task_record.get("revision") or 0)
+                if lineage_task_record
+                else None
+            ),
+            # Explicitly clear Goal lineage when a broader candidate/formal
+            # Task takes ownership of an existing Goal-planned envelope.
+            "source_goal_id": None,
+            "source_goal_revision": None,
             "source": meta.get("provider", "unknown"),
             "model": meta.get("model"),
             "merge_modes": [item["mode"] for item in merge_actions],
             "status": status,
+            "revision": 1,
         }
         existing_agent_task = next(
             (
@@ -1855,17 +3052,88 @@ class TaskStateStore:
                         and item.get("source_task_id") == task_record.get("id")
                     )
                 )
-                and item.get("status") in {
-                    "pending_human_confirmation",
-                    "ready_to_plan",
-                    "ready_to_dispatch",
-                }
+                and item.get("status") in REFRESHABLE_AGENT_TASK_STATUSES
             ),
             None,
         )
+        coalesced_goal_task = False
+        if existing_agent_task is None and task_record is not None:
+            related_track_ids = {
+                str(candidate.get("id") or "")
+                for candidate in self.candidates
+                if str(
+                    candidate.get("target_task_id")
+                    or candidate.get("merged_task_id")
+                    or ""
+                ) == str(task_record.get("id") or "")
+            }
+            if related_track_ids:
+                existing_agent_task = next(
+                    (
+                        item
+                        for item in reversed(self.agent_tasks)
+                        if str(item.get("source_track_id") or "")
+                        in related_track_ids
+                        and item.get("status")
+                        in REFRESHABLE_AGENT_TASK_STATUSES
+                        and _agent_task_work_identity_matches(item, agent_task)
+                    ),
+                    None,
+                )
+                coalesced_goal_task = existing_agent_task is not None
+        if (
+            existing_agent_task is None
+            and (task_record is not None or candidate_record is not None)
+        ):
+            preferred_agent_task_id = str(
+                meta.get("preferred_agent_task_id") or ""
+            ).strip()
+            if preferred_agent_task_id:
+                existing_agent_task = next(
+                    (
+                        item
+                        for item in reversed(self.agent_tasks)
+                        if str(item.get("id") or "")
+                        == preferred_agent_task_id
+                        and item.get("source_goal_id")
+                        and item.get("status")
+                        in REFRESHABLE_AGENT_TASK_STATUSES
+                        and (
+                            _agent_task_work_identity_matches(item, agent_task)
+                            or _goal_envelope_semantically_matches_formal_task(
+                                item,
+                                agent_task,
+                            )
+                        )
+                    ),
+                    None,
+                )
+                coalesced_goal_task = existing_agent_task is not None
+        if existing_agent_task is None and task_record is not None:
+            existing_agent_task = next(
+                (
+                    item
+                    for item in reversed(self.agent_tasks)
+                    if item.get("source_goal_id")
+                    and item.get("status") in REFRESHABLE_AGENT_TASK_STATUSES
+                    and (
+                        _agent_task_work_identity_matches(item, agent_task)
+                        or _goal_envelope_semantically_matches_formal_task(
+                            item,
+                            agent_task,
+                        )
+                    )
+                ),
+                None,
+            )
+            coalesced_goal_task = existing_agent_task is not None
         if existing_agent_task:
             preserved_id = existing_agent_task.get("id")
             preserved_created_at = existing_agent_task.get("created_at")
+            preserved_revision = int(existing_agent_task.get("revision") or 1)
+            absorbed_source_goal_id = str(
+                existing_agent_task.get("source_goal_id") or ""
+            ).strip()
             preserved_creation_fields = {
                 key: existing_agent_task.get(key)
                 for key in (
@@ -1877,22 +3145,116 @@ class TaskStateStore:
                     "creation_gate",
                 )
             }
+            if coalesced_goal_task:
+                # The envelope keeps its stable ID, but its current semantics
+                # and authorization now come from the encompassing Task.  Keep
+                # the original creation lineage separately instead of letting
+                # the old Goal refresh/cancel the broader task later.
+                preserved_creation_fields = {
+                    key: value
+                    for key, value in preserved_creation_fields.items()
+                    if key in {
+                        "created_from_message_id",
+                        "created_from_llm_call_id",
+                    }
+                }
             provenance_history = list(
                 existing_agent_task.get("provenance_history") or []
             )
-            provenance_entry["record_action"] = "refreshed"
+            existing_latest_position = _latest_evidence_position(
+                self.messages,
+                existing_agent_task.get("evidence_message_ids") or [],
+            )
+            incoming_latest_position = _latest_evidence_position(
+                self.messages,
+                agent_task.get("evidence_message_ids") or [],
+            )
+            if (
+                existing_latest_position >= 0
+                and incoming_latest_position >= 0
+                and incoming_latest_position < existing_latest_position
+            ):
+                # Reconciliation can discover an older formal Task snapshot
+                # immediately after a Candidate-backed AgentTask was refreshed
+                # by a later message.  A canonical identity is not permission
+                # to move execution semantics backwards in time.
+                provenance_history.append({
+                    **provenance_entry,
+                    "record_action": "stale_snapshot_ignored",
+                    "incoming_source_task_id": agent_task.get("source_task_id"),
+                    "incoming_source_task_revision": agent_task.get(
+                        "source_task_revision"
+                    ),
+                    "existing_latest_message_position": existing_latest_position,
+                    "incoming_latest_message_position": incoming_latest_position,
+                })
+                existing_agent_task["provenance_history"] = provenance_history[-20:]
+                existing_agent_task["stale_snapshot_ignored_at"] = _now_iso()
+                existing_agent_task["stale_snapshot_source_task_id"] = (
+                    agent_task.get("source_task_id")
+                )
+                meta["agent_task_id"] = preserved_id
+                meta["agent_task_record_action"] = "stale_snapshot_ignored"
+                return existing_agent_task
+            provenance_entry["record_action"] = (
+                "coalesced_committed_task"
+                if coalesced_goal_task
+                else "refreshed"
+            )
             provenance_history.append(provenance_entry)
+            if coalesced_goal_task and existing_agent_task.get("planning"):
+                existing_agent_task["superseded_planning"] = copy.deepcopy(
+                    existing_agent_task["planning"]
+                )
+            authoritative_capability_reframe = bool(
+                effective_event is not None
+                and "authorized_decision" in set(effective_event.reason_codes)
+                and "scope" in set(effective_event.affected_fields)
+            )
+            if not authoritative_capability_reframe:
+                agent_task["required_capabilities"] = _unique([
+                    *(existing_agent_task.get("required_capabilities") or []),
+                    *(agent_task.get("required_capabilities") or []),
+                ])
             existing_agent_task.update(agent_task)
+            if coalesced_goal_task:
+                existing_agent_task.pop("planning", None)
+                existing_agent_task.pop("planning_error", None)
             existing_agent_task["id"] = preserved_id
             existing_agent_task["created_at"] = preserved_created_at
+            existing_agent_task["revision"] = preserved_revision + 1
             for key, value in preserved_creation_fields.items():
                 existing_agent_task[key] = value
             existing_agent_task["provenance_history"] = provenance_history[-20:]
             existing_agent_task["updated_at"] = _now_iso()
             existing_agent_task["refresh_message_id"] = message.id
             existing_agent_task["refresh_count"] = int(existing_agent_task.get("refresh_count") or 0) + 1
+            if coalesced_goal_task:
+                existing_agent_task["identity_coalesced"] = True
+                existing_agent_task["identity_coalesced_at_message_id"] = (
+                    message.id
+                )
+                if absorbed_source_goal_id:
+                    existing_agent_task["absorbed_source_goal_ids"] = _unique([
+                        *existing_agent_task.get("absorbed_source_goal_ids", []),
+                        absorbed_source_goal_id,
+                    ])
+                existing_agent_task["reason_codes"] = _unique([
+                    *existing_agent_task.get("reason_codes", []),
+                    "coalesced_goal_and_committed_task",
+                ])
             meta["agent_task_id"] = preserved_id
-            meta["agent_task_record_action"] = "refreshed"
+            meta["agent_task_record_action"] = (
+                "coalesced"
+                if coalesced_goal_task
+                else "refreshed"
+            )
+            if natural_planning_ack:
+                decision.message_draft = (
+                    f"已更新“{effective_event.task_title}”任务要求，执行图将按最新版本"
+                    "重新规划并继续同步规划、派发结果。"
+                )
+                intent_result.should_gm_agent_speak = True
             return existing_agent_task
         self.agent_tasks.append(agent_task)
         if len(self.agent_tasks) > MAX_AGENT_TASKS:
@@ -1905,21 +3267,30 @@ class TaskStateStore:
         self,
         intent_result: IntentResult,
         merge_actions: list[dict[str, Any]],
+        *,
+        preferred_event_index: int | None = None,
     ) -> dict[str, Any] | None:
         decision = intent_result.gm_agent_decision
         if decision.action not in {"silence", "hold", "update_task"}:
             return None
         if "agent_execution_deferred" in decision.reason_codes:
             return None
+        preferred_task_id = None
+        if (
+            preferred_event_index is not None
+            and preferred_event_index < len(merge_actions)
+        ):
+            preferred_task_id = merge_actions[preferred_event_index].get("task_id")
         relevant_task_ids = _unique([
+            *([str(preferred_task_id)] if preferred_task_id else []),
             *[
                 str(action.get("task_id"))
-                for action in merge_actions
+                for action in reversed(merge_actions)
                 if action.get("task_id")
             ],
             *[
                 str(event.link_id)
-                for event in intent_result.task_events
+                for event in reversed(intent_result.task_events)
                 if event.link_type == "task" and event.link_id
             ],
         ])
@@ -1927,7 +3298,16 @@ class TaskStateStore:
             task = self.tasks.get(task_id)
             if not task or not self._task_qualifies_for_agent_envelope(task):
                 continue
-            if any(item.get("source_task_id") == task_id for item in self.agent_tasks):
+            # A material update of a task that already has an active envelope
+            # must refresh that envelope instead of creating one for an unrelated
+            # sibling event from the same message.
+            existing = next((
+                item
+                for item in reversed(self.agent_tasks)
+                if item.get("source_task_id") == task_id
+                and item.get("status") in REFRESHABLE_AGENT_TASK_STATUSES
+            ), None)
+            if existing is not None and task_id != preferred_task_id:
                 continue
             return task
         return None
@@ -1947,18 +3327,35 @@ class TaskStateStore:
             or task.get("agent_dispatch_deferred")
         ):
             return False
-        known_agents = {
-            value
-            for member in self.group_members
-            if isinstance(member, dict)
-            and str(member.get("actor_type") or member.get("actorType") or "").lower() == "agent"
-            for value in {
-                str(member.get("id") or "").strip(),
-                str(member.get("name") or member.get("displayName") or "").strip(),
-            }
-            if value
-        }
-        requested_agents = ({owner} if owner else set()) | set(execution_plan_agents)
+        known_agents = actor_references(self.group_members, "agent")
+        known_humans = actor_references(self.group_members, "human")
+        # Explicit membership is a closed-world execution boundary. A formal
+        # task involving only people may be tracked and coordinated, but no
+        # invariant repair may manufacture an Agent execution envelope.
+        if self.group_members and not has_configured_agent(self.group_members):
+            return False
+        all_plan_assignees = _execution_plan_all_assignees(task)
+        if (
+            all_plan_assignees
+            and known_humans
+            and set(all_plan_assignees).issubset(known_humans)
+        ):
+            return False
+        if (
+            ready_for_system_planning
+            and owner
+            and known_agents
+            and owner not in known_agents
+            and owner not in known_humans
+        ):
+            return False
+        # A human may remain accountable for the business task while the GM
+        # planner assigns executable graph nodes to Agents. Only interpret the
+        # top-level owner as an Agent target when it is a known Agent, or when no
+        # system-planning authorization exists.
+        requested_agents = set(execution_plan_agents)
+        if owner and (owner in known_agents or not ready_for_system_planning):
+            requested_agents.add(owner)
         if known_agents and not requested_agents.issubset(known_agents):
             return False
         if not known_agents and any(
@@ -1981,24 +3378,149 @@ class TaskStateStore:
             if isinstance(item, dict)
         )
 
-    def _reconcile_restored_agent_tasks(self) -> None:
-        existing_task_ids = {
-            str(item.get("source_task_id"))
-            for item in self.agent_tasks
-            if item.get("source_task_id")
+    def _reconcile_agent_task_invariants(self) -> list[str]:
+        """Ensure every runnable authorized Task has exactly one execution envelope."""
+        created_agent_task_ids: list[str] = []
+        candidate_task_ids = {
+            str(candidate.get("id") or ""): str(
+                candidate.get("target_task_id")
+                or candidate.get("merged_task_id")
+                or ""
+            )
+            for candidate in self.candidates
+            if candidate.get("id")
         }
+        now = _now_iso()
         for task in self.tasks.values():
             task_id = str(task.get("id") or "")
+            if not task_id:
+                continue
+            related = [
+                item
+                for item in self.agent_tasks
+                if item.get("status") in REFRESHABLE_AGENT_TASK_STATUSES
+                and (
+                    str(item.get("source_task_id") or "") == task_id
+                    or candidate_task_ids.get(
+                        str(item.get("source_track_id") or "")
+                    ) == task_id
+                )
+            ]
+            # A Candidate may be reopened to carry an authorized refinement
+            # after its formal Task was created. Its execution envelope remains
+            # an envelope of that Task, even when the current merge action is
+            # candidate-backed. Rebind lineage independently of duplicate
+            # coalescing so a single healthy envelope never keeps a null source.
+            for item in related:
+                if (
+                    candidate_task_ids.get(
+                        str(item.get("source_track_id") or "")
+                    ) == task_id
+                    and str(item.get("source_task_id") or "") != task_id
+                ):
+                    item["source_task_id"] = task_id
+                    item["source_task_revision"] = int(task.get("revision") or 0)
+                    item["source_goal_id"] = None
+                    item["source_goal_revision"] = None
+                    item["lineage_rebound_at"] = now
+                    item["reason_codes"] = _unique([
+                        *item.get("reason_codes", []),
+                        "rebound_candidate_envelope_to_formal_task",
+                    ])
+            if len(related) < 2:
+                continue
+            canonical = min(
+                related,
+                key=lambda item: (
+                    str(item.get("created_at") or ""),
+                    str(item.get("id") or ""),
+                ),
+            )
+            duplicates = [
+                item
+                for item in related
+                if item is not canonical
+                and _agent_task_work_identity_matches(canonical, item)
+            ]
+            if not duplicates:
+                continue
+            canonical["source_task_id"] = task_id
+            canonical["identity_coalesced"] = True
+            canonical["identity_coalesced_at_restore"] = now
+            canonical["reason_codes"] = _unique([
+                *canonical.get("reason_codes", []),
+                "coalesced_restored_task_envelope",
+            ])
+            for duplicate in duplicates:
+                duplicate.update({
+                    "status": "superseded",
+                    "planning_ready": False,
+                    "dispatch_ready": False,
+                    "suggestion_ready": False,
+                    "updated_at": now,
+                    "superseded_by_agent_task_id": canonical.get("id"),
+                    "superseded_reason": "duplicate_restored_task_envelope",
+                })
+                duplicate["provenance_history"] = [
+                    *(duplicate.get("provenance_history") or []),
+                    {
+                        "at": now,
+                        "record_action": "superseded_duplicate_restore",
+                        "actor": "state-reconciliation",
+                        "superseded_by_agent_task_id": canonical.get("id"),
+                    },
+                ][-20:]
+        for task in self.tasks.values():
+            task_id = str(task.get("id") or "")
+            latest_history = next(
+                (
+                    item
+                    for item in reversed(task.get("history", []))
+                    if isinstance(item, dict)
+                ),
+                {},
+            )
+            existing_envelope = next((
+                item
+                for item in reversed(self.agent_tasks)
+                if str(item.get("source_task_id") or "") == task_id
+                and item.get("status") in REFRESHABLE_AGENT_TASK_STATUSES
+            ), None)
             if (
                 not task_id
-                or task_id in existing_task_ids
+                or self._task_has_canonical_goal_execution(task)
                 or not self._task_qualifies_for_agent_envelope(task)
             ):
                 continue
-            latest_history = next(
-                (item for item in reversed(task.get("history", [])) if isinstance(item, dict)),
-                {},
-            )
+            if existing_envelope is not None:
+                latest_reason_codes = set(
+                    latest_history.get("reason_codes") or []
+                )
+                latest_message_id = str(
+                    latest_history.get("message_id") or ""
+                )
+                envelope_anchor_ids = {
+                    str(existing_envelope.get(key) or "")
+                    for key in (
+                        "message_id",
+                        "created_from_message_id",
+                        "refresh_message_id",
+                    )
+                }
+                if (
+                    existing_envelope.get("status")
+                    != "pending_human_confirmation"
+                    or not _has_system_plannable_execution_plan(task)
+                    or not latest_message_id
+                    or latest_message_id in envelope_anchor_ids
+                    or not {
+                        "explicit_execution_plan",
+                        "system_planning_requested",
+                    }.intersection(latest_reason_codes)
+                ):
+                    continue
+            elif self._task_is_covered_by_active_envelope(task):
+                continue
             message = ChatMessage(
                 id=str(latest_history.get("message_id") or f"reconcile:{task_id}"),
                 groupId=str(
@@ -2045,7 +3567,7 @@ class TaskStateStore:
                     confidence=max(float(task.get("confidence") or 0), 0.9),
                 ),
             )
-            self._record_agent_task_if_ready(
+            reconciled = self._record_agent_task_if_ready(
                 message,
                 intent,
                 {
@@ -2055,7 +3577,149 @@ class TaskStateStore:
                 },
                 [{"mode": "committed", "task_id": task_id, "task_created": False}],
             )
-            existing_task_ids.add(task_id)
+            if reconciled is not None and reconciled.get("id"):
+                created_agent_task_ids.append(str(reconciled["id"]))
+        return _unique(created_agent_task_ids)
+
+    def _task_is_covered_by_active_envelope(self, task: dict[str, Any]) -> bool:
+        """Avoid a second envelope for a child deliverable inside one bundle."""
+        task_creation_ids = {
+            str(item.get("message_id") or "")
+            for item in task.get("history") or []
+            if isinstance(item, dict)
+            and str(item.get("event_type") or "") == "create"
+            and item.get("message_id")
+        }
+        if not task_creation_ids:
+            return False
+        child_text = " ".join([
+            str(task.get("title") or ""),
+            str(task.get("objective") or ""),
+            str(task.get("deliverable") or ""),
+            *[str(item) for item in task.get("scope") or []],
+        ])
+        child_domains = classify_work_domains(child_text, profile="bundle")
+        if not child_domains:
+            return False
+        for envelope in self.agent_tasks:
+            if envelope.get("status") not in REFRESHABLE_AGENT_TASK_STATUSES:
+                continue
+            parent_task_id = str(envelope.get("source_task_id") or "")
+            parent = self.tasks.get(parent_task_id)
+            if not isinstance(parent, dict) or parent is task:
+                continue
+            parent_creation_ids = {
+                str(item.get("message_id") or "")
+                for item in parent.get("history") or []
+                if isinstance(item, dict)
+                and str(item.get("event_type") or "") == "create"
+                and item.get("message_id")
+            }
+            if task_creation_ids.isdisjoint(parent_creation_ids):
+                continue
+            parent_text = " ".join([
+                str(parent.get("title") or ""),
+                str(parent.get("objective") or ""),
+                str(parent.get("deliverable") or ""),
+                *[str(item) for item in parent.get("scope") or []],
+                *[str(item) for item in parent.get("acceptance_criteria") or []],
+            ])
+            parent_domains = classify_work_domains(parent_text, profile="bundle")
+            if (
+                looks_like_composite_bundle(parent_text, domains=parent_domains)
+                and child_domains.issubset(parent_domains)
+            ):
+                return True
+        return False
+
+    def _task_has_canonical_goal_execution(
+        self,
+        task: dict[str, Any],
+    ) -> bool:
+        projection = (
+            task.get("execution_projection")
+            if isinstance(task.get("execution_projection"), dict)
+            else {}
+        )
+        if projection.get("path") == "goal" and projection.get("command_id"):
+            return True
+
+        task_view = {
+            **task,
+            "evidence_message_ids": list(task.get("evidence_message_ids") or []),
+        }
+        for goal in self.goal_tracks:
+            if not isinstance(goal, dict):
+                continue
+            binding = (
+                goal.get("execution_binding")
+                if isinstance(goal.get("execution_binding"), dict)
+                else {}
+            )
+            if not binding.get("command_id"):
+                continue
+            task_id = str(task.get("id") or "").strip()
+            explicitly_linked = any(
+                isinstance(ref, dict)
+                and str(ref.get("type") or "") == "task"
+                and str(ref.get("id") or "") == task_id
+                for ref in goal.get("task_refs") or []
+            )
+            if not explicitly_linked:
+                # Legacy snapshots may predate ``execution_projection``.  In
+                # that case infer ownership only when the Goal execution and
+                # formal Task were both created from the same anchor message.
+                # Shared conversation evidence alone is insufficient: a broad
+                # bundle naturally cites many sibling tasks and previously
+                # caused an unrelated single-Agent Goal to suppress its DAG.
+                goal_anchor = str(
+                    goal.get("anchor_message_id")
+                    or next(iter(goal.get("evidence_message_ids") or []), "")
+                ).strip()
+                task_creation_messages = {
+                    str(item.get("message_id") or "").strip()
+                    for item in task.get("history") or []
+                    if isinstance(item, dict)
+                    and str(item.get("event_type") or "") == "create"
+                    and str(item.get("message_id") or "").strip()
+                }
+                if not task_creation_messages:
+                    first_history = next(
+                        (
+                            item
+                            for item in task.get("history") or []
+                            if isinstance(item, dict) and item.get("message_id")
+                        ),
+                        None,
+                    )
+                    if first_history is not None:
+                        task_creation_messages.add(
+                            str(first_history.get("message_id") or "").strip()
+                        )
+                if not goal_anchor or goal_anchor not in task_creation_messages:
+                    continue
+            goal_view = {
+                "title": goal.get("goal"),
+                "objective": goal.get("goal"),
+                "deliverable": "",
+                "evidence_message_ids": list(
+                    goal.get("evidence_message_ids") or []
+                ),
+            }
+            if _agent_task_work_identity_matches(task_view, goal_view):
+                task["execution_projection"] = {
+                    "path": "goal",
+                    "goal_id": goal.get("id"),
+                    "command_id": binding.get("command_id"),
+                    "reconciled_at_restore": not explicitly_linked,
+                    "ownership_evidence": (
+                        "explicit_task_ref"
+                        if explicitly_linked
+                        else "shared_creation_anchor"
+                    ),
+                }
+                return True
+        return False
 
     def _normalize_restored_guided_plans(self) -> None:
         records = [*self.tasks.values(), *self.agent_tasks]
@@ -2091,6 +3755,35 @@ class TaskStateStore:
                 )
 
             if record in self.agent_tasks:
+                status = str(record.get("status") or "")
+                if status not in {
+                    "pending_human_confirmation",
+                    "ready_to_plan",
+                    "ready_to_dispatch",
+                }:
+                    # Restore-time schema normalization must never resurrect a
+                    # cancelled/superseded task or rewind an already planned,
+                    # dispatched, or running revision.
+                    continue
+                authorized_for_execution = bool(
+                    str(record.get("effective_action") or "")
+                    == "create_agent_task"
+                    or str(record.get("decision_action") or "")
+                    == "create_agent_task"
+                    or record.get("planning_authorized_by_candidate_confirmation")
+                    or (
+                        "authorized_decision"
+                        in set(record.get("reason_codes") or [])
+                        and "requires_human_confirmation"
+                        not in set(record.get("reason_codes") or [])
+                    )
+                )
+                if not authorized_for_execution:
+                    # A guided plan may exist on an Agent suggestion, but the
+                    # plan shape itself is not dispatch authorization.
+                    record["planning_ready"] = False
+                    record["dispatch_ready"] = False
+                    continue
                 record["status"] = "ready_to_plan"
                 record["planning_ready"] = bool(
                     record.get("suggestion_ready")
@@ -2147,11 +3840,12 @@ class TaskStateStore:
         related = [
             item for item in self.agent_tasks
             if item.get("source_track_id") == source_id
-            and item.get("status") in {
-                "pending_human_confirmation",
-                "ready_to_plan",
-                "ready_to_dispatch",
-            }
+            and item.get("status") in REFRESHABLE_AGENT_TASK_STATUSES
+            and (
+                item.get("status") == "pending_human_confirmation"
+                or str(item.get("effective_action") or "")
+                != "create_agent_task"
+            )
         ]
         if not related:
             return
@@ -2330,17 +4024,18 @@ class TaskStateStore:
         self,
         primary_event: TaskEvent | None,
         merge_actions: list[dict[str, Any]],
+        *,
+        event_index: int | None = None,
     ) -> TaskEvent | None:
-        task_id = next(
-            (action.get("task_id") for action in merge_actions if action.get("task_id")),
-            None,
+        selected_action = (
+            merge_actions[event_index]
+            if event_index is not None and event_index < len(merge_actions)
+            else {}
         )
+        task_id = selected_action.get("task_id")
         if task_id and task_id in self.tasks:
             return self._task_record_event(self.tasks[task_id], primary_event)
-        candidate_id = next(
-            (action.get("candidate_id") for action in merge_actions if action.get("candidate_id")),
-            None,
-        )
+        candidate_id = selected_action.get("candidate_id")
         if candidate_id:
             candidate = next(
                 (item for item in self.candidates if item.get("id") == candidate_id),
@@ -2426,7 +4121,779 @@ class TaskStateStore:
             "llm_calls": self.llm_calls,
             "agentTasks": self.agent_tasks,
             "agent_tasks": self.agent_tasks,
+            "goalTracks": self.goal_tracks,
+            "goal_tracks": self.goal_tracks,
+            "actionPlans": self.action_plans,
+            "action_plans": self.action_plans,
+            "goalAttempts": self.goal_attempts,
+            "goal_attempts": self.goal_attempts,
+            "goalDiagnoses": self.goal_diagnoses,
+            "goal_diagnoses": self.goal_diagnoses,
+            "goalInquiries": self.goal_inquiries,
+            "goal_inquiries": self.goal_inquiries,
         }
+
+
+def _select_primary_agent_task_event_index(
+    events: list[TaskEvent],
+) -> int | None:
+    """Choose the execution-envelope event from a compound model response.
+
+    Providers often emit both a component deliverable and the encompassing task
+    in one response.  The envelope must follow the most confirmed and complete
+    event, not whichever event happened to be serialized first.
+    """
+    if not events:
+        return None
+
+    bundle_markers = re.compile(
+        r"(包|整合|汇总|综合|全量|端到端|bundle|package|integrat|overall)",
+        re.I,
+    )
+
+    def score(index: int, event: TaskEvent) -> tuple[float, int]:
+        description = event.task_description
+        value = float(event.confidence or 0) * 10
+        if event.formation_signal == "task_confirmed":
+            value += 40
+        if event.operation == "commit_update":
+            value += 16
+        if event.link_type == "task":
+            value += 10
+        elif event.link_type == "new_intent":
+            value += 8
+        value += 5 if description.objective else 0
+        value += 6 if description.deliverable else 0
+        value += min(8, len(description.acceptance_criteria) * 2)
+        value += min(6, len(description.scope) + len(description.execution_steps))
+        value += min(4, len(description.participants))
+        if bundle_markers.search(
+            " ".join(filter(None, [event.task_title, description.objective, description.deliverable]))
+        ):
+            value += 8
+        # Stable late-event tie break: providers usually describe a component
+        # first and then the encompassing task in compound confirmations.
+        return value, index
+
+    return max(range(len(events)), key=lambda index: score(index, events[index]))
+
+
+_EXECUTION_BLOCKING_GM_ACTIONS = {
+    "hold",
+    "ask_clarification",
+    "private_confirm",
+    "suggest_agent_task",
+    "risk_reminder",
+    "escalate",
+}
+
+
+def _reconcile_goal_candidate_lifecycle(
+    goal_tracks: list[dict[str, Any]],
+    candidates: list[dict[str, Any]],
+    *,
+    message_id: str,
+) -> list[str]:
+    """Project terminal Candidate ownership into Goal lifecycle state.
+
+    Task and Goal orchestration are parallel views of the same chat work. When
+    a child Candidate is absorbed into a formal Task, a Goal that only points
+    at that Candidate must not remain independently active. Goals already bound
+    to a formal Task are the canonical parent projection and remain active.
+    """
+    active_statuses = {
+        "collecting", "ready", "awaiting_confirmation", "authorized",
+        "queued", "executing", "waiting",
+    }
+    candidate_by_id = {
+        str(item.get("id") or ""): item
+        for item in candidates
+        if isinstance(item, dict) and item.get("id")
+    }
+    reconciled: list[str] = []
+    for goal in goal_tracks:
+        if str(goal.get("status") or "") not in active_statuses:
+            continue
+        refs = [
+            ref for ref in goal.get("task_refs") or []
+            if isinstance(ref, dict) and ref.get("id")
+        ]
+        if any(str(ref.get("type") or "") == "task" for ref in refs):
+            continue
+        candidate_refs = [
+            ref for ref in refs
+            if str(ref.get("type") or "") == "candidate"
+        ]
+        if not candidate_refs:
+            continue
+        linked_candidates = [
+            candidate_by_id.get(str(ref.get("id") or ""))
+            for ref in candidate_refs
+        ]
+        if any(candidate is None for candidate in linked_candidates):
+            continue
+        merged_targets = _unique([
+            str(
+                candidate.get("target_task_id")
+                or candidate.get("merged_task_id")
+                or ""
+            )
+            for candidate in linked_candidates
+            if candidate is not None
+            and (
+                str(candidate.get("track_state") or "") == "merged_into_task"
+                or str(candidate.get("status") or "") == "merged"
+            )
+            and (
+                candidate.get("target_task_id")
+                or candidate.get("merged_task_id")
+            )
+        ])
+        all_merged = bool(merged_targets) and all(
+            candidate is not None
+            and (
+                str(candidate.get("track_state") or "") == "merged_into_task"
+                or str(candidate.get("status") or "") == "merged"
+            )
+            for candidate in linked_candidates
+        )
+        if not all_merged:
+            continue
+
+        previous_status = str(goal.get("status") or "")
+        now = _now_iso()
+        goal["status"] = "superseded"
+        goal["revision"] = int(goal.get("revision") or 0) + 1
+        goal["updated_at"] = now
+        goal["superseded_at"] = now
+        goal["superseded_reason"] = "candidate_absorbed_into_formal_task"
+        goal["superseded_by_task_ids"] = merged_targets
+        goal["multi_agent_planning_authorized"] = False
+        for task_id in merged_targets:
+            task_ref = {"type": "task", "id": task_id}
+            if task_ref not in refs:
+                goal.setdefault("task_refs", []).append(task_ref)
+        mutation = {
+            "change_type": "candidate_absorbed_into_formal_task",
+            "changed_fields": ["status", "task_refs"],
+            "materiality": "material",
+            "requires_replan": False,
+            "previous_status": previous_status,
+            "new_status": "superseded",
+            "previous_revision": int(goal.get("revision") or 1) - 1,
+            "new_revision": int(goal.get("revision") or 1),
+            "changed_text": "",
+        }
+        goal["last_mutation"] = mutation
+        goal.setdefault("history", []).append({
+            "at": now,
+            "message_id": message_id,
+            "act_type": "merge",
+            "operation": "resolve",
+            "from_status": previous_status,
+            "to_status": "superseded",
+            "revision": goal["revision"],
+            "evidence_message_ids": [message_id],
+            "mutation": copy.deepcopy(mutation),
+        })
+        if goal.get("id"):
+            reconciled.append(str(goal["id"]))
+    return reconciled
+
+
+def _suppress_goal_work_for_blocking_decision(
+    decision: GmAgentDecision,
+    goal_result: dict[str, Any],
+    goal_tracks: list[dict[str, Any]],
+    meta: dict[str, Any],
+) -> None:
+    """Make safety/ownership decisions authoritative over new executable work."""
+    if decision.action not in _EXECUTION_BLOCKING_GM_ACTIONS:
+        return
+    plan = goal_result.get("actionPlan") or goal_result.get("action_plan")
+    if not isinstance(plan, dict):
+        return
+    commands = [
+        command
+        for command in plan.get("execution_commands") or []
+        if isinstance(command, dict)
+    ]
+    blocked = [
+        command
+        for command in commands
+        if str(command.get("command_type") or "") in {"invoke_agent", "schedule"}
+    ]
+    if not blocked:
+        blocked = []
+    blocked_ids = {str(command.get("id") or "") for command in blocked}
+    planning_requests = [
+        request
+        for request in plan.get("planning_requests") or []
+        if isinstance(request, dict)
+    ]
+    blocked_planning = [
+        request
+        for request in planning_requests
+        if str(request.get("status") or "requested")
+        not in {"cancelled", "failed", "superseded"}
+    ]
+    if _model_owner_gap_is_resolved_by_safe_agent_match(
+        decision,
+        blocked,
+        blocked_planning,
+    ):
+        meta["blocking_decision_arbitration"] = {
+            "outcome": "owner_resolved_by_capability_match",
+            "model_action": decision.action,
+            "model_reason_codes": list(decision.reason_codes),
+            "command_ids": [str(item.get("id") or "") for item in blocked],
+            "executor_ids": [
+                str((item.get("executor") or {}).get("id") or "")
+                for item in blocked
+            ],
+        }
+        return
+    plan["execution_commands"] = [
+        command
+        for command in commands
+        if str(command.get("id") or "") not in blocked_ids
+    ]
+    plan["effective_execution_commands"] = [
+        command
+        for command in plan.get("effective_execution_commands") or []
+        if str(command.get("id") or "") not in blocked_ids
+    ]
+    blocked_planning_ids = {
+        str(request.get("id") or "") for request in blocked_planning
+    }
+    plan["planning_requests"] = [
+        request
+        for request in planning_requests
+        if str(request.get("id") or "") not in blocked_planning_ids
+    ]
+    plan["effective_planning_requests"] = [
+        request
+        for request in plan.get("effective_planning_requests") or []
+        if str(request.get("id") or "") not in blocked_planning_ids
+    ]
+    if not blocked and not blocked_planning:
+        return
+    plan["suppressed_commands"] = [
+        *(plan.get("suppressed_commands") or []),
+        *[
+            {
+                **copy.deepcopy(command),
+                "status": "suppressed",
+                "suppression_reason": "blocking_gm_decision",
+                "blocking_action": decision.action,
+                "blocking_reason_codes": list(decision.reason_codes),
+            }
+            for command in blocked
+        ],
+        *[
+            {
+                **copy.deepcopy(request),
+                "status": "suppressed",
+                "suppression_reason": "blocking_gm_decision",
+                "blocking_action": decision.action,
+                "blocking_reason_codes": list(decision.reason_codes),
+            }
+            for request in blocked_planning
+        ],
+    ]
+    goals_by_id = {
+        str(goal.get("id") or ""): goal
+        for goal in goal_tracks
+        if isinstance(goal, dict) and goal.get("id")
+    }
+    diagnosis_code = (
+        "owner_required"
+        if "missing_owner" in set(decision.reason_codes)
+        else "missing_required_input"
+        if "missing_required_fields" in set(decision.reason_codes)
+        else "execution_policy_blocked"
+    )
+    for work_item in [*blocked, *blocked_planning]:
+        goal = goals_by_id.get(str(work_item.get("goal_id") or ""))
+        if not isinstance(goal, dict):
+            continue
+        binding = (
+            goal.get("execution_binding")
+            if isinstance(goal.get("execution_binding"), dict)
+            else {}
+        )
+        if str(binding.get("command_id") or "") == str(work_item.get("id") or ""):
+            binding["status"] = "blocked_by_gm_policy"
+            binding["updated_at"] = _now_iso()
+        goal["status"] = "waiting"
+        goal["blocking_diagnosis"] = {
+            "code": diagnosis_code,
+            "summary": decision.reason,
+            "reason_codes": list(decision.reason_codes),
+        }
+    meta["goal_work_suppressed"] = {
+        "command_ids": sorted(blocked_ids),
+        "planning_request_ids": sorted(blocked_planning_ids),
+        "blocking_action": decision.action,
+        "reason_codes": list(decision.reason_codes),
+    }
+
+
+def _model_owner_gap_is_resolved_by_safe_agent_match(
+    decision: GmAgentDecision,
+    execution_commands: list[dict[str, Any]],
+    planning_requests: list[dict[str, Any]],
+) -> bool:
+    """Let deterministic assignment resolve a model-only read-only owner gap.
+
+    GM Agent is responsible for selecting a capable Agent. Asking the user to
+    name an owner after a unique, safe executor has already been found defeats
+    that contract. This exception cannot override missing inputs, risk/safety
+    signals, write effects, scheduling, or multi-Agent planning.
+    """
+    if decision.action not in {"ask_clarification", "suggest_agent_task"}:
+        return False
+    reason_codes = {str(value or "") for value in decision.reason_codes}
+    if "missing_owner" not in reason_codes:
+        return False
+    material_blockers = reason_codes - {
+        "missing_owner",
+        "no_state_change",
+        "social_or_non_task",
+    }
+    if material_blockers or planning_requests or not execution_commands:
+        return False
+    return all(
+        str(command.get("command_type") or "") == "invoke_agent"
+        and str(command.get("effect_level") or "") == "read_only"
+        and bool(
+            isinstance(command.get("executor"), dict)
+            and str((command.get("executor") or {}).get("id") or "").strip()
+        )
+        for command in execution_commands
+    )
+
+
+def _goal_action_owns_initial_execution(
+    goal_result: dict[str, Any],
+) -> bool:
+    """Return whether Goal orchestration already owns the initial execution.
+
+    Lifecycle commands (revision, cancellation, suspension) do not suppress a
+    newly formed task in the same message.  Only commands that create a new
+    execution generation are canonical substitutes for the legacy AgentTask
+    projection.
+    """
+    plan = goal_result.get("actionPlan") or goal_result.get("action_plan")
+    if not isinstance(plan, dict):
+        return False
+    commands = (
+        plan.get("effective_execution_commands")
+        if plan.get("batch_finalized")
+        else plan.get("execution_commands")
+    ) or []
+    return any(
+        isinstance(command, dict)
+        and str(command.get("command_type") or "") in {"invoke_agent", "schedule"}
+        and str(command.get("status") or "requested")
+        not in {"cancelled", "failed", "superseded"}
+        for command in commands
+    )
+
+
+def _bind_direct_goal_execution_to_task(
+    tasks: dict[str, dict[str, Any]],
+    merge_actions: list[dict[str, Any]],
+    goal_result: dict[str, Any],
+) -> None:
+    """Persist canonical execution ownership for unambiguous one-task actions."""
+    plan = goal_result.get("actionPlan") or goal_result.get("action_plan")
+    if not isinstance(plan, dict):
+        return
+    commands = [
+        command
+        for command in plan.get("execution_commands") or []
+        if isinstance(command, dict)
+        and str(command.get("command_type") or "") in {"invoke_agent", "schedule"}
+        and str(command.get("status") or "requested")
+        not in {"cancelled", "failed", "superseded"}
+    ]
+    task_ids = list(dict.fromkeys(
+        str(action.get("task_id") or "")
+        for action in merge_actions
+        if isinstance(action, dict) and action.get("task_id")
+    ))
+    if len(commands) != 1 or len(task_ids) != 1:
+        return
+    task = tasks.get(task_ids[0])
+    if not isinstance(task, dict):
+        return
+    command = commands[0]
+    task["execution_projection"] = {
+        "path": "goal",
+        "goal_id": command.get("goal_id"),
+        "command_id": command.get("id"),
+        "command_type": command.get("command_type"),
+        "based_on_revision": command.get("based_on_revision"),
+    }
+
+
+def _project_goal_action_plan(
+    *,
+    decision: dict[str, Any],
+    llm_call: dict[str, Any],
+    goal_result: dict[str, Any],
+) -> None:
+    """Make the effective legacy decision reflect the authoritative ActionPlan.
+
+    The task-intent decision remains available in ``model_*`` fields for audit.
+    Existing UI and integrations historically read the flattened decision, so a
+    valid Goal interaction must not continue to look like ``silence/ignore``.
+    """
+    plan = goal_result.get("actionPlan") or goal_result.get("action_plan")
+    if not isinstance(plan, dict):
+        return
+    executions = [
+        item
+        for item in plan.get("effective_execution_commands") or []
+        if isinstance(item, dict)
+    ]
+    interactions = [
+        item
+        for item in plan.get("effective_interaction_commands") or []
+        if isinstance(item, dict)
+    ]
+    planning_requests = [
+        item
+        for item in plan.get("effective_planning_requests") or []
+        if isinstance(item, dict)
+    ]
+    if not executions and not interactions and not planning_requests:
+        if decision.get("goal_projection_applied"):
+            suppressed_model_interaction = bool(
+                plan.get("suppressed_commands")
+                and decision.get("model_action") in {
+                    "ask_clarification",
+                    "risk_reminder",
+                    "answer",
+                    "reply",
+                    "sync",
+                    "suggest_agent_task",
+                }
+            )
+            decision.update({
+                "action": (
+                    "silence"
+                    if suppressed_model_interaction
+                    else decision.get("model_action") or "silence"
+                ),
+                "effective_action": (
+                    "silence"
+                    if suppressed_model_interaction
+                    else decision.get("model_action") or "silence"
+                ),
+                "external_action": (
+                    "none"
+                    if suppressed_model_interaction
+                    else decision.get("model_external_action") or "none"
+                ),
+                "effective_external_action": (
+                    "none"
+                    if suppressed_model_interaction
+                    else decision.get("model_external_action") or "none"
+                ),
+                "internal_policy": (
+                    "observe"
+                    if suppressed_model_interaction
+                    else decision.get("model_internal_policy") or "ignore"
+                ),
+                "effective_internal_policy": (
+                    "observe"
+                    if suppressed_model_interaction
+                    else decision.get("model_internal_policy") or "ignore"
+                ),
+                "state_effect": decision.get("model_state_effect") or "none",
+                "should_speak": (
+                    False
+                    if suppressed_model_interaction
+                    else bool(decision.get("model_should_speak"))
+                ),
+                "target_scope": (
+                    decision.get("model_target_scope") or "agent_only"
+                ),
+                "message_draft": (
+                    None
+                    if suppressed_model_interaction
+                    else decision.get("model_message_draft")
+                ),
+                "reason": decision.get("model_reason") or "",
+                "reason_codes": list(
+                    decision.get("model_reason_codes") or []
+                ),
+                "confidence": float(
+                    decision.get("model_confidence") or 0
+                ),
+                "decision_override": "goal_action_plan_suppressed_in_batch",
+                "decision_override_chain": _unique([
+                    *(decision.get("decision_override_chain") or []),
+                    "goal_action_plan_suppressed_in_batch",
+                ]),
+                "interaction_type": None,
+                "execution_command_types": [],
+                "planning_request_types": [],
+                "goal_effect_type": "suppressed",
+                "goal_action_summary": (
+                    "ActionPlan commands were superseded by a later message "
+                    "in the same batch."
+                ),
+                "goal_projection_applied": False,
+            })
+            llm_call.update({
+                "gm_action": decision["action"],
+                "effective_action": decision["effective_action"],
+                "external_action": decision["external_action"],
+                "effective_external_action": decision[
+                    "effective_external_action"
+                ],
+                "internal_policy": decision["internal_policy"],
+                "effective_internal_policy": decision[
+                    "effective_internal_policy"
+                ],
+                "should_speak": decision["should_speak"],
+                "message_draft": decision["message_draft"],
+                "gm_reason": decision["reason"],
+                "gm_reason_codes": list(decision["reason_codes"]),
+                "decision_override": decision["decision_override"],
+                "decision_override_chain": list(
+                    decision["decision_override_chain"]
+                ),
+                "interaction_type": None,
+                "execution_command_types": [],
+                "planning_request_types": [],
+                "goal_effect_type": "suppressed",
+                "goal_action_summary": decision["goal_action_summary"],
+                "goal_projection_applied": False,
+            })
+        return
+
+    command_types = [
+        str(item.get("command_type") or "execute_goal")
+        for item in executions
+    ]
+    interaction_types = [
+        str(item.get("interaction_type") or "goal_interaction")
+        for item in interactions
+    ]
+    planning_request_types = [
+        str(item.get("request_type") or "create_multi_agent_plan")
+        for item in planning_requests
+    ]
+    effective_action = (
+        command_types[-1]
+        if command_types
+        else "create_agent_task"
+        if planning_requests
+        else "risk_reminder"
+        if interaction_types[-1] == "ownership_gap"
+        else interaction_types[-1]
+    )
+    if planning_requests:
+        external_action = "dispatch_agent"
+        internal_policy = "dispatch_agent"
+    elif executions:
+        control_only = command_types[-1] in {
+            "cancel_execution",
+            "suspend_execution",
+        }
+        external_action = (
+            "none"
+            if control_only
+            else "dispatch_agent"
+        )
+        internal_policy = (
+            "observe"
+            if control_only
+            else "update_execution"
+            if command_types[-1] in {
+                "revise_execution",
+                "amend_execution",
+            }
+            else "dispatch_agent"
+        )
+    else:
+        external_action = "group_message"
+        internal_policy = {
+            "clarification": "clarify",
+            "confirmation_required": "await_confirmation",
+            "authorization_required": "await_confirmation",
+            "ownership_gap": "remind",
+            "blocked": "remind",
+            "failed": "remind",
+        }.get(interaction_types[-1], "sync")
+
+    message_draft = next(
+        (
+            str(item.get("content"))
+            for item in reversed(interactions)
+            if str(item.get("content") or "").strip()
+        ),
+        None,
+    )
+    pre_projection_action = str(decision.get("action") or "")
+    pre_projection_message = str(decision.get("message_draft") or "").strip()
+    pre_projection_reason = str(decision.get("reason") or "").strip()
+    pre_projection_reason_codes = list(decision.get("reason_codes") or [])
+    pre_projection_override = str(
+        decision.get("decision_override") or ""
+    ).strip()
+    preserve_risk_message = bool(
+        pre_projection_action == "risk_reminder"
+        and pre_projection_message
+        and not executions
+    )
+    decision.setdefault(
+        "model_state_effect",
+        decision.get("state_effect") or "none",
+    )
+    decision.setdefault(
+        "model_target_scope",
+        decision.get("target_scope") or "agent_only",
+    )
+    decision.setdefault("model_message_draft", decision.get("message_draft"))
+    decision.setdefault("model_reason", str(decision.get("reason") or "").strip())
+    decision.setdefault(
+        "model_reason_codes",
+        list(decision.get("reason_codes") or []),
+    )
+    decision.setdefault(
+        "model_confidence",
+        float(decision.get("confidence") or 0),
+    )
+    original_reason = str(decision.get("model_reason") or "").strip()
+    original_reason_codes = list(decision.get("model_reason_codes") or [])
+    owner_resolved_by_agent_match = bool(
+        executions
+        and "missing_owner" in set(original_reason_codes)
+        and all(
+            str(item.get("command_type") or "") == "invoke_agent"
+            and str(item.get("effect_level") or "") == "read_only"
+            and isinstance(item.get("executor"), dict)
+            and str((item.get("executor") or {}).get("id") or "").strip()
+            for item in executions
+        )
+    )
+    override = "goal_action_plan_authoritative"
+    summary = (
+        f"ActionPlan selected {effective_action}; "
+        f"{len(executions)} execution command(s), "
+        f"{len(interactions)} interaction command(s), "
+        f"{len(planning_requests)} planning request(s)."
+    )
+    non_effective_model_reason_codes = {
+        "social_or_non_task",
+        "joke_or_banter",
+        "acknowledgement_only",
+        "no_state_change",
+    }
+    if owner_resolved_by_agent_match:
+        non_effective_model_reason_codes.add("missing_owner")
+    reason_codes = [
+        code
+        for code in original_reason_codes
+        if code not in non_effective_model_reason_codes
+    ]
+    reason_codes = _unique([
+        *reason_codes,
+        *(pre_projection_reason_codes if preserve_risk_message else []),
+        "goal_action_plan",
+        *interaction_types,
+        *command_types,
+        *planning_request_types,
+        *(
+            ["owner_resolved_by_capability_match"]
+            if owner_resolved_by_agent_match
+            else []
+        ),
+    ])
+    if preserve_risk_message:
+        external_action = "group_message"
+        internal_policy = "remind"
+        message_draft = pre_projection_message
+        if interactions:
+            # A deterministic safety reminder outranks a generic clarification
+            # generated for the same Goal revision.  Keep one IM response and
+            # make the ActionPlan itself describe the effective response, so
+            # downstream relays do not resurrect the lower-priority text.
+            interactions[-1]["interaction_type"] = "ownership_gap"
+            interactions[-1]["content"] = pre_projection_message
+            interaction_types[-1] = "ownership_gap"
+        if not planning_requests:
+            effective_action = "risk_reminder"
+
+    decision.update({
+        "model_reason": original_reason,
+        "model_reason_codes": original_reason_codes,
+        "action": effective_action,
+        "effective_action": effective_action,
+        "external_action": external_action,
+        "effective_external_action": external_action,
+        "internal_policy": internal_policy,
+        "effective_internal_policy": internal_policy,
+        "state_effect": "update_goal",
+        "should_speak": bool(interactions) or preserve_risk_message,
+        "target_scope": (
+            interactions[-1].get("target_scope") or "group"
+            if interactions
+            else "group"
+            if preserve_risk_message
+            else "agent_only"
+        ),
+        "message_draft": message_draft,
+        "reason": (
+            f"{summary} Preserved concurrent risk reminder: "
+            f"{pre_projection_reason}"
+            if preserve_risk_message
+            else summary
+        ),
+        "reason_codes": reason_codes,
+        "confidence": max(float(decision.get("confidence") or 0), 0.99),
+        "decision_override": override,
+        "decision_override_chain": _unique([
+            *(decision.get("decision_override_chain") or []),
+            *([pre_projection_override] if pre_projection_override else []),
+            override,
+        ]),
+        "action_plan_id": plan.get("id"),
+        "goal_ids": list(plan.get("goal_ids") or []),
+        "interaction_type": interaction_types[-1] if interaction_types else None,
+        "execution_command_types": command_types,
+        "planning_request_types": planning_request_types,
+        "goal_effect_type": effective_action,
+        "goal_action_summary": summary,
+        "goal_projection_applied": True,
+    })
+    llm_call.update({
+        "gm_action": effective_action,
+        "effective_action": effective_action,
+        "external_action": external_action,
+        "effective_external_action": external_action,
+        "internal_policy": internal_policy,
+        "effective_internal_policy": internal_policy,
+        "should_speak": bool(interactions) or preserve_risk_message,
+        "message_draft": message_draft,
+        "gm_reason": decision["reason"],
+        "gm_reason_codes": reason_codes,
+        "decision_override": override,
+        "decision_override_chain": list(decision["decision_override_chain"]),
+        "action_plan_id": plan.get("id"),
+        "goal_ids": list(plan.get("goal_ids") or []),
+        "interaction_type": interaction_types[-1] if interaction_types else None,
+        "execution_command_types": command_types,
+        "planning_request_types": planning_request_types,
+        "goal_effect_type": effective_action,
+        "goal_action_summary": summary,
+        "goal_projection_applied": True,
+    })
 
 
 def _normalize_intent_result(result: IntentResult | dict[str, Any]) -> IntentResult:
@@ -2926,6 +5393,165 @@ def _candidate_group_matches(candidate: dict[str, Any], message: ChatMessage) ->
     return not group_id or group_id == message.group_id
 
 
+def _new_intent_conflicts_with_candidate(
+    candidate: dict[str, Any],
+    message: ChatMessage,
+    event: TaskEvent,
+) -> bool:
+    """Keep LLM-carried evidence from collapsing different task identities."""
+    if event.link_type != "new_intent":
+        return False
+    raw_event = candidate.get("event") if isinstance(candidate.get("event"), dict) else {}
+    description = _event_record_description(raw_event)
+    candidate_text = " ".join([
+        str(description.get("title") or ""),
+        str(description.get("objective") or ""),
+        str(description.get("deliverable") or ""),
+        *[str(item) for item in description.get("scope") or []],
+    ])
+    incoming_text = " ".join([
+        str(message.text or ""),
+        str(event.task_title or ""),
+        str(event.task_description.objective or ""),
+        str(event.task_description.deliverable or ""),
+        *event.task_description.scope,
+    ])
+    candidate_domains = classify_work_domains(candidate_text, profile="all")
+    message_domains = classify_work_domains(message.text, profile="all")
+    incoming_domains = classify_work_domains(incoming_text, profile="all")
+    if candidate_domains and message_domains and candidate_domains.isdisjoint(message_domains):
+        return True
+    explicit_bundle = bool(
+        "cross_scope_bundle" in set(event.reason_codes)
+        or looks_like_composite_bundle(
+            incoming_text,
+            domains=incoming_domains,
+        )
+    )
+    candidate_is_bundle = looks_like_composite_bundle(
+        candidate_text,
+        domains=candidate_domains,
+    )
+    candidate_title_domains = classify_work_domains(
+        str(description.get("title") or ""),
+        profile="all",
+    )
+    incoming_title_domains = classify_work_domains(
+        str(event.task_title or ""),
+        profile="all",
+    )
+    if (
+        explicit_bundle
+        and len(incoming_domains) >= 3
+        and candidate_title_domains
+        and incoming_title_domains
+        and (
+            candidate_title_domains.isdisjoint(incoming_title_domains)
+            or (
+                "cutover" in incoming_title_domains
+                and "cutover" not in candidate_title_domains
+                and len(incoming_domains - candidate_domains) >= 2
+            )
+        )
+    ):
+        # Shared evidence is not shared identity.  A composite "上线包" can
+        # legitimately cite the earlier contract lookup, but must not inherit
+        # that lookup's title/deliverable merely because both mention a date.
+        return True
+    return bool(
+        explicit_bundle
+        and len(incoming_domains) >= 3
+        and len(incoming_domains - candidate_domains) >= 2
+        and not candidate_is_bundle
+    )
+
+def _composite_bundle_absorption_reasons(
+    candidate: dict[str, Any],
+    event: TaskEvent,
+) -> list[str]:
+    """Recognize a pending child track covered by a committed bundle task.
+
+    Composite tasks intentionally have a different title and broader identity
+    than their component candidates, so ordinary title-based matching rejects
+    them. Absorption requires a substantive child, a multi-domain parent that
+    covers its domain, and an explicit reference to the child's origin. Batch-
+    wide evidence overlap is deliberately insufficient because every event in
+    a micro-batch may cite the same context window.
+    """
+    raw_event = candidate.get("event")
+    if (
+        not isinstance(raw_event, dict)
+        or not _has_substantive_task_content(raw_event)
+    ):
+        return []
+    description = _event_record_description(raw_event)
+    candidate_text = " ".join([
+        str(description.get("title") or ""),
+        str(description.get("objective") or ""),
+        str(description.get("deliverable") or ""),
+        *[str(item) for item in description.get("scope") or []],
+    ])
+    bundle_description = event.task_description
+    bundle_text = " ".join([
+        str(event.task_title or ""),
+        str(bundle_description.objective or ""),
+        str(bundle_description.deliverable or ""),
+        *[str(item) for item in bundle_description.scope],
+        *[str(item) for item in bundle_description.constraints],
+        *[str(item) for item in bundle_description.acceptance_criteria],
+        *[str(item) for item in bundle_description.execution_steps],
+    ])
+    bundle_domains = classify_work_domains(bundle_text, profile="bundle")
+    candidate_domains = classify_work_domains(candidate_text, profile="bundle")
+    if (
+        not looks_like_composite_bundle(bundle_text, domains=bundle_domains)
+        or not candidate_domains
+        or not candidate_domains.intersection(bundle_domains)
+        or len(candidate_domains - bundle_domains) > 1
+    ):
+        return []
+
+    bundle_evidence = set(event.evidence_message_ids)
+    candidate_origin = str(
+        candidate.get("origin_message_id")
+        or candidate.get("message_id")
+        or ""
+    ).strip()
+    if not candidate_origin or candidate_origin not in bundle_evidence:
+        return []
+    return [
+        "composite_bundle_absorbs_child",
+        "candidate_domain_subset",
+        "references_candidate_origin",
+    ]
+
+
+def _has_substantive_task_content(event: TaskEvent | dict[str, Any]) -> bool:
+    """Whether an event contains task state beyond a contextual title label."""
+    raw = event.model_dump() if isinstance(event, TaskEvent) else event
+    if not isinstance(raw, dict):
+        return False
+    description = _event_record_description(raw)
+    if any(
+        description.get(field_name) not in (None, "", [], {})
+        for field_name in (
+            "objective",
+            "deliverable",
+            "owner",
+            "deadline",
+            "user_execution_plan",
+            *FACT_LIST_FIELDS,
+        )
+    ):
+        return True
+    return any(
+        isinstance(item, dict)
+        and item.get("field") in FACT_LIST_FIELDS
+        and item.get("value") not in (None, "")
+        for item in raw.get("field_mutations") or []
+    )
+
+
 def _candidate_ref_matches(candidate: dict[str, Any], candidate_event: dict[str, Any], ref_id: str | None) -> bool:
     if not ref_id:
         return False
@@ -2973,7 +5599,11 @@ def _candidate_match_score(
         if shared:
             score += min(24, 12 + len(shared) * 4)
             reasons.append("shared_evidence")
-    if candidate.get("message_id") in event_evidence:
+    candidate_origin = (
+        candidate.get("origin_message_id")
+        or candidate.get("message_id")
+    )
+    if candidate_origin in event_evidence:
         score += 14
         reasons.append("references_candidate_message")
 
@@ -3012,6 +5642,29 @@ def _candidate_match_score(
     return score, reasons
 
 
+def _candidate_match_reasons_establish_identity(
+    event: TaskEvent,
+    reasons: list[str],
+) -> bool:
+    """Separate task identity evidence from merely related conversation evidence.
+
+    ``new_intent`` is the provider contract for a new task identity.  It may
+    reuse a pending candidate only when the task title is semantically the same
+    (or an explicit reference unexpectedly accompanies the event).  Shared
+    evidence, people, owner, or deadline are useful ranking signals after
+    identity is established, but cannot establish identity by themselves.
+    Linked candidate/task events already carry an authoritative identity.
+    """
+    identity_reasons = {
+        "link_id",
+        "target_task_ref",
+        "merged_task_ref",
+        "same_title",
+        "related_title",
+    }
+    return bool(identity_reasons & set(reasons))
+
+
 def _title_token_overlap(left: str, right: str) -> float:
     left_tokens = _title_tokens(left)
     right_tokens = _title_tokens(right)
@@ -3024,6 +5677,20 @@ def _candidate_target_task_id(event: TaskEvent, tasks: dict[str, dict[str, Any]]
     if event.link_type == "task" and event.link_id and event.link_id in tasks:
         return event.link_id
     return None
+
+
+def _candidate_is_bound_to_different_task(
+    candidate: dict[str, Any],
+    task_id: str,
+) -> bool:
+    """Protect a candidate's formal-task identity across multi-task updates."""
+
+    bound_task_id = str(
+        candidate.get("merged_task_id")
+        or candidate.get("target_task_id")
+        or ""
+    ).strip()
+    return bool(bound_task_id and bound_task_id != str(task_id or "").strip())
 
 
 def _set_candidate_track_state(candidate: dict[str, Any], track_state: str) -> None:
@@ -3041,6 +5708,51 @@ def _apply_candidate_lifecycle(
         "authorized_decision" in event.reason_codes
         or _author_can_form_task(message, event, event, group_members)
     )
+    lifecycle_text = " ".join([
+        str(event.task_description.title or ""),
+        str(event.task_description.objective or ""),
+        str(event.task_description.deliverable or ""),
+        *[str(item) for item in event.task_description.constraints],
+        str(event.reason_summary or ""),
+    ])
+    if (
+        event.event_type == "block"
+        and event.link_type == "candidate"
+        and event.link_id == candidate.get("id")
+        and authority_verified
+        and looks_like_task_deferral(lifecycle_text)
+    ):
+        candidate["deferred_at"] = _now_iso()
+        candidate["deferred_by"] = message.author
+        candidate["deferred_message_id"] = message.id
+        candidate["deferred_reason"] = (
+            event.reason_summary or "task execution explicitly deferred"
+        )
+        candidate["updated_at"] = _now_iso()
+        candidate["last_event_type"] = "block"
+        candidate["suggestion_ready"] = False
+        candidate["dispatch_ready"] = False
+        candidate["is_runnable"] = False
+        _set_candidate_track_state(candidate, "deferred")
+        return "mark_deferred"
+    if (
+        event.event_type == "unblock"
+        and event.link_type == "candidate"
+        and event.link_id == candidate.get("id")
+        and authority_verified
+        and candidate.get("deferred_at")
+    ):
+        for key in (
+            "deferred_at",
+            "deferred_by",
+            "deferred_message_id",
+            "deferred_reason",
+        ):
+            candidate.pop(key, None)
+        candidate["updated_at"] = _now_iso()
+        candidate["last_event_type"] = "unblock"
+        _set_candidate_track_state(candidate, "pending_new_intent")
+        return "mark_resumed"
     if not (
         event.event_type == "cancel"
         and event.link_type == "candidate"
@@ -3071,6 +5783,8 @@ def _infer_candidate_track_state(candidate: dict[str, Any]) -> str:
     if candidate.get("status") == "merged":
         return "merged_into_task"
     if candidate.get("status") == "pending":
+        if candidate.get("deferred_at"):
+            return "deferred"
         if candidate.get("reopened_at"):
             return "reopened_task_change"
         if candidate.get("target_task_id") or candidate.get("merged_task_id"):
@@ -3126,7 +5840,51 @@ def _candidate_commit_state_delta(candidate: dict[str, Any], reason: str | None)
     )
 
 
-def _merge_candidate_event(existing_event: dict[str, Any], event: TaskEvent) -> dict[str, Any]:
+def _preserve_formal_task_scalar_boundary(
+    merged_event: dict[str, Any],
+    incoming_event: TaskEvent,
+) -> dict[str, Any]:
+    """Keep candidate facts/history without importing its scalar task identity."""
+
+    merged = copy.deepcopy(merged_event)
+    description = _event_record_description(merged)
+    incoming_description = incoming_event.task_description
+    scalar_fields = {
+        "title": "title",
+        "objective": "objective",
+        "deliverable": "deliverable",
+        "owner": "owner",
+        "deadline": "deadline",
+        "priority": "priority",
+    }
+    for field_name, affected_field in scalar_fields.items():
+        incoming_value = getattr(incoming_description, field_name)
+        if field_name == "title":
+            # The title is structurally required even when it is not a delta.
+            description[field_name] = incoming_value
+        elif affected_field in incoming_event.affected_fields:
+            description[field_name] = incoming_value
+        else:
+            description[field_name] = "normal" if field_name == "priority" else None
+    incoming_scalar_deltas = {
+        affected_field
+        for affected_field in scalar_fields.values()
+        if affected_field in incoming_event.affected_fields
+    }
+    merged["affected_fields"] = _unique([
+        field
+        for field in _list_value(merged.get("affected_fields"))
+        if field not in scalar_fields.values() or field in incoming_scalar_deltas
+    ])
+    merged["task_description"] = description
+    return merged
+
+
+def _merge_candidate_event(
+    existing_event: dict[str, Any],
+    event: TaskEvent,
+    message: ChatMessage | None = None,
+) -> dict[str, Any]:
     incoming = event.model_dump()
     merged = dict(existing_event)
 
@@ -3138,6 +5896,7 @@ def _merge_candidate_event(existing_event: dict[str, Any], event: TaskEvent) -> 
     existing_description = _event_record_description(existing_event) if existing_event else {}
     incoming_description = _event_record_description(incoming)
     description = dict(existing_description)
+    incoming_plan = incoming_description.get("user_execution_plan")
     required_reason_codes = {
         "objective": {"explicit_task_request"},
         "deliverable": {"explicit_deliverable"},
@@ -3145,15 +5904,88 @@ def _merge_candidate_event(existing_event: dict[str, Any], event: TaskEvent) -> 
         "deadline": {"explicit_deadline", "authorized_decision"},
     }
     description.setdefault("title", incoming_description.get("title") or "未命名任务")
+    reason_codes = set(event.reason_codes)
+    incoming_bundle_text = " ".join([
+        str(message.text if message is not None else ""),
+        str(incoming_description.get("title") or ""),
+        str(incoming_description.get("objective") or ""),
+        str(incoming_description.get("deliverable") or ""),
+        *[str(item) for item in incoming_description.get("scope") or []],
+    ])
+    incoming_bundle_domains = classify_work_domains(
+        incoming_bundle_text,
+        profile="bundle",
+    )
+    authoritative_scope_reframe = bool(
+        "authorized_decision" in reason_codes
+        and "scope" in event.affected_fields
+        and any(
+            mutation.field == "scope"
+            and mutation.operation in {"set", "supersede"}
+            and mutation.value_mode == "exclusive"
+            for mutation in event.field_mutations
+        )
+    )
+    authoritative_plan_replacement = bool(
+        "authorized_decision" in reason_codes
+        and "explicit_execution_plan" in reason_codes
+        and "execution_plan" in event.affected_fields
+        and isinstance(incoming_plan, dict)
+        and bool(incoming_plan.get("subtasks"))
+        and message is not None
+        and message_expresses_plan_replacement(message.text)
+    )
+    title_is_explicit_bundle_replacement = bool(
+        "title" in event.affected_fields
+        and (
+            {"cross_scope_bundle", "explicit_task_request"}.issubset(reason_codes)
+            or looks_like_composite_bundle(
+                incoming_bundle_text,
+                domains=incoming_bundle_domains,
+            )
+        )
+    )
+    if (
+        incoming_description.get("title")
+        and title_is_explicit_bundle_replacement
+    ):
+        description["title"] = incoming_description["title"]
+
     for field_name in ["objective", "deliverable", "owner", "deadline"]:
         has_explicit_reason = bool(required_reason_codes[field_name] & set(event.reason_codes))
+        if authoritative_scope_reframe and field_name in {
+            "objective",
+            "deliverable",
+        }:
+            # An authorized exclusive scope pivot defines a new objective and
+            # output even when the provider omitted the redundant
+            # explicit_task_request / explicit_deliverable reason code.
+            has_explicit_reason = True
+        message_grounded = bool(
+            message is not None
+            and field_name == "deliverable"
+            and scalar_is_grounded(
+                incoming_description.get(field_name),
+                message.text,
+            )
+        )
         should_apply = not description.get(field_name) or (
-            field_name in event.affected_fields and has_explicit_reason
+            field_name in event.affected_fields
+            and (has_explicit_reason or message_grounded)
         )
         if incoming_description.get(field_name) and should_apply:
             description[field_name] = incoming_description[field_name]
         else:
             description.setdefault(field_name, None)
+    if (
+        authoritative_scope_reframe
+        and not incoming_description.get("owner")
+        and str(description.get("owner") or "").endswith("Agent")
+    ):
+        # Agent suitability is not monotonic across an exclusive reframe.  A
+        # WritingAgent assigned to the cancelled customer-notice phase, for
+        # example, must not remain owner of an internal risk/test gate.
+        description["owner"] = None
     if "priority" in event.affected_fields:
         description["priority"] = incoming_description.get("priority") or description.get("priority") or "normal"
     else:
@@ -3162,11 +5994,15 @@ def _merge_candidate_event(existing_event: dict[str, Any], event: TaskEvent) -> 
         "participants", "scope", "inputs", "execution_steps", "acceptance_criteria",
         "constraints", "dependencies", "risks",
     ]:
-        description[field_name] = _unique([
-            *_list_value(existing_description.get(field_name)),
-            *_list_value(incoming_description.get(field_name)),
-        ])
-    incoming_plan = incoming_description.get("user_execution_plan")
+        if authoritative_plan_replacement and field_name == "execution_steps":
+            description[field_name] = _unique(
+                _list_value(incoming_description.get(field_name))
+            )
+        else:
+            description[field_name] = _unique([
+                *_list_value(existing_description.get(field_name)),
+                *_list_value(incoming_description.get(field_name)),
+            ])
     authorized_system_planning = (
         "system_planning_requested" in set(event.reason_codes)
         and "authorized_decision" in set(event.reason_codes)
@@ -3211,11 +6047,21 @@ def _merge_candidate_event(existing_event: dict[str, Any], event: TaskEvent) -> 
         merged.get("field_mutations"),
         incoming.get("field_mutations"),
     )
+    # Normalize provider-declared fact semantics at the candidate boundary so
+    # the stored source of truth, prompt projection, conflict detector, and
+    # eventual Task promotion all see the same representation.
+    repair_composable_conflict_groups(merged["field_mutations"])
     for field_name in FACT_LIST_FIELDS:
         description[field_name] = _project_candidate_list_field(
             description.get(field_name),
             merged["field_mutations"],
             field_name,
+        )
+    if authoritative_plan_replacement:
+        # Retain mutation history for audit, but project only the replacement
+        # topology into the candidate's current executable specification.
+        description["execution_steps"] = _unique(
+            _list_value(incoming_description.get("execution_steps"))
         )
 
     merged["confidence"] = max(float(merged.get("confidence") or 0), float(incoming.get("confidence") or 0))
@@ -3236,18 +6082,28 @@ def _project_candidate_list_field(
         return _unique(_list_value(base_values))
 
     mutation_values = {
-        str(record.get("value")).strip()
+        normalize_semantic_text(str(record.get("value")).strip())
         for record in records
         if record.get("value")
     }
     unmanaged_values = [
-        value for value in _list_value(base_values) if value not in mutation_values
+        value
+        for value in _list_value(base_values)
+        if not any(
+            mutation_value
+            and (
+                mutation_value in normalize_semantic_text(value)
+                or normalize_semantic_text(value) in mutation_value
+            )
+            for mutation_value in mutation_values
+        )
     ]
     active: list[dict[str, Any]] = []
 
     for index, record in enumerate(records):
         operation = str(record.get("operation") or "add")
         semantic_key = str(record.get("semantic_key") or "")
+        conflict_group = str(record.get("conflict_group") or "")
         value = str(record.get("value") or "").strip() or None
         target_ids = {str(item) for item in _list_value(record.get("target_fact_ids")) if item}
 
@@ -3257,7 +6113,17 @@ def _project_candidate_list_field(
                 for item in active
                 if not (
                     (target_ids and str(item.get("fact_id")) in target_ids)
-                    or (semantic_key and item.get("semantic_key") == semantic_key)
+                    or (
+                        semantic_key
+                        and _semantic_keys_same_family(
+                            str(item.get("semantic_key") or ""),
+                            semantic_key,
+                        )
+                    )
+                    or (
+                        conflict_group
+                        and str(item.get("conflict_group") or "") == conflict_group
+                    )
                 )
             ]
         elif operation == "remove":
@@ -3276,6 +6142,7 @@ def _project_candidate_list_field(
             active.append({
                 "fact_id": record.get("fact_id") or f"mutation_{index}",
                 "semantic_key": semantic_key,
+                "conflict_group": conflict_group,
                 "value": value,
             })
 
@@ -3453,7 +6320,9 @@ def _apply_task_field_mutations(
     for field_name in FACT_LIST_FIELDS:
         if field_name in mutated_fields:
             continue
-        for value in _list_value(getattr(event, field_name, [])):
+        for value in _list_value(
+            getattr(event.task_description, field_name, [])
+        ):
             if (field_name, value) in covered_values:
                 continue
             mutations.append(
@@ -3493,6 +6362,33 @@ def _apply_task_field_mutations(
         ])
         reason = str(mutation.get("reason") or "").strip()
 
+        if (
+            operation == "add"
+            and value
+            and value_mode == "exclusive"
+            and "authorized_decision" in set(event.reason_codes)
+        ):
+            tentative_matches = [
+                fact
+                for fact in facts
+                if fact.get("status") == "active"
+                and fact.get("field") == field_name
+                and str(fact.get("conflict_group") or "")
+                == str(conflict_group or "")
+                and confirmed_value_matches_tentative(
+                    value,
+                    str(fact.get("value") or ""),
+                )
+            ]
+            if len(tentative_matches) == 1:
+                operation = "supersede"
+                mutation["operation"] = operation
+                target_ids.add(str(tentative_matches[0].get("id") or ""))
+                reason = (
+                    reason
+                    or "authorized confirmation supersedes the tentative value"
+                )
+
         if operation == "add" and value:
             duplicate = next(
                 (
@@ -3528,12 +6424,30 @@ def _apply_task_field_mutations(
                     continue
                 matches_target = fact.get("id") in target_ids
                 matches_semantic_key = fact.get("semantic_key") == semantic_key
-                if operation == "supersede" and not matches_semantic_key:
-                    matches_semantic_key = (
-                        _semantic_key_family(str(fact.get("semantic_key") or ""))
-                        == _semantic_key_family(semantic_key)
+                if operation in {"set", "supersede"} and not matches_semantic_key:
+                    matches_semantic_key = _semantic_keys_same_family(
+                        str(fact.get("semantic_key") or ""),
+                        semantic_key,
                     )
-                if not matches_target and not matches_semantic_key:
+                # ``conflict_group`` is the stable identity of an exclusive
+                # decision slot. Providers may legitimately use a more
+                # specific semantic_key when refining the wording of that
+                # decision, so replacement cannot depend on semantic-key
+                # similarity alone. Candidate projection already replaces by
+                # conflict group; keep the executable preview/task projection
+                # consistent with it. Broad groups containing composable facts
+                # are split by repair_composable_conflict_groups above.
+                matches_conflict_group = bool(
+                    operation in {"set", "supersede"}
+                    and conflict_group
+                    and str(fact.get("conflict_group") or "")
+                    == str(conflict_group)
+                )
+                if (
+                    not matches_target
+                    and not matches_semantic_key
+                    and not matches_conflict_group
+                ):
                     continue
                 fact["status"] = "withdrawn" if operation == "remove" else "superseded"
                 fact["resolved_at"] = _now_iso()
@@ -3596,14 +6510,116 @@ def _task_fact_items(task: dict[str, Any]) -> list[dict[str, Any]]:
     return facts
 
 
+def _evidence_context(
+    messages: list[dict[str, Any]],
+    evidence_message_ids: list[str],
+) -> list[dict[str, Any]]:
+    """Resolve evidence IDs into a compact, execution-safe chat transcript."""
+    wanted = {str(value) for value in evidence_message_ids if value}
+    if not wanted:
+        return []
+    resolved: list[dict[str, Any]] = []
+    for item in messages:
+        if not isinstance(item, dict) or str(item.get("id") or "") not in wanted:
+            continue
+        metadata = item.get("metadata") if isinstance(item.get("metadata"), dict) else {}
+        if str(metadata.get("lifecycleStatus") or "active") != "active":
+            continue
+        resolved.append({
+            "message_id": str(item.get("id") or ""),
+            "author": str(item.get("author") or ""),
+            "author_id": item.get("authorId") or item.get("author_id"),
+            "timestamp": item.get("timestamp"),
+            "text": str(item.get("text") or ""),
+        })
+    return resolved[-40:]
+
+
+def _agent_task_required_capabilities(
+    intent_result: IntentResult,
+    *,
+    effective_event: TaskEvent | None,
+    primary_event_index: int | None,
+    evidence_message_ids: set[str],
+    execution_plan: Any,
+    persisted_values: list[Any],
+) -> list[str]:
+    """Carry exact intent capabilities into the executable planning contract.
+
+    TaskDescription describes the business result, while MessageAct carries
+    capability routing evidence. AgentTask is the boundary where those two
+    views must reunite; otherwise a planner can cover the prose while silently
+    omitting an explicitly required specialist capability.
+    """
+
+    required: list[Any] = list(persisted_values)
+    event_evidence = set(effective_event.evidence_message_ids if effective_event else [])
+    relevant_evidence = event_evidence or set(evidence_message_ids)
+    task_bound_kinds = {
+        "durable_work",
+        "task_update",
+        "one_shot_action",
+        "transformation_request",
+        "scheduled_action",
+    }
+    task_bound_acts = [
+        act
+        for act in intent_result.message_acts
+        if act.semantic_kind in task_bound_kinds and act.required_capabilities
+    ]
+    if len(intent_result.task_events) > 1 and primary_event_index is not None:
+        selected_acts = (
+            [task_bound_acts[primary_event_index]]
+            if primary_event_index < len(task_bound_acts)
+            else []
+        )
+    else:
+        selected_acts = [
+            act
+            for act in task_bound_acts
+            if not act.evidence_message_ids
+            or not relevant_evidence
+            or bool(set(act.evidence_message_ids) & relevant_evidence)
+        ]
+    for act in selected_acts:
+        required.extend(act.required_capabilities)
+
+    plan_record = (
+        execution_plan.model_dump()
+        if hasattr(execution_plan, "model_dump")
+        else execution_plan
+    )
+    if isinstance(plan_record, dict):
+        for subtask in plan_record.get("subtasks") or []:
+            if isinstance(subtask, dict):
+                required.extend(subtask.get("required_capabilities") or [])
+    return _unique([
+        str(value).strip()
+        for value in required
+        if str(value or "").strip()
+    ])
+
+
 def _fallback_fact_semantic_key(field_name: str, value: str) -> str:
     slug = _slugify(value)[:64] or "item"
     return f"legacy.{field_name}.{slug}"
 
 
-def _semantic_key_family(semantic_key: str) -> str:
-    parts = [part for part in semantic_key.split(".") if part]
-    return ".".join(parts[:2]) if len(parts) >= 2 else semantic_key
+def _semantic_keys_same_family(left: str, right: str) -> bool:
+    """Match one concept across provider key refinements without merging siblings."""
+    left_parts = [part.casefold() for part in str(left or "").split(".") if part]
+    right_parts = [part.casefold() for part in str(right or "").split(".") if part]
+    if len(left_parts) >= 2 and len(right_parts) >= 2:
+        if left_parts[:2] == right_parts[:2]:
+            return True
+    normalized_left = re.sub(r"[^a-z0-9]+", "_", str(left or "").casefold()).strip("_")
+    normalized_right = re.sub(r"[^a-z0-9]+", "_", str(right or "").casefold()).strip("_")
+    if not normalized_left or not normalized_right:
+        return False
+    if normalized_left == normalized_right:
+        return True
+    shorter, longer = sorted((normalized_left, normalized_right), key=len)
+    return len(shorter) >= 4 and longer.startswith(f"{shorter}_")
 
 
 def _active_fact_values(facts: list[dict[str, Any]], field_name: str) -> list[str]:
@@ -3617,14 +6633,14 @@ def _active_fact_values(facts: list[dict[str, Any]], field_name: str) -> list[st
         equivalent_index = next(
             (
                 index for index, existing in enumerate(deduplicated)
-                if _exclusive_fact_values_equivalent(existing, value)
+                if fact_values_equivalent(existing, value)
             ),
             None,
         )
         if equivalent_index is None:
             deduplicated.append(value)
-        elif len(_normalize_fact_value(value)) > len(
-            _normalize_fact_value(deduplicated[equivalent_index])
+        elif len(normalize_fact_value(value)) > len(
+            normalize_fact_value(deduplicated[equivalent_index])
         ):
             deduplicated[equivalent_index] = value
     return deduplicated
@@ -3649,7 +6665,7 @@ def _find_active_fact_conflicts(facts: list[dict[str, Any]]) -> list[dict[str, A
         distinct_values: list[str] = []
         for value in values:
             if not any(
-                _exclusive_fact_values_equivalent(existing, value)
+                fact_values_equivalent(existing, value)
                 for existing in distinct_values
             ):
                 distinct_values.append(value)
@@ -3667,46 +6683,10 @@ def _find_active_fact_conflicts(facts: list[dict[str, Any]]) -> list[dict[str, A
     return conflicts
 
 
-def _exclusive_fact_values_equivalent(left: str, right: str) -> bool:
-    """Treat wording refinements as one fact while preserving material contradictions."""
-    left_norm = _normalize_fact_value(left)
-    right_norm = _normalize_fact_value(right)
-    if not left_norm or not right_norm:
-        return left_norm == right_norm
-    left_anchors = _fact_value_anchors(left)
-    right_anchors = _fact_value_anchors(right)
-    if left_anchors and right_anchors and left_anchors != right_anchors:
-        return False
-    if _fact_polarity(left) != _fact_polarity(right):
-        return False
-    if left_norm == right_norm or left_norm in right_norm or right_norm in left_norm:
-        return True
-    return SequenceMatcher(None, left_norm, right_norm).ratio() >= 0.9
-
-
-def _normalize_fact_value(value: str) -> str:
-    return re.sub(r"[^0-9a-z\u4e00-\u9fff%]+", "", str(value or "").lower())
-
-
-def _fact_value_anchors(value: str) -> set[str]:
-    return set(re.findall(
-        r"(?:周|星期)[一二三四五六日天]|\d+(?:\.\d+)?%|\d{1,2}[:：]\d{2}|"
-        r"\d{1,2}点|P[0-3]|S[1-4]|\d+(?:\.\d+)?",
-        str(value or ""),
-        re.I,
-    ))
-
-
-def _fact_polarity(value: str) -> str:
-    text = str(value or "")
-    if re.search(r"(不需要|无需|不必|禁止|不得|不能|取消|排除)", text):
-        return "negative"
-    return "positive"
-
-
 def _new_task_record(task_id: str, title: str) -> dict[str, Any]:
     return {
         "id": task_id,
+        "revision": 0,
         "title": title or "未命名任务",
         "description": "",
         "objective": None,
@@ -3739,6 +6719,7 @@ def _new_task_record(task_id: str, title: str) -> dict[str, Any]:
         "readiness_summary": "缺少负责人、截止时间、验收标准和证据消息。",
         "created_at": _now_iso(),
         "updated_at": _now_iso(),
+        "updated_from_message_id": None,
         "history": [],
     }
 
@@ -3751,14 +6732,17 @@ def _apply_event_to_task(
     meta: dict[str, Any],
 ) -> dict[str, Any]:
     field_items = _apply_task_field_mutations(task, event, message)
+    next_revision = int(task.get("revision") or 0) + 1
     next_task = {
         **task,
+        "revision": next_revision,
         "title": (
             event.task_title
             if "title" in event.affected_fields and event.task_title
             else task["title"]
         ),
         "updated_at": _now_iso(),
+        "updated_from_message_id": message.id,
         "confidence": max(task.get("confidence", 0), event.confidence or 0),
         "owner": (
             event.owner
@@ -3824,6 +6808,7 @@ def _apply_event_to_task(
                 "model": meta.get("model"),
                 "promotion_mode": meta.get("promotion_mode"),
                 "authority_actor": meta.get("authority_actor") or meta.get("actor"),
+                "task_revision": next_revision,
             },
         ],
     }
@@ -3897,12 +6882,16 @@ def _score_task_formation(task: dict[str, Any], event: TaskEvent) -> dict[str, A
     score = 0
     missing: list[str] = []
     reason_codes = set(event.reason_codes)
-    if reason_codes.intersection({
-        "explicit_task_request",
-        "explicit_task_formation",
-        "explicit_task_confirmation",
-        "natural_execution_commitment",
-    }):
+    plan_subtasks = _execution_plan_subtasks(task)
+    if (
+        event.formation_signal == "task_confirmed"
+        or reason_codes.intersection({
+            "explicit_task_request",
+            "explicit_task_formation",
+            "explicit_task_confirmation",
+            "natural_execution_commitment",
+        })
+    ):
         score += 15
     else:
         missing.append("task_request")
@@ -3914,7 +6903,14 @@ def _score_task_formation(task: dict[str, Any], event: TaskEvent) -> dict[str, A
     else:
         missing.append("objective")
 
-    if task.get("deliverable") or _list_value(task.get("scope")):
+    if (
+        task.get("deliverable")
+        or _list_value(task.get("scope"))
+        or any(
+            item.get("deliverable") or item.get("objective")
+            for item in plan_subtasks
+        )
+    ):
         score += 20
     else:
         missing.append("deliverable")
@@ -3922,6 +6918,7 @@ def _score_task_formation(task: dict[str, Any], event: TaskEvent) -> dict[str, A
     if (
         task.get("owner")
         or _execution_plan_assignees(task)
+        or _has_system_plannable_execution_plan(task)
         or "system_planning_requested" in reason_codes
     ):
         score += 15
@@ -4001,6 +6998,14 @@ def _has_explicit_task_formation_evidence(event: TaskEvent, message: ChatMessage
         return True
 
     reason_codes = set(event.reason_codes)
+    if (
+        event.task_description.user_execution_plan is not None
+        and {
+            "authorized_decision",
+            "explicit_execution_plan",
+        }.issubset(reason_codes)
+    ):
+        return True
     self_commitment = bool(re.search(r"(我来|我负责|我会完成|我来做|我承接)", text))
     assignment_text = bool(re.search(
         r"((请|让|由|安排|指定|@).{1,24}(负责|完成|承接|执行|交付)|"
@@ -4089,13 +7094,20 @@ def _same_person(left: str, right: str) -> bool:
     return re.split(splitter, left_value)[-1] == re.split(splitter, right_value)[-1]
 
 
+def _execution_plan_subtasks(task: dict[str, Any]) -> list[dict[str, Any]]:
+    plan = task.get("user_execution_plan")
+    if not isinstance(plan, dict) or not isinstance(plan.get("subtasks"), list):
+        return []
+    return [item for item in plan["subtasks"] if isinstance(item, dict)]
+
+
 def _execution_plan_assignees(task: dict[str, Any]) -> list[str]:
     plan = task.get("user_execution_plan")
     if not isinstance(plan, dict):
         return []
     legacy_user_defined = plan.get("mode") == "user_defined"
-    subtasks = plan.get("subtasks")
-    if not isinstance(subtasks, list) or not subtasks:
+    subtasks = _execution_plan_subtasks(task)
+    if not subtasks:
         return []
     assignees = [
         str(item.get("assigned_agent") or "").strip()
@@ -4109,6 +7121,25 @@ def _execution_plan_assignees(task: dict[str, Any]) -> list[str]:
             item.get("assignment_source")
             or ("explicit_user" if legacy_user_defined else "")
         ).strip() == "explicit_user"
+    ]
+    if len(assignees) != len(subtasks) or any(not item for item in assignees):
+        return []
+    return _unique(assignees)
+
+
+def _execution_plan_all_assignees(task: dict[str, Any]) -> list[str]:
+    """Return assignees only when every plan node has an explicit owner.
+
+    Assignment hardness is intentionally irrelevant here: a fully human-owned
+    plan is human coordination, not work for the Agent execution dispatcher.
+    """
+    subtasks = _execution_plan_subtasks(task)
+    if not subtasks:
+        return []
+    assignees = [
+        str(item.get("assigned_agent") or "").strip()
+        for item in subtasks
+        if isinstance(item, dict)
     ]
     if len(assignees) != len(subtasks) or any(not item for item in assignees):
         return []
@@ -4155,6 +7186,7 @@ def _formation_summary(
 def _score_task_readiness(task: dict[str, Any]) -> dict[str, Any]:
     missing: list[str] = []
     score = 0
+    plan_subtasks = _execution_plan_subtasks(task)
 
     title = str(task.get("title") or "").strip()
     objective = str(task.get("objective") or "").strip()
@@ -4180,13 +7212,29 @@ def _score_task_readiness(task: dict[str, Any]) -> dict[str, Any]:
         missing.append("deadline")
 
     constraints = _list_value(task.get("constraints"))
-    acceptance_criteria = _list_value(task.get("acceptance_criteria"))
+    acceptance_criteria = [
+        *_list_value(task.get("acceptance_criteria")),
+        *[
+            str(value)
+            for item in plan_subtasks
+            for value in item.get("acceptance_criteria") or []
+            if str(value).strip()
+        ],
+    ]
     if acceptance_criteria or constraints:
         score += min(20, 8 + len([*acceptance_criteria, *constraints]) * 3)
     else:
         missing.append("acceptance_criteria")
 
-    if deliverable or _list_value(task.get("scope")) or _has_scope_signal(title, constraints):
+    if (
+        deliverable
+        or _list_value(task.get("scope"))
+        or _has_scope_signal(title, constraints)
+        or any(
+            item.get("objective") or item.get("deliverable")
+            for item in plan_subtasks
+        )
+    ):
         score += 10
     else:
         missing.append("scope")
@@ -4196,7 +7244,11 @@ def _score_task_readiness(task: dict[str, Any]) -> dict[str, Any]:
     else:
         missing.append("evidence")
 
-    if _list_value(task.get("risks")) or _list_value(task.get("dependencies")):
+    if (
+        _list_value(task.get("risks"))
+        or _list_value(task.get("dependencies"))
+        or any(item.get("deps") for item in plan_subtasks)
+    ):
         score += 5
     else:
         missing.append("risk_review")
@@ -4211,8 +7263,22 @@ def _score_task_readiness(task: dict[str, Any]) -> dict[str, Any]:
         missing.append("unresolved_conflicts")
 
     score = min(score, 100)
+    explicit_plan_core_ready = bool(
+        plan_subtasks
+        and (objective or (title and title != "未命名任务"))
+        and (
+            deliverable
+            or _list_value(task.get("scope"))
+            or any(item.get("deliverable") for item in plan_subtasks)
+        )
+        and (
+            _execution_plan_assignees(task)
+            or _has_system_plannable_execution_plan(task)
+        )
+        and _list_value(task.get("evidence_message_ids"))
+    )
     is_runnable = (
-        score >= 75
+        (score >= 75 or explicit_plan_core_ready)
         and task.get("status") == "active"
         and not task.get("has_unresolved_conflicts")
     )
@@ -4401,6 +7467,136 @@ def _normalize_title(title: str) -> str:
     return str(title or "").strip().lower()
 
 
+def _agent_task_work_identity_matches(
+    existing: dict[str, Any],
+    candidate: dict[str, Any],
+) -> bool:
+    """Match a Goal-planned envelope to its later committed Task record.
+
+    The message-act and task-event pipelines can describe the same evolving
+    work with different runtime IDs.  Require both shared evidence and shared
+    title semantics so sibling work in the same conversation is not collapsed.
+    """
+    existing_target = str(existing.get("target_agent") or "").strip()
+    candidate_target = str(candidate.get("target_agent") or "").strip()
+    if (
+        existing_target
+        and candidate_target
+        and existing_target != candidate_target
+    ):
+        return False
+
+    shared_evidence = {
+        str(item)
+        for item in existing.get("evidence_message_ids") or []
+        if str(item).strip()
+    } & {
+        str(item)
+        for item in candidate.get("evidence_message_ids") or []
+        if str(item).strip()
+    }
+    if not shared_evidence:
+        return False
+
+    def grams(
+        record: dict[str, Any],
+        keys: tuple[str, ...] = ("title", "objective", "deliverable"),
+    ) -> set[str]:
+        text = " ".join(
+            str(record.get(key) or "")
+            for key in keys
+        ).lower()
+        compact = re.sub(r"[^a-z0-9\u4e00-\u9fff]+", "", text)
+        return {
+            compact[index : index + 2]
+            for index in range(max(0, len(compact) - 1))
+        }
+
+    existing_grams = grams(existing)
+    candidate_grams = grams(candidate)
+    if not existing_grams or not candidate_grams:
+        return False
+    shared_grams = existing_grams & candidate_grams
+    containment = len(shared_grams) / max(
+        1,
+        min(len(existing_grams), len(candidate_grams)),
+    )
+    existing_title_grams = grams(existing, ("title",))
+    candidate_title_grams = grams(candidate, ("title",))
+    shared_title_grams = existing_title_grams & candidate_title_grams
+    title_containment = len(shared_title_grams) / max(
+        1,
+        min(len(existing_title_grams), len(candidate_title_grams)),
+    )
+    return bool(
+        (
+            len(shared_evidence) >= 2
+            and len(shared_grams) >= 2
+            and containment >= 0.08
+        )
+        or (
+            len(shared_title_grams) >= 4
+            and title_containment >= 0.4
+        )
+    )
+
+
+def _goal_envelope_semantically_matches_formal_task(
+    existing: dict[str, Any],
+    candidate: dict[str, Any],
+) -> bool:
+    """Bridge an early Goal envelope to its later formal Task without IDs.
+
+    Message-act orchestration may create a Goal execution envelope before the
+    task-event pipeline has enough evidence to form a Task.  Later refinements
+    need not repeat the original anchor message, so shared evidence is not a
+    reliable requirement.  Limit this fallback to Goal->Task lineage and two
+    independent, domain-specific semantic facets.
+    """
+    has_goal_to_task_lineage = bool(
+        existing.get("source_goal_id")
+        and candidate.get("source_task_id")
+    ) or bool(
+        candidate.get("source_goal_id")
+        and existing.get("source_task_id")
+    )
+    if not has_goal_to_task_lineage:
+        return False
+    existing_target = str(existing.get("target_agent") or "").strip()
+    candidate_target = str(candidate.get("target_agent") or "").strip()
+    if existing_target and candidate_target and existing_target != candidate_target:
+        return False
+
+    def semantic_facets(record: dict[str, Any]) -> set[str]:
+        text = " ".join([
+            str(record.get("title") or ""),
+            str(record.get("objective") or ""),
+            str(record.get("deliverable") or ""),
+            *[str(item) for item in record.get("scope") or []],
+            *[str(item) for item in record.get("constraints") or []],
+            *[str(item) for item in record.get("execution_steps") or []],
+        ])
+        patterns = {
+            "pricing": r"价盘|定价|收费|价格|计费|免费额度|按量",
+            "ai_search": r"AI\s*搜索|智能搜索|检索",
+            "customer_notice": r"客户通知|客户说明|客户口径",
+            "incident": r"故障|事故|异常|失败率|成功率|恢复|止损",
+            "payment": r"支付|扣款|回调|积压订单",
+            "migration": r"迁移|切换|dry.?run|湖仓",
+            "release": r"发布|灰度|准入|试点",
+            "security": r"跨租户|权限隔离|安全|风险审查",
+            "research": r"竞品|调研|公开来源|三家",
+        }
+        return {
+            facet
+            for facet, pattern in patterns.items()
+            if re.search(pattern, text, re.I)
+        }
+
+    shared = semantic_facets(existing).intersection(semantic_facets(candidate))
+    return len(shared) >= 2
+
+
 def _slugify(value: str) -> str:
     value = str(value or "").strip().lower()
     value = re.sub(r"[^\w\u4e00-\u9fff]+", "_", value)
@@ -4508,6 +7704,26 @@ def _agent_task_creation_gate(
     }
 
 
+def _latest_evidence_position(
+    messages: list[dict[str, Any]],
+    evidence_message_ids: list[str] | tuple[str, ...] | set[str],
+) -> int:
+    """Return the newest persisted message position referenced by evidence."""
+    positions = {
+        str(item.get("id") or item.get("messageId") or ""): index
+        for index, item in enumerate(messages)
+        if isinstance(item, dict)
+    }
+    return max(
+        (
+            positions[str(message_id)]
+            for message_id in evidence_message_ids
+            if str(message_id) in positions
+        ),
+        default=-1,
+    )
+
+
 def _unique(values: list[str]) -> list[str]:
     seen: set[str] = set()
     result: list[str] = []
@@ -4526,6 +7742,9 @@ def _now_iso() -> str:
 def _new_id(prefix: str) -> str:
     return f"{prefix}_{int(time.time() * 1000)}_{uuid.uuid4().hex[:6]}"
 from .fact_semantics import (
+    confirmed_value_matches_tentative,
     conflict_group_is_composable,
+    fact_values_equivalent,
+    normalize_fact_value,
     repair_composable_conflict_groups,
 )

@@ -1,18 +1,27 @@
 # GM Agent Intent Recognition POC
 
-This is a FastAPI-based first implementation for IM group-chat intent
-recognition.
+This is a FastAPI-based GM Agent service for IM group-chat understanding,
+goal/intent state management, interaction planning, task decomposition, and
+durable execution handoff.
 
 It includes:
 
 - rule-based prefiltering for noisy group messages
 - an explicit Intent Skill prompt and strict JSON schema
 - OpenAI Responses API plus DeepSeek official, Alibaba Cloud Bailian, and Huawei
-  Cloud ModelArts adapters, defaulting to official `deepseek-v4-pro`
+  Cloud ModelArts adapters, defaulting to official `deepseek-v4-flash`
 - structured output normalization
 - task-state merging with candidate/commit separation
-- tenant/platform/group isolated runtimes with durable SQLite state
-- versioned IM, context/memory, collaboration outbox, and task execution APIs
+- tenant/platform/group isolated runtimes with SQLite development storage or
+  shared PostgreSQL cloud storage
+- durable asynchronous IM inbox, independent workers, message versioning,
+  same-group intent micro-batching, strict-serial validation fallback,
+  edit/recall compensation, and stale LLM result protection
+- state-aware routing for direct answers, lightweight single-Agent goals, and
+  complex multi-turn/multi-Agent tasks, with deterministic fast paths where safe
+- local or S3-compatible durable task-graph artifacts
+- leased outbound Relay and independent Task Execution Dispatcher services
+- versioned IM, context/memory, collaboration outbox, planning, and execution APIs
 - a static web dashboard for tasks, candidates, and GM Agent decisions
 
 ## Run
@@ -45,7 +54,7 @@ $env:MODELARTS_API_MODE="openai-completions"
 $env:DEEPSEEK_API_KEY="your_deepseek_api_key"
 $env:DEEPSEEK_BASE_URL="https://api.deepseek.com"
 $env:DEEPSEEK_STRUCTURED_OUTPUT_RETRIES="1"
-$env:GM_AGENT_MODEL="deepseek:deepseek-v4-pro"
+$env:GM_AGENT_MODEL="deepseek:deepseek-v4-flash"
 # Optional when switching back to an OpenAI model in the Web UI:
 $env:OPENAI_API_KEY="your_openai_api_key"
 $env:GM_AGENT_AVAILABLE_MODELS="gpt-5.4-mini,gpt-5.4-mini-2026-03-17,gpt-5-nano,gpt-5-nano-2025-08-07,gpt-5.4,gpt-5.4-2026-03-05,gpt-5.4-nano,gpt-5.4-nano-2026-03-17,gpt-5.4-pro,gpt-5.4-pro-2026-03-05,gpt-5.5,gpt-5.5-2026-04-23,gpt-5.5-pro,gpt-5.5-pro-2026-04-23,gpt-5.6-luna,gpt-5.6-sol,gpt-5.6-terra,gpt-5.3-chat-latest,gpt-5.2,gpt-5.2-2025-12-11,gpt-5.2-chat-latest,gpt-5.2-pro,gpt-5.2-pro-2025-12-11,gpt-5.1,gpt-5.1-2025-11-13,gpt-5.1-chat-latest,gpt-5,gpt-5-2025-08-07,gpt-5-chat-latest,gpt-5-mini,gpt-5-mini-2025-08-07,gpt-5-pro,gpt-5-pro-2025-10-06,gpt-4.1,gpt-4.1-2025-04-14,gpt-4.1-mini,gpt-4.1-mini-2025-04-14,gpt-4.1-nano,gpt-4.1-nano-2025-04-14,gpt-4o,gpt-4o-2024-08-06,gpt-4o-2024-11-20,gpt-4o-mini,gpt-4o-mini-2024-07-18,o1,o1-2024-12-17,o1-pro,o1-pro-2025-03-19,o3,o3-2025-04-16,o3-mini,o3-mini-2025-01-31,o4-mini,o4-mini-2025-04-16"
@@ -53,11 +62,14 @@ $env:GM_AGENT_REASONING_EFFORT="low"
 $env:GM_AGENT_TASK_FORMATION_POLICY="auto_authorized"
 $env:GM_AGENT_DB_PATH="data/gmagent.db"
 # Optional external context engine implementing POST /v1/context/query:
-$env:GM_CONTEXT_ENGINE_URL="http://127.0.0.1:3040"
+# Port 3040 is reserved by the local Task Execution Dispatcher example.
+$env:GM_CONTEXT_ENGINE_URL="http://127.0.0.1:3050"
 ```
 
-If the API key for the selected provider is not set, the service automatically
-uses a local mock skill so the dashboard can still be tested.
+In development, a missing provider credential may use the local mock skill only
+when the runtime policy allows it. Production must set
+`GM_AGENT_ENVIRONMENT=production`; mock execution and silent mock fallback are
+then rejected instead of being presented as a real model result.
 
 Open:
 
@@ -65,8 +77,29 @@ Open:
 http://localhost:3030
 ```
 
+The multi-group asynchronous simulator is available at:
+
+```text
+http://localhost:3030/multi-group
+```
+
+It submits isolated group conversations through `/api/v1/im/events`, displays
+queue/worker timelines and per-group intent state, and can clean up the groups
+created by a run.
+
+The independent IM-style single-group simulator is available at:
+
+```text
+http://localhost:3030/chat-simulator
+```
+
 ## Web UI Testing
 
+- The independent IM-style simulator is available at `/chat-simulator`. It can
+  restore a preset group and renders GM Agent interactions, including
+  `direct_answer`, from that group's IM outbox. Its read-only outbox query always
+  supplies `groupKey`; it does not acknowledge or consume production delivery
+  records.
 - The preset dropdown loads scenario files from `presets/*.json`.
 - The `普通预设 / 测评集` switch selects either the existing demos or the 12 held-out
   golden cases in `golden_test/{easy,medium,hard,extreme}`.
@@ -125,7 +158,9 @@ The configured official DeepSeek key currently returns 2 model IDs from
 the `DeepSeek 官方` provider group. Intent extraction uses the official Beta
 strict function-calling endpoint in non-thinking mode and reuses the common
 Chat Completions parser and token accounting. Malformed structured output is
-retried once by default; usage from every provider attempt is retained.
+retried up to twice when the variable is unset; the example configuration pins
+`DEEPSEEK_STRUCTURED_OUTPUT_RETRIES=1` to cap latency/cost. Usage from every
+provider attempt is retained.
 
 ## API
 
@@ -139,6 +174,23 @@ Detailed documentation:
   recipes.
 - [`docs/microservice-api.md`](docs/microservice-api.md): concise service
   ownership and integration overview.
+- [`docs/cloud-async-deployment.md`](docs/cloud-async-deployment.md): PostgreSQL,
+  durable workers, edit/recall races, S3 task graphs, and container deployment.
+- [`docs/full-system-deployment.md`](docs/full-system-deployment.md): complete
+  cross-machine deployment guide for GM Agent, PostgreSQL/S3, Temporal
+  Execution Core, real Codex Agents, Relay, validation, backup, and operations.
+- [`docs/outbox-relay.md`](docs/outbox-relay.md): leased outbox delivery,
+  retries, dead-letter replay, and the stable IM Adapter webhook envelope.
+- [`docs/task-execution-dispatcher.md`](docs/task-execution-dispatcher.md):
+  automatic planning, idempotent Execution Core submission, durable leases,
+  retries, and execution-status callbacks.
+- [`docs/task-decomposition.md`](docs/task-decomposition.md): execution-graph
+  generation, user-defined/user-guided planning, Agent capability assignment,
+  validation, persistence, and failure semantics.
+- [`docs/goal-orchestration.md`](docs/goal-orchestration.md): MessageAct,
+  GoalTrack, ActionPlan, single-Agent routing, and execution receipts.
+- [`docs/complex-intent-decomposition-examples.md`](docs/complex-intent-decomposition-examples.md):
+  realistic complex/multi-intent chat examples and their decomposition behavior.
 
 The endpoints below are retained as Web UI compatibility APIs. Add
 `groupKey=<opaque group key>` to target a group selected from `GET /api/v1/groups`.

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from .group_member_policy import is_agent_member, member_actor_type
 from .schema import ChatMessage
 
 
@@ -24,10 +25,11 @@ INTENT_SKILL_INSTRUCTIONS = """
   输出 create_agent_task/suggest_agent_task，也不得把事实所属方推断成任务 owner。
 
 1. 先关联，再提取事件
-- 新的独立交付物：link_type=new_intent、link_id=null。
+- “还要/另外/另做/单独/独立”引入可单独取消的交付物时，即使同领域也是新意图：
+  link_type=new_intent、link_id=null。
 - 更新候选/重开轨迹：link_type=candidate，link_id 必须是输入中的精确 candidate ID。
 - 更新正式任务：link_type=task，link_id 必须是 task_state_summary 中的精确 task ID。
-- link_id 绝不能填写标题或编造 ID。若两个以上对象都可能匹配，不猜归属、不新建重复轨迹：
+- link_id 绝不能填写标题或编造 ID。若多个对象都可能匹配，不猜归属、不新建重复轨迹：
   task_events=[]，用 ask_clarification。仅引用、提问或讨论已有对象但未改变状态时，用 context_links
   返回真实 ID。
 - 数据源、实现方式、运行环境、验收口径等变化通常属于同一交付物，不应另建轨迹。
@@ -42,15 +44,15 @@ INTENT_SKILL_INSTRUCTIONS = """
 - formation_signal 只描述“意图是否形成正式任务”：普通字段补充/裁决一律 none；仍在提议是否立项时
   task_proposed；明确立项、正式执行或有权者确认任务成立时 task_confirmed；明确拒绝立项时
   task_rejected。已经是正式 task 的字段更新必须为 none。确认某个 deadline/scope 值不等于确认任务成立。
-- proposal、question、assignment、decision、approval、progress、risk、cancellation、acknowledgement 要区分；
+- proposal、question、assignment、decision、approval、progress、risk、cancellation 要区分；
   “建议/要不/可以吗”默认是提议，“最终/定稿/就这样”仍需结合说话者权限。
+- “需求/任务正文”同时询问“谁来评估/承接”时，问句是协作诉求；必须提取正文对应的 task_event，
+  未立项可用 task_proposed，不得因此返回空事件。
 
 3. 事件永远只输出本轮增量
-- 每个 task_event 独立填写 operation、affected_fields、link_type/link_id、formation_signal、证据和原因。
-  不要输出顶层 state_delta。
-- 对 candidate/task，task_description 只填写当前消息真正改变的标量和列表；未变标量用 null，未变列表
-  用 []。title 因 Schema 必填，沿用 canonical title，但除非明确重命名，不把 title 放入 affected_fields。
-  即使本轮建议/创建 Agent Task，也不要复述历史完整任务卡；后端会把轨迹投影成完整任务描述。
+- 每个 task_event 独立填写 operation、affected_fields、link、formation_signal、证据和原因；不要输出顶层 state_delta。
+- candidate/task 的 task_description 只填写当前消息真正改变的内容；未变标量用 null、列表用 []。title 仅为 Schema 沿用 canonical title，
+  除非明确重命名不列入 affected_fields；不要复述历史完整任务卡，后端会把轨迹投影成完整任务描述。
 - objective 是目的，deliverable 是具体产物；scope、inputs、execution_steps、acceptance_criteria 分别是
   范围、输入、步骤、验收。constraints 放其他硬约束，dependencies 放依赖，risks 放仍成立的风险。
   未知值不用“见群聊上下文”等占位文本。
@@ -78,18 +80,19 @@ INTENT_SKILL_INSTRUCTIONS = """
 - ask_clarification：归属歧义、竞争事实、关键字段缺失或决策权不明，且答案会改变下一步。
 - group_sync：权威决定刚改变共同计划，简短同步可显著减少误解。
 - risk_reminder/escalate：阻塞、依赖影响或安全风险已明确，不需要再提问但需要立即处理。
-- 当前消息即使含辱骂、玩笑或其他噪声，也要提取其中明确的任务事实。明确人身威胁、骚扰或现实安全风险
-  与任务事件独立判断：保留任务事件，并选择 escalate/risk_reminder，message_draft 给出克制、可执行的
-  群内安全提醒；普通分歧或单句抱怨不升级。
-- create_agent_task 仅用于有权者明确派发或自然确认已收敛任务，且投影可运行、无冲突。后者无
-  owner/拓扑时默认系统规划；不得要求用户补说“自主拆解”等系统口令。其他已收敛任务若建议有价值用
-  有价值时用 suggest_agent_task，由人类确认。Agent 路由只能选择 available_agents 中的精确 id/name，
-  根据 capabilities/roles 匹配；没有合适 Agent 时不要编造名称，改为澄清或不指定，后端负责最终路由。
+- 即使含辱骂或噪声也要提取任务事实；明确人身威胁/骚扰与任务独立判断，保留任务并选择
+  escalate/risk_reminder，给出克制的安全提醒；普通分歧不升级。“别自动修复/不要外发/禁止写生产/不要删除”
+  等系统动作约束不是人身攻击，只记录为任务约束，不得触发安全提醒。
+- create_agent_task 仅用于有权者明确派发或自然确认已收敛、可运行且无冲突的任务；无 owner/拓扑时默认
+  系统规划，不得要求用户补说“自主拆解”。其他情况可 suggest_agent_task。Agent 路由仅选择
+  available_agents 中的精确 id/name 并按 capabilities/roles 匹配；无合适 Agent 时不得编造。
 - 有决策权的人明确说“由/让/指定某个 available Agent 负责、承接或执行”时，视为 Agent 派发授权；
   若完整任务投影已可运行且没有延期/暂不执行信号，使用 create_agent_task，而不只是 assign_owner。
 
 5. 输出一致性
 - task_events 是内部状态增量；gm_agent_decision 是对群聊/人/Agent 的动作，两者可以独立存在。
+- 有权者明确给出带截止时间的整合交付/执行决定时，必须输出 new_intent 或精确关联事件；不得用空
+  task_events、silence 或 requires_human_confirmation 与该判定矛盾。
 - collaboration_intents 最多一个，并与 gm_agent_decision 表达同一介入意图。无介入用 no_action。
 - group_message/private_message/suggest_agent/escalate 时 should_gm_agent_speak=true；none/dispatch_agent 时为 false。
   external_action=none 时 message_draft=null。所有事件、context_links、协作意图和决策都填写适用的
@@ -132,6 +135,11 @@ def build_intent_skill_payload(
 
 
 def _prompt_message(message: ChatMessage) -> dict[str, Any]:
+    raw_attachments = (
+        message.metadata.get("attachments")
+        if isinstance(message.metadata, dict)
+        else []
+    )
     return {
         "id": message.id,
         "groupId": message.group_id,
@@ -143,7 +151,41 @@ def _prompt_message(message: ChatMessage) -> dict[str, Any]:
         "mentions": message.mentions,
         "replyToMessageId": message.reply_to_message_id,
         "threadId": message.thread_id,
+        "attachments": [
+            _compact_attachment(item)
+            for item in (
+                raw_attachments
+                if isinstance(raw_attachments, list)
+                else []
+            )[:8]
+        ],
     }
+
+
+def _compact_attachment(item: Any) -> dict[str, Any]:
+    if not isinstance(item, dict):
+        return {"name": str(item)[:300]}
+    keep = (
+        "id",
+        "name",
+        "fileName",
+        "file_name",
+        "contentType",
+        "content_type",
+        "mimeType",
+        "mime_type",
+        "size",
+        "summary",
+        "extractedText",
+        "extracted_text",
+    )
+    compact: dict[str, Any] = {}
+    for key in keep:
+        value = item.get(key)
+        if value in (None, "", [], {}):
+            continue
+        compact[key] = value[:1200] if isinstance(value, str) else value
+    return compact
 
 
 def _compact_group_members(group_members: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -155,7 +197,7 @@ def _compact_group_members(group_members: list[dict[str, Any]]) -> list[dict[str
         compact.append({
             "id": str(member.get("id") or ""),
             "name": str(member.get("name") or member.get("displayName") or ""),
-            "actor_type": str(member.get("actor_type") or member.get("actorType") or "human"),
+            "actor_type": member_actor_type(member) or "human",
             "role": str(member.get("role") or metadata.get("role") or "member"),
             "roles": [str(item) for item in roles[:5]],
             "decision_authority": bool(
@@ -177,8 +219,7 @@ def _available_agents(group_members: list[dict[str, Any]]) -> list[dict[str, Any
     agents: list[dict[str, Any]] = []
     for member in group_members:
         name = str(member.get("name") or member.get("displayName") or "").strip()
-        actor_type = str(member.get("actor_type") or member.get("actorType") or "").lower()
-        if actor_type != "agent" and not name.lower().endswith("agent"):
+        if not is_agent_member(member):
             continue
         metadata = member.get("metadata") if isinstance(member.get("metadata"), dict) else {}
         roles = member.get("roles") if isinstance(member.get("roles"), list) else []

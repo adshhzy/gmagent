@@ -12,7 +12,12 @@ from fastapi.testclient import TestClient
 from gmagent.api import create_integration_router
 from gmagent.core_service import GMAgentCoreService, OutOfOrderEventError, group_key_for
 from gmagent.engine import GMAgentEngine, _author_has_decision_authority
-from gmagent.integration_schema import ContextBundle, IMMessageEvent, TaskExecutionEvent
+from gmagent.integration_schema import (
+    AgentTaskPlanEvent,
+    ContextBundle,
+    IMMessageEvent,
+    TaskExecutionEvent,
+)
 from gmagent.schema import IntentResult
 from gmagent.state_merger import TaskStateStore
 
@@ -164,6 +169,154 @@ class MicroserviceCoreTest(unittest.TestCase):
         )
         self.assertEqual(items[0]["event_type"], "gm.agent-task.dispatch-requested")
         self.assertFalse(items[0]["payload"]["requiresHumanConfirmation"])
+
+    def test_planning_ready_agent_task_requests_planning_without_confirmation(self) -> None:
+        runtime = self.core.get_runtime()
+        items = self.core._task_change_outbox(
+            runtime,
+            None,
+            {"tasks": [], "agentTasks": []},
+            {
+                "tasks": [],
+                "agentTasks": [{
+                    "id": "agent-plan-1",
+                    "status": "ready_to_plan",
+                    "planning_ready": True,
+                }],
+            },
+        )
+        self.assertEqual(
+            items[0]["event_type"],
+            "gm.agent-task.planning-requested",
+        )
+        self.assertFalse(items[0]["payload"]["requiresHumanConfirmation"])
+
+    def test_plan_event_is_idempotent_and_requests_dispatch(self) -> None:
+        runtime = self.core.get_runtime()
+        runtime.engine.store.agent_tasks.append({
+            "id": "agent-plan-event",
+            "status": "planning_blocked",
+            "planning_ready": True,
+            "planning_error": "stale planner validation error",
+        })
+        self.core._persist(runtime)
+        event = AgentTaskPlanEvent.model_validate({
+            "eventId": "plan-event-1",
+            "groupKey": runtime.group_key,
+            "agentTaskId": "agent-plan-event",
+            "status": "planned",
+            "graphId": "graph-1",
+            "graphSha256": "abc123",
+            "graphUri": "s3://plans/graph-1.json",
+            "dispatchReady": True,
+        })
+
+        response = asyncio.run(
+            self.core.apply_agent_task_plan_event(event)
+        )
+        duplicate = asyncio.run(
+            self.core.apply_agent_task_plan_event(event)
+        )
+
+        self.assertFalse(response["duplicate"])
+        self.assertTrue(duplicate["duplicate"])
+        task = response["agentTask"]
+        self.assertEqual(task["status"], "ready_to_dispatch")
+        self.assertEqual(task["graph_sha256"], "abc123")
+        self.assertNotIn("planning_error", task)
+        task_outbox = self.core.store.list_outbox(
+            group_key=runtime.group_key,
+            channel="task",
+            status="pending",
+        )
+        self.assertEqual(len(task_outbox), 1)
+        self.assertEqual(
+            task_outbox[0]["eventType"],
+            "gm.agent-task.dispatch-requested",
+        )
+
+    def test_plan_can_wait_for_separate_manual_dispatch_confirmation(
+        self,
+    ) -> None:
+        runtime = self.core.get_runtime()
+        runtime.engine.store.agent_tasks.append({
+            "id": "agent-manual-dispatch",
+            "status": "ready_to_plan",
+            "planning_ready": True,
+        })
+        self.core._persist(runtime)
+        event = AgentTaskPlanEvent.model_validate({
+            "eventId": "plan-event-manual",
+            "groupKey": runtime.group_key,
+            "agentTaskId": "agent-manual-dispatch",
+            "status": "planned",
+            "graphId": "graph-manual",
+            "graphSha256": "manual-sha",
+            "dispatchReady": False,
+        })
+        planned = asyncio.run(
+            self.core.apply_agent_task_plan_event(event)
+        )
+        self.assertEqual(
+            planned["agentTask"]["status"],
+            "awaiting_dispatch_authorization",
+        )
+
+        confirmed = asyncio.run(
+            self.core.confirm_agent_task(
+                runtime.group_key,
+                "agent-manual-dispatch",
+                actor="operator",
+                reason="approved graph",
+            )
+        )
+
+        self.assertEqual(
+            confirmed["agentTask"]["status"],
+            "ready_to_dispatch",
+        )
+        task_outbox = self.core.store.list_outbox(
+            group_key=runtime.group_key,
+            channel="task",
+            status="pending",
+        )
+        self.assertEqual(len(task_outbox), 1)
+        self.assertEqual(
+            task_outbox[0]["eventType"],
+            "gm.agent-task.dispatch-requested",
+        )
+
+    def test_stale_execution_event_does_not_overwrite_new_agent_task_revision(
+        self,
+    ) -> None:
+        runtime = self.core.get_runtime()
+        runtime.engine.store.agent_tasks.append({
+            "id": "agent-revisioned",
+            "status": "ready_to_plan",
+            "source_track_revision": 2,
+        })
+        self.core._persist(runtime)
+        event = TaskExecutionEvent.model_validate({
+            "eventId": "stale-execution-event",
+            "groupKey": runtime.group_key,
+            "agentTaskId": "agent-revisioned",
+            "executionId": "old-execution",
+            "status": "completed",
+            "metadata": {"sourceRevision": "track-1"},
+        })
+
+        response = asyncio.run(
+            self.core.apply_task_execution_event(event)
+        )
+
+        self.assertTrue(response["changed"]["stale"])
+        current = next(
+            item
+            for item in self.core.state(runtime.group_key)["agentTasks"]
+            if item["id"] == "agent-revisioned"
+        )
+        self.assertEqual(current["status"], "ready_to_plan")
+        self.assertNotIn("execution_id", current)
 
 
 class StateRestoreTest(unittest.TestCase):

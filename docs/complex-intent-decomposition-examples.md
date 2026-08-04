@@ -23,7 +23,9 @@
 GET /api/preset-messages?presetId=complex_multi_intent_release_pivot&source=regular
 ```
 
-也可以在 WebUI 的普通预设列表中选择场景。使用真实 Provider 检验自然语言识别时，应设置 `forceMock=false`：
+也可以在主 WebUI 或 `/chat-simulator` 的普通预设列表中选择场景。独立群聊模拟器会同时展示群消息、
+GM Agent 主动回复和当前群状态，更适合核对任务形成前后的消息顺序。使用真实 Provider 检验自然语言
+识别时，应设置 `forceMock=false`：
 
 ```http
 POST /api/demo

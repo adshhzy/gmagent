@@ -10,6 +10,7 @@ from .openai_compatible_chat import (
     extract_chat_output_text as _extract_chat_output_text,
 )
 from .openai_client import _empty_usage, _elapsed_ms
+from .runtime_policy import fallback_to_mock_enabled, resolve_mock_reason
 from .schema import IntentResult
 
 
@@ -26,15 +27,19 @@ async def run_bailian_intent_skill(
 ) -> tuple[IntentResult, dict[str, Any]]:
     started_at = time.perf_counter()
     api_key = os.getenv("DASHSCOPE_API_KEY") or os.getenv("BAILIAN_API_KEY")
-    if force_mock or os.getenv("GM_AGENT_MOCK_LLM") == "1" or not api_key:
-        reason = "forced mock" if force_mock else "DASHSCOPE_API_KEY is not set"
+    mock_reason = resolve_mock_reason(
+        force_mock=force_mock,
+        api_key=api_key,
+        credential_name="DASHSCOPE_API_KEY/BAILIAN_API_KEY",
+    )
+    if mock_reason:
         result = mock_intent_skill(payload)
         return result, {
             "provider": "mock",
             "model": "local-heuristic",
             "usedMock": True,
             "used_mock": True,
-            "reason": reason,
+            "reason": mock_reason,
             "latency_ms": _elapsed_ms(started_at),
             "usage": _empty_usage(),
         }
@@ -57,7 +62,7 @@ async def run_bailian_intent_skill(
             **response_meta,
         }
     except Exception as exc:
-        if os.getenv("GM_AGENT_FALLBACK_TO_MOCK", "1") != "0":
+        if fallback_to_mock_enabled():
             result = mock_intent_skill(payload)
             return result, {
                 "provider": "mock",
