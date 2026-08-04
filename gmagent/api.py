@@ -586,7 +586,7 @@ def create_integration_router(
         except TaskPlanningBlocked as exc:
             raise HTTPException(
                 status_code=422,
-                detail={"code": "task_planning_blocked", "blockers": exc.blockers},
+                detail={"code": "task_planning_blocked", "blockers": exc.issues},
             ) from None
         except ProductionMockDisabledError as exc:
             raise HTTPException(
