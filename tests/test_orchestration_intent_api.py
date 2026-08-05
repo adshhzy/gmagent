@@ -17,8 +17,14 @@ def _request(
     *,
     event_id: str = "event-1",
     mentions: list[str] | None = None,
+    mention_route: str | None = None,
+    mentioned_agent_ids: list[str] | None = None,
     recent: list[dict] | None = None,
 ) -> OrchestrationIntentEvaluationRequest:
+    if mention_route is None:
+        mention_route = "multi" if mentions else "none"
+    if mentioned_agent_ids is None:
+        mentioned_agent_ids = mentions or []
     return OrchestrationIntentEvaluationRequest(
         event={
             "schemaVersion": "1.0",
@@ -33,8 +39,8 @@ def _request(
         recent_messages=recent or [],
         members=[],
         routing_hints={
-            "mentionRoute": "multi" if mentions else "none",
-            "mentionedAgentIds": mentions or [],
+            "mentionRoute": mention_route,
+            "mentionedAgentIds": mentioned_agent_ids,
             "noMentionSchedulingEnabled": False,
         },
     )
@@ -84,6 +90,57 @@ async def test_concurrent_calls_isolated():
     # concurrent evaluations must not leak state across calls
     assert responses[0].needs_agent_execution is False
     assert responses[1].needs_agent_execution is True
+
+
+@pytest.mark.asyncio
+async def test_human_mention_with_none_route_not_execution():
+    # @bob 在吗 with mentionRoute=none and no mentioned agents must NOT execute
+    service = OrchestrationEvaluationService(force_mock=True)
+    response = await service.evaluate(
+        _request("@bob 在吗", mention_route="none", mentioned_agent_ids=[])
+    )
+    assert response.needs_agent_execution is False
+    assert response.execution_kind == "none"
+
+
+@pytest.mark.asyncio
+async def test_human_mention_please_look_not_execution():
+    # @bob 请看一下 with mentionRoute=none must NOT execute
+    service = OrchestrationEvaluationService(force_mock=True)
+    response = await service.evaluate(
+        _request("@bob 请看一下", mention_route="none", mentioned_agent_ids=[])
+    )
+    assert response.needs_agent_execution is False
+
+
+@pytest.mark.asyncio
+async def test_structured_agent_mention_executes():
+    # @gm @codex with mentionRoute=multi and mentioned agents must execute
+    service = OrchestrationEvaluationService(force_mock=True)
+    response = await service.evaluate(
+        _request(
+            "@gm @codex 帮忙分析销售数据",
+            mentions=["gm", "codex"],
+            mention_route="multi",
+            mentioned_agent_ids=["gm", "codex"],
+        )
+    )
+    assert response.needs_agent_execution is True
+
+
+@pytest.mark.asyncio
+async def test_text_mention_but_hints_none_not_execution():
+    # Text has @ but routing_hints say none -> hints win, no execution
+    service = OrchestrationEvaluationService(force_mock=True)
+    response = await service.evaluate(
+        _request(
+            "@bob 在吗 帮忙看下",
+            mentions=["bob"],
+            mention_route="none",
+            mentioned_agent_ids=[],
+        )
+    )
+    assert response.needs_agent_execution is False
 
 
 @pytest.mark.asyncio

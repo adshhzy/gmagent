@@ -9,6 +9,7 @@ from .orchestration_contract import (
     ExecutionKind,
     OrchestrationIntentEvaluationRequest,
     OrchestrationIntentEvaluationResponse,
+    RoutingHints,
 )
 from .runtime_policy import ensure_mock_allowed
 
@@ -89,7 +90,11 @@ class OrchestrationEvaluationService:
         decision = intent.get("gm_agent_decision") or {}
         reason_codes = list(decision.get("reason_codes") or [])
 
-        needs_execution, kind = _evaluate_execution_need(intent, result)
+        needs_execution, kind = _evaluate_execution_need(
+            intent,
+            result,
+            routing_hints=request.routing_hints,
+        )
         confidence = float(decision.get("confidence") or 0.0)
         primary_task = _primary_task(intent)
 
@@ -189,24 +194,36 @@ def _event_to_chat_message(event: IMMessageEvent) -> dict[str, Any]:
 def _evaluate_execution_need(
     intent: dict[str, Any],
     result: dict[str, Any],
+    *,
+    routing_hints: RoutingHints,
 ) -> tuple[bool, ExecutionKind]:
     """Decide whether Agent execution is required.
 
     Unlike the persistent path, there is no candidate/task state and no
     direct-answer lane in the orchestrator, so every non-trivial request maps
     to Agent execution. Pure social/acknowledge/no-state messages return False.
-    An explicit @-mention of an agent is itself an execution signal even when
-    the provider leaves semantic_kind unset (mock/providers vary).
+
+    An explicit Agent @-mention is an execution signal even when the provider
+    leaves semantic_kind unset. The Agent mention is derived from the caller's
+    ``routing_hints`` (mentionRoute + mentionedAgentIds), NOT from the raw
+    ``mention`` prefilter signal — the latter matches any ``@...`` including
+    @human social pings.
     """
     acts = intent.get("message_acts") or []
     task_events = intent.get("task_events") or []
     decision = intent.get("gm_agent_decision") or {}
     decision_action = str(decision.get("action") or "silence")
-    prefilter_signals = set((result.get("prefilter") or {}).get("matchedSignals") or [])
-    has_mention = "mention" in prefilter_signals
+
     routing_meta = (result.get("model") or {}).get("routing") or {}
     route = str(routing_meta.get("route") or "") if isinstance(routing_meta, dict) else ""
     routed_to_task = route in {"task_intent", "hybrid", "deterministic"}
+
+    # Agent 提及只能来自 routing_hints：mentionRoute 为 single/multi 且
+    # mentionedAgentIds 非空才算。文本中的任意 @human 不是执行信号。
+    agent_mentioned = (
+        routing_hints.mention_route in {"single", "multi"}
+        and bool(routing_hints.mentioned_agent_ids)
+    )
 
     non_executable_acts = [
         act for act in acts
@@ -214,8 +231,8 @@ def _evaluate_execution_need(
     ]
     executable_acts = [act for act in acts if act not in non_executable_acts]
 
-    # 确定性执行信号：显式 @ 提及，或路由已判定为任务意图。
-    strong_execution_signal = has_mention or routed_to_task
+    # 确定性执行信号：显式 Agent @ 提及，或路由已判定为任务意图。
+    strong_execution_signal = agent_mentioned or routed_to_task
     if not executable_acts and not task_events and not strong_execution_signal:
         return False, "none"
     if (
@@ -242,7 +259,7 @@ def _evaluate_execution_need(
     elif one_shot:
         kind = "one_shot"
     elif strong_execution_signal:
-        # 显式 @ 提及或路由判定任务，即使 provider 未产出语义类型也执行。
+        # 显式 Agent @ 提及或路由判定任务，即使 provider 未产出语义类型也执行。
         kind = "durable"
     else:
         kind = _QUERY_EXECUTION_KIND
