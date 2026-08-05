@@ -19,6 +19,11 @@ class RoutingHints(BaseModel):
         alias="mentionRoute",
     )
     mentioned_agent_ids: list[str] = Field(default_factory=list, alias="mentionedAgentIds")
+    mentioned_human_ids: list[str] = Field(default_factory=list, alias="mentionedHumanIds")
+    addressing_mode: Literal["none", "agent", "human_only", "mixed"] = Field(
+        default="none",
+        alias="addressingMode",
+    )
     no_mention_scheduling_enabled: bool = Field(
         default=False,
         alias="noMentionSchedulingEnabled",
@@ -41,6 +46,15 @@ class OrchestrationIntentEvaluationRequest(BaseModel):
 ExecutionKind = Literal["none", "query", "one_shot", "durable", "scheduled", "task_update"]
 
 
+class ContextPolicy(BaseModel):
+    """How much conversation context the execution caller should assemble."""
+
+    mode: Literal["current_message_only", "full_context"] = "full_context"
+    reason_codes: list[str] = Field(default_factory=list, alias="reasonCodes")
+
+    model_config = {"populate_by_name": True}
+
+
 class OrchestrationIntentEvaluationResponse(BaseModel):
     schema_version: str = "1.0"
     needs_agent_execution: bool = Field(alias="needsAgentExecution")
@@ -51,6 +65,10 @@ class OrchestrationIntentEvaluationResponse(BaseModel):
     primary_task: dict[str, Any] | None = Field(default=None, alias="primaryTask")
     safety: dict[str, Any] | None = None
     diagnostics: dict[str, Any] = Field(default_factory=dict)
+    context_policy: ContextPolicy = Field(
+        default_factory=ContextPolicy,
+        alias="contextPolicy",
+    )
 
     model_config = {"populate_by_name": True}
 

@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import os
-import tempfile
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -16,8 +15,14 @@ from gmagent.storage import create_integration_store
 os.environ.setdefault("GM_AGENT_ENVIRONMENT", "development")
 
 
-def _make_app(tmp_path: Path, *, token: str = "") -> TestClient:
+def _make_app(
+    tmp_path: Path,
+    *,
+    token: str = "",
+    environment: str = "development",
+) -> TestClient:
     os.environ["GM_AGENT_ORCHESTRATION_TOKEN"] = token
+    os.environ["GM_AGENT_ENVIRONMENT"] = environment
     store = create_integration_store(sqlite_path=str(tmp_path / "state.db"))
     core = GMAgentCoreService(store=store, default_group_members=[])
     app = FastAPI()
@@ -86,7 +91,16 @@ def test_correct_token_allowed(tmp_path):
 
 
 def test_no_token_configured_legacy_open(tmp_path):
-    # When token env is unset, auth is disabled for backward compatibility.
+    # Development remains convenient for local integration tests.
     client = _make_app(tmp_path, token="")
     resp = client.post("/api/v1/orchestration/intent-evaluations", json=_payload())
     assert resp.status_code == 200
+
+
+def test_no_token_configured_production_fails_closed(tmp_path):
+    try:
+        client = _make_app(tmp_path, token="", environment="production")
+        resp = client.post("/api/v1/orchestration/intent-evaluations", json=_payload())
+        assert resp.status_code == 503
+    finally:
+        os.environ["GM_AGENT_ENVIRONMENT"] = "development"

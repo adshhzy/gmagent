@@ -6,12 +6,12 @@ from typing import Any
 from .engine import GMAgentEngine
 from .integration_schema import IMMessageEvent
 from .orchestration_contract import (
+    ContextPolicy,
     ExecutionKind,
     OrchestrationIntentEvaluationRequest,
     OrchestrationIntentEvaluationResponse,
     RoutingHints,
 )
-from .runtime_policy import ensure_mock_allowed
 
 logger = logging.getLogger(__name__)
 
@@ -108,6 +108,7 @@ class OrchestrationEvaluationService:
             "task_event_count": len(intent.get("task_events") or []),
             "message_act_count": len(intent.get("message_acts") or []),
         }
+        context_policy = _select_context_policy(event, kind, diagnostics)
 
         return OrchestrationIntentEvaluationResponse(
             needs_agent_execution=needs_execution,
@@ -118,6 +119,7 @@ class OrchestrationEvaluationService:
             primary_task=primary_task,
             safety=safety,
             diagnostics=diagnostics,
+            context_policy=context_policy,
         )
 
 
@@ -154,6 +156,10 @@ def _preload_recent_messages(engine: GMAgentEngine, recent_messages: list[dict[s
         text = str(raw.get("text") or "").strip()
         if not text:
             continue
+        metadata = dict(raw.get("metadata") or {})
+        attachments = raw.get("attachments") or []
+        if attachments and not metadata.get("attachments"):
+            metadata["attachments"] = attachments
         engine.store.add_message(ChatMessage(
             id=str(raw.get("id") or f"m_{len(engine.store.messages)}"),
             groupId=str(raw.get("groupId") or "orchestration"),
@@ -165,7 +171,7 @@ def _preload_recent_messages(engine: GMAgentEngine, recent_messages: list[dict[s
             mentions=raw.get("mentions") or [],
             replyToMessageId=raw.get("replyToMessageId"),
             threadId=raw.get("threadId"),
-            metadata=raw.get("metadata") or {},
+            metadata=metadata,
         ))
 
 
@@ -213,8 +219,6 @@ def _evaluate_execution_need(
     task_events = intent.get("task_events") or []
     decision = intent.get("gm_agent_decision") or {}
     decision_action = str(decision.get("action") or "silence")
-    prefilter_signals = set((result.get("prefilter") or {}).get("matchedSignals") or [])
-
     routing_meta = (result.get("model") or {}).get("routing") or {}
     route = str(routing_meta.get("route") or "") if isinstance(routing_meta, dict) else ""
     routed_to_task = route in {"task_intent", "hybrid", "deterministic"}
@@ -229,8 +233,7 @@ def _evaluate_execution_need(
     # 这是 @human 社交消息，上层已明确不触发 Agent 任务，应抑制执行。
     # 但真实 task_events（provider 判定的明确任务）仍应执行——例如
     # 用户在无 @ 场景直接下达命令。
-    text_has_mention = "mention" in prefilter_signals
-    human_mention_only = text_has_mention and not agent_mentioned
+    human_mention_only = routing_hints.addressing_mode == "human_only"
 
     non_executable_acts = [
         act for act in acts
@@ -249,6 +252,7 @@ def _evaluate_execution_need(
         return False, "none"
     if (
         decision_action in _NON_EXECUTABLE_DECISION_ACTIONS
+        and not executable_acts
         and not task_events
         and not strong_execution_signal
     ):
@@ -276,6 +280,57 @@ def _evaluate_execution_need(
     else:
         kind = _QUERY_EXECUTION_KIND
     return True, kind
+
+
+_CONTEXT_REFERENCE_MARKERS = (
+    "上面",
+    "前面",
+    "刚才",
+    "之前",
+    "继续",
+    "根据聊天",
+    "结合频道",
+    "历史消息",
+    "这个文件",
+    "那个文件",
+    "the above",
+    "earlier",
+    "previous",
+    "continue",
+    "conversation",
+    "thread",
+)
+
+
+def _select_context_policy(
+    event: IMMessageEvent,
+    kind: ExecutionKind,
+    diagnostics: dict[str, Any],
+) -> ContextPolicy:
+    """Return a conservative, explainable context-loading decision.
+
+    Only an isolated read-only query/one-shot request may skip conversation and
+    memory assembly. Threads, replies, attachments, durable work, and explicit
+    references to prior chat always require full context.
+    """
+    reasons: list[str] = []
+    if kind not in {"query", "one_shot"}:
+        reasons.append(f"execution_kind:{kind}")
+    if diagnostics.get("effect") not in {None, "none", "read_only", "reversible"}:
+        reasons.append(f"effect:{diagnostics.get('effect')}")
+    if event.conversation.thread_id or event.content.reply_to_message_id:
+        reasons.append("thread_or_reply")
+    if event.content.attachments:
+        reasons.append("attachments")
+    text = (event.content.text or "").casefold()
+    if any(marker.casefold() in text for marker in _CONTEXT_REFERENCE_MARKERS):
+        reasons.append("historical_reference")
+    if reasons:
+        return ContextPolicy(mode="full_context", reason_codes=reasons)
+    return ContextPolicy(
+        mode="current_message_only",
+        reason_codes=["isolated_read_only_request"],
+    )
 
 
 def _primary_task(intent: dict[str, Any]) -> dict[str, Any] | None:

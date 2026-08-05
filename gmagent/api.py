@@ -8,19 +8,13 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response,
 
 from .async_processing import AsyncIMProcessingService
 from .core_service import GMAgentCoreService, OutOfOrderEventError
-from .orchestration_contract import (
-    OrchestrationIntentEvaluationRequest,
-    OrchestrationTaskDecompositionRequest,
-)
-from .orchestration_decomposition_service import OrchestrationDecompositionService
-from .orchestration_evaluation_service import OrchestrationEvaluationService
 from .integration_schema import (
     AgentTaskPlanEvent,
     CandidateReviewRequest,
     ContextBundle,
+    GoalExecutionEvent,
     GroupCreateRequest,
     GroupMembersUpdate,
-    GoalExecutionEvent,
     IMMessageEvent,
     OutboxAckRequest,
     OutboxClaimRequest,
@@ -31,6 +25,12 @@ from .integration_schema import (
     TaskExecutionEvent,
 )
 from .integration_store import OutboxLeaseConflictError
+from .orchestration_contract import (
+    OrchestrationIntentEvaluationRequest,
+    OrchestrationTaskDecompositionRequest,
+)
+from .orchestration_decomposition_service import OrchestrationDecompositionService
+from .orchestration_evaluation_service import OrchestrationEvaluationService
 from .runtime_policy import (
     ProductionMockDisabledError,
     ProductionModelCredentialError,
@@ -50,6 +50,12 @@ def _require_orchestration_token(request: Request) -> None:
     """
     expected = os.getenv("GM_AGENT_ORCHESTRATION_TOKEN", "")
     if not expected:
+        environment = os.getenv("GM_AGENT_ENVIRONMENT", "development").strip().lower()
+        if environment == "production":
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="GM_AGENT_ORCHESTRATION_TOKEN is required in production",
+            )
         return
     provided = request.headers.get("Authorization", "")
     token = provided[7:] if provided.startswith("Bearer ") else ""
