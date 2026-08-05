@@ -52,6 +52,7 @@ services:
       GM_TASK_GRAPH_S3_ENDPOINT: http://minio:9000
       GM_TASK_GRAPH_S3_REGION: us-east-1
       GM_EXECUTION_CORE_URL: ${GM_EXECUTION_CORE_URL:-http://host.docker.internal:8766}
+      GM_TASK_DISPATCHER_API_BASE: http://task-dispatcher:3040
       AWS_ACCESS_KEY_ID: gmagent
       AWS_SECRET_ACCESS_KEY: gmagent-local-secret
     depends_on:

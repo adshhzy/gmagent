@@ -68,7 +68,7 @@ docker compose -f docker-compose.cloud.yml `
 ## 运维接口
 
 - `GET /health`：循环存活、配置和累计指标；
-- `GET /api/v1/dispatches`：最近的派发记录；
+- `GET /api/v1/dispatches`：最近的派发记录，可用 `groupKey` 和 `status` 查询参数在数据库层筛选；
 - `GET /api/v1/dispatches/{dispatch_id}`：规划、图 SHA、提交键、execution
   ID、租约、重试和错误详情；
 - `GET /docs`：OpenAPI。
@@ -76,6 +76,10 @@ docker compose -f docker-compose.cloud.yml `
 默认运维地址为 <http://127.0.0.1:3040/docs>。不要直接暴露到公网。
 本机同时运行外部 Context Engine 时请使用其他端口（部署示例为 `3050`），不要与 Dispatcher
 共用 `3040`。
+
+GM Agent WebUI 的 `/agent-tasks` 页面通过同源 BFF `/api/task-dispatches`
+读取此接口，默认由 `GM_TASK_DISPATCHER_API_BASE=http://127.0.0.1:3040`
+指定地址。容器或 Kubernetes 部署应改为 Dispatcher 的服务内网地址。
 
 ## 多副本和故障语义
 

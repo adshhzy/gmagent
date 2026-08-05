@@ -90,11 +90,13 @@ def create_task_dispatcher_app(
     @app.get("/api/v1/dispatches")
     async def list_dispatches(
         status: str | None = None,
+        group_key: str | None = Query(default=None, alias="groupKey"),
         limit: int = Query(default=100, ge=1, le=500),
     ) -> dict[str, Any]:
         return {
             "items": resolved_dispatch_store.list(
                 status=status,
+                group_key=group_key,
                 limit=limit,
             )
         }

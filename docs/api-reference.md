@@ -91,6 +91,7 @@ Dispatcher 运维 API 是独立进程，默认 Base URL 为
 | POST | `/api/candidates/{candidate_id}/confirm` | WebUI 确认轨迹 |
 | POST | `/api/candidates/{candidate_id}/reject` | WebUI 拒绝轨迹 |
 | POST | `/api/agent-tasks/{agent_task_id}/confirm` | WebUI 授权 AgentTask |
+| GET | `/api/task-dispatches?groupKey=...` | WebUI BFF 读取指定群在 Dispatcher 中的持久派发记录；Dispatcher 不可用时返回 `available=false` |
 | POST | `/api/demo` | 整段运行一个预设 |
 | POST | `/api/reset` | 重置当前群 |
 | GET | `/api/evaluation` | 当前单样本评分 |
@@ -111,6 +112,7 @@ Dispatcher 运维 API 是独立进程，默认 Base URL 为
 | --- | --- | --- |
 | GET | `/` | 主控制台 |
 | GET | `/chat-simulator` | 独立 IM 风格单群模拟器 |
+| GET | `/agent-tasks?groupKey=...` | Agent 任务中心；汇总 Candidate、AgentTask、Goal 派发指令和 Dispatcher 实际记录 |
 | GET | `/multi-group` | 多群异步并发模拟器 |
 | GET | `/{file_name}` | `web/` 下的静态资源兼容路由；API 路由优先匹配 |
 

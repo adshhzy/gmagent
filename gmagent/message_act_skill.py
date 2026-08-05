@@ -40,6 +40,9 @@ MESSAGE_ACT_INSTRUCTIONS = """
 - 一条消息可有多个独立 act，例如“今天星期几？另外查一下订单”是两个目标；“还要/另外/另做/单独/独立”
   引入可单独取消的工作产物时必须 new_goal，不能因同领域而关联旧 Goal；后续补充、纠正、确认或取消
   使用与先前目标相同的 goal_key。不得把不同目标合并。
+- 同一消息连续出现多个“@Agent + 动作/交付物”子句时，每个子句都是独立 act，必须分别使用
+  new_goal 和不同 goal_key，并在各自 fact_updates 中写入 target_agent；不得因共享业务主题、故障对象
+  或 evidence_message_id 而合并，也不得把后一个 Agent 当成前一个目标的修订。
 - “谁来帮我看/谁能一起评估？需求：……”这类复合表达中，问句是在为后面的明确需求寻找承接者，
   通常只输出一个 durable_work request；不要再输出一个同 goal_key 的 coordination open 来覆盖任务。
   只有确实存在两个可独立处理的业务目标时才拆成两个 act。若协调问题只是主任务的一个侧面，应把负责人/

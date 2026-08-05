@@ -337,6 +337,192 @@ def test_independent_same_message_goals_are_not_coalesced_without_dependency() -
     assert len(_coalesce_dependent_goal_acts(acts, message=message)) == 2
 
 
+def test_same_message_explicit_multi_agent_assignments_stay_independent_and_dispatch() -> None:
+    members = [
+        {
+            "id": "alice",
+            "name": "Alice",
+            "actor_type": "human",
+            "role": "incident_commander",
+            "decision_authority": True,
+        },
+        {
+            "id": "agent-customer-comms",
+            "name": "CustomerCommsAgent",
+            "actor_type": "agent",
+            "metadata": {
+                "capabilities": [
+                    {"id": "customer_communication", "name": "客户沟通与报告生成"},
+                ],
+            },
+        },
+        {
+            "id": "agent-incident-metrics",
+            "name": "IncidentMetricsAgent",
+            "actor_type": "agent",
+            "metadata": {
+                "capabilities": [
+                    {"id": "incident_metrics", "name": "事故指标与数据分析"},
+                ],
+            },
+        },
+        {
+            "id": "agent-recovery-plan",
+            "name": "RecoveryPlanAgent",
+            "actor_type": "agent",
+            "metadata": {
+                "capabilities": [
+                    {"id": "incident_recovery", "name": "事故恢复与修复计划"},
+                ],
+            },
+        },
+    ]
+    engine = GMAgentEngine(group_members=members)
+    message = ChatMessage(
+        id="m-three-agent-assignments",
+        groupId="goal-test",
+        author="Alice",
+        authorId="alice",
+        text=(
+            "@CustomerCommsAgent 帮我生成一份支付界面的客户满意度报告；"
+            "@IncidentMetricsAgent 帮我生成一份最近支付页面故障的事故分析报告；"
+            "@RecoveryPlanAgent 给我出一份修复计划"
+        ),
+        timestamp="2026-08-04T16:58:40+08:00",
+        mentions=[
+            "agent-customer-comms",
+            "agent-incident-metrics",
+            "agent-recovery-plan",
+        ],
+    )
+    goals = [
+        (
+            "one_shot_action",
+            "支付界面客户满意度报告",
+            "生成支付界面客户满意度调研/分析报告",
+            "支付界面的客户满意度报告",
+            "CustomerCommsAgent",
+            "customer_communication",
+        ),
+        (
+            "durable_work",
+            "支付页面故障事故分析报告",
+            "生成最近支付页面故障的事故分析报告",
+            "支付页面故障的事故分析报告",
+            "IncidentMetricsAgent",
+            "incident_metrics",
+        ),
+        (
+            "durable_work",
+            "支付页面故障修复计划",
+            "针对支付页面故障制定修复计划",
+            "支付页面故障的修复计划",
+            "RecoveryPlanAgent",
+            "incident_recovery",
+        ),
+    ]
+    result = IntentResult(
+        is_task_related=True,
+        message_role_in_task="new_task",
+        message_acts=[
+            MessageAct(
+                act_type="request",
+                semantic_kind=semantic_kind,
+                operation="open",
+                link_type="new_goal",
+                goal_key=f"assignment-{index}",
+                goal=objective,
+                fact_updates=[
+                    MessageFact(key="target_agent", value=agent),
+                ],
+                requested_effect="reversible",
+                durability="durable",
+                required_capabilities=[capability],
+                evidence_message_ids=[message.id],
+                confidence=0.95,
+            )
+            for index, (
+                semantic_kind,
+                _title,
+                objective,
+                _deliverable,
+                agent,
+                capability,
+            ) in enumerate(goals)
+        ],
+        task_events=[
+            TaskEvent(
+                event_type="create",
+                operation="require_confirmation",
+                affected_fields=["title", "objective", "deliverable"],
+                link_type="new_intent",
+                formation_signal="task_confirmed",
+                task_description=StructuredTaskDescription(
+                    title=title,
+                    objective=objective,
+                    deliverable=deliverable,
+                ),
+                evidence_message_ids=[message.id],
+                reason_codes=[
+                    "authorized_decision",
+                    "requires_human_confirmation",
+                    "agent_task_runnable",
+                ],
+                confidence=0.9,
+            )
+            for (
+                _semantic_kind,
+                title,
+                objective,
+                deliverable,
+                _agent,
+                _capability,
+            ) in goals
+        ],
+        should_gm_agent_speak=True,
+        gm_agent_decision=GmAgentDecision(
+            action="ask_clarification",
+            target_scope="group",
+            message_draft="任务还缺少 owner。",
+            reason="任务还缺少 owner。",
+            reason_codes=[
+                "authorized_decision",
+                "missing_required_fields",
+                "requires_human_confirmation",
+            ],
+            confidence=0.9,
+        ),
+    )
+
+    analysis = engine._apply_intent_result(
+        message,
+        prefilter_message(message),
+        result,
+        {"provider": "test", "model": "message-act-stub"},
+        message_already_added=False,
+    )
+
+    snapshot = engine.snapshot()
+    assert len(snapshot["candidates"]) == 3
+    assert len(snapshot["goalTracks"]) == 3
+    assert [
+        item["event"]["task_description"]["owner"]
+        for item in snapshot["candidates"]
+    ] == [item[4] for item in goals]
+    plan = analysis["merge_result"]["actionPlan"]
+    commands = plan["effective_execution_commands"]
+    assert len(commands) == 3
+    assert [item["executor"]["name"] for item in commands] == [
+        item[4] for item in goals
+    ]
+    assert plan["suppressed_commands"] == []
+    decision = analysis["merge_result"]["decision"]
+    assert decision["should_speak"] is True
+    assert "3 项" in decision["message_draft"]
+    for item in goals:
+        assert item[4] in decision["message_draft"]
+
+
 def _report_agents() -> list[dict]:
     return [
         {
@@ -575,6 +761,20 @@ def test_risk_decision_suppresses_goal_start_command() -> None:
     plan = {
         "execution_commands": [command],
         "effective_execution_commands": [command.copy()],
+        "interaction_commands": [{
+            "id": "interaction-auth-accepted",
+            "interaction_type": "accepted",
+            "goal_id": "goal-auth",
+            "content": "已提交执行请求。",
+            "status": "requested",
+        }],
+        "effective_interaction_commands": [{
+            "id": "interaction-auth-accepted",
+            "interaction_type": "accepted",
+            "goal_id": "goal-auth",
+            "content": "已提交执行请求。",
+            "status": "requested",
+        }],
         "planning_requests": [{
             "id": "planning-auth",
             "request_type": "create_multi_agent_plan",
@@ -616,7 +816,9 @@ def test_risk_decision_suppresses_goal_start_command() -> None:
     assert plan["effective_execution_commands"] == []
     assert plan["planning_requests"] == []
     assert plan["effective_planning_requests"] == []
-    assert len(plan["suppressed_commands"]) == 2
+    assert plan["interaction_commands"] == []
+    assert plan["effective_interaction_commands"] == []
+    assert len(plan["suppressed_commands"]) == 3
     assert plan["suppressed_commands"][0]["status"] == "suppressed"
     assert goal["status"] == "waiting"
     assert goal["blocking_diagnosis"]["code"] == "owner_required"

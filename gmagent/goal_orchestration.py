@@ -2886,8 +2886,15 @@ def _plan_goal_actions(
             "outcome": "orphan_refinement_recorded_without_execution_authority",
             "mutation": copy.deepcopy(mutation),
         }
+    direct_explicit_agent_assignment = _authorized_explicit_goal_agent_assignment(
+        goal,
+        act=act,
+        message=message,
+        group_members=group_members,
+    )
     delegates_to_task_control_plane = bool(
         goal.get("task_refs")
+        and not direct_explicit_agent_assignment
         and (
             act.semantic_kind in {"durable_work", "task_update"}
             or (
@@ -2905,7 +2912,10 @@ def _plan_goal_actions(
             "stage": "task_projection",
             "outcome": "delegated_to_task",
         }
-    if act.semantic_kind in {"durable_work", "task_update"}:
+    if (
+        act.semantic_kind in {"durable_work", "task_update"}
+        and not direct_explicit_agent_assignment
+    ):
         if act.act_type == "inform" or _is_read_only_confirmation_query(
             message,
             act,
@@ -2945,7 +2955,10 @@ def _plan_goal_actions(
             "outcome": "blocked",
             "diagnosis": diagnosis,
         }
-    if goal["semantic_kind"] in {"durable_work", "task_update"}:
+    if (
+        goal["semantic_kind"] in {"durable_work", "task_update"}
+        and not direct_explicit_agent_assignment
+    ):
         # A weaker coordination facet from the same compound message must not
         # create a second warning after the primary durable act was diagnosed.
         return [], [], {
@@ -4626,6 +4639,56 @@ def _match_agent(
             ],
         })
 
+    explicit_target = str(
+        (goal.get("facts") or {}).get("target_agent") or ""
+    ).strip()
+    if explicit_target:
+        target_matches = [
+            item
+            for item in candidates
+            if explicit_target.casefold()
+            in {
+                str(item.get("agent_id") or "").casefold(),
+                str(item.get("name") or "").casefold(),
+            }
+        ]
+        if len(target_matches) == 1:
+            selected = target_matches[0]
+            report_only_gap = bool(
+                required
+                and set(selected.get("missing") or []).issubset(
+                    {"report_generation"}
+                )
+            )
+            if selected["available"] and (
+                selected["coverage"] == "exact" or report_only_gap
+            ):
+                return {
+                    "status": "selected",
+                    "required_capabilities": required,
+                    "required_capability_concepts": concepts,
+                    "selected_agent": {
+                        "id": selected["agent_id"],
+                        "name": selected["name"],
+                    },
+                    "candidates": candidates,
+                    "missing_capabilities": list(
+                        selected.get("missing") or []
+                    ),
+                    "selection_reason": "explicit_target_agent",
+                }
+            return {
+                "status": "capability_unavailable",
+                "required_capabilities": required,
+                "required_capability_concepts": concepts,
+                "selected_agent": None,
+                "candidates": candidates,
+                "missing_capabilities": list(
+                    selected.get("missing") or []
+                ),
+                "explicit_target_agent": explicit_target,
+            }
+
     exact = [
         item
         for item in candidates
@@ -4780,6 +4843,32 @@ def _match_agent(
         "candidates": candidates,
         "missing_capabilities": missing,
     }
+
+
+def _authorized_explicit_goal_agent_assignment(
+    goal: dict[str, Any],
+    *,
+    act: MessageAct,
+    message: ChatMessage,
+    group_members: list[dict[str, Any]],
+) -> bool:
+    target = str((goal.get("facts") or {}).get("target_agent") or "").strip()
+    if not target or not _member_can_authorize(message, group_members):
+        return False
+    if not _act_authorizes_execution(message, act):
+        return False
+    aliases = {
+        str(value or "").strip().casefold()
+        for member in group_members
+        if is_agent_member(member)
+        for value in (
+            member.get("id"),
+            member.get("name"),
+            member.get("displayName"),
+        )
+        if str(value or "").strip()
+    }
+    return target.casefold() in aliases
 
 
 def _minimal_covering_team(

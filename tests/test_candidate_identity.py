@@ -58,3 +58,48 @@ def test_composite_new_intent_conflicts_with_multidomain_child_facet() -> None:
     )
 
     assert _new_intent_conflicts_with_candidate(candidate, message, event) is True
+
+
+def test_same_message_related_titles_remain_separate_new_intents() -> None:
+    message = ChatMessage(
+        id="m-related-siblings",
+        groupId="candidate-identity-test",
+        author="lead",
+        text="分别生成支付故障事故分析报告和支付故障修复计划",
+        timestamp="2026-08-04T16:58:40+08:00",
+    )
+    candidate = {
+        "id": "candidate-incident-report",
+        "group_id": message.group_id,
+        "message_id": message.id,
+        "origin_message_id": message.id,
+        "event": {
+            "task_description": {
+                "title": "支付页面故障事故分析报告",
+                "objective": "生成支付页面故障事故分析报告",
+            },
+        },
+    }
+    repair_plan = TaskEvent(
+        event_type="create",
+        operation="require_confirmation",
+        affected_fields=["title", "objective", "deliverable"],
+        link_type="new_intent",
+        formation_signal="task_confirmed",
+        task_description=StructuredTaskDescription(
+            title="支付页面故障修复计划",
+            objective="针对支付页面故障制定修复计划",
+            deliverable="支付页面故障修复计划",
+        ),
+        evidence_message_ids=[message.id],
+        confidence=0.9,
+    )
+
+    assert (
+        _new_intent_conflicts_with_candidate(
+            candidate,
+            message,
+            repair_plan,
+        )
+        is True
+    )

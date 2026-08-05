@@ -877,6 +877,12 @@ class GMAgentEngine:
             self.store,
             meta,
         )
+        _propagate_explicit_agent_assignments(
+            result,
+            message,
+            self.group_members,
+            meta,
+        )
         _reconcile_composite_task_policy(
             result,
             message,
@@ -7550,9 +7556,11 @@ def _message_assigns_owner(text: str, owner: str, author: str) -> bool:
         if re.search(
             rf"(@?{escaped}.{{0,8}}(负责|完成|承接|执行|交付)|"
             rf"(由|请|让|安排|指定)\s*@?{escaped}|"
-            rf"@?{escaped}\s*(?:先|再|随后|之后|最后|基于.{{0,12}})?\s*"
+            rf"@?{escaped}\s*(?:先|再|随后|之后|最后|基于.{{0,12}}|"
+            rf"请|帮我|替我|麻烦|给我)?\s*"
             rf"(确认|分析|排查|实施|关闭|清理|回归|验证|审查|起草|整理|"
-            rf"收集|汇总|形成|给(?:出)?|产出|提交|发送|处理))",
+            rf"收集|汇总|形成|给(?:我)?(?:出)?|产出|提交|发送|处理|生成|"
+            rf"完成|撰写|制定))",
             str(text or ""),
         ):
             return True
@@ -8486,6 +8494,80 @@ def _normalize_agent_task_action(
         result.should_gm_agent_speak = False
         meta["decision_override"] = "authorized_execution_topology_dispatched"
         return
+    explicit_assignment_events = _explicit_authorized_agent_assignment_events(
+        result,
+        message,
+        group_members or [],
+    )
+    if (
+        explicit_dispatch
+        and authorized_actor
+        and explicit_assignment_events
+        and (
+            len(explicit_assignment_events) > 1
+            or any(
+                event.link_type != "task"
+                for event in explicit_assignment_events
+            )
+        )
+    ):
+        for event in explicit_assignment_events:
+            if event.link_type == "task":
+                event.operation = "commit_update"
+                if event.event_type == "update":
+                    event.event_type = "assign"
+            if event.link_type != "task":
+                event.formation_signal = "task_confirmed"
+            event.confidence = max(event.confidence, 0.9)
+            event.reason_codes = _unique([
+                *[
+                    code
+                    for code in event.reason_codes
+                    if code != "requires_human_confirmation"
+                ],
+                "explicit_owner",
+                "authorized_decision",
+                "agent_handoff_requested",
+                "agent_task_runnable",
+            ])
+        decision = result.gm_agent_decision
+        _set_decision_action(decision, "create_agent_task")
+        decision.target_scope = "agent_only"
+        decision.message_draft = None
+        decision.reason = (
+            "an authorized group member explicitly assigned "
+            f"{len(explicit_assignment_events)} independent task(s) to named Agents; "
+            "preserve each assignment as its own execution identity."
+        )
+        decision.reason_codes = _unique([
+            *[
+                code
+                for code in decision.reason_codes
+                if code not in {
+                    "missing_required_fields",
+                    "requires_human_confirmation",
+                }
+            ],
+            "explicit_owner",
+            "authorized_decision",
+            "agent_handoff_requested",
+            "agent_task_runnable",
+        ])
+        decision.confidence = max(
+            decision.confidence,
+            max((event.confidence for event in explicit_assignment_events), default=0),
+            0.9,
+        )
+        result.should_gm_agent_speak = False
+        meta["decision_override"] = (
+            "authorized_explicit_multi_agent_assignments_dispatched"
+            if len(explicit_assignment_events) > 1
+            else "authorized_explicit_agent_assignment_dispatched"
+        )
+        meta["explicit_agent_assignment_count"] = len(
+            explicit_assignment_events
+        )
+        return
     assigned_agent_event = _authorized_agent_assignment_event(
         result,
         message,
@@ -9053,6 +9135,15 @@ def _is_explicit_agent_dispatch(text: str) -> bool:
     )
     if strong_imperative:
         return True
+    direct_mention_assignment = re.search(
+        r"@[A-Za-z][A-Za-z0-9_-]*Agent\b.{0,24}"
+        r"(?:请|帮我|麻烦|替我|给我)?\s*"
+        r"(?:执行|跑|处理|生成|完成|产出|撰写|整理|分析|制定|出一份|给出)",
+        normalized,
+        re.I,
+    )
+    if direct_mention_assignment:
+        return True
     explicit_assignment = re.search(
         r"(?:^|[，,；;。])?(由|再由|指定|安排)\s*"
         r"(?:[\u4e00-\u9fffA-Za-z0-9_-]{0,24}\s*)?"
@@ -9192,6 +9283,173 @@ def _authorized_agent_assignment_event(
             continue
         return event
     return None
+
+
+_TASK_BOUND_MESSAGE_ACT_KINDS = {
+    "durable_work",
+    "task_update",
+    "one_shot_action",
+    "transformation_request",
+    "scheduled_action",
+}
+
+
+def _propagate_explicit_agent_assignments(
+    result: IntentResult,
+    message: ChatMessage,
+    group_members: list[dict[str, Any]],
+    meta: dict[str, Any],
+) -> None:
+    """Carry each MessageAct target Agent into its paired TaskEvent.
+
+    MessageAct and TaskEvent are parallel projections of the same ordered work
+    facets.  Keeping the executor only in MessageAct facts makes the formal
+    task lane look ownerless and allows sibling assignments to collapse by
+    title similarity.  Pair them using the same task-bound cursor contract as
+    Goal orchestration and only accept configured Agents explicitly mentioned
+    in the source message.
+    """
+    if not result.task_events or not _author_can_dispatch_agent(
+        message.author,
+        group_members,
+        message.author_id,
+    ):
+        return
+    task_acts = [
+        act
+        for act in result.message_acts
+        if act.semantic_kind in _TASK_BOUND_MESSAGE_ACT_KINDS
+    ]
+    assignments: list[dict[str, Any]] = []
+    for event_index, (event, act) in enumerate(
+        zip(result.task_events, task_acts)
+    ):
+        reference = next(
+            (
+                str(fact.value or "").strip()
+                for fact in act.fact_updates
+                if str(fact.key or "").strip().casefold()
+                in {"target_agent", "assigned_agent", "executor", "agent"}
+                and str(fact.value or "").strip()
+            ),
+            "",
+        )
+        member = _resolve_explicit_agent_member(reference, group_members)
+        if member is None or not _message_mentions_agent_member(message, member):
+            continue
+        agent_name = str(
+            member.get("name")
+            or member.get("displayName")
+            or member.get("id")
+            or ""
+        ).strip()
+        if not agent_name:
+            continue
+        event.task_description.owner = agent_name
+        if "owner" not in event.affected_fields:
+            event.affected_fields.append("owner")
+        if event.link_type != "task":
+            event.formation_signal = "task_confirmed"
+        event.reason_codes = _unique([
+            *[
+                code
+                for code in event.reason_codes
+                if code != "requires_human_confirmation"
+            ],
+            "explicit_owner",
+            "authorized_decision",
+            "agent_handoff_requested",
+            "agent_task_runnable",
+        ])
+        assignments.append({
+            "event_index": event_index,
+            "task_title": event.task_title,
+            "agent_id": str(member.get("id") or ""),
+            "agent_name": agent_name,
+        })
+    if assignments:
+        meta["explicit_agent_assignments"] = assignments
+        meta["semantic_normalizations"] = _unique([
+            *meta.get("semantic_normalizations", []),
+            "explicit_agent_assignments_propagated_to_task_events",
+        ])
+
+
+def _resolve_explicit_agent_member(
+    reference: str,
+    group_members: list[dict[str, Any]],
+) -> dict[str, Any] | None:
+    normalized = str(reference or "").strip().lstrip("@").casefold()
+    if not normalized:
+        return None
+    matches = []
+    for member in group_members:
+        if not is_agent_member(member):
+            continue
+        aliases = {
+            str(member.get("id") or "").strip().lstrip("@").casefold(),
+            str(member.get("name") or "").strip().lstrip("@").casefold(),
+            str(member.get("displayName") or "").strip().lstrip("@").casefold(),
+        }
+        aliases.discard("")
+        if normalized in aliases:
+            matches.append(member)
+    return matches[0] if len(matches) == 1 else None
+
+
+def _message_mentions_agent_member(
+    message: ChatMessage,
+    member: dict[str, Any],
+) -> bool:
+    member_id = str(member.get("id") or "").strip()
+    name = str(
+        member.get("name") or member.get("displayName") or ""
+    ).strip()
+    mention_ids = {str(item or "").strip() for item in message.mentions}
+    if member_id and member_id in mention_ids:
+        return True
+    if name and re.search(
+        rf"(?<![A-Za-z0-9_-])@?{re.escape(name)}(?![A-Za-z0-9_-])",
+        str(message.text or ""),
+        re.I,
+    ):
+        return _message_assigns_owner(message.text, name, message.author)
+    return False
+
+
+def _explicit_authorized_agent_assignment_events(
+    result: IntentResult,
+    message: ChatMessage,
+    group_members: list[dict[str, Any]],
+) -> list[TaskEvent]:
+    if not _author_can_dispatch_agent(
+        message.author,
+        group_members,
+        message.author_id,
+    ):
+        return []
+    available = {
+        str(
+            member.get("name")
+            or member.get("displayName")
+            or member.get("id")
+            or ""
+        ).strip()
+        for member in group_members
+        if is_agent_member(member)
+    }
+    return [
+        event
+        for event in result.task_events
+        if str(event.owner or "").strip() in available
+        and "owner" in set(event.affected_fields)
+        and "explicit_owner" in set(event.reason_codes)
+        and _message_assigns_owner(
+            message.text,
+            str(event.owner or "").strip(),
+            message.author,
+        )
+    ]
 
 
 def _set_decision_action(decision: Any, action: str) -> None:

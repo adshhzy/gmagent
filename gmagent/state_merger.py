@@ -4376,6 +4376,33 @@ def _suppress_goal_work_for_blocking_decision(
         for request in plan.get("effective_planning_requests") or []
         if str(request.get("id") or "") not in blocked_planning_ids
     ]
+    blocked_goal_ids = {
+        str(item.get("goal_id") or "")
+        for item in [*blocked, *blocked_planning]
+        if str(item.get("goal_id") or "").strip()
+    }
+    blocked_interactions = [
+        interaction
+        for interaction in plan.get("interaction_commands") or []
+        if isinstance(interaction, dict)
+        and str(interaction.get("goal_id") or "") in blocked_goal_ids
+        and str(interaction.get("interaction_type") or "")
+        in {"accepted", "research_started", "planning_requested"}
+    ]
+    blocked_interaction_ids = {
+        str(interaction.get("id") or "")
+        for interaction in blocked_interactions
+    }
+    plan["interaction_commands"] = [
+        interaction
+        for interaction in plan.get("interaction_commands") or []
+        if str(interaction.get("id") or "") not in blocked_interaction_ids
+    ]
+    plan["effective_interaction_commands"] = [
+        interaction
+        for interaction in plan.get("effective_interaction_commands") or []
+        if str(interaction.get("id") or "") not in blocked_interaction_ids
+    ]
     if not blocked and not blocked_planning:
         return
     plan["suppressed_commands"] = [
@@ -4399,6 +4426,16 @@ def _suppress_goal_work_for_blocking_decision(
                 "blocking_reason_codes": list(decision.reason_codes),
             }
             for request in blocked_planning
+        ],
+        *[
+            {
+                **copy.deepcopy(interaction),
+                "status": "suppressed",
+                "suppression_reason": "blocking_gm_decision",
+                "blocking_action": decision.action,
+                "blocking_reason_codes": list(decision.reason_codes),
+            }
+            for interaction in blocked_interactions
         ],
     ]
     goals_by_id = {
@@ -4731,14 +4768,7 @@ def _project_goal_action_plan(
             "failed": "remind",
         }.get(interaction_types[-1], "sync")
 
-    message_draft = next(
-        (
-            str(item.get("content"))
-            for item in reversed(interactions)
-            if str(item.get("content") or "").strip()
-        ),
-        None,
-    )
+    message_draft = _aggregate_effective_goal_interactions(interactions)
     pre_projection_action = str(decision.get("action") or "")
     pre_projection_message = str(decision.get("message_draft") or "").strip()
     pre_projection_reason = str(decision.get("reason") or "").strip()
@@ -4894,6 +4924,29 @@ def _project_goal_action_plan(
         "goal_action_summary": summary,
         "goal_projection_applied": True,
     })
+
+
+def _aggregate_effective_goal_interactions(
+    interactions: list[dict[str, Any]],
+) -> str | None:
+    contents = _unique([
+        str(item.get("content") or "").strip()
+        for item in interactions
+        if isinstance(item, dict) and str(item.get("content") or "").strip()
+    ])
+    if not contents:
+        return None
+    goal_ids = {
+        str(item.get("goal_id") or "")
+        for item in interactions
+        if isinstance(item, dict) and str(item.get("goal_id") or "").strip()
+    }
+    if len(contents) == 1 or len(goal_ids) <= 1:
+        return contents[-1]
+    return (
+        f"已处理本条消息中的 {len(contents)} 项事项：\n"
+        + "\n".join(f"- {content}" for content in contents)
+    )
 
 
 def _normalize_intent_result(result: IntentResult | dict[str, Any]) -> IntentResult:
@@ -5403,6 +5456,23 @@ def _new_intent_conflicts_with_candidate(
         return False
     raw_event = candidate.get("event") if isinstance(candidate.get("event"), dict) else {}
     description = _event_record_description(raw_event)
+    candidate_origin = str(
+        candidate.get("origin_message_id")
+        or candidate.get("message_id")
+        or ""
+    ).strip()
+    candidate_title = _normalize_title(description.get("title", ""))
+    incoming_title = _normalize_title(event.task_title)
+    if candidate_origin == message.id:
+        # Exact duplicates from this message have already been handled by the
+        # engine's same-message coalescer. Related sibling titles (for example
+        # an incident report and a repair plan) are independent identities.
+        if candidate_title and incoming_title and candidate_title != incoming_title:
+            return True
+        candidate_owner = str(description.get("owner") or "").strip()
+        incoming_owner = str(event.owner or "").strip()
+        if candidate_owner and incoming_owner and candidate_owner != incoming_owner:
+            return True
     candidate_text = " ".join([
         str(description.get("title") or ""),
         str(description.get("objective") or ""),

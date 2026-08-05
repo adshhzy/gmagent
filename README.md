@@ -75,6 +75,7 @@ Open:
 
 ```text
 http://localhost:3030
+http://localhost:3030/agent-tasks
 ```
 
 The multi-group asynchronous simulator is available at:

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Agent 任务中心 · GM Agent</title>
+    <link rel="stylesheet" href="/agent-tasks.css?v=20260804-1">
+  </head>
+  <body>
+    <main class="task-center-shell">
+      <aside class="group-sidebar">
+        <header class="brand-header">
+          <a class="brand" href="/">GM</a>
+          <div>
+            <strong>Agent 任务中心</strong>
+            <span id="groupCount">正在读取群组…</span>
+          </div>
+        </header>
+        <label class="group-search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg>
+          <input id="groupSearch" type="search" placeholder="搜索群名、平台或 Group Key">
+        </label>
+        <div id="groupList" class="group-list" aria-live="polite"></div>
+        <footer class="sidebar-footer">
+          <a href="/chat-simulator">群聊模拟器</a>
+          <a href="/multi-group">多群并发</a>
+          <a href="/">系统控制台</a>
+        </footer>
+      </aside>
+
+      <section class="workspace">
+        <header class="workspace-header">
+          <div>
+            <div class="eyebrow">持久化任务投影</div>
+            <h1 id="groupTitle">选择一个群组</h1>
+            <p id="groupMeta">从 GM Agent 状态 API 与 Dispatcher API 读取真实数据</p>
+          </div>
+          <div class="header-actions">
+            <a id="openChatLink" class="button quiet hidden" href="/chat-simulator">回到群聊</a>
+            <label class="auto-refresh"><input id="autoRefresh" type="checkbox" checked> 每 5 秒刷新</label>
+            <button id="refreshBtn" class="button primary" type="button">立即刷新</button>
+          </div>
+        </header>
+
+        <section id="sourceBanner" class="source-banner loading" aria-live="polite">
+          <span class="source-dot"></span>
+          <div>
+            <strong id="sourceTitle">正在连接真实数据源</strong>
+            <span id="sourceDetail">等待群状态 API 与 Dispatcher API</span>
+          </div>
+        </section>
+
+        <section id="summaryCards" class="summary-grid" aria-label="任务状态汇总"></section>
+
+        <section class="content-panel">
+          <div class="toolbar">
+            <div id="filterTabs" class="filter-tabs" role="tablist" aria-label="任务状态筛选">
+              <button class="active" type="button" data-filter="all">全部</button>
+              <button type="button" data-filter="candidate">待确认</button>
+              <button type="button" data-filter="created">已创建</button>
+              <button type="button" data-filter="dispatched">已派发</button>
+              <button type="button" data-filter="blocked">阻塞 / 抑制</button>
+              <button type="button" data-filter="terminal">已结束</button>
+            </div>
+            <label class="task-search">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg>
+              <input id="taskSearch" type="search" placeholder="搜索任务、Agent 或 ID">
+            </label>
+          </div>
+
+          <div class="task-content">
+            <div id="taskList" class="task-list" aria-live="polite"></div>
+            <aside id="taskDetail" class="task-detail" aria-live="polite">
+              <div class="detail-empty">
+                <span>⌁</span>
+                <strong>选择一条任务记录</strong>
+                <p>这里会显示来源消息、Agent 分配、Dispatcher 持久化记录和原始 JSON。</p>
+              </div>
+            </aside>
+          </div>
+        </section>
+      </section>
+    </main>
+    <div id="toastRegion" class="toast-region" aria-live="polite"></div>
+    <script src="/agent-tasks.js?v=20260804-2" type="module"></script>
+  </body>
+</html>

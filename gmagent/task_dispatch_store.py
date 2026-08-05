@@ -147,9 +147,14 @@ class TaskDispatchStore:
         self,
         *,
         status: str | None = None,
+        group_key: str | None = None,
         limit: int = 100,
     ) -> list[dict[str, Any]]:
-        return self._backend.list(status=status, limit=limit)
+        return self._backend.list(
+            status=status,
+            group_key=group_key,
+            limit=limit,
+        )
 
 
 class _SqliteBackend:
@@ -465,16 +470,35 @@ class _SqliteBackend:
         self,
         *,
         status: str | None = None,
+        group_key: str | None = None,
         limit: int = 100,
     ) -> list[dict[str, Any]]:
+        bounded_limit = max(1, min(limit, 500))
         with self._connection() as connection:
-            if status:
+            if status and group_key:
+                rows = connection.execute(
+                    """
+                    SELECT * FROM task_dispatches
+                    WHERE status=? AND group_key=?
+                    ORDER BY created_at DESC LIMIT ?
+                    """,
+                    (status, group_key, bounded_limit),
+                ).fetchall()
+            elif status:
                 rows = connection.execute(
                     """
                     SELECT * FROM task_dispatches
                     WHERE status=? ORDER BY created_at DESC LIMIT ?
                     """,
-                    (status, max(1, min(limit, 500))),
+                    (status, bounded_limit),
+                ).fetchall()
+            elif group_key:
+                rows = connection.execute(
+                    """
+                    SELECT * FROM task_dispatches
+                    WHERE group_key=? ORDER BY created_at DESC LIMIT ?
+                    """,
+                    (group_key, bounded_limit),
                 ).fetchall()
             else:
                 rows = connection.execute(
@@ -482,7 +506,7 @@ class _SqliteBackend:
                     SELECT * FROM task_dispatches
                     ORDER BY created_at DESC LIMIT ?
                     """,
-                    (max(1, min(limit, 500)),),
+                    (bounded_limit,),
                 ).fetchall()
         return [_row(row) for row in rows]
 
@@ -822,16 +846,35 @@ class _PostgresBackend:
         self,
         *,
         status: str | None = None,
+        group_key: str | None = None,
         limit: int = 100,
     ) -> list[dict[str, Any]]:
+        bounded_limit = max(1, min(limit, 500))
         with self._connection() as connection:
-            if status:
+            if status and group_key:
+                rows = connection.execute(
+                    """
+                    SELECT * FROM task_dispatches
+                    WHERE status=%s AND group_key=%s
+                    ORDER BY created_at DESC LIMIT %s
+                    """,
+                    (status, group_key, bounded_limit),
+                ).fetchall()
+            elif status:
                 rows = connection.execute(
                     """
                     SELECT * FROM task_dispatches
                     WHERE status=%s ORDER BY created_at DESC LIMIT %s
                     """,
-                    (status, max(1, min(limit, 500))),
+                    (status, bounded_limit),
+                ).fetchall()
+            elif group_key:
+                rows = connection.execute(
+                    """
+                    SELECT * FROM task_dispatches
+                    WHERE group_key=%s ORDER BY created_at DESC LIMIT %s
+                    """,
+                    (group_key, bounded_limit),
                 ).fetchall()
             else:
                 rows = connection.execute(
@@ -839,7 +882,7 @@ class _PostgresBackend:
                     SELECT * FROM task_dispatches
                     ORDER BY created_at DESC LIMIT %s
                     """,
-                    (max(1, min(limit, 500)),),
+                    (bounded_limit,),
                 ).fetchall()
         return [_row(row) for row in rows]
 

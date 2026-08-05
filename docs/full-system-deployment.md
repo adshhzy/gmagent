@@ -319,6 +319,8 @@ GM_EXECUTION_CORE_PREVIEW_TIMEOUT_SECONDS=15
 
 # 独立 Task Execution Dispatcher
 GM_AGENT_API_BASE=http://gm-agent-api.internal:3030
+# API/WebUI 读取派发表的服务内网地址
+GM_TASK_DISPATCHER_API_BASE=http://task-dispatcher.internal:3040
 GM_TASK_DISPATCHER_WORKERS=2
 GM_TASK_DISPATCH_AUTO_SUBMIT=true
 GM_TASK_DISPATCH_VALIDATE_REMOTE=true
@@ -525,6 +527,7 @@ Set-Location C:\maos\gmagent
 
 - GM WebUI：<http://127.0.0.1:3030/>
 - 独立群聊模拟器：<http://127.0.0.1:3030/chat-simulator>
+- Agent 任务中心：<http://127.0.0.1:3030/agent-tasks>
 - 多群模拟器：<http://127.0.0.1:3030/multi-group>
 - Execution WebUI：<http://127.0.0.1:8765/>
 - Temporal UI：<http://127.0.0.1:8233/>

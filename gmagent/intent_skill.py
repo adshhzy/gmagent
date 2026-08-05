@@ -25,13 +25,11 @@ INTENT_SKILL_INSTRUCTIONS = """
   输出 create_agent_task/suggest_agent_task，也不得把事实所属方推断成任务 owner。
 
 1. 先关联，再提取事件
-- “还要/另外/另做/单独/独立”引入可单独取消的交付物时，即使同领域也是新意图：
-  link_type=new_intent、link_id=null。
+- “还要/另外/另做/单独/独立”交付物或多“@Agent+动作”子句逐项输出 task_event：
+  link_type=new_intent、link_id=null，不因同领域/证据合并；已授权点名 Agent 填 owner 和 explicit_owner。
 - 更新候选/重开轨迹：link_type=candidate，link_id 必须是输入中的精确 candidate ID。
 - 更新正式任务：link_type=task，link_id 必须是 task_state_summary 中的精确 task ID。
-- link_id 绝不能填写标题或编造 ID。若多个对象都可能匹配，不猜归属、不新建重复轨迹：
-  task_events=[]，用 ask_clarification。仅引用、提问或讨论已有对象但未改变状态时，用 context_links
-  返回真实 ID。
+- link_id 绝不能填写标题或编造 ID。归属歧义时 task_events=[]，用 ask_clarification；只读引用用 context_links。
 - 数据源、实现方式、运行环境、验收口径等变化通常属于同一交付物，不应另建轨迹。
 
 2. 生命周期与权限

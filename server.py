@@ -6,6 +6,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, AsyncIterator
 
+import httpx
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -237,17 +238,77 @@ async def healthz() -> dict[str, Any]:
 
 @app.get("/")
 async def index() -> FileResponse:
-    return FileResponse(WEB_ROOT / "index.html")
+    return FileResponse(
+        WEB_ROOT / "index.html",
+        headers={"Cache-Control": "no-store, max-age=0"},
+    )
 
 
 @app.get("/multi-group")
 async def multi_group_simulator() -> FileResponse:
-    return FileResponse(WEB_ROOT / "multi-group.html")
+    return FileResponse(
+        WEB_ROOT / "multi-group.html",
+        headers={"Cache-Control": "no-store, max-age=0"},
+    )
 
 
 @app.get("/chat-simulator")
 async def chat_simulator() -> FileResponse:
-    return FileResponse(WEB_ROOT / "chat-simulator.html")
+    return FileResponse(
+        WEB_ROOT / "chat-simulator.html",
+        headers={"Cache-Control": "no-store, max-age=0"},
+    )
+
+
+@app.get("/agent-tasks")
+async def agent_task_center() -> FileResponse:
+    return FileResponse(
+        WEB_ROOT / "agent-tasks.html",
+        headers={"Cache-Control": "no-store, max-age=0"},
+    )
+
+
+@app.get("/api/task-dispatches")
+async def task_dispatches(
+    groupKey: str | None = None,
+    limit: int = 200,
+) -> dict[str, Any]:
+    """WebUI-safe view of the dispatcher's durable task records.
+
+    The browser stays on the GM Agent origin while this BFF endpoint talks to
+    the independently deployed dispatcher.  A stopped dispatcher must not make
+    persisted intent/AgentTask state unreadable, so unavailability is returned
+    as data instead of failing the whole task-center page.
+    """
+    base_url = os.getenv(
+        "GM_TASK_DISPATCHER_API_BASE",
+        "http://127.0.0.1:3040",
+    ).rstrip("/")
+    params: dict[str, Any] = {"limit": max(1, min(limit, 500))}
+    if groupKey:
+        params["groupKey"] = groupKey
+    try:
+        async with httpx.AsyncClient(timeout=3.0) as client:
+            response = await client.get(
+                f"{base_url}/api/v1/dispatches",
+                params=params,
+            )
+            response.raise_for_status()
+            payload = response.json()
+    except (httpx.HTTPError, ValueError) as exc:
+        return {
+            "available": False,
+            "service": base_url,
+            "items": [],
+            "error": str(exc),
+        }
+    items = payload.get("items") if isinstance(payload, dict) else []
+    return {
+        "available": True,
+        "service": base_url,
+        "items": items if isinstance(items, list) else [],
+        "error": None,
+    }
 
 
 @app.get("/api/state")

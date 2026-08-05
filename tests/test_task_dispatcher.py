@@ -723,3 +723,40 @@ def test_dispatcher_operational_api_reports_health_and_records(
     assert health.json()["expectedLoops"] == 3
     assert listing.status_code == 200
     assert listing.json() == {"items": []}
+
+
+def test_dispatcher_operational_api_filters_durable_records_by_group(
+    tmp_path: Path,
+) -> None:
+    db_path = tmp_path / "dispatcher-group-filter.db"
+    integration = IntegrationStore(db_path)
+    dispatches = TaskDispatchStore(sqlite_path=db_path)
+    for group_key in ("group-a", "group-b"):
+        dispatches.record_outbox({
+            "id": f"outbox-{group_key}",
+            "groupKey": group_key,
+            "eventType": "gm.agent-task.planning-requested",
+            "payload": {
+                "group": {"groupKey": group_key},
+                "agentTask": {"id": f"task-{group_key}"},
+            },
+        })
+    app = create_task_dispatcher_app(
+        integration_store=integration,
+        dispatch_store=dispatches,
+        config=TaskDispatcherConfig(
+            worker_count=1,
+            poll_interval_seconds=10,
+        ),
+    )
+
+    with TestClient(app) as client:
+        listing = client.get(
+            "/api/v1/dispatches",
+            params={"groupKey": "group-b"},
+        )
+
+    assert listing.status_code == 200
+    assert [item["group_key"] for item in listing.json()["items"]] == [
+        "group-b"
+    ]

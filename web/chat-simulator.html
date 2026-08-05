@@ -18,6 +18,9 @@
           <a class="rail-button" href="/multi-group" aria-label="多群并发" title="多群并发">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="2.5"/><circle cx="16.5" cy="7" r="2"/><path d="M3.5 17c.5-3 2-4.5 4.5-4.5s4 1.5 4.5 4.5M13 14c.8-1.7 2-2.5 3.7-2.5 2 0 3.2 1.2 3.8 3.5"/></svg>
           </a>
+          <a id="agentTaskCenterRailLink" class="rail-button" href="/agent-tasks" aria-label="Agent 任务中心" title="Agent 任务中心">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M8.5 9h7M8.5 13h7M8.5 17H13"/></svg>
+          </a>
           <a class="rail-button" href="/" aria-label="系统控制台" title="系统控制台">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>
           </a>
@@ -69,6 +72,7 @@
             </div>
           </div>
           <div class="chat-header-actions">
+            <a id="agentTaskCenterHeaderLink" class="header-button task-center-link" href="/agent-tasks">Agent 任务</a>
             <label class="model-picker">
               <span>识别模型</span>
               <select id="modelSelect" aria-label="选择识别模型"></select>
@@ -198,6 +202,6 @@
     </main>
 
     <div id="toastRegion" class="toast-region" aria-live="polite"></div>
-    <script src="/chat-simulator.js?v=20260804-1" type="module"></script>
+    <script src="/chat-simulator.js?v=20260804-5" type="module"></script>
   </body>
 </html>

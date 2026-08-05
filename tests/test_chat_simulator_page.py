@@ -20,7 +20,10 @@ def test_independent_chat_simulator_page_and_assets_are_served() -> None:
     assert 'id="runtimeMetrics"' in page.text
     assert 'id="toggleContextBtn"' in page.text
     assert 'id="runModeSelect"' in page.text
-    assert 'src="/chat-simulator.js?v=20260804-1"' in page.text
+    assert 'src="/chat-simulator.js?v=20260804-5"' in page.text
+    assert page.headers["cache-control"] == "no-store, max-age=0"
+    assert 'id="agentTaskCenterHeaderLink"' in page.text
+    assert 'id="agentTaskCenterRailLink"' in page.text
 
     assert script.status_code == 200
     assert "/api/presets?source=regular" in script.text
@@ -35,6 +38,7 @@ def test_independent_chat_simulator_page_and_assets_are_served() -> None:
     assert "encodeURIComponent(groupKey)" in script.text
     assert "gm-chat-simulator" in script.text
     assert "requestedGroupKey" in script.text
+    assert "/agent-tasks?groupKey=" in script.text
     assert "scopedUrl" in script.text
     assert "runPresetToEnd" in script.text
     assert "postScriptMessageWithRetry" in script.text
@@ -49,6 +53,16 @@ def test_independent_chat_simulator_page_and_assets_are_served() -> None:
     assert "messageAutoFollow" in script.text
     assert "captureMessageScrollAnchor" in script.text
     assert "scheduleMessageTimelinePosition" in script.text
+    assert "appendOptimisticMessage" in script.text
+    assert "reconcileOptimisticMessages" in script.text
+    assert "reconcileMessageRows" in script.text
+    assert "if (current) current.replaceWith(row)" in script.text
+    assert "feed.insertBefore(row, cursor)" in script.text
+    assert "await refreshOutbox();\n    renderModelSelect();" in script.text
+    assert "await adoptMessageResponseSnapshot(response);" in script.text
+    assert "appState.snapshot?.group?.groupKey || appState.groupKey" in script.text
+    assert "outer runtime group envelope" in script.text
+    assert "transient relay/API failure must not retract GM messages" in script.text
     assert 'data-message-key=' in script.text
     assert "scrollTop = elements.messageTimeline.scrollHeight" not in script.text
     assert "planning_error || task.objective" in script.text
@@ -66,3 +80,4 @@ def test_independent_chat_simulator_page_and_assets_are_served() -> None:
 
     assert main_page.status_code == 200
     assert 'href="/chat-simulator"' in main_page.text
+    assert 'href="/agent-tasks"' in main_page.text

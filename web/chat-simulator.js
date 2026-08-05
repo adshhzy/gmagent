@@ -9,6 +9,7 @@ const appState = {
   scriptIndex: 0,
   snapshot: null,
   outboxItems: [],
+  optimisticMessages: [],
   modelConfig: null,
   groupKey: "",
   groupId: "",
@@ -37,6 +38,8 @@ const elements = {
   conversationList: document.querySelector("#conversationList"),
   groupTitle: document.querySelector("#groupTitle"),
   groupSubtitle: document.querySelector("#groupSubtitle"),
+  agentTaskCenterRailLink: document.querySelector("#agentTaskCenterRailLink"),
+  agentTaskCenterHeaderLink: document.querySelector("#agentTaskCenterHeaderLink"),
   modelSelect: document.querySelector("#modelSelect"),
   applyModelBtn: document.querySelector("#applyModelBtn"),
   loadConversationBtn: document.querySelector("#loadConversationBtn"),
@@ -99,13 +102,15 @@ async function initialize() {
     appState.catalogs.golden = golden.presets || [];
     appState.modelConfig = modelConfig;
     await ensureSimulatorRuntime();
+    // Load durable GM replies before the first timeline paint. Rendering the
+    // snapshot first and Outbox second makes every GM bubble briefly disappear
+    // whenever the page is opened or reloaded.
+    await refreshOutbox();
     renderModelSelect();
     renderRuntime();
     const restoredPreset = await restoreLoadedPresetFromRuntime();
     if (!restoredPreset) selectInitialPreset();
     setConnection("online");
-    await refreshOutbox();
-    renderMessages();
   } catch (error) {
     setConnection("offline");
     showToast(`页面初始化失败：${error.message}`, "error");
@@ -440,7 +445,9 @@ async function loadSelectedConversation() {
     appState.scriptIndex = 0;
     appState.autoRunStatus = "";
     appState.autoRunFailure = null;
-    appState.snapshot = response.snapshot || await fetchJson(scopedUrl("/api/state"));
+    await adoptMessageResponseSnapshot(response);
+    appState.optimisticMessages = [];
+    appState.outboxItems = [];
     rememberScenario(appState.groupKey, appState.source, appState.loadedPreset.id);
     appState.selectedMemberId = firstHumanMember(activeMembers())?.id || activeMembers()[0]?.id || "";
     elements.messageInput.value = "";
@@ -466,6 +473,7 @@ async function resetConversation() {
     appState.autoRunStatus = "";
     appState.autoRunFailure = null;
     appState.outboxItems = [];
+    appState.optimisticMessages = [];
     renderRuntime();
     renderScriptController();
     showToast("当前会话已清空", "success");
@@ -537,16 +545,19 @@ async function sendManualMessage() {
   );
   const payload = buildMessagePayload(member, text, isScriptMessage ? currentScript : null);
   followLatestMessages();
+  appendOptimisticMessage(payload);
+  elements.messageInput.value = "";
   setBusy(true, "GM Agent 正在识别…");
   try {
     const response = await postJson(scopedUrl("/api/messages"), payload);
     if (isScriptMessage) appState.scriptIndex += 1;
-    appState.snapshot = response.snapshot || await fetchJson(scopedUrl("/api/state"));
-    elements.messageInput.value = "";
+    await adoptMessageResponseSnapshot(response);
+    reconcileOptimisticMessages();
     await refreshOutbox();
     renderRuntime();
     renderScriptController();
   } catch (error) {
+    markOptimisticMessageFailed(payload.id, error.message);
     showToast(`消息发送失败：${error.message}`, "error");
   } finally {
     setBusy(false);
@@ -566,16 +577,20 @@ async function sendNextScriptMessage() {
   appState.selectedMemberId = member.id;
   elements.messageInput.value = message.text || "";
   followLatestMessages();
+  const payload = buildMessagePayload(member, message.text || "", message);
+  appendOptimisticMessage(payload);
+  elements.messageInput.value = "";
   setBusy(true, `正在发送第 ${appState.scriptIndex + 1} 条测试消息…`);
   try {
-    const response = await postJson(scopedUrl("/api/messages"), buildMessagePayload(member, message.text || "", message));
+    const response = await postJson(scopedUrl("/api/messages"), payload);
     appState.scriptIndex += 1;
-    appState.snapshot = response.snapshot || await fetchJson(scopedUrl("/api/state"));
-    elements.messageInput.value = "";
+    await adoptMessageResponseSnapshot(response);
+    reconcileOptimisticMessages();
     await refreshOutbox();
     renderRuntime();
     renderScriptController();
   } catch (error) {
+    markOptimisticMessageFailed(payload.id, error.message);
     showToast(`第 ${appState.scriptIndex + 1} 条消息失败：${error.message}`, "error");
   } finally {
     setBusy(false);
@@ -611,7 +626,7 @@ async function runPresetToEnd() {
       appState.scriptIndex += 1;
       appState.autoRunStatus = "";
       appState.autoRunFailure = null;
-      appState.snapshot = response.snapshot || appState.snapshot;
+      await adoptMessageResponseSnapshot(response);
       await refreshOutbox();
       renderRuntime();
       renderScriptController();
@@ -861,6 +876,54 @@ function buildMessagePayload(member, text, scriptedMessage = null) {
   return payload;
 }
 
+function appendOptimisticMessage(payload) {
+  const optimistic = {
+    id: payload.id,
+    author: payload.author,
+    authorId: payload.authorId,
+    authorType: payload.authorType || "human",
+    text: payload.text,
+    timestamp: payload.timestamp || new Date().toISOString(),
+    replyToMessageId: payload.replyToMessageId || null,
+    metadata: {
+      ...(payload.metadata || {}),
+      optimistic: true,
+      deliveryStatus: "sending",
+    },
+  };
+  appState.optimisticMessages = [
+    ...appState.optimisticMessages.filter((message) => message.id !== optimistic.id),
+    optimistic,
+  ];
+  renderMessages({ forceFollow: true });
+  return optimistic;
+}
+
+function reconcileOptimisticMessages() {
+  const committedIds = new Set(
+    (appState.snapshot?.messages || []).map((message) => String(message.id || "")),
+  );
+  appState.optimisticMessages = appState.optimisticMessages.filter(
+    (message) => !committedIds.has(String(message.id || "")),
+  );
+}
+
+function markOptimisticMessageFailed(messageId, error) {
+  appState.optimisticMessages = appState.optimisticMessages.map((message) => (
+    message.id === messageId
+      ? {
+          ...message,
+          metadata: {
+            ...(message.metadata || {}),
+            deliveryStatus: "send_failed",
+            sendError: error,
+          },
+        }
+      : message
+  ));
+  renderMessages();
+}
+
 function resolveMentions(text) {
   return activeMembers()
     .filter((member) => String(text || "").includes(`@${member.name}`))
@@ -926,7 +989,10 @@ async function refreshRuntime({ quiet = false } = {}) {
 
 async function refreshOutbox() {
   try {
-    const groupKey = appState.snapshot?.group?.groupKey;
+    // Legacy /api/messages responses contain the engine snapshot but not the
+    // outer runtime group envelope. The simulator already owns a stable group
+    // key, so an incomplete response must never make durable GM replies vanish.
+    const groupKey = appState.snapshot?.group?.groupKey || appState.groupKey;
     if (!groupKey) {
       appState.outboxItems = [];
       return;
@@ -934,10 +1000,41 @@ async function refreshOutbox() {
     const response = await fetchJson(
       `/api/v1/outbox?channel=im&status=&limit=500&groupKey=${encodeURIComponent(groupKey)}`,
     );
-    appState.outboxItems = response.items || [];
+    const byId = new Map(
+      appState.outboxItems
+        .filter((item) => item?.id)
+        .map((item) => [String(item.id), item]),
+    );
+    (response.items || []).forEach((item) => {
+      if (item?.id) byId.set(String(item.id), item);
+    });
+    appState.outboxItems = [...byId.values()].sort((left, right) => (
+      Date.parse(left.createdAt || left.updatedAt || "")
+      - Date.parse(right.createdAt || right.updatedAt || "")
+    ));
   } catch {
-    appState.outboxItems = [];
+    // A transient relay/API failure must not retract GM messages already shown
+    // in the IM timeline. The next successful poll updates their delivery state.
   }
+}
+
+async function adoptMessageResponseSnapshot(response) {
+  const incoming = response?.snapshot;
+  if (!incoming || typeof incoming !== "object") {
+    appState.snapshot = await fetchJson(scopedUrl("/api/state"));
+    return;
+  }
+  const previous = appState.snapshot || {};
+  const previousGroup = previous.group || {};
+  const incomingGroup = incoming.group || {};
+  appState.snapshot = {
+    ...previous,
+    ...incoming,
+    group: {
+      ...previousGroup,
+      ...incomingGroup,
+    },
+  };
 }
 
 function renderRuntime() {
@@ -950,6 +1047,11 @@ function renderRuntime() {
   }
   elements.groupTitle.textContent = title;
   elements.groupSubtitle.textContent = `${members.length} 位成员 · ${agentCount(members)} 个 Agent · ${apiModelName(group.model || currentModel())}`;
+  const taskCenterUrl = group.groupKey
+    ? `/agent-tasks?groupKey=${encodeURIComponent(group.groupKey)}`
+    : "/agent-tasks";
+  elements.agentTaskCenterRailLink.href = taskCenterUrl;
+  elements.agentTaskCenterHeaderLink.href = taskCenterUrl;
   elements.scenarioBannerTitle.textContent = appState.loadedPreset
     ? `正在模拟：${appState.loadedPreset.title}`
     : (appState.selectedPreset ? `已选择：${appState.selectedPreset.title}` : "可以自由发言，也可以从左侧载入测试群");
@@ -989,7 +1091,11 @@ function renderMessages({ forceFollow = false } = {}) {
   const shouldFollowLatest = appState.messageAutoFollow;
   const scrollAnchor = shouldFollowLatest ? null : captureMessageScrollAnchor();
   const snapshot = appState.snapshot || {};
-  const baseMessages = snapshot.messages || [];
+  reconcileOptimisticMessages();
+  const baseMessages = [
+    ...(snapshot.messages || []),
+    ...appState.optimisticMessages,
+  ];
   const existingIds = new Set(baseMessages.map((message) => String(message.metadata?.outboxId || message.metadata?.outbox_id || "")).filter(Boolean));
   const existingFingerprints = new Set(baseMessages.map(messageFingerprint));
   const gmMessages = appState.outboxItems
@@ -1014,17 +1120,102 @@ function renderMessages({ forceFollow = false } = {}) {
   const selected = members.find((member) => member.id === appState.selectedMemberId);
   const firstDate = messages.find((message) => message.timestamp)?.timestamp;
   const feedSignature = messageFeedSignature(messages, members, selected);
-  if (feedSignature === appState.messageFeedSignature) {
+  if (
+    feedSignature === appState.messageFeedSignature
+    && elements.messageTimeline.querySelector(".message-feed")
+  ) {
     if (forceFollow) scheduleMessageTimelinePosition(null, true);
     return;
   }
-  elements.messageTimeline.innerHTML = `
-    <div class="day-divider">${escapeHtml(formatDay(firstDate))}</div>
-    ${appState.loadedPreset ? `<div class="system-notice">已载入测试群“${escapeHtml(appState.loadedPreset.title)}”，GM Agent 正在后台观察群聊</div>` : ""}
-    ${messages.map((message) => messageHtml(message, members, selected)).join("")}
-  `;
+  const feed = ensureMessageTimelineShell(firstDate);
+  reconcileMessageRows(feed, messages, members, selected);
   appState.messageFeedSignature = feedSignature;
   scheduleMessageTimelinePosition(scrollAnchor, shouldFollowLatest);
+}
+
+function ensureMessageTimelineShell(firstDate) {
+  let feed = elements.messageTimeline.querySelector(".message-feed");
+  if (!feed) {
+    const divider = document.createElement("div");
+    divider.className = "day-divider";
+    divider.dataset.timelineRole = "day-divider";
+    feed = document.createElement("div");
+    feed.className = "message-feed";
+    elements.messageTimeline.replaceChildren(divider, feed);
+  }
+  const divider = elements.messageTimeline.querySelector('[data-timeline-role="day-divider"]');
+  if (divider) divider.textContent = formatDay(firstDate);
+
+  let notice = elements.messageTimeline.querySelector('[data-timeline-role="system-notice"]');
+  if (appState.loadedPreset) {
+    if (!notice) {
+      notice = document.createElement("div");
+      notice.className = "system-notice";
+      notice.dataset.timelineRole = "system-notice";
+      elements.messageTimeline.insertBefore(notice, feed);
+    }
+    notice.textContent = `已载入测试群“${appState.loadedPreset.title}”，GM Agent 正在后台观察群聊`;
+  } else if (notice) {
+    notice.remove();
+  }
+  return feed;
+}
+
+function reconcileMessageRows(feed, messages, members, selected) {
+  const existing = new Map(
+    [...feed.querySelectorAll(":scope > .message-row[data-message-key]")]
+      .map((row) => [row.dataset.messageKey, row]),
+  );
+  const desiredKeys = new Set(messages.map(messageScrollKey));
+  existing.forEach((row, key) => {
+    if (!desiredKeys.has(key)) {
+      row.remove();
+      existing.delete(key);
+    }
+  });
+  const desiredRows = messages.map((message) => {
+    const key = messageScrollKey(message);
+    const signature = messageRowSignature(message, members, selected);
+    const current = existing.get(key);
+    if (current?.dataset.renderSignature === signature) return current;
+    const template = document.createElement("template");
+    template.innerHTML = messageHtml(message, members, selected).trim();
+    const row = template.content.firstElementChild;
+    row.dataset.renderSignature = signature;
+    if (current) current.replaceWith(row);
+    return row;
+  });
+  // Preserve nodes already in the correct position. A new threaded GM reply is
+  // inserted beside its source message without detaching the rest of the feed.
+  let cursor = feed.firstElementChild;
+  desiredRows.forEach((row) => {
+    if (cursor === row) {
+      cursor = cursor.nextElementSibling;
+      return;
+    }
+    feed.insertBefore(row, cursor);
+  });
+}
+
+function messageRowSignature(message, members, selected) {
+  const member = members.find((item) => (
+    item.id === (message.authorId || message.author_id) || item.name === message.author
+  ));
+  return JSON.stringify([
+    messageScrollKey(message),
+    message.author,
+    message.authorId || message.author_id,
+    message.authorType || message.author_type,
+    message.text,
+    message.timestamp,
+    message.replyToMessageId,
+    Boolean(message.metadata?.gmInteraction),
+    message.metadata?.deliveryStatus,
+    member?.id,
+    member?.actorType,
+    Boolean(member?.decisionAuthority),
+    selected?.id,
+  ]);
 }
 
 function isMessageTimelineNearBottom() {
@@ -1116,8 +1307,9 @@ function messageHtml(message, members, selected) {
   const self = Boolean(selected && !isGm && (selected.id === member?.id || selected.name === message.author));
   const colors = avatarColors(member?.id || message.author || "member");
   const delivery = message.metadata?.deliveryStatus;
+  const deliveryClass = delivery ? `delivery-${String(delivery).replaceAll("_", "-")}` : "";
   return `
-    <article class="message-row ${self ? "self" : ""} ${actorType === "agent" ? "agent" : ""}" data-message-key="${escapeHtml(messageScrollKey(message))}">
+    <article class="message-row ${self ? "self" : ""} ${actorType === "agent" ? "agent" : ""} ${deliveryClass}" data-message-key="${escapeHtml(messageScrollKey(message))}">
       <div class="message-avatar ${actorType === "agent" ? "agent" : ""}" style="--avatar-a:${colors[0]};--avatar-b:${colors[1]}">${escapeHtml(initials(message.author || member?.name || "?"))}</div>
       <div class="message-copy">
         <div class="message-meta">
@@ -1432,7 +1624,7 @@ function actionLabel(action) {
 }
 
 function deliveryLabel(status) {
-  return ({ pending: "待投递", delivering: "投递中", delivered: "已送达", failed: "投递失败", dead_letter: "死信" })[status] || status;
+  return ({ sending: "发送中", send_failed: "发送失败", pending: "待投递", delivering: "投递中", delivered: "已送达", failed: "投递失败", dead_letter: "死信" })[status] || status;
 }
 
 function difficultyLabel(value) {
