@@ -213,6 +213,7 @@ def _evaluate_execution_need(
     task_events = intent.get("task_events") or []
     decision = intent.get("gm_agent_decision") or {}
     decision_action = str(decision.get("action") or "silence")
+    prefilter_signals = set((result.get("prefilter") or {}).get("matchedSignals") or [])
 
     routing_meta = (result.get("model") or {}).get("routing") or {}
     route = str(routing_meta.get("route") or "") if isinstance(routing_meta, dict) else ""
@@ -224,6 +225,12 @@ def _evaluate_execution_need(
         routing_hints.mention_route in {"single", "multi"}
         and bool(routing_hints.mentioned_agent_ids)
     )
+    # 文本里确实出现了 @，但 routing_hints 确认没有 Agent 被提及：
+    # 这是 @human 社交消息，上层已明确不触发 Agent 任务，应抑制执行。
+    # 但真实 task_events（provider 判定的明确任务）仍应执行——例如
+    # 用户在无 @ 场景直接下达命令。
+    text_has_mention = "mention" in prefilter_signals
+    human_mention_only = text_has_mention and not agent_mentioned
 
     non_executable_acts = [
         act for act in acts
@@ -231,9 +238,14 @@ def _evaluate_execution_need(
     ]
     executable_acts = [act for act in acts if act not in non_executable_acts]
 
-    # 确定性执行信号：显式 Agent @ 提及，或路由已判定为任务意图。
-    strong_execution_signal = agent_mentioned or routed_to_task
+    # 确定性执行信号：显式 Agent @ 提及，或路由已判定为任务意图
+    # （仅当没有 @human 社交信号时路由才可作为执行依据）。
+    strong_execution_signal = agent_mentioned or (routed_to_task and not human_mention_only)
     if not executable_acts and not task_events and not strong_execution_signal:
+        return False, "none"
+    if human_mention_only and not task_events:
+        # @human 社交消息（有 @ 但 routing_hints 确认无 Agent 提及）：
+        # 不触发执行，除非 provider 明确产出了任务事件。
         return False, "none"
     if (
         decision_action in _NON_EXECUTABLE_DECISION_ACTIONS

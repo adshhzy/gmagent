@@ -144,6 +144,23 @@ async def test_text_mention_but_hints_none_not_execution():
 
 
 @pytest.mark.asyncio
+async def test_human_mention_look_verb_with_none_route_not_execution():
+    # "请看一下" is a task-ish verb but @bob with mentionRoute=none must not
+    # promote to an Agent execution (regression: routed_to_task used to win).
+    service = OrchestrationEvaluationService(force_mock=True)
+    response = await service.evaluate(
+        _request(
+            "@bob 请看一下",
+            mentions=["bob"],
+            mention_route="none",
+            mentioned_agent_ids=[],
+        )
+    )
+    assert response.needs_agent_execution is False
+    assert response.execution_kind == "none"
+
+
+@pytest.mark.asyncio
 async def test_contract_response_shape():
     service = OrchestrationEvaluationService(force_mock=True)
     response = await service.evaluate(_request("@bot1 建个文档", mentions=["bot-1"]))
