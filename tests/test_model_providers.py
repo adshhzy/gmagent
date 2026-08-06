@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import asyncio
+
+import httpx
 import json
 
 import gmagent.deepseek_client as deepseek_client
@@ -697,6 +699,47 @@ def test_modelarts_rate_limit_is_retried_without_mock_fallback(monkeypatch) -> N
     assert meta["provider"] == "modelarts"
     assert meta["used_mock"] is False
     assert meta["rate_limit_retries"] == 1
+    assert meta["retry_count"] == 1
+
+
+def test_modelarts_transient_disconnect_is_retried_without_mock_fallback(
+    monkeypatch,
+) -> None:
+    calls = 0
+
+    async def disconnected_once(*args, **kwargs):
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            raise httpx.RemoteProtocolError(
+                "Server disconnected without sending a response"
+            )
+        return empty_intent_result("retry succeeded"), {
+            "usage": {
+                "input_tokens": 10,
+                "output_tokens": 5,
+                "total_tokens": 15,
+            },
+        }
+
+    monkeypatch.setenv("MODELARTS_API_KEY", "test-key")
+    monkeypatch.setenv("GM_AGENT_FALLBACK_TO_MOCK", "0")
+    monkeypatch.setenv("MODELARTS_MIN_REQUEST_INTERVAL_SECONDS", "0")
+    monkeypatch.setenv("MODELARTS_TRANSIENT_RETRY_SECONDS", "0")
+    monkeypatch.setenv("MODELARTS_TRANSIENT_RETRIES", "1")
+    monkeypatch.setattr(
+        modelarts_client,
+        "call_openai_compatible_intent_skill",
+        disconnected_once,
+    )
+
+    result, meta = asyncio.run(modelarts_client.run_modelarts_intent_skill({}))
+
+    assert result.collaboration_intents[0].reason == "retry succeeded"
+    assert calls == 2
+    assert meta["provider"] == "modelarts"
+    assert meta["used_mock"] is False
+    assert meta["transient_retries"] == 1
     assert meta["retry_count"] == 1
 
 

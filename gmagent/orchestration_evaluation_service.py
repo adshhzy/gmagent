@@ -36,7 +36,16 @@ _EXECUTABLE_SEMANTIC_KINDS = {
 
 # 明确的"不需要执行"动作。
 _NON_EXECUTABLE_DECISION_ACTIONS = {"silence"}
-_NON_EXECUTABLE_ACT_TYPES = {"acknowledge", "social"}
+_EXECUTABLE_ACT_TYPES = {
+    "request",
+    "question",
+    "refine",
+    "correct",
+    "confirm",
+    "cancel",
+    "approve",
+    "reject",
+}
 
 
 class OrchestrationEvaluationService:
@@ -143,6 +152,15 @@ class OrchestrationEvaluationService:
             routing_hints=request.routing_hints,
         )
         confidence = float(decision.get("confidence") or 0.0)
+        if needs_execution:
+            executable_acts = _executable_message_acts(intent)
+            if executable_acts:
+                confidence = max(
+                    confidence,
+                    max(float(act.get("confidence") or 0.0) for act in executable_acts),
+                )
+                if set(reason_codes).issubset({"no_state_change", "social_or_non_task"}):
+                    reason_codes = ["executable_message_act"]
         primary_task = _primary_task(intent)
 
         safety = _extract_safety(decision, intent)
@@ -154,6 +172,9 @@ class OrchestrationEvaluationService:
             "prefilter_signals": (result.get("prefilter") or {}).get("matchedSignals"),
             "task_event_count": len(intent.get("task_events") or []),
             "message_act_count": len(intent.get("message_acts") or []),
+            "candidate_agent_ids": [
+                member.id for member in request.members if member.actor_type == "agent"
+            ],
         }
         context_policy = _select_context_policy(event, kind, diagnostics)
         emit_decision(
@@ -293,14 +314,9 @@ def _evaluate_execution_need(
     ``mention`` prefilter signal — the latter matches any ``@...`` including
     @human social pings.
     """
-    acts = intent.get("message_acts") or []
     task_events = intent.get("task_events") or []
     decision = intent.get("gm_agent_decision") or {}
     decision_action = str(decision.get("action") or "silence")
-    routing_meta = (result.get("model") or {}).get("routing") or {}
-    route = str(routing_meta.get("route") or "") if isinstance(routing_meta, dict) else ""
-    routed_to_task = route in {"task_intent", "hybrid", "deterministic"}
-
     # Agent 提及只能来自 routing_hints：mentionRoute 为 single/multi 且
     # mentionedAgentIds 非空才算。文本中的任意 @human 不是执行信号。
     agent_mentioned = (
@@ -313,15 +329,11 @@ def _evaluate_execution_need(
     # 用户在无 @ 场景直接下达命令。
     human_mention_only = routing_hints.addressing_mode == "human_only"
 
-    non_executable_acts = [
-        act for act in acts
-        if act.get("act_type") in _NON_EXECUTABLE_ACT_TYPES
-    ]
-    executable_acts = [act for act in acts if act not in non_executable_acts]
+    executable_acts = _executable_message_acts(intent)
 
     # 确定性执行信号：显式 Agent @ 提及，或路由已判定为任务意图
     # （仅当没有 @human 社交信号时路由才可作为执行依据）。
-    strong_execution_signal = agent_mentioned or (routed_to_task and not human_mention_only)
+    strong_execution_signal = agent_mentioned
     if not executable_acts and not task_events and not strong_execution_signal:
         return False, "none"
     if human_mention_only and not task_events:
@@ -360,6 +372,15 @@ def _evaluate_execution_need(
     return True, kind
 
 
+def _executable_message_acts(intent: dict[str, Any]) -> list[dict[str, Any]]:
+    return [
+        act
+        for act in (intent.get("message_acts") or [])
+        if str(act.get("act_type") or "") in _EXECUTABLE_ACT_TYPES
+        and str(act.get("semantic_kind") or "") in _EXECUTABLE_SEMANTIC_KINDS
+    ]
+
+
 _CONTEXT_REFERENCE_MARKERS = (
     "上面",
     "前面",
@@ -369,6 +390,12 @@ _CONTEXT_REFERENCE_MARKERS = (
     "根据聊天",
     "结合频道",
     "历史消息",
+    "上述",
+    "最终",
+    "总结",
+    "汇总",
+    "定稿",
+    "规范文档",
     "这个文件",
     "那个文件",
     "the above",

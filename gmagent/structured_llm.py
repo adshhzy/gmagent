@@ -18,6 +18,7 @@ from .model_catalog import (
 )
 from .modelarts_client import (
     DEFAULT_MODELARTS_BASE_URL,
+    _is_modelarts_transient_error,
     _modelarts_request_overrides,
     _wait_for_modelarts_rate_slot,
 )
@@ -161,6 +162,13 @@ async def run_structured_skill(
                 "failure_category": type(exc).__name__,
                 "error": str(exc),
             })
+            if (
+                provider == MODELARTS_PROVIDER
+                and _is_modelarts_transient_error(exc)
+                and attempt <= effective_retry_limit
+            ):
+                await asyncio.sleep(_retry_backoff_seconds(attempt))
+                continue
             _attach_failure_meta(
                 exc,
                 provider=provider,

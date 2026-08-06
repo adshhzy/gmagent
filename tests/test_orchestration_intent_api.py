@@ -11,6 +11,7 @@ from gmagent.orchestration_contract import (
 )
 from gmagent.orchestration_evaluation_service import (
     OrchestrationEvaluationService,
+    _evaluate_execution_need,
     _preload_recent_messages,
     _select_context_policy,
 )
@@ -80,6 +81,8 @@ async def test_executable_message_act_is_not_suppressed_by_gm_silence():
     response = await service.evaluate(_request("create report"))
     assert response.needs_agent_execution is True
     assert response.execution_kind == "one_shot"
+    assert response.confidence >= 0.5
+    assert response.reason_codes == ["executable_message_act"]
     assert response.context_policy.mode == "current_message_only"
 
 
@@ -247,3 +250,29 @@ def test_history_reference_requires_full_context():
     policy = _select_context_policy(event, "query", {"effect": "read_only"})
     assert policy.mode == "full_context"
     assert "historical_reference" in policy.reason_codes
+
+
+def test_final_document_reference_requires_full_context():
+    event = _request("输出最终上线规范文档").event
+    policy = _select_context_policy(event, "query", {"effect": "read_only"})
+    assert policy.mode == "full_context"
+    assert "historical_reference" in policy.reason_codes
+
+
+def test_no_mention_inform_does_not_execute_even_when_router_calls_it_task():
+    needs_execution, kind = _evaluate_execution_need(
+        {
+            "message_acts": [
+                {
+                    "act_type": "inform",
+                    "semantic_kind": "business_lookup",
+                }
+            ],
+            "task_events": [],
+            "gm_agent_decision": {"action": "silence"},
+        },
+        {"model": {"routing": {"route": "task_intent"}}},
+        routing_hints=_request("通知上写的是地下二层维护").routing_hints,
+    )
+    assert needs_execution is False
+    assert kind == "none"
