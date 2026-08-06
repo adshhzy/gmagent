@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import logging
+import time
 from typing import Any
 
+from .decision_logging import emit_decision, intent_correlation
 from .engine import GMAgentEngine
 from .integration_schema import IMMessageEvent
 from .orchestration_contract import (
@@ -59,6 +61,16 @@ class OrchestrationEvaluationService:
         self,
         request: OrchestrationIntentEvaluationRequest,
     ) -> OrchestrationIntentEvaluationResponse:
+        started = time.monotonic()
+        correlation = intent_correlation(request)
+        emit_decision(
+            "gmagent.intent.request",
+            stage="api_input",
+            correlation=correlation,
+            basis={"endpoint": "/api/v1/orchestration/intent-evaluations", "schema_version": request.schema_version},
+            result={"accepted": True},
+            input_payload=request.model_dump(by_alias=True),
+        )
         engine = GMAgentEngine(group_members=_members_to_engine(request.members))
         if self.default_model:
             try:
@@ -83,7 +95,42 @@ class OrchestrationEvaluationService:
                 event.event_id,
                 exc,
             )
+            emit_decision(
+                "gmagent.intent.error",
+                stage="failed",
+                correlation=correlation,
+                basis={"endpoint": "/api/v1/orchestration/intent-evaluations"},
+                result={"completed": False},
+                duration_ms=int((time.monotonic() - started) * 1000),
+                level="ERROR",
+                error=exc,
+            )
             raise
+
+        prefilter = result.get("prefilter") or {}
+        routing_context = result.get("routing_context") or (result.get("model") or {}).get("routing_context") or {}
+        routing = result.get("routing") or (result.get("model") or {}).get("routing") or {}
+        emit_decision(
+            "gmagent.intent.prefilter",
+            stage="prefilter",
+            correlation=correlation,
+            basis={"message_text": event.content.text, "rules": "prefilter_message"},
+            result=prefilter,
+        )
+        emit_decision(
+            "gmagent.intent.routing_context",
+            stage="routing_context",
+            correlation=correlation,
+            basis={"prefilter": prefilter, "recent_message_count": len(request.recent_messages), "member_count": len(request.members)},
+            result=routing_context,
+        )
+        emit_decision(
+            "gmagent.intent.route",
+            stage="route",
+            correlation=correlation,
+            basis={"prefilter": prefilter, "routing_context": routing_context, "caller_hints": request.routing_hints.model_dump(by_alias=True)},
+            result=routing,
+        )
 
         intent = result.get("skill_result") or {}
         meta = result.get("model") or {}
@@ -109,8 +156,29 @@ class OrchestrationEvaluationService:
             "message_act_count": len(intent.get("message_acts") or []),
         }
         context_policy = _select_context_policy(event, kind, diagnostics)
+        emit_decision(
+            "gmagent.intent.skill_result",
+            stage="skill_result",
+            correlation=correlation,
+            basis={"route": routing, "model": meta.get("model") or self.default_model, "force_mock": self.force_mock},
+            result={"message_acts": intent.get("message_acts") or [], "task_events": intent.get("task_events") or [], "gm_agent_decision": decision, "pipeline_meta": meta},
+        )
+        emit_decision(
+            "gmagent.intent.execution_decision",
+            stage="execution_decision",
+            correlation=correlation,
+            basis={"routing_hints": request.routing_hints.model_dump(by_alias=True), "routing": routing, "message_acts": intent.get("message_acts") or [], "task_events": intent.get("task_events") or [], "decision_action": decision.get("action")},
+            result={"needs_agent_execution": needs_execution, "execution_kind": kind, "confidence": confidence, "reason_codes": reason_codes, "primary_task": primary_task, "safety": safety},
+        )
+        emit_decision(
+            "gmagent.intent.context_policy",
+            stage="context_policy",
+            correlation=correlation,
+            basis={"execution_kind": kind, "diagnostics": diagnostics, "thread_id": event.conversation.thread_id, "reply_to_message_id": event.content.reply_to_message_id, "attachment_count": len(event.content.attachments), "current_text": event.content.text},
+            result=context_policy.model_dump(by_alias=True),
+        )
 
-        return OrchestrationIntentEvaluationResponse(
+        response = OrchestrationIntentEvaluationResponse(
             needs_agent_execution=needs_execution,
             execution_kind=kind,
             confidence=confidence,
@@ -121,6 +189,16 @@ class OrchestrationEvaluationService:
             diagnostics=diagnostics,
             context_policy=context_policy,
         )
+        emit_decision(
+            "gmagent.intent.response",
+            stage="api_output",
+            correlation=correlation,
+            basis={"endpoint": "/api/v1/orchestration/intent-evaluations"},
+            result={"status": 200},
+            output_payload=response.model_dump(by_alias=True),
+            duration_ms=int((time.monotonic() - started) * 1000),
+        )
+        return response
 
 
 def _members_to_engine(members: list[Any]) -> list[dict[str, Any]]:

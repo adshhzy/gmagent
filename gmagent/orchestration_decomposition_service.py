@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import logging
+import time
 from typing import Any
 
+from .decision_logging import decomposition_correlation, emit_decision
 from .orchestration_contract import (
     OrchestrationTaskDecompositionRequest,
     OrchestrationTaskDecompositionResponse,
@@ -36,6 +38,16 @@ class OrchestrationDecompositionService:
         self,
         request: OrchestrationTaskDecompositionRequest,
     ) -> OrchestrationTaskDecompositionResponse:
+        started = time.monotonic()
+        correlation = decomposition_correlation(request)
+        emit_decision(
+            "gmagent.decomposition.request",
+            stage="api_input",
+            correlation=correlation,
+            basis={"endpoint": "/api/v1/orchestration/task-decompositions", "schema_version": request.schema_version},
+            result={"accepted": True},
+            input_payload=request.model_dump(by_alias=True),
+        )
         group_key = request.context.get("group_key") or "orchestration"
         model = request.model or "deepseek:deepseek-v4-flash"
         force_mock = (
@@ -50,6 +62,13 @@ class OrchestrationDecompositionService:
             request.context.get("force_mock"),
         )
         members = _members_to_engine(request.members)
+        emit_decision(
+            "gmagent.decomposition.planning_config",
+            stage="planning_config",
+            correlation=correlation,
+            basis={"requested_model": request.model, "requested_reasoning_effort": request.reasoning_effort, "requested_timeout_seconds": request.timeout_seconds, "context_force_mock": request.context.get("force_mock")},
+            result={"group_key": group_key, "model": model, "force_mock": force_mock, "member_count": len(members), "persist": False, "validate_remote": False},
+        )
         try:
             result: TaskDecompositionResult = await self.decomposer.decompose(
                 request.task,
@@ -61,13 +80,32 @@ class OrchestrationDecompositionService:
                 reasoning_effort=request.reasoning_effort,
                 timeout_seconds=request.timeout_seconds,
             )
-        except TaskPlanningBlocked:
+        except TaskPlanningBlocked as exc:
+            emit_decision(
+                "gmagent.decomposition.blocked",
+                stage="planning_blocked",
+                correlation=correlation,
+                basis={"task": request.task, "member_count": len(members)},
+                result={"issues": exc.issues, "planner_meta": exc.planner_meta},
+                duration_ms=int((time.monotonic() - started) * 1000),
+                level="WARNING",
+            )
             raise
         except Exception as exc:
             logger.error("orchestration decomposition failed error=%s", exc)
+            emit_decision(
+                "gmagent.decomposition.error",
+                stage="failed",
+                correlation=correlation,
+                basis={"task": request.task, "model": model},
+                result={"completed": False},
+                duration_ms=int((time.monotonic() - started) * 1000),
+                level="ERROR",
+                error=exc,
+            )
             raise
 
-        return OrchestrationTaskDecompositionResponse(
+        response = OrchestrationTaskDecompositionResponse(
             planning_mode=result.planning_mode,
             planning_strategy=result.planning_strategy,
             graph=result.graph,
@@ -75,6 +113,37 @@ class OrchestrationDecompositionService:
             assignments=_dump_assignments(result.assignments),
             validation=_dump_validation(result.validation),
         )
+        emit_decision(
+            "gmagent.decomposition.graph",
+            stage="dag",
+            correlation=correlation,
+            basis={"task": request.task, "members": members, "planning_mode": result.planning_mode, "planning_strategy": result.planning_strategy},
+            result={"graph": result.graph, "graph_sha256": result.graph_sha256},
+        )
+        emit_decision(
+            "gmagent.decomposition.assignments",
+            stage="assignments",
+            correlation=correlation,
+            basis={"graph_sha256": result.graph_sha256, "available_member_ids": [item.get("id") for item in members]},
+            result={"assignments": response.assignments},
+        )
+        emit_decision(
+            "gmagent.decomposition.validation",
+            stage="validation",
+            correlation=correlation,
+            basis={"graph_sha256": result.graph_sha256},
+            result=response.validation,
+        )
+        emit_decision(
+            "gmagent.decomposition.response",
+            stage="api_output",
+            correlation=correlation,
+            basis={"endpoint": "/api/v1/orchestration/task-decompositions"},
+            result={"status": 200},
+            output_payload=response.model_dump(by_alias=True),
+            duration_ms=int((time.monotonic() - started) * 1000),
+        )
+        return response
 
 
 def _dump_assignments(assignments: Any) -> list[dict[str, Any]]:

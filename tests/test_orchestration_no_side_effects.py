@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import os
 import tempfile
 from pathlib import Path
@@ -116,3 +117,61 @@ def test_http_decomposition(tmp_path):
     resp = client.post("/api/v1/orchestration/task-decompositions", json=payload)
     assert resp.status_code == 200, resp.text
     assert resp.json()["graph"]["nodes"]
+
+
+def test_orchestration_endpoints_emit_correlated_input_output_and_stages(tmp_path, monkeypatch):
+    log_path = tmp_path / "orchestration.jsonl"
+    monkeypatch.setenv("GM_AGENT_DECISION_LOG", str(log_path))
+    monkeypatch.setenv("GM_AGENT_LOG_PAYLOAD_MODE", "full")
+    _, client = _make_app(tmp_path)
+
+    intent = _intent_payload("ok")
+    intent["event"]["traceId"] = "trace-log-test"
+    intent_response = client.post("/api/v1/orchestration/intent-evaluations", json=intent)
+    assert intent_response.status_code == 200
+
+    decomposition = {
+        "schemaVersion": "1.0",
+        "task": {"title": "Prepare a test report", "objective": "Create a concise report"},
+        "members": [{
+            "id": "bot-1",
+            "displayName": "Test Agent",
+            "actorType": "agent",
+            "metadata": {
+                "capabilities": [{"id": "report", "name": "report"}],
+                "execution": {"backend": "multica_job", "agent_key": "bot-1"},
+            },
+        }],
+        "context": {
+            "group_key": "channel-1",
+            "force_mock": True,
+            "trace_id": "trace-log-test",
+            "event_id": "evt-http-1",
+            "post_id": "post-1",
+            "channel_id": "channel-1",
+        },
+    }
+    decomposition_response = client.post(
+        "/api/v1/orchestration/task-decompositions",
+        json=decomposition,
+    )
+    assert decomposition_response.status_code == 200
+
+    records = [json.loads(line) for line in log_path.read_text(encoding="utf-8").splitlines()]
+    events = {record["event"] for record in records}
+    assert {
+        "gmagent.intent.request",
+        "gmagent.intent.prefilter",
+        "gmagent.intent.route",
+        "gmagent.intent.execution_decision",
+        "gmagent.intent.response",
+        "gmagent.decomposition.request",
+        "gmagent.decomposition.planning_config",
+        "gmagent.decomposition.graph",
+        "gmagent.decomposition.assignments",
+        "gmagent.decomposition.validation",
+        "gmagent.decomposition.response",
+    } <= events
+    assert all(record.get("trace_id") == "trace-log-test" for record in records)
+    assert next(record for record in records if record["event"] == "gmagent.intent.request")["input"]
+    assert next(record for record in records if record["event"] == "gmagent.decomposition.response")["output"]
