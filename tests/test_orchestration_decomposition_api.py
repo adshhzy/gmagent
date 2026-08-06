@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from unittest.mock import AsyncMock
+
 import pytest
 
 from gmagent.orchestration_contract import OrchestrationTaskDecompositionRequest
@@ -87,3 +89,17 @@ async def test_missing_backend_raises_planning_blocked():
     service = OrchestrationDecompositionService()
     with pytest.raises(TaskPlanningBlocked):
         await service.decompose(_request(members=members))
+
+
+@pytest.mark.asyncio
+async def test_decompose_uses_configured_default_model_when_request_omits_model():
+    service = OrchestrationDecompositionService(default_model="glm-5.1")
+    service.decomposer.decompose = AsyncMock(  # type: ignore[method-assign]
+        side_effect=TaskPlanningBlocked(["test stop"]),
+    )
+    request = _request().model_copy(update={"model": None})
+
+    with pytest.raises(TaskPlanningBlocked):
+        await service.decompose(request)
+
+    assert service.decomposer.decompose.await_args.kwargs["model"] == "glm-5.1"

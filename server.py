@@ -241,6 +241,7 @@ orchestration_evaluation = (
 )
 orchestration_decomposition = (
     OrchestrationDecompositionService(
+        default_model=os.getenv("GM_AGENT_MODEL"),
         force_mock=os.getenv("GM_AGENT_ENVIRONMENT", "").lower() != "production"
         or os.getenv("GM_AGENT_FORCE_MOCK") == "true",
     )

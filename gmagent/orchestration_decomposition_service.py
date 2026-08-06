@@ -28,11 +28,13 @@ class OrchestrationDecompositionService:
         decomposer: TaskDecomposer | None = None,
         *,
         force_mock: bool | None = None,
+        default_model: str | None = None,
     ) -> None:
         self.decomposer = decomposer or TaskDecomposer()
         # Dev environments default to mock when the caller did not pin a value;
         # production must set force_mock explicitly (rejected by runtime_policy).
         self.force_mock = force_mock
+        self.default_model = default_model or "deepseek:deepseek-v4-flash"
 
     async def decompose(
         self,
@@ -49,7 +51,7 @@ class OrchestrationDecompositionService:
             input_payload=request.model_dump(by_alias=True),
         )
         group_key = request.context.get("group_key") or "orchestration"
-        model = request.model or "deepseek:deepseek-v4-flash"
+        model = request.model or self.default_model
         force_mock = (
             self.force_mock
             if self.force_mock is not None
