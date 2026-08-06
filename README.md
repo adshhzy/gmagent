@@ -71,6 +71,12 @@ when the runtime policy allows it. Production must set
 `GM_AGENT_ENVIRONMENT=production`; mock execution and silent mock fallback are
 then rejected instead of being presented as a real model result.
 
+For integration diagnostics, set `GM_AGENT_DECISION_LOG` to a writable JSONL
+path and `GM_AGENT_LOG_PAYLOAD_MODE=full`. The orchestration endpoints then log
+their redacted input/output plus prefilter, routing, execution, context-policy,
+DAG, assignment, and validation decisions. Keep the default `metadata` mode in
+long-lived environments; authentication secrets are redacted in every mode.
+
 Open:
 
 ```text

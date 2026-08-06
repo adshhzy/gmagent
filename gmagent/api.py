@@ -1,9 +1,10 @@
 from __future__ import annotations
 
+import hmac
 import os
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Query, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 
 from .async_processing import AsyncIMProcessingService
 from .core_service import GMAgentCoreService, OutOfOrderEventError
@@ -11,9 +12,9 @@ from .integration_schema import (
     AgentTaskPlanEvent,
     CandidateReviewRequest,
     ContextBundle,
+    GoalExecutionEvent,
     GroupCreateRequest,
     GroupMembersUpdate,
-    GoalExecutionEvent,
     IMMessageEvent,
     OutboxAckRequest,
     OutboxClaimRequest,
@@ -24,6 +25,12 @@ from .integration_schema import (
     TaskExecutionEvent,
 )
 from .integration_store import OutboxLeaseConflictError
+from .orchestration_contract import (
+    OrchestrationIntentEvaluationRequest,
+    OrchestrationTaskDecompositionRequest,
+)
+from .orchestration_decomposition_service import OrchestrationDecompositionService
+from .orchestration_evaluation_service import OrchestrationEvaluationService
 from .runtime_policy import (
     ProductionMockDisabledError,
     ProductionModelCredentialError,
@@ -34,10 +41,34 @@ from .task_decomposer import TaskPlanningBlocked
 from .task_decomposition_service import TaskDecompositionService
 
 
+def _require_orchestration_token(request: Request) -> None:
+    """Require a Bearer token for the orchestration endpoints.
+
+    Token is injected via GM_AGENT_ORCHESTRATION_TOKEN. When unset (legacy
+    deployment), the check is disabled for backward compatibility. When set,
+    a missing/mismatched token is rejected with a constant-time compare.
+    """
+    expected = os.getenv("GM_AGENT_ORCHESTRATION_TOKEN", "")
+    if not expected:
+        environment = os.getenv("GM_AGENT_ENVIRONMENT", "development").strip().lower()
+        if environment == "production":
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="GM_AGENT_ORCHESTRATION_TOKEN is required in production",
+            )
+        return
+    provided = request.headers.get("Authorization", "")
+    token = provided[7:] if provided.startswith("Bearer ") else ""
+    if not token or not hmac.compare_digest(token, expected):
+        raise HTTPException(status_code=401, detail="unauthorized")
+
+
 def create_integration_router(
     core: GMAgentCoreService,
     *,
     processing_service: AsyncIMProcessingService | None = None,
+    orchestration_evaluation: OrchestrationEvaluationService | None = None,
+    orchestration_decomposition: OrchestrationDecompositionService | None = None,
 ) -> APIRouter:
     router = APIRouter(prefix="/api/v1")
     decomposition_service = TaskDecompositionService()
@@ -539,5 +570,56 @@ def create_integration_router(
                 },
             ) from None
         return result.model_dump()
+
+    @router.post("/orchestration/intent-evaluations", status_code=status.HTTP_200_OK, dependencies=[Depends(_require_orchestration_token)])
+    async def orchestration_intent_evaluation(
+        request: OrchestrationIntentEvaluationRequest,
+    ) -> dict[str, Any]:
+        if orchestration_evaluation is None:
+            raise HTTPException(
+                status_code=503,
+                detail="orchestration_evaluation_not_configured",
+            )
+        try:
+            response = await orchestration_evaluation.evaluate(request)
+            return response.model_dump(by_alias=True)
+        except ProductionMockDisabledError as exc:
+            raise HTTPException(
+                status_code=403,
+                detail={"code": "production_mock_disabled", "message": str(exc)},
+            ) from None
+        except ProductionModelCredentialError as exc:
+            raise HTTPException(
+                status_code=503,
+                detail={"code": "model_provider_not_configured", "message": str(exc)},
+            ) from None
+
+    @router.post("/orchestration/task-decompositions", status_code=status.HTTP_200_OK, dependencies=[Depends(_require_orchestration_token)])
+    async def orchestration_task_decomposition(
+        request: OrchestrationTaskDecompositionRequest,
+    ) -> dict[str, Any]:
+        if orchestration_decomposition is None:
+            raise HTTPException(
+                status_code=503,
+                detail="orchestration_decomposition_not_configured",
+            )
+        try:
+            response = await orchestration_decomposition.decompose(request)
+            return response.model_dump(by_alias=True)
+        except TaskPlanningBlocked as exc:
+            raise HTTPException(
+                status_code=422,
+                detail={"code": "task_planning_blocked", "blockers": exc.issues},
+            ) from None
+        except ProductionMockDisabledError as exc:
+            raise HTTPException(
+                status_code=403,
+                detail={"code": "production_mock_disabled", "message": str(exc)},
+            ) from None
+        except ProductionModelCredentialError as exc:
+            raise HTTPException(
+                status_code=503,
+                detail={"code": "model_provider_not_configured", "message": str(exc)},
+            ) from None
 
     return router

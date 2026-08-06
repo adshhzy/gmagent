@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import os
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
@@ -8,6 +9,8 @@ from typing import Any, AsyncIterator
 
 import httpx
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -15,11 +18,13 @@ from gmagent.api import create_integration_router
 from gmagent.async_processing import AsyncIMProcessingService
 from gmagent.batch_evaluation import BatchEvaluationManager
 from gmagent.core_service import GMAgentCoreService
+from gmagent.decision_logging import emit_decision, new_request_id
 from gmagent.evaluation import evaluate_case, resolve_pending_candidate_for_track
 from gmagent.group_profiles import list_group_profiles, load_group_profile
 from gmagent.integration_schema import GroupProfileActivationRequest
 from gmagent.openai_compatible_chat import StructuredOutputError
-from gmagent.storage import create_integration_store
+from gmagent.orchestration_decomposition_service import OrchestrationDecompositionService
+from gmagent.orchestration_evaluation_service import OrchestrationEvaluationService
 from gmagent.presets import list_presets, load_evaluation_contract, load_preset
 from gmagent.runtime_policy import (
     ProductionMockDisabledError,
@@ -28,8 +33,8 @@ from gmagent.runtime_policy import (
     validate_runtime_policy,
 )
 from gmagent.schema import (
-    CandidateActionRequest,
     BatchEvaluationRequest,
+    CandidateActionRequest,
     ChatMessageIn,
     DemoRequest,
     GoldenHumanActionRequest,
@@ -37,13 +42,13 @@ from gmagent.schema import (
     ScenarioContextRequest,
     TaskGraphBatchEvaluationRequest,
 )
+from gmagent.storage import create_integration_store
 from gmagent.task_graph_batch_evaluation import TaskGraphBatchEvaluationManager
 from gmagent.task_graph_golden import (
     list_task_graph_cases,
     load_task_graph_manifest,
     validate_task_graph_golden_suite,
 )
-
 
 ROOT = Path(__file__).resolve().parent
 WEB_ROOT = ROOT / "web"
@@ -134,6 +139,37 @@ app = FastAPI(
 )
 
 
+@app.exception_handler(RequestValidationError)
+async def orchestration_validation_error_handler(
+    request: Request,
+    exc: RequestValidationError,
+) -> JSONResponse:
+    if request.url.path.startswith("/api/v1/orchestration/"):
+        try:
+            raw_body = await request.body()
+            body: Any = json.loads(raw_body) if raw_body else {}
+        except (ValueError, UnicodeDecodeError):
+            body = {"unparsed_body": True}
+        event = body.get("event") if isinstance(body, dict) and isinstance(body.get("event"), dict) else {}
+        conversation = event.get("conversation") if isinstance(event.get("conversation"), dict) else {}
+        emit_decision(
+            "gmagent.api.validation_error",
+            stage="api_validation",
+            correlation={
+                "request_id": new_request_id(),
+                "trace_id": request.headers.get("X-Trace-ID") or event.get("traceId") or "",
+                "event_id": request.headers.get("X-Event-ID") or event.get("eventId") or "",
+                "post_id": request.headers.get("X-Post-ID") or event.get("messageId") or "",
+                "channel_id": request.headers.get("X-Channel-ID") or conversation.get("id") or "",
+            },
+            basis={"endpoint": request.url.path, "validation_errors": exc.errors()},
+            result={"status": 422, "accepted": False},
+            input_payload=body,
+            level="WARNING",
+        )
+    return await request_validation_exception_handler(request, exc)
+
+
 @app.exception_handler(ProductionMockDisabledError)
 async def production_mock_disabled_handler(
     _request: Request,
@@ -192,10 +228,33 @@ task_graph_batch_evaluations = TaskGraphBatchEvaluationManager(
 )
 
 app.mount("/assets", StaticFiles(directory=WEB_ROOT), name="assets")
+_gm_orchestration_enabled = os.getenv(
+    "GM_AGENT_ORCHESTRATION_ENABLED", "true"
+).lower() not in {"0", "false", "no"}
+orchestration_evaluation = (
+    OrchestrationEvaluationService(
+        default_model=os.getenv("GM_AGENT_MODEL"),
+        force_mock=os.getenv("GM_AGENT_ENVIRONMENT", "").lower() != "production"
+        or os.getenv("GM_AGENT_FORCE_MOCK") == "true",
+    )
+    if _gm_orchestration_enabled
+    else None
+)
+orchestration_decomposition = (
+    OrchestrationDecompositionService(
+        default_model=os.getenv("GM_AGENT_MODEL"),
+        force_mock=os.getenv("GM_AGENT_ENVIRONMENT", "").lower() != "production"
+        or os.getenv("GM_AGENT_FORCE_MOCK") == "true",
+    )
+    if _gm_orchestration_enabled
+    else None
+)
 app.include_router(
     create_integration_router(
         core,
         processing_service=async_processing,
+        orchestration_evaluation=orchestration_evaluation,
+        orchestration_decomposition=orchestration_decomposition,
     )
 )
 

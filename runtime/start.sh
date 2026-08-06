@@ -1,0 +1,33 @@
+#!/bin/sh
+set -eu
+
+PID_FILE="${APP_PID_FILE:-/var/run/gmagent.pid}"
+LOG_FILE="${APP_LOG_FILE:-/var/log/gmagent/app.log}"
+DECISION_LOG="${GM_AGENT_DECISION_LOG:-/var/log/gmagent/orchestration.jsonl}"
+PORT="${GM_AGENT_PORT:-3030}"
+
+mkdir -p "$(dirname "$PID_FILE")" "$(dirname "$LOG_FILE")" "$(dirname "$DECISION_LOG")"
+
+if [ "${GM_AGENT_ENVIRONMENT:-development}" = "production" ] && [ -z "${GM_AGENT_ORCHESTRATION_TOKEN:-}" ]; then
+  echo "[start] ERROR: GM_AGENT_ORCHESTRATION_TOKEN is required in production" >&2
+  exit 1
+fi
+
+export GM_AGENT_DECISION_LOG="$DECISION_LOG"
+export GM_AGENT_LOG_PAYLOAD_MODE="${GM_AGENT_LOG_PAYLOAD_MODE:-metadata}"
+
+if [ -f "$PID_FILE" ] && kill -0 "$(cat "$PID_FILE")" 2>/dev/null; then
+  echo "[start] already running pid=$(cat "$PID_FILE")"
+  exit 0
+fi
+
+cd /app
+if [ "${APP_FOREGROUND:-0}" = "1" ]; then
+  echo $$ >"$PID_FILE"
+  echo "[start] gmagent foreground pid=$$ port=$PORT app_log=$LOG_FILE decision_log=$DECISION_LOG payload_mode=$GM_AGENT_LOG_PAYLOAD_MODE"
+  exec python -m uvicorn server:app --host 0.0.0.0 --port "$PORT" >>"$LOG_FILE" 2>&1
+fi
+
+python -m uvicorn server:app --host 0.0.0.0 --port "$PORT" >>"$LOG_FILE" 2>&1 &
+echo $! >"$PID_FILE"
+echo "[start] gmagent pid=$(cat "$PID_FILE") port=$PORT app_log=$LOG_FILE decision_log=$DECISION_LOG payload_mode=$GM_AGENT_LOG_PAYLOAD_MODE"

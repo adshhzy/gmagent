@@ -7457,20 +7457,20 @@ def _build_agent_task_message(
         return "；".join(items) if items else fallback
 
     requirements = _unique([*description.constraints, *description.execution_steps])
+    if needs_system_planning:
+        executor = "由执行图逐节点分配"
+    elif has_user_plan:
+        executor = "按用户执行计划逐节点分配"
+    elif not target_agent:
+        executor = "由执行图逐节点分配"
+    else:
+        executor = target_agent or "GeneralTaskAgent"
     return (
         f"{prefix}\n"
         f"- 任务：{description.title}\n"
         f"- 目标：{description.objective or description.title}\n"
         f"- 交付物：{description.deliverable or description.title}\n"
-        f"- 执行者：{
-            '由执行图逐节点分配'
-            if needs_system_planning
-            else '按用户执行计划逐节点分配'
-            if has_user_plan
-            else '由执行图逐节点分配'
-            if not target_agent
-            else target_agent or 'GeneralTaskAgent'
-        }\n"
+        f"- 执行者：{executor}\n"
         f"- 截止：{description.deadline or '未明确'}\n"
         f"- 范围：{values(description.scope)}\n"
         f"- 输入：{values(description.inputs)}\n"
