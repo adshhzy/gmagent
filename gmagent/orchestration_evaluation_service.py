@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import logging
+import re
 import time
 from typing import Any
 
 from .decision_logging import emit_decision, intent_correlation
+from .llm_io_logging import bind_llm_correlation
 from .engine import GMAgentEngine
 from .integration_schema import IMMessageEvent
 from .orchestration_contract import (
@@ -12,6 +14,8 @@ from .orchestration_contract import (
     ExecutionKind,
     OrchestrationIntentEvaluationRequest,
     OrchestrationIntentEvaluationResponse,
+    OrchestrationIntentDecisionResponse,
+    AgentExecutionDirective,
     RoutingHints,
 )
 
@@ -69,17 +73,95 @@ class OrchestrationEvaluationService:
     async def evaluate(
         self,
         request: OrchestrationIntentEvaluationRequest,
+        *,
+        request_id: str | None = None,
+        endpoint: str = "/api/v1/orchestration/intent-evaluations",
     ) -> OrchestrationIntentEvaluationResponse:
         started = time.monotonic()
-        correlation = intent_correlation(request)
+        correlation = intent_correlation(request, request_id=request_id)
         emit_decision(
             "gmagent.intent.request",
             stage="api_input",
             correlation=correlation,
-            basis={"endpoint": "/api/v1/orchestration/intent-evaluations", "schema_version": request.schema_version},
+            basis={"endpoint": endpoint, "schema_version": request.schema_version},
             result={"accepted": True},
             input_payload=request.model_dump(by_alias=True),
         )
+        normative_statement_only = _is_normative_statement_without_execution_request(
+            request.event.content.text,
+            routing_hints=request.routing_hints,
+        )
+        if normative_statement_only:
+            diagnostics = {
+                "route": "deterministic_skip",
+                "rule": "normative_statement_only",
+                "candidate_agent_ids": [
+                    member.id
+                    for member in request.members
+                    if member.actor_type == "agent"
+                ],
+                "normative_statement_only": True,
+            }
+            context_policy = ContextPolicy(
+                mode="current_message_only",
+                reason_codes=["normative_statement_only"],
+            )
+            emit_decision(
+                "gmagent.intent.prefilter",
+                stage="prefilter",
+                correlation=correlation,
+                basis={"message_text": request.event.content.text},
+                result={
+                    "route": "deterministic_skip",
+                    "matchedSignals": ["normative_statement_only"],
+                },
+            )
+            emit_decision(
+                "gmagent.intent.execution_decision",
+                stage="execution_decision",
+                correlation=correlation,
+                basis={
+                    "rule": "normative_statement_only",
+                    "routing_hints": request.routing_hints.model_dump(by_alias=True),
+                },
+                result={
+                    "needs_agent_execution": False,
+                    "execution_kind": "none",
+                    "confidence": 1.0,
+                    "reason_codes": ["normative_statement_only"],
+                    "primary_task": None,
+                    "safety": None,
+                },
+            )
+            emit_decision(
+                "gmagent.intent.context_policy",
+                stage="context_policy",
+                correlation=correlation,
+                basis={"execution_kind": "none", "diagnostics": diagnostics},
+                result=context_policy.model_dump(by_alias=True),
+            )
+            response = OrchestrationIntentEvaluationResponse(
+                needs_agent_execution=False,
+                execution_kind="none",
+                confidence=1.0,
+                reason_codes=["normative_statement_only"],
+                reason="Policy or constraint statement without an execution request",
+                primary_task=None,
+                safety=None,
+                diagnostics=diagnostics,
+                context_policy=context_policy,
+            )
+            emit_decision(
+                "gmagent.intent.response",
+                stage="api_output",
+                correlation=correlation,
+                basis={"endpoint": endpoint, "route": "deterministic_skip"},
+                result={"status": 200},
+                output_payload=response.model_dump(by_alias=True),
+                duration_ms=int((time.monotonic() - started) * 1000),
+            )
+            return response
+
         engine = GMAgentEngine(group_members=_members_to_engine(request.members))
         if self.default_model:
             try:
@@ -93,11 +175,12 @@ class OrchestrationEvaluationService:
         external_context = {"conversationSummary": request.group_context} if request.group_context.strip() else None
 
         try:
-            result = await engine.ingest_message(
-                message,
-                external_context=external_context,
-                force_mock=self.force_mock,
-            )
+            with bind_llm_correlation(correlation):
+                result = await engine.ingest_message(
+                    message,
+                    external_context=external_context,
+                    force_mock=self.force_mock,
+                )
         except Exception as exc:
             logger.error(
                 "orchestration intent evaluation failed event_id=%s error=%s",
@@ -108,7 +191,7 @@ class OrchestrationEvaluationService:
                 "gmagent.intent.error",
                 stage="failed",
                 correlation=correlation,
-                basis={"endpoint": "/api/v1/orchestration/intent-evaluations"},
+                basis={"endpoint": endpoint},
                 result={"completed": False},
                 duration_ms=int((time.monotonic() - started) * 1000),
                 level="ERROR",
@@ -164,6 +247,13 @@ class OrchestrationEvaluationService:
         primary_task = _primary_task(intent)
 
         safety = _extract_safety(decision, intent)
+        # gmagent owns the final execution decision.  A safety escalation must
+        # therefore be resolved here instead of asking semantic-schedule to
+        # reinterpret safety metadata and override the returned action.
+        if safety and safety.get("action") == "escalate":
+            needs_execution = False
+            kind = "none"
+            primary_task = None
 
         diagnostics = {
             "route": (meta.get("routing") or {}).get("route"),
@@ -175,6 +265,7 @@ class OrchestrationEvaluationService:
             "candidate_agent_ids": [
                 member.id for member in request.members if member.actor_type == "agent"
             ],
+            "normative_statement_only": normative_statement_only,
         }
         context_policy = _select_context_policy(event, kind, diagnostics)
         emit_decision(
@@ -214,10 +305,54 @@ class OrchestrationEvaluationService:
             "gmagent.intent.response",
             stage="api_output",
             correlation=correlation,
-            basis={"endpoint": "/api/v1/orchestration/intent-evaluations"},
+            basis={"endpoint": endpoint},
             result={"status": 200},
             output_payload=response.model_dump(by_alias=True),
             duration_ms=int((time.monotonic() - started) * 1000),
+        )
+        return response
+
+    async def decide(
+        self,
+        request: OrchestrationIntentEvaluationRequest,
+    ) -> OrchestrationIntentDecisionResponse:
+        """Return the minimal authoritative execution contract used by semantic-schedule."""
+
+        correlation = intent_correlation(request)
+        legacy = await self.evaluate(
+            request,
+            request_id=correlation["request_id"],
+            endpoint="/api/v2/orchestration/intent-decisions",
+        )
+        execution = None
+        action = "skip"
+        safety_escalated = bool(
+            legacy.safety and legacy.safety.get("action") == "escalate"
+        )
+        if legacy.needs_agent_execution and not safety_escalated:
+            action = "execute_agent"
+            execution = AgentExecutionDirective(
+                kind=legacy.execution_kind,
+                task=legacy.primary_task,
+                context_mode=legacy.context_policy.mode,
+            )
+        response = OrchestrationIntentDecisionResponse(
+            decision_id=correlation["request_id"],
+            action=action,
+            execution=execution,
+            safety=legacy.safety,
+        )
+        emit_decision(
+            "gmagent.intent.final_decision",
+            stage="final_decision",
+            correlation=correlation,
+            basis={
+                "confidence": legacy.confidence,
+                "reason_codes": legacy.reason_codes,
+                "reason": legacy.reason,
+                "diagnostics": legacy.diagnostics,
+            },
+            result=response.model_dump(by_alias=True),
         )
         return response
 
@@ -334,17 +469,24 @@ def _evaluate_execution_need(
     # 确定性执行信号：显式 Agent @ 提及，或路由已判定为任务意图
     # （仅当没有 @human 社交信号时路由才可作为执行依据）。
     strong_execution_signal = agent_mentioned
-    if not executable_acts and not task_events and not strong_execution_signal:
+    # task_events are state deltas, not execution commands. In this stateless
+    # endpoint they may enrich primaryTask, but cannot independently launch an
+    # Agent. Execution requires an addressed Agent, an executable message act,
+    # or an explicit internal dispatch decision.
+    internal_dispatch = decision_action == "create_agent_task" or str(
+        decision.get("external_action") or ""
+    ) == "dispatch_agent"
+    if not executable_acts and not strong_execution_signal and not internal_dispatch:
         return False, "none"
-    if human_mention_only and not task_events:
+    if human_mention_only and not internal_dispatch:
         # @human 社交消息（有 @ 但 routing_hints 确认无 Agent 提及）：
         # 不触发执行，除非 provider 明确产出了任务事件。
         return False, "none"
     if (
         decision_action in _NON_EXECUTABLE_DECISION_ACTIONS
         and not executable_acts
-        and not task_events
         and not strong_execution_signal
+        and not internal_dispatch
     ):
         return False, "none"
 
@@ -379,6 +521,47 @@ def _executable_message_acts(intent: dict[str, Any]) -> list[dict[str, Any]]:
         if str(act.get("act_type") or "") in _EXECUTABLE_ACT_TYPES
         and str(act.get("semantic_kind") or "") in _EXECUTABLE_SEMANTIC_KINDS
     ]
+
+
+_EXPLICIT_EXECUTION_REQUEST = re.compile(
+    r"^\s*(?:@\S+\s*)*(?:"
+    r"请(?:你|帮|用|根据|总结|分析|生成|创建|整理|查询|修改|修复|执行|输出|列出|写|做)?|"
+    r"帮忙|帮我|麻烦|能否|可以(?:帮|请)?|请问|告诉我|给我|"
+    r"总结|分析|生成|创建|整理|查询|修改|修复|执行|输出|列出"
+    r")",
+    flags=re.IGNORECASE,
+)
+_NORMATIVE_STATEMENT = re.compile(
+    r"(?:规范\s*[：:]|(?:必须|应当|应该|不得|不能|需要)(?:[^？?]*[。；;]|[^？?]*$))",
+    flags=re.IGNORECASE,
+)
+
+
+def _is_normative_statement_without_execution_request(
+    text: str,
+    *,
+    routing_hints: RoutingHints,
+) -> bool:
+    """Stop policy/fact statements from becoming no-mention Agent tasks.
+
+    This is a final gmagent policy gate, not a semantic-schedule override. It
+    only applies to the no-mention scheduling lane. Explicit Agent mentions,
+    questions, and request-style utterances remain executable.
+    """
+
+    normalized = str(text or "").strip()
+    if not normalized or not routing_hints.no_mention_scheduling_enabled:
+        return False
+    if routing_hints.mentioned_agent_ids or routing_hints.mention_route in {
+        "single",
+        "multi",
+    }:
+        return False
+    if "?" in normalized or "？" in normalized:
+        return False
+    if _EXPLICIT_EXECUTION_REQUEST.search(normalized):
+        return False
+    return bool(_NORMATIVE_STATEMENT.search(normalized))
 
 
 _CONTEXT_REFERENCE_MARKERS = (

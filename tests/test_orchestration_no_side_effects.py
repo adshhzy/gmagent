@@ -64,6 +64,17 @@ def test_http_intent_social(tmp_path):
     assert body["needsAgentExecution"] is False
 
 
+def test_http_v2_intent_decision_route_is_reachable(tmp_path):
+    _, client = _make_app(tmp_path)
+    resp = client.post(
+        "/api/v2/orchestration/intent-decisions",
+        json=_intent_payload("收到，谢谢！"),
+    )
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["schemaVersion"] == "2.0"
+    assert resp.json()["action"] == "skip"
+
+
 def test_http_intent_task(tmp_path):
     _, client = _make_app(tmp_path)
     resp = client.post(

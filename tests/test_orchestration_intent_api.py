@@ -8,10 +8,12 @@ from gmagent.engine import GMAgentEngine
 from gmagent.orchestration_contract import (
     OrchestrationIntentEvaluationRequest,
     OrchestrationIntentEvaluationResponse,
+    OrchestrationIntentDecisionResponse,
 )
 from gmagent.orchestration_evaluation_service import (
     OrchestrationEvaluationService,
     _evaluate_execution_need,
+    _is_normative_statement_without_execution_request,
     _preload_recent_messages,
     _select_context_policy,
 )
@@ -27,6 +29,7 @@ def _request(
     mentioned_human_ids: list[str] | None = None,
     addressing_mode: str | None = None,
     recent: list[dict] | None = None,
+    no_mention_scheduling_enabled: bool = False,
 ) -> OrchestrationIntentEvaluationRequest:
     if mention_route is None:
         mention_route = "multi" if mentions else "none"
@@ -61,7 +64,7 @@ def _request(
             "mentionedAgentIds": mentioned_agent_ids,
             "mentionedHumanIds": mentioned_human_ids,
             "addressingMode": addressing_mode,
-            "noMentionSchedulingEnabled": False,
+            "noMentionSchedulingEnabled": no_mention_scheduling_enabled,
         },
     )
 
@@ -72,6 +75,49 @@ async def test_social_chat_returns_false():
     response = await service.evaluate(_request("收到，谢谢！"))
     assert response.needs_agent_execution is False
     assert response.execution_kind == "none"
+
+
+@pytest.mark.asyncio
+async def test_v2_returns_minimal_authoritative_skip_contract():
+    service = OrchestrationEvaluationService(force_mock=True)
+    response = await service.decide(_request("蓝区上线规范：项目材料统一使用中文。"))
+    assert isinstance(response, OrchestrationIntentDecisionResponse)
+    assert response.action == "skip"
+    assert response.execution is None
+    payload = response.model_dump(by_alias=True)
+    assert set(payload) == {"schemaVersion", "decisionId", "action", "execution", "safety"}
+
+
+@pytest.mark.asyncio
+async def test_v2_returns_execution_directive_for_explicit_agent_request():
+    service = OrchestrationEvaluationService(force_mock=True)
+    response = await service.decide(
+        _request("@bot1 帮忙生成报告", mentions=["bot-1"], mention_route="single")
+    )
+    assert response.action == "execute_agent"
+    assert response.execution is not None
+    assert response.execution.kind in {"query", "one_shot", "durable"}
+
+
+@pytest.mark.asyncio
+async def test_v2_safety_escalation_is_a_final_skip_decision(monkeypatch):
+    service = OrchestrationEvaluationService(force_mock=True)
+
+    async def fake_evaluate(request, *, request_id=None, endpoint=None):
+        return OrchestrationIntentEvaluationResponse(
+            needs_agent_execution=True,
+            execution_kind="durable",
+            confidence=0.98,
+            reason_codes=["harassment_or_threat"],
+            safety={"action": "escalate", "reason": "requires human review"},
+            context_policy={"mode": "full_context", "reasonCodes": []},
+        )
+
+    monkeypatch.setattr(service, "evaluate", fake_evaluate)
+    response = await service.decide(_request("unsafe request"))
+    assert response.action == "skip"
+    assert response.execution is None
+    assert response.safety == {"action": "escalate", "reason": "requires human review"}
 
 
 @pytest.mark.asyncio
@@ -276,3 +322,53 @@ def test_no_mention_inform_does_not_execute_even_when_router_calls_it_task():
     )
     assert needs_execution is False
     assert kind == "none"
+
+
+def test_task_event_without_execution_act_is_state_only():
+    needs_execution, kind = _evaluate_execution_need(
+        {
+            "message_acts": [
+                {"act_type": "inform", "semantic_kind": "none", "confidence": 0.9}
+            ],
+            "task_events": [
+                {
+                    "event_type": "update",
+                    "operation": "propose_update",
+                    "task_description": {"title": "蓝区上线规范"},
+                }
+            ],
+            "gm_agent_decision": {"action": "silence", "external_action": "none"},
+        },
+        {"model": {"routing": {"route": "task_intent"}}},
+        routing_hints=_request("蓝区上线规范：项目材料统一使用中文。").routing_hints,
+    )
+    assert needs_execution is False
+    assert kind == "none"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "蓝区上线规范：项目材料统一用中文，先给结论，再给行动项，不要先铺大量背景。",
+        "蓝区上线规范：日期和时间统一使用 Asia/Shanghai 时区的绝对时间，不能只写‘明天晚上’。",
+        "蓝区上线规范：项目执行表必须包含阶段、任务、负责人、计划完成时间、当前状态、依赖项、风险、验收证据和回滚动作。",
+        "生产发布应避开周五晚上和法定节假日前一天，发布前必须准备并验证回滚方案。",
+        "上线完成必须有端到端测试记录、监控截图或者可访问地址作为验收证据，不能只凭口头确认。",
+        "Agent 生成文档、表格或其他文件时必须作为真实附件发回；上传失败就明确说明失败。",
+    ],
+)
+def test_no_mention_normative_statement_is_finally_suppressed(text):
+    request = _request(text, no_mention_scheduling_enabled=True)
+    assert _is_normative_statement_without_execution_request(
+        text,
+        routing_hints=request.routing_hints,
+    )
+
+
+def test_no_mention_explicit_request_is_not_suppressed():
+    text = "请总结上面的蓝区上线规范，并列出三条行动项。"
+    request = _request(text, no_mention_scheduling_enabled=True)
+    assert not _is_normative_statement_without_execution_request(
+        text,
+        routing_hints=request.routing_hints,
+    )

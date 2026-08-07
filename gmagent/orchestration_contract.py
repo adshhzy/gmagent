@@ -73,6 +73,36 @@ class OrchestrationIntentEvaluationResponse(BaseModel):
     model_config = {"populate_by_name": True}
 
 
+class AgentExecutionDirective(BaseModel):
+    """The complete instruction semantic-schedule needs to execute one Agent."""
+
+    kind: ExecutionKind
+    task: dict[str, Any] | None = None
+    context_mode: Literal["current_message_only", "full_context"] = Field(
+        alias="contextMode",
+    )
+
+    model_config = {"populate_by_name": True}
+
+
+class OrchestrationIntentDecisionResponse(BaseModel):
+    """Minimal v2 contract: gmagent decides; semantic-schedule only executes."""
+
+    schema_version: Literal["2.0"] = Field(default="2.0", alias="schemaVersion")
+    decision_id: str = Field(alias="decisionId")
+    action: Literal["execute_agent", "skip"]
+    execution: AgentExecutionDirective | None = None
+    safety: dict[str, Any] | None = None
+
+    model_config = {"populate_by_name": True}
+
+    def model_post_init(self, __context: Any) -> None:
+        if self.action == "execute_agent" and self.execution is None:
+            raise ValueError("execute_agent requires execution")
+        if self.action == "skip" and self.execution is not None:
+            raise ValueError("skip must not include execution")
+
+
 class OrchestrationTaskDecompositionRequest(BaseModel):
     schema_version: str = Field(default="1.0", alias="schemaVersion")
     task: dict[str, Any]

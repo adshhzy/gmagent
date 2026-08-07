@@ -88,6 +88,9 @@ MESSAGE_ACT_INSTRUCTIONS = """
 - 群成员是在回答、补充已有 informational_query 时，只记录本条提供的事实，不要因为事实所属领域而扩大
   required_capabilities；只有用户明确扩大查询/交付范围时才增加能力要求。若消息明确表示“查完了/看完了/结果是/结论是”
   并给出已有信息查询的答案，使用 act_type=answer、operation=resolve、link_type=goal，结束原查询，不要再次发起执行。
+- “上线规范/项目规范/要求/约束/注意事项：……”等陈述句，若只是在群聊中记录或补充规则、事实、状态，
+  且没有“请/帮忙/生成/分析/执行/修改/查询”等明确请求，不是新的 Agent 执行命令；应归为 inform，
+  不得仅因内容具有工作价值、可进入任务事实或可能产生 task_events 就升级为可执行 request。
 - 纯社交、表情、礼貌确认可返回 social/acknowledge，也可 message_acts=[]。
 - 非工作性的饮食、休闲、个人拼单/拼车等人际协调仍是 social；即使包含时间、价格、位置、问句或
   “有没有人/谁一起”等表达，也不得创建 coordination Goal。会议安排、工作交付、事故责任和业务缺口才是

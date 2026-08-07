@@ -10,7 +10,8 @@ RUN python -m pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-RUN chmod 0755 /app/runtime/run.sh /app/runtime/start.sh /app/runtime/stop.sh \
+RUN sed -i 's/\r$//' /app/runtime/run.sh /app/runtime/start.sh /app/runtime/stop.sh \
+    && chmod 0755 /app/runtime/run.sh /app/runtime/start.sh /app/runtime/stop.sh \
     && mkdir -p /var/run /var/log/gmagent
 
 EXPOSE 3030 3040
