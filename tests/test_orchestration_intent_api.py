@@ -276,3 +276,20 @@ def test_no_mention_inform_does_not_execute_even_when_router_calls_it_task():
     )
     assert needs_execution is False
     assert kind == "none"
+
+
+def test_no_mention_task_route_executes_when_feature_is_enabled():
+    hints = _request("请生成一份上线报告").routing_hints.model_copy(
+        update={"no_mention_scheduling_enabled": True}
+    )
+    needs_execution, kind = _evaluate_execution_need(
+        {
+            "message_acts": [],
+            "task_events": [],
+            "gm_agent_decision": {"action": "silence"},
+        },
+        {"model": {"routing": {"route": "task_intent"}}},
+        routing_hints=hints,
+    )
+    assert needs_execution is True
+    assert kind == "query"

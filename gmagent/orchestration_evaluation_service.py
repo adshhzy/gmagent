@@ -90,12 +90,18 @@ class OrchestrationEvaluationService:
 
         event = request.event
         message = _event_to_chat_message(event)
-        external_context = {"conversationSummary": request.group_context} if request.group_context.strip() else None
+        external_context: dict[str, Any] = {}
+        if request.group_context.strip():
+            external_context["conversationSummary"] = request.group_context
+        if request.task_state_summary:
+            external_context["taskStateSummary"] = request.task_state_summary
+        if request.continuation_candidate:
+            external_context["continuationCandidate"] = request.continuation_candidate
 
         try:
             result = await engine.ingest_message(
                 message,
-                external_context=external_context,
+                external_context=external_context or None,
                 force_mock=self.force_mock,
             )
         except Exception as exc:
@@ -162,6 +168,7 @@ class OrchestrationEvaluationService:
                 if set(reason_codes).issubset({"no_state_change", "social_or_non_task"}):
                     reason_codes = ["executable_message_act"]
         primary_task = _primary_task(intent)
+        primary_task_event = _primary_task_event(intent)
 
         safety = _extract_safety(decision, intent)
 
@@ -206,6 +213,7 @@ class OrchestrationEvaluationService:
             reason_codes=reason_codes,
             reason=str(decision.get("reason") or ""),
             primary_task=primary_task,
+            primary_task_event=primary_task_event,
             safety=safety,
             diagnostics=diagnostics,
             context_policy=context_policy,
@@ -328,12 +336,18 @@ def _evaluate_execution_need(
     # 但真实 task_events（provider 判定的明确任务）仍应执行——例如
     # 用户在无 @ 场景直接下达命令。
     human_mention_only = routing_hints.addressing_mode == "human_only"
+    routing = result.get("routing") or (result.get("model") or {}).get("routing") or {}
+    no_mention_task_route = (
+        routing_hints.no_mention_scheduling_enabled
+        and routing_hints.addressing_mode == "none"
+        and str(routing.get("route") or "") == "task_intent"
+    )
 
     executable_acts = _executable_message_acts(intent)
 
     # 确定性执行信号：显式 Agent @ 提及，或路由已判定为任务意图
     # （仅当没有 @human 社交信号时路由才可作为执行依据）。
-    strong_execution_signal = agent_mentioned
+    strong_execution_signal = agent_mentioned or no_mention_task_route
     if not executable_acts and not task_events and not strong_execution_signal:
         return False, "none"
     if human_mention_only and not task_events:
@@ -364,9 +378,11 @@ def _evaluate_execution_need(
         kind = "task_update" if has_task_update else "durable"
     elif one_shot:
         kind = "one_shot"
-    elif strong_execution_signal:
+    elif agent_mentioned:
         # 显式 Agent @ 提及或路由判定任务，即使 provider 未产出语义类型也执行。
         kind = "durable"
+    elif no_mention_task_route:
+        kind = _QUERY_EXECUTION_KIND
     else:
         kind = _QUERY_EXECUTION_KIND
     return True, kind
@@ -444,6 +460,14 @@ def _primary_task(intent: dict[str, Any]) -> dict[str, Any] | None:
         description = event.get("task_description")
         if isinstance(description, dict) and description.get("title"):
             return description
+    return None
+
+
+def _primary_task_event(intent: dict[str, Any]) -> dict[str, Any] | None:
+    for event in intent.get("task_events") or []:
+        description = event.get("task_description")
+        if isinstance(description, dict) and description.get("title"):
+            return dict(event)
     return None
 
 

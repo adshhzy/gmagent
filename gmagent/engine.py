@@ -275,7 +275,11 @@ class GMAgentEngine:
             payload = build_intent_skill_payload(
                 current_message=message,
                 recent_messages=recent_messages,
-                task_state_summary=self.store.build_state_summary(query_text=message.text),
+                task_state_summary=(
+                    list(external_context.get("taskStateSummary") or [])
+                    if isinstance(external_context, dict) and external_context.get("taskStateSummary")
+                    else self.store.build_state_summary(query_text=message.text)
+                ),
                 unresolved_candidates=self.store.get_unresolved_candidates(
                     5,
                     include_recent_ignored=True,
