@@ -66,14 +66,14 @@ def test_non_orchestration_endpoint_no_token_ok(tmp_path):
 
 def test_no_token_rejected(tmp_path):
     client = _make_app(tmp_path, token="secret")
-    resp = client.post("/api/v1/orchestration/intent-evaluations", json=_payload())
+    resp = client.post("/api/v2/orchestration/intent-decisions", json=_payload())
     assert resp.status_code == 401
 
 
 def test_wrong_token_rejected(tmp_path):
     client = _make_app(tmp_path, token="secret")
     resp = client.post(
-        "/api/v1/orchestration/intent-evaluations",
+        "/api/v2/orchestration/intent-decisions",
         json=_payload(),
         headers={"Authorization": "Bearer wrong-token"},
     )
@@ -83,7 +83,7 @@ def test_wrong_token_rejected(tmp_path):
 def test_correct_token_allowed(tmp_path):
     client = _make_app(tmp_path, token="secret")
     resp = client.post(
-        "/api/v1/orchestration/intent-evaluations",
+        "/api/v2/orchestration/intent-decisions",
         json=_payload(),
         headers={"Authorization": "Bearer secret"},
     )
@@ -93,14 +93,14 @@ def test_correct_token_allowed(tmp_path):
 def test_no_token_configured_legacy_open(tmp_path):
     # Development remains convenient for local integration tests.
     client = _make_app(tmp_path, token="")
-    resp = client.post("/api/v1/orchestration/intent-evaluations", json=_payload())
+    resp = client.post("/api/v2/orchestration/intent-decisions", json=_payload())
     assert resp.status_code == 200
 
 
 def test_no_token_configured_production_fails_closed(tmp_path):
     try:
         client = _make_app(tmp_path, token="", environment="production")
-        resp = client.post("/api/v1/orchestration/intent-evaluations", json=_payload())
+        resp = client.post("/api/v2/orchestration/intent-decisions", json=_payload())
         assert resp.status_code == 503
     finally:
         os.environ["GM_AGENT_ENVIRONMENT"] = "development"

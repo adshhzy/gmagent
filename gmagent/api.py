@@ -572,29 +572,6 @@ def create_integration_router(
             ) from None
         return result.model_dump()
 
-    @router.post("/orchestration/intent-evaluations", status_code=status.HTTP_200_OK, dependencies=[Depends(_require_orchestration_token)])
-    async def orchestration_intent_evaluation(
-        request: OrchestrationIntentEvaluationRequest,
-    ) -> dict[str, Any]:
-        if orchestration_evaluation is None:
-            raise HTTPException(
-                status_code=503,
-                detail="orchestration_evaluation_not_configured",
-            )
-        try:
-            response = await orchestration_evaluation.evaluate(request)
-            return response.model_dump(by_alias=True)
-        except ProductionMockDisabledError as exc:
-            raise HTTPException(
-                status_code=403,
-                detail={"code": "production_mock_disabled", "message": str(exc)},
-            ) from None
-        except ProductionModelCredentialError as exc:
-            raise HTTPException(
-                status_code=503,
-                detail={"code": "model_provider_not_configured", "message": str(exc)},
-            ) from None
-
     # Keep v2 directly on the returned router. FastAPI 0.139 wraps nested
     # routers lazily; two sibling /api-prefixed nested routers otherwise let
     # the v1 router return 405 before the v2 route is considered.

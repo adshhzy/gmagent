@@ -25,7 +25,7 @@ def test_emit_full_payload_jsonl_keeps_business_data_and_redacts_secret(tmp_path
         "gmagent.intent.request",
         stage="api_input",
         correlation={"trace_id": "trace-1", "post_id": "post-1"},
-        basis={"endpoint": "/api/v1/orchestration/intent-evaluations"},
+        basis={"endpoint": "/api/v2/orchestration/intent-decisions"},
         result={"accepted": True},
         input_payload={"event": {"content": {"text": "生成发布计划"}}, "token": "secret"},
     )

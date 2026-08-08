@@ -57,25 +57,6 @@ class ContextPolicy(BaseModel):
     model_config = {"populate_by_name": True}
 
 
-class OrchestrationIntentEvaluationResponse(BaseModel):
-    schema_version: str = "1.0"
-    needs_agent_execution: bool = Field(alias="needsAgentExecution")
-    execution_kind: ExecutionKind = Field(alias="executionKind")
-    confidence: float = 0.0
-    reason_codes: list[str] = Field(default_factory=list, alias="reasonCodes")
-    reason: str = ""
-    primary_task: dict[str, Any] | None = Field(default=None, alias="primaryTask")
-    primary_task_event: dict[str, Any] | None = Field(default=None, alias="primaryTaskEvent")
-    safety: dict[str, Any] | None = None
-    diagnostics: dict[str, Any] = Field(default_factory=dict)
-    context_policy: ContextPolicy = Field(
-        default_factory=ContextPolicy,
-        alias="contextPolicy",
-    )
-
-    model_config = {"populate_by_name": True}
-
-
 class AgentExecutionDirective(BaseModel):
     """The complete instruction semantic-schedule needs to execute one Agent."""
 
@@ -88,6 +69,28 @@ class AgentExecutionDirective(BaseModel):
     model_config = {"populate_by_name": True}
 
 
+class IntentPolicyDecision(BaseModel):
+    """Independent state, communication, and execution decisions.
+
+    Only ``execution_action`` authorizes task creation. State events and GM
+    speech are evidence, never alternate execution authorities.
+    """
+
+    state_action: Literal["none", "record", "propose", "commit"] = Field(
+        alias="stateAction",
+    )
+    communication_action: Literal["silence", "reply", "clarify", "warn"] = Field(
+        alias="communicationAction",
+    )
+    execution_action: Literal["skip", "execute", "reject"] = Field(
+        alias="executionAction",
+    )
+    reason_codes: list[str] = Field(default_factory=list, alias="reasonCodes")
+    confidence: float = 0.0
+
+    model_config = {"populate_by_name": True}
+
+
 class OrchestrationIntentDecisionResponse(BaseModel):
     """Minimal v2 contract: gmagent decides; semantic-schedule only executes."""
 
@@ -96,6 +99,7 @@ class OrchestrationIntentDecisionResponse(BaseModel):
     action: Literal["execute_agent", "skip"]
     execution: AgentExecutionDirective | None = None
     safety: dict[str, Any] | None = None
+    policy: IntentPolicyDecision
 
     model_config = {"populate_by_name": True}
 
