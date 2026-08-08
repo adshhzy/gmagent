@@ -172,13 +172,19 @@ class OrchestrationEvaluationService:
 
         event = request.event
         message = _event_to_chat_message(event)
-        external_context = {"conversationSummary": request.group_context} if request.group_context.strip() else None
+        external_context: dict[str, Any] = {}
+        if request.group_context.strip():
+            external_context["conversationSummary"] = request.group_context
+        if request.task_state_summary:
+            external_context["taskStateSummary"] = request.task_state_summary
+        if request.continuation_candidate:
+            external_context["continuationCandidate"] = request.continuation_candidate
 
         try:
             with bind_llm_correlation(correlation):
                 result = await engine.ingest_message(
                     message,
-                    external_context=external_context,
+                    external_context=external_context or None,
                     force_mock=self.force_mock,
                 )
         except Exception as exc:
@@ -245,6 +251,7 @@ class OrchestrationEvaluationService:
                 if set(reason_codes).issubset({"no_state_change", "social_or_non_task"}):
                     reason_codes = ["executable_message_act"]
         primary_task = _primary_task(intent)
+        primary_task_event = _primary_task_event(intent)
 
         safety = _extract_safety(decision, intent)
         # gmagent owns the final execution decision.  A safety escalation must
@@ -297,6 +304,7 @@ class OrchestrationEvaluationService:
             reason_codes=reason_codes,
             reason=str(decision.get("reason") or ""),
             primary_task=primary_task,
+            primary_task_event=primary_task_event,
             safety=safety,
             diagnostics=diagnostics,
             context_policy=context_policy,
@@ -333,7 +341,10 @@ class OrchestrationEvaluationService:
             action = "execute_agent"
             execution = AgentExecutionDirective(
                 kind=legacy.execution_kind,
-                task=legacy.primary_task,
+                task=_execution_task(
+                    legacy.primary_task,
+                    legacy.primary_task_event,
+                ),
                 context_mode=legacy.context_policy.mode,
             )
         response = OrchestrationIntentDecisionResponse(
@@ -463,16 +474,23 @@ def _evaluate_execution_need(
     # 但真实 task_events（provider 判定的明确任务）仍应执行——例如
     # 用户在无 @ 场景直接下达命令。
     human_mention_only = routing_hints.addressing_mode == "human_only"
+    routing = result.get("routing") or (result.get("model") or {}).get("routing") or {}
+    no_mention_task_route = (
+        routing_hints.no_mention_scheduling_enabled
+        and routing_hints.addressing_mode == "none"
+        and str(routing.get("route") or "") == "task_intent"
+    )
 
     executable_acts = _executable_message_acts(intent)
 
     # 确定性执行信号：显式 Agent @ 提及，或路由已判定为任务意图
     # （仅当没有 @human 社交信号时路由才可作为执行依据）。
-    strong_execution_signal = agent_mentioned
+    strong_execution_signal = agent_mentioned or no_mention_task_route
     # task_events are state deltas, not execution commands. In this stateless
     # endpoint they may enrich primaryTask, but cannot independently launch an
-    # Agent. Execution requires an addressed Agent, an executable message act,
-    # or an explicit internal dispatch decision.
+    # Agent. Execution requires an addressed Agent, an enabled no-mention task
+    # route, an executable message act, or an explicit internal dispatch
+    # decision.
     internal_dispatch = decision_action == "create_agent_task" or str(
         decision.get("external_action") or ""
     ) == "dispatch_agent"
@@ -506,9 +524,11 @@ def _evaluate_execution_need(
         kind = "task_update" if has_task_update else "durable"
     elif one_shot:
         kind = "one_shot"
-    elif strong_execution_signal:
+    elif agent_mentioned:
         # 显式 Agent @ 提及或路由判定任务，即使 provider 未产出语义类型也执行。
         kind = "durable"
+    elif no_mention_task_route:
+        kind = _QUERY_EXECUTION_KIND
     else:
         kind = _QUERY_EXECUTION_KIND
     return True, kind
@@ -628,6 +648,30 @@ def _primary_task(intent: dict[str, Any]) -> dict[str, Any] | None:
         if isinstance(description, dict) and description.get("title"):
             return description
     return None
+
+
+def _primary_task_event(intent: dict[str, Any]) -> dict[str, Any] | None:
+    for event in intent.get("task_events") or []:
+        description = event.get("task_description")
+        if isinstance(description, dict) and description.get("title"):
+            return dict(event)
+    return None
+
+
+def _execution_task(
+    primary_task: dict[str, Any] | None,
+    primary_task_event: dict[str, Any] | None,
+) -> dict[str, Any] | None:
+    """Preserve task-update identity inside the minimal v2 execution directive."""
+
+    if primary_task is None:
+        return None
+    task = dict(primary_task)
+    event = primary_task_event or {}
+    for key in ("operation", "link_type", "link_id", "task_id"):
+        if event.get(key) is not None:
+            task[key] = event[key]
+    return task
 
 
 def _extract_safety(

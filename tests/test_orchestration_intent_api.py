@@ -121,6 +121,40 @@ async def test_v2_safety_escalation_is_a_final_skip_decision(monkeypatch):
 
 
 @pytest.mark.asyncio
+async def test_v2_preserves_primary_task_event_identity_in_execution_task(monkeypatch):
+    service = OrchestrationEvaluationService(force_mock=True)
+
+    async def fake_evaluate(request, *, request_id=None, endpoint=None):
+        return OrchestrationIntentEvaluationResponse(
+            needs_agent_execution=True,
+            execution_kind="task_update",
+            confidence=0.99,
+            primary_task={"title": "更新上一份工作簿"},
+            primary_task_event={
+                "operation": "commit_update",
+                "link_type": "goal",
+                "link_id": "source-job-1",
+                "task_id": "source-task-1",
+            },
+            context_policy={"mode": "full_context", "reasonCodes": []},
+        )
+
+    monkeypatch.setattr(service, "evaluate", fake_evaluate)
+    response = await service.decide(_request("更新上一份工作簿"))
+    payload = response.model_dump(by_alias=True)
+
+    assert set(payload) == {"schemaVersion", "decisionId", "action", "execution", "safety"}
+    assert payload["action"] == "execute_agent"
+    assert payload["execution"]["task"] == {
+        "title": "更新上一份工作簿",
+        "operation": "commit_update",
+        "link_type": "goal",
+        "link_id": "source-job-1",
+        "task_id": "source-task-1",
+    }
+
+
+@pytest.mark.asyncio
 async def test_executable_message_act_is_not_suppressed_by_gm_silence():
     """GM silence controls GM speech, not downstream Agent execution."""
     service = OrchestrationEvaluationService(force_mock=True)
@@ -372,3 +406,20 @@ def test_no_mention_explicit_request_is_not_suppressed():
         text,
         routing_hints=request.routing_hints,
     )
+
+
+def test_no_mention_task_route_executes_when_feature_is_enabled():
+    hints = _request("请生成一份上线报告").routing_hints.model_copy(
+        update={"no_mention_scheduling_enabled": True}
+    )
+    needs_execution, kind = _evaluate_execution_need(
+        {
+            "message_acts": [],
+            "task_events": [],
+            "gm_agent_decision": {"action": "silence"},
+        },
+        {"model": {"routing": {"route": "task_intent"}}},
+        routing_hints=hints,
+    )
+    assert needs_execution is True
+    assert kind == "query"

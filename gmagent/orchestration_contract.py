@@ -39,6 +39,8 @@ class OrchestrationIntentEvaluationRequest(BaseModel):
     group_context: str = Field(default="", alias="groupContext")
     members: list[ActorRef] = Field(default_factory=list)
     routing_hints: RoutingHints = Field(default_factory=RoutingHints, alias="routingHints")
+    task_state_summary: list[dict[str, Any]] = Field(default_factory=list, alias="taskStateSummary")
+    continuation_candidate: dict[str, Any] | None = Field(default=None, alias="continuationCandidate")
 
     model_config = {"populate_by_name": True}
 
@@ -63,6 +65,7 @@ class OrchestrationIntentEvaluationResponse(BaseModel):
     reason_codes: list[str] = Field(default_factory=list, alias="reasonCodes")
     reason: str = ""
     primary_task: dict[str, Any] | None = Field(default=None, alias="primaryTask")
+    primary_task_event: dict[str, Any] | None = Field(default=None, alias="primaryTaskEvent")
     safety: dict[str, Any] | None = None
     diagnostics: dict[str, Any] = Field(default_factory=dict)
     context_policy: ContextPolicy = Field(

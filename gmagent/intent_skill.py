@@ -291,6 +291,25 @@ def _compact_external_context(
         value = external_context.get(key)
         if isinstance(value, list) and value:
             compact[key] = [_compact_context_item(item) for item in value[-limit:]]
+    for key in ("continuationCandidate", "continuation_candidate"):
+        value = external_context.get(key)
+        if not isinstance(value, dict) or not value:
+            continue
+        compact[key] = {
+            str(item_key): item_value
+            for item_key, item_value in value.items()
+            if item_key in {
+                "source_job_id",
+                "source_post_id",
+                "source_instruction",
+                "source_status",
+                "source_agent_id",
+                "source_bot_user_id",
+                "source_bot_username",
+                "relation",
+            }
+            and item_value not in (None, "", [], {})
+        }
     metadata = external_context.get("metadata")
     if isinstance(metadata, dict) and metadata:
         compact["metadata"] = {
