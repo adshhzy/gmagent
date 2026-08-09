@@ -199,6 +199,9 @@ def is_failover_eligible(exc: BaseException) -> bool:
         httpx.TimeoutException,
     )):
         return True
+    if isinstance(exc, httpx.HTTPStatusError):
+        status = exc.response.status_code
+        return status in {401, 403, 404, 408, 409, 425, 429} or status >= 500
     if isinstance(exc, OpenAIResponseError):
         # Authentication/authorization and missing-model failures are scoped to
         # one configured provider/model and may be recovered by the next one.
@@ -210,6 +213,10 @@ def is_failover_eligible(exc: BaseException) -> bool:
     text = str(exc).casefold()
     if any(marker in text for marker in (
         "api key is not set",
+        "model not found",
+        "model does not exist",
+        "model_not_found",
+        "invalid model",
         "did not contain output",
         "empty response",
         "connection failed",

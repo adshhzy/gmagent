@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import pytest
+import httpx
 
 from gmagent.model_failover import (
     ModelAttempt,
@@ -115,6 +116,46 @@ async def test_provider_auth_failure_can_fail_over_but_business_4xx_cannot():
 
     with pytest.raises(OpenAIResponseError):
         await controller.run(business_error)
+
+
+@pytest.mark.asyncio
+async def test_http_status_and_model_specific_runtime_errors_are_classified_safely():
+    controller = ModelFailoverController(
+        primary_model="deepseek:missing-model",
+        fallback_models=["deepseek:deepseek-v4-pro"],
+    )
+    request = httpx.Request("POST", "https://provider.invalid/chat/completions")
+    calls: list[str] = []
+
+    async def missing_then_success(model: str) -> str:
+        calls.append(model)
+        if len(calls) == 1:
+            response = httpx.Response(404, request=request)
+            raise httpx.HTTPStatusError("model endpoint missing", request=request, response=response)
+        return "ok"
+
+    result, meta = await controller.run(missing_then_success)
+    assert result == "ok"
+    assert meta["fallback_used"] is True
+
+    calls.clear()
+
+    async def runtime_missing_then_success(model: str) -> str:
+        calls.append(model)
+        if len(calls) == 1:
+            raise RuntimeError("DeepSeek API 400: model_not_found")
+        return "ok"
+
+    result, meta = await controller.run(runtime_missing_then_success)
+    assert result == "ok"
+    assert meta["fallback_used"] is True
+
+    async def business_http_error(_model: str) -> str:
+        response = httpx.Response(422, request=request)
+        raise httpx.HTTPStatusError("business validation", request=request, response=response)
+
+    with pytest.raises(httpx.HTTPStatusError):
+        await controller.run(business_http_error)
 
 
 @pytest.mark.asyncio
