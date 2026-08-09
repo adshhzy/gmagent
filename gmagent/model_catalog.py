@@ -11,6 +11,8 @@ DEEPSEEK_PROVIDER = "deepseek"
 OPENAI_PROVIDER = "openai"
 MODELARTS_MODEL_PREFIX = f"{MODELARTS_PROVIDER}:"
 DEEPSEEK_MODEL_PREFIX = f"{DEEPSEEK_PROVIDER}:"
+BAILIAN_MODEL_PREFIX = f"{BAILIAN_PROVIDER}:"
+OPENAI_MODEL_PREFIX = f"{OPENAI_PROVIDER}:"
 DEFAULT_GM_MODEL = f"{DEEPSEEK_MODEL_PREFIX}deepseek-v4-flash"
 
 # Queried from https://api.deepseek.com/models for the configured official key.
@@ -64,11 +66,20 @@ def provider_for_model(model: str) -> str:
         return DEEPSEEK_PROVIDER
     if model.startswith(MODELARTS_MODEL_PREFIX):
         return MODELARTS_PROVIDER
+    if model.startswith(BAILIAN_MODEL_PREFIX):
+        return BAILIAN_PROVIDER
+    if model.startswith(OPENAI_MODEL_PREFIX):
+        return OPENAI_PROVIDER
     return BAILIAN_PROVIDER if model in BAILIAN_MODELS else OPENAI_PROVIDER
 
 
 def api_model_name(model: str) -> str:
-    for prefix in (DEEPSEEK_MODEL_PREFIX, MODELARTS_MODEL_PREFIX):
+    for prefix in (
+        DEEPSEEK_MODEL_PREFIX,
+        MODELARTS_MODEL_PREFIX,
+        BAILIAN_MODEL_PREFIX,
+        OPENAI_MODEL_PREFIX,
+    ):
         if model.startswith(prefix):
             return model[len(prefix) :]
     return model
@@ -80,9 +91,9 @@ def is_model_accessible(model: str) -> bool:
         return api_model_name(model) in DEEPSEEK_VERIFIED_ACCESSIBLE_MODELS
     if provider == MODELARTS_PROVIDER:
         return api_model_name(model) in MODELARTS_VERIFIED_ACCESSIBLE_MODELS
-    if provider != BAILIAN_PROVIDER:
-        return True
-    return model in BAILIAN_VERIFIED_ACCESSIBLE_MODELS
+    if provider == BAILIAN_PROVIDER:
+        return api_model_name(model) in BAILIAN_VERIFIED_ACCESSIBLE_MODELS
+    return True
 
 
 def default_available_models(configured_openai_models: list[str] | None = None) -> list[str]:

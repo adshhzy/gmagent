@@ -34,6 +34,7 @@ def _make_app(tmp_path: Path) -> tuple[FastAPI, TestClient]:
 
 
 def _intent_payload(text: str, mentions: list[str] | None = None) -> dict:
+    mentioned = mentions or []
     return {
         "schemaVersion": "1.0",
         "event": {
@@ -48,10 +49,21 @@ def _intent_payload(text: str, mentions: list[str] | None = None) -> dict:
         },
         "recentMessages": [],
         "groupContext": "",
-        "members": [],
+        "members": [
+            {
+                "id": agent_id,
+                "displayName": agent_id,
+                "actorType": "agent",
+                "metadata": {"enabled": True},
+            }
+            for agent_id in mentioned
+        ],
         "routingHints": {
-            "mentionRoute": "multi" if mentions else "none",
-            "mentionedAgentIds": mentions or [],
+            "mentionRoute": (
+                "single" if len(mentioned) == 1 else "multi" if mentioned else "none"
+            ),
+            "mentionedAgentIds": mentioned,
+            "addressingMode": "agent" if mentioned else "none",
         },
     }
 

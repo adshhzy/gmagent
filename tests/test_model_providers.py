@@ -56,6 +56,12 @@ def test_bailian_catalog_keeps_verified_models() -> None:
     assert is_model_accessible("deepseek-v4-pro") is False
     assert provider_for_model("glm-5.1") == "bailian"
     assert provider_for_model("gpt-5.4-mini") == "openai"
+    assert provider_for_model("bailian:glm-5.1") == "bailian"
+    assert provider_for_model("openai:gpt-5-mini") == "openai"
+    assert api_model_name("bailian:glm-5.1") == "glm-5.1"
+    assert api_model_name("openai:gpt-5-mini") == "gpt-5-mini"
+    assert is_model_accessible("bailian:glm-5.1") is True
+    assert is_model_accessible("openai:gpt-5-mini") is True
 
 
 def test_deepseek_official_catalog_defaults_to_flash_model() -> None:

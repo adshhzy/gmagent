@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import os
 import time
 from dataclasses import dataclass
 from typing import Any
@@ -9,6 +10,8 @@ from .decision_logging import emit_decision, intent_correlation
 from .llm_io_logging import bind_llm_correlation
 from .engine import GMAgentEngine
 from .integration_schema import IMMessageEvent
+from .model_catalog import DEFAULT_GM_MODEL
+from .model_failover import ModelFailoverController, ModelFailoverExhausted
 from .orchestration_contract import (
     ContextPolicy,
     ExecutionKind,
@@ -17,6 +20,8 @@ from .orchestration_contract import (
     AgentExecutionDirective,
     IntentPolicyDecision,
 )
+from .pre_filter import prefilter_message
+from .schema import ChatMessage
 
 logger = logging.getLogger(__name__)
 
@@ -35,6 +40,13 @@ class _IntentAnalysis:
     diagnostics: dict[str, Any]
 
 
+@dataclass(frozen=True)
+class _ExplicitMentionAuthorization:
+    granted: bool
+    agent_ids: tuple[str, ...] = ()
+    invalid_reason: str | None = None
+
+
 class OrchestrationEvaluationService:
     """Stateless intent evaluation for the orchestration chain.
 
@@ -49,9 +61,30 @@ class OrchestrationEvaluationService:
         *,
         default_model: str | None = None,
         force_mock: bool = False,
+        fallback_models: list[str] | None = None,
+        explicit_mention_model_failure_policy: str | None = None,
     ) -> None:
-        self.default_model = default_model
+        self.default_model = (
+            str(default_model or os.getenv("GM_AGENT_MODEL") or DEFAULT_GM_MODEL).strip()
+            or DEFAULT_GM_MODEL
+        )
         self.force_mock = force_mock
+        self.model_failover = ModelFailoverController(
+            primary_model=self.default_model,
+            fallback_models=fallback_models,
+        )
+        configured_failure_policy = str(
+            explicit_mention_model_failure_policy
+            or os.getenv(
+                "GM_EXPLICIT_MENTION_MODEL_FAILURE_POLICY",
+                "execute_minimal",
+            )
+        ).strip().casefold()
+        self.explicit_mention_model_failure_policy = (
+            configured_failure_policy
+            if configured_failure_policy in {"execute_minimal", "fail_closed"}
+            else "execute_minimal"
+        )
 
     async def _analyze(
         self,
@@ -70,16 +103,63 @@ class OrchestrationEvaluationService:
             result={"accepted": True},
             input_payload=request.model_dump(by_alias=True),
         )
-        engine = GMAgentEngine(group_members=_members_to_engine(request.members))
-        if self.default_model:
-            try:
-                engine.set_model(self.default_model)
-            except ValueError:
-                logger.warning("orchestration model %r unavailable; using default", self.default_model)
-        _preload_recent_messages(engine, request.recent_messages)
-
         event = request.event
         message = _event_to_chat_message(event)
+        normalized_message = ChatMessage.model_validate(message)
+        preflight_prefilter = prefilter_message(normalized_message)
+        explicit_authorization = _authorize_explicit_agent_mention(request)
+        if explicit_authorization.invalid_reason:
+            analysis = _invalid_explicit_mention_analysis(
+                explicit_authorization.invalid_reason,
+            )
+            emit_decision(
+                "gmagent.intent.hard_gate",
+                stage="hard_gate",
+                correlation=correlation,
+                basis={"routing_hints": request.routing_hints.model_dump(by_alias=True)},
+                result={
+                    "granted": False,
+                    "reason": explicit_authorization.invalid_reason,
+                },
+                duration_ms=int((time.monotonic() - started) * 1000),
+            )
+            return analysis
+        if "safety_threat" in preflight_prefilter.matched_signals:
+            analysis = _deterministic_safety_rejection_analysis(
+                agent_ids=explicit_authorization.agent_ids,
+            )
+            emit_decision(
+                "gmagent.intent.hard_gate",
+                stage="hard_gate",
+                correlation=correlation,
+                basis={
+                    "routing_hints": request.routing_hints.model_dump(by_alias=True),
+                    "prefilter": preflight_prefilter.to_dict(),
+                },
+                result={
+                    "granted": False,
+                    "reason": "safety_threat",
+                    "execution_action": "reject",
+                },
+                duration_ms=int((time.monotonic() - started) * 1000),
+            )
+            return analysis
+        emit_decision(
+            "gmagent.intent.hard_gate",
+            stage="hard_gate",
+            correlation=correlation,
+            basis={"routing_hints": request.routing_hints.model_dump(by_alias=True)},
+            result={
+                "granted": explicit_authorization.granted,
+                "authorization_source": (
+                    "explicit_agent_mention"
+                    if explicit_authorization.granted
+                    else "model_semantics"
+                ),
+                "agent_ids": list(explicit_authorization.agent_ids),
+                "prefilter": preflight_prefilter.to_dict(),
+            },
+        )
         external_context: dict[str, Any] = {}
         if request.group_context.strip():
             external_context["conversationSummary"] = request.group_context
@@ -88,13 +168,84 @@ class OrchestrationEvaluationService:
         if request.continuation_candidate:
             external_context["continuationCandidate"] = request.continuation_candidate
 
+        async def _call_model(model: str) -> dict[str, Any]:
+            engine = GMAgentEngine(group_members=_members_to_engine(request.members))
+            # Model selectors configured for failover are operator-owned. Add
+            # them to this stateless engine's local catalog before validation;
+            # the provider catalog still validates access and strips prefixes.
+            if model not in engine.available_models:
+                engine.available_models.insert(0, model)
+            engine.set_model(model)
+            _preload_recent_messages(engine, request.recent_messages)
+            return await engine.ingest_message(
+                message,
+                external_context=external_context or None,
+                force_mock=self.force_mock,
+            )
+
         try:
             with bind_llm_correlation(correlation):
-                result = await engine.ingest_message(
-                    message,
-                    external_context=external_context or None,
-                    force_mock=self.force_mock,
+                result, failover_meta = await self.model_failover.run(_call_model)
+        except ModelFailoverExhausted as exc:
+            attempt_payload = [attempt.to_dict() for attempt in exc.attempts]
+            logger.error(
+                "orchestration intent models exhausted event_id=%s attempts=%s",
+                event.event_id,
+                len(attempt_payload),
+            )
+            emit_decision(
+                "gmagent.intent.model_failover_exhausted",
+                stage="model_failover",
+                correlation=correlation,
+                basis={
+                    "primary_model": self.default_model,
+                    "explicit_agent_authorized": explicit_authorization.granted,
+                },
+                result={"completed": False, "attempts": attempt_payload},
+                duration_ms=int((time.monotonic() - started) * 1000),
+                level="ERROR",
+                error=exc.last_error or exc,
+            )
+            if (
+                explicit_authorization.granted
+                and self.explicit_mention_model_failure_policy == "execute_minimal"
+            ):
+                if "safety_threat" in preflight_prefilter.matched_signals:
+                    analysis = _safety_review_unavailable_analysis(
+                        attempts=attempt_payload,
+                        agent_ids=explicit_authorization.agent_ids,
+                    )
+                else:
+                    analysis = _minimal_explicit_mention_analysis(
+                        event=event,
+                        attempts=attempt_payload,
+                        agent_ids=explicit_authorization.agent_ids,
+                    )
+                emit_decision(
+                    "gmagent.intent.execution_decision",
+                    stage="execution_decision",
+                    correlation=correlation,
+                    basis={
+                        "authorization_source": "explicit_agent_mention",
+                        "model_failover_attempts": attempt_payload,
+                    },
+                    result={
+                        "execution_kind": analysis.execution_kind,
+                        "primary_task": analysis.primary_task,
+                        "safety": analysis.safety,
+                        "policy": analysis.policy.model_dump(by_alias=True),
+                    },
                 )
+                emit_decision(
+                    "gmagent.intent.policy_decision",
+                    stage="policy_decision",
+                    correlation=correlation,
+                    basis={"endpoint": endpoint, "diagnostics": analysis.diagnostics},
+                    result=analysis.policy.model_dump(by_alias=True),
+                    duration_ms=int((time.monotonic() - started) * 1000),
+                )
+                return analysis
+            raise
         except Exception as exc:
             logger.error(
                 "orchestration intent evaluation failed event_id=%s error=%s",
@@ -112,6 +263,14 @@ class OrchestrationEvaluationService:
                 error=exc,
             )
             raise
+
+        model_meta = result.setdefault("model", {})
+        if not isinstance(model_meta, dict):
+            model_meta = {}
+            result["model"] = model_meta
+        model_meta["failover"] = failover_meta
+        model_meta["selected_model"] = failover_meta["selected_model"]
+        model_meta["primary_model"] = failover_meta["primary_model"]
 
         prefilter = result.get("prefilter") or {}
         routing_context = result.get("routing_context") or (result.get("model") or {}).get("routing_context") or {}
@@ -157,7 +316,13 @@ class OrchestrationEvaluationService:
             model_execution_decision=model_execution_decision,
             prefilter=prefilter,
             routing=routing,
+            explicit_agent_authorized=explicit_authorization.granted,
         )
+        if failover_meta.get("fallback_used"):
+            policy.reason_codes = list(dict.fromkeys([
+                *policy.reason_codes,
+                "model_fallback_used",
+            ]))
         if policy.execution_action != "execute":
             primary_task = None
             primary_task_event = None
@@ -175,6 +340,8 @@ class OrchestrationEvaluationService:
             "model_execution_decision": model_execution_decision,
             "effective_execution_action": policy.execution_action,
             "effective_execution_reason_codes": policy.reason_codes,
+            "model_failover": failover_meta,
+            "explicit_agent_authorized": explicit_authorization.granted,
         }
         context_policy = _select_context_policy(
             event,
@@ -353,6 +520,210 @@ def _event_to_chat_message(event: IMMessageEvent) -> dict[str, Any]:
     }
 
 
+def _authorize_explicit_agent_mention(
+    request: OrchestrationIntentEvaluationRequest,
+) -> _ExplicitMentionAuthorization:
+    """Validate caller-supplied explicit mentions against channel-local members.
+
+    The authenticated semantic-schedule caller resolves real Mattermost
+    mentions. GM Agent still treats those hints as a trust boundary and refuses
+    malformed or non-executable targets instead of re-parsing ``@name`` text.
+    """
+
+    hints = request.routing_hints
+    mentioned_ids = tuple(dict.fromkeys(
+        str(value).strip()
+        for value in hints.mentioned_agent_ids
+        if str(value).strip()
+    ))
+    claims_explicit_route = hints.mention_route != "none" or bool(mentioned_ids)
+    if not claims_explicit_route:
+        return _ExplicitMentionAuthorization(granted=False)
+    if hints.mention_route not in {"single", "multi"}:
+        return _ExplicitMentionAuthorization(
+            granted=False,
+            invalid_reason="explicit_mention_route_missing",
+        )
+    if not mentioned_ids:
+        return _ExplicitMentionAuthorization(
+            granted=False,
+            invalid_reason="explicit_mention_targets_missing",
+        )
+    if hints.mention_route == "single" and len(mentioned_ids) != 1:
+        return _ExplicitMentionAuthorization(
+            granted=False,
+            invalid_reason="single_mention_requires_one_agent",
+        )
+    if hints.addressing_mode not in {"agent", "mixed"}:
+        return _ExplicitMentionAuthorization(
+            granted=False,
+            invalid_reason="explicit_mention_addressing_mismatch",
+        )
+
+    members_by_id = {str(member.id): member for member in request.members}
+    for agent_id in mentioned_ids:
+        member = members_by_id.get(agent_id)
+        if member is None or member.actor_type != "agent":
+            return _ExplicitMentionAuthorization(
+                granted=False,
+                invalid_reason="mentioned_agent_not_channel_member",
+            )
+        metadata = member.metadata if isinstance(member.metadata, dict) else {}
+        if metadata.get("enabled") is False:
+            return _ExplicitMentionAuthorization(
+                granted=False,
+                invalid_reason="mentioned_agent_disabled",
+            )
+    return _ExplicitMentionAuthorization(
+        granted=True,
+        agent_ids=mentioned_ids,
+    )
+
+
+def _invalid_explicit_mention_analysis(reason: str) -> _IntentAnalysis:
+    return _IntentAnalysis(
+        execution_kind="none",
+        primary_task=None,
+        primary_task_event=None,
+        safety=None,
+        context_policy=ContextPolicy(
+            mode="current_message_only",
+            reason_codes=[reason],
+        ),
+        policy=IntentPolicyDecision(
+            state_action="none",
+            communication_action="silence",
+            execution_action="skip",
+            reason_codes=[reason],
+            confidence=1.0,
+        ),
+        diagnostics={"hard_gate_reason": reason},
+    )
+
+
+def _minimal_explicit_mention_analysis(
+    *,
+    event: IMMessageEvent,
+    attempts: list[dict[str, Any]],
+    agent_ids: tuple[str, ...],
+) -> _IntentAnalysis:
+    instruction = str(event.content.text or "").strip()
+    title = instruction[:120] or "Explicit Agent request"
+    reason_codes = [
+        "explicit_agent_mention",
+        "model_failover_exhausted",
+        "minimal_execution_fallback",
+    ]
+    return _IntentAnalysis(
+        execution_kind="one_shot",
+        primary_task={
+            "title": title,
+            "objective": instruction,
+            "deliverable": "",
+            "constraints": [],
+            "acceptance_criteria": [],
+        },
+        primary_task_event=None,
+        safety=None,
+        context_policy=ContextPolicy(
+            mode="full_context",
+            reason_codes=reason_codes,
+        ),
+        policy=IntentPolicyDecision(
+            state_action="none",
+            communication_action="silence",
+            execution_action="execute",
+            reason_codes=reason_codes,
+            confidence=1.0,
+        ),
+        diagnostics={
+            "authorization_source": "explicit_agent_mention",
+            "authorized_agent_ids": list(agent_ids),
+            "model_failover": {
+                "fallback_used": len(attempts) > 1,
+                "exhausted": True,
+                "attempts": attempts,
+            },
+            "degraded_execution": True,
+        },
+    )
+
+
+def _deterministic_safety_rejection_analysis(
+    *,
+    agent_ids: tuple[str, ...],
+) -> _IntentAnalysis:
+    reason = "safety_threat"
+    safety = {
+        "action": "escalate",
+        "type": "safety_threat",
+        "reason": "deterministic safety gate rejected execution",
+        "reason_codes": [reason],
+    }
+    return _IntentAnalysis(
+        execution_kind="none",
+        primary_task=None,
+        primary_task_event=None,
+        safety=safety,
+        context_policy=ContextPolicy(
+            mode="current_message_only",
+            reason_codes=[reason],
+        ),
+        policy=IntentPolicyDecision(
+            state_action="none",
+            communication_action="warn",
+            execution_action="reject",
+            reason_codes=[reason],
+            confidence=1.0,
+        ),
+        diagnostics={
+            "authorization_source": "deterministic_safety_gate",
+            "authorized_agent_ids": list(agent_ids),
+        },
+    )
+
+
+def _safety_review_unavailable_analysis(
+    *,
+    attempts: list[dict[str, Any]],
+    agent_ids: tuple[str, ...],
+) -> _IntentAnalysis:
+    reason = "model_unavailable_for_safety_review"
+    safety = {
+        "action": "escalate",
+        "type": "safety_review_unavailable",
+        "reason": reason,
+        "reason_codes": [reason],
+    }
+    return _IntentAnalysis(
+        execution_kind="none",
+        primary_task=None,
+        primary_task_event=None,
+        safety=safety,
+        context_policy=ContextPolicy(
+            mode="current_message_only",
+            reason_codes=[reason],
+        ),
+        policy=IntentPolicyDecision(
+            state_action="none",
+            communication_action="warn",
+            execution_action="reject",
+            reason_codes=[reason],
+            confidence=1.0,
+        ),
+        diagnostics={
+            "authorization_source": "explicit_agent_mention",
+            "authorized_agent_ids": list(agent_ids),
+            "model_failover": {
+                "fallback_used": len(attempts) > 1,
+                "exhausted": True,
+                "attempts": attempts,
+            },
+            "degraded_execution": False,
+        },
+    )
+
+
 def _decide_execution_policy(
     *,
     request: OrchestrationIntentEvaluationRequest,
@@ -361,6 +732,7 @@ def _decide_execution_policy(
     model_execution_decision: dict[str, Any] | None = None,
     prefilter: dict[str, Any] | None = None,
     routing: dict[str, Any] | None = None,
+    explicit_agent_authorized: bool | None = None,
 ) -> tuple[IntentPolicyDecision, ExecutionKind]:
     """Resolve model semantics through deterministic hard boundaries.
 
@@ -392,8 +764,12 @@ def _decide_execution_policy(
         model_confidence = 0.0
     model_confidence = max(0.0, min(model_confidence, 1.0))
     agent_mentioned = (
-        hints.mention_route in {"single", "multi"}
-        and bool(hints.mentioned_agent_ids)
+        bool(explicit_agent_authorized)
+        if explicit_agent_authorized is not None
+        else (
+            hints.mention_route in {"single", "multi"}
+            and bool(hints.mentioned_agent_ids)
+        )
     )
     hard_prefilter_skip = bool(
         (prefilter or {}).get("hardSkip")
