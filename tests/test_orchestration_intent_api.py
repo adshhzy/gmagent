@@ -8,6 +8,7 @@ from gmagent.orchestration_evaluation_service import (
     OrchestrationEvaluationService,
     _decide_execution_policy,
     _is_normative_statement_without_execution_request,
+    _primary_task,
     _preload_recent_messages,
 )
 
@@ -116,6 +117,102 @@ def test_explicit_no_mention_request_authorizes_execution():
     assert decision.execution_action == "execute"
     assert decision.reason_codes == ["explicit_execution_request"]
     assert kind == "durable"
+
+
+def test_explicit_request_with_normative_context_authorizes_execution():
+    request = _request(
+        "请依据之前的 SCREENV1、GATE30、ROLLBACK5 和蓝区上线规范，"
+        "结合当前频道信息生成《电子屏V1上线作战表.xlsx》。"
+        "表格覆盖上线前检查、灰度发布、全量发布、监控观察和回滚五个阶段，"
+        "并把文件上传。"
+    )
+    intent = {
+        "message_acts": [{"semantic_kind": "one_shot_action"}],
+        "task_events": [{"operation": "require_confirmation"}],
+    }
+    decision, kind = _policy(request, intent=intent)
+    assert decision.execution_action == "execute"
+    assert decision.reason_codes == ["explicit_execution_request"]
+    assert kind == "durable"
+
+
+def test_generic_agent_vocative_with_concrete_deliverable_authorizes_execution():
+    request = _request(
+        "agent, 看看大家SCREENV1相关的项目讨论提到哪些要求，"
+        "帮忙总结输出到文档电子屏SCREENV1.txt里"
+    )
+    intent = {
+        "message_acts": [
+            {
+                "act_type": "request",
+                "semantic_kind": "transformation_request",
+            }
+        ]
+    }
+    decision, kind = _policy(request, intent=intent)
+    assert decision.execution_action == "execute"
+    assert decision.reason_codes == ["explicit_agent_vocative_request"]
+    assert kind == "durable"
+
+
+def test_channel_agent_name_vocative_authorizes_execution():
+    request = _request("Test Agent：看看上面的要求并生成文档")
+    decision, kind = _policy(request)
+    assert decision.execution_action == "execute"
+    assert decision.reason_codes == ["explicit_agent_vocative_request"]
+    assert kind == "query"
+
+
+def test_casual_look_statement_without_agent_or_deliverable_still_skips():
+    decision, kind = _policy(_request("大家看看这个新椅子，颜色还不错"))
+    assert decision.execution_action == "skip"
+    assert decision.reason_codes == ["no_execution_authorization"]
+    assert kind == "none"
+
+
+def test_object_request_for_existing_file_authorizes_execution():
+    decision, kind = _policy(
+        _request(
+            "把电子屏项目 SCREENV1.txt 文件发我一下，"
+            "我想看看我们之前讨论的内容是不是都实现了"
+        )
+    )
+    assert decision.execution_action == "execute"
+    assert decision.reason_codes == ["explicit_execution_request"]
+    assert kind == "query"
+
+
+def test_object_statement_without_deliverable_still_skips():
+    decision, kind = _policy(_request("把温度调高一度看看"))
+    assert decision.execution_action == "skip"
+    assert decision.reason_codes == ["no_execution_authorization"]
+    assert kind == "none"
+
+
+def test_executable_message_act_becomes_structured_primary_task():
+    task = _primary_task(
+        {
+            "message_acts": [
+                {
+                    "act_type": "request",
+                    "semantic_kind": "transformation_request",
+                    "goal": "总结群内SCREENV1相关要求",
+                    "fact_updates": [
+                        {"key": "deliverable", "value": "电子屏SCREENV1.txt"}
+                    ],
+                    "required_capabilities": ["general_execution"],
+                    "evidence_message_ids": ["post-1"],
+                }
+            ]
+        }
+    )
+    assert task == {
+        "title": "总结群内SCREENV1相关要求",
+        "objective": "总结群内SCREENV1相关要求",
+        "deliverable": "电子屏SCREENV1.txt",
+        "required_capabilities": ["general_execution"],
+        "evidence_message_ids": ["post-1"],
+    }
 
 
 def test_explicit_agent_mention_authorizes_execution_even_for_question():

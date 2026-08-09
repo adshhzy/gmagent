@@ -3,6 +3,7 @@ from __future__ import annotations
 import logging
 import re
 import time
+import unicodedata
 from dataclasses import dataclass
 from typing import Any
 
@@ -35,6 +36,14 @@ class _IntentAnalysis:
     context_policy: ContextPolicy
     policy: IntentPolicyDecision
     diagnostics: dict[str, Any]
+
+
+@dataclass(frozen=True)
+class _ExecutionRequestEvidence:
+    authorized: bool
+    addressed_to_agent: bool
+    matched_rule: str | None
+    deliverable_signal: bool
 
 
 class OrchestrationEvaluationService:
@@ -172,6 +181,7 @@ class OrchestrationEvaluationService:
                 member.id for member in request.members if member.actor_type == "agent"
             ],
             "normative_statement_only": normative_statement_only,
+            "execution_request": _execution_request_diagnostics(request),
         }
         context_policy = _select_context_policy(event, kind, diagnostics)
         emit_decision(
@@ -366,7 +376,8 @@ def _decide_execution_policy(
         hints.mention_route in {"single", "multi"}
         and bool(hints.mentioned_agent_ids)
     )
-    explicit_request = _has_explicit_execution_request(text)
+    execution_request = _execution_request_evidence(request)
+    explicit_request = execution_request.authorized
     explicit_continuation = bool(
         request.continuation_candidate
     ) and _has_context_reference(text)
@@ -391,7 +402,11 @@ def _decide_execution_policy(
         reason_codes = ["explicit_task_continuation"]
     elif explicit_request:
         execution_action = "execute"
-        reason_codes = ["explicit_execution_request"]
+        reason_codes = [
+            "explicit_agent_vocative_request"
+            if execution_request.addressed_to_agent
+            else "explicit_execution_request"
+        ]
     elif normative_statement_only:
         execution_action = "skip"
         reason_codes = ["normative_statement_only"]
@@ -454,13 +469,37 @@ def _execution_kind(
 
 _EXPLICIT_EXECUTION_REQUEST = re.compile(
     r"^\s*(?:@\S+\s*)*(?:"
-    r"请(?:你|帮|用|根据|总结|分析|生成|创建|整理|查询|修改|修复|执行|输出|列出|写|做)|"
+    r"请(?:你|帮|用|根据|依据|结合|总结|分析|生成|创建|整理|查询|修改|修复|执行|输出|列出|写|做)|"
     r"帮忙|帮我|麻烦|能否(?:帮|请)|可以(?:帮|请)|请问|告诉我|给我|替我|"
     r"总结|分析|生成|创建|整理|查询|查一下|修改|修复|执行|输出|列出|撰写|导出|制作|"
     r"please\b|could\s+you\b|can\s+you\b|would\s+you\b|"
     r"summari[sz]e\b|analy[sz]e\b|generate\b|create\b|update\b|modify\b|"
     r"fix\b|export\b|write\b|build\b|produce\b"
     r")",
+    flags=re.IGNORECASE,
+)
+_WEAK_EXECUTION_REQUEST = re.compile(
+    r"^\s*(?:看看|看下|看一下|瞧瞧)",
+    flags=re.IGNORECASE,
+)
+_OBJECT_EXECUTION_REQUEST = re.compile(
+    r"^\s*(?:把|将)",
+    flags=re.IGNORECASE,
+)
+_DELIVERABLE_SIGNAL = re.compile(
+    r"(?:文档|表格|报告|文件|附件|上传|交付物|"
+    r"\.txt\b|\.xlsx\b|\.xls\b|\.docx\b|\.pdf\b|\.pptx\b|\.md\b)",
+    flags=re.IGNORECASE,
+)
+_DOWNSTREAM_EXECUTION_ACTION = re.compile(
+    r"(?:帮忙|帮我|总结|分析|生成|创建|整理|查询|查一下|修改|修复|执行|"
+    r"输出|列出|撰写|导出|制作|上传|保存|写入|发我|发送|提供|"
+    r"summari[sz]e\b|analy[sz]e\b|generate\b|create\b|update\b|modify\b|"
+    r"fix\b|export\b|write\b|build\b|produce\b|upload\b|save\b)",
+    flags=re.IGNORECASE,
+)
+_GENERIC_AGENT_VOCATIVE = re.compile(
+    r"^\s*(?:agent|ai|助手|智能助手)\s*[,，:：]\s*",
     flags=re.IGNORECASE,
 )
 _NORMATIVE_STATEMENT = re.compile(
@@ -498,7 +537,99 @@ def _is_normative_statement_without_execution_request(
 
 
 def _has_explicit_execution_request(text: str) -> bool:
-    return bool(_EXPLICIT_EXECUTION_REQUEST.search(str(text or "").strip()))
+    """Backward-compatible predicate for callers without channel membership."""
+
+    normalized = unicodedata.normalize("NFKC", str(text or "")).strip()
+    return bool(_EXPLICIT_EXECUTION_REQUEST.search(normalized))
+
+
+def _execution_request_evidence(
+    request: OrchestrationIntentEvaluationRequest,
+) -> _ExecutionRequestEvidence:
+    normalized = unicodedata.normalize(
+        "NFKC",
+        str(request.event.content.text or ""),
+    ).strip()
+    remaining, addressed_to_agent, vocative_rule = _strip_agent_vocative(
+        normalized,
+        request,
+    )
+    deliverable_signal = bool(_DELIVERABLE_SIGNAL.search(remaining))
+    if _EXPLICIT_EXECUTION_REQUEST.search(remaining):
+        return _ExecutionRequestEvidence(
+            authorized=True,
+            addressed_to_agent=addressed_to_agent,
+            matched_rule=vocative_rule or "strong_request_verb",
+            deliverable_signal=deliverable_signal,
+        )
+    if _WEAK_EXECUTION_REQUEST.search(remaining) and (
+        addressed_to_agent
+        or deliverable_signal
+        or bool(_DOWNSTREAM_EXECUTION_ACTION.search(remaining))
+    ):
+        return _ExecutionRequestEvidence(
+            authorized=True,
+            addressed_to_agent=addressed_to_agent,
+            matched_rule=vocative_rule or "weak_request_with_execution_signal",
+            deliverable_signal=deliverable_signal,
+        )
+    if (
+        _OBJECT_EXECUTION_REQUEST.search(remaining)
+        and deliverable_signal
+        and _DOWNSTREAM_EXECUTION_ACTION.search(remaining)
+    ):
+        return _ExecutionRequestEvidence(
+            authorized=True,
+            addressed_to_agent=addressed_to_agent,
+            matched_rule="object_request_with_deliverable",
+            deliverable_signal=True,
+        )
+    return _ExecutionRequestEvidence(
+        authorized=False,
+        addressed_to_agent=addressed_to_agent,
+        matched_rule=vocative_rule,
+        deliverable_signal=deliverable_signal,
+    )
+
+
+def _strip_agent_vocative(
+    text: str,
+    request: OrchestrationIntentEvaluationRequest,
+) -> tuple[str, bool, str | None]:
+    generic = _GENERIC_AGENT_VOCATIVE.match(text)
+    if generic:
+        return text[generic.end():].lstrip(), True, "generic_agent_vocative"
+
+    aliases = sorted(
+        {
+            unicodedata.normalize("NFKC", member.display_name).strip()
+            for member in request.members
+            if member.actor_type == "agent" and member.display_name.strip()
+        },
+        key=len,
+        reverse=True,
+    )
+    for alias in aliases:
+        match = re.match(
+            rf"^\s*{re.escape(alias)}\s*[,，:：]\s*",
+            text,
+            flags=re.IGNORECASE,
+        )
+        if match:
+            return text[match.end():].lstrip(), True, "channel_agent_name_vocative"
+    return text, False, None
+
+
+def _execution_request_diagnostics(
+    request: OrchestrationIntentEvaluationRequest,
+) -> dict[str, Any]:
+    evidence = _execution_request_evidence(request)
+    return {
+        "authorized": evidence.authorized,
+        "addressedToAgent": evidence.addressed_to_agent,
+        "matchedRule": evidence.matched_rule,
+        "deliverableSignal": evidence.deliverable_signal,
+    }
 
 
 _CONTEXT_REFERENCE_MARKERS = (
@@ -572,6 +703,48 @@ def _primary_task(intent: dict[str, Any]) -> dict[str, Any] | None:
         description = event.get("task_description")
         if isinstance(description, dict) and description.get("title"):
             return description
+    executable_kinds = {
+        "transformation_request",
+        "one_shot_action",
+        "scheduled_action",
+        "durable_work",
+        "task_update",
+    }
+    for act in intent.get("message_acts") or []:
+        if str(act.get("act_type") or "") not in {"request", "refine", "correct"}:
+            continue
+        if str(act.get("semantic_kind") or "") not in executable_kinds:
+            continue
+        goal = str(act.get("goal") or "").strip()
+        if not goal:
+            continue
+        facts = {
+            str(item.get("key") or "").strip(): item.get("value")
+            for item in (act.get("fact_updates") or [])
+            if isinstance(item, dict) and str(item.get("key") or "").strip()
+        }
+        task: dict[str, Any] = {
+            "title": goal,
+            "objective": goal,
+        }
+        deliverable = facts.get("deliverable")
+        if deliverable:
+            task["deliverable"] = deliverable
+        required_capabilities = [
+            str(item).strip()
+            for item in (act.get("required_capabilities") or [])
+            if str(item).strip()
+        ]
+        if required_capabilities:
+            task["required_capabilities"] = required_capabilities
+        evidence_message_ids = [
+            str(item).strip()
+            for item in (act.get("evidence_message_ids") or [])
+            if str(item).strip()
+        ]
+        if evidence_message_ids:
+            task["evidence_message_ids"] = evidence_message_ids
+        return task
     return None
 
 

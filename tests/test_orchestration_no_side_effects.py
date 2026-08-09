@@ -87,6 +87,37 @@ def test_http_intent_task(tmp_path):
     assert resp.json()["policy"]["executionAction"] == "execute"
 
 
+def test_http_generic_agent_vocative_task(tmp_path):
+    _, client = _make_app(tmp_path)
+    payload = _intent_payload(
+        "agent, 看看大家SCREENV1相关的项目讨论提到哪些要求，"
+        "帮忙总结输出到文档电子屏SCREENV1.txt里"
+    )
+    payload["routingHints"]["noMentionSchedulingEnabled"] = True
+    payload["members"] = [
+        {
+            "id": "bot-1",
+            "displayName": "项目助手",
+            "actorType": "agent",
+            "metadata": {
+                "capabilities": [
+                    {"id": "general_execution", "name": "通用 Agent 任务执行"}
+                ],
+                "execution": {
+                    "backend": "multica_job",
+                    "agent_key": "bot-1",
+                },
+            },
+        }
+    ]
+    resp = client.post("/api/v2/orchestration/intent-decisions", json=payload)
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert body["action"] == "execute_agent"
+    assert body["policy"]["executionAction"] == "execute"
+    assert body["policy"]["reasonCodes"] == ["explicit_agent_vocative_request"]
+
+
 def test_http_no_outbox_written(tmp_path):
     app, client = _make_app(tmp_path)
     client.post(
