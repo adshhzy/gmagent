@@ -7,7 +7,6 @@ from gmagent.orchestration_contract import OrchestrationIntentEvaluationRequest
 from gmagent.orchestration_evaluation_service import (
     OrchestrationEvaluationService,
     _decide_execution_policy,
-    _is_normative_statement_without_execution_request,
     _primary_task,
     _preload_recent_messages,
 )
@@ -50,15 +49,42 @@ def _request(
     )
 
 
-def _policy(request: OrchestrationIntentEvaluationRequest, *, intent: dict | None = None):
+def _model_execution(
+    action: str = "skip",
+    *,
+    kind: str = "none",
+    reason_codes: list[str] | None = None,
+    context_mode: str = "current_message_only",
+    confidence: float = 0.95,
+) -> dict:
+    return {
+        "action": action,
+        "kind": kind,
+        "context_mode": context_mode,
+        "reason_codes": reason_codes or [f"model_{action}"],
+        "reason": "test model execution verdict",
+        "confidence": confidence,
+    }
+
+
+def _policy(
+    request: OrchestrationIntentEvaluationRequest,
+    *,
+    intent: dict | None = None,
+    model_execution: dict | None = None,
+    prefilter: dict | None = None,
+    routing: dict | None = None,
+    safety: dict | None = None,
+):
     return _decide_execution_policy(
         request=request,
         intent=intent or {},
-        safety=None,
-        normative_statement_only=_is_normative_statement_without_execution_request(
-            request.event.content.text,
-            routing_hints=request.routing_hints,
+        safety=safety,
+        model_execution_decision=(
+            model_execution if model_execution is not None else _model_execution()
         ),
+        prefilter=prefilter,
+        routing=routing,
     )
 
 
@@ -73,7 +99,7 @@ def _policy(request: OrchestrationIntentEvaluationRequest, *, intent: dict | Non
 def test_ordinary_group_questions_do_not_authorize_agent_execution(text: str):
     decision, kind = _policy(_request(text))
     assert decision.execution_action == "skip"
-    assert decision.reason_codes == ["no_execution_authorization"]
+    assert decision.reason_codes == ["model_skip"]
     assert kind == "none"
 
 
@@ -99,7 +125,7 @@ def test_normative_statements_are_state_only(text: str):
     assert kind == "none"
 
 
-def test_task_event_and_model_dispatch_cannot_authorize_execution():
+def test_task_event_and_legacy_model_dispatch_cannot_override_model_skip():
     intent = {
         "message_acts": [{"act_type": "question", "semantic_kind": "business_lookup"}],
         "task_events": [{"operation": "create"}],
@@ -113,7 +139,16 @@ def test_task_event_and_model_dispatch_cannot_authorize_execution():
 def test_explicit_no_mention_request_authorizes_execution():
     request = _request("帮我总结上面讨论的上线规范，输出 Excel 表格")
     intent = {"message_acts": [{"semantic_kind": "transformation_request"}]}
-    decision, kind = _policy(request, intent=intent)
+    decision, kind = _policy(
+        request,
+        intent=intent,
+        model_execution=_model_execution(
+            "execute_agent",
+            kind="durable",
+            context_mode="full_context",
+            reason_codes=["explicit_execution_request"],
+        ),
+    )
     assert decision.execution_action == "execute"
     assert decision.reason_codes == ["explicit_execution_request"]
     assert kind == "durable"
@@ -130,7 +165,16 @@ def test_explicit_request_with_normative_context_authorizes_execution():
         "message_acts": [{"semantic_kind": "one_shot_action"}],
         "task_events": [{"operation": "require_confirmation"}],
     }
-    decision, kind = _policy(request, intent=intent)
+    decision, kind = _policy(
+        request,
+        intent=intent,
+        model_execution=_model_execution(
+            "execute_agent",
+            kind="durable",
+            context_mode="full_context",
+            reason_codes=["explicit_execution_request"],
+        ),
+    )
     assert decision.execution_action == "execute"
     assert decision.reason_codes == ["explicit_execution_request"]
     assert kind == "durable"
@@ -149,7 +193,16 @@ def test_generic_agent_vocative_with_concrete_deliverable_authorizes_execution()
             }
         ]
     }
-    decision, kind = _policy(request, intent=intent)
+    decision, kind = _policy(
+        request,
+        intent=intent,
+        model_execution=_model_execution(
+            "execute_agent",
+            kind="durable",
+            context_mode="full_context",
+            reason_codes=["explicit_agent_vocative_request"],
+        ),
+    )
     assert decision.execution_action == "execute"
     assert decision.reason_codes == ["explicit_agent_vocative_request"]
     assert kind == "durable"
@@ -157,16 +210,24 @@ def test_generic_agent_vocative_with_concrete_deliverable_authorizes_execution()
 
 def test_channel_agent_name_vocative_authorizes_execution():
     request = _request("Test Agent：看看上面的要求并生成文档")
-    decision, kind = _policy(request)
+    decision, kind = _policy(
+        request,
+        model_execution=_model_execution(
+            "execute_agent",
+            kind="durable",
+            context_mode="full_context",
+            reason_codes=["explicit_agent_vocative_request"],
+        ),
+    )
     assert decision.execution_action == "execute"
     assert decision.reason_codes == ["explicit_agent_vocative_request"]
-    assert kind == "query"
+    assert kind == "durable"
 
 
 def test_casual_look_statement_without_agent_or_deliverable_still_skips():
     decision, kind = _policy(_request("大家看看这个新椅子，颜色还不错"))
     assert decision.execution_action == "skip"
-    assert decision.reason_codes == ["no_execution_authorization"]
+    assert decision.reason_codes == ["model_skip"]
     assert kind == "none"
 
 
@@ -175,17 +236,23 @@ def test_object_request_for_existing_file_authorizes_execution():
         _request(
             "把电子屏项目 SCREENV1.txt 文件发我一下，"
             "我想看看我们之前讨论的内容是不是都实现了"
-        )
+        ),
+        model_execution=_model_execution(
+            "execute_agent",
+            kind="task_update",
+            context_mode="full_context",
+            reason_codes=["explicit_execution_request"],
+        ),
     )
     assert decision.execution_action == "execute"
     assert decision.reason_codes == ["explicit_execution_request"]
-    assert kind == "query"
+    assert kind == "task_update"
 
 
 def test_object_statement_without_deliverable_still_skips():
     decision, kind = _policy(_request("把温度调高一度看看"))
     assert decision.execution_action == "skip"
-    assert decision.reason_codes == ["no_execution_authorization"]
+    assert decision.reason_codes == ["model_skip"]
     assert kind == "none"
 
 
@@ -245,9 +312,18 @@ def test_explicit_continuation_authorizes_existing_task_update():
         "继续修改上一份表格",
         continuation={"source_job_id": "job-1", "artifacts": [{"name": "report.xlsx"}]},
     )
-    decision, _ = _policy(request)
+    decision, kind = _policy(
+        request,
+        model_execution=_model_execution(
+            "execute_agent",
+            kind="task_update",
+            context_mode="full_context",
+            reason_codes=["explicit_task_continuation"],
+        ),
+    )
     assert decision.execution_action == "execute"
     assert decision.reason_codes == ["explicit_task_continuation"]
+    assert kind == "task_update"
 
 
 def test_domain_specific_follow_up_updates_existing_artifact():
@@ -255,9 +331,64 @@ def test_domain_specific_follow_up_updates_existing_artifact():
         "上线规范里面需要再增加1条，上线必须整改完安全红线类风险项",
         continuation={"source_job_id": "job-1", "artifacts": [{"name": "上线规范.xlsx"}]},
     )
-    decision, _ = _policy(request)
+    decision, kind = _policy(
+        request,
+        model_execution=_model_execution(
+            "execute_agent",
+            kind="task_update",
+            context_mode="full_context",
+            reason_codes=["explicit_task_continuation"],
+        ),
+    )
     assert decision.execution_action == "execute"
     assert decision.reason_codes == ["explicit_task_continuation"]
+    assert kind == "task_update"
+
+
+def test_prefilter_hard_skip_vetoes_model_execution():
+    decision, kind = _policy(
+        _request("收到"),
+        model_execution=_model_execution("execute_agent", kind="query"),
+        prefilter={"hardSkip": True},
+        routing={"route": "drop"},
+    )
+    assert decision.execution_action == "skip"
+    assert decision.reason_codes == ["prefilter_hard_skip"]
+    assert kind == "none"
+
+
+def test_request_words_cannot_override_model_skip():
+    decision, kind = _policy(
+        _request("请依据上线规范生成报告.xlsx"),
+        model_execution=_model_execution(
+            "skip",
+            reason_codes=["human_conversation_only"],
+        ),
+    )
+    assert decision.execution_action == "skip"
+    assert decision.reason_codes == ["human_conversation_only"]
+    assert kind == "none"
+
+
+def test_no_mention_disabled_vetoes_model_execution():
+    decision, kind = _policy(
+        _request("生成报告", no_mention=False),
+        model_execution=_model_execution("execute_agent", kind="durable"),
+    )
+    assert decision.execution_action == "skip"
+    assert decision.reason_codes == ["no_mention_scheduling_disabled"]
+    assert kind == "none"
+
+
+def test_safety_escalation_vetoes_model_execution():
+    decision, kind = _policy(
+        _request("执行危险操作"),
+        model_execution=_model_execution("execute_agent", kind="durable"),
+        safety={"action": "escalate"},
+    )
+    assert decision.execution_action == "reject"
+    assert decision.reason_codes == ["safety_escalation"]
+    assert kind == "none"
 
 
 @pytest.mark.asyncio

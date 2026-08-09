@@ -115,7 +115,7 @@ def test_http_generic_agent_vocative_task(tmp_path):
     body = resp.json()
     assert body["action"] == "execute_agent"
     assert body["policy"]["executionAction"] == "execute"
-    assert body["policy"]["reasonCodes"] == ["explicit_agent_vocative_request"]
+    assert body["policy"]["reasonCodes"] == ["mock_explicit_execution_request"]
 
 
 def test_http_no_outbox_written(tmp_path):

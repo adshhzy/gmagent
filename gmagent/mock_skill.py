@@ -9,6 +9,7 @@ from .schema import (
     IntentResult,
     MessageAct,
     MessageFact,
+    ModelExecutionDecision,
     StructuredTaskDescription,
     TaskEvent,
     empty_intent_result,
@@ -65,6 +66,10 @@ def mock_intent_skill(payload: dict[str, Any]) -> IntentResult:
                 reason="mock extracted a non-durable service request",
                 reason_codes=["no_state_change"],
                 confidence=message_act.confidence,
+            ),
+            execution_decision=_mock_execution_decision(
+                text,
+                semantic_kind=message_act.semantic_kind,
             ),
         )
     if not is_task:
@@ -125,6 +130,11 @@ def mock_intent_skill(payload: dict[str, Any]) -> IntentResult:
                 reason_codes=["agent_handoff_requested", "agent_task_runnable"],
                 confidence=0.9,
             ),
+            execution_decision=_mock_execution_decision(
+                text,
+                semantic_kind="durable_work",
+                force_execute=True,
+            ),
         )
 
     if _looks_like_agent_task_suggestion(text):
@@ -182,6 +192,14 @@ def mock_intent_skill(payload: dict[str, Any]) -> IntentResult:
                 ),
                 reason="mock detected enough context for a proactive Agent execution suggestion",
                 reason_codes=["agent_task_runnable", "collaboration_value"],
+                confidence=0.86,
+            ),
+            execution_decision=ModelExecutionDecision(
+                action="skip",
+                kind="none",
+                context_mode="full_context",
+                reason_codes=["agent_task_suggestion_only"],
+                reason="mock found a suggestion but no current execution request",
                 confidence=0.86,
             ),
         )
@@ -263,6 +281,58 @@ def mock_intent_skill(payload: dict[str, Any]) -> IntentResult:
             reason_codes=["requires_human_confirmation"] if should_speak else ["explicit_task_request"],
             confidence=confidence,
         ),
+        execution_decision=_mock_execution_decision(
+            text,
+            semantic_kind="durable_work",
+        ),
+    )
+
+
+def _mock_execution_decision(
+    text: str,
+    *,
+    semantic_kind: str,
+    force_execute: bool = False,
+) -> ModelExecutionDecision:
+    """Test-only structured execution verdict; production uses the LLM field."""
+
+    normalized = str(text or "").strip()
+    explicit = force_execute or bool(re.search(
+        r"^\s*(?:@\S+\s*)?(?:agent|ai|助手|智能助手)\s*[,，:：]"
+        r"|^\s*(?:请|帮我|帮忙|麻烦|给我|替我|总结|分析|生成|创建|"
+        r"整理|查询|修改|修复|执行|输出|列出|撰写|导出|制作|把|将|"
+        r"please\b|could\s+you\b|can\s+you\b|would\s+you\b)",
+        normalized,
+        re.I,
+    ))
+    if not explicit:
+        return ModelExecutionDecision(
+            action="skip",
+            kind="none",
+            context_mode="current_message_only",
+            reason_codes=["mock_no_explicit_execution_request"],
+            reason="mock found no explicit request to the system or Agent",
+            confidence=0.9,
+        )
+    kind_map = {
+        "scheduled_action": "scheduled",
+        "task_update": "task_update",
+        "durable_work": "durable",
+        "transformation_request": "durable",
+        "one_shot_action": "one_shot",
+    }
+    kind = kind_map.get(semantic_kind, "query")
+    full_context = bool(
+        kind in {"durable", "task_update"}
+        or re.search(r"(上面|之前|历史|继续|文件|附件|表格|报告|文档)", normalized)
+    )
+    return ModelExecutionDecision(
+        action="execute_agent",
+        kind=kind,  # type: ignore[arg-type]
+        context_mode="full_context" if full_context else "current_message_only",
+        reason_codes=["mock_explicit_execution_request"],
+        reason="mock detected an explicit request to the system or Agent",
+        confidence=0.9,
     )
 
 

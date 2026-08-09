@@ -299,6 +299,10 @@ class GMAgentEngine:
             task_meta = None
         if act_result is not None:
             result.message_acts = list(act_result.message_results[0].message_acts)
+            if not run_tasks:
+                result.execution_decision = (
+                    act_result.message_results[0].execution_decision
+                )
         elif deterministic_act is not None:
             result.message_acts = [deterministic_act]
         meta = _combine_pipeline_meta(task_meta, act_meta)
@@ -472,11 +476,25 @@ class GMAgentEngine:
                 item.message_id: list(item.message_acts)
                 for item in act_result.message_results
             }
+            execution_by_message = {
+                item.message_id: item.execution_decision
+                for item in act_result.message_results
+            }
+            task_message_ids = {
+                messages[index].id for index in task_indexes
+            }
             for item in batch_result.message_results:
                 if item.message_id in acts_by_message:
                     item.intent_result.message_acts = acts_by_message[
                         item.message_id
                     ]
+                if (
+                    item.message_id not in task_message_ids
+                    and item.message_id in execution_by_message
+                ):
+                    item.intent_result.execution_decision = (
+                        execution_by_message[item.message_id]
+                    )
         for message, routing, item in zip(
             messages,
             routings,
@@ -810,6 +828,13 @@ class GMAgentEngine:
         if not message_already_added:
             self.store.add_message(message)
         model_decision = result.gm_agent_decision
+        # Preserve the model-owned execution verdict before the state merger's
+        # legacy repair/normalization pipeline touches task and communication
+        # projections. Orchestration consumes this metadata as the sole
+        # no-mention semantic authorization source.
+        meta["model_execution_decision"] = (
+            result.execution_decision.model_dump()
+        )
         meta["prefilter_matched_signals"] = list(prefilter.matched_signals)
         meta["model_action"] = model_decision.action
         meta["model_external_action"] = model_decision.external_action

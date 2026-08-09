@@ -8,6 +8,7 @@ from gmagent.schema import (
     ChatMessage,
     INTENT_OUTPUT_SCHEMA,
     IntentResult,
+    ModelExecutionDecision,
     StructuredTaskDescription,
     TaskEvent,
     UserExecutionPlan,
@@ -85,11 +86,28 @@ class IntentSkillPromptContractTest(unittest.TestCase):
         self.assertIn("formation_signal", event_schema["required"])
         self.assertNotIn("task_ref_id", event_schema["properties"])
         compact_schema = json.dumps(INTENT_OUTPUT_SCHEMA, ensure_ascii=False, separators=(",", ":"))
-        self.assertLess(len(compact_schema), 8000)
+        self.assertLess(len(compact_schema), 9000)
         self.assertIn("$defs", INTENT_OUTPUT_SCHEMA)
         self.assertIn("context_links", INTENT_OUTPUT_SCHEMA["properties"])
         self.assertIn("context_links", INTENT_SKILL_INSTRUCTIONS)
         self.assertIn("自然确认已收敛任务", INTENT_SKILL_INSTRUCTIONS)
+
+    def test_schema_has_one_authoritative_model_execution_decision(self) -> None:
+        execution_schema = INTENT_OUTPUT_SCHEMA["properties"]["execution_decision"]
+        self.assertIn("execution_decision", INTENT_OUTPUT_SCHEMA["required"])
+        self.assertEqual(
+            ["execute_agent", "skip"],
+            execution_schema["properties"]["action"]["enum"],
+        )
+        self.assertIn("唯一模型语义授权", INTENT_SKILL_INSTRUCTIONS)
+        self.assertIn(
+            "task_events 只表示任务状态增量",
+            INTENT_SKILL_INSTRUCTIONS,
+        )
+        with self.assertRaises(ValueError):
+            ModelExecutionDecision(action="execute_agent", kind="none")
+        with self.assertRaises(ValueError):
+            ModelExecutionDecision(action="skip", kind="query")
 
     def test_intent_contract_carries_atomic_user_execution_plan(self) -> None:
         description_schema = (
@@ -241,8 +259,8 @@ class IntentSkillPromptContractTest(unittest.TestCase):
         self.assertEqual(["title", "deliverable"], event.affected_fields)
 
     def test_prompt_is_compact_enough_for_high_frequency_calls(self) -> None:
-        self.assertLess(len(INTENT_SKILL_INSTRUCTIONS), 5000)
-        self.assertLess(len(INTENT_SKILL_INSTRUCTIONS.splitlines()), 100)
+        self.assertLess(len(INTENT_SKILL_INSTRUCTIONS), 6500)
+        self.assertLess(len(INTENT_SKILL_INSTRUCTIONS.splitlines()), 115)
 
 
 if __name__ == "__main__":

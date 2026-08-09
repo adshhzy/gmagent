@@ -1,9 +1,7 @@
 from __future__ import annotations
 
 import logging
-import re
 import time
-import unicodedata
 from dataclasses import dataclass
 from typing import Any
 
@@ -18,7 +16,6 @@ from .orchestration_contract import (
     OrchestrationIntentDecisionResponse,
     AgentExecutionDirective,
     IntentPolicyDecision,
-    RoutingHints,
 )
 
 logger = logging.getLogger(__name__)
@@ -36,14 +33,6 @@ class _IntentAnalysis:
     context_policy: ContextPolicy
     policy: IntentPolicyDecision
     diagnostics: dict[str, Any]
-
-
-@dataclass(frozen=True)
-class _ExecutionRequestEvidence:
-    authorized: bool
-    addressed_to_agent: bool
-    matched_rule: str | None
-    deliverable_signal: bool
 
 
 class OrchestrationEvaluationService:
@@ -80,10 +69,6 @@ class OrchestrationEvaluationService:
             basis={"endpoint": endpoint, "schema_version": request.schema_version},
             result={"accepted": True},
             input_payload=request.model_dump(by_alias=True),
-        )
-        normative_statement_only = _is_normative_statement_without_execution_request(
-            request.event.content.text,
-            routing_hints=request.routing_hints,
         )
         engine = GMAgentEngine(group_members=_members_to_engine(request.members))
         if self.default_model:
@@ -156,6 +141,11 @@ class OrchestrationEvaluationService:
         intent = result.get("skill_result") or {}
         meta = result.get("model") or {}
         decision = intent.get("gm_agent_decision") or {}
+        model_execution_decision = (
+            meta.get("model_execution_decision")
+            if isinstance(meta.get("model_execution_decision"), dict)
+            else {}
+        )
         primary_task = _primary_task(intent)
         primary_task_event = _primary_task_event(intent)
 
@@ -164,7 +154,9 @@ class OrchestrationEvaluationService:
             request=request,
             intent=intent,
             safety=safety,
-            normative_statement_only=normative_statement_only,
+            model_execution_decision=model_execution_decision,
+            prefilter=prefilter,
+            routing=routing,
         )
         if policy.execution_action != "execute":
             primary_task = None
@@ -180,16 +172,22 @@ class OrchestrationEvaluationService:
             "candidate_agent_ids": [
                 member.id for member in request.members if member.actor_type == "agent"
             ],
-            "normative_statement_only": normative_statement_only,
-            "execution_request": _execution_request_diagnostics(request),
+            "model_execution_decision": model_execution_decision,
+            "effective_execution_action": policy.execution_action,
+            "effective_execution_reason_codes": policy.reason_codes,
         }
-        context_policy = _select_context_policy(event, kind, diagnostics)
+        context_policy = _select_context_policy(
+            event,
+            kind,
+            diagnostics,
+            requested_mode=model_execution_decision.get("context_mode"),
+        )
         emit_decision(
             "gmagent.intent.skill_result",
             stage="skill_result",
             correlation=correlation,
             basis={"route": routing, "model": meta.get("model") or self.default_model, "force_mock": self.force_mock},
-            result={"message_acts": intent.get("message_acts") or [], "task_events": intent.get("task_events") or [], "gm_agent_decision": decision, "pipeline_meta": meta},
+            result={"message_acts": intent.get("message_acts") or [], "task_events": intent.get("task_events") or [], "gm_agent_decision": decision, "execution_decision": model_execution_decision, "pipeline_meta": meta},
         )
         emit_decision(
             "gmagent.intent.execution_decision",
@@ -201,6 +199,7 @@ class OrchestrationEvaluationService:
                 "message_acts": intent.get("message_acts") or [],
                 "task_events": intent.get("task_events") or [],
                 "gm_communication_action": decision.get("action"),
+                "model_execution_decision": model_execution_decision,
             },
             result={
                 "execution_kind": kind,
@@ -359,65 +358,102 @@ def _decide_execution_policy(
     request: OrchestrationIntentEvaluationRequest,
     intent: dict[str, Any],
     safety: dict[str, Any] | None,
-    normative_statement_only: bool,
+    model_execution_decision: dict[str, Any] | None = None,
+    prefilter: dict[str, Any] | None = None,
+    routing: dict[str, Any] | None = None,
 ) -> tuple[IntentPolicyDecision, ExecutionKind]:
-    """Apply the sole authorization policy for downstream Agent execution.
+    """Resolve model semantics through deterministic hard boundaries.
 
-    MessageAct, TaskEvent, routing, and GM speech remain useful semantic
-    evidence, but none of them is an alternate execution authority.
+    ``prefilter`` and caller routing hints own deterministic entry/drop rules.
+    For no-mention language semantics, ``model_execution_decision`` is the sole
+    authority. Task events, MessageActs and GM speech remain independent state,
+    classification and communication projections; none authorizes execution.
     """
 
     hints = request.routing_hints
-    text = request.event.content.text or ""
     task_events = intent.get("task_events") or []
     message_acts = intent.get("message_acts") or []
     gm_decision = intent.get("gm_agent_decision") or {}
+    model_execution = (
+        model_execution_decision
+        if isinstance(model_execution_decision, dict)
+        else {}
+    )
+    model_action = str(model_execution.get("action") or "")
+    model_kind = str(model_execution.get("kind") or "none")
+    model_reason_codes = [
+        str(value)
+        for value in (model_execution.get("reason_codes") or [])
+        if str(value).strip()
+    ]
+    try:
+        model_confidence = float(model_execution.get("confidence") or 0.0)
+    except (TypeError, ValueError):
+        model_confidence = 0.0
+    model_confidence = max(0.0, min(model_confidence, 1.0))
     agent_mentioned = (
         hints.mention_route in {"single", "multi"}
         and bool(hints.mentioned_agent_ids)
     )
-    execution_request = _execution_request_evidence(request)
-    explicit_request = execution_request.authorized
-    explicit_continuation = bool(
-        request.continuation_candidate
-    ) and _has_context_reference(text)
+    hard_prefilter_skip = bool(
+        (prefilter or {}).get("hardSkip")
+        or (prefilter or {}).get("hard_skip")
+        or str((routing or {}).get("route") or "") == "drop"
+    )
 
     if safety and safety.get("action") == "escalate":
         execution_action = "reject"
         reason_codes = ["safety_escalation"]
+        confidence = 1.0
     elif hints.addressing_mode == "human_only":
         execution_action = "skip"
         reason_codes = ["human_mention_only"]
+        confidence = 1.0
     elif agent_mentioned:
         execution_action = "execute"
         reason_codes = ["explicit_agent_mention"]
+        confidence = 1.0
     elif not hints.no_mention_scheduling_enabled:
         execution_action = "skip"
         reason_codes = ["no_mention_scheduling_disabled"]
+        confidence = 1.0
     elif hints.addressing_mode != "none":
         execution_action = "skip"
         reason_codes = ["non_agent_addressing"]
-    elif explicit_continuation:
-        execution_action = "execute"
-        reason_codes = ["explicit_task_continuation"]
-    elif explicit_request:
-        execution_action = "execute"
-        reason_codes = [
-            "explicit_agent_vocative_request"
-            if execution_request.addressed_to_agent
-            else "explicit_execution_request"
-        ]
-    elif normative_statement_only:
+        confidence = 1.0
+    elif hard_prefilter_skip:
         execution_action = "skip"
-        reason_codes = ["normative_statement_only"]
+        reason_codes = ["prefilter_hard_skip"]
+        confidence = 1.0
+    elif model_action == "execute_agent":
+        execution_action = "execute"
+        reason_codes = model_reason_codes or ["model_execute_agent"]
+        confidence = model_confidence
+    elif model_action == "skip":
+        execution_action = "skip"
+        reason_codes = model_reason_codes or ["model_skip"]
+        confidence = model_confidence
     else:
         execution_action = "skip"
-        reason_codes = ["no_execution_authorization"]
+        reason_codes = ["missing_model_execution_decision"]
+        confidence = 1.0
 
-    kind = _execution_kind(message_acts, task_events, agent_mentioned=agent_mentioned)
-    if execution_action != "execute":
+    if execution_action == "execute" and model_kind in {
+        "query",
+        "one_shot",
+        "durable",
+        "scheduled",
+        "task_update",
+    }:
+        kind: ExecutionKind = model_kind  # type: ignore[assignment]
+    elif execution_action == "execute":
+        kind = _execution_kind(
+            message_acts,
+            task_events,
+            agent_mentioned=agent_mentioned,
+        )
+    else:
         kind = "none"
-    confidence = 0.95 if reason_codes == ["no_execution_authorization"] else 1.0
     return IntentPolicyDecision(
         state_action=_state_action(task_events),
         communication_action=_communication_action(gm_decision),
@@ -467,171 +503,6 @@ def _execution_kind(
     return "durable" if agent_mentioned else _QUERY_EXECUTION_KIND
 
 
-_EXPLICIT_EXECUTION_REQUEST = re.compile(
-    r"^\s*(?:@\S+\s*)*(?:"
-    r"请(?:你|帮|用|根据|依据|结合|总结|分析|生成|创建|整理|查询|修改|修复|执行|输出|列出|写|做)|"
-    r"帮忙|帮我|麻烦|能否(?:帮|请)|可以(?:帮|请)|请问|告诉我|给我|替我|"
-    r"总结|分析|生成|创建|整理|查询|查一下|修改|修复|执行|输出|列出|撰写|导出|制作|"
-    r"please\b|could\s+you\b|can\s+you\b|would\s+you\b|"
-    r"summari[sz]e\b|analy[sz]e\b|generate\b|create\b|update\b|modify\b|"
-    r"fix\b|export\b|write\b|build\b|produce\b"
-    r")",
-    flags=re.IGNORECASE,
-)
-_WEAK_EXECUTION_REQUEST = re.compile(
-    r"^\s*(?:看看|看下|看一下|瞧瞧)",
-    flags=re.IGNORECASE,
-)
-_OBJECT_EXECUTION_REQUEST = re.compile(
-    r"^\s*(?:把|将)",
-    flags=re.IGNORECASE,
-)
-_DELIVERABLE_SIGNAL = re.compile(
-    r"(?:文档|表格|报告|文件|附件|上传|交付物|"
-    r"\.txt\b|\.xlsx\b|\.xls\b|\.docx\b|\.pdf\b|\.pptx\b|\.md\b)",
-    flags=re.IGNORECASE,
-)
-_DOWNSTREAM_EXECUTION_ACTION = re.compile(
-    r"(?:帮忙|帮我|总结|分析|生成|创建|整理|查询|查一下|修改|修复|执行|"
-    r"输出|列出|撰写|导出|制作|上传|保存|写入|发我|发送|提供|"
-    r"summari[sz]e\b|analy[sz]e\b|generate\b|create\b|update\b|modify\b|"
-    r"fix\b|export\b|write\b|build\b|produce\b|upload\b|save\b)",
-    flags=re.IGNORECASE,
-)
-_GENERIC_AGENT_VOCATIVE = re.compile(
-    r"^\s*(?:agent|ai|助手|智能助手)\s*[,，:：]\s*",
-    flags=re.IGNORECASE,
-)
-_NORMATIVE_STATEMENT = re.compile(
-    r"(?:规范\s*[：:]|上线前|(?:必须|应当|应该|不得|不能|需要|要有|要构建|要做完|要具备)"
-    r"(?:[^？?]*[。；;]|[^？?]*$))",
-    flags=re.IGNORECASE,
-)
-
-
-def _is_normative_statement_without_execution_request(
-    text: str,
-    *,
-    routing_hints: RoutingHints,
-) -> bool:
-    """Stop policy/fact statements from becoming no-mention Agent tasks.
-
-    This is a final gmagent policy gate, not a semantic-schedule override. It
-    only applies to the no-mention scheduling lane. Explicit Agent mentions,
-    questions, and request-style utterances remain executable.
-    """
-
-    normalized = str(text or "").strip()
-    if not normalized or not routing_hints.no_mention_scheduling_enabled:
-        return False
-    if routing_hints.mentioned_agent_ids or routing_hints.mention_route in {
-        "single",
-        "multi",
-    }:
-        return False
-    if "?" in normalized or "？" in normalized:
-        return False
-    if _EXPLICIT_EXECUTION_REQUEST.search(normalized):
-        return False
-    return bool(_NORMATIVE_STATEMENT.search(normalized))
-
-
-def _has_explicit_execution_request(text: str) -> bool:
-    """Backward-compatible predicate for callers without channel membership."""
-
-    normalized = unicodedata.normalize("NFKC", str(text or "")).strip()
-    return bool(_EXPLICIT_EXECUTION_REQUEST.search(normalized))
-
-
-def _execution_request_evidence(
-    request: OrchestrationIntentEvaluationRequest,
-) -> _ExecutionRequestEvidence:
-    normalized = unicodedata.normalize(
-        "NFKC",
-        str(request.event.content.text or ""),
-    ).strip()
-    remaining, addressed_to_agent, vocative_rule = _strip_agent_vocative(
-        normalized,
-        request,
-    )
-    deliverable_signal = bool(_DELIVERABLE_SIGNAL.search(remaining))
-    if _EXPLICIT_EXECUTION_REQUEST.search(remaining):
-        return _ExecutionRequestEvidence(
-            authorized=True,
-            addressed_to_agent=addressed_to_agent,
-            matched_rule=vocative_rule or "strong_request_verb",
-            deliverable_signal=deliverable_signal,
-        )
-    if _WEAK_EXECUTION_REQUEST.search(remaining) and (
-        addressed_to_agent
-        or deliverable_signal
-        or bool(_DOWNSTREAM_EXECUTION_ACTION.search(remaining))
-    ):
-        return _ExecutionRequestEvidence(
-            authorized=True,
-            addressed_to_agent=addressed_to_agent,
-            matched_rule=vocative_rule or "weak_request_with_execution_signal",
-            deliverable_signal=deliverable_signal,
-        )
-    if (
-        _OBJECT_EXECUTION_REQUEST.search(remaining)
-        and deliverable_signal
-        and _DOWNSTREAM_EXECUTION_ACTION.search(remaining)
-    ):
-        return _ExecutionRequestEvidence(
-            authorized=True,
-            addressed_to_agent=addressed_to_agent,
-            matched_rule="object_request_with_deliverable",
-            deliverable_signal=True,
-        )
-    return _ExecutionRequestEvidence(
-        authorized=False,
-        addressed_to_agent=addressed_to_agent,
-        matched_rule=vocative_rule,
-        deliverable_signal=deliverable_signal,
-    )
-
-
-def _strip_agent_vocative(
-    text: str,
-    request: OrchestrationIntentEvaluationRequest,
-) -> tuple[str, bool, str | None]:
-    generic = _GENERIC_AGENT_VOCATIVE.match(text)
-    if generic:
-        return text[generic.end():].lstrip(), True, "generic_agent_vocative"
-
-    aliases = sorted(
-        {
-            unicodedata.normalize("NFKC", member.display_name).strip()
-            for member in request.members
-            if member.actor_type == "agent" and member.display_name.strip()
-        },
-        key=len,
-        reverse=True,
-    )
-    for alias in aliases:
-        match = re.match(
-            rf"^\s*{re.escape(alias)}\s*[,，:：]\s*",
-            text,
-            flags=re.IGNORECASE,
-        )
-        if match:
-            return text[match.end():].lstrip(), True, "channel_agent_name_vocative"
-    return text, False, None
-
-
-def _execution_request_diagnostics(
-    request: OrchestrationIntentEvaluationRequest,
-) -> dict[str, Any]:
-    evidence = _execution_request_evidence(request)
-    return {
-        "authorized": evidence.authorized,
-        "addressedToAgent": evidence.addressed_to_agent,
-        "matchedRule": evidence.matched_rule,
-        "deliverableSignal": evidence.deliverable_signal,
-    }
-
-
 _CONTEXT_REFERENCE_MARKERS = (
     "上面",
     "前面",
@@ -661,15 +532,12 @@ _CONTEXT_REFERENCE_MARKERS = (
 )
 
 
-def _has_context_reference(text: str) -> bool:
-    normalized = str(text or "").strip().lower()
-    return any(marker.lower() in normalized for marker in _CONTEXT_REFERENCE_MARKERS)
-
-
 def _select_context_policy(
     event: IMMessageEvent,
     kind: ExecutionKind,
     diagnostics: dict[str, Any],
+    *,
+    requested_mode: Any = None,
 ) -> ContextPolicy:
     """Return a conservative, explainable context-loading decision.
 
@@ -678,6 +546,8 @@ def _select_context_policy(
     references to prior chat always require full context.
     """
     reasons: list[str] = []
+    if requested_mode == "full_context":
+        reasons.append("model_requested_full_context")
     if kind not in {"query", "one_shot"}:
         reasons.append(f"execution_kind:{kind}")
     if diagnostics.get("effect") not in {None, "none", "read_only", "reversible"}:

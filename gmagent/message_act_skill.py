@@ -13,7 +13,7 @@ from .intent_skill import (
     _prompt_message,
 )
 from .interaction_policy import is_goal_inquiry_text as _is_goal_inquiry_text
-from .mock_skill import _mock_service_message_act
+from .mock_skill import _mock_execution_decision, _mock_service_message_act
 from .openai_compatible_chat import normalize_json_output
 from .semantic_policy import looks_like_non_work_social_coordination
 from .schema import (
@@ -25,6 +25,8 @@ from .schema import (
     MessageAct,
     MessageActType,
     MessageFact,
+    MODEL_EXECUTION_DECISION_SCHEMA_V2,
+    ModelExecutionDecision,
     RequestedEffect,
 )
 from .structured_llm import run_structured_skill
@@ -32,8 +34,8 @@ from .structured_llm import run_structured_skill
 
 MESSAGE_ACT_SKILL_NAME = "gm_agent_group_chat_message_act_skill"
 MESSAGE_ACT_INSTRUCTIONS = """
-你是多人 IM 群聊的轻量语义动作解释器。只提取每条新消息表达的独立 MessageAct，不创建正式任务、
-不选择最终执行动作、不回答问题。只输出符合 JSON Schema 的 JSON。
+你是多人 IM 群聊的轻量语义动作解释器。为每条新消息提取独立 MessageAct，并给出唯一的
+execution_decision；不创建正式任务、不回答问题。只输出符合 JSON Schema 的 JSON。
 
 规则：
 - messages 来自同一群并已稳定排序。每条输入必须有且只有一个 message_results 项，ID/sequence 不变。
@@ -92,6 +94,11 @@ MESSAGE_ACT_INSTRUCTIONS = """
   且没有“请/帮忙/生成/分析/执行/修改/查询”等明确请求，不是新的 Agent 执行命令；应归为 inform，
   不得仅因内容具有工作价值、可进入任务事实或可能产生 task_events 就升级为可执行 request。
 - 纯社交、表情、礼貌确认可返回 social/acknowledge，也可 message_acts=[]。
+- execution_decision 是是否创建 Agent 执行任务的唯一语义授权。明确要求系统/Agent 回答、查询、分析、
+  生成/修改/获取文件、执行动作或继续处理历史产物时 execute_agent；群成员之间的生活问答、闲聊、
+  事实/规范/状态陈述和对其他人提问时 skip。工作关键词或非空 MessageAct 本身不能授权执行。
+- execute_agent 必须填写非 none kind；文件、工具、多步骤、历史产物通常 durable/task_update，孤立问答
+  为 query/one_shot。存在指代、thread/reply、附件、群聊总结或历史产物时 context_mode=full_context。
 - 非工作性的饮食、休闲、个人拼单/拼车等人际协调仍是 social；即使包含时间、价格、位置、问句或
   “有没有人/谁一起”等表达，也不得创建 coordination Goal。会议安排、工作交付、事故责任和业务缺口才是
   可跟踪的 coordination。若一条消息同时含社交和工作目标，分别提取，不能让社交部分覆盖工作目标。
@@ -104,6 +111,9 @@ class MessageActItem(BaseModel):
     message_id: str
     sequence: int | None = None
     message_acts: list[MessageAct] = Field(default_factory=list)
+    execution_decision: ModelExecutionDecision = Field(
+        default_factory=ModelExecutionDecision,
+    )
 
 
 class MessageActBatchResult(BaseModel):
@@ -162,6 +172,7 @@ MESSAGE_ACT_OUTPUT_SCHEMA = _strict_object({
                 "maxItems": 6,
                 "items": MESSAGE_ACT_SCHEMA,
             },
+            "execution_decision": MODEL_EXECUTION_DECISION_SCHEMA_V2,
         }),
     },
 })
@@ -592,6 +603,10 @@ def _mock_message_acts(payload: dict[str, Any]) -> MessageActBatchResult:
             message_id=str(item.get("message_id") or current.get("id") or ""),
             sequence=item.get("sequence"),
             message_acts=[act] if act is not None else [],
+            execution_decision=_mock_execution_decision(
+                text,
+                semantic_kind=(act.semantic_kind if act is not None else "none"),
+            ),
         ))
     return MessageActBatchResult(
         schema_version="1.0",
