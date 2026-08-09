@@ -308,6 +308,8 @@ def _mock_execution_decision(
     if not explicit:
         return ModelExecutionDecision(
             action="skip",
+            request_target="unspecified",
+            addressing_basis="none",
             kind="none",
             context_mode="current_message_only",
             reason_codes=["mock_no_explicit_execution_request"],
@@ -328,6 +330,8 @@ def _mock_execution_decision(
     )
     return ModelExecutionDecision(
         action="execute_agent",
+        request_target="agent",
+        addressing_basis="explicit_assistant_request",
         kind=kind,  # type: ignore[arg-type]
         context_mode="full_context" if full_context else "current_message_only",
         reason_codes=["mock_explicit_execution_request"],

@@ -99,6 +99,12 @@ class IntentSkillPromptContractTest(unittest.TestCase):
             ["execute_agent", "skip"],
             execution_schema["properties"]["action"]["enum"],
         )
+        self.assertIn("request_target", execution_schema["required"])
+        self.assertIn("addressing_basis", execution_schema["required"])
+        self.assertEqual(
+            ["agent", "human_group", "unspecified"],
+            execution_schema["properties"]["request_target"]["enum"],
+        )
         self.assertIn("唯一模型语义授权", INTENT_SKILL_INSTRUCTIONS)
         self.assertIn(
             "task_events 只表示任务状态增量",
@@ -108,6 +114,36 @@ class IntentSkillPromptContractTest(unittest.TestCase):
             ModelExecutionDecision(action="execute_agent", kind="none")
         with self.assertRaises(ValueError):
             ModelExecutionDecision(action="skip", kind="query")
+        with self.assertRaises(ValueError):
+            ModelExecutionDecision(
+                action="execute_agent",
+                request_target="human_group",
+                addressing_basis="group_human_question",
+                kind="query",
+            )
+        with self.assertRaises(ValueError):
+            ModelExecutionDecision(
+                action="execute_agent",
+                request_target="agent",
+                addressing_basis="none",
+                kind="query",
+            )
+        valid = ModelExecutionDecision(
+            action="execute_agent",
+            request_target="agent",
+            addressing_basis="explicit_assistant_request",
+            kind="query",
+        )
+        self.assertEqual("agent", valid.request_target)
+
+    def test_prompts_distinguish_human_group_questions_from_agent_requests(self) -> None:
+        from gmagent.message_act_skill import MESSAGE_ACT_INSTRUCTIONS
+
+        for prompt in (INTENT_SKILL_INSTRUCTIONS, MESSAGE_ACT_INSTRUCTIONS):
+            self.assertIn("group_human_question", prompt)
+            self.assertIn("active_agent_followup", prompt)
+            self.assertIn("周末停车场维护吗", prompt)
+            self.assertIn("问号", prompt)
 
     def test_intent_contract_carries_atomic_user_execution_plan(self) -> None:
         description_schema = (
