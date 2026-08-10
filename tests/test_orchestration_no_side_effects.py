@@ -34,6 +34,7 @@ def _make_app(tmp_path: Path) -> tuple[FastAPI, TestClient]:
 
 
 def _intent_payload(text: str, mentions: list[str] | None = None) -> dict:
+    mentioned = mentions or []
     return {
         "schemaVersion": "1.0",
         "event": {
@@ -48,36 +49,91 @@ def _intent_payload(text: str, mentions: list[str] | None = None) -> dict:
         },
         "recentMessages": [],
         "groupContext": "",
-        "members": [],
+        "members": [
+            {
+                "id": agent_id,
+                "displayName": agent_id,
+                "actorType": "agent",
+                "metadata": {"enabled": True},
+            }
+            for agent_id in mentioned
+        ],
         "routingHints": {
-            "mentionRoute": "multi" if mentions else "none",
-            "mentionedAgentIds": mentions or [],
+            "mentionRoute": (
+                "single" if len(mentioned) == 1 else "multi" if mentioned else "none"
+            ),
+            "mentionedAgentIds": mentioned,
+            "addressingMode": "agent" if mentioned else "none",
         },
     }
 
 
 def test_http_intent_social(tmp_path):
     _, client = _make_app(tmp_path)
-    resp = client.post("/api/v1/orchestration/intent-evaluations", json=_intent_payload("收到，谢谢！"))
+    resp = client.post("/api/v2/orchestration/intent-decisions", json=_intent_payload("收到，谢谢！"))
     assert resp.status_code == 200, resp.text
     body = resp.json()
-    assert body["needsAgentExecution"] is False
+    assert body["action"] == "skip"
+    assert body["policy"]["executionAction"] == "skip"
+
+
+def test_http_v2_intent_decision_route_is_reachable(tmp_path):
+    _, client = _make_app(tmp_path)
+    resp = client.post(
+        "/api/v2/orchestration/intent-decisions",
+        json=_intent_payload("收到，谢谢！"),
+    )
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["schemaVersion"] == "2.0"
+    assert resp.json()["action"] == "skip"
 
 
 def test_http_intent_task(tmp_path):
     _, client = _make_app(tmp_path)
     resp = client.post(
-        "/api/v1/orchestration/intent-evaluations",
+        "/api/v2/orchestration/intent-decisions",
         json=_intent_payload("@bot1 建个文档", mentions=["bot-1"]),
     )
     assert resp.status_code == 200, resp.text
-    assert resp.json()["needsAgentExecution"] is True
+    assert resp.json()["action"] == "execute_agent"
+    assert resp.json()["policy"]["executionAction"] == "execute"
+
+
+def test_http_generic_agent_vocative_task(tmp_path):
+    _, client = _make_app(tmp_path)
+    payload = _intent_payload(
+        "agent, 看看大家SCREENV1相关的项目讨论提到哪些要求，"
+        "帮忙总结输出到文档电子屏SCREENV1.txt里"
+    )
+    payload["routingHints"]["noMentionSchedulingEnabled"] = True
+    payload["members"] = [
+        {
+            "id": "bot-1",
+            "displayName": "项目助手",
+            "actorType": "agent",
+            "metadata": {
+                "capabilities": [
+                    {"id": "general_execution", "name": "通用 Agent 任务执行"}
+                ],
+                "execution": {
+                    "backend": "multica_job",
+                    "agent_key": "bot-1",
+                },
+            },
+        }
+    ]
+    resp = client.post("/api/v2/orchestration/intent-decisions", json=payload)
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert body["action"] == "execute_agent"
+    assert body["policy"]["executionAction"] == "execute"
+    assert body["policy"]["reasonCodes"] == ["mock_explicit_execution_request"]
 
 
 def test_http_no_outbox_written(tmp_path):
     app, client = _make_app(tmp_path)
     client.post(
-        "/api/v1/orchestration/intent-evaluations",
+        "/api/v2/orchestration/intent-decisions",
         json=_intent_payload("@bot1 建个文档", mentions=["bot-1"]),
     )
     # The persistent store attached to the app must have zero outbox rows.
@@ -127,7 +183,7 @@ def test_orchestration_endpoints_emit_correlated_input_output_and_stages(tmp_pat
 
     intent = _intent_payload("ok")
     intent["event"]["traceId"] = "trace-log-test"
-    intent_response = client.post("/api/v1/orchestration/intent-evaluations", json=intent)
+    intent_response = client.post("/api/v2/orchestration/intent-decisions", json=intent)
     assert intent_response.status_code == 200
 
     decomposition = {
@@ -164,7 +220,8 @@ def test_orchestration_endpoints_emit_correlated_input_output_and_stages(tmp_pat
         "gmagent.intent.prefilter",
         "gmagent.intent.route",
         "gmagent.intent.execution_decision",
-        "gmagent.intent.response",
+        "gmagent.intent.policy_decision",
+        "gmagent.intent.final_decision",
         "gmagent.decomposition.request",
         "gmagent.decomposition.planning_config",
         "gmagent.decomposition.graph",

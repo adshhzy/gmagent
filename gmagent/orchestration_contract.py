@@ -39,6 +39,8 @@ class OrchestrationIntentEvaluationRequest(BaseModel):
     group_context: str = Field(default="", alias="groupContext")
     members: list[ActorRef] = Field(default_factory=list)
     routing_hints: RoutingHints = Field(default_factory=RoutingHints, alias="routingHints")
+    task_state_summary: list[dict[str, Any]] = Field(default_factory=list, alias="taskStateSummary")
+    continuation_candidate: dict[str, Any] | None = Field(default=None, alias="continuationCandidate")
 
     model_config = {"populate_by_name": True}
 
@@ -55,22 +57,57 @@ class ContextPolicy(BaseModel):
     model_config = {"populate_by_name": True}
 
 
-class OrchestrationIntentEvaluationResponse(BaseModel):
-    schema_version: str = "1.0"
-    needs_agent_execution: bool = Field(alias="needsAgentExecution")
-    execution_kind: ExecutionKind = Field(alias="executionKind")
-    confidence: float = 0.0
-    reason_codes: list[str] = Field(default_factory=list, alias="reasonCodes")
-    reason: str = ""
-    primary_task: dict[str, Any] | None = Field(default=None, alias="primaryTask")
-    safety: dict[str, Any] | None = None
-    diagnostics: dict[str, Any] = Field(default_factory=dict)
-    context_policy: ContextPolicy = Field(
-        default_factory=ContextPolicy,
-        alias="contextPolicy",
+class AgentExecutionDirective(BaseModel):
+    """The complete instruction semantic-schedule needs to execute one Agent."""
+
+    kind: ExecutionKind
+    task: dict[str, Any] | None = None
+    context_mode: Literal["current_message_only", "full_context"] = Field(
+        alias="contextMode",
     )
 
     model_config = {"populate_by_name": True}
+
+
+class IntentPolicyDecision(BaseModel):
+    """Independent state, communication, and execution decisions.
+
+    Only ``execution_action`` authorizes task creation. State events and GM
+    speech are evidence, never alternate execution authorities.
+    """
+
+    state_action: Literal["none", "record", "propose", "commit"] = Field(
+        alias="stateAction",
+    )
+    communication_action: Literal["silence", "reply", "clarify", "warn"] = Field(
+        alias="communicationAction",
+    )
+    execution_action: Literal["skip", "execute", "reject"] = Field(
+        alias="executionAction",
+    )
+    reason_codes: list[str] = Field(default_factory=list, alias="reasonCodes")
+    confidence: float = 0.0
+
+    model_config = {"populate_by_name": True}
+
+
+class OrchestrationIntentDecisionResponse(BaseModel):
+    """Minimal v2 contract: gmagent decides; semantic-schedule only executes."""
+
+    schema_version: Literal["2.0"] = Field(default="2.0", alias="schemaVersion")
+    decision_id: str = Field(alias="decisionId")
+    action: Literal["execute_agent", "skip"]
+    execution: AgentExecutionDirective | None = None
+    safety: dict[str, Any] | None = None
+    policy: IntentPolicyDecision
+
+    model_config = {"populate_by_name": True}
+
+    def model_post_init(self, __context: Any) -> None:
+        if self.action == "execute_agent" and self.execution is None:
+            raise ValueError("execute_agent requires execution")
+        if self.action == "skip" and self.execution is not None:
+            raise ValueError("skip must not include execution")
 
 
 class OrchestrationTaskDecompositionRequest(BaseModel):

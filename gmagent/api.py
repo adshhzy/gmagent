@@ -70,6 +70,7 @@ def create_integration_router(
     orchestration_evaluation: OrchestrationEvaluationService | None = None,
     orchestration_decomposition: OrchestrationDecompositionService | None = None,
 ) -> APIRouter:
+    root_router = APIRouter()
     router = APIRouter(prefix="/api/v1")
     decomposition_service = TaskDecompositionService()
 
@@ -571,8 +572,11 @@ def create_integration_router(
             ) from None
         return result.model_dump()
 
-    @router.post("/orchestration/intent-evaluations", status_code=status.HTTP_200_OK, dependencies=[Depends(_require_orchestration_token)])
-    async def orchestration_intent_evaluation(
+    # Keep v2 directly on the returned router. FastAPI 0.139 wraps nested
+    # routers lazily; two sibling /api-prefixed nested routers otherwise let
+    # the v1 router return 405 before the v2 route is considered.
+    @root_router.post("/api/v2/orchestration/intent-decisions", status_code=status.HTTP_200_OK, dependencies=[Depends(_require_orchestration_token)])
+    async def orchestration_intent_decision(
         request: OrchestrationIntentEvaluationRequest,
     ) -> dict[str, Any]:
         if orchestration_evaluation is None:
@@ -581,7 +585,7 @@ def create_integration_router(
                 detail="orchestration_evaluation_not_configured",
             )
         try:
-            response = await orchestration_evaluation.evaluate(request)
+            response = await orchestration_evaluation.decide(request)
             return response.model_dump(by_alias=True)
         except ProductionMockDisabledError as exc:
             raise HTTPException(
@@ -622,4 +626,5 @@ def create_integration_router(
                 detail={"code": "model_provider_not_configured", "message": str(exc)},
             ) from None
 
-    return router
+    root_router.include_router(router)
+    return root_router

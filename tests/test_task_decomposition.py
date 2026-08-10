@@ -2160,3 +2160,22 @@ def test_generic_planning_capability_is_grounded_by_chinese_task_semantics(
     task_text: str,
 ) -> None:
     assert _capability_is_grounded(capability_id, descriptor, task_text) is True
+
+def test_general_execution_capability_covers_runtime_task_requirements() -> None:
+    agents, issues = build_agent_catalog([
+        {
+            "id": "agent-runtime",
+            "displayName": "Runtime Agent",
+            "actorType": "agent",
+            "metadata": {
+                "capabilities": [{
+                    "id": "general_execution",
+                    "name": "General Agent task execution",
+                }],
+                "execution": {"backend": "multica_job"},
+            },
+        }
+    ])
+
+    assert issues == []
+    assert agents[0].covers(["spreadsheet_generation", "file_delivery"])

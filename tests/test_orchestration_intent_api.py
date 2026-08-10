@@ -1,249 +1,410 @@
 from __future__ import annotations
 
-import asyncio
-
 import pytest
 
 from gmagent.engine import GMAgentEngine
-from gmagent.orchestration_contract import (
-    OrchestrationIntentEvaluationRequest,
-    OrchestrationIntentEvaluationResponse,
-)
+from gmagent.orchestration_contract import OrchestrationIntentEvaluationRequest
 from gmagent.orchestration_evaluation_service import (
     OrchestrationEvaluationService,
+    _decide_execution_policy,
+    _primary_task,
     _preload_recent_messages,
-    _select_context_policy,
 )
 
 
 def _request(
     text: str,
     *,
-    event_id: str = "event-1",
-    mentions: list[str] | None = None,
-    mention_route: str | None = None,
+    mention_route: str = "none",
     mentioned_agent_ids: list[str] | None = None,
     mentioned_human_ids: list[str] | None = None,
-    addressing_mode: str | None = None,
-    recent: list[dict] | None = None,
+    addressing_mode: str = "none",
+    no_mention: bool = True,
+    continuation: dict | None = None,
 ) -> OrchestrationIntentEvaluationRequest:
-    if mention_route is None:
-        mention_route = "multi" if mentions else "none"
-    if mentioned_agent_ids is None:
-        mentioned_agent_ids = mentions or []
-    if mentioned_human_ids is None:
-        mentioned_human_ids = []
-    if addressing_mode is None:
-        if mentioned_agent_ids and mentioned_human_ids:
-            addressing_mode = "mixed"
-        elif mentioned_agent_ids:
-            addressing_mode = "agent"
-        elif mentioned_human_ids:
-            addressing_mode = "human_only"
-        else:
-            addressing_mode = "none"
     return OrchestrationIntentEvaluationRequest(
         event={
-            "schemaVersion": "1.0",
-            "eventId": event_id,
-            "eventType": "message.created",
-            "conversation": {"id": "channel-1", "name": "测试"},
+            "eventId": "event-1",
+            "conversation": {"id": "channel-1", "name": "test"},
             "messageId": "post-1",
-            "sender": {"id": "user-1", "displayName": "alice", "actorType": "human"},
-            "content": {"text": text, "mentions": mentions or []},
-            "timestamp": "2026-08-04T10:00:00+08:00",
+            "sender": {"id": "alice", "displayName": "Alice", "actorType": "human"},
+            "content": {"text": text, "mentions": mentioned_agent_ids or []},
         },
-        recent_messages=recent or [],
-        members=[],
+        members=[
+            {
+                "id": "agent-1",
+                "displayName": "Test Agent",
+                "actorType": "agent",
+                "metadata": {"capabilities": ["documents", "analysis"]},
+            }
+        ],
         routing_hints={
             "mentionRoute": mention_route,
-            "mentionedAgentIds": mentioned_agent_ids,
-            "mentionedHumanIds": mentioned_human_ids,
+            "mentionedAgentIds": mentioned_agent_ids or [],
+            "mentionedHumanIds": mentioned_human_ids or [],
             "addressingMode": addressing_mode,
-            "noMentionSchedulingEnabled": False,
+            "noMentionSchedulingEnabled": no_mention,
         },
+        continuation_candidate=continuation,
     )
 
 
-@pytest.mark.asyncio
-async def test_social_chat_returns_false():
-    service = OrchestrationEvaluationService(force_mock=True)
-    response = await service.evaluate(_request("收到，谢谢！"))
-    assert response.needs_agent_execution is False
-    assert response.execution_kind == "none"
+def _model_execution(
+    action: str = "skip",
+    *,
+    kind: str = "none",
+    reason_codes: list[str] | None = None,
+    context_mode: str = "current_message_only",
+    confidence: float = 0.95,
+) -> dict:
+    return {
+        "action": action,
+        "kind": kind,
+        "context_mode": context_mode,
+        "reason_codes": reason_codes or [f"model_{action}"],
+        "reason": "test model execution verdict",
+        "confidence": confidence,
+    }
 
 
-@pytest.mark.asyncio
-async def test_executable_message_act_is_not_suppressed_by_gm_silence():
-    """GM silence controls GM speech, not downstream Agent execution."""
-    service = OrchestrationEvaluationService(force_mock=True)
-    response = await service.evaluate(_request("create report"))
-    assert response.needs_agent_execution is True
-    assert response.execution_kind == "one_shot"
-    assert response.context_policy.mode == "current_message_only"
+def _policy(
+    request: OrchestrationIntentEvaluationRequest,
+    *,
+    intent: dict | None = None,
+    model_execution: dict | None = None,
+    prefilter: dict | None = None,
+    routing: dict | None = None,
+    safety: dict | None = None,
+):
+    return _decide_execution_policy(
+        request=request,
+        intent=intent or {},
+        safety=safety,
+        model_execution_decision=(
+            model_execution if model_execution is not None else _model_execution()
+        ),
+        prefilter=prefilter,
+        routing=routing,
+    )
 
 
-@pytest.mark.asyncio
-async def test_task_returns_true_with_primary_task():
-    service = OrchestrationEvaluationService(force_mock=True)
-    response = await service.evaluate(
+@pytest.mark.parametrize(
+    "text",
+    [
+        "明天上午的大会议室有人预订了吗？",
+        "咖啡机今天是不是没有咖啡豆了？",
+        "周末园区停车场是不是维护？",
+    ],
+)
+def test_ordinary_group_questions_do_not_authorize_agent_execution(text: str):
+    decision, kind = _policy(_request(text))
+    assert decision.execution_action == "skip"
+    assert decision.reason_codes == ["model_skip"]
+    assert kind == "none"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "上线前要有全量功能测试报告。",
+        "上线前要构建监控看板和告警能力。",
+        "上线前要做完压力测试和稳定性测试。",
+        "上线前部署架构要具备无损升级能力。",
+        "上线必须整改完安全红线类风险项。",
+    ],
+)
+def test_normative_statements_are_state_only(text: str):
+    intent = {
+        "task_events": [{"operation": "propose_update"}],
+        "gm_agent_decision": {"action": "silence"},
+    }
+    decision, kind = _policy(_request(text), intent=intent)
+    assert decision.state_action == "propose"
+    assert decision.communication_action == "silence"
+    assert decision.execution_action == "skip"
+    assert kind == "none"
+
+
+def test_task_event_and_legacy_model_dispatch_cannot_override_model_skip():
+    intent = {
+        "message_acts": [{"act_type": "question", "semantic_kind": "business_lookup"}],
+        "task_events": [{"operation": "create"}],
+        "gm_agent_decision": {"action": "create_agent_task", "external_action": "dispatch_agent"},
+    }
+    decision, _ = _policy(_request("咖啡机今天是不是没有咖啡豆了？"), intent=intent)
+    assert decision.state_action == "record"
+    assert decision.execution_action == "skip"
+
+
+def test_explicit_no_mention_request_authorizes_execution():
+    request = _request("帮我总结上面讨论的上线规范，输出 Excel 表格")
+    intent = {"message_acts": [{"semantic_kind": "transformation_request"}]}
+    decision, kind = _policy(
+        request,
+        intent=intent,
+        model_execution=_model_execution(
+            "execute_agent",
+            kind="durable",
+            context_mode="full_context",
+            reason_codes=["explicit_execution_request"],
+        ),
+    )
+    assert decision.execution_action == "execute"
+    assert decision.reason_codes == ["explicit_execution_request"]
+    assert kind == "durable"
+
+
+def test_explicit_request_with_normative_context_authorizes_execution():
+    request = _request(
+        "请依据之前的 SCREENV1、GATE30、ROLLBACK5 和蓝区上线规范，"
+        "结合当前频道信息生成《电子屏V1上线作战表.xlsx》。"
+        "表格覆盖上线前检查、灰度发布、全量发布、监控观察和回滚五个阶段，"
+        "并把文件上传。"
+    )
+    intent = {
+        "message_acts": [{"semantic_kind": "one_shot_action"}],
+        "task_events": [{"operation": "require_confirmation"}],
+    }
+    decision, kind = _policy(
+        request,
+        intent=intent,
+        model_execution=_model_execution(
+            "execute_agent",
+            kind="durable",
+            context_mode="full_context",
+            reason_codes=["explicit_execution_request"],
+        ),
+    )
+    assert decision.execution_action == "execute"
+    assert decision.reason_codes == ["explicit_execution_request"]
+    assert kind == "durable"
+
+
+def test_generic_agent_vocative_with_concrete_deliverable_authorizes_execution():
+    request = _request(
+        "agent, 看看大家SCREENV1相关的项目讨论提到哪些要求，"
+        "帮忙总结输出到文档电子屏SCREENV1.txt里"
+    )
+    intent = {
+        "message_acts": [
+            {
+                "act_type": "request",
+                "semantic_kind": "transformation_request",
+            }
+        ]
+    }
+    decision, kind = _policy(
+        request,
+        intent=intent,
+        model_execution=_model_execution(
+            "execute_agent",
+            kind="durable",
+            context_mode="full_context",
+            reason_codes=["explicit_agent_vocative_request"],
+        ),
+    )
+    assert decision.execution_action == "execute"
+    assert decision.reason_codes == ["explicit_agent_vocative_request"]
+    assert kind == "durable"
+
+
+def test_channel_agent_name_vocative_authorizes_execution():
+    request = _request("Test Agent：看看上面的要求并生成文档")
+    decision, kind = _policy(
+        request,
+        model_execution=_model_execution(
+            "execute_agent",
+            kind="durable",
+            context_mode="full_context",
+            reason_codes=["explicit_agent_vocative_request"],
+        ),
+    )
+    assert decision.execution_action == "execute"
+    assert decision.reason_codes == ["explicit_agent_vocative_request"]
+    assert kind == "durable"
+
+
+def test_casual_look_statement_without_agent_or_deliverable_still_skips():
+    decision, kind = _policy(_request("大家看看这个新椅子，颜色还不错"))
+    assert decision.execution_action == "skip"
+    assert decision.reason_codes == ["model_skip"]
+    assert kind == "none"
+
+
+def test_object_request_for_existing_file_authorizes_execution():
+    decision, kind = _policy(
         _request(
-            "@bot1 @bot2 帮忙分析数据并生成报告",
-            mentions=["bot-1", "bot-2"],
-        )
+            "把电子屏项目 SCREENV1.txt 文件发我一下，"
+            "我想看看我们之前讨论的内容是不是都实现了"
+        ),
+        model_execution=_model_execution(
+            "execute_agent",
+            kind="task_update",
+            context_mode="full_context",
+            reason_codes=["explicit_execution_request"],
+        ),
     )
-    assert response.needs_agent_execution is True
+    assert decision.execution_action == "execute"
+    assert decision.reason_codes == ["explicit_execution_request"]
+    assert kind == "task_update"
 
 
-@pytest.mark.asyncio
-async def test_stateless_no_persistence(tmp_path):
-    from gmagent.integration_store import IntegrationStore
-
-    store = IntegrationStore(tmp_path / "state.db")
-    # Evaluation must not write messages/tasks/outbox to the store.
-    before = store.list_outbox()
-    service = OrchestrationEvaluationService(force_mock=True)
-    await service.evaluate(_request("@bot1 建个文档", mentions=["bot-1"]))
-    after = store.list_outbox()
-    assert len(before) == len(after) == 0
+def test_object_statement_without_deliverable_still_skips():
+    decision, kind = _policy(_request("把温度调高一度看看"))
+    assert decision.execution_action == "skip"
+    assert decision.reason_codes == ["model_skip"]
+    assert kind == "none"
 
 
-@pytest.mark.asyncio
-async def test_concurrent_calls_isolated():
-    service = OrchestrationEvaluationService(force_mock=True)
-    responses = await asyncio.gather(
-        service.evaluate(_request("收到，谢谢！", event_id="a")),
-        service.evaluate(_request("@bot1 建个文档", event_id="b", mentions=["bot-1"])),
-        service.evaluate(_request("分析数据", event_id="c")),
+def test_executable_message_act_becomes_structured_primary_task():
+    task = _primary_task(
+        {
+            "message_acts": [
+                {
+                    "act_type": "request",
+                    "semantic_kind": "transformation_request",
+                    "goal": "总结群内SCREENV1相关要求",
+                    "fact_updates": [
+                        {"key": "deliverable", "value": "电子屏SCREENV1.txt"}
+                    ],
+                    "required_capabilities": ["general_execution"],
+                    "evidence_message_ids": ["post-1"],
+                }
+            ]
+        }
     )
-    # concurrent evaluations must not leak state across calls
-    assert responses[0].needs_agent_execution is False
-    assert responses[1].needs_agent_execution is True
+    assert task == {
+        "title": "总结群内SCREENV1相关要求",
+        "objective": "总结群内SCREENV1相关要求",
+        "deliverable": "电子屏SCREENV1.txt",
+        "required_capabilities": ["general_execution"],
+        "evidence_message_ids": ["post-1"],
+    }
 
 
-@pytest.mark.asyncio
-async def test_human_mention_with_none_route_not_execution():
-    # @bob 在吗 with mentionRoute=none and no mentioned agents must NOT execute
-    service = OrchestrationEvaluationService(force_mock=True)
-    response = await service.evaluate(
-        _request(
-            "@bob 在吗",
-            mention_route="none",
-            mentioned_agent_ids=[],
-            mentioned_human_ids=["bob"],
-        )
+def test_explicit_agent_mention_authorizes_execution_even_for_question():
+    request = _request(
+        "@test-agent 明天会议室有人预订吗？",
+        mention_route="single",
+        mentioned_agent_ids=["agent-1"],
+        addressing_mode="agent",
     )
-    assert response.needs_agent_execution is False
-    assert response.execution_kind == "none"
+    decision, kind = _policy(request)
+    assert decision.execution_action == "execute"
+    assert decision.reason_codes == ["explicit_agent_mention"]
+    assert kind == "durable"
 
 
-@pytest.mark.asyncio
-async def test_human_mention_please_look_not_execution():
-    # @bob 请看一下 with mentionRoute=none must NOT execute
-    service = OrchestrationEvaluationService(force_mock=True)
-    response = await service.evaluate(
-        _request(
-            "@bob 请看一下",
-            mention_route="none",
-            mentioned_agent_ids=[],
-            mentioned_human_ids=["bob"],
-        )
+def test_human_mention_never_selects_an_agent():
+    request = _request(
+        "@bob 帮忙生成报告",
+        mentioned_human_ids=["bob"],
+        addressing_mode="human_only",
     )
-    assert response.needs_agent_execution is False
+    decision, kind = _policy(request)
+    assert decision.execution_action == "skip"
+    assert decision.reason_codes == ["human_mention_only"]
+    assert kind == "none"
 
 
-@pytest.mark.asyncio
-async def test_structured_agent_mention_executes():
-    # @gm @codex with mentionRoute=multi and mentioned agents must execute
-    service = OrchestrationEvaluationService(force_mock=True)
-    response = await service.evaluate(
-        _request(
-            "@gm @codex 帮忙分析销售数据",
-            mentions=["gm", "codex"],
-            mention_route="multi",
-            mentioned_agent_ids=["gm", "codex"],
-        )
+def test_explicit_continuation_authorizes_existing_task_update():
+    request = _request(
+        "继续修改上一份表格",
+        continuation={"source_job_id": "job-1", "artifacts": [{"name": "report.xlsx"}]},
     )
-    assert response.needs_agent_execution is True
-
-
-@pytest.mark.asyncio
-async def test_text_mention_but_hints_none_not_execution():
-    # Text has @ but routing_hints say none -> hints win, no execution
-    service = OrchestrationEvaluationService(force_mock=True)
-    response = await service.evaluate(
-        _request(
-            "@bob 在吗 帮忙看下",
-            mentions=["bob"],
-            mention_route="none",
-            mentioned_agent_ids=[],
-            mentioned_human_ids=["bob"],
-        )
+    decision, kind = _policy(
+        request,
+        model_execution=_model_execution(
+            "execute_agent",
+            kind="task_update",
+            context_mode="full_context",
+            reason_codes=["explicit_task_continuation"],
+        ),
     )
-    assert response.needs_agent_execution is False
+    assert decision.execution_action == "execute"
+    assert decision.reason_codes == ["explicit_task_continuation"]
+    assert kind == "task_update"
 
 
-@pytest.mark.asyncio
-async def test_human_mention_look_verb_with_none_route_not_execution():
-    # "请看一下" is a task-ish verb but @bob with mentionRoute=none must not
-    # promote to an Agent execution (regression: routed_to_task used to win).
-    service = OrchestrationEvaluationService(force_mock=True)
-    response = await service.evaluate(
-        _request(
-            "@bob 请看一下",
-            mentions=["bob"],
-            mention_route="none",
-            mentioned_agent_ids=[],
-            mentioned_human_ids=["bob"],
-        )
+def test_domain_specific_follow_up_updates_existing_artifact():
+    request = _request(
+        "上线规范里面需要再增加1条，上线必须整改完安全红线类风险项",
+        continuation={"source_job_id": "job-1", "artifacts": [{"name": "上线规范.xlsx"}]},
     )
-    assert response.needs_agent_execution is False
-    assert response.execution_kind == "none"
+    decision, kind = _policy(
+        request,
+        model_execution=_model_execution(
+            "execute_agent",
+            kind="task_update",
+            context_mode="full_context",
+            reason_codes=["explicit_task_continuation"],
+        ),
+    )
+    assert decision.execution_action == "execute"
+    assert decision.reason_codes == ["explicit_task_continuation"]
+    assert kind == "task_update"
+
+
+def test_prefilter_hard_skip_vetoes_model_execution():
+    decision, kind = _policy(
+        _request("收到"),
+        model_execution=_model_execution("execute_agent", kind="query"),
+        prefilter={"hardSkip": True},
+        routing={"route": "drop"},
+    )
+    assert decision.execution_action == "skip"
+    assert decision.reason_codes == ["prefilter_hard_skip"]
+    assert kind == "none"
+
+
+def test_request_words_cannot_override_model_skip():
+    decision, kind = _policy(
+        _request("请依据上线规范生成报告.xlsx"),
+        model_execution=_model_execution(
+            "skip",
+            reason_codes=["human_conversation_only"],
+        ),
+    )
+    assert decision.execution_action == "skip"
+    assert decision.reason_codes == ["human_conversation_only"]
+    assert kind == "none"
+
+
+def test_no_mention_disabled_vetoes_model_execution():
+    decision, kind = _policy(
+        _request("生成报告", no_mention=False),
+        model_execution=_model_execution("execute_agent", kind="durable"),
+    )
+    assert decision.execution_action == "skip"
+    assert decision.reason_codes == ["no_mention_scheduling_disabled"]
+    assert kind == "none"
+
+
+def test_safety_escalation_vetoes_model_execution():
+    decision, kind = _policy(
+        _request("执行危险操作"),
+        model_execution=_model_execution("execute_agent", kind="durable"),
+        safety={"action": "escalate"},
+    )
+    assert decision.execution_action == "reject"
+    assert decision.reason_codes == ["safety_escalation"]
+    assert kind == "none"
 
 
 @pytest.mark.asyncio
-async def test_contract_response_shape():
+async def test_v2_contract_exposes_single_policy_decision():
     service = OrchestrationEvaluationService(force_mock=True)
-    response = await service.evaluate(_request("@bot1 建个文档", mentions=["bot-1"]))
-    assert isinstance(response, OrchestrationIntentEvaluationResponse)
-    assert response.schema_version == "1.0"
-    assert isinstance(response.reason_codes, list)
-    assert isinstance(response.diagnostics, dict)
+    response = await service.decide(_request("帮我生成一份测试报告"))
+    assert response.action == "execute_agent"
+    assert response.policy.execution_action == "execute"
+    assert response.execution is not None
+    assert response.model_dump(by_alias=True)["schemaVersion"] == "2.0"
 
 
-def test_engine_is_in_memory():
-    # TaskStateStore is an in-memory dataclass with no DB/persistence handle.
-    engine = GMAgentEngine(group_members=[])
-    store = engine.store
-    assert not hasattr(store, "db")
-    assert store.messages == []
-    assert store.tasks == {}
-
-
-def test_recent_message_attachments_are_preserved_in_metadata():
+def test_recent_message_author_type_is_preserved():
     engine = GMAgentEngine(group_members=[])
     _preload_recent_messages(
         engine,
-        [
-            {
-                "id": "m1",
-                "text": "请看附件",
-                "author": "alice",
-                "attachments": [{"artifact_id": "artifact-1", "name": "brief.pdf"}],
-            }
-        ],
+        [{"id": "m1", "text": "done", "author": "agent", "authorType": "agent"}],
     )
-    assert engine.store.messages[0]["metadata"]["attachments"][0]["artifact_id"] == "artifact-1"
-
-
-def test_isolated_query_recommends_current_message_only():
-    event = _request("请解释什么是 DAG").event
-    policy = _select_context_policy(event, "query", {"effect": "read_only"})
-    assert policy.mode == "current_message_only"
-
-
-def test_history_reference_requires_full_context():
-    event = _request("继续上面的分析").event
-    policy = _select_context_policy(event, "query", {"effect": "read_only"})
-    assert policy.mode == "full_context"
-    assert "historical_reference" in policy.reason_codes
+    assert engine.store.messages[-1]["authorType"] == "agent"

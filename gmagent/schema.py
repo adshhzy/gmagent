@@ -73,6 +73,17 @@ RequestedEffect = Literal[
     "destructive",
 ]
 
+ModelExecutionAction = Literal["execute_agent", "skip"]
+ModelExecutionKind = Literal[
+    "none",
+    "query",
+    "one_shot",
+    "durable",
+    "scheduled",
+    "task_update",
+]
+ModelContextMode = Literal["current_message_only", "full_context"]
+
 TaskEventType = Literal[
     "create",
     "update",
@@ -694,6 +705,33 @@ class GmAgentDecision(BaseModel):
         return self
 
 
+class ModelExecutionDecision(BaseModel):
+    """The model's sole semantic decision for downstream Agent execution.
+
+    Task events describe state changes and ``GmAgentDecision`` describes GM
+    communication. Neither one implicitly authorizes execution. Deterministic
+    routing and hard safety/scope checks may still veto or force the final
+    orchestration decision outside this model-owned semantic boundary.
+    """
+
+    action: ModelExecutionAction = "skip"
+    kind: ModelExecutionKind = "none"
+    context_mode: ModelContextMode = "current_message_only"
+    reason_codes: list[str] = Field(default_factory=list)
+    reason: str = ""
+    confidence: float = Field(default=0, ge=0, le=1)
+
+    model_config = {"extra": "forbid"}
+
+    @model_validator(mode="after")
+    def enforce_action_shape(self) -> "ModelExecutionDecision":
+        if self.action == "execute_agent" and self.kind == "none":
+            raise ValueError("execute_agent requires a non-none execution kind")
+        if self.action == "skip" and self.kind != "none":
+            raise ValueError("skip requires execution kind none")
+        return self
+
+
 class IntentResult(BaseModel):
     schema_version: Literal["2.0"] = "2.0"
     is_task_related: bool = False
@@ -705,6 +743,13 @@ class IntentResult(BaseModel):
     state_delta: StateDelta = Field(default_factory=StateDelta, exclude=True)
     should_gm_agent_speak: bool = False
     gm_agent_decision: GmAgentDecision = Field(default_factory=GmAgentDecision)
+    # Parsed from the model's strict output and copied into pipeline metadata
+    # before legacy state-normalization runs. Excluding it from normal dumps
+    # avoids changing historical snapshots and state persistence contracts.
+    execution_decision: ModelExecutionDecision = Field(
+        default_factory=ModelExecutionDecision,
+        exclude=True,
+    )
 
     @model_validator(mode="after")
     def derive_compatibility_state_delta(self) -> "IntentResult":
@@ -1249,6 +1294,17 @@ GM_DECISION_SCHEMA_V2 = _strict_object(
     }
 )
 
+MODEL_EXECUTION_DECISION_SCHEMA_V2 = _strict_object(
+    {
+        "action": _enum_schema(ModelExecutionAction),
+        "kind": _enum_schema(ModelExecutionKind),
+        "context_mode": _enum_schema(ModelContextMode),
+        "reason_codes": {"type": "array", "items": {"type": "string"}},
+        "reason": {"type": "string"},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+    }
+)
+
 INTENT_OUTPUT_SCHEMA: dict[str, Any] = _strict_object(
     {
         "schema_version": {"type": "string", "enum": ["2.0"]},
@@ -1263,6 +1319,7 @@ INTENT_OUTPUT_SCHEMA: dict[str, Any] = _strict_object(
         },
         "should_gm_agent_speak": {"type": "boolean"},
         "gm_agent_decision": GM_DECISION_SCHEMA_V2,
+        "execution_decision": MODEL_EXECUTION_DECISION_SCHEMA_V2,
     }
 )
 INTENT_OUTPUT_SCHEMA["$defs"] = {
@@ -1302,6 +1359,14 @@ def empty_intent_result(reason: str = "no task signal") -> IntentResult:
             state_effect="none",
             target_scope="agent_only",
             message_draft=None,
+            reason=reason,
+            confidence=1,
+        ),
+        execution_decision=ModelExecutionDecision(
+            action="skip",
+            kind="none",
+            context_mode="current_message_only",
+            reason_codes=["insufficient_evidence"],
             reason=reason,
             confidence=1,
         ),

@@ -55,6 +55,15 @@ $env:DEEPSEEK_API_KEY="your_deepseek_api_key"
 $env:DEEPSEEK_BASE_URL="https://api.deepseek.com"
 $env:DEEPSEEK_STRUCTURED_OUTPUT_RETRIES="1"
 $env:GM_AGENT_MODEL="deepseek:deepseek-v4-flash"
+$env:GM_AGENT_MODEL_FAILOVER_ENABLED="true"
+# Ordered, optional intent-only fallback chain. Every provider must return the
+# same strict V2 execution decision; credentials stay in provider API-key vars.
+$env:GM_AGENT_INTENT_FALLBACK_MODELS="modelarts:deepseek-v3.2"
+$env:GM_AGENT_MODEL_ATTEMPT_TIMEOUT_SECONDS="30"
+$env:GM_AGENT_MODEL_TOTAL_TIMEOUT_SECONDS="60"
+$env:GM_AGENT_MODEL_CIRCUIT_FAIL_THRESHOLD="3"
+$env:GM_AGENT_MODEL_CIRCUIT_COOLDOWN_SECONDS="30"
+$env:GM_EXPLICIT_MENTION_MODEL_FAILURE_POLICY="execute_minimal"
 # Optional when switching back to an OpenAI model in the Web UI:
 $env:OPENAI_API_KEY="your_openai_api_key"
 $env:GM_AGENT_AVAILABLE_MODELS="gpt-5.4-mini,gpt-5.4-mini-2026-03-17,gpt-5-nano,gpt-5-nano-2025-08-07,gpt-5.4,gpt-5.4-2026-03-05,gpt-5.4-nano,gpt-5.4-nano-2026-03-17,gpt-5.4-pro,gpt-5.4-pro-2026-03-05,gpt-5.5,gpt-5.5-2026-04-23,gpt-5.5-pro,gpt-5.5-pro-2026-04-23,gpt-5.6-luna,gpt-5.6-sol,gpt-5.6-terra,gpt-5.3-chat-latest,gpt-5.2,gpt-5.2-2025-12-11,gpt-5.2-chat-latest,gpt-5.2-pro,gpt-5.2-pro-2025-12-11,gpt-5.1,gpt-5.1-2025-11-13,gpt-5.1-chat-latest,gpt-5,gpt-5-2025-08-07,gpt-5-chat-latest,gpt-5-mini,gpt-5-mini-2025-08-07,gpt-5-pro,gpt-5-pro-2025-10-06,gpt-4.1,gpt-4.1-2025-04-14,gpt-4.1-mini,gpt-4.1-mini-2025-04-14,gpt-4.1-nano,gpt-4.1-nano-2025-04-14,gpt-4o,gpt-4o-2024-08-06,gpt-4o-2024-11-20,gpt-4o-mini,gpt-4o-mini-2024-07-18,o1,o1-2024-12-17,o1-pro,o1-pro-2025-03-19,o3,o3-2025-04-16,o3-mini,o3-mini-2025-01-31,o4-mini,o4-mini-2025-04-16"

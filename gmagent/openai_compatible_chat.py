@@ -3,12 +3,14 @@ from __future__ import annotations
 import json
 import hashlib
 import re
+import time
 from collections.abc import Callable
 from typing import Any, TypeVar
 
 import httpx
 
 from .intent_skill import INTENT_SKILL_INSTRUCTIONS
+from .llm_io_logging import emit_llm_io
 from .fact_semantics import repair_composable_conflict_groups
 from .openai_client import _normalize_usage
 from .prompt_cache import (
@@ -194,17 +196,41 @@ async def call_openai_compatible_structured_skill(
     request_body.update(request_overrides or {})
 
     endpoint = f"{base_url.rstrip('/')}/chat/completions"
-    async with httpx.AsyncClient(timeout=timeout_seconds) as client:
-        response = await client.post(
-            endpoint,
-            headers={
-                "Authorization": f"Bearer {api_key}",
-                "Content-Type": "application/json",
-            },
-            json=request_body,
+    started = time.perf_counter()
+    try:
+        async with httpx.AsyncClient(timeout=timeout_seconds) as client:
+            response = await client.post(
+                endpoint,
+                headers={
+                    "Authorization": f"Bearer {api_key}",
+                    "Content-Type": "application/json",
+                },
+                json=request_body,
+            )
+    except Exception as exc:
+        emit_llm_io(
+            phase=f"gmagent.{output_name}",
+            provider=provider_label.lower(),
+            model=model,
+            request_body=request_body,
+            response_body=None,
+            duration_ms=int((time.perf_counter() - started) * 1000),
+            status="transport_error",
+            error=f"{type(exc).__name__}: {exc}",
         )
+        raise
 
     if response.status_code >= 400:
+        emit_llm_io(
+            phase=f"gmagent.{output_name}",
+            provider=provider_label.lower(),
+            model=model,
+            request_body=request_body,
+            response_body={"raw": response.text[:4000]},
+            duration_ms=int((time.perf_counter() - started) * 1000),
+            status=response.status_code,
+            error=f"provider HTTP {response.status_code}",
+        )
         raise RuntimeError(
             f"{provider_label} API {response.status_code}: {response.text[:600]}"
         )
@@ -230,6 +256,12 @@ async def call_openai_compatible_structured_skill(
     try:
         result = parse_output(output_text)
     except json.JSONDecodeError as exc:
+        emit_llm_io(
+            phase=f"gmagent.{output_name}", provider=provider_label.lower(), model=model,
+            request_body=request_body, response_body=body,
+            duration_ms=int((time.perf_counter() - started) * 1000), status=response.status_code,
+            error=str(exc),
+        )
         raise StructuredOutputError(
             f"invalid structured JSON: {exc}",
             category="invalid_json_arguments",
@@ -238,6 +270,12 @@ async def call_openai_compatible_structured_skill(
             error_position=exc.pos,
         ) from exc
     except Exception as exc:
+        emit_llm_io(
+            phase=f"gmagent.{output_name}", provider=provider_label.lower(), model=model,
+            request_body=request_body, response_body=body,
+            duration_ms=int((time.perf_counter() - started) * 1000), status=response.status_code,
+            error=str(exc),
+        )
         raise StructuredOutputError(
             f"structured output schema validation failed: {exc}",
             category="schema_validation_error",
@@ -245,6 +283,16 @@ async def call_openai_compatible_structured_skill(
             output_text=output_text,
         ) from exc
 
+    emit_llm_io(
+        phase=f"gmagent.{output_name}",
+        provider=provider_label.lower(),
+        model=model,
+        request_body=request_body,
+        response_body=body,
+        parsed_output=(result.model_dump() if hasattr(result, "model_dump") else result),
+        duration_ms=int((time.perf_counter() - started) * 1000),
+        status=response.status_code,
+    )
     return result, response_meta
 
 

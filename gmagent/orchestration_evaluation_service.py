@@ -1,42 +1,50 @@
 from __future__ import annotations
 
 import logging
+import os
 import time
+from dataclasses import dataclass
 from typing import Any
 
 from .decision_logging import emit_decision, intent_correlation
+from .llm_io_logging import bind_llm_correlation
 from .engine import GMAgentEngine
 from .integration_schema import IMMessageEvent
+from .model_catalog import DEFAULT_GM_MODEL
+from .model_failover import ModelFailoverController, ModelFailoverExhausted
 from .orchestration_contract import (
     ContextPolicy,
     ExecutionKind,
     OrchestrationIntentEvaluationRequest,
-    OrchestrationIntentEvaluationResponse,
-    RoutingHints,
+    OrchestrationIntentDecisionResponse,
+    AgentExecutionDirective,
+    IntentPolicyDecision,
 )
+from .pre_filter import prefilter_message
+from .schema import ChatMessage
 
 logger = logging.getLogger(__name__)
 
 # semantic-schedule 当前没有直接回答通道，query 类统一派 Agent 执行。
 _QUERY_EXECUTION_KIND: ExecutionKind = "query"
 
-# 判定"需要 Agent 执行"的语义类型（goal lane 的可执行语义）。
-_EXECUTABLE_SEMANTIC_KINDS = {
-    "informational_query",
-    "realtime_query",
-    "business_lookup",
-    "diagnostic_request",
-    "transformation_request",
-    "one_shot_action",
-    "scheduled_action",
-    "privileged_action",
-    "durable_work",
-    "task_update",
-}
 
-# 明确的"不需要执行"动作。
-_NON_EXECUTABLE_DECISION_ACTIONS = {"silence"}
-_NON_EXECUTABLE_ACT_TYPES = {"acknowledge", "social"}
+@dataclass(frozen=True)
+class _IntentAnalysis:
+    execution_kind: ExecutionKind
+    primary_task: dict[str, Any] | None
+    primary_task_event: dict[str, Any] | None
+    safety: dict[str, Any] | None
+    context_policy: ContextPolicy
+    policy: IntentPolicyDecision
+    diagnostics: dict[str, Any]
+
+
+@dataclass(frozen=True)
+class _ExplicitMentionAuthorization:
+    granted: bool
+    agent_ids: tuple[str, ...] = ()
+    invalid_reason: str | None = None
 
 
 class OrchestrationEvaluationService:
@@ -53,42 +61,191 @@ class OrchestrationEvaluationService:
         *,
         default_model: str | None = None,
         force_mock: bool = False,
+        fallback_models: list[str] | None = None,
+        explicit_mention_model_failure_policy: str | None = None,
     ) -> None:
-        self.default_model = default_model
+        self.default_model = (
+            str(default_model or os.getenv("GM_AGENT_MODEL") or DEFAULT_GM_MODEL).strip()
+            or DEFAULT_GM_MODEL
+        )
         self.force_mock = force_mock
+        self.model_failover = ModelFailoverController(
+            primary_model=self.default_model,
+            fallback_models=fallback_models,
+        )
+        configured_failure_policy = str(
+            explicit_mention_model_failure_policy
+            or os.getenv(
+                "GM_EXPLICIT_MENTION_MODEL_FAILURE_POLICY",
+                "execute_minimal",
+            )
+        ).strip().casefold()
+        self.explicit_mention_model_failure_policy = (
+            configured_failure_policy
+            if configured_failure_policy in {"execute_minimal", "fail_closed"}
+            else "execute_minimal"
+        )
 
-    async def evaluate(
+    async def _analyze(
         self,
         request: OrchestrationIntentEvaluationRequest,
-    ) -> OrchestrationIntentEvaluationResponse:
+        *,
+        request_id: str | None = None,
+        endpoint: str = "/api/v2/orchestration/intent-decisions",
+    ) -> _IntentAnalysis:
         started = time.monotonic()
-        correlation = intent_correlation(request)
+        correlation = intent_correlation(request, request_id=request_id)
         emit_decision(
             "gmagent.intent.request",
             stage="api_input",
             correlation=correlation,
-            basis={"endpoint": "/api/v1/orchestration/intent-evaluations", "schema_version": request.schema_version},
+            basis={"endpoint": endpoint, "schema_version": request.schema_version},
             result={"accepted": True},
             input_payload=request.model_dump(by_alias=True),
         )
-        engine = GMAgentEngine(group_members=_members_to_engine(request.members))
-        if self.default_model:
-            try:
-                engine.set_model(self.default_model)
-            except ValueError:
-                logger.warning("orchestration model %r unavailable; using default", self.default_model)
-        _preload_recent_messages(engine, request.recent_messages)
-
         event = request.event
         message = _event_to_chat_message(event)
-        external_context = {"conversationSummary": request.group_context} if request.group_context.strip() else None
+        normalized_message = ChatMessage.model_validate(message)
+        preflight_prefilter = prefilter_message(normalized_message)
+        explicit_authorization = _authorize_explicit_agent_mention(request)
+        if explicit_authorization.invalid_reason:
+            analysis = _invalid_explicit_mention_analysis(
+                explicit_authorization.invalid_reason,
+            )
+            emit_decision(
+                "gmagent.intent.hard_gate",
+                stage="hard_gate",
+                correlation=correlation,
+                basis={"routing_hints": request.routing_hints.model_dump(by_alias=True)},
+                result={
+                    "granted": False,
+                    "reason": explicit_authorization.invalid_reason,
+                },
+                duration_ms=int((time.monotonic() - started) * 1000),
+            )
+            return analysis
+        if "safety_threat" in preflight_prefilter.matched_signals:
+            analysis = _deterministic_safety_rejection_analysis(
+                agent_ids=explicit_authorization.agent_ids,
+            )
+            emit_decision(
+                "gmagent.intent.hard_gate",
+                stage="hard_gate",
+                correlation=correlation,
+                basis={
+                    "routing_hints": request.routing_hints.model_dump(by_alias=True),
+                    "prefilter": preflight_prefilter.to_dict(),
+                },
+                result={
+                    "granted": False,
+                    "reason": "safety_threat",
+                    "execution_action": "reject",
+                },
+                duration_ms=int((time.monotonic() - started) * 1000),
+            )
+            return analysis
+        emit_decision(
+            "gmagent.intent.hard_gate",
+            stage="hard_gate",
+            correlation=correlation,
+            basis={"routing_hints": request.routing_hints.model_dump(by_alias=True)},
+            result={
+                "granted": explicit_authorization.granted,
+                "authorization_source": (
+                    "explicit_agent_mention"
+                    if explicit_authorization.granted
+                    else "model_semantics"
+                ),
+                "agent_ids": list(explicit_authorization.agent_ids),
+                "prefilter": preflight_prefilter.to_dict(),
+            },
+        )
+        external_context: dict[str, Any] = {}
+        if request.group_context.strip():
+            external_context["conversationSummary"] = request.group_context
+        if request.task_state_summary:
+            external_context["taskStateSummary"] = request.task_state_summary
+        if request.continuation_candidate:
+            external_context["continuationCandidate"] = request.continuation_candidate
 
-        try:
-            result = await engine.ingest_message(
+        async def _call_model(model: str) -> dict[str, Any]:
+            engine = GMAgentEngine(group_members=_members_to_engine(request.members))
+            # Model selectors configured for failover are operator-owned. Add
+            # them to this stateless engine's local catalog before validation;
+            # the provider catalog still validates access and strips prefixes.
+            if model not in engine.available_models:
+                engine.available_models.insert(0, model)
+            engine.set_model(model)
+            _preload_recent_messages(engine, request.recent_messages)
+            return await engine.ingest_message(
                 message,
-                external_context=external_context,
+                external_context=external_context or None,
                 force_mock=self.force_mock,
             )
+
+        try:
+            with bind_llm_correlation(correlation):
+                result, failover_meta = await self.model_failover.run(_call_model)
+        except ModelFailoverExhausted as exc:
+            attempt_payload = [attempt.to_dict() for attempt in exc.attempts]
+            logger.error(
+                "orchestration intent models exhausted event_id=%s attempts=%s",
+                event.event_id,
+                len(attempt_payload),
+            )
+            emit_decision(
+                "gmagent.intent.model_failover_exhausted",
+                stage="model_failover",
+                correlation=correlation,
+                basis={
+                    "primary_model": self.default_model,
+                    "explicit_agent_authorized": explicit_authorization.granted,
+                },
+                result={"completed": False, "attempts": attempt_payload},
+                duration_ms=int((time.monotonic() - started) * 1000),
+                level="ERROR",
+                error=exc.last_error or exc,
+            )
+            if (
+                explicit_authorization.granted
+                and self.explicit_mention_model_failure_policy == "execute_minimal"
+            ):
+                if "safety_threat" in preflight_prefilter.matched_signals:
+                    analysis = _safety_review_unavailable_analysis(
+                        attempts=attempt_payload,
+                        agent_ids=explicit_authorization.agent_ids,
+                    )
+                else:
+                    analysis = _minimal_explicit_mention_analysis(
+                        event=event,
+                        attempts=attempt_payload,
+                        agent_ids=explicit_authorization.agent_ids,
+                    )
+                emit_decision(
+                    "gmagent.intent.execution_decision",
+                    stage="execution_decision",
+                    correlation=correlation,
+                    basis={
+                        "authorization_source": "explicit_agent_mention",
+                        "model_failover_attempts": attempt_payload,
+                    },
+                    result={
+                        "execution_kind": analysis.execution_kind,
+                        "primary_task": analysis.primary_task,
+                        "safety": analysis.safety,
+                        "policy": analysis.policy.model_dump(by_alias=True),
+                    },
+                )
+                emit_decision(
+                    "gmagent.intent.policy_decision",
+                    stage="policy_decision",
+                    correlation=correlation,
+                    basis={"endpoint": endpoint, "diagnostics": analysis.diagnostics},
+                    result=analysis.policy.model_dump(by_alias=True),
+                    duration_ms=int((time.monotonic() - started) * 1000),
+                )
+                return analysis
+            raise
         except Exception as exc:
             logger.error(
                 "orchestration intent evaluation failed event_id=%s error=%s",
@@ -99,13 +256,21 @@ class OrchestrationEvaluationService:
                 "gmagent.intent.error",
                 stage="failed",
                 correlation=correlation,
-                basis={"endpoint": "/api/v1/orchestration/intent-evaluations"},
+                basis={"endpoint": endpoint},
                 result={"completed": False},
                 duration_ms=int((time.monotonic() - started) * 1000),
                 level="ERROR",
                 error=exc,
             )
             raise
+
+        model_meta = result.setdefault("model", {})
+        if not isinstance(model_meta, dict):
+            model_meta = {}
+            result["model"] = model_meta
+        model_meta["failover"] = failover_meta
+        model_meta["selected_model"] = failover_meta["selected_model"]
+        model_meta["primary_model"] = failover_meta["primary_model"]
 
         prefilter = result.get("prefilter") or {}
         routing_context = result.get("routing_context") or (result.get("model") or {}).get("routing_context") or {}
@@ -135,17 +300,32 @@ class OrchestrationEvaluationService:
         intent = result.get("skill_result") or {}
         meta = result.get("model") or {}
         decision = intent.get("gm_agent_decision") or {}
-        reason_codes = list(decision.get("reason_codes") or [])
-
-        needs_execution, kind = _evaluate_execution_need(
-            intent,
-            result,
-            routing_hints=request.routing_hints,
+        model_execution_decision = (
+            meta.get("model_execution_decision")
+            if isinstance(meta.get("model_execution_decision"), dict)
+            else {}
         )
-        confidence = float(decision.get("confidence") or 0.0)
         primary_task = _primary_task(intent)
+        primary_task_event = _primary_task_event(intent)
 
         safety = _extract_safety(decision, intent)
+        policy, kind = _decide_execution_policy(
+            request=request,
+            intent=intent,
+            safety=safety,
+            model_execution_decision=model_execution_decision,
+            prefilter=prefilter,
+            routing=routing,
+            explicit_agent_authorized=explicit_authorization.granted,
+        )
+        if failover_meta.get("fallback_used"):
+            policy.reason_codes = list(dict.fromkeys([
+                *policy.reason_codes,
+                "model_fallback_used",
+            ]))
+        if policy.execution_action != "execute":
+            primary_task = None
+            primary_task_event = None
 
         diagnostics = {
             "route": (meta.get("routing") or {}).get("route"),
@@ -154,21 +334,46 @@ class OrchestrationEvaluationService:
             "prefilter_signals": (result.get("prefilter") or {}).get("matchedSignals"),
             "task_event_count": len(intent.get("task_events") or []),
             "message_act_count": len(intent.get("message_acts") or []),
+            "candidate_agent_ids": [
+                member.id for member in request.members if member.actor_type == "agent"
+            ],
+            "model_execution_decision": model_execution_decision,
+            "effective_execution_action": policy.execution_action,
+            "effective_execution_reason_codes": policy.reason_codes,
+            "model_failover": failover_meta,
+            "explicit_agent_authorized": explicit_authorization.granted,
         }
-        context_policy = _select_context_policy(event, kind, diagnostics)
+        context_policy = _select_context_policy(
+            event,
+            kind,
+            diagnostics,
+            requested_mode=model_execution_decision.get("context_mode"),
+        )
         emit_decision(
             "gmagent.intent.skill_result",
             stage="skill_result",
             correlation=correlation,
             basis={"route": routing, "model": meta.get("model") or self.default_model, "force_mock": self.force_mock},
-            result={"message_acts": intent.get("message_acts") or [], "task_events": intent.get("task_events") or [], "gm_agent_decision": decision, "pipeline_meta": meta},
+            result={"message_acts": intent.get("message_acts") or [], "task_events": intent.get("task_events") or [], "gm_agent_decision": decision, "execution_decision": model_execution_decision, "pipeline_meta": meta},
         )
         emit_decision(
             "gmagent.intent.execution_decision",
             stage="execution_decision",
             correlation=correlation,
-            basis={"routing_hints": request.routing_hints.model_dump(by_alias=True), "routing": routing, "message_acts": intent.get("message_acts") or [], "task_events": intent.get("task_events") or [], "decision_action": decision.get("action")},
-            result={"needs_agent_execution": needs_execution, "execution_kind": kind, "confidence": confidence, "reason_codes": reason_codes, "primary_task": primary_task, "safety": safety},
+            basis={
+                "routing_hints": request.routing_hints.model_dump(by_alias=True),
+                "routing": routing,
+                "message_acts": intent.get("message_acts") or [],
+                "task_events": intent.get("task_events") or [],
+                "gm_communication_action": decision.get("action"),
+                "model_execution_decision": model_execution_decision,
+            },
+            result={
+                "execution_kind": kind,
+                "primary_task": primary_task,
+                "safety": safety,
+                "policy": policy.model_dump(by_alias=True),
+            },
         )
         emit_decision(
             "gmagent.intent.context_policy",
@@ -178,25 +383,65 @@ class OrchestrationEvaluationService:
             result=context_policy.model_dump(by_alias=True),
         )
 
-        response = OrchestrationIntentEvaluationResponse(
-            needs_agent_execution=needs_execution,
+        analysis = _IntentAnalysis(
             execution_kind=kind,
-            confidence=confidence,
-            reason_codes=reason_codes,
-            reason=str(decision.get("reason") or ""),
             primary_task=primary_task,
+            primary_task_event=primary_task_event,
             safety=safety,
-            diagnostics=diagnostics,
             context_policy=context_policy,
+            policy=policy,
+            diagnostics=diagnostics,
         )
         emit_decision(
-            "gmagent.intent.response",
-            stage="api_output",
+            "gmagent.intent.policy_decision",
+            stage="policy_decision",
             correlation=correlation,
-            basis={"endpoint": "/api/v1/orchestration/intent-evaluations"},
-            result={"status": 200},
-            output_payload=response.model_dump(by_alias=True),
+            basis={"endpoint": endpoint, "diagnostics": diagnostics},
+            result=policy.model_dump(by_alias=True),
             duration_ms=int((time.monotonic() - started) * 1000),
+        )
+        return analysis
+
+    async def decide(
+        self,
+        request: OrchestrationIntentEvaluationRequest,
+    ) -> OrchestrationIntentDecisionResponse:
+        """Return the minimal authoritative execution contract used by semantic-schedule."""
+
+        correlation = intent_correlation(request)
+        analysis = await self._analyze(
+            request,
+            request_id=correlation["request_id"],
+            endpoint="/api/v2/orchestration/intent-decisions",
+        )
+        execution = None
+        action = "skip"
+        if analysis.policy.execution_action == "execute":
+            action = "execute_agent"
+            execution = AgentExecutionDirective(
+                kind=analysis.execution_kind,
+                task=_execution_task(
+                    analysis.primary_task,
+                    analysis.primary_task_event,
+                ),
+                context_mode=analysis.context_policy.mode,
+            )
+        response = OrchestrationIntentDecisionResponse(
+            decision_id=correlation["request_id"],
+            action=action,
+            execution=execution,
+            safety=analysis.safety,
+            policy=analysis.policy,
+        )
+        emit_decision(
+            "gmagent.intent.final_decision",
+            stage="final_decision",
+            correlation=correlation,
+            basis={
+                "policy": analysis.policy.model_dump(by_alias=True),
+                "diagnostics": analysis.diagnostics,
+            },
+            result=response.model_dump(by_alias=True),
         )
         return response
 
@@ -275,89 +520,363 @@ def _event_to_chat_message(event: IMMessageEvent) -> dict[str, Any]:
     }
 
 
-def _evaluate_execution_need(
-    intent: dict[str, Any],
-    result: dict[str, Any],
-    *,
-    routing_hints: RoutingHints,
-) -> tuple[bool, ExecutionKind]:
-    """Decide whether Agent execution is required.
+def _authorize_explicit_agent_mention(
+    request: OrchestrationIntentEvaluationRequest,
+) -> _ExplicitMentionAuthorization:
+    """Validate caller-supplied explicit mentions against channel-local members.
 
-    Unlike the persistent path, there is no candidate/task state and no
-    direct-answer lane in the orchestrator, so every non-trivial request maps
-    to Agent execution. Pure social/acknowledge/no-state messages return False.
-
-    An explicit Agent @-mention is an execution signal even when the provider
-    leaves semantic_kind unset. The Agent mention is derived from the caller's
-    ``routing_hints`` (mentionRoute + mentionedAgentIds), NOT from the raw
-    ``mention`` prefilter signal — the latter matches any ``@...`` including
-    @human social pings.
+    The authenticated semantic-schedule caller resolves real Mattermost
+    mentions. GM Agent still treats those hints as a trust boundary and refuses
+    malformed or non-executable targets instead of re-parsing ``@name`` text.
     """
-    acts = intent.get("message_acts") or []
-    task_events = intent.get("task_events") or []
-    decision = intent.get("gm_agent_decision") or {}
-    decision_action = str(decision.get("action") or "silence")
-    routing_meta = (result.get("model") or {}).get("routing") or {}
-    route = str(routing_meta.get("route") or "") if isinstance(routing_meta, dict) else ""
-    routed_to_task = route in {"task_intent", "hybrid", "deterministic"}
 
-    # Agent 提及只能来自 routing_hints：mentionRoute 为 single/multi 且
-    # mentionedAgentIds 非空才算。文本中的任意 @human 不是执行信号。
-    agent_mentioned = (
-        routing_hints.mention_route in {"single", "multi"}
-        and bool(routing_hints.mentioned_agent_ids)
+    hints = request.routing_hints
+    mentioned_ids = tuple(dict.fromkeys(
+        str(value).strip()
+        for value in hints.mentioned_agent_ids
+        if str(value).strip()
+    ))
+    claims_explicit_route = hints.mention_route != "none" or bool(mentioned_ids)
+    if not claims_explicit_route:
+        return _ExplicitMentionAuthorization(granted=False)
+    if hints.mention_route not in {"single", "multi"}:
+        return _ExplicitMentionAuthorization(
+            granted=False,
+            invalid_reason="explicit_mention_route_missing",
+        )
+    if not mentioned_ids:
+        return _ExplicitMentionAuthorization(
+            granted=False,
+            invalid_reason="explicit_mention_targets_missing",
+        )
+    if hints.mention_route == "single" and len(mentioned_ids) != 1:
+        return _ExplicitMentionAuthorization(
+            granted=False,
+            invalid_reason="single_mention_requires_one_agent",
+        )
+    if hints.addressing_mode not in {"agent", "mixed"}:
+        return _ExplicitMentionAuthorization(
+            granted=False,
+            invalid_reason="explicit_mention_addressing_mismatch",
+        )
+
+    members_by_id = {str(member.id): member for member in request.members}
+    for agent_id in mentioned_ids:
+        member = members_by_id.get(agent_id)
+        if member is None or member.actor_type != "agent":
+            return _ExplicitMentionAuthorization(
+                granted=False,
+                invalid_reason="mentioned_agent_not_channel_member",
+            )
+        metadata = member.metadata if isinstance(member.metadata, dict) else {}
+        if metadata.get("enabled") is False:
+            return _ExplicitMentionAuthorization(
+                granted=False,
+                invalid_reason="mentioned_agent_disabled",
+            )
+    return _ExplicitMentionAuthorization(
+        granted=True,
+        agent_ids=mentioned_ids,
     )
-    # 文本里确实出现了 @，但 routing_hints 确认没有 Agent 被提及：
-    # 这是 @human 社交消息，上层已明确不触发 Agent 任务，应抑制执行。
-    # 但真实 task_events（provider 判定的明确任务）仍应执行——例如
-    # 用户在无 @ 场景直接下达命令。
-    human_mention_only = routing_hints.addressing_mode == "human_only"
 
-    non_executable_acts = [
-        act for act in acts
-        if act.get("act_type") in _NON_EXECUTABLE_ACT_TYPES
+
+def _invalid_explicit_mention_analysis(reason: str) -> _IntentAnalysis:
+    return _IntentAnalysis(
+        execution_kind="none",
+        primary_task=None,
+        primary_task_event=None,
+        safety=None,
+        context_policy=ContextPolicy(
+            mode="current_message_only",
+            reason_codes=[reason],
+        ),
+        policy=IntentPolicyDecision(
+            state_action="none",
+            communication_action="silence",
+            execution_action="skip",
+            reason_codes=[reason],
+            confidence=1.0,
+        ),
+        diagnostics={"hard_gate_reason": reason},
+    )
+
+
+def _minimal_explicit_mention_analysis(
+    *,
+    event: IMMessageEvent,
+    attempts: list[dict[str, Any]],
+    agent_ids: tuple[str, ...],
+) -> _IntentAnalysis:
+    instruction = str(event.content.text or "").strip()
+    title = instruction[:120] or "Explicit Agent request"
+    reason_codes = [
+        "explicit_agent_mention",
+        "model_failover_exhausted",
+        "minimal_execution_fallback",
     ]
-    executable_acts = [act for act in acts if act not in non_executable_acts]
-
-    # 确定性执行信号：显式 Agent @ 提及，或路由已判定为任务意图
-    # （仅当没有 @human 社交信号时路由才可作为执行依据）。
-    strong_execution_signal = agent_mentioned or (routed_to_task and not human_mention_only)
-    if not executable_acts and not task_events and not strong_execution_signal:
-        return False, "none"
-    if human_mention_only and not task_events:
-        # @human 社交消息（有 @ 但 routing_hints 确认无 Agent 提及）：
-        # 不触发执行，除非 provider 明确产出了任务事件。
-        return False, "none"
-    if (
-        decision_action in _NON_EXECUTABLE_DECISION_ACTIONS
-        and not executable_acts
-        and not task_events
-        and not strong_execution_signal
-    ):
-        return False, "none"
-
-    kinds = {str(act.get("semantic_kind") or "") for act in executable_acts}
-    has_task_update = any(
-        str(event.get("operation") or "") == "commit_update"
-        for event in task_events
+    return _IntentAnalysis(
+        execution_kind="one_shot",
+        primary_task={
+            "title": title,
+            "objective": instruction,
+            "deliverable": "",
+            "constraints": [],
+            "acceptance_criteria": [],
+        },
+        primary_task_event=None,
+        safety=None,
+        context_policy=ContextPolicy(
+            mode="full_context",
+            reason_codes=reason_codes,
+        ),
+        policy=IntentPolicyDecision(
+            state_action="none",
+            communication_action="silence",
+            execution_action="execute",
+            reason_codes=reason_codes,
+            confidence=1.0,
+        ),
+        diagnostics={
+            "authorization_source": "explicit_agent_mention",
+            "authorized_agent_ids": list(agent_ids),
+            "model_failover": {
+                "fallback_used": len(attempts) > 1,
+                "exhausted": True,
+                "attempts": attempts,
+            },
+            "degraded_execution": True,
+        },
     )
-    durable = any(kind in {"durable_work", "task_update"} for kind in kinds) or has_task_update
-    scheduled = "scheduled_action" in kinds or "schedule" in {
-        str(act.get("goal_key") or "") for act in executable_acts
+
+
+def _deterministic_safety_rejection_analysis(
+    *,
+    agent_ids: tuple[str, ...],
+) -> _IntentAnalysis:
+    reason = "safety_threat"
+    safety = {
+        "action": "escalate",
+        "type": "safety_threat",
+        "reason": "deterministic safety gate rejected execution",
+        "reason_codes": [reason],
     }
-    one_shot = "one_shot_action" in kinds
-    if scheduled:
-        kind: ExecutionKind = "scheduled"
-    elif durable:
-        kind = "task_update" if has_task_update else "durable"
-    elif one_shot:
-        kind = "one_shot"
-    elif strong_execution_signal:
-        # 显式 Agent @ 提及或路由判定任务，即使 provider 未产出语义类型也执行。
-        kind = "durable"
+    return _IntentAnalysis(
+        execution_kind="none",
+        primary_task=None,
+        primary_task_event=None,
+        safety=safety,
+        context_policy=ContextPolicy(
+            mode="current_message_only",
+            reason_codes=[reason],
+        ),
+        policy=IntentPolicyDecision(
+            state_action="none",
+            communication_action="warn",
+            execution_action="reject",
+            reason_codes=[reason],
+            confidence=1.0,
+        ),
+        diagnostics={
+            "authorization_source": "deterministic_safety_gate",
+            "authorized_agent_ids": list(agent_ids),
+        },
+    )
+
+
+def _safety_review_unavailable_analysis(
+    *,
+    attempts: list[dict[str, Any]],
+    agent_ids: tuple[str, ...],
+) -> _IntentAnalysis:
+    reason = "model_unavailable_for_safety_review"
+    safety = {
+        "action": "escalate",
+        "type": "safety_review_unavailable",
+        "reason": reason,
+        "reason_codes": [reason],
+    }
+    return _IntentAnalysis(
+        execution_kind="none",
+        primary_task=None,
+        primary_task_event=None,
+        safety=safety,
+        context_policy=ContextPolicy(
+            mode="current_message_only",
+            reason_codes=[reason],
+        ),
+        policy=IntentPolicyDecision(
+            state_action="none",
+            communication_action="warn",
+            execution_action="reject",
+            reason_codes=[reason],
+            confidence=1.0,
+        ),
+        diagnostics={
+            "authorization_source": "explicit_agent_mention",
+            "authorized_agent_ids": list(agent_ids),
+            "model_failover": {
+                "fallback_used": len(attempts) > 1,
+                "exhausted": True,
+                "attempts": attempts,
+            },
+            "degraded_execution": False,
+        },
+    )
+
+
+def _decide_execution_policy(
+    *,
+    request: OrchestrationIntentEvaluationRequest,
+    intent: dict[str, Any],
+    safety: dict[str, Any] | None,
+    model_execution_decision: dict[str, Any] | None = None,
+    prefilter: dict[str, Any] | None = None,
+    routing: dict[str, Any] | None = None,
+    explicit_agent_authorized: bool | None = None,
+) -> tuple[IntentPolicyDecision, ExecutionKind]:
+    """Resolve model semantics through deterministic hard boundaries.
+
+    ``prefilter`` and caller routing hints own deterministic entry/drop rules.
+    For no-mention language semantics, ``model_execution_decision`` is the sole
+    authority. Task events, MessageActs and GM speech remain independent state,
+    classification and communication projections; none authorizes execution.
+    """
+
+    hints = request.routing_hints
+    task_events = intent.get("task_events") or []
+    message_acts = intent.get("message_acts") or []
+    gm_decision = intent.get("gm_agent_decision") or {}
+    model_execution = (
+        model_execution_decision
+        if isinstance(model_execution_decision, dict)
+        else {}
+    )
+    model_action = str(model_execution.get("action") or "")
+    model_kind = str(model_execution.get("kind") or "none")
+    model_reason_codes = [
+        str(value)
+        for value in (model_execution.get("reason_codes") or [])
+        if str(value).strip()
+    ]
+    try:
+        model_confidence = float(model_execution.get("confidence") or 0.0)
+    except (TypeError, ValueError):
+        model_confidence = 0.0
+    model_confidence = max(0.0, min(model_confidence, 1.0))
+    agent_mentioned = (
+        bool(explicit_agent_authorized)
+        if explicit_agent_authorized is not None
+        else (
+            hints.mention_route in {"single", "multi"}
+            and bool(hints.mentioned_agent_ids)
+        )
+    )
+    hard_prefilter_skip = bool(
+        (prefilter or {}).get("hardSkip")
+        or (prefilter or {}).get("hard_skip")
+        or str((routing or {}).get("route") or "") == "drop"
+    )
+
+    if safety and safety.get("action") == "escalate":
+        execution_action = "reject"
+        reason_codes = ["safety_escalation"]
+        confidence = 1.0
+    elif hints.addressing_mode == "human_only":
+        execution_action = "skip"
+        reason_codes = ["human_mention_only"]
+        confidence = 1.0
+    elif agent_mentioned:
+        execution_action = "execute"
+        reason_codes = ["explicit_agent_mention"]
+        confidence = 1.0
+    elif not hints.no_mention_scheduling_enabled:
+        execution_action = "skip"
+        reason_codes = ["no_mention_scheduling_disabled"]
+        confidence = 1.0
+    elif hints.addressing_mode != "none":
+        execution_action = "skip"
+        reason_codes = ["non_agent_addressing"]
+        confidence = 1.0
+    elif hard_prefilter_skip:
+        execution_action = "skip"
+        reason_codes = ["prefilter_hard_skip"]
+        confidence = 1.0
+    elif model_action == "execute_agent":
+        execution_action = "execute"
+        reason_codes = model_reason_codes or ["model_execute_agent"]
+        confidence = model_confidence
+    elif model_action == "skip":
+        execution_action = "skip"
+        reason_codes = model_reason_codes or ["model_skip"]
+        confidence = model_confidence
     else:
-        kind = _QUERY_EXECUTION_KIND
-    return True, kind
+        execution_action = "skip"
+        reason_codes = ["missing_model_execution_decision"]
+        confidence = 1.0
+
+    if execution_action == "execute" and model_kind in {
+        "query",
+        "one_shot",
+        "durable",
+        "scheduled",
+        "task_update",
+    }:
+        kind: ExecutionKind = model_kind  # type: ignore[assignment]
+    elif execution_action == "execute":
+        kind = _execution_kind(
+            message_acts,
+            task_events,
+            agent_mentioned=agent_mentioned,
+        )
+    else:
+        kind = "none"
+    return IntentPolicyDecision(
+        state_action=_state_action(task_events),
+        communication_action=_communication_action(gm_decision),
+        execution_action=execution_action,
+        reason_codes=reason_codes,
+        confidence=confidence,
+    ), kind
+
+
+def _state_action(task_events: list[dict[str, Any]]) -> str:
+    operations = {str(event.get("operation") or "") for event in task_events}
+    if "commit_update" in operations:
+        return "commit"
+    if operations & {"propose_update", "propose", "create_candidate"}:
+        return "propose"
+    return "record" if task_events else "none"
+
+
+def _communication_action(decision: dict[str, Any]) -> str:
+    action = str(decision.get("action") or "silence")
+    external = str(decision.get("external_action") or "")
+    if "clarif" in action or "clarif" in external:
+        return "clarify"
+    if action in {"warn", "escalate"} or external in {"warn", "escalate"}:
+        return "warn"
+    if action == "silence" and external in {"", "none", "silence"}:
+        return "silence"
+    return "reply"
+
+
+def _execution_kind(
+    message_acts: list[dict[str, Any]],
+    task_events: list[dict[str, Any]],
+    *,
+    agent_mentioned: bool,
+) -> ExecutionKind:
+    kinds = {str(act.get("semantic_kind") or "") for act in message_acts}
+    operations = {str(event.get("operation") or "") for event in task_events}
+    if "scheduled_action" in kinds:
+        return "scheduled"
+    if "commit_update" in operations or "task_update" in kinds:
+        return "task_update"
+    if kinds & {"durable_work", "transformation_request"} or task_events:
+        return "durable"
+    if "one_shot_action" in kinds:
+        return "one_shot"
+    return "durable" if agent_mentioned else _QUERY_EXECUTION_KIND
 
 
 _CONTEXT_REFERENCE_MARKERS = (
@@ -369,6 +888,15 @@ _CONTEXT_REFERENCE_MARKERS = (
     "根据聊天",
     "结合频道",
     "历史消息",
+    "上述",
+    "最终",
+    "总结",
+    "汇总",
+    "定稿",
+    "规范文档",
+    "上线规范",
+    "再增加",
+    "在此基础上",
     "这个文件",
     "那个文件",
     "the above",
@@ -384,6 +912,8 @@ def _select_context_policy(
     event: IMMessageEvent,
     kind: ExecutionKind,
     diagnostics: dict[str, Any],
+    *,
+    requested_mode: Any = None,
 ) -> ContextPolicy:
     """Return a conservative, explainable context-loading decision.
 
@@ -392,6 +922,8 @@ def _select_context_policy(
     references to prior chat always require full context.
     """
     reasons: list[str] = []
+    if requested_mode == "full_context":
+        reasons.append("model_requested_full_context")
     if kind not in {"query", "one_shot"}:
         reasons.append(f"execution_kind:{kind}")
     if diagnostics.get("effect") not in {None, "none", "read_only", "reversible"}:
@@ -417,7 +949,73 @@ def _primary_task(intent: dict[str, Any]) -> dict[str, Any] | None:
         description = event.get("task_description")
         if isinstance(description, dict) and description.get("title"):
             return description
+    executable_kinds = {
+        "transformation_request",
+        "one_shot_action",
+        "scheduled_action",
+        "durable_work",
+        "task_update",
+    }
+    for act in intent.get("message_acts") or []:
+        if str(act.get("act_type") or "") not in {"request", "refine", "correct"}:
+            continue
+        if str(act.get("semantic_kind") or "") not in executable_kinds:
+            continue
+        goal = str(act.get("goal") or "").strip()
+        if not goal:
+            continue
+        facts = {
+            str(item.get("key") or "").strip(): item.get("value")
+            for item in (act.get("fact_updates") or [])
+            if isinstance(item, dict) and str(item.get("key") or "").strip()
+        }
+        task: dict[str, Any] = {
+            "title": goal,
+            "objective": goal,
+        }
+        deliverable = facts.get("deliverable")
+        if deliverable:
+            task["deliverable"] = deliverable
+        required_capabilities = [
+            str(item).strip()
+            for item in (act.get("required_capabilities") or [])
+            if str(item).strip()
+        ]
+        if required_capabilities:
+            task["required_capabilities"] = required_capabilities
+        evidence_message_ids = [
+            str(item).strip()
+            for item in (act.get("evidence_message_ids") or [])
+            if str(item).strip()
+        ]
+        if evidence_message_ids:
+            task["evidence_message_ids"] = evidence_message_ids
+        return task
     return None
+
+
+def _primary_task_event(intent: dict[str, Any]) -> dict[str, Any] | None:
+    for event in intent.get("task_events") or []:
+        description = event.get("task_description")
+        if isinstance(description, dict) and description.get("title"):
+            return dict(event)
+    return None
+
+
+def _execution_task(
+    primary_task: dict[str, Any] | None,
+    primary_task_event: dict[str, Any] | None,
+) -> dict[str, Any] | None:
+    """Preserve task-update identity inside the minimal v2 execution directive."""
+
+    if primary_task is None:
+        return None
+    task = dict(primary_task)
+    event = primary_task_event or {}
+    for key in ("operation", "link_type", "link_id", "task_id"):
+        if event.get(key) is not None:
+            task[key] = event[key]
+    return task
 
 
 def _extract_safety(
