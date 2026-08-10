@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -38,6 +38,12 @@ MESSAGE_ACT_INSTRUCTIONS = """
 execution_decision；不创建正式任务、不回答问题。只输出符合 JSON Schema 的 JSON。
 
 规则：
+- 先填写 primary_act_analysis，再填写 message_acts 和 execution_decision。先找当前消息要求的核心谓语和
+  宾语，再把“先……、重点……、不要……”等内容作为 modifiers。若核心结构是“执行谓语 + 交付对象 +
+  条件/约束”，条件是执行参数，不能覆盖主行为，也不能把整句降级成 constraint_update。例如
+  “给出推荐前先区分短期试点和长期核心服务，不要只给一个绝对答案”的主行为是 execute_request：
+  predicate=“给出”，object=“推荐”，modifiers 包含其余两项约束，immediate_execution=true，最终必须
+  execute_agent。只有消息本身没有要求现在产生结果时，才把规则或偏好归为 constraint_update。
 - messages 来自同一群并已稳定排序。每条输入必须有且只有一个 message_results 项，ID/sequence 不变。
 - 一条消息可有多个独立 act，例如“今天星期几？另外查一下订单”是两个目标；“还要/另外/另做/单独/独立”
   引入可单独取消的工作产物时必须 new_goal，不能因同领域而关联旧 Goal；后续补充、纠正、确认或取消
@@ -107,11 +113,33 @@ execution_decision；不创建正式任务、不回答问题。只输出符合 J
   可跟踪的 coordination。若一条消息同时含社交和工作目标，分别提取，不能让社交部分覆盖工作目标。
 """.strip()
 
+class PrimaryActAnalysis(BaseModel):
+    """Model-owned decomposition of the current message's main speech act."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    primary_act: Literal[
+        "execute_request",
+        "constraint_update",
+        "fact_update",
+        "question_to_humans",
+        "social",
+        "acknowledgement",
+        "none",
+    ] = "none"
+    predicate: str = ""
+    object: str | None = None
+    modifiers: list[str] = Field(default_factory=list)
+    immediate_execution: bool = False
+    evidence_spans: list[str] = Field(default_factory=list)
+
+
 class MessageActItem(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     message_id: str
     sequence: int | None = None
+    primary_act_analysis: PrimaryActAnalysis = Field(default_factory=PrimaryActAnalysis)
     message_acts: list[MessageAct] = Field(default_factory=list)
     execution_decision: ModelExecutionDecision = Field(
         default_factory=ModelExecutionDecision,
@@ -145,6 +173,25 @@ MESSAGE_FACT_SCHEMA = _strict_object({
     "key": {"type": "string"},
     "value": {"type": "string"},
 })
+PRIMARY_ACT_ANALYSIS_SCHEMA = _strict_object({
+    "primary_act": {
+        "type": "string",
+        "enum": [
+            "execute_request",
+            "constraint_update",
+            "fact_update",
+            "question_to_humans",
+            "social",
+            "acknowledgement",
+            "none",
+        ],
+    },
+    "predicate": {"type": "string"},
+    "object": {"type": ["string", "null"]},
+    "modifiers": STRING_ARRAY_SCHEMA,
+    "immediate_execution": {"type": "boolean"},
+    "evidence_spans": STRING_ARRAY_SCHEMA,
+})
 MESSAGE_ACT_SCHEMA = _strict_object({
     "act_type": _enum(MessageActType),
     "semantic_kind": _enum(GoalSemanticKind),
@@ -169,6 +216,7 @@ MESSAGE_ACT_OUTPUT_SCHEMA = _strict_object({
         "items": _strict_object({
             "message_id": {"type": "string"},
             "sequence": {"type": ["integer", "null"]},
+            "primary_act_analysis": PRIMARY_ACT_ANALYSIS_SCHEMA,
             "message_acts": {
                 "type": "array",
                 "maxItems": 6,
@@ -401,6 +449,33 @@ def validate_message_act_result(
     opened_goal_keys: set[str] = set()
     opened_goal_message_ids: set[str] = set()
     for index, item in enumerate(result.message_results):
+        analysis = item.primary_act_analysis
+        decision = item.execution_decision
+        has_request_act = any(
+            act.act_type == "request" and act.semantic_kind != "none"
+            for act in item.message_acts
+        )
+        if (
+            "primary_act_analysis" in item.model_fields_set
+            and has_request_act
+            and analysis.primary_act != "execute_request"
+        ):
+            raise ValueError(
+                f"primary_act_message_act_conflict:{item.message_id}"
+            )
+        if analysis.primary_act == "execute_request":
+            if not analysis.immediate_execution:
+                raise ValueError(
+                    f"execute_request_requires_immediate_execution:{item.message_id}"
+                )
+            if decision.action != "execute_agent":
+                raise ValueError(
+                    f"primary_act_execution_decision_conflict:{item.message_id}"
+                )
+            if not analysis.predicate.strip() or not analysis.evidence_spans:
+                raise ValueError(
+                    f"execute_request_requires_direct_evidence:{item.message_id}"
+                )
         for act in item.message_acts:
             evidence = {str(value) for value in act.evidence_message_ids}
             if item.message_id not in evidence:
@@ -601,14 +676,28 @@ def _mock_message_acts(payload: dict[str, Any]) -> MessageActBatchResult:
             )
         if act is not None:
             prior_act = act
+        mock_decision = _mock_execution_decision(
+            text,
+            semantic_kind=(act.semantic_kind if act is not None else "none"),
+        )
         results.append(MessageActItem(
             message_id=str(item.get("message_id") or current.get("id") or ""),
             sequence=item.get("sequence"),
             message_acts=[act] if act is not None else [],
-            execution_decision=_mock_execution_decision(
-                text,
-                semantic_kind=(act.semantic_kind if act is not None else "none"),
+            primary_act_analysis=PrimaryActAnalysis(
+                primary_act=(
+                    "execute_request"
+                    if mock_decision.action == "execute_agent"
+                    else "none"
+                ),
+                predicate=(text if mock_decision.action == "execute_agent" else ""),
+                object=(text if mock_decision.action == "execute_agent" else ""),
+                immediate_execution=(mock_decision.action == "execute_agent"),
+                evidence_spans=(
+                    [text] if mock_decision.action == "execute_agent" else []
+                ),
             ),
+            execution_decision=mock_decision,
         ))
     return MessageActBatchResult(
         schema_version="1.0",
