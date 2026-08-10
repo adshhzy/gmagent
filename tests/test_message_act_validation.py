@@ -8,12 +8,13 @@ import pytest
 from gmagent.message_act_skill import (
     MessageActBatchResult,
     MessageActItem,
+    PrimaryActAnalysis,
     repair_message_act_result,
     _parse_output,
     run_message_act_skill,
     validate_message_act_result,
 )
-from gmagent.schema import MessageAct
+from gmagent.schema import MessageAct, ModelExecutionDecision
 
 
 def _payload(text: str = "结果是公众号成交率更高") -> dict:
@@ -110,6 +111,7 @@ def _result(act: MessageAct) -> MessageActBatchResult:
             message_id="m-current",
             sequence=3,
             message_acts=[act],
+            primary_act_analysis=PrimaryActAnalysis(),
         )],
     )
 
@@ -350,3 +352,113 @@ def test_work_coordination_is_not_normalized_as_social() -> None:
     assert act.semantic_kind == "coordination"
     assert act.link_type == "new_goal"
     assert repairs == []
+
+
+def test_primary_execute_request_requires_execute_agent_decision() -> None:
+    result = MessageActBatchResult(
+        schema_version="1.0",
+        message_results=[MessageActItem(
+            message_id="m-current",
+            sequence=3,
+            primary_act_analysis=PrimaryActAnalysis(
+                primary_act="execute_request",
+                predicate="给出",
+                object="推荐",
+                modifiers=[
+                    "区分短期试点和长期核心服务",
+                    "不要只给一个绝对答案",
+                ],
+                immediate_execution=True,
+                evidence_spans=["给出推荐"],
+            ),
+            execution_decision=ModelExecutionDecision(
+                action="skip",
+                request_target="unspecified",
+                addressing_basis="none",
+                kind="none",
+            ),
+        )],
+    )
+
+    with pytest.raises(
+        ValueError,
+        match="primary_act_execution_decision_conflict:m-current",
+    ):
+        validate_message_act_result(
+            _payload("给出推荐前先区分短期试点和长期核心服务，不要只给一个绝对答案。"),
+            result,
+        )
+
+
+def test_primary_execute_request_accepts_consistent_execute_agent_decision() -> None:
+    result = MessageActBatchResult(
+        schema_version="1.0",
+        message_results=[MessageActItem(
+            message_id="m-current",
+            sequence=3,
+            primary_act_analysis=PrimaryActAnalysis(
+                primary_act="execute_request",
+                predicate="给出",
+                object="推荐",
+                modifiers=[
+                    "区分短期试点和长期核心服务",
+                    "不要只给一个绝对答案",
+                ],
+                immediate_execution=True,
+                evidence_spans=["给出推荐"],
+            ),
+            message_acts=[MessageAct(
+                act_type="request",
+                semantic_kind="informational_query",
+                operation="open",
+                link_type="new_goal",
+                goal_key="short_and_long_term_recommendation",
+                goal="分别给出短期试点和长期核心服务推荐",
+                requested_effect="read_only",
+                evidence_message_ids=["m-current"],
+                confidence=0.95,
+            )],
+            execution_decision=ModelExecutionDecision(
+                action="execute_agent",
+                request_target="agent",
+                addressing_basis="explicit_assistant_request",
+                kind="query",
+                context_mode="full_context",
+            ),
+        )],
+    )
+
+    validate_message_act_result(
+        _payload("给出推荐前先区分短期试点和长期核心服务，不要只给一个绝对答案。"),
+        result,
+    )
+
+
+def test_request_act_cannot_be_downgraded_to_constraint_primary_act() -> None:
+    result = MessageActBatchResult(
+        schema_version="1.0",
+        message_results=[MessageActItem(
+            message_id="m-current",
+            sequence=3,
+            primary_act_analysis=PrimaryActAnalysis(
+                primary_act="constraint_update",
+                predicate="给出",
+                object="推荐",
+                immediate_execution=False,
+                evidence_spans=["给出推荐"],
+            ),
+            message_acts=[MessageAct(
+                act_type="request",
+                semantic_kind="durable_work",
+                operation="open",
+                link_type="new_goal",
+                goal_key="recommendation",
+                goal="给出推荐",
+                evidence_message_ids=["m-current"],
+            )],
+            execution_decision=ModelExecutionDecision(action="skip"),
+        )],
+    )
+
+    with pytest.raises(ValueError, match="primary_act_message_act_conflict"):
+        validate_message_act_result(_payload(), result)
