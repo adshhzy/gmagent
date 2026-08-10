@@ -94,16 +94,18 @@ execution_decision；不创建正式任务、不回答问题。只输出符合 J
   且没有“请/帮忙/生成/分析/执行/修改/查询”等明确请求，不是新的 Agent 执行命令；应归为 inform，
   不得仅因内容具有工作价值、可进入任务事实或可能产生 task_events 就升级为可执行 request。
 - 纯社交、表情、礼貌确认可返回 social/acknowledge，也可 message_acts=[]。
-- execution_decision 是是否创建 Agent 执行任务的唯一语义授权。明确要求系统/Agent 回答、查询、分析、
-  生成/修改/获取文件、执行动作或继续处理历史产物时 execute_agent；群成员之间的生活问答、闲聊、
-  事实/规范/状态陈述和对其他人提问时 skip。工作关键词或非空 MessageAct 本身不能授权执行。
+- execution_decision 是唯一语义授权，必须填写 request_target 和 addressing_basis。普通 no-mention 问句默认
+  human_group/group_human_question/skip；问号、prefilter question、informational_query、工作价值或历史里出现过
+  Agent 都不构成授权。“会议室有人预订吗/咖啡机没豆吗/周末停车场维护吗”属于群成员问答。只有明确 @、
+  Agent 称呼、“请/帮我/给我/查询/分析/生成/输出”等助手请求，或直接延续当前 Agent 交互，才能指向 agent；
+  无关的旧 Agent 回复不算 active_agent_followup。execute_agent 必须 request_target=agent，并使用
+  explicit_agent_mention/agent_vocative/explicit_assistant_request/active_agent_followup 之一。
 - execute_agent 必须填写非 none kind；文件、工具、多步骤、历史产物通常 durable/task_update，孤立问答
   为 query/one_shot。存在指代、thread/reply、附件、群聊总结或历史产物时 context_mode=full_context。
 - 非工作性的饮食、休闲、个人拼单/拼车等人际协调仍是 social；即使包含时间、价格、位置、问句或
   “有没有人/谁一起”等表达，也不得创建 coordination Goal。会议安排、工作交付、事故责任和业务缺口才是
   可跟踪的 coordination。若一条消息同时含社交和工作目标，分别提取，不能让社交部分覆盖工作目标。
 """.strip()
-
 
 class MessageActItem(BaseModel):
     model_config = ConfigDict(extra="forbid")

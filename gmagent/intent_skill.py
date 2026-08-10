@@ -96,9 +96,11 @@ INTENT_SKILL_INSTRUCTIONS = """
 - 当前消息只是群成员之间的闲聊、生活问答、事实/规范/约束/状态陈述、对其他人提问，且没有明确要求
   系统或 Agent 执行时，action=skip、kind=none。不得因为出现“报告、测试、上线、文件”等工作词，
   或因为 task_events 非空，就自动升级为 Agent 执行。
-- 普通 no-mention 疑问句默认理解为人类群聊；只有当前消息明确把回答或动作交给系统/Agent，或明确请求
-  生成交付物，才 execute_agent。Agent 称呼、明确 @Agent 和 continuation_candidate 是强执行语境；
-  对历史任务的普通状态补充不是执行请求。
+- execution_decision 必须填写 request_target 和 addressing_basis。普通 no-mention 疑问句默认是
+  human_group/group_human_question/skip；问号、informational_query、工作价值或历史里出现过 Agent 都不构成授权。
+  “会议室有人预订吗/咖啡机没豆吗/周末停车场维护吗”属于群成员问答。只有明确 @、Agent 称呼、
+  “请/帮我/查询/分析/生成/输出”等助手请求，或直接延续当前 Agent 交互，才能以相应 basis 指向 agent；
+  无关的旧 Agent 回复不算 active_agent_followup，execute_agent 必须 request_target=agent 且有上述明确 basis。
 - context_mode=current_message_only 只用于无需历史的孤立问答；任何指代、thread/reply、附件、历史产物、
   群聊总结、任务更新或 continuation_candidate 都必须 full_context。
 - reason_codes 和 reason 必须说明当前消息中支持 execute/skip 的直接依据；confidence 同时反映语义明确度。
@@ -118,7 +120,6 @@ INTENT_SKILL_INSTRUCTIONS = """
 - “截止改周五”只裁决 deadline：formation_signal=none；若是正式 task 且作者有权可 commit_update。
 - “这个也补一下”同时可能指向两条轨迹：不输出事件，ask_clarification 并返回可确定的 context_links。
 """.strip()
-
 
 def build_intent_skill_payload(
     *,

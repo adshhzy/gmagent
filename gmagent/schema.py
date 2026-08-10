@@ -74,6 +74,15 @@ RequestedEffect = Literal[
 ]
 
 ModelExecutionAction = Literal["execute_agent", "skip"]
+ModelRequestTarget = Literal["agent", "human_group", "unspecified"]
+ModelAddressingBasis = Literal[
+    "explicit_agent_mention",
+    "agent_vocative",
+    "explicit_assistant_request",
+    "active_agent_followup",
+    "group_human_question",
+    "none",
+]
 ModelExecutionKind = Literal[
     "none",
     "query",
@@ -715,6 +724,8 @@ class ModelExecutionDecision(BaseModel):
     """
 
     action: ModelExecutionAction = "skip"
+    request_target: ModelRequestTarget = "unspecified"
+    addressing_basis: ModelAddressingBasis = "none"
     kind: ModelExecutionKind = "none"
     context_mode: ModelContextMode = "current_message_only"
     reason_codes: list[str] = Field(default_factory=list)
@@ -727,8 +738,25 @@ class ModelExecutionDecision(BaseModel):
     def enforce_action_shape(self) -> "ModelExecutionDecision":
         if self.action == "execute_agent" and self.kind == "none":
             raise ValueError("execute_agent requires a non-none execution kind")
+        if self.action == "execute_agent" and self.request_target != "agent":
+            raise ValueError("execute_agent requires request_target agent")
+        if self.action == "execute_agent" and self.addressing_basis not in {
+            "explicit_agent_mention",
+            "agent_vocative",
+            "explicit_assistant_request",
+            "active_agent_followup",
+        }:
+            raise ValueError(
+                "execute_agent requires concrete evidence that the request targets an Agent"
+            )
         if self.action == "skip" and self.kind != "none":
             raise ValueError("skip requires execution kind none")
+        if self.addressing_basis == "group_human_question" and (
+            self.action != "skip" or self.request_target != "human_group"
+        ):
+            raise ValueError(
+                "group_human_question requires skip and request_target human_group"
+            )
         return self
 
 
@@ -1297,6 +1325,8 @@ GM_DECISION_SCHEMA_V2 = _strict_object(
 MODEL_EXECUTION_DECISION_SCHEMA_V2 = _strict_object(
     {
         "action": _enum_schema(ModelExecutionAction),
+        "request_target": _enum_schema(ModelRequestTarget),
+        "addressing_basis": _enum_schema(ModelAddressingBasis),
         "kind": _enum_schema(ModelExecutionKind),
         "context_mode": _enum_schema(ModelContextMode),
         "reason_codes": {"type": "array", "items": {"type": "string"}},
