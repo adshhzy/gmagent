@@ -455,9 +455,24 @@ def validate_message_act_result(
             act.act_type == "request" and act.semantic_kind != "none"
             for act in item.message_acts
         )
+        # A group-chat request can target another human and still be useful
+        # task-state evidence without authorizing an Agent invocation.  Only
+        # enforce the execute-request primary act when the model separately
+        # says that the request targets an Agent.  This keeps the primary-act
+        # guard while preserving no-mention fail-closed behaviour.
+        has_agent_request = has_request_act and (
+            decision.action == "execute_agent"
+            or decision.request_target == "agent"
+            or decision.addressing_basis in {
+                "explicit_agent_mention",
+                "agent_vocative",
+                "explicit_assistant_request",
+                "active_agent_followup",
+            }
+        )
         if (
             "primary_act_analysis" in item.model_fields_set
-            and has_request_act
+            and has_agent_request
             and analysis.primary_act != "execute_request"
         ):
             raise ValueError(
@@ -471,6 +486,10 @@ def validate_message_act_result(
             if decision.action != "execute_agent":
                 raise ValueError(
                     f"primary_act_execution_decision_conflict:{item.message_id}"
+                )
+            if not has_request_act:
+                raise ValueError(
+                    f"execute_request_requires_request_act:{item.message_id}"
                 )
             if not analysis.predicate.strip() or not analysis.evidence_spans:
                 raise ValueError(

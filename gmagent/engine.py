@@ -4,7 +4,7 @@ import copy
 import os
 import re
 import uuid
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, timedelta, timezone
 from typing import Any
 
 from .batch_intent import (
@@ -7261,14 +7261,11 @@ def _deadline_for_clock(
     *,
     clock_start: int | None = None,
 ) -> str | None:
-    timezone_name = os.getenv("GM_AGENT_TIMEZONE", "Asia/Shanghai")
     message_reference: datetime | None = None
     try:
-        from zoneinfo import ZoneInfo
-
         message_reference = datetime.fromisoformat(
             str(message.timestamp).replace("Z", "+00:00")
-        ).astimezone(ZoneInfo(timezone_name))
+        ).astimezone(_configured_agent_timezone())
     except Exception:
         try:
             message_reference = datetime.fromisoformat(
@@ -7430,13 +7427,27 @@ def _attach_default_deadline_timezone(
     except ValueError:
         pass
     if timezone_info is None:
-        try:
-            from zoneinfo import ZoneInfo
-
-            timezone_info = ZoneInfo(os.getenv("GM_AGENT_TIMEZONE", "Asia/Shanghai"))
-        except Exception:
-            return value
+        timezone_info = _configured_agent_timezone()
     return parsed.replace(tzinfo=timezone_info).isoformat()
+
+
+def _configured_agent_timezone():
+    """Resolve the business timezone with a deterministic Shanghai fallback.
+
+    Minimal Windows Python installations may not ship the IANA tzdata files.
+    Falling back to the message's UTC offset changes an explicit Chinese clock
+    from +08:00 to +00:00, so retain the configured default offset even there.
+    """
+
+    timezone_name = os.getenv("GM_AGENT_TIMEZONE", "Asia/Shanghai")
+    try:
+        from zoneinfo import ZoneInfo
+
+        return ZoneInfo(timezone_name)
+    except Exception:
+        if timezone_name in {"Asia/Shanghai", "Asia/Chongqing", "PRC"}:
+            return timezone(timedelta(hours=8), name=timezone_name)
+        return UTC
 
 
 def _canonical_member_name(value: str, group_members: list[dict[str, Any]]) -> str:

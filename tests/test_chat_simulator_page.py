@@ -58,7 +58,8 @@ def test_independent_chat_simulator_page_and_assets_are_served() -> None:
     assert "reconcileMessageRows" in script.text
     assert "if (current) current.replaceWith(row)" in script.text
     assert "feed.insertBefore(row, cursor)" in script.text
-    assert "await refreshOutbox();\n    renderModelSelect();" in script.text
+    normalized_script = script.text.replace("\r\n", "\n")
+    assert "await refreshOutbox();\n    renderModelSelect();" in normalized_script
     assert "await adoptMessageResponseSnapshot(response);" in script.text
     assert "appState.snapshot?.group?.groupKey || appState.groupKey" in script.text
     assert "outer runtime group envelope" in script.text
