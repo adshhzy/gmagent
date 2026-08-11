@@ -106,6 +106,8 @@ execution_decision；不创建正式任务、不回答问题。只输出符合 J
   Agent 称呼、“请/帮我/给我/查询/分析/生成/输出”等助手请求，或直接延续当前 Agent 交互，才能指向 agent；
   明确助手请求优先于“普通 no-mention 问句默认跳过”：例如“请总结 Aurora 和 Borealis 项目的当前进展”
   即使没有 @、结尾带问号或需要读取群聊历史，也必须使用 agent/explicit_assistant_request/execute_agent；
+  历史中存在相似请求或旧回复，只能令任务状态增量为空、GM 保持静默，不能撤销当前消息的执行授权；
+  不得用 duplicate_or_no_change/no_state_change 把本轮明确助手请求降级为 skip。
   无关的旧 Agent 回复不算 active_agent_followup。execute_agent 必须 request_target=agent，并使用
   explicit_agent_mention/agent_vocative/explicit_assistant_request/active_agent_followup 之一。
 - execute_agent 必须填写非 none kind；文件、工具、多步骤、历史产物通常 durable/task_update，孤立问答
