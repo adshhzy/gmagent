@@ -104,6 +104,10 @@ execution_decision；不创建正式任务、不回答问题。只输出符合 J
   human_group/group_human_question/skip；问号、prefilter question、informational_query、工作价值或历史里出现过
   Agent 都不构成授权。“会议室有人预订吗/咖啡机没豆吗/周末停车场维护吗”属于群成员问答。只有明确 @、
   Agent 称呼、“请/帮我/给我/查询/分析/生成/输出”等助手请求，或直接延续当前 Agent 交互，才能指向 agent；
+  明确助手请求优先于“普通 no-mention 问句默认跳过”：例如“请总结 Aurora 和 Borealis 项目的当前进展”
+  即使没有 @、结尾带问号或需要读取群聊历史，也必须使用 agent/explicit_assistant_request/execute_agent；
+  历史中存在相似请求或旧回复，只能令任务状态增量为空、GM 保持静默，不能撤销当前消息的执行授权；
+  不得用 duplicate_or_no_change/no_state_change 把本轮明确助手请求降级为 skip。
   无关的旧 Agent 回复不算 active_agent_followup。execute_agent 必须 request_target=agent，并使用
   explicit_agent_mention/agent_vocative/explicit_assistant_request/active_agent_followup 之一。
 - execute_agent 必须填写非 none kind；文件、工具、多步骤、历史产物通常 durable/task_update，孤立问答
@@ -455,9 +459,24 @@ def validate_message_act_result(
             act.act_type == "request" and act.semantic_kind != "none"
             for act in item.message_acts
         )
+        # A group-chat request can target another human and still be useful
+        # task-state evidence without authorizing an Agent invocation.  Only
+        # enforce the execute-request primary act when the model separately
+        # says that the request targets an Agent.  This keeps the primary-act
+        # guard while preserving no-mention fail-closed behaviour.
+        has_agent_request = has_request_act and (
+            decision.action == "execute_agent"
+            or decision.request_target == "agent"
+            or decision.addressing_basis in {
+                "explicit_agent_mention",
+                "agent_vocative",
+                "explicit_assistant_request",
+                "active_agent_followup",
+            }
+        )
         if (
             "primary_act_analysis" in item.model_fields_set
-            and has_request_act
+            and has_agent_request
             and analysis.primary_act != "execute_request"
         ):
             raise ValueError(
@@ -471,6 +490,10 @@ def validate_message_act_result(
             if decision.action != "execute_agent":
                 raise ValueError(
                     f"primary_act_execution_decision_conflict:{item.message_id}"
+                )
+            if not has_request_act:
+                raise ValueError(
+                    f"execute_request_requires_request_act:{item.message_id}"
                 )
             if not analysis.predicate.strip() or not analysis.evidence_spans:
                 raise ValueError(

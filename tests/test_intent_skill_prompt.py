@@ -144,6 +144,10 @@ class IntentSkillPromptContractTest(unittest.TestCase):
             self.assertIn("active_agent_followup", prompt)
             self.assertIn("周末停车场维护吗", prompt)
             self.assertIn("问号", prompt)
+            self.assertIn("请总结 Aurora 和 Borealis 项目的当前进展", prompt)
+            self.assertIn("明确助手请求优先于", prompt)
+            self.assertIn("不能撤销当前消息的执行授权", prompt)
+            self.assertIn("no_state_change", prompt)
 
     def test_intent_contract_carries_atomic_user_execution_plan(self) -> None:
         description_schema = (

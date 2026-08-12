@@ -456,9 +456,42 @@ def test_request_act_cannot_be_downgraded_to_constraint_primary_act() -> None:
                 goal="给出推荐",
                 evidence_message_ids=["m-current"],
             )],
-            execution_decision=ModelExecutionDecision(action="skip"),
+            execution_decision=ModelExecutionDecision(
+                action="skip",
+                request_target="agent",
+                addressing_basis="explicit_assistant_request",
+            ),
         )],
     )
 
     with pytest.raises(ValueError, match="primary_act_message_act_conflict"):
         validate_message_act_result(_payload(), result)
+
+
+def test_human_group_request_does_not_authorize_agent_execution() -> None:
+    result = MessageActBatchResult(
+        schema_version="1.0",
+        message_results=[MessageActItem(
+            message_id="m-current",
+            sequence=3,
+            primary_act_analysis=PrimaryActAnalysis(
+                primary_act="none",
+            ),
+            message_acts=[MessageAct(
+                act_type="request",
+                semantic_kind="coordination",
+                operation="open",
+                link_type="new_goal",
+                goal_key="human_followup",
+                goal="Ask the channel owner to follow up.",
+                evidence_message_ids=["m-current"],
+            )],
+            execution_decision=ModelExecutionDecision(
+                action="skip",
+                request_target="human_group",
+                addressing_basis="group_human_question",
+            ),
+        )],
+    )
+
+    validate_message_act_result(_payload(), result)
