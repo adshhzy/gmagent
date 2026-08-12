@@ -13,6 +13,7 @@ from .integration_schema import IMMessageEvent
 from .model_catalog import DEFAULT_GM_MODEL
 from .model_failover import ModelFailoverController, ModelFailoverExhausted
 from .orchestration_contract import (
+    ContextRequirement,
     ContextPolicy,
     ExecutionKind,
     OrchestrationIntentEvaluationRequest,
@@ -425,6 +426,10 @@ class OrchestrationEvaluationService:
                     analysis.primary_task_event,
                 ),
                 context_mode=analysis.context_policy.mode,
+                context_requirement=_select_context_requirement(
+                    request.event,
+                    analysis.diagnostics.get("model_execution_decision"),
+                ),
             )
         response = OrchestrationIntentDecisionResponse(
             decision_id=correlation["request_id"],
@@ -941,6 +946,137 @@ def _select_context_policy(
         mode="current_message_only",
         reason_codes=["isolated_read_only_request"],
     )
+
+
+_CROSS_CHANNEL_MARKERS = (
+    "跨群",
+    "其他群",
+    "其它群",
+    "所有群",
+    "各个群",
+    "全部项目",
+    "所有项目",
+    "所有事情",
+    "全部事情",
+    "所有任务",
+    "全部任务",
+    "整体进展",
+    "全局进展",
+    "across channels",
+    "all channels",
+    "all projects",
+    "everything i am responsible for",
+)
+
+# Keep the runtime matching constants ASCII-source-safe. Some Windows Git and
+# patch pipelines can reinterpret raw CJK source bytes even when the file is
+# UTF-8; explicit escapes preserve the exact code points in every image build.
+_CROSS_CHANNEL_MARKERS = (
+    "\u8de8\u7fa4",
+    "\u5176\u4ed6\u7fa4",
+    "\u5176\u5b83\u7fa4",
+    "\u6240\u6709\u7fa4",
+    "\u5404\u4e2a\u7fa4",
+    "\u5168\u90e8\u9879\u76ee",
+    "\u6240\u6709\u9879\u76ee",
+    "\u6240\u6709\u4e8b\u60c5",
+    "\u5168\u90e8\u4e8b\u60c5",
+    "\u6240\u6709\u4efb\u52a1",
+    "\u5168\u90e8\u4efb\u52a1",
+    "\u6574\u4f53\u8fdb\u5c55",
+    "\u5168\u5c40\u8fdb\u5c55",
+    "across channels",
+    "all channels",
+    "all projects",
+    "everything i am responsible for",
+)
+
+
+def _select_context_requirement(
+    event: IMMessageEvent,
+    model_decision: Any,
+) -> ContextRequirement:
+    """Normalize model retrieval guidance and keep broad recall explainable."""
+
+    decision = model_decision if isinstance(model_decision, dict) else {}
+    raw = decision.get("context_requirement")
+    raw = raw if isinstance(raw, dict) else {}
+    if not raw:
+        raw = {
+            "retrieval_scope": decision.get("retrieval_scope"),
+            "search_queries": [decision.get("retrieval_query")]
+            if decision.get("retrieval_query")
+            else [],
+        }
+    text = str(event.content.text or "").strip()
+    folded = text.casefold()
+    explicit_broad_request = any(marker.casefold() in folded for marker in _CROSS_CHANNEL_MARKERS)
+    requested_scope = str(raw.get("retrieval_scope") or "current_scope")
+    scope = (
+        "cross_channel"
+        if requested_scope == "cross_channel" or explicit_broad_request
+        else "current_scope"
+    )
+    query_class = str(raw.get("query_class") or "current_conversation")
+    allowed_classes = {
+        "current_conversation",
+        "responsibility_overview",
+        "status_overview",
+        "historical_lookup",
+        "artifact_lookup",
+    }
+    if query_class not in allowed_classes:
+        query_class = "current_conversation"
+    if scope == "cross_channel" and query_class == "current_conversation":
+        query_class = "responsibility_overview"
+
+    dimensions = _clean_string_list(raw.get("dimensions"), limit=8)
+    if scope == "cross_channel" and not dimensions:
+        dimensions = ["status", "deliverables", "blockers", "next_steps"]
+    queries = _clean_string_list(raw.get("search_queries"), limit=6)
+    if text and text not in queries:
+        queries.insert(0, text[:240])
+    if scope == "cross_channel" and not any("阻塞" in value for value in queries):
+        queries.append("进展 状态 已完成 未完成 阻塞 风险 交付物 下一步")
+    if scope == "cross_channel":
+        # Rebuild from authoritative inputs so a legacy/default query literal
+        # cannot leak locale-corrupted text into the retrieval contract.
+        queries = _clean_string_list(raw.get("search_queries"), limit=5)
+        if text and text not in queries:
+            queries.insert(0, text[:240])
+        stable_progress_query = (
+            "\u9879\u76ee\u8fdb\u5c55 \u5f53\u524d\u72b6\u6001 "
+            "\u5df2\u5b8c\u6210 \u672a\u5b8c\u6210 \u963b\u585e "
+            "\u98ce\u9669 \u4ea4\u4ed8\u7269 \u4e0b\u4e00\u6b65"
+        )
+        if stable_progress_query not in queries:
+            queries = [*queries[:5], stable_progress_query]
+    reasons = _clean_string_list(raw.get("reason_codes"), limit=8)
+    if explicit_broad_request:
+        reasons.append("explicit_broad_responsibility_request")
+    reasons = list(dict.fromkeys(reasons))
+    if not reasons:
+        reasons = ["current_conversation_sufficient"]
+    return ContextRequirement(
+        retrieval_scope=scope,
+        query_class=query_class,
+        dimensions=dimensions,
+        search_queries=queries[:6],
+        reason_codes=reasons,
+    )
+
+
+def _clean_string_list(value: Any, *, limit: int) -> list[str]:
+    if not isinstance(value, list):
+        return []
+    cleaned: list[str] = []
+    for item in value:
+        text = str(item or "").strip()
+        if text and text not in cleaned:
+            cleaned.append(text[:240])
+        if len(cleaned) >= limit:
+            break
+    return cleaned
 
 
 def _primary_task(intent: dict[str, Any]) -> dict[str, Any] | None:

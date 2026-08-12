@@ -728,6 +728,8 @@ class ModelExecutionDecision(BaseModel):
     addressing_basis: ModelAddressingBasis = "none"
     kind: ModelExecutionKind = "none"
     context_mode: ModelContextMode = "current_message_only"
+    retrieval_scope: Literal["current_scope", "cross_channel"] = "current_scope"
+    retrieval_query: str = ""
     reason_codes: list[str] = Field(default_factory=list)
     reason: str = ""
     confidence: float = Field(default=0, ge=0, le=1)
@@ -1329,6 +1331,11 @@ MODEL_EXECUTION_DECISION_SCHEMA_V2 = _strict_object(
         "addressing_basis": _enum_schema(ModelAddressingBasis),
         "kind": _enum_schema(ModelExecutionKind),
         "context_mode": _enum_schema(ModelContextMode),
+        "retrieval_scope": {
+            "type": "string",
+            "enum": ["current_scope", "cross_channel"],
+        },
+        "retrieval_query": {"type": "string"},
         "reason_codes": {"type": "array", "items": {"type": "string"}},
         "reason": {"type": "string"},
         "confidence": {"type": "number", "minimum": 0, "maximum": 1},

@@ -9,6 +9,7 @@ from gmagent.orchestration_evaluation_service import (
     _decide_execution_policy,
     _primary_task,
     _preload_recent_messages,
+    _select_context_requirement,
 )
 
 
@@ -86,6 +87,52 @@ def _policy(
         prefilter=prefilter,
         routing=routing,
     )
+
+
+def test_context_requirement_expands_broad_cross_channel_progress_request():
+    request = _request("汇总我负责的所有事情进展")
+    requirement = _select_context_requirement(
+        request.event,
+        {
+            "context_requirement": {
+                "retrieval_scope": "cross_channel",
+                "query_class": "status_overview",
+                "dimensions": ["status", "blockers"],
+                "search_queries": ["负责事项 当前状态 阻塞"],
+                "reason_codes": ["broad_responsibility_scope"],
+            }
+        },
+    )
+
+    assert requirement.retrieval_scope == "cross_channel"
+    assert requirement.query_class == "status_overview"
+    assert requirement.dimensions == ["status", "blockers"]
+    assert request.event.content.text in requirement.search_queries
+
+
+def test_context_requirement_keeps_ordinary_followup_in_current_scope():
+    request = _request("把这个文件名改一下")
+    requirement = _select_context_requirement(request.event, {})
+
+    assert requirement.retrieval_scope == "current_scope"
+
+
+def test_context_requirement_detects_chinese_broad_scope_without_model_help():
+    request = _request(
+        "\u6c47\u603b\u4f60\u8d1f\u8d23\u7684\u6240\u6709\u4e8b\u60c5\u8fdb\u5c55"
+    )
+    requirement = _select_context_requirement(
+        request.event,
+        {
+            "retrieval_scope": "current_scope",
+            "retrieval_query": "\u5f53\u524d\u5bf9\u8bdd",
+        },
+    )
+
+    assert requirement.retrieval_scope == "cross_channel"
+    assert requirement.query_class == "responsibility_overview"
+    assert "explicit_broad_responsibility_request" in requirement.reason_codes
+    assert any("\u9879\u76ee\u8fdb\u5c55" in query for query in requirement.search_queries)
 
 
 @pytest.mark.parametrize(
