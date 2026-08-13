@@ -107,6 +107,7 @@ INTENT_SKILL_INSTRUCTIONS = """
   无关的旧 Agent 回复不算 active_agent_followup，execute_agent 必须 request_target=agent 且有上述明确 basis。
 - context_mode=current_message_only 只用于无需历史的孤立问答；任何指代、thread/reply、附件、历史产物、
   群聊总结、任务更新或 continuation_candidate 都必须 full_context。
+- 跨群汇总全部职责/进展/产物时 retrieval_scope=cross_channel 并写 retrieval_query；否则 current_scope。
 - reason_codes 和 reason 必须说明当前消息中支持 execute/skip 的直接依据；confidence 同时反映语义明确度。
 
 6. 输出一致性
@@ -123,7 +124,7 @@ INTENT_SKILL_INSTRUCTIONS = """
 - “最终用只读副本”更新已有报告的数据源：关联原轨迹，输出该约束的 supersede 增量，不新建任务。
 - “截止改周五”只裁决 deadline：formation_signal=none；若是正式 task 且作者有权可 commit_update。
 - “这个也补一下”同时可能指向两条轨迹：不输出事件，ask_clarification 并返回可确定的 context_links。
-""".strip()
+""".strip().replace("\n\n1.", "\n1.", 1)
 
 def build_intent_skill_payload(
     *,

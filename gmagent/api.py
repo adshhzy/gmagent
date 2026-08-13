@@ -555,6 +555,13 @@ def create_integration_router(
                     "code": "task_planning_blocked",
                     "issues": exc.issues,
                     "plannerMeta": exc.planner_meta,
+                    "blocker": exc.public_detail(),
+                    "responseDirective": {
+                        "mode": "notify_user",
+                        "preferredActor": "mentioned_agent",
+                        "fallbackActor": "channel_agent",
+                        "replyInThread": True,
+                    },
                 },
             ) from None
         except StructuredSkillConfigurationError as exc:
@@ -613,7 +620,17 @@ def create_integration_router(
         except TaskPlanningBlocked as exc:
             raise HTTPException(
                 status_code=422,
-                detail={"code": "task_planning_blocked", "blockers": exc.issues},
+                detail={
+                    "code": "task_planning_blocked",
+                    "blockers": exc.issues,
+                    "blocker": exc.public_detail(),
+                    "responseDirective": {
+                        "mode": "notify_user",
+                        "preferredActor": "mentioned_agent",
+                        "fallbackActor": "channel_agent",
+                        "replyInThread": True,
+                    },
+                },
             ) from None
         except ProductionMockDisabledError as exc:
             raise HTTPException(

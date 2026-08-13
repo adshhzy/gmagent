@@ -88,6 +88,13 @@ Rules:
     executable subtask. These requirements may be distributed across parallel nodes;
     never merge them into one node unless a single available Agent covers the full set,
     and never omit one because another node's prose mentions the same business topic.
+19. task.runtime_context_contract describes evidence that semantic-schedule will inject
+    immediately before Agent execution. When delivery_guaranteed is true, absence of raw
+    recent messages, recalled history, long-term memory, or artifacts in this planning
+    request is not a blocker. Plan an executable node that consumes the runtime IM context;
+    never claim that the Agent already has a channel-reading CLI. Only missing Agent or
+    capability coverage, authorization/safety restrictions, or a genuinely absent required
+    user input may return blocked.
 """.strip()
 
 

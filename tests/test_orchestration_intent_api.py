@@ -9,6 +9,9 @@ from gmagent.orchestration_evaluation_service import (
     _decide_execution_policy,
     _primary_task,
     _preload_recent_messages,
+    _select_context_policy,
+    _select_context_requirement,
+    _resolve_named_agent_vocative,
 )
 
 
@@ -21,6 +24,7 @@ def _request(
     addressing_mode: str = "none",
     no_mention: bool = True,
     continuation: dict | None = None,
+    members: list[dict] | None = None,
 ) -> OrchestrationIntentEvaluationRequest:
     return OrchestrationIntentEvaluationRequest(
         event={
@@ -30,7 +34,7 @@ def _request(
             "sender": {"id": "alice", "displayName": "Alice", "actorType": "human"},
             "content": {"text": text, "mentions": mentioned_agent_ids or []},
         },
-        members=[
+        members=members or [
             {
                 "id": "agent-1",
                 "displayName": "Test Agent",
@@ -86,6 +90,72 @@ def _policy(
         prefilter=prefilter,
         routing=routing,
     )
+
+
+def test_context_requirement_expands_broad_cross_channel_progress_request():
+    request = _request("汇总我负责的所有事情进展")
+    requirement = _select_context_requirement(
+        request.event,
+        {
+            "context_requirement": {
+                "retrieval_scope": "cross_channel",
+                "query_class": "status_overview",
+                "dimensions": ["status", "blockers"],
+                "search_queries": ["负责事项 当前状态 阻塞"],
+                "reason_codes": ["broad_responsibility_scope"],
+            }
+        },
+    )
+
+    assert requirement.retrieval_scope == "cross_channel"
+    assert requirement.query_class == "status_overview"
+    assert requirement.dimensions == ["status", "blockers"]
+    assert request.event.content.text in requirement.search_queries
+
+
+def test_context_requirement_keeps_ordinary_followup_in_current_scope():
+    request = _request("把这个文件名改一下")
+    requirement = _select_context_requirement(request.event, {})
+
+    assert requirement.retrieval_scope == "current_scope"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "请告诉我现在群里都有哪些需求",
+        "###123&& 帮我统计一下群里的所有需求～～～",
+    ],
+)
+def test_current_channel_history_aggregation_requires_full_context(text: str):
+    request = _request(text)
+    policy = _select_context_policy(
+        request.event,
+        "query",
+        {"effect": "read_only"},
+        requested_mode="current_message_only",
+    )
+
+    assert policy.mode == "full_context"
+    assert "current_channel_history_aggregation" in policy.reason_codes
+
+
+def test_context_requirement_detects_chinese_broad_scope_without_model_help():
+    request = _request(
+        "\u6c47\u603b\u4f60\u8d1f\u8d23\u7684\u6240\u6709\u4e8b\u60c5\u8fdb\u5c55"
+    )
+    requirement = _select_context_requirement(
+        request.event,
+        {
+            "retrieval_scope": "current_scope",
+            "retrieval_query": "\u5f53\u524d\u5bf9\u8bdd",
+        },
+    )
+
+    assert requirement.retrieval_scope == "cross_channel"
+    assert requirement.query_class == "responsibility_overview"
+    assert "explicit_broad_responsibility_request" in requirement.reason_codes
+    assert any("\u9879\u76ee\u8fdb\u5c55" in query for query in requirement.search_queries)
 
 
 @pytest.mark.parametrize(
@@ -399,6 +469,109 @@ async def test_v2_contract_exposes_single_policy_decision():
     assert response.policy.execution_action == "execute"
     assert response.execution is not None
     assert response.model_dump(by_alias=True)["schemaVersion"] == "2.0"
+
+
+def test_named_agent_vocative_resolves_unique_channel_member():
+    request = _request(
+        "质量agent，请告诉我现在是什么时间",
+        no_mention=False,
+        members=[
+            {
+                "id": "quality-bot-id",
+                "displayName": "质量agent",
+                "actorType": "agent",
+                "metadata": {
+                    "enabled": True,
+                    "aliases": ["质量agent", "agent-quality-001"],
+                },
+            },
+            {
+                "id": "document-bot-id",
+                "displayName": "文档agent",
+                "actorType": "agent",
+            },
+        ],
+    )
+
+    resolution = _resolve_named_agent_vocative(request)
+
+    assert resolution.matched is True
+    assert resolution.agent_ids == ("quality-bot-id",)
+    assert resolution.resolved_alias == "质量agent"
+
+
+def test_named_agent_vocative_rejects_ambiguous_channel_name():
+    members = [
+        {
+            "id": bot_id,
+            "displayName": "质量agent",
+            "actorType": "agent",
+        }
+        for bot_id in ("quality-bot-a", "quality-bot-b")
+    ]
+    resolution = _resolve_named_agent_vocative(
+        _request("质量agent：检查测试结果", members=members)
+    )
+
+    assert resolution.matched is False
+    assert resolution.invalid_reason == "named_agent_ambiguous"
+
+
+def test_named_agent_vocative_is_not_arbitrary_substring_match():
+    resolution = _resolve_named_agent_vocative(
+        _request(
+            "我们讨论一下质量agent化方案",
+            members=[{
+                "id": "quality-bot-id",
+                "displayName": "质量agent",
+                "actorType": "agent",
+            }],
+        )
+    )
+
+    assert resolution.matched is False
+
+
+def test_named_agent_authorization_bypasses_generic_no_mention_switch():
+    decision, kind = _decide_execution_policy(
+        request=_request(
+            "质量agent，请告诉我现在是什么时间",
+            no_mention=False,
+        ),
+        intent={},
+        safety=None,
+        model_execution_decision=_model_execution(
+            "execute_agent",
+            kind="query",
+        ),
+        named_agent_authorized=True,
+    )
+
+    assert decision.execution_action == "execute"
+    assert kind == "query"
+
+
+@pytest.mark.asyncio
+async def test_v2_contract_returns_named_agent_target_id():
+    service = OrchestrationEvaluationService(force_mock=True)
+    response = await service.decide(
+        _request(
+            "质量agent，请告诉我现在是什么时间",
+            no_mention=False,
+            members=[{
+                "id": "quality-bot-id",
+                "displayName": "质量agent",
+                "actorType": "agent",
+                "metadata": {"enabled": True},
+            }],
+        )
+    )
+
+    assert response.action == "execute_agent"
+    assert response.execution is not None
+    assert response.execution.target_agent_ids == ["quality-bot-id"]
+    assert response.execution.routing_source == "named_agent"
+    assert response.execution.resolved_agent_alias == "质量agent"
 
 
 def test_recent_message_author_type_is_preserved():

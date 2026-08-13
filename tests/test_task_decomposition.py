@@ -44,6 +44,16 @@ class FailingPlanner:
         raise AssertionError("user-authored plans must bypass the LLM planner")
 
 
+def test_task_planning_blocker_exposes_stable_safe_contract() -> None:
+    blocked = TaskPlanningBlocked(["当前 Agent 不覆盖必需能力 spreadsheet"])
+
+    detail = blocked.public_detail()
+
+    assert detail["code"] == "capability_unavailable"
+    assert detail["safeToExpose"] is True
+    assert "能力" in detail["publicReason"]
+
+
 class SequencePlanner:
     def __init__(self, plans: list[TaskPlanDraft]) -> None:
         self.plans = list(plans)
@@ -1596,6 +1606,43 @@ def test_missing_execution_route_blocks_planning_before_llm() -> None:
                 group_key="grp_demo",
                 model="unused",
             ))
+
+
+def test_runtime_context_delivery_prevents_inline_history_only_block() -> None:
+    task = {
+        **source_task(),
+        "runtime_context_contract": {
+            "delivery_owner": "semantic-schedule",
+            "delivery_phase": "before_agent_execution",
+            "delivery_guaranteed": True,
+            "available_at_runtime": ["recent_window", "recalled_messages"],
+            "missing_context_policy": "execute_with_available_context",
+        },
+    }
+    planner = StaticPlanner(TaskPlanDraft(
+        mode="blocked",
+        rationale=["规划请求没有提供群聊历史消息上下文"],
+        subtasks=[],
+        uncovered_requirements=[],
+        confidence=0.8,
+    ))
+    with tempfile.TemporaryDirectory() as temp_dir:
+        result = asyncio.run(TaskDecomposer(
+            planner=planner,
+            store=TaskPlanStore(temp_dir),
+        ).decompose(
+            task,
+            group_members=[agent_member("agent-general", "GeneralAgent", "general")],
+            group_key="grp-runtime-context",
+            model="unused",
+        ))
+
+    assert result.planning_mode == "single_agent"
+    assert result.graph["nodes"][0]["id"] == "execute_with_runtime_context"
+    assert any(
+        repair.get("type") == "runtime_context_delivery_fallback"
+        for repair in result.planner_meta["repairs"]
+    )
 
 
 def test_user_defined_plan_preserves_nodes_edges_and_agent_bindings_without_llm() -> None:

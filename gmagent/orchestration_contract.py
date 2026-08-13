@@ -57,6 +57,33 @@ class ContextPolicy(BaseModel):
     model_config = {"populate_by_name": True}
 
 
+class ContextRequirement(BaseModel):
+    """Memory retrieval scope and query expansion for one Agent execution.
+
+    This is deliberately separate from ``contextMode``: the latter decides
+    whether conversation context is needed at all, while this contract tells
+    the memory layer whether evidence outside the current conversation is
+    required.
+    """
+
+    retrieval_scope: Literal["current_scope", "cross_channel"] = Field(
+        default="current_scope",
+        alias="retrievalScope",
+    )
+    query_class: Literal[
+        "current_conversation",
+        "responsibility_overview",
+        "status_overview",
+        "historical_lookup",
+        "artifact_lookup",
+    ] = Field(default="current_conversation", alias="queryClass")
+    dimensions: list[str] = Field(default_factory=list)
+    search_queries: list[str] = Field(default_factory=list, alias="searchQueries")
+    reason_codes: list[str] = Field(default_factory=list, alias="reasonCodes")
+
+    model_config = {"populate_by_name": True}
+
+
 class AgentExecutionDirective(BaseModel):
     """The complete instruction semantic-schedule needs to execute one Agent."""
 
@@ -65,6 +92,20 @@ class AgentExecutionDirective(BaseModel):
     context_mode: Literal["current_message_only", "full_context"] = Field(
         alias="contextMode",
     )
+    context_requirement: ContextRequirement = Field(
+        default_factory=ContextRequirement,
+        alias="contextRequirement",
+    )
+    target_agent_ids: list[str] = Field(
+        default_factory=list,
+        alias="targetAgentIds",
+    )
+    routing_source: Literal[
+        "none",
+        "explicit_agent_mention",
+        "named_agent",
+    ] = Field(default="none", alias="routingSource")
+    resolved_agent_alias: str = Field(default="", alias="resolvedAgentAlias")
 
     model_config = {"populate_by_name": True}
 

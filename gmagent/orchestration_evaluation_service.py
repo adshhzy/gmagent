@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 import time
+import unicodedata
 from dataclasses import dataclass
 from typing import Any
 
@@ -13,6 +15,7 @@ from .integration_schema import IMMessageEvent
 from .model_catalog import DEFAULT_GM_MODEL
 from .model_failover import ModelFailoverController, ModelFailoverExhausted
 from .orchestration_contract import (
+    ContextRequirement,
     ContextPolicy,
     ExecutionKind,
     OrchestrationIntentEvaluationRequest,
@@ -38,12 +41,23 @@ class _IntentAnalysis:
     context_policy: ContextPolicy
     policy: IntentPolicyDecision
     diagnostics: dict[str, Any]
+    target_agent_ids: tuple[str, ...] = ()
+    routing_source: str = "none"
+    resolved_agent_alias: str = ""
 
 
 @dataclass(frozen=True)
 class _ExplicitMentionAuthorization:
     granted: bool
     agent_ids: tuple[str, ...] = ()
+    invalid_reason: str | None = None
+
+
+@dataclass(frozen=True)
+class _NamedAgentResolution:
+    matched: bool
+    agent_ids: tuple[str, ...] = ()
+    resolved_alias: str = ""
     invalid_reason: str | None = None
 
 
@@ -124,9 +138,36 @@ class OrchestrationEvaluationService:
                 duration_ms=int((time.monotonic() - started) * 1000),
             )
             return analysis
+        named_agent_resolution = (
+            _NamedAgentResolution(matched=False)
+            if explicit_authorization.granted
+            else _resolve_named_agent_vocative(request)
+        )
+        emit_decision(
+            "gmagent.intent.named_agent_resolution",
+            stage="named_agent_resolution",
+            correlation=correlation,
+            basis={
+                "member_count": len(request.members),
+                "explicit_agent_authorized": explicit_authorization.granted,
+            },
+            result={
+                "matched": named_agent_resolution.matched,
+                "target_agent_ids": list(named_agent_resolution.agent_ids),
+                "resolved_alias": named_agent_resolution.resolved_alias,
+                "invalid_reason": named_agent_resolution.invalid_reason,
+            },
+        )
+        if named_agent_resolution.invalid_reason:
+            return _invalid_explicit_mention_analysis(
+                named_agent_resolution.invalid_reason,
+            )
         if "safety_threat" in preflight_prefilter.matched_signals:
             analysis = _deterministic_safety_rejection_analysis(
-                agent_ids=explicit_authorization.agent_ids,
+                agent_ids=(
+                    explicit_authorization.agent_ids
+                    or named_agent_resolution.agent_ids
+                ),
             )
             emit_decision(
                 "gmagent.intent.hard_gate",
@@ -150,13 +191,21 @@ class OrchestrationEvaluationService:
             correlation=correlation,
             basis={"routing_hints": request.routing_hints.model_dump(by_alias=True)},
             result={
-                "granted": explicit_authorization.granted,
+                "granted": (
+                    explicit_authorization.granted
+                    or named_agent_resolution.matched
+                ),
                 "authorization_source": (
                     "explicit_agent_mention"
                     if explicit_authorization.granted
+                    else "named_agent"
+                    if named_agent_resolution.matched
                     else "model_semantics"
                 ),
-                "agent_ids": list(explicit_authorization.agent_ids),
+                "agent_ids": list(
+                    explicit_authorization.agent_ids
+                    or named_agent_resolution.agent_ids
+                ),
                 "prefilter": preflight_prefilter.to_dict(),
             },
         )
@@ -317,6 +366,7 @@ class OrchestrationEvaluationService:
             prefilter=prefilter,
             routing=routing,
             explicit_agent_authorized=explicit_authorization.granted,
+            named_agent_authorized=named_agent_resolution.matched,
         )
         if failover_meta.get("fallback_used"):
             policy.reason_codes = list(dict.fromkeys([
@@ -342,6 +392,19 @@ class OrchestrationEvaluationService:
             "effective_execution_reason_codes": policy.reason_codes,
             "model_failover": failover_meta,
             "explicit_agent_authorized": explicit_authorization.granted,
+            "named_agent_authorized": named_agent_resolution.matched,
+            "resolved_agent_ids": list(
+                explicit_authorization.agent_ids
+                or named_agent_resolution.agent_ids
+            ),
+            "routing_source": (
+                "explicit_agent_mention"
+                if explicit_authorization.granted
+                else "named_agent"
+                if named_agent_resolution.matched
+                else "none"
+            ),
+            "resolved_agent_alias": named_agent_resolution.resolved_alias,
         }
         context_policy = _select_context_policy(
             event,
@@ -391,6 +454,12 @@ class OrchestrationEvaluationService:
             context_policy=context_policy,
             policy=policy,
             diagnostics=diagnostics,
+            target_agent_ids=(
+                explicit_authorization.agent_ids
+                or named_agent_resolution.agent_ids
+            ),
+            routing_source=str(diagnostics["routing_source"]),
+            resolved_agent_alias=named_agent_resolution.resolved_alias,
         )
         emit_decision(
             "gmagent.intent.policy_decision",
@@ -425,6 +494,13 @@ class OrchestrationEvaluationService:
                     analysis.primary_task_event,
                 ),
                 context_mode=analysis.context_policy.mode,
+                context_requirement=_select_context_requirement(
+                    request.event,
+                    analysis.diagnostics.get("model_execution_decision"),
+                ),
+                target_agent_ids=list(analysis.target_agent_ids),
+                routing_source=analysis.routing_source,
+                resolved_agent_alias=analysis.resolved_agent_alias,
             )
         response = OrchestrationIntentDecisionResponse(
             decision_id=correlation["request_id"],
@@ -580,6 +656,73 @@ def _authorize_explicit_agent_mention(
     )
 
 
+_NAMED_AGENT_DELIMITERS = frozenset(" \t\r\n,，:：;；")
+
+
+def _resolve_named_agent_vocative(
+    request: OrchestrationIntentEvaluationRequest,
+) -> _NamedAgentResolution:
+    """Resolve an exact leading Agent name against channel-local members only."""
+
+    text = _normalize_agent_alias(request.event.content.text)
+    if not text:
+        return _NamedAgentResolution(matched=False)
+
+    matches: list[tuple[int, str, str]] = []
+    for member in request.members:
+        if member.actor_type != "agent":
+            continue
+        metadata = member.metadata if isinstance(member.metadata, dict) else {}
+        if metadata.get("enabled") is False:
+            continue
+        execution = (
+            metadata.get("execution")
+            if isinstance(metadata.get("execution"), dict)
+            else {}
+        )
+        metadata_aliases = metadata.get("aliases")
+        if not isinstance(metadata_aliases, list):
+            metadata_aliases = []
+        aliases = [
+            member.display_name,
+            *metadata_aliases,
+            execution.get("agent_name"),
+        ]
+        for raw_alias in aliases:
+            alias = _normalize_agent_alias(raw_alias)
+            if len(alias) < 2 or not text.startswith(alias):
+                continue
+            tail = text[len(alias):]
+            if not tail or tail[0] not in _NAMED_AGENT_DELIMITERS:
+                continue
+            instruction = tail.lstrip("".join(_NAMED_AGENT_DELIMITERS))
+            if not instruction:
+                continue
+            matches.append((len(alias), str(member.id), str(raw_alias).strip()))
+
+    if not matches:
+        return _NamedAgentResolution(matched=False)
+    longest = max(item[0] for item in matches)
+    strongest = [item for item in matches if item[0] == longest]
+    agent_ids = tuple(dict.fromkeys(item[1] for item in strongest))
+    if len(agent_ids) != 1:
+        return _NamedAgentResolution(
+            matched=False,
+            resolved_alias=strongest[0][2],
+            invalid_reason="named_agent_ambiguous",
+        )
+    return _NamedAgentResolution(
+        matched=True,
+        agent_ids=agent_ids,
+        resolved_alias=strongest[0][2],
+    )
+
+
+def _normalize_agent_alias(value: Any) -> str:
+    normalized = unicodedata.normalize("NFKC", str(value or "")).casefold().strip()
+    return re.sub(r"\s+", " ", normalized)
+
+
 def _invalid_explicit_mention_analysis(reason: str) -> _IntentAnalysis:
     return _IntentAnalysis(
         execution_kind="none",
@@ -646,6 +789,8 @@ def _minimal_explicit_mention_analysis(
             },
             "degraded_execution": True,
         },
+        target_agent_ids=agent_ids,
+        routing_source="explicit_agent_mention",
     )
 
 
@@ -733,6 +878,7 @@ def _decide_execution_policy(
     prefilter: dict[str, Any] | None = None,
     routing: dict[str, Any] | None = None,
     explicit_agent_authorized: bool | None = None,
+    named_agent_authorized: bool = False,
 ) -> tuple[IntentPolicyDecision, ExecutionKind]:
     """Resolve model semantics through deterministic hard boundaries.
 
@@ -789,6 +935,15 @@ def _decide_execution_policy(
         execution_action = "execute"
         reason_codes = ["explicit_agent_mention"]
         confidence = 1.0
+    elif named_agent_authorized:
+        if hard_prefilter_skip:
+            execution_action = "skip"
+            reason_codes = ["prefilter_hard_skip"]
+            confidence = 1.0
+        else:
+            execution_action = "execute"
+            reason_codes = ["named_agent_vocative"]
+            confidence = 1.0
     elif not hints.no_mention_scheduling_enabled:
         execution_action = "skip"
         reason_codes = ["no_mention_scheduling_disabled"]
@@ -826,7 +981,7 @@ def _decide_execution_policy(
         kind = _execution_kind(
             message_acts,
             task_events,
-            agent_mentioned=agent_mentioned,
+            agent_mentioned=agent_mentioned or named_agent_authorized,
         )
     else:
         kind = "none"
@@ -907,6 +1062,32 @@ _CONTEXT_REFERENCE_MARKERS = (
     "thread",
 )
 
+_CURRENT_CHANNEL_HISTORY_MARKERS = (
+    "\u7fa4\u91cc",
+    "\u7fa4\u804a",
+    "\u5f53\u524d\u7fa4",
+    "\u672c\u7fa4",
+    "\u9891\u9053\u91cc",
+    "\u5f53\u524d\u9891\u9053",
+    "this channel",
+    "this conversation",
+)
+
+_HISTORY_AGGREGATION_MARKERS = (
+    "\u6240\u6709",
+    "\u5168\u90e8",
+    "\u54ea\u4e9b",
+    "\u5217\u51fa",
+    "\u6574\u7406",
+    "\u7edf\u8ba1",
+    "\u603b\u7ed3",
+    "\u6c47\u603b",
+    "all",
+    "list",
+    "summarize",
+    "summary",
+)
+
 
 def _select_context_policy(
     event: IMMessageEvent,
@@ -935,12 +1116,148 @@ def _select_context_policy(
     text = (event.content.text or "").casefold()
     if any(marker.casefold() in text for marker in _CONTEXT_REFERENCE_MARKERS):
         reasons.append("historical_reference")
+    if (
+        any(marker.casefold() in text for marker in _CURRENT_CHANNEL_HISTORY_MARKERS)
+        and any(marker.casefold() in text for marker in _HISTORY_AGGREGATION_MARKERS)
+    ):
+        reasons.append("current_channel_history_aggregation")
     if reasons:
         return ContextPolicy(mode="full_context", reason_codes=reasons)
     return ContextPolicy(
         mode="current_message_only",
         reason_codes=["isolated_read_only_request"],
     )
+
+
+_CROSS_CHANNEL_MARKERS = (
+    "跨群",
+    "其他群",
+    "其它群",
+    "所有群",
+    "各个群",
+    "全部项目",
+    "所有项目",
+    "所有事情",
+    "全部事情",
+    "所有任务",
+    "全部任务",
+    "整体进展",
+    "全局进展",
+    "across channels",
+    "all channels",
+    "all projects",
+    "everything i am responsible for",
+)
+
+# Keep the runtime matching constants ASCII-source-safe. Some Windows Git and
+# patch pipelines can reinterpret raw CJK source bytes even when the file is
+# UTF-8; explicit escapes preserve the exact code points in every image build.
+_CROSS_CHANNEL_MARKERS = (
+    "\u8de8\u7fa4",
+    "\u5176\u4ed6\u7fa4",
+    "\u5176\u5b83\u7fa4",
+    "\u6240\u6709\u7fa4",
+    "\u5404\u4e2a\u7fa4",
+    "\u5168\u90e8\u9879\u76ee",
+    "\u6240\u6709\u9879\u76ee",
+    "\u6240\u6709\u4e8b\u60c5",
+    "\u5168\u90e8\u4e8b\u60c5",
+    "\u6240\u6709\u4efb\u52a1",
+    "\u5168\u90e8\u4efb\u52a1",
+    "\u6574\u4f53\u8fdb\u5c55",
+    "\u5168\u5c40\u8fdb\u5c55",
+    "across channels",
+    "all channels",
+    "all projects",
+    "everything i am responsible for",
+)
+
+
+def _select_context_requirement(
+    event: IMMessageEvent,
+    model_decision: Any,
+) -> ContextRequirement:
+    """Normalize model retrieval guidance and keep broad recall explainable."""
+
+    decision = model_decision if isinstance(model_decision, dict) else {}
+    raw = decision.get("context_requirement")
+    raw = raw if isinstance(raw, dict) else {}
+    if not raw:
+        raw = {
+            "retrieval_scope": decision.get("retrieval_scope"),
+            "search_queries": [decision.get("retrieval_query")]
+            if decision.get("retrieval_query")
+            else [],
+        }
+    text = str(event.content.text or "").strip()
+    folded = text.casefold()
+    explicit_broad_request = any(marker.casefold() in folded for marker in _CROSS_CHANNEL_MARKERS)
+    requested_scope = str(raw.get("retrieval_scope") or "current_scope")
+    scope = (
+        "cross_channel"
+        if requested_scope == "cross_channel" or explicit_broad_request
+        else "current_scope"
+    )
+    query_class = str(raw.get("query_class") or "current_conversation")
+    allowed_classes = {
+        "current_conversation",
+        "responsibility_overview",
+        "status_overview",
+        "historical_lookup",
+        "artifact_lookup",
+    }
+    if query_class not in allowed_classes:
+        query_class = "current_conversation"
+    if scope == "cross_channel" and query_class == "current_conversation":
+        query_class = "responsibility_overview"
+
+    dimensions = _clean_string_list(raw.get("dimensions"), limit=8)
+    if scope == "cross_channel" and not dimensions:
+        dimensions = ["status", "deliverables", "blockers", "next_steps"]
+    queries = _clean_string_list(raw.get("search_queries"), limit=6)
+    if text and text not in queries:
+        queries.insert(0, text[:240])
+    if scope == "cross_channel" and not any("阻塞" in value for value in queries):
+        queries.append("进展 状态 已完成 未完成 阻塞 风险 交付物 下一步")
+    if scope == "cross_channel":
+        # Rebuild from authoritative inputs so a legacy/default query literal
+        # cannot leak locale-corrupted text into the retrieval contract.
+        queries = _clean_string_list(raw.get("search_queries"), limit=5)
+        if text and text not in queries:
+            queries.insert(0, text[:240])
+        stable_progress_query = (
+            "\u9879\u76ee\u8fdb\u5c55 \u5f53\u524d\u72b6\u6001 "
+            "\u5df2\u5b8c\u6210 \u672a\u5b8c\u6210 \u963b\u585e "
+            "\u98ce\u9669 \u4ea4\u4ed8\u7269 \u4e0b\u4e00\u6b65"
+        )
+        if stable_progress_query not in queries:
+            queries = [*queries[:5], stable_progress_query]
+    reasons = _clean_string_list(raw.get("reason_codes"), limit=8)
+    if explicit_broad_request:
+        reasons.append("explicit_broad_responsibility_request")
+    reasons = list(dict.fromkeys(reasons))
+    if not reasons:
+        reasons = ["current_conversation_sufficient"]
+    return ContextRequirement(
+        retrieval_scope=scope,
+        query_class=query_class,
+        dimensions=dimensions,
+        search_queries=queries[:6],
+        reason_codes=reasons,
+    )
+
+
+def _clean_string_list(value: Any, *, limit: int) -> list[str]:
+    if not isinstance(value, list):
+        return []
+    cleaned: list[str] = []
+    for item in value:
+        text = str(item or "").strip()
+        if text and text not in cleaned:
+            cleaned.append(text[:240])
+        if len(cleaned) >= limit:
+            break
+    return cleaned
 
 
 def _primary_task(intent: dict[str, Any]) -> dict[str, Any] | None:

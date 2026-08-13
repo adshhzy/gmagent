@@ -416,6 +416,14 @@ members must declare `metadata.capabilities` and
 core's `/api/preview` endpoint before publishing the JSON file. See
 `docs/task-decomposition.md` for the full contract and failure semantics.
 
+The stateless `/api/v1/orchestration/task-decompositions` endpoint returns a
+structured `detail.blocker` and `detail.responseDirective` with HTTP 422 for a
+genuine business block. Callers may expose only `publicReason` and
+`suggestedAction`; raw planner issues are diagnostics. When
+`task.runtime_context_contract.delivery_guaranteed=true`, missing inline chat or
+memory evidence is not a blocker because semantic-schedule injects that evidence
+immediately before Agent execution.
+
 Default thresholds:
 
 - `confidence >= 0.8`: eligible for commit only when `link_type=task` and the

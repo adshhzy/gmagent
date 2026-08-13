@@ -37,10 +37,120 @@ from .task_plan_store import TaskPlanStore
 
 
 class TaskPlanningBlocked(ValueError):
-    def __init__(self, issues: list[str], *, planner_meta: dict[str, Any] | None = None) -> None:
+    def __init__(
+        self,
+        issues: list[str],
+        *,
+        planner_meta: dict[str, Any] | None = None,
+        code: str | None = None,
+    ) -> None:
         self.issues = issues
         self.planner_meta = planner_meta or {}
+        self.code = code or _classify_planning_blocker(issues)
         super().__init__("任务拆解被阻止：" + "；".join(issues))
+
+    def public_detail(self) -> dict[str, Any]:
+        """Return a stable, user-safe business blocker contract.
+
+        The orchestration caller may expose ``publicReason`` and
+        ``suggestedAction`` to the originating chat. Raw issues remain internal
+        diagnostics and must not be rendered directly to end users.
+        """
+
+        public_reason, suggested_action, retriable, user_action_required = (
+            _planning_blocker_copy(self.code)
+        )
+        return {
+            "code": self.code,
+            "source": "task_decomposition",
+            "retriable": retriable,
+            "userActionRequired": user_action_required,
+            "safeToExpose": True,
+            "publicReason": public_reason,
+            "suggestedAction": suggested_action,
+        }
+
+
+def _classify_planning_blocker(issues: list[str]) -> str:
+    text = " ".join(str(issue or "") for issue in issues).casefold()
+    rules = (
+        (
+            "no_eligible_agent",
+            ("没有可执行 agent", "没有配置", "no eligible agent", "available_agent"),
+        ),
+        (
+            "authorization_denied",
+            ("授权", "权限", "authorization", "permission", "credential"),
+        ),
+        (
+            "safety_rejected",
+            ("安全策略", "安全限制", "safety", "unsafe"),
+        ),
+        (
+            "required_input_missing",
+            ("缺少文件", "未找到文件", "missing file", "missing attachment"),
+        ),
+        (
+            "runtime_unavailable",
+            ("execution.backend", "运行时", "后端不可用", "runtime unavailable"),
+        ),
+        (
+            "capability_unavailable",
+            ("能力", "capability", "covers", "覆盖必需", "未知能力"),
+        ),
+    )
+    for code, markers in rules:
+        if any(marker in text for marker in markers):
+            return code
+    return "invalid_request"
+
+
+def _planning_blocker_copy(code: str) -> tuple[str, str, bool, bool]:
+    messages = {
+        "no_eligible_agent": (
+            "当前频道没有可调度的 Agent，任务无法启动。",
+            "请先向当前频道添加可用 Agent 后重试。",
+            True,
+            True,
+        ),
+        "capability_unavailable": (
+            "当前频道内的 Agent 暂不具备完成该任务所需的能力。",
+            "请添加相应技能，或在当前频道加入具备该能力的 Agent 后重试。",
+            True,
+            True,
+        ),
+        "authorization_denied": (
+            "当前账号或 Agent 没有执行该任务所需的权限。",
+            "请确认相关资源权限或联系管理员授权后重试。",
+            True,
+            True,
+        ),
+        "safety_rejected": (
+            "该请求因安全限制无法执行。",
+            "请调整请求内容；如有疑问，请联系管理员。",
+            False,
+            True,
+        ),
+        "required_input_missing": (
+            "任务缺少必须的输入文件，暂时无法执行。",
+            "请上传所需文件后重新发送指令。",
+            True,
+            True,
+        ),
+        "runtime_unavailable": (
+            "Agent 运行服务当前不可用，任务未能启动。",
+            "请稍后重试；如果持续失败，请联系管理员。",
+            True,
+            False,
+        ),
+        "invalid_request": (
+            "当前请求暂时无法形成安全、可执行的任务计划。",
+            "请补充期望产物或必要约束后重试。",
+            True,
+            True,
+        ),
+    }
+    return messages.get(code, messages["invalid_request"])
 
 
 class TaskPlanner(Protocol):
@@ -759,11 +869,28 @@ class TaskDecomposer:
                 planner_meta=planner_meta,
             ) from exc
         if plan.mode == "blocked":
-            raise TaskPlanningBlocked(
-                [*plan.rationale, *plan.uncovered_requirements]
-                or ["规划器未能形成安全的可执行计划"],
-                planner_meta=planner_meta,
-            )
+            blocked_issues = [*plan.rationale, *plan.uncovered_requirements]
+            if _is_runtime_context_only_block(normalized_task, blocked_issues):
+                plan = _runtime_context_fallback_plan(normalized_task)
+                planner_meta = {
+                    **planner_meta,
+                    "repairs": [
+                        *(
+                            planner_meta.get("repairs", [])
+                            if isinstance(planner_meta.get("repairs"), list)
+                            else []
+                        ),
+                        {
+                            "type": "runtime_context_delivery_fallback",
+                            "blocked_issues": blocked_issues,
+                        },
+                    ],
+                }
+            else:
+                raise TaskPlanningBlocked(
+                    blocked_issues or ["规划器未能形成安全的可执行计划"],
+                    planner_meta=planner_meta,
+                )
         try:
             assignments = assign_plan(
                 plan,
@@ -995,6 +1122,88 @@ def _planner_task_payload(task: dict[str, Any]) -> dict[str, Any]:
         payload.pop("recommended_team", None)
     payload.pop("agent_matches", None)
     return payload
+
+
+_INLINE_CONTEXT_BLOCK_MARKERS = (
+    "上下文",
+    "群聊消息",
+    "频道消息",
+    "历史消息",
+    "原始消息",
+    "证据文本",
+    "信息不足",
+    "缺少信息",
+    "context",
+    "conversation history",
+    "channel history",
+    "evidence text",
+    "insufficient information",
+    "missing information",
+    "recent_window",
+    "recalled_messages",
+)
+
+_NON_CONTEXT_BLOCK_MARKERS = (
+    "能力",
+    "capability",
+    "权限",
+    "授权",
+    "authorization",
+    "permission",
+    "缺少文件",
+    "missing file",
+    "missing attachment",
+    "安全",
+    "safety",
+)
+
+
+def _is_runtime_context_only_block(
+    task: dict[str, Any],
+    issues: list[str],
+) -> bool:
+    contract = task.get("runtime_context_contract")
+    if not isinstance(contract, dict) or not bool(contract.get("delivery_guaranteed")):
+        return False
+    text = " ".join(str(item or "") for item in issues).casefold()
+    if not text or any(marker in text for marker in _NON_CONTEXT_BLOCK_MARKERS):
+        return False
+    return any(marker in text for marker in _INLINE_CONTEXT_BLOCK_MARKERS)
+
+
+def _runtime_context_fallback_plan(task: dict[str, Any]) -> TaskPlanDraft:
+    """Keep an intent-confirmed task executable when evidence arrives at runtime.
+
+    Semantic-schedule owns memory retrieval and injects ``im_context`` immediately
+    before Agent execution. A planner must not convert the absence of inline raw
+    chat history into a business refusal.
+    """
+
+    title = str(task.get("title") or task.get("objective") or "执行当前任务").strip()
+    objective = str(task.get("objective") or title).strip()
+    deliverable = str(task.get("deliverable") or title).strip()
+    return TaskPlanDraft(
+        mode="single_agent",
+        rationale=["完整会话证据将在 Agent 运行前由调度服务注入。"],
+        subtasks=[
+            PlanSubtask(
+                id="execute_with_runtime_context",
+                label=title[:120] or "执行当前任务",
+                objective=objective,
+                deliverable=deliverable,
+                acceptance_criteria=[
+                    "使用运行时注入的 IM 上下文执行当前用户指令。",
+                    "上下文不足时明确说明可用信息范围，不得编造事实。",
+                ],
+                required_capabilities=[],
+                optional_capabilities=[],
+                deps=[],
+                estimated_complexity="medium",
+            )
+        ],
+        uncovered_requirements=[],
+        confidence=0.7,
+    )
 
 
 def _recommended_capability_aliases(
