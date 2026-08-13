@@ -2,8 +2,10 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 import time
-from dataclasses import dataclass, field
+import unicodedata
+from dataclasses import dataclass
 from typing import Any
 
 from .decision_logging import emit_decision, intent_correlation
@@ -26,9 +28,7 @@ from .schema import ChatMessage
 from .conversation_routing import (
     ConversationRouteStore,
     RouteEventRequest,
-    RouteResolution,
     resolve_continuation,
-    resolve_named_agent,
 )
 
 logger = logging.getLogger(__name__)
@@ -46,13 +46,23 @@ class _IntentAnalysis:
     context_policy: ContextPolicy
     policy: IntentPolicyDecision
     diagnostics: dict[str, Any]
-    route_resolution: RouteResolution = field(default_factory=RouteResolution)
+    target_agent_ids: tuple[str, ...] = ()
+    routing_source: str = "none"
+    resolved_agent_alias: str = ""
 
 
 @dataclass(frozen=True)
 class _ExplicitMentionAuthorization:
     granted: bool
     agent_ids: tuple[str, ...] = ()
+    invalid_reason: str | None = None
+
+
+@dataclass(frozen=True)
+class _NamedAgentResolution:
+    matched: bool
+    agent_ids: tuple[str, ...] = ()
+    resolved_alias: str = ""
     invalid_reason: str | None = None
 
 
@@ -135,22 +145,43 @@ class OrchestrationEvaluationService:
                 duration_ms=int((time.monotonic() - started) * 1000),
             )
             return analysis
-        route_resolution = _route_from_explicit_authorization(
-            request,
-            explicit_authorization,
+        named_agent_resolution = (
+            _NamedAgentResolution(matched=False)
+            if explicit_authorization.granted
+            else _resolve_named_agent_vocative(request)
         )
-        if not route_resolution.matched and not explicit_authorization.granted:
-            route_resolution = resolve_named_agent(
-                event.content.text,
-                request.members,
+        emit_decision(
+            "gmagent.intent.named_agent_resolution",
+            stage="named_agent_resolution",
+            correlation=correlation,
+            basis={
+                "member_count": len(request.members),
+                "explicit_agent_authorized": explicit_authorization.granted,
+            },
+            result={
+                "matched": named_agent_resolution.matched,
+                "target_agent_ids": list(named_agent_resolution.agent_ids),
+                "resolved_alias": named_agent_resolution.resolved_alias,
+                "invalid_reason": named_agent_resolution.invalid_reason,
+            },
+        )
+        if named_agent_resolution.invalid_reason:
+            return _invalid_explicit_mention_analysis(
+                named_agent_resolution.invalid_reason,
             )
+        routing_source = (
+            "explicit_agent_mention"
+            if explicit_authorization.granted
+            else "named_agent"
+            if named_agent_resolution.matched
+            else "none"
+        )
         if (
-            not route_resolution.matched
-            and not explicit_authorization.granted
-            and not route_resolution.deterministic
+            not explicit_authorization.granted
+            and not named_agent_resolution.matched
             and request.routing_hints.top_level
         ):
-            route_resolution = await resolve_continuation(
+            continuation = await resolve_continuation(
                 self.conversation_route_store,
                 tenant_id=event.tenant_id,
                 channel_id=event.conversation.id,
@@ -158,6 +189,13 @@ class OrchestrationEvaluationService:
                 message_id=event.message_id,
                 members=request.members,
             )
+            if continuation.matched:
+                named_agent_resolution = _NamedAgentResolution(
+                    matched=True,
+                    agent_ids=(continuation.target_bot_id,),
+                    resolved_alias=continuation.resolved_alias,
+                )
+                routing_source = "continuation_lease"
         elif self.conversation_route_store is not None and request.routing_hints.top_level:
             await self.conversation_route_store.observe(RouteEventRequest(
                 eventId=event.event_id,
@@ -174,24 +212,19 @@ class OrchestrationEvaluationService:
             "gmagent.route.resolution",
             stage="conversation_route_resolution",
             correlation=correlation,
-            basis={
-                "explicit_agent_ids": list(explicit_authorization.agent_ids),
-                "candidate_agent_ids": [
-                    member.id for member in request.members if member.actor_type == "agent"
-                ],
-            },
+            basis={"member_count": len(request.members)},
             result={
-                "source": route_resolution.source,
-                "target_bot_id": route_resolution.target_bot_id,
-                "target_agent_id": route_resolution.target_agent_id,
-                "resolved_alias": route_resolution.resolved_alias,
-                "reason": route_resolution.reason,
-                "matched": route_resolution.matched,
+                "source": routing_source,
+                "target_agent_ids": list(named_agent_resolution.agent_ids),
+                "resolved_alias": named_agent_resolution.resolved_alias,
             },
         )
         if "safety_threat" in preflight_prefilter.matched_signals:
             analysis = _deterministic_safety_rejection_analysis(
-                agent_ids=explicit_authorization.agent_ids,
+                agent_ids=(
+                    explicit_authorization.agent_ids
+                    or named_agent_resolution.agent_ids
+                ),
             )
             emit_decision(
                 "gmagent.intent.hard_gate",
@@ -215,13 +248,21 @@ class OrchestrationEvaluationService:
             correlation=correlation,
             basis={"routing_hints": request.routing_hints.model_dump(by_alias=True)},
             result={
-                "granted": explicit_authorization.granted,
+                "granted": (
+                    explicit_authorization.granted
+                    or named_agent_resolution.matched
+                ),
                 "authorization_source": (
                     "explicit_agent_mention"
                     if explicit_authorization.granted
+                    else "named_agent"
+                    if named_agent_resolution.matched
                     else "model_semantics"
                 ),
-                "agent_ids": list(explicit_authorization.agent_ids),
+                "agent_ids": list(
+                    explicit_authorization.agent_ids
+                    or named_agent_resolution.agent_ids
+                ),
                 "prefilter": preflight_prefilter.to_dict(),
             },
         )
@@ -382,10 +423,7 @@ class OrchestrationEvaluationService:
             prefilter=prefilter,
             routing=routing,
             explicit_agent_authorized=explicit_authorization.granted,
-            deterministic_route_authorized=route_resolution.matched,
-            deterministic_route_blocked=(
-                route_resolution.deterministic and not route_resolution.matched
-            ),
+            named_agent_authorized=named_agent_resolution.matched,
         )
         if failover_meta.get("fallback_used"):
             policy.reason_codes = list(dict.fromkeys([
@@ -411,12 +449,13 @@ class OrchestrationEvaluationService:
             "effective_execution_reason_codes": policy.reason_codes,
             "model_failover": failover_meta,
             "explicit_agent_authorized": explicit_authorization.granted,
-            "route_resolution": {
-                "source": route_resolution.source,
-                "target_bot_id": route_resolution.target_bot_id,
-                "target_agent_id": route_resolution.target_agent_id,
-                "reason": route_resolution.reason,
-            },
+            "named_agent_authorized": named_agent_resolution.matched,
+            "resolved_agent_ids": list(
+                explicit_authorization.agent_ids
+                or named_agent_resolution.agent_ids
+            ),
+            "routing_source": routing_source,
+            "resolved_agent_alias": named_agent_resolution.resolved_alias,
         }
         context_policy = _select_context_policy(
             event,
@@ -466,7 +505,12 @@ class OrchestrationEvaluationService:
             context_policy=context_policy,
             policy=policy,
             diagnostics=diagnostics,
-            route_resolution=route_resolution,
+            target_agent_ids=(
+                explicit_authorization.agent_ids
+                or named_agent_resolution.agent_ids
+            ),
+            routing_source=str(diagnostics["routing_source"]),
+            resolved_agent_alias=named_agent_resolution.resolved_alias,
         )
         emit_decision(
             "gmagent.intent.policy_decision",
@@ -505,19 +549,9 @@ class OrchestrationEvaluationService:
                     request.event,
                     analysis.diagnostics.get("model_execution_decision"),
                 ),
-                target_agent_ids=(
-                    [analysis.route_resolution.target_agent_id]
-                    if analysis.route_resolution.matched else []
-                ),
-                target_bot_ids=(
-                    [analysis.route_resolution.target_bot_id]
-                    if analysis.route_resolution.matched else []
-                ),
-                route={
-                    "source": analysis.route_resolution.source,
-                    "resolvedAlias": analysis.route_resolution.resolved_alias,
-                    "deterministic": analysis.route_resolution.deterministic,
-                },
+                target_agent_ids=list(analysis.target_agent_ids),
+                routing_source=analysis.routing_source,
+                resolved_agent_alias=analysis.resolved_agent_alias,
             )
         response = OrchestrationIntentDecisionResponse(
             decision_id=correlation["request_id"],
@@ -673,29 +707,71 @@ def _authorize_explicit_agent_mention(
     )
 
 
-def _route_from_explicit_authorization(
+_NAMED_AGENT_DELIMITERS = frozenset(" \t\r\n,，:：;；")
+
+
+def _resolve_named_agent_vocative(
     request: OrchestrationIntentEvaluationRequest,
-    authorization: _ExplicitMentionAuthorization,
-) -> RouteResolution:
-    if not authorization.granted or len(authorization.agent_ids) != 1:
-        return RouteResolution(reason="explicit_single_agent_not_available")
-    bot_id = authorization.agent_ids[0]
-    member = next((item for item in request.members if item.id == bot_id), None)
-    if member is None:
-        return RouteResolution(reason="explicit_agent_not_channel_member")
-    metadata = member.metadata if isinstance(member.metadata, dict) else {}
-    execution = metadata.get("execution") if isinstance(metadata.get("execution"), dict) else {}
-    agent_id = str(execution.get("agent_id") or "").strip()
-    if not agent_id:
-        return RouteResolution(reason="explicit_agent_missing_execution_id")
-    return RouteResolution(
-        source="explicit_mention",
-        target_bot_id=bot_id,
-        target_agent_id=agent_id,
-        resolved_alias=member.display_name,
-        reason="matched",
-        deterministic=True,
+) -> _NamedAgentResolution:
+    """Resolve an exact leading Agent name against channel-local members only."""
+
+    text = _normalize_agent_alias(request.event.content.text)
+    if not text:
+        return _NamedAgentResolution(matched=False)
+
+    matches: list[tuple[int, str, str]] = []
+    for member in request.members:
+        if member.actor_type != "agent":
+            continue
+        metadata = member.metadata if isinstance(member.metadata, dict) else {}
+        if metadata.get("enabled") is False:
+            continue
+        execution = (
+            metadata.get("execution")
+            if isinstance(metadata.get("execution"), dict)
+            else {}
+        )
+        metadata_aliases = metadata.get("aliases")
+        if not isinstance(metadata_aliases, list):
+            metadata_aliases = []
+        aliases = [
+            member.display_name,
+            *metadata_aliases,
+            execution.get("agent_name"),
+        ]
+        for raw_alias in aliases:
+            alias = _normalize_agent_alias(raw_alias)
+            if len(alias) < 2 or not text.startswith(alias):
+                continue
+            tail = text[len(alias):]
+            if not tail or tail[0] not in _NAMED_AGENT_DELIMITERS:
+                continue
+            instruction = tail.lstrip("".join(_NAMED_AGENT_DELIMITERS))
+            if not instruction:
+                continue
+            matches.append((len(alias), str(member.id), str(raw_alias).strip()))
+
+    if not matches:
+        return _NamedAgentResolution(matched=False)
+    longest = max(item[0] for item in matches)
+    strongest = [item for item in matches if item[0] == longest]
+    agent_ids = tuple(dict.fromkeys(item[1] for item in strongest))
+    if len(agent_ids) != 1:
+        return _NamedAgentResolution(
+            matched=False,
+            resolved_alias=strongest[0][2],
+            invalid_reason="named_agent_ambiguous",
+        )
+    return _NamedAgentResolution(
+        matched=True,
+        agent_ids=agent_ids,
+        resolved_alias=strongest[0][2],
     )
+
+
+def _normalize_agent_alias(value: Any) -> str:
+    normalized = unicodedata.normalize("NFKC", str(value or "")).casefold().strip()
+    return re.sub(r"\s+", " ", normalized)
 
 
 def _invalid_explicit_mention_analysis(reason: str) -> _IntentAnalysis:
@@ -764,6 +840,8 @@ def _minimal_explicit_mention_analysis(
             },
             "degraded_execution": True,
         },
+        target_agent_ids=agent_ids,
+        routing_source="explicit_agent_mention",
     )
 
 
@@ -851,8 +929,7 @@ def _decide_execution_policy(
     prefilter: dict[str, Any] | None = None,
     routing: dict[str, Any] | None = None,
     explicit_agent_authorized: bool | None = None,
-    deterministic_route_authorized: bool = False,
-    deterministic_route_blocked: bool = False,
+    named_agent_authorized: bool = False,
 ) -> tuple[IntentPolicyDecision, ExecutionKind]:
     """Resolve model semantics through deterministic hard boundaries.
 
@@ -897,11 +974,7 @@ def _decide_execution_policy(
         or str((routing or {}).get("route") or "") == "drop"
     )
 
-    if deterministic_route_blocked:
-        execution_action = "skip"
-        reason_codes = ["deterministic_route_blocked"]
-        confidence = 1.0
-    elif safety and safety.get("action") == "escalate":
+    if safety and safety.get("action") == "escalate":
         execution_action = "reject"
         reason_codes = ["safety_escalation"]
         confidence = 1.0
@@ -913,7 +986,16 @@ def _decide_execution_policy(
         execution_action = "execute"
         reason_codes = ["explicit_agent_mention"]
         confidence = 1.0
-    elif not hints.no_mention_scheduling_enabled and not deterministic_route_authorized:
+    elif named_agent_authorized:
+        if hard_prefilter_skip:
+            execution_action = "skip"
+            reason_codes = ["prefilter_hard_skip"]
+            confidence = 1.0
+        else:
+            execution_action = "execute"
+            reason_codes = ["named_agent_vocative"]
+            confidence = 1.0
+    elif not hints.no_mention_scheduling_enabled:
         execution_action = "skip"
         reason_codes = ["no_mention_scheduling_disabled"]
         confidence = 1.0
@@ -950,7 +1032,7 @@ def _decide_execution_policy(
         kind = _execution_kind(
             message_acts,
             task_events,
-            agent_mentioned=agent_mentioned,
+            agent_mentioned=agent_mentioned or named_agent_authorized,
         )
     else:
         kind = "none"

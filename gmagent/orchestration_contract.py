@@ -98,9 +98,17 @@ class AgentExecutionDirective(BaseModel):
         default_factory=ContextRequirement,
         alias="contextRequirement",
     )
-    target_agent_ids: list[str] = Field(default_factory=list, alias="targetAgentIds")
-    target_bot_ids: list[str] = Field(default_factory=list, alias="targetBotIds")
-    route: dict[str, Any] = Field(default_factory=dict)
+    target_agent_ids: list[str] = Field(
+        default_factory=list,
+        alias="targetAgentIds",
+    )
+    routing_source: Literal[
+        "none",
+        "explicit_agent_mention",
+        "named_agent",
+        "continuation_lease",
+    ] = Field(default="none", alias="routingSource")
+    resolved_agent_alias: str = Field(default="", alias="resolvedAgentAlias")
 
     model_config = {"populate_by_name": True}
 
