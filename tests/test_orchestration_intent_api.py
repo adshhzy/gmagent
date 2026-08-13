@@ -9,6 +9,7 @@ from gmagent.orchestration_evaluation_service import (
     _decide_execution_policy,
     _primary_task,
     _preload_recent_messages,
+    _select_context_policy,
     _select_context_requirement,
 )
 
@@ -115,6 +116,26 @@ def test_context_requirement_keeps_ordinary_followup_in_current_scope():
     requirement = _select_context_requirement(request.event, {})
 
     assert requirement.retrieval_scope == "current_scope"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "请告诉我现在群里都有哪些需求",
+        "###123&& 帮我统计一下群里的所有需求～～～",
+    ],
+)
+def test_current_channel_history_aggregation_requires_full_context(text: str):
+    request = _request(text)
+    policy = _select_context_policy(
+        request.event,
+        "query",
+        {"effect": "read_only"},
+        requested_mode="current_message_only",
+    )
+
+    assert policy.mode == "full_context"
+    assert "current_channel_history_aggregation" in policy.reason_codes
 
 
 def test_context_requirement_detects_chinese_broad_scope_without_model_help():

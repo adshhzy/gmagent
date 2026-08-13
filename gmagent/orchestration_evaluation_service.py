@@ -912,6 +912,32 @@ _CONTEXT_REFERENCE_MARKERS = (
     "thread",
 )
 
+_CURRENT_CHANNEL_HISTORY_MARKERS = (
+    "\u7fa4\u91cc",
+    "\u7fa4\u804a",
+    "\u5f53\u524d\u7fa4",
+    "\u672c\u7fa4",
+    "\u9891\u9053\u91cc",
+    "\u5f53\u524d\u9891\u9053",
+    "this channel",
+    "this conversation",
+)
+
+_HISTORY_AGGREGATION_MARKERS = (
+    "\u6240\u6709",
+    "\u5168\u90e8",
+    "\u54ea\u4e9b",
+    "\u5217\u51fa",
+    "\u6574\u7406",
+    "\u7edf\u8ba1",
+    "\u603b\u7ed3",
+    "\u6c47\u603b",
+    "all",
+    "list",
+    "summarize",
+    "summary",
+)
+
 
 def _select_context_policy(
     event: IMMessageEvent,
@@ -940,6 +966,11 @@ def _select_context_policy(
     text = (event.content.text or "").casefold()
     if any(marker.casefold() in text for marker in _CONTEXT_REFERENCE_MARKERS):
         reasons.append("historical_reference")
+    if (
+        any(marker.casefold() in text for marker in _CURRENT_CHANNEL_HISTORY_MARKERS)
+        and any(marker.casefold() in text for marker in _HISTORY_AGGREGATION_MARKERS)
+    ):
+        reasons.append("current_channel_history_aggregation")
     if reasons:
         return ContextPolicy(mode="full_context", reason_codes=reasons)
     return ContextPolicy(

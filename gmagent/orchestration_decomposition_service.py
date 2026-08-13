@@ -88,7 +88,11 @@ class OrchestrationDecompositionService:
                 stage="planning_blocked",
                 correlation=correlation,
                 basis={"task": request.task, "member_count": len(members)},
-                result={"issues": exc.issues, "planner_meta": exc.planner_meta},
+                result={
+                    "issues": exc.issues,
+                    "planner_meta": exc.planner_meta,
+                    "blocker": exc.public_detail(),
+                },
                 duration_ms=int((time.monotonic() - started) * 1000),
                 level="WARNING",
             )
