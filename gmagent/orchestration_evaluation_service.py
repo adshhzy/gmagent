@@ -25,6 +25,11 @@ from .orchestration_contract import (
 )
 from .pre_filter import prefilter_message
 from .schema import ChatMessage
+from .conversation_routing import (
+    ConversationRouteStore,
+    RouteEventRequest,
+    resolve_continuation,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -77,6 +82,7 @@ class OrchestrationEvaluationService:
         force_mock: bool = False,
         fallback_models: list[str] | None = None,
         explicit_mention_model_failure_policy: str | None = None,
+        conversation_route_store: ConversationRouteStore | None = None,
     ) -> None:
         self.default_model = (
             str(default_model or os.getenv("GM_AGENT_MODEL") or DEFAULT_GM_MODEL).strip()
@@ -99,6 +105,7 @@ class OrchestrationEvaluationService:
             if configured_failure_policy in {"execute_minimal", "fail_closed"}
             else "execute_minimal"
         )
+        self.conversation_route_store = conversation_route_store
 
     async def _analyze(
         self,
@@ -162,6 +169,56 @@ class OrchestrationEvaluationService:
             return _invalid_explicit_mention_analysis(
                 named_agent_resolution.invalid_reason,
             )
+        routing_source = (
+            "explicit_agent_mention"
+            if explicit_authorization.granted
+            else "named_agent"
+            if named_agent_resolution.matched
+            else "none"
+        )
+        if (
+            not explicit_authorization.granted
+            and not named_agent_resolution.matched
+            and request.routing_hints.top_level
+        ):
+            continuation = await resolve_continuation(
+                self.conversation_route_store,
+                tenant_id=event.tenant_id,
+                channel_id=event.conversation.id,
+                user_id=event.sender.id,
+                message_id=event.message_id,
+                members=request.members,
+            )
+            if continuation.matched:
+                named_agent_resolution = _NamedAgentResolution(
+                    matched=True,
+                    agent_ids=(continuation.target_bot_id,),
+                    resolved_alias=continuation.resolved_alias,
+                )
+                routing_source = "continuation_lease"
+        elif self.conversation_route_store is not None and request.routing_hints.top_level:
+            await self.conversation_route_store.observe(RouteEventRequest(
+                eventId=event.event_id,
+                tenantId=event.tenant_id,
+                channelId=event.conversation.id,
+                messageId=event.message_id,
+                sequence=request.routing_hints.message_sequence,
+                senderId=event.sender.id,
+                senderType=event.sender.actor_type,
+                topLevel=True,
+                occurredAt=event.timestamp,
+            ))
+        emit_decision(
+            "gmagent.route.resolution",
+            stage="conversation_route_resolution",
+            correlation=correlation,
+            basis={"member_count": len(request.members)},
+            result={
+                "source": routing_source,
+                "target_agent_ids": list(named_agent_resolution.agent_ids),
+                "resolved_alias": named_agent_resolution.resolved_alias,
+            },
+        )
         if "safety_threat" in preflight_prefilter.matched_signals:
             analysis = _deterministic_safety_rejection_analysis(
                 agent_ids=(
@@ -397,13 +454,7 @@ class OrchestrationEvaluationService:
                 explicit_authorization.agent_ids
                 or named_agent_resolution.agent_ids
             ),
-            "routing_source": (
-                "explicit_agent_mention"
-                if explicit_authorization.granted
-                else "named_agent"
-                if named_agent_resolution.matched
-                else "none"
-            ),
+            "routing_source": routing_source,
             "resolved_agent_alias": named_agent_resolution.resolved_alias,
         }
         context_policy = _select_context_policy(

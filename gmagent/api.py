@@ -39,6 +39,11 @@ from .runtime_policy import (
 from .structured_llm import StructuredSkillConfigurationError
 from .task_decomposer import TaskPlanningBlocked
 from .task_decomposition_service import TaskDecompositionService
+from .conversation_routing import (
+    ConversationRouteStore,
+    RouteActivationRequest,
+    RouteEventRequest,
+)
 
 
 def _require_orchestration_token(request: Request) -> None:
@@ -69,6 +74,7 @@ def create_integration_router(
     processing_service: AsyncIMProcessingService | None = None,
     orchestration_evaluation: OrchestrationEvaluationService | None = None,
     orchestration_decomposition: OrchestrationDecompositionService | None = None,
+    conversation_route_store: ConversationRouteStore | None = None,
 ) -> APIRouter:
     root_router = APIRouter()
     router = APIRouter(prefix="/api/v1")
@@ -605,6 +611,27 @@ def create_integration_router(
                 detail={"code": "model_provider_not_configured", "message": str(exc)},
             ) from None
 
+    @root_router.post(
+        "/api/v2/orchestration/conversation-routes/events",
+        status_code=status.HTTP_202_ACCEPTED,
+        dependencies=[Depends(_require_orchestration_token)],
+    )
+    async def observe_conversation_route_event(request: RouteEventRequest) -> dict[str, Any]:
+        if conversation_route_store is None:
+            raise HTTPException(status_code=503, detail="conversation_route_store_not_configured")
+        await conversation_route_store.observe(request)
+        return {"accepted": True}
+
+    @root_router.post(
+        "/api/v2/orchestration/conversation-routes/activate",
+        status_code=status.HTTP_200_OK,
+        dependencies=[Depends(_require_orchestration_token)],
+    )
+    async def activate_conversation_route(request: RouteActivationRequest) -> dict[str, Any]:
+        if conversation_route_store is None:
+            raise HTTPException(status_code=503, detail="conversation_route_store_not_configured")
+        activated = await conversation_route_store.activate(request)
+        return {"activated": activated, "duplicate": not activated}
     @router.post("/orchestration/task-decompositions", status_code=status.HTTP_200_OK, dependencies=[Depends(_require_orchestration_token)])
     async def orchestration_task_decomposition(
         request: OrchestrationTaskDecompositionRequest,

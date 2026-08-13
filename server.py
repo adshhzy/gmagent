@@ -49,6 +49,7 @@ from gmagent.task_graph_golden import (
     load_task_graph_manifest,
     validate_task_graph_golden_suite,
 )
+from gmagent.conversation_routing import RedisConversationRouteStore, normalize_redis_url
 
 ROOT = Path(__file__).resolve().parent
 WEB_ROOT = ROOT / "web"
@@ -83,6 +84,26 @@ integration_store = create_integration_store(
     database_url=os.getenv("GM_AGENT_DATABASE_URL"),
     sqlite_path=os.getenv("GM_AGENT_DB_PATH", str(ROOT / "data" / "gmagent.db")),
 )
+conversation_route_store = None
+_conversation_redis_url = normalize_redis_url(os.getenv("GMAGENT_REDIS_URL", ""))
+if _conversation_redis_url:
+    from redis.asyncio import from_url as redis_from_url
+
+
+    conversation_route_store = RedisConversationRouteStore(
+        redis_from_url(
+            _conversation_redis_url,
+            password=os.getenv("GMAGENT_REDIS_PASSWORD") or None,
+            decode_responses=False,
+        ),
+        prefix=os.getenv(
+            "GMAGENT_REDIS_KEY_PREFIX",
+            "gmagent:conversation-route:v1:",
+        ),
+        delivered_ttl_seconds=int(os.getenv("GMAGENT_CONTINUATION_TTL_SECONDS", "60")),
+        running_ttl_seconds=int(os.getenv("GMAGENT_RUNNING_ROUTE_TTL_SECONDS", "600")),
+        event_ttl_seconds=int(os.getenv("GMAGENT_ROUTE_EVENT_TTL_SECONDS", "1800")),
+    )
 core = GMAgentCoreService(
     store=integration_store,
     default_group_members=DEFAULT_GROUP_MEMBERS,
@@ -130,6 +151,8 @@ async def app_lifespan(_app: FastAPI) -> AsyncIterator[None]:
     finally:
         if async_processing is not None:
             await async_processing.stop()
+        if conversation_route_store is not None:
+            await conversation_route_store.close()
 
 
 app = FastAPI(
@@ -236,6 +259,7 @@ orchestration_evaluation = (
         default_model=os.getenv("GM_AGENT_MODEL"),
         force_mock=os.getenv("GM_AGENT_ENVIRONMENT", "").lower() != "production"
         or os.getenv("GM_AGENT_FORCE_MOCK") == "true",
+        conversation_route_store=conversation_route_store,
     )
     if _gm_orchestration_enabled
     else None
@@ -255,6 +279,7 @@ app.include_router(
         processing_service=async_processing,
         orchestration_evaluation=orchestration_evaluation,
         orchestration_decomposition=orchestration_decomposition,
+        conversation_route_store=conversation_route_store,
     )
 )
 

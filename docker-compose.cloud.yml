@@ -1,4 +1,15 @@
 services:
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - gmagent-redis:/data
+
   postgres:
     image: postgres:16-alpine
     environment:
@@ -46,6 +57,7 @@ services:
     environment: &gmagent-environment
       GM_AGENT_ENVIRONMENT: production
       GM_AGENT_DATABASE_URL: postgresql://gmagent:gmagent-local@postgres:5432/gmagent
+      GMAGENT_REDIS_URL: redis://redis:6379/0
       GM_AGENT_ASYNC_PROCESSING_ENABLED: "true"
       GM_AGENT_EMBEDDED_WORKERS: "0"
       GM_AGENT_MODEL_FAILOVER_ENABLED: ${GM_AGENT_MODEL_FAILOVER_ENABLED:-true}
@@ -64,6 +76,8 @@ services:
       AWS_SECRET_ACCESS_KEY: gmagent-local-secret
     depends_on:
       postgres:
+        condition: service_healthy
+      redis:
         condition: service_healthy
       minio-init:
         condition: service_completed_successfully
@@ -142,3 +156,4 @@ services:
 volumes:
   gmagent-postgres:
   gmagent-minio:
+  gmagent-redis:

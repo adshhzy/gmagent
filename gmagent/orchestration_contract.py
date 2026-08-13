@@ -28,6 +28,8 @@ class RoutingHints(BaseModel):
         default=False,
         alias="noMentionSchedulingEnabled",
     )
+    message_sequence: int | None = Field(default=None, alias="messageSequence")
+    top_level: bool = Field(default=True, alias="topLevel")
 
     model_config = {"populate_by_name": True}
 
@@ -104,6 +106,7 @@ class AgentExecutionDirective(BaseModel):
         "none",
         "explicit_agent_mention",
         "named_agent",
+        "continuation_lease",
     ] = Field(default="none", alias="routingSource")
     resolved_agent_alias: str = Field(default="", alias="resolvedAgentAlias")
 
