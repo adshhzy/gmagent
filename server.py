@@ -91,7 +91,11 @@ if _conversation_redis_url:
 
 
     conversation_route_store = RedisConversationRouteStore(
-        redis_from_url(_conversation_redis_url, decode_responses=False),
+        redis_from_url(
+            _conversation_redis_url,
+            password=os.getenv("GMAGENT_REDIS_PASSWORD") or None,
+            decode_responses=False,
+        ),
         prefix=os.getenv(
             "GMAGENT_REDIS_KEY_PREFIX",
             "gmagent:conversation-route:v1:",
