@@ -353,8 +353,13 @@ still enforce the contract at the Responses API boundary.
 Task formation and Agent execution are separate gates. `formation_score` decides
 whether an intent is mature enough to become a formal task; `readiness_score`
 decides whether the resulting task is runnable. `GM_AGENT_TASK_FORMATION_POLICY`
-supports `manual`, `assisted`, and `auto_authorized`. Agent dispatch remains
-independent and still requires an explicit dispatch instruction or human approval.
+supports `manual`, `assisted`, and `auto_authorized`: manual only records state,
+assisted can propose an Agent assignment for confirmation, while auto-authorized
+may proactively dispatch a runnable low-risk request from an authorized group
+member. Privileged/destructive, conflicting, incomplete, or low-confidence work
+still falls back to suggestion or clarification. The model's
+`execution_decision` describes only a direct Agent request; autonomous authority
+comes from this audited backend policy rather than from model wording.
 
 `task_description` separates `objective`, `deliverable`, `scope`, `inputs`,
 `execution_steps`, `acceptance_criteria`, `constraints`, `dependencies`, and

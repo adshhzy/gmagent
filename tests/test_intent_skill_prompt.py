@@ -92,7 +92,7 @@ class IntentSkillPromptContractTest(unittest.TestCase):
         self.assertIn("context_links", INTENT_SKILL_INSTRUCTIONS)
         self.assertIn("自然确认已收敛任务", INTENT_SKILL_INSTRUCTIONS)
 
-    def test_schema_has_one_authoritative_model_execution_decision(self) -> None:
+    def test_schema_has_one_direct_model_execution_decision(self) -> None:
         execution_schema = INTENT_OUTPUT_SCHEMA["properties"]["execution_decision"]
         self.assertIn("execution_decision", INTENT_OUTPUT_SCHEMA["required"])
         self.assertEqual(
@@ -105,7 +105,8 @@ class IntentSkillPromptContractTest(unittest.TestCase):
             ["agent", "human_group", "unspecified"],
             execution_schema["properties"]["request_target"]["enum"],
         )
-        self.assertIn("唯一模型语义授权", INTENT_SKILL_INSTRUCTIONS)
+        self.assertIn("直接执行请求裁决", INTENT_SKILL_INSTRUCTIONS)
+        self.assertIn("群组允许 GM 主动建议/自动执行", INTENT_SKILL_INSTRUCTIONS)
         self.assertIn(
             "task_events 只表示任务状态增量",
             INTENT_SKILL_INSTRUCTIONS,

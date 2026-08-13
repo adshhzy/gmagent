@@ -77,12 +77,19 @@ class _ConcurrencyEngine(_FakeEngine):
             type(self).active_calls -= 1
 
 
-def _case(case_id: str, difficulty: str, score: float) -> dict[str, Any]:
+def _case(
+    case_id: str,
+    difficulty: str,
+    score: float,
+    *,
+    scenario_style: str = "diagnostic",
+) -> dict[str, Any]:
     return {
         "id": case_id,
         "title": case_id,
         "difficulty": difficulty,
         "score": score,
+        "scenario_style": scenario_style,
         "group_members": [],
         "tracks": [],
         "checkpoints": [],
@@ -281,6 +288,41 @@ class BatchEvaluationTests(unittest.TestCase):
             summary["error_category_counts"]["structured_output_invalid_json"],
         )
         self.assertEqual(1, summary["operational"]["case_runtime_errors"])
+
+    def test_aggregate_exposes_commercial_chat_score_gap(self) -> None:
+        base = {
+            "status": "completed",
+            "case_pass": True,
+            "model_run_valid": True,
+            "difficulty": "easy",
+            "sections": {},
+            "reliability": {},
+        }
+        summary = aggregate_batch_results(
+            [
+                {**base, "scenario_style": "diagnostic", "total_score": 94},
+                {
+                    **base,
+                    "scenario_style": "curated_conversation",
+                    "total_score": 82,
+                },
+                {
+                    **base,
+                    "scenario_style": "production_simulation",
+                    "total_score": 70,
+                    "case_pass": False,
+                },
+            ],
+            3,
+        )
+
+        self.assertEqual(94, summary["by_scenario_style"]["diagnostic"]["average_score"])
+        self.assertEqual(
+            70,
+            summary["by_scenario_style"]["production_simulation"]["average_score"],
+        )
+        self.assertEqual(76, summary["commercial_readiness"]["average_score"])
+        self.assertEqual(18, summary["commercial_readiness"]["diagnostic_to_commercial_score_gap"])
 
 
 if __name__ == "__main__":

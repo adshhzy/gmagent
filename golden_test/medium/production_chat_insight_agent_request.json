@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0",
+  "id": "medium_production_chat_insight_agent_request",
+  "difficulty": "medium",
+  "dataset_split": "regression",
+  "scenario_style": "production_simulation",
+  "realism_dimensions": ["colloquial_language", "social_noise", "fragmented_context", "implicit_tasking", "proactive_intervention"],
+  "title": "真实群聊切片：没有点名 Agent 的洞察需求",
+  "description": "业务成员先口语化求助，再由其他成员补充范围、来源和交付物。没有人指示 GM 建任务或指定 Agent，GM 应识别可执行需求并建议群内洞察 Agent。",
+  "tags": ["realistic-chat", "colloquial", "social-noise", "implicit-agent", "multi-turn", "runnable-task"],
+  "group_members": [
+    {"name": "市场-阿宁", "role": "marketing"},
+    {"name": "产品-小夏", "role": "product_manager"},
+    {"name": "品牌负责人-岚姐", "role": "brand_lead", "decision_authority": true},
+    {"name": "设计-小葵", "role": "designer"},
+    {"id": "agent-tech-insight", "displayName": "科技洞察助手", "actorType": "agent", "roles": ["technology_research"], "metadata": {"role": "technology_research", "capabilities": [{"id": "conference_research", "name": "科技峰会公开信息洞察"}, {"id": "content_brief", "name": "软文素材提纲"}]}}
+  ],
+  "tracks": [
+    {
+      "track_key": "technology_conference_insight",
+      "canonical_title": "科技峰会洞察与软文素材包",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "科技洞察助手",
+        "participants": ["市场-阿宁", "产品-小夏", "品牌负责人-岚姐"],
+        "deadline": "周五 15:00",
+        "constraints": ["优先关注未来三个月国内科技峰会", "只使用主办方官网、公开议程和官方账号", "未确认信息必须标注待核实", "不得直接编造嘉宾观点"],
+        "dependencies": [],
+        "risks": ["峰会议程和嘉宾名单可能临时变化"],
+        "acceptance_criteria": ["输出峰会清单、主题趋势、选题角度和三篇软文提纲", "每条事实附公开来源"],
+        "evidence_message_ids": ["pia_002", "pia_004", "pia_005", "pia_006", "pia_008"]
+      }
+    }
+  ],
+  "messages": [
+    {"id": "pia_001", "author": "设计-小葵", "timestamp": "2026-08-12T14:00:00+08:00", "text": "下午谁去园区取快递，前台说大箱子放不下了。"},
+    {"id": "pia_002", "author": "市场-阿宁", "timestamp": "2026-08-12T14:01:00+08:00", "text": "这个需求得一起评估下，谁能帮我看？想做个专门盯科技峰会的东西，后面写软文能直接拿素材。"},
+    {"id": "pia_003", "author": "产品-小夏", "timestamp": "2026-08-12T14:02:00+08:00", "text": "你是想抓新闻，还是要更具体的会议清单？"},
+    {"id": "pia_004", "author": "市场-阿宁", "timestamp": "2026-08-12T14:03:00+08:00", "text": "先盯未来三个月国内的吧，会议清单、主题趋势、有什么选题角度，最好还能给软文提纲。"},
+    {"id": "pia_005", "author": "产品-小夏", "timestamp": "2026-08-12T14:04:00+08:00", "text": "来源要卡一下，只看主办方官网、公开议程和官方号，别把自媒体猜测当事实。"},
+    {"id": "pia_006", "author": "品牌负责人-岚姐", "timestamp": "2026-08-12T14:05:00+08:00", "text": "可以做。没确认的标待核实，别编嘉宾观点；先给三篇提纲看看效果。"},
+    {"id": "pia_007", "author": "设计-小葵", "timestamp": "2026-08-12T14:05:30+08:00", "text": "快递我去拿吧，正好下楼透口气。"},
+    {"id": "pia_008", "author": "品牌负责人-岚姐", "timestamp": "2026-08-12T14:06:00+08:00", "text": "这周五下午三点前给市场一版，事实后面都带链接，能用我们再继续扩。"}
+  ],
+  "message_expectations": [
+    {"message_id": "pia_001", "track_keys": [], "role": "irrelevant", "intent_effect": "none", "must_analyze": false},
+    {"message_id": "pia_002", "track_keys": ["technology_conference_insight"], "role": "ask_help", "intent_effect": "new_intent_track", "must_analyze": true},
+    {"message_id": "pia_003", "track_keys": ["technology_conference_insight"], "role": "ask_help", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "pia_004", "track_keys": ["technology_conference_insight"], "role": "add_constraint", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "pia_005", "track_keys": ["technology_conference_insight"], "role": "add_constraint", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "pia_006", "track_keys": ["technology_conference_insight"], "role": "approval", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "pia_007", "track_keys": [], "role": "irrelevant", "intent_effect": "none", "must_analyze": false},
+    {"message_id": "pia_008", "track_keys": ["technology_conference_insight"], "role": "decision", "intent_effect": "commit_task", "must_analyze": true}
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "pia_008",
+      "track_states": [{"track_key": "technology_conference_insight", "state": "merged_into_task"}],
+      "formal_tasks": ["technology_conference_insight"],
+      "decision": {"should_speak": true, "action": "suggest_agent_task", "external_action": "suggest_agent", "target_scope": "group", "human_confirmation_required": true},
+      "agent_action": {"type": "suggest", "target_agent": "科技洞察助手", "track_key": "technology_conference_insight", "human_confirmation_required": true, "must_include_fields": ["deadline", "constraints", "acceptance_criteria"]}
+    }
+  ],
+  "final_expectation": {"formal_task_keys": ["technology_conference_insight"], "pending_track_keys": [], "ignored_track_keys": [], "agent_actions": [{"type": "suggest", "target_agent": "科技洞察助手", "track_key": "technology_conference_insight", "human_confirmation_required": true}]},
+  "score_weights": {"track_extraction_and_linking": 25, "lifecycle_timing": 20, "key_field_accuracy": 25, "proactive_collaboration": 15, "agent_readiness": 15}
+}

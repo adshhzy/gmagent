@@ -18,11 +18,30 @@ PROJECT_ROOT = ROOT.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from gmagent.presets import scenario_group_member_issues
+from gmagent.presets import (
+    SCENARIO_STYLES,
+    resolve_scenario_style,
+    scenario_group_member_issues,
+)
 
 
 LEVELS = ("easy", "medium", "hard", "extreme")
 DATASET_SPLITS = ("regression", "dev", "held_out")
+REALISM_DIMENSIONS = {
+    "colloquial_language",
+    "social_noise",
+    "fragmented_context",
+    "interleaved_intents",
+    "intent_revision",
+    "implicit_tasking",
+    "proactive_intervention",
+    "single_and_multi_task_mix",
+}
+PRODUCTION_REQUIRED_DIMENSIONS = {
+    "colloquial_language",
+    "social_noise",
+    "fragmented_context",
+}
 FINAL_STATES = {
     "merged_into_task",
     "pending_new_intent",
@@ -99,6 +118,49 @@ def validate_case(path: Path) -> list[str]:
         )
     if data.get("dataset_split") == "held_out" and data.get("generated_by"):
         errors.append(f"{path}: generated cases must not be assigned to held_out")
+
+    declared_style = data.get("scenario_style")
+    if declared_style is not None and declared_style not in SCENARIO_STYLES:
+        errors.append(
+            f"{path}: scenario_style must be one of {sorted(SCENARIO_STYLES)}, "
+            f"got {declared_style!r}"
+        )
+    dimensions = data.get("realism_dimensions") or []
+    if len(dimensions) != len(set(dimensions)):
+        errors.append(f"{path}: realism_dimensions must be unique")
+    unknown_dimensions = set(dimensions) - REALISM_DIMENSIONS
+    if unknown_dimensions:
+        errors.append(
+            f"{path}: unknown realism_dimensions: {sorted(unknown_dimensions)}"
+        )
+    if resolve_scenario_style(data) == "production_simulation":
+        missing_dimensions = PRODUCTION_REQUIRED_DIMENSIONS - set(dimensions)
+        if missing_dimensions:
+            errors.append(
+                f"{path}: production_simulation is missing realism dimensions: "
+                f"{sorted(missing_dimensions)}"
+            )
+        if len(data.get("messages") or []) < 8:
+            errors.append(
+                f"{path}: production_simulation must contain at least 8 messages"
+            )
+        author_count = len({
+            str(message.get("author") or "")
+            for message in data.get("messages") or []
+            if str(message.get("author") or "")
+        })
+        if author_count < 3:
+            errors.append(
+                f"{path}: production_simulation must contain at least 3 speakers"
+            )
+        irrelevant_count = sum(
+            expectation.get("must_analyze") is False
+            for expectation in data.get("message_expectations") or []
+        )
+        if irrelevant_count < 1:
+            errors.append(
+                f"{path}: production_simulation must contain labelled social/noise turns"
+            )
 
     member_issues = scenario_group_member_issues(data)
     for issue_type, identities in member_issues.items():
@@ -356,6 +418,37 @@ def validate_manifest(cases: list[Path]) -> list[str]:
     }:
         errors.append(
             f"{MANIFEST_PATH}: dataset_splits does not match case files"
+        )
+
+    actual_styles = Counter(resolve_scenario_style(data) for _, data in case_data)
+    declared_styles = manifest.get("scenario_styles") or {}
+    expected_styles = {
+        style: actual_styles.get(style, 0)
+        for style in (
+            "diagnostic",
+            "curated_conversation",
+            "production_simulation",
+        )
+    }
+    if (declared_styles.get("counts") or {}) != expected_styles:
+        errors.append(
+            f"{MANIFEST_PATH}: scenario_styles.counts does not match case files"
+        )
+    target = declared_styles.get("commercial_chat_target_ratio") or []
+    commercial_count = sum(
+        actual_styles.get(style, 0)
+        for style in ("curated_conversation", "production_simulation")
+    )
+    commercial_ratio = commercial_count / len(case_data) if case_data else 0
+    if (
+        not isinstance(target, list)
+        or len(target) != 2
+        or not all(isinstance(value, (int, float)) for value in target)
+        or not float(target[0]) <= commercial_ratio <= float(target[1])
+    ):
+        errors.append(
+            f"{MANIFEST_PATH}: commercial chat ratio {commercial_ratio:.3f} "
+            f"is outside declared target {target!r}"
         )
 
     levels = manifest.get("difficulty_levels") or {}

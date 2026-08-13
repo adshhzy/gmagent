@@ -1,0 +1,274 @@
+{
+  "version": "2026-08-phase1-v1",
+  "agents": [
+    {
+      "id": "agent-data",
+      "version": "1.0",
+      "displayName": "DataAgent",
+      "description": "分析业务数据、指标变化和异常，定位可能的业务根因。",
+      "roles": ["analytics_assistant"],
+      "tenantScopes": ["*"],
+      "platforms": ["*"],
+      "visibility": "tenant",
+      "status": "available",
+      "capabilities": [
+        {"id": "data_analysis", "name": "数据分析", "tags": ["指标", "SQL", "异常", "退款", "转化率"], "level": 0.96},
+        {"id": "business_diagnosis", "name": "业务诊断", "tags": ["归因", "根因", "改进"], "level": 0.86},
+        {"id": "report_generation", "name": "报告生成", "tags": ["分析报告", "总结"], "level": 0.72}
+      ],
+      "security": {
+        "allowedDataClassifications": ["public", "internal", "confidential"],
+        "regions": ["cn", "*"],
+        "requiresNetworkAccess": false,
+        "toolEffects": ["read_only"],
+        "trustLevel": 0.96
+      },
+      "availability": {"maxConcurrency": 4, "currentLoad": 1, "health": "healthy"},
+      "quality": {"successRate30d": 0.95, "reliabilityScore": 0.94, "p95LatencySeconds": 20},
+      "pricing": {"estimatedCostPerRun": 3.5, "currency": "CNY"},
+      "execution": {"backend": "hermes", "agent_key": "data"}
+    },
+    {
+      "id": "agent-business-insight",
+      "version": "1.0",
+      "displayName": "BusinessInsightAgent",
+      "description": "结合业务背景诊断经营问题，形成可执行的优化建议。",
+      "roles": ["business_analyst"],
+      "tenantScopes": ["*"],
+      "platforms": ["*"],
+      "visibility": "tenant",
+      "status": "available",
+      "capabilities": [
+        {"id": "business_diagnosis", "name": "业务诊断", "tags": ["根因", "归因", "优化", "建议"], "level": 0.95},
+        {"id": "report_generation", "name": "报告生成", "tags": ["方案", "结论", "汇报"], "level": 0.83},
+        {"id": "general_execution", "name": "通用执行", "tags": ["协作", "任务"], "level": 0.75}
+      ],
+      "security": {
+        "allowedDataClassifications": ["public", "internal", "confidential"],
+        "regions": ["*"],
+        "requiresNetworkAccess": false,
+        "toolEffects": ["read_only"],
+        "trustLevel": 0.95
+      },
+      "availability": {"maxConcurrency": 3, "currentLoad": 0, "health": "healthy"},
+      "quality": {"successRate30d": 0.93, "reliabilityScore": 0.95, "p95LatencySeconds": 24},
+      "pricing": {"estimatedCostPerRun": 4, "currency": "CNY"},
+      "execution": {"backend": "hermes", "agent_key": "business-insight"}
+    },
+    {
+      "id": "agent-research",
+      "version": "1.0",
+      "displayName": "ResearchAgent",
+      "description": "搜索公开信息并完成市场、竞品、行业和科技活动调研。",
+      "roles": ["researcher"],
+      "tenantScopes": ["*"],
+      "platforms": ["*"],
+      "visibility": "tenant",
+      "status": "available",
+      "capabilities": [
+        {"id": "research", "name": "调研", "tags": ["竞品", "市场", "行业", "峰会"], "level": 0.97},
+        {"id": "realtime_information_lookup", "name": "实时信息检索", "tags": ["联网", "新闻", "官网", "最新"], "level": 0.94},
+        {"id": "report_generation", "name": "报告生成", "tags": ["调研结论", "资料汇总"], "level": 0.78}
+      ],
+      "security": {
+        "allowedDataClassifications": ["public", "internal"],
+        "regions": ["*"],
+        "requiresNetworkAccess": true,
+        "toolEffects": ["read_only"],
+        "trustLevel": 0.9
+      },
+      "availability": {"maxConcurrency": 3, "currentLoad": 0, "health": "healthy"},
+      "quality": {"successRate30d": 0.91, "reliabilityScore": 0.9, "p95LatencySeconds": 40},
+      "pricing": {"estimatedCostPerRun": 5, "currency": "CNY"},
+      "execution": {"backend": "hermes", "agent_key": "research"}
+    },
+    {
+      "id": "agent-writer",
+      "version": "1.0",
+      "displayName": "WriterAgent",
+      "description": "根据材料撰写文案、软文、邮件和结构化报告。",
+      "roles": ["content_writer"],
+      "tenantScopes": ["*"],
+      "platforms": ["*"],
+      "visibility": "tenant",
+      "status": "available",
+      "capabilities": [
+        {"id": "content_writing", "name": "内容写作", "tags": ["文案", "软文", "稿件", "邮件"], "level": 0.97},
+        {"id": "report_generation", "name": "报告生成", "tags": ["总结", "文档", "汇报"], "level": 0.9},
+        {"id": "translation", "name": "翻译", "tags": ["中英", "英文", "多语言"], "level": 0.7}
+      ],
+      "security": {
+        "allowedDataClassifications": ["public", "internal", "confidential"],
+        "regions": ["*"],
+        "requiresNetworkAccess": false,
+        "toolEffects": ["read_only"],
+        "trustLevel": 0.93
+      },
+      "availability": {"maxConcurrency": 5, "currentLoad": 1, "health": "healthy"},
+      "quality": {"successRate30d": 0.94, "reliabilityScore": 0.92, "p95LatencySeconds": 18},
+      "pricing": {"estimatedCostPerRun": 2.5, "currency": "CNY"},
+      "execution": {"backend": "hermes", "agent_key": "writer"}
+    },
+    {
+      "id": "agent-engineer",
+      "version": "1.0",
+      "displayName": "EngineerAgent",
+      "description": "实现和修复代码，分析接口、程序和软件工程问题。",
+      "roles": ["software_engineer"],
+      "tenantScopes": ["*"],
+      "platforms": ["*"],
+      "visibility": "tenant",
+      "status": "available",
+      "capabilities": [
+        {"id": "software_development", "name": "软件开发", "tags": ["代码", "接口", "bug", "实现"], "level": 0.96},
+        {"id": "quality_review", "name": "质量评审", "tags": ["代码审查", "测试", "校验"], "level": 0.82},
+        {"id": "general_execution", "name": "通用执行", "tags": ["任务", "协作"], "level": 0.76}
+      ],
+      "security": {
+        "allowedDataClassifications": ["public", "internal", "confidential"],
+        "regions": ["*"],
+        "requiresNetworkAccess": false,
+        "toolEffects": ["read_only", "reversible"],
+        "trustLevel": 0.92
+      },
+      "availability": {"maxConcurrency": 3, "currentLoad": 1, "health": "healthy"},
+      "quality": {"successRate30d": 0.92, "reliabilityScore": 0.94, "p95LatencySeconds": 55},
+      "pricing": {"estimatedCostPerRun": 7, "currency": "CNY"},
+      "execution": {"backend": "codex", "agent_key": "engineer"}
+    },
+    {
+      "id": "agent-reviewer",
+      "version": "1.0",
+      "displayName": "ReviewAgent",
+      "description": "独立复核方案、报告、代码和交付质量，指出风险与遗漏。",
+      "roles": ["quality_reviewer"],
+      "tenantScopes": ["*"],
+      "platforms": ["*"],
+      "visibility": "tenant",
+      "status": "available",
+      "capabilities": [
+        {"id": "quality_review", "name": "质量评审", "tags": ["审核", "评审", "复核", "校验"], "level": 0.97},
+        {"id": "report_generation", "name": "报告生成", "tags": ["评审意见", "风险报告"], "level": 0.68},
+        {"id": "general_execution", "name": "通用执行", "tags": ["协作", "检查"], "level": 0.72}
+      ],
+      "security": {
+        "allowedDataClassifications": ["public", "internal", "confidential"],
+        "regions": ["*"],
+        "requiresNetworkAccess": false,
+        "toolEffects": ["read_only"],
+        "trustLevel": 0.97
+      },
+      "availability": {"maxConcurrency": 4, "currentLoad": 0, "health": "healthy"},
+      "quality": {"successRate30d": 0.96, "reliabilityScore": 0.97, "p95LatencySeconds": 22},
+      "pricing": {"estimatedCostPerRun": 3, "currency": "CNY"},
+      "execution": {"backend": "hermes", "agent_key": "reviewer"}
+    },
+    {
+      "id": "agent-project",
+      "version": "1.0",
+      "displayName": "ProjectAgent",
+      "description": "拆解目标、制定计划、跟踪里程碑和发布工作。",
+      "roles": ["project_coordinator"],
+      "tenantScopes": ["*"],
+      "platforms": ["*"],
+      "visibility": "tenant",
+      "status": "available",
+      "capabilities": [
+        {"id": "project_planning", "name": "项目规划", "tags": ["计划", "排期", "发布", "推进"], "level": 0.96},
+        {"id": "report_generation", "name": "报告生成", "tags": ["状态汇报", "计划文档"], "level": 0.7},
+        {"id": "general_execution", "name": "通用执行", "tags": ["协调", "任务"], "level": 0.8}
+      ],
+      "security": {
+        "allowedDataClassifications": ["public", "internal", "confidential"],
+        "regions": ["*"],
+        "requiresNetworkAccess": false,
+        "toolEffects": ["read_only"],
+        "trustLevel": 0.94
+      },
+      "availability": {"maxConcurrency": 4, "currentLoad": 0, "health": "healthy"},
+      "quality": {"successRate30d": 0.93, "reliabilityScore": 0.95, "p95LatencySeconds": 20},
+      "pricing": {"estimatedCostPerRun": 3, "currency": "CNY"},
+      "execution": {"backend": "hermes", "agent_key": "project"}
+    },
+    {
+      "id": "agent-support",
+      "version": "1.0",
+      "displayName": "SupportAgent",
+      "description": "分析客服、售后、投诉和工单问题，并整理处理建议。",
+      "roles": ["customer_support_specialist"],
+      "tenantScopes": ["*"],
+      "platforms": ["*"],
+      "visibility": "tenant",
+      "status": "available",
+      "capabilities": [
+        {"id": "customer_support", "name": "客户支持", "tags": ["客服", "售后", "投诉", "工单"], "level": 0.97},
+        {"id": "business_diagnosis", "name": "业务诊断", "tags": ["问题归因", "改进建议"], "level": 0.76},
+        {"id": "report_generation", "name": "报告生成", "tags": ["工单总结", "投诉分析"], "level": 0.72}
+      ],
+      "security": {
+        "allowedDataClassifications": ["public", "internal", "confidential"],
+        "regions": ["*"],
+        "requiresNetworkAccess": false,
+        "toolEffects": ["read_only"],
+        "trustLevel": 0.94
+      },
+      "availability": {"maxConcurrency": 4, "currentLoad": 0, "health": "healthy"},
+      "quality": {"successRate30d": 0.94, "reliabilityScore": 0.93, "p95LatencySeconds": 19},
+      "pricing": {"estimatedCostPerRun": 3, "currency": "CNY"},
+      "execution": {"backend": "hermes", "agent_key": "support"}
+    },
+    {
+      "id": "agent-security",
+      "version": "1.0",
+      "displayName": "SecurityAgent",
+      "description": "开展安全、权限、隐私与合规分析。",
+      "roles": ["security_reviewer"],
+      "tenantScopes": ["*"],
+      "platforms": ["*"],
+      "visibility": "tenant",
+      "requiredPermissions": ["agent.security.use"],
+      "status": "available",
+      "capabilities": [
+        {"id": "security_review", "name": "安全评审", "tags": ["合规", "权限", "隐私", "漏洞"], "level": 0.98},
+        {"id": "quality_review", "name": "质量评审", "tags": ["风险检查", "审计"], "level": 0.78}
+      ],
+      "security": {
+        "allowedDataClassifications": ["public", "internal", "confidential", "restricted"],
+        "regions": ["*"],
+        "requiresNetworkAccess": false,
+        "toolEffects": ["read_only"],
+        "trustLevel": 0.99
+      },
+      "availability": {"maxConcurrency": 2, "currentLoad": 0, "health": "healthy"},
+      "quality": {"successRate30d": 0.97, "reliabilityScore": 0.98, "p95LatencySeconds": 35},
+      "pricing": {"estimatedCostPerRun": 8, "currency": "CNY"},
+      "execution": {"backend": "hermes", "agent_key": "security"}
+    },
+    {
+      "id": "agent-design",
+      "version": "1.0",
+      "displayName": "DesignAgent",
+      "description": "生成和评审视觉、界面、海报与内容素材方案。",
+      "roles": ["visual_designer"],
+      "tenantScopes": ["*"],
+      "platforms": ["*"],
+      "visibility": "tenant",
+      "status": "available",
+      "capabilities": [
+        {"id": "visual_design", "name": "视觉设计", "tags": ["UI", "海报", "图片", "素材"], "level": 0.96},
+        {"id": "quality_review", "name": "质量评审", "tags": ["设计评审", "品牌一致性"], "level": 0.7}
+      ],
+      "security": {
+        "allowedDataClassifications": ["public", "internal"],
+        "regions": ["*"],
+        "requiresNetworkAccess": false,
+        "toolEffects": ["read_only"],
+        "trustLevel": 0.91
+      },
+      "availability": {"maxConcurrency": 3, "currentLoad": 0, "health": "healthy"},
+      "quality": {"successRate30d": 0.9, "reliabilityScore": 0.91, "p95LatencySeconds": 45},
+      "pricing": {"estimatedCostPerRun": 6, "currency": "CNY"},
+      "execution": {"backend": "image", "agent_key": "design"}
+    }
+  ]
+}

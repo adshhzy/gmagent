@@ -301,6 +301,8 @@ GM_AGENT_JOB_MAX_ATTEMPTS=3
 GM_CONTEXT_ENGINE_URL=http://context-engine.internal:3050
 
 # 任务形成策略
+# manual=仅记录；assisted=建议后确认；auto_authorized=有权成员的低风险可运行任务可主动执行
+# privileged/destructive、冲突、信息不足和低置信度任务仍会回退到确认/澄清
 GM_AGENT_TASK_FORMATION_POLICY=assisted
 
 # 任务图

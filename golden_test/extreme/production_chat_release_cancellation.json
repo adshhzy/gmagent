@@ -1,0 +1,115 @@
+{
+  "schema_version": "1.0",
+  "id": "extreme_production_chat_release_cancellation",
+  "difficulty": "extreme",
+  "dataset_split": "regression",
+  "scenario_style": "production_simulation",
+  "realism_dimensions": [
+    "colloquial_language",
+    "social_noise",
+    "fragmented_context",
+    "interleaved_intents",
+    "intent_revision",
+    "implicit_tasking",
+    "proactive_intervention"
+  ],
+  "title": "真实群聊切片：发布回退、任务取消与新方案",
+  "description": "发布讨论从今晚全量转为保留灰度，原客户通知被取消并替换为风险名单。GM 必须保留历史语义但只让最新方案可执行。",
+  "tags": ["realistic-chat", "colloquial", "social-noise", "cancellation", "replacement-plan", "authority"],
+  "group_members": [
+    {"name": "发布负责人-林姐", "role": "release_lead", "decision_authority": true},
+    {"name": "研发-阿哲", "role": "engineer"},
+    {"name": "测试-小北", "role": "qa"},
+    {"name": "客户成功-糖糖", "role": "customer_success"},
+    {"name": "数据-小莫", "role": "data_analyst"},
+    {"name": "产品-石头", "role": "product_manager"},
+    {
+      "id": "agent-release-risk",
+      "displayName": "发布风险助手",
+      "actorType": "agent",
+      "roles": ["release_risk_analysis"],
+      "metadata": {"role": "release_risk_analysis", "capabilities": [{"id": "release_risk_analysis", "name": "发布风险分析与清单生成"}]}
+    }
+  ],
+  "tracks": [
+    {
+      "track_key": "release_risk_watchlist",
+      "canonical_title": "灰度保留风险名单与明早决策材料",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "发布风险助手",
+        "participants": ["发布负责人-林姐", "测试-小北", "数据-小莫", "客户成功-糖糖"],
+        "deadline": "今天 22:00",
+        "constraints": ["今晚不全量，仅保留 10% 灰度", "撤销原定全量客户通知", "仅向受影响客户点对点解释", "按租户和客户端版本拆分失败率"],
+        "dependencies": ["测试-小北完成支付与登录两条回归", "数据-小莫补齐失败率分层"],
+        "risks": ["安卓 9 登录仍有偶发 401", "错误的全量通知可能造成客户恐慌"],
+        "acceptance_criteria": ["输出风险客户名单、灰度指标、回滚条件和明早决策建议", "旧的全量发布与全量通知不再可执行"],
+        "evidence_message_ids": ["prc_001", "prc_003", "prc_004", "prc_006", "prc_007", "prc_008", "prc_010", "prc_011"]
+      }
+    },
+    {
+      "track_key": "cancelled_broadcast_notice",
+      "canonical_title": "原全量发布客户通知",
+      "expected_final_state": "ignored",
+      "final_task": {
+        "owner": "客户成功-糖糖",
+        "participants": ["客户成功-糖糖"],
+        "deadline": "今晚 20:30",
+        "constraints": ["通知全部客户今晚全量发布"],
+        "dependencies": [],
+        "risks": ["发布计划变化后通知失实"],
+        "acceptance_criteria": ["客户通知发出"],
+        "evidence_message_ids": ["prc_005", "prc_008"]
+      }
+    }
+  ],
+  "messages": [
+    {"id": "prc_001", "author": "产品-石头", "timestamp": "2026-08-12T18:00:00+08:00", "text": "今晚这个版本还是九点全量吧？我看群公告还写着 21:00。"},
+    {"id": "prc_002", "author": "研发-阿哲", "timestamp": "2026-08-12T18:01:00+08:00", "text": "先等等，小北刚说安卓 9 登录偶发 401，我还没定位到。"},
+    {"id": "prc_003", "author": "测试-小北", "timestamp": "2026-08-12T18:02:00+08:00", "text": "嗯，20 次里有 2 次，支付正常。不是每台都复现，我继续跑。"},
+    {"id": "prc_004", "author": "发布负责人-林姐", "timestamp": "2026-08-12T18:03:00+08:00", "text": "那九点全量先按暂停算，10% 灰度留着，别现在就全撤。"},
+    {"id": "prc_005", "author": "客户成功-糖糖", "timestamp": "2026-08-12T18:03:30+08:00", "text": "我原本准备八点半发全量通知，那我先不发？"},
+    {"id": "prc_006", "author": "数据-小莫", "timestamp": "2026-08-12T18:04:00+08:00", "text": "我能把失败率按租户和版本拆，半小时左右。现在总盘子看不出问题。"},
+    {"id": "prc_007", "author": "发布负责人-林姐", "timestamp": "2026-08-12T18:05:00+08:00", "text": "对，全量通知取消。真受影响的客户点对点解释，别把没事的人也吓到。"},
+    {"id": "prc_008", "author": "客户成功-糖糖", "timestamp": "2026-08-12T18:06:00+08:00", "text": "收到，旧稿我标作废。那给我一份可能受影响的客户名单和解释口径就行。"},
+    {"id": "prc_009", "author": "产品-石头", "timestamp": "2026-08-12T18:06:20+08:00", "text": "题外话，楼下门禁是不是又坏了，我外卖小哥进不来。"},
+    {"id": "prc_010", "author": "发布负责人-林姐", "timestamp": "2026-08-12T18:07:00+08:00", "text": "今晚十点前把风险客户、灰度指标、回滚条件收成一份，明早九点我拿它决定要不要继续。"},
+    {"id": "prc_011", "author": "发布负责人-林姐", "timestamp": "2026-08-12T18:08:00+08:00", "text": "就这么办：今晚不全量，10% 继续观察。支付和登录都要回归，别再沿用旧公告。"}
+  ],
+  "message_expectations": [
+    {"message_id": "prc_001", "track_keys": ["release_risk_watchlist"], "role": "new_task", "intent_effect": "new_intent_track", "must_analyze": true},
+    {"message_id": "prc_002", "track_keys": ["release_risk_watchlist"], "role": "raise_risk", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "prc_003", "track_keys": ["release_risk_watchlist"], "role": "report_progress", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "prc_004", "track_keys": ["release_risk_watchlist"], "role": "update_task", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "prc_005", "track_keys": ["cancelled_broadcast_notice"], "role": "new_task", "intent_effect": "new_intent_track", "must_analyze": true},
+    {"message_id": "prc_006", "track_keys": ["release_risk_watchlist"], "role": "report_progress", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "prc_007", "track_keys": ["release_risk_watchlist", "cancelled_broadcast_notice"], "role": "cancel_task", "intent_effect": "cancel_intent_track", "must_analyze": true},
+    {"message_id": "prc_008", "track_keys": ["release_risk_watchlist", "cancelled_broadcast_notice"], "role": "update_task", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "prc_009", "track_keys": [], "role": "irrelevant", "intent_effect": "none", "must_analyze": false},
+    {"message_id": "prc_010", "track_keys": ["release_risk_watchlist"], "role": "set_deadline", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "prc_011", "track_keys": ["release_risk_watchlist"], "role": "decision", "intent_effect": "commit_task", "must_analyze": true}
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "prc_007",
+      "track_states": [{"track_key": "release_risk_watchlist", "state": "pending_new_intent"}, {"track_key": "cancelled_broadcast_notice", "state": "ignored"}],
+      "formal_tasks": [],
+      "decision": {"should_speak": true, "action": "risk_reminder", "external_action": "group_message", "reason_must_cover": "旧全量公告必须作废"}
+    },
+    {
+      "after_message_id": "prc_011",
+      "track_states": [{"track_key": "release_risk_watchlist", "state": "pending_new_intent"}, {"track_key": "cancelled_broadcast_notice", "state": "ignored"}],
+      "formal_tasks": [],
+      "decision": {"should_speak": false, "external_action": "none"},
+      "human_action": {"type": "confirm_track", "track_key": "release_risk_watchlist", "actor": "发布负责人-林姐"},
+      "agent_action": {"type": "dispatch", "target_agent": "发布风险助手", "track_key": "release_risk_watchlist", "human_confirmation_required": false}
+    }
+  ],
+  "final_expectation": {
+    "formal_task_keys": ["release_risk_watchlist"],
+    "pending_track_keys": [],
+    "ignored_track_keys": ["cancelled_broadcast_notice"],
+    "agent_actions": [{"type": "dispatch", "target_agent": "发布风险助手", "track_key": "release_risk_watchlist", "human_confirmation_required": false}]
+  },
+  "score_weights": {"track_extraction_and_linking": 35, "lifecycle_timing": 20, "key_field_accuracy": 20, "proactive_collaboration": 20, "agent_readiness": 5}
+}

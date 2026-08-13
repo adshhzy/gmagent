@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response,
 
 from .async_processing import AsyncIMProcessingService
 from .core_service import GMAgentCoreService, OutOfOrderEventError
+from .group_formation.schema import GroupRecommendationRequest
 from .integration_schema import (
     AgentTaskPlanEvent,
     CandidateReviewRequest,
@@ -113,6 +114,7 @@ def create_integration_router(
                 "strict-serial-validation-fallback",
                 "message-edit-and-recall",
                 "postgresql-cloud-storage",
+                "read-only-agent-team-recommendation",
             ],
             "asyncProcessing": processing_service is not None,
             "localWorkerCount": (
@@ -182,6 +184,32 @@ def create_integration_router(
             "defaultGroupKey": core.default_group_key,
             "groups": core.list_groups(),
         }
+
+    @router.post("/group-formations/recommendations")
+    async def recommend_group_agents(
+        request: GroupRecommendationRequest,
+    ) -> dict[str, Any]:
+        """Return phase-one recommendations without creating external state."""
+        return core.group_formation_service.recommend(request).model_dump(
+            by_alias=True
+        )
+
+    @router.get("/agent-directory")
+    async def list_agent_directory(
+        tenant_id: str = Query(default="default", alias="tenantId"),
+        platform: str = "generic",
+        requester_id: str = Query(default="anonymous", alias="requesterId"),
+        requester_permissions: list[str] | None = Query(
+            default=None,
+            alias="requesterPermission",
+        ),
+    ) -> dict[str, Any]:
+        return core.group_formation_service.directory_summary(
+            tenant_id=tenant_id,
+            platform=platform,
+            requester_id=requester_id,
+            requester_permissions=requester_permissions or [],
+        )
 
     @router.get("/groups/{group_key}/state")
     async def group_state(group_key: str) -> dict[str, Any]:

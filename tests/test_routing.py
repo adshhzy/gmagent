@@ -7,6 +7,7 @@ import pytest
 from gmagent.engine import GMAgentEngine, _message_act_requires_task_projection
 from gmagent.integration_schema import IMMessageEvent
 from gmagent.message_act_skill import MessageActBatchResult, MessageActItem
+from gmagent.openai_compatible_chat import StructuredOutputError
 from gmagent.pre_filter import prefilter_message
 from gmagent.routing import build_routing_context, decide_route
 from gmagent.schema import ChatMessage, IntentResult, MessageAct, MessageFact
@@ -489,6 +490,49 @@ def test_durable_message_act_escalates_light_route_to_task_intent(
     assert result["model"]["task_projection_guard"]["missing"] is True
     interactions = result["merge_result"]["actionPlan"]["interaction_commands"]
     assert interactions[0]["interaction_type"] == "task_projection_pending"
+
+
+def test_single_message_structured_failure_degrades_to_full_intent(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls = {"task": 0}
+
+    async def failing_message_act(_payload, **_kwargs):
+        raise StructuredOutputError(
+            "provider returned conflicting projections",
+            category="schema_validation_error",
+            response_meta={"usage": {}},
+            output_text="not-json",
+        )
+
+    async def safe_task_intent(_payload, **_kwargs):
+        calls["task"] += 1
+        return IntentResult(), {
+            "provider": "test",
+            "model": "task-model",
+            "used_mock": False,
+            "latency_ms": 1,
+            "usage": {},
+        }
+
+    monkeypatch.setattr("gmagent.engine.run_message_act_skill", failing_message_act)
+    monkeypatch.setattr("gmagent.engine.run_intent_skill", safe_task_intent)
+    engine = GMAgentEngine()
+
+    result = asyncio.run(engine.ingest_message({
+        "id": "structured-fallback",
+        "groupId": "routing-test",
+        "author": "Alice",
+        "text": "帮我看一下这个权限问题",
+        "timestamp": "2026-07-29T12:00:00+08:00",
+    }))
+
+    assert calls["task"] == 1
+    assert "message_act_structured_failure_fallback" in result["routing"]["reasonCodes"]
+    act_call = result["model"]["pipeline_calls"]["message_act"]
+    assert act_call["status"] == "degraded_to_full_intent"
+    assert act_call["semantic_content_preserved"] is True
+    assert act_call["used_mock"] is False
 
 
 def test_durable_one_shot_delivery_contract_requires_task_projection() -> None:

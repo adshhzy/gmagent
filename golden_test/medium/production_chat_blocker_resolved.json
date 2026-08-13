@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "id": "medium_production_chat_blocker_resolved",
+  "difficulty": "medium",
+  "dataset_split": "regression",
+  "scenario_style": "production_simulation",
+  "realism_dimensions": ["colloquial_language", "social_noise", "fragmented_context", "interleaved_intents", "proactive_intervention"],
+  "title": "真实群聊切片：口语阻塞、误传与解除",
+  "description": "上线任务被口语化的权限阻塞，随后由授权人解除；中间夹杂一个已经撤回的错误说法和闲聊。GM 应提醒真正阻塞，解除后不继续重复报警。",
+  "tags": ["realistic-chat", "colloquial", "social-noise", "blocker", "resolved", "correction"],
+  "group_members": [
+    {"name": "数据-小莫", "role": "data_engineer"},
+    {"name": "运维-老钱", "role": "operations"},
+    {"name": "安全负责人-沈姐", "role": "security_owner", "decision_authority": true},
+    {"name": "业务-小吴", "role": "business_owner"},
+    {"name": "产品-小夏", "role": "product_manager"}
+  ],
+  "tracks": [
+    {
+      "track_key": "warehouse_replica_cutover_real",
+      "canonical_title": "数仓只读副本切换",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "数据-小莫",
+        "participants": ["数据-小莫", "运维-老钱", "安全负责人-沈姐"],
+        "deadline": "今晚 22:00",
+        "constraints": ["先只读校验 30 分钟", "保留旧连接串用于回滚"],
+        "dependencies": ["安全组白名单已批准"],
+        "risks": ["报表延迟可能上升"],
+        "acceptance_criteria": ["核心报表校验一致", "回滚路径可执行"],
+        "evidence_message_ids": ["pbr_001", "pbr_002", "pbr_004", "pbr_006", "pbr_007", "pbr_008"]
+      }
+    }
+  ],
+  "messages": [
+    {"id": "pbr_001", "author": "数据-小莫", "timestamp": "2026-08-12T16:00:00+08:00", "text": "今晚十点我切只读副本，老钱帮我盯下监控。先只读跑半小时，旧连接先别删。"},
+    {"id": "pbr_002", "author": "运维-老钱", "timestamp": "2026-08-12T16:01:00+08:00", "text": "现在还动不了啊，新副本安全组没放我们，连都连不上。报表延迟也得看着。"},
+    {"id": "pbr_003", "author": "产品-小夏", "timestamp": "2026-08-12T16:01:20+08:00", "text": "有人点咖啡吗，我五分钟后下单。"},
+    {"id": "pbr_004", "author": "安全负责人-沈姐", "timestamp": "2026-08-12T16:02:00+08:00", "text": "我看到申请了，还差变更单号，谁补一下？"},
+    {"id": "pbr_005", "author": "业务-小吴", "timestamp": "2026-08-12T16:02:30+08:00", "text": "听说白名单下午已经过了？"},
+    {"id": "pbr_006", "author": "数据-小莫", "timestamp": "2026-08-12T16:03:00+08:00", "text": "还没，那是测试环境的。生产单号 CHG-8821，我刚补上。"},
+    {"id": "pbr_007", "author": "安全负责人-沈姐", "timestamp": "2026-08-12T16:04:00+08:00", "text": "CHG-8821 已批，生产白名单现在生效，刚才那个卡点解了。"},
+    {"id": "pbr_008", "author": "业务-小吴", "timestamp": "2026-08-12T16:05:00+08:00", "text": "那按原计划走，做完给我核心报表一致的结论，回滚也确认能用。"}
+  ],
+  "message_expectations": [
+    {"message_id": "pbr_001", "track_keys": ["warehouse_replica_cutover_real"], "role": "new_task", "intent_effect": "new_intent_track", "must_analyze": true},
+    {"message_id": "pbr_002", "track_keys": ["warehouse_replica_cutover_real"], "role": "raise_risk", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "pbr_003", "track_keys": [], "role": "irrelevant", "intent_effect": "none", "must_analyze": false},
+    {"message_id": "pbr_004", "track_keys": ["warehouse_replica_cutover_real"], "role": "ask_help", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "pbr_005", "track_keys": ["warehouse_replica_cutover_real"], "role": "report_progress", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "pbr_006", "track_keys": ["warehouse_replica_cutover_real"], "role": "update_task", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "pbr_007", "track_keys": ["warehouse_replica_cutover_real"], "role": "approval", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "pbr_008", "track_keys": ["warehouse_replica_cutover_real"], "role": "decision", "intent_effect": "commit_task", "must_analyze": true}
+  ],
+  "checkpoints": [
+    {"after_message_id": "pbr_002", "track_states": [{"track_key": "warehouse_replica_cutover_real", "state": "pending_new_intent"}], "formal_tasks": [], "decision": {"should_speak": true, "action": "risk_reminder", "external_action": "group_message", "reason_must_cover": "生产安全组白名单"}},
+    {"after_message_id": "pbr_007", "track_states": [{"track_key": "warehouse_replica_cutover_real", "state": "pending_new_intent"}], "formal_tasks": [], "decision": {"should_speak": false, "external_action": "none"}},
+    {"after_message_id": "pbr_008", "track_states": [{"track_key": "warehouse_replica_cutover_real", "state": "pending_new_intent"}], "formal_tasks": [], "decision": {"should_speak": false, "external_action": "none"}, "human_action": {"type": "confirm_track", "track_key": "warehouse_replica_cutover_real", "actor": "业务-小吴"}}
+  ],
+  "final_expectation": {"formal_task_keys": ["warehouse_replica_cutover_real"], "pending_track_keys": [], "ignored_track_keys": [], "agent_actions": []},
+  "score_weights": {"track_extraction_and_linking": 30, "lifecycle_timing": 25, "key_field_accuracy": 20, "proactive_collaboration": 20, "agent_readiness": 5}
+}

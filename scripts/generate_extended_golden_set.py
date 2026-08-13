@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from gmagent.presets import complete_group_members
+from gmagent.presets import complete_group_members, resolve_scenario_style
 
 
 GOLDEN = ROOT / "golden_test"
@@ -783,6 +783,11 @@ def main() -> None:
     manifest_path = GOLDEN / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     split_counts = {split: 0 for split in DATASET_SPLITS}
+    style_counts = {
+        "diagnostic": 0,
+        "curated_conversation": 0,
+        "production_simulation": 0,
+    }
     total = 0
     for level in LEVELS:
         paths = sorted((GOLDEN / level).glob("*.json"))
@@ -793,8 +798,10 @@ def main() -> None:
         for path in paths:
             payload = json.loads(path.read_text(encoding="utf-8"))
             split_counts[payload.get("dataset_split", "regression")] += 1
+            style_counts[resolve_scenario_style(payload)] += 1
     manifest["case_count"] = total
     manifest["dataset_splits"] = split_counts
+    manifest.setdefault("scenario_styles", {})["counts"] = style_counts
     manifest["generation_script"] = "scripts/generate_extended_golden_set.py"
     _write(manifest_path, manifest)
 

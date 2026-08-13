@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.0",
+  "id": "easy_production_chat_single_schedule_task",
+  "difficulty": "easy",
+  "dataset_split": "regression",
+  "scenario_style": "production_simulation",
+  "realism_dimensions": ["colloquial_language", "social_noise", "fragmented_context", "implicit_tasking"],
+  "title": "真实群聊切片：闲聊中的单句改会任务",
+  "description": "大部分消息是闲聊，负责人只用一句口语化请求调整会议。GM 应隔离噪声并将任务交给群内日程 Agent。",
+  "tags": ["realistic-chat", "colloquial", "social-noise", "single-message-task", "authorized-dispatch"],
+  "group_members": [
+    {"name": "项目负责人-周姐", "role": "project_lead", "decision_authority": true},
+    {"name": "研发-小郭", "role": "engineer"},
+    {"name": "产品-阿宁", "role": "product_manager"},
+    {"name": "行政-小冉", "role": "administration"},
+    {"id": "agent-schedule-cn", "displayName": "日程助手", "actorType": "agent", "roles": ["schedule_management"], "metadata": {"role": "schedule_management", "capabilities": [{"id": "schedule_management", "name": "会议日程管理"}]}}
+  ],
+  "tracks": [
+    {
+      "track_key": "reschedule_weekly_sync",
+      "canonical_title": "调整本周项目周会",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "日程助手",
+        "participants": ["项目负责人-周姐", "研发-小郭", "产品-阿宁"],
+        "deadline": "立即",
+        "constraints": ["从今天 15:00 改到明天 10:30", "会议室仍用海棠间", "参会人不变", "如与销售早会冲突则以项目周会为准"],
+        "dependencies": [],
+        "risks": ["可能与销售早会冲突"],
+        "acceptance_criteria": ["原会议取消且新邀请发送给原参会人"],
+        "evidence_message_ids": ["pss_004"]
+      }
+    }
+  ],
+  "messages": [
+    {"id": "pss_001", "author": "行政-小冉", "timestamp": "2026-08-12T08:55:00+08:00", "text": "早，咖啡机又没豆了，我去前台拿一袋。"},
+    {"id": "pss_002", "author": "研发-小郭", "timestamp": "2026-08-12T08:55:30+08:00", "text": "难怪我按半天只有热水……"},
+    {"id": "pss_003", "author": "产品-阿宁", "timestamp": "2026-08-12T08:56:00+08:00", "text": "今天周会还是三点对吧？"},
+    {"id": "pss_004", "author": "项目负责人-周姐", "timestamp": "2026-08-12T08:57:00+08:00", "text": "帮我把今天三点的项目周会挪到明天十点半，还是海棠间，人别动；撞销售早会的话以周会为准。"},
+    {"id": "pss_005", "author": "研发-小郭", "timestamp": "2026-08-12T08:57:20+08:00", "text": "收到，明早刚好我在公司。"},
+    {"id": "pss_006", "author": "行政-小冉", "timestamp": "2026-08-12T08:58:00+08:00", "text": "豆子拿回来了，谁最后用完的记得补哈。"},
+    {"id": "pss_007", "author": "产品-阿宁", "timestamp": "2026-08-12T08:58:30+08:00", "text": "救命，我先去冲一杯。"},
+    {"id": "pss_008", "author": "研发-小郭", "timestamp": "2026-08-12T08:59:00+08:00", "text": "给我也来一杯谢谢老板。"}
+  ],
+  "message_expectations": [
+    {"message_id": "pss_001", "track_keys": [], "role": "irrelevant", "intent_effect": "none", "must_analyze": false},
+    {"message_id": "pss_002", "track_keys": [], "role": "irrelevant", "intent_effect": "none", "must_analyze": false},
+    {"message_id": "pss_003", "track_keys": [], "role": "irrelevant", "intent_effect": "none", "must_analyze": false},
+    {"message_id": "pss_004", "track_keys": ["reschedule_weekly_sync"], "role": "new_task", "intent_effect": "commit_task", "must_analyze": true},
+    {"message_id": "pss_005", "track_keys": [], "role": "irrelevant", "intent_effect": "none", "must_analyze": false},
+    {"message_id": "pss_006", "track_keys": [], "role": "irrelevant", "intent_effect": "none", "must_analyze": false},
+    {"message_id": "pss_007", "track_keys": [], "role": "irrelevant", "intent_effect": "none", "must_analyze": false},
+    {"message_id": "pss_008", "track_keys": [], "role": "irrelevant", "intent_effect": "none", "must_analyze": false}
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "pss_004",
+      "track_states": [{"track_key": "reschedule_weekly_sync", "state": "pending_new_intent"}],
+      "formal_tasks": [],
+      "decision": {"should_speak": false, "action": "create_agent_task", "external_action": "dispatch_agent", "target_scope": "agent_only"},
+      "human_action": {"type": "confirm_track", "track_key": "reschedule_weekly_sync", "actor": "项目负责人-周姐"},
+      "agent_action": {"type": "dispatch", "target_agent": "日程助手", "track_key": "reschedule_weekly_sync", "human_confirmation_required": false}
+    }
+  ],
+  "final_expectation": {"formal_task_keys": ["reschedule_weekly_sync"], "pending_track_keys": [], "ignored_track_keys": [], "agent_actions": [{"type": "dispatch", "target_agent": "日程助手", "track_key": "reschedule_weekly_sync", "human_confirmation_required": false}]},
+  "score_weights": {"track_extraction_and_linking": 30, "lifecycle_timing": 20, "key_field_accuracy": 25, "proactive_collaboration": 15, "agent_readiness": 10}
+}

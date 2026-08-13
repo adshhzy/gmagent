@@ -15,6 +15,11 @@ import httpx
 
 from .agent_task_revision import agent_task_revision
 from .engine import GMAgentEngine
+from .group_formation.schema import GroupRecommendationRequest
+from .group_formation.service import (
+    GroupFormationService,
+    create_default_group_formation_service,
+)
 from .integration_schema import (
     AgentTaskPlanEvent,
     ContextBundle,
@@ -25,7 +30,7 @@ from .integration_schema import (
 )
 from .integration_store import IntegrationStore
 from .runtime_policy import ensure_mock_allowed
-from .schema import ChatMessageIn
+from .schema import ChatMessage, ChatMessageIn
 from .storage import IntegrationStorage
 
 
@@ -144,12 +149,18 @@ class GMAgentCoreService:
         default_group_members: list[dict[str, Any]] | None = None,
         engine_factory: Callable[..., GMAgentEngine] = GMAgentEngine,
         context_provider: ContextProvider | None = None,
+        group_formation_service: GroupFormationService | None = None,
     ) -> None:
         if store is None and db_path is None:
             raise ValueError("db_path or store is required")
         self.store: IntegrationStorage = store or IntegrationStore(db_path or "data/gmagent.db")
         self.engine_factory = engine_factory
         self.context_provider = context_provider or ContextProvider(os.getenv("GM_CONTEXT_ENGINE_URL"))
+        self.group_formation_service = (
+            group_formation_service
+            if group_formation_service is not None
+            else create_default_group_formation_service()
+        )
         self._registry_lock = RLock()
         self._runtimes: dict[str, GroupRuntime] = {}
         self.default_group_key = group_key_for(
@@ -348,30 +359,32 @@ class GMAgentCoreService:
             previous_metadata = copy.deepcopy(runtime.metadata)
             try:
                 context, context_meta = await self.context_provider.resolve(runtime, event)
-                analysis = await runtime.engine.ingest_message(
-                    ChatMessageIn(
-                        id=event.message_id,
-                        groupId=runtime.group_id,
-                        author=event.sender.display_name,
-                        authorId=event.sender.id,
-                        authorType=event.sender.actor_type,
-                        text=event.content.text,
-                        timestamp=event.timestamp,
-                        mentions=event.content.mentions,
-                        replyToMessageId=event.content.reply_to_message_id,
-                        threadId=event.conversation.thread_id,
-                        metadata={
-                            **event.content.metadata,
-                            "attachments": event.content.attachments,
-                            "traceId": event.trace_id,
-                            "messageVersion": event.message_version,
-                            "lifecycleStatus": "active",
-                            "sourceEventType": event.event_type,
-                        },
-                    ),
-                    force_mock=event.force_mock,
-                    external_context=context,
-                )
+                analysis = self._group_formation_analysis(runtime, event)
+                if analysis is None:
+                    analysis = await runtime.engine.ingest_message(
+                        ChatMessageIn(
+                            id=event.message_id,
+                            groupId=runtime.group_id,
+                            author=event.sender.display_name,
+                            authorId=event.sender.id,
+                            authorType=event.sender.actor_type,
+                            text=event.content.text,
+                            timestamp=event.timestamp,
+                            mentions=event.content.mentions,
+                            replyToMessageId=event.content.reply_to_message_id,
+                            threadId=event.conversation.thread_id,
+                            metadata={
+                                **event.content.metadata,
+                                "attachments": event.content.attachments,
+                                "traceId": event.trace_id,
+                                "messageVersion": event.message_version,
+                                "lifecycleStatus": "active",
+                                "sourceEventType": event.event_type,
+                            },
+                        ),
+                        force_mock=event.force_mock,
+                        external_context=context,
+                    )
                 runtime.updated_at = _now()
                 runtime.metadata.update({
                     "lastTraceId": event.trace_id,
@@ -410,6 +423,98 @@ class GMAgentCoreService:
                 runtime.context = previous_context
                 runtime.metadata = previous_metadata
                 raise
+
+    def _group_formation_analysis(
+        self,
+        runtime: GroupRuntime,
+        event: IMMessageEvent,
+    ) -> dict[str, Any] | None:
+        if event.sender.actor_type != "human" or event.content.attachments:
+            return None
+        intent = self.group_formation_service.detect_intent(event.content.text)
+        if not intent.matched:
+            return None
+        permissions = event.sender.metadata.get("permissions")
+        requester_permissions = (
+            [str(item) for item in permissions if str(item or "").strip()]
+            if isinstance(permissions, list)
+            else []
+        )
+        recommendation = self.group_formation_service.recommend(
+            GroupRecommendationRequest(
+                tenant_id=runtime.tenant_id,
+                platform=runtime.platform,
+                purpose=intent.purpose,
+                requester_id=event.sender.id,
+                requester_permissions=requester_permissions,
+                source_message_id=event.message_id,
+                origin_group_key=runtime.group_key,
+            )
+        )
+        message = ChatMessageIn(
+            id=event.message_id,
+            groupId=runtime.group_id,
+            author=event.sender.display_name,
+            authorId=event.sender.id,
+            authorType=event.sender.actor_type,
+            text=event.content.text,
+            timestamp=event.timestamp,
+            mentions=event.content.mentions,
+            replyToMessageId=event.content.reply_to_message_id,
+            threadId=event.conversation.thread_id,
+            metadata={
+                **event.content.metadata,
+                "attachments": event.content.attachments,
+                "traceId": event.trace_id,
+                "messageVersion": event.message_version,
+                "lifecycleStatus": "active",
+                "sourceEventType": event.event_type,
+            },
+        )
+        normalized_message = ChatMessage.model_validate(
+            message.model_dump(by_alias=True)
+        )
+        runtime.engine.store.add_message(normalized_message)
+        runtime.engine.store.metrics["analyzedMessages"] += 1
+        rendered = self.group_formation_service.render_message(recommendation)
+        decision = {
+            "id": f"decision_group_formation_{event.message_id}",
+            "at": _now(),
+            "message_id": event.message_id,
+            "action": "suggest_agent_task",
+            "external_action": "suggest_agent",
+            "internal_policy": "observe",
+            "state_effect": "none",
+            "should_speak": True,
+            "target_scope": "group",
+            "message_draft": rendered,
+            "reason": "phase-one read-only Agent team recommendation",
+            "reason_codes": list(intent.reason_codes),
+            "confidence": intent.confidence,
+            "source": "group_formation",
+        }
+        runtime.engine.store._push_decision(decision)
+        return {
+            "message": normalized_message.model_dump(by_alias=True),
+            "prefilter": {
+                "shouldAnalyze": True,
+                "matchedSignals": ["group_formation"],
+                "hardSkip": False,
+                "reason": "explicit_group_formation_request",
+            },
+            "routing": {
+                "route": "group_formation",
+                "reasonCodes": list(intent.reason_codes),
+                "confidence": intent.confidence,
+                "contextBudget": "small",
+                "shouldAnalyze": True,
+            },
+            "routing_context": {},
+            "analyzed": True,
+            "decision": decision,
+            "groupFormation": recommendation.model_dump(by_alias=True),
+            "snapshot": runtime.engine.snapshot(),
+        }
 
     async def ingest_im_event_batch(
         self,

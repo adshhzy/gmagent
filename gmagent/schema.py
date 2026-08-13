@@ -226,6 +226,9 @@ ReasonCode = Literal[
     "system_planning_requested",
     "system_planning_defaulted",
     "natural_execution_commitment",
+    "group_autonomy_policy",
+    "autonomous_suggestion",
+    "autonomous_safe_execution",
     "cross_scope_bundle",
     "child_bundle_merge",
     "collaboration_value",
@@ -715,12 +718,11 @@ class GmAgentDecision(BaseModel):
 
 
 class ModelExecutionDecision(BaseModel):
-    """The model's sole semantic decision for downstream Agent execution.
+    """The model's verdict about direct execution requested by the message.
 
-    Task events describe state changes and ``GmAgentDecision`` describes GM
-    communication. Neither one implicitly authorizes execution. Deterministic
-    routing and hard safety/scope checks may still veto or force the final
-    orchestration decision outside this model-owned semantic boundary.
+    This deliberately does not encode group autonomy.  Task events describe
+    work state, ``GmAgentDecision`` describes GM behavior, and a deterministic
+    backend policy may separately authorize low-risk proactive execution.
     """
 
     action: ModelExecutionAction = "skip"

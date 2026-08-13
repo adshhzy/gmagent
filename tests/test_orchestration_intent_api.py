@@ -136,6 +136,36 @@ def test_task_event_and_legacy_model_dispatch_cannot_override_model_skip():
     assert decision.execution_action == "skip"
 
 
+def test_audited_group_autonomy_can_authorize_model_skipped_work():
+    intent = {
+        "message_acts": [{
+            "act_type": "request",
+            "semantic_kind": "durable_work",
+        }],
+        "task_events": [{"operation": "propose_update"}],
+        "gm_agent_decision": {
+            "action": "create_agent_task",
+            "confidence": 0.91,
+            "reason_codes": [
+                "group_autonomy_policy",
+                "autonomous_safe_execution",
+                "authorized_decision",
+            ],
+        },
+    }
+    decision, kind = _policy(
+        _request("周五前形成订单对账报告"),
+        intent=intent,
+        model_execution=_model_execution("skip"),
+    )
+    assert decision.execution_action == "execute"
+    assert decision.reason_codes == [
+        "group_autonomy_policy",
+        "autonomous_safe_execution",
+    ]
+    assert kind == "durable"
+
+
 def test_explicit_no_mention_request_authorizes_execution():
     request = _request("帮我总结上面讨论的上线规范，输出 Excel 表格")
     intent = {"message_acts": [{"semantic_kind": "transformation_request"}]}

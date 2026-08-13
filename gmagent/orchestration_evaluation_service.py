@@ -737,9 +737,9 @@ def _decide_execution_policy(
     """Resolve model semantics through deterministic hard boundaries.
 
     ``prefilter`` and caller routing hints own deterministic entry/drop rules.
-    For no-mention language semantics, ``model_execution_decision`` is the sole
-    authority. Task events, MessageActs and GM speech remain independent state,
-    classification and communication projections; none authorizes execution.
+    ``model_execution_decision`` authorizes direct message-addressed execution;
+    a separately audited GM decision may authorize low-risk no-mention work
+    through the configured group autonomy policy.
     """
 
     hints = request.routing_hints
@@ -776,6 +776,25 @@ def _decide_execution_policy(
         or (prefilter or {}).get("hard_skip")
         or str((routing or {}).get("route") or "") == "drop"
     )
+    gm_reason_codes = {
+        str(value)
+        for value in (gm_decision.get("reason_codes") or [])
+        if str(value).strip()
+    }
+    autonomy_authorized = bool(
+        str(gm_decision.get("action") or "") == "create_agent_task"
+        and {
+            "group_autonomy_policy",
+            "autonomous_safe_execution",
+            "authorized_decision",
+        }.issubset(gm_reason_codes)
+    )
+    autonomy_suggested = bool(
+        str(gm_decision.get("action") or "") == "suggest_agent_task"
+        and {"group_autonomy_policy", "autonomous_suggestion"}.issubset(
+            gm_reason_codes
+        )
+    )
 
     if safety and safety.get("action") == "escalate":
         execution_action = "reject"
@@ -801,6 +820,20 @@ def _decide_execution_policy(
         execution_action = "skip"
         reason_codes = ["prefilter_hard_skip"]
         confidence = 1.0
+    elif autonomy_authorized:
+        execution_action = "execute"
+        reason_codes = ["group_autonomy_policy", "autonomous_safe_execution"]
+        confidence = max(
+            float(gm_decision.get("confidence") or 0.0),
+            0.8,
+        )
+    elif autonomy_suggested:
+        execution_action = "skip"
+        reason_codes = ["group_autonomy_policy", "requires_human_confirmation"]
+        confidence = max(
+            float(gm_decision.get("confidence") or 0.0),
+            0.8,
+        )
     elif model_action == "execute_agent":
         execution_action = "execute"
         reason_codes = model_reason_codes or ["model_execute_agent"]

@@ -15,6 +15,11 @@ GOLDEN_TEST_DIR = ROOT / "golden_test"
 EVALUATION_CONTRACTS_PATH = GOLDEN_TEST_DIR / "evaluation_contracts.json"
 PRESET_ID_PATTERN = re.compile(r"^[a-zA-Z0-9_-]+$")
 SCENARIO_SOURCES = {"regular", "golden"}
+SCENARIO_STYLES = {
+    "diagnostic",
+    "curated_conversation",
+    "production_simulation",
+}
 AGENT_NAME_PATTERN = re.compile(r"(?<![A-Za-z0-9_-])([A-Z][A-Za-z0-9]*Agent)(?![A-Za-z0-9_-])")
 AGENT_REFERENCE_FIELDS = {"target_agent", "assigned_agent", "agent_name", "agent"}
 
@@ -80,6 +85,23 @@ def scenario_group_member_issues(preset: dict[str, Any]) -> dict[str, list[str]]
 def list_presets(source: str = "regular") -> list[dict[str, Any]]:
     normalized_source = _normalize_source(source)
     return [_scenario_summary(path, normalized_source) for path in _scenario_paths(normalized_source)]
+
+
+def resolve_scenario_style(preset: dict[str, Any]) -> str:
+    """Return the benchmark style without relying on filename heuristics.
+
+    Older golden cases predate explicit style metadata. Template-generated
+    cases are diagnostic by construction; independently authored cases form a
+    lighter conversational slice. New high-fidelity cases must opt in to
+    ``production_simulation`` and satisfy the golden validator's realism
+    profile.
+    """
+    declared = str(preset.get("scenario_style") or "").strip()
+    if declared in SCENARIO_STYLES:
+        return declared
+    if preset.get("generated_by"):
+        return "diagnostic"
+    return "curated_conversation"
 
 
 def load_preset(preset_id: str | None = None, source: str = "regular") -> dict[str, Any]:
@@ -308,6 +330,9 @@ def _scenario_summary(path: Path, source: str) -> dict[str, Any]:
     if source == "golden":
         summary["difficulty"] = preset.get("difficulty") or path.parent.name
         summary["track_count"] = len(preset.get("tracks") or [])
+        summary["dataset_split"] = preset.get("dataset_split") or "regression"
+        summary["scenario_style"] = resolve_scenario_style(preset)
+        summary["realism_dimensions"] = preset.get("realism_dimensions") or []
     return summary
 
 

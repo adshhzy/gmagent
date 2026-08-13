@@ -475,7 +475,7 @@ Engine，并分别持久化到 `evaluation_runs/{jobId}` 与 `evaluation_runs/ta
 | `GM_CONTEXT_ENGINE_URL` | 空 | 外部上下文引擎 base URL |
 | `GM_AGENT_MODEL` | 模型目录默认值 | 启动模型 |
 | `GM_AGENT_AVAILABLE_MODELS` | 内置列表 | WebUI 可选模型 |
-| `GM_AGENT_TASK_FORMATION_POLICY` | `assisted` | `manual`、`assisted` 或 `auto_authorized` |
+| `GM_AGENT_TASK_FORMATION_POLICY` | `assisted` | `manual` 仅记录、`assisted` 建议确认、`auto_authorized` 对有权限用户的低风险可运行任务主动执行；高风险/冲突/信息不足仍需确认 |
 | `GM_AGENT_REASONING_EFFORT` | `low` | OpenAI reasoning effort |
 | `GM_AGENT_TIMEOUT_SECONDS` | `30` | OpenAI 请求超时 |
 | `GM_AGENT_MOCK_LLM` | `0` | 强制 Mock，仅开发/测试环境允许 |

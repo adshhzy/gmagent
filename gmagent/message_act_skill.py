@@ -13,6 +13,7 @@ from .intent_skill import (
     _prompt_message,
 )
 from .interaction_policy import is_goal_inquiry_text as _is_goal_inquiry_text
+from .execution_decision_normalizer import normalize_model_execution_decision
 from .mock_skill import _mock_execution_decision, _mock_service_message_act
 from .openai_compatible_chat import normalize_json_output
 from .semantic_policy import looks_like_non_work_social_coordination
@@ -34,16 +35,22 @@ from .structured_llm import run_structured_skill
 
 MESSAGE_ACT_SKILL_NAME = "gm_agent_group_chat_message_act_skill"
 MESSAGE_ACT_INSTRUCTIONS = """
-你是多人 IM 群聊的轻量语义动作解释器。为每条新消息提取独立 MessageAct，并给出唯一的
-execution_decision；不创建正式任务、不回答问题。只输出符合 JSON Schema 的 JSON。
+你是多人 IM 群聊的轻量语义动作解释器。为每条新消息提取独立 MessageAct，并描述当前消息是否
+直接要求 Agent 立即执行；不创建正式任务、不决定群组自主策略、不回答问题。只输出符合 JSON Schema 的 JSON。
 
 规则：
-- 先填写 primary_act_analysis，再填写 message_acts 和 execution_decision。先找当前消息要求的核心谓语和
+- 先填写 primary_act_analysis，再填写 message_acts 和 execution_decision。三个投影职责不同：
+  primary_act_analysis 概括主言语动作，message_acts 记录业务目标/状态，execution_decision 只判断消息本身
+  是否直接寻址 Agent；群组是否允许 GM 主动建议或自动执行由后端策略决定，不能因没有 @Agent 就丢掉任务语义。
+  先找当前消息要求的核心谓语和
   宾语，再把“先……、重点……、不要……”等内容作为 modifiers。若核心结构是“执行谓语 + 交付对象 +
-  条件/约束”，条件是执行参数，不能覆盖主行为，也不能把整句降级成 constraint_update。例如
+  条件/约束”，条件是执行参数，不能覆盖主行为，也不能把整句降级成 constraint_update。未直接寻址 Agent
+  的工作请求使用 work_request；直接要求 Agent/助手现在完成才使用 execute_request。例如
   “给出推荐前先区分短期试点和长期核心服务，不要只给一个绝对答案”的主行为是 execute_request：
   predicate=“给出”，object=“推荐”，modifiers 包含其余两项约束，immediate_execution=true，最终必须
-  execute_agent。只有消息本身没有要求现在产生结果时，才把规则或偏好归为 constraint_update。
+  execute_agent，前提是上下文存在明确助手请求证据；若是在向群成员布置同一工作，则是 work_request、
+  immediate_execution=false、execution_decision=skip。只有消息本身没有提出工作目标、只补充规则或偏好时，
+  才归为 constraint_update。
 - messages 来自同一群并已稳定排序。每条输入必须有且只有一个 message_results 项，ID/sequence 不变。
 - 一条消息可有多个独立 act，例如“今天星期几？另外查一下订单”是两个目标；“还要/另外/另做/单独/独立”
   引入可单独取消的工作产物时必须 new_goal，不能因同领域而关联旧 Goal；后续补充、纠正、确认或取消
@@ -100,7 +107,8 @@ execution_decision；不创建正式任务、不回答问题。只输出符合 J
   且没有“请/帮忙/生成/分析/执行/修改/查询”等明确请求，不是新的 Agent 执行命令；应归为 inform，
   不得仅因内容具有工作价值、可进入任务事实或可能产生 task_events 就升级为可执行 request。
 - 纯社交、表情、礼貌确认可返回 social/acknowledge，也可 message_acts=[]。
-- execution_decision 是唯一语义授权，必须填写 request_target 和 addressing_basis。普通 no-mention 问句默认
+- execution_decision 只描述当前消息给出的直接执行授权，必须填写 request_target 和 addressing_basis；它不决定
+  是否形成任务，也不决定 GM 的自主建议/执行策略。普通 no-mention 问句默认
   human_group/group_human_question/skip；问号、prefilter question、informational_query、工作价值或历史里出现过
   Agent 都不构成授权。“会议室有人预订吗/咖啡机没豆吗/周末停车场维护吗”属于群成员问答。只有明确 @、
   Agent 称呼、“请/帮我/给我/查询/分析/生成/输出”等助手请求，或直接延续当前 Agent 交互，才能指向 agent；
@@ -120,6 +128,7 @@ class PrimaryActAnalysis(BaseModel):
 
     primary_act: Literal[
         "execute_request",
+        "work_request",
         "constraint_update",
         "fact_update",
         "question_to_humans",
@@ -178,6 +187,7 @@ PRIMARY_ACT_ANALYSIS_SCHEMA = _strict_object({
         "type": "string",
         "enum": [
             "execute_request",
+            "work_request",
             "constraint_update",
             "fact_update",
             "question_to_humans",
@@ -336,6 +346,7 @@ def repair_message_act_result(
 
     for item in result.message_results:
         text = input_text_by_id.get(item.message_id, "")
+        _repair_primary_act_consistency(item, repairs)
         for act_index, act in enumerate(item.message_acts):
             semantic_content = " ".join([
                 str(act.goal or ""),
@@ -458,7 +469,7 @@ def validate_message_act_result(
         if (
             "primary_act_analysis" in item.model_fields_set
             and has_request_act
-            and analysis.primary_act != "execute_request"
+            and analysis.primary_act not in {"execute_request", "work_request"}
         ):
             raise ValueError(
                 f"primary_act_message_act_conflict:{item.message_id}"
@@ -476,6 +487,10 @@ def validate_message_act_result(
                 raise ValueError(
                     f"execute_request_requires_direct_evidence:{item.message_id}"
                 )
+        if analysis.primary_act == "work_request" and analysis.immediate_execution:
+            raise ValueError(
+                f"work_request_cannot_authorize_immediate_execution:{item.message_id}"
+            )
         for act in item.message_acts:
             evidence = {str(value) for value in act.evidence_message_ids}
             if item.message_id not in evidence:
@@ -567,6 +582,71 @@ def _parse_output(
     return result
 
 
+def recover_message_act_semantics(
+    payload: dict[str, Any],
+    exc: Exception,
+) -> tuple[MessageActBatchResult | None, list[str]]:
+    """Recover schema-valid semantic acts from the final provider response.
+
+    Recovery intentionally ignores the redundant direct-execution projection;
+    it is reset to fail-closed ``skip``.  Business acts still pass strict
+    envelope, evidence and goal-link validation before the caller may use them.
+    """
+
+    output_text = getattr(exc, "output_text", None)
+    if not isinstance(output_text, str) or not output_text.strip():
+        return None, []
+    repairs: list[str] = []
+    try:
+        data = _first_json_object(output_text)
+        if not isinstance(data, dict):
+            return None, []
+        results = data.get("message_results")
+        if not isinstance(results, list):
+            return None, []
+        for item in results:
+            if not isinstance(item, dict):
+                return None, []
+            item["execution_decision"] = {
+                "action": "skip",
+                "request_target": "unspecified",
+                "addressing_basis": "none",
+                "kind": "none",
+                "context_mode": "full_context",
+                "reason_codes": ["structured_recovery_fail_closed"],
+                "reason": "Recovered semantic acts; direct execution authorization was discarded.",
+                "confidence": 0.0,
+            }
+            analysis = item.get("primary_act_analysis")
+            if isinstance(analysis, dict) and analysis.get("primary_act") == "execute_request":
+                analysis["primary_act"] = "work_request"
+                analysis["immediate_execution"] = False
+        _normalize_message_act_json_shape(data, repairs)
+        result = MessageActBatchResult.model_validate(data)
+        repair_message_act_result(payload, result, repairs)
+        validate_message_act_result(payload, result)
+    except (TypeError, ValueError, json.JSONDecodeError):
+        return None, []
+    _record_repair(repairs, "recovered_message_acts_with_execution_fail_closed")
+    return result, repairs
+
+
+def _first_json_object(raw: str) -> Any:
+    text = str(raw or "").strip()
+    fenced = re.fullmatch(
+        r"```(?:json)?\s*(.*?)\s*```",
+        text,
+        flags=re.DOTALL | re.IGNORECASE,
+    )
+    if fenced:
+        text = fenced.group(1).strip()
+    start = text.find("{")
+    if start < 0:
+        raise json.JSONDecodeError("Expecting value", text, 0)
+    value, _end = json.JSONDecoder().raw_decode(text, start)
+    return value
+
+
 def _normalize_message_act_json_shape(
     data: Any,
     repairs: list[str] | None,
@@ -584,6 +664,7 @@ def _normalize_message_act_json_shape(
         acts = item.get("message_acts")
         if not isinstance(acts, list):
             continue
+        _normalize_execution_decision_shape(item, acts, repairs)
         misplaced = {
             key: item[key]
             for key in list(item)
@@ -604,6 +685,17 @@ def _normalize_message_act_json_shape(
         for act in acts:
             if not isinstance(act, dict):
                 continue
+            if str(act.get("semantic_kind") or "").strip().lower() in {
+                "coordinator",
+                "coordinate",
+                "collaboration",
+            }:
+                act["semantic_kind"] = "coordination"
+                if repairs is not None:
+                    _record_repair(
+                        repairs,
+                        f"normalized_coordination_semantic_kind:{item.get('message_id') or 'unknown'}",
+                    )
             facts = act.get("fact_updates")
             if not isinstance(facts, list):
                 continue
@@ -629,6 +721,103 @@ def _normalize_message_act_json_shape(
                     repairs,
                     f"normalized_fact_epistemic_status:{item.get('message_id') or 'unknown'}",
                 )
+
+
+def _normalize_execution_decision_shape(
+    item: dict[str, Any],
+    acts: list[Any],
+    repairs: list[str] | None,
+) -> None:
+    """Canonicalize redundant model projections before strict validation.
+
+    This function may make a malformed execution verdict safer, but it never
+    upgrades ``skip`` to ``execute_agent``.  Autonomous task formation is a
+    separate backend policy and must not be invented while parsing provider JSON.
+    """
+
+    message_id = str(item.get("message_id") or "unknown")
+    decision = item.get("execution_decision")
+    if not isinstance(decision, dict):
+        return
+
+    action = normalize_model_execution_decision(
+        decision,
+        acts,
+        repairs=repairs,
+        evidence_id=message_id,
+    )
+
+    analysis = item.get("primary_act_analysis")
+    if not isinstance(analysis, dict):
+        return
+    primary = str(analysis.get("primary_act") or "none").strip()
+    has_request = any(
+        isinstance(act, dict)
+        and str(act.get("act_type") or "") == "request"
+        and str(act.get("semantic_kind") or "none") != "none"
+        for act in acts
+    )
+    if action == "execute_agent" and primary != "execute_request":
+        analysis["primary_act"] = "execute_request"
+        analysis["immediate_execution"] = True
+        if repairs is not None:
+            _record_repair(
+                repairs,
+                f"aligned_primary_act_to_direct_agent_execution:{message_id}",
+            )
+    elif action == "skip" and primary == "execute_request":
+        analysis["primary_act"] = "work_request" if has_request else "none"
+        analysis["immediate_execution"] = False
+        if repairs is not None:
+            _record_repair(
+                repairs,
+                f"separated_work_request_from_agent_execution:{message_id}",
+            )
+    elif has_request and primary in {
+        "none",
+        "constraint_update",
+        "fact_update",
+        "question_to_humans",
+    }:
+        analysis["primary_act"] = "work_request"
+        analysis["immediate_execution"] = False
+        if repairs is not None:
+            _record_repair(
+                repairs,
+                f"normalized_business_request_primary_act:{message_id}",
+            )
+
+
+def _repair_primary_act_consistency(
+    item: MessageActItem,
+    repairs: list[str],
+) -> None:
+    """Apply the same safe projection rule to mock/programmatic results."""
+
+    analysis = item.primary_act_analysis
+    decision = item.execution_decision
+    has_request = any(
+        act.act_type == "request" and act.semantic_kind != "none"
+        for act in item.message_acts
+    )
+    if decision.action == "skip" and analysis.primary_act == "execute_request":
+        analysis.primary_act = "work_request" if has_request else "none"
+        analysis.immediate_execution = False
+        _record_repair(
+            repairs,
+            f"separated_work_request_from_agent_execution:{item.message_id}",
+        )
+    elif (
+        "primary_act" in analysis.model_fields_set
+        and has_request
+        and analysis.primary_act not in {"execute_request", "work_request"}
+    ):
+        analysis.primary_act = "work_request"
+        analysis.immediate_execution = False
+        _record_repair(
+            repairs,
+            f"normalized_business_request_primary_act:{item.message_id}",
+        )
 
 
 def _record_repair(repairs: list[str], repair: str) -> None:
@@ -688,6 +877,10 @@ def _mock_message_acts(payload: dict[str, Any]) -> MessageActBatchResult:
                 primary_act=(
                     "execute_request"
                     if mock_decision.action == "execute_agent"
+                    else "work_request"
+                    if act is not None
+                    and act.act_type == "request"
+                    and act.semantic_kind != "none"
                     else "none"
                 ),
                 predicate=(text if mock_decision.action == "execute_agent" else ""),
@@ -856,5 +1049,6 @@ __all__ = [
     "MessageActBatchResult",
     "build_message_act_payload",
     "run_message_act_skill",
+    "recover_message_act_semantics",
     "validate_message_act_result",
 ]

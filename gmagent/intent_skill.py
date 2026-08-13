@@ -87,9 +87,10 @@ INTENT_SKILL_INSTRUCTIONS = """
 - 有决策权的人明确说“由/让/指定某个 available Agent 负责、承接或执行”时，视为 Agent 派发授权；
   若完整任务投影已可运行且没有延期/暂不执行信号，使用 create_agent_task，而不只是 assign_owner。
 
-5. Agent 执行裁决（唯一语义授权）
-- execution_decision 是下游是否创建 Agent 执行任务的唯一模型语义授权。task_events 只表示任务状态增量，
-  gm_agent_decision 只表示 GM 的沟通/协作动作；二者都不能隐式代替 execution_decision。
+5. 直接执行请求裁决
+- execution_decision 只判断当前消息是否直接要求系统或 Agent 立即执行；它不决定任务是否成立，也不表达
+  群组允许 GM 主动建议/自动执行的自治策略。task_events 只表示任务状态增量，gm_agent_decision 表示 GM 的
+  沟通/协作建议；后端会依据群组策略、权限、风险、能力和可运行性独立决定 record/suggest/execute。
 - 当前消息明确要求系统或 Agent 回答、查询、分析、生成/修改/获取文件、执行动作或继续处理上一产物时，
   action=execute_agent。根据工作量填写 kind：即时问答=query；一次性动作=one_shot；需要文件、工具、
   多步骤或较长执行=durable；定时任务=scheduled；修改已有关联任务或产物=task_update。
@@ -107,7 +108,8 @@ INTENT_SKILL_INSTRUCTIONS = """
 
 6. 输出一致性
 - task_events 是内部状态增量；gm_agent_decision 是对群聊/人/Agent 的动作，两者可以独立存在。
-- execution_decision 与前两者同样独立，但它是 Agent 执行的唯一模型语义授权。
+- execution_decision 与前两者同样独立，仅表达消息内直接执行请求。未直接寻址 Agent 时可以同时存在
+  task_events 和 execution_decision=skip；不得为了字段表面一致而删除真实任务语义。
 - 有权者明确给出带截止时间的整合交付/执行决定时，必须输出 new_intent 或精确关联事件；不得用空
   task_events、silence 或 requires_human_confirmation 与该判定矛盾。
 - collaboration_intents 最多一个，并与 gm_agent_decision 表达同一介入意图。无介入用 no_action。
