@@ -28,6 +28,8 @@ class RoutingHints(BaseModel):
         default=False,
         alias="noMentionSchedulingEnabled",
     )
+    message_sequence: int | None = Field(default=None, alias="messageSequence")
+    top_level: bool = Field(default=True, alias="topLevel")
 
     model_config = {"populate_by_name": True}
 
@@ -96,6 +98,9 @@ class AgentExecutionDirective(BaseModel):
         default_factory=ContextRequirement,
         alias="contextRequirement",
     )
+    target_agent_ids: list[str] = Field(default_factory=list, alias="targetAgentIds")
+    target_bot_ids: list[str] = Field(default_factory=list, alias="targetBotIds")
+    route: dict[str, Any] = Field(default_factory=dict)
 
     model_config = {"populate_by_name": True}
 
