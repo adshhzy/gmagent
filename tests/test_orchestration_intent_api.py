@@ -11,6 +11,7 @@ from gmagent.orchestration_evaluation_service import (
     _preload_recent_messages,
     _select_context_policy,
     _select_context_requirement,
+    _resolve_named_agent_vocative,
 )
 
 
@@ -23,6 +24,7 @@ def _request(
     addressing_mode: str = "none",
     no_mention: bool = True,
     continuation: dict | None = None,
+    members: list[dict] | None = None,
 ) -> OrchestrationIntentEvaluationRequest:
     return OrchestrationIntentEvaluationRequest(
         event={
@@ -32,7 +34,7 @@ def _request(
             "sender": {"id": "alice", "displayName": "Alice", "actorType": "human"},
             "content": {"text": text, "mentions": mentioned_agent_ids or []},
         },
-        members=[
+        members=members or [
             {
                 "id": "agent-1",
                 "displayName": "Test Agent",
@@ -467,6 +469,109 @@ async def test_v2_contract_exposes_single_policy_decision():
     assert response.policy.execution_action == "execute"
     assert response.execution is not None
     assert response.model_dump(by_alias=True)["schemaVersion"] == "2.0"
+
+
+def test_named_agent_vocative_resolves_unique_channel_member():
+    request = _request(
+        "质量agent，请告诉我现在是什么时间",
+        no_mention=False,
+        members=[
+            {
+                "id": "quality-bot-id",
+                "displayName": "质量agent",
+                "actorType": "agent",
+                "metadata": {
+                    "enabled": True,
+                    "aliases": ["质量agent", "agent-quality-001"],
+                },
+            },
+            {
+                "id": "document-bot-id",
+                "displayName": "文档agent",
+                "actorType": "agent",
+            },
+        ],
+    )
+
+    resolution = _resolve_named_agent_vocative(request)
+
+    assert resolution.matched is True
+    assert resolution.agent_ids == ("quality-bot-id",)
+    assert resolution.resolved_alias == "质量agent"
+
+
+def test_named_agent_vocative_rejects_ambiguous_channel_name():
+    members = [
+        {
+            "id": bot_id,
+            "displayName": "质量agent",
+            "actorType": "agent",
+        }
+        for bot_id in ("quality-bot-a", "quality-bot-b")
+    ]
+    resolution = _resolve_named_agent_vocative(
+        _request("质量agent：检查测试结果", members=members)
+    )
+
+    assert resolution.matched is False
+    assert resolution.invalid_reason == "named_agent_ambiguous"
+
+
+def test_named_agent_vocative_is_not_arbitrary_substring_match():
+    resolution = _resolve_named_agent_vocative(
+        _request(
+            "我们讨论一下质量agent化方案",
+            members=[{
+                "id": "quality-bot-id",
+                "displayName": "质量agent",
+                "actorType": "agent",
+            }],
+        )
+    )
+
+    assert resolution.matched is False
+
+
+def test_named_agent_authorization_bypasses_generic_no_mention_switch():
+    decision, kind = _decide_execution_policy(
+        request=_request(
+            "质量agent，请告诉我现在是什么时间",
+            no_mention=False,
+        ),
+        intent={},
+        safety=None,
+        model_execution_decision=_model_execution(
+            "execute_agent",
+            kind="query",
+        ),
+        named_agent_authorized=True,
+    )
+
+    assert decision.execution_action == "execute"
+    assert kind == "query"
+
+
+@pytest.mark.asyncio
+async def test_v2_contract_returns_named_agent_target_id():
+    service = OrchestrationEvaluationService(force_mock=True)
+    response = await service.decide(
+        _request(
+            "质量agent，请告诉我现在是什么时间",
+            no_mention=False,
+            members=[{
+                "id": "quality-bot-id",
+                "displayName": "质量agent",
+                "actorType": "agent",
+                "metadata": {"enabled": True},
+            }],
+        )
+    )
+
+    assert response.action == "execute_agent"
+    assert response.execution is not None
+    assert response.execution.target_agent_ids == ["quality-bot-id"]
+    assert response.execution.routing_source == "named_agent"
+    assert response.execution.resolved_agent_alias == "质量agent"
 
 
 def test_recent_message_author_type_is_preserved():
