@@ -49,7 +49,7 @@ from gmagent.task_graph_golden import (
     load_task_graph_manifest,
     validate_task_graph_golden_suite,
 )
-from gmagent.conversation_routing import RedisConversationRouteStore
+from gmagent.conversation_routing import RedisConversationRouteStore, normalize_redis_url
 
 ROOT = Path(__file__).resolve().parent
 WEB_ROOT = ROOT / "web"
@@ -85,9 +85,10 @@ integration_store = create_integration_store(
     sqlite_path=os.getenv("GM_AGENT_DB_PATH", str(ROOT / "data" / "gmagent.db")),
 )
 conversation_route_store = None
-_conversation_redis_url = os.getenv("GMAGENT_REDIS_URL", "").strip()
+_conversation_redis_url = normalize_redis_url(os.getenv("GMAGENT_REDIS_URL", ""))
 if _conversation_redis_url:
     from redis.asyncio import from_url as redis_from_url
+
 
     conversation_route_store = RedisConversationRouteStore(
         redis_from_url(_conversation_redis_url, decode_responses=False),

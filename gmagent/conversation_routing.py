@@ -12,6 +12,13 @@ from pydantic import BaseModel, Field
 from .integration_schema import ActorRef
 
 
+def normalize_redis_url(value: str) -> str:
+    endpoint = str(value or "").strip()
+    if endpoint and "://" not in endpoint:
+        return "redis://" + endpoint
+    return endpoint
+
+
 class RouteEventRequest(BaseModel):
     event_id: str = Field(alias="eventId")
     tenant_id: str = Field(default="default", alias="tenantId")
