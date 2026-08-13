@@ -85,6 +85,19 @@ class InMemoryConversationRouteStore:
     async def observe(self, event: RouteEventRequest) -> None:
         if not event.top_level:
             return
+        if event.sender_type == "agent":
+            now = time.time()
+            for key, lease in self.leases.items():
+                if (
+                    key[0] == event.tenant_id
+                    and key[1] == event.channel_id
+                    and lease.get("target_bot_id") == event.sender_id
+                    and lease.get("expires_at_epoch", 0) >= now
+                ):
+                    lease["state"] = "delivered"
+                    lease["terminal_post_id"] = event.message_id
+                    lease["anchor_message_id"] = event.message_id
+                    lease["expires_at_epoch"] = now + self.delivered_ttl_seconds
         self.last_events[(event.tenant_id, event.channel_id)] = {
             "message_id": event.message_id,
             "sequence": event.sequence,
@@ -161,6 +174,20 @@ class RedisConversationRouteStore:
     async def observe(self, event: RouteEventRequest) -> None:
         if not event.top_level:
             return
+        if event.sender_type == "agent":
+            pattern = self._lease_key(event.tenant_id, event.channel_id, "*")
+            async for lease_key in self.client.scan_iter(match=pattern, count=32):
+                lease = _json_object(await self.client.get(lease_key))
+                if lease.get("target_bot_id") != event.sender_id:
+                    continue
+                lease["state"] = "delivered"
+                lease["terminal_post_id"] = event.message_id
+                lease["anchor_message_id"] = event.message_id
+                await self.client.set(
+                    lease_key,
+                    json.dumps(lease, ensure_ascii=False),
+                    ex=self.delivered_ttl_seconds,
+                )
         payload = json.dumps({
             "message_id": event.message_id,
             "sequence": event.sequence,

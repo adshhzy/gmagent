@@ -125,3 +125,38 @@ async def test_human_or_agent_interjection_invalidates_route() -> None:
         )
 
         assert not route.matched
+
+
+@pytest.mark.asyncio
+async def test_target_agent_reply_promotes_running_route_to_delivered_window() -> None:
+    store = InMemoryConversationRouteStore(delivered_ttl_seconds=60)
+    await store.activate(RouteActivationRequest(
+        requestId="running:run-1",
+        channelId="channel-a",
+        userId="user-a",
+        targetAgentId="agent-quality",
+        targetBotId="bot-quality",
+        sourcePostId="post-user-1",
+        rootRunId="run-1",
+        state="running",
+    ))
+    await store.observe(RouteEventRequest(
+        eventId="agent-final",
+        channelId="channel-a",
+        messageId="post-agent-final",
+        senderId="bot-quality",
+        senderType="agent",
+        topLevel=True,
+    ))
+
+    route = await resolve_continuation(
+        store,
+        tenant_id="default",
+        channel_id="channel-a",
+        user_id="user-a",
+        message_id="post-user-2",
+        members=_members(),
+    )
+
+    assert route.matched
+    assert route.source == "continuation_lease"
