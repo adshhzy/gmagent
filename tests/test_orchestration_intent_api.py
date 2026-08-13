@@ -118,6 +118,68 @@ def test_context_requirement_keeps_ordinary_followup_in_current_scope():
     requirement = _select_context_requirement(request.event, {})
 
     assert requirement.retrieval_scope == "current_scope"
+    assert requirement.retrieval_strategy == "current_only"
+
+
+def test_context_requirement_uses_current_then_cross_for_unspecified_history():
+    request = _request("上次我告诉你的电子屏项目最近进展是什么？")
+    requirement = _select_context_requirement(request.event, {})
+
+    assert requirement.retrieval_scope == "cross_channel"
+    assert requirement.retrieval_strategy == "current_then_cross"
+    assert requirement.source_scope == "auto"
+    assert requirement.query_class == "historical_lookup"
+
+
+def test_context_requirement_recognizes_english_historical_conversations():
+    request = _request("summarize ORION evidence from my historical conversations")
+    requirement = _select_context_requirement(request.event, {})
+
+    assert requirement.retrieval_scope == "cross_channel"
+    assert requirement.retrieval_strategy == "current_then_cross"
+    assert requirement.source_scope == "auto"
+    assert requirement.query_class == "historical_lookup"
+
+
+def test_context_requirement_uses_local_first_for_implicit_work_record_lookup():
+    request = _request("我们最终的技术选型是什么？")
+    requirement = _select_context_requirement(request.event, {})
+
+    assert requirement.retrieval_strategy == "current_then_cross"
+    assert requirement.source_scope == "auto"
+    assert requirement.query_class == "historical_lookup"
+
+
+def test_context_requirement_limits_explicit_named_channel():
+    request = _request("给我在电子屏群聊里用户提到的蓝区上线规范，不要文档里的")
+    requirement = _select_context_requirement(request.event, {})
+
+    assert requirement.retrieval_strategy == "cross_only"
+    assert requirement.source_scope == "channel"
+    assert requirement.source_channel_names == ["电子屏"]
+    assert requirement.query_class == "historical_lookup"
+    assert requirement.content_scope == "human_messages_only"
+    assert not any("项目进展" in query for query in requirement.search_queries[1:])
+
+
+def test_context_requirement_limits_explicit_slug_channel_without_preposition():
+    request = _request(
+        "Find COSMOS_HOT_EVIDENCE in xhot-123 channel; answer only from that channel"
+    )
+    requirement = _select_context_requirement(request.event, {})
+
+    assert requirement.retrieval_strategy == "cross_only"
+    assert requirement.source_scope == "channel"
+    assert requirement.source_channel_names == ["xhot-123"]
+
+
+def test_context_requirement_limits_explicit_direct_message():
+    request = _request("查一下我在私聊里告诉你的蓝区上线规范")
+    requirement = _select_context_requirement(request.event, {})
+
+    assert requirement.retrieval_strategy == "cross_only"
+    assert requirement.source_scope == "direct"
+    assert requirement.source_channel_names == []
 
 
 @pytest.mark.parametrize(

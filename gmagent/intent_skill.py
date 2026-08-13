@@ -107,7 +107,7 @@ INTENT_SKILL_INSTRUCTIONS = """
   无关的旧 Agent 回复不算 active_agent_followup，execute_agent 必须 request_target=agent 且有上述明确 basis。
 - context_mode=current_message_only 只用于无需历史的孤立问答；任何指代、thread/reply、附件、历史产物、
   群聊总结、任务更新或 continuation_candidate 都必须 full_context。
-- 跨群汇总全部职责/进展/产物时 retrieval_scope=cross_channel 并写 retrieval_query；否则 current_scope。
+- 指定群/私聊、跨群或查历史时用 cross_channel，retrieval_query 保留主题；查本群，不足跨会话。独立问答用 current_scope；勿把历史检索改成通用进展查询。
 - reason_codes 和 reason 必须说明当前消息中支持 execute/skip 的直接依据；confidence 同时反映语义明确度。
 
 6. 输出一致性

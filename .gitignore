@@ -10,4 +10,5 @@ data/acceptance_runs/
 __pycache__/
 *.pyc
 .pytest_cache/
+.pytest_tmp_*/
 evaluation_runs/
