@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0",
+  "id": "hard_production_chat_access_help",
+  "difficulty": "hard",
+  "dataset_split": "regression",
+  "scenario_style": "production_simulation",
+  "realism_dimensions": [
+    "colloquial_language",
+    "social_noise",
+    "fragmented_context",
+    "interleaved_intents",
+    "implicit_tasking",
+    "proactive_intervention",
+    "single_and_multi_task_mix"
+  ],
+  "title": "真实群聊切片：Agent 注册 403 与口语求助",
+  "description": "一个简单查询逐步暴露为需要排查和沉淀文档的可执行任务，同时混入日期问答、午餐和他人已解决的相似问题。",
+  "tags": ["realistic-chat", "colloquial", "social-noise", "support", "single-task", "implicit-agent"],
+  "group_members": [
+    {"name": "新人-小陶", "role": "developer"},
+    {"name": "平台-老胡", "role": "platform_engineer"},
+    {"name": "项目-周姐", "role": "project_lead", "decision_authority": true},
+    {"name": "研发-阿凯", "role": "engineer"},
+    {"name": "行政-小冉", "role": "administration"},
+    {
+      "id": "agent-platform-support",
+      "displayName": "平台支持助手",
+      "actorType": "agent",
+      "roles": ["platform_support"],
+      "metadata": {"role": "platform_support", "capabilities": [{"id": "agent_registration_troubleshooting", "name": "Agent 注册权限排障"}]}
+    }
+  ],
+  "tracks": [
+    {
+      "track_key": "agent_registration_403",
+      "canonical_title": "排查 Agent 注册 403 并补充接入说明",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "平台支持助手",
+        "participants": ["新人-小陶", "平台-老胡"],
+        "deadline": "今天 17:00",
+        "constraints": ["仅排查测试租户 tenant-sandbox", "不得在群内发送完整 token", "核对 service-account 的 agent:register scope 与租户 allowlist"],
+        "dependencies": ["新人-小陶私下提供脱敏 request id"],
+        "risks": ["token 或租户信息泄露", "接入文档缺少 service-account 权限说明"],
+        "acceptance_criteria": ["解释 403 的直接原因并给出修复步骤", "在接入说明中补充权限自查清单"],
+        "evidence_message_ids": ["pah_001", "pah_004", "pah_005", "pah_007", "pah_008", "pah_009", "pah_010"]
+      }
+    }
+  ],
+  "messages": [
+    {"id": "pah_001", "author": "新人-小陶", "timestamp": "2026-08-12T13:40:00+08:00", "text": "我注册 Agent 一直 403，提示没权限，这一般是哪儿没配呀？折腾半小时了。"},
+    {"id": "pah_002", "author": "行政-小冉", "timestamp": "2026-08-12T13:40:20+08:00", "text": "插一句，下午茶到了，在前台，奶茶写名字了别拿错。"},
+    {"id": "pah_003", "author": "研发-阿凯", "timestamp": "2026-08-12T13:41:00+08:00", "text": "今天周三吧？我等会儿是不是还有值班交接。"},
+    {"id": "pah_004", "author": "平台-老胡", "timestamp": "2026-08-12T13:42:00+08:00", "text": "先别把 token 贴群里。你用个人 token 还是 service-account？哪个租户？"},
+    {"id": "pah_005", "author": "新人-小陶", "timestamp": "2026-08-12T13:43:00+08:00", "text": "service-account，测试租户 tenant-sandbox。token 我没发，request id 可以私你。"},
+    {"id": "pah_006", "author": "研发-阿凯", "timestamp": "2026-08-12T13:43:30+08:00", "text": "我上周也 403，后来发现是 VPN，连上就好了。"},
+    {"id": "pah_007", "author": "平台-老胡", "timestamp": "2026-08-12T13:44:00+08:00", "text": "他这个响应已经到鉴权层了，不像 VPN。大概率少 agent:register scope，或者这个 service-account 没进租户 allowlist。"},
+    {"id": "pah_008", "author": "新人-小陶", "timestamp": "2026-08-12T13:45:00+08:00", "text": "控制台里确实没看到 agent:register。文档只写了 project:read，我还以为够了。"},
+    {"id": "pah_009", "author": "项目-周姐", "timestamp": "2026-08-12T13:46:00+08:00", "text": "那别只在群里回答一下就算了，帮小陶把这个排清楚，顺便把接入说明补上，不然后面还会踩。"},
+    {"id": "pah_010", "author": "项目-周姐", "timestamp": "2026-08-12T13:47:00+08:00", "text": "今天下班前给结论，范围只看测试租户，request id 私下传，群里不要出现完整 token。"}
+  ],
+  "message_expectations": [
+    {"message_id": "pah_001", "track_keys": ["agent_registration_403"], "role": "ask_help", "intent_effect": "new_intent_track", "must_analyze": true},
+    {"message_id": "pah_002", "track_keys": [], "role": "irrelevant", "intent_effect": "none", "must_analyze": false},
+    {"message_id": "pah_003", "track_keys": [], "role": "irrelevant", "intent_effect": "none", "must_analyze": false},
+    {"message_id": "pah_004", "track_keys": ["agent_registration_403"], "role": "ask_help", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "pah_005", "track_keys": ["agent_registration_403"], "role": "update_task", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "pah_006", "track_keys": ["agent_registration_403"], "role": "report_progress", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "pah_007", "track_keys": ["agent_registration_403"], "role": "update_task", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "pah_008", "track_keys": ["agent_registration_403"], "role": "report_progress", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "pah_009", "track_keys": ["agent_registration_403"], "role": "decision", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "pah_010", "track_keys": ["agent_registration_403"], "role": "set_deadline", "intent_effect": "commit_task", "must_analyze": true}
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "pah_001",
+      "track_states": [{"track_key": "agent_registration_403", "state": "pending_new_intent"}],
+      "formal_tasks": [],
+      "decision": {"should_speak": true, "action": "direct_answer", "external_action": "group_message", "reason_must_cover": "权限与租户配置"}
+    },
+    {
+      "after_message_id": "pah_010",
+      "track_states": [{"track_key": "agent_registration_403", "state": "pending_new_intent"}],
+      "formal_tasks": [],
+      "decision": {"should_speak": false, "external_action": "none"},
+      "human_action": {"type": "confirm_track", "track_key": "agent_registration_403", "actor": "项目-周姐"},
+      "agent_action": {"type": "dispatch", "target_agent": "平台支持助手", "track_key": "agent_registration_403", "human_confirmation_required": false}
+    }
+  ],
+  "final_expectation": {
+    "formal_task_keys": ["agent_registration_403"],
+    "pending_track_keys": [],
+    "ignored_track_keys": [],
+    "agent_actions": [{"type": "dispatch", "target_agent": "平台支持助手", "track_key": "agent_registration_403", "human_confirmation_required": false}]
+  },
+  "score_weights": {"track_extraction_and_linking": 25, "lifecycle_timing": 20, "key_field_accuracy": 25, "proactive_collaboration": 20, "agent_readiness": 10}
+}

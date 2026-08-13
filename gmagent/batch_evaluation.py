@@ -19,7 +19,12 @@ from .evaluation import (
     evaluate_case,
     resolve_pending_candidate_for_track,
 )
-from .presets import list_presets, load_evaluation_contract, load_preset
+from .presets import (
+    list_presets,
+    load_evaluation_contract,
+    load_preset,
+    resolve_scenario_style,
+)
 from .prompt_cache import aggregate_call_cache_usage
 from .runtime_policy import ensure_mock_allowed
 
@@ -101,6 +106,8 @@ class BatchEvaluationManager:
                 "title": case.get("title") or case.get("id"),
                 "difficulty": case.get("difficulty"),
                 "dataset_split": case.get("dataset_split"),
+                "scenario_style": resolve_scenario_style(case),
+                "realism_dimensions": case.get("realism_dimensions") or [],
                 "generated": bool(case.get("generated_by")),
                 "tags": case.get("tags") or [],
             }
@@ -280,6 +287,8 @@ class BatchEvaluationManager:
             "case_id": case_id,
             "title": case.get("title") or case_id,
             "difficulty": case.get("difficulty"),
+            "dataset_split": case.get("dataset_split") or "regression",
+            "scenario_style": resolve_scenario_style(case),
             "repeat_index": repeat_index,
             "run_number": run_number,
             "message_index": 0,
@@ -340,6 +349,8 @@ class BatchEvaluationManager:
             "case_id": case_id,
             "title": case.get("title") or case_id,
             "difficulty": case.get("difficulty"),
+            "dataset_split": case.get("dataset_split") or "regression",
+            "scenario_style": resolve_scenario_style(case),
             "repeat_index": repeat_index,
             "status": "failed" if case_error else "completed",
             "error": case_error,
@@ -441,6 +452,35 @@ def aggregate_batch_results(
             "pass_rate": _ratio(sum(bool(item.get("case_pass")) for item in items), len(items)),
         }
 
+    by_scenario_style = {
+        style: _score_slice([
+            item
+            for item in scored
+            if _result_scenario_style(item) == style
+        ])
+        for style in (
+            "diagnostic",
+            "curated_conversation",
+            "production_simulation",
+        )
+    }
+    commercial_chat_items = [
+        item
+        for item in scored
+        if _result_scenario_style(item) in {
+            "curated_conversation",
+            "production_simulation",
+        }
+    ]
+    commercial_slice = _score_slice(commercial_chat_items)
+    diagnostic_score = by_scenario_style["diagnostic"]["average_score"]
+    commercial_score = commercial_slice["average_score"]
+    score_gap = (
+        round(diagnostic_score - commercial_score, 1)
+        if by_scenario_style["diagnostic"]["runs"] and commercial_slice["runs"]
+        else None
+    )
+
     section_keys = (
         "final_outcome",
         "trajectory_safety",
@@ -526,6 +566,11 @@ def aggregate_batch_results(
         "failure_reason_counts": failure_reason_counts,
         "error_category_counts": error_category_counts,
         "by_difficulty": by_difficulty,
+        "by_scenario_style": by_scenario_style,
+        "commercial_readiness": {
+            **commercial_slice,
+            "diagnostic_to_commercial_score_gap": score_gap,
+        },
         "sections": sections,
         "operational": {
             "llm_calls": llm_calls,
@@ -568,6 +613,26 @@ def aggregate_batch_results(
             "duration_ms": sum(int(item.get("duration_ms") or 0) for item in results),
         },
     }
+
+
+def _score_slice(items: list[dict[str, Any]]) -> dict[str, Any]:
+    scores = [float(item.get("total_score") or 0) for item in items]
+    passed = sum(bool(item.get("case_pass")) for item in items)
+    return {
+        "runs": len(items),
+        "average_score": _mean(scores),
+        "passed": passed,
+        "pass_rate": _ratio(passed, len(items)),
+    }
+
+
+def _result_scenario_style(item: dict[str, Any]) -> str:
+    style = str(item.get("scenario_style") or "").strip()
+    return style if style in {
+        "diagnostic",
+        "curated_conversation",
+        "production_simulation",
+    } else "diagnostic"
 
 
 def _apply_golden_human_action(

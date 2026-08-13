@@ -246,7 +246,10 @@ class AsyncIMProcessingService:
             failure_meta=failure_meta,
         )
         events = [IMMessageEvent.model_validate(job["payload"]) for job in jobs]
-        if all(event.event_type == "message.created" for event in events):
+        if (
+            reason != "group_formation_requires_strict_serial"
+            and all(event.event_type == "message.created" for event in events)
+        ):
             await self.core.refresh_runtime(str(jobs[0]["groupKey"]))
             batch_id = str(jobs[0].get("batchId") or f"batch_{uuid.uuid4().hex}")
             await self.core.ingest_im_event_batch(
@@ -347,6 +350,17 @@ class AsyncIMProcessingService:
             for event in events
         ):
             return "message_explicitly_disabled_batching"
+        # Group Formation phase one has a dedicated deterministic read-only
+        # lane. Keep those messages out of the general intent micro-batch so
+        # they cannot accidentally create Goal/Task state.
+        from .group_formation.intent import detect_group_formation_intent
+
+        if any(
+            event.sender.actor_type == "human"
+            and detect_group_formation_intent(event.content.text).matched
+            for event in events
+        ):
+            return "group_formation_requires_strict_serial"
         return None
 
     async def _worker_loop(self, worker_id: str) -> None:

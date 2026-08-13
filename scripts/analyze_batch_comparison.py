@@ -16,6 +16,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from gmagent.batch_evaluation import load_current_rescore_overlay
+from gmagent.presets import resolve_scenario_style
 
 
 def _round(value: float, digits: int = 2) -> float:
@@ -46,6 +47,8 @@ def _load_case_metadata() -> dict[str, dict[str, Any]]:
                 "title": payload.get("title") or case_id,
                 "difficulty": payload.get("difficulty") or difficulty,
                 "dataset_split": payload.get("dataset_split") or "regression",
+                "scenario_style": resolve_scenario_style(payload),
+                "realism_dimensions": payload.get("realism_dimensions") or [],
                 "generated": bool(payload.get("generated_by")),
                 "tags": payload.get("tags") or [],
             }
@@ -138,9 +141,13 @@ def analyze_job(job_id: str, metadata: dict[str, dict[str, Any]]) -> dict[str, A
     if source_job_path.exists():
         source_job = json.loads(source_job_path.read_text(encoding="utf-8"))
         payload = load_current_rescore_overlay(job_dir, source_job)
+    persisted_metadata = payload.get("case_metadata") or {}
     job_metadata = {
-        **metadata,
-        **(payload.get("case_metadata") or {}),
+        case_id: {
+            **(metadata.get(case_id) or {}),
+            **(persisted_metadata.get(case_id) or {}),
+        }
+        for case_id in set(metadata).union(persisted_metadata)
     }
     all_results = payload.get("case_results") or []
     results = [item for item in all_results if item.get("status") == "completed"]
@@ -218,6 +225,7 @@ def analyze_job(job_id: str, metadata: dict[str, dict[str, Any]]) -> dict[str, A
         "by_repeat": by_repeat,
         "by_difficulty": grouped("difficulty"),
         "by_dataset_split": grouped("dataset_split"),
+        "by_scenario_style": grouped("scenario_style"),
         "by_origin": {
             "generated": _score_group([item for item in results if job_metadata.get(str(item.get("case_id")), {}).get("generated")]),
             "original": _score_group([item for item in results if not job_metadata.get(str(item.get("case_id")), {}).get("generated")]),

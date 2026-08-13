@@ -268,6 +268,23 @@ grp_8db645dd0e1f99cae1af
 `capabilities` 是可扩展列表，客户端应按包含关系判断，不应要求与示例完全相等。`localWorkerCount=0`
 表示 API 使用独立 Intent Worker；不代表异步处理不可用。
 
+### 4.1 直接请求与群组自治的授权边界
+
+意图响应中的 `model_execution_decision` 仅表示当前消息是否直接请求 Agent 立即执行，
+不再作为“是否形成任务”的总开关。未 @ Agent 的工作请求可以同时得到
+`model_execution_decision.action=skip` 和非空 `task_events`。最终行为由后端
+`GM_AGENT_TASK_FORMATION_POLICY`、成员权限、任务可运行性、风险和能力覆盖共同决定：
+
+- `manual`：只记录任务/候选状态；
+- `assisted`：生成 Agent 建议并等待确认；
+- `auto_authorized`：仅对有权成员提出的低风险、无冲突、可运行任务主动建立 AgentTask；
+- `privileged`/`destructive`、信息不足或存在冲突时固定回退到建议或澄清。
+
+审计字段中，直接请求使用 `model_execution_decision`；自主策略结果使用
+`autonomy_policy`、`decision_override` 与 `agent_task_gate`。Provider 返回的冗余字段
+若冲突，会先经统一归一化；无法完整归一化时保留经验证的 MessageAct 业务语义、丢弃直接执行授权，
+再进入完整意图分析，不使用生产 Mock。
+
 ## 5. 群运行时 API
 
 ### 5.1 POST `/api/v1/groups`

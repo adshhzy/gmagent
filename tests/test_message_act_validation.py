@@ -9,12 +9,14 @@ from gmagent.message_act_skill import (
     MessageActBatchResult,
     MessageActItem,
     PrimaryActAnalysis,
+    recover_message_act_semantics,
     repair_message_act_result,
     _parse_output,
     run_message_act_skill,
     validate_message_act_result,
 )
 from gmagent.schema import MessageAct, ModelExecutionDecision
+from gmagent.openai_compatible_chat import StructuredOutputError
 
 
 def _payload(text: str = "结果是公众号成交率更高") -> dict:
@@ -70,6 +72,64 @@ def test_parse_normalizes_epistemic_status_as_a_separate_fact() -> None:
         ("epistemic_status", "unverified"),
     ]
     assert repairs == ["normalized_fact_epistemic_status:m-current"]
+
+
+def test_recovery_preserves_business_semantics_and_discards_execution_authority() -> None:
+    output = json.dumps({
+        "schema_version": "1.0",
+        "message_results": [{
+            "message_id": "m-current",
+            "sequence": 3,
+            "primary_act_analysis": {
+                "primary_act": "execute_request",
+                "predicate": "形成",
+                "object": "报告",
+                "modifiers": [],
+                "immediate_execution": True,
+                "evidence_spans": ["形成报告"],
+            },
+            "message_acts": [{
+                "act_type": "request",
+                "semantic_kind": "durable_work",
+                "operation": "open",
+                "link_type": "new_goal",
+                "link_id": None,
+                "goal_key": "report",
+                "goal": "形成报告",
+                "fact_updates": [],
+                "requested_effect": "reversible",
+                "durability": "durable",
+                "required_capabilities": [],
+                "evidence_message_ids": ["m-current"],
+                "confidence": 0.9,
+            }],
+            "execution_decision": {
+                "action": "execute_agent",
+                "request_target": "human_group",
+                "addressing_basis": "group_human_question",
+                "kind": "durable",
+                "context_mode": "full_context",
+                "reason_codes": [],
+                "reason": "conflicting projection",
+                "confidence": 0.9,
+            },
+        }],
+    }, ensure_ascii=False)
+    exc = StructuredOutputError(
+        "schema validation failed",
+        category="schema_validation_error",
+        response_meta={},
+        output_text=output,
+    )
+
+    recovered, repairs = recover_message_act_semantics(_payload("形成报告"), exc)
+
+    assert recovered is not None
+    item = recovered.message_results[0]
+    assert item.message_acts[0].semantic_kind == "durable_work"
+    assert item.execution_decision.action == "skip"
+    assert item.primary_act_analysis.primary_act == "work_request"
+    assert "recovered_message_acts_with_execution_fail_closed" in repairs
 
 
 def test_parse_moves_single_act_fields_misnested_at_message_level() -> None:
@@ -354,7 +414,7 @@ def test_work_coordination_is_not_normalized_as_social() -> None:
     assert repairs == []
 
 
-def test_primary_execute_request_requires_execute_agent_decision() -> None:
+def test_primary_execute_request_is_repaired_to_work_request_when_execution_skips() -> None:
     result = MessageActBatchResult(
         schema_version="1.0",
         message_results=[MessageActItem(
@@ -380,14 +440,15 @@ def test_primary_execute_request_requires_execute_agent_decision() -> None:
         )],
     )
 
-    with pytest.raises(
-        ValueError,
-        match="primary_act_execution_decision_conflict:m-current",
-    ):
-        validate_message_act_result(
-            _payload("给出推荐前先区分短期试点和长期核心服务，不要只给一个绝对答案。"),
-            result,
-        )
+    repairs: list[str] = []
+    repair_message_act_result(
+        _payload("给出推荐前先区分短期试点和长期核心服务，不要只给一个绝对答案。"),
+        result,
+        repairs,
+    )
+    validate_message_act_result(_payload(), result)
+    assert result.message_results[0].primary_act_analysis.primary_act == "none"
+    assert repairs == ["separated_work_request_from_agent_execution:m-current"]
 
 
 def test_primary_execute_request_accepts_consistent_execute_agent_decision() -> None:
@@ -434,7 +495,7 @@ def test_primary_execute_request_accepts_consistent_execute_agent_decision() -> 
     )
 
 
-def test_request_act_cannot_be_downgraded_to_constraint_primary_act() -> None:
+def test_request_act_can_be_repaired_from_constraint_to_work_request() -> None:
     result = MessageActBatchResult(
         schema_version="1.0",
         message_results=[MessageActItem(
@@ -466,6 +527,11 @@ def test_request_act_cannot_be_downgraded_to_constraint_primary_act() -> None:
 
     with pytest.raises(ValueError, match="primary_act_message_act_conflict"):
         validate_message_act_result(_payload(), result)
+
+    repairs: list[str] = []
+    repair_message_act_result(_payload(), result, repairs)
+    validate_message_act_result(_payload(), result)
+    assert result.message_results[0].primary_act_analysis.primary_act == "work_request"
 
 
 def test_human_group_request_does_not_authorize_agent_execution() -> None:

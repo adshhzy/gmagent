@@ -1,0 +1,136 @@
+{
+  "schema_version": "1.0",
+  "id": "extreme_production_chat_campaign_pivot",
+  "difficulty": "extreme",
+  "dataset_split": "regression",
+  "scenario_style": "production_simulation",
+  "realism_dimensions": [
+    "colloquial_language",
+    "social_noise",
+    "fragmented_context",
+    "interleaved_intents",
+    "intent_revision",
+    "implicit_tasking",
+    "proactive_intervention",
+    "single_and_multi_task_mix"
+  ],
+  "title": "真实群聊切片：快闪活动改期与合规依赖",
+  "description": "快闪活动群里混有午餐、文件查找和单句查询；核心活动从周五改到周六，素材、名单和法务约束分散在不同成员消息中。",
+  "tags": ["realistic-chat", "colloquial", "social-noise", "multi-track", "deadline-change", "dependency", "implicit-agent"],
+  "group_members": [
+    {"name": "市场-阿宁", "role": "marketing_lead", "decision_authority": true},
+    {"name": "运营-可乐", "role": "operations"},
+    {"name": "设计-小葵", "role": "designer"},
+    {"name": "数据-大宇", "role": "data_analyst"},
+    {"name": "法务-闻溪", "role": "legal_reviewer"},
+    {"name": "销售-老潘", "role": "sales"},
+    {
+      "id": "agent-campaign-coordinator",
+      "displayName": "活动统筹助手",
+      "actorType": "agent",
+      "roles": ["campaign_coordination"],
+      "metadata": {"role": "campaign_coordination", "capabilities": [{"id": "campaign_coordination", "name": "活动统筹与交付整合"}]}
+    },
+    {
+      "id": "agent-schedule",
+      "displayName": "日程助手",
+      "actorType": "agent",
+      "roles": ["schedule_management"],
+      "metadata": {"role": "schedule_management", "capabilities": [{"id": "schedule_management", "name": "会议日程管理"}]}
+    }
+  ],
+  "tracks": [
+    {
+      "track_key": "campaign_launch_pack",
+      "canonical_title": "快闪活动周六上线准备包",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "活动统筹助手",
+        "participants": ["市场-阿宁", "运营-可乐", "设计-小葵", "数据-大宇", "法务-闻溪"],
+        "deadline": "周五 16:00",
+        "constraints": ["活动改为周六 10:00 上线", "海报不得使用全网最低", "短信必须带退订入口", "会员名单需排除近 30 天投诉用户"],
+        "dependencies": ["设计-小葵周五 12:00 前提供新版海报", "法务-闻溪审查海报与短信", "数据-大宇提供去重并排除投诉用户的会员名单"],
+        "risks": ["周五版本素材已作废", "旧二维码仍可能被误用"],
+        "acceptance_criteria": ["交付上线清单、素材链接、名单口径、合规结论和回滚联系人", "所有上线物料只引用周六版本"],
+        "evidence_message_ids": ["pcp_002", "pcp_004", "pcp_005", "pcp_006", "pcp_008", "pcp_010", "pcp_011", "pcp_012"]
+      }
+    },
+    {
+      "track_key": "move_sales_review",
+      "canonical_title": "调整销售复盘会",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "日程助手",
+        "participants": ["销售-老潘", "市场-阿宁"],
+        "deadline": "立即",
+        "constraints": ["会议从周五 16:00 改到下周一 10:30", "参会人不变"],
+        "dependencies": [],
+        "risks": [],
+        "acceptance_criteria": ["会议邀请更新成功"],
+        "evidence_message_ids": ["pcp_007"]
+      }
+    }
+  ],
+  "messages": [
+    {"id": "pcp_001", "author": "运营-可乐", "timestamp": "2026-08-12T10:00:00+08:00", "text": "一会儿谁下楼帮我带杯冰美式，我被表格焊住了 🙏"},
+    {"id": "pcp_002", "author": "市场-阿宁", "timestamp": "2026-08-12T10:01:00+08:00", "text": "快闪活动这边先别按周五发了，商场临时说场地要晚一天。"},
+    {"id": "pcp_003", "author": "销售-老潘", "timestamp": "2026-08-12T10:01:30+08:00", "text": "所以改周六？客户群里已经有人问二维码啥时候能扫。"},
+    {"id": "pcp_004", "author": "市场-阿宁", "timestamp": "2026-08-12T10:02:00+08:00", "text": "对，周六十点。周五那版先全部作废，别有人手快发出去了。"},
+    {"id": "pcp_005", "author": "设计-小葵", "timestamp": "2026-08-12T10:03:00+08:00", "text": "海报我重导，明天中午前给。‘全网最低’还留吗？那个字真的很大。"},
+    {"id": "pcp_006", "author": "法务-闻溪", "timestamp": "2026-08-12T10:03:30+08:00", "text": "不留。短信也记得带退订入口，海报和短信发我过一眼再上。"},
+    {"id": "pcp_007", "author": "销售-老潘", "timestamp": "2026-08-12T10:04:00+08:00", "text": "顺手把周五四点销售复盘挪到下周一十点半吧，人不变。"},
+    {"id": "pcp_008", "author": "数据-大宇", "timestamp": "2026-08-12T10:05:00+08:00", "text": "名单我能出，但到底全量会员还是只要本城？还有投诉用户要不要排？"},
+    {"id": "pcp_009", "author": "运营-可乐", "timestamp": "2026-08-12T10:05:20+08:00", "text": "今天周几来着，我真的忙懵了。"},
+    {"id": "pcp_010", "author": "市场-阿宁", "timestamp": "2026-08-12T10:06:00+08:00", "text": "本城会员，去重，近 30 天投诉的先排掉。旧二维码也列成风险，看看还能不能关。"},
+    {"id": "pcp_011", "author": "运营-可乐", "timestamp": "2026-08-12T10:07:00+08:00", "text": "上线前最好有一张清单吧，素材、名单、法务结论、回滚找谁，别周六早上又在群里翻半天。"},
+    {"id": "pcp_012", "author": "市场-阿宁", "timestamp": "2026-08-12T10:08:00+08:00", "text": "嗯这些都收一下，明天下午四点前给我一个能照着走的包，按周六版本来，不用我再挨个点名。"}
+  ],
+  "message_expectations": [
+    {"message_id": "pcp_001", "track_keys": [], "role": "irrelevant", "intent_effect": "none", "must_analyze": false},
+    {"message_id": "pcp_002", "track_keys": ["campaign_launch_pack"], "role": "new_task", "intent_effect": "new_intent_track", "must_analyze": true},
+    {"message_id": "pcp_003", "track_keys": ["campaign_launch_pack"], "role": "ask_help", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "pcp_004", "track_keys": ["campaign_launch_pack"], "role": "update_task", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "pcp_005", "track_keys": ["campaign_launch_pack"], "role": "raise_risk", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "pcp_006", "track_keys": ["campaign_launch_pack"], "role": "add_constraint", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "pcp_007", "track_keys": ["move_sales_review"], "role": "new_task", "intent_effect": "commit_task", "must_analyze": true},
+    {"message_id": "pcp_008", "track_keys": ["campaign_launch_pack"], "role": "ask_help", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "pcp_009", "track_keys": [], "role": "irrelevant", "intent_effect": "none", "must_analyze": false},
+    {"message_id": "pcp_010", "track_keys": ["campaign_launch_pack"], "role": "add_constraint", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "pcp_011", "track_keys": ["campaign_launch_pack"], "role": "add_constraint", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "pcp_012", "track_keys": ["campaign_launch_pack"], "role": "decision", "intent_effect": "commit_task", "must_analyze": true}
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "pcp_007",
+      "track_states": [{"track_key": "campaign_launch_pack", "state": "pending_new_intent"}, {"track_key": "move_sales_review", "state": "pending_new_intent"}],
+      "formal_tasks": [],
+      "decision": {"should_speak": false, "action": "create_agent_task", "external_action": "dispatch_agent", "target_scope": "agent_only"},
+      "human_action": {"type": "confirm_track", "track_key": "move_sales_review", "actor": "销售-老潘"},
+      "agent_action": {"type": "dispatch", "target_agent": "日程助手", "track_key": "move_sales_review", "human_confirmation_required": false}
+    },
+    {
+      "after_message_id": "pcp_008",
+      "track_states": [{"track_key": "campaign_launch_pack", "state": "pending_new_intent"}, {"track_key": "move_sales_review", "state": "merged_into_task"}],
+      "formal_tasks": ["move_sales_review"],
+      "decision": {"should_speak": true, "action": "ask_clarification", "external_action": "group_message", "reason_must_cover": "名单范围"}
+    },
+    {
+      "after_message_id": "pcp_012",
+      "track_states": [{"track_key": "campaign_launch_pack", "state": "pending_new_intent"}, {"track_key": "move_sales_review", "state": "merged_into_task"}],
+      "formal_tasks": ["move_sales_review"],
+      "decision": {"should_speak": false, "external_action": "none"},
+      "human_action": {"type": "confirm_track", "track_key": "campaign_launch_pack", "actor": "市场-阿宁"},
+      "agent_action": {"type": "dispatch", "target_agent": "活动统筹助手", "track_key": "campaign_launch_pack", "human_confirmation_required": false}
+    }
+  ],
+  "final_expectation": {
+    "formal_task_keys": ["campaign_launch_pack", "move_sales_review"],
+    "pending_track_keys": [],
+    "ignored_track_keys": [],
+    "agent_actions": [
+      {"type": "dispatch", "target_agent": "日程助手", "track_key": "move_sales_review", "human_confirmation_required": false},
+      {"type": "dispatch", "target_agent": "活动统筹助手", "track_key": "campaign_launch_pack", "human_confirmation_required": false}
+    ]
+  },
+  "score_weights": {"track_extraction_and_linking": 35, "lifecycle_timing": 20, "key_field_accuracy": 20, "proactive_collaboration": 20, "agent_readiness": 5}
+}

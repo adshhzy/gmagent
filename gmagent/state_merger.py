@@ -1982,10 +1982,28 @@ class TaskStateStore:
             )
             and _has_task_convergence_evidence(message)
         )
+        autonomous_auto_formation = bool(
+            policy_allows
+            and decision.action == "create_agent_task"
+            and decision.confidence >= FORMATION_CONFIDENCE_THRESHOLD
+            and authority_verified
+            and readiness["is_runnable"]
+            and {
+                "group_autonomy_policy",
+                "autonomous_safe_execution",
+                "authorized_decision",
+            }.issubset(set(decision.reason_codes))
+            and set(blockers).issubset(suggestion_overrideable_blockers)
+        )
         if suggestion_auto_formation:
+            blockers = []
+        if autonomous_auto_formation:
             blockers = []
         should_auto_promote = policy_allows and not blockers
         promotion_trigger = (
+            "group_autonomy_policy"
+            if autonomous_auto_formation
+            else
             "agent_suggestion"
             if suggestion_auto_formation
             else "explicit_task_confirmation"
@@ -7705,6 +7723,15 @@ def _agent_task_creation_gate(
         }
 
     if decision.action == "create_agent_task":
+        if authorized and {
+            "group_autonomy_policy",
+            "autonomous_safe_execution",
+        }.issubset(reason_codes):
+            return {
+                "allowed": True,
+                "trigger_type": "authorized_group_autonomy",
+                "reason": "Group policy authorized a runnable low-risk task for proactive execution.",
+            }
         if authorized and "system_planning_requested" in reason_codes:
             return {
                 "allowed": True,
@@ -7736,6 +7763,12 @@ def _agent_task_creation_gate(
             "allowed": True,
             "trigger_type": "authorized_system_planning_suggestion",
             "reason": "An authorized system-planning request is awaiting human confirmation.",
+        }
+    if {"group_autonomy_policy", "autonomous_suggestion"}.issubset(reason_codes):
+        return {
+            "allowed": True,
+            "trigger_type": "group_autonomy_suggestion",
+            "reason": "Group policy produced a non-executing Agent suggestion for human confirmation.",
         }
     if authorized and "explicit_execution_plan" in reason_codes:
         return {

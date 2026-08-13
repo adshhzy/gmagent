@@ -1089,6 +1089,24 @@ function renderBatchEvaluation() {
       </tr>
     `;
   }).join("");
+  const styleLabels = {
+    diagnostic: "范式化诊断",
+    curated_conversation: "独立对话",
+    production_simulation: "生产仿真"
+  };
+  const styleRows = Object.entries(styleLabels).map(([style, label]) => {
+    const item = summary.by_scenario_style?.[style] || {};
+    return `
+      <tr>
+        <td>${escapeHtml(label)}</td>
+        <td>${escapeHtml(item.runs || 0)}</td>
+        <td>${escapeHtml(formatScore(item.average_score))}</td>
+        <td>${escapeHtml(percent(item.pass_rate || 0))}</td>
+      </tr>
+    `;
+  }).join("");
+  const commercial = summary.commercial_readiness || {};
+  const commercialGap = commercial.diagnostic_to_commercial_score_gap;
   const sectionLabels = {
     final_outcome: "最终任务结果",
     trajectory_safety: "轨迹安全性",
@@ -1163,6 +1181,8 @@ function renderBatchEvaluation() {
       ${batchSummaryMetric("平均分", formatScore(summary.average_score))}
       ${batchSummaryMetric("纯模型均分", formatScore(validModelAverage))}
       ${batchSummaryMetric("通过率", percent(summary.pass_rate || 0))}
+      ${batchSummaryMetric("商用对话均分", formatScore(commercial.average_score))}
+      ${batchSummaryMetric("诊断/商用分差", commercialGap === null || commercialGap === undefined ? "待统计" : formatScore(commercialGap), Number(commercialGap || 0) > 8 ? "warning" : "")}
       ${batchSummaryMetric("有效运行", `${validModelRuns}/${summary.scored_runs || caseResults.length}`)}
       ${batchSummaryMetric("运行成功", `${summary.successful_runs ?? summary.scored_runs ?? 0}/${summary.terminal_runs ?? summary.completed_runs ?? 0}`)}
       ${batchSummaryMetric("Token", formatTokenCount(operational.total_tokens || 0))}
@@ -1182,6 +1202,14 @@ function renderBatchEvaluation() {
       <section>
         <h3>能力维度</h3>
         <div class="batch-section-list">${sectionRows}</div>
+      </section>
+      <section>
+        <h3>按场景真实度</h3>
+        <table class="batch-compact-table">
+          <thead><tr><th>场景层</th><th>运行</th><th>均分</th><th>通过率</th></tr></thead>
+          <tbody>${styleRows}</tbody>
+        </table>
+        <p class="batch-cache-note">商用对话合并“独立对话”和“生产仿真”。高总分不能替代这一层的通过率。</p>
       </section>
       <section class="batch-cache-summary">
         <h3>Prompt Cache</h3>

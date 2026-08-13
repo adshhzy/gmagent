@@ -1,0 +1,83 @@
+{
+  "schemaVersion": "1.0",
+  "cases": [
+    {
+      "id": "refund-diagnosis",
+      "text": "帮我拉一个 Agent 群，分析退款上涨原因并给出改进方案",
+      "shouldTrigger": true,
+      "expectedRequiredCapabilities": ["data_analysis", "business_diagnosis", "report_generation"],
+      "expectedAnyAgentIds": ["agent-data", "agent-business-insight"]
+    },
+    {
+      "id": "competitor-content",
+      "text": "推荐一组 Agent 调研最新竞品动态并撰写一份报告和软文",
+      "shouldTrigger": true,
+      "expectedRequiredCapabilities": ["research", "realtime_information_lookup", "content_writing", "report_generation"],
+      "expectedAnyAgentIds": ["agent-research", "agent-writer"]
+    },
+    {
+      "id": "offline-research",
+      "text": "帮我建一个 Agent 团队，不要联网，基于已有材料调研竞品并写报告",
+      "shouldTrigger": true,
+      "expectedRequiredCapabilities": ["research", "report_generation"],
+      "expectedAnyAgentIds": ["agent-writer"],
+      "excludedAgentIds": ["agent-research"]
+    },
+    {
+      "id": "software-release",
+      "text": "组建一个 Agent 小组，开发接口并制定上线发布计划和评审清单",
+      "shouldTrigger": true,
+      "expectedRequiredCapabilities": ["software_development", "project_planning", "quality_review"],
+      "expectedAnyAgentIds": ["agent-engineer", "agent-project", "agent-reviewer"]
+    },
+    {
+      "id": "support-diagnosis",
+      "text": "拉个 Agent 群分析客服投诉和售后工单，给出优化建议",
+      "shouldTrigger": true,
+      "expectedRequiredCapabilities": ["customer_support", "business_diagnosis"],
+      "expectedAnyAgentIds": ["agent-support"]
+    },
+    {
+      "id": "security-review-authorized",
+      "text": "推荐几个 Agent 评审高度敏感的权限和安全方案",
+      "shouldTrigger": true,
+      "requesterPermissions": ["agent.security.use"],
+      "expectedRequiredCapabilities": ["security_review", "quality_review"],
+      "expectedAnyAgentIds": ["agent-security"]
+    },
+    {
+      "id": "visual-campaign",
+      "text": "建一个 Agent 团队，设计活动海报并撰写宣传文案",
+      "shouldTrigger": true,
+      "expectedRequiredCapabilities": ["visual_design", "content_writing"],
+      "expectedAnyAgentIds": ["agent-design", "agent-writer"]
+    },
+    {
+      "id": "translation-report",
+      "text": "找几个 Agent 一起把调研报告翻译成英文并校对",
+      "shouldTrigger": true,
+      "expectedRequiredCapabilities": ["translation", "report_generation"],
+      "expectedAnyAgentIds": ["agent-writer", "agent-reviewer"]
+    },
+    {
+      "id": "existing-group-invocation",
+      "text": "让群里的 DataAgent 查一下退款数据",
+      "shouldTrigger": false
+    },
+    {
+      "id": "hypothetical-group",
+      "text": "如果以后需要分析竞品，到时候再拉个 Agent 群",
+      "shouldTrigger": false
+    },
+    {
+      "id": "reported-group",
+      "text": "我只是转述一下，他刚才说要拉个群分析退款",
+      "shouldTrigger": false
+    },
+    {
+      "id": "normal-human-group",
+      "text": "请在当前群里同步一下项目进度",
+      "shouldTrigger": false
+    }
+  ]
+}

@@ -322,8 +322,27 @@ def test_accepts_first_complete_message_act_json_when_provider_appends_value() -
 
     assert result.message_results[0].message_acts[0].semantic_kind == "durable_work"
     assert repairs == [
+        "normalized_business_request_primary_act:m-compound",
         "trimmed_trailing_output_after_valid_message_act_json"
     ]
+
+
+def test_full_intent_normalizer_repairs_redundant_execution_conflicts_fail_closed() -> None:
+    repairs: list[str] = []
+    normalized = normalize_intent_schema_aliases({
+        "task_events": [{"reason_codes": []}],
+        "message_acts": [{"semantic_kind": "durable_work"}],
+        "execution_decision": {
+            "action": "skip",
+            "request_target": "unspecified",
+            "addressing_basis": "none",
+            "kind": "durable",
+        },
+    }, repairs=repairs)
+
+    assert normalized["execution_decision"]["action"] == "skip"
+    assert normalized["execution_decision"]["kind"] == "none"
+    assert "cleared_execution_kind_for_skip:intent" in repairs
 
 
 def test_does_not_guess_missing_json_delimiter() -> None:

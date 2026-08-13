@@ -4,7 +4,7 @@
   "evaluation_contracts": "evaluation_contracts.json",
   "title": "GM Agent task recognition and proactive collaboration golden set",
   "language": "zh-CN",
-  "case_count": 60,
+  "case_count": 68,
   "difficulty_levels": {
     "easy": {
       "description": "Single primary task, explicit facts, and one clear decision point.",
@@ -23,7 +23,9 @@
         "easy/generated_easy_source_restriction.json",
         "easy/generated_easy_unauthorized_agent_request.json",
         "easy/implicit_research_agent_suggestion.json",
-        "easy/missing_owner_and_deadline.json"
+        "easy/missing_owner_and_deadline.json",
+        "easy/production_chat_single_schedule_task.json",
+        "easy/production_chat_social_noise_only.json"
       ]
     },
     "medium": {
@@ -43,7 +45,9 @@
         "medium/generated_medium_10_ambiguous.json",
         "medium/generated_medium_11_one_cancelled.json",
         "medium/generated_medium_12_normal.json",
-        "medium/interleaved_release_and_pricing.json"
+        "medium/interleaved_release_and_pricing.json",
+        "medium/production_chat_blocker_resolved.json",
+        "medium/production_chat_insight_agent_request.json"
       ]
     },
     "hard": {
@@ -63,7 +67,9 @@
         "hard/generated_hard_11_ambiguous.json",
         "hard/generated_hard_12_normal.json",
         "hard/reopen_merged_task_change.json",
-        "hard/three_interleaved_workstreams.json"
+        "hard/three_interleaved_workstreams.json",
+        "hard/production_chat_access_help.json",
+        "hard/production_chat_payment_recovery.json"
       ]
     },
     "extreme": {
@@ -83,7 +89,9 @@
         "extreme/generated_extreme_09_dependency_cancel.json",
         "extreme/generated_extreme_10_ambiguous.json",
         "extreme/generated_extreme_11_authorized_dispatch.json",
-        "extreme/generated_extreme_12_quoted_history.json"
+        "extreme/generated_extreme_12_quoted_history.json",
+        "extreme/production_chat_campaign_pivot.json",
+        "extreme/production_chat_release_cancellation.json"
       ]
     }
   },
@@ -105,9 +113,19 @@
     "turn_diagnostics"
   ],
   "dataset_splits": {
-    "regression": 32,
+    "regression": 40,
     "dev": 16,
     "held_out": 12
+  },
+  "scenario_styles": {
+    "description": "Diagnostic cases isolate one capability; curated conversations are independently authored but compact; production simulations combine colloquial language, social noise and fragmented multi-turn context.",
+    "counts": {
+      "diagnostic": 48,
+      "curated_conversation": 12,
+      "production_simulation": 8
+    },
+    "commercial_chat_target_ratio": [0.25, 0.35],
+    "release_gate": "Report diagnostic and commercial-chat scores separately; do not approve a model from overall score alone."
   },
   "generation_script": "scripts/generate_extended_golden_set.py"
 }

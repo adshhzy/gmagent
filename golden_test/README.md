@@ -7,7 +7,7 @@ This directory contains held-out golden cases for evaluating two GM Agent capabi
 
 The files are grouped by difficulty and are intended for regression evaluation, not prompt fine-tuning. Keep them isolated from any model-training corpus so the scores remain meaningful.
 
-The suite currently contains 60 cases: 15 cases at each difficulty. Cases are
+The suite currently contains 68 cases: 17 cases at each difficulty. Cases are
 also assigned to `regression`, `dev`, or `held_out` through `dataset_split`.
 The 48 template-generated cases are split between regression (32) and dev (16).
 The held-out partition contains 12 independently authored cases, three per
@@ -16,6 +16,44 @@ surface forms cannot leak from prompt-tuning splits into release scores. Use
 regression cases for frequent checks, dev cases while tuning deterministic
 policies or prompts, and held-out cases only for release comparisons. Do not
 move a held-out case into prompt examples after inspecting its model output.
+
+Eight additional regression cases form a production-simulation slice. They use
+colloquial Chinese, social chatter, fragmented facts, corrections, implicit
+requests, and interleaved single/multi-turn tasks. Together with the 12 compact
+independently authored conversations, conversational cases are 20/68 (29.4%)
+of the suite. The remaining 48/68 (70.6%) stay deliberately diagnostic so a
+failure can still be attributed to one capability instead of an opaque long
+chat. This 25%-35% commercial-chat target is enforced by the validator.
+
+The regular Web demo catalog separately contains 21 scenarios, including three
+26-turn `realistic-chat` presets (14.3%). Those presets remain useful for UI and
+end-to-end demonstrations, but they are not counted as scored golden evidence;
+the eight production simulations close that previous measurement gap.
+
+## Scenario style and commercial-readiness reporting
+
+Every case resolves to one of three `scenario_style` values:
+
+| Style | Cases | Purpose |
+| --- | ---: | --- |
+| `diagnostic` | 48 | Stable, template-controlled isolation of fields, lifecycle, authority, cancellation and routing. |
+| `curated_conversation` | 12 | Independently authored compact conversations used as held-out release evidence. |
+| `production_simulation` | 8 | Long/noisy chat slices that approximate the input distribution seen in an IM group. |
+
+Production simulations explicitly declare `realism_dimensions`. The validator
+requires at least eight turns, three speakers, labelled irrelevant turns, and
+the core dimensions `colloquial_language`, `social_noise`, and
+`fragmented_context`. These are dataset-design labels, not regex guesses about
+Chinese writing style.
+
+New batch reports include `by_scenario_style` and `commercial_readiness`. The
+latter combines curated conversations and production simulations and reports
+`diagnostic_to_commercial_score_gap`. Release comparison must inspect all three
+of overall score, diagnostic score and commercial-readiness score. A high
+overall score is not sufficient when the commercial slice regresses. Because
+historical jobs did not run the eight new cases, rescoring old snapshots cannot
+manufacture a comparable commercial score; run the current suite for a clean
+model comparison.
 
 ## Directory layout
 

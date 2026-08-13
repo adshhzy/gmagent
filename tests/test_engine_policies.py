@@ -12,6 +12,7 @@ from gmagent.engine import (
     _enrich_composite_task_evidence,
     _has_convergence_signal,
     _infer_target_agent,
+    _apply_group_autonomy_policy,
     _is_explicit_agent_dispatch,
     _is_natural_task_execution_commitment,
     _message_assigns_owner,
@@ -130,6 +131,104 @@ class EnginePolicyTest(unittest.TestCase):
         self.assertEqual("suggest_agent", result.gm_agent_decision.external_action)
         self.assertTrue(result.should_gm_agent_speak)
         self.assertEqual("agent_readiness_promoted_to_suggest_agent_task", meta["decision_override"])
+
+    def test_auto_authorized_policy_can_execute_low_risk_unaddressed_work(self) -> None:
+        message = self.message("请在周五前形成订单对账报告，覆盖订单和退款，财务确认差异说明。")
+        result = self.runnable_result()
+        result.message_acts = [MessageAct(
+            act_type="request",
+            semantic_kind="durable_work",
+            operation="open",
+            link_type="new_goal",
+            goal_key="reconciliation",
+            goal="形成订单对账报告",
+            requested_effect="reversible",
+            durability="durable",
+            evidence_message_ids=[message.id],
+            confidence=0.95,
+        )]
+        meta: dict = {}
+
+        applied = _apply_group_autonomy_policy(
+            result,
+            message,
+            meta,
+            formation_policy="auto_authorized",
+            authorized_actor=True,
+            state_store=None,
+            candidate_context=None,
+            group_members=[],
+        )
+
+        self.assertTrue(applied)
+        self.assertEqual("create_agent_task", result.gm_agent_decision.action)
+        self.assertIn("autonomous_safe_execution", result.gm_agent_decision.reason_codes)
+        self.assertEqual("execute", meta["autonomy_policy"]["outcome"])
+
+    def test_auto_authorized_policy_suggests_privileged_work(self) -> None:
+        message = self.message("请在周五前开通生产权限并形成验收记录。")
+        result = self.runnable_result()
+        result.message_acts = [MessageAct(
+            act_type="request",
+            semantic_kind="privileged_action",
+            operation="open",
+            link_type="new_goal",
+            goal_key="production_access",
+            goal="开通生产权限并形成验收记录",
+            requested_effect="privileged",
+            durability="durable",
+            evidence_message_ids=[message.id],
+            confidence=0.95,
+        )]
+        meta: dict = {}
+
+        applied = _apply_group_autonomy_policy(
+            result,
+            message,
+            meta,
+            formation_policy="auto_authorized",
+            authorized_actor=True,
+            state_store=None,
+            candidate_context=None,
+            group_members=[],
+        )
+
+        self.assertTrue(applied)
+        self.assertEqual("suggest_agent_task", result.gm_agent_decision.action)
+        self.assertIn("requires_human_confirmation", result.gm_agent_decision.reason_codes)
+        self.assertEqual("high", meta["autonomy_policy"]["risk"])
+
+    def test_manual_policy_does_not_proactively_suggest_unaddressed_work(self) -> None:
+        message = self.message("请在周五前形成订单对账报告。")
+        result = self.runnable_result()
+        result.gm_agent_decision.action = "suggest_agent_task"
+        result.message_acts = [MessageAct(
+            act_type="request",
+            semantic_kind="durable_work",
+            operation="open",
+            link_type="new_goal",
+            goal_key="reconciliation",
+            goal="形成订单对账报告",
+            requested_effect="reversible",
+            durability="durable",
+            evidence_message_ids=[message.id],
+            confidence=0.95,
+        )]
+        meta: dict = {}
+
+        _normalize_agent_task_action(
+            result,
+            {"matched_signals": []},
+            message,
+            meta,
+            formation_policy="manual",
+        )
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertEqual(
+            "manual_policy_records_without_agent_action",
+            meta["decision_override"],
+        )
 
     def test_additional_deliverable_detaches_from_copied_candidate(self) -> None:
         store = TaskStateStore()
@@ -2290,6 +2389,7 @@ class EnginePolicyTest(unittest.TestCase):
             message,
             meta,
             group_members=members,
+            formation_policy="auto_authorized",
         )
 
         self.assertEqual("create_agent_task", result.gm_agent_decision.action)
@@ -2304,6 +2404,48 @@ class EnginePolicyTest(unittest.TestCase):
         self.assertEqual(
             "authorized_natural_commitment_defaulted_to_system_planning",
             meta["decision_override"],
+        )
+
+    def test_assisted_natural_commitment_requires_confirmation(self) -> None:
+        message = ChatMessage(
+            id="m-assisted-plan",
+            groupId="engine-policy-test",
+            author="增长负责人",
+            authorId="user-growth-owner",
+            text="目标和边界都定了。明天 15:00 前给我诊断与优化包，按这个推进。",
+            timestamp="2026-07-23T10:00:00+08:00",
+        )
+        result = self.runnable_result()
+        result.task_events[0].task_description.owner = None
+        members = [
+            {
+                "id": "user-growth-owner",
+                "name": "增长负责人",
+                "actor_type": "human",
+                "decision_authority": True,
+            },
+            {
+                "id": "agent-data",
+                "name": "DataOpsAgent",
+                "actor_type": "agent",
+            },
+        ]
+        meta: dict = {}
+
+        _normalize_agent_task_action(
+            result,
+            {"matched_signals": ["deadline"]},
+            message,
+            meta,
+            group_members=members,
+            formation_policy="assisted",
+        )
+
+        self.assertEqual("suggest_agent_task", result.gm_agent_decision.action)
+        self.assertTrue(result.should_gm_agent_speak)
+        self.assertIn(
+            "requires_human_confirmation",
+            result.gm_agent_decision.reason_codes,
         )
 
     def test_model_inferred_agent_owner_is_not_persisted_as_user_fact(self) -> None:

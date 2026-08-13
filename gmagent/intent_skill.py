@@ -87,9 +87,9 @@ INTENT_SKILL_INSTRUCTIONS = """
 - 有决策权的人明确说“由/让/指定某个 available Agent 负责、承接或执行”时，视为 Agent 派发授权；
   若完整任务投影已可运行且没有延期/暂不执行信号，使用 create_agent_task，而不只是 assign_owner。
 
-5. Agent 执行裁决（唯一语义授权）
-- execution_decision 是下游是否创建 Agent 执行任务的唯一模型语义授权。task_events 只表示任务状态增量，
-  gm_agent_decision 只表示 GM 的沟通/协作动作；二者都不能隐式代替 execution_decision。
+5. 直接执行请求裁决
+- execution_decision 只判断当前消息是否直接要求 Agent 立即执行，不决定任务成立或群组允许 GM 主动建议/自动执行。
+  task_events 只表示任务状态增量；后端按策略、权限、风险、能力和可运行性决定 record/suggest/execute。
 - 当前消息明确要求系统或 Agent 回答、查询、分析、生成/修改/获取文件、执行动作或继续处理上一产物时，
   action=execute_agent。根据工作量填写 kind：即时问答=query；一次性动作=one_shot；需要文件、工具、
   多步骤或较长执行=durable；定时任务=scheduled；修改已有关联任务或产物=task_update。
@@ -100,11 +100,9 @@ INTENT_SKILL_INSTRUCTIONS = """
   human_group/group_human_question/skip；问号、informational_query、工作价值或历史里出现过 Agent 都不构成授权。
   “会议室有人预订吗/咖啡机没豆吗/周末停车场维护吗”属于群成员问答。只有明确 @、Agent 称呼、
   “请/帮我/查询/分析/生成/输出”等助手请求，或直接延续当前 Agent 交互，才能以相应 basis 指向 agent；
-  明确助手请求优先于“普通 no-mention 疑问句默认跳过”：例如“请总结 Aurora 和 Borealis 项目的当前进展”
-  即使没有 @、结尾带问号或需要读取群聊历史，也必须使用 agent/explicit_assistant_request/execute_agent；
-  历史中存在相似请求或旧回复，只能令 task_events=[]、GM 保持 silence，不能撤销当前消息的执行授权；
-  不得用 duplicate_or_no_change/no_state_change 把本轮明确助手请求降级为 skip。
-  无关的旧 Agent 回复不算 active_agent_followup，execute_agent 必须 request_target=agent 且有上述明确 basis。
+  明确助手请求优先于普通 no-mention 默认跳过；“请总结 Aurora 和 Borealis 项目的当前进展”必须使用
+  agent/explicit_assistant_request/execute_agent。相似历史只能令 task_events=[]、GM silence，不能撤销当前消息的执行授权；
+  不得用 duplicate_or_no_change/no_state_change 降级为 skip。旧 Agent 回复不自动构成 active_agent_followup。
 - context_mode=current_message_only 只用于无需历史的孤立问答；任何指代、thread/reply、附件、历史产物、
   群聊总结、任务更新或 continuation_candidate 都必须 full_context。
 - 跨群汇总全部职责/进展/产物时 retrieval_scope=cross_channel 并写 retrieval_query；否则 current_scope。
@@ -112,7 +110,8 @@ INTENT_SKILL_INSTRUCTIONS = """
 
 6. 输出一致性
 - task_events 是内部状态增量；gm_agent_decision 是对群聊/人/Agent 的动作，两者可以独立存在。
-- execution_decision 与前两者同样独立，但它是 Agent 执行的唯一模型语义授权。
+- execution_decision 与前两者同样独立，仅表达消息内直接执行请求。未直接寻址 Agent 时可以同时存在
+  task_events 和 execution_decision=skip；不得为了字段表面一致而删除真实任务语义。
 - 有权者明确给出带截止时间的整合交付/执行决定时，必须输出 new_intent 或精确关联事件；不得用空
   task_events、silence 或 requires_human_confirmation 与该判定矛盾。
 - collaboration_intents 最多一个，并与 gm_agent_decision 表达同一介入意图。无介入用 no_action。

@@ -13,6 +13,7 @@ from .batch_evaluation import (
 )
 from .evaluation import EVALUATION_SCHEMA_VERSION, evaluate_case
 from .presets import load_evaluation_contract, load_preset
+from .presets import resolve_scenario_style
 
 
 CaseLoader = Callable[[str | None, str], dict[str, Any]]
@@ -112,6 +113,8 @@ def rescore_historical_job(
             "title": case.get("title") or case_id,
             "difficulty": case.get("difficulty"),
             "dataset_split": case.get("dataset_split"),
+            "scenario_style": resolve_scenario_style(case),
+            "realism_dimensions": case.get("realism_dimensions") or [],
             "generated": bool(case.get("generated_by")),
             "tags": case.get("tags") or [],
         }
@@ -291,6 +294,10 @@ def _build_rescored_case_summary(
         "case_id": case.get("id"),
         "title": case.get("title") or source.get("title") or case.get("id"),
         "difficulty": case.get("difficulty") or source.get("difficulty"),
+        "dataset_split": case.get("dataset_split")
+        or source.get("dataset_split")
+        or "regression",
+        "scenario_style": resolve_scenario_style(case),
         "repeat_index": source.get("repeat_index"),
         "status": "failed" if runtime_failed else "completed",
         "error": error,

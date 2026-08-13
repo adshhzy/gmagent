@@ -226,6 +226,9 @@ ReasonCode = Literal[
     "system_planning_requested",
     "system_planning_defaulted",
     "natural_execution_commitment",
+    "group_autonomy_policy",
+    "autonomous_suggestion",
+    "autonomous_safe_execution",
     "cross_scope_bundle",
     "child_bundle_merge",
     "collaboration_value",
@@ -403,15 +406,15 @@ class FieldMutation(BaseModel):
     field: TaskListField
     operation: FieldMutationOperation = "add"
     semantic_key: str = Field(
-        description="稳定的事实槽位标识；可组合的不同列表项应使用不同标识",
+        description="事实槽位",
     )
     value_mode: FactValueMode = Field(
         default="additive",
-        description="可同时成立用 additive；只有同一决策槽位的互斥当前值才用 exclusive",
+        description="可同时成立=additive；互斥=exclusive",
     )
     conflict_group: str | None = Field(
         default=None,
-        description="仅互斥且不能同时成立的事实共享；顺序、并行、源/目标事实必须为 null 或分槽",
+        description="仅互斥事实共享；顺序步骤等须分槽",
     )
     value: str | None = None
     target_fact_ids: list[str] = Field(default_factory=list)
@@ -715,12 +718,11 @@ class GmAgentDecision(BaseModel):
 
 
 class ModelExecutionDecision(BaseModel):
-    """The model's sole semantic decision for downstream Agent execution.
+    """The model's verdict about direct execution requested by the message.
 
-    Task events describe state changes and ``GmAgentDecision`` describes GM
-    communication. Neither one implicitly authorizes execution. Deterministic
-    routing and hard safety/scope checks may still veto or force the final
-    orchestration decision outside this model-owned semantic boundary.
+    This deliberately does not encode group autonomy.  Task events describe
+    work state, ``GmAgentDecision`` describes GM behavior, and a deterministic
+    backend policy may separately authorize low-risk proactive execution.
     """
 
     action: ModelExecutionAction = "skip"
@@ -1249,19 +1251,14 @@ FIELD_MUTATION_SCHEMA = _strict_object(
         "operation": _enum_schema(FieldMutationOperation),
         "semantic_key": {
             "type": "string",
-            "description": "事实槽位；可组合列表项使用不同标识",
         },
         "value_mode": {
             **_enum_schema(FactValueMode),
-            "description": (
-                "可同时成立用 additive；只有同一决策槽位中不能同时成立的当前值才用 exclusive"
-            ),
+            "description": "可同时成立=additive；互斥=exclusive",
         },
         "conflict_group": {
             "type": ["string", "null"],
-            "description": (
-                "仅真正互斥的事实共享；顺序步骤、并行步骤、源与目标使用 null 或不同槽位"
-            ),
+            "description": "仅互斥事实共享；顺序步骤等须分槽",
         },
         "value": {"type": ["string", "null"]},
         "target_fact_ids": _string_array(),

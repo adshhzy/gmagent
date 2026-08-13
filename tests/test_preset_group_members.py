@@ -36,7 +36,7 @@ def _member_name(member: dict) -> str:
 
 def test_all_scenario_files_have_complete_group_members() -> None:
     paths = _scenario_paths()
-    assert len(paths) == 81
+    assert len(paths) == 89
     failures = {}
     for path in paths:
         scenario = json.loads(path.read_text(encoding="utf-8"))

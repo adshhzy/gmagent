@@ -28,8 +28,10 @@ from .intent_skill import build_intent_skill_payload
 from .llm_client import run_intent_skill
 from .message_act_skill import (
     build_message_act_payload,
+    recover_message_act_semantics,
     run_message_act_skill,
 )
+from .openai_compatible_chat import StructuredOutputError
 from .model_catalog import (
     BAILIAN_DISCOVERED_MODEL_COUNT,
     BAILIAN_MODELS,
@@ -252,11 +254,36 @@ class GMAgentEngine:
                 group_members=self.group_members,
                 prefilter_results=[prefilter_payload],
             )
-            act_result, act_meta = await run_message_act_skill(
-                act_payload,
-                force_mock=force_mock,
-                model=self.selected_model,
-            )
+            try:
+                act_result, act_meta = await run_message_act_skill(
+                    act_payload,
+                    force_mock=force_mock,
+                    model=self.selected_model,
+                )
+            except StructuredOutputError as exc:
+                # The batch worker already retries a failed micro-batch in
+                # strict serial mode.  Once a single message reaches this
+                # boundary, preserve its semantics by escalating to the full
+                # intent skill instead of dropping it or fabricating a mock.
+                act_meta = _structured_failure_meta(exc)
+                recovered_result, recovered_repairs = recover_message_act_semantics(
+                    act_payload,
+                    exc,
+                )
+                if recovered_result is not None:
+                    act_result = recovered_result
+                    act_meta["semantic_recovery"] = "validated_message_acts"
+                    act_meta["schema_repairs"] = recovered_repairs
+                run_tasks = True
+                routing = _promote_task_routing(
+                    routing,
+                    reason_code="message_act_structured_failure_fallback",
+                )
+                prefilter_payload = _prefilter_payload(
+                    prefilter,
+                    routing,
+                    routing_context,
+                )
         durable_act_message_ids = _task_projection_message_ids(act_result)
         routing_escalated = bool(
             message.id in durable_act_message_ids
@@ -973,6 +1000,7 @@ class GMAgentEngine:
             candidate_context=self.store.candidates,
             state_store=self.store,
             group_members=self.group_members,
+            formation_policy=self.task_formation_policy,
         )
         _enforce_group_safety_action(
             result,
@@ -8167,6 +8195,7 @@ def _normalize_agent_task_action(
     candidate_context: list[dict[str, Any]] | None = None,
     state_store: TaskStateStore | None = None,
     group_members: list[dict[str, Any]] | None = None,
+    formation_policy: str = "auto_authorized",
 ) -> None:
     matched = set(prefilter.get("matched_signals") or prefilter.get("matchedSignals") or [])
     if "agent_handoff" in matched and not has_explicit_agent_handoff(message.text):
@@ -8410,10 +8439,42 @@ def _normalize_agent_task_action(
             _demote_agent_action_for_projection(result, projection, meta)
             return
         decision = result.gm_agent_decision
-        _set_decision_action(decision, "create_agent_task")
-        decision.target_scope = "agent_only"
-        decision.message_draft = None
+        if natural_system_planning and formation_policy == "manual":
+            _set_decision_action(decision, "silence")
+            decision.target_scope = "agent_only"
+            decision.message_draft = None
+            decision.reason = (
+                "manual group policy recorded the converged work request but "
+                "did not proactively suggest or dispatch Agent execution."
+            )
+            decision.reason_codes = _unique([
+                *decision.reason_codes,
+                "group_autonomy_policy",
+                "no_state_change",
+            ])
+            result.should_gm_agent_speak = False
+            meta["decision_override"] = (
+                "manual_policy_records_natural_commitment_without_agent_action"
+            )
+            return
+        assisted_planning = bool(
+            natural_system_planning and formation_policy == "assisted"
+        )
+        _set_decision_action(
+            decision,
+            "suggest_agent_task" if assisted_planning else "create_agent_task",
+        )
+        decision.target_scope = "group" if assisted_planning else "agent_only"
+        decision.message_draft = (
+            "任务信息已收敛，我可以根据群内 Agent 能力自主拆解和分配；确认后开始规划。"
+            if assisted_planning
+            else None
+        )
         decision.reason = (
+            "group assisted policy keeps the converged task as a human-confirmed "
+            "system-planning suggestion."
+            if assisted_planning
+            else
             "authorized user committed a converged task for execution without "
             "supplying an owner or topology; default to the GM system planner."
             if natural_system_planning
@@ -8449,15 +8510,26 @@ def _normalize_agent_task_action(
             "authorized_decision",
             "agent_handoff_requested",
             "agent_task_runnable",
+            *(
+                [
+                    "group_autonomy_policy",
+                    "autonomous_suggestion",
+                    "requires_human_confirmation",
+                ]
+                if assisted_planning
+                else []
+            ),
         ])
         decision.confidence = max(
             decision.confidence,
             max((event.confidence for event in result.task_events), default=0),
             0.9,
         )
-        result.should_gm_agent_speak = False
+        result.should_gm_agent_speak = assisted_planning
         meta["decision_override"] = (
-            "authorized_natural_commitment_defaulted_to_system_planning"
+            "assisted_natural_commitment_suggested_for_system_planning"
+            if assisted_planning
+            else "authorized_natural_commitment_defaulted_to_system_planning"
             if natural_system_planning
             else "authorized_system_planning_request_dispatched"
         )
@@ -8657,6 +8729,38 @@ def _normalize_agent_task_action(
         return
 
     if (
+        not explicit_dispatch
+        and _apply_group_autonomy_policy(
+            result,
+            message,
+            meta,
+            formation_policy=formation_policy,
+            authorized_actor=authorized_actor,
+            state_store=state_store,
+            candidate_context=candidate_context,
+            group_members=members,
+        )
+    ):
+        return
+
+    if formation_policy == "manual" and not explicit_dispatch:
+        if result.gm_agent_decision.action in {
+            "create_agent_task",
+            "suggest_agent_task",
+        }:
+            decision = result.gm_agent_decision
+            _set_decision_action(decision, "silence")
+            decision.target_scope = "agent_only"
+            decision.message_draft = None
+            decision.reason = (
+                "manual group policy records task semantics but does not proactively "
+                "suggest or dispatch Agent execution."
+            )
+            result.should_gm_agent_speak = False
+            meta["decision_override"] = "manual_policy_records_without_agent_action"
+        return
+
+    if (
         result.gm_agent_decision.action == "create_agent_task"
         and not explicit_dispatch
     ):
@@ -8834,6 +8938,179 @@ def _normalize_agent_task_action(
     ])
     result.should_gm_agent_speak = False
     meta["decision_override"] = "agent_handoff_promoted_to_create_agent_task"
+
+
+def _apply_group_autonomy_policy(
+    result: IntentResult,
+    message: ChatMessage,
+    meta: dict[str, Any],
+    *,
+    formation_policy: str,
+    authorized_actor: bool,
+    state_store: TaskStateStore | None,
+    candidate_context: list[dict[str, Any]] | None,
+    group_members: list[dict[str, Any]],
+) -> bool:
+    """Compile task semantics into record/suggest/execute behavior.
+
+    LLM fields remain semantic evidence.  This policy is the only place where
+    an unaddressed work request can gain autonomous execution authority, and it
+    only does so for an authorized actor, a runnable projection, and low-risk
+    effects.  The function never turns an informational statement into work.
+    """
+
+    if formation_policy == "manual" or not result.task_events:
+        return False
+    if not _group_has_executable_agent(group_members):
+        return False
+    work_request = any(
+        act.act_type == "request" and act.semantic_kind != "none"
+        for act in result.message_acts
+    ) or any(
+        "explicit_task_request" in set(event.reason_codes)
+        and event.event_type not in {"cancel", "block"}
+        for event in result.task_events
+    )
+    if not work_request:
+        return False
+    if any(
+        event.formation_signal == "task_rejected"
+        or event.event_type == "cancel"
+        or "proposal_only" in set(event.reason_codes)
+        for event in result.task_events
+    ):
+        return False
+
+    confidence = max((event.confidence for event in result.task_events), default=0)
+    if confidence < 0.7:
+        return False
+
+    target_agent = _infer_target_agent(result, message, group_members)
+    # Inferred capability matches are recommendations, not user assignments.
+    # Keep the durable envelope on the system-planning lane so the task-graph
+    # planner remains the authority for single-vs-multi Agent decomposition.
+    system_planning = True
+    for event in result.task_events:
+        event.reason_codes = _unique([
+            *event.reason_codes,
+            "group_autonomy_policy",
+            "agent_task_runnable",
+            *( ["system_planning_requested"] if system_planning else [] ),
+        ])
+    projection = _agent_task_projection(
+        result,
+        message,
+        target_agent,
+        state_store,
+        candidate_context,
+    )
+    if not _projection_allows_agent_suggestion(projection):
+        _demote_agent_action_for_projection(result, projection, meta)
+        meta["autonomy_policy"] = {
+            "mode": formation_policy,
+            "outcome": "clarify",
+            "risk": _autonomy_risk_class(result),
+            "authorizedActor": authorized_actor,
+        }
+        return True
+
+    risk_class = _autonomy_risk_class(result)
+    safe_to_auto_execute = bool(
+        formation_policy == "auto_authorized"
+        and authorized_actor
+        and risk_class == "low"
+    )
+    decision = result.gm_agent_decision
+    if safe_to_auto_execute:
+        for event in result.task_events:
+            event.formation_signal = "task_confirmed"
+            event.confidence = max(event.confidence, 0.85)
+            event.reason_codes = _unique([
+                *event.reason_codes,
+                "autonomous_safe_execution",
+                "authorized_decision",
+            ])
+        _set_decision_action(decision, "create_agent_task")
+        decision.target_scope = "group"
+        decision.message_draft = (
+            f"已识别为可执行任务，{target_agent} 是当前首选能力匹配；准备由 GM Agent 完成规划与分配。"
+            if target_agent
+            else "已识别为可执行任务，准备由 GM Agent 按群内能力自主拆解和分配。"
+        )
+        decision.reason = (
+            "group auto-authorized policy approved a runnable low-risk work request."
+        )
+        decision.reason_codes = _unique([
+            *decision.reason_codes,
+            "group_autonomy_policy",
+            "autonomous_safe_execution",
+            "authorized_decision",
+            "agent_task_runnable",
+            *( ["system_planning_requested"] if system_planning else [] ),
+        ])
+        decision.confidence = max(decision.confidence, confidence, 0.85)
+        result.should_gm_agent_speak = True
+        meta["decision_override"] = "group_autonomy_safe_execution_authorized"
+        outcome = "execute"
+    else:
+        for event in result.task_events:
+            event.reason_codes = _unique([
+                *event.reason_codes,
+                "autonomous_suggestion",
+            ])
+        _set_decision_action(decision, "suggest_agent_task")
+        decision.target_scope = "group"
+        decision.message_draft = (
+            f"{target_agent} 是当前首选能力匹配；我可以按群内能力完成规划与分配，确认后执行。"
+            if target_agent
+            else "这项工作适合由群内 Agent 协作完成；我可以自主拆解并分配，是否开始？"
+        )
+        decision.reason = (
+            "group autonomy policy produced a human-confirmed suggestion because "
+            f"mode={formation_policy}, risk={risk_class}, authorized={authorized_actor}."
+        )
+        decision.reason_codes = _unique([
+            *decision.reason_codes,
+            "group_autonomy_policy",
+            "autonomous_suggestion",
+            "agent_task_runnable",
+            "requires_human_confirmation",
+            *( ["system_planning_requested"] if system_planning else [] ),
+        ])
+        decision.confidence = max(decision.confidence, confidence, 0.82)
+        result.should_gm_agent_speak = True
+        meta["decision_override"] = "group_autonomy_suggestion_created"
+        outcome = "suggest"
+
+    meta["autonomy_policy"] = {
+        "mode": formation_policy,
+        "outcome": outcome,
+        "risk": risk_class,
+        "authorizedActor": authorized_actor,
+        "targetAgent": target_agent,
+        "systemPlanning": system_planning,
+        "readinessScore": projection.get("readiness_score"),
+    }
+    return True
+
+
+def _autonomy_risk_class(result: IntentResult) -> str:
+    effects = {
+        act.requested_effect
+        for act in result.message_acts
+        if act.semantic_kind != "none"
+    }
+    if effects.intersection({"privileged", "destructive"}):
+        return "high"
+    if not effects or not effects.issubset({"none", "read_only", "reversible"}):
+        return "unknown"
+    if any(
+        event.event_type in {"cancel", "approval_required"}
+        or "risk_or_blocker" in set(event.reason_codes)
+        for event in result.task_events
+    ):
+        return "high"
+    return "low"
 
 
 def _single_candidate_natural_commitment_event(
@@ -9502,6 +9779,25 @@ def _load_task_formation_policy() -> str:
     if value not in {"manual", "assisted", "auto_authorized"}:
         return "assisted"
     return value
+
+
+def _structured_failure_meta(exc: StructuredOutputError) -> dict[str, Any]:
+    """Expose safe failure diagnostics without persisting model output text."""
+
+    attached = getattr(exc, "planner_meta", None)
+    return {
+        **(copy.deepcopy(attached) if isinstance(attached, dict) else {}),
+        "stage": "message_act",
+        "status": "degraded_to_full_intent",
+        "failure_category": exc.category,
+        "error": str(exc),
+        "output_length": exc.output_length,
+        "output_sha256": exc.output_sha256,
+        "error_position": exc.error_position,
+        "semantic_content_preserved": True,
+        "usedMock": False,
+        "used_mock": False,
+    }
 
 
 def _load_available_models() -> list[str]:

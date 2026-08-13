@@ -12,6 +12,7 @@ import httpx
 from .intent_skill import INTENT_SKILL_INSTRUCTIONS
 from .llm_io_logging import emit_llm_io
 from .fact_semantics import repair_composable_conflict_groups
+from .execution_decision_normalizer import normalize_model_execution_decision
 from .openai_client import _normalize_usage
 from .prompt_cache import (
     build_prompt_cache_diagnostics,
@@ -44,6 +45,10 @@ class StructuredOutputError(ValueError):
         self.response_meta = response_meta
         self.output_length = len(output_text)
         self.output_sha256 = hashlib.sha256(output_text.encode("utf-8")).hexdigest()
+        # Kept only on the in-memory exception so the single-message recovery
+        # lane can reuse a parseable semantic payload.  Logs and persisted
+        # diagnostics continue to expose only length/hash/excerpt.
+        self.output_text = output_text
         self.error_position = error_position
         self.error_context_excerpt = _error_context_excerpt(
             output_text,
@@ -53,6 +58,7 @@ class StructuredOutputError(ValueError):
 
 _REASON_CODES = {
     "explicit_task_request", "explicit_deliverable", "explicit_owner",
+    "explicit_execution_plan",
     "explicit_deadline", "explicit_constraint", "explicit_risk",
     "explicit_decision", "explicit_cancellation", "existing_candidate_match",
     "existing_task_match", "single_target_match", "proposal_only",
@@ -63,6 +69,12 @@ _REASON_CODES = {
     "agent_task_runnable", "collaboration_value", "recent_intervention_exists",
     "prefilter_only", "context_reference", "downstream_dependency_impact",
     "explicit_task_formation", "explicit_task_confirmation", "self_commitment",
+    "system_planning_requested", "system_planning_defaulted",
+    "natural_execution_commitment", "group_autonomy_policy",
+    "autonomous_suggestion", "autonomous_safe_execution",
+    "cross_scope_bundle", "child_bundle_merge", "social_or_non_task",
+    "joke_or_banter", "harassment_or_threat", "mixed_noise_and_task_fact",
+    "no_state_change",
 }
 _REASON_CODE_ALIASES = {
     "author_has_decision_authority": "authorized_decision",
@@ -577,6 +589,13 @@ def normalize_intent_schema_aliases(
                 "escalate": "escalate",
             }.get(normalized_action, "none")
         _normalize_reason_codes(decision)
+    normalize_model_execution_decision(
+        data.get("execution_decision"),
+        data.get("message_acts"),
+        repairs=repair_log,
+        evidence_id="intent",
+        has_task_events=bool(data.get("task_events")),
+    )
     return data
 
 

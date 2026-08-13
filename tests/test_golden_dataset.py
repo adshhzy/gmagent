@@ -4,6 +4,8 @@ import json
 from collections import Counter
 from pathlib import Path
 
+from gmagent.presets import resolve_scenario_style
+
 
 ROOT = Path(__file__).resolve().parents[1]
 GOLDEN = ROOT / "golden_test"
@@ -22,20 +24,54 @@ def _cases() -> list[tuple[Path, dict]]:
     ]
 
 
-def test_golden_suite_has_balanced_sixty_case_distribution() -> None:
+def test_golden_suite_preserves_diagnostic_core_and_adds_commercial_slice() -> None:
     cases = _cases()
     manifest = json.loads((GOLDEN / "manifest.json").read_text(encoding="utf-8"))
 
-    assert len(cases) == 60
-    assert manifest["case_count"] == 60
+    assert len(cases) == 68
+    assert manifest["case_count"] == 68
     assert Counter(case["difficulty"] for _, case in cases) == {
-        "easy": 15,
-        "medium": 15,
-        "hard": 15,
-        "extreme": 15,
+        "easy": 17,
+        "medium": 17,
+        "hard": 17,
+        "extreme": 17,
     }
     split_counts = Counter(case.get("dataset_split", "regression") for _, case in cases)
-    assert split_counts == {"regression": 32, "dev": 16, "held_out": 12}
+    assert split_counts == {"regression": 40, "dev": 16, "held_out": 12}
+    assert manifest["scenario_styles"]["counts"] == {
+        "diagnostic": 48,
+        "curated_conversation": 12,
+        "production_simulation": 8,
+    }
+    assert manifest["scenario_styles"]["commercial_chat_target_ratio"] == [0.25, 0.35]
+
+
+def test_production_simulations_have_enforced_realism_shape() -> None:
+    production_cases = [
+        case
+        for _, case in _cases()
+        if resolve_scenario_style(case) == "production_simulation"
+    ]
+    assert len(production_cases) == 8
+    assert Counter(case["difficulty"] for case in production_cases) == {
+        "easy": 2,
+        "medium": 2,
+        "hard": 2,
+        "extreme": 2,
+    }
+    required_dimensions = {
+        "colloquial_language",
+        "social_noise",
+        "fragmented_context",
+    }
+    for case in production_cases:
+        assert len(case["messages"]) >= 8
+        assert len({message["author"] for message in case["messages"]}) >= 3
+        assert required_dimensions.issubset(case["realism_dimensions"])
+        assert any(
+            expectation["must_analyze"] is False
+            for expectation in case["message_expectations"]
+        )
 
 
 def test_held_out_cases_are_independent_and_balanced() -> None:
