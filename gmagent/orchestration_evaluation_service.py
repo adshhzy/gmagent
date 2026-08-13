@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import re
-
 import logging
 import os
 import re
@@ -10,28 +8,28 @@ import unicodedata
 from dataclasses import dataclass
 from typing import Any
 
-from .decision_logging import emit_decision, intent_correlation
-from .llm_io_logging import bind_llm_correlation
-from .engine import GMAgentEngine
-from .integration_schema import IMMessageEvent
-from .model_catalog import DEFAULT_GM_MODEL
-from .model_failover import ModelFailoverController, ModelFailoverExhausted
-from .orchestration_contract import (
-    ContextRequirement,
-    ContextPolicy,
-    ExecutionKind,
-    OrchestrationIntentEvaluationRequest,
-    OrchestrationIntentDecisionResponse,
-    AgentExecutionDirective,
-    IntentPolicyDecision,
-)
-from .pre_filter import prefilter_message
-from .schema import ChatMessage
 from .conversation_routing import (
     ConversationRouteStore,
     RouteEventRequest,
     resolve_continuation,
 )
+from .decision_logging import emit_decision, intent_correlation
+from .engine import GMAgentEngine
+from .integration_schema import IMMessageEvent
+from .llm_io_logging import bind_llm_correlation
+from .model_catalog import DEFAULT_GM_MODEL
+from .model_failover import ModelFailoverController, ModelFailoverExhausted
+from .orchestration_contract import (
+    AgentExecutionDirective,
+    ContextPolicy,
+    ContextRequirement,
+    ExecutionKind,
+    IntentPolicyDecision,
+    OrchestrationIntentDecisionResponse,
+    OrchestrationIntentEvaluationRequest,
+)
+from .pre_filter import prefilter_message
+from .schema import ChatMessage
 
 logger = logging.getLogger(__name__)
 
@@ -1254,7 +1252,7 @@ def _explicit_channel_names(text: str) -> list[str]:
 
     patterns = (
         r"[\u201c\u2018\"']([^\u201d\u2019\"']{1,80})[\u201d\u2019\"']\s*(?:\u7fa4\u804a|\u7fa4|channel)",
-        r"(?:\u5728|\u4ece|from|in)\s*([^\s,，。！？!?]{1,80})\s*(?:\u7fa4\u804a|\u7fa4|channel)",
+        r"(?:\u5728|\u4ece|from|in)\s*([^\s,\u3002\uff0c\uff01\uff1f\uff1b;:\uff1a]{1,80}?)\s*(?:\u7fa4\u804a|\u7fa4|channel)(?:\u91cc|\u4e2d)?",
         r"(?:^|[\s,，。！？!?])([a-z0-9][a-z0-9_.-]{0,79})\s*(?:\u7fa4\u804a|\u7fa4|channel)",
     )
     reference_only_names = {
@@ -1267,6 +1265,13 @@ def _explicit_channel_names(text: str) -> list[str]:
         "该",
         "这个",
         "那个",
+        "\u5176\u4ed6",
+        "\u5176\u5b83",
+        "\u76f8\u5173",
+        "\u5176\u4ed6\u76f8\u5173",
+        "\u5176\u5b83\u76f8\u5173",
+        "\u7fa4\u804a",
+        "\u79c1\u804a",
     }
     names: list[str] = []
     for pattern in patterns:
@@ -1293,11 +1298,15 @@ _CROSS_CHANNEL_MARKERS = (
     "\u5168\u90e8\u4efb\u52a1",
     "\u6574\u4f53\u8fdb\u5c55",
     "\u5168\u5c40\u8fdb\u5c55",
+    "\u5176\u4ed6\u76f8\u5173\u7fa4",
+    "\u5176\u5b83\u76f8\u5173\u7fa4",
+    "\u76f8\u5173\u7fa4\u804a",
     "across channels",
     "all channels",
     "all projects",
     "everything i am responsible for",
 )
+_GLOBAL_SCOPE_MARKERS = _CROSS_CHANNEL_MARKERS
 
 
 def _select_context_requirement(
@@ -1321,6 +1330,14 @@ def _select_context_requirement(
     explicit_broad_request = any(marker.casefold() in folded for marker in _GLOBAL_SCOPE_MARKERS)
     explicit_direct_request = any(marker.casefold() in folded for marker in _DIRECT_SCOPE_MARKERS)
     source_channel_names = _explicit_channel_names(text)
+    direct_only_request = bool(
+        explicit_direct_request
+        and not explicit_broad_request
+        and not source_channel_names
+    )
+    mixed_group_and_direct_request = bool(
+        explicit_direct_request and explicit_broad_request and not source_channel_names
+    )
     historical_request = any(marker.casefold() in folded for marker in _HISTORY_SCOPE_MARKERS)
     artifact_request = any(marker.casefold() in folded for marker in _ARTIFACT_MARKERS)
     messages_only = any(
@@ -1374,7 +1391,7 @@ def _select_context_requirement(
         "cross_only",
         "current_plus_cross",
     }
-    if explicit_direct_request or source_channel_names:
+    if source_channel_names or direct_only_request:
         strategy = "cross_only"
     elif explicit_broad_request:
         strategy = "current_plus_cross"
@@ -1385,8 +1402,12 @@ def _select_context_requirement(
     else:
         strategy = "current_only"
     scope = "cross_channel" if strategy != "current_only" else "current_scope"
-    source_scope = "direct" if explicit_direct_request else (
-        "channel" if source_channel_names else "auto"
+    source_scope = (
+        "channel"
+        if source_channel_names
+        else "direct"
+        if direct_only_request
+        else "auto"
     )
     query_class = str(raw.get("query_class") or "current_conversation")
     allowed_classes = {
@@ -1403,7 +1424,7 @@ def _select_context_requirement(
             historical_request
             or work_record_request
             or source_channel_names
-            or explicit_direct_request
+            or direct_only_request
         ):
             query_class = "historical_lookup"
         elif artifact_request:
@@ -1443,8 +1464,10 @@ def _select_context_requirement(
         reasons.append("explicit_broad_responsibility_request")
     if source_channel_names:
         reasons.append("explicit_source_channel")
-    if explicit_direct_request:
+    if direct_only_request:
         reasons.append("explicit_requester_agent_direct_source")
+    if mixed_group_and_direct_request:
+        reasons.append("mixed_group_and_requester_direct_sources")
     if strategy == "current_then_cross":
         reasons.append("current_scope_first_with_cross_fallback")
     reasons = list(dict.fromkeys(reasons))

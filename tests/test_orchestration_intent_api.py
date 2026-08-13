@@ -7,11 +7,11 @@ from gmagent.orchestration_contract import OrchestrationIntentEvaluationRequest
 from gmagent.orchestration_evaluation_service import (
     OrchestrationEvaluationService,
     _decide_execution_policy,
-    _primary_task,
     _preload_recent_messages,
+    _primary_task,
+    _resolve_named_agent_vocative,
     _select_context_policy,
     _select_context_requirement,
-    _resolve_named_agent_vocative,
 )
 
 
@@ -179,6 +179,32 @@ def test_context_requirement_limits_explicit_direct_message():
 
     assert requirement.retrieval_strategy == "cross_only"
     assert requirement.source_scope == "direct"
+    assert requirement.source_channel_names == []
+
+
+def test_context_requirement_keeps_mixed_group_and_direct_sources_open():
+    request = _request(
+        "@zqq_hermes \u8bf7\u6c47\u603b\u4f60\u8d1f\u8d23\u7684\u6240\u6709\u4e8b\u60c5\u8fdb\u5c55\uff0c"
+        "\u91cd\u70b9\u5305\u62ec\u5317\u8fb0\u3001\u5357\u661f\u548c\u6211\u5728\u79c1\u804a\u91cc\u8bf4\u7684\u91c7\u8d2d\u5408\u540c\uff1b"
+        "\u4e5f\u770b\u770b\u5176\u4ed6\u76f8\u5173\u7fa4\u804a\u3002"
+    )
+    requirement = _select_context_requirement(request.event, {})
+
+    assert requirement.retrieval_scope == "cross_channel"
+    assert requirement.retrieval_strategy == "current_plus_cross"
+    assert requirement.source_scope == "auto"
+    assert requirement.source_channel_names == []
+    assert "mixed_group_and_requester_direct_sources" in requirement.reason_codes
+
+
+def test_channel_name_extraction_does_not_cross_clause_punctuation():
+    request = _request(
+        "\u6211\u5728\u79c1\u804a\u91cc\u8bf4\u7684\u91c7\u8d2d\u5408\u540c\uff1b"
+        "\u4e5f\u770b\u770b\u5176\u4ed6\u76f8\u5173\u7fa4\u804a"
+    )
+    requirement = _select_context_requirement(request.event, {})
+
+    assert requirement.source_scope == "auto"
     assert requirement.source_channel_names == []
 
 
