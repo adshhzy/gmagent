@@ -72,6 +72,26 @@ class ContextRequirement(BaseModel):
         default="current_scope",
         alias="retrievalScope",
     )
+    retrieval_strategy: Literal[
+        "current_only",
+        "current_then_cross",
+        "cross_only",
+        "current_plus_cross",
+    ] = Field(default="current_only", alias="retrievalStrategy")
+    source_scope: Literal["auto", "channel", "direct"] = Field(
+        default="auto",
+        alias="sourceScope",
+    )
+    source_channel_names: list[str] = Field(
+        default_factory=list,
+        alias="sourceChannelNames",
+    )
+    content_scope: Literal[
+        "any", "messages_only", "human_messages_only", "artifacts_only"
+    ] = Field(
+        default="any",
+        alias="contentScope",
+    )
     query_class: Literal[
         "current_conversation",
         "responsibility_overview",

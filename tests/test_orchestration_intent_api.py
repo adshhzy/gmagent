@@ -7,11 +7,11 @@ from gmagent.orchestration_contract import OrchestrationIntentEvaluationRequest
 from gmagent.orchestration_evaluation_service import (
     OrchestrationEvaluationService,
     _decide_execution_policy,
-    _primary_task,
     _preload_recent_messages,
+    _primary_task,
+    _resolve_named_agent_vocative,
     _select_context_policy,
     _select_context_requirement,
-    _resolve_named_agent_vocative,
 )
 
 
@@ -118,6 +118,94 @@ def test_context_requirement_keeps_ordinary_followup_in_current_scope():
     requirement = _select_context_requirement(request.event, {})
 
     assert requirement.retrieval_scope == "current_scope"
+    assert requirement.retrieval_strategy == "current_only"
+
+
+def test_context_requirement_uses_current_then_cross_for_unspecified_history():
+    request = _request("上次我告诉你的电子屏项目最近进展是什么？")
+    requirement = _select_context_requirement(request.event, {})
+
+    assert requirement.retrieval_scope == "cross_channel"
+    assert requirement.retrieval_strategy == "current_then_cross"
+    assert requirement.source_scope == "auto"
+    assert requirement.query_class == "historical_lookup"
+
+
+def test_context_requirement_recognizes_english_historical_conversations():
+    request = _request("summarize ORION evidence from my historical conversations")
+    requirement = _select_context_requirement(request.event, {})
+
+    assert requirement.retrieval_scope == "cross_channel"
+    assert requirement.retrieval_strategy == "current_then_cross"
+    assert requirement.source_scope == "auto"
+    assert requirement.query_class == "historical_lookup"
+
+
+def test_context_requirement_uses_local_first_for_implicit_work_record_lookup():
+    request = _request("我们最终的技术选型是什么？")
+    requirement = _select_context_requirement(request.event, {})
+
+    assert requirement.retrieval_strategy == "current_then_cross"
+    assert requirement.source_scope == "auto"
+    assert requirement.query_class == "historical_lookup"
+
+
+def test_context_requirement_limits_explicit_named_channel():
+    request = _request("给我在电子屏群聊里用户提到的蓝区上线规范，不要文档里的")
+    requirement = _select_context_requirement(request.event, {})
+
+    assert requirement.retrieval_strategy == "cross_only"
+    assert requirement.source_scope == "channel"
+    assert requirement.source_channel_names == ["电子屏"]
+    assert requirement.query_class == "historical_lookup"
+    assert requirement.content_scope == "human_messages_only"
+    assert not any("项目进展" in query for query in requirement.search_queries[1:])
+
+
+def test_context_requirement_limits_explicit_slug_channel_without_preposition():
+    request = _request(
+        "Find COSMOS_HOT_EVIDENCE in xhot-123 channel; answer only from that channel"
+    )
+    requirement = _select_context_requirement(request.event, {})
+
+    assert requirement.retrieval_strategy == "cross_only"
+    assert requirement.source_scope == "channel"
+    assert requirement.source_channel_names == ["xhot-123"]
+
+
+def test_context_requirement_limits_explicit_direct_message():
+    request = _request("查一下我在私聊里告诉你的蓝区上线规范")
+    requirement = _select_context_requirement(request.event, {})
+
+    assert requirement.retrieval_strategy == "cross_only"
+    assert requirement.source_scope == "direct"
+    assert requirement.source_channel_names == []
+
+
+def test_context_requirement_keeps_mixed_group_and_direct_sources_open():
+    request = _request(
+        "@zqq_hermes \u8bf7\u6c47\u603b\u4f60\u8d1f\u8d23\u7684\u6240\u6709\u4e8b\u60c5\u8fdb\u5c55\uff0c"
+        "\u91cd\u70b9\u5305\u62ec\u5317\u8fb0\u3001\u5357\u661f\u548c\u6211\u5728\u79c1\u804a\u91cc\u8bf4\u7684\u91c7\u8d2d\u5408\u540c\uff1b"
+        "\u4e5f\u770b\u770b\u5176\u4ed6\u76f8\u5173\u7fa4\u804a\u3002"
+    )
+    requirement = _select_context_requirement(request.event, {})
+
+    assert requirement.retrieval_scope == "cross_channel"
+    assert requirement.retrieval_strategy == "current_plus_cross"
+    assert requirement.source_scope == "auto"
+    assert requirement.source_channel_names == []
+    assert "mixed_group_and_requester_direct_sources" in requirement.reason_codes
+
+
+def test_channel_name_extraction_does_not_cross_clause_punctuation():
+    request = _request(
+        "\u6211\u5728\u79c1\u804a\u91cc\u8bf4\u7684\u91c7\u8d2d\u5408\u540c\uff1b"
+        "\u4e5f\u770b\u770b\u5176\u4ed6\u76f8\u5173\u7fa4\u804a"
+    )
+    requirement = _select_context_requirement(request.event, {})
+
+    assert requirement.source_scope == "auto"
+    assert requirement.source_channel_names == []
 
 
 @pytest.mark.parametrize(

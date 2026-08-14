@@ -8,28 +8,28 @@ import unicodedata
 from dataclasses import dataclass
 from typing import Any
 
-from .decision_logging import emit_decision, intent_correlation
-from .llm_io_logging import bind_llm_correlation
-from .engine import GMAgentEngine
-from .integration_schema import IMMessageEvent
-from .model_catalog import DEFAULT_GM_MODEL
-from .model_failover import ModelFailoverController, ModelFailoverExhausted
-from .orchestration_contract import (
-    ContextRequirement,
-    ContextPolicy,
-    ExecutionKind,
-    OrchestrationIntentEvaluationRequest,
-    OrchestrationIntentDecisionResponse,
-    AgentExecutionDirective,
-    IntentPolicyDecision,
-)
-from .pre_filter import prefilter_message
-from .schema import ChatMessage
 from .conversation_routing import (
     ConversationRouteStore,
     RouteEventRequest,
     resolve_continuation,
 )
+from .decision_logging import emit_decision, intent_correlation
+from .engine import GMAgentEngine
+from .integration_schema import IMMessageEvent
+from .llm_io_logging import bind_llm_correlation
+from .model_catalog import DEFAULT_GM_MODEL
+from .model_failover import ModelFailoverController, ModelFailoverExhausted
+from .orchestration_contract import (
+    AgentExecutionDirective,
+    ContextPolicy,
+    ContextRequirement,
+    ExecutionKind,
+    IntentPolicyDecision,
+    OrchestrationIntentDecisionResponse,
+    OrchestrationIntentEvaluationRequest,
+)
+from .pre_filter import prefilter_message
+from .schema import ChatMessage
 
 logger = logging.getLogger(__name__)
 
@@ -1200,6 +1200,87 @@ _CROSS_CHANNEL_MARKERS = (
     "everything i am responsible for",
 )
 
+_GLOBAL_SCOPE_MARKERS = _CROSS_CHANNEL_MARKERS
+_HISTORY_SCOPE_MARKERS = (
+    "\u4e0a\u6b21",
+    "\u4e4b\u524d",
+    "\u4ee5\u524d",
+    "\u5386\u53f2",
+    "\u6700\u8fd1\u8fdb\u5c55",
+    "previously",
+    "last time",
+    "history",
+    "historical",
+)
+_DIRECT_SCOPE_MARKERS = (
+    "\u79c1\u804a\u91cc",
+    "\u79c1\u804a\u4e2d",
+    "\u5355\u804a\u91cc",
+    "\u5355\u804a\u4e2d",
+    "direct message",
+    "private chat",
+)
+_ARTIFACT_MARKERS = (
+    "\u6587\u4ef6",
+    "\u6587\u6863",
+    "\u9644\u4ef6",
+    "\u56fe\u7247",
+    "artifact",
+    "attachment",
+    "document",
+    "file",
+)
+_WORK_RECORD_MARKERS = (
+    "\u6280\u672f\u9009\u578b",
+    "\u9009\u578b",
+    "\u4e0a\u7ebf\u89c4\u8303",
+    "\u89c4\u8303",
+    "\u9879\u76ee\u8fdb\u5c55",
+    "\u4efb\u52a1\u8fdb\u5c55",
+    "\u51b3\u5b9a",
+    "\u51b3\u7b56",
+    "\u7ed3\u8bba",
+    "\u4ea4\u4ed8\u7269",
+    "technical selection",
+    "decision",
+    "project status",
+)
+
+
+def _explicit_channel_names(text: str) -> list[str]:
+    """Extract only explicit source-channel references, never guessed entities."""
+
+    patterns = (
+        r"[\u201c\u2018\"']([^\u201d\u2019\"']{1,80})[\u201d\u2019\"']\s*(?:\u7fa4\u804a|\u7fa4|channel)",
+        r"(?:\u5728|\u4ece|from|in)\s*([^\s,\u3002\uff0c\uff01\uff1f\uff1b;:\uff1a]{1,80}?)\s*(?:\u7fa4\u804a|\u7fa4|channel)(?:\u91cc|\u4e2d)?",
+        r"(?:^|[\s,，。！？!?])([a-z0-9][a-z0-9_.-]{0,79})\s*(?:\u7fa4\u804a|\u7fa4|channel)",
+    )
+    reference_only_names = {
+        "current",
+        "same",
+        "that",
+        "the",
+        "this",
+        "当前",
+        "该",
+        "这个",
+        "那个",
+        "\u5176\u4ed6",
+        "\u5176\u5b83",
+        "\u76f8\u5173",
+        "\u5176\u4ed6\u76f8\u5173",
+        "\u5176\u5b83\u76f8\u5173",
+        "\u7fa4\u804a",
+        "\u79c1\u804a",
+    }
+    names: list[str] = []
+    for pattern in patterns:
+        for match in re.finditer(pattern, text, flags=re.IGNORECASE):
+            name = match.group(1).strip(" \t\r\n\"'\u201c\u201d\u2018\u2019")
+            if name and name.casefold() not in reference_only_names and name not in names:
+                names.append(name)
+    return names[:4]
+
 # Keep the runtime matching constants ASCII-source-safe. Some Windows Git and
 # patch pipelines can reinterpret raw CJK source bytes even when the file is
 # UTF-8; explicit escapes preserve the exact code points in every image build.
@@ -1217,11 +1298,15 @@ _CROSS_CHANNEL_MARKERS = (
     "\u5168\u90e8\u4efb\u52a1",
     "\u6574\u4f53\u8fdb\u5c55",
     "\u5168\u5c40\u8fdb\u5c55",
+    "\u5176\u4ed6\u76f8\u5173\u7fa4",
+    "\u5176\u5b83\u76f8\u5173\u7fa4",
+    "\u76f8\u5173\u7fa4\u804a",
     "across channels",
     "all channels",
     "all projects",
     "everything i am responsible for",
 )
+_GLOBAL_SCOPE_MARKERS = _CROSS_CHANNEL_MARKERS
 
 
 def _select_context_requirement(
@@ -1242,12 +1327,87 @@ def _select_context_requirement(
         }
     text = str(event.content.text or "").strip()
     folded = text.casefold()
-    explicit_broad_request = any(marker.casefold() in folded for marker in _CROSS_CHANNEL_MARKERS)
+    explicit_broad_request = any(marker.casefold() in folded for marker in _GLOBAL_SCOPE_MARKERS)
+    explicit_direct_request = any(marker.casefold() in folded for marker in _DIRECT_SCOPE_MARKERS)
+    source_channel_names = _explicit_channel_names(text)
+    direct_only_request = bool(
+        explicit_direct_request
+        and not explicit_broad_request
+        and not source_channel_names
+    )
+    mixed_group_and_direct_request = bool(
+        explicit_direct_request and explicit_broad_request and not source_channel_names
+    )
+    historical_request = any(marker.casefold() in folded for marker in _HISTORY_SCOPE_MARKERS)
+    artifact_request = any(marker.casefold() in folded for marker in _ARTIFACT_MARKERS)
+    messages_only = any(
+        marker in folded
+        for marker in (
+            "\u4e0d\u8981\u6587\u6863\u91cc\u7684",
+            "\u4e0d\u8981\u6587\u4ef6\u91cc\u7684",
+            "\u7528\u6237\u63d0\u5230\u7684",
+            "\u804a\u5929\u91cc\u7684\u539f\u8bdd",
+            "not from documents",
+            "chat messages only",
+        )
+    )
+    human_messages_only = any(
+        marker in folded
+        for marker in (
+            "\u7528\u6237\u63d0\u5230\u7684",
+            "\u7528\u6237\u8bf4\u7684",
+            "\u4eba\u8bf4\u7684",
+            "mentioned by users",
+            "said by users",
+        )
+    )
+    artifacts_only = any(
+        marker in folded
+        for marker in (
+            "\u6587\u6863\u91cc\u7684",
+            "\u6587\u4ef6\u91cc\u7684",
+            "\u9644\u4ef6\u91cc\u7684",
+            "from the document",
+            "from the file",
+        )
+    ) and not messages_only
+    content_scope = (
+        "human_messages_only"
+        if human_messages_only
+        else "messages_only"
+        if messages_only
+        else "artifacts_only"
+        if artifacts_only
+        else "any"
+    )
+    work_record_request = any(
+        marker.casefold() in folded for marker in _WORK_RECORD_MARKERS
+    )
     requested_scope = str(raw.get("retrieval_scope") or "current_scope")
-    scope = (
-        "cross_channel"
-        if requested_scope == "cross_channel" or explicit_broad_request
-        else "current_scope"
+    raw_strategy = str(raw.get("retrieval_strategy") or "").strip()
+    allowed_strategies = {
+        "current_only",
+        "current_then_cross",
+        "cross_only",
+        "current_plus_cross",
+    }
+    if source_channel_names or direct_only_request:
+        strategy = "cross_only"
+    elif explicit_broad_request:
+        strategy = "current_plus_cross"
+    elif historical_request or work_record_request or requested_scope == "cross_channel":
+        strategy = "current_then_cross"
+    elif raw_strategy in allowed_strategies:
+        strategy = raw_strategy
+    else:
+        strategy = "current_only"
+    scope = "cross_channel" if strategy != "current_only" else "current_scope"
+    source_scope = (
+        "channel"
+        if source_channel_names
+        else "direct"
+        if direct_only_request
+        else "auto"
     )
     query_class = str(raw.get("query_class") or "current_conversation")
     allowed_classes = {
@@ -1259,18 +1419,34 @@ def _select_context_requirement(
     }
     if query_class not in allowed_classes:
         query_class = "current_conversation"
-    if scope == "cross_channel" and query_class == "current_conversation":
-        query_class = "responsibility_overview"
+    if query_class == "current_conversation":
+        if (
+            historical_request
+            or work_record_request
+            or source_channel_names
+            or direct_only_request
+        ):
+            query_class = "historical_lookup"
+        elif artifact_request:
+            query_class = "artifact_lookup"
+        elif explicit_broad_request:
+            query_class = "responsibility_overview"
 
     dimensions = _clean_string_list(raw.get("dimensions"), limit=8)
-    if scope == "cross_channel" and not dimensions:
+    if scope == "cross_channel" and not dimensions and query_class in {
+        "responsibility_overview",
+        "status_overview",
+    }:
         dimensions = ["status", "deliverables", "blockers", "next_steps"]
     queries = _clean_string_list(raw.get("search_queries"), limit=6)
     if text and text not in queries:
         queries.insert(0, text[:240])
     if scope == "cross_channel" and not any("阻塞" in value for value in queries):
         queries.append("进展 状态 已完成 未完成 阻塞 风险 交付物 下一步")
-    if scope == "cross_channel":
+    if scope == "cross_channel" and query_class in {
+        "responsibility_overview",
+        "status_overview",
+    }:
         # Rebuild from authoritative inputs so a legacy/default query literal
         # cannot leak locale-corrupted text into the retrieval contract.
         queries = _clean_string_list(raw.get("search_queries"), limit=5)
@@ -1286,11 +1462,23 @@ def _select_context_requirement(
     reasons = _clean_string_list(raw.get("reason_codes"), limit=8)
     if explicit_broad_request:
         reasons.append("explicit_broad_responsibility_request")
+    if source_channel_names:
+        reasons.append("explicit_source_channel")
+    if direct_only_request:
+        reasons.append("explicit_requester_agent_direct_source")
+    if mixed_group_and_direct_request:
+        reasons.append("mixed_group_and_requester_direct_sources")
+    if strategy == "current_then_cross":
+        reasons.append("current_scope_first_with_cross_fallback")
     reasons = list(dict.fromkeys(reasons))
     if not reasons:
         reasons = ["current_conversation_sufficient"]
     return ContextRequirement(
         retrieval_scope=scope,
+        retrieval_strategy=strategy,
+        source_scope=source_scope,
+        source_channel_names=source_channel_names,
+        content_scope=content_scope,
         query_class=query_class,
         dimensions=dimensions,
         search_queries=queries[:6],
