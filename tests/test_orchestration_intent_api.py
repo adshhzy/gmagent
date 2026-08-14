@@ -79,6 +79,7 @@ def _policy(
     prefilter: dict | None = None,
     routing: dict | None = None,
     safety: dict | None = None,
+    model_gated_agent_addressing: bool = False,
 ):
     return _decide_execution_policy(
         request=request,
@@ -89,6 +90,7 @@ def _policy(
         ),
         prefilter=prefilter,
         routing=routing,
+        model_gated_agent_addressing=model_gated_agent_addressing,
     )
 
 
@@ -364,6 +366,68 @@ def test_generic_agent_vocative_with_concrete_deliverable_authorizes_execution()
     assert decision.execution_action == "execute"
     assert decision.reason_codes == ["explicit_agent_vocative_request"]
     assert kind == "durable"
+
+
+def test_generic_agent_addressing_bypasses_no_mention_gate_only_when_model_executes():
+    request = _request("Agent, calculate 2+3", no_mention=False)
+    decision, kind = _policy(
+        request,
+        model_execution=_model_execution(
+            "execute_agent",
+            kind="one_shot",
+            reason_codes=["explicit_agent_vocative_request"],
+        ),
+        model_gated_agent_addressing=True,
+    )
+    assert decision.execution_action == "execute"
+    assert decision.reason_codes == ["explicit_agent_vocative_request"]
+    assert kind == "one_shot"
+
+
+def test_generic_agent_addressing_preserves_model_skip():
+    request = _request("Agent, thanks", no_mention=False)
+    decision, kind = _policy(
+        request,
+        model_execution=_model_execution(
+            "skip",
+            reason_codes=["social_or_non_task"],
+        ),
+        model_gated_agent_addressing=True,
+    )
+    assert decision.execution_action == "skip"
+    assert decision.reason_codes == ["social_or_non_task"]
+    assert kind == "none"
+
+
+def test_continuation_target_affinity_preserves_model_skip():
+    request = _request("Today is a nice day", no_mention=False)
+    decision, kind = _policy(
+        request,
+        model_execution=_model_execution(
+            "skip",
+            reason_codes=["social_or_non_task"],
+        ),
+        model_gated_agent_addressing=True,
+    )
+    assert decision.execution_action == "skip"
+    assert decision.reason_codes == ["social_or_non_task"]
+    assert kind == "none"
+
+
+def test_continuation_target_affinity_executes_when_model_requests_agent():
+    request = _request("Continue and summarize the result", no_mention=False)
+    decision, kind = _policy(
+        request,
+        model_execution=_model_execution(
+            "execute_agent",
+            kind="query",
+            reason_codes=["continuation_request"],
+        ),
+        model_gated_agent_addressing=True,
+    )
+    assert decision.execution_action == "execute"
+    assert decision.reason_codes == ["continuation_request"]
+    assert kind == "query"
 
 
 def test_channel_agent_name_vocative_authorizes_execution():

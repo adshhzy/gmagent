@@ -126,6 +126,8 @@ class AgentExecutionDirective(BaseModel):
         "none",
         "explicit_agent_mention",
         "named_agent",
+        "generic_agent_vocative",
+        "sole_agent_informational_query",
         "continuation_lease",
     ] = Field(default="none", alias="routingSource")
     resolved_agent_alias: str = Field(default="", alias="resolvedAgentAlias")

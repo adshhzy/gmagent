@@ -48,6 +48,10 @@ _GENERIC_CHANNEL_REFERENCES = {
     "\u90a3\u4e2a",
 }
 _LEADING_REQUEST_WORDS = (
+    "\u67e5\u4e00\u4e0b",
+    "\u770b\u770b",
+    "\u67e5\u8be2",
+    "\u641c\u7d22",
     "\u8bf7\u5e2e\u5fd9",
     "\u8bf7\u5e2e\u6211",
     "\u5e2e\u5fd9",
@@ -70,6 +74,17 @@ def _clean_channel_name(value: str) -> str:
             name = name[len(prefix) :].strip()
             break
     name = re.sub(r"^(?:\u540d\u4e3a|\u53eb\u505a|\u53eb)\s*", "", name, flags=re.IGNORECASE)
+    # Natural source references commonly put a demonstrative immediately
+    # before the group marker (for example ``电子屏那个群里``).  The regex
+    # deliberately captures the full candidate first so channel names that
+    # themselves contain ``群`` are not truncated; remove only a terminal
+    # demonstrative here, after extraction has established the boundary.
+    name = re.sub(
+        r"(?:\u8fd9\u4e2a|\u90a3\u4e2a|\u8be5|\u8fd9\u8fb9|\u90a3\u8fb9)$",
+        "",
+        name,
+        flags=re.IGNORECASE,
+    ).strip()
     name = re.sub(r"\s+", " ", name).strip()
     if not name or len(name) > 80:
         return ""
@@ -99,6 +114,11 @@ def extract_explicit_channel_names(text: str) -> list[str]:
         (
             rf"(?:(?<!\u6240)\u5728|\u4ece)\s*(?:\u540d\u4e3a|\u53eb\u505a|\u53eb)?\s*"
             rf"([^{_CLAUSE_BOUNDARY}]{{1,80}})\u7fa4(?:\u91cc|\u4e2d|\u5185)"
+        ),
+        (
+            rf"(?:^|[{_CLAUSE_BOUNDARY}])([^{_CLAUSE_BOUNDARY}\u5728\u4ece]{{1,80}}?)\s*"
+            rf"(?:\u8fd9\u4e2a|\u90a3\u4e2a|\u8be5|\u8fd9\u8fb9|\u90a3\u8fb9)\s*"
+            rf"(?:\u7fa4\u804a|\u9891\u9053|channel|\u7fa4)(?:\u91cc|\u4e2d|\u5185)?"
         ),
         (
             rf"(?:^|[\s{_CLAUSE_BOUNDARY}])([a-z0-9][a-z0-9_.-]{{0,79}})\s*"

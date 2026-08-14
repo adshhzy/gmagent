@@ -65,6 +65,7 @@ class _NamedAgentResolution:
     agent_ids: tuple[str, ...] = ()
     resolved_alias: str = ""
     invalid_reason: str | None = None
+    routing_source: str = "named_agent"
 
 
 class OrchestrationEvaluationService:
@@ -151,6 +152,8 @@ class OrchestrationEvaluationService:
             if explicit_authorization.granted
             else _resolve_named_agent_vocative(request)
         )
+        if not explicit_authorization.granted and not named_agent_resolution.matched:
+            named_agent_resolution = _resolve_generic_agent_vocative(request)
         emit_decision(
             "gmagent.intent.named_agent_resolution",
             stage="named_agent_resolution",
@@ -173,7 +176,7 @@ class OrchestrationEvaluationService:
         routing_source = (
             "explicit_agent_mention"
             if explicit_authorization.granted
-            else "named_agent"
+            else named_agent_resolution.routing_source
             if named_agent_resolution.matched
             else "none"
         )
@@ -195,6 +198,7 @@ class OrchestrationEvaluationService:
                     matched=True,
                     agent_ids=(continuation.target_bot_id,),
                     resolved_alias=continuation.resolved_alias,
+                    routing_source="continuation_lease",
                 )
                 routing_source = "continuation_lease"
         elif self.conversation_route_store is not None and request.routing_hints.top_level:
@@ -415,6 +419,29 @@ class OrchestrationEvaluationService:
         primary_task = _primary_task(intent)
         primary_task_event = _primary_task_event(intent)
 
+        # A narrowly-scoped read-only question about the current channel is a
+        # request for the sole eligible Agent, not an open question to the
+        # human group.  Keep this after model analysis so MessageAct semantics
+        # remain authoritative, and require a single deterministic target so
+        # ordinary office chat and multi-Agent channels still fail closed.
+        if (
+            not explicit_authorization.granted
+            # A continuation lease only identifies the most recently active
+            # Agent.  It must not hide an explicit read-only question about
+            # the current channel, whose deterministic single-Agent route is
+            # more specific than temporal conversational affinity.
+            and routing_source in {"none", "continuation_lease"}
+            and _is_sole_agent_channel_information_query(request, intent)
+        ):
+            sole_ids = _eligible_agent_ids(request)
+            named_agent_resolution = _NamedAgentResolution(
+                matched=True,
+                agent_ids=sole_ids,
+                resolved_alias="",
+                routing_source="sole_agent_informational_query",
+            )
+            routing_source = named_agent_resolution.routing_source
+
         safety = _extract_safety(decision, intent)
         policy, kind = _decide_execution_policy(
             request=request,
@@ -424,13 +451,33 @@ class OrchestrationEvaluationService:
             prefilter=prefilter,
             routing=routing,
             explicit_agent_authorized=explicit_authorization.granted,
-            named_agent_authorized=named_agent_resolution.matched,
+            # A generic ``Agent, ...`` vocative deterministically selects the
+            # sole target but does not replace the model's execution decision.
+            # Exact names and the narrow read-only channel-information lane
+            # remain deterministic authorizations.  A continuation lease is
+            # target affinity only and must preserve the model's task-vs-chat
+            # decision, otherwise every casual message after a task executes.
+            named_agent_authorized=(
+                named_agent_resolution.matched
+                and routing_source
+                not in {"generic_agent_vocative", "continuation_lease"}
+            ),
+            model_gated_agent_addressing=(
+                named_agent_resolution.matched
+                and routing_source
+                in {"generic_agent_vocative", "continuation_lease"}
+            ),
         )
         if failover_meta.get("fallback_used"):
             policy.reason_codes = list(dict.fromkeys([
                 *policy.reason_codes,
                 "model_fallback_used",
             ]))
+        if (
+            policy.execution_action == "execute"
+            and routing_source == "sole_agent_informational_query"
+        ):
+            policy.reason_codes = ["sole_agent_informational_query"]
         if policy.execution_action != "execute":
             primary_task = None
             primary_task_event = None
@@ -770,6 +817,72 @@ def _resolve_named_agent_vocative(
     )
 
 
+_GENERIC_AGENT_VOCATIVE = re.compile(
+    r"^(?:agent|\u667a\u80fd\u52a9\u624b|\u52a9\u624b)(?:\s*[,\uff0c:\uff1a;\uff1b]\s*|\s+).+",
+    flags=re.IGNORECASE,
+)
+
+
+def _eligible_agent_ids(
+    request: OrchestrationIntentEvaluationRequest,
+) -> tuple[str, ...]:
+    return tuple(
+        str(member.id)
+        for member in request.members
+        if member.actor_type == "agent"
+        and not (
+            isinstance(member.metadata, dict)
+            and member.metadata.get("enabled") is False
+        )
+    )
+
+
+def _resolve_generic_agent_vocative(
+    request: OrchestrationIntentEvaluationRequest,
+) -> _NamedAgentResolution:
+    """Resolve ``Agent, ...`` only when one channel Agent is eligible."""
+
+    text = unicodedata.normalize("NFKC", str(request.event.content.text or "")).strip()
+    if not _GENERIC_AGENT_VOCATIVE.match(text):
+        return _NamedAgentResolution(matched=False)
+    agent_ids = _eligible_agent_ids(request)
+    if len(agent_ids) != 1:
+        return _NamedAgentResolution(matched=False)
+    return _NamedAgentResolution(
+        matched=True,
+        agent_ids=agent_ids,
+        resolved_alias="Agent",
+        routing_source="generic_agent_vocative",
+    )
+
+
+_CURRENT_CHANNEL_INFORMATION_PATTERNS = (
+    re.compile(r"(?:\u8fd9\u4e2a|\u672c|\u5f53\u524d)\s*(?:\u7fa4|\u7fa4\u804a|\u9891\u9053).{0,12}(?:\u5e72\u561b|\u505a\u4ec0\u4e48|\u4ec0\u4e48\u7528|\u7528\u9014|\u4e3b\u9898)"),
+    re.compile(r"(?:what(?:'s|\s+is)|describe).{0,16}(?:this|current)\s+(?:channel|group|conversation)", re.IGNORECASE),
+)
+
+
+def _is_sole_agent_channel_information_query(
+    request: OrchestrationIntentEvaluationRequest,
+    intent: dict[str, Any],
+) -> bool:
+    """Admit only an explicit, read-only question about the current channel."""
+
+    if request.routing_hints.addressing_mode != "none":
+        return False
+    if len(_eligible_agent_ids(request)) != 1:
+        return False
+    text = unicodedata.normalize("NFKC", str(request.event.content.text or "")).strip()
+    if not any(pattern.search(text) for pattern in _CURRENT_CHANNEL_INFORMATION_PATTERNS):
+        return False
+    acts = [item for item in (intent.get("message_acts") or []) if isinstance(item, dict)]
+    return any(
+        str(act.get("semantic_kind") or "") in {"informational_query", "business_lookup"}
+        and str(act.get("requested_effect") or "") in {"read_only", "none"}
+        for act in acts
+    )
+
+
 def _normalize_agent_alias(value: Any) -> str:
     normalized = unicodedata.normalize("NFKC", str(value or "")).casefold().strip()
     return re.sub(r"\s+", " ", normalized)
@@ -931,6 +1044,7 @@ def _decide_execution_policy(
     routing: dict[str, Any] | None = None,
     explicit_agent_authorized: bool | None = None,
     named_agent_authorized: bool = False,
+    model_gated_agent_addressing: bool = False,
 ) -> tuple[IntentPolicyDecision, ExecutionKind]:
     """Resolve model semantics through deterministic hard boundaries.
 
@@ -995,6 +1109,27 @@ def _decide_execution_policy(
         else:
             execution_action = "execute"
             reason_codes = ["named_agent_vocative"]
+            confidence = 1.0
+    elif model_gated_agent_addressing:
+        # A generic ``Agent, ...`` vocative is an addressing signal only when
+        # the channel has exactly one eligible Agent.  It bypasses the global
+        # no-mention feature gate, but the model still owns task-vs-chat
+        # semantics so ordinary conversation is not forced into execution.
+        if hard_prefilter_skip:
+            execution_action = "skip"
+            reason_codes = ["prefilter_hard_skip"]
+            confidence = 1.0
+        elif model_action == "execute_agent":
+            execution_action = "execute"
+            reason_codes = model_reason_codes or ["model_execute_agent"]
+            confidence = model_confidence
+        elif model_action == "skip":
+            execution_action = "skip"
+            reason_codes = model_reason_codes or ["model_skip"]
+            confidence = model_confidence
+        else:
+            execution_action = "skip"
+            reason_codes = ["missing_model_execution_decision"]
             confidence = 1.0
     elif not hints.no_mention_scheduling_enabled:
         execution_action = "skip"

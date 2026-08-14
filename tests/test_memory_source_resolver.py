@@ -2,6 +2,8 @@ from gmagent.memory_source_resolver import resolve_memory_sources
 from gmagent.orchestration_contract import OrchestrationIntentEvaluationRequest
 from gmagent.orchestration_evaluation_service import (
     _decide_execution_policy,
+    _is_sole_agent_channel_information_query,
+    _resolve_generic_agent_vocative,
     _select_context_requirement,
 )
 
@@ -36,6 +38,21 @@ def test_quoted_natural_channel_reference_is_resolved() -> None:
 
     assert result.source_scope == "channel"
     assert result.channel_names == ("\u7535\u5b50\u5c4f",)
+
+
+def test_terminal_demonstrative_is_not_part_of_channel_name() -> None:
+    for text in (
+        "\u4f60\u5728\u7535\u5b50\u5c4f\u90a3\u4e2a\u7fa4\u91cc\u804a\u4e86\u4ec0\u4e48",
+        "\u67e5\u4e00\u4e0b\u7535\u5b50\u5c4f\u8fd9\u4e2a\u7fa4\u804a\u91cc\u7684\u6280\u672f\u9009\u578b",
+        "\u4ece\u7535\u5b50\u5c4f\u8fd9\u8fb9\u7fa4\u91cc\u627e\u4e0a\u7ebf\u89c4\u8303",
+    ):
+        result = resolve_memory_sources(text)
+        assert result.channel_names == ("\u7535\u5b50\u5c4f",)
+
+
+def test_legitimate_channel_name_is_not_over_stripped() -> None:
+    result = resolve_memory_sources("\u4ece\u8fd9\u4e2a\u4e16\u754c\u7fa4\u91cc\u67e5\u627e\u8bb0\u5f55")
+    assert result.channel_names == ("\u8fd9\u4e2a\u4e16\u754c",)
 
 
 def test_named_channel_and_requester_direct_message_form_a_union() -> None:
@@ -104,3 +121,59 @@ def test_source_words_do_not_override_a_skip_execution_decision() -> None:
 
     assert decision.execution_action == "skip"
     assert execution_kind == "none"
+
+
+def _sole_agent_request(text: str, *, agent_count: int = 1):
+    members = [
+        {
+            "id": f"bot-{index}",
+            "displayName": f"Agent {index}",
+            "actorType": "agent",
+            "metadata": {"enabled": True},
+        }
+        for index in range(agent_count)
+    ]
+    return OrchestrationIntentEvaluationRequest(
+        event={
+            "eventId": "event-route-1",
+            "conversation": {"id": "channel-current", "name": "current"},
+            "messageId": "post-route-1",
+            "sender": {"id": "alice", "displayName": "Alice", "actorType": "human"},
+            "content": {"text": text, "mentions": []},
+        },
+        members=members,
+        routing_hints={"noMentionSchedulingEnabled": True},
+    )
+
+
+def test_generic_agent_vocative_selects_only_eligible_agent() -> None:
+    resolved = _resolve_generic_agent_vocative(
+        _sole_agent_request("Agent, \u6765\u544a\u8bc9\u6211\u4e00\u4e0b")
+    )
+    assert resolved.matched is True
+    assert resolved.agent_ids == ("bot-0",)
+    assert resolved.routing_source == "generic_agent_vocative"
+
+
+def test_generic_agent_vocative_does_not_guess_in_multi_agent_channel() -> None:
+    resolved = _resolve_generic_agent_vocative(
+        _sole_agent_request("Agent, \u6765\u544a\u8bc9\u6211\u4e00\u4e0b", agent_count=2)
+    )
+    assert resolved.matched is False
+
+
+def test_current_channel_information_query_has_narrow_sole_agent_lane() -> None:
+    request = _sole_agent_request("\u8fd9\u4e2a\u7fa4\u662f\u5e72\u561b\u7684？")
+    intent = {
+        "message_acts": [{
+            "semantic_kind": "informational_query",
+            "requested_effect": "read_only",
+        }]
+    }
+    assert _is_sole_agent_channel_information_query(request, intent) is True
+    assert _is_sole_agent_channel_information_query(
+        _sole_agent_request("\u4eca\u5929\u5929\u6c14\u4e0d\u9519"), intent
+    ) is False
+    assert _is_sole_agent_channel_information_query(
+        _sole_agent_request("\u8fd9\u4e2a\u7fa4\u662f\u5e72\u561b\u7684？", agent_count=2), intent
+    ) is False
