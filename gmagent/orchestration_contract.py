@@ -78,7 +78,7 @@ class ContextRequirement(BaseModel):
         "cross_only",
         "current_plus_cross",
     ] = Field(default="current_only", alias="retrievalStrategy")
-    source_scope: Literal["auto", "channel", "direct"] = Field(
+    source_scope: Literal["auto", "channel", "direct", "channel_and_direct"] = Field(
         default="auto",
         alias="sourceScope",
     )

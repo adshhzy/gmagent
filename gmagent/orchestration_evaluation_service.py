@@ -17,6 +17,7 @@ from .decision_logging import emit_decision, intent_correlation
 from .engine import GMAgentEngine
 from .integration_schema import IMMessageEvent
 from .llm_io_logging import bind_llm_correlation
+from .memory_source_resolver import resolve_memory_sources
 from .model_catalog import DEFAULT_GM_MODEL
 from .model_failover import ModelFailoverController, ModelFailoverExhausted
 from .orchestration_contract import (
@@ -1328,16 +1329,10 @@ def _select_context_requirement(
     text = str(event.content.text or "").strip()
     folded = text.casefold()
     explicit_broad_request = any(marker.casefold() in folded for marker in _GLOBAL_SCOPE_MARKERS)
-    explicit_direct_request = any(marker.casefold() in folded for marker in _DIRECT_SCOPE_MARKERS)
-    source_channel_names = _explicit_channel_names(text)
-    direct_only_request = bool(
-        explicit_direct_request
-        and not explicit_broad_request
-        and not source_channel_names
-    )
-    mixed_group_and_direct_request = bool(
-        explicit_direct_request and explicit_broad_request and not source_channel_names
-    )
+    source_resolution = resolve_memory_sources(text)
+    source_channel_names = list(source_resolution.channel_names)
+    direct_only_request = source_resolution.source_scope == "direct"
+    mixed_group_and_direct_request = source_resolution.mixed_sources
     historical_request = any(marker.casefold() in folded for marker in _HISTORY_SCOPE_MARKERS)
     artifact_request = any(marker.casefold() in folded for marker in _ARTIFACT_MARKERS)
     messages_only = any(
@@ -1391,7 +1386,9 @@ def _select_context_requirement(
         "cross_only",
         "current_plus_cross",
     }
-    if source_channel_names or direct_only_request:
+    if mixed_group_and_direct_request and explicit_broad_request and not source_channel_names:
+        strategy = "current_plus_cross"
+    elif source_resolution.explicit_channel_source or source_resolution.explicit_direct_source:
         strategy = "cross_only"
     elif explicit_broad_request:
         strategy = "current_plus_cross"
@@ -1402,13 +1399,7 @@ def _select_context_requirement(
     else:
         strategy = "current_only"
     scope = "cross_channel" if strategy != "current_only" else "current_scope"
-    source_scope = (
-        "channel"
-        if source_channel_names
-        else "direct"
-        if direct_only_request
-        else "auto"
-    )
+    source_scope = source_resolution.source_scope
     query_class = str(raw.get("query_class") or "current_conversation")
     allowed_classes = {
         "current_conversation",
@@ -1462,12 +1453,7 @@ def _select_context_requirement(
     reasons = _clean_string_list(raw.get("reason_codes"), limit=8)
     if explicit_broad_request:
         reasons.append("explicit_broad_responsibility_request")
-    if source_channel_names:
-        reasons.append("explicit_source_channel")
-    if direct_only_request:
-        reasons.append("explicit_requester_agent_direct_source")
-    if mixed_group_and_direct_request:
-        reasons.append("mixed_group_and_requester_direct_sources")
+    reasons.extend(source_resolution.reason_codes)
     if strategy == "current_then_cross":
         reasons.append("current_scope_first_with_cross_fallback")
     reasons = list(dict.fromkeys(reasons))
