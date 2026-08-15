@@ -1320,7 +1320,7 @@ _CHANNEL_DECORATION_PAIRS = {
     "~": "~", "～": "～", "*": "*", "_": "_", "`": "`",
 }
 _CHANNEL_REFERENCE_LEADING = re.compile(
-    r"^(?:@[A-Za-z0-9_.-]+\s+)?(?:请|帮忙|麻烦|给我在|帮我在|查下|查一下|看看|看下|总结一下|从|在|叫|群名\s*[:：=]?\s*)+",
+    r"^(?:@[A-Za-z0-9_.-]+\s+)?(?:请|帮忙|麻烦|给我在|帮我在|查下|查一下|看看|看下|只根据|根据|总结一下|总结|从|在|叫|群名\s*[:：=]?\s*)+",
     flags=re.IGNORECASE,
 )
 _CONVERSATION_DISCOVERY_RE = re.compile(

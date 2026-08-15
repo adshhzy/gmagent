@@ -55,6 +55,15 @@ def test_conversation_discovery_does_not_invent_a_channel_name() -> None:
     assert _names("查下哪些群聊在聊电子屏相关的内容") == []
 
 
+def test_instruction_prefixes_are_not_part_of_the_channel_name() -> None:
+    assert _names("@alice 请只根据“剧本v1归档175717”群里的消息回答") == [
+        "剧本v1归档175717"
+    ]
+    assert _names("@alice 请总结测试群2-175717群聊里的内容") == [
+        "测试群2-175717"
+    ]
+
+
 @pytest.mark.parametrize(
     ("text", "expected"),
     [
