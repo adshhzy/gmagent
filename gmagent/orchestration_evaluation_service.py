@@ -1212,6 +1212,72 @@ _HISTORY_SCOPE_MARKERS = (
     "history",
     "historical",
 )
+_EXTERNAL_HISTORY_MARKERS = (
+    "\u5176\u4ed6\u5730\u65b9",
+    "\u5176\u5b83\u5730\u65b9",
+    "\u522b\u5904",
+    "\u522b\u7684\u5730\u65b9",
+    "\u5176\u4ed6\u4f1a\u8bdd",
+    "\u5176\u5b83\u4f1a\u8bdd",
+    "\u522b\u7684\u4f1a\u8bdd",
+    "elsewhere",
+    "somewhere else",
+    "another conversation",
+    "other conversation",
+)
+_LOOKUP_ACTION_MARKERS = (
+    "\u53d1\u6211\u4e00\u4e0b",
+    "\u53d1\u7ed9\u6211",
+    "\u7ed9\u6211\u4e00\u4e0b",
+    "\u627e\u4e00\u4e0b",
+    "\u627e\u51fa\u6765",
+    "\u62ff\u51fa\u6765",
+    "\u8fd8\u8bb0\u5f97",
+    "send me",
+    "find the",
+    "retrieve",
+)
+_DELIVERABLE_MARKERS = (
+    "\u6587\u6848",
+    "\u65b9\u6848",
+    "\u62a5\u544a",
+    "\u6587\u4ef6",
+    "\u6587\u6863",
+    "\u8868\u683c",
+    "\u9644\u4ef6",
+    "\u56fe\u7247",
+    "\u6750\u6599",
+    "copy",
+    "proposal",
+    "report",
+    "document",
+    "file",
+    "attachment",
+)
+_PERSONAL_FACT_MARKERS = (
+    "\u751f\u65e5",
+    "\u51fa\u751f\u65e5\u671f",
+    "\u5de5\u53f7",
+    "\u5458\u5de5\u53f7",
+    "\u624b\u673a\u53f7",
+    "\u90ae\u7bb1",
+    "\u90e8\u95e8",
+    "birthday",
+    "date of birth",
+    "employee id",
+    "phone number",
+    "email address",
+)
+_FIRST_PERSON_MARKERS = (
+    "\u6211\u7684",
+    "\u6211\u662f",
+    "\u6211\u5728",
+    "\u6211\u544a\u8bc9",
+    "\u6211\u8ddf\u4f60",
+    " my ",
+    " i told ",
+)
+_LATEST_MARKERS = ("\u6700\u65b0", "\u6700\u65b0\u7248", "latest", "newest")
 _DIRECT_SCOPE_MARKERS = (
     "\u79c1\u804a\u91cc",
     "\u79c1\u804a\u4e2d",
@@ -1339,7 +1405,17 @@ def _select_context_requirement(
         explicit_direct_request and explicit_broad_request and not source_channel_names
     )
     historical_request = any(marker.casefold() in folded for marker in _HISTORY_SCOPE_MARKERS)
+    external_history_request = any(
+        marker.casefold() in folded for marker in _EXTERNAL_HISTORY_MARKERS
+    )
     artifact_request = any(marker.casefold() in folded for marker in _ARTIFACT_MARKERS)
+    lookup_action = any(marker.casefold() in folded for marker in _LOOKUP_ACTION_MARKERS)
+    deliverable_request = lookup_action and any(
+        marker.casefold() in folded for marker in _DELIVERABLE_MARKERS
+    )
+    personal_fact_request = any(
+        marker.casefold() in folded for marker in _PERSONAL_FACT_MARKERS
+    ) and any(marker.casefold() in f" {folded} " for marker in _FIRST_PERSON_MARKERS)
     messages_only = any(
         marker in folded
         for marker in (
@@ -1391,11 +1467,17 @@ def _select_context_requirement(
         "cross_only",
         "current_plus_cross",
     }
-    if source_channel_names or direct_only_request:
+    if source_channel_names or direct_only_request or external_history_request:
         strategy = "cross_only"
     elif explicit_broad_request:
         strategy = "current_plus_cross"
-    elif historical_request or work_record_request or requested_scope == "cross_channel":
+    elif (
+        historical_request
+        or deliverable_request
+        or personal_fact_request
+        or work_record_request
+        or requested_scope == "cross_channel"
+    ):
         strategy = "current_then_cross"
     elif raw_strategy in allowed_strategies:
         strategy = raw_strategy
@@ -1422,6 +1504,9 @@ def _select_context_requirement(
     if query_class == "current_conversation":
         if (
             historical_request
+            or external_history_request
+            or deliverable_request
+            or personal_fact_request
             or work_record_request
             or source_channel_names
             or direct_only_request
@@ -1432,6 +1517,39 @@ def _select_context_requirement(
         elif explicit_broad_request:
             query_class = "responsibility_overview"
 
+    if personal_fact_request:
+        query_type = "personal_fact_lookup"
+        expected_evidence = "fact"
+    elif deliverable_request or query_class == "artifact_lookup":
+        query_type = "deliverable_lookup"
+        expected_evidence = "artifact" if artifact_request else "text_or_artifact"
+    elif query_class in {"responsibility_overview", "status_overview"}:
+        query_type = "status_lookup"
+        expected_evidence = "status"
+    elif historical_request or external_history_request or work_record_request:
+        query_type = "historical_lookup"
+        expected_evidence = "text"
+    else:
+        query_type = "current_query"
+        expected_evidence = "any"
+
+    temporal_scope = (
+        "latest"
+        if any(marker.casefold() in folded for marker in _LATEST_MARKERS)
+        else "historical"
+        if historical_request or external_history_request or deliverable_request
+        else "unspecified"
+    )
+    source_hint = (
+        "named_channel"
+        if source_channel_names
+        else "direct"
+        if direct_only_request
+        else "other"
+        if external_history_request
+        else "auto"
+    )
+
     dimensions = _clean_string_list(raw.get("dimensions"), limit=8)
     if scope == "cross_channel" and not dimensions and query_class in {
         "responsibility_overview",
@@ -1441,8 +1559,14 @@ def _select_context_requirement(
     queries = _clean_string_list(raw.get("search_queries"), limit=6)
     if text and text not in queries:
         queries.insert(0, text[:240])
-    if scope == "cross_channel" and not any("阻塞" in value for value in queries):
-        queries.append("进展 状态 已完成 未完成 阻塞 风险 交付物 下一步")
+    focused_query = _focused_evidence_query(
+        folded=folded,
+        query_type=query_type,
+        source_channel_names=source_channel_names,
+    )
+    if focused_query:
+        queries = [queries[0], focused_query, *queries[1:]] if queries else [focused_query]
+        queries = list(dict.fromkeys(queries))[:6]
     if scope == "cross_channel" and query_class in {
         "responsibility_overview",
         "status_overview",
@@ -1466,6 +1590,12 @@ def _select_context_requirement(
         reasons.append("explicit_source_channel")
     if direct_only_request:
         reasons.append("explicit_requester_agent_direct_source")
+    if external_history_request:
+        reasons.append("explicit_external_history_source")
+    if deliverable_request:
+        reasons.append("named_deliverable_lookup")
+    if personal_fact_request:
+        reasons.append("requester_personal_fact_lookup")
     if mixed_group_and_direct_request:
         reasons.append("mixed_group_and_requester_direct_sources")
     if strategy == "current_then_cross":
@@ -1480,10 +1610,41 @@ def _select_context_requirement(
         source_channel_names=source_channel_names,
         content_scope=content_scope,
         query_class=query_class,
+        query_type=query_type,
+        temporal_scope=temporal_scope,
+        source_hint=source_hint,
+        expected_evidence=expected_evidence,
         dimensions=dimensions,
         search_queries=queries[:6],
         reason_codes=reasons,
     )
+
+
+def _focused_evidence_query(
+    *,
+    folded: str,
+    query_type: str,
+    source_channel_names: list[str],
+) -> str:
+    """Build the compact second query used for final evidence ranking.
+
+    The first query remains the complete user instruction.  This variant only
+    carries evidence nouns, preventing routing language such as "elsewhere"
+    from outranking the requested personal fact or deliverable.
+    """
+
+    markers: tuple[str, ...]
+    if query_type == "personal_fact_lookup":
+        markers = _PERSONAL_FACT_MARKERS
+    elif query_type == "deliverable_lookup":
+        markers = (*_DELIVERABLE_MARKERS, *_WORK_RECORD_MARKERS)
+    elif query_type in {"historical_lookup", "status_lookup"}:
+        markers = _WORK_RECORD_MARKERS
+    else:
+        markers = ()
+    matched = [marker for marker in markers if marker.casefold() in folded]
+    values = [*source_channel_names, *matched]
+    return " ".join(dict.fromkeys(value.strip() for value in values if value.strip()))[:240]
 
 
 def _clean_string_list(value: Any, *, limit: int) -> list[str]:

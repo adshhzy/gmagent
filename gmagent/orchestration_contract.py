@@ -99,6 +99,29 @@ class ContextRequirement(BaseModel):
         "historical_lookup",
         "artifact_lookup",
     ] = Field(default="current_conversation", alias="queryClass")
+    query_type: Literal[
+        "current_query",
+        "historical_lookup",
+        "deliverable_lookup",
+        "personal_fact_lookup",
+        "status_lookup",
+    ] = Field(default="current_query", alias="queryType")
+    temporal_scope: Literal["unspecified", "current", "historical", "latest"] = Field(
+        default="unspecified",
+        alias="temporalScope",
+    )
+    source_hint: Literal["auto", "current", "other", "direct", "named_channel"] = Field(
+        default="auto",
+        alias="sourceHint",
+    )
+    expected_evidence: Literal[
+        "any",
+        "fact",
+        "text",
+        "text_or_artifact",
+        "artifact",
+        "status",
+    ] = Field(default="any", alias="expectedEvidence")
     dimensions: list[str] = Field(default_factory=list)
     search_queries: list[str] = Field(default_factory=list, alias="searchQueries")
     reason_codes: list[str] = Field(default_factory=list, alias="reasonCodes")
