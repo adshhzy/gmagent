@@ -184,9 +184,19 @@ def test_context_requirement_limits_explicit_named_channel():
     assert requirement.retrieval_strategy == "cross_only"
     assert requirement.source_scope == "channel"
     assert requirement.source_channel_names == ["电子屏"]
-    assert requirement.query_class == "historical_lookup"
+    assert requirement.query_class == "channel_content"
     assert requirement.content_scope == "human_messages_only"
     assert not any("项目进展" in query for query in requirement.search_queries[1:])
+
+
+def test_context_requirement_requests_all_duplicate_named_channels() -> None:
+    request = _request("两个测试群2分别聊了什么")
+    requirement = _select_context_requirement(request.event, {})
+
+    assert requirement.source_channel_names == ["测试群2"]
+    assert requirement.source_channel_mode == "all_matches"
+    assert requirement.retrieval_strategy == "cross_only"
+    assert requirement.query_class == "channel_content"
 
 
 def test_context_requirement_limits_explicit_slug_channel_without_preposition():

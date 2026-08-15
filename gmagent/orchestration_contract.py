@@ -59,6 +59,21 @@ class ContextPolicy(BaseModel):
     model_config = {"populate_by_name": True}
 
 
+class SourceChannelReference(BaseModel):
+    """A user-written channel reference that still requires catalog resolution."""
+
+    raw_text: str = Field(alias="rawText")
+    extracted_text: str = Field(alias="extractedText")
+    normalized_text: str = Field(alias="normalizedText")
+    match_preference: Literal["exact_then_fuzzy"] = Field(
+        default="exact_then_fuzzy",
+        alias="matchPreference",
+    )
+    confidence: float = Field(default=1.0, ge=0.0, le=1.0)
+
+    model_config = {"populate_by_name": True}
+
+
 class ContextRequirement(BaseModel):
     """Memory retrieval scope and query expansion for one Agent execution.
 
@@ -86,6 +101,14 @@ class ContextRequirement(BaseModel):
         default_factory=list,
         alias="sourceChannelNames",
     )
+    source_channel_refs: list[SourceChannelReference] = Field(
+        default_factory=list,
+        alias="sourceChannelRefs",
+    )
+    source_channel_mode: Literal["single", "all_matches"] = Field(
+        default="single",
+        alias="sourceChannelMode",
+    )
     content_scope: Literal[
         "any", "messages_only", "human_messages_only", "artifacts_only"
     ] = Field(
@@ -94,6 +117,9 @@ class ContextRequirement(BaseModel):
     )
     query_class: Literal[
         "current_conversation",
+        "channel_content",
+        "conversation_discovery",
+        "global_history",
         "responsibility_overview",
         "status_overview",
         "historical_lookup",
