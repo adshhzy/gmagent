@@ -121,6 +121,33 @@ def test_context_requirement_keeps_ordinary_followup_in_current_scope():
     assert requirement.retrieval_strategy == "current_only"
 
 
+def test_context_requirement_treats_named_copy_delivery_as_historical_lookup():
+    request = _request("\u628a\u9524\u5b50\u624b\u673a\u65b0\u54c1\u53d1\u5e03\u4f1a\u7684\u6587\u6848\u53d1\u6211\u4e00\u4e0b")
+    requirement = _select_context_requirement(request.event, {})
+
+    assert requirement.retrieval_scope == "cross_channel"
+    assert requirement.retrieval_strategy == "current_then_cross"
+    assert requirement.query_type == "deliverable_lookup"
+    assert requirement.expected_evidence == "text_or_artifact"
+
+
+def test_context_requirement_uses_cross_only_for_fact_told_elsewhere():
+    request = _request("\u6211\u5728\u5176\u4ed6\u5730\u65b9\u544a\u8bc9\u4f60\u7684\u6211\u7684\u751f\u65e5\u662f\u591a\u5c11")
+    requirement = _select_context_requirement(
+        request.event,
+        {"context_requirement": {"retrieval_scope": "current_scope"}},
+    )
+
+    assert requirement.retrieval_scope == "cross_channel"
+    assert requirement.retrieval_strategy == "cross_only"
+    assert requirement.source_scope == "auto"
+    assert requirement.source_hint == "other"
+    assert requirement.query_type == "personal_fact_lookup"
+    assert requirement.expected_evidence == "fact"
+    assert requirement.search_queries[1] == "\u751f\u65e5"
+    assert "explicit_external_history_source" in requirement.reason_codes
+
+
 def test_context_requirement_uses_current_then_cross_for_unspecified_history():
     request = _request("上次我告诉你的电子屏项目最近进展是什么？")
     requirement = _select_context_requirement(request.event, {})
@@ -157,9 +184,19 @@ def test_context_requirement_limits_explicit_named_channel():
     assert requirement.retrieval_strategy == "cross_only"
     assert requirement.source_scope == "channel"
     assert requirement.source_channel_names == ["电子屏"]
-    assert requirement.query_class == "historical_lookup"
+    assert requirement.query_class == "channel_content"
     assert requirement.content_scope == "human_messages_only"
     assert not any("项目进展" in query for query in requirement.search_queries[1:])
+
+
+def test_context_requirement_requests_all_duplicate_named_channels() -> None:
+    request = _request("两个测试群2分别聊了什么")
+    requirement = _select_context_requirement(request.event, {})
+
+    assert requirement.source_channel_names == ["测试群2"]
+    assert requirement.source_channel_mode == "all_matches"
+    assert requirement.retrieval_strategy == "cross_only"
+    assert requirement.query_class == "channel_content"
 
 
 def test_context_requirement_limits_explicit_slug_channel_without_preposition():

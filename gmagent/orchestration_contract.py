@@ -59,6 +59,21 @@ class ContextPolicy(BaseModel):
     model_config = {"populate_by_name": True}
 
 
+class SourceChannelReference(BaseModel):
+    """A user-written channel reference that still requires catalog resolution."""
+
+    raw_text: str = Field(alias="rawText")
+    extracted_text: str = Field(alias="extractedText")
+    normalized_text: str = Field(alias="normalizedText")
+    match_preference: Literal["exact_then_fuzzy"] = Field(
+        default="exact_then_fuzzy",
+        alias="matchPreference",
+    )
+    confidence: float = Field(default=1.0, ge=0.0, le=1.0)
+
+    model_config = {"populate_by_name": True}
+
+
 class ContextRequirement(BaseModel):
     """Memory retrieval scope and query expansion for one Agent execution.
 
@@ -86,6 +101,14 @@ class ContextRequirement(BaseModel):
         default_factory=list,
         alias="sourceChannelNames",
     )
+    source_channel_refs: list[SourceChannelReference] = Field(
+        default_factory=list,
+        alias="sourceChannelRefs",
+    )
+    source_channel_mode: Literal["single", "all_matches"] = Field(
+        default="single",
+        alias="sourceChannelMode",
+    )
     content_scope: Literal[
         "any", "messages_only", "human_messages_only", "artifacts_only"
     ] = Field(
@@ -94,11 +117,37 @@ class ContextRequirement(BaseModel):
     )
     query_class: Literal[
         "current_conversation",
+        "channel_content",
+        "conversation_discovery",
+        "global_history",
         "responsibility_overview",
         "status_overview",
         "historical_lookup",
         "artifact_lookup",
     ] = Field(default="current_conversation", alias="queryClass")
+    query_type: Literal[
+        "current_query",
+        "historical_lookup",
+        "deliverable_lookup",
+        "personal_fact_lookup",
+        "status_lookup",
+    ] = Field(default="current_query", alias="queryType")
+    temporal_scope: Literal["unspecified", "current", "historical", "latest"] = Field(
+        default="unspecified",
+        alias="temporalScope",
+    )
+    source_hint: Literal["auto", "current", "other", "direct", "named_channel"] = Field(
+        default="auto",
+        alias="sourceHint",
+    )
+    expected_evidence: Literal[
+        "any",
+        "fact",
+        "text",
+        "text_or_artifact",
+        "artifact",
+        "status",
+    ] = Field(default="any", alias="expectedEvidence")
     dimensions: list[str] = Field(default_factory=list)
     search_queries: list[str] = Field(default_factory=list, alias="searchQueries")
     reason_codes: list[str] = Field(default_factory=list, alias="reasonCodes")

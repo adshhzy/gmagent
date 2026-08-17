@@ -27,6 +27,7 @@ from .orchestration_contract import (
     IntentPolicyDecision,
     OrchestrationIntentDecisionResponse,
     OrchestrationIntentEvaluationRequest,
+    SourceChannelReference,
 )
 from .pre_filter import prefilter_message
 from .schema import ChatMessage
@@ -1212,6 +1213,72 @@ _HISTORY_SCOPE_MARKERS = (
     "history",
     "historical",
 )
+_EXTERNAL_HISTORY_MARKERS = (
+    "\u5176\u4ed6\u5730\u65b9",
+    "\u5176\u5b83\u5730\u65b9",
+    "\u522b\u5904",
+    "\u522b\u7684\u5730\u65b9",
+    "\u5176\u4ed6\u4f1a\u8bdd",
+    "\u5176\u5b83\u4f1a\u8bdd",
+    "\u522b\u7684\u4f1a\u8bdd",
+    "elsewhere",
+    "somewhere else",
+    "another conversation",
+    "other conversation",
+)
+_LOOKUP_ACTION_MARKERS = (
+    "\u53d1\u6211\u4e00\u4e0b",
+    "\u53d1\u7ed9\u6211",
+    "\u7ed9\u6211\u4e00\u4e0b",
+    "\u627e\u4e00\u4e0b",
+    "\u627e\u51fa\u6765",
+    "\u62ff\u51fa\u6765",
+    "\u8fd8\u8bb0\u5f97",
+    "send me",
+    "find the",
+    "retrieve",
+)
+_DELIVERABLE_MARKERS = (
+    "\u6587\u6848",
+    "\u65b9\u6848",
+    "\u62a5\u544a",
+    "\u6587\u4ef6",
+    "\u6587\u6863",
+    "\u8868\u683c",
+    "\u9644\u4ef6",
+    "\u56fe\u7247",
+    "\u6750\u6599",
+    "copy",
+    "proposal",
+    "report",
+    "document",
+    "file",
+    "attachment",
+)
+_PERSONAL_FACT_MARKERS = (
+    "\u751f\u65e5",
+    "\u51fa\u751f\u65e5\u671f",
+    "\u5de5\u53f7",
+    "\u5458\u5de5\u53f7",
+    "\u624b\u673a\u53f7",
+    "\u90ae\u7bb1",
+    "\u90e8\u95e8",
+    "birthday",
+    "date of birth",
+    "employee id",
+    "phone number",
+    "email address",
+)
+_FIRST_PERSON_MARKERS = (
+    "\u6211\u7684",
+    "\u6211\u662f",
+    "\u6211\u5728",
+    "\u6211\u544a\u8bc9",
+    "\u6211\u8ddf\u4f60",
+    " my ",
+    " i told ",
+)
+_LATEST_MARKERS = ("\u6700\u65b0", "\u6700\u65b0\u7248", "latest", "newest")
 _DIRECT_SCOPE_MARKERS = (
     "\u79c1\u804a\u91cc",
     "\u79c1\u804a\u4e2d",
@@ -1247,13 +1314,65 @@ _WORK_RECORD_MARKERS = (
 )
 
 
-def _explicit_channel_names(text: str) -> list[str]:
-    """Extract only explicit source-channel references, never guessed entities."""
+_CHANNEL_DECORATION_PAIRS = {
+    "'": "'", '"': '"', "‘": "’", "“": "”", "「": "」", "『": "』",
+    "《": "》", "【": "】", "（": "）", "(": ")", "[": "]", "{": "}",
+    "~": "~", "～": "～", "*": "*", "_": "_", "`": "`",
+}
+_CHANNEL_REFERENCE_LEADING = re.compile(
+    r"^(?:@[A-Za-z0-9_.-]+\s+)?(?:请|帮忙|麻烦|给我在|帮我在|查下|查一下|看看|看下|只根据|根据|总结一下|总结|从|在|叫|群名\s*[:：=]?\s*)+",
+    flags=re.IGNORECASE,
+)
+_CONVERSATION_DISCOVERY_RE = re.compile(
+    r"(?:哪些|哪几个|查(?:下|一下)|找(?:下|一下)).{0,12}(?:群聊|群|频道).{0,12}(?:聊|讨论|提到|关于|相关)",
+    flags=re.IGNORECASE,
+)
 
+
+def _normalize_channel_reference(raw: str) -> tuple[str, float]:
+    """Peel only outer decoration; internal channel-name symbols are data."""
+
+    # Preserve the user's internal spelling for traceability and prompt
+    # provenance. The resolver performs NFKC/case normalization on both sides
+    # when matching catalog entries.
+    value = str(raw or "").strip()
+    confidence = 1.0
+    for _ in range(3):
+        if len(value) < 2:
+            break
+        opener, closer = value[0], value[-1]
+        expected = _CHANNEL_DECORATION_PAIRS.get(opener)
+        if expected == closer:
+            value = value[1:-1].strip()
+            continue
+        # Only an opening decoration at the outer boundary is evidence that
+        # the caller attempted to quote the whole name. A closing symbol by
+        # itself may legitimately be the tail of an internal name such as
+        # ``项目（一期）`` after NFKC normalization.
+        if opener in _CHANNEL_DECORATION_PAIRS:
+            confidence = min(confidence, 0.72)
+            value = (
+                value[1:-1].strip()
+                if closer in _CHANNEL_DECORATION_PAIRS.values()
+                else value[1:].strip()
+            )
+            continue
+        break
+    return value, confidence
+
+
+def _explicit_channel_references(text: str) -> list[SourceChannelReference]:
+    """Extract channel names from natural language without guessing ids."""
+
+    if _CONVERSATION_DISCOVERY_RE.search(text):
+        return []
     patterns = (
-        r"[\u201c\u2018\"']([^\u201d\u2019\"']{1,80})[\u201d\u2019\"']\s*(?:\u7fa4\u804a|\u7fa4|channel)",
-        r"(?:\u5728|\u4ece|from|in)\s*([^\s,\u3002\uff0c\uff01\uff1f\uff1b;:\uff1a]{1,80}?)\s*(?:\u7fa4\u804a|\u7fa4|channel)(?:\u91cc|\u4e2d)?",
-        r"(?:^|[\s,，。！？!?])([a-z0-9][a-z0-9_.-]{0,79})\s*(?:\u7fa4\u804a|\u7fa4|channel)",
+        r"(?:看看|看下|群名\s*[:：=]?\s*)\s*(.{1,80}?)(?=$|[，。！？；,:;])",
+        r"(?:在|从|叫|名称包含|\b(?:from|in)\b)\s*([^，。！？；,:;\r\n]{1,80}?)\s*(?:群聊|群|频道|channel)(?:里|中|最近|都|的|(?=$|[，。！？；,:;]))",
+        r"(?:在|从)\s*(.{1,80}?)\s*(?:里|中)(?=总结|找|查|看|聊)",
+        r"(?:两个|所有)\s*([^，。！？；,:;\r\n]{1,50}?)(?=分别聊|都聊|分别总结|都总结)",
+        r"(?:^|[\s，。！？；,:;])(?:@[A-Za-z0-9_.-]+\s+)?([^，。！？；,:;\r\n]{1,50}?)(?=都聊(?:了)?(?:哪些|什么)|里(?:都)?(?:聊|有|总结|找|查|看)|最近(?:在|怎样|怎么样|聊|有)|群里|群聊里)",
+        r"(?:^|[\s，。！？；,:;])([A-Za-z0-9.+_&/#~（）()-]{1,80})\s*(?:群聊|群|channel)(?:里|中|最近|都|(?=$|[，。！？；,:;]))",
     )
     reference_only_names = {
         "current",
@@ -1273,13 +1392,29 @@ def _explicit_channel_names(text: str) -> list[str]:
         "\u7fa4\u804a",
         "\u79c1\u804a",
     }
-    names: list[str] = []
+    references: list[SourceChannelReference] = []
+    seen: set[str] = set()
     for pattern in patterns:
         for match in re.finditer(pattern, text, flags=re.IGNORECASE):
-            name = match.group(1).strip(" \t\r\n\"'\u201c\u201d\u2018\u2019")
-            if name and name.casefold() not in reference_only_names and name not in names:
-                names.append(name)
-    return names[:4]
+            raw = match.group(1).strip()
+            extracted = _CHANNEL_REFERENCE_LEADING.sub("", raw).strip()
+            normalized, confidence = _normalize_channel_reference(extracted)
+            normalized = re.sub(r"(?:群聊|频道|群)(?:里|中)?$", "", normalized).strip()
+            normalized = re.sub(r"(?:的|那个)$", "", normalized).strip()
+            key = normalized.casefold()
+            if normalized and key not in reference_only_names and key not in seen:
+                seen.add(key)
+                references.append(SourceChannelReference(
+                    raw_text=raw,
+                    extracted_text=extracted,
+                    normalized_text=normalized,
+                    confidence=confidence,
+                ))
+    return references[:4]
+
+
+def _explicit_channel_names(text: str) -> list[str]:
+    return [item.normalized_text for item in _explicit_channel_references(text)]
 
 # Keep the runtime matching constants ASCII-source-safe. Some Windows Git and
 # patch pipelines can reinterpret raw CJK source bytes even when the file is
@@ -1329,7 +1464,15 @@ def _select_context_requirement(
     folded = text.casefold()
     explicit_broad_request = any(marker.casefold() in folded for marker in _GLOBAL_SCOPE_MARKERS)
     explicit_direct_request = any(marker.casefold() in folded for marker in _DIRECT_SCOPE_MARKERS)
-    source_channel_names = _explicit_channel_names(text)
+    source_channel_refs = _explicit_channel_references(text)
+    source_channel_names = [item.normalized_text for item in source_channel_refs]
+    conversation_discovery = bool(_CONVERSATION_DISCOVERY_RE.search(text))
+    source_channel_mode = (
+        "all_matches"
+        if source_channel_names
+        and any(marker in folded for marker in ("所有", "两个", "全部", "分别", "哪些", "all"))
+        else "single"
+    )
     direct_only_request = bool(
         explicit_direct_request
         and not explicit_broad_request
@@ -1339,7 +1482,17 @@ def _select_context_requirement(
         explicit_direct_request and explicit_broad_request and not source_channel_names
     )
     historical_request = any(marker.casefold() in folded for marker in _HISTORY_SCOPE_MARKERS)
+    external_history_request = any(
+        marker.casefold() in folded for marker in _EXTERNAL_HISTORY_MARKERS
+    )
     artifact_request = any(marker.casefold() in folded for marker in _ARTIFACT_MARKERS)
+    lookup_action = any(marker.casefold() in folded for marker in _LOOKUP_ACTION_MARKERS)
+    deliverable_request = lookup_action and any(
+        marker.casefold() in folded for marker in _DELIVERABLE_MARKERS
+    )
+    personal_fact_request = any(
+        marker.casefold() in folded for marker in _PERSONAL_FACT_MARKERS
+    ) and any(marker.casefold() in f" {folded} " for marker in _FIRST_PERSON_MARKERS)
     messages_only = any(
         marker in folded
         for marker in (
@@ -1391,11 +1544,22 @@ def _select_context_requirement(
         "cross_only",
         "current_plus_cross",
     }
-    if source_channel_names or direct_only_request:
+    if (
+        source_channel_names
+        or direct_only_request
+        or external_history_request
+        or conversation_discovery
+    ):
         strategy = "cross_only"
     elif explicit_broad_request:
         strategy = "current_plus_cross"
-    elif historical_request or work_record_request or requested_scope == "cross_channel":
+    elif (
+        historical_request
+        or deliverable_request
+        or personal_fact_request
+        or work_record_request
+        or requested_scope == "cross_channel"
+    ):
         strategy = "current_then_cross"
     elif raw_strategy in allowed_strategies:
         strategy = raw_strategy
@@ -1404,7 +1568,7 @@ def _select_context_requirement(
     scope = "cross_channel" if strategy != "current_only" else "current_scope"
     source_scope = (
         "channel"
-        if source_channel_names
+        if source_channel_names or conversation_discovery
         else "direct"
         if direct_only_request
         else "auto"
@@ -1412,6 +1576,9 @@ def _select_context_requirement(
     query_class = str(raw.get("query_class") or "current_conversation")
     allowed_classes = {
         "current_conversation",
+        "channel_content",
+        "conversation_discovery",
+        "global_history",
         "responsibility_overview",
         "status_overview",
         "historical_lookup",
@@ -1419,9 +1586,16 @@ def _select_context_requirement(
     }
     if query_class not in allowed_classes:
         query_class = "current_conversation"
-    if query_class == "current_conversation":
+    if conversation_discovery:
+        query_class = "conversation_discovery"
+    elif source_channel_names:
+        query_class = "channel_content"
+    elif query_class == "current_conversation":
         if (
             historical_request
+            or external_history_request
+            or deliverable_request
+            or personal_fact_request
             or work_record_request
             or source_channel_names
             or direct_only_request
@@ -1432,6 +1606,39 @@ def _select_context_requirement(
         elif explicit_broad_request:
             query_class = "responsibility_overview"
 
+    if personal_fact_request:
+        query_type = "personal_fact_lookup"
+        expected_evidence = "fact"
+    elif deliverable_request or query_class == "artifact_lookup":
+        query_type = "deliverable_lookup"
+        expected_evidence = "artifact" if artifact_request else "text_or_artifact"
+    elif query_class in {"responsibility_overview", "status_overview"}:
+        query_type = "status_lookup"
+        expected_evidence = "status"
+    elif historical_request or external_history_request or work_record_request or conversation_discovery:
+        query_type = "historical_lookup"
+        expected_evidence = "text"
+    else:
+        query_type = "current_query"
+        expected_evidence = "any"
+
+    temporal_scope = (
+        "latest"
+        if any(marker.casefold() in folded for marker in _LATEST_MARKERS)
+        else "historical"
+        if historical_request or external_history_request or deliverable_request
+        else "unspecified"
+    )
+    source_hint = (
+        "named_channel"
+        if source_channel_names
+        else "direct"
+        if direct_only_request
+        else "other"
+        if external_history_request
+        else "auto"
+    )
+
     dimensions = _clean_string_list(raw.get("dimensions"), limit=8)
     if scope == "cross_channel" and not dimensions and query_class in {
         "responsibility_overview",
@@ -1441,8 +1648,14 @@ def _select_context_requirement(
     queries = _clean_string_list(raw.get("search_queries"), limit=6)
     if text and text not in queries:
         queries.insert(0, text[:240])
-    if scope == "cross_channel" and not any("阻塞" in value for value in queries):
-        queries.append("进展 状态 已完成 未完成 阻塞 风险 交付物 下一步")
+    focused_query = _focused_evidence_query(
+        folded=folded,
+        query_type=query_type,
+        source_channel_names=source_channel_names,
+    )
+    if focused_query:
+        queries = [queries[0], focused_query, *queries[1:]] if queries else [focused_query]
+        queries = list(dict.fromkeys(queries))[:6]
     if scope == "cross_channel" and query_class in {
         "responsibility_overview",
         "status_overview",
@@ -1464,8 +1677,16 @@ def _select_context_requirement(
         reasons.append("explicit_broad_responsibility_request")
     if source_channel_names:
         reasons.append("explicit_source_channel")
+    if conversation_discovery:
+        reasons.append("conversation_discovery")
     if direct_only_request:
         reasons.append("explicit_requester_agent_direct_source")
+    if external_history_request:
+        reasons.append("explicit_external_history_source")
+    if deliverable_request:
+        reasons.append("named_deliverable_lookup")
+    if personal_fact_request:
+        reasons.append("requester_personal_fact_lookup")
     if mixed_group_and_direct_request:
         reasons.append("mixed_group_and_requester_direct_sources")
     if strategy == "current_then_cross":
@@ -1478,12 +1699,45 @@ def _select_context_requirement(
         retrieval_strategy=strategy,
         source_scope=source_scope,
         source_channel_names=source_channel_names,
+        source_channel_refs=source_channel_refs,
+        source_channel_mode=source_channel_mode,
         content_scope=content_scope,
         query_class=query_class,
+        query_type=query_type,
+        temporal_scope=temporal_scope,
+        source_hint=source_hint,
+        expected_evidence=expected_evidence,
         dimensions=dimensions,
         search_queries=queries[:6],
         reason_codes=reasons,
     )
+
+
+def _focused_evidence_query(
+    *,
+    folded: str,
+    query_type: str,
+    source_channel_names: list[str],
+) -> str:
+    """Build the compact second query used for final evidence ranking.
+
+    The first query remains the complete user instruction.  This variant only
+    carries evidence nouns, preventing routing language such as "elsewhere"
+    from outranking the requested personal fact or deliverable.
+    """
+
+    markers: tuple[str, ...]
+    if query_type == "personal_fact_lookup":
+        markers = _PERSONAL_FACT_MARKERS
+    elif query_type == "deliverable_lookup":
+        markers = (*_DELIVERABLE_MARKERS, *_WORK_RECORD_MARKERS)
+    elif query_type in {"historical_lookup", "status_lookup"}:
+        markers = _WORK_RECORD_MARKERS
+    else:
+        markers = ()
+    matched = [marker for marker in markers if marker.casefold() in folded]
+    values = [*source_channel_names, *matched]
+    return " ".join(dict.fromkeys(value.strip() for value in values if value.strip()))[:240]
 
 
 def _clean_string_list(value: Any, *, limit: int) -> list[str]:
