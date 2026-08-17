@@ -13,6 +13,7 @@ from .conversation_routing import (
     RouteEventRequest,
     resolve_continuation,
 )
+from .agent_addressing import resolve_agent_addressing
 from .decision_logging import emit_decision, intent_correlation
 from .engine import GMAgentEngine
 from .integration_schema import IMMessageEvent
@@ -715,6 +716,25 @@ def _resolve_named_agent_vocative(
     request: OrchestrationIntentEvaluationRequest,
 ) -> _NamedAgentResolution:
     """Resolve an exact leading Agent name against channel-local members only."""
+
+    shared = resolve_agent_addressing(
+        request.event.content.text,
+        request.members,
+        require_execution_id=False,
+    )
+    if shared.matched:
+        return _NamedAgentResolution(
+            matched=True,
+            agent_ids=shared.member_ids,
+            resolved_alias=shared.resolved_alias,
+        )
+    if shared.status in {"ambiguous", "invalid"}:
+        return _NamedAgentResolution(
+            matched=False,
+            resolved_alias=shared.resolved_alias,
+            invalid_reason=shared.reason,
+        )
+    return _NamedAgentResolution(matched=False)
 
     text = _normalize_agent_alias(request.event.content.text)
     if not text:
