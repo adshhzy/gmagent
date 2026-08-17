@@ -30,6 +30,7 @@ from .orchestration_contract import (
     OrchestrationIntentEvaluationRequest,
     SourceChannelReference,
 )
+from .conversation_catalog_intent import detect_agent_conversation_catalog_intent
 from .pre_filter import prefilter_message
 from .schema import ChatMessage
 
@@ -1482,6 +1483,7 @@ def _select_context_requirement(
         }
     text = str(event.content.text or "").strip()
     folded = text.casefold()
+    catalog_intent = detect_agent_conversation_catalog_intent(text)
     explicit_broad_request = any(marker.casefold() in folded for marker in _GLOBAL_SCOPE_MARKERS)
     explicit_direct_request = any(marker.casefold() in folded for marker in _DIRECT_SCOPE_MARKERS)
     source_channel_refs = _explicit_channel_references(text)
@@ -1564,7 +1566,9 @@ def _select_context_requirement(
         "cross_only",
         "current_plus_cross",
     }
-    if (
+    if catalog_intent.kind == "agent_conversation_catalog":
+        strategy = "cross_only"
+    elif (
         source_channel_names
         or direct_only_request
         or external_history_request
@@ -1588,7 +1592,7 @@ def _select_context_requirement(
     scope = "cross_channel" if strategy != "current_only" else "current_scope"
     source_scope = (
         "channel"
-        if source_channel_names or conversation_discovery
+        if source_channel_names or conversation_discovery or catalog_intent.kind == "agent_conversation_catalog"
         else "direct"
         if direct_only_request
         else "auto"
@@ -1603,10 +1607,13 @@ def _select_context_requirement(
         "status_overview",
         "historical_lookup",
         "artifact_lookup",
+        "agent_conversation_catalog",
     }
     if query_class not in allowed_classes:
         query_class = "current_conversation"
-    if conversation_discovery:
+    if catalog_intent.kind == "agent_conversation_catalog":
+        query_class = "agent_conversation_catalog"
+    elif conversation_discovery:
         query_class = "conversation_discovery"
     elif source_channel_names:
         query_class = "channel_content"
@@ -1626,7 +1633,10 @@ def _select_context_requirement(
         elif explicit_broad_request:
             query_class = "responsibility_overview"
 
-    if personal_fact_request:
+    if query_class == "agent_conversation_catalog":
+        query_type = "conversation_catalog_lookup"
+        expected_evidence = "conversation_membership"
+    elif personal_fact_request:
         query_type = "personal_fact_lookup"
         expected_evidence = "fact"
     elif deliverable_request or query_class == "artifact_lookup":
@@ -1695,6 +1705,7 @@ def _select_context_requirement(
     reasons = _clean_string_list(raw.get("reason_codes"), limit=8)
     if explicit_broad_request:
         reasons.append("explicit_broad_responsibility_request")
+    reasons.extend(catalog_intent.reason_codes)
     if source_channel_names:
         reasons.append("explicit_source_channel")
     if conversation_discovery:
