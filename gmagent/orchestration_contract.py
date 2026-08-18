@@ -124,6 +124,7 @@ class ContextRequirement(BaseModel):
         "status_overview",
         "historical_lookup",
         "artifact_lookup",
+        "agent_conversation_catalog",
     ] = Field(default="current_conversation", alias="queryClass")
     query_type: Literal[
         "current_query",
@@ -131,6 +132,7 @@ class ContextRequirement(BaseModel):
         "deliverable_lookup",
         "personal_fact_lookup",
         "status_lookup",
+        "conversation_catalog_lookup",
     ] = Field(default="current_query", alias="queryType")
     temporal_scope: Literal["unspecified", "current", "historical", "latest"] = Field(
         default="unspecified",
@@ -147,6 +149,7 @@ class ContextRequirement(BaseModel):
         "text_or_artifact",
         "artifact",
         "status",
+        "conversation_membership",
     ] = Field(default="any", alias="expectedEvidence")
     dimensions: list[str] = Field(default_factory=list)
     search_queries: list[str] = Field(default_factory=list, alias="searchQueries")

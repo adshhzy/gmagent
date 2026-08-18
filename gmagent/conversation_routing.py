@@ -10,6 +10,7 @@ from typing import Any, Protocol
 from pydantic import BaseModel, Field
 
 from .integration_schema import ActorRef
+from .agent_addressing import resolve_agent_addressing
 
 
 def normalize_redis_url(value: str) -> str:
@@ -294,6 +295,26 @@ def _member_agent_id(member: ActorRef) -> str:
 
 
 def resolve_named_agent(text: str, members: list[ActorRef]) -> RouteResolution:
+    resolution = resolve_agent_addressing(text, members)
+    if resolution.matched:
+        return RouteResolution(
+            source="named_agent",
+            target_bot_id=resolution.member_ids[0],
+            target_agent_id=resolution.agent_ids[0],
+            resolved_alias=resolution.resolved_alias,
+            reason="matched",
+            deterministic=True,
+        )
+    if resolution.status in {"ambiguous", "invalid"}:
+        return RouteResolution(
+            source="named_agent",
+            resolved_alias=resolution.resolved_alias,
+            reason=resolution.reason,
+            deterministic=True,
+        )
+    return RouteResolution(reason=resolution.reason or "named_agent_not_found")
+
+    # Legacy implementation retained below temporarily for source compatibility.
     normalized_text = _normalized(text)
     matches: list[tuple[int, ActorRef, str]] = []
     for member in members:
