@@ -20,6 +20,7 @@ from .integration_schema import IMMessageEvent
 from .llm_io_logging import bind_llm_correlation
 from .model_catalog import DEFAULT_GM_MODEL
 from .model_failover import ModelFailoverController, ModelFailoverExhausted
+from .memory_query_translation import translate_memory_queries
 from .orchestration_contract import (
     AgentExecutionDirective,
     ContextPolicy,
@@ -35,6 +36,12 @@ from .pre_filter import prefilter_message
 from .schema import ChatMessage
 
 logger = logging.getLogger(__name__)
+
+# Product policy: elapsed-time proximity to a previous Agent reply is context,
+# not execution authorization. Explicit mentions/direct conversations may
+# still carry a continuationCandidate, but GM Agent must never select an Agent
+# solely from the historical 60-second conversation lease.
+TIME_WINDOW_CONTINUATION_ENABLED = False
 
 # semantic-schedule 当前没有直接回答通道，query 类统一派 Agent 执行。
 _QUERY_EXECUTION_KIND: ExecutionKind = "query"
@@ -180,7 +187,8 @@ class OrchestrationEvaluationService:
             else "none"
         )
         if (
-            not explicit_authorization.granted
+            TIME_WINDOW_CONTINUATION_ENABLED
+            and not explicit_authorization.granted
             and not named_agent_resolution.matched
             and request.routing_hints.top_level
         ):
@@ -1702,6 +1710,14 @@ def _select_context_requirement(
         )
         if stable_progress_query not in queries:
             queries = [*queries[:5], stable_progress_query]
+    translation = translate_memory_queries(
+        original_query=text,
+        model_queries=queries,
+        query_class=query_class,
+        dimensions=dimensions,
+    )
+    queries = list(translation.search_queries)
+    dimensions = list(translation.dimensions)
     reasons = _clean_string_list(raw.get("reason_codes"), limit=8)
     if explicit_broad_request:
         reasons.append("explicit_broad_responsibility_request")
@@ -1740,6 +1756,7 @@ def _select_context_requirement(
         expected_evidence=expected_evidence,
         dimensions=dimensions,
         search_queries=queries[:6],
+        unresolved_references=list(translation.unresolved_references),
         reason_codes=reasons,
     )
 
