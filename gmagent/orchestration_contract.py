@@ -153,6 +153,10 @@ class ContextRequirement(BaseModel):
     ] = Field(default="any", alias="expectedEvidence")
     dimensions: list[str] = Field(default_factory=list)
     search_queries: list[str] = Field(default_factory=list, alias="searchQueries")
+    unresolved_references: list[str] = Field(
+        default_factory=list,
+        alias="unresolvedReferences",
+    )
     reason_codes: list[str] = Field(default_factory=list, alias="reasonCodes")
 
     model_config = {"populate_by_name": True}
