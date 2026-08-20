@@ -53,7 +53,11 @@ def _payload() -> dict:
         "recentMessages": [],
         "groupContext": "",
         "members": [],
-        "routingHints": {"mentionRoute": "multi", "mentionedAgentIds": ["gm"]},
+        "routingHints": {
+            "mentionRoute": "multi",
+            "mentionedAgentIds": ["gm"],
+            "groupIntentRecognitionPolicy": 0,
+        },
     }
 
 

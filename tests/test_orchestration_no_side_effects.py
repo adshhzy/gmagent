@@ -64,6 +64,7 @@ def _intent_payload(text: str, mentions: list[str] | None = None) -> dict:
             ),
             "mentionedAgentIds": mentioned,
             "addressingMode": "agent" if mentioned else "none",
+            "groupIntentRecognitionPolicy": 0,
         },
     }
 
@@ -105,7 +106,7 @@ def test_http_generic_agent_vocative_task(tmp_path):
         "agent, 看看大家SCREENV1相关的项目讨论提到哪些要求，"
         "帮忙总结输出到文档电子屏SCREENV1.txt里"
     )
-    payload["routingHints"]["noMentionSchedulingEnabled"] = True
+    payload["routingHints"]["groupIntentRecognitionPolicy"] = 1
     payload["members"] = [
         {
             "id": "bot-1",

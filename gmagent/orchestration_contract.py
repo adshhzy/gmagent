@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, field_validator
 
 from .integration_schema import ActorRef, IMMessageEvent
 
@@ -24,14 +24,20 @@ class RoutingHints(BaseModel):
         default="none",
         alias="addressingMode",
     )
-    no_mention_scheduling_enabled: bool = Field(
-        default=False,
-        alias="noMentionSchedulingEnabled",
+    group_intent_recognition_policy: StrictInt = Field(
+        alias="groupIntentRecognitionPolicy",
     )
     message_sequence: int | None = Field(default=None, alias="messageSequence")
     top_level: bool = Field(default=True, alias="topLevel")
 
-    model_config = {"populate_by_name": True}
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+
+    @field_validator("group_intent_recognition_policy")
+    @classmethod
+    def validate_group_intent_recognition_policy(cls, value: int) -> int:
+        if value not in (0, 1):
+            raise ValueError("groupIntentRecognitionPolicy must be 0 or 1")
+        return value
 
 
 class OrchestrationIntentEvaluationRequest(BaseModel):

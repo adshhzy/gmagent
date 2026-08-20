@@ -22,7 +22,7 @@ def _request(
     mentioned_agent_ids: list[str] | None = None,
     mentioned_human_ids: list[str] | None = None,
     addressing_mode: str = "none",
-    no_mention: bool = True,
+    group_intent_policy: int = 1,
     continuation: dict | None = None,
     members: list[dict] | None = None,
 ) -> OrchestrationIntentEvaluationRequest:
@@ -47,7 +47,7 @@ def _request(
             "mentionedAgentIds": mentioned_agent_ids or [],
             "mentionedHumanIds": mentioned_human_ids or [],
             "addressingMode": addressing_mode,
-            "noMentionSchedulingEnabled": no_mention,
+            "groupIntentRecognitionPolicy": group_intent_policy,
         },
         continuation_candidate=continuation,
     )
@@ -567,11 +567,11 @@ def test_request_words_cannot_override_model_skip():
 
 def test_no_mention_disabled_vetoes_model_execution():
     decision, kind = _policy(
-        _request("生成报告", no_mention=False),
+        _request("生成报告", group_intent_policy=0),
         model_execution=_model_execution("execute_agent", kind="durable"),
     )
     assert decision.execution_action == "skip"
-    assert decision.reason_codes == ["no_mention_scheduling_disabled"]
+    assert decision.reason_codes == ["group_intent_recognition_disabled"]
     assert kind == "none"
 
 
@@ -599,7 +599,7 @@ async def test_v2_contract_exposes_single_policy_decision():
 def test_named_agent_vocative_resolves_unique_channel_member():
     request = _request(
         "质量agent，请告诉我现在是什么时间",
-        no_mention=False,
+        group_intent_policy=0,
         members=[
             {
                 "id": "quality-bot-id",
@@ -661,7 +661,7 @@ def test_named_agent_authorization_bypasses_generic_no_mention_switch():
     decision, kind = _decide_execution_policy(
         request=_request(
             "质量agent，请告诉我现在是什么时间",
-            no_mention=False,
+            group_intent_policy=0,
         ),
         intent={},
         safety=None,
@@ -682,7 +682,7 @@ async def test_v2_contract_returns_named_agent_target_id():
     response = await service.decide(
         _request(
             "质量agent，请告诉我现在是什么时间",
-            no_mention=False,
+            group_intent_policy=0,
             members=[{
                 "id": "quality-bot-id",
                 "displayName": "质量agent",

@@ -17,6 +17,7 @@ def test_intent_contract_accepts_provider_owned_task_state():
         },
         "taskStateSummary": [{"task_id": "job-1", "status": "running", "title": "Create workbook"}],
         "continuationCandidate": {"source_job_id": "job-1", "source_status": "running"},
+        "routingHints": {"groupIntentRecognitionPolicy": 0},
     })
     assert request.task_state_summary[0]["task_id"] == "job-1"
     assert request.continuation_candidate["source_job_id"] == "job-1"
