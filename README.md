@@ -310,6 +310,32 @@ If multiple active facts still compete for the same semantic key, the task is
 marked with `has_unresolved_conflicts`, cannot become runnable, and exposes the
 conflicting values for GM clarification.
 
+## Special Scenario Gateway and Fixed SOP Execution
+
+IM messages now pass through a rule-first `SpecialScenarioGateway` before the
+existing intent engine. The gateway independently routes natural-language Agent
+group formation, project standups, daily reports, and weekly reports. Strong
+rules use no LLM; only the highest-ranked weak candidate can invoke one compact
+semantic refinement. A miss returns the original message to the unchanged
+general intent pipeline.
+
+Standup/report winners call the independent Scenario Service, which freezes the
+SOP and participants, creates one report node per eligible Agent plus a synthesis
+node, and sends the immutable MAOS DAG through the persistent Task Dispatcher.
+
+```text
+python scripts/run_scenario_service.py   # default :3050
+python scripts/run_task_dispatcher.py    # default :3040
+python scripts/run_outbox_relay.py
+```
+
+See:
+
+- `docs/special-scenario-gateway-routing.md`
+- `docs/special-scenario-standalone-im-integration.md`
+- `docs/special-scenario-api-reference.md`
+- `docs/group-formation-standalone-im-integration.md`
+
 ## Task Decomposition and MAOS Graph Output
 
 Runnable Agent tasks can be compiled into the task graph contract used by the
