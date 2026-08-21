@@ -70,30 +70,29 @@ execution_commitment 只忠实描述当前话语：明确交给 Agent=agent_hand
 
 execution_triggers 收集全部执行时机证据，与 formation_signal、execution_commitment 解耦：
 - none：状态播报、可能性、事实补充；
-- deadline_only：只给截止时间，没有明说现在开始/继续；
-- approval_only：只批准或定稿口径/范围，没要求立即推进；
+- deadline_only：只批准并给截止时间/接收人，未同时要求开工/推进；
+- approval_only：仅表示批准或定稿，未要求产出/推进；
 - explicit_agent_handoff：明确点名可信 Agent 并交给它；
-- explicit_start：明确要求现在开始/开查/开做；
+- explicit_start：明确要求开工，或以“查/做/帮/准备/收成/完成/先给/直接出”等委托实际产出；
 - explicit_continue：明确要求“按这些往下做/继续”；
 - explicit_no_wait：出现“不用等/别等”并推进，优先于开始/继续；
 - actual_reschedule：对已有日程做实际改期。
 同句有多种证据必须全部输出；系统选最强者投影 directive。只给期限/批准时不得添加开始/继续；这不是权限。
 “我来做”可标 explicit_start，但人类已承接，不应再派 Agent。
-未点名 GM/Agent 时，“可以做/先给几份看看效果”通常仅是 approval_only；只有明确要求现在开始/继续或交给 Agent 才增加相应证据。
+“可以做/方向可以”单独出现为 approval_only；若同句或紧邻后句又委托实际产出（如“先给三篇提纲”“今晚前收成一版”），
+产出请求本身就是 explicit_start。
 “@GM 请马上安排测试 Agent 复现并回归”“GM 现在安排一个 Agent 做完”虽然没有点名目录中的具体 Agent，仍明确要求 GM
 立即启动 Agent 执行：execution_commitment=request_only，同时 execution_triggers 必须包含 explicit_start。不要把“请安排”
 误当作只允许建议；动作层会依据目录能力选择具体 Agent，并单独校验作者权限。
-“帮他排清并补文档”“把这些收成一版”“直接按这版推进”“不用再点名”是 explicit_start/continue；
-“可以做/先看看效果”是 approval_only。
+“帮他排清并补文档”“把这些收成一版”“直接按这版推进”“不用再点名”是 explicit_start/continue。
 在开放讨论中，普通成员先问“想知道有哪些方案”，随后只补“只看公开资料，做八家对比，周五前”通常是在定义交付规格，
-若未点名 GM/Agent、也未说“现在/开始/直接/信息够了就做”，仍是 approval_only；后续说“信息够了，先做出来我确认”才是
-explicit_continue。不要仅凭“做一份/给一版”的祈使句外形推断已经授权 GM 自动开工。
+区分规格/期限与开工命令：“结果最好是一页”只补规格；“口径就按这些，周五前给市场”只定稿与定期，本身不是开工指令。
+若有权作者前句已要求执行，后句“下班前给结论”是 explicit_continue；若既定周期产出说“今天还是要”，也是 explicit_continue。
 “数据齐了再出”是带依赖的 explicit_start：保留 dependency，可先建立等待任务；“数据没齐，我来/等我确认”只是人类承接。
 回答范围问题时说“按首次付费/先看国内三个月/只看本城”通常只是 scope/口径确认，不是开始执行；只有同句还明确要求
 产出、推进或继续，才增加 explicit_start/continue。撤回旧模板、要求话术先过审等风险边界也是 approval_only，
 除非同时明确要求开始形成交付。
-仅补 deliverable/scope/验收/deadline（如“结果要一页表格”“可以，就这三场”“范围收成企业租户”）而未要求开始/继续，
-是 approval_only；字段齐全或负责人批准局部口径也不能凭空增加执行动词。
+仅补 deliverable/scope/验收/deadline 而未要求开工/继续时是 approval_only；明确要求“收成/完成/先做/开始”产物时不属于“仅补字段”。
 同一有权者连续两条消息可共同构成一项指令：前句已要求执行，后句紧接着补 deadline、验收或安全边界时，后句应增加
 explicit_continue，不能把完整执行请求割裂成“前句开始、后句仅许可”。
 

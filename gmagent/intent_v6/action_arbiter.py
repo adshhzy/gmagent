@@ -3,6 +3,7 @@ from __future__ import annotations
 """Single LLM authority for GM participation and outward action semantics."""
 
 import json
+from copy import deepcopy
 from typing import Any
 
 from ..openai_compatible_chat import normalize_json_output
@@ -23,12 +24,39 @@ from .action_envelope import (
 from .action_grounding import action_evidence_ids, validate_action_grounding
 from .collaboration_context import build_collaboration_context
 from .contracts import ACTION_ENVELOPE_SCHEMA, UnifiedMessageObservationV6
-from .participation_examples import select_participation_examples
 from .participation_policy_prompt import ACTION_ARBITER_INSTRUCTIONS
 
 
 ActionArbiterDecision = ActionDecisionEnvelope
 ACTION_ARBITER_SCHEMA: dict[str, Any] = ACTION_ENVELOPE_SCHEMA
+_DURABLE_EXECUTION_ACTIONS = {
+    "dispatch_agent", "decompose_task", "dispatch_execution_graph",
+}
+
+
+def action_arbiter_schema(
+    observation: UnifiedMessageObservationV6,
+) -> dict[str, Any]:
+    """Expose only execution actions authorized by immutable typed facts.
+
+    This is pre-inference capability scoping, not semantic postprocessing.
+    The model still owns whether to stay silent, speak, suggest, or select one
+    of the exposed execution actions.
+    """
+
+    schema = deepcopy(ACTION_ARBITER_SCHEMA)
+    if not any(
+        delta.execution_directive == "proceed_now"
+        for delta in observation.task_deltas
+    ):
+        action_schema = schema["properties"]["execution"]["items"][
+            "properties"
+        ]["action"]
+        action_schema["enum"] = [
+            action for action in action_schema["enum"]
+            if action not in _DURABLE_EXECUTION_ACTIONS
+        ]
+    return schema
 
 
 def needs_action_arbitration(
@@ -101,7 +129,7 @@ async def arbitrate_action(
         payload,
         instructions=ACTION_ARBITER_INSTRUCTIONS,
         output_name="gm_agent_action_arbiter_v6",
-        output_schema=ACTION_ARBITER_SCHEMA,
+        output_schema=action_arbiter_schema(observation),
         parse_output=parse,
         model=model,
         force_mock=force_mock,
@@ -162,7 +190,6 @@ def build_action_arbiter_payload(
         "collaboration_context": build_collaboration_context(
             observation, work_items, trusted_runtime_facts or {},
         ),
-        "policy_examples": select_participation_examples(observation),
         "semantic_observation": semantic_observation_payload(observation),
     }
 
@@ -171,6 +198,7 @@ __all__ = [
     "ACTION_ARBITER_INSTRUCTIONS",
     "ACTION_ARBITER_SCHEMA",
     "ActionArbiterDecision",
+    "action_arbiter_schema",
     "arbitrate_action",
     "build_action_arbiter_payload",
     "needs_action_arbitration",

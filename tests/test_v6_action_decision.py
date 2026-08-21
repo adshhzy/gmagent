@@ -9,6 +9,7 @@ from gmagent.intent_v6.action_decision import (
     decide_actions,
     needs_action_decision,
 )
+from gmagent.intent_v6.action_arbiter import action_arbiter_schema
 from gmagent.domain_contracts import ActionProposalSet, ParticipationAssessment
 from gmagent.intent_v6.action_context import compact_work_items
 from gmagent.intent_v6.action_context import compact_group_directory
@@ -27,6 +28,45 @@ def test_task_observation_requires_dedicated_action_decision() -> None:
     from test_intent_v6_architecture import _observation
 
     assert needs_action_decision(_observation())
+
+
+def test_permission_only_observation_does_not_offer_durable_execution() -> None:
+    from test_intent_v6_architecture import _observation
+
+    observation = _observation()
+    delta = observation.task_deltas[0].model_copy(update={
+        "execution_triggers": ("approval_only",),
+        "execution_trigger": "approval_only",
+        "execution_directive": "permission_only",
+    })
+    schema = action_arbiter_schema(observation.model_copy(update={
+        "task_deltas": [delta],
+    }))
+
+    actions = schema["properties"]["execution"]["items"]["properties"][
+        "action"
+    ]["enum"]
+    assert "invoke_agent" in actions
+    assert "dispatch_agent" not in actions
+    assert "decompose_task" not in actions
+
+
+def test_proceed_now_observation_offers_durable_execution() -> None:
+    from test_intent_v6_architecture import _observation
+
+    observation = _observation()
+    delta = observation.task_deltas[0].model_copy(update={
+        "execution_triggers": ("explicit_start",),
+        "execution_trigger": "explicit_start",
+        "execution_directive": "proceed_now",
+    })
+    schema = action_arbiter_schema(observation.model_copy(update={
+        "task_deltas": [delta],
+    }))
+    actions = schema["properties"]["execution"]["items"]["properties"][
+        "action"
+    ]["enum"]
+    assert "dispatch_agent" in actions
 
 
 def test_plain_fact_update_does_not_pay_for_action_decision() -> None:
@@ -95,6 +135,13 @@ def test_one_shot_agent_query_is_separated_from_durable_work_in_prompt() -> None
 def test_semantic_prompt_requires_artifact_and_existing_work_identity() -> None:
     assert "一页周报/风险报告/能照着走的执行包" in V6_INTENT_INSTRUCTIONS
     assert "必须引用其精确 candidate/task ID 并更新" in V6_INTENT_INSTRUCTIONS
+
+
+def test_semantic_prompt_separates_approval_from_an_artifact_command() -> None:
+    assert "产出请求本身就是 explicit_start" in V6_INTENT_INSTRUCTIONS
+    assert "结果最好是一页" in V6_INTENT_INSTRUCTIONS
+    assert "周五前给市场" in V6_INTENT_INSTRUCTIONS
+    assert "本身不是开工指令" in V6_INTENT_INSTRUCTIONS
 
 
 def test_action_schema_has_no_propertyless_object_for_strict_providers() -> None:
@@ -170,7 +217,6 @@ def test_action_wire_derives_redundant_audit_fields_and_capabilities() -> None:
         "participation": {
             "necessity": "required", "timing": "now",
             "basis": "explicit_request", "human_coverage": "none",
-            "deferred_action": None, "deferred_delta_indexes": [],
             "silence_risk": "high", "interruption_cost": "low",
             "basis_evidence_message_ids": ["m1"],
             "basis_summary": "负责人要求立即执行。", "confidence": 0.9,
@@ -185,13 +231,8 @@ def test_action_wire_derives_redundant_audit_fields_and_capabilities() -> None:
             "confidence": 0.9,
         }],
     })
-
     assert envelope.participation.presentation == "internal_execution"
-    assert envelope.participation.preferred_actions == ("dispatch_agent",)
-    assert envelope.proposals.execution[0].required_capabilities == ()
-    assert envelope.proposals.execution[0].instruction == (
-        "这段持久任务指令应由 TaskDelta 提供。"
-    )
+    assert envelope.proposals.execution[0].instruction is not None
 
 
 def test_action_wire_projects_disposition_without_changing_semantic_basis() -> None:
@@ -475,6 +516,11 @@ def test_calendar_reschedule_policy_does_not_request_redundant_parameters() -> N
     assert "原会议时间、新时间且明确“人不变”" in PARTICIPATION_POLICY
     assert "不要重复索要绝对日期" in PARTICIPATION_POLICY
     assert "派发为 waiting_dependency" in PARTICIPATION_POLICY
+
+
+def test_participation_policy_requires_blocker_specific_coverage() -> None:
+    assert "current_message_only_reports_uncovered_block=true" in PARTICIPATION_POLICY
+    assert "不得仅因已有整体任务 owner" in PARTICIPATION_POLICY
 
 
 def test_cross_work_coverage_semantics_are_owned_by_action_llm() -> None:

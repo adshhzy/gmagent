@@ -1,0 +1,48 @@
+{
+  "report_version": "v6.2-active-calibration",
+  "created_at": "2026-08-22T00:00:00+08:00",
+  "model": "volcengine:deepseek-v4-flash-ga-260731",
+  "branch": "codex/v62-active-calibration-20260822",
+  "selected_job": "20260821T190733Z_23053e18",
+  "suite": {
+    "cases": 27,
+    "golden_suite_hash": "sha256:a601bf69b97c565e4962c7f432bc36388efb836176667e92ec92c9e622e38959",
+    "evaluation_schema_version": "2.7"
+  },
+  "selected_result": {
+    "valid_model_runs": 26,
+    "average_score": 75.7,
+    "valid_model_average_score": 75.4,
+    "interventions": {"observed": 20, "accepted": 19, "unexpected": 1},
+    "precision": 0.95,
+    "required_opportunities": 25,
+    "satisfied_required_opportunities": 19,
+    "required_recall": 0.76,
+    "active_collaboration_f1": 0.8444,
+    "structured_first_pass_rate": 1.0,
+    "provider_requests_per_llm_call": 1.7984,
+    "tokens_per_llm_call": 11346.4,
+    "cache_hit_ratio": 0.740473,
+    "latency_p50_ms": 6514,
+    "latency_p95_ms": 11899,
+    "failed_calls": 1,
+    "retry_count": 2,
+    "serial_fallback_count": 10
+  },
+  "comparisons": {
+    "v62_original": {"average_score": 65.9, "precision": 0.6429, "required_recall": 0.32, "active_collaboration_f1": 0.4273},
+    "v61": {"average_score": 71.9, "precision": 0.8, "required_recall": 0.52, "active_collaboration_f1": 0.6303},
+    "historical_reference": {"average_score": 77.25, "precision": 1.0, "required_recall": 0.8, "active_collaboration_f1": 0.8889}
+  },
+  "rejected_experiments": [
+    {"job": "20260821T195716Z_7b49a9ba", "average_score": 70.0, "precision": 0.6786, "required_recall": 0.76, "reason": "unexpected interventions and retries increased"},
+    {"job": "20260821T204125Z_c562ba5d", "average_score": 70.2, "precision": 0.8333, "required_recall": 0.60, "reason": "required-opportunity recall regressed"}
+  ],
+  "stage_gate": {
+    "minimum_precision": 0.8,
+    "minimum_required_recall": 0.65,
+    "minimum_f1": 0.72,
+    "passed": true
+  },
+  "verification": {"pytest": "1746 passed, 7 subtests passed"}
+}
