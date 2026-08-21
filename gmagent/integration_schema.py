@@ -149,10 +149,56 @@ class OutboxAckRequest(BaseModel):
     model_config = {"populate_by_name": True}
 
 
+class OutboxClaimRequest(BaseModel):
+    consumer: str = Field(min_length=1, max_length=200)
+    channel: Literal["im", "memory", "task"] = "im"
+    group_key: str | None = Field(default=None, alias="groupKey", max_length=200)
+    limit: int = Field(default=10, ge=1, le=100)
+    lease_seconds: int = Field(default=30, ge=5, le=300, alias="leaseSeconds")
+    event_types: list[str] = Field(default_factory=list, alias="eventTypes")
+
+    model_config = {"populate_by_name": True}
+
+    @model_validator(mode="after")
+    def normalize_filters(self) -> "OutboxClaimRequest":
+        self.group_key = (self.group_key or "").strip() or None
+        self.event_types = list(
+            dict.fromkeys(
+                value.strip()
+                for value in self.event_types
+                if value.strip()
+            )
+        )
+        return self
+
+
+class OutboxLeaseRenewRequest(BaseModel):
+    consumer: str = Field(min_length=1, max_length=200)
+    lease_seconds: int = Field(default=30, ge=5, le=300, alias="leaseSeconds")
+
+    model_config = {"populate_by_name": True}
+
+
 class OutboxFailRequest(BaseModel):
-    consumer: str
-    error: str
+    consumer: str = Field(min_length=1, max_length=200)
+    error: str = Field(min_length=1, max_length=2000)
     retryable: bool = True
+    retry_after_seconds: float | None = Field(
+        default=None,
+        ge=0,
+        le=86400,
+        alias="retryAfterSeconds",
+    )
+
+    model_config = {"populate_by_name": True}
+
+
+class OutboxReplayRequest(BaseModel):
+    actor: str = Field(min_length=1, max_length=200)
+    reason: str | None = Field(default=None, max_length=2000)
+    reset_attempts: bool = Field(default=True, alias="resetAttempts")
+
+    model_config = {"populate_by_name": True}
 
 
 TaskExecutionStatus = Literal[

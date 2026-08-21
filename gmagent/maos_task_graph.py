@@ -234,7 +234,8 @@ def _graph_input(
         "title", "objective", "deliverable", "owner", "target_agent",
         "participants", "deadline", "priority", "scope", "inputs",
         "execution_steps", "acceptance_criteria", "constraints",
-        "dependencies", "risks", "evidence_message_ids", "description",
+        "dependencies", "risks", "evidence_message_ids", "evidence_context",
+        "source_goal_facts", "description",
     ]
     result = {
         "goal": task.get("objective") or task.get("title") or task.get("description"),

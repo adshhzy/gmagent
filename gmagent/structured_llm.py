@@ -51,6 +51,8 @@ async def run_structured_skill(
     mock_factory: Callable[[dict[str, Any]], T] | None = None,
     reasoning_effort: str | None = None,
     timeout_seconds: float | None = None,
+    tool_description: str = "Return the executable task decomposition plan.",
+    retry_limit: int | None = None,
 ) -> tuple[T, dict[str, Any]]:
     """Run any strict JSON skill through the existing provider catalog.
 
@@ -86,8 +88,13 @@ async def run_structured_skill(
         )
 
     attempts: list[dict[str, Any]] = []
-    retry_limit = _structured_retry_limit()
-    for attempt in range(1, retry_limit + 2):
+    del tool_description
+    effective_retry_limit = (
+        _structured_retry_limit()
+        if retry_limit is None
+        else max(0, min(int(retry_limit), 3))
+    )
+    for attempt in range(1, effective_retry_limit + 2):
         try:
             result, response_meta = await _call_provider(
                 payload,
@@ -128,7 +135,7 @@ async def run_structured_skill(
                 "error": str(exc),
                 "response_id": exc.response_meta.get("response_id"),
             })
-            if attempt > retry_limit:
+            if attempt > effective_retry_limit:
                 _attach_failure_meta(
                     exc,
                     provider=provider,
