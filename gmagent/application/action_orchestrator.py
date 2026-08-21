@@ -80,10 +80,14 @@ class ActionOrchestrator:
             "pipeline": "proposal_v6",
             "action_plan_validation": plan.model_dump(mode="json"),
             "action_decision_count": action_phase.decision_count,
+            "action_arbiter_count": action_phase.decision_count,
             "participation_review_count": action_phase.participation_review_count,
+            "action_arbiter_review_count": (
+                action_phase.participation_review_count
+            ),
             "action_replan_count": action_phase.revision_count,
             "action_replan_applied": action_phase.revision_applied,
-            "action_replan_policy": "dedicated_decision_plus_bounded_revision",
+            "action_replan_policy": "single_action_arbiter_plus_protocol_revision",
             "action_review_mode": action_phase.revision_mode,
             "legacy_postprocessors_executed": 0,
             "state_merger_executed": False,

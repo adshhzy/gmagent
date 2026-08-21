@@ -115,15 +115,32 @@ def record_llm_call(
         ),
         "action_replan_count": int(meta.get("action_replan_count") or 0),
         "action_decision_count": int(meta.get("action_decision_count") or 0),
+        "action_arbiter_count": int(
+            meta.get("action_arbiter_count")
+            or meta.get("action_decision_count")
+            or 0
+        ),
         "action_replan_applied": bool(meta.get("action_replan_applied")),
         "action_review_mode": str(meta.get("action_review_mode") or "none"),
         "participation_review_count": int(
             meta.get("participation_review_count") or 0
         ),
+        "action_arbiter_review_count": int(
+            meta.get("action_arbiter_review_count")
+            or meta.get("participation_review_count")
+            or 0
+        ),
+        "action_arbiter_review_gate": copy.deepcopy(
+            meta.get("action_arbiter_review_gate")
+        ),
         "participation_review_gate": copy.deepcopy(
             meta.get("participation_review_gate")
         ),
         "action_decision_meta": copy.deepcopy(meta.get("action_decision_meta")),
+        "action_arbiter_meta": copy.deepcopy(meta.get("action_arbiter_meta")),
+        "action_arbiter_review_meta": copy.deepcopy(
+            meta.get("action_arbiter_review_meta")
+        ),
         "participation_review_meta": copy.deepcopy(
             meta.get("participation_review_meta")
         ),
@@ -133,6 +150,10 @@ def record_llm_call(
         ),
         "action_revision_eligible": bool(meta.get("action_revision_eligible")),
         "action_decision_error": meta.get("action_decision_error"),
+        "action_arbiter_error": meta.get("action_arbiter_error"),
+        "action_arbiter_review_error": meta.get(
+            "action_arbiter_review_error"
+        ),
         "participation_review_error": meta.get("participation_review_error"),
         "action_revision_error": meta.get("action_revision_error"),
         "legacy_postprocessors_executed": 0,

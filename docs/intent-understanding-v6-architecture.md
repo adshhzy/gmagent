@@ -61,11 +61,12 @@ flowchart LR
 | `intent_v6/semantic_consistency.py` | 只拒绝互相矛盾的语义字段（例如自任 owner 却无本人承诺），不读取关键词、不改写语义 |
 | `intent_v6/recovery.py` | 保留有效兄弟项并对失败消息执行一次有界恢复 |
 | `intent_v6/extractor.py` | 14 行旧 import 兼容门面，生产 Pipeline 不再依赖 |
-| `intent_v6/action_decision.py` | 根据语义事实决定回复、建议、一次性调用、派发或拆解 |
+| `intent_v6/action_arbiter.py` | 根据语义事实一次性决定静默、延迟、回复、建议、一次性调用、派发或拆解 |
+| `intent_v6/action_decision.py` | V6.1调用名兼容门面，不包含第二套决策逻辑 |
 | `intent_v6/action_envelope.py` | 校验参与判断与动作一致性，并把扁平 Provider wire shape 机械封装成领域 Proposal |
 | `intent_v6/action_context.py` | 提供有界消息、工作、Agent 与近期 GM 对外动作视图 |
-| `intent_v6/action_pipeline.py` | 编排动作决策、高信号静默复核、编译和最多一次驳回复议 |
-| `intent_v6/silence_review.py` | 对低置信静默或主动作结构失败执行一次完整但有界的 LLM 参与复核 |
+| `intent_v6/action_pipeline.py` | 编排单一 Arbiter、动作编译和最多一次硬约束驳回复议 |
+| `intent_v6/action_arbiter_review.py` | 只对低置信且高后果的既有动作做 keep/withdraw 复核，不能创造动作 |
 | `intent_v6/participation_lifecycle.py` | 按 canonical work identity 持久化、去重和关闭延迟参与义务，不解释原文 |
 | `intent_v6/action_revision.py` | 只修订被硬约束驳回的动作，不改 TaskDelta，也不补写模型字段 |
 | `intent_v6/call_meta.py` | 机械聚合动作决策/复议的 token、时延和调用观测，不参与决策 |
@@ -85,7 +86,7 @@ flowchart LR
 | `application/action_orchestrator.py` | 连接类型化观察、ActionPlan 和 Effect Executor |
 | `intent_application_service.py` | 只保留单群事务、微批顺序和 Engine 公共接口 |
 
-当前主要模块代码量：Provider Transport 83 行、Parser 182 行、Recovery 170 行、动作决策 221 行、参与复核 123 行、动作复议 169 行、动作 Pipeline 199 行、参与生命周期 130 行、动作信封 124 行、Provider 合同 298 行。模块上限由架构测试固定，旧 Prefilter 和旧 Readiness 规则只服务显式 V5/兼容路径，V6 不再导入。
+V6.2 的 Action Arbiter 177 行、编排模块135行、否决复核80行、复核 gate 40行；模块上限由架构测试固定。旧常规 critic、遗漏复核及其 gate 已从 V6 主线删除，旧 Prefilter 和旧 Readiness 规则只服务显式 V5/兼容路径，V6 不再导入。
 
 `action_protocol/` 与 `runtime/` 不再导入任何 `intent_vN` 包。二者只消费 `domain_contracts` 中的稳定类型。架构测试会扫描 AST 阻止版本反向依赖，并对应用服务、动作编排、Provider Transport、Parser 和 Recovery 设置粗粒度代码量上限，防止再次形成全能大模块。
 
@@ -116,7 +117,7 @@ message_id | message_acts | task_deltas | context_links
 message_id | participation | interaction | execution
 ```
 
-第二个 LLM 看不到“上游动作”，因此不会被已有建议锚定；它只能基于事实做动作决策。TaskDelta 在动作复议期间不可修改。
+Action Arbiter 是参与语义的唯一权威。静默结果不会交给第二个 LLM 翻转；TaskDelta 在动作阶段和协议复议期间均不可修改。
 
 Provider 不再输出 `state`，因为状态只能由 TaskDelta 机械投影。解析器只把扁平 `interaction/execution` 一对一封装成 `ActionProposalSet`，不做语义清洗。`participation` 不是第二套业务缺口本体，而是紧凑的决策审计：`necessity(required/beneficial/none)`、`timing(now/defer/wait_human)`、人类覆盖、呈现方式、首选动作、静默风险、打扰成本和相关 delta。信封要求参与判断与实际 Proposal 一致，避免“声称必须介入却输出空动作”。
 
@@ -124,7 +125,7 @@ Provider 不再输出 `state`，因为状态只能由 TaskDelta 机械投影。�
 
 动作决策不是每条消息必调。只有类型化事实表明存在请求、问题、安全信号、形成确认/拒绝、执行承诺、任务生命周期变化、风险/依赖变化、用户执行图或同一工作的待复核义务时才调用；闲聊和普通播报保持单调用或直接路由静默。这个 gate 不读取原始文本。
 
-首轮输出空 Proposal 且静默风险/置信度值得复核，或主动作结果结构不一致时，允许一次完整参与复核。复核模型可继续静默、显式延迟或提出合法动作，结果仍经过同一 Action Compiler；本地 gate 不能生成或替换动作。
+只有 Arbiter 已输出动作、最低置信度低于阈值，且动作具有高副作用或“高静默风险+高打扰成本”时，允许一次否决式复核。复核只能 keep/withdraw，不能改变动作类型或在静默后补造动作；本地 gate 只读取闭集字段。
 
 ## 4. Prompt 设计
 
@@ -151,7 +152,7 @@ Provider 不再输出 `state`，因为状态只能由 TaskDelta 机械投影。�
 
 ### 4.2 动作决策 Prompt
 
-`gmagent/intent_v6/action_decision.py` 只负责：
+`gmagent/intent_v6/action_arbiter.py` 只负责：
 
 - 先按净协作价值判断 required / beneficial / none，再判断 now / defer / wait_human；
 - 是否需要澄清、风险提醒或 Agent 建议；
@@ -219,9 +220,9 @@ mature_unowned_work
 
 研究类工作的自动派发另有一条有限安全边界：当 TaskDelta 的 `task_kind` 或所需 capability 表明核心工作是 research，且消息没有精确 Agent 点名时，系统不得直接派发。Validator 只驳回提案，是否改为建议或保持沉默仍交给动作 LLM 复议；代码不读取聊天关键词，也不生成替代回复。
 
-## 6. 参与复核、延迟义务与动作复议
+## 6. 高风险否决、延迟义务与动作复议
 
-参与复核是有界召回和结构恢复通道：首轮空动作但静默风险较高，或首轮 participation/Proposal 结构矛盾时最多执行一次。它仍由 LLM 做完整净价值判断，可以静默、延迟、澄清、协调、安静建议或提出合法执行；不能修改 TaskDelta，所有动作继续经过相同硬边界。
+V6.2 不再使用遗漏复核作为召回通道。高风险复核只处理 Arbiter 已提出但低置信的高后果动作，只能保留或撤销；它不能修改 TaskDelta、换动作或在静默后生成新动作。召回问题必须回到 Arbiter 合同、输入事实和评测校准解决。
 
 当模型选择 `required/beneficial + defer/wait_human`，或必要动作被硬边界驳回且尚未替代时，`participation_lifecycle.py` 按状态投影返回的 canonical Task/Candidate ID 建立义务。后续同一工作出现新事实时把义务作为紧凑上下文交回动作 LLM；合法动作执行、人类明确解决或工作关闭后精确关闭。生命周期不读取聊天文本、不决定该说什么。
 
@@ -257,7 +258,8 @@ mature_unowned_work
 - 微批单项失败只重试该消息，不丢弃有效兄弟项；
 - retry guidance 只指出 Schema 路径，不编辑输出、不补业务语义；
 - 通用 Provider 适配器保留解析器给出的错误类别、JSON 位置和响应元数据，不再二次包装成丢失定位信息的普通 schema 错误；
-- `action_decision_count` 记录专职动作调用；
+- `action_arbiter_count` 记录唯一动作仲裁调用；`action_decision_count` 仅为旧面板兼容字段；
+- `action_arbiter_review_count` 与 `action_arbiter_review_gate` 记录窄否决复核；
 - `action_replan_count` 记录受限动作复议；
 - `action_replan_applied`、`action_review_mode`、`initial_action_rejection_count` 和 `action_revision_eligible` 记录复议进入及采用情况；
 - `action_decision_error`、`action_revision_error` 保留结构化动作失败原因；
@@ -319,3 +321,7 @@ GM_AGENT_INTENT_PIPELINE_VERSION=5
 Full-95 诊断任务 `20260820T061052Z_6f960725`（火山方舟 DeepSeek-V4-Flash-GA）：94/95 有效，平均分 75.1、有效均分 75.4；主动介入 31 次，接受 23 次、非预期 8 次，精度 74.19%，必需机会命中 13/75。相比当前黄金口径重评的 `20260819T203305Z_77b82d5f`，均分 73.6→75.1，介入精度 63.33%→74.19%，必需命中 7→13，商业场景均分 61.6→63.9。该全量运行早于本节最后的静默复核与目录修正，因此用于诊断主趋势，不冒充最终代码 Full-95。
 
 最终代码的定向真实模型回归：授权单句改会 77.1（静默派发），多工作指代歧义 80.3（澄清命中），跨角色白名单阻塞 87.5（协调命中），提前研究 Agent 建议 86.2（仅最终确认后介入）；四例的被接受介入均无非预期动作。完整结论见 `reports/20260820_v6_proactive_intervention_semantic_contract_iteration.md`。
+
+### 10.3 V6.2 单一 Action Arbiter
+
+2026-08-22 将主决策、常规 critic 和遗漏复核合并为单一 Action Arbiter，静默结果不再被第二个模型翻转，仅保留低置信高后果动作的 veto。火山方舟同27例显示成本和时延达到目标，但 P/R/F1 为 64.29%/32.00%/42.73%，低于 V6.1 与历史最佳，因此该行为策略仍是实验版本。改造同时修复了 V6 Provider Schema 遗失本地定义导致 Ark 并发400的问题。完整差异与后续计划见 `reports/20260822_v62_single_action_arbiter_volcengine_comparison.md`。

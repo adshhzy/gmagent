@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-"""Strict wire contract for the focused intervention critic."""
+"""Strict wire contract for the veto-only Action Arbiter review."""
 
 import copy
 from typing import Any, Literal
@@ -10,7 +10,7 @@ from pydantic import BaseModel, ConfigDict, model_validator
 from .contracts import PARTICIPATION_ASSESSMENT_SCHEMA
 
 
-class InterventionCritique(BaseModel):
+class ActionArbiterReview(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     message_id: str
@@ -18,7 +18,7 @@ class InterventionCritique(BaseModel):
     withdrawal: dict[str, Any] | None
 
     @model_validator(mode="after")
-    def require_matching_payload(self) -> "InterventionCritique":
+    def require_matching_payload(self) -> "ActionArbiterReview":
         expected_withdrawal = self.verdict == "withdraw"
         if expected_withdrawal != (self.withdrawal is not None):
             raise ValueError("withdraw verdict and withdrawal must appear together")
@@ -29,7 +29,7 @@ _withdrawal = copy.deepcopy(PARTICIPATION_ASSESSMENT_SCHEMA)
 _withdrawal["properties"]["disposition"]["enum"] = [
     "defer", "wait_human", "silent",
 ]
-INTERVENTION_CRITIQUE_SCHEMA = {
+ACTION_ARBITER_REVIEW_SCHEMA = {
     "type": "object",
     "additionalProperties": False,
     "properties": {
@@ -41,4 +41,4 @@ INTERVENTION_CRITIQUE_SCHEMA = {
 }
 
 
-__all__ = ["INTERVENTION_CRITIQUE_SCHEMA", "InterventionCritique"]
+__all__ = ["ACTION_ARBITER_REVIEW_SCHEMA", "ActionArbiterReview"]

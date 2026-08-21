@@ -44,23 +44,21 @@ def test_split_orchestrators_remain_bounded() -> None:
         ROOT / "gmagent" / "intent_v6" / "provider_transport.py": 140,
         ROOT / "gmagent" / "intent_v6" / "pipeline.py": 330,
         ROOT / "gmagent" / "intent_v6" / "contracts.py": 300,
+        ROOT / "gmagent" / "intent_v6" / "provider_schema.py": 45,
         ROOT / "gmagent" / "intent_v6" / "parser.py": 240,
         ROOT / "gmagent" / "intent_v6" / "recovery.py": 235,
         ROOT / "gmagent" / "intent_v6" / "action_context.py": 300,
         ROOT / "gmagent" / "intent_v6" / "action_pipeline.py": 200,
         ROOT / "gmagent" / "intent_v6" / "action_deliberation.py": 175,
-        ROOT / "gmagent" / "intent_v6" / "action_decision.py": 265,
+        ROOT / "gmagent" / "intent_v6" / "action_decision.py": 40,
+        ROOT / "gmagent" / "intent_v6" / "action_arbiter.py": 210,
         ROOT / "gmagent" / "intent_v6" / "participation_policy_prompt.py": 120,
         ROOT / "gmagent" / "intent_v6" / "participation_examples.py": 110,
         ROOT / "gmagent" / "intent_v6" / "action_revision.py": 230,
-        ROOT / "gmagent" / "intent_v6" / "participation_review.py": 180,
-        ROOT / "gmagent" / "intent_v6" / "omission_review_prompt.py": 55,
-        ROOT / "gmagent" / "intent_v6" / "intervention_critic.py": 120,
-        ROOT / "gmagent" / "intent_v6" / "intervention_critic_prompt.py": 40,
-        ROOT / "gmagent" / "intent_v6" / "intervention_critique_contract.py": 65,
-        ROOT / "gmagent" / "intent_v6" / "intervention_review_gate.py": 35,
-        ROOT / "gmagent" / "intent_v6" / "omission_review_gate.py": 120,
-        ROOT / "gmagent" / "intent_v6" / "review_gate.py": 45,
+        ROOT / "gmagent" / "intent_v6" / "action_arbiter_review.py": 120,
+        ROOT / "gmagent" / "intent_v6" / "action_arbiter_review_gate.py": 55,
+        ROOT / "gmagent" / "intent_v6" / "action_arbiter_review_prompt.py": 35,
+        ROOT / "gmagent" / "intent_v6" / "action_arbiter_review_contract.py": 65,
         ROOT / "gmagent" / "intent_v6" / "participation_lifecycle.py": 145,
         ROOT / "gmagent" / "intent_v6" / "action_envelope.py": 130,
         ROOT / "gmagent" / "intent_v6" / "action_wire_contract.py": 100,
@@ -96,3 +94,20 @@ def test_split_orchestrators_remain_bounded() -> None:
         for name, lines in actual.items()
         if lines > bounded[ROOT / name]
     } == {}
+
+
+def test_retired_multi_stage_review_chain_is_not_in_v6_mainline() -> None:
+    retired = (
+        "intervention_critic.py",
+        "intervention_critic_prompt.py",
+        "intervention_review_gate.py",
+        "omission_review_gate.py",
+        "omission_review_prompt.py",
+        "participation_review.py",
+        "review_gate.py",
+    )
+    assert [
+        name
+        for name in retired
+        if (ROOT / "gmagent" / "intent_v6" / name).exists()
+    ] == []

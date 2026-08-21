@@ -168,6 +168,12 @@ def test_v6_schema_replaces_redundant_decision_contracts():
     ]["properties"]
     assert "deferred_action" not in participation_schema
     assert "deferred_delta_indexes" not in participation_schema
+
+
+def test_v6_provider_schema_keeps_every_referenced_definition() -> None:
+    serialized = json.dumps(V6_INTENT_OUTPUT_SCHEMA, ensure_ascii=False)
+    assert '"$ref"' not in serialized
+    assert '"$defs"' not in serialized
     assert len(V6_INTENT_INSTRUCTIONS) + len(serialized) < 15_000
 
 

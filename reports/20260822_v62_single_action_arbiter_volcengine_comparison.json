@@ -1,0 +1,74 @@
+{
+  "report_version": "v6.2-single-action-arbiter",
+  "created_at": "2026-08-22T01:00:00+08:00",
+  "model": "volcengine:deepseek-v4-flash-ga-260731",
+  "snapshot": {
+    "commit": "74a8621",
+    "branch": "codex/v61-pre-arbiter-snapshot-20260822",
+    "tag": "snapshot/v61-pre-action-arbiter-20260822"
+  },
+  "implementation_branch": "codex/v62-action-arbiter-20260822",
+  "jobs": {
+    "v62_smoke": "20260821T161930Z_d0364c5d",
+    "excluded_schema_failure_run": "20260821T162047Z_85c1c5c7",
+    "schema_repair_validation": "20260821T162921Z_f3f1441d",
+    "v62_formal_27": "20260821T163234Z_ba256ab6",
+    "v61_formal_27": "20260821T122739Z_79ca06ae",
+    "historical_best_source": "20260821T050003Z_a88b6568"
+  },
+  "v62": {
+    "valid_runs": 27,
+    "average_score": 65.9,
+    "interventions": {"observed": 14, "accepted": 9, "unexpected": 5},
+    "precision": 0.6429,
+    "required_opportunities": 25,
+    "satisfied_required_opportunities": 8,
+    "required_recall": 0.32,
+    "active_collaboration_f1": 0.4273,
+    "by_external_action": {
+      "dispatch_agent": {"observed": 7, "accepted": 6, "precision": 0.8571},
+      "group_message": {"observed": 1, "accepted": 1, "precision": 1.0},
+      "suggest_agent": {"observed": 6, "accepted": 2, "precision": 0.3333}
+    },
+    "structured_first_pass_rate": 1.0,
+    "provider_requests_per_llm_call": 1.7243,
+    "tokens_per_llm_call": 10481.9,
+    "cache_hit_ratio": 0.744133,
+    "latency_p50_ms": 6573,
+    "latency_p95_ms": 11721,
+    "action_arbiter_calls": 155,
+    "action_arbiter_reviews": 0,
+    "protocol_revisions": 12
+  },
+  "v61": {
+    "valid_runs": 27,
+    "average_score": 71.9,
+    "precision": 0.8,
+    "required_recall": 0.52,
+    "active_collaboration_f1": 0.6303,
+    "provider_requests_per_llm_call": 2.0247,
+    "tokens_per_llm_call": 12418.5,
+    "latency_p50_ms": 6912,
+    "latency_p95_ms": 13954,
+    "primary_action_decisions": 159,
+    "participation_reviews": 58,
+    "protocol_revisions": 19
+  },
+  "historical_best_same_27": {
+    "average_score": 77.25,
+    "precision": 1.0,
+    "required_recall": 0.8,
+    "active_collaboration_f1": 0.8889,
+    "provider_requests_per_llm_call": 1.774,
+    "tokens_per_llm_call": 10775.7,
+    "latency_p50_ms": 7349,
+    "latency_p95_ms": 12490
+  },
+  "stage_gate": {
+    "minimum_precision": 0.8,
+    "minimum_required_recall": 0.65,
+    "minimum_f1": 0.72,
+    "passed": false
+  },
+  "conclusion": "Keep the V6.2 architecture and schema fix on an experimental branch, but do not release its current action policy. Restore calibrated primary-arbiter boundaries without restoring the broad critic/omission chain."
+}

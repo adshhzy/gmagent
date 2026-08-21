@@ -21,6 +21,7 @@ from ..domain_contracts import (
 )
 from ..intent_shared.message_act_contract import MESSAGE_ACT_SCHEMA
 from ..task_delta_contract import INTENT_DELTA_OUTPUT_SCHEMA
+from .provider_schema import inline_local_schema_refs
 
 
 class UnifiedIntentBatchV6(BaseModel):
@@ -263,13 +264,19 @@ def build_v6_output_schema() -> dict[str, Any]:
         "task_deltas": task_delta,
         "context_links": copy.deepcopy(delta_properties["context_links"]),
     })
-    return _strict_object({
+    schema = _strict_object({
         "schema_version": {"type": "string", "enum": ["6.0"]},
         "message_results": {
             "type": "array", "minItems": 1, "maxItems": 12,
             "items": observation,
         },
     })
+    # ``task_delta`` contains references inherited from the shared intent
+    # schema. Ark rejects unresolved refs and has shown fragile support for
+    # local definitions under concurrency, so publish a self-contained schema.
+    return inline_local_schema_refs(
+        schema, copy.deepcopy(delta_root.get("$defs") or {}),
+    )
 
 V6_INTENT_OUTPUT_SCHEMA = build_v6_output_schema()
 __all__ = [
