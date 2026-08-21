@@ -1,3 +1,5 @@
+import { createStateMapPanel } from "./state-map-panel.js?v=20260820-8";
+
 const state = {
   groups: [],
   groupKey: "",
@@ -30,6 +32,11 @@ const elements = {
   taskDetail: document.querySelector("#taskDetail"),
   toastRegion: document.querySelector("#toastRegion"),
 };
+
+const stateMapPanel = createStateMapPanel({
+  getGroupKey: () => state.groupKey,
+  showToast,
+});
 
 bindEvents();
 await initialize();
@@ -64,6 +71,7 @@ function bindEvents() {
     if (!button || button.dataset.groupKey === state.groupKey) return;
     state.groupKey = button.dataset.groupKey;
     state.selectedId = "";
+    stateMapPanel.reset();
     setGroupQuery(state.groupKey);
     renderGroups();
     await refreshSelectedGroup();
@@ -111,6 +119,7 @@ async function refreshSelectedGroup({ quiet = false } = {}) {
       state.selectedId = state.activities[0]?.id || "";
     }
     renderAll();
+    await stateMapPanel.refresh({ quiet });
   } catch (error) {
     if (!quiet) showToast(`刷新失败：${error.message}`, "error");
     elements.sourceBanner.className = "source-banner warning";

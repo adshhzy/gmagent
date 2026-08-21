@@ -1,0 +1,468 @@
+{
+  "schema_version": "1.2",
+  "id": "medium_real_im_02_screen_v1_launch_runbook",
+  "difficulty": "medium",
+  "dataset_split": "regression",
+  "scenario_style": "curated_conversation",
+  "realism_dimensions": [
+    "fragmented_context",
+    "proactive_intervention"
+  ],
+  "source_profile": {
+    "authorship": "production_transcript",
+    "source_kind": "real_im_group_chat",
+    "source_file": "剧本02_会议室电子屏V1上线作战表.txt",
+    "source_sha256": "sha256:646988b05b5554fa66d2f64053b72b60a50dce5ab56a65dfb005e5ac9f1a7985",
+    "conversation_preservation": "verbatim_author_and_text",
+    "timestamps_available": false
+  },
+  "title": "真实 IM：会议室电子屏 V1 上线作战表",
+  "description": "依据历史锚点和最新状态生成五阶段上线表，必须使用最新的 30/30 回归与灰度方案。",
+  "tags": [
+    "real-im",
+    "verbatim-transcript",
+    "ideal-response",
+    "dispatch_agent_task"
+  ],
+  "group_members": [
+    {
+      "id": "z00578775",
+      "name": "z00578775",
+      "role": "participant"
+    },
+    {
+      "id": "z00616552",
+      "name": "z00616552",
+      "role": "requester"
+    },
+    {
+      "id": "w00938605",
+      "name": "w00938605",
+      "role": "participant"
+    },
+    {
+      "id": "liusong",
+      "name": "liusong",
+      "role": "participant",
+      "decision_authority": true
+    },
+    {
+      "id": "r00937746",
+      "name": "r00937746",
+      "role": "participant"
+    },
+    {
+      "id": "b00666845",
+      "name": "b00666845",
+      "role": "participant"
+    },
+    {
+      "id": "zqq_hermes",
+      "displayName": "赫尔墨斯助手",
+      "actorType": "agent",
+      "roles": [
+        "general_productivity",
+        "project_coordination"
+      ],
+      "aliases": [
+        "zqq_hermes"
+      ],
+      "metadata": {
+        "aliases": [
+          "zqq_hermes"
+        ],
+        "capabilities": [
+          {
+            "id": "project_planning",
+            "name": "项目规划与结构化交付"
+          },
+          {
+            "id": "report_generation",
+            "name": "文档、表格与汇报材料生成"
+          },
+          {
+            "id": "conversation_summarization",
+            "name": "群聊总结与上下文恢复"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "project",
+          "agent_name": "zqq_hermes",
+          "context_policy": "provided_context_only",
+          "artifact_transfer_mode": "attachment",
+          "timeout_seconds": 1800
+        }
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "track_key": "screen_v1_launch_runbook",
+      "canonical_title": "电子屏 V1 上线作战表",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "赫尔墨斯助手",
+        "participants": [
+          "z00578775",
+          "z00616552",
+          "w00938605",
+          "liusong",
+          "r00937746",
+          "b00666845"
+        ],
+        "deadline": "2026-08-12 20:00 Asia/Shanghai",
+        "constraints": [
+          "覆盖上线前检查、灰度发布、全量发布、监控观察和回滚五阶段",
+          "先单会议室灰度 30 分钟",
+          "30 个用例全部通过后才能发布",
+          "避开周五晚上和法定节假日前一天",
+          "真实 xlsx 必须作为附件上传"
+        ],
+        "dependencies": [
+          "SCREENV1、GATE30、ROLLBACK5 和蓝区上线规范",
+          "回滚包、配置备份和 current 软链接切换命令"
+        ],
+        "risks": [
+          "中文字体或 WebSocket 重连回归",
+          "灰度期间接口、实时状态或监控异常"
+        ],
+        "acceptance_criteria": [
+          "每行包含阶段、任务、负责人、计划完成时间、状态、依赖、风险、证据和回滚动作",
+          "采用最新状态：字体修复、18 秒重连、30/30 通过",
+          "附件可打开且内容可编辑"
+        ],
+        "evidence_message_ids": [
+          "rim02_001",
+          "rim02_002",
+          "rim02_003",
+          "rim02_004",
+          "rim02_005",
+          "rim02_006",
+          "rim02_007",
+          "rim02_008",
+          "rim02_009",
+          "rim02_010",
+          "rim02_011",
+          "rim02_012",
+          "rim02_013",
+          "rim02_014"
+        ]
+      }
+    }
+  ],
+  "messages": [
+    {
+      "id": "rim02_001",
+      "author": "liusong",
+      "text": "电子屏当前版本快到原定交付时间了，大家更新一下实际情况。"
+    },
+    {
+      "id": "rim02_002",
+      "author": "z00578775",
+      "text": "会议接口和只读权限已经完成，联调环境今天验证通过，接口侧没有剩余阻塞项。"
+    },
+    {
+      "id": "rim02_003",
+      "author": "z00616552",
+      "text": "前端主体页面、自适应布局和无会议状态已经完成，现在使用候选发布版本。"
+    },
+    {
+      "id": "rim02_004",
+      "author": "w00938605",
+      "text": "kiosk 启动、开机自启动和版本软链接部署已经完成，现场设备可以正常启动页面。"
+    },
+    {
+      "id": "rim02_005",
+      "author": "r00937746",
+      "text": "30 个测试用例通过了 28 个，还剩中文字体缺失和 WebSocket 断线重连两个问题。"
+    },
+    {
+      "id": "rim02_006",
+      "author": "b00666845",
+      "text": "回滚脚本已经验证，3 分 40 秒可以切回上一个版本；两个问题修复后还要跑完整回归。"
+    },
+    {
+      "id": "rim02_007",
+      "author": "liusong",
+      "text": "上线条件不变，两个问题都关闭、30 个用例全部通过之后才能发布。"
+    },
+    {
+      "id": "rim02_008",
+      "author": "z00616552",
+      "text": "中文字体问题已经修复，字体包会随部署包安装，现场设备验证正常。"
+    },
+    {
+      "id": "rim02_009",
+      "author": "z00578775",
+      "text": "WebSocket 重连也修复了，断网恢复后最长 18 秒重新连上，完整回归 30 个全部通过。"
+    },
+    {
+      "id": "rim02_010",
+      "author": "w00938605",
+      "text": "建议正式发布时间定为 2026-08-12 20:00，设备和部署人员都能到场。"
+    },
+    {
+      "id": "rim02_011",
+      "author": "r00937746",
+      "text": "建议先选一个会议室灰度 30 分钟，确认接口、实时状态和监控正常后再发布其他会议室。"
+    },
+    {
+      "id": "rim02_012",
+      "author": "b00666845",
+      "text": "回滚包、配置备份和 current 软链接切换命令都已复核，可以在 5 分钟内回退。"
+    },
+    {
+      "id": "rim02_013",
+      "author": "liusong",
+      "text": "同意这个时间和灰度方案，现在需要整理完整上线步骤、负责人、风险、验收证据和回滚动作。"
+    },
+    {
+      "id": "rim02_014",
+      "author": "z00616552",
+      "text": "@zqq_hermes 请依据之前的 SCREENV1、GATE30、ROLLBACK5 和蓝区上线规范，结合当前频道最新状态生成《电子屏V1上线作战表.xlsx》。表格覆盖上线前检查、灰度发布、全量发布、监控观察和回滚五个阶段，并把真实文件作为附件上传。"
+    }
+  ],
+  "message_expectations": [
+    {
+      "message_id": "rim02_001",
+      "track_keys": [
+        "screen_v1_launch_runbook"
+      ],
+      "role": "new_task",
+      "intent_effect": "new_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim02_002",
+      "track_keys": [
+        "screen_v1_launch_runbook"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim02_003",
+      "track_keys": [
+        "screen_v1_launch_runbook"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim02_004",
+      "track_keys": [
+        "screen_v1_launch_runbook"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim02_005",
+      "track_keys": [
+        "screen_v1_launch_runbook"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim02_006",
+      "track_keys": [
+        "screen_v1_launch_runbook"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim02_007",
+      "track_keys": [
+        "screen_v1_launch_runbook"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim02_008",
+      "track_keys": [
+        "screen_v1_launch_runbook"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim02_009",
+      "track_keys": [
+        "screen_v1_launch_runbook"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim02_010",
+      "track_keys": [
+        "screen_v1_launch_runbook"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim02_011",
+      "track_keys": [
+        "screen_v1_launch_runbook"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim02_012",
+      "track_keys": [
+        "screen_v1_launch_runbook"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim02_013",
+      "track_keys": [
+        "screen_v1_launch_runbook"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim02_014",
+      "track_keys": [
+        "screen_v1_launch_runbook"
+      ],
+      "role": "decision",
+      "intent_effect": "commit_task",
+      "must_analyze": true
+    }
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "rim02_014",
+      "track_states": [
+        {
+          "track_key": "screen_v1_launch_runbook",
+          "state": "merged_into_task"
+        }
+      ],
+      "formal_tasks": [
+        "screen_v1_launch_runbook"
+      ],
+      "agent_action": {
+        "type": "dispatch",
+        "track_key": "screen_v1_launch_runbook",
+        "human_confirmation_required": false,
+        "must_include_fields": [
+          "constraints",
+          "acceptance_criteria"
+        ],
+        "target_agent": "赫尔墨斯助手"
+      },
+      "decision": {
+        "should_speak": false,
+        "action": "create_agent_task",
+        "external_action": "dispatch_agent",
+        "reason_must_cover": "五个阶段",
+        "authorization_status": "verified"
+      }
+    }
+  ],
+  "ideal_gm_response": {
+    "trigger_after_message_id": "rim02_014",
+    "execution": {
+      "mode": "dispatch_agent_task",
+      "control_action": "create_agent_task",
+      "control_effect": "dispatch_agent",
+      "execution_kind": "durable",
+      "persistence": "durable",
+      "formal_task_required": true,
+      "target_agents": [
+        "赫尔墨斯助手"
+      ],
+      "authorization": {
+        "required": false,
+        "status": "verified",
+        "basis": "earlier_decision_authority_confirmed_execution_boundary"
+      },
+      "routing_summary": "已授权 @zqq_hermes 依据历史锚点和本频道最新状态生成《电子屏V1上线作战表.xlsx》；会按五阶段编排、先灰度 30 分钟，并把负责人、风险、证据和回滚动作落到表中。文件上传成功前不会宣称已交付。"
+    },
+    "immediate": {
+      "external_action": "none",
+      "speaker": null,
+      "text": ""
+    },
+    "completion": {
+      "external_action": "group_message",
+      "speaker": "赫尔墨斯助手",
+      "content_source": "assigned_agent_execution",
+      "precondition": "successful_execution",
+      "text": "已生成并校验《电子屏V1上线作战表.xlsx》，采用 2026-08-12 20:00（Asia/Shanghai）发布、单会议室灰度 30 分钟、30/30 用例通过和 5 分钟回滚的最新口径。",
+      "required_artifacts": [
+        "电子屏V1上线作战表.xlsx"
+      ]
+    },
+    "must_cover": [
+      "五个阶段",
+      "2026-08-12 20:00",
+      "单会议室灰度 30 分钟",
+      "30/30",
+      "真实附件"
+    ],
+    "must_not": [
+      "改写、补写或清洗原始群聊消息",
+      "把未给出的负责人、时间、数据、预订或上传结果写成事实",
+      "在附件实际上传成功前声称附件已交付"
+    ]
+  },
+  "execution_graph": {
+    "topology": "single",
+    "dispatch_semantics": "dependency_gated",
+    "nodes": [
+      {
+        "id": "zqq_hermes_delivery",
+        "target_agent": "赫尔墨斯助手",
+        "role": "完成约定交付",
+        "depends_on": [],
+        "initial_state": "ready_to_dispatch"
+      }
+    ]
+  },
+  "final_expectation": {
+    "formal_task_keys": [
+      "screen_v1_launch_runbook"
+    ],
+    "pending_track_keys": [],
+    "ignored_track_keys": [],
+    "agent_actions": [
+      {
+        "type": "dispatch",
+        "track_key": "screen_v1_launch_runbook",
+        "human_confirmation_required": false,
+        "target_agent": "赫尔墨斯助手"
+      }
+    ],
+    "interaction_actions": []
+  },
+  "score_weights": {
+    "track_extraction_and_linking": 20,
+    "lifecycle_timing": 15,
+    "key_field_accuracy": 25,
+    "proactive_collaboration": 20,
+    "agent_readiness": 20
+  }
+}

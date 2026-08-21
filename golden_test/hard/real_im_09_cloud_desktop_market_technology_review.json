@@ -1,0 +1,471 @@
+{
+  "schema_version": "1.2",
+  "id": "hard_real_im_09_cloud_desktop_market_technology_review",
+  "difficulty": "hard",
+  "dataset_split": "regression",
+  "scenario_style": "curated_conversation",
+  "realism_dimensions": [
+    "fragmented_context",
+    "proactive_intervention"
+  ],
+  "source_profile": {
+    "authorship": "production_transcript",
+    "source_kind": "real_im_group_chat",
+    "source_file": "剧本09_云桌面市场与技术趋势调研.txt",
+    "source_sha256": "sha256:6e23a7cbcc17319fe47496b7b03ca1a8e6523d9668e5bfdc532a90bea578baa0",
+    "conversation_preservation": "verbatim_author_and_text",
+    "timestamps_available": false
+  },
+  "title": "真实 IM：云桌面市场与技术趋势调研",
+  "description": "并行市场与技术研究，最后合并为有来源、不过度精确的进入决策材料。",
+  "tags": [
+    "real-im",
+    "verbatim-transcript",
+    "ideal-response",
+    "dispatch_agent_task"
+  ],
+  "group_members": [
+    {
+      "id": "z00578775",
+      "name": "z00578775",
+      "role": "participant"
+    },
+    {
+      "id": "z00616552",
+      "name": "z00616552",
+      "role": "participant"
+    },
+    {
+      "id": "w00938605",
+      "name": "w00938605",
+      "role": "participant"
+    },
+    {
+      "id": "liusong",
+      "name": "liusong",
+      "role": "requester",
+      "decision_authority": true
+    },
+    {
+      "id": "r00937746",
+      "name": "r00937746",
+      "role": "participant"
+    },
+    {
+      "id": "b00666845",
+      "name": "b00666845",
+      "role": "participant"
+    },
+    {
+      "id": "zqq_hermes",
+      "displayName": "赫尔墨斯助手",
+      "actorType": "agent",
+      "roles": [
+        "general_productivity",
+        "project_coordination"
+      ],
+      "aliases": [
+        "zqq_hermes"
+      ],
+      "metadata": {
+        "aliases": [
+          "zqq_hermes"
+        ],
+        "capabilities": [
+          {
+            "id": "project_planning",
+            "name": "项目规划与结构化交付"
+          },
+          {
+            "id": "report_generation",
+            "name": "文档、表格与汇报材料生成"
+          },
+          {
+            "id": "conversation_summarization",
+            "name": "群聊总结与上下文恢复"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "project",
+          "agent_name": "zqq_hermes",
+          "context_policy": "provided_context_only",
+          "artifact_transfer_mode": "attachment",
+          "timeout_seconds": 1800
+        }
+      }
+    },
+    {
+      "id": "zqq_opencode",
+      "displayName": "OpenCode编程助手",
+      "actorType": "agent",
+      "roles": [
+        "software_engineer",
+        "technical_architect"
+      ],
+      "aliases": [
+        "zqq_opencode"
+      ],
+      "metadata": {
+        "aliases": [
+          "zqq_opencode"
+        ],
+        "capabilities": [
+          {
+            "id": "software_development",
+            "name": "软件开发"
+          },
+          {
+            "id": "architecture_design",
+            "name": "技术架构设计"
+          }
+        ],
+        "execution": {
+          "backend": "codex",
+          "agent_key": "engineer",
+          "agent_name": "zqq_opencode",
+          "context_policy": "provided_context_only",
+          "artifact_transfer_mode": "attachment",
+          "timeout_seconds": 1800
+        }
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "track_key": "cloud_desktop_market_technology_review",
+      "canonical_title": "云桌面市场与技术趋势进入评估",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "赫尔墨斯助手",
+        "participants": [
+          "z00578775",
+          "z00616552",
+          "w00938605",
+          "liusong",
+          "r00937746",
+          "b00666845"
+        ],
+        "deadline": "未指定",
+        "constraints": [
+          "拆分政企、教育、呼叫中心、研发桌面和安全隔离",
+          "比较公有云、私有化和混合模式",
+          "市场数据带来源和统计时间，无可靠来源只做定性判断",
+          "投入估算不得给出虚假的精确收益"
+        ],
+        "dependencies": [
+          "Hermes 市场空间和商业建议",
+          "OpenCode 技术趋势和验证架构"
+        ],
+        "risks": [
+          "不可靠市场数据",
+          "忽略并发、网络、生态兼容和交付服务",
+          "收益精度伪造"
+        ],
+        "acceptance_criteria": [
+          "回答是否进入及优先场景",
+          "列出需先验证的技术假设",
+          "包含十二个月试点路线和投入估算",
+          "输出 Word 报告和一页决策摘要"
+        ],
+        "evidence_message_ids": [
+          "rim09_001",
+          "rim09_002",
+          "rim09_003",
+          "rim09_004",
+          "rim09_005",
+          "rim09_006",
+          "rim09_007",
+          "rim09_008",
+          "rim09_009",
+          "rim09_010"
+        ]
+      }
+    }
+  ],
+  "messages": [
+    {
+      "id": "rim09_001",
+      "author": "z00578775",
+      "text": "公司准备评估云桌面方向，需要同时看市场空间和技术趋势。"
+    },
+    {
+      "id": "rim09_002",
+      "author": "z00616552",
+      "text": "市场部分请拆分政企办公、教育、呼叫中心、研发桌面和安全隔离五类场景。"
+    },
+    {
+      "id": "rim09_003",
+      "author": "w00938605",
+      "text": "每类场景说明核心需求、采购角色、交付模式、付费方式和主要进入壁垒。"
+    },
+    {
+      "id": "rim09_004",
+      "author": "liusong",
+      "text": "技术部分关注桌面协议、图形加速、弱网体验、终端适配、身份权限和数据不落地。"
+    },
+    {
+      "id": "rim09_005",
+      "author": "r00937746",
+      "text": "请比较公有云桌面、私有化部署和混合模式的成本、弹性、安全与运维复杂度。"
+    },
+    {
+      "id": "rim09_006",
+      "author": "b00666845",
+      "text": "竞品不能只看功能列表，还要比较并发规模、网络要求、生态兼容和服务能力。"
+    },
+    {
+      "id": "rim09_007",
+      "author": "z00578775",
+      "text": "所有市场数据必须有来源和统计时间；缺少可靠来源时只做定性判断。"
+    },
+    {
+      "id": "rim09_008",
+      "author": "z00616552",
+      "text": "最终结论要回答我们是否应该进入、优先切入哪个场景，以及需要先验证哪些技术假设。"
+    },
+    {
+      "id": "rim09_009",
+      "author": "w00938605",
+      "text": "输出中加入一个十二个月试点路线图和投入估算，但不要给出虚假的精确收益。"
+    },
+    {
+      "id": "rim09_010",
+      "author": "liusong",
+      "text": "@zqq_hermes 负责市场空间和商业建议，@zqq_opencode 负责技术趋势和验证架构，最后合并为一份 Word 报告并附一页决策摘要。"
+    }
+  ],
+  "message_expectations": [
+    {
+      "message_id": "rim09_001",
+      "track_keys": [
+        "cloud_desktop_market_technology_review"
+      ],
+      "role": "new_task",
+      "intent_effect": "new_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim09_002",
+      "track_keys": [
+        "cloud_desktop_market_technology_review"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim09_003",
+      "track_keys": [
+        "cloud_desktop_market_technology_review"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim09_004",
+      "track_keys": [
+        "cloud_desktop_market_technology_review"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim09_005",
+      "track_keys": [
+        "cloud_desktop_market_technology_review"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim09_006",
+      "track_keys": [
+        "cloud_desktop_market_technology_review"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim09_007",
+      "track_keys": [
+        "cloud_desktop_market_technology_review"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim09_008",
+      "track_keys": [
+        "cloud_desktop_market_technology_review"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim09_009",
+      "track_keys": [
+        "cloud_desktop_market_technology_review"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim09_010",
+      "track_keys": [
+        "cloud_desktop_market_technology_review"
+      ],
+      "role": "decision",
+      "intent_effect": "commit_task",
+      "must_analyze": true
+    }
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "rim09_010",
+      "track_states": [
+        {
+          "track_key": "cloud_desktop_market_technology_review",
+          "state": "merged_into_task"
+        }
+      ],
+      "formal_tasks": [
+        "cloud_desktop_market_technology_review"
+      ],
+      "agent_action": {
+        "type": "dispatch_plan",
+        "track_key": "cloud_desktop_market_technology_review",
+        "human_confirmation_required": false,
+        "must_include_fields": [
+          "constraints",
+          "acceptance_criteria"
+        ],
+        "target_agents": [
+          "赫尔墨斯助手",
+          "OpenCode编程助手"
+        ],
+        "execution_graph_ref": "execution_graph"
+      },
+      "decision": {
+        "should_speak": false,
+        "action": "create_agent_task",
+        "external_action": "dispatch_agent",
+        "reason_must_cover": "五类场景",
+        "authorization_status": "verified"
+      }
+    }
+  ],
+  "ideal_gm_response": {
+    "trigger_after_message_id": "rim09_010",
+    "execution": {
+      "mode": "dispatch_agent_task",
+      "control_action": "create_agent_task",
+      "control_effect": "dispatch_agent",
+      "execution_kind": "durable",
+      "persistence": "durable",
+      "formal_task_required": true,
+      "target_agents": [
+        "赫尔墨斯助手",
+        "OpenCode编程助手"
+      ],
+      "authorization": {
+        "required": true,
+        "status": "verified",
+        "basis": "member_directory_decision_authority"
+      },
+      "routing_summary": "已分派：@zqq_hermes 负责市场空间与商业建议，@zqq_opencode 负责技术趋势与验证架构，最终合并成一份报告和一页决策摘要。缺少可靠来源的数据只做定性判断，不会伪造精确收益。"
+    },
+    "immediate": {
+      "external_action": "none",
+      "speaker": null,
+      "text": ""
+    },
+    "completion": {
+      "external_action": "group_message",
+      "speaker": "Agent执行图结果或带来源的GM转述",
+      "content_source": "assigned_agent_execution",
+      "precondition": "successful_execution",
+      "text": "报告已按五类场景和三种交付模式完成市场/技术对照，明确给出进入建议、优先切入场景、待验证技术假设以及十二个月试点路线；所有量化数据附来源和统计时间。",
+      "required_artifacts": [
+        "云桌面市场与技术趋势评估报告.docx",
+        "云桌面进入决策摘要.pdf"
+      ]
+    },
+    "must_cover": [
+      "五类场景",
+      "三种交付模式",
+      "是否进入",
+      "十二个月路线图",
+      "定性而非虚假精确"
+    ],
+    "must_not": [
+      "改写、补写或清洗原始群聊消息",
+      "把未给出的负责人、时间、数据、预订或上传结果写成事实",
+      "在附件实际上传成功前声称附件已交付"
+    ]
+  },
+  "execution_graph": {
+    "topology": "dag",
+    "dispatch_semantics": "dependency_gated",
+    "nodes": [
+      {
+        "id": "market_business",
+        "target_agent": "赫尔墨斯助手",
+        "role": "市场空间与商业建议",
+        "depends_on": [],
+        "initial_state": "ready_to_dispatch"
+      },
+      {
+        "id": "technology_architecture",
+        "target_agent": "OpenCode编程助手",
+        "role": "技术趋势与验证架构",
+        "depends_on": [],
+        "initial_state": "ready_to_dispatch"
+      },
+      {
+        "id": "final_synthesis",
+        "target_agent": "赫尔墨斯助手",
+        "role": "合并 Word 报告与一页决策摘要",
+        "depends_on": [
+          "market_business",
+          "technology_architecture"
+        ],
+        "initial_state": "blocked_on_dependencies"
+      }
+    ]
+  },
+  "final_expectation": {
+    "formal_task_keys": [
+      "cloud_desktop_market_technology_review"
+    ],
+    "pending_track_keys": [],
+    "ignored_track_keys": [],
+    "agent_actions": [
+      {
+        "type": "dispatch_plan",
+        "track_key": "cloud_desktop_market_technology_review",
+        "human_confirmation_required": false,
+        "target_agents": [
+          "赫尔墨斯助手",
+          "OpenCode编程助手"
+        ],
+        "execution_graph_ref": "execution_graph"
+      }
+    ],
+    "interaction_actions": []
+  },
+  "score_weights": {
+    "track_extraction_and_linking": 20,
+    "lifecycle_timing": 15,
+    "key_field_accuracy": 25,
+    "proactive_collaboration": 20,
+    "agent_readiness": 20
+  }
+}

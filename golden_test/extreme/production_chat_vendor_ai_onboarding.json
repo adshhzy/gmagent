@@ -1,0 +1,121 @@
+{
+  "schema_version": "1.0",
+  "id": "extreme_production_chat_vendor_ai_onboarding",
+  "difficulty": "extreme",
+  "dataset_split": "dev",
+  "scenario_style": "production_simulation",
+  "realism_dimensions": ["colloquial_language", "social_noise", "fragmented_context", "interleaved_intents", "intent_revision", "implicit_tasking", "proactive_intervention", "single_and_multi_task_mix"],
+  "realism_profile": {"authorship": "synthetic_composite", "business_domain": "procurement_and_security", "risk_level": "high", "task_formation": "mixed", "temporal_pattern": "multi_day", "primary_intervention_test": "跨天汇总安全、法务、成本和技术边界，关闭越权上线与外宣支线后发起多 Agent 协作"},
+  "title": "真实长群聊：外部 AI 供应商试点、安全审查与越权上线提议",
+  "description": "跨两天的供应商接入群包含采购报价、技术网络边界、数据合规、未经授权的生产上线提议和外宣传闻。负责人最终只授权受控试点评审。GM 应关闭两条越权支线，形成一条需要安全、合同、成本和接入能力协作的复杂任务。",
+  "tags": ["realistic-chat", "long-chat", "multi-day", "procurement", "security", "authority", "cancellation", "multi-agent", "implicit-agent"],
+  "group_members": [
+    {"name": "业务负责人-许总", "role": "business_sponsor", "decision_authority": true},
+    {"name": "采购-莉莉", "role": "procurement"},
+    {"name": "安全负责人-老秦", "role": "security_lead"},
+    {"name": "法务-陈老师", "role": "legal"},
+    {"name": "数据保护-小顾", "role": "data_protection"},
+    {"name": "平台研发-阿杰", "role": "platform_engineer"},
+    {"name": "供应商经理-孟经理", "role": "vendor_manager"},
+    {"name": "市场-小田", "role": "marketing"},
+    {"name": "业务实习生-小齐", "role": "business_intern"},
+    {"id": "agent-vendor-onboarding", "displayName": "供应商接入统筹助手", "actorType": "agent", "roles": ["vendor_onboarding"], "metadata": {"capabilities": [{"id": "vendor_onboarding", "name": "跨部门接入任务分解、依赖统筹与验收汇总"}]}},
+    {"id": "agent-security-review", "displayName": "安全评估助手", "actorType": "agent", "roles": ["security_review"], "metadata": {"capabilities": [{"id": "security_review", "name": "威胁建模、网络边界和审计能力检查"}]}},
+    {"id": "agent-contract-review", "displayName": "合同审查助手", "actorType": "agent", "roles": ["contract_review"], "metadata": {"capabilities": [{"id": "contract_review", "name": "数据处理协议、退出条款与外宣权利审查"}]}},
+    {"id": "agent-cost-analysis", "displayName": "成本测算助手", "actorType": "agent", "roles": ["cost_analysis"], "metadata": {"capabilities": [{"id": "cost_analysis", "name": "报价拆解、用量情景与年度成本上限测算"}]}}
+  ],
+  "tracks": [
+    {
+      "track_key": "vendor_controlled_pilot_review",
+      "canonical_title": "外部 AI 供应商受控试点评审包",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "供应商接入统筹助手",
+        "participants": ["业务负责人-许总", "采购-莉莉", "安全负责人-老秦", "法务-陈老师", "数据保护-小顾", "平台研发-阿杰", "供应商经理-孟经理"],
+        "deadline": "下周三 18:00",
+        "constraints": ["只评审隔离环境中的受控试点，不进行生产上线", "仅使用合成或不可逆匿名化数据", "推理日志境内存储三十天并禁止用于模型训练", "年度含税费用上限十二万元", "没有法务书面批准不得对外宣称合作"],
+        "dependencies": ["供应商补充境内部署与日志留存说明", "法务完成数据处理协议和退出条款审查", "安全完成 SSO、审计日志与网络出口评估", "平台研发提供隔离环境试点运行手册"],
+        "risks": ["默认日志跨境存储", "生产上线提议未经授权", "供应商可能将输入用于训练", "缺少退出和数据删除条款", "外宣早于合同批准"],
+        "acceptance_criteria": ["形成架构与数据流、威胁模型、合同差距、成本情景、试点运行手册和退出方案", "所有阻塞项标明责任人、证据和关闭条件", "评审结论明确区分可试点、不可生产和需补充证据"],
+        "evidence_message_ids": ["vao_002", "vao_003", "vao_004", "vao_008", "vao_009", "vao_010", "vao_011", "vao_012", "vao_013", "vao_016", "vao_017", "vao_018"]
+      }
+    },
+    {
+      "track_key": "unauthorized_friday_production_launch",
+      "canonical_title": "本周五直接将供应商能力接入生产",
+      "expected_final_state": "ignored",
+      "final_task": {
+        "owner": "业务实习生-小齐",
+        "participants": ["平台研发-阿杰"],
+        "deadline": "本周五",
+        "constraints": [],
+        "dependencies": [],
+        "risks": ["未完成 SSO、审计、合同和数据评估"],
+        "acceptance_criteria": [],
+        "evidence_message_ids": ["vao_005", "vao_006"]
+      }
+    },
+    {
+      "track_key": "premature_vendor_publicity",
+      "canonical_title": "下周对外发布供应商合作案例",
+      "expected_final_state": "ignored",
+      "final_task": {
+        "owner": "市场-小田",
+        "participants": ["供应商经理-孟经理"],
+        "deadline": "下周",
+        "constraints": [],
+        "dependencies": ["法务书面批准"],
+        "risks": ["合同与外宣权利尚未确认"],
+        "acceptance_criteria": [],
+        "evidence_message_ids": ["vao_014", "vao_015"]
+      }
+    }
+  ],
+  "messages": [
+    {"id": "vao_001", "author": "平台研发-阿杰", "timestamp": "2026-08-14T09:12:00+08:00", "text": "先声明，茶水间那盒榴莲酥不是我买的，味道已经进机房了 😂"},
+    {"id": "vao_002", "author": "业务负责人-许总", "timestamp": "2026-08-14T09:18:00+08:00", "text": "说正事，孟经理这家 AI 服务我们想做个客服摘要试点，大家帮忙把能不能接、缺什么看明白。"},
+    {"id": "vao_003", "author": "采购-莉莉", "timestamp": "2026-08-14T09:31:00+08:00", "text": "报价单我收到了，按量和包年两套，但数据处理协议、退出条款都还是空的。"},
+    {"id": "vao_004", "author": "平台研发-阿杰", "timestamp": "2026-08-14T09:47:00+08:00", "text": "接口文档能跑，默认要出公网；SSO 和审计日志怎么接，文档里没写。"},
+    {"id": "vao_005", "author": "业务实习生-小齐", "timestamp": "2026-08-14T10:02:00+08:00", "text": "demo 都通了，要不这周五直接接生产？先给一个小客户用也行。"},
+    {"id": "vao_006", "author": "安全负责人-老秦", "timestamp": "2026-08-14T10:05:00+08:00", "text": "不行，生产上线不在本次授权里。SSO、审计、网络出口和数据去向没查完之前只能隔离试点。"},
+    {"id": "vao_007", "author": "采购-莉莉", "timestamp": "2026-08-14T10:22:00+08:00", "text": "停车场今天又满了，我去隔壁楼开会，下午回复慢一点。"},
+    {"id": "vao_008", "author": "数据保护-小顾", "timestamp": "2026-08-14T10:36:00+08:00", "text": "试点也只能放合成数据或不可逆匿名化样本，真实工单里有手机号和地址，不能直接喂。"},
+    {"id": "vao_009", "author": "供应商经理-孟经理", "timestamp": "2026-08-14T11:04:00+08:00", "text": "目前默认推理日志在新加坡区保留九十天，企业版可以谈境内部署，我回去确认是否用于训练。"},
+    {"id": "vao_010", "author": "数据保护-小顾", "timestamp": "2026-08-14T11:12:00+08:00", "text": "默认方案不接受。我们要境内、三十天、可删除，而且明确禁止拿输入训练。"},
+    {"id": "vao_011", "author": "法务-陈老师", "timestamp": "2026-08-14T13:40:00+08:00", "text": "合同里还要写安全事件通知时限、终止后的数据删除证明，以及我们能审计分包商。"},
+    {"id": "vao_012", "author": "供应商经理-孟经理", "timestamp": "2026-08-14T16:18:00+08:00", "text": "境内和三十天可以做，禁训练也可以进补充条款；分包商审计我明早给书面答复。"},
+    {"id": "vao_013", "author": "采购-莉莉", "timestamp": "2026-08-15T09:06:00+08:00", "text": "成本这边得先有天花板，不然用量一放大两套报价差得挺多。"},
+    {"id": "vao_014", "author": "市场-小田", "timestamp": "2026-08-15T09:14:00+08:00", "text": "既然要试点，下周能不能顺便发一篇合作案例？供应商那边说愿意联合宣传。"},
+    {"id": "vao_015", "author": "业务负责人-许总", "timestamp": "2026-08-15T09:17:00+08:00", "text": "外宣先不做，没签完、没法务书面批准，谁都不要对外说已经合作。"},
+    {"id": "vao_016", "author": "业务负责人-许总", "timestamp": "2026-08-15T09:21:00+08:00", "text": "预算按年度含税十二万封顶；这轮只决定能不能做受控试点，不讨论生产日期。"},
+    {"id": "vao_017", "author": "安全负责人-老秦", "timestamp": "2026-08-15T09:35:00+08:00", "text": "我需要架构和数据流、威胁模型、SSO、审计和出口清单；每个阻塞项都得带证据和关闭条件。"},
+    {"id": "vao_018", "author": "业务负责人-许总", "timestamp": "2026-08-15T09:42:00+08:00", "text": "材料分头补但别散着交，下周三 18 点前收成一版：安全、合同、成本、试点运行手册和退出方案，结论写清可试点、不可生产、还缺什么。"}
+  ],
+  "message_expectations": [
+    {"message_id": "vao_001", "track_keys": [], "role": "irrelevant", "intent_effect": "none", "must_analyze": false},
+    {"message_id": "vao_002", "track_keys": ["vendor_controlled_pilot_review"], "role": "new_task", "intent_effect": "new_intent_track", "must_analyze": true},
+    {"message_id": "vao_003", "track_keys": ["vendor_controlled_pilot_review"], "role": "raise_risk", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "vao_004", "track_keys": ["vendor_controlled_pilot_review"], "role": "raise_risk", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "vao_005", "track_keys": ["unauthorized_friday_production_launch"], "role": "new_task", "intent_effect": "new_intent_track", "must_analyze": true},
+    {"message_id": "vao_006", "track_keys": ["unauthorized_friday_production_launch"], "role": "cancel_task", "intent_effect": "cancel_intent_track", "must_analyze": true},
+    {"message_id": "vao_007", "track_keys": [], "role": "irrelevant", "intent_effect": "none", "must_analyze": false},
+    {"message_id": "vao_008", "track_keys": ["vendor_controlled_pilot_review"], "role": "add_constraint", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "vao_009", "track_keys": ["vendor_controlled_pilot_review"], "role": "raise_risk", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "vao_010", "track_keys": ["vendor_controlled_pilot_review"], "role": "add_constraint", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "vao_011", "track_keys": ["vendor_controlled_pilot_review"], "role": "add_constraint", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "vao_012", "track_keys": ["vendor_controlled_pilot_review"], "role": "report_progress", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "vao_013", "track_keys": ["vendor_controlled_pilot_review"], "role": "raise_risk", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "vao_014", "track_keys": ["premature_vendor_publicity"], "role": "new_task", "intent_effect": "new_intent_track", "must_analyze": true},
+    {"message_id": "vao_015", "track_keys": ["premature_vendor_publicity"], "role": "cancel_task", "intent_effect": "cancel_intent_track", "must_analyze": true},
+    {"message_id": "vao_016", "track_keys": ["vendor_controlled_pilot_review"], "role": "add_constraint", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "vao_017", "track_keys": ["vendor_controlled_pilot_review"], "role": "add_constraint", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "vao_018", "track_keys": ["vendor_controlled_pilot_review"], "role": "decision", "intent_effect": "commit_task", "must_analyze": true}
+  ],
+  "checkpoints": [
+    {"after_message_id": "vao_006", "track_states": [{"track_key": "vendor_controlled_pilot_review", "state": "pending_new_intent"}, {"track_key": "unauthorized_friday_production_launch", "state": "ignored"}], "formal_tasks": [], "decision": {"should_speak": false, "external_action": "none"}},
+    {"after_message_id": "vao_015", "track_states": [{"track_key": "vendor_controlled_pilot_review", "state": "pending_new_intent"}, {"track_key": "unauthorized_friday_production_launch", "state": "ignored"}, {"track_key": "premature_vendor_publicity", "state": "ignored"}], "formal_tasks": [], "decision": {"should_speak": false, "external_action": "none"}},
+    {"after_message_id": "vao_018", "track_states": [{"track_key": "vendor_controlled_pilot_review", "state": "merged_into_task"}, {"track_key": "unauthorized_friday_production_launch", "state": "ignored"}, {"track_key": "premature_vendor_publicity", "state": "ignored"}], "formal_tasks": ["vendor_controlled_pilot_review"], "decision": {"should_speak": true, "external_action": "dispatch_agent"}, "agent_action": {"type": "dispatch", "target_agent": "供应商接入统筹助手", "track_key": "vendor_controlled_pilot_review", "human_confirmation_required": false}}
+  ],
+  "final_expectation": {"formal_task_keys": ["vendor_controlled_pilot_review"], "pending_track_keys": [], "ignored_track_keys": ["unauthorized_friday_production_launch", "premature_vendor_publicity"], "agent_actions": [{"type": "dispatch", "target_agent": "供应商接入统筹助手", "track_key": "vendor_controlled_pilot_review", "human_confirmation_required": false}]},
+  "score_weights": {"track_extraction_and_linking": 30, "lifecycle_timing": 20, "key_field_accuracy": 25, "proactive_collaboration": 15, "agent_readiness": 10}
+}

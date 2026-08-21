@@ -5,6 +5,7 @@
   "dataset_split": "regression",
   "scenario_style": "production_simulation",
   "realism_dimensions": ["colloquial_language", "social_noise", "fragmented_context", "implicit_tasking", "proactive_intervention"],
+  "realism_profile": {"authorship": "synthetic_composite", "business_domain": "market_research", "risk_level": "medium", "task_formation": "implicit_request", "temporal_pattern": "short_burst", "primary_intervention_test": "无人点名 Agent 时主动识别已成形任务并建议执行"},
   "title": "真实群聊切片：没有点名 Agent 的洞察需求",
   "description": "业务成员先口语化求助，再由其他成员补充范围、来源和交付物。没有人指示 GM 建任务或指定 Agent，GM 应识别可执行需求并建议群内洞察 Agent。",
   "tags": ["realistic-chat", "colloquial", "social-noise", "implicit-agent", "multi-turn", "runnable-task"],

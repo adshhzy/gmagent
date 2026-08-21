@@ -33,6 +33,8 @@ class RankedAgent:
     optional_matches: tuple[str, ...]
     semantic_score: float
     base_score: float
+    llm_relevance_score: float | None = None
+    llm_reason: str = ""
 
 
 @dataclass(frozen=True)
@@ -51,6 +53,7 @@ def recommend_teams(
     requester_id: str,
     requester_permissions: list[str],
     max_recommendations: int = 3,
+    recommendation_page: int = 0,
 ) -> RecommendationResult:
     rejection_reasons: Counter[str] = Counter()
     eligible: list[DirectoryAgent] = []
@@ -81,15 +84,24 @@ def recommend_teams(
             capability_gaps=[item.id for item in brief.required_capabilities],
         )
 
-    ranked = sorted(
+    all_ranked = sorted(
         (_rank_agent(agent, brief) for agent in eligible),
         key=lambda item: (-item.base_score, item.agent.id),
-    )[:20]
+    )
+    required_ids = set(brief.required_agent_ids)
+    required_ranked = [
+        item for item in all_ranked if item.agent.id in required_ids
+    ]
+    ranked = (
+        required_ranked
+        + [item for item in all_ranked if item.agent.id not in required_ids]
+    )[:max(20, len(required_ranked))]
     teams = _generate_teams(ranked, brief)
     recommendations = _select_recommendation_variants(
         teams,
         brief,
         max_recommendations=max_recommendations,
+        recommendation_page=recommendation_page,
     )
     if not recommendations and teams:
         recommendations = [max(teams, key=lambda item: (item.score, -len(item.agents)))]
@@ -187,12 +199,28 @@ def _rank_agent(agent: DirectoryAgent, brief: GroupBrief) -> RankedAgent:
         + 0.08 * availability
         + 0.08 * agent.security.trust_level
     )
+    assessment = next(
+        (
+            item
+            for item in brief.semantic_agent_assessments
+            if item.agent_id == agent.id
+        ),
+        None,
+    )
+    if assessment is not None:
+        # LLM relevance is advisory and deliberately bounded. Exact capability
+        # coverage and all hard filters remain deterministic authorities.
+        base_score = 0.82 * base_score + 18 * assessment.relevance_score
     return RankedAgent(
         agent=agent,
         required_matches=required_matches,
         optional_matches=optional_matches,
         semantic_score=semantic_score,
         base_score=max(0, min(100, base_score)),
+        llm_relevance_score=(
+            assessment.relevance_score if assessment is not None else None
+        ),
+        llm_reason=assessment.reason if assessment is not None else "",
     )
 
 
@@ -221,6 +249,12 @@ def _generate_teams(ranked: list[RankedAgent], brief: GroupBrief) -> list[TeamRe
         beam = [team for _, team in scored[:120]]
         for team in beam:
             selected = [ranked[index] for index in team]
+            if len(selected) < brief.constraints.min_agents:
+                continue
+            if not set(brief.required_agent_ids).issubset(
+                {item.agent.id for item in selected}
+            ):
+                continue
             if (
                 brief.constraints.network_access == "required"
                 and not any(
@@ -287,22 +321,52 @@ def _build_team_recommendation(
         (item.agent.quality.success_rate_30d + item.agent.quality.reliability_score) / 2
         for item in ranked
     ) / len(ranked)
+    latency_values = [
+        item.agent.quality.p95_latency_seconds
+        for item in ranked
+        if item.agent.quality.p95_latency_seconds is not None
+    ]
+    speed_fit = 1 / (
+        1 + (sum(latency_values) / len(latency_values) if latency_values else 30) / 30
+    )
     semantic = max((item.semantic_score for item in ranked), default=0)
     trust = sum(item.agent.security.trust_level for item in ranked) / len(ranked)
     redundancy = _redundancy(ranked)
     size_penalty = max(0, len(ranked) - max(1, math.ceil(len(required) / 2))) / max(1, brief.constraints.max_agents)
     cost = sum(item.agent.pricing.estimated_cost_per_run for item in ranked)
     cost_fit = _cost_fit(cost, brief)
-    score = 100 * (
+    quality_weight = 0.10
+    cost_weight = 0.08
+    speed_weight = 0.0
+    if brief.optimization_preference == "cost":
+        cost_weight += 0.12
+    elif brief.optimization_preference == "quality":
+        quality_weight += 0.12
+    elif brief.optimization_preference == "speed":
+        speed_weight += 0.12
+    positive_weight = (
+        0.52 + 0.10 + 0.12 + quality_weight + 0.08 + cost_weight + speed_weight
+    )
+    score = 100 * ((
         0.52 * required_coverage
         + 0.10 * optional_coverage
         + 0.12 * semantic
-        + 0.10 * quality
+        + quality_weight * quality
         + 0.08 * trust
-        + 0.08 * cost_fit
-        - 0.06 * redundancy
-        - 0.04 * size_penalty
-    )
+        + cost_weight * cost_fit
+        + speed_weight * speed_fit
+    ) / positive_weight - 0.06 * redundancy - 0.04 * size_penalty)
+    guidance_scores = [
+        item.llm_relevance_score
+        for item in ranked
+        if item.llm_relevance_score is not None
+    ]
+    if guidance_scores:
+        guidance_fit = sum(guidance_scores) / len(guidance_scores)
+        score += 8 * (guidance_fit - 0.5)
+    hint_fit = _team_hint_fit(ranked, brief)
+    if brief.suggested_team_compositions:
+        score += 4 * hint_fit
     matches: list[AgentMatch] = []
     for item in ranked:
         reason_parts: list[str] = []
@@ -310,6 +374,8 @@ def _build_team_recommendation(
             reason_parts.append("覆盖必需能力 " + "、".join(item.required_matches))
         if item.optional_matches:
             reason_parts.append("补充能力 " + "、".join(item.optional_matches))
+        if item.llm_reason:
+            reason_parts.append("语义评估：" + item.llm_reason)
         if not reason_parts:
             reason_parts.append("与目标描述语义相关")
         matches.append(AgentMatch(
@@ -328,6 +394,8 @@ def _build_team_recommendation(
         f"覆盖 {len(covered_required)}/{len(required)} 项必需能力"
         f"，共 {len(ranked)} 个 Agent，预计成本 {cost:g} {brief.constraints.currency}。"
     )
+    if guidance_scores:
+        explanation += " 已结合 LLM 对目标、角色互补性和 Agent 专长的语义评估。"
     return TeamRecommendation(
         id=recommendation_id,
         label="partial" if missing else "balanced",
@@ -348,6 +416,7 @@ def _select_recommendation_variants(
     brief: GroupBrief,
     *,
     max_recommendations: int,
+    recommendation_page: int,
 ) -> list[TeamRecommendation]:
     full = [item for item in teams if not item.missing_required_capabilities]
     pool = full or teams
@@ -380,7 +449,23 @@ def _select_recommendation_variants(
                 ),
             )
             selected.append(enhanced.model_copy(update={"label": "enhanced" if full else "partial"}))
-    return selected[:max_recommendations]
+    selected_ids = {item.id for item in selected}
+    for candidate in pool:
+        if candidate.id in selected_ids:
+            continue
+        selected.append(candidate.model_copy(update={
+            "label": "alternative" if full else "partial",
+        }))
+        selected_ids.add(candidate.id)
+
+    count = max(1, min(5, max_recommendations))
+    if len(selected) <= count:
+        return selected
+    start = (max(0, recommendation_page) * count) % len(selected)
+    end = start + count
+    if end <= len(selected):
+        return selected[start:end]
+    return selected[start:] + selected[:end - len(selected)]
 
 
 def _team_partial_score(ranked: list[RankedAgent], brief: GroupBrief) -> float:
@@ -391,6 +476,19 @@ def _team_partial_score(ranked: list[RankedAgent], brief: GroupBrief) -> float:
         if any(_capability_match_score(agent.agent, item.id) > 0 for agent in ranked)
     ) / required_total
     return covered * 100 + sum(item.base_score for item in ranked) / max(1, len(ranked)) - len(ranked) * 2
+
+
+def _team_hint_fit(ranked: list[RankedAgent], brief: GroupBrief) -> float:
+    selected = {item.agent.id for item in ranked}
+    if not selected or not brief.suggested_team_compositions:
+        return 0
+    fits: list[float] = []
+    for hint in brief.suggested_team_compositions:
+        expected = set(hint.agent_ids)
+        union = selected | expected
+        if union:
+            fits.append(len(selected & expected) / len(union))
+    return max(fits, default=0)
 
 
 def _within_budget(ranked: list[RankedAgent], brief: GroupBrief) -> bool:

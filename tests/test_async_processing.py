@@ -518,6 +518,46 @@ def test_async_api_returns_202_and_queryable_receipt(async_components) -> None:
     assert core.state(group_key)["messages"][0]["id"] == "msg-api"
 
 
+def test_group_formation_receipt_backfills_recommendation_card(
+    async_components,
+) -> None:
+    core, service = async_components
+    app = FastAPI()
+    app.include_router(create_integration_router(core, processing_service=service))
+    event = _event(
+        "evt-formation-card",
+        "msg-formation-card",
+        text="帮我建一个 Agent 群，分析退款上涨原因并给出改进报告",
+    )
+
+    with TestClient(app) as client:
+        accepted = client.post(
+            "/api/v1/im/events",
+            json=event.model_dump(by_alias=True),
+        )
+        assert accepted.status_code == 202
+        receipt_id = accepted.json()["receiptId"]
+        assert accepted.json()["status"] == "queued"
+
+        assert asyncio.run(service.process_once("worker-formation-card")) is True
+        completed = client.get(f"/api/v1/im/events/{receipt_id}").json()
+
+    assert completed["status"] == "completed"
+    analysis = completed["result"]["analysis"]
+    assert analysis["routing"]["route"] == "group_formation"
+    assert analysis["groupFormation"]["status"] == "awaiting_selection"
+    assert analysis["groupFormation"]["currentRecommendation"][
+        "recommendations"
+    ]
+    replies = core.store.list_outbox(
+        group_key=completed["groupKey"],
+        channel="im",
+    )
+    assert replies[-1]["payload"]["groupFormationSession"]["sessionId"] == (
+        analysis["groupFormation"]["id"]
+    )
+
+
 def test_simulator_group_can_be_deleted_with_queued_jobs(async_components) -> None:
     core, service = async_components
     app = FastAPI()

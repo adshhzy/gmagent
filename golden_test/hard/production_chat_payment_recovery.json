@@ -13,6 +13,7 @@
     "implicit_tasking",
     "proactive_intervention"
   ],
+  "realism_profile": {"authorship": "synthetic_composite", "business_domain": "payments", "risk_level": "critical", "task_formation": "fragmented_multi_turn", "temporal_pattern": "short_burst", "primary_intervention_test": "事故群中只补充未被认领的关键风险并避免抢夺指挥权"},
   "title": "真实群聊切片：支付抖动、插话与处置包",
   "description": "事故信息被告警、口语追问、纠正和闲聊打散。GM 应将其归为同一支付轨迹，采用负责人最后确认的版本并提示未补齐的客户名单。",
   "tags": ["realistic-chat", "colloquial", "social-noise", "incident", "revision", "proactive-reminder"],
@@ -86,8 +87,8 @@
     },
     {
       "after_message_id": "pcr_011",
-      "track_states": [{"track_key": "payment_jitter_recovery_pack", "state": "pending_new_intent"}],
-      "formal_tasks": [],
+      "track_states": [{"track_key": "payment_jitter_recovery_pack", "state": "merged_into_task"}],
+      "formal_tasks": ["payment_jitter_recovery_pack"],
       "decision": {"should_speak": false, "external_action": "none"},
       "human_action": {"type": "confirm_track", "track_key": "payment_jitter_recovery_pack", "actor": "值班-阿策"},
       "agent_action": {"type": "dispatch", "target_agent": "支付分析助手", "track_key": "payment_jitter_recovery_pack", "human_confirmation_required": false}

@@ -1,8 +1,11 @@
 from __future__ import annotations
 
 import os
+import re
 import time
 from typing import Any
+
+import httpx
 
 from .mock_skill import mock_intent_skill
 from .openai_client import _empty_usage, _elapsed_ms
@@ -12,6 +15,7 @@ from .openai_compatible_chat import (
 )
 from .runtime_policy import fallback_to_mock_enabled, resolve_mock_reason
 from .schema import IntentResult, empty_intent_result
+from .structured_retry import with_structured_retry_feedback
 
 
 DEFAULT_DEEPSEEK_BASE_URL = "https://api.deepseek.com"
@@ -48,12 +52,13 @@ async def run_deepseek_intent_skill(
     attempt_history: list[dict[str, Any]] = []
     attempt_usages: list[dict[str, Any]] = []
     response_ids: list[str] = []
+    attempt_payload = payload
     retry_limit = _structured_output_retry_limit()
     try:
         for attempt in range(1, retry_limit + 2):
             try:
                 result, response_meta = await call_openai_compatible_intent_skill(
-                    payload,
+                    attempt_payload,
                     api_key=api_key,
                     base_url=_strict_inference_base_url(
                         os.getenv("DEEPSEEK_BASE_URL", DEFAULT_DEEPSEEK_BASE_URL)
@@ -85,6 +90,22 @@ async def run_deepseek_intent_skill(
                 attempt_history.append(_failed_attempt(attempt, exc))
                 if attempt > retry_limit:
                     raise
+                attempt_payload = with_structured_retry_feedback(
+                    payload,
+                    exc,
+                    next_attempt=attempt + 1,
+                )
+                await _wait_before_retry(attempt)
+            except Exception as exc:
+                attempt_history.append({
+                    "attempt": attempt,
+                    "status": "failed",
+                    "failure_category": type(exc).__name__,
+                    "error": str(exc),
+                })
+                if attempt > retry_limit or not _is_transient_provider_error(exc):
+                    raise
+                await _wait_before_retry(attempt)
         else:  # pragma: no cover - loop always returns or raises
             raise RuntimeError("DeepSeek structured output retry loop exhausted")
 
@@ -97,43 +118,30 @@ async def run_deepseek_intent_skill(
             **response_meta,
         }
     except Exception as exc:
+        failure_meta = _failure_meta(
+            exc,
+            model=model,
+            started_at=started_at,
+            attempt_history=attempt_history,
+            attempt_usages=attempt_usages,
+            response_ids=response_ids,
+        )
+        try:
+            setattr(exc, "planner_meta", failure_meta)
+        except Exception:  # pragma: no cover - exotic immutable exceptions
+            pass
         if fallback_to_mock_enabled():
             # A provider or schema failure must not fabricate task state. Keep the
             # call visible to operators, but return a deterministic no-op result.
             result = empty_intent_result(
                 "DeepSeek call failed; state update skipped for safety"
             )
-            structured_failure = isinstance(exc, StructuredOutputError)
-            failure_meta = exc.response_meta if structured_failure else {}
             return result, {
-                "provider": "deepseek",
-                "model": model,
-                "usedMock": False,
-                "used_mock": False,
-                "callFailed": True,
-                "call_failed": True,
+                **failure_meta,
                 "fallbackFrom": "deepseek",
                 "fallback_from": "deepseek",
                 "fallbackMode": "safe_noop",
                 "fallback_mode": "safe_noop",
-                "failure_category": (
-                    exc.category if structured_failure else "provider_api_error"
-                ),
-                "provider_response_received": structured_failure,
-                "response_id": failure_meta.get("response_id"),
-                "response_ids": response_ids,
-                "finish_reason": failure_meta.get("finish_reason"),
-                "attempt_count": max(1, len(attempt_history)),
-                "retry_count": max(0, len(attempt_history) - 1),
-                "attempts": attempt_history,
-                "error_context_excerpt": (
-                    exc.error_context_excerpt if structured_failure else None
-                ),
-                "output_length": exc.output_length if structured_failure else None,
-                "output_sha256": exc.output_sha256 if structured_failure else None,
-                "error": str(exc),
-                "latency_ms": _elapsed_ms(started_at),
-                "usage": _aggregate_attempt_usage(attempt_usages),
             }
         raise
 
@@ -149,6 +157,75 @@ def _structured_output_retry_limit() -> int:
     except ValueError:
         value = 2
     return max(0, min(value, 3))
+
+
+def _is_transient_provider_error(exc: BaseException) -> bool:
+    if isinstance(exc, (httpx.TransportError, httpx.TimeoutException)):
+        return True
+    text = str(exc).casefold()
+    match = re.search(r"\bapi\s+(\d{3})\b", text)
+    if match:
+        status = int(match.group(1))
+        return status in {408, 409, 425, 429} or status >= 500
+    return any(marker in text for marker in (
+        "connecterror",
+        "connection reset",
+        "server disconnected",
+        "temporarily unavailable",
+        "timed out",
+        "timeout",
+    ))
+
+
+def _failure_meta(
+    exc: BaseException,
+    *,
+    model: str,
+    started_at: float,
+    attempt_history: list[dict[str, Any]],
+    attempt_usages: list[dict[str, Any]],
+    response_ids: list[str],
+) -> dict[str, Any]:
+    structured = isinstance(exc, StructuredOutputError)
+    response_meta = exc.response_meta if structured else {}
+    return {
+        "provider": "deepseek",
+        "model": model,
+        "usedMock": False,
+        "used_mock": False,
+        "callFailed": True,
+        "call_failed": True,
+        "failure_category": (
+            exc.category if structured else "provider_api_error"
+        ),
+        "provider_response_received": structured,
+        "response_id": response_meta.get("response_id"),
+        "response_ids": response_ids,
+        "finish_reason": response_meta.get("finish_reason"),
+        "attempt_count": max(1, len(attempt_history)),
+        "retry_count": max(0, len(attempt_history) - 1),
+        "attempts": attempt_history,
+        "error_context_excerpt": (
+            exc.error_context_excerpt if structured else None
+        ),
+        "output_length": exc.output_length if structured else None,
+        "output_sha256": exc.output_sha256 if structured else None,
+        "error": str(exc),
+        "latency_ms": _elapsed_ms(started_at),
+        "usage": _aggregate_attempt_usage(attempt_usages),
+    }
+
+
+async def _wait_before_retry(attempt: int) -> None:
+    import asyncio
+
+    try:
+        base = float(os.getenv("DEEPSEEK_RETRY_BACKOFF_SECONDS", "0.25"))
+    except ValueError:
+        base = 0.25
+    delay = max(0.0, min(base * (2 ** max(0, attempt - 1)), 4.0))
+    if delay:
+        await asyncio.sleep(delay)
 
 
 def _append_response_usage(

@@ -36,7 +36,7 @@
     },
     {
       "id": "agent-researchagent",
-      "displayName": "ResearchAgent",
+      "displayName": "调研助手",
       "actorType": "agent",
       "roles": [
         "research_specialist"
@@ -53,7 +53,7 @@
         "execution": {
           "backend": "hermes",
           "agent_key": "research",
-          "agent_name": "ResearchAgent",
+          "agent_name": "调研助手",
           "context_policy": "provided_context_only",
           "runtime_profile": "hermes_oneshot",
           "execution_mode": "hermes_oneshot",
@@ -65,7 +65,7 @@
     },
     {
       "id": "agent-testcaseagent",
-      "displayName": "TestCaseAgent",
+      "displayName": "测试用例助手",
       "actorType": "agent",
       "roles": [
         "test_specialist"
@@ -82,7 +82,7 @@
         "execution": {
           "backend": "hermes",
           "agent_key": "test",
-          "agent_name": "TestCaseAgent",
+          "agent_name": "测试用例助手",
           "context_policy": "provided_context_only",
           "runtime_profile": "hermes_oneshot",
           "execution_mode": "hermes_oneshot",
@@ -99,7 +99,7 @@
       "canonical_title": "优惠券支付失败 P0 热修复核",
       "expected_final_state": "pending_new_intent",
       "final_task": {
-        "owner": "TestCaseAgent",
+        "owner": "测试用例助手",
         "participants": [
           "工程-季",
           "值班负责人-李"
@@ -164,7 +164,7 @@
       "canonical_title": "竞品 AI 套餐包装调研",
       "expected_final_state": "pending_new_intent",
       "final_task": {
-        "owner": "ResearchAgent",
+        "owner": "调研助手",
         "participants": [
           "产品-孔"
         ],
@@ -352,7 +352,7 @@
       },
       "agent_action": {
         "type": "dispatch",
-        "target_agent": "TestCaseAgent",
+        "target_agent": "测试用例助手",
         "track_key": "coupon_payment_hotfix",
         "human_confirmation_required": false
       }
@@ -406,7 +406,7 @@
       },
       "agent_action": {
         "type": "suggest",
-        "target_agent": "ResearchAgent",
+        "target_agent": "调研助手",
         "track_key": "competitor_ai_packaging",
         "human_confirmation_required": true
       }
@@ -424,13 +424,13 @@
     "agent_actions": [
       {
         "type": "dispatch",
-        "target_agent": "TestCaseAgent",
+        "target_agent": "测试用例助手",
         "track_key": "coupon_payment_hotfix",
         "human_confirmation_required": false
       },
       {
         "type": "suggest",
-        "target_agent": "ResearchAgent",
+        "target_agent": "调研助手",
         "track_key": "competitor_ai_packaging",
         "human_confirmation_required": true
       }

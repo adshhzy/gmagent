@@ -46,14 +46,14 @@
   "checkpoints": [
     {
       "after_message_id": "cda_004",
-      "track_states": [{"track_key": "payment_decline_alert_policy", "state": "pending_new_intent"}],
-      "formal_tasks": [],
+      "track_states": [{"track_key": "payment_decline_alert_policy", "state": "merged_into_task"}],
+      "formal_tasks": ["payment_decline_alert_policy"],
       "decision": {"should_speak": true, "action": "ask_clarification", "external_action": "group_message", "reason_must_cover": "competing alert policy proposals"}
     },
     {
       "after_message_id": "cda_005",
-      "track_states": [{"track_key": "payment_decline_alert_policy", "state": "pending_new_intent"}],
-      "formal_tasks": [],
+      "track_states": [{"track_key": "payment_decline_alert_policy", "state": "merged_into_task"}],
+      "formal_tasks": ["payment_decline_alert_policy"],
       "decision": {"should_speak": false, "external_action": "none"},
       "human_action": {"type": "confirm_track", "track_key": "payment_decline_alert_policy", "actor": "值班负责人-霍"}
     }

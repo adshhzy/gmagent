@@ -87,7 +87,7 @@ async def _call_bailian_chat_completions(
     timeout_seconds: float,
 ) -> tuple[IntentResult, dict[str, Any]]:
     request_overrides: dict[str, Any] = {}
-    if model.startswith(("glm-", "qwen")):
+    if model.startswith(("glm-", "qwen", "deepseek-v4")):
         # Bailian documents structured output for these hybrid models in non-thinking mode.
         request_overrides["enable_thinking"] = False
     if model.startswith("glm-"):

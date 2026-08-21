@@ -44,14 +44,14 @@
   "checkpoints": [
     {
       "after_message_id": "dca_003",
-      "track_states": [{"track_key": "summer_campaign_assets", "state": "pending_new_intent"}],
-      "formal_tasks": [],
+      "track_states": [{"track_key": "summer_campaign_assets", "state": "merged_into_task"}],
+      "formal_tasks": ["summer_campaign_assets"],
       "decision": {"should_speak": true, "action": "ask_clarification", "external_action": "group_message", "reason_must_cover": "deadline conflict"}
     },
     {
       "after_message_id": "dca_004",
-      "track_states": [{"track_key": "summer_campaign_assets", "state": "pending_new_intent"}],
-      "formal_tasks": [],
+      "track_states": [{"track_key": "summer_campaign_assets", "state": "merged_into_task"}],
+      "formal_tasks": ["summer_campaign_assets"],
       "decision": {"should_speak": false, "external_action": "none"},
       "human_action": {"type": "confirm_track", "track_key": "summer_campaign_assets", "actor": "负责人-潘"}
     }

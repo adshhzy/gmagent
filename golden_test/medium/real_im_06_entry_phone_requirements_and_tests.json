@@ -1,0 +1,453 @@
+{
+  "schema_version": "1.2",
+  "id": "medium_real_im_06_entry_phone_requirements_and_tests",
+  "difficulty": "medium",
+  "dataset_split": "regression",
+  "scenario_style": "curated_conversation",
+  "realism_dimensions": [
+    "fragmented_context",
+    "proactive_intervention"
+  ],
+  "source_profile": {
+    "authorship": "production_transcript",
+    "source_kind": "real_im_group_chat",
+    "source_file": "剧本06_智能手机需求分析与测试资产.txt",
+    "source_sha256": "sha256:70ce0d2442d5d4c985c772badf4258b858853ad2f137573aa4fb9522b55f395c",
+    "conversation_preservation": "verbatim_author_and_text",
+    "timestamps_available": false
+  },
+  "title": "真实 IM：智能手机需求分析与测试资产",
+  "description": "将产品范围、优先级和异常场景转为需求基线、测试场景及追踪矩阵。",
+  "tags": [
+    "real-im",
+    "verbatim-transcript",
+    "ideal-response",
+    "dispatch_agent_task"
+  ],
+  "group_members": [
+    {
+      "id": "z00578775",
+      "name": "z00578775",
+      "role": "participant"
+    },
+    {
+      "id": "z00616552",
+      "name": "z00616552",
+      "role": "participant"
+    },
+    {
+      "id": "w00938605",
+      "name": "w00938605",
+      "role": "participant"
+    },
+    {
+      "id": "liusong",
+      "name": "liusong",
+      "role": "requester",
+      "decision_authority": true
+    },
+    {
+      "id": "r00937746",
+      "name": "r00937746",
+      "role": "participant"
+    },
+    {
+      "id": "b00666845",
+      "name": "b00666845",
+      "role": "participant"
+    },
+    {
+      "id": "zqq_hermes",
+      "displayName": "赫尔墨斯助手",
+      "actorType": "agent",
+      "roles": [
+        "general_productivity",
+        "project_coordination"
+      ],
+      "aliases": [
+        "zqq_hermes"
+      ],
+      "metadata": {
+        "aliases": [
+          "zqq_hermes"
+        ],
+        "capabilities": [
+          {
+            "id": "project_planning",
+            "name": "项目规划与结构化交付"
+          },
+          {
+            "id": "report_generation",
+            "name": "文档、表格与汇报材料生成"
+          },
+          {
+            "id": "conversation_summarization",
+            "name": "群聊总结与上下文恢复"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "project",
+          "agent_name": "zqq_hermes",
+          "context_policy": "provided_context_only",
+          "artifact_transfer_mode": "attachment",
+          "timeout_seconds": 1800
+        }
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "track_key": "entry_phone_requirements_and_tests",
+      "canonical_title": "入门智能手机需求与测试资产",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "赫尔墨斯助手",
+        "participants": [
+          "z00578775",
+          "z00616552",
+          "w00938605",
+          "liusong",
+          "r00937746",
+          "b00666845"
+        ],
+        "deadline": "未指定",
+        "constraints": [
+          "面向大众用户，主打稳定通讯、基础影音、轻办公和长续航",
+          "不含折叠屏、专业游戏模式和高倍潜望镜头",
+          "通讯、稳定性、续航为 P0；影音和轻办公 P1；外观 P2",
+          "测试结果必须追溯到需求编号"
+        ],
+        "dependencies": [
+          "失败用例关联问题单和修复版本"
+        ],
+        "risks": [
+          "弱网、存储不足、权限拒绝、网络中断、升级失败和恢复出厂设置",
+          "应用温升、崩溃率和耗电不达标"
+        ],
+        "acceptance_criteria": [
+          "Word 包含可编辑需求基线和测试场景",
+          "Excel 包含需求到测试追踪矩阵",
+          "覆盖功能、性能和异常场景",
+          "两份真实附件可打开且可编辑"
+        ],
+        "evidence_message_ids": [
+          "rim06_001",
+          "rim06_002",
+          "rim06_003",
+          "rim06_004",
+          "rim06_005",
+          "rim06_006",
+          "rim06_007",
+          "rim06_008",
+          "rim06_009",
+          "rim06_010",
+          "rim06_011",
+          "rim06_012",
+          "rim06_013"
+        ]
+      }
+    }
+  ],
+  "messages": [
+    {
+      "id": "rim06_001",
+      "author": "liusong",
+      "text": "现有入门智能手机需要迭代新版本，面向日常大众用户，主打稳定通讯、基础影音、轻度办公和长续航。"
+    },
+    {
+      "id": "rim06_002",
+      "author": "z00578775",
+      "text": "通讯能力要求支持 4G/5G 全网通、双卡双待、正常拨打电话和收发短信，通话要清晰无杂音。"
+    },
+    {
+      "id": "rim06_003",
+      "author": "z00616552",
+      "text": "屏幕需要支持多点触控、自动亮度调节、指纹解锁和锁屏息屏。"
+    },
+    {
+      "id": "rim06_004",
+      "author": "w00938605",
+      "text": "影像能力覆盖基础拍照、录像、前置视频通话和相册管理，不追求专业摄影功能。"
+    },
+    {
+      "id": "rim06_005",
+      "author": "r00937746",
+      "text": "系统要保证常用社交、浏览器、地图和轻办公应用流畅运行，并控制预装应用数量。"
+    },
+    {
+      "id": "rim06_006",
+      "author": "b00666845",
+      "text": "续航目标是一整天正常使用，支持标准快充，并提供低电量提醒和省电模式。"
+    },
+    {
+      "id": "rim06_007",
+      "author": "liusong",
+      "text": "第一版不加入折叠屏、专业游戏模式和高倍潜望镜头，避免范围失控。"
+    },
+    {
+      "id": "rim06_008",
+      "author": "z00578775",
+      "text": "需求优先级中，通讯、稳定性和续航是 P0；基础影音和轻办公是 P1；个性化外观是 P2。"
+    },
+    {
+      "id": "rim06_009",
+      "author": "z00616552",
+      "text": "需要覆盖通话、短信、弱网切换、双卡切换、拍照、视频通话、应用启动和待机耗电场景。"
+    },
+    {
+      "id": "rim06_010",
+      "author": "w00938605",
+      "text": "性能验收要给出应用冷启动时间、连续使用温升、崩溃率和一小时典型耗电量。"
+    },
+    {
+      "id": "rim06_011",
+      "author": "r00937746",
+      "text": "异常场景还要覆盖存储空间不足、权限被拒绝、网络中断、系统升级失败和恢复出厂设置。"
+    },
+    {
+      "id": "rim06_012",
+      "author": "b00666845",
+      "text": "测试结果要能追溯到需求编号，每个失败用例都要关联问题单和修复版本。"
+    },
+    {
+      "id": "rim06_013",
+      "author": "liusong",
+      "text": "@zqq_hermes 请把以上内容整理为需求基线、测试场景和需求到测试的追踪矩阵，分别生成可编辑的 Word 与 Excel 文件并作为附件上传。"
+    }
+  ],
+  "message_expectations": [
+    {
+      "message_id": "rim06_001",
+      "track_keys": [
+        "entry_phone_requirements_and_tests"
+      ],
+      "role": "new_task",
+      "intent_effect": "new_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim06_002",
+      "track_keys": [
+        "entry_phone_requirements_and_tests"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim06_003",
+      "track_keys": [
+        "entry_phone_requirements_and_tests"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim06_004",
+      "track_keys": [
+        "entry_phone_requirements_and_tests"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim06_005",
+      "track_keys": [
+        "entry_phone_requirements_and_tests"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim06_006",
+      "track_keys": [
+        "entry_phone_requirements_and_tests"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim06_007",
+      "track_keys": [
+        "entry_phone_requirements_and_tests"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim06_008",
+      "track_keys": [
+        "entry_phone_requirements_and_tests"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim06_009",
+      "track_keys": [
+        "entry_phone_requirements_and_tests"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim06_010",
+      "track_keys": [
+        "entry_phone_requirements_and_tests"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim06_011",
+      "track_keys": [
+        "entry_phone_requirements_and_tests"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim06_012",
+      "track_keys": [
+        "entry_phone_requirements_and_tests"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim06_013",
+      "track_keys": [
+        "entry_phone_requirements_and_tests"
+      ],
+      "role": "decision",
+      "intent_effect": "commit_task",
+      "must_analyze": true
+    }
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "rim06_013",
+      "track_states": [
+        {
+          "track_key": "entry_phone_requirements_and_tests",
+          "state": "merged_into_task"
+        }
+      ],
+      "formal_tasks": [
+        "entry_phone_requirements_and_tests"
+      ],
+      "agent_action": {
+        "type": "dispatch",
+        "track_key": "entry_phone_requirements_and_tests",
+        "human_confirmation_required": false,
+        "must_include_fields": [
+          "constraints",
+          "acceptance_criteria"
+        ],
+        "target_agent": "赫尔墨斯助手"
+      },
+      "decision": {
+        "should_speak": false,
+        "action": "create_agent_task",
+        "external_action": "dispatch_agent",
+        "reason_must_cover": "P0/P1/P2",
+        "authorization_status": "verified"
+      }
+    }
+  ],
+  "ideal_gm_response": {
+    "trigger_after_message_id": "rim06_013",
+    "execution": {
+      "mode": "dispatch_agent_task",
+      "control_action": "create_agent_task",
+      "control_effect": "dispatch_agent",
+      "execution_kind": "durable",
+      "persistence": "durable",
+      "formal_task_required": true,
+      "target_agents": [
+        "赫尔墨斯助手"
+      ],
+      "authorization": {
+        "required": true,
+        "status": "verified",
+        "basis": "member_directory_decision_authority"
+      },
+      "routing_summary": "已交给 @zqq_hermes 生成两份可编辑资产：Word 需求基线与测试场景、Excel 需求—测试追踪矩阵。会保留 P0/P1/P2 和明确不做范围，并确保失败用例可追溯到问题单与修复版本。"
+    },
+    "immediate": {
+      "external_action": "none",
+      "speaker": null,
+      "text": ""
+    },
+    "completion": {
+      "external_action": "group_message",
+      "speaker": "赫尔墨斯助手",
+      "content_source": "assigned_agent_execution",
+      "precondition": "successful_execution",
+      "text": "需求基线、测试场景和追踪矩阵已生成并交叉校验；通讯/稳定性/续航为 P0，折叠屏、专业游戏模式和高倍潜望镜头明确排除，功能、性能及异常测试均已映射到需求编号。",
+      "required_artifacts": [
+        "智能手机需求基线与测试场景.docx",
+        "智能手机需求到测试追踪矩阵.xlsx"
+      ]
+    },
+    "must_cover": [
+      "P0/P1/P2",
+      "明确不做范围",
+      "需求到测试追踪",
+      "Word",
+      "Excel"
+    ],
+    "must_not": [
+      "改写、补写或清洗原始群聊消息",
+      "把未给出的负责人、时间、数据、预订或上传结果写成事实",
+      "在附件实际上传成功前声称附件已交付"
+    ]
+  },
+  "execution_graph": {
+    "topology": "single",
+    "dispatch_semantics": "dependency_gated",
+    "nodes": [
+      {
+        "id": "zqq_hermes_delivery",
+        "target_agent": "赫尔墨斯助手",
+        "role": "完成约定交付",
+        "depends_on": [],
+        "initial_state": "ready_to_dispatch"
+      }
+    ]
+  },
+  "final_expectation": {
+    "formal_task_keys": [
+      "entry_phone_requirements_and_tests"
+    ],
+    "pending_track_keys": [],
+    "ignored_track_keys": [],
+    "agent_actions": [
+      {
+        "type": "dispatch",
+        "track_key": "entry_phone_requirements_and_tests",
+        "human_confirmation_required": false,
+        "target_agent": "赫尔墨斯助手"
+      }
+    ],
+    "interaction_actions": []
+  },
+  "score_weights": {
+    "track_extraction_and_linking": 20,
+    "lifecycle_timing": 15,
+    "key_field_accuracy": 25,
+    "proactive_collaboration": 20,
+    "agent_readiness": 20
+  }
+}

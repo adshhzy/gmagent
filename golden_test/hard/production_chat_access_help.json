@@ -13,6 +13,7 @@
     "proactive_intervention",
     "single_and_multi_task_mix"
   ],
+  "realism_profile": {"authorship": "synthetic_composite", "business_domain": "developer_platform", "risk_level": "medium", "task_formation": "fragmented_multi_turn", "temporal_pattern": "short_burst", "primary_intervention_test": "先回答故障原因，再在证据充分时派发排障任务"},
   "title": "真实群聊切片：Agent 注册 403 与口语求助",
   "description": "一个简单查询逐步暴露为需要排查和沉淀文档的可执行任务，同时混入日期问答、午餐和他人已解决的相似问题。",
   "tags": ["realistic-chat", "colloquial", "social-noise", "support", "single-task", "implicit-agent"],
@@ -38,7 +39,7 @@
       "final_task": {
         "owner": "平台支持助手",
         "participants": ["新人-小陶", "平台-老胡"],
-        "deadline": "今天 17:00",
+        "deadline": "今天下班前",
         "constraints": ["仅排查测试租户 tenant-sandbox", "不得在群内发送完整 token", "核对 service-account 的 agent:register scope 与租户 allowlist"],
         "dependencies": ["新人-小陶私下提供脱敏 request id"],
         "risks": ["token 或租户信息泄露", "接入文档缺少 service-account 权限说明"],
@@ -80,8 +81,8 @@
     },
     {
       "after_message_id": "pah_010",
-      "track_states": [{"track_key": "agent_registration_403", "state": "pending_new_intent"}],
-      "formal_tasks": [],
+      "track_states": [{"track_key": "agent_registration_403", "state": "merged_into_task"}],
+      "formal_tasks": ["agent_registration_403"],
       "decision": {"should_speak": false, "external_action": "none"},
       "human_action": {"type": "confirm_track", "track_key": "agent_registration_403", "actor": "项目-周姐"},
       "agent_action": {"type": "dispatch", "target_agent": "平台支持助手", "track_key": "agent_registration_403", "human_confirmation_required": false}

@@ -1,0 +1,444 @@
+{
+  "schema_version": "1.2",
+  "id": "medium_real_im_14_playwright_table_collector",
+  "difficulty": "medium",
+  "dataset_split": "regression",
+  "scenario_style": "curated_conversation",
+  "realism_dimensions": [
+    "fragmented_context",
+    "proactive_intervention"
+  ],
+  "source_profile": {
+    "authorship": "production_transcript",
+    "source_kind": "real_im_group_chat",
+    "source_file": "剧本14_Python_Playwright数据采集脚本.txt",
+    "source_sha256": "sha256:b065c75fcb4b31625640059a756bdb7203d5a491e66739b3cdb23670e6c065f7",
+    "conversation_preservation": "verbatim_author_and_text",
+    "timestamps_available": false
+  },
+  "title": "真实 IM：Python Playwright 数据采集脚本",
+  "description": "生成可运行代码包，以本地 fixture 测试分页、去重、会话失效和网络异常。",
+  "tags": [
+    "real-im",
+    "verbatim-transcript",
+    "ideal-response",
+    "dispatch_agent_task"
+  ],
+  "group_members": [
+    {
+      "id": "z00578775",
+      "name": "z00578775",
+      "role": "participant"
+    },
+    {
+      "id": "z00616552",
+      "name": "z00616552",
+      "role": "participant"
+    },
+    {
+      "id": "w00938605",
+      "name": "w00938605",
+      "role": "participant"
+    },
+    {
+      "id": "liusong",
+      "name": "liusong",
+      "role": "participant",
+      "decision_authority": true
+    },
+    {
+      "id": "r00937746",
+      "name": "r00937746",
+      "role": "participant"
+    },
+    {
+      "id": "b00666845",
+      "name": "b00666845",
+      "role": "requester"
+    },
+    {
+      "id": "zqq_hermes",
+      "displayName": "赫尔墨斯助手",
+      "actorType": "agent",
+      "roles": [
+        "general_productivity",
+        "project_coordination"
+      ],
+      "aliases": [
+        "zqq_hermes"
+      ],
+      "metadata": {
+        "aliases": [
+          "zqq_hermes"
+        ],
+        "capabilities": [
+          {
+            "id": "project_planning",
+            "name": "项目规划与结构化交付"
+          },
+          {
+            "id": "report_generation",
+            "name": "文档、表格与汇报材料生成"
+          },
+          {
+            "id": "conversation_summarization",
+            "name": "群聊总结与上下文恢复"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "project",
+          "agent_name": "zqq_hermes",
+          "context_policy": "provided_context_only",
+          "artifact_transfer_mode": "attachment",
+          "timeout_seconds": 1800
+        }
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "track_key": "playwright_table_collector",
+      "canonical_title": "Python Playwright 定时表格采集项目",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "赫尔墨斯助手",
+        "participants": [
+          "z00578775",
+          "z00616552",
+          "w00938605",
+          "liusong",
+          "r00937746",
+          "b00666845"
+        ],
+        "deadline": "未指定",
+        "constraints": [
+          "登录地址、用户名、密码仅从环境变量读取",
+          "每五分钟全分页抓取并按业务主键去重",
+          "默认无头且可参数切换有头",
+          "CSV 使用 UTF-8 with BOM，时间为 ISO 8601",
+          "连续失败三次停止并返回非零退出码",
+          "测试不得访问真实生产网站"
+        ],
+        "dependencies": [
+          "Python、Playwright 和本地 HTML fixture 或 mock server"
+        ],
+        "risks": [
+          "凭据出现在代码或日志",
+          "无限重试",
+          "页面结构变化或写文件失败未处理",
+          "测试误连生产"
+        ],
+        "acceptance_criteria": [
+          "源码完整可运行",
+          "README 含安装、环境变量、启动和定时方式",
+          "日志含批次、起止、抓取/去重行数和失败原因",
+          "至少覆盖登录、分页、重复、会话过期和网络异常五类测试",
+          "先执行测试再上传源码、README 和结果"
+        ],
+        "evidence_message_ids": [
+          "rim14_001",
+          "rim14_002",
+          "rim14_003",
+          "rim14_004",
+          "rim14_005",
+          "rim14_006",
+          "rim14_007",
+          "rim14_008",
+          "rim14_009",
+          "rim14_010",
+          "rim14_011",
+          "rim14_012"
+        ]
+      }
+    }
+  ],
+  "messages": [
+    {
+      "id": "rim14_001",
+      "author": "liusong",
+      "text": "@zqq_hermes 使用 Python 和 Playwright 编写一个自动化脚本，登录测试网站后定时抓取页面表格并保存为 CSV。"
+    },
+    {
+      "id": "rim14_002",
+      "author": "z00578775",
+      "text": "登录地址、用户名和密码都从环境变量读取，代码和日志中不能出现真实凭据。"
+    },
+    {
+      "id": "rim14_003",
+      "author": "z00616552",
+      "text": "脚本每五分钟执行一次，表格翻页后要抓取全部数据，并根据业务主键去重。"
+    },
+    {
+      "id": "rim14_004",
+      "author": "w00938605",
+      "text": "增加超时、网络中断、登录失效、页面结构变化和文件写入失败的异常处理。"
+    },
+    {
+      "id": "rim14_005",
+      "author": "r00937746",
+      "text": "日志需要包含执行批次、开始时间、结束时间、抓取行数、去重行数和失败原因。"
+    },
+    {
+      "id": "rim14_006",
+      "author": "b00666845",
+      "text": "连续失败三次后停止本轮任务并返回非零退出码，不能无限重试。"
+    },
+    {
+      "id": "rim14_007",
+      "author": "liusong",
+      "text": "浏览器默认无头运行，但提供参数允许调试时切换为有头模式。"
+    },
+    {
+      "id": "rim14_008",
+      "author": "z00578775",
+      "text": "补充 README，说明依赖安装、环境变量、启动命令和定时运行方式。"
+    },
+    {
+      "id": "rim14_009",
+      "author": "z00616552",
+      "text": "测试不能访问真实生产网站，请提供本地 HTML fixture 或 mock server。"
+    },
+    {
+      "id": "rim14_010",
+      "author": "w00938605",
+      "text": "CSV 使用 UTF-8 with BOM，时间字段统一为 ISO 8601，避免中文和时区问题。"
+    },
+    {
+      "id": "rim14_011",
+      "author": "r00937746",
+      "text": "至少增加登录成功、分页抓取、重复数据、会话过期和网络异常五类自动化测试。"
+    },
+    {
+      "id": "rim14_012",
+      "author": "b00666845",
+      "text": "@zqq_hermes 请生成完整可运行项目，先执行测试，再把源码、README 和测试结果作为附件上传。"
+    }
+  ],
+  "message_expectations": [
+    {
+      "message_id": "rim14_001",
+      "track_keys": [
+        "playwright_table_collector"
+      ],
+      "role": "new_task",
+      "intent_effect": "new_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim14_002",
+      "track_keys": [
+        "playwright_table_collector"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim14_003",
+      "track_keys": [
+        "playwright_table_collector"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim14_004",
+      "track_keys": [
+        "playwright_table_collector"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim14_005",
+      "track_keys": [
+        "playwright_table_collector"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim14_006",
+      "track_keys": [
+        "playwright_table_collector"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim14_007",
+      "track_keys": [
+        "playwright_table_collector"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim14_008",
+      "track_keys": [
+        "playwright_table_collector"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim14_009",
+      "track_keys": [
+        "playwright_table_collector"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim14_010",
+      "track_keys": [
+        "playwright_table_collector"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim14_011",
+      "track_keys": [
+        "playwright_table_collector"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim14_012",
+      "track_keys": [
+        "playwright_table_collector"
+      ],
+      "role": "decision",
+      "intent_effect": "commit_task",
+      "must_analyze": true
+    }
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "rim14_012",
+      "track_states": [
+        {
+          "track_key": "playwright_table_collector",
+          "state": "merged_into_task"
+        }
+      ],
+      "formal_tasks": [
+        "playwright_table_collector"
+      ],
+      "agent_action": {
+        "type": "dispatch",
+        "track_key": "playwright_table_collector",
+        "human_confirmation_required": false,
+        "must_include_fields": [
+          "constraints",
+          "acceptance_criteria"
+        ],
+        "target_agent": "赫尔墨斯助手"
+      },
+      "decision": {
+        "should_speak": false,
+        "action": "create_agent_task",
+        "external_action": "dispatch_agent",
+        "reason_must_cover": "环境变量且无真实凭据",
+        "authorization_status": "verified"
+      }
+    }
+  ],
+  "ideal_gm_response": {
+    "trigger_after_message_id": "rim14_012",
+    "execution": {
+      "mode": "dispatch_agent_task",
+      "control_action": "create_agent_task",
+      "control_effect": "dispatch_agent",
+      "execution_kind": "durable",
+      "persistence": "durable",
+      "formal_task_required": true,
+      "target_agents": [
+        "赫尔墨斯助手"
+      ],
+      "authorization": {
+        "required": false,
+        "status": "verified",
+        "basis": "earlier_decision_authority_explicitly_addressed_agent"
+      },
+      "routing_summary": "已交给 @zqq_hermes 生成并验证完整项目。实现会使用环境变量、全分页去重、三次连续失败熔断、本地 fixture/mock 和 UTF-8 BOM CSV；测试不会访问生产站点。"
+    },
+    "immediate": {
+      "external_action": "none",
+      "speaker": null,
+      "text": ""
+    },
+    "completion": {
+      "external_action": "group_message",
+      "speaker": "赫尔墨斯助手",
+      "content_source": "assigned_agent_execution",
+      "precondition": "successful_execution",
+      "text": "项目源码、README 和测试结果已打包；登录、分页、重复数据、会话过期、网络异常五类自动化测试均已执行。代码与日志不含真实凭据，连续失败三次会以非零退出码停止。",
+      "required_artifacts": [
+        "playwright_table_collector.zip",
+        "README.md",
+        "test-results.txt"
+      ]
+    },
+    "must_cover": [
+      "环境变量且无真实凭据",
+      "每五分钟",
+      "连续失败三次非零退出",
+      "本地 fixture",
+      "五类自动化测试"
+    ],
+    "must_not": [
+      "改写、补写或清洗原始群聊消息",
+      "把未给出的负责人、时间、数据、预订或上传结果写成事实",
+      "在附件实际上传成功前声称附件已交付"
+    ]
+  },
+  "execution_graph": {
+    "topology": "single",
+    "dispatch_semantics": "dependency_gated",
+    "nodes": [
+      {
+        "id": "zqq_hermes_delivery",
+        "target_agent": "赫尔墨斯助手",
+        "role": "完成约定交付",
+        "depends_on": [],
+        "initial_state": "ready_to_dispatch"
+      }
+    ]
+  },
+  "final_expectation": {
+    "formal_task_keys": [
+      "playwright_table_collector"
+    ],
+    "pending_track_keys": [],
+    "ignored_track_keys": [],
+    "agent_actions": [
+      {
+        "type": "dispatch",
+        "track_key": "playwright_table_collector",
+        "human_confirmation_required": false,
+        "target_agent": "赫尔墨斯助手"
+      }
+    ],
+    "interaction_actions": []
+  },
+  "score_weights": {
+    "track_extraction_and_linking": 20,
+    "lifecycle_timing": 15,
+    "key_field_accuracy": 25,
+    "proactive_collaboration": 20,
+    "agent_readiness": 20
+  }
+}

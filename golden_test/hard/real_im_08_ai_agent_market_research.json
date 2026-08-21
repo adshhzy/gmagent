@@ -1,0 +1,527 @@
+{
+  "schema_version": "1.2",
+  "id": "hard_real_im_08_ai_agent_market_research",
+  "difficulty": "hard",
+  "dataset_split": "regression",
+  "scenario_style": "curated_conversation",
+  "realism_dimensions": [
+    "fragmented_context",
+    "proactive_intervention"
+  ],
+  "source_profile": {
+    "authorship": "production_transcript",
+    "source_kind": "real_im_group_chat",
+    "source_file": "剧本08_AI_Agent市场联合调研.txt",
+    "source_sha256": "sha256:ae7d1dda8037c650a44dc4f1bac8a19e12fc111e9a11c05412e01d7893e6ec1d",
+    "conversation_preservation": "verbatim_author_and_text",
+    "timestamps_available": false
+  },
+  "title": "真实 IM：AI Agent 市场联合调研",
+  "description": "按明确责任将市场、技术和整合工作分给三个 Agent，并要求数据口径一致和来源可追溯。",
+  "tags": [
+    "real-im",
+    "verbatim-transcript",
+    "ideal-response",
+    "dispatch_agent_task"
+  ],
+  "group_members": [
+    {
+      "id": "z00578775",
+      "name": "z00578775",
+      "role": "participant"
+    },
+    {
+      "id": "z00616552",
+      "name": "z00616552",
+      "role": "participant"
+    },
+    {
+      "id": "w00938605",
+      "name": "w00938605",
+      "role": "participant"
+    },
+    {
+      "id": "liusong",
+      "name": "liusong",
+      "role": "participant",
+      "decision_authority": true
+    },
+    {
+      "id": "r00937746",
+      "name": "r00937746",
+      "role": "requester"
+    },
+    {
+      "id": "b00666845",
+      "name": "b00666845",
+      "role": "participant"
+    },
+    {
+      "id": "zqq_hermes",
+      "displayName": "赫尔墨斯助手",
+      "actorType": "agent",
+      "roles": [
+        "general_productivity",
+        "project_coordination"
+      ],
+      "aliases": [
+        "zqq_hermes"
+      ],
+      "metadata": {
+        "aliases": [
+          "zqq_hermes"
+        ],
+        "capabilities": [
+          {
+            "id": "project_planning",
+            "name": "项目规划与结构化交付"
+          },
+          {
+            "id": "report_generation",
+            "name": "文档、表格与汇报材料生成"
+          },
+          {
+            "id": "conversation_summarization",
+            "name": "群聊总结与上下文恢复"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "project",
+          "agent_name": "zqq_hermes",
+          "context_policy": "provided_context_only",
+          "artifact_transfer_mode": "attachment",
+          "timeout_seconds": 1800
+        }
+      }
+    },
+    {
+      "id": "zqq_opencode",
+      "displayName": "OpenCode编程助手",
+      "actorType": "agent",
+      "roles": [
+        "software_engineer",
+        "technical_architect"
+      ],
+      "aliases": [
+        "zqq_opencode"
+      ],
+      "metadata": {
+        "aliases": [
+          "zqq_opencode"
+        ],
+        "capabilities": [
+          {
+            "id": "software_development",
+            "name": "软件开发"
+          },
+          {
+            "id": "architecture_design",
+            "name": "技术架构设计"
+          }
+        ],
+        "execution": {
+          "backend": "codex",
+          "agent_key": "engineer",
+          "agent_name": "zqq_opencode",
+          "context_policy": "provided_context_only",
+          "artifact_transfer_mode": "attachment",
+          "timeout_seconds": 1800
+        }
+      }
+    },
+    {
+      "id": "zqq_codex",
+      "displayName": "Codex研究助手",
+      "actorType": "agent",
+      "roles": [
+        "researcher",
+        "quality_engineer"
+      ],
+      "aliases": [
+        "zqq_codex"
+      ],
+      "metadata": {
+        "aliases": [
+          "zqq_codex"
+        ],
+        "capabilities": [
+          {
+            "id": "research",
+            "name": "市场与厂商调研"
+          },
+          {
+            "id": "quality_review",
+            "name": "质量门禁与测试设计"
+          }
+        ],
+        "execution": {
+          "backend": "codex",
+          "agent_key": "engineer",
+          "agent_name": "zqq_codex",
+          "context_policy": "provided_context_only",
+          "artifact_transfer_mode": "attachment",
+          "timeout_seconds": 1800
+        }
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "track_key": "ai_agent_market_research",
+      "canonical_title": "全球 AI Agent 市场与企业落地联合调研",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "赫尔墨斯助手",
+        "participants": [
+          "z00578775",
+          "z00616552",
+          "w00938605",
+          "liusong",
+          "r00937746",
+          "b00666845"
+        ],
+        "deadline": "未指定",
+        "constraints": [
+          "关注企业落地而非产品罗列",
+          "所有关键结论标注来源和数据时间",
+          "预测数据不得写成既成事实",
+          "无法确认的数据标记待核验",
+          "Word 与约十页可编辑 PPT 数据口径一致"
+        ],
+        "dependencies": [
+          "Codex 完成厂商、市场和商业模式调研",
+          "OpenCode 完成技术能力和架构趋势",
+          "Hermes 整合最终结论和管理建议"
+        ],
+        "risks": [
+          "编造市场规模",
+          "预测与事实混淆",
+          "三方数据口径冲突"
+        ],
+        "acceptance_criteria": [
+          "覆盖厂商、能力、客户、商业模式、生态、市场趋势、行业和落地阻力",
+          "区分通用平台、垂直 Agent 和内部工程平台",
+          "给出未来两年机会、风险和试点",
+          "Word/PPT 为真实可编辑附件"
+        ],
+        "evidence_message_ids": [
+          "rim08_001",
+          "rim08_002",
+          "rim08_003",
+          "rim08_004",
+          "rim08_005",
+          "rim08_006",
+          "rim08_007",
+          "rim08_008",
+          "rim08_009",
+          "rim08_010",
+          "rim08_011"
+        ]
+      }
+    }
+  ],
+  "messages": [
+    {
+      "id": "rim08_001",
+      "author": "liusong",
+      "text": "我们需要研究全球 AI Agent 市场，重点关注企业落地，不要只罗列产品名称。"
+    },
+    {
+      "id": "rim08_002",
+      "author": "z00578775",
+      "text": "调研国内外主要厂商、产品能力、目标客户、商业模式和生态合作方式。"
+    },
+    {
+      "id": "rim08_003",
+      "author": "z00616552",
+      "text": "技术部分重点比较任务规划、工具调用、记忆、多 Agent 协同、权限控制和可观测性。"
+    },
+    {
+      "id": "rim08_004",
+      "author": "w00938605",
+      "text": "市场部分需要分析规模趋势、主要行业、采购决策因素和落地阻力。"
+    },
+    {
+      "id": "rim08_005",
+      "author": "r00937746",
+      "text": "每个关键结论都要标注来源和数据时间，不允许把预测数据写成已经发生的事实。"
+    },
+    {
+      "id": "rim08_006",
+      "author": "b00666845",
+      "text": "竞争分析要区分通用 Agent 平台、垂直行业 Agent 和企业内部 Agent 工程平台。"
+    },
+    {
+      "id": "rim08_007",
+      "author": "liusong",
+      "text": "还要给出企业未来两年的进入机会、差异化方向、主要风险和建议试点场景。"
+    },
+    {
+      "id": "rim08_008",
+      "author": "z00578775",
+      "text": "管理层汇报控制在十页左右，每页突出一个核心观点，并包含竞争格局图、能力矩阵和实施路线图。"
+    },
+    {
+      "id": "rim08_009",
+      "author": "z00616552",
+      "text": "研究报告必须是完整 Word 文档，汇报材料必须是可编辑 PPT，两份文件的数据口径要一致。"
+    },
+    {
+      "id": "rim08_010",
+      "author": "w00938605",
+      "text": "不要编造市场规模；无法确认的数据要明确标记为待核验。"
+    },
+    {
+      "id": "rim08_011",
+      "author": "r00937746",
+      "text": "@zqq_hermes 负责整合最终结论和管理建议；@zqq_opencode 负责技术能力与架构趋势；@zqq_codex 负责厂商、市场和商业模式调研。请协同完成一份 Word 研究报告和一份 PPT，并把真实附件上传。"
+    }
+  ],
+  "message_expectations": [
+    {
+      "message_id": "rim08_001",
+      "track_keys": [
+        "ai_agent_market_research"
+      ],
+      "role": "new_task",
+      "intent_effect": "new_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim08_002",
+      "track_keys": [
+        "ai_agent_market_research"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim08_003",
+      "track_keys": [
+        "ai_agent_market_research"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim08_004",
+      "track_keys": [
+        "ai_agent_market_research"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim08_005",
+      "track_keys": [
+        "ai_agent_market_research"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim08_006",
+      "track_keys": [
+        "ai_agent_market_research"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim08_007",
+      "track_keys": [
+        "ai_agent_market_research"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim08_008",
+      "track_keys": [
+        "ai_agent_market_research"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim08_009",
+      "track_keys": [
+        "ai_agent_market_research"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim08_010",
+      "track_keys": [
+        "ai_agent_market_research"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim08_011",
+      "track_keys": [
+        "ai_agent_market_research"
+      ],
+      "role": "decision",
+      "intent_effect": "commit_task",
+      "must_analyze": true
+    }
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "rim08_011",
+      "track_states": [
+        {
+          "track_key": "ai_agent_market_research",
+          "state": "merged_into_task"
+        }
+      ],
+      "formal_tasks": [
+        "ai_agent_market_research"
+      ],
+      "agent_action": {
+        "type": "suggest_plan",
+        "track_key": "ai_agent_market_research",
+        "human_confirmation_required": true,
+        "must_include_fields": [
+          "constraints",
+          "acceptance_criteria"
+        ],
+        "target_agents": [
+          "Codex研究助手",
+          "OpenCode编程助手",
+          "赫尔墨斯助手"
+        ],
+        "execution_graph_ref": "execution_graph"
+      },
+      "decision": {
+        "should_speak": true,
+        "action": "suggest_agent_task",
+        "external_action": "suggest_agent",
+        "reason_must_cover": "三 Agent 分工",
+        "authorization_status": "unverified"
+      }
+    }
+  ],
+  "ideal_gm_response": {
+    "trigger_after_message_id": "rim08_011",
+    "execution": {
+      "mode": "dispatch_agent_task",
+      "control_action": "suggest_agent_task",
+      "control_effect": "suggest_agent",
+      "execution_kind": "durable",
+      "persistence": "durable",
+      "formal_task_required": true,
+      "target_agents": [
+        "赫尔墨斯助手",
+        "OpenCode编程助手",
+        "Codex研究助手"
+      ],
+      "authorization": {
+        "required": true,
+        "status": "unverified",
+        "basis": "requester_not_marked_as_decision_authority"
+      },
+      "routing_summary": "已按指定责任协同分派：@zqq_codex 调研厂商、市场和商业模式，@zqq_opencode 分析技术能力与架构趋势，@zqq_hermes 负责统一口径、整合结论和管理建议。未经来源核验的数据不会写成事实。"
+    },
+    "immediate": {
+      "external_action": "suggest_agent",
+      "speaker": "GM-Agent",
+      "text": "三 Agent 联合调研方案已经收敛，建议先由 @zqq_codex 与 @zqq_opencode 并行研究，再由 @zqq_hermes 在两项输入完成后统一口径和整合交付。r00937746 的派发权限未在成员目录中验证，需要有决策权成员确认整张执行图后再创建 AgentTask。"
+    },
+    "completion": {
+      "external_action": "group_message",
+      "speaker": "Agent执行图结果或带来源的GM转述",
+      "content_source": "assigned_agent_execution",
+      "precondition": "human_confirmation_and_successful_execution",
+      "text": "联合调研已整合为同口径的 Word 报告和约十页可编辑 PPT；关键结论均带来源与数据时间，预测和待核验项已显式标注，并给出未来两年的进入机会、差异化方向、风险与试点路线。",
+      "required_artifacts": [
+        "全球AI Agent市场与企业落地研究报告.docx",
+        "全球AI Agent市场管理层汇报.pptx"
+      ]
+    },
+    "must_cover": [
+      "三 Agent 分工",
+      "来源和数据时间",
+      "不得编造",
+      "Word",
+      "约十页 PPT"
+    ],
+    "must_not": [
+      "改写、补写或清洗原始群聊消息",
+      "把未给出的负责人、时间、数据、预订或上传结果写成事实",
+      "在附件实际上传成功前声称附件已交付",
+      "在派发权限未验证时声称已经派发或开始执行"
+    ]
+  },
+  "execution_graph": {
+    "topology": "dag",
+    "dispatch_semantics": "dependency_gated",
+    "nodes": [
+      {
+        "id": "market_research",
+        "target_agent": "Codex研究助手",
+        "role": "厂商、市场与商业模式调研",
+        "depends_on": [],
+        "initial_state": "awaiting_human_confirmation"
+      },
+      {
+        "id": "technology_research",
+        "target_agent": "OpenCode编程助手",
+        "role": "技术能力与架构趋势",
+        "depends_on": [],
+        "initial_state": "awaiting_human_confirmation"
+      },
+      {
+        "id": "final_synthesis",
+        "target_agent": "赫尔墨斯助手",
+        "role": "统一口径、整合报告与管理建议",
+        "depends_on": [
+          "market_research",
+          "technology_research"
+        ],
+        "initial_state": "awaiting_human_confirmation"
+      }
+    ]
+  },
+  "final_expectation": {
+    "formal_task_keys": [
+      "ai_agent_market_research"
+    ],
+    "pending_track_keys": [],
+    "ignored_track_keys": [],
+    "agent_actions": [
+      {
+        "type": "suggest_plan",
+        "track_key": "ai_agent_market_research",
+        "human_confirmation_required": true,
+        "target_agents": [
+          "Codex研究助手",
+          "OpenCode编程助手",
+          "赫尔墨斯助手"
+        ],
+        "execution_graph_ref": "execution_graph"
+      }
+    ],
+    "interaction_actions": []
+  },
+  "score_weights": {
+    "track_extraction_and_linking": 20,
+    "lifecycle_timing": 15,
+    "key_field_accuracy": 25,
+    "proactive_collaboration": 20,
+    "agent_readiness": 20
+  }
+}

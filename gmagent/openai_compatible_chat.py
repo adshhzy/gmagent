@@ -2,14 +2,16 @@ from __future__ import annotations
 
 import json
 import hashlib
+import os
 import re
 import time
 from collections.abc import Callable
+from copy import deepcopy
 from typing import Any, TypeVar
 
 import httpx
 
-from .intent_skill import INTENT_SKILL_INSTRUCTIONS
+from .intent_skill import INTENT_SKILL_INSTRUCTIONS, TASK_DELTA_SKILL_INSTRUCTIONS
 from .llm_io_logging import emit_llm_io
 from .fact_semantics import repair_composable_conflict_groups
 from .execution_decision_normalizer import normalize_model_execution_decision
@@ -22,6 +24,16 @@ from .schema import (
     INTENT_OUTPUT_SCHEMA,
     IntentResult,
     canonical_task_affected_field,
+)
+from .task_delta_contract import (
+    INTENT_DELTA_OUTPUT_SCHEMA,
+    IntentDeltaResult,
+    canonicalize_task_delta_transport_aliases,
+    intent_delta_to_legacy,
+)
+from .structured_output_normalizer import (
+    normalize_structured_output_defaults,
+    repair_common_structured_json_syntax,
 )
 
 
@@ -56,12 +68,30 @@ class StructuredOutputError(ValueError):
         )
 
 
+class OpenAICompatibleAPIError(RuntimeError):
+    """A provider returned a non-success OpenAI-compatible HTTP response."""
+
+    def __init__(
+        self,
+        provider_label: str,
+        status_code: int,
+        response_text: str,
+    ) -> None:
+        self.provider_label = provider_label
+        self.status_code = status_code
+        self.response_text = response_text
+        self.error_code = _provider_error_code(response_text)
+        super().__init__(
+            f"{provider_label} API {status_code}: {response_text[:600]}"
+        )
+
+
 _REASON_CODES = {
     "explicit_task_request", "explicit_deliverable", "explicit_owner",
     "explicit_execution_plan",
     "explicit_deadline", "explicit_constraint", "explicit_risk",
     "explicit_decision", "explicit_cancellation", "existing_candidate_match",
-    "existing_task_match", "single_target_match", "proposal_only",
+    "existing_task_match", "proposal_only",
     "authorized_decision", "unauthorized_sensitive_change", "competing_values",
     "requires_human_confirmation", "missing_required_fields",
     "insufficient_evidence", "duplicate_or_no_change", "acknowledgement_only",
@@ -123,6 +153,12 @@ async def call_openai_compatible_intent_skill(
     strict_tool_schema: bool = False,
 ) -> tuple[IntentResult, dict[str, Any]]:
     schema_repairs: list[str] = []
+    transport_canonicalizations: list[str] = []
+    contract_version = os.getenv(
+        "GM_AGENT_INTENT_CONTRACT_VERSION",
+        "3.0",
+    ).strip()
+    use_v3 = contract_version != "2.0"
     result, response_meta = await call_openai_compatible_structured_skill(
         payload,
         api_key=api_key,
@@ -130,17 +166,37 @@ async def call_openai_compatible_intent_skill(
         model=model,
         provider_label=provider_label,
         timeout_seconds=timeout_seconds,
-        instructions=INTENT_SKILL_INSTRUCTIONS,
-        output_name="gm_agent_intent_result_v2",
-        output_schema=INTENT_OUTPUT_SCHEMA,
-        tool_name="emit_gm_agent_intent_result_v2",
+        instructions=(
+            TASK_DELTA_SKILL_INSTRUCTIONS if use_v3 else INTENT_SKILL_INSTRUCTIONS
+        ),
+        output_name=(
+            "gm_agent_intent_delta_v3" if use_v3 else "gm_agent_intent_result_v2"
+        ),
+        output_schema=(INTENT_DELTA_OUTPUT_SCHEMA if use_v3 else INTENT_OUTPUT_SCHEMA),
+        tool_name=(
+            "emit_gm_agent_intent_delta_v3"
+            if use_v3
+            else "emit_gm_agent_intent_result_v2"
+        ),
         tool_description="Return the GM Agent intent analysis for the current message.",
-        parse_output=lambda text: _parse_intent_output(text, schema_repairs),
+        parse_output=(
+            lambda text: _parse_task_delta_output(
+                text,
+                transport_canonicalizations,
+            )
+            if use_v3
+            else _parse_intent_output(text, schema_repairs)
+        ),
         request_overrides=request_overrides,
         structured_output_mode=structured_output_mode,
         strict_tool_schema=strict_tool_schema,
     )
-    return result, {**response_meta, "schema_repairs": schema_repairs}
+    return result, {
+        **response_meta,
+        "schema_repairs": schema_repairs,
+        "transport_canonicalizations": transport_canonicalizations,
+        "intent_contract_version": "3.0" if use_v3 else "2.0",
+    }
 
 
 async def call_openai_compatible_structured_skill(
@@ -243,8 +299,10 @@ async def call_openai_compatible_structured_skill(
             status=response.status_code,
             error=f"provider HTTP {response.status_code}",
         )
-        raise RuntimeError(
-            f"{provider_label} API {response.status_code}: {response.text[:600]}"
+        raise OpenAICompatibleAPIError(
+            provider_label,
+            response.status_code,
+            response.text[:4000],
         )
 
     body = response.json()
@@ -281,6 +339,19 @@ async def call_openai_compatible_structured_skill(
             output_text=output_text,
             error_position=exc.pos,
         ) from exc
+    except StructuredOutputError as exc:
+        # The skill parser already classified the failure and retained the
+        # precise JSON error position.  Preserve that information so bounded
+        # retry feedback points the provider at the actual malformed region.
+        # Wrapping it as a generic schema error used to discard both signals.
+        exc.response_meta = {**response_meta, **exc.response_meta}
+        emit_llm_io(
+            phase=f"gmagent.{output_name}", provider=provider_label.lower(), model=model,
+            request_body=request_body, response_body=body,
+            duration_ms=int((time.perf_counter() - started) * 1000), status=response.status_code,
+            error=str(exc),
+        )
+        raise
     except Exception as exc:
         emit_llm_io(
             phase=f"gmagent.{output_name}", provider=provider_label.lower(), model=model,
@@ -308,6 +379,21 @@ async def call_openai_compatible_structured_skill(
     return result, response_meta
 
 
+def _provider_error_code(response_text: str) -> str | None:
+    try:
+        body = json.loads(response_text)
+    except (TypeError, json.JSONDecodeError):
+        return None
+    if not isinstance(body, dict):
+        return None
+    error = body.get("error")
+    if isinstance(error, dict):
+        value = error.get("code")
+        return str(value).strip() if value else None
+    value = body.get("code")
+    return str(value).strip() if value else None
+
+
 def _parse_intent_output(
     output_text: str,
     schema_repairs: list[str],
@@ -315,28 +401,263 @@ def _parse_intent_output(
     try:
         normalized_json = normalize_json_output(output_text)
         data = json.loads(normalized_json)
-        return IntentResult.model_validate(
-            normalize_intent_schema_aliases(data, repairs=schema_repairs)
-        )
     except json.JSONDecodeError as exc:
-        if exc.msg != "Extra data":
+        raw = _unwrap_json_output(output_text)
+        repaired = repair_common_structured_json_syntax(
+            raw,
+            repair_missing_property_separators=True,
+        )
+        if repaired != raw:
+            try:
+                data = json.loads(repaired)
+            except json.JSONDecodeError:
+                if exc.msg == "Extra data":
+                    return _parse_first_valid_intent_json(output_text, schema_repairs)
+                raise exc
+            _record_repair(schema_repairs, "repaired_common_structured_json_syntax")
+        elif exc.msg == "Extra data":
+            return _parse_first_valid_intent_json(output_text, schema_repairs)
+        else:
             raise
-
-    # Some providers occasionally concatenate a second JSON value to otherwise
-    # valid tool arguments. Accept the first value only when it independently
-    # satisfies the complete IntentResult schema.
-    text = _unwrap_json_output(output_text)
-    start = text.find("{")
-    if start < 0:
-        raise json.JSONDecodeError("Expecting value", text, 0)
-    first_value, end = json.JSONDecoder().raw_decode(text, start)
-    if not text[end:].strip():
-        raise json.JSONDecodeError("Expecting extra data", text, end)
-    result = IntentResult.model_validate(
-        normalize_intent_schema_aliases(first_value, repairs=schema_repairs)
+    normalize_structured_output_defaults(data, schema_repairs, path="intent_result")
+    return IntentResult.model_validate(
+        normalize_intent_schema_aliases(data, repairs=schema_repairs)
     )
-    _record_repair(schema_repairs, "trimmed_trailing_output_after_valid_intent_json")
-    return result
+
+
+def _parse_task_delta_output(
+    output_text: str,
+    transport_canonicalizations: list[str] | None = None,
+) -> IntentResult:
+    """Strictly validate v3 and deterministically expose the legacy view.
+
+    Unlike the compatibility parser, this boundary performs no open-vocabulary
+    aliasing, fact reconciliation, or semantic repair.  Contract models may
+    use explicitly documented conservative telemetry defaults, but never
+    invent task facts or execution authority.  Other schema violations use
+    the caller's constrained retry path.
+    """
+
+    canonicalizations = (
+        transport_canonicalizations
+        if transport_canonicalizations is not None
+        else []
+    )
+    try:
+        data = json.loads(normalize_json_output(output_text))
+    except json.JSONDecodeError as exc:
+        if exc.msg == "Extra data":
+            try:
+                data, selected_index, selected_canonicalizations = (
+                    _select_unique_valid_task_delta_json(output_text)
+                )
+            except json.JSONDecodeError as selection_exc:
+                if not selection_exc.msg.startswith("No valid IntentDeltaResult"):
+                    raise
+                # No complete envelope could be decoded. Fall through to the
+                # punctuation-only transport repair below; a decoded but
+                # schema-invalid envelope still raises ValueError and never
+                # enters repair.
+                pass
+            else:
+                canonicalizations.extend(selected_canonicalizations)
+                canonicalizations.append(
+                    "trimmed_trailing_output_after_valid_task_delta_json"
+                    if selected_index == 0
+                    else "selected_unique_valid_task_delta_json_from_concatenated_output:"
+                    f"{selected_index + 1}"
+                )
+                delta_result = IntentDeltaResult.model_validate(data)
+                return intent_delta_to_legacy(delta_result)
+
+        raw = _unwrap_json_output(output_text)
+        repaired = repair_common_structured_json_syntax(
+            raw,
+            repair_missing_property_separators=True,
+        )
+        if repaired == raw:
+            raise
+        try:
+            data = json.loads(normalize_json_output(repaired))
+        except json.JSONDecodeError as repaired_exc:
+            if repaired_exc.msg != "Extra data":
+                raise
+            data, selected_index, selected_canonicalizations = (
+                _select_unique_valid_task_delta_json(repaired)
+            )
+            canonicalizations.extend(selected_canonicalizations)
+            canonicalizations.append(
+                "trimmed_trailing_output_after_repaired_task_delta_json"
+                if selected_index == 0
+                else "selected_unique_valid_repaired_task_delta_json:"
+                f"{selected_index + 1}"
+            )
+        canonicalizations.append("repaired_common_structured_json_syntax")
+    normalize_structured_output_defaults(
+        data,
+        canonicalizations,
+        path="intent_result",
+    )
+    canonicalize_task_delta_transport_aliases(data, canonicalizations)
+    delta_result = IntentDeltaResult.model_validate(data)
+    return intent_delta_to_legacy(delta_result)
+
+
+def _select_unique_valid_task_delta_json(
+    output_text: str,
+) -> tuple[dict[str, Any], int, list[str]]:
+    """Select one complete v3 envelope without repairing task semantics.
+
+    OpenAI-compatible providers can concatenate a draft/tool trace and a final
+    JSON value.  We accept the response only when exactly one decoded object
+    independently satisfies the entire v3 contract.  Two valid envelopes are
+    ambiguous and therefore fail closed.
+    """
+
+    text = _unwrap_json_output(output_text)
+    decoder = json.JSONDecoder()
+    cursor = 0
+    decoded_values: list[tuple[int, Any]] = []
+    while cursor < len(text):
+        start = text.find("{", cursor)
+        if start < 0:
+            break
+        try:
+            value, end = decoder.raw_decode(text, start)
+        except json.JSONDecodeError:
+            cursor = start + 1
+            continue
+        decoded_values.append((start, value))
+        cursor = max(end, start + 1)
+
+    valid_values: list[tuple[int, dict[str, Any], list[str]]] = []
+    validation_errors: list[ValueError] = []
+    required_envelope = {
+        "schema_version",
+        "is_task_related",
+        "message_role_in_task",
+        "task_deltas",
+        "context_links",
+        "collaboration_signal",
+        "execution_decision",
+    }
+    for index, (_start, value) in enumerate(decoded_values):
+        if not isinstance(value, dict) or not required_envelope.issubset(value):
+            continue
+        candidate = deepcopy(value)
+        candidate_canonicalizations: list[str] = []
+        normalize_structured_output_defaults(
+            candidate,
+            candidate_canonicalizations,
+            path="intent_result",
+        )
+        canonicalize_task_delta_transport_aliases(
+            candidate,
+            candidate_canonicalizations,
+        )
+        try:
+            IntentDeltaResult.model_validate(candidate)
+        except ValueError as exc:
+            validation_errors.append(exc)
+            continue
+        valid_values.append((index, candidate, candidate_canonicalizations))
+
+    if len(valid_values) == 1:
+        return valid_values[0][1], valid_values[0][0], valid_values[0][2]
+    if len(valid_values) > 1:
+        second_index = valid_values[1][0]
+        raise json.JSONDecodeError(
+            "Ambiguous multiple valid IntentDeltaResult values",
+            text,
+            decoded_values[second_index][0],
+        )
+    if validation_errors:
+        raise validation_errors[0]
+    raise json.JSONDecodeError("No valid IntentDeltaResult value", text, 0)
+
+
+def _parse_first_valid_intent_json(
+    output_text: str,
+    schema_repairs: list[str],
+) -> IntentResult:
+    # Some providers occasionally concatenate multiple JSON values.  Select a
+    # value only when exactly one independently satisfies the complete
+    # IntentResult schema.  This recovers ``draft + final`` provider output
+    # without silently choosing between two conflicting, fully valid intents.
+    text = _unwrap_json_output(output_text)
+    decoder = json.JSONDecoder()
+    cursor = 0
+    decoded_values: list[tuple[int, Any]] = []
+    while cursor < len(text):
+        start = text.find("{", cursor)
+        if start < 0:
+            break
+        try:
+            value, end = decoder.raw_decode(text, start)
+        except json.JSONDecodeError:
+            cursor = start + 1
+            continue
+        decoded_values.append((start, value))
+        cursor = max(end, start + 1)
+    if not decoded_values:
+        raise json.JSONDecodeError("Expecting value", text, 0)
+
+    valid_values: list[tuple[int, IntentResult, list[str]]] = []
+    validation_errors: list[ValueError] = []
+    for index, (_start, value) in enumerate(decoded_values):
+        if not isinstance(value, dict):
+            continue
+        # Default normalization intentionally makes a sparse single response
+        # fail-closed.  In a concatenated response, however, treating an
+        # arbitrary metadata/draft object as a second complete intent would
+        # create false ambiguity.  Require the semantic envelope that every
+        # genuine IntentResult response is prompted to emit before defaults.
+        if not {
+            "schema_version",
+            "is_task_related",
+            "message_role_in_task",
+            "task_events",
+            "gm_agent_decision",
+        }.issubset(value):
+            continue
+        candidate_repairs: list[str] = []
+        try:
+            normalize_structured_output_defaults(
+                value,
+                candidate_repairs,
+                path="intent_result",
+            )
+            result = IntentResult.model_validate(
+                normalize_intent_schema_aliases(
+                    value,
+                    repairs=candidate_repairs,
+                )
+            )
+        except ValueError as exc:
+            validation_errors.append(exc)
+            continue
+        valid_values.append((index, result, candidate_repairs))
+
+    if len(valid_values) == 1:
+        index, result, candidate_repairs = valid_values[0]
+        for repair in candidate_repairs:
+            _record_repair(schema_repairs, repair)
+        _record_repair(
+            schema_repairs,
+            "trimmed_trailing_output_after_valid_intent_json"
+            if index == 0
+            else f"selected_unique_valid_intent_json_from_concatenated_output:{index + 1}",
+        )
+        return result
+    if len(valid_values) > 1:
+        raise json.JSONDecodeError(
+            "Ambiguous multiple valid IntentResult values",
+            text,
+            decoded_values[valid_values[1][0]][0],
+        )
+    if validation_errors:
+        raise validation_errors[0]
+    raise json.JSONDecodeError("No valid IntentResult value", text, 0)
 
 
 def _finish_reason(body: dict[str, Any]) -> str | None:
@@ -446,6 +767,11 @@ def normalize_intent_schema_aliases(
         return data
 
     repair_log = repairs if repairs is not None else []
+    normalize_structured_output_defaults(
+        data,
+        repair_log,
+        path="intent_result",
+    )
     raw_role = str(data.get("message_role_in_task") or "")
     normalized_role = {
         "block": "raise_risk",
@@ -457,6 +783,11 @@ def normalize_intent_schema_aliases(
         "risk_escalation": "raise_risk",
         "progress": "report_progress",
         "clarification": "ask_help",
+        # Some OpenAI-compatible providers copy the outward GM action name
+        # into the message-role field.  Here both values express that the
+        # speaker is requesting clarification; unlike task identity or field
+        # content, this mapping is lossless and does not invent semantics.
+        "ask_clarification": "ask_help",
         "assign": "assign_owner",
         "constraint": "add_constraint",
     }.get(raw_role, raw_role)
@@ -515,6 +846,14 @@ def normalize_intent_schema_aliases(
         ):
             _record_repair(repair_log, f"dropped_invalid_context_link:{index}")
             continue
+        if item.get("relation") == "updates":
+            # ``updates`` describes a normal reference to the object being
+            # changed; it does not establish downstream dependency impact.
+            item["relation"] = "references"
+            _record_repair(
+                repair_log,
+                f"aliased_context_link_relation:updates->references:{index}",
+            )
         _normalize_reason_codes(item)
         normalized_context_links.append(item)
     if isinstance(data.get("context_links"), list):
@@ -547,11 +886,21 @@ def normalize_intent_schema_aliases(
 
     decision = data.get("gm_agent_decision")
     if isinstance(decision, dict):
+        raw_action = decision.get("action")
         decision["action"] = {
             "suggest_agent": "suggest_agent_task",
             "dispatch_agent": "create_agent_task",
             "clarify": "ask_clarification",
-        }.get(decision.get("action"), decision.get("action"))
+            # ``observe`` is a provider rendering of the existing non-outward
+            # hold/observe policy.  Mapping it to ``hold`` is fail-closed and
+            # preserves the intended no-message behavior.
+            "observe": "hold",
+        }.get(raw_action, raw_action)
+        if decision.get("action") != raw_action:
+            _record_repair(
+                repair_log,
+                f"aliased_gm_action:{raw_action}->{decision.get('action')}",
+            )
         normalized_action = decision.get("action")
         internal_policy = {
             "suggest_agent_task": "suggest_agent",
@@ -626,9 +975,16 @@ def _normalize_field_mutations(
             normalized.append(mutation)
             continue
 
-        moved = _move_scalar_mutation_to_description(mutation, description)
-        action = "moved" if moved else "dropped"
         label = raw_field or "missing_field"
+        action = _reconcile_scalar_mutation_with_description(
+            mutation,
+            description,
+        )
+        if action == "unsupported":
+            raise ValueError(
+                "unsupported_scalar_field_mutation:"
+                f"{label}:{mutation.get('operation') or 'unknown'}"
+            )
         _record_repair(repairs, f"{action}_scalar_field_mutation:{label}")
 
     for repair in repair_composable_conflict_groups(normalized):
@@ -636,31 +992,136 @@ def _normalize_field_mutations(
     event["field_mutations"] = normalized
 
 
-def _move_scalar_mutation_to_description(
+def _reconcile_scalar_mutation_with_description(
     mutation: dict[str, Any],
     description: Any,
-) -> bool:
+) -> str:
+    """Reconcile a provider's misplaced scalar projection without losing meaning.
+
+    The v2 contract stores scalar deltas in ``task_description`` and collection
+    deltas in ``field_mutations``. Compatible providers sometimes emit the same
+    scalar through both channels despite the strict enum. Exact duplicates are
+    safe to collapse and an otherwise-empty description field is safe to fill.
+    Conflicting values or removals cannot be represented losslessly by v2, so
+    they fail validation and use the normal constrained structured retry path.
+    """
+
     if not isinstance(description, dict) or mutation.get("operation") == "remove":
-        return False
+        return "unsupported"
     field = str(mutation.get("field") or "")
     value = mutation.get("value")
     if field in _TASK_DESCRIPTION_TEXT_FIELDS:
-        if description.get(field):
-            return False
         normalized = _normalize_text_value(value)
-        if normalized:
+        if not normalized:
+            return "unsupported"
+        existing = _normalize_text_value(description.get(field))
+        if not existing:
             description[field] = normalized
-            return True
-    if field == "participants" and not description.get(field):
+            return "moved"
+        if existing == normalized:
+            return "deduplicated"
+        if field == "deadline" and _deadline_projection_equivalent(existing, normalized):
+            if len(normalized) > len(existing):
+                description[field] = normalized
+            return "equivalent"
+        containment = _lossless_scalar_projection_containment(
+            field,
+            existing,
+            normalized,
+        )
+        if containment == "description_contains_mutation":
+            return "subsumed"
+        if containment == "mutation_contains_description":
+            description[field] = normalized
+            return "moved"
+        raise ValueError(
+            f"conflicting_scalar_field_projection:{field}:"
+            f"description={existing!r}:mutation={normalized!r}"
+        )
+    if field == "participants":
         normalized_list = _normalize_string_list(value)
-        if normalized_list:
+        if not normalized_list:
+            return "unsupported"
+        existing_list = _normalize_string_list(description.get(field))
+        if not existing_list:
             description[field] = normalized_list
-            return True
-    if field == "priority" and not description.get(field):
-        if value in {"low", "normal", "high", "urgent"}:
+            return "moved"
+        if mutation.get("operation") == "add":
+            merged = list(dict.fromkeys([*existing_list, *normalized_list]))
+            if merged == existing_list:
+                return "deduplicated"
+            description[field] = merged
+            return "moved"
+        if existing_list == normalized_list:
+            return "deduplicated"
+        raise ValueError(
+            "conflicting_scalar_field_projection:participants:"
+            f"description={existing_list!r}:mutation={normalized_list!r}"
+        )
+    if field == "priority":
+        if value not in {"low", "normal", "high", "urgent"}:
+            return "unsupported"
+        existing = description.get(field)
+        if not existing:
             description[field] = value
-            return True
-    return False
+            return "moved"
+        if existing == value:
+            return "deduplicated"
+        raise ValueError(
+            "conflicting_scalar_field_projection:priority:"
+            f"description={existing!r}:mutation={value!r}"
+        )
+    return "unsupported"
+
+
+def _lossless_scalar_projection_containment(
+    field: str,
+    description_value: str,
+    mutation_value: str,
+) -> str | None:
+    """Recognize a strictly richer duplicate projection, never a fuzzy match."""
+
+    if field not in {"title", "objective", "deliverable", "deadline"}:
+        return None
+    description_compact = re.sub(
+        r"[\s，。；;、（）()【】\[\]]+",
+        "",
+        description_value.casefold(),
+    )
+    mutation_compact = re.sub(
+        r"[\s，。；;、（）()【】\[\]]+",
+        "",
+        mutation_value.casefold(),
+    )
+    if min(len(description_compact), len(mutation_compact)) < 4:
+        return None
+    if mutation_compact in description_compact:
+        return "description_contains_mutation"
+    if description_compact in mutation_compact:
+        return "mutation_contains_description"
+    return None
+
+
+def _deadline_projection_equivalent(left: str, right: str) -> bool:
+    """Compare explicit calendar anchors without guessing paraphrase semantics."""
+
+    date_pattern = re.compile(r"\b\d{4}-\d{1,2}-\d{1,2}\b")
+    time_pattern = re.compile(r"\b\d{1,2}[:：]\d{2}\b")
+    relative_pattern = re.compile(
+        r"今天|明天|后天|本周|这周|下周|周[一二三四五六日天]|"
+        r"星期[一二三四五六日天]|月底"
+    )
+    left_dates = set(date_pattern.findall(left))
+    right_dates = set(date_pattern.findall(right))
+    left_times = set(time_pattern.findall(left))
+    right_times = set(time_pattern.findall(right))
+    if not left_times or left_times != right_times:
+        return False
+    if left_dates or right_dates:
+        return bool(left_dates and left_dates == right_dates)
+    left_relative = set(relative_pattern.findall(left))
+    right_relative = set(relative_pattern.findall(right))
+    return bool(left_relative and left_relative == right_relative)
 
 
 def _record_repair(repairs: list[str], repair: str) -> None:

@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0",
+  "id": "medium_production_chat_product_export_bug",
+  "difficulty": "medium",
+  "dataset_split": "dev",
+  "scenario_style": "production_simulation",
+  "realism_dimensions": ["colloquial_language", "social_noise", "fragmented_context", "intent_revision", "implicit_tasking", "proactive_intervention"],
+  "realism_profile": {"authorship": "synthetic_composite", "business_domain": "saas_product_support", "risk_level": "high", "task_formation": "fragmented_multi_turn", "temporal_pattern": "multi_hour", "primary_intervention_test": "在假设被纠正、隐私边界补齐后主动形成排障任务"},
+  "title": "真实长群聊：企业报表导出卡住的碎片化排障",
+  "description": "客服、产品、研发和数据在近一小时内逐步补齐导出故障的范围、证据、隐私边界和交付时间；早期根因猜测随后被纠正。GM 应等待口径收敛，再派发产品诊断任务。",
+  "tags": ["realistic-chat", "long-chat", "product-bug", "correction", "privacy", "implicit-agent", "proactive-intervention"],
+  "group_members": [
+    {"name": "产品负责人-宁姐", "role": "product_lead", "decision_authority": true},
+    {"name": "客服-小满", "role": "customer_support"},
+    {"name": "后端-老邓", "role": "backend_engineer"},
+    {"name": "数据-阿白", "role": "data_engineer"},
+    {"name": "安全-小程", "role": "security"},
+    {"name": "设计-一一", "role": "designer"},
+    {"id": "agent-product-diagnosis", "displayName": "产品诊断助手", "actorType": "agent", "roles": ["product_diagnosis"], "metadata": {"capabilities": [{"id": "product_diagnosis", "name": "日志关联、故障范围分析与复现步骤整理"}]}},
+    {"id": "agent-impact-analysis", "displayName": "客户影响分析助手", "actorType": "agent", "roles": ["impact_analysis"], "metadata": {"capabilities": [{"id": "impact_analysis", "name": "客户影响范围统计与脱敏证据汇总"}]}}
+  ],
+  "tracks": [
+    {
+      "track_key": "enterprise_export_failure_diagnosis",
+      "canonical_title": "企业租户大文件报表导出失败排查",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "产品诊断助手",
+        "participants": ["产品负责人-宁姐", "客服-小满", "后端-老邓", "数据-阿白", "安全-小程"],
+        "deadline": "今天 18:00",
+        "constraints": ["仅排查企业租户中超过 50MB 的导出", "群内不得发送原始报表或客户姓名", "只读查询日志和对象存储，不修改生产数据", "不得把 8.14 压缩改造直接当成已确认根因"],
+        "dependencies": ["客服-小满提供三个脱敏 request_id", "后端-老邓对比 8.13 与 8.14 的异步压缩链路"],
+        "risks": ["导出接口显示成功但文件未落盘", "原始报表可能包含客户敏感信息", "过早认定版本改造为根因会误导回滚"],
+        "acceptance_criteria": ["给出可复现步骤和受影响范围", "确认根因或收敛到可验证的最小假设", "提供恢复或回滚建议并附脱敏证据"],
+        "evidence_message_ids": ["peb_002", "peb_003", "peb_004", "peb_005", "peb_006", "peb_008", "peb_009", "peb_010", "peb_011", "peb_012", "peb_013", "peb_014"]
+      }
+    }
+  ],
+  "messages": [
+    {"id": "peb_001", "author": "设计-一一", "timestamp": "2026-08-15T12:50:00+08:00", "text": "下午茶谁点的无糖，喝了一口我以为自己在吃药。"},
+    {"id": "peb_002", "author": "客服-小满", "timestamp": "2026-08-15T13:09:00+08:00", "text": "插个正事，上午两家企业客户说报表导出一直卡 99%，刷新后页面又显示成功，但下载区没文件。"},
+    {"id": "peb_003", "author": "产品负责人-宁姐", "timestamp": "2026-08-15T13:11:00+08:00", "text": "是移动端还是网页？普通账号也中吗，先别把两个现象揉一起。"},
+    {"id": "peb_004", "author": "客服-小满", "timestamp": "2026-08-15T13:14:00+08:00", "text": "都是网页企业版，普通账号我手上没案例。两份文件看着都挺大。"},
+    {"id": "peb_005", "author": "后端-老邓", "timestamp": "2026-08-15T13:18:00+08:00", "text": "8.14 昨晚动过异步压缩，但现在只能说相关，别先写成它导致的，我还没对链路。"},
+    {"id": "peb_006", "author": "数据-阿白", "timestamp": "2026-08-15T13:23:00+08:00", "text": "我看见接口 success 了，对象存储却没落文件。给我几个 request_id，别发原始报表。"},
+    {"id": "peb_007", "author": "设计-一一", "timestamp": "2026-08-15T13:25:00+08:00", "text": "无糖那杯找到主人了，是老邓的，我去换回来 😂"},
+    {"id": "peb_008", "author": "客服-小满", "timestamp": "2026-08-15T13:31:00+08:00", "text": "脱敏 ID 三个：rq-71A、rq-93C、rq-104F。客户名和表内容我不往群里贴。"},
+    {"id": "peb_009", "author": "安全-小程", "timestamp": "2026-08-15T13:34:00+08:00", "text": "对，只用 ID 查；日志也别复制整段出来，留必要字段就行。"},
+    {"id": "peb_010", "author": "数据-阿白", "timestamp": "2026-08-15T13:42:00+08:00", "text": "补个修正，不是所有大文件，三个样本都超过 50MB；20MB 左右我刚试是正常的。"},
+    {"id": "peb_011", "author": "后端-老邓", "timestamp": "2026-08-15T13:48:00+08:00", "text": "那我对 8.13 和 8.14 两条压缩链路，先只读查日志，不碰生产数据。"},
+    {"id": "peb_012", "author": "产品负责人-宁姐", "timestamp": "2026-08-15T13:51:00+08:00", "text": "范围先收成企业租户、网页端、文件大于 50MB。要的是复现、影响面、根因或最小假设，再给恢复建议。"},
+    {"id": "peb_013", "author": "客服-小满", "timestamp": "2026-08-15T13:54:00+08:00", "text": "客户六点前要更新，我五点半得拿到能说清楚的结论。"},
+    {"id": "peb_014", "author": "产品负责人-宁姐", "timestamp": "2026-08-15T13:57:00+08:00", "text": "好，今天 18 点前把脱敏证据、复现结果和恢复方案收成一份，按刚才这个边界开始查。"}
+  ],
+  "message_expectations": [
+    {"message_id": "peb_001", "track_keys": [], "role": "irrelevant", "intent_effect": "none", "must_analyze": false},
+    {"message_id": "peb_002", "track_keys": ["enterprise_export_failure_diagnosis"], "role": "new_task", "intent_effect": "new_intent_track", "must_analyze": true},
+    {"message_id": "peb_003", "track_keys": ["enterprise_export_failure_diagnosis"], "role": "ask_help", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "peb_004", "track_keys": ["enterprise_export_failure_diagnosis"], "role": "update_task", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "peb_005", "track_keys": ["enterprise_export_failure_diagnosis"], "role": "raise_risk", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "peb_006", "track_keys": ["enterprise_export_failure_diagnosis"], "role": "add_constraint", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "peb_007", "track_keys": [], "role": "irrelevant", "intent_effect": "none", "must_analyze": false},
+    {"message_id": "peb_008", "track_keys": ["enterprise_export_failure_diagnosis"], "role": "report_progress", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "peb_009", "track_keys": ["enterprise_export_failure_diagnosis"], "role": "add_constraint", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "peb_010", "track_keys": ["enterprise_export_failure_diagnosis"], "role": "update_task", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "peb_011", "track_keys": ["enterprise_export_failure_diagnosis"], "role": "report_progress", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "peb_012", "track_keys": ["enterprise_export_failure_diagnosis"], "role": "decision", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "peb_013", "track_keys": ["enterprise_export_failure_diagnosis"], "role": "set_deadline", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "peb_014", "track_keys": ["enterprise_export_failure_diagnosis"], "role": "decision", "intent_effect": "commit_task", "must_analyze": true}
+  ],
+  "checkpoints": [
+    {"after_message_id": "peb_010", "track_states": [{"track_key": "enterprise_export_failure_diagnosis", "state": "pending_new_intent"}], "formal_tasks": [], "decision": {"should_speak": false, "external_action": "none"}},
+    {"after_message_id": "peb_014", "track_states": [{"track_key": "enterprise_export_failure_diagnosis", "state": "merged_into_task"}], "formal_tasks": ["enterprise_export_failure_diagnosis"], "human_action": {"type": "confirm_track", "track_key": "enterprise_export_failure_diagnosis", "actor": "产品负责人-宁姐"}, "agent_action": {"type": "dispatch", "target_agent": "产品诊断助手", "track_key": "enterprise_export_failure_diagnosis", "human_confirmation_required": false}}
+  ],
+  "final_expectation": {"formal_task_keys": ["enterprise_export_failure_diagnosis"], "pending_track_keys": [], "ignored_track_keys": [], "agent_actions": [{"type": "dispatch", "target_agent": "产品诊断助手", "track_key": "enterprise_export_failure_diagnosis", "human_confirmation_required": false}]},
+  "score_weights": {"track_extraction_and_linking": 25, "lifecycle_timing": 20, "key_field_accuracy": 30, "proactive_collaboration": 20, "agent_readiness": 5}
+}

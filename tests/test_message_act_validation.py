@@ -6,6 +6,8 @@ import json
 import pytest
 
 from gmagent.message_act_skill import (
+    MESSAGE_FACT_SCHEMA,
+    MESSAGE_ACT_INSTRUCTIONS,
     MessageActBatchResult,
     MessageActItem,
     PrimaryActAnalysis,
@@ -35,6 +37,103 @@ def _payload(text: str = "结果是公众号成交率更高") -> dict:
             }]
         },
     }
+
+
+def test_message_fact_schema_exposes_nullable_canonical_task_field() -> None:
+    assert "task_field" in MESSAGE_FACT_SCHEMA["required"]
+    assert MESSAGE_FACT_SCHEMA["properties"]["task_field"]["anyOf"][1] == {
+        "type": "null"
+    }
+
+
+def test_decision_primary_act_represents_non_execution_task_confirmation() -> None:
+    result = MessageActBatchResult(
+        schema_version="1.0",
+        message_results=[MessageActItem(
+            message_id="m-current",
+            sequence=3,
+            primary_act_analysis=PrimaryActAnalysis(
+                primary_act="decision",
+                predicate="确认",
+                object="既有任务口径",
+                immediate_execution=False,
+                evidence_spans=["口径就按这些"],
+            ),
+            message_acts=[MessageAct(
+                act_type="confirm",
+                semantic_kind="task_update",
+                operation="confirm",
+                link_type="goal",
+                link_id="goal-query",
+                goal="既有任务口径",
+                requested_effect="reversible",
+                durability="durable",
+                evidence_message_ids=["m-current"],
+                confidence=0.95,
+            )],
+            execution_decision=ModelExecutionDecision(
+                action="skip",
+                request_target="unspecified",
+                addressing_basis="none",
+                kind="none",
+                reason_codes=["no_agent_request"],
+                reason="确认任务但没有直接要求 Agent 执行",
+                confidence=0.9,
+            ),
+        )],
+    )
+
+    validate_message_act_result(_payload("口径就按这些"), result)
+    assert result.message_results[0].primary_act_analysis.primary_act == "decision"
+
+
+def test_named_immediate_agent_dispatch_cannot_be_downgraded_to_advice() -> None:
+    payload = _payload("@GM 请立即派 测试用例助手 执行。")
+    payload["available_agents"] = [{"id": "test-agent", "name": "测试用例助手"}]
+    result = MessageActBatchResult(
+        schema_version="1.0",
+        message_results=[MessageActItem(
+            message_id="m-current",
+            sequence=3,
+            primary_act_analysis=PrimaryActAnalysis(
+                primary_act="execution_advice_request",
+                predicate="派发",
+                object="测试用例助手",
+                immediate_execution=False,
+                evidence_spans=["请立即派 测试用例助手 执行"],
+            ),
+            message_acts=[MessageAct(
+                act_type="request",
+                semantic_kind="durable_work",
+                operation="confirm",
+                link_type="goal",
+                link_id="goal-query",
+                requested_effect="reversible",
+                durability="durable",
+                evidence_message_ids=["m-current"],
+                confidence=0.95,
+            )],
+            execution_decision=ModelExecutionDecision(
+                action="skip",
+                request_target="agent",
+                addressing_basis="explicit_agent_mention",
+                kind="advice",
+                confidence=0.9,
+            ),
+        )],
+    )
+
+    with pytest.raises(
+        ValueError,
+        match="explicit_agent_execution_misclassified_as_advice:m-current",
+    ):
+        validate_message_act_result(payload, result)
+
+
+def test_message_act_prompt_rejects_recency_only_goal_binding() -> None:
+    assert "精确 Goal 绑定必须同时满足" in MESSAGE_ACT_INSTRUCTIONS
+    assert "销售复盘改期" in MESSAGE_ACT_INSTRUCTIONS
+    assert "禁止以最近一条任务兜底" in MESSAGE_ACT_INSTRUCTIONS
 
 
 def test_parse_normalizes_epistemic_status_as_a_separate_fact() -> None:
@@ -72,6 +171,106 @@ def test_parse_normalizes_epistemic_status_as_a_separate_fact() -> None:
         ("epistemic_status", "unverified"),
     ]
     assert repairs == ["normalized_fact_epistemic_status:m-current"]
+
+
+def test_parse_projects_answer_primary_act_to_fact_update_without_retry() -> None:
+    canonicalizations: list[str] = []
+    parsed = _parse_output(json.dumps({
+        "schema_version": "1.0",
+        "message_results": [{
+            "message_id": "m-current",
+            "sequence": 3,
+            "primary_act_analysis": {
+                "primary_act": "answer",
+                "predicate": "提供",
+                "object": "租户信息",
+                "modifiers": [],
+                "immediate_execution": False,
+                "evidence_spans": ["测试租户 tenant-sandbox"],
+            },
+            "message_acts": [{
+                "act_type": "answer",
+                "semantic_kind": "diagnostic_request",
+                "operation": "resolve",
+                "link_type": "goal",
+                "link_id": "goal-query",
+                "goal_key": "access_help",
+                "goal": "提供权限排查所需信息",
+                "fact_updates": [{
+                    "key": "tenant",
+                    "value": "tenant-sandbox",
+                    "task_field": "null",
+                }],
+                "requested_effect": "read_only",
+                "durability": "session",
+                "required_capabilities": [],
+                "evidence_message_ids": ["m-current"],
+                "confidence": 0.95,
+            }],
+            "execution_decision": {
+                "action": "skip",
+                "request_target": "human_group",
+                "addressing_basis": "group_human_question",
+                "kind": "none",
+                "context_mode": "full_context",
+                "reason_codes": [],
+                "reason": "human answer",
+                "confidence": 0.95,
+            },
+        }],
+    }, ensure_ascii=False), canonicalizations)
+
+    assert parsed.message_results[0].primary_act_analysis.primary_act == "fact_update"
+    assert "primary_act_alias:answer->fact_update:m-current" in canonicalizations
+    assert parsed.message_results[0].message_acts[0].fact_updates[0].task_field is None
+    assert "task_field_null_alias:m-current" in canonicalizations
+
+
+def test_parse_projects_inform_primary_act_to_fact_update_without_retry() -> None:
+    canonicalizations: list[str] = []
+    parsed = _parse_output(json.dumps({
+        "schema_version": "1.0",
+        "message_results": [{
+            "message_id": "m-current",
+            "sequence": 3,
+            "primary_act_analysis": {
+                "primary_act": "inform",
+                "predicate": "提供",
+                "object": "租户信息",
+                "modifiers": [],
+                "immediate_execution": False,
+                "evidence_spans": ["测试租户 tenant-sandbox"],
+            },
+            "message_acts": [{
+                "act_type": "answer",
+                "semantic_kind": "diagnostic_request",
+                "operation": "resolve",
+                "link_type": "goal",
+                "link_id": "goal-query",
+                "goal_key": "access_help",
+                "goal": "提供权限排查所需信息",
+                "fact_updates": [{"key": "tenant", "value": "tenant-sandbox"}],
+                "requested_effect": "read_only",
+                "durability": "session",
+                "required_capabilities": [],
+                "evidence_message_ids": ["m-current"],
+                "confidence": 0.95,
+            }],
+            "execution_decision": {
+                "action": "skip",
+                "request_target": "human_group",
+                "addressing_basis": "group_human_question",
+                "kind": "none",
+                "context_mode": "full_context",
+                "reason_codes": [],
+                "reason": "human answer",
+                "confidence": 0.95,
+            },
+        }],
+    }, ensure_ascii=False), canonicalizations)
+
+    assert parsed.message_results[0].primary_act_analysis.primary_act == "fact_update"
+    assert "primary_act_alias:inform->fact_update:m-current" in canonicalizations
 
 
 def test_recovery_preserves_business_semantics_and_discards_execution_authority() -> None:
@@ -307,7 +506,10 @@ def test_provider_parser_repairs_blank_new_goal_key_before_validation(
 
     act = result.message_results[0].message_acts[0]
     assert act.goal_key == "business_lookup-m-current-1"
-    assert meta["schema_repairs"] == ["filled_blank_goal_key:m-current:1"]
+    assert meta["semantic_normalizations"] == [
+        "filled_blank_goal_key:m-current:1"
+    ]
+    assert "schema_repairs" not in meta
 
 
 @pytest.mark.parametrize("link_id", ["contract-lookup", "m-open"])
@@ -561,3 +763,48 @@ def test_human_group_request_does_not_authorize_agent_execution() -> None:
     )
 
     validate_message_act_result(_payload(), result)
+
+
+def test_execution_advice_is_typed_without_authorizing_dispatch() -> None:
+    result = MessageActBatchResult(
+        schema_version="1.0",
+        message_results=[MessageActItem(
+            message_id="m-current",
+            sequence=3,
+            primary_act_analysis=PrimaryActAnalysis(
+                primary_act="execution_advice_request",
+                predicate="给出",
+                object="执行建议",
+                immediate_execution=False,
+                evidence_spans=["请先给出执行建议"],
+            ),
+            message_acts=[MessageAct(
+                act_type="request",
+                semantic_kind="durable_work",
+                operation="confirm",
+                link_type="goal",
+                link_id="goal-existing",
+                goal="新用户激活漏斗看板",
+                evidence_message_ids=["m-current"],
+            )],
+            execution_decision=ModelExecutionDecision(
+                action="skip",
+                request_target="agent",
+                addressing_basis="explicit_assistant_request",
+                kind="advice",
+                context_mode="full_context",
+            ),
+        )],
+    )
+    payload = _payload(
+        "信息已经齐了，可以交给合适的 Agent 执行，请先给出执行建议。"
+    )
+    payload["goal_state_summary"] = {
+        "goal_tracks": [{
+            "id": "goal-existing",
+            "status": "open",
+            "evidence_message_ids": [],
+        }],
+    }
+
+    validate_message_act_result(payload, result)

@@ -20,7 +20,9 @@ def test_independent_chat_simulator_page_and_assets_are_served() -> None:
     assert 'id="runtimeMetrics"' in page.text
     assert 'id="toggleContextBtn"' in page.text
     assert 'id="runModeSelect"' in page.text
-    assert 'src="/chat-simulator.js?v=20260804-5"' in page.text
+    assert 'id="replyContext"' in page.text
+    assert 'id="clearReplyContextBtn"' in page.text
+    assert 'src="/chat-simulator.js?v=20260820-1"' in page.text
     assert page.headers["cache-control"] == "no-store, max-age=0"
     assert 'id="agentTaskCenterHeaderLink"' in page.text
     assert 'id="agentTaskCenterRailLink"' in page.text
@@ -44,6 +46,14 @@ def test_independent_chat_simulator_page_and_assets_are_served() -> None:
     assert "postScriptMessageWithRetry" in script.text
     assert "runPresetAsAsyncQueue" in script.text
     assert '"/api/v1/im/events"' in script.text
+    assert "shouldEnqueueFormationMessage" in script.text
+    assert "buildManualAsyncEventPayload" in script.text
+    assert "registerPendingFormationReceipt" in script.text
+    assert "monitorFormationReceipt" in script.text
+    assert "restorePendingFormationReceipts" in script.text
+    assert "FORMATION_RECEIPT_STORAGE_KEY" in script.text
+    assert "建群请求已受理，Agent 推荐正在后台生成" in script.text
+    assert "完成后会自动更新方案卡片" in script.text
     assert "restoreLoadedPresetFromRuntime" in script.text
     assert "findCommittedScriptMessage" in script.text
     assert "从失败处继续" in script.text
@@ -69,6 +79,18 @@ def test_independent_chat_simulator_page_and_assets_are_served() -> None:
     assert "planning_error || task.objective" in script.text
     assert "recordedProviderCallCount(call)" in script.text
     assert "provider_call_count || call.attempt_count" not in script.text
+    assert "hydrateGroupWorkflowArtifacts" in script.text
+    assert "formationSessionCardHtml" in script.text
+    assert "provisioningPlanCardHtml" in script.text
+    assert 'data-formation-action="select"' in script.text
+    assert 'data-formation-action="enter"' in script.text
+    assert '"更多方案"' in script.text
+    assert '"更多 Agent"' in script.text
+    assert '"换一批"' in script.text
+    assert '"确认建群"' in script.text
+    assert "/api/v1/group-formations/" in script.text
+    assert "/api/v1/group-provisioning-plans/" in script.text
+    assert "replyToMessageId: (" in script.text
 
     assert styles.status_code == 200
     assert ".im-app" in styles.text
@@ -77,6 +99,10 @@ def test_independent_chat_simulator_page_and_assets_are_served() -> None:
     assert "scrollbar-gutter: stable" in styles.text
     assert ".conversation-list::-webkit-scrollbar" in styles.text
     assert ".message-bubble" in styles.text
+    assert ".formation-card" in styles.text
+    assert ".formation-team-list" in styles.text
+    assert ".provisioning-progress" in styles.text
+    assert ".composer-reply" in styles.text
     assert ".context-sidebar" in styles.text
 
     assert main_page.status_code == 200

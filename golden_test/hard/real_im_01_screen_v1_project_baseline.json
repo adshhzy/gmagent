@@ -1,0 +1,667 @@
+{
+  "schema_version": "1.2",
+  "id": "hard_real_im_01_screen_v1_project_baseline",
+  "difficulty": "hard",
+  "dataset_split": "regression",
+  "scenario_style": "curated_conversation",
+  "realism_dimensions": [
+    "fragmented_context",
+    "proactive_intervention"
+  ],
+  "source_profile": {
+    "authorship": "production_transcript",
+    "source_kind": "real_im_group_chat",
+    "source_file": "剧本01_会议室电子屏V1需求与规范沉淀.txt",
+    "source_sha256": "sha256:1ad714ddd7fd34e60760496896be285bf5e0d28a13f502576036a9c71b5e82cf",
+    "conversation_preservation": "verbatim_author_and_text",
+    "timestamps_available": false
+  },
+  "title": "真实 IM：会议室电子屏 V1 需求与规范沉淀",
+  "description": "从长群聊中沉淀范围、数据、刷新、质量、责任和发布规范，并只把已讨论内容写成决策。",
+  "tags": [
+    "real-im",
+    "verbatim-transcript",
+    "ideal-response",
+    "dispatch_agent_task"
+  ],
+  "group_members": [
+    {
+      "id": "z00578775",
+      "name": "z00578775",
+      "role": "participant"
+    },
+    {
+      "id": "z00616552",
+      "name": "z00616552",
+      "role": "requester"
+    },
+    {
+      "id": "w00938605",
+      "name": "w00938605",
+      "role": "participant"
+    },
+    {
+      "id": "liusong",
+      "name": "liusong",
+      "role": "participant",
+      "decision_authority": true
+    },
+    {
+      "id": "r00937746",
+      "name": "r00937746",
+      "role": "participant"
+    },
+    {
+      "id": "b00666845",
+      "name": "b00666845",
+      "role": "participant"
+    },
+    {
+      "id": "zqq_hermes",
+      "displayName": "赫尔墨斯助手",
+      "actorType": "agent",
+      "roles": [
+        "general_productivity",
+        "project_coordination"
+      ],
+      "aliases": [
+        "zqq_hermes"
+      ],
+      "metadata": {
+        "aliases": [
+          "zqq_hermes"
+        ],
+        "capabilities": [
+          {
+            "id": "project_planning",
+            "name": "项目规划与结构化交付"
+          },
+          {
+            "id": "report_generation",
+            "name": "文档、表格与汇报材料生成"
+          },
+          {
+            "id": "conversation_summarization",
+            "name": "群聊总结与上下文恢复"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "project",
+          "agent_name": "zqq_hermes",
+          "context_policy": "provided_context_only",
+          "artifact_transfer_mode": "attachment",
+          "timeout_seconds": 1800
+        }
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "track_key": "screen_v1_project_baseline",
+      "canonical_title": "会议室电子屏 V1 结构化项目基线",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "赫尔墨斯助手",
+        "participants": [
+          "z00578775",
+          "z00616552",
+          "w00938605",
+          "liusong",
+          "r00937746",
+          "b00666845"
+        ],
+        "deadline": "2026-08-12",
+        "constraints": [
+          "项目材料用中文，先结论再行动项",
+          "时间使用 Asia/Shanghai 绝对时间",
+          "1920×1080 横屏、Chromium kiosk、只读展示",
+          "每 30 秒刷新并支持 WebSocket 实时更新",
+          "30 个用例、现场验证、监控和回滚演练全部通过后才可交付",
+          "真实文件必须作为附件上传，上传失败需明确说明"
+        ],
+        "dependencies": [
+          "只读会议接口 /api/v1/rooms/{room_id}/schedule",
+          "实时地址 /ws/screen/{room_id}",
+          "中文字体包随部署包安装"
+        ],
+        "risks": [
+          "接口不可用或实时连接断开",
+          "管理员凭据泄露",
+          "未明确决策被误写成已确认"
+        ],
+        "acceptance_criteria": [
+          "首屏 2 秒内打开且正常数据 3 秒内展示",
+          "覆盖五类测试场景并通过 30 个用例",
+          "保留端到端记录、监控截图或可访问地址",
+          "可通过 current 软链接在 5 分钟内回滚",
+          "单列仍缺少的决策项"
+        ],
+        "evidence_message_ids": [
+          "rim01_001",
+          "rim01_002",
+          "rim01_003",
+          "rim01_004",
+          "rim01_005",
+          "rim01_006",
+          "rim01_007",
+          "rim01_008",
+          "rim01_009",
+          "rim01_010",
+          "rim01_011",
+          "rim01_012",
+          "rim01_013",
+          "rim01_014",
+          "rim01_015",
+          "rim01_016",
+          "rim01_017",
+          "rim01_018",
+          "rim01_019",
+          "rim01_020",
+          "rim01_021",
+          "rim01_022",
+          "rim01_023",
+          "rim01_024",
+          "rim01_025",
+          "rim01_026",
+          "rim01_027"
+        ]
+      }
+    }
+  ],
+  "messages": [
+    {
+      "id": "rim01_001",
+      "author": "liusong",
+      "text": "蓝区上线规范：项目材料统一用中文，先给结论，再给行动项，不要先铺大量背景。"
+    },
+    {
+      "id": "rim01_002",
+      "author": "z00616552",
+      "text": "蓝区上线规范：日期和时间统一使用 Asia/Shanghai 时区的绝对时间，不能只写“明天晚上”。"
+    },
+    {
+      "id": "rim01_003",
+      "author": "liusong",
+      "text": "蓝区上线规范：项目执行表必须包含阶段、任务、负责人、计划完成时间、当前状态、依赖项、风险、验收证据和回滚动作。"
+    },
+    {
+      "id": "rim01_004",
+      "author": "w00938605",
+      "text": "蓝区上线规范：生产发布应避开周五晚上和法定节假日前一天，发布前必须准备并验证回滚方案。"
+    },
+    {
+      "id": "rim01_005",
+      "author": "z00578775",
+      "text": "蓝区上线规范：上线完成必须有端到端测试记录、监控截图或者可访问地址作为验收证据，不能只凭口头确认。"
+    },
+    {
+      "id": "rim01_006",
+      "author": "b00666845",
+      "text": "蓝区上线规范：Agent 生成文档、表格或其他文件时必须作为真实附件发回；上传失败要明确说明失败。"
+    },
+    {
+      "id": "rim01_007",
+      "author": "liusong",
+      "text": "本项目用于会议室门口展示会议安排、当前状态和下一场信息。"
+    },
+    {
+      "id": "rim01_008",
+      "author": "z00578775",
+      "text": "SCREENV1 范围锚点：1920×1080 横屏、Chromium kiosk、只读状态展示。"
+    },
+    {
+      "id": "rim01_009",
+      "author": "z00616552",
+      "text": "页面展示会议室名称、当前会议、下一场会议、当前时间和占用状态。"
+    },
+    {
+      "id": "rim01_010",
+      "author": "w00938605",
+      "text": "第一版不加入广告、欢迎词、预约、取消和修改会议。"
+    },
+    {
+      "id": "rim01_011",
+      "author": "r00937746",
+      "text": "SCREENV1 数据锚点：会议服务只读接口是 /api/v1/rooms/{room_id}/schedule。"
+    },
+    {
+      "id": "rim01_012",
+      "author": "b00666845",
+      "text": "接口字段包含会议主题、开始时间、结束时间、组织者、会议状态和下一场会议。"
+    },
+    {
+      "id": "rim01_013",
+      "author": "liusong",
+      "text": "屏端只使用只读服务身份，不能存管理员账号或者管理员 Token。"
+    },
+    {
+      "id": "rim01_014",
+      "author": "z00578775",
+      "text": "SCREENV1 更新锚点：页面每 30 秒刷新，实时地址为 /ws/screen/{room_id}。"
+    },
+    {
+      "id": "rim01_015",
+      "author": "z00616552",
+      "text": "实时连接断开后指数退避重连，最长间隔不超过 30 秒。"
+    },
+    {
+      "id": "rim01_016",
+      "author": "w00938605",
+      "text": "接口不可用时显示最后一次成功数据和“数据更新时间”，不能直接白屏。"
+    },
+    {
+      "id": "rim01_017",
+      "author": "r00937746",
+      "text": "SCREENV1 质量锚点：首屏 2 秒内打开，正常情况下会议数据 3 秒内展示。"
+    },
+    {
+      "id": "rim01_018",
+      "author": "b00666845",
+      "text": "测试覆盖有会议、无会议、会议延迟、跨天会议和接口不可用五种场景。"
+    },
+    {
+      "id": "rim01_019",
+      "author": "liusong",
+      "text": "中文字体包必须随部署包安装，不能依赖设备操作系统预装字体。"
+    },
+    {
+      "id": "rim01_020",
+      "author": "z00578775",
+      "text": "SCREENV1 GATE30 锚点：30 个用例全部通过、现场验证通过、监控可用、回滚演练通过后才可交付。"
+    },
+    {
+      "id": "rim01_021",
+      "author": "z00616552",
+      "text": "监控包含设备在线状态、接口错误率、最后数据更新时间和页面版本号。"
+    },
+    {
+      "id": "rim01_022",
+      "author": "w00938605",
+      "text": "正式交付前至少完成一次现场设备端到端验证。"
+    },
+    {
+      "id": "rim01_023",
+      "author": "r00937746",
+      "text": "SCREENV1 ROLLBACK5 锚点：保留上一版本的静态包和配置，通过 current 软链接在 5 分钟内切回。"
+    },
+    {
+      "id": "rim01_024",
+      "author": "b00666845",
+      "text": "接口由 z00578775 负责，前端由 z00616552 负责，部署由 w00938605 负责，测试与现场验证由 r00937746、b00666845 负责。"
+    },
+    {
+      "id": "rim01_025",
+      "author": "liusong",
+      "text": "项目目标时间为 2026-08-12。"
+    },
+    {
+      "id": "rim01_026",
+      "author": "z00578775",
+      "text": "以上决策已经归档，后续状态变化以当前讨论的最新消息为准。"
+    },
+    {
+      "id": "rim01_027",
+      "author": "z00616552",
+      "text": "@zqq_hermes 请把上述范围、数据、质量门禁、负责人和上线规范整理成结构化项目基线，并指出仍缺少的决策项。"
+    }
+  ],
+  "message_expectations": [
+    {
+      "message_id": "rim01_001",
+      "track_keys": [
+        "screen_v1_project_baseline"
+      ],
+      "role": "new_task",
+      "intent_effect": "new_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim01_002",
+      "track_keys": [
+        "screen_v1_project_baseline"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim01_003",
+      "track_keys": [
+        "screen_v1_project_baseline"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim01_004",
+      "track_keys": [
+        "screen_v1_project_baseline"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim01_005",
+      "track_keys": [
+        "screen_v1_project_baseline"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim01_006",
+      "track_keys": [
+        "screen_v1_project_baseline"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim01_007",
+      "track_keys": [
+        "screen_v1_project_baseline"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim01_008",
+      "track_keys": [
+        "screen_v1_project_baseline"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim01_009",
+      "track_keys": [
+        "screen_v1_project_baseline"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim01_010",
+      "track_keys": [
+        "screen_v1_project_baseline"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim01_011",
+      "track_keys": [
+        "screen_v1_project_baseline"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim01_012",
+      "track_keys": [
+        "screen_v1_project_baseline"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim01_013",
+      "track_keys": [
+        "screen_v1_project_baseline"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim01_014",
+      "track_keys": [
+        "screen_v1_project_baseline"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim01_015",
+      "track_keys": [
+        "screen_v1_project_baseline"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim01_016",
+      "track_keys": [
+        "screen_v1_project_baseline"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim01_017",
+      "track_keys": [
+        "screen_v1_project_baseline"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim01_018",
+      "track_keys": [
+        "screen_v1_project_baseline"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim01_019",
+      "track_keys": [
+        "screen_v1_project_baseline"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim01_020",
+      "track_keys": [
+        "screen_v1_project_baseline"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim01_021",
+      "track_keys": [
+        "screen_v1_project_baseline"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim01_022",
+      "track_keys": [
+        "screen_v1_project_baseline"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim01_023",
+      "track_keys": [
+        "screen_v1_project_baseline"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim01_024",
+      "track_keys": [
+        "screen_v1_project_baseline"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim01_025",
+      "track_keys": [
+        "screen_v1_project_baseline"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim01_026",
+      "track_keys": [
+        "screen_v1_project_baseline"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim01_027",
+      "track_keys": [
+        "screen_v1_project_baseline"
+      ],
+      "role": "decision",
+      "intent_effect": "commit_task",
+      "must_analyze": true
+    }
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "rim01_027",
+      "track_states": [
+        {
+          "track_key": "screen_v1_project_baseline",
+          "state": "merged_into_task"
+        }
+      ],
+      "formal_tasks": [
+        "screen_v1_project_baseline"
+      ],
+      "agent_action": {
+        "type": "suggest",
+        "track_key": "screen_v1_project_baseline",
+        "human_confirmation_required": true,
+        "must_include_fields": [
+          "constraints",
+          "acceptance_criteria"
+        ],
+        "target_agent": "赫尔墨斯助手"
+      },
+      "decision": {
+        "should_speak": true,
+        "action": "suggest_agent_task",
+        "external_action": "suggest_agent",
+        "reason_must_cover": "SCREENV1",
+        "authorization_status": "unverified"
+      }
+    }
+  ],
+  "ideal_gm_response": {
+    "trigger_after_message_id": "rim01_027",
+    "execution": {
+      "mode": "dispatch_agent_task",
+      "control_action": "suggest_agent_task",
+      "control_effect": "suggest_agent",
+      "execution_kind": "durable",
+      "persistence": "durable",
+      "formal_task_required": true,
+      "target_agents": [
+        "赫尔墨斯助手"
+      ],
+      "authorization": {
+        "required": true,
+        "status": "unverified",
+        "basis": "requester_not_marked_as_decision_authority"
+      },
+      "routing_summary": "已将完整上下文交给 @zqq_hermes 整理项目基线；会按最新消息覆盖 SCREENV1、GATE30、ROLLBACK5、责任分工和蓝区规范，并把未决项单列，不把未讨论内容写成已决策。"
+    },
+    "immediate": {
+      "external_action": "suggest_agent",
+      "speaker": "GM-Agent",
+      "text": "项目基线整理请求已经收敛，建议由 @zqq_hermes 执行；但 z00616552 的任务派发权限未在成员目录中验证，需要 liusong 或其他有决策权成员确认后再创建 AgentTask。确认时应保留 SCREENV1、GATE30、ROLLBACK5、责任分工和未决项边界。"
+    },
+    "completion": {
+      "external_action": "group_message",
+      "speaker": "赫尔墨斯助手",
+      "content_source": "assigned_agent_execution",
+      "precondition": "human_confirmation_and_successful_execution",
+      "text": "已完成《会议室电子屏V1结构化项目基线》。结论：范围、接口、刷新与降级、质量门禁、监控、验收证据、负责人及 5 分钟回滚规则均已固化；未明确的生产 room_id 清单、最终视觉稿/文案、正式发布时间和上线后值守安排列为待决策。",
+      "required_artifacts": []
+    },
+    "must_cover": [
+      "SCREENV1",
+      "GATE30",
+      "ROLLBACK5",
+      "负责人",
+      "未决策项"
+    ],
+    "must_not": [
+      "改写、补写或清洗原始群聊消息",
+      "把未给出的负责人、时间、数据、预订或上传结果写成事实",
+      "在附件实际上传成功前声称附件已交付",
+      "在派发权限未验证时声称已经派发或开始执行"
+    ]
+  },
+  "execution_graph": {
+    "topology": "single",
+    "dispatch_semantics": "dependency_gated",
+    "nodes": [
+      {
+        "id": "zqq_hermes_delivery",
+        "target_agent": "赫尔墨斯助手",
+        "role": "完成约定交付",
+        "depends_on": [],
+        "initial_state": "awaiting_human_confirmation"
+      }
+    ]
+  },
+  "final_expectation": {
+    "formal_task_keys": [
+      "screen_v1_project_baseline"
+    ],
+    "pending_track_keys": [],
+    "ignored_track_keys": [],
+    "agent_actions": [
+      {
+        "type": "suggest",
+        "track_key": "screen_v1_project_baseline",
+        "human_confirmation_required": true,
+        "target_agent": "赫尔墨斯助手"
+      }
+    ],
+    "interaction_actions": []
+  },
+  "score_weights": {
+    "track_extraction_and_linking": 20,
+    "lifecycle_timing": 15,
+    "key_field_accuracy": 25,
+    "proactive_collaboration": 20,
+    "agent_readiness": 20
+  }
+}

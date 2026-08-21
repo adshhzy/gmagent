@@ -5,6 +5,7 @@
   "dataset_split": "regression",
   "scenario_style": "production_simulation",
   "realism_dimensions": ["colloquial_language", "social_noise", "fragmented_context"],
+  "realism_profile": {"authorship": "synthetic_composite", "business_domain": "internal_social", "risk_level": "low", "task_formation": "no_task", "temporal_pattern": "short_burst", "primary_intervention_test": "疑问句、旧任务和工作术语共存时保持沉默"},
   "title": "真实群聊负例：闲聊、旧事引用与已解决问题",
   "description": "群里包含工作名词、疑问句和一段已解决的旧问题，但没有当前可执行意图。用于防止为了提高召回而破坏闲聊抑制。",
   "tags": ["realistic-chat", "negative", "colloquial", "social-noise", "resolved-history", "prefilter"],
@@ -21,7 +22,7 @@
     {"id": "psn_003", "author": "研发-阿凯", "timestamp": "2026-08-12T11:21:00+08:00", "text": "别提了，我昨天那个‘要补一份发布报告’已经搞完了，今晚不加班。"},
     {"id": "psn_004", "author": "设计-小葵", "timestamp": "2026-08-12T11:21:20+08:00", "text": "真的假的，链接发群里了吗？"},
     {"id": "psn_005", "author": "研发-阿凯", "timestamp": "2026-08-12T11:21:50+08:00", "text": "发了呀，公告最下面那个，不用再处理。"},
-    {"id": "psn_006", "author": "产品-小夏", "timestamp": "2026-08-12T11:22:10+08:00", "text": "今天到底周几，我脑子已经到周五了。"},
+    {"id": "psn_006", "author": "产品-小夏", "timestamp": "2026-08-12T11:22:10+08:00", "text": "我脑子都已经到周五了，今天怎么才周三。"},
     {"id": "psn_007", "author": "运营-七七", "timestamp": "2026-08-12T11:22:30+08:00", "text": "周三……醒醒。面馆去的扣 1。"},
     {"id": "psn_008", "author": "设计-小葵", "timestamp": "2026-08-12T11:22:50+08:00", "text": "1，我先下楼占位。"}
   ],

@@ -9,6 +9,27 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response,
 from .async_processing import AsyncIMProcessingService
 from .core_service import GMAgentCoreService, OutOfOrderEventError
 from .group_formation.schema import GroupRecommendationRequest
+from .group_formation.schema import (
+    GroupFormationFeedbackRequest,
+    GroupFormationMutationRequest,
+    GroupFormationSelectionRequest,
+    GroupFormationSessionCreateRequest,
+    GroupProvisioningApprovalRequest,
+    GroupProvisioningExecutionRequest,
+    GroupProvisioningMutationRequest,
+    GroupProvisioningPlanCreateRequest,
+)
+from .group_formation.provisioning import (
+    ProvisioningApprovalRequiredError,
+    ProvisioningAuthorizationError,
+    ProvisioningStateError,
+)
+from .group_formation.service import (
+    FormationAuthorizationError,
+    FormationFeedbackAmbiguousError,
+    FormationSelectionError,
+    FormationStateError,
+)
 from .integration_schema import (
     AgentTaskPlanEvent,
     CandidateReviewRequest,
@@ -25,7 +46,11 @@ from .integration_schema import (
     TaskDecompositionRequest,
     TaskExecutionEvent,
 )
-from .integration_store import OutboxLeaseConflictError
+from .integration_store import (
+    FormationRevisionConflictError,
+    OutboxLeaseConflictError,
+    ProvisioningRevisionConflictError,
+)
 from .orchestration_contract import (
     OrchestrationIntentEvaluationRequest,
     OrchestrationTaskDecompositionRequest,
@@ -40,6 +65,7 @@ from .runtime_policy import (
 from .structured_llm import StructuredSkillConfigurationError
 from .task_decomposer import TaskPlanningBlocked
 from .task_decomposition_service import TaskDecompositionService
+from .visualization import GroupStateGraphService
 
 
 def _require_orchestration_token(request: Request) -> None:
@@ -64,6 +90,117 @@ def _require_orchestration_token(request: Request) -> None:
         raise HTTPException(status_code=401, detail="unauthorized")
 
 
+def _run_formation_mutation(action: Any) -> dict[str, Any]:
+    try:
+        return action().model_dump(by_alias=True)
+    except KeyError:
+        raise HTTPException(
+            status_code=404,
+            detail="group_formation_session_not_found",
+        ) from None
+    except FormationAuthorizationError:
+        raise HTTPException(
+            status_code=403,
+            detail="group_formation_requester_mismatch",
+        ) from None
+    except FormationRevisionConflictError as exc:
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "code": "group_formation_revision_conflict",
+                "expectedRevision": exc.expected,
+                "actualRevision": exc.actual,
+            },
+        ) from None
+    except FormationFeedbackAmbiguousError as exc:
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "code": "group_formation_feedback_ambiguous",
+                "references": exc.references,
+            },
+        ) from None
+    except (FormationSelectionError, FormationStateError) as exc:
+        raise HTTPException(
+            status_code=409,
+            detail=str(exc),
+        ) from None
+
+
+async def _run_formation_mutation_async(action: Any) -> dict[str, Any]:
+    try:
+        result = await action()
+        if result is None:
+            raise KeyError("group_formation_not_created")
+        return result.model_dump(by_alias=True)
+    except KeyError:
+        raise HTTPException(
+            status_code=404,
+            detail="group_formation_session_not_found",
+        ) from None
+    except FormationAuthorizationError:
+        raise HTTPException(
+            status_code=403,
+            detail="group_formation_requester_mismatch",
+        ) from None
+    except FormationRevisionConflictError as exc:
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "code": "group_formation_revision_conflict",
+                "expectedRevision": exc.expected,
+                "actualRevision": exc.actual,
+            },
+        ) from None
+    except FormationFeedbackAmbiguousError as exc:
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "code": "group_formation_feedback_ambiguous",
+                "references": exc.references,
+            },
+        ) from None
+    except (FormationSelectionError, FormationStateError) as exc:
+        raise HTTPException(
+            status_code=409,
+            detail=str(exc),
+        ) from None
+
+
+def _run_provisioning_mutation(action: Any) -> dict[str, Any]:
+    try:
+        return action().model_dump(by_alias=True)
+    except KeyError:
+        raise HTTPException(
+            status_code=404,
+            detail="group_provisioning_plan_not_found",
+        ) from None
+    except (FormationAuthorizationError, ProvisioningAuthorizationError):
+        raise HTTPException(
+            status_code=403,
+            detail="group_provisioning_actor_not_allowed",
+        ) from None
+    except ProvisioningApprovalRequiredError as exc:
+        raise HTTPException(
+            status_code=403,
+            detail={
+                "code": "group_provisioning_approval_required",
+                "requiredPermission": exc.permission,
+            },
+        ) from None
+    except ProvisioningRevisionConflictError as exc:
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "code": "group_provisioning_revision_conflict",
+                "expectedRevision": exc.expected,
+                "actualRevision": exc.actual,
+            },
+        ) from None
+    except ProvisioningStateError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from None
+
+
 def create_integration_router(
     core: GMAgentCoreService,
     *,
@@ -74,6 +211,7 @@ def create_integration_router(
     root_router = APIRouter()
     router = APIRouter(prefix="/api/v1")
     decomposition_service = TaskDecompositionService()
+    state_graph_service = GroupStateGraphService()
 
     @router.get("/service/info")
     async def service_info() -> dict[str, Any]:
@@ -93,6 +231,7 @@ def create_integration_router(
                 "task-execution-receipts",
                 "agent-task-plan-events",
                 "durable-task-execution-dispatcher",
+                "deterministic-group-state-graph",
                 "agent-task-decomposition",
                 "maos-task-graph-output",
                 "durable-async-im-processing",
@@ -115,6 +254,13 @@ def create_integration_router(
                 "message-edit-and-recall",
                 "postgresql-cloud-storage",
                 "read-only-agent-team-recommendation",
+                "revisioned-agent-team-formation-sessions",
+                "natural-language-formation-feedback",
+                "formation-selection-cancel-restore",
+                "approved-agent-group-provisioning",
+                "idempotent-provisioning-compensation",
+                "special-scenario-module-gateway",
+                "pre-intent-special-scenario-routing",
             ],
             "asyncProcessing": processing_service is not None,
             "localWorkerCount": (
@@ -185,13 +331,210 @@ def create_integration_router(
             "groups": core.list_groups(),
         }
 
+    @router.get("/special-scenarios/modules")
+    async def list_special_scenario_modules() -> dict[str, Any]:
+        return {
+            "schemaVersion": "1.0",
+            "modules": core.list_special_scenario_modules(),
+        }
+
+    @router.get("/special-scenarios/gateway")
+    async def get_special_scenario_gateway() -> dict[str, Any]:
+        return core.special_scenario_gateway_info()
+
+    @router.get("/special-scenarios/instances/{instance_id}")
+    async def get_special_scenario_instance(
+        instance_id: str,
+        scenario_type: str = Query(alias="scenarioType"),
+    ) -> dict[str, Any]:
+        try:
+            projection = core.special_scenario_instance(
+                scenario_type,
+                instance_id,
+            )
+        except KeyError:
+            raise HTTPException(
+                status_code=404,
+                detail="special_scenario_module_not_found",
+            ) from None
+        if projection is None:
+            raise HTTPException(
+                status_code=404,
+                detail="special_scenario_instance_not_found",
+            )
+        return projection
+
     @router.post("/group-formations/recommendations")
     async def recommend_group_agents(
         request: GroupRecommendationRequest,
     ) -> dict[str, Any]:
-        """Return phase-one recommendations without creating external state."""
-        return core.group_formation_service.recommend(request).model_dump(
+        """Return a one-shot recommendation without creating a session."""
+        result = await core.group_formation_service.recommend_async(request)
+        return result.model_dump(
             by_alias=True
+        )
+
+    @router.post("/group-formations", status_code=status.HTTP_201_CREATED)
+    async def create_group_formation_session(
+        request: GroupFormationSessionCreateRequest,
+    ) -> dict[str, Any]:
+        return await _run_formation_mutation_async(
+            lambda: core.group_formation_service.create_session_async(request)
+        )
+
+    @router.get("/group-formations/{session_id}")
+    async def get_group_formation_session(
+        session_id: str,
+        include_history: bool = Query(default=False, alias="includeHistory"),
+    ) -> dict[str, Any]:
+        try:
+            result = core.group_formation_service.get_session(
+                session_id,
+                include_history=include_history,
+            )
+            return result.model_dump(by_alias=True)
+        except KeyError:
+            raise HTTPException(
+                status_code=404,
+                detail="group_formation_session_not_found",
+            ) from None
+
+    @router.post("/group-formations/{session_id}/feedback")
+    async def apply_group_formation_feedback(
+        session_id: str,
+        request: GroupFormationFeedbackRequest,
+    ) -> dict[str, Any]:
+        return await _run_formation_mutation_async(
+            lambda: core.group_formation_service.apply_feedback_async(
+                session_id,
+                request,
+            )
+        )
+
+    @router.post("/group-formations/{session_id}/selection")
+    async def select_group_formation_recommendation(
+        session_id: str,
+        request: GroupFormationSelectionRequest,
+    ) -> dict[str, Any]:
+        return _run_formation_mutation(
+            lambda: core.group_formation_service.select_recommendation(
+                session_id,
+                request,
+            )
+        )
+
+    @router.post("/group-formations/{session_id}/cancel")
+    async def cancel_group_formation_session(
+        session_id: str,
+        request: GroupFormationMutationRequest,
+    ) -> dict[str, Any]:
+        return _run_formation_mutation(
+            lambda: core.group_formation_service.cancel_session(
+                session_id,
+                request,
+            )
+        )
+
+    @router.post("/group-formations/{session_id}/restore")
+    async def restore_group_formation_session(
+        session_id: str,
+        request: GroupFormationMutationRequest,
+    ) -> dict[str, Any]:
+        return _run_formation_mutation(
+            lambda: core.group_formation_service.restore_session(
+                session_id,
+                request,
+            )
+        )
+
+    @router.post(
+        "/group-formations/{session_id}/provisioning-plans",
+        status_code=status.HTTP_201_CREATED,
+        dependencies=[Depends(_require_orchestration_token)],
+    )
+    async def create_group_provisioning_plan(
+        session_id: str,
+        request: GroupProvisioningPlanCreateRequest,
+    ) -> dict[str, Any]:
+        return _run_provisioning_mutation(
+            lambda: core.group_provisioning_service.create_plan(
+                session_id,
+                request,
+            )
+        )
+
+    @router.get("/group-formations/{session_id}/provisioning-plan")
+    async def get_session_group_provisioning_plan(
+        session_id: str,
+    ) -> dict[str, Any]:
+        plan = core.group_provisioning_service.get_plan_for_session(session_id)
+        if plan is None:
+            raise HTTPException(
+                status_code=404,
+                detail="group_provisioning_plan_not_found",
+            )
+        return plan.model_dump(by_alias=True)
+
+    @router.get("/group-provisioning-plans/{plan_id}")
+    async def get_group_provisioning_plan(
+        plan_id: str,
+        include_history: bool = Query(default=False, alias="includeHistory"),
+    ) -> dict[str, Any]:
+        try:
+            result = core.group_provisioning_service.get_plan(
+                plan_id,
+                include_history=include_history,
+            )
+            return result.model_dump(by_alias=True)
+        except KeyError:
+            raise HTTPException(
+                status_code=404,
+                detail="group_provisioning_plan_not_found",
+            ) from None
+
+    @router.post(
+        "/group-provisioning-plans/{plan_id}/approve",
+        dependencies=[Depends(_require_orchestration_token)],
+    )
+    async def approve_group_provisioning_plan(
+        plan_id: str,
+        request: GroupProvisioningApprovalRequest,
+    ) -> dict[str, Any]:
+        return _run_provisioning_mutation(
+            lambda: core.group_provisioning_service.approve_plan(
+                plan_id,
+                request,
+            )
+        )
+
+    @router.post(
+        "/group-provisioning-plans/{plan_id}/execute",
+        dependencies=[Depends(_require_orchestration_token)],
+    )
+    async def execute_group_provisioning_plan(
+        plan_id: str,
+        request: GroupProvisioningExecutionRequest,
+    ) -> dict[str, Any]:
+        return _run_provisioning_mutation(
+            lambda: core.group_provisioning_service.execute_plan(
+                plan_id,
+                request,
+            )
+        )
+
+    @router.post(
+        "/group-provisioning-plans/{plan_id}/cancel",
+        dependencies=[Depends(_require_orchestration_token)],
+    )
+    async def cancel_group_provisioning_plan(
+        plan_id: str,
+        request: GroupProvisioningMutationRequest,
+    ) -> dict[str, Any]:
+        return _run_provisioning_mutation(
+            lambda: core.group_provisioning_service.cancel_plan(
+                plan_id,
+                request,
+            )
         )
 
     @router.get("/agent-directory")
@@ -218,6 +561,44 @@ def create_integration_router(
             return await core.state_consistent(group_key)
         except KeyError:
             raise HTTPException(status_code=404, detail="group_not_found") from None
+
+    @router.get("/groups/{group_key}/state-graph", response_model=None)
+    async def group_state_graph(
+        group_key: str,
+        request: Request,
+        response: Response,
+        scope: str = Query(default="active", pattern="^(active|all|attention)$"),
+        include_evidence: bool = Query(default=False, alias="includeEvidence"),
+        max_nodes: int = Query(default=150, ge=20, le=500, alias="maxNodes"),
+    ) -> Any:
+        try:
+            await core.refresh_runtime_if_shared(group_key)
+            snapshot = await core.state_consistent(group_key)
+        except KeyError:
+            raise HTTPException(status_code=404, detail="group_not_found") from None
+        graph = state_graph_service.project(
+            snapshot,
+            scope=scope,
+            include_evidence=include_evidence,
+            max_nodes=max_nodes,
+        )
+        # ETags identify the selected representation, not only its source
+        # snapshot.  A token from ``scope=active`` must not validate ``all``,
+        # and a cached graph from an older projector must not validate a newer
+        # representation of the same unchanged group state.
+        etag = (
+            f'"graph-{graph.schema_version}.{graph.state_token}.{scope}.'
+            f'{int(include_evidence)}.{max_nodes}"'
+        )
+        headers = {
+            "ETag": etag,
+            "Cache-Control": "private, no-cache",
+        }
+        if request.headers.get("If-None-Match") == etag:
+            return Response(status_code=304, headers=headers)
+        for key, value in headers.items():
+            response.headers[key] = value
+        return graph.model_dump(by_alias=True)
 
     @router.get("/groups/{group_key}/processing-overview")
     async def group_processing_overview(group_key: str) -> dict[str, Any]:

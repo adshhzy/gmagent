@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0",
-  "evaluation_schema_version": "2.1",
+  "evaluation_schema_version": "2.6",
   "evaluation_contracts": "evaluation_contracts.json",
   "title": "GM Agent task recognition and proactive collaboration golden set",
   "language": "zh-CN",
-  "case_count": 68,
+  "case_count": 95,
   "difficulty_levels": {
     "easy": {
       "description": "Single primary task, explicit facts, and one clear decision point.",
@@ -24,8 +24,14 @@
         "easy/generated_easy_unauthorized_agent_request.json",
         "easy/implicit_research_agent_suggestion.json",
         "easy/missing_owner_and_deadline.json",
+        "easy/production_chat_long_resolved_office_noise.json",
         "easy/production_chat_single_schedule_task.json",
-        "easy/production_chat_social_noise_only.json"
+        "easy/production_chat_social_noise_only.json",
+        "easy/production_chat_voice_style_weekly_brief.json",
+        "easy/real_im_03_microservice_migration_review.json",
+        "easy/real_im_07_login_bug_closure.json",
+        "easy/real_im_12_administrative_followup_summary.json",
+        "easy/real_im_17_unread_work_summary_and_reminder.json"
       ]
     },
     "medium": {
@@ -47,7 +53,18 @@
         "medium/generated_medium_12_normal.json",
         "medium/interleaved_release_and_pricing.json",
         "medium/production_chat_blocker_resolved.json",
-        "medium/production_chat_insight_agent_request.json"
+        "medium/production_chat_insight_agent_request.json",
+        "medium/production_chat_product_export_bug.json",
+        "medium/production_chat_two_tasks_one_breath.json",
+        "medium/real_im_02_screen_v1_launch_runbook.json",
+        "medium/real_im_05_automated_code_flow_ledger.json",
+        "medium/real_im_06_entry_phone_requirements_and_tests.json",
+        "medium/real_im_10_beijing_three_day_trip.json",
+        "medium/real_im_11_current_member_profile_summary.json",
+        "medium/real_im_14_playwright_table_collector.json",
+        "medium/real_im_15_product_issue_baseline_ledger.json",
+        "medium/real_im_18_python_go_backend_selection.json",
+        "medium/real_im_19_next_week_meeting_schedule.json"
       ]
     },
     "hard": {
@@ -66,10 +83,18 @@
         "hard/generated_hard_10_dependency_cancel.json",
         "hard/generated_hard_11_ambiguous.json",
         "hard/generated_hard_12_normal.json",
+        "hard/production_chat_access_help.json",
+        "hard/production_chat_payment_recovery.json",
+        "hard/production_chat_refund_recovery_and_notice.json",
+        "hard/production_chat_retracted_customer_notice.json",
         "hard/reopen_merged_task_change.json",
         "hard/three_interleaved_workstreams.json",
-        "hard/production_chat_access_help.json",
-        "hard/production_chat_payment_recovery.json"
+        "hard/real_im_01_screen_v1_project_baseline.json",
+        "hard/real_im_04_collaborative_whiteboard_v1.json",
+        "hard/real_im_08_ai_agent_market_research.json",
+        "hard/real_im_09_cloud_desktop_market_technology_review.json",
+        "hard/real_im_13_father_essay_multiformat_delivery.json",
+        "hard/real_im_16_multi_agent_requirements_quality_document.json"
       ]
     },
     "extreme": {
@@ -91,7 +116,9 @@
         "extreme/generated_extreme_11_authorized_dispatch.json",
         "extreme/generated_extreme_12_quoted_history.json",
         "extreme/production_chat_campaign_pivot.json",
-        "extreme/production_chat_release_cancellation.json"
+        "extreme/production_chat_release_cancellation.json",
+        "extreme/production_chat_summit_content_pipeline.json",
+        "extreme/production_chat_vendor_ai_onboarding.json"
       ]
     }
   },
@@ -113,19 +140,93 @@
     "turn_diagnostics"
   ],
   "dataset_splits": {
-    "regression": 40,
-    "dev": 16,
+    "regression": 61,
+    "dev": 22,
     "held_out": 12
   },
   "scenario_styles": {
-    "description": "Diagnostic cases isolate one capability; curated conversations are independently authored but compact; production simulations combine colloquial language, social noise and fragmented multi-turn context.",
+    "description": "Diagnostic cases isolate one capability; curated conversations include independently authored cases and verbatim real-IM transcripts; production simulations combine colloquial language, social noise and fragmented multi-turn context.",
     "counts": {
       "diagnostic": 48,
-      "curated_conversation": 12,
-      "production_simulation": 8
+      "curated_conversation": 31,
+      "production_simulation": 16
     },
-    "commercial_chat_target_ratio": [0.25, 0.35],
+    "commercial_chat_target_ratio": [
+      0.45,
+      0.55
+    ],
     "release_gate": "Report diagnostic and commercial-chat scores separately; do not approve a model from overall score alone."
   },
-  "generation_script": "scripts/generate_extended_golden_set.py"
+  "generation_script": "scripts/generate_extended_golden_set.py",
+  "realism_coverage": {
+    "authorship": "synthetic_composite",
+    "business_domains": [
+      "content_marketing",
+      "customer_operations",
+      "customer_success",
+      "data_platform",
+      "developer_platform",
+      "ecommerce_operations",
+      "growth_analytics",
+      "internal_collaboration",
+      "internal_social",
+      "market_research",
+      "marketing_events",
+      "payments",
+      "procurement_and_security",
+      "saas_product_support",
+      "software_delivery",
+      "workplace_operations"
+    ],
+    "risk_levels": {
+      "low": 3,
+      "medium": 5,
+      "high": 6,
+      "critical": 2
+    },
+    "task_formations": {
+      "explicit_single_message": 1,
+      "fragmented_multi_turn": 6,
+      "implicit_request": 1,
+      "mixed": 6,
+      "no_task": 2
+    },
+    "temporal_patterns": {
+      "short_burst": 12,
+      "multi_hour": 3,
+      "multi_day": 1
+    }
+  },
+  "real_im_coverage": {
+    "authorship": "production_transcript",
+    "source_kind": "real_im_group_chat",
+    "conversation_preservation": "verbatim_author_and_text",
+    "case_count": 19,
+    "execution_modes": {
+      "direct_answer": 4,
+      "execute_agent_query": 3,
+      "dispatch_agent_task": 12
+    },
+    "source_files": [
+      "剧本01_会议室电子屏V1需求与规范沉淀.txt",
+      "剧本02_会议室电子屏V1上线作战表.txt",
+      "剧本03_微服务架构迁移方案评审.txt",
+      "剧本04_协作白板产品需求共创.txt",
+      "剧本05_自动化代码流转跟踪表.txt",
+      "剧本06_智能手机需求分析与测试资产.txt",
+      "剧本07_登录缺陷归档与闭环验证.txt",
+      "剧本08_AI_Agent市场联合调研.txt",
+      "剧本09_云桌面市场与技术趋势调研.txt",
+      "剧本10_旅行规划动态调整与上下文恢复.txt",
+      "剧本11_个人信息记忆与更新验证.txt",
+      "剧本12_群聊闲聊与显式任务触发.txt",
+      "剧本13_文档多轮编辑与格式转换.txt",
+      "剧本14_Python_Playwright数据采集脚本.txt",
+      "剧本15_产品问题台账维护.txt",
+      "剧本16_多Agent分阶段需求文档协作.txt",
+      "剧本17_群助理未读消息总结与提醒.txt",
+      "剧本18_话题切换与历史上下文恢复.txt",
+      "剧本19_会议日程与活动安排.txt"
+    ]
+  }
 }

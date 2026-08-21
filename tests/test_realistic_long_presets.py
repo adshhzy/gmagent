@@ -42,12 +42,19 @@ def _load_presets() -> list[dict]:
     ]
 
 
+def _load_decomposition_presets() -> list[dict]:
+    return [
+        preset for preset in _load_presets()
+        if preset.get("expected_decompositions")
+    ]
+
+
 def _member_name(member: dict) -> str:
     return str(member.get("displayName") or member.get("name") or "")
 
 
 def test_realistic_long_presets_cover_mixed_group_chat_behaviors() -> None:
-    presets = _load_presets()
+    presets = _load_decomposition_presets()
     assert len(presets) == 3
 
     required_tags = {
@@ -104,7 +111,9 @@ def test_realistic_long_presets_cover_mixed_group_chat_behaviors() -> None:
         assert len(set(expected["assignments"].values())) >= 5
 
 
-@pytest.mark.parametrize("preset", _load_presets(), ids=lambda item: item["id"])
+@pytest.mark.parametrize(
+    "preset", _load_decomposition_presets(), ids=lambda item: item["id"],
+)
 def test_realistic_long_main_tasks_compile_to_multi_agent_maos_graph(
     preset: dict,
 ) -> None:

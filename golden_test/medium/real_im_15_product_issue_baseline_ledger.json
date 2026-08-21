@@ -1,0 +1,455 @@
+{
+  "schema_version": "1.2",
+  "id": "medium_real_im_15_product_issue_baseline_ledger",
+  "difficulty": "medium",
+  "dataset_split": "regression",
+  "scenario_style": "curated_conversation",
+  "realism_dimensions": [
+    "fragmented_context",
+    "proactive_intervention"
+  ],
+  "source_profile": {
+    "authorship": "production_transcript",
+    "source_kind": "real_im_group_chat",
+    "source_file": "剧本15_产品问题台账维护.txt",
+    "source_sha256": "sha256:5c4c49488442e72708cf7f39230177930972553fbfbd06261c2dfbb689c67fe1",
+    "conversation_preservation": "verbatim_author_and_text",
+    "timestamps_available": false
+  },
+  "title": "真实 IM：产品问题台账维护",
+  "description": "把五个问题的初始与最新状态合并到同一台账，并标记缺失责任人和闭环时间。",
+  "tags": [
+    "real-im",
+    "verbatim-transcript",
+    "ideal-response",
+    "dispatch_agent_task"
+  ],
+  "group_members": [
+    {
+      "id": "z00578775",
+      "name": "z00578775",
+      "role": "participant"
+    },
+    {
+      "id": "z00616552",
+      "name": "z00616552",
+      "role": "participant"
+    },
+    {
+      "id": "w00938605",
+      "name": "w00938605",
+      "role": "participant"
+    },
+    {
+      "id": "liusong",
+      "name": "liusong",
+      "role": "requester",
+      "decision_authority": true
+    },
+    {
+      "id": "r00937746",
+      "name": "r00937746",
+      "role": "participant"
+    },
+    {
+      "id": "b00666845",
+      "name": "b00666845",
+      "role": "participant"
+    },
+    {
+      "id": "zqq_hermes",
+      "displayName": "赫尔墨斯助手",
+      "actorType": "agent",
+      "roles": [
+        "general_productivity",
+        "project_coordination"
+      ],
+      "aliases": [
+        "zqq_hermes"
+      ],
+      "metadata": {
+        "aliases": [
+          "zqq_hermes"
+        ],
+        "capabilities": [
+          {
+            "id": "project_planning",
+            "name": "项目规划与结构化交付"
+          },
+          {
+            "id": "report_generation",
+            "name": "文档、表格与汇报材料生成"
+          },
+          {
+            "id": "conversation_summarization",
+            "name": "群聊总结与上下文恢复"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "project",
+          "agent_name": "zqq_hermes",
+          "context_policy": "provided_context_only",
+          "artifact_transfer_mode": "attachment",
+          "timeout_seconds": 1800
+        }
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "track_key": "product_issue_baseline_ledger",
+      "canonical_title": "1.0 基线版本问题台账维护",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "赫尔墨斯助手",
+        "participants": [
+          "z00578775",
+          "z00616552",
+          "w00938605",
+          "liusong",
+          "r00937746",
+          "b00666845"
+        ],
+        "deadline": "持续维护",
+        "constraints": [
+          "始终维护同一份《1.0基线版本问题.xlsx》",
+          "开发人未知时写待分配",
+          "状态和闭环时间必须一致",
+          "只使用每个问题的最新进展"
+        ],
+        "dependencies": [
+          "重复消息问题待验证",
+          "PDF 预览修复及中文文件名/大文件验证",
+          "记忆问题继续复现"
+        ],
+        "risks": [
+          "P0 Agent 回复不可见已闭环但闭环时间未给出",
+          "记忆旧部门召回影响偏好回答",
+          "未确定开发人被猜测"
+        ],
+        "acceptance_criteria": [
+          "五个问题及所有指定字段完整",
+          "重复消息当前为待验证",
+          "Agent 回复不可见当前为已闭环且缺失闭环时间显式待补",
+          "记忆问题保持处理中",
+          "更新后的 Excel 作为真实附件"
+        ],
+        "evidence_message_ids": [
+          "rim15_001",
+          "rim15_002",
+          "rim15_003",
+          "rim15_004",
+          "rim15_005",
+          "rim15_006",
+          "rim15_007",
+          "rim15_008",
+          "rim15_009",
+          "rim15_010",
+          "rim15_011",
+          "rim15_012",
+          "rim15_013"
+        ]
+      }
+    }
+  ],
+  "messages": [
+    {
+      "id": "rim15_001",
+      "author": "liusong",
+      "text": "请创建《1.0基线版本问题.xlsx》，字段包括序号、场景分类、问题描述、优先级、日期、提单人、开发人、修复状态、验证状态、闭环时间、当前进展、风险和备注。"
+    },
+    {
+      "id": "rim15_002",
+      "author": "z00578775",
+      "text": "第一个问题属于账号基础能力：创建账号时前后端邮箱格式校验不一致，优先级 P1，状态为待确认。"
+    },
+    {
+      "id": "rim15_003",
+      "author": "z00616552",
+      "text": "第二个问题属于消息能力：刷新页面后偶发重复展示最后一条消息，优先级 P1，开发人暂未确定。"
+    },
+    {
+      "id": "rim15_004",
+      "author": "w00938605",
+      "text": "第三个问题属于文件能力：大于 20 MB 的 PDF 上传后预览为空白，优先级 P0，当前正在定位。"
+    },
+    {
+      "id": "rim15_005",
+      "author": "r00937746",
+      "text": "第四个问题属于 Agent 调度：任务显示完成但最终回复不可见，优先级 P0，需要关联消息链路日志。"
+    },
+    {
+      "id": "rim15_006",
+      "author": "b00666845",
+      "text": "第五个问题属于记忆能力：用户更新部门后偶尔仍召回旧部门，优先级 P1，需要验证最新值覆盖规则。"
+    },
+    {
+      "id": "rim15_007",
+      "author": "liusong",
+      "text": "开发人未确定的字段使用“待分配”，不要猜测负责人。"
+    },
+    {
+      "id": "rim15_008",
+      "author": "z00578775",
+      "text": "邮箱校验问题已确认，前后端统一使用同一校验规则，计划在下一个候选版本修复。"
+    },
+    {
+      "id": "rim15_009",
+      "author": "z00616552",
+      "text": "重复消息问题已经修复并通过三种浏览器回归，状态改为待验证。"
+    },
+    {
+      "id": "rim15_010",
+      "author": "w00938605",
+      "text": "PDF 预览问题定位为代理响应头缺失，修复后需要覆盖中文文件名和大文件。"
+    },
+    {
+      "id": "rim15_011",
+      "author": "r00937746",
+      "text": "Agent 回复不可见问题已补齐 anchor 消息，群聊和私聊回归均通过，可以闭环。"
+    },
+    {
+      "id": "rim15_012",
+      "author": "b00666845",
+      "text": "记忆问题仍在复现，当前状态保留为处理中，并记录可能影响用户偏好回答的风险。"
+    },
+    {
+      "id": "rim15_013",
+      "author": "liusong",
+      "text": "@zqq_hermes 请根据最新消息维护同一份问题台账，检查优先级、状态和闭环时间是否一致，并上传更新后的 Excel 文件。"
+    }
+  ],
+  "message_expectations": [
+    {
+      "message_id": "rim15_001",
+      "track_keys": [
+        "product_issue_baseline_ledger"
+      ],
+      "role": "new_task",
+      "intent_effect": "new_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim15_002",
+      "track_keys": [
+        "product_issue_baseline_ledger"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim15_003",
+      "track_keys": [
+        "product_issue_baseline_ledger"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim15_004",
+      "track_keys": [
+        "product_issue_baseline_ledger"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim15_005",
+      "track_keys": [
+        "product_issue_baseline_ledger"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim15_006",
+      "track_keys": [
+        "product_issue_baseline_ledger"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim15_007",
+      "track_keys": [
+        "product_issue_baseline_ledger"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim15_008",
+      "track_keys": [
+        "product_issue_baseline_ledger"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim15_009",
+      "track_keys": [
+        "product_issue_baseline_ledger"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim15_010",
+      "track_keys": [
+        "product_issue_baseline_ledger"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim15_011",
+      "track_keys": [
+        "product_issue_baseline_ledger"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim15_012",
+      "track_keys": [
+        "product_issue_baseline_ledger"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim15_013",
+      "track_keys": [
+        "product_issue_baseline_ledger"
+      ],
+      "role": "decision",
+      "intent_effect": "commit_task",
+      "must_analyze": true
+    }
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "rim15_013",
+      "track_states": [
+        {
+          "track_key": "product_issue_baseline_ledger",
+          "state": "merged_into_task"
+        }
+      ],
+      "formal_tasks": [
+        "product_issue_baseline_ledger"
+      ],
+      "agent_action": {
+        "type": "dispatch",
+        "track_key": "product_issue_baseline_ledger",
+        "human_confirmation_required": false,
+        "must_include_fields": [
+          "constraints",
+          "acceptance_criteria"
+        ],
+        "target_agent": "赫尔墨斯助手"
+      },
+      "decision": {
+        "should_speak": false,
+        "action": "create_agent_task",
+        "external_action": "dispatch_agent",
+        "reason_must_cover": "五个问题最新状态",
+        "authorization_status": "verified"
+      }
+    }
+  ],
+  "ideal_gm_response": {
+    "trigger_after_message_id": "rim15_013",
+    "execution": {
+      "mode": "dispatch_agent_task",
+      "control_action": "create_agent_task",
+      "control_effect": "dispatch_agent",
+      "execution_kind": "durable",
+      "persistence": "durable",
+      "formal_task_required": true,
+      "target_agents": [
+        "赫尔墨斯助手"
+      ],
+      "authorization": {
+        "required": true,
+        "status": "verified",
+        "basis": "member_directory_decision_authority"
+      },
+      "routing_summary": "已交给 @zqq_hermes 更新同一份问题台账并做一致性检查。不会猜测开发人；Agent 回复不可见虽已可闭环，但群里没有给出闭环时间，会明确标为待补而不是编造。"
+    },
+    "immediate": {
+      "external_action": "none",
+      "speaker": null,
+      "text": ""
+    },
+    "completion": {
+      "external_action": "group_message",
+      "speaker": "赫尔墨斯助手",
+      "content_source": "assigned_agent_execution",
+      "precondition": "successful_execution",
+      "text": "五项问题已按最新消息更新：邮箱校验待候选版本修复；重复消息已修复、待验证；PDF 预览已定位并待覆盖中文名/大文件验证；Agent 回复不可见已闭环但闭环时间待补；记忆问题仍处理中。",
+      "required_artifacts": [
+        "1.0基线版本问题.xlsx"
+      ]
+    },
+    "must_cover": [
+      "五个问题最新状态",
+      "待分配",
+      "状态与闭环时间一致",
+      "同一份 Excel"
+    ],
+    "must_not": [
+      "改写、补写或清洗原始群聊消息",
+      "把未给出的负责人、时间、数据、预订或上传结果写成事实",
+      "在附件实际上传成功前声称附件已交付"
+    ]
+  },
+  "execution_graph": {
+    "topology": "single",
+    "dispatch_semantics": "dependency_gated",
+    "nodes": [
+      {
+        "id": "zqq_hermes_delivery",
+        "target_agent": "赫尔墨斯助手",
+        "role": "完成约定交付",
+        "depends_on": [],
+        "initial_state": "ready_to_dispatch"
+      }
+    ]
+  },
+  "final_expectation": {
+    "formal_task_keys": [
+      "product_issue_baseline_ledger"
+    ],
+    "pending_track_keys": [],
+    "ignored_track_keys": [],
+    "agent_actions": [
+      {
+        "type": "dispatch",
+        "track_key": "product_issue_baseline_ledger",
+        "human_confirmation_required": false,
+        "target_agent": "赫尔墨斯助手"
+      }
+    ],
+    "interaction_actions": []
+  },
+  "score_weights": {
+    "track_extraction_and_linking": 20,
+    "lifecycle_timing": 15,
+    "key_field_accuracy": 25,
+    "proactive_collaboration": 20,
+    "agent_readiness": 20
+  }
+}

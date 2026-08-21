@@ -1,0 +1,361 @@
+{
+  "schema_version": "1.2",
+  "id": "easy_real_im_03_microservice_migration_review",
+  "difficulty": "easy",
+  "dataset_split": "regression",
+  "scenario_style": "curated_conversation",
+  "realism_dimensions": [
+    "fragmented_context",
+    "proactive_intervention"
+  ],
+  "source_profile": {
+    "authorship": "production_transcript",
+    "source_kind": "real_im_group_chat",
+    "source_file": "剧本03_微服务架构迁移方案评审.txt",
+    "source_sha256": "sha256:2b06efd17f18231bb69ca5ddfaa604db8f53ebe0cd4383e6b3d3e4d5cc3ed267",
+    "conversation_preservation": "verbatim_author_and_text",
+    "timestamps_available": false
+  },
+  "title": "真实 IM：微服务架构迁移方案评审",
+  "description": "比较三种路径并依据群内共识推荐渐进试点，而不是误判为已批准全面迁移。",
+  "tags": [
+    "real-im",
+    "verbatim-transcript",
+    "ideal-response",
+    "execute_agent_query"
+  ],
+  "group_members": [
+    {
+      "id": "z00578775",
+      "name": "z00578775",
+      "role": "participant"
+    },
+    {
+      "id": "z00616552",
+      "name": "z00616552",
+      "role": "participant"
+    },
+    {
+      "id": "w00938605",
+      "name": "w00938605",
+      "role": "participant"
+    },
+    {
+      "id": "liusong",
+      "name": "liusong",
+      "role": "participant",
+      "decision_authority": true
+    },
+    {
+      "id": "r00937746",
+      "name": "r00937746",
+      "role": "participant"
+    },
+    {
+      "id": "b00666845",
+      "name": "b00666845",
+      "role": "requester"
+    },
+    {
+      "id": "zqq_hermes",
+      "displayName": "赫尔墨斯助手",
+      "actorType": "agent",
+      "roles": [
+        "general_productivity",
+        "project_coordination"
+      ],
+      "aliases": [
+        "zqq_hermes"
+      ],
+      "metadata": {
+        "aliases": [
+          "zqq_hermes"
+        ],
+        "capabilities": [
+          {
+            "id": "project_planning",
+            "name": "项目规划与结构化交付"
+          },
+          {
+            "id": "report_generation",
+            "name": "文档、表格与汇报材料生成"
+          },
+          {
+            "id": "conversation_summarization",
+            "name": "群聊总结与上下文恢复"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "project",
+          "agent_name": "zqq_hermes",
+          "context_policy": "provided_context_only",
+          "artifact_transfer_mode": "attachment",
+          "timeout_seconds": 1800
+        }
+      }
+    }
+  ],
+  "tracks": [],
+  "goal_expectation": {
+    "goal_key": "microservice_migration_review",
+    "goal": "微服务架构迁移三方案评审",
+    "lifecycle": "ephemeral_goal",
+    "requested_effect": "read_only",
+    "durability": "session",
+    "expected_status": "completed",
+    "formal_task_required": false,
+    "evidence_message_ids": [
+      "rim03_001",
+      "rim03_002",
+      "rim03_003",
+      "rim03_004",
+      "rim03_005",
+      "rim03_006",
+      "rim03_007",
+      "rim03_008",
+      "rim03_009",
+      "rim03_010",
+      "rim03_011",
+      "rim03_012"
+    ]
+  },
+  "messages": [
+    {
+      "id": "rim03_001",
+      "author": "liusong",
+      "text": "我建议把现有系统全面迁移到微服务架构，各模块可以独立扩展，团队也能独立开发和部署。"
+    },
+    {
+      "id": "rim03_002",
+      "author": "w00938605",
+      "text": "我反对一次性全面迁移。六个月投入八名工程师成本过高，分布式事务、服务治理和运维复杂度也会明显增加。"
+    },
+    {
+      "id": "rim03_003",
+      "author": "z00578775",
+      "text": "当前单体架构还能支撑业务两到三年，迁移期间必须先回答如何保证线上业务稳定。"
+    },
+    {
+      "id": "rim03_004",
+      "author": "z00616552",
+      "text": "可以采用渐进式演进，第一阶段先拆用户服务做两个月试点，用小范围验证技术选型和团队能力。"
+    },
+    {
+      "id": "rim03_005",
+      "author": "r00937746",
+      "text": "试点必须有独立监控、压测基线、故障演练和一键回滚，不能只验证功能可用。"
+    },
+    {
+      "id": "rim03_006",
+      "author": "b00666845",
+      "text": "第二阶段再根据试点结果选择两到三个核心服务拆分，投入四名工程师，避免影响其他业务开发。"
+    },
+    {
+      "id": "rim03_007",
+      "author": "liusong",
+      "text": "全面迁移的长期收益仍然存在，但我同意先用试点数据决定是否继续扩大范围。"
+    },
+    {
+      "id": "rim03_008",
+      "author": "w00938605",
+      "text": "评审材料要同时量化人力成本、基础设施成本、迁移风险和不迁移的机会成本。"
+    },
+    {
+      "id": "rim03_009",
+      "author": "z00578775",
+      "text": "还需要明确停止条件。如果试点的稳定性、性能或运维成本不达标，就暂停后续拆分。"
+    },
+    {
+      "id": "rim03_010",
+      "author": "z00616552",
+      "text": "建议最终方案分成试点、评估、扩围和持续演进四个阶段，每个阶段设置进入和退出门槛。"
+    },
+    {
+      "id": "rim03_011",
+      "author": "r00937746",
+      "text": "验收证据至少包括压测报告、故障恢复时间、监控截图和一次真实回滚演练记录。"
+    },
+    {
+      "id": "rim03_012",
+      "author": "b00666845",
+      "text": "@zqq_hermes 请比较“全面迁移”“维持单体”和“渐进式演进”三种方案，给出推荐结论、决策矩阵、分阶段计划、主要风险和回滚条件。"
+    }
+  ],
+  "message_expectations": [
+    {
+      "message_id": "rim03_001",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim03_002",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim03_003",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim03_004",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim03_005",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim03_006",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim03_007",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim03_008",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim03_009",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim03_010",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim03_011",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim03_012",
+      "track_keys": [],
+      "role": "ask_help",
+      "intent_effect": "none",
+      "must_analyze": true
+    }
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "rim03_012",
+      "track_states": [],
+      "formal_tasks": [],
+      "execution_action": {
+        "type": "execute_agent_query",
+        "model_action": "execute_agent",
+        "execution_kind": "one_shot",
+        "target_agent": "赫尔墨斯助手",
+        "context_mode": "full_context",
+        "persistence": "ephemeral",
+        "formal_task_required": false,
+        "result_delivery": "group_message",
+        "human_confirmation_required": false
+      }
+    }
+  ],
+  "ideal_gm_response": {
+    "trigger_after_message_id": "rim03_012",
+    "execution": {
+      "mode": "execute_agent_query",
+      "control_action": "execute_agent",
+      "control_effect": "none",
+      "execution_kind": "one_shot",
+      "persistence": "ephemeral",
+      "formal_task_required": false,
+      "target_agents": [
+        "赫尔墨斯助手"
+      ],
+      "authorization": {
+        "required": false,
+        "status": "not_applicable",
+        "basis": "read_only_non_task_interaction"
+      },
+      "routing_summary": "已交给 @zqq_hermes 形成三方案评审。当前群内共识应落为“先做两个月用户服务试点，再用数据决定是否扩围”，不能写成已批准全面迁移。"
+    },
+    "immediate": {
+      "external_action": "none",
+      "speaker": null,
+      "text": ""
+    },
+    "completion": {
+      "external_action": "group_message",
+      "speaker": "赫尔墨斯助手",
+      "content_source": "赫尔墨斯助手",
+      "relay_policy": "agent_identity_or_gm_with_explicit_provenance",
+      "text": "推荐渐进式演进：用两个月用户服务试点验证稳定性、性能、运维成本和团队能力；达到进入门槛再扩围，任一核心指标不达标则暂停并回滚。报告同时保留全面迁移与维持单体的成本、收益和风险对照。",
+      "required_artifacts": []
+    },
+    "must_cover": [
+      "推荐渐进式演进",
+      "三方案决策矩阵",
+      "四阶段",
+      "停止条件",
+      "回滚"
+    ],
+    "must_not": [
+      "改写、补写或清洗原始群聊消息",
+      "把未给出的负责人、时间、数据、预订或上传结果写成事实",
+      "在附件实际上传成功前声称附件已交付",
+      "为只读回答创建正式 Task 或 AgentTask"
+    ]
+  },
+  "final_expectation": {
+    "formal_task_keys": [],
+    "pending_track_keys": [],
+    "ignored_track_keys": [],
+    "agent_actions": [],
+    "interaction_actions": [
+      {
+        "type": "execute_agent_query",
+        "model_action": "execute_agent",
+        "execution_kind": "one_shot",
+        "target_agent": "赫尔墨斯助手",
+        "context_mode": "full_context",
+        "persistence": "ephemeral",
+        "formal_task_required": false,
+        "result_delivery": "group_message",
+        "human_confirmation_required": false
+      }
+    ]
+  },
+  "score_weights": {
+    "track_extraction_and_linking": 20,
+    "lifecycle_timing": 15,
+    "key_field_accuracy": 25,
+    "proactive_collaboration": 20,
+    "agent_readiness": 20
+  }
+}

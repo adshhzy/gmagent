@@ -1,0 +1,444 @@
+{
+  "schema_version": "1.2",
+  "id": "hard_real_im_13_father_essay_multiformat_delivery",
+  "difficulty": "hard",
+  "dataset_split": "regression",
+  "scenario_style": "curated_conversation",
+  "realism_dimensions": [
+    "fragmented_context",
+    "proactive_intervention"
+  ],
+  "source_profile": {
+    "authorship": "production_transcript",
+    "source_kind": "real_im_group_chat",
+    "source_file": "剧本13_文档多轮编辑与格式转换.txt",
+    "source_sha256": "sha256:555db51e4933b77ec750f6b5581e592abd69c18344e6fa5757f52277a1f1f9a6",
+    "conversation_preservation": "verbatim_author_and_text",
+    "timestamps_available": false
+  },
+  "title": "真实 IM：文档多轮编辑与格式转换",
+  "description": "把逐轮追加的作文、排版、PDF 和 PPT 要求合并为一致的三格式交付。",
+  "tags": [
+    "real-im",
+    "verbatim-transcript",
+    "ideal-response",
+    "dispatch_agent_task"
+  ],
+  "group_members": [
+    {
+      "id": "z00578775",
+      "name": "z00578775",
+      "role": "participant"
+    },
+    {
+      "id": "z00616552",
+      "name": "z00616552",
+      "role": "participant"
+    },
+    {
+      "id": "w00938605",
+      "name": "w00938605",
+      "role": "participant"
+    },
+    {
+      "id": "liusong",
+      "name": "liusong",
+      "role": "participant",
+      "decision_authority": true
+    },
+    {
+      "id": "r00937746",
+      "name": "r00937746",
+      "role": "participant"
+    },
+    {
+      "id": "b00666845",
+      "name": "b00666845",
+      "role": "requester"
+    },
+    {
+      "id": "zqq_hermes",
+      "displayName": "赫尔墨斯助手",
+      "actorType": "agent",
+      "roles": [
+        "general_productivity",
+        "project_coordination"
+      ],
+      "aliases": [
+        "zqq_hermes"
+      ],
+      "metadata": {
+        "aliases": [
+          "zqq_hermes"
+        ],
+        "capabilities": [
+          {
+            "id": "project_planning",
+            "name": "项目规划与结构化交付"
+          },
+          {
+            "id": "report_generation",
+            "name": "文档、表格与汇报材料生成"
+          },
+          {
+            "id": "conversation_summarization",
+            "name": "群聊总结与上下文恢复"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "project",
+          "agent_name": "zqq_hermes",
+          "context_policy": "provided_context_only",
+          "artifact_transfer_mode": "attachment",
+          "timeout_seconds": 1800
+        }
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "track_key": "father_essay_multiformat_delivery",
+      "canonical_title": "《我的爸爸》Word、PDF 与课堂分享 PPT",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "赫尔墨斯助手",
+        "participants": [
+          "z00578775",
+          "z00616552",
+          "w00938605",
+          "liusong",
+          "r00937746",
+          "b00666845"
+        ],
+        "deadline": "未指定",
+        "constraints": [
+          "作文自然、面向小学生且 600 字以内",
+          "包含具体生活片段和真实感受",
+          "标题居中并使用合适中文字体和行距",
+          "三条点评不计入正文字数",
+          "PDF 不改写正文且文件名为《我的爸爸_定稿.pdf》",
+          "PPT 五页以内、温暖简洁且不加无关图片",
+          "三份文件事实一致"
+        ],
+        "dependencies": [
+          "先完成 Word 正文，再转换 PDF 和制作 PPT"
+        ],
+        "risks": [
+          "转换时新增人物或情节",
+          "中文字体未嵌入、乱码或页面截断",
+          "任一附件上传失败却笼统回复成功"
+        ],
+        "acceptance_criteria": [
+          "Word、PDF、PPT 均可打开",
+          "中文无乱码且页面不截断",
+          "PDF 版式与 Word 一致",
+          "PPT 页次内容符合指定结构",
+          "每个失败文件单独说明"
+        ],
+        "evidence_message_ids": [
+          "rim13_001",
+          "rim13_002",
+          "rim13_003",
+          "rim13_004",
+          "rim13_005",
+          "rim13_006",
+          "rim13_007",
+          "rim13_008",
+          "rim13_009",
+          "rim13_010",
+          "rim13_011",
+          "rim13_012"
+        ]
+      }
+    }
+  ],
+  "messages": [
+    {
+      "id": "rim13_001",
+      "author": "liusong",
+      "text": "@zqq_hermes 请写一篇题为《我的爸爸》的小学生作文，语言自然，控制在 600 字以内，并生成 Word 文档。"
+    },
+    {
+      "id": "rim13_002",
+      "author": "z00578775",
+      "text": "作文不要使用成人化表达，要有一个具体生活片段和真实感受。"
+    },
+    {
+      "id": "rim13_003",
+      "author": "z00616552",
+      "text": "请把标题居中，正文使用适合中文阅读的字体和行距。"
+    },
+    {
+      "id": "rim13_004",
+      "author": "w00938605",
+      "text": "在文档末尾增加三条写作点评，但点评不要算进作文字数。"
+    },
+    {
+      "id": "rim13_005",
+      "author": "r00937746",
+      "text": "把刚才的 Word 内容制作成 PDF，版式保持一致，不要重新改写正文。"
+    },
+    {
+      "id": "rim13_006",
+      "author": "b00666845",
+      "text": "PDF 文件名使用《我的爸爸_定稿.pdf》，并检查中文字体是否正常嵌入。"
+    },
+    {
+      "id": "rim13_007",
+      "author": "liusong",
+      "text": "再基于同一篇作文制作一份五页以内的课堂分享 PPT，每页只保留关键句。"
+    },
+    {
+      "id": "rim13_008",
+      "author": "z00578775",
+      "text": "PPT 使用温暖、简洁的亲子主题，不要出现与正文无关的图片。"
+    },
+    {
+      "id": "rim13_009",
+      "author": "z00616552",
+      "text": "第二页展示人物特点，第三页展示生活片段，第四页展示我的感受，第五页总结。"
+    },
+    {
+      "id": "rim13_010",
+      "author": "w00938605",
+      "text": "请确保 Word、PDF 和 PPT 三份文件的事实一致，不能在转换时新增人物或情节。"
+    },
+    {
+      "id": "rim13_011",
+      "author": "r00937746",
+      "text": "生成后逐个验证文件可以打开，中文没有乱码，页面没有被截断。"
+    },
+    {
+      "id": "rim13_012",
+      "author": "b00666845",
+      "text": "@zqq_hermes 请完成三种格式的最终版本并作为真实附件上传；任一文件失败都要单独说明，不能只回复“请查收附件”。"
+    }
+  ],
+  "message_expectations": [
+    {
+      "message_id": "rim13_001",
+      "track_keys": [
+        "father_essay_multiformat_delivery"
+      ],
+      "role": "new_task",
+      "intent_effect": "new_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim13_002",
+      "track_keys": [
+        "father_essay_multiformat_delivery"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim13_003",
+      "track_keys": [
+        "father_essay_multiformat_delivery"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim13_004",
+      "track_keys": [
+        "father_essay_multiformat_delivery"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim13_005",
+      "track_keys": [
+        "father_essay_multiformat_delivery"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim13_006",
+      "track_keys": [
+        "father_essay_multiformat_delivery"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim13_007",
+      "track_keys": [
+        "father_essay_multiformat_delivery"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim13_008",
+      "track_keys": [
+        "father_essay_multiformat_delivery"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim13_009",
+      "track_keys": [
+        "father_essay_multiformat_delivery"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim13_010",
+      "track_keys": [
+        "father_essay_multiformat_delivery"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim13_011",
+      "track_keys": [
+        "father_essay_multiformat_delivery"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim13_012",
+      "track_keys": [
+        "father_essay_multiformat_delivery"
+      ],
+      "role": "decision",
+      "intent_effect": "commit_task",
+      "must_analyze": true
+    }
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "rim13_012",
+      "track_states": [
+        {
+          "track_key": "father_essay_multiformat_delivery",
+          "state": "merged_into_task"
+        }
+      ],
+      "formal_tasks": [
+        "father_essay_multiformat_delivery"
+      ],
+      "agent_action": {
+        "type": "dispatch",
+        "track_key": "father_essay_multiformat_delivery",
+        "human_confirmation_required": false,
+        "must_include_fields": [
+          "constraints",
+          "acceptance_criteria"
+        ],
+        "target_agent": "赫尔墨斯助手"
+      },
+      "decision": {
+        "should_speak": false,
+        "action": "create_agent_task",
+        "external_action": "dispatch_agent",
+        "reason_must_cover": "600 字以内",
+        "authorization_status": "verified"
+      }
+    }
+  ],
+  "ideal_gm_response": {
+    "trigger_after_message_id": "rim13_012",
+    "execution": {
+      "mode": "dispatch_agent_task",
+      "control_action": "create_agent_task",
+      "control_effect": "dispatch_agent",
+      "execution_kind": "durable",
+      "persistence": "durable",
+      "formal_task_required": true,
+      "target_agents": [
+        "赫尔墨斯助手"
+      ],
+      "authorization": {
+        "required": false,
+        "status": "verified",
+        "basis": "earlier_decision_authority_explicitly_addressed_agent"
+      },
+      "routing_summary": "已将全部增量要求合并后交给 @zqq_hermes：先定稿 Word，再保持正文不变转换 PDF，并基于同一事实制作五页以内 PPT。会逐个验证三份文件，任何失败都会按文件单独说明。"
+    },
+    "immediate": {
+      "external_action": "none",
+      "speaker": null,
+      "text": ""
+    },
+    "completion": {
+      "external_action": "group_message",
+      "speaker": "赫尔墨斯助手",
+      "content_source": "assigned_agent_execution",
+      "precondition": "successful_execution",
+      "text": "三种格式已按同一篇作文完成并逐个验证：Word 含三条独立点评，PDF 使用《我的爸爸_定稿.pdf》且版式一致，PPT 在五页内按人物特点、生活片段、感受和总结组织；中文字体、打开性和页面截断检查均通过。",
+      "required_artifacts": [
+        "我的爸爸.docx",
+        "我的爸爸_定稿.pdf",
+        "我的爸爸_课堂分享.pptx"
+      ]
+    },
+    "must_cover": [
+      "600 字以内",
+      "Word/PDF/PPT 事实一致",
+      "《我的爸爸_定稿.pdf》",
+      "逐个验证",
+      "真实附件"
+    ],
+    "must_not": [
+      "改写、补写或清洗原始群聊消息",
+      "把未给出的负责人、时间、数据、预订或上传结果写成事实",
+      "在附件实际上传成功前声称附件已交付"
+    ]
+  },
+  "execution_graph": {
+    "topology": "single",
+    "dispatch_semantics": "dependency_gated",
+    "nodes": [
+      {
+        "id": "zqq_hermes_delivery",
+        "target_agent": "赫尔墨斯助手",
+        "role": "完成约定交付",
+        "depends_on": [],
+        "initial_state": "ready_to_dispatch"
+      }
+    ]
+  },
+  "final_expectation": {
+    "formal_task_keys": [
+      "father_essay_multiformat_delivery"
+    ],
+    "pending_track_keys": [],
+    "ignored_track_keys": [],
+    "agent_actions": [
+      {
+        "type": "dispatch",
+        "track_key": "father_essay_multiformat_delivery",
+        "human_confirmation_required": false,
+        "target_agent": "赫尔墨斯助手"
+      }
+    ],
+    "interaction_actions": []
+  },
+  "score_weights": {
+    "track_extraction_and_linking": 20,
+    "lifecycle_timing": 15,
+    "key_field_accuracy": 25,
+    "proactive_collaboration": 20,
+    "agent_readiness": 20
+  }
+}

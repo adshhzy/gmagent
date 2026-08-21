@@ -158,6 +158,11 @@ class AsyncIMProcessingService:
         try:
             events = [IMMessageEvent.model_validate(job["payload"]) for job in jobs]
             fallback_reason = self._batch_ineligibility_reason(events)
+            if fallback_reason is None:
+                fallback_reason = self._group_formation_followup_batch_reason(
+                    events,
+                    origin_group_key=str(jobs[0]["groupKey"]),
+                )
             if fallback_reason:
                 await self._run_serial_fallback(
                     jobs,
@@ -247,7 +252,10 @@ class AsyncIMProcessingService:
         )
         events = [IMMessageEvent.model_validate(job["payload"]) for job in jobs]
         if (
-            reason != "group_formation_requires_strict_serial"
+            reason not in {
+                "group_formation_requires_strict_serial",
+                "special_scenario_requires_strict_serial",
+            }
             and all(event.event_type == "message.created" for event in events)
         ):
             await self.core.refresh_runtime(str(jobs[0]["groupKey"]))
@@ -350,17 +358,76 @@ class AsyncIMProcessingService:
             for event in events
         ):
             return "message_explicitly_disabled_batching"
-        # Group Formation phase one has a dedicated deterministic read-only
-        # lane. Keep those messages out of the general intent micro-batch so
-        # they cannot accidentally create Goal/Task state.
+        # A possible special scenario must pass through SpecialScenarioGateway
+        # one message at a time. This preflight is deliberately rule-only: it
+        # prevents the generic intent micro-batch from bypassing the gateway
+        # without adding another model call.
         from .group_formation.intent import detect_group_formation_intent
+        from .group_formation.llm_interpreter import (
+            is_llm_group_formation_candidate,
+        )
+        from .scenarios.status_collection_trigger import (
+            STATUS_SCENARIO_TYPES,
+            detect_status_trigger,
+        )
 
         if any(
             event.sender.actor_type == "human"
-            and detect_group_formation_intent(event.content.text).matched
+            and not event.content.attachments
+            and (
+                detect_group_formation_intent(event.content.text).matched
+                or is_llm_group_formation_candidate(event.content.text)
+            )
             for event in events
         ):
             return "group_formation_requires_strict_serial"
+        if any(
+            event.sender.actor_type == "human"
+            and not event.content.attachments
+            and any(
+                detect_status_trigger(
+                    event.content.text,
+                    scenario_type,
+                ).matched
+                for scenario_type in STATUS_SCENARIO_TYPES
+            )
+            for event in events
+        ):
+            return "special_scenario_requires_strict_serial"
+        return None
+
+    def _group_formation_followup_batch_reason(
+        self,
+        events: list[IMMessageEvent],
+        *,
+        origin_group_key: str,
+    ) -> str | None:
+        """Keep replies to a formation session out of the intent micro-batch."""
+        from .group_formation.feedback import parse_feedback_patch
+
+        for event in events:
+            if event.sender.actor_type != "human" or event.content.attachments:
+                continue
+            text = event.content.text.strip()
+            include_inactive = any(
+                marker in text
+                for marker in ("恢复", "继续推荐", "接着选", "重新开始")
+            )
+            session = self.core.group_formation_service.find_session_for_message(
+                origin_group_key=origin_group_key,
+                requester_id=event.sender.id,
+                reply_to_message_id=event.content.reply_to_message_id,
+                include_inactive=include_inactive,
+            )
+            if session is None:
+                continue
+            patch = parse_feedback_patch(
+                text,
+                current=session.current_recommendation,
+                recommendation_revision=session.recommendation_revision,
+            )
+            if not patch.ambiguous_references or event.content.reply_to_message_id:
+                return "group_formation_requires_strict_serial"
         return None
 
     async def _worker_loop(self, worker_id: str) -> None:

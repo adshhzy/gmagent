@@ -167,6 +167,57 @@ def test_cache_aggregate_distinguishes_zero_hit_from_missing_telemetry() -> None
     assert summary["cache_telemetry_coverage"] == 0.666667
 
 
+def test_persisted_provider_attempt_cache_usage_is_observable() -> None:
+    summary = aggregate_call_cache_usage([{
+        "input_tokens": 8440,
+        "output_tokens": 1109,
+        "cache_read_tokens": 5888,
+        "cache_miss_tokens": 2552,
+        "usage": {
+            "input_tokens": 8440,
+            "output_tokens": 1109,
+            "cache_read_tokens": 5888,
+            "cache_miss_tokens": 2552,
+        },
+        "attempts": [{
+            "usage": {
+                "raw": {
+                    "prompt_tokens": 8440,
+                    "prompt_cache_hit_tokens": 5888,
+                    "prompt_cache_miss_tokens": 2552,
+                },
+            },
+        }],
+    }])
+
+    assert summary["cache_metrics_observed_calls"] == 1
+    assert summary["cache_hit_calls"] == 1
+    assert summary["cache_read_tokens"] == 5888
+    assert summary["cache_hit_ratio"] == 0.69763
+
+
+def test_normalized_positive_cache_read_is_observable_without_raw_usage() -> None:
+    summary = aggregate_call_cache_usage([{
+        "input_tokens": 5796,
+        "output_tokens": 1466,
+        "cache_read_tokens": 4864,
+        "cache_write_tokens": 0,
+        "cache_miss_tokens": 932,
+        "usage": {
+            "input_tokens": 5796,
+            "output_tokens": 1466,
+            "cache_read_tokens": 4864,
+            "cache_write_tokens": 0,
+            "cache_miss_tokens": 932,
+        },
+    }])
+
+    assert summary["cache_metrics_observed_calls"] == 1
+    assert summary["cache_hit_calls"] == 1
+    assert summary["cache_read_tokens"] == 4864
+    assert summary["cache_hit_ratio"] == 0.839199
+
+
 def test_openai_request_sends_stable_prompt_cache_key(monkeypatch) -> None:
     captured: dict = {}
 

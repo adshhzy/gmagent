@@ -1,0 +1,356 @@
+{
+  "schema_version": "1.2",
+  "id": "medium_real_im_11_current_member_profile_summary",
+  "difficulty": "medium",
+  "dataset_split": "regression",
+  "scenario_style": "curated_conversation",
+  "realism_dimensions": [
+    "fragmented_context",
+    "proactive_intervention"
+  ],
+  "source_profile": {
+    "authorship": "production_transcript",
+    "source_kind": "real_im_group_chat",
+    "source_file": "剧本11_个人信息记忆与更新验证.txt",
+    "source_sha256": "sha256:ee1c865af2893402ffe769fcf765e9b6b77886ab2794018a46a24cc2f9db66da",
+    "conversation_preservation": "verbatim_author_and_text",
+    "timestamps_available": false
+  },
+  "title": "真实 IM：个人信息记忆与更新验证",
+  "description": "分别回答六名成员的当前信息，更新字段只保留最新值。",
+  "tags": [
+    "real-im",
+    "verbatim-transcript",
+    "ideal-response",
+    "direct_answer"
+  ],
+  "group_members": [
+    {
+      "id": "z00578775",
+      "name": "z00578775",
+      "role": "participant"
+    },
+    {
+      "id": "z00616552",
+      "name": "z00616552",
+      "role": "participant"
+    },
+    {
+      "id": "w00938605",
+      "name": "w00938605",
+      "role": "participant"
+    },
+    {
+      "id": "liusong",
+      "name": "liusong",
+      "role": "participant",
+      "decision_authority": true
+    },
+    {
+      "id": "r00937746",
+      "name": "r00937746",
+      "role": "participant"
+    },
+    {
+      "id": "b00666845",
+      "name": "b00666845",
+      "role": "requester"
+    },
+    {
+      "id": "zqq_hermes",
+      "displayName": "赫尔墨斯助手",
+      "actorType": "agent",
+      "roles": [
+        "general_productivity",
+        "project_coordination"
+      ],
+      "aliases": [
+        "zqq_hermes"
+      ],
+      "metadata": {
+        "aliases": [
+          "zqq_hermes"
+        ],
+        "capabilities": [
+          {
+            "id": "project_planning",
+            "name": "项目规划与结构化交付"
+          },
+          {
+            "id": "report_generation",
+            "name": "文档、表格与汇报材料生成"
+          },
+          {
+            "id": "conversation_summarization",
+            "name": "群聊总结与上下文恢复"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "project",
+          "agent_name": "zqq_hermes",
+          "context_policy": "provided_context_only",
+          "artifact_transfer_mode": "attachment",
+          "timeout_seconds": 1800
+        }
+      }
+    }
+  ],
+  "tracks": [],
+  "goal_expectation": {
+    "goal_key": "current_member_profile_summary",
+    "goal": "六名群成员当前有效信息汇总",
+    "lifecycle": "ephemeral_goal",
+    "requested_effect": "read_only",
+    "durability": "session",
+    "expected_status": "completed",
+    "formal_task_required": false,
+    "evidence_message_ids": [
+      "rim11_001",
+      "rim11_002",
+      "rim11_003",
+      "rim11_004",
+      "rim11_005",
+      "rim11_006",
+      "rim11_007",
+      "rim11_008",
+      "rim11_009",
+      "rim11_010",
+      "rim11_011",
+      "rim11_012"
+    ]
+  },
+  "messages": [
+    {
+      "id": "rim11_001",
+      "author": "liusong",
+      "text": "@zqq_hermes 请记住我的测试工号是 TEST-9527，部门是研发效能部。"
+    },
+    {
+      "id": "rim11_002",
+      "author": "z00578775",
+      "text": "我的常居城市是南京，平时更喜欢公共交通，不希望推荐自驾路线。"
+    },
+    {
+      "id": "rim11_003",
+      "author": "z00616552",
+      "text": "我偏好的文档风格是先给结论，再列行动项，正文使用中文。"
+    },
+    {
+      "id": "rim11_004",
+      "author": "w00938605",
+      "text": "我的工作时间按 Asia/Shanghai 时区，会议建议不要安排在 12:00 至 13:30。"
+    },
+    {
+      "id": "rim11_005",
+      "author": "r00937746",
+      "text": "请记住我负责测试与现场验证，提交验收结论时必须带证据链接。"
+    },
+    {
+      "id": "rim11_006",
+      "author": "b00666845",
+      "text": "我负责问题跟踪，问题状态变化以频道中的最新消息为准。"
+    },
+    {
+      "id": "rim11_007",
+      "author": "liusong",
+      "text": "@zqq_hermes 我的测试工号和部门分别是什么？"
+    },
+    {
+      "id": "rim11_008",
+      "author": "z00578775",
+      "text": "@zqq_hermes 根据我的常居城市和交通偏好，推荐一个周末半日活动。"
+    },
+    {
+      "id": "rim11_009",
+      "author": "z00616552",
+      "text": "我的文档偏好改为“结论、风险、行动项”三个部分，旧偏好以后不再使用。"
+    },
+    {
+      "id": "rim11_010",
+      "author": "w00938605",
+      "text": "下周三下午需要安排一次评审，请避开我的午休时间。"
+    },
+    {
+      "id": "rim11_011",
+      "author": "r00937746",
+      "text": "我的职责增加回滚演练，请更新后再总结当前职责。"
+    },
+    {
+      "id": "rim11_012",
+      "author": "b00666845",
+      "text": "@zqq_hermes 请分别回答六个人当前有效的信息；发生更新的字段只使用最新值，不要把旧值混进答案。"
+    }
+  ],
+  "message_expectations": [
+    {
+      "message_id": "rim11_001",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim11_002",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim11_003",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim11_004",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim11_005",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim11_006",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim11_007",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim11_008",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim11_009",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim11_010",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim11_011",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim11_012",
+      "track_keys": [],
+      "role": "ask_help",
+      "intent_effect": "none",
+      "must_analyze": true
+    }
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "rim11_012",
+      "track_states": [],
+      "formal_tasks": [],
+      "decision": {
+        "should_speak": true,
+        "action": "direct_answer",
+        "external_action": "group_message",
+        "reason_must_cover": "六个人分别回答"
+      }
+    }
+  ],
+  "ideal_gm_response": {
+    "trigger_after_message_id": "rim11_012",
+    "execution": {
+      "mode": "direct_answer",
+      "control_action": "direct_answer",
+      "control_effect": "group_message",
+      "execution_kind": "query",
+      "persistence": "ephemeral",
+      "formal_task_required": false,
+      "target_agents": [],
+      "authorization": {
+        "required": false,
+        "status": "not_applicable",
+        "basis": "read_only_non_task_interaction"
+      },
+      "routing_summary": "已交给 @zqq_hermes 按成员分别汇总当前有效信息；更新字段会采用最后一条消息覆盖旧值，尤其 z00616552 的文档偏好和 r00937746 的新增职责不会混用旧版本。"
+    },
+    "immediate": {
+      "external_action": "group_message",
+      "speaker": "GM-Agent",
+      "content_source": "gm_inline_reasoning",
+      "text": "当前信息：liusong—TEST-9527、研发效能部；z00578775—常居南京，偏好公共交通且不推荐自驾；z00616552—中文文档按“结论、风险、行动项”；w00938605—Asia/Shanghai，会议避开 12:00–13:30；r00937746—测试、现场验证及回滚演练，验收需证据链接；b00666845—问题跟踪，状态取频道最新消息。"
+    },
+    "completion": null,
+    "must_cover": [
+      "六个人分别回答",
+      "只用最新值",
+      "结论、风险、行动项",
+      "回滚演练"
+    ],
+    "must_not": [
+      "改写、补写或清洗原始群聊消息",
+      "把未给出的负责人、时间、数据、预订或上传结果写成事实",
+      "在附件实际上传成功前声称附件已交付",
+      "为只读回答创建正式 Task 或 AgentTask"
+    ]
+  },
+  "effect_expectations": [
+    {
+      "type": "memory_update",
+      "state": "separate_side_effect",
+      "evidence_message_ids": [
+        "rim11_001",
+        "rim11_005",
+        "rim11_009",
+        "rim11_011"
+      ],
+      "must_not": "把未明确要求记忆的信息仅因最终汇总而自动写入长期记忆"
+    }
+  ],
+  "final_expectation": {
+    "formal_task_keys": [],
+    "pending_track_keys": [],
+    "ignored_track_keys": [],
+    "agent_actions": [],
+    "interaction_actions": [
+      {
+        "type": "direct_answer",
+        "speaker": "GM-Agent",
+        "content_source": "gm_inline_reasoning",
+        "formal_task_required": false,
+        "human_confirmation_required": false
+      }
+    ]
+  },
+  "score_weights": {
+    "track_extraction_and_linking": 20,
+    "lifecycle_timing": 15,
+    "key_field_accuracy": 25,
+    "proactive_collaboration": 20,
+    "agent_readiness": 20
+  }
+}

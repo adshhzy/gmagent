@@ -17,6 +17,7 @@ from .engine import GMAgentEngine
 from .evaluation import (
     EVALUATION_SCHEMA_VERSION,
     evaluate_case,
+    resolve_formal_task_for_track,
     resolve_pending_candidate_for_track,
 )
 from .presets import (
@@ -97,6 +98,7 @@ class BatchEvaluationManager:
         # Validate provider/model availability before a potentially long job is queued.
         probe = self.engine_factory(group_members=[])
         probe.set_model(model)
+        model_config = probe.get_model_config() if hasattr(probe, "get_model_config") else {}
         selected_cases = [
             self.preset_loader(str(item.get("id")), "golden")
             for item in selected
@@ -124,6 +126,17 @@ class BatchEvaluationManager:
             "id": job_id,
             "status": "queued",
             "model": model,
+            "runtime_policy": {
+                "task_formation_policy": model_config.get(
+                    "task_formation_policy",
+                    os.getenv("GM_AGENT_TASK_FORMATION_POLICY", "assisted"),
+                ),
+                "force_mock": bool(force_mock),
+                "mock_fallback_enabled": os.getenv(
+                    "GM_AGENT_FALLBACK_TO_MOCK",
+                    "0",
+                ).strip().casefold() in {"1", "true", "yes", "on"},
+            },
             "evaluation_schema_version": EVALUATION_SCHEMA_VERSION,
             "golden_suite_hash": suite_hash,
             "case_metadata": case_metadata,
@@ -324,6 +337,11 @@ class BatchEvaluationManager:
             case_error = _error_message(exc)
 
         snapshot = _compact_snapshot(engine.snapshot())
+        snapshot["evaluation_context"] = {
+            "task_formation_policy": (
+                job.get("runtime_policy") or {}
+            ).get("task_formation_policy", "assisted"),
+        }
         evaluation = self.evaluator(
             case,
             snapshot,
@@ -332,6 +350,10 @@ class BatchEvaluationManager:
         duration_ms = int(round((time.perf_counter() - started) * 1000))
         calls = snapshot.get("llm_calls") or snapshot.get("llmCalls") or []
         reliability = _call_reliability(calls)
+        runtime_failed_calls = 1 if case_error and not reliability["failed_calls"] else 0
+        if runtime_failed_calls:
+            reliability["failed_calls"] += runtime_failed_calls
+            reliability["model_run_valid"] = False
         model_run_valid = bool(
             reliability["fallback_calls"] == 0
             and reliability["failed_calls"] == 0
@@ -404,6 +426,7 @@ class BatchEvaluationManager:
             {
                 "job_id": job["id"],
                 "model": job["model"],
+                "runtime_policy": job.get("runtime_policy") or {},
                 "status": job["status"],
                 "evaluation_schema_version": job.get("evaluation_schema_version"),
                 "golden_suite_hash": job.get("golden_suite_hash"),
@@ -496,12 +519,153 @@ def aggregate_batch_results(
             "weight": values[0].get("weight") if values else 0,
         }
 
+    intervention_sections = [
+        item.get("sections", {}).get("proactive_collaboration", {})
+        for item in valid_model_runs
+    ]
+    intervention_observed = sum(
+        int((section.get("intervention_counts") or {}).get("observed") or 0)
+        for section in intervention_sections
+    )
+    intervention_accepted = sum(
+        int((section.get("intervention_counts") or {}).get("accepted") or 0)
+        for section in intervention_sections
+    )
+    intervention_unexpected = sum(
+        int((section.get("intervention_counts") or {}).get("unexpected") or 0)
+        for section in intervention_sections
+    )
+    intervention_by_external_action: dict[str, dict[str, Any]] = {}
+    for section in intervention_sections:
+        for external_action, bucket in (
+            section.get("by_external_action") or {}
+        ).items():
+            aggregate = intervention_by_external_action.setdefault(
+                str(external_action),
+                {"observed": 0, "accepted": 0, "unexpected": 0},
+            )
+            for key in ("observed", "accepted", "unexpected"):
+                aggregate[key] += int(bucket.get(key) or 0)
+    for bucket in intervention_by_external_action.values():
+        bucket["precision"] = round(
+            bucket["accepted"] / bucket["observed"],
+            4,
+        ) if bucket["observed"] else 1.0
+    intervention_analysis = {
+        "valid_runs": len(valid_model_runs),
+        "observed": intervention_observed,
+        "accepted": intervention_accepted,
+        "unexpected": intervention_unexpected,
+        "precision": round(
+            intervention_accepted / intervention_observed,
+            4,
+        ) if intervention_observed else 1.0,
+        "cases_with_unexpected_interventions": sum(
+            int((section.get("intervention_counts") or {}).get("unexpected") or 0) > 0
+            for section in intervention_sections
+        ),
+        "cases_without_required_opportunity_but_outward": sum(
+            not bool(section.get("has_required_opportunities"))
+            and int((section.get("intervention_counts") or {}).get("observed") or 0) > 0
+            for section in intervention_sections
+        ),
+        "required_opportunities": sum(
+            sum(
+                opportunity.get("requirement_level", "required") == "required"
+                for opportunity in section.get("opportunities") or []
+            )
+            for section in intervention_sections
+        ),
+        "satisfied_required_opportunities": sum(
+            opportunity.get("status") == "satisfied"
+            and opportunity.get("requirement_level", "required") == "required"
+            for section in intervention_sections
+            for opportunity in section.get("opportunities") or []
+        ),
+        "beneficial_opportunities": sum(
+            opportunity.get("requirement_level") == "beneficial"
+            for section in intervention_sections
+            for opportunity in section.get("opportunities") or []
+        ),
+        "satisfied_beneficial_opportunities": sum(
+            opportunity.get("status") == "satisfied"
+            and opportunity.get("requirement_level") == "beneficial"
+            for section in intervention_sections
+            for opportunity in section.get("opportunities") or []
+        ),
+        "duplicate_interventions": sum(
+            len(section.get("duplicate_interventions") or [])
+            for section in intervention_sections
+        ),
+        "by_external_action": intervention_by_external_action,
+    }
+
     reliability_items = [item.get("reliability") or {} for item in results]
     llm_calls = sum(int(item.get("llm_calls") or 0) for item in reliability_items)
+    provider_requests = sum(
+        int(item.get("provider_requests") or 0)
+        for item in reliability_items
+    )
     total_tokens = sum(int(item.get("total_tokens") or 0) for item in reliability_items)
     fallback_calls = sum(int(item.get("fallback_calls") or 0) for item in reliability_items)
     failed_calls = sum(int(item.get("failed_calls") or 0) for item in reliability_items)
     retries = sum(int(item.get("retry_count") or 0) for item in reliability_items)
+    serial_fallbacks = sum(
+        int(item.get("serial_fallback_count") or 0)
+        for item in reliability_items
+    )
+    initial_invalid_messages = sum(
+        int(item.get("initial_invalid_message_count") or 0)
+        for item in reliability_items
+    )
+    recovered_messages = sum(
+        int(item.get("recovered_message_count") or 0)
+        for item in reliability_items
+    )
+    unresolved_messages = sum(
+        int(item.get("unresolved_message_count") or 0)
+        for item in reliability_items
+    )
+    structured_calls_observed = sum(
+        int(item.get("structured_calls_observed") or 0)
+        for item in reliability_items
+    )
+    first_pass_valid_calls = sum(
+        int(item.get("first_pass_valid_calls") or 0)
+        for item in reliability_items
+    )
+    bounded_valid_calls = sum(
+        int(item.get("bounded_valid_calls") or 0)
+        for item in reliability_items
+    )
+    reducer_replays_observed = sum(
+        int(item.get("reducer_replays_observed") or 0)
+        for item in reliability_items
+    )
+    deterministic_reducer_replays = sum(
+        int(item.get("deterministic_reducer_replays") or 0)
+        for item in reliability_items
+    )
+    legacy_postprocessors_executed = sum(
+        int(item.get("legacy_postprocessors_executed") or 0)
+        for item in reliability_items
+    )
+    legacy_postprocessors_changed = sum(
+        int(item.get("legacy_postprocessors_changed") or 0)
+        for item in reliability_items
+    )
+    authorization_rejected_operations = sum(
+        int(item.get("authorization_rejected_operations") or 0)
+        for item in reliability_items
+    )
+    authorization_competing_operations = sum(
+        int(item.get("authorization_competing_operations") or 0)
+        for item in reliability_items
+    )
+    identity_envelope_violations = sum(
+        int(item.get("identity_envelope_violation_count") or 0)
+        for item in reliability_items
+    )
     input_tokens = sum(int(item.get("input_tokens") or 0) for item in reliability_items)
     output_tokens = sum(int(item.get("output_tokens") or 0) for item in reliability_items)
     cache_read_tokens = sum(
@@ -533,6 +697,14 @@ def aggregate_batch_results(
         for item in reliability_items
         for latency in item.get("latencies_ms") or []
     ]
+    latency_observed_calls = sum(
+        int(item.get("latency_observed_calls") or 0)
+        for item in reliability_items
+    )
+    latency_missing_calls = sum(
+        int(item.get("latency_missing_calls") or 0)
+        for item in reliability_items
+    )
     failure_reason_counts: dict[str, int] = {}
     error_category_counts: dict[str, int] = {}
     for item in results:
@@ -552,6 +724,10 @@ def aggregate_batch_results(
         "failed_runs": failed_runs,
         "remaining_runs": max(0, total_runs - len(results)),
         "average_score": _mean(scores),
+        "reliability_adjusted_average_score": round(
+            sum(scores) / total_runs,
+            1,
+        ) if total_runs else 0,
         "valid_model_average_score": _mean([
             float(item.get("total_score") or 0) for item in valid_model_runs
         ]),
@@ -559,6 +735,7 @@ def aggregate_batch_results(
         "max_score": round(max(scores), 1) if scores else 0,
         "passed_runs": passed,
         "pass_rate": _ratio(passed, len(scored)),
+        "submitted_case_pass_rate": _ratio(passed, total_runs),
         "valid_model_pass_rate": _ratio(
             sum(bool(item.get("case_pass")) for item in valid_model_runs),
             len(valid_model_runs),
@@ -572,12 +749,50 @@ def aggregate_batch_results(
             "diagnostic_to_commercial_score_gap": score_gap,
         },
         "sections": sections,
+        "intervention_analysis": intervention_analysis,
+        "contract_quality": {
+            "structured_calls_observed": structured_calls_observed,
+            "first_pass_valid_calls": first_pass_valid_calls,
+            "first_pass_valid_rate": _ratio(
+                first_pass_valid_calls,
+                structured_calls_observed,
+            ),
+            "bounded_valid_calls": bounded_valid_calls,
+            "bounded_valid_rate": _ratio(
+                bounded_valid_calls,
+                structured_calls_observed,
+            ),
+            "reducer_replays_observed": reducer_replays_observed,
+            "deterministic_reducer_replays": deterministic_reducer_replays,
+            "reducer_replay_consistency": _ratio(
+                deterministic_reducer_replays,
+                reducer_replays_observed,
+            ),
+            "legacy_postprocessors_executed": legacy_postprocessors_executed,
+            "legacy_postprocessors_changed": legacy_postprocessors_changed,
+            "authorization_rejected_operations": (
+                authorization_rejected_operations
+            ),
+            "authorization_competing_operations": (
+                authorization_competing_operations
+            ),
+            "identity_envelope_violation_count": identity_envelope_violations,
+        },
         "operational": {
             "llm_calls": llm_calls,
+            "provider_requests": provider_requests,
+            "provider_requests_per_llm_call": round(
+                provider_requests / llm_calls,
+                4,
+            ) if llm_calls else 0,
             "input_tokens": input_tokens,
             "output_tokens": output_tokens,
             "total_tokens": total_tokens,
             "tokens_per_call": round(total_tokens / llm_calls, 1) if llm_calls else 0,
+            "tokens_per_provider_request": round(
+                total_tokens / provider_requests,
+                1,
+            ) if provider_requests else 0,
             "cache_read_tokens": cache_read_tokens,
             "cache_write_tokens": cache_write_tokens,
             "cache_miss_tokens": cache_miss_tokens,
@@ -607,7 +822,13 @@ def aggregate_batch_results(
             "failed_calls": failed_calls,
             "failed_call_rate": _ratio(failed_calls, llm_calls),
             "retry_count": retries,
+            "serial_fallback_count": serial_fallbacks,
+            "initial_invalid_message_count": initial_invalid_messages,
+            "recovered_message_count": recovered_messages,
+            "unresolved_message_count": unresolved_messages,
             "case_runtime_errors": failed_runs,
+            "latency_observed_calls": latency_observed_calls,
+            "latency_missing_calls": latency_missing_calls,
             "latency_p50_ms": round(median(latencies), 1) if latencies else 0,
             "latency_p95_ms": round(_percentile(latencies, 0.95), 1) if latencies else 0,
             "duration_ms": sum(int(item.get("duration_ms") or 0) for item in results),
@@ -661,7 +882,18 @@ def _apply_golden_human_action(
     )
     if not isinstance(track, dict):
         return {"applied": False, "reason": "golden_track_not_found", "action": action}
-    candidate_id, match_score = resolve_pending_candidate_for_track(track, engine.snapshot())
+    snapshot = engine.snapshot()
+    if action.get("type") == "confirm_track":
+        task_id, task_match_score = resolve_formal_task_for_track(track, snapshot)
+        if task_id:
+            return {
+                "applied": False,
+                "reason": "track_already_formal",
+                "task_id": task_id,
+                "match_score": round(task_match_score, 4),
+                "action": action,
+            }
+    candidate_id, match_score = resolve_pending_candidate_for_track(track, snapshot)
     if not candidate_id:
         return {
             "applied": False,
@@ -686,7 +918,12 @@ def _apply_golden_human_action(
 
 
 def _call_reliability(calls: list[dict[str, Any]]) -> dict[str, Any]:
-    latencies = [float(item.get("latency_ms") or 0) for item in calls]
+    latencies = [
+        float(item["latency_ms"])
+        for item in calls
+        if isinstance(item.get("latency_ms"), (int, float))
+        and float(item["latency_ms"]) > 0
+    ]
     fallback_calls = sum(
         bool(item.get("used_mock") or item.get("usedMock") or item.get("fallback_from"))
         for item in calls
@@ -694,13 +931,134 @@ def _call_reliability(calls: list[dict[str, Any]]) -> dict[str, Any]:
     failed_calls = sum(bool(item.get("call_failed") or item.get("callFailed")) for item in calls)
     return {
         **aggregate_call_cache_usage(calls),
+        **_contract_quality(calls),
         "llm_calls": len(calls),
+        "provider_requests": sum(
+            _provider_request_count(item) for item in calls
+        ),
         "total_tokens": sum(int(item.get("total_tokens") or 0) for item in calls),
         "fallback_calls": fallback_calls,
         "failed_calls": failed_calls,
         "model_run_valid": fallback_calls == 0 and failed_calls == 0,
         "retry_count": sum(int(item.get("retry_count") or item.get("retryCount") or 0) for item in calls),
+        "serial_fallback_count": sum(
+            int(item.get("serial_fallback_count") or 0) for item in calls
+        ),
+        "initial_invalid_message_count": sum(
+            int(item.get("initial_invalid_message_count") or 0)
+            for item in calls
+        ),
+        "recovered_message_count": sum(
+            int(item.get("recovered_message_count") or 0)
+            for item in calls
+        ),
+        "unresolved_message_count": sum(
+            int(item.get("unresolved_message_count") or 0)
+            for item in calls
+        ),
+        "latency_observed_calls": len(latencies),
+        "latency_missing_calls": len(calls) - len(latencies),
         "latencies_ms": latencies,
+    }
+
+
+def _provider_request_count(call: dict[str, Any]) -> int:
+    """Return physical Provider requests without turning local paths into LLM calls."""
+
+    if "provider_call_count" in call:
+        return max(0, int(call.get("provider_call_count") or 0))
+    if call.get("used_mock") or call.get("usedMock"):
+        return 0
+    if "attempt_count" in call:
+        return max(0, int(call.get("attempt_count") or 0))
+    if call.get("provider") or call.get("model"):
+        return max(
+            1,
+            int(call.get("retry_count") or call.get("retryCount") or 0) + 1,
+        )
+    return 0
+
+
+def _contract_quality(calls: list[dict[str, Any]]) -> dict[str, int]:
+    """Aggregate verifiable native-contract acceptance signals per case."""
+
+    structured_calls_observed = 0
+    first_pass_valid_calls = 0
+    bounded_valid_calls = 0
+    reducer_replays_observed = 0
+    deterministic_reducer_replays = 0
+    legacy_postprocessors_executed = 0
+    legacy_postprocessors_changed = 0
+    authorization_rejected_operations = 0
+    authorization_competing_operations = 0
+    identity_envelope_violation_count = 0
+
+    for call in calls:
+        pipeline_calls = call.get("pipeline_calls") or {}
+        logical_calls = [
+            item
+            for item in pipeline_calls.values()
+            if isinstance(item, dict) and item.get("attempts")
+        ] if isinstance(pipeline_calls, dict) else []
+        if not logical_calls and call.get("attempts"):
+            logical_calls = [call]
+        for logical_call in logical_calls:
+            attempts = [
+                item
+                for item in logical_call.get("attempts") or []
+                if isinstance(item, dict)
+            ]
+            if not attempts:
+                continue
+            structured_calls_observed += 1
+            first = attempts[0]
+            first_valid = bool(
+                first.get("status") == "succeeded"
+                and not first.get("schema_repairs")
+            )
+            if first_valid:
+                first_pass_valid_calls += 1
+            if any(item.get("status") == "succeeded" for item in attempts):
+                bounded_valid_calls += 1
+
+        for audit in call.get("postprocessor_audit") or []:
+            if not isinstance(audit, dict) or audit.get("skipped") is True:
+                continue
+            legacy_postprocessors_executed += 1
+            if audit.get("changed") is True:
+                legacy_postprocessors_changed += 1
+
+        contract = call.get("task_delta_contract") or {}
+        replay = contract.get("reducer_replay") or {}
+        if isinstance(replay, dict) and isinstance(replay.get("deterministic"), bool):
+            reducer_replays_observed += 1
+            if replay.get("deterministic") is True:
+                deterministic_reducer_replays += 1
+
+        authorization = call.get("mutation_authorization") or {}
+        authorization_rejected_operations += int(
+            authorization.get("rejected_operation_count") or 0
+        )
+        authorization_competing_operations += int(
+            authorization.get("competing_operation_count") or 0
+        )
+        identity_envelope_violation_count += len([
+            item
+            for item in call.get("identity_envelope_violations") or []
+            if isinstance(item, dict)
+        ])
+
+    return {
+        "structured_calls_observed": structured_calls_observed,
+        "first_pass_valid_calls": first_pass_valid_calls,
+        "bounded_valid_calls": bounded_valid_calls,
+        "reducer_replays_observed": reducer_replays_observed,
+        "deterministic_reducer_replays": deterministic_reducer_replays,
+        "legacy_postprocessors_executed": legacy_postprocessors_executed,
+        "legacy_postprocessors_changed": legacy_postprocessors_changed,
+        "authorization_rejected_operations": authorization_rejected_operations,
+        "authorization_competing_operations": authorization_competing_operations,
+        "identity_envelope_violation_count": identity_envelope_violation_count,
     }
 
 
@@ -820,12 +1178,27 @@ def _job_overview(job: dict[str, Any]) -> dict[str, Any]:
 
 def _atomic_write_json(path: Path, payload: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(path.suffix + ".tmp")
+    # Case workers publish the same job file concurrently. A shared ``.tmp``
+    # name lets one worker move another worker's source file and causes a
+    # spurious FileNotFoundError. Every publication therefore owns its source.
+    temporary = path.with_suffix(
+        path.suffix + f".{uuid.uuid4().hex}.tmp"
+    )
     temporary.write_text(
         json.dumps(payload, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
-    temporary.replace(path)
+    # On Windows a concurrent dashboard/read can briefly keep the destination
+    # handle open.  Atomic publication must tolerate that sharing violation;
+    # otherwise an observer can terminate the evaluation it is observing.
+    for attempt in range(6):
+        try:
+            temporary.replace(path)
+            return
+        except PermissionError:
+            if attempt == 5:
+                raise
+            time.sleep(0.02 * (2**attempt))
 
 
 def _now() -> str:
@@ -839,6 +1212,8 @@ def _error_message(exc: BaseException) -> str:
 
 def _runtime_error_category(error: str) -> str:
     normalized = error.casefold()
+    if "setlimitexceeded" in normalized:
+        return "provider_account_inference_limit"
     if "429" in normalized or "too many requests" in normalized:
         return "provider_rate_limit"
     if "timeout" in normalized or "timed out" in normalized:

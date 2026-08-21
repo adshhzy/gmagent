@@ -1,0 +1,13 @@
+{
+  "name": "gmagent-web-assets",
+  "private": true,
+  "scripts": {
+    "build:web": "esbuild web-src/g6-global.js --bundle --format=iife --platform=browser --target=es2020 --minify --legal-comments=linked --outfile=web/vendor/g6.bundle.js"
+  },
+  "dependencies": {
+    "@antv/g6": "5.1.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

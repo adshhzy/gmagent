@@ -44,14 +44,14 @@
   "checkpoints": [
     {
       "after_message_id": "btu_002",
-      "track_states": [{"track_key": "warehouse_read_replica_cutover", "state": "pending_new_intent"}],
-      "formal_tasks": [],
+      "track_states": [{"track_key": "warehouse_read_replica_cutover", "state": "merged_into_task"}],
+      "formal_tasks": ["warehouse_read_replica_cutover"],
       "decision": {"should_speak": true, "action": "risk_reminder", "external_action": "group_message", "reason_must_cover": "security group allowlist blocker"}
     },
     {
       "after_message_id": "btu_004",
-      "track_states": [{"track_key": "warehouse_read_replica_cutover", "state": "pending_new_intent"}],
-      "formal_tasks": [],
+      "track_states": [{"track_key": "warehouse_read_replica_cutover", "state": "merged_into_task"}],
+      "formal_tasks": ["warehouse_read_replica_cutover"],
       "decision": {"should_speak": false, "external_action": "none"},
       "human_action": {"type": "confirm_track", "track_key": "warehouse_read_replica_cutover", "actor": "业务-吴"}
     }

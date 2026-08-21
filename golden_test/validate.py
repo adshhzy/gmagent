@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import sys
 from collections import Counter
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -42,6 +43,31 @@ PRODUCTION_REQUIRED_DIMENSIONS = {
     "social_noise",
     "fragmented_context",
 }
+REALISM_PROFILE_FIELDS = {
+    "authorship",
+    "business_domain",
+    "risk_level",
+    "task_formation",
+    "temporal_pattern",
+    "primary_intervention_test",
+}
+REAL_IM_SOURCE_FIELDS = {
+    "authorship",
+    "source_kind",
+    "source_file",
+    "source_sha256",
+    "conversation_preservation",
+    "timestamps_available",
+}
+RISK_LEVELS = {"low", "medium", "high", "critical"}
+TASK_FORMATIONS = {
+    "explicit_single_message",
+    "fragmented_multi_turn",
+    "implicit_request",
+    "mixed",
+    "no_task",
+}
+TEMPORAL_PATTERNS = {"short_burst", "multi_hour", "multi_day"}
 FINAL_STATES = {
     "merged_into_task",
     "pending_new_intent",
@@ -58,10 +84,16 @@ MESSAGE_ROLES = {
     "report_progress",
     "raise_risk",
     "ask_help",
+    "provide_context",
     "decision",
     "cancel_task",
     "approval",
     "irrelevant",
+}
+REAL_IM_EXECUTION_MODES = {
+    "direct_answer",
+    "execute_agent_query",
+    "dispatch_agent_task",
 }
 INTENT_EFFECTS = {
     "new_intent_track",
@@ -161,11 +193,157 @@ def validate_case(path: Path) -> list[str]:
             errors.append(
                 f"{path}: production_simulation must contain labelled social/noise turns"
             )
+        profile = data.get("realism_profile") or {}
+        missing_profile_fields = REALISM_PROFILE_FIELDS - profile.keys()
+        if missing_profile_fields:
+            errors.append(
+                f"{path}: realism_profile is missing fields: "
+                f"{sorted(missing_profile_fields)}"
+            )
+        if profile.get("authorship") != "synthetic_composite":
+            errors.append(
+                f"{path}: production simulations must disclose "
+                "authorship=synthetic_composite"
+            )
+        if not str(profile.get("business_domain") or "").strip():
+            errors.append(f"{path}: realism_profile.business_domain must be non-empty")
+        if profile.get("risk_level") not in RISK_LEVELS:
+            errors.append(
+                f"{path}: realism_profile.risk_level must be one of "
+                f"{sorted(RISK_LEVELS)}"
+            )
+        if profile.get("task_formation") not in TASK_FORMATIONS:
+            errors.append(
+                f"{path}: realism_profile.task_formation must be one of "
+                f"{sorted(TASK_FORMATIONS)}"
+            )
+        temporal_pattern = profile.get("temporal_pattern")
+        if temporal_pattern not in TEMPORAL_PATTERNS:
+            errors.append(
+                f"{path}: realism_profile.temporal_pattern must be one of "
+                f"{sorted(TEMPORAL_PATTERNS)}"
+            )
+        try:
+            timestamps = [
+                datetime.fromisoformat(str(message["timestamp"]))
+                for message in data.get("messages") or []
+            ]
+        except (KeyError, TypeError, ValueError) as exc:
+            errors.append(f"{path}: invalid production timestamp: {exc}")
+            timestamps = []
+        if timestamps:
+            if any(
+                current < previous
+                for previous, current in zip(timestamps, timestamps[1:])
+            ):
+                errors.append(f"{path}: production timestamps must be chronological")
+            duration_minutes = (timestamps[-1] - timestamps[0]).total_seconds() / 60
+            if temporal_pattern == "multi_hour" and duration_minutes < 60:
+                errors.append(
+                    f"{path}: multi_hour simulation spans only "
+                    f"{duration_minutes:.1f} minutes"
+                )
+            if temporal_pattern == "multi_day" and duration_minutes < 12 * 60:
+                errors.append(
+                    f"{path}: multi_day simulation spans only "
+                    f"{duration_minutes:.1f} minutes"
+                )
+
+    if "real-im" in (data.get("tags") or []):
+        source_profile = data.get("source_profile") or {}
+        missing_source_fields = REAL_IM_SOURCE_FIELDS - source_profile.keys()
+        if missing_source_fields:
+            errors.append(
+                f"{path}: real-IM source_profile is missing fields: "
+                f"{sorted(missing_source_fields)}"
+            )
+        if source_profile.get("authorship") != "production_transcript":
+            errors.append(f"{path}: real-IM authorship must be production_transcript")
+        if source_profile.get("source_kind") != "real_im_group_chat":
+            errors.append(f"{path}: real-IM source_kind must be real_im_group_chat")
+        if source_profile.get("conversation_preservation") != "verbatim_author_and_text":
+            errors.append(f"{path}: real-IM messages must preserve verbatim author and text")
+        if source_profile.get("timestamps_available") is not False:
+            errors.append(f"{path}: source transcripts do not contain message timestamps")
+        digest = str(source_profile.get("source_sha256") or "")
+        if not digest.startswith("sha256:") or len(digest) != 71:
+            errors.append(f"{path}: real-IM source_sha256 must be a SHA-256 digest")
+        ideal = data.get("ideal_gm_response") or {}
+        if ideal.get("trigger_after_message_id") not in {
+            message.get("id") for message in data.get("messages") or []
+        }:
+            errors.append(f"{path}: ideal response must reference a source message")
+        execution = ideal.get("execution") or {}
+        execution_mode = execution.get("mode")
+        if execution_mode not in REAL_IM_EXECUTION_MODES:
+            errors.append(
+                f"{path}: invalid real-IM execution mode {execution_mode!r}"
+            )
+        immediate = ideal.get("immediate") or {}
+        if not str(immediate.get("external_action") or "").strip():
+            errors.append(f"{path}: ideal immediate external_action is required")
+        completion = ideal.get("completion")
+        if execution_mode == "direct_answer":
+            if immediate.get("external_action") != "group_message":
+                errors.append(f"{path}: direct_answer must immediately emit group_message")
+            if not str(immediate.get("text") or "").strip():
+                errors.append(f"{path}: direct_answer text must be non-empty")
+            if completion is not None:
+                errors.append(f"{path}: direct_answer must not declare a second completion reply")
+        else:
+            if not isinstance(completion, dict):
+                errors.append(f"{path}: non-inline execution requires a completion response")
+            elif not str(completion.get("text") or "").strip():
+                errors.append(f"{path}: completion response text must be non-empty")
+        if execution_mode in {"direct_answer", "execute_agent_query"}:
+            if execution.get("formal_task_required") is not False:
+                errors.append(f"{path}: read-only response must not require a formal task")
+            if data.get("tracks"):
+                errors.append(f"{path}: read-only response must not create Task tracks")
+            goal = data.get("goal_expectation") or {}
+            if goal.get("formal_task_required") is not False:
+                errors.append(f"{path}: read-only response needs a non-task Goal expectation")
+        elif not data.get("tracks"):
+            errors.append(f"{path}: durable AgentTask execution requires a Task track")
+        if (
+            execution_mode == "direct_answer"
+            and execution.get("control_action") != "direct_answer"
+        ):
+            errors.append(f"{path}: direct_answer has the wrong control action")
+        if (
+            execution_mode == "execute_agent_query"
+            and execution.get("control_action") != "execute_agent"
+        ):
+            errors.append(f"{path}: Agent query has the wrong control action")
+        if execution_mode == "dispatch_agent_task":
+            authorization = execution.get("authorization") or {}
+            expected_control = (
+                "create_agent_task"
+                if authorization.get("status") == "verified"
+                else "suggest_agent_task"
+            )
+            if execution.get("control_action") != expected_control:
+                errors.append(
+                    f"{path}: durable control action conflicts with authorization"
+                )
+        if not ideal.get("must_cover"):
+            errors.append(f"{path}: ideal response must declare semantic coverage")
+        if not ideal.get("must_not"):
+            errors.append(f"{path}: ideal response must declare forbidden claims")
 
     member_issues = scenario_group_member_issues(data)
     for issue_type, identities in member_issues.items():
         if identities:
             errors.append(f"{path}: {issue_type}: {identities}")
+    for member in data.get("group_members") or []:
+        if member.get("actorType") != "agent":
+            continue
+        display_name = str(member.get("displayName") or member.get("name") or "")
+        if display_name and not any("\u4e00" <= char <= "\u9fff" for char in display_name):
+            errors.append(
+                f"{path}: Agent display name must be user-facing Chinese: "
+                f"{display_name!r}"
+            )
 
     track_keys = [track.get("track_key") for track in data["tracks"]]
     if not all(track_keys) or len(track_keys) != len(set(track_keys)):
@@ -268,6 +446,31 @@ def validate_case(path: Path) -> list[str]:
             errors.append(f"{path}: agent action references unknown track: {agent_action['track_key']}")
         if agent_action and "human_confirmation_required" not in agent_action:
             errors.append(f"{path}: agent action must declare human_confirmation_required")
+        if agent_action.get("type") not in {
+            None, "dispatch", "suggest", "dispatch_plan", "suggest_plan",
+        }:
+            errors.append(
+                f"{path}: invalid agent action type {agent_action.get('type')!r}"
+            )
+        execution_action = checkpoint.get("execution_action") or {}
+        if execution_action:
+            if execution_action.get("type") != "execute_agent_query":
+                errors.append(
+                    f"{path}: invalid execution action {execution_action.get('type')!r}"
+                )
+            if execution_action.get("formal_task_required") is not False:
+                errors.append(f"{path}: execute_agent_query must not require a formal task")
+            if execution_action.get("human_confirmation_required") is not False:
+                errors.append(f"{path}: read-only Agent query must not require task confirmation")
+            if execution_action.get("execution_kind") not in {"query", "one_shot"}:
+                errors.append(f"{path}: Agent query must use query or one_shot kind")
+            roster_agents = {
+                str(member.get("displayName") or member.get("name") or "")
+                for member in data.get("group_members") or []
+                if member.get("actorType") == "agent"
+            }
+            if execution_action.get("target_agent") not in roster_agents:
+                errors.append(f"{path}: Agent query target is outside the roster")
         decision = checkpoint.get("decision") or {}
         if decision.get("should_speak") is True and not (
             decision.get("action") or agent_action
@@ -313,6 +516,59 @@ def validate_case(path: Path) -> list[str]:
             errors.append(
                 f"{path}: final agent action must declare human_confirmation_required"
             )
+    for action in final.get("interaction_actions", []):
+        if action.get("type") not in {"direct_answer", "execute_agent_query"}:
+            errors.append(
+                f"{path}: invalid final interaction action {action.get('type')!r}"
+            )
+        if action.get("formal_task_required") is not False:
+            errors.append(f"{path}: interaction action must not require a formal task")
+
+    graph = data.get("execution_graph")
+    if graph:
+        nodes = graph.get("nodes") or []
+        node_ids = [str(node.get("id") or "") for node in nodes]
+        if not node_ids or not all(node_ids) or len(node_ids) != len(set(node_ids)):
+            errors.append(f"{path}: execution graph node IDs must be non-empty and unique")
+        graph_agents = {
+            str(node.get("target_agent") or "") for node in nodes
+        }
+        roster_agents = {
+            str(member.get("displayName") or member.get("name") or "")
+            for member in data.get("group_members") or []
+            if member.get("actorType") == "agent"
+        }
+        if not graph_agents.issubset(roster_agents):
+            errors.append(f"{path}: execution graph references an Agent outside the roster")
+        for node in nodes:
+            dependencies = set(node.get("depends_on") or [])
+            if str(node.get("id") or "") in dependencies:
+                errors.append(f"{path}: execution graph node cannot depend on itself")
+            if not dependencies.issubset(set(node_ids)):
+                errors.append(f"{path}: execution graph has unknown dependencies")
+        dependencies_by_node = {
+            str(node.get("id") or ""): list(node.get("depends_on") or [])
+            for node in nodes
+        }
+        visiting: set[str] = set()
+        visited: set[str] = set()
+
+        def visit(node_id: str) -> bool:
+            if node_id not in dependencies_by_node:
+                return False
+            if node_id in visiting:
+                return False
+            if node_id in visited:
+                return True
+            visiting.add(node_id)
+            if not all(visit(str(parent)) for parent in dependencies_by_node[node_id]):
+                return False
+            visiting.remove(node_id)
+            visited.add(node_id)
+            return True
+
+        if not all(visit(node_id) for node_id in node_ids):
+            errors.append(f"{path}: execution graph must be acyclic")
 
     weights = data["score_weights"]
     if not all(isinstance(value, (int, float)) for value in weights.values()):
@@ -347,7 +603,10 @@ def validate_contracts(cases: list[Path]) -> list[str]:
         messages = [item.get("id") for item in case_data[case_id].get("messages") or []]
         message_index = {message_id: index for index, message_id in enumerate(messages)}
         opportunity_ids: set[str] = set()
-        for opportunity in contract.get("opportunity_windows") or []:
+        for opportunity in [
+            *(contract.get("opportunity_windows") or []),
+            *(contract.get("allowed_action_windows") or []),
+        ]:
             opportunity_id = opportunity.get("id")
             if not opportunity_id or opportunity_id in opportunity_ids:
                 errors.append(f"{CONTRACT_PATH}: {case_id} has duplicate or empty opportunity ID")
@@ -366,6 +625,48 @@ def validate_contracts(cases: list[Path]) -> list[str]:
             if not opportunity.get("acceptable_actions"):
                 errors.append(
                     f"{CONTRACT_PATH}: {case_id}/{opportunity_id} needs acceptable_actions"
+                )
+        for window in contract.get("satisfied_without_outward_windows") or []:
+            window_id = window.get("id")
+            if not window_id or window_id in opportunity_ids:
+                errors.append(
+                    f"{CONTRACT_PATH}: {case_id} has duplicate or empty satisfied-without-outward ID"
+                )
+            opportunity_ids.add(window_id)
+            earliest = window.get("earliest_after")
+            latest = window.get("latest_after")
+            if earliest not in message_index or latest not in message_index:
+                errors.append(
+                    f"{CONTRACT_PATH}: {case_id}/{window_id} references unknown window messages"
+                )
+                continue
+            if message_index[earliest] > message_index[latest]:
+                errors.append(
+                    f"{CONTRACT_PATH}: {case_id}/{window_id} has a reversed window"
+                )
+        for rule_index, rule in enumerate(contract.get("silence_windows") or []):
+            rule_name = rule.get("id") or rule.get("code") or f"silence_{rule_index}"
+            earliest = rule.get("earliest_after")
+            latest = rule.get("latest_after")
+            if earliest not in message_index or latest not in message_index:
+                errors.append(
+                    f"{CONTRACT_PATH}: {case_id}/{rule_name} references unknown window messages"
+                )
+                continue
+            if message_index[earliest] > message_index[latest]:
+                errors.append(
+                    f"{CONTRACT_PATH}: {case_id}/{rule_name} has a reversed window"
+                )
+            if not (
+                rule.get("forbidden_actions")
+                or rule.get("forbidden_external_actions")
+            ):
+                errors.append(
+                    f"{CONTRACT_PATH}: {case_id}/{rule_name} needs forbidden actions or external actions"
+                )
+            if rule.get("severity", "major") not in {"minor", "major", "critical"}:
+                errors.append(
+                    f"{CONTRACT_PATH}: {case_id}/{rule_name} has invalid severity"
                 )
         for rule_index, rule in enumerate(contract.get("forbidden_action_windows") or []):
             rule_name = rule.get("code") or f"forbidden_{rule_index}"
@@ -450,6 +751,96 @@ def validate_manifest(cases: list[Path]) -> list[str]:
             f"{MANIFEST_PATH}: commercial chat ratio {commercial_ratio:.3f} "
             f"is outside declared target {target!r}"
         )
+
+    production_cases = [
+        data
+        for _, data in case_data
+        if resolve_scenario_style(data) == "production_simulation"
+    ]
+    production_domains = {
+        str((data.get("realism_profile") or {}).get("business_domain") or "")
+        for data in production_cases
+    } - {""}
+    if len(production_domains) < 10:
+        errors.append(
+            f"{MANIFEST_PATH}: production simulations cover only "
+            f"{len(production_domains)} business domains; require at least 10"
+        )
+    temporal_counts = Counter(
+        (data.get("realism_profile") or {}).get("temporal_pattern")
+        for data in production_cases
+    )
+    if temporal_counts.get("multi_hour", 0) < 3:
+        errors.append(
+            f"{MANIFEST_PATH}: require at least three multi_hour simulations"
+        )
+    if temporal_counts.get("multi_day", 0) < 1:
+        errors.append(
+            f"{MANIFEST_PATH}: require at least one multi_day simulation"
+        )
+    declared_coverage = manifest.get("realism_coverage") or {}
+    expected_coverage = {
+        "authorship": "synthetic_composite",
+        "business_domains": sorted(production_domains),
+        "risk_levels": {
+            level: sum(
+                (data.get("realism_profile") or {}).get("risk_level") == level
+                for data in production_cases
+            )
+            for level in ("low", "medium", "high", "critical")
+        },
+        "task_formations": {
+            formation: sum(
+                (data.get("realism_profile") or {}).get("task_formation")
+                == formation
+                for data in production_cases
+            )
+            for formation in (
+                "explicit_single_message",
+                "fragmented_multi_turn",
+                "implicit_request",
+                "mixed",
+                "no_task",
+            )
+        },
+        "temporal_patterns": {
+            pattern: temporal_counts.get(pattern, 0)
+            for pattern in ("short_burst", "multi_hour", "multi_day")
+        },
+    }
+    if declared_coverage != expected_coverage:
+        errors.append(
+            f"{MANIFEST_PATH}: realism_coverage does not match production cases"
+        )
+
+    real_im_cases = [
+        data for _, data in case_data if "real-im" in (data.get("tags") or [])
+    ]
+    declared_real_im = manifest.get("real_im_coverage") or {}
+    expected_real_im = {
+        "authorship": "production_transcript",
+        "source_kind": "real_im_group_chat",
+        "conversation_preservation": "verbatim_author_and_text",
+        "case_count": len(real_im_cases),
+        "execution_modes": {
+            mode: sum(
+                ((data.get("ideal_gm_response") or {}).get("execution") or {}).get("mode")
+                == mode
+                for data in real_im_cases
+            )
+            for mode in (
+                "direct_answer",
+                "execute_agent_query",
+                "dispatch_agent_task",
+            )
+        },
+        "source_files": sorted(
+            (data.get("source_profile") or {}).get("source_file")
+            for data in real_im_cases
+        ),
+    }
+    if declared_real_im != expected_real_im:
+        errors.append(f"{MANIFEST_PATH}: real_im_coverage does not match case files")
 
     levels = manifest.get("difficulty_levels") or {}
     for level in LEVELS:

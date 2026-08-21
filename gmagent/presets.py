@@ -21,6 +21,14 @@ SCENARIO_STYLES = {
     "production_simulation",
 }
 AGENT_NAME_PATTERN = re.compile(r"(?<![A-Za-z0-9_-])([A-Z][A-Za-z0-9]*Agent)(?![A-Za-z0-9_-])")
+CHINESE_AGENT_REFERENCE_PATTERN = re.compile(
+    # Do not use bare ``请`` as a boundary: in “请立即派数据运维助手” it
+    # greedily turned the action phrase “立即派数据运维助手” into a second,
+    # fictitious Agent identity.  Concrete assignment verbs and @ mentions
+    # remain unambiguous roster evidence.
+    r"(?:请让|请派|交给|派给|@|让|派|由)\s*"
+    r"([\u4e00-\u9fffA-Za-z0-9_-]{2,16}(?:助手|智能体))"
+)
 AGENT_REFERENCE_FIELDS = {"target_agent", "assigned_agent", "agent_name", "agent"}
 
 
@@ -37,7 +45,15 @@ def complete_group_members(preset: dict[str, Any]) -> list[dict[str, Any]]:
         for member in (preset.get("group_members") or [])
         if isinstance(member, dict) and _member_name(member)
     ]
-    known_names = {_member_name(member).casefold() for member in members}
+    # A scenario may mention an Agent by its IM id/alias while displaying a
+    # Chinese name in the roster.  Treat every directory reference as the same
+    # identity; otherwise completion creates a second synthetic Agent and exact
+    # resolution becomes ambiguous at dispatch time.
+    known_names = {
+        reference
+        for member in members
+        for reference in _member_reference_keys(member)
+    }
     authority_names = _scenario_authority_names(preset, members)
 
     for message in preset.get("messages") or []:
@@ -57,13 +73,56 @@ def complete_group_members(preset: dict[str, Any]) -> list[dict[str, Any]]:
     return members
 
 
+def _member_reference_keys(member: dict[str, Any]) -> set[str]:
+    metadata = (
+        member.get("metadata")
+        if isinstance(member.get("metadata"), dict)
+        else {}
+    )
+    values: list[Any] = [
+        _member_name(member),
+        member.get("id"),
+        member.get("name"),
+        member.get("displayName"),
+        member.get("display_name"),
+    ]
+    for raw_aliases in (
+        member.get("aliases"),
+        member.get("alias"),
+        metadata.get("aliases"),
+        metadata.get("alias"),
+    ):
+        values.extend(
+            raw_aliases if isinstance(raw_aliases, list) else [raw_aliases]
+        )
+    return {
+        str(value or "").strip().lstrip("@").casefold()
+        for value in values
+        if str(value or "").strip()
+    }
+
+
 def scenario_group_member_issues(preset: dict[str, Any]) -> dict[str, list[str]]:
     """Report scenario identities that are absent from its current roster."""
-    member_names = {
-        _member_name(member).casefold()
-        for member in (preset.get("group_members") or [])
-        if isinstance(member, dict) and _member_name(member)
-    }
+    member_names: set[str] = set()
+    for member in preset.get("group_members") or []:
+        if not isinstance(member, dict):
+            continue
+        metadata = member.get("metadata") or {}
+        aliases: list[Any] = [
+            _member_name(member),
+            str(member.get("id") or "").strip(),
+            str(member.get("name") or "").strip(),
+        ]
+        for raw_aliases in (member.get("aliases"), metadata.get("aliases")):
+            if not raw_aliases:
+                continue
+            aliases.extend(raw_aliases if isinstance(raw_aliases, list) else [raw_aliases])
+        member_names.update(
+            str(alias).strip().casefold()
+            for alias in aliases
+            if str(alias).strip()
+        )
     missing_authors = sorted({
         author
         for message in (preset.get("messages") or [])
@@ -238,12 +297,25 @@ def _referenced_agent_names(value: Any, field_name: str | None = None) -> set[st
         return names
 
     text = value.strip()
-    if field_name in AGENT_REFERENCE_FIELDS and re.fullmatch(r"[A-Z][A-Za-z0-9]*Agent", text):
+    if (
+        field_name in AGENT_REFERENCE_FIELDS
+        and text
+        and text.casefold() != "agent"
+    ):
+        # Explicit schema fields are authoritative identities.  Older presets
+        # used English names ending in ``Agent``; production-facing presets now
+        # use Chinese display names such as “测试用例助手”.  Requiring an English
+        # suffix silently dropped those Agents from the runtime roster and made
+        # routing fall back to legacy internal aliases.
         names.add(text)
     names.update(
         match.group(1)
         for match in AGENT_NAME_PATTERN.finditer(value)
         if match.group(1) != "Agent"
+    )
+    names.update(
+        match.group(1)
+        for match in CHINESE_AGENT_REFERENCE_PATTERN.finditer(value)
     )
     return names
 
@@ -277,11 +349,11 @@ def _inferred_agent_member(name: str) -> dict[str, Any]:
 def _agent_profile(name: str) -> tuple[str, list[str], list[dict[str, str]]]:
     lowered = name.casefold()
     profiles = (
-        (("data",), "data", ["data_analyst"], [("data_analysis", "数据分析")]),
-        (("research",), "research", ["research_specialist"], [("research", "公开资料调研")]),
-        (("writing",), "writing", ["writing_specialist"], [("writing", "文档与沟通写作")]),
-        (("testcase", "qa"), "test", ["test_specialist"], [("test_case_generation", "测试用例生成")]),
-        (("runbook",), "incident", ["operations_specialist"], [("runbook_generation", "运行手册生成")]),
+        (("data", "数据运维", "数据"), "data", ["data_analyst"], [("data_analysis", "数据分析")]),
+        (("research", "调研", "研究"), "research", ["research_specialist"], [("research", "公开资料调研")]),
+        (("writing", "内容撰写", "写作"), "writing", ["writing_specialist"], [("writing", "文档与沟通写作")]),
+        (("testcase", "qa", "测试用例", "测试"), "test", ["test_specialist"], [("test_case_generation", "测试用例生成")]),
+        (("runbook", "复盘总结", "复盘"), "incident", ["operations_specialist"], [("runbook_generation", "运行手册生成")]),
     )
     for tokens, agent_key, roles, capability_pairs in profiles:
         if any(token in lowered for token in tokens):
@@ -354,6 +426,7 @@ def _golden_evaluation_payload(case: dict[str, Any]) -> dict[str, Any]:
         "message_expectations": case.get("message_expectations") or [],
         "checkpoints": case.get("checkpoints") or [],
         "final_expectation": case.get("final_expectation") or {},
+        "ideal_gm_response": case.get("ideal_gm_response") or {},
         "score_weights": case.get("score_weights") or {},
         "evaluation_contract": build_evaluation_contract(case, contract_overrides),
     }
@@ -371,5 +444,21 @@ def load_evaluation_contract(case_id: str) -> dict[str, Any]:
             *(case_contract.get("hard_invariants") or []),
         ],
         "opportunity_windows": case_contract.get("opportunity_windows") or [],
+        "allowed_action_windows": case_contract.get("allowed_action_windows") or [],
+        "silence_windows": case_contract.get("silence_windows") or [],
         "forbidden_action_windows": case_contract.get("forbidden_action_windows") or [],
+        # An explicitly empty opportunity list is different from an omitted
+        # list: some cases intentionally exercise human-owned work and must
+        # not inherit action opportunities from diagnostic checkpoints.
+        "derive_checkpoint_opportunities": case_contract.get(
+            "derive_checkpoint_opportunities",
+            True,
+        ),
+        "satisfied_without_outward_windows": case_contract.get(
+            "satisfied_without_outward_windows"
+        ) or [],
+        "intervention_policy": {
+            **(contracts.get("intervention_policy") or {}),
+            **(case_contract.get("intervention_policy") or {}),
+        },
     }

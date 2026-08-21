@@ -87,6 +87,25 @@ _COORDINATION_STATE_FIELDS = (
     r"缺失项|卡点|回滚条件冲突|验收标准)"
 )
 
+_EXPLICIT_WORK_REQUEST = re.compile(
+    r"(?:^|[，,；;。！？!?\s])(?:请|麻烦|劳烦|拜托|帮我|帮忙|替我|给我)"
+    r".{0,48}(?:查|查询|核验|分析|评估|总结|汇总|整理|生成|输出|制作|"
+    r"撰写|设计|形成|开通|搭建|建立|排查|处理|执行|创建|完成|交付|"
+    r"跟进|看(?:一下|看)?)|"
+    r"(?:查一下|帮忙看|帮我看|分析一下|评估一下|总结一下|整理一份|"
+    r"生成一份|输出一份|做一份|创建一个|处理一下)",
+    re.I,
+)
+
+_EXPLICIT_OWNERSHIP_REQUEST = re.compile(
+    r"(?:谁|哪位).{0,12}(?:来|能|可以|适合|负责|承接|处理|帮忙|一起)|"
+    r"(?:有没有|有无).{0,12}(?:人|同学|Agent|agent|智能体).{0,12}"
+    r"(?:能|可以|负责|承接|处理|帮忙|一起)|"
+    r"(?:需要|想找).{0,12}(?:人|同学|Agent|agent|智能体).{0,12}"
+    r"(?:负责|承接|协作|评估|处理)",
+    re.I,
+)
+
 
 def goal_inquiry_query_types(text: str) -> list[str]:
     normalized = str(text or "").strip()
@@ -135,3 +154,24 @@ def is_internal_work_state_inquiry_text(text: str) -> bool:
         normalized,
         re.I,
     ))
+
+
+def is_explicit_work_request_text(text: str) -> bool:
+    """Return whether the utterance directly asks somebody to do concrete work.
+
+    Aspirational statements such as ``想看一份报告`` intentionally do not
+    match.  In a group chat they are useful task evidence, but they are not by
+    themselves an obligation for GM to interrupt the ongoing conversation.
+    """
+
+    normalized = str(text or "").strip()
+    return bool(normalized and _EXPLICIT_WORK_REQUEST.search(normalized))
+
+
+def is_explicit_ownership_request_text(text: str) -> bool:
+    """Return whether the group explicitly asks who can take the work."""
+
+    normalized = str(text or "").strip()
+    if not normalized or re.search(r"(吃饭|奶茶|咖啡|拼车|团购|电影|游戏)", normalized):
+        return False
+    return bool(_EXPLICIT_OWNERSHIP_REQUEST.search(normalized))

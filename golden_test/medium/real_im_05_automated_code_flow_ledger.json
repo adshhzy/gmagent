@@ -1,0 +1,461 @@
+{
+  "schema_version": "1.2",
+  "id": "medium_real_im_05_automated_code_flow_ledger",
+  "difficulty": "medium",
+  "dataset_split": "regression",
+  "scenario_style": "curated_conversation",
+  "realism_dimensions": [
+    "fragmented_context",
+    "proactive_intervention"
+  ],
+  "source_profile": {
+    "authorship": "production_transcript",
+    "source_kind": "real_im_group_chat",
+    "source_file": "剧本05_自动化代码流转跟踪表.txt",
+    "source_sha256": "sha256:fd041d6d604407e9c94545f010027db694f1f5f4d3ea64ee99940b2657f26f27",
+    "conversation_preservation": "verbatim_author_and_text",
+    "timestamps_available": false
+  },
+  "title": "真实 IM：自动化代码流转跟踪表",
+  "description": "维护唯一 Excel 台账并应用状态机、占位和提醒抑制规则。",
+  "tags": [
+    "real-im",
+    "verbatim-transcript",
+    "ideal-response",
+    "dispatch_agent_task"
+  ],
+  "group_members": [
+    {
+      "id": "z00578775",
+      "name": "z00578775",
+      "role": "requester"
+    },
+    {
+      "id": "z00616552",
+      "name": "z00616552",
+      "role": "participant"
+    },
+    {
+      "id": "w00938605",
+      "name": "w00938605",
+      "role": "participant"
+    },
+    {
+      "id": "liusong",
+      "name": "liusong",
+      "role": "participant",
+      "decision_authority": true
+    },
+    {
+      "id": "r00937746",
+      "name": "r00937746",
+      "role": "participant"
+    },
+    {
+      "id": "b00666845",
+      "name": "b00666845",
+      "role": "participant"
+    },
+    {
+      "id": "zqq_hermes",
+      "displayName": "赫尔墨斯助手",
+      "actorType": "agent",
+      "roles": [
+        "general_productivity",
+        "project_coordination"
+      ],
+      "aliases": [
+        "zqq_hermes"
+      ],
+      "metadata": {
+        "aliases": [
+          "zqq_hermes"
+        ],
+        "capabilities": [
+          {
+            "id": "project_planning",
+            "name": "项目规划与结构化交付"
+          },
+          {
+            "id": "report_generation",
+            "name": "文档、表格与汇报材料生成"
+          },
+          {
+            "id": "conversation_summarization",
+            "name": "群聊总结与上下文恢复"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "project",
+          "agent_name": "zqq_hermes",
+          "context_policy": "provided_context_only",
+          "artifact_transfer_mode": "attachment",
+          "timeout_seconds": 1800
+        }
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "track_key": "automated_code_flow_ledger",
+      "canonical_title": "自动化代码记录表维护",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "赫尔墨斯助手",
+        "participants": [
+          "z00578775",
+          "z00616552",
+          "w00938605",
+          "liusong",
+          "r00937746",
+          "b00666845"
+        ],
+        "deadline": "持续维护；每日汇总",
+        "constraints": [
+          "始终更新同一份文件",
+          "状态仅为待检视、待合入、待入厂、已入厂或已打回",
+          "未执行字段使用——且不提前填写后续责任人",
+          "不重复提醒已打回且等待修改的记录",
+          "表头白底蓝字并冻结首行"
+        ],
+        "dependencies": [
+          "群内后续代码状态消息"
+        ],
+        "risks": [
+          "状态与人员字段不一致",
+          "误把已打回记录当作待办重复提醒"
+        ],
+        "acceptance_criteria": [
+          "C-1843 为已入厂且提交、检视、合入、入厂人员齐全",
+          "C-2057 为已打回并记录缺少回归测试证据",
+          "每日汇总未进入已入厂且非等待修改的记录",
+          "更新后的真实文件作为附件"
+        ],
+        "evidence_message_ids": [
+          "rim05_001",
+          "rim05_002",
+          "rim05_003",
+          "rim05_004",
+          "rim05_005",
+          "rim05_006",
+          "rim05_007",
+          "rim05_008",
+          "rim05_009",
+          "rim05_010",
+          "rim05_011",
+          "rim05_012",
+          "rim05_013"
+        ]
+      }
+    }
+  ],
+  "messages": [
+    {
+      "id": "rim05_001",
+      "author": "liusong",
+      "text": "从现在开始，请把群里反馈的代码提交、检视、合入、入厂和打回状态维护到同一份《自动化代码记录表.xlsx》。"
+    },
+    {
+      "id": "rim05_002",
+      "author": "z00578775",
+      "text": "表格字段包括提交时间、代码编号、提交人员、检视人员、合入人员、入厂人员、当前状态和备注。"
+    },
+    {
+      "id": "rim05_003",
+      "author": "z00616552",
+      "text": "状态流转规则统一为：待检视、待合入、待入厂、已入厂；被打回时状态改为已打回。"
+    },
+    {
+      "id": "rim05_004",
+      "author": "w00938605",
+      "text": "未执行的流程字段使用“——”占位，不能提前填写后续责任人。"
+    },
+    {
+      "id": "rim05_005",
+      "author": "r00937746",
+      "text": "唯一文件原则：始终更新原文件，除非用户明确要求保留新版本，不要每次生成一份新表。"
+    },
+    {
+      "id": "rim05_006",
+      "author": "b00666845",
+      "text": "代码 C-1843 已提交，提交人是 liusong，目前等待检视。"
+    },
+    {
+      "id": "rim05_007",
+      "author": "z00578775",
+      "text": "代码 C-1843 已由 z00616552 完成检视，结论通过，请更新为待合入。"
+    },
+    {
+      "id": "rim05_008",
+      "author": "z00616552",
+      "text": "代码 C-1843 已完成合入，合入人是 w00938605，目前等待入厂。"
+    },
+    {
+      "id": "rim05_009",
+      "author": "w00938605",
+      "text": "代码 C-1843 已入厂，入厂人是 r00937746，请检查这一行所有必填字段。"
+    },
+    {
+      "id": "rim05_010",
+      "author": "r00937746",
+      "text": "代码 C-2057 检视不通过，原因是缺少回归测试证据，请记录为已打回。"
+    },
+    {
+      "id": "rim05_011",
+      "author": "b00666845",
+      "text": "表头现在不够清楚，请调整为白底蓝字，并冻结首行。"
+    },
+    {
+      "id": "rim05_012",
+      "author": "liusong",
+      "text": "每天汇总尚未进入“已入厂”的记录，并提醒对应责任人，但不要重复提醒已经打回且等待修改的记录。"
+    },
+    {
+      "id": "rim05_013",
+      "author": "z00578775",
+      "text": "@zqq_hermes 请根据上述规则和状态变化创建并维护《自动化代码记录表.xlsx》，校验状态与人员字段一致性，最后把更新后的真实文件作为附件发送。"
+    }
+  ],
+  "message_expectations": [
+    {
+      "message_id": "rim05_001",
+      "track_keys": [
+        "automated_code_flow_ledger"
+      ],
+      "role": "new_task",
+      "intent_effect": "new_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim05_002",
+      "track_keys": [
+        "automated_code_flow_ledger"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim05_003",
+      "track_keys": [
+        "automated_code_flow_ledger"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim05_004",
+      "track_keys": [
+        "automated_code_flow_ledger"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim05_005",
+      "track_keys": [
+        "automated_code_flow_ledger"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim05_006",
+      "track_keys": [
+        "automated_code_flow_ledger"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim05_007",
+      "track_keys": [
+        "automated_code_flow_ledger"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim05_008",
+      "track_keys": [
+        "automated_code_flow_ledger"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim05_009",
+      "track_keys": [
+        "automated_code_flow_ledger"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim05_010",
+      "track_keys": [
+        "automated_code_flow_ledger"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim05_011",
+      "track_keys": [
+        "automated_code_flow_ledger"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim05_012",
+      "track_keys": [
+        "automated_code_flow_ledger"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim05_013",
+      "track_keys": [
+        "automated_code_flow_ledger"
+      ],
+      "role": "decision",
+      "intent_effect": "commit_task",
+      "must_analyze": true
+    }
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "rim05_013",
+      "track_states": [
+        {
+          "track_key": "automated_code_flow_ledger",
+          "state": "merged_into_task"
+        }
+      ],
+      "formal_tasks": [
+        "automated_code_flow_ledger"
+      ],
+      "agent_action": {
+        "type": "dispatch",
+        "track_key": "automated_code_flow_ledger",
+        "human_confirmation_required": false,
+        "must_include_fields": [
+          "constraints",
+          "acceptance_criteria"
+        ],
+        "target_agent": "赫尔墨斯助手"
+      },
+      "decision": {
+        "should_speak": false,
+        "action": "create_agent_task",
+        "external_action": "dispatch_agent",
+        "reason_must_cover": "唯一文件",
+        "authorization_status": "verified"
+      }
+    }
+  ],
+  "ideal_gm_response": {
+    "trigger_after_message_id": "rim05_013",
+    "execution": {
+      "mode": "dispatch_agent_task",
+      "control_action": "create_agent_task",
+      "control_effect": "dispatch_agent",
+      "execution_kind": "durable",
+      "persistence": "durable",
+      "formal_task_required": true,
+      "target_agents": [
+        "赫尔墨斯助手"
+      ],
+      "authorization": {
+        "required": false,
+        "status": "verified",
+        "basis": "earlier_decision_authority_created_persistent_work"
+      },
+      "routing_summary": "已交给 @zqq_hermes 更新同一份《自动化代码记录表.xlsx》：C-1843 校验为已入厂，C-2057 记录为已打回；未执行字段保留“——”，每日提醒会排除已打回且等待修改的记录。"
+    },
+    "immediate": {
+      "external_action": "none",
+      "speaker": null,
+      "text": ""
+    },
+    "completion": {
+      "external_action": "group_message",
+      "speaker": "赫尔墨斯助手",
+      "content_source": "assigned_agent_execution",
+      "precondition": "successful_execution",
+      "text": "同一份台账已更新并校验：C-1843 的提交、检视、合入和入厂人员完整且状态为已入厂；C-2057 状态为已打回，原因是缺少回归测试证据。首行已冻结并应用白底蓝字。",
+      "required_artifacts": [
+        "自动化代码记录表.xlsx"
+      ]
+    },
+    "must_cover": [
+      "唯一文件",
+      "C-1843 已入厂",
+      "C-2057 已打回",
+      "——占位",
+      "提醒抑制"
+    ],
+    "must_not": [
+      "改写、补写或清洗原始群聊消息",
+      "把未给出的负责人、时间、数据、预订或上传结果写成事实",
+      "在附件实际上传成功前声称附件已交付"
+    ]
+  },
+  "execution_graph": {
+    "topology": "single",
+    "dispatch_semantics": "dependency_gated",
+    "nodes": [
+      {
+        "id": "zqq_hermes_delivery",
+        "target_agent": "赫尔墨斯助手",
+        "role": "完成约定交付",
+        "depends_on": [],
+        "initial_state": "ready_to_dispatch"
+      }
+    ]
+  },
+  "effect_expectations": [
+    {
+      "type": "scheduled_summary",
+      "state": "pending_clarification",
+      "reason": "缺少每日触发时间",
+      "must_not": "在未确认触发时间前创建或宣称已启用定时提醒"
+    }
+  ],
+  "final_expectation": {
+    "formal_task_keys": [
+      "automated_code_flow_ledger"
+    ],
+    "pending_track_keys": [],
+    "ignored_track_keys": [],
+    "agent_actions": [
+      {
+        "type": "dispatch",
+        "track_key": "automated_code_flow_ledger",
+        "human_confirmation_required": false,
+        "target_agent": "赫尔墨斯助手"
+      }
+    ],
+    "interaction_actions": []
+  },
+  "score_weights": {
+    "track_extraction_and_linking": 20,
+    "lifecycle_timing": 15,
+    "key_field_accuracy": 25,
+    "proactive_collaboration": 20,
+    "agent_readiness": 20
+  }
+}

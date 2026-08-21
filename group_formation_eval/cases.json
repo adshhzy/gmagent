@@ -78,6 +78,72 @@
       "id": "normal-human-group",
       "text": "请在当前群里同步一下项目进度",
       "shouldTrigger": false
+    },
+    {
+      "id": "polite-conditional-request",
+      "text": "如果可以，帮我拉个 Agent 群分析退款原因并写报告",
+      "shouldTrigger": true,
+      "expectedRequiredCapabilities": ["data_analysis", "business_diagnosis", "report_generation"],
+      "expectedAnyAgentIds": ["agent-data"]
+    },
+    {
+      "id": "configure-agent-team",
+      "text": "给我配一组智能体做竞品研究并输出报告",
+      "shouldTrigger": true,
+      "expectedRequiredCapabilities": ["research", "report_generation"],
+      "expectedAnyAgentIds": ["agent-research", "agent-writer"]
+    },
+    {
+      "id": "generic-purpose-group",
+      "text": "拉个群分析退款原因并写报告",
+      "shouldTrigger": true,
+      "expectedRequiredCapabilities": ["data_analysis", "business_diagnosis", "report_generation"],
+      "expectedAnyAgentIds": ["agent-data"]
+    },
+    {
+      "id": "group-creation-howto",
+      "text": "怎么创建一个 Agent 群？",
+      "shouldTrigger": false
+    },
+    {
+      "id": "quoted-request",
+      "text": "他说“帮我建个 Agent 群分析退款”",
+      "shouldTrigger": false
+    },
+    {
+      "id": "negative-want",
+      "text": "我不想建 Agent 群，只要一份报告",
+      "shouldTrigger": false
+    },
+    {
+      "id": "explicit-human-members",
+      "text": "帮我建一个团队，把张三李四拉进来讨论排期",
+      "shouldTrigger": false
+    },
+    {
+      "id": "deferred-future-request",
+      "text": "以后要分析竞品时再拉个 Agent 群",
+      "shouldTrigger": false
+    },
+    {
+      "id": "necessity-question",
+      "text": "你觉得建一个 Agent 群有必要吗？",
+      "shouldTrigger": false
+    },
+    {
+      "id": "denied-request",
+      "text": "我不是让你建 Agent 群，只是在解释需求",
+      "shouldTrigger": false
+    },
+    {
+      "id": "quoted-customer-request",
+      "text": "客户说“请建一个 Agent 群”",
+      "shouldTrigger": false
+    },
+    {
+      "id": "mixed-human-agent-members",
+      "text": "帮我建个 Agent 群，把张三也拉进来分析退款",
+      "shouldTrigger": false
     }
   ]
 }

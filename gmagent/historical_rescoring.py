@@ -68,6 +68,11 @@ def rescore_historical_job(
                 raise ValueError("case_id_missing")
             if not isinstance(snapshot, dict):
                 raise ValueError("snapshot_missing")
+            snapshot["evaluation_context"] = {
+                "task_formation_policy": (
+                    source_job.get("runtime_policy") or {}
+                ).get("task_formation_policy", "assisted"),
+            }
             case = cases.get(case_id)
             if case is None:
                 case = case_loader(case_id, "golden")

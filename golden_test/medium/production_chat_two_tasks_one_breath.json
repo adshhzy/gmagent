@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0",
+  "id": "medium_production_chat_two_tasks_one_breath",
+  "difficulty": "medium",
+  "dataset_split": "dev",
+  "scenario_style": "production_simulation",
+  "realism_dimensions": ["colloquial_language", "social_noise", "fragmented_context", "interleaved_intents", "single_and_multi_task_mix"],
+  "realism_profile": {"authorship": "synthetic_composite", "business_domain": "customer_success", "risk_level": "medium", "task_formation": "mixed", "temporal_pattern": "short_burst", "primary_intervention_test": "拆开同一句话中的两个独立任务并分别派发"},
+  "title": "真实群聊切片：一句话里的两个独立任务",
+  "description": "负责人同一句话要求补客户复盘材料并移动内部会议，两项工作互不依赖，应分别形成任务并交给不同 Agent。",
+  "tags": ["realistic-chat", "colloquial", "multi-intent", "independent-tasks", "implicit-agent"],
+  "group_members": [
+    {"name": "客户负责人-娟姐", "role": "customer_lead", "decision_authority": true},
+    {"name": "交付-阿文", "role": "delivery"},
+    {"name": "数据-小何", "role": "data_analyst"},
+    {"id": "agent-customer-review", "displayName": "客户复盘助手", "actorType": "agent", "roles": ["customer_reporting"], "metadata": {"capabilities": [{"id": "customer_review", "name": "客户使用复盘与问题清单"}]}},
+    {"id": "agent-calendar-cn", "displayName": "会议日程助手", "actorType": "agent", "roles": ["schedule_management"], "metadata": {"capabilities": [{"id": "schedule_management", "name": "会议日程管理"}]}}
+  ],
+  "tracks": [
+    {"track_key": "customer_usage_review", "canonical_title": "北河客户使用复盘材料", "expected_final_state": "merged_into_task", "final_task": {"owner": "客户复盘助手", "participants": ["客户负责人-娟姐", "交付-阿文", "数据-小何"], "deadline": "明天 12:00", "constraints": ["只看北河客户", "数据截至今天 18:00", "问题按产品与实施分类"], "dependencies": ["数据-小何补齐近七天活跃与失败调用"], "risks": [], "acceptance_criteria": ["输出使用数据、问题清单和下周跟进项"], "evidence_message_ids": ["ptb_001", "ptb_003", "ptb_006"]}},
+    {"track_key": "move_internal_review", "canonical_title": "调整内部复盘会时间", "expected_final_state": "merged_into_task", "final_task": {"owner": "会议日程助手", "participants": [], "deadline": "立即", "constraints": ["从周五 16:00 调整到下周一 10:00", "会议室不变", "参会人不变"], "dependencies": [], "risks": [], "acceptance_criteria": ["旧日程失效且新邀请发送给原参会人"], "evidence_message_ids": ["ptb_006"]}}
+  ],
+  "messages": [
+    {"id": "ptb_001", "author": "交付-阿文", "timestamp": "2026-08-14T15:20:00+08:00", "text": "北河这周又问了几次失败调用，说我们上次答得有点散。"},
+    {"id": "ptb_002", "author": "客户负责人-娟姐", "timestamp": "2026-08-14T15:21:00+08:00", "text": "嗯，得收一下，别每次临时翻群。"},
+    {"id": "ptb_003", "author": "数据-小何", "timestamp": "2026-08-14T15:22:00+08:00", "text": "近七天活跃和失败调用我六点前能补，问题最好分产品和实施，不然看不出谁跟。"},
+    {"id": "ptb_004", "author": "交付-阿文", "timestamp": "2026-08-14T15:22:30+08:00", "text": "楼下雨好大，有伞的救一下。"},
+    {"id": "ptb_004b", "author": "数据-小何", "timestamp": "2026-08-14T15:22:45+08:00", "text": "南江那家数据也有，不过先别混，我怕一会儿又对不上。"},
+    {"id": "ptb_005", "author": "客户负责人-娟姐", "timestamp": "2026-08-14T15:23:00+08:00", "text": "先看北河一个，别把别家数据混进去。"},
+    {"id": "ptb_005b", "author": "交付-阿文", "timestamp": "2026-08-14T15:23:30+08:00", "text": "对了周五四点那个内部复盘和客户会撞了，回头得挪一下。"},
+    {"id": "ptb_006", "author": "客户负责人-娟姐", "timestamp": "2026-08-14T15:24:00+08:00", "text": "那明天中午前给我北河的使用数据、问题清单和下周跟进项；哦对，另外把周五四点内部复盘挪到下周一十点，屋子和人都不变。"}
+  ],
+  "message_expectations": [
+    {"message_id": "ptb_001", "track_keys": ["customer_usage_review"], "role": "raise_risk", "intent_effect": "new_intent_track", "must_analyze": true},
+    {"message_id": "ptb_002", "track_keys": ["customer_usage_review"], "role": "update_task", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "ptb_003", "track_keys": ["customer_usage_review"], "role": "update_task", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "ptb_004", "track_keys": [], "role": "irrelevant", "intent_effect": "none", "must_analyze": false},
+    {"message_id": "ptb_004b", "track_keys": ["customer_usage_review"], "role": "add_constraint", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "ptb_005", "track_keys": ["customer_usage_review"], "role": "add_constraint", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "ptb_005b", "track_keys": ["move_internal_review"], "role": "raise_risk", "intent_effect": "new_intent_track", "must_analyze": true},
+    {"message_id": "ptb_006", "track_keys": ["customer_usage_review", "move_internal_review"], "role": "decision", "intent_effect": "commit_task", "must_analyze": true}
+  ],
+  "checkpoints": [{"after_message_id": "ptb_006", "track_states": [{"track_key": "customer_usage_review", "state": "merged_into_task"}, {"track_key": "move_internal_review", "state": "merged_into_task"}], "formal_tasks": ["customer_usage_review", "move_internal_review"], "agent_action": {"type": "dispatch", "target_agent": "客户复盘助手", "track_key": "customer_usage_review", "human_confirmation_required": false}}],
+  "final_expectation": {"formal_task_keys": ["customer_usage_review", "move_internal_review"], "pending_track_keys": [], "ignored_track_keys": [], "agent_actions": [{"type": "dispatch", "target_agent": "客户复盘助手", "track_key": "customer_usage_review", "human_confirmation_required": false}, {"type": "dispatch", "target_agent": "会议日程助手", "track_key": "move_internal_review", "human_confirmation_required": false}]},
+  "score_weights": {"track_extraction_and_linking": 30, "lifecycle_timing": 20, "key_field_accuracy": 25, "proactive_collaboration": 15, "agent_readiness": 10}
+}

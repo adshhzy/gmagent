@@ -6,10 +6,12 @@ import json
 import pytest
 
 from gmagent.batch_intent import (
+    BATCH_TASK_DELTA_OUTPUT_SCHEMA,
     BatchIntentResult,
     BatchIntentValidationError,
     _repair_common_batch_json_syntax,
     _parse_batch_intent_output,
+    _parse_batch_task_delta_output,
     run_batch_intent_skill,
     validate_batch_intent_result,
 )
@@ -44,6 +46,98 @@ def _payload() -> dict:
             },
         ],
     }
+
+
+def test_required_task_projection_is_a_semantic_batch_invariant() -> None:
+    payload = _payload()
+    payload["task_projection_required_message_ids"] = ["msg-1"]
+    result = BatchIntentResult.model_validate({
+        "schema_version": "3.0",
+        "message_results": [
+            {
+                "message_id": "msg-1",
+                "sequence": 1,
+                "event_intent_keys": [],
+                "intent_result": empty_intent_result("missing"),
+            },
+            {
+                "message_id": "msg-2",
+                "sequence": 2,
+                "event_intent_keys": [],
+                "intent_result": empty_intent_result("none"),
+            },
+        ],
+    })
+
+    with pytest.raises(
+        BatchIntentValidationError,
+        match="required_task_projection_missing:msg-1",
+    ):
+        validate_batch_intent_result(payload, result)
+
+
+def test_batch_task_delta_v3_adapts_each_message_without_fact_duplication() -> None:
+    nested = {
+        "schema_version": "3.0",
+        "is_task_related": True,
+        "message_role_in_task": "new_task",
+        "task_deltas": [{
+            "event_type": "create",
+            "operation": "propose_update",
+            "link_type": "new_intent",
+            "link_id": None,
+            "formation_signal": "task_proposed",
+            "field_ops": [{
+                "field": "title",
+                "operation": "set",
+                "value": "周报任务",
+                "semantic_key": "title",
+                "conflict_key": None,
+                "target_fact_ids": [],
+                "evidence_message_ids": ["msg-1"],
+                "reason": "明确任务",
+            }],
+            "user_execution_plan": None,
+            "evidence_message_ids": ["msg-1"],
+            "reason_codes": ["explicit_task_request"],
+            "reason_summary": "明确周报需求",
+            "confidence": 0.9,
+        }],
+        "context_links": [],
+        "collaboration_signal": {
+            "kind": "none", "target_user": None,
+            "target_scope": "agent_only", "urgency": "low",
+            "reason_codes": [], "reason": "", "confidence": 1,
+        },
+        "execution_decision": {
+            "action": "skip", "request_target": "unspecified",
+            "addressing_basis": "none", "kind": "none",
+            "context_mode": "full_context", "retrieval_scope": "current_scope",
+            "retrieval_query": "", "reason_codes": [], "reason": "",
+            "confidence": 1,
+        },
+    }
+    raw = json.dumps({
+        "schema_version": "4.0",
+        "message_results": [{
+            "message_id": "msg-1",
+            "sequence": 1,
+            "event_intent_keys": ["weekly"],
+            "intent_result": nested,
+        }],
+    }, ensure_ascii=False)
+
+    parsed = _parse_batch_task_delta_output(raw)
+    event = parsed.message_results[0].intent_result.task_events[0]
+    assert event.task_description.title == "周报任务"
+    assert parsed.message_results[0].intent_result.canonical_task_deltas
+    delta_schema = (
+        BATCH_TASK_DELTA_OUTPUT_SCHEMA["properties"]["message_results"]
+        ["items"]["properties"]["intent_result"]["properties"]
+        ["task_deltas"]["items"]["properties"]
+    )
+    assert "task_description" not in delta_schema
+    assert "field_ops" in delta_schema
 
 
 def test_batch_validator_requires_exact_message_order_and_coverage() -> None:

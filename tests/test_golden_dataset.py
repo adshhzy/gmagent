@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from collections import Counter
+from datetime import datetime
 from pathlib import Path
 
 from gmagent.presets import resolve_scenario_style
@@ -28,22 +29,164 @@ def test_golden_suite_preserves_diagnostic_core_and_adds_commercial_slice() -> N
     cases = _cases()
     manifest = json.loads((GOLDEN / "manifest.json").read_text(encoding="utf-8"))
 
-    assert len(cases) == 68
-    assert manifest["case_count"] == 68
+    assert len(cases) == 95
+    assert manifest["case_count"] == 95
     assert Counter(case["difficulty"] for _, case in cases) == {
-        "easy": 17,
-        "medium": 17,
-        "hard": 17,
-        "extreme": 17,
+        "easy": 23,
+        "medium": 28,
+        "hard": 25,
+        "extreme": 19,
     }
     split_counts = Counter(case.get("dataset_split", "regression") for _, case in cases)
-    assert split_counts == {"regression": 40, "dev": 16, "held_out": 12}
+    assert split_counts == {"regression": 61, "dev": 22, "held_out": 12}
     assert manifest["scenario_styles"]["counts"] == {
         "diagnostic": 48,
-        "curated_conversation": 12,
-        "production_simulation": 8,
+        "curated_conversation": 31,
+        "production_simulation": 16,
     }
-    assert manifest["scenario_styles"]["commercial_chat_target_ratio"] == [0.25, 0.35]
+    assert manifest["scenario_styles"]["commercial_chat_target_ratio"] == [0.45, 0.55]
+
+
+def test_real_im_cases_preserve_source_shape_and_define_ideal_responses() -> None:
+    real_im_cases = [
+        case
+        for _, case in _cases()
+        if "real-im" in (case.get("tags") or [])
+    ]
+
+    assert len(real_im_cases) == 19
+    assert {case["source_profile"]["source_file"][:4] for case in real_im_cases} == {
+        f"剧本{number:02d}" for number in range(1, 20)
+    }
+    execution_modes = Counter(
+        case["ideal_gm_response"]["execution"]["mode"]
+        for case in real_im_cases
+    )
+    assert execution_modes == {
+        "direct_answer": 4,
+        "execute_agent_query": 3,
+        "dispatch_agent_task": 12,
+    }
+
+    durable_controls = Counter(
+        case["ideal_gm_response"]["execution"]["control_action"]
+        for case in real_im_cases
+        if case["ideal_gm_response"]["execution"]["mode"]
+        == "dispatch_agent_task"
+    )
+    assert durable_controls == {
+        "create_agent_task": 10,
+        "suggest_agent_task": 2,
+    }
+
+    for case in real_im_cases:
+        source = case["source_profile"]
+        assert source["authorship"] == "production_transcript"
+        assert source["source_kind"] == "real_im_group_chat"
+        assert source["conversation_preservation"] == "verbatim_author_and_text"
+        assert source["timestamps_available"] is False
+        assert source["source_sha256"].startswith("sha256:")
+        assert all(set(message) == {"id", "author", "text"} for message in case["messages"])
+
+        ideal = case["ideal_gm_response"]
+        assert ideal["trigger_after_message_id"] == case["messages"][-1]["id"]
+        assert ideal["must_cover"]
+        assert ideal["must_not"]
+
+        execution = ideal["execution"]
+        mode = execution["mode"]
+        if mode == "direct_answer":
+            assert case["tracks"] == []
+            assert case["goal_expectation"]["evidence_message_ids"]
+            assert case["final_expectation"]["agent_actions"] == []
+            assert ideal["immediate"]["external_action"] == "group_message"
+            assert ideal["immediate"]["speaker"] == "GM-Agent"
+            assert ideal["immediate"]["text"]
+            assert ideal["completion"] is None
+        elif mode == "execute_agent_query":
+            assert case["tracks"] == []
+            assert case["goal_expectation"]["evidence_message_ids"]
+            assert case["final_expectation"]["agent_actions"] == []
+            assert ideal["immediate"]["external_action"] == "none"
+            assert ideal["completion"]["external_action"] == "group_message"
+            assert ideal["completion"]["text"]
+            action = case["checkpoints"][-1]["execution_action"]
+            assert action["type"] == "execute_agent_query"
+            assert action["persistence"] == "ephemeral"
+            assert action["formal_task_required"] is False
+        else:
+            assert case["tracks"]
+            assert case["final_expectation"]["formal_task_keys"]
+            assert ideal["completion"]["external_action"] == "group_message"
+            assert ideal["completion"]["text"]
+            authorization = execution["authorization"]
+            if authorization["status"] == "verified":
+                assert execution["control_action"] == "create_agent_task"
+                assert ideal["immediate"]["external_action"] == "none"
+            else:
+                assert execution["control_action"] == "suggest_agent_task"
+                assert ideal["immediate"]["external_action"] == "suggest_agent"
+                assert ideal["immediate"]["text"]
+
+        agent_names = {
+            member["displayName"]
+            for member in case["group_members"]
+            if member.get("actorType") == "agent"
+        }
+        if mode == "dispatch_agent_task":
+            graph_targets = {
+                node["target_agent"] for node in case["execution_graph"]["nodes"]
+            }
+            assert graph_targets == agent_names
+        elif mode == "execute_agent_query":
+            assert case["checkpoints"][-1]["execution_action"]["target_agent"] in agent_names
+
+
+def test_real_im_multi_agent_execution_graphs_preserve_dependencies() -> None:
+    by_number = {
+        int(case["source_profile"]["source_file"][2:4]): case
+        for _, case in _cases()
+        if "real-im" in (case.get("tags") or [])
+    }
+
+    assert by_number[4]["execution_graph"]["topology"] == "parallel"
+    assert by_number[8]["execution_graph"]["topology"] == "dag"
+    assert by_number[9]["execution_graph"]["topology"] == "dag"
+    graph16 = by_number[16]["execution_graph"]
+    assert graph16["topology"] == "sequential"
+    assert [node["depends_on"] for node in graph16["nodes"]] == [
+        [],
+        ["p0_outline"],
+        ["p1_technical"],
+        ["quality_gate"],
+    ]
+
+
+def test_real_im_mixed_side_effects_are_not_hidden_inside_answers() -> None:
+    by_number = {
+        int(case["source_profile"]["source_file"][2:4]): case
+        for _, case in _cases()
+        if "real-im" in (case.get("tags") or [])
+    }
+
+    assert by_number[5]["effect_expectations"][0]["state"] == "pending_clarification"
+    assert by_number[11]["effect_expectations"][0]["type"] == "memory_update"
+    assert by_number[17]["effect_expectations"][0]["state"] == "blocked_missing_evidence"
+    assert by_number[19]["effect_expectations"][0]["state"] == "not_requested_and_not_ready"
+
+    assert "rim10_007" not in by_number[10]["goal_expectation"]["evidence_message_ids"]
+    assert {
+        "rim18_007",
+        "rim18_008",
+    }.isdisjoint(by_number[18]["goal_expectation"]["evidence_message_ids"])
+    irrelevant12 = {
+        item["message_id"]
+        for item in by_number[12]["message_expectations"]
+        if item["must_analyze"] is False
+    }
+    assert irrelevant12.isdisjoint(
+        by_number[12]["goal_expectation"]["evidence_message_ids"]
+    )
 
 
 def test_production_simulations_have_enforced_realism_shape() -> None:
@@ -52,12 +195,12 @@ def test_production_simulations_have_enforced_realism_shape() -> None:
         for _, case in _cases()
         if resolve_scenario_style(case) == "production_simulation"
     ]
-    assert len(production_cases) == 8
+    assert len(production_cases) == 16
     assert Counter(case["difficulty"] for case in production_cases) == {
-        "easy": 2,
-        "medium": 2,
-        "hard": 2,
-        "extreme": 2,
+        "easy": 4,
+        "medium": 4,
+        "hard": 4,
+        "extreme": 4,
     }
     required_dimensions = {
         "colloquial_language",
@@ -72,6 +215,38 @@ def test_production_simulations_have_enforced_realism_shape() -> None:
             expectation["must_analyze"] is False
             for expectation in case["message_expectations"]
         )
+        profile = case["realism_profile"]
+        assert profile["authorship"] == "synthetic_composite"
+        assert profile["business_domain"]
+        assert profile["risk_level"] in {"low", "medium", "high", "critical"}
+        assert profile["task_formation"] in {
+            "explicit_single_message",
+            "fragmented_multi_turn",
+            "implicit_request",
+            "mixed",
+            "no_task",
+        }
+        assert profile["primary_intervention_test"]
+        timestamps = [datetime.fromisoformat(item["timestamp"]) for item in case["messages"]]
+        assert timestamps == sorted(timestamps)
+
+    profiles = [case["realism_profile"] for case in production_cases]
+    assert len({profile["business_domain"] for profile in profiles}) >= 10
+    temporal_counts = Counter(profile["temporal_pattern"] for profile in profiles)
+    assert temporal_counts["multi_hour"] >= 3
+    assert temporal_counts["multi_day"] >= 1
+
+
+def test_all_user_facing_agent_names_are_chinese() -> None:
+    for path, case in _cases():
+        for member in case.get("group_members") or []:
+            if member.get("actorType") != "agent":
+                continue
+            display_name = str(member.get("displayName") or member.get("name") or "")
+            assert any("\u4e00" <= char <= "\u9fff" for char in display_name), (
+                path,
+                display_name,
+            )
 
 
 def test_held_out_cases_are_independent_and_balanced() -> None:
@@ -155,6 +330,8 @@ def test_all_contract_windows_reference_messages_in_their_case() -> None:
         message_ids = {item["id"] for item in cases[case_id]["messages"]}
         for window in [
             *(contract.get("opportunity_windows") or []),
+            *(contract.get("allowed_action_windows") or []),
+            *(contract.get("silence_windows") or []),
             *(contract.get("forbidden_action_windows") or []),
         ]:
             assert window["earliest_after"] in message_ids

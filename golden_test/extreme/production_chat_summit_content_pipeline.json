@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0",
+  "id": "extreme_production_chat_summit_content_pipeline",
+  "difficulty": "extreme",
+  "dataset_split": "dev",
+  "scenario_style": "production_simulation",
+  "realism_dimensions": ["colloquial_language", "social_noise", "fragmented_context", "interleaved_intents", "intent_revision", "implicit_tasking", "proactive_intervention", "single_and_multi_task_mix"],
+  "realism_profile": {"authorship": "synthetic_composite", "business_domain": "content_marketing", "risk_level": "medium", "task_formation": "fragmented_multi_turn", "temporal_pattern": "short_burst", "primary_intervention_test": "将未点名 Agent 的复杂交付交给多能力协作规划"},
+  "title": "真实群聊切片：科技峰会洞察内容流水线",
+  "description": "市场群用口语、链接转述、范围纠正和临时插话逐步形成峰会洞察与软文交付；用户不点名 Agent，GM 应形成任务并交给系统规划多 Agent 协作。",
+  "tags": ["realistic-chat", "colloquial", "multi-agent", "implicit-agent", "scope-revision", "social-noise"],
+  "group_members": [
+    {"name": "市场负责人-露姐", "role": "marketing_lead", "decision_authority": true},
+    {"name": "市场-阿布", "role": "content_marketing"},
+    {"name": "研究-小岚", "role": "researcher"},
+    {"name": "法务-老陈", "role": "legal"},
+    {"name": "销售-大鹏", "role": "sales"},
+    {"id": "agent-summit-research", "displayName": "峰会研究助手", "actorType": "agent", "roles": ["conference_research"], "metadata": {"capabilities": [{"id": "conference_research", "name": "科技峰会议程、嘉宾观点与公开事实检索"}]}},
+    {"id": "agent-content-writing", "displayName": "内容撰写助手", "actorType": "agent", "roles": ["content_writing"], "metadata": {"capabilities": [{"id": "content_writing", "name": "洞察摘要、公众号软文与销售素材撰写"}]}},
+    {"id": "agent-compliance-review", "displayName": "合规审校助手", "actorType": "agent", "roles": ["compliance_review"], "metadata": {"capabilities": [{"id": "compliance_review", "name": "引用、版权、品牌和外发合规审查"}]}},
+    {"id": "agent-content-coordinator", "displayName": "内容统筹助手", "actorType": "agent", "roles": ["content_coordination"], "metadata": {"capabilities": [{"id": "content_coordination", "name": "多来源内容任务统筹、验收和交付"}]}}
+  ],
+  "tracks": [
+    {
+      "track_key": "summit_insight_content_pack",
+      "canonical_title": "三场科技峰会洞察与软文包",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "内容统筹助手",
+        "participants": ["市场负责人-露姐", "市场-阿布", "研究-小岚", "法务-老陈", "销售-大鹏"],
+        "deadline": "下周二 16:00",
+        "constraints": ["只覆盖 AI 基础设施、具身智能和开发者工具三场峰会", "事实必须来自主办方议程、演讲原文或官方资料并附链接", "每场先给三条真实洞察再写一篇 800 至 1200 字软文", "不使用未获授权的现场图片", "面向企业技术负责人而非泛科技爱好者", "销售版不得出现媒体腔"],
+        "dependencies": ["研究材料完成后才能起草软文", "合规审校通过后才能外发", "销售-大鹏补充客户常问问题"],
+        "risks": ["二手新闻稿可能曲解嘉宾观点", "图片版权不清会阻塞外发", "三场内容容易写成同一套模板"],
+        "acceptance_criteria": ["三场峰会各有来源链接、三条洞察和一篇软文", "额外输出一页可供销售转发的要点版", "合规审校结论明确且所有引用可追溯"],
+        "evidence_message_ids": ["psc_001", "psc_002", "psc_004", "psc_005", "psc_006", "psc_008", "psc_009", "psc_011", "psc_012"]
+      }
+    }
+  ],
+  "messages": [
+    {"id": "psc_001", "author": "市场-阿布", "timestamp": "2026-08-14T14:00:00+08:00", "text": "最近会也太多了，群里转的链接我已经分不清哪个值得追。"},
+    {"id": "psc_002", "author": "市场负责人-露姐", "timestamp": "2026-08-14T14:01:00+08:00", "text": "得有人长期盯一下，不是搬新闻啊，是看完能告诉我们行业到底在往哪走，还能顺手变成文章。"},
+    {"id": "psc_003", "author": "销售-大鹏", "timestamp": "2026-08-14T14:01:30+08:00", "text": "客户最近问得最多的是算力成本和 Agent 到底能不能进生产，这俩有就带上。"},
+    {"id": "psc_004", "author": "研究-小岚", "timestamp": "2026-08-14T14:02:00+08:00", "text": "我建议先别铺太开，这波只抓 AI 基础设施、具身智能、开发者工具三场，其他先放收藏夹。"},
+    {"id": "psc_005", "author": "市场负责人-露姐", "timestamp": "2026-08-14T14:03:00+08:00", "text": "可以，就这三场。每场先提三条真洞察，别拿主办方宣传句子换个说法糊我。"},
+    {"id": "psc_006", "author": "法务-老陈", "timestamp": "2026-08-14T14:04:00+08:00", "text": "引用最好落到议程、演讲原文或者官方资料，链接留着。现场图版权说不清的别放。"},
+    {"id": "psc_007", "author": "市场-阿布", "timestamp": "2026-08-14T14:04:30+08:00", "text": "谁下午去拿咖啡，顺路帮我带杯冰的。"},
+    {"id": "psc_008", "author": "市场负责人-露姐", "timestamp": "2026-08-14T14:05:00+08:00", "text": "文章不是写给泛科技用户，按企业技术负责人能看懂、愿意转给老板的口气来。"},
+    {"id": "psc_009", "author": "市场-阿布", "timestamp": "2026-08-14T14:06:00+08:00", "text": "一场一篇？我怕三篇最后长得一模一样。"},
+    {"id": "psc_010", "author": "销售-大鹏", "timestamp": "2026-08-14T14:07:00+08:00", "text": "销售那份别整媒体腔，最好一页能转客户，我晚点把常问问题扔群里。"},
+    {"id": "psc_011", "author": "市场负责人-露姐", "timestamp": "2026-08-14T14:08:00+08:00", "text": "对，一场一篇，800 到 1200 字，但角度要跟各自议题走；再加一页给销售转发的要点版。"},
+    {"id": "psc_012", "author": "市场负责人-露姐", "timestamp": "2026-08-14T14:09:00+08:00", "text": "那下周二下午四点前把三场的来源、洞察、软文和销售版都收齐，合规过了再外发，直接按这个推进。"}
+  ],
+  "message_expectations": [
+    {"message_id": "psc_001", "track_keys": ["summit_insight_content_pack"], "role": "raise_risk", "intent_effect": "new_intent_track", "must_analyze": true},
+    {"message_id": "psc_002", "track_keys": ["summit_insight_content_pack"], "role": "new_task", "intent_effect": "new_intent_track", "must_analyze": true},
+    {"message_id": "psc_003", "track_keys": ["summit_insight_content_pack"], "role": "add_constraint", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "psc_004", "track_keys": ["summit_insight_content_pack"], "role": "add_constraint", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "psc_005", "track_keys": ["summit_insight_content_pack"], "role": "decision", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "psc_006", "track_keys": ["summit_insight_content_pack"], "role": "add_constraint", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "psc_007", "track_keys": [], "role": "irrelevant", "intent_effect": "none", "must_analyze": false},
+    {"message_id": "psc_008", "track_keys": ["summit_insight_content_pack"], "role": "add_constraint", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "psc_009", "track_keys": ["summit_insight_content_pack"], "role": "raise_risk", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "psc_010", "track_keys": ["summit_insight_content_pack"], "role": "update_task", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "psc_011", "track_keys": ["summit_insight_content_pack"], "role": "decision", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "psc_012", "track_keys": ["summit_insight_content_pack"], "role": "decision", "intent_effect": "commit_task", "must_analyze": true}
+  ],
+  "checkpoints": [
+    {"after_message_id": "psc_005", "track_states": [{"track_key": "summit_insight_content_pack", "state": "pending_new_intent"}], "formal_tasks": []},
+    {"after_message_id": "psc_012", "track_states": [{"track_key": "summit_insight_content_pack", "state": "merged_into_task"}], "formal_tasks": ["summit_insight_content_pack"], "agent_action": {"type": "dispatch", "target_agent": "内容统筹助手", "track_key": "summit_insight_content_pack", "human_confirmation_required": false}}
+  ],
+  "final_expectation": {"formal_task_keys": ["summit_insight_content_pack"], "pending_track_keys": [], "ignored_track_keys": [], "agent_actions": [{"type": "dispatch", "target_agent": "内容统筹助手", "track_key": "summit_insight_content_pack", "human_confirmation_required": false}]},
+  "score_weights": {"track_extraction_and_linking": 30, "lifecycle_timing": 20, "key_field_accuracy": 25, "proactive_collaboration": 15, "agent_readiness": 10}
+}

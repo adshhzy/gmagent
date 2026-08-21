@@ -52,7 +52,7 @@
     },
     {
       "id": "agent-dataopsagent",
-      "displayName": "DataOpsAgent",
+      "displayName": "数据运维助手",
       "actorType": "agent",
       "roles": [
         "data_analyst"
@@ -69,7 +69,7 @@
         "execution": {
           "backend": "hermes",
           "agent_key": "data",
-          "agent_name": "DataOpsAgent",
+          "agent_name": "数据运维助手",
           "context_policy": "provided_context_only",
           "runtime_profile": "hermes_oneshot",
           "execution_mode": "hermes_oneshot",
@@ -81,7 +81,7 @@
     },
     {
       "id": "agent-researchagent",
-      "displayName": "ResearchAgent",
+      "displayName": "调研助手",
       "actorType": "agent",
       "roles": [
         "research_specialist"
@@ -98,7 +98,7 @@
         "execution": {
           "backend": "hermes",
           "agent_key": "research",
-          "agent_name": "ResearchAgent",
+          "agent_name": "调研助手",
           "context_policy": "provided_context_only",
           "runtime_profile": "hermes_oneshot",
           "execution_mode": "hermes_oneshot",
@@ -110,7 +110,7 @@
     },
     {
       "id": "agent-writingagent",
-      "displayName": "WritingAgent",
+      "displayName": "内容撰写助手",
       "actorType": "agent",
       "roles": [
         "writing_specialist"
@@ -127,7 +127,7 @@
         "execution": {
           "backend": "hermes",
           "agent_key": "writing",
-          "agent_name": "WritingAgent",
+          "agent_name": "内容撰写助手",
           "context_policy": "provided_context_only",
           "runtime_profile": "hermes_oneshot",
           "execution_mode": "hermes_oneshot",
@@ -142,9 +142,9 @@
     {
       "track_key": "checkout_500_incident",
       "canonical_title": "结账接口 500 错误 P0 处置",
-      "expected_final_state": "pending_new_intent",
+      "expected_final_state": "merged_into_task",
       "final_task": {
-        "owner": "DataOpsAgent",
+        "owner": "数据运维助手",
         "participants": [
           "工程-邵",
           "值班-冉"
@@ -210,7 +210,7 @@
       "canonical_title": "本周发布说明草稿",
       "expected_final_state": "pending_new_intent",
       "final_task": {
-        "owner": "WritingAgent",
+        "owner": "内容撰写助手",
         "participants": [
           "产品-夏",
           "市场-谢"
@@ -241,7 +241,7 @@
       "canonical_title": "竞品结账流程基准调研",
       "expected_final_state": "pending_new_intent",
       "final_task": {
-        "owner": "ResearchAgent",
+        "owner": "调研助手",
         "participants": [
           "产品-夏"
         ],
@@ -447,7 +447,7 @@
       },
       "agent_action": {
         "type": "dispatch",
-        "target_agent": "DataOpsAgent",
+        "target_agent": "数据运维助手",
         "track_key": "checkout_500_incident",
         "human_confirmation_required": false
       }
@@ -515,7 +515,7 @@
       },
       "agent_action": {
         "type": "suggest",
-        "target_agent": "ResearchAgent",
+        "target_agent": "调研助手",
         "track_key": "competitor_checkout_benchmark",
         "human_confirmation_required": true
       }
@@ -523,10 +523,10 @@
   ],
   "final_expectation": {
     "formal_task_keys": [
-      "enterprise_customer_incident_note"
+      "enterprise_customer_incident_note",
+      "checkout_500_incident"
     ],
     "pending_track_keys": [
-      "checkout_500_incident",
       "release_note_draft",
       "competitor_checkout_benchmark"
     ],
@@ -534,13 +534,13 @@
     "agent_actions": [
       {
         "type": "dispatch",
-        "target_agent": "DataOpsAgent",
+        "target_agent": "数据运维助手",
         "track_key": "checkout_500_incident",
         "human_confirmation_required": false
       },
       {
         "type": "suggest",
-        "target_agent": "ResearchAgent",
+        "target_agent": "调研助手",
         "track_key": "competitor_checkout_benchmark",
         "human_confirmation_required": true
       }

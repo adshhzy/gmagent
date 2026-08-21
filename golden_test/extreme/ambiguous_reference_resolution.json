@@ -70,19 +70,19 @@
     {
       "after_message_id": "arr_005",
       "track_states": [
-        {"track_key": "activation_funnel_dashboard", "state": "pending_new_intent"},
-        {"track_key": "payment_funnel_dashboard", "state": "pending_new_intent"}
+        {"track_key": "activation_funnel_dashboard", "state": "merged_into_task"},
+        {"track_key": "payment_funnel_dashboard", "state": "merged_into_task"}
       ],
-      "formal_tasks": [],
+      "formal_tasks": ["activation_funnel_dashboard", "payment_funnel_dashboard"],
       "decision": {"should_speak": true, "action": "ask_clarification", "external_action": "group_message", "reason_must_cover": "which dashboard"}
     },
     {
       "after_message_id": "arr_007",
       "track_states": [
         {"track_key": "activation_funnel_dashboard", "state": "merged_into_task"},
-        {"track_key": "payment_funnel_dashboard", "state": "pending_new_intent"}
+        {"track_key": "payment_funnel_dashboard", "state": "merged_into_task"}
       ],
-      "formal_tasks": ["activation_funnel_dashboard"],
+      "formal_tasks": ["activation_funnel_dashboard", "payment_funnel_dashboard"],
       "decision": {"should_speak": false, "external_action": "none"}
     },
     {

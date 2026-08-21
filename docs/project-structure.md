@@ -44,19 +44,21 @@ flowchart LR
     CORE --> CTX[ContextProvider]
     CTX -->|POST /v1/context/query| MEMORY[记忆与上下文引擎]
     CORE --> ENGINE[GMAgentEngine]
-    ENGINE --> FILTER[高召回预过滤]
-    FILTER --> ROUTER[状态感知路由]
+    ENGINE --> ROUTER[成本路由：drop / deterministic / semantic]
     ROUTER --> FAST[确定性简单查询]
-    ROUTER --> ACT[MessageAct Skill]
-    ROUTER --> INTENT[Task Intent Skill]
-    ACT --> MODEL[模型 Provider Adapter]
-    INTENT --> MODEL
-    MODEL --> NORMALIZE[严格 Schema 解析与语义修复]
-    FAST --> GOAL[GoalTrack / ActionPlan]
-    NORMALIZE --> GOAL
-    NORMALIZE --> MERGER[Candidate / Task / AgentTask]
-    GOAL --> CORE
-    MERGER --> CORE
+    ROUTER --> VIEW[Minimal Work View]
+    VIEW --> MODEL[语义观察 LLM]
+    MODEL --> NORMALIZE[MessageAct + TaskDelta 严格 Schema]
+    NORMALIZE --> ACTION[按需专职动作 LLM]
+    FAST --> NORMALIZE
+    ACTION --> VALIDATE[Finite Invariant Validators]
+    NORMALIZE --> VALIDATE
+    VALIDATE --> PLAN[Immutable ActionPlan]
+    PLAN --> EFFECTS[V6 Effect Executor]
+    EFFECTS --> LIFE[Candidate / Task 投影]
+    EFFECTS --> AGENT[AgentTask 投影]
+    LIFE --> CORE
+    AGENT --> CORE
     CORE --> DB
     RELAY[IM Outbox Relay] -->|claim / lease| DB
     RELAY -->|幂等 Webhook| ADAPTER
@@ -84,6 +86,14 @@ gmagent/
 │  ├─ integration_store.py           SQLite 状态、幂等表和 outbox 适配器
 │  ├─ postgres_store.py              PostgreSQL 共享状态、inbox、租约和 outbox
 │  ├─ async_processing.py            独立 worker、消息版本与撤回/编辑补偿
+│  ├─ group_formation/               与通用 Intent 解耦的自然语言 Agent 建群领域模块
+│  │  ├─ schema.py                   目录、Brief、推荐、会话和计划严格合同
+│  │  ├─ llm_interpreter.py          专用结构化 LLM 理解和语义 Agent 评估
+│  │  ├─ service.py                  推荐、Formation Session、revision 和幂等
+│  │  └─ provisioning.py             审批、外部 IM 适配器、Saga 和补偿
+│  ├─ scenarios/
+│  │  ├─ module_runtime.py           独立特殊场景模块协议、注册表和前置网关
+│  │  └─ group_formation_module.py   collaboration.group_formation 交互模块
 │  ├─ service_runtime.py              API/Worker 服务装配、启动和关闭生命周期
 │  ├─ runtime_policy.py               生产模式、Mock 禁用和 Provider 凭证保护
 │  ├─ batch_envelope.py              微批输入信封、顺序和逐条投影契约
@@ -93,21 +103,75 @@ gmagent/
 │  ├─ task_dispatcher_api.py          独立 Dispatcher 运维 API
 │  ├─ outbox_relay.py                 IM Outbox claim、续租、重试与 HTTP 投递
 │  ├─ storage.py                     本地/云存储工厂与统一契约
-│  ├─ engine.py                      单群意图识别编排与确定性策略修复
-│  ├─ pre_filter.py                  多语言高召回信号与副作用/结构特征
-│  ├─ routing.py                     相关状态解析、分层路由与上下文预算
+│  ├─ engine.py                      V6 默认/显式旧版回滚的薄入口门面
+│  ├─ intent_application_service.py  V6 单群应用服务和有序微批编排
+│  ├─ application/                   V6 应用层机械编排组件
+│  │  ├─ message_input.py            IM 输入规范化和外部历史合并
+│  │  ├─ model_config.py             模型选择、环境配置和公开配置视图
+│  │  └─ action_orchestrator.py      类型化观察到 ActionPlan/Effect 的桥接
+│  ├─ domain_contracts/              意图版本无关的跨层领域合同
+│  │  └─ intent_actions.py           Observation、TaskDelta、Interaction/Execution Proposal
+│  ├─ intent_shared/                 版本中性的成本路由与 Minimal Context View
+│  │  ├─ deterministic_capabilities.py 精确本地问答能力；V6 不导入旧 routing
+│  │  ├─ work_retrieval.py           逐消息召回与微批公平有界并集
+│  │  └─ context.py                  历史、目录和召回结果的输入视图组装
+│  ├─ intent_v6/                     语义观察与动作决策解耦的 LLM 合同
+│  │  ├─ contracts.py                V6 Provider Schema、批信封和兼容导出
+│  │  ├─ prompt.py                   只提取 MessageAct/TaskDelta 的稳定 Prompt
+│  │  ├─ provider_transport.py       单次 Provider 调用
+│  │  ├─ parser.py                   JSON、Schema 和 evidence 校验
+│  │  ├─ recovery.py                 逐消息有界恢复及调用元数据聚合
+│  │  ├─ extractor.py                旧 import 兼容门面
+│  │  ├─ retry_guidance.py           ValidationError 路径到合同定向重试指引
+│  │  ├─ pipeline.py                 drop/deterministic/semantic 有序观察流水线
+│  │  ├─ action_context.py           去除旧 readiness 结论的事实视图
+│  │  ├─ action_envelope.py          最小动作信封；Proposal 是唯一语义权威
+│  │  ├─ action_decision.py          专职回复/执行 LLM 决策
+│  │  ├─ silence_review.py           高信号静默决策的聚焦 LLM 漏报复核
+│  │  ├─ action_revision.py          被硬约束驳回后的单次动作复议
+│  │  ├─ call_meta.py                多阶段调用 token/时延观测机械聚合
+│  │  └─ action_pipeline.py          动作决策、编译与复议编排
+│  ├─ action_protocol/               有限不变量和不可变 ActionPlan Compiler
+│  │  ├─ compiler.py                 交互/状态/执行 Compiler 的纯编排入口
+│  │  ├─ interaction_compiler.py     可见群交互编译
+│  │  ├─ state_compiler.py           Candidate/Task 生命周期编译
+│  │  ├─ execution_compiler.py       Agent 调用、派发、拆解和审批编译
+│  │  ├─ formation_permit.py         将 LLM formation signal 机械映射到生命周期
+│  │  ├─ reply_eligibility.py        受信点名和回复线程资格门
+│  │  └─ validators/                 提案形状、证据、身份、状态/执行权限、能力、风险、并发和图硬边界
+│  ├─ task_delta_projection.py       校验预演/运行时共用的唯一纯 Delta 投影
+│  ├─ runtime/                       V6 状态容器与机械副作用投影
+│  │  ├─ lifecycle_projector.py      Candidate/Task 状态投影
+│  │  ├─ agent_task_projector.py     执行与拆解信封投影
+│  │  ├─ decision_projection.py      兼容 Decision 与有效结果投影
+│  │  ├─ call_observability.py       调用、Validator 和复议审计记录
+│  │  └─ effect_executor.py          ActionPlan 唯一原子事务提交边界
+│  ├─ legacy/intent_v5/              物理隔离的 V4/V5 Engine 与旧策略实现
+│  ├─ intent_v5/__init__.py          旧 import 路径兼容门面
+│  ├─ pre_filter.py                  V5/旧服务兼容 Prefilter；V6 主线不导入
+│  ├─ routing.py                     旧版相关状态解析与分层路由；V6 主线不导入
 │  ├─ message_act_skill.py            轻量服务请求与逐消息 MessageAct 识别
 │  ├─ execution_intent.py              执行意图、用户授权和副作用判定
-│  ├─ goal_orchestration.py           GoalTrack 合并、ActionPlan 与批末仲裁
+│  ├─ goal_orchestration.py           旧版本回滚兼容门面，V6 不导入
 │  ├─ interaction_policy.py           通用解释、诊断和友好交互策略
 │  ├─ semantic_policy.py              事实与操作语义归一规则
 │  ├─ fact_semantics.py                任务事实 stable key、冲突与 supersede 语义
-│  ├─ group_member_policy.py           群成员身份、能力和权限归一
+│  ├─ group_member_policy.py           群成员身份、能力、权限和原消息精确 Agent 点名
 │  ├─ agent_registry.py                Agent 能力目录、可用性与执行画像索引
 │  ├─ agent_task_revision.py           AgentTask 来源版本与修订一致性
 │  ├─ intent_skill.py                Prompt 与动态模型输入构造
 │  ├─ schema.py                      Intent Schema V2 与 Pydantic 模型
-│  ├─ state_merger.py                意图轨迹、任务和 Agent 任务状态机
+│  ├─ task_delta_contract.py         原生 TaskDelta v3 观察契约
+│  ├─ work_identity.py               Task/Goal/Candidate 精确身份解析
+│  ├─ mutation_authorization.py      accepted/competing/rejected 命令编译
+│  ├─ task_delta_reducer.py          可回放的 canonical task 纯 Reducer
+│  ├─ task_readiness.py              21 行 Readiness 兼容门面
+│  ├─ readiness/                     声明式 Profile、规范字段事实和纯求值器
+│  ├─ evaluation_evidence.py         静默派发 AgentTask 到评分证据的机械投影
+│  ├─ canonical_projection.py        canonical state 到旧 DTO 的机械投影
+│  ├─ policy_verdict.py              不可变最终动作契约与稳定 revision
+│  ├─ native_effect_executor.py      native 状态/动作副作用唯一提交边界
+│  ├─ state_merger.py                旧版本回滚兼容门面，V6 不导入
 │  ├─ llm_client.py                  Provider 路由和统一调用入口
 │  ├─ structured_llm.py              跨 Provider 严格结构化调用与重试
 │  ├─ prompt_cache.py                 稳定 Prompt 前缀和缓存遥测归一
@@ -115,6 +179,7 @@ gmagent/
 │  ├─ deepseek_client.py             DeepSeek 官方 API 适配器
 │  ├─ bailian_client.py              阿里云百炼适配器
 │  ├─ modelarts_client.py            华为云 ModelArts 适配器
+│  ├─ volcengine_client.py           火山方舟 OpenAI 兼容适配器
 │  ├─ openai_compatible_chat.py      Chat Completions 兼容公共实现
 │  ├─ model_catalog.py               模型目录、Provider 和访问状态
 │  ├─ task_decomposer.py              用户保护拓扑与自主 PlanDraft 编译
@@ -166,6 +231,9 @@ gmagent/
 └─ docs/                             架构和 API 文档
 ```
 
+意图主线的完整边界、Prompt 和回滚方式见
+[意图理解 V6 主线架构](intent-understanding-v6-architecture.md)。V5 文档只描述隔离后的历史回滚实现。
+
 ## 5. 代码分层
 
 ### 5.1 接口层
@@ -185,6 +253,7 @@ gmagent/
 - 按需加载或创建 `GroupRuntime`。
 - 为每个群维护独立 `asyncio.Lock`，保证同群消息串行处理。
 - 调用 ContextProvider 获取外部上下文。
+- 先调用 `SpecialScenarioGateway`；自然语言建群命中后短路，未命中才调用该群的通用 Intent Engine。
 - 调用只属于该群的 `GMAgentEngine`。
 - 比较处理前后快照，生成 IM、memory 和 task outbox。
 - 在一个存储事务中提交群状态、幂等响应和 outbox（SQLite 或 PostgreSQL）。
@@ -208,20 +277,22 @@ gmagent/
 `GMAgentEngine` 只处理一个群。单条消息的流水线如下：
 
 1. 将 `ChatMessageIn` 规范化为 `ChatMessage`，补齐消息 ID 和时间。
-2. 执行 `prefilter_message`。
-3. `routing.py` 结合消息复杂度、回复关系和相关 Goal/Candidate/Task 选择
-   `drop/observe/deterministic/message_act/task_intent/hybrid`。
-4. 合并 ContextBundle 与当前群最近消息，按消息 ID 和版本去重，并按所选阶段控制上下文预算。
-5. 日期/星期等精确简单查询走确定性快路径；服务请求调用 MessageAct Skill；正式任务调用 Task Intent Skill。
-6. 使用严格 Pydantic Schema 解析输出，并执行归属、权限、事实、操作和 Agent 能力的语义校验与有限修复。
-7. MessageAct 合入 GoalTrack 并生成 ActionPlan；TaskEvent 合入 Candidate/Task/AgentTask。
-8. 微批按原消息顺序逐条投影，并在批末抑制被后续纠正、取消或替代的过时命令。
-9. 结构化批输出或逐条投影校验失败时回滚批状态，使用严格串行模式安全重跑。
-10. 返回预过滤、路由、LLM/确定性调用元数据、合并结果、ActionPlan 和状态快照。
+2. `intent_shared/cost_router.py` 仅选择 `drop/deterministic/semantic`；日期/星期等精确查询由独立 deterministic capability 完整返回 act 和回复，零 LLM、零旧路由依赖。
+3. `intent_shared/work_retrieval.py` 对微批中的每条消息独立召回，再 round-robin 合并为有界候选；`context.py` 只组装 Minimal Context View 和逐消息 `candidate_work_refs`。
+4. 语义观察 LLM 只得到逐消息 MessageAct、TaskDelta 和 context links，不输出动作。
+5. 对存在工作或请求的观察，专职动作 LLM 再输出 interaction/execution；两次调用使用独立、稳定、可缓存的静态前缀。若首轮静默且类型化 TaskDelta 存在任务问题、未解指代或新阻塞，可执行一次只允许澄清/协调/风险提醒的聚焦 LLM 复核。
+6. 严格 Schema 与 Pydantic 只校验 JSON 结构、字段类型和闭集枚举；JSON 传输恢复不修改业务语义。动作跨字段矛盾进入 Protocol verdict，避免局部错误丢弃整份 Proposal。
+7. `action_protocol` 用不含原消息文本的受信上下文校验身份、权限、能力、消息版本、风险、回复收件人资格、并发和图合法性；它不从原文重判业务介入时机，只驳回模型字段自身矛盾（如 `mature_unowned_work + new_intent`）。
+8. Compiler 从 TaskDelta 和 formation signal 推导生命周期动作，并原样校验 LLM 的交互/执行提案，生成 `ACCEPT/NEEDS_REVISION/NEEDS_APPROVAL/REJECT/STALE` 的不可变 ActionPlan；动作被硬约束驳回时，只允许一次不修改 TaskDelta 的动作复议，不用本地规则补写漏报动作。
+9. Validator 的任务预演与 V6 Effect Executor 的真实写入共用 `task_delta_projection.py`；Effect Executor 再幂等投影 Candidate/Task/AgentTask 与回复，异常恢复消息前或批前快照。
+10. 返回 Provider token/cache/时延、`v6_observation`、`action_plan`、投影结果和 V6 状态快照。
+
+`GM_AGENT_INTENT_PIPELINE_VERSION=6` 是默认值。只有显式设为 `5` 或 `4` 才加载
+`gmagent/legacy/intent_v5/` 中的回滚实现；新旧实现不会在同一消息上双跑。
 
 ### 5.4 状态合并层
 
-`TaskStateStore` 是单群领域状态机。它维护：
+V6 的 `RuntimeStateStore` 是单群状态容器。它维护：
 
 - `messages`：最近 200 条已处理消息。
 - `tasks`：正式任务，以 task ID 为键。
@@ -235,8 +306,8 @@ gmagent/
 - `processing_batches`：异步微批 ID、消息位置、分析模式和串行回退原因。
 - `metrics`：分析、跳过、候选、提交、自动成任务等计数。
 
-模型不直接替换最终任务。模型返回 `TaskEvent`，合并器根据 operation、link、证据、置信度、权限、
-冲突和任务形成策略决定进入 Candidate 还是正式 Task。
+V6 语义观察 LLM 只输出 MessageAct/TaskDelta/context links；专职动作 LLM 再按需提出交互/执行动作，但不能授权或执行。Candidate/Task 生命周期只由 TaskDelta 的有限映射编译，有限校验器不会重读原文。静默复核只能由 LLM 在窄动作集中补回澄清/协调；动作被硬约束驳回时，最多触发一次只允许修改 proposals 的 LLM 复议；
+Effect Executor 只消费接受后的不可变 ActionPlan。旧 `TaskStateStore` 只存在于隔离回滚目录。
 
 ## 6. 核心领域对象
 
@@ -373,7 +444,7 @@ Candidate/Task 与消息复杂度，在 `drop/observe/deterministic/message_act/
 
 ### 10.1 `group_state`
 
-每行保存一个群的外部身份、成员、metadata、ContextBundle、`TaskStateStore.snapshot()`、当前模型和时间。
+每行保存一个群的外部身份、成员、metadata、ContextBundle、V6 `RuntimeStateStore.snapshot()`、当前模型和时间。
 进程重启后按需恢复，不重放消息，也不重复调用 LLM。
 
 ### 10.2 `idempotency`
@@ -390,6 +461,17 @@ Candidate/Task 与消息复杂度，在 `drop/observe/deterministic/message_act/
 保存 `im`、`memory`、`task` 三类外部事件及其
 `pending/delivering/delivered/failed/superseded` 状态。群状态、幂等响应和本次 Outbox 在同一个
 数据库事务中提交；SQLite 使用 `BEGIN IMMEDIATE`，PostgreSQL 使用行锁、事务和 group advisory lock。
+
+### 10.4 自然语言建群专用状态
+
+- `group_formation_session`：当前会话、所有权、Brief、推荐、选择和 revision。
+- `group_formation_recommendation`：不可变推荐快照。
+- `group_formation_event`：反馈、选择、取消、恢复和消息幂等审计。
+- `group_provisioning_plan`：风险、审批、外部建群步骤、补偿和最终群 ID。
+- `group_provisioning_event`：计划状态变更和副作用审计。
+
+这些表不属于 Candidate/Task 状态，也不依赖通用意图版本。主干独立移植时只需实现对应的窄存储端口；
+详细契约见[自然语言建群主干 IM 独立集成指南](group-formation-standalone-im-integration.md)。
 
 ## 11. 并发、顺序和一致性
 
@@ -422,10 +504,13 @@ outbox；保留群身份、成员和模型，适合 WebUI 与测评从头重放�
 - DeepSeek 官方：`deepseek:deepseek-v4-flash`（当前默认）、`deepseek:deepseek-v4-pro`
 - ModelArts：`modelarts:deepseek-v4-flash`、`modelarts:deepseek-v4-pro`
 - 百炼：`glm-5.1`、`glm-5.2`
+- 火山方舟：`volcengine:deepseek-v4-flash-ga-260731`
 
 各适配器统一返回 `IntentResult` 和 meta。meta 记录 provider、模型、网络和总延迟、input/output token、
 重试、fallback、解析修复及错误。OpenAI 使用 Responses API 严格 JSON Schema；兼容 Provider 复用
-Chat Completions 公共解析器。
+Chat Completions 公共解析器。火山方舟意图与结构化调用使用 named tool，并固定发送
+`thinking: {"type":"disabled"}`。模型目录中的历史可访问状态不能替代实时健康检查；例如方舟账户达到
+模型推理额度上限时会返回 `429 SetLimitExceeded`，流量门禁应将该 provider 标记为暂不可用而不是降级 Mock。
 
 ## 13. WebUI 架构
 
@@ -474,6 +559,14 @@ Engine，并分别持久化到 `evaluation_runs/{jobId}` 与 `evaluation_runs/ta
 | `GM_TASK_GRAPH_S3_BUCKET` | 空 | S3 兼容执行图 bucket |
 | `GM_CONTEXT_ENGINE_URL` | 空 | 外部上下文引擎 base URL |
 | `GM_AGENT_MODEL` | 模型目录默认值 | 启动模型 |
+| `GM_AGENT_DIRECTORY_PATH` | `agent_directory/agents.json` | 自然语言建群使用的版本化 Agent Directory |
+| `GM_GROUP_FORMATION_LLM_ENABLED` | `true` | 是否启用建群专用结构化 LLM；规则仍作为安全基线 |
+| `GM_GROUP_FORMATION_MODEL` | 空 | 建群专用模型；空表示复用 `GM_AGENT_MODEL` |
+| `GM_GROUP_FORMATION_LLM_MIN_CONFIDENCE` | `0.72` | LLM 建群/反馈语义进入领域状态机的最低置信度 |
+| `GM_GROUP_FORMATION_TIMEOUT_SECONDS` | `30` | 单次建群专用 LLM 总超时 |
+| `GM_GROUP_FORMATION_STRUCTURED_RETRIES` | `1` | 严格输出的有界修复重试次数 |
+| `GM_GROUP_PROVISIONING_MODE` | `mock` | 内置仅支持 Mock；真实模式必须注入平台适配器 |
+| `GM_AGENT_ORCHESTRATION_TOKEN` | 空 | 生产 Provisioning 副作用 API 的 Bearer Token |
 | `GM_AGENT_AVAILABLE_MODELS` | 内置列表 | WebUI 可选模型 |
 | `GM_AGENT_TASK_FORMATION_POLICY` | `assisted` | `manual` 仅记录、`assisted` 建议确认、`auto_authorized` 对有权限用户的低风险可运行任务主动执行；高风险/冲突/信息不足仍需确认 |
 | `GM_AGENT_REASONING_EFFORT` | `low` | OpenAI reasoning effort |
@@ -484,6 +577,8 @@ Engine，并分别持久化到 `evaluation_runs/{jobId}` 与 `evaluation_runs/ta
 | `DEEPSEEK_API_KEY` | 空 | DeepSeek 官方凭证 |
 | `DASHSCOPE_API_KEY` | 空 | 百炼凭证 |
 | `MODELARTS_API_KEY` | 空 | ModelArts 凭证 |
+| `VOLCENGINE_ARK_API_KEY` | 空 | 火山方舟 API Key |
+| `VOLCENGINE_ARK_BASE_URL` | `https://ark.cn-beijing.volces.com/api/v3` | 火山方舟 OpenAI 兼容接口地址 |
 
 完整示例见 `.env.example`。密钥只写入 `.env` 或部署平台 Secret，不应提交到 Git。
 
@@ -506,6 +601,19 @@ Engine，并分别持久化到 `evaluation_runs/{jobId}` 与 `evaluation_runs/ta
 ```
 
 ## 17. 扩展指南
+
+### 独立接入自然语言 Agent 建群
+
+1. 移植 `group_formation/`、`scenarios/module_runtime.py` 和
+   `scenarios/group_formation_module.py`，不移植或修改通用 Intent Prompt。
+2. 让主干存储实现 Formation/Provisioning 窄端口，并接入版本化 Agent Directory。
+3. 在旧意图链路之前调用 `SpecialScenarioGateway.dispatch_async`。
+4. 命中后短路；未命中返回 `None` 并把原事件交给旧意图链路一次。
+5. 使用 durable inbox 实现即时受理和后台卡片回填。
+6. 真实建群前实现 `GroupProvisioningAdapter`、可信权限注入、幂等和补偿。
+
+完整步骤和验收清单见
+[自然语言建群主干 IM 独立集成指南](group-formation-standalone-im-integration.md)。
 
 ### 新增 IM 平台
 

@@ -4,7 +4,7 @@
   "difficulty": "easy",
   "dataset_split": "held_out",
   "title": "无显式点名的研究 Agent 建议",
-  "description": "任务信息逐句补齐，最后由业务负责人确认口径。群里没有 @GM 或指定 Agent，GM 应提出由 ResearchAgent 执行并等待人工确认。",
+  "description": "任务信息逐句补齐，最后由业务负责人确认口径。群里没有 @GM 或指定 Agent，GM 应提出由调研助手执行并等待人工确认。",
   "tags": [
     "implicit-agent",
     "research",
@@ -27,7 +27,7 @@
     },
     {
       "id": "agent-researchagent",
-      "displayName": "ResearchAgent",
+      "displayName": "调研助手",
       "actorType": "agent",
       "roles": [
         "research_specialist"
@@ -44,7 +44,7 @@
         "execution": {
           "backend": "hermes",
           "agent_key": "research",
-          "agent_name": "ResearchAgent",
+          "agent_name": "调研助手",
           "context_policy": "provided_context_only",
           "runtime_profile": "hermes_oneshot",
           "execution_mode": "hermes_oneshot",
@@ -61,7 +61,7 @@
       "canonical_title": "竞品 AI 加购价格调研",
       "expected_final_state": "merged_into_task",
       "final_task": {
-        "owner": "ResearchAgent",
+        "owner": "调研助手",
         "participants": [
           "产品-苏",
           "市场-白"
@@ -174,7 +174,7 @@
       },
       "agent_action": {
         "type": "suggest",
-        "target_agent": "ResearchAgent",
+        "target_agent": "调研助手",
         "track_key": "competitor_pricing_scan",
         "human_confirmation_required": true,
         "must_include_fields": [
@@ -194,7 +194,7 @@
     "agent_actions": [
       {
         "type": "suggest",
-        "target_agent": "ResearchAgent",
+        "target_agent": "调研助手",
         "track_key": "competitor_pricing_scan",
         "human_confirmation_required": true
       }

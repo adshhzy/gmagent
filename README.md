@@ -8,8 +8,12 @@ It includes:
 
 - rule-based prefiltering for noisy group messages
 - an explicit Intent Skill prompt and strict JSON schema
-- OpenAI Responses API plus DeepSeek official, Alibaba Cloud Bailian, and Huawei
-  Cloud ModelArts adapters, defaulting to official `deepseek-v4-flash`
+- a V6 two-stage intent mainline: one LLM call extracts typed semantic facts,
+  a smaller dedicated call decides interaction/execution when needed, and
+  finite validators compile one immutable plan without re-parsing chat text
+- OpenAI Responses API plus DeepSeek official, Alibaba Cloud Bailian, Huawei
+  Cloud ModelArts, and Volcengine Ark adapters, defaulting to official
+  `deepseek-v4-flash`
 - structured output normalization
 - task-state merging with candidate/commit separation
 - tenant/platform/group isolated runtimes with SQLite development storage or
@@ -19,6 +23,8 @@ It includes:
   edit/recall compensation, and stale LLM result protection
 - state-aware routing for direct answers, lightweight single-Agent goals, and
   complex multi-turn/multi-Agent tasks, with deterministic fast paths where safe
+- natural-language Agent team recommendation, revisioned feedback/selection,
+  and approval-gated idempotent group provisioning with compensation
 - local or S3-compatible durable task-graph artifacts
 - leased outbound Relay and independent Task Execution Dispatcher services
 - versioned IM, context/memory, collaboration outbox, planning, and execution APIs
@@ -52,9 +58,12 @@ $env:MODELARTS_API_KEY="your_modelarts_api_key"
 $env:MODELARTS_BASE_URL="https://api.modelarts-maas.com/v2"
 $env:MODELARTS_API_MODE="openai-completions"
 $env:DEEPSEEK_API_KEY="your_deepseek_api_key"
+$env:VOLCENGINE_ARK_API_KEY="your_volcengine_ark_api_key"
+$env:VOLCENGINE_ARK_BASE_URL="https://ark.cn-beijing.volces.com/api/v3"
 $env:DEEPSEEK_BASE_URL="https://api.deepseek.com"
 $env:DEEPSEEK_STRUCTURED_OUTPUT_RETRIES="1"
 $env:GM_AGENT_MODEL="deepseek:deepseek-v4-flash"
+$env:GM_AGENT_INTENT_PIPELINE_VERSION="6"
 $env:GM_AGENT_MODEL_FAILOVER_ENABLED="true"
 # Ordered, optional intent-only fallback chain. Every provider must return the
 # same strict V2 execution decision; credentials stay in provider API-key vars.
@@ -178,6 +187,40 @@ retried up to twice when the variable is unset; the example configuration pins
 `DEEPSEEK_STRUCTURED_OUTPUT_RETRIES=1` to cap latency/cost. Usage from every
 provider attempt is retained.
 
+Volcengine Ark uses the Beijing OpenAI-compatible Chat Completions endpoint.
+`https://ark.cn-beijing.volces.com/api/v3` is the standard online-inference
+endpoint for **token pay-as-you-go**; there is no separate paid API path. Trial
+quota and postpaid token usage are selected by the model's control-plane state.
+
+Configure one or more account-enabled Ark Model IDs or custom Endpoint IDs:
+
+```dotenv
+VOLCENGINE_ARK_API_KEY=<secret>
+VOLCENGINE_ARK_MODELS=deepseek-v4-flash-ga-260731,ep-2026xxxx-xxxx
+VOLCENGINE_ARK_TEMPERATURE=0
+GM_AGENT_MODEL=volcengine:ep-2026xxxx-xxxx
+```
+
+Identifiers in `VOLCENGINE_ARK_MODELS` are added to the WebUI catalog at
+startup. A Model ID and an `ep-...` Endpoint ID are both accepted by Ark's
+`model` request field. Account-specific configured identifiers are reported as
+`configured_unverified` until a real call succeeds; the previously probed
+DeepSeek model remains `verified`.
+
+Before production use, open the target model under [Ark Model Activation](https://console.volcengine.com/ark/region:ark+cn-beijing/openManagement),
+make sure its service is enabled, and raise or close its **Safety Experience
+Mode** inference limit. Recharging the common Volcengine balance does not
+remove this per-model guard. A blocked model returns HTTP 429
+`SetLimitExceeded`; GM Agent now records it as `account_inference_limit` with
+`operator_action_required=true`, instead of treating it as a transient rate
+limit. Usage can be checked in [Ark usage statistics](https://console.volcengine.com/ark/region:ark+cn-beijing/usage).
+
+Intent and structured skill calls send `thinking: {"type":"disabled"}` by
+default and use the common named-tool parser. Set
+`VOLCENGINE_ARK_SEND_THINKING_DISABLED=false` only when the selected model does
+not support that field. Configure the API key only in `.env` or a secret
+manager.
+
 ## API
 
 Detailed documentation:
@@ -188,6 +231,15 @@ Detailed documentation:
 - [`docs/api-reference.md`](docs/api-reference.md): complete v1 and WebUI API
   reference, request/response examples, event schemas, errors, and integration
   recipes.
+- [`docs/special-scenario-standalone-im-integration.md`](docs/special-scenario-standalone-im-integration.md):
+  standalone Scenario SOP integration for a mainline IM system without depending
+  on the intent-recognition module.
+- [`docs/special-scenario-gateway-routing.md`](docs/special-scenario-gateway-routing.md):
+  shared rule-first pre-intent routing, bounded compact-LLM refinement,
+  deterministic arbitration, async-batch handling, and cost controls.
+- [`docs/special-scenario-api-reference.md`](docs/special-scenario-api-reference.md):
+  Scenario HTTP APIs, schedules, execution events, IM webhook payloads, errors,
+  idempotency, and current limitations.
 - [`docs/microservice-api.md`](docs/microservice-api.md): concise service
   ownership and integration overview.
 - [`docs/cloud-async-deployment.md`](docs/cloud-async-deployment.md): PostgreSQL,
@@ -205,6 +257,34 @@ Detailed documentation:
   validation, persistence, and failure semantics.
 - [`docs/goal-orchestration.md`](docs/goal-orchestration.md): MessageAct,
   GoalTrack, ActionPlan, single-Agent routing, and execution receipts.
+- [`docs/group-formation-phase-one.md`](docs/group-formation-phase-one.md):
+  hybrid rule/LLM request understanding, grounded Agent semantic scoring,
+  deterministic hard filters, and recommendation quality gates.
+- [`docs/group-formation-phase-two.md`](docs/group-formation-phase-two.md):
+  revisioned natural-language feedback, LLM fallback, selection, and session
+  lifecycle.
+- [`docs/group-formation-phase-three.md`](docs/group-formation-phase-three.md):
+  controlled approval, provisioning, compensation, and WebUI simulation.
+- [`docs/special-scenario-group-formation-module.md`](docs/special-scenario-group-formation-module.md):
+  the `collaboration.group_formation` pre-intent module contract, state ownership,
+  LLM/deterministic boundary, projections, and isolation guarantees.
+- [`docs/group-formation-standalone-im-integration.md`](docs/group-formation-standalone-im-integration.md):
+  the recommended integration guide for moving natural-language Agent group
+  formation into a main IM system that still uses an older intent pipeline,
+  including APIs, durable async UX, storage ports, migration, and acceptance.
+- [`docs/intent-output-postprocessing-refactor.md`](docs/intent-output-postprocessing-refactor.md):
+  TaskDelta v3 boundaries, deterministic state/policy architecture, legacy
+  postprocessor cleanup, migration stages, and acceptance metrics.
+- [`docs/intent-understanding-v5-architecture.md`](docs/intent-understanding-v5-architecture.md):
+  isolated V5 rollback architecture and its historical design.
+- [`docs/intent-understanding-v6-architecture.md`](docs/intent-understanding-v6-architecture.md):
+  production-default proposal contract, immutable ActionPlan, finite
+  invariants, trusted exact-Agent dispatch authorization, permission downgrade,
+  V6 runtime effects, observability, isolation, and rollback.
+- [`docs/intent-understanding-v4-refactor-plan.md`](docs/intent-understanding-v4-refactor-plan.md):
+  the current native production path—exact identity, typed mutation
+  authorization, canonical reducer, immutable PolicyVerdict, and the native
+  effect executor. Native v3 no longer depends on migration feature flags.
 - [`docs/complex-intent-decomposition-examples.md`](docs/complex-intent-decomposition-examples.md):
   realistic complex/multi-intent chat examples and their decomposition behavior.
 

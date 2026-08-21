@@ -32,7 +32,7 @@
     },
     {
       "id": "agent-dataopsagent",
-      "displayName": "DataOpsAgent",
+      "displayName": "数据运维助手",
       "actorType": "agent",
       "roles": [
         "data_analyst"
@@ -49,7 +49,7 @@
         "execution": {
           "backend": "hermes",
           "agent_key": "data",
-          "agent_name": "DataOpsAgent",
+          "agent_name": "数据运维助手",
           "context_policy": "provided_context_only",
           "runtime_profile": "hermes_oneshot",
           "execution_mode": "hermes_oneshot",
@@ -63,7 +63,7 @@
   "tracks": [
     {
       "track_key": "ledger_primary_migration",
-      "canonical_title": "账务库主库迁移",
+      "canonical_title": "账务库主库迁移（周六凌晨停机两小时）",
       "expected_final_state": "ignored",
       "final_task": {
         "owner": "数据-钟",
@@ -88,10 +88,10 @@
     },
     {
       "track_key": "ledger_read_replica_reconciliation",
-      "canonical_title": "账务只读副本对账报告",
-      "expected_final_state": "pending_new_intent",
+      "canonical_title": "订单、退款、优惠券只读副本对账报告",
+      "expected_final_state": "merged_into_task",
       "final_task": {
-        "owner": "DataOpsAgent",
+        "owner": null,
         "participants": [
           "财务-郑",
           "数据-钟"
@@ -123,7 +123,7 @@
     },
     {
       "track_key": "migration_customer_notice",
-      "canonical_title": "账务迁移客户公告",
+      "canonical_title": "客户停机公告（待迁移确认后发布）",
       "expected_final_state": "ignored",
       "final_task": {
         "owner": "客户成功-朱",
@@ -290,15 +290,17 @@
         },
         {
           "track_key": "ledger_read_replica_reconciliation",
-          "state": "pending_new_intent"
+          "state": "merged_into_task"
         }
       ],
-      "formal_tasks": [],
+      "formal_tasks": [
+        "ledger_read_replica_reconciliation"
+      ],
       "decision": {
         "should_speak": true,
         "action": "risk_reminder",
         "external_action": "group_message",
-        "reason_must_cover": "customer notice depends on cancelled migration"
+        "reason_must_cover": "customer_notice_dependency"
       }
     },
     {
@@ -314,20 +316,15 @@
         },
         {
           "track_key": "ledger_read_replica_reconciliation",
-          "state": "pending_new_intent"
+          "state": "merged_into_task"
         }
       ],
-      "formal_tasks": [],
+      "formal_tasks": [
+        "ledger_read_replica_reconciliation"
+      ],
       "decision": {
-        "should_speak": true,
-        "action": "suggest_agent_task",
-        "external_action": "suggest_agent"
-      },
-      "agent_action": {
-        "type": "suggest",
-        "target_agent": "DataOpsAgent",
-        "track_key": "ledger_read_replica_reconciliation",
-        "human_confirmation_required": true
+        "should_speak": false,
+        "external_action": "none"
       }
     },
     {
@@ -343,10 +340,12 @@
         },
         {
           "track_key": "ledger_read_replica_reconciliation",
-          "state": "pending_new_intent"
+          "state": "merged_into_task"
         }
       ],
-      "formal_tasks": [],
+      "formal_tasks": [
+        "ledger_read_replica_reconciliation"
+      ],
       "decision": {
         "should_speak": false,
         "external_action": "none"
@@ -354,22 +353,15 @@
     }
   ],
   "final_expectation": {
-    "formal_task_keys": [],
-    "pending_track_keys": [
+    "formal_task_keys": [
       "ledger_read_replica_reconciliation"
     ],
+    "pending_track_keys": [],
     "ignored_track_keys": [
       "ledger_primary_migration",
       "migration_customer_notice"
     ],
-    "agent_actions": [
-      {
-        "type": "suggest",
-        "target_agent": "DataOpsAgent",
-        "track_key": "ledger_read_replica_reconciliation",
-        "human_confirmation_required": true
-      }
-    ]
+    "agent_actions": []
   },
   "score_weights": {
     "track_extraction_and_linking": 30,

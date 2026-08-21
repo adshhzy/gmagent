@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any, Literal, get_args
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 
 MessageRoleType = Literal[
@@ -85,6 +85,7 @@ ModelAddressingBasis = Literal[
 ]
 ModelExecutionKind = Literal[
     "none",
+    "advice",
     "query",
     "one_shot",
     "durable",
@@ -146,7 +147,30 @@ TaskEventOperation = Literal[
 ]
 
 TaskLinkType = Literal["new_intent", "candidate", "task"]
+WorkRelation = Literal["same_work", "child_work", "independent_work"]
+WorkParentLinkType = Literal["goal", "candidate", "task"]
+TaskKind = Literal[
+    "general",
+    "simple_query",
+    "calendar_change",
+    "document_generation",
+    "data_analysis",
+    "research",
+    "incident_response",
+    "external_publish",
+    "access_operation",
+    "coordination_project",
+    "multi_agent_project",
+]
 TaskFormationSignal = Literal["none", "task_proposed", "task_confirmed", "task_rejected"]
+ExecutionCommitment = Literal[
+    "none",
+    "request_only",
+    "proposer_commitment",
+    "approver_confirmation",
+    "agent_handoff",
+    "cancellation",
+]
 ContextLinkRelation = Literal["references", "asks_about", "depends_on", "impacts"]
 
 TaskAffectedField = Literal[
@@ -209,9 +233,9 @@ ReasonCode = Literal[
     "explicit_cancellation",
     "existing_candidate_match",
     "existing_task_match",
-    "single_target_match",
     "proposal_only",
     "authorized_decision",
+    "authorized_explicit_agent_handoff",
     "unauthorized_sensitive_change",
     "competing_values",
     "requires_human_confirmation",
@@ -258,11 +282,13 @@ UserPlanAssignmentPolicy = Literal["hard", "preferred", "auto"]
 GmAction = Literal[
     "silence",
     "hold",
+    "direct_answer",
     "ask_clarification",
     "private_confirm",
     "group_sync",
     "update_task",
     "create_agent_task",
+    "execute_agent",
     "suggest_agent_task",
     "risk_reminder",
     "escalate",
@@ -303,6 +329,7 @@ def split_gm_action(action: str) -> tuple[str, str]:
     mapping = {
         "silence": ("none", "ignore"),
         "hold": ("none", "observe"),
+        "direct_answer": ("group_message", "sync"),
         "update_task": ("none", "commit"),
         "ask_clarification": ("group_message", "clarify"),
         "private_confirm": ("private_message", "await_confirmation"),
@@ -310,6 +337,7 @@ def split_gm_action(action: str) -> tuple[str, str]:
         "risk_reminder": ("group_message", "remind"),
         "escalate": ("escalate", "escalate"),
         "create_agent_task": ("dispatch_agent", "dispatch_agent"),
+        "execute_agent": ("none", "dispatch_agent"),
         "suggest_agent_task": ("suggest_agent", "suggest_agent"),
     }
     return mapping.get(action, ("none", "ignore"))
@@ -354,9 +382,31 @@ class ChatMessageIn(BaseModel):
     }
 
 
+CanonicalTaskFactField = Literal[
+    "title",
+    "objective",
+    "deliverable",
+    "owner",
+    "participants",
+    "deadline",
+    "priority",
+    "scope",
+    "inputs",
+    "execution_steps",
+    "acceptance_criteria",
+    "constraints",
+    "dependency",
+    "risk",
+]
+
+
 class MessageFact(BaseModel):
     key: str
     value: str
+    # Optional lossless bridge from a conversational Goal fact into the
+    # canonical TaskDelta field vocabulary. ``None`` means useful context that
+    # is not itself a task contract field.
+    task_field: CanonicalTaskFactField | None = None
 
     model_config = {"extra": "forbid"}
 
@@ -373,6 +423,10 @@ class MessageAct(BaseModel):
     requested_effect: RequestedEffect = "none"
     durability: GoalDurability = "immediate"
     required_capabilities: list[str] = Field(default_factory=list)
+    # V5 may observe a distinct direct Agent target for every speech act in a
+    # compound message. It is evidence only; execution policy still validates
+    # the reference against the current message and closed group directory.
+    addressed_agent_ref: str | None = None
     evidence_message_ids: list[str] = Field(default_factory=list)
     confidence: float = Field(default=0, ge=0, le=1)
 
@@ -550,7 +604,23 @@ class TaskEvent(BaseModel):
     affected_fields: list[TaskAffectedField] = Field(default_factory=list)
     link_type: TaskLinkType = "new_intent"
     link_id: str | None = None
+    work_relation: WorkRelation = "same_work"
+    parent_link_type: WorkParentLinkType | None = None
+    parent_link_id: str | None = None
+    # A closed task family selects a typed readiness contract.  It is not a
+    # routing decision or an execution authorization: the policy compiler still
+    # owns whether the work may be suggested or dispatched.  ``general`` keeps
+    # historical v2 events compatible while native v3/v4 traffic is required
+    # to state the kind explicitly at the provider boundary.
+    task_kind: TaskKind = "general"
+    # Exact capability requirements carried from canonical TaskDelta.  The
+    # field never authorizes execution or names an assignee.
+    required_capabilities: list[str] = Field(default_factory=list)
     formation_signal: TaskFormationSignal = "none"
+    # What the speaker committed to is deliberately independent from whether
+    # the work specification is mature.  ``task_confirmed`` may mean that the
+    # requested work is clear; it does not, by itself, authorize dispatch.
+    execution_commitment: ExecutionCommitment = "none"
     task_description: StructuredTaskDescription = Field(default_factory=StructuredTaskDescription)
     field_mutations: list[FieldMutation] = Field(default_factory=list)
     evidence_message_ids: list[str] = Field(default_factory=list)
@@ -574,6 +644,26 @@ class TaskEvent(BaseModel):
 
     @model_validator(mode="after")
     def enforce_lifecycle_boundary(self) -> "TaskEvent":
+        self.required_capabilities = list(dict.fromkeys(
+            str(item).strip()
+            for item in self.required_capabilities
+            if str(item or "").strip()
+        ))
+        if self.event_type == "cancel" or self.formation_signal == "task_rejected":
+            self.execution_commitment = "cancellation"
+        if self.work_relation == "child_work":
+            if self.link_type != "new_intent":
+                raise ValueError(
+                    "child_work is declared only when creating a new work item; "
+                    "updates to an existing identity use same_work"
+                )
+            # Parent existence belongs to WorkIdentityResolver.  Preserve an
+            # incomplete child observation here so it can be quarantined and
+            # audited instead of turning a referential ambiguity into a whole
+            # provider-call failure.
+        else:
+            self.parent_link_type = None
+            self.parent_link_id = None
         if self.link_type == "new_intent":
             self.link_id = None
         if self.link_type in {"new_intent", "candidate"} and self.operation == "commit_update":
@@ -668,7 +758,7 @@ class CollaborationIntent(BaseModel):
 
 
 class ContextLink(BaseModel):
-    link_type: Literal["candidate", "task"]
+    link_type: Literal["goal", "candidate", "task"]
     link_id: str
     task_title: str
     relation: ContextLinkRelation = "references"
@@ -738,8 +828,20 @@ class ModelExecutionDecision(BaseModel):
 
     model_config = {"extra": "forbid"}
 
+    @field_validator("retrieval_scope", mode="before")
+    @classmethod
+    def normalize_retrieval_scope(cls, value: Any) -> Any:
+        return "current_scope" if value is None else value
+
+    @field_validator("retrieval_query", mode="before")
+    @classmethod
+    def normalize_retrieval_query(cls, value: Any) -> Any:
+        return "" if value is None else value
+
     @model_validator(mode="after")
     def enforce_action_shape(self) -> "ModelExecutionDecision":
+        if self.action == "execute_agent" and self.kind == "advice":
+            raise ValueError("execution advice is a control-plane request, not Agent execution")
         if self.action == "execute_agent" and self.kind == "none":
             raise ValueError("execute_agent requires a non-none execution kind")
         if self.action == "execute_agent" and self.request_target != "agent":
@@ -753,8 +855,20 @@ class ModelExecutionDecision(BaseModel):
             raise ValueError(
                 "execute_agent requires concrete evidence that the request targets an Agent"
             )
-        if self.action == "skip" and self.kind != "none":
-            raise ValueError("skip requires execution kind none")
+        if self.action == "skip" and self.kind not in {"none", "advice"}:
+            raise ValueError("skip requires execution kind none or advice")
+        if self.kind == "advice" and (
+            self.request_target != "agent"
+            or self.addressing_basis not in {
+                "explicit_agent_mention",
+                "agent_vocative",
+                "explicit_assistant_request",
+                "active_agent_followup",
+            }
+        ):
+            raise ValueError(
+                "execution advice requires concrete evidence that the request targets an Agent"
+            )
         if self.addressing_basis == "group_human_question" and (
             self.action != "skip" or self.request_target != "human_group"
         ):
@@ -780,6 +894,21 @@ class IntentResult(BaseModel):
     # avoids changing historical snapshots and state persistence contracts.
     execution_decision: ModelExecutionDecision = Field(
         default_factory=ModelExecutionDecision,
+        exclude=True,
+    )
+    # Canonical TaskDelta v3 shadow value.  It is excluded from historical
+    # snapshots while the reducer migration is in progress, but prevents a
+    # v3-only operation from being silently lost in the v2 compatibility view.
+    canonical_task_deltas: list[dict[str, Any]] = Field(
+        default_factory=list,
+        exclude=True,
+    )
+    canonical_collaboration_signal: dict[str, Any] = Field(
+        default_factory=dict,
+        exclude=True,
+    )
+    canonical_context_links: list[dict[str, Any]] = Field(
+        default_factory=list,
         exclude=True,
     )
 
@@ -1254,11 +1383,11 @@ FIELD_MUTATION_SCHEMA = _strict_object(
         },
         "value_mode": {
             **_enum_schema(FactValueMode),
-            "description": "可同时成立=additive；互斥=exclusive",
+            "description": "可同时成立",
         },
         "conflict_group": {
             "type": ["string", "null"],
-            "description": "仅互斥事实共享；顺序步骤等须分槽",
+            "description": "顺序步骤",
         },
         "value": {"type": ["string", "null"]},
         "target_fact_ids": _string_array(),
@@ -1309,7 +1438,17 @@ CONTEXT_LINK_SCHEMA_V2 = _strict_object(
 
 GM_DECISION_SCHEMA_V2 = _strict_object(
     {
-        "action": _enum_schema(GmAction),
+        # ``execute_agent`` is a V6 effective-outcome projection, not a
+        # model-authored action in the legacy V2 provider contract.
+        "action": {
+            "type": "string",
+            "enum": [
+                "silence", "hold", "direct_answer", "ask_clarification",
+                "private_confirm", "group_sync", "update_task",
+                "create_agent_task", "suggest_agent_task",
+                "risk_reminder", "escalate",
+            ],
+        },
         "external_action": _enum_schema(ExternalAction),
         "internal_policy": _enum_schema(InternalPolicy),
         "state_effect": _enum_schema(DecisionStateEffect),

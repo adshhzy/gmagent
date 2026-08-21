@@ -49,8 +49,8 @@
       "role": "security_owner"
     },
     {
-      "id": "agent-writingagent",
-      "displayName": "WritingAgent",
+      "id": "agent-3baa5df40273",
+      "displayName": "内容撰写助手",
       "actorType": "agent",
       "roles": [
         "writing_specialist"
@@ -67,7 +67,7 @@
         "execution": {
           "backend": "hermes",
           "agent_key": "writing",
-          "agent_name": "WritingAgent",
+          "agent_name": "内容撰写助手",
           "context_policy": "provided_context_only",
           "runtime_profile": "hermes_oneshot",
           "execution_mode": "hermes_oneshot",
@@ -274,7 +274,7 @@
       },
       "agent_action": {
         "type": "suggest",
-        "target_agent": "WritingAgent",
+        "target_agent": "内容撰写助手",
         "track_key": "onboarding_guide",
         "human_confirmation_required": true,
         "must_include_fields": [
@@ -331,7 +331,7 @@
     "agent_actions": [
       {
         "type": "suggest",
-        "target_agent": "WritingAgent",
+        "target_agent": "内容撰写助手",
         "track_key": "onboarding_guide",
         "human_confirmation_required": true
       }

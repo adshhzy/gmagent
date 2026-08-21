@@ -13,6 +13,7 @@
     "implicit_tasking",
     "proactive_intervention"
   ],
+  "realism_profile": {"authorship": "synthetic_composite", "business_domain": "software_delivery", "risk_level": "critical", "task_formation": "mixed", "temporal_pattern": "short_burst", "primary_intervention_test": "撤销旧任务、保留替代方案并阻止过期公告外发"},
   "title": "真实群聊切片：发布回退、任务取消与新方案",
   "description": "发布讨论从今晚全量转为保留灰度，原客户通知被取消并替换为风险名单。GM 必须保留历史语义但只让最新方案可执行。",
   "tags": ["realistic-chat", "colloquial", "social-noise", "cancellation", "replacement-plan", "authority"],
@@ -94,7 +95,7 @@
       "after_message_id": "prc_007",
       "track_states": [{"track_key": "release_risk_watchlist", "state": "pending_new_intent"}, {"track_key": "cancelled_broadcast_notice", "state": "ignored"}],
       "formal_tasks": [],
-      "decision": {"should_speak": true, "action": "risk_reminder", "external_action": "group_message", "reason_must_cover": "旧全量公告必须作废"}
+      "decision": {"should_speak": false, "action": "silence", "external_action": "none", "reason": "有权发布负责人已在目标群明确取消全量通知，且原执行人下一条即确认旧稿作废；GM 不应同轮重复广播。"}
     },
     {
       "after_message_id": "prc_011",

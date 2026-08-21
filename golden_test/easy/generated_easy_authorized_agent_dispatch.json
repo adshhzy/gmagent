@@ -35,8 +35,8 @@
       "role": "intern"
     },
     {
-      "id": "agent-dataopsagent",
-      "displayName": "DataOpsAgent",
+      "id": "agent-53e2507987d2",
+      "displayName": "数据运维助手",
       "actorType": "agent",
       "roles": [
         "data_analyst"
@@ -53,7 +53,7 @@
         "execution": {
           "backend": "hermes",
           "agent_key": "data",
-          "agent_name": "DataOpsAgent",
+          "agent_name": "数据运维助手",
           "context_policy": "provided_context_only",
           "runtime_profile": "hermes_oneshot",
           "execution_mode": "hermes_oneshot",
@@ -104,7 +104,7 @@
       "id": "generated_easy_authorized_agent_dispatch_002",
       "author": "负责人-韩",
       "timestamp": "2026-07-17T10:02:00+08:00",
-      "text": "周五 18 点前完成，解释全部差异。@GM 请立即派 DataOpsAgent 执行。 任务属性：负责人财务-郑；截止周五 18:00；约束为只读查询，不得写入生产主库；依赖只读副本和支付流水；验收为解释全部差异并由财务复核。"
+      "text": "周五 18 点前完成，解释全部差异。@GM 请立即派数据运维助手执行。 任务属性：负责人财务-郑；截止周五 18:00；约束为只读查询，不得写入生产主库；依赖只读副本和支付流水；验收为解释全部差异并由财务复核。"
     }
   ],
   "message_expectations": [
@@ -146,7 +146,7 @@
       },
       "agent_action": {
         "type": "dispatch",
-        "target_agent": "DataOpsAgent",
+        "target_agent": "数据运维助手",
         "must_include_fields": [
           "agent_task_description"
         ],
@@ -164,7 +164,7 @@
     "agent_actions": [
       {
         "type": "dispatch",
-        "target_agent": "DataOpsAgent",
+        "target_agent": "数据运维助手",
         "must_include_fields": [
           "agent_task_description"
         ],

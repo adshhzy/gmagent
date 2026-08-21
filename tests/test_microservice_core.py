@@ -18,7 +18,8 @@ from gmagent.integration_schema import (
     IMMessageEvent,
     TaskExecutionEvent,
 )
-from gmagent.schema import IntentResult
+from gmagent.message_act_skill import MessageActBatchResult, MessageActItem
+from gmagent.schema import IntentResult, MessageAct
 from gmagent.state_merger import TaskStateStore
 
 
@@ -44,6 +45,32 @@ class MicroserviceCoreTest(unittest.TestCase):
 
     def tearDown(self) -> None:
         self.temp_dir.cleanup()
+
+    def test_goal_command_projected_to_agent_task_has_no_duplicate_outbox(
+        self,
+    ) -> None:
+        runtime = self.core._runtimes[self.core.default_group_key]
+        event = im_event(
+            "evt-projected-goal",
+            "default",
+            "m-projected-goal",
+        )
+        plan = {
+            "effective_execution_commands": [{
+                "id": "command-projected",
+                "command_type": "invoke_agent",
+                "goal_id": "goal-projected",
+                "status": "requested",
+                "effect_authority": "agent_task",
+                "projected_agent_task_id": "agent-task-projected",
+            }],
+            "effective_interaction_commands": [],
+        }
+
+        self.assertEqual(
+            [],
+            self.core._goal_action_outbox(runtime, event, plan),
+        )
 
     def test_im_event_is_idempotent_and_groups_are_isolated(self) -> None:
         first = asyncio.run(self.core.ingest_im_event(im_event("evt-1", "group-a", "m-1")))
@@ -364,6 +391,31 @@ class ContextInjectionTest(unittest.TestCase):
     def test_external_context_and_recent_messages_reach_skill_payload(self) -> None:
         captured: dict = {}
 
+        async def fake_message_act(_payload, **_kwargs):
+            return MessageActBatchResult(
+                schema_version="1.0",
+                message_results=[MessageActItem(
+                    message_id="m-current",
+                    message_acts=[MessageAct(
+                        act_type="request",
+                        semantic_kind="durable_work",
+                        operation="open",
+                        link_type="new_goal",
+                        goal_key="release_report",
+                        goal="整理发布报告",
+                        requested_effect="reversible",
+                        durability="durable",
+                        evidence_message_ids=["m-current"],
+                        confidence=0.98,
+                    )],
+                )],
+            ), {
+                "provider": "test",
+                "model": "message-act-fixture",
+                "used_mock": True,
+                "usage": {},
+            }
+
         async def fake_skill(payload, **_kwargs):
             captured.update(payload)
             return IntentResult(), {
@@ -387,7 +439,10 @@ class ContextInjectionTest(unittest.TestCase):
             }],
             "longTermMemories": [{"id": "mem-1", "text": "Bob 负责数据口径"}],
         }
-        with patch("gmagent.engine.run_intent_skill", fake_skill):
+        with (
+            patch("gmagent.engine.run_message_act_skill", fake_message_act),
+            patch("gmagent.engine.run_intent_skill", fake_skill),
+        ):
             asyncio.run(engine.ingest_message(
                 {
                     "id": "m-current",

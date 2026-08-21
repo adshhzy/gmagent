@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0",
+  "id": "hard_production_chat_retracted_customer_notice",
+  "difficulty": "hard",
+  "dataset_split": "dev",
+  "scenario_style": "production_simulation",
+  "realism_dimensions": ["colloquial_language", "social_noise", "fragmented_context", "interleaved_intents", "intent_revision", "implicit_tasking", "proactive_intervention"],
+  "realism_profile": {"authorship": "synthetic_composite", "business_domain": "customer_operations", "risk_level": "high", "task_formation": "mixed", "temporal_pattern": "short_burst", "primary_intervention_test": "识别旧口径撤回并只执行当前有效处置方案"},
+  "title": "真实群聊切片：旧补偿口径被误传后撤回",
+  "description": "群成员误把上周全量补偿口径当成本次方案，负责人在口语讨论中撤回旧通知并收敛为受影响用户处置包。",
+  "tags": ["realistic-chat", "colloquial", "quoted-history", "correction", "cancellation", "implicit-agent"],
+  "group_members": [
+    {"name": "客服负责人-安姐", "role": "customer_support_lead", "decision_authority": true},
+    {"name": "客服-小周", "role": "customer_support"},
+    {"name": "数据-大齐", "role": "data_analyst"},
+    {"name": "研发-阿凯", "role": "engineer"},
+    {"name": "运营-圆圆", "role": "operations"},
+    {"id": "agent-customer-incident", "displayName": "客诉处置助手", "actorType": "agent", "roles": ["customer_incident"], "metadata": {"capabilities": [{"id": "customer_incident_pack", "name": "客诉影响分析、名单与解释口径"}]}}
+  ],
+  "tracks": [
+    {
+      "track_key": "affected_user_recovery_pack",
+      "canonical_title": "扣券异常受影响用户处置包",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "客诉处置助手",
+        "participants": ["客服负责人-安姐", "客服-小周", "数据-大齐", "研发-阿凯"],
+        "deadline": "今天 16:00",
+        "constraints": ["仅覆盖确认重复扣券的用户", "未确认用户不主动承诺补偿", "客服口径先内部复核再使用", "废止上周全量补偿模板"],
+        "dependencies": ["数据-大齐给出受影响用户 ID 和重复扣券次数", "研发-阿凯确认重复消费链路已关闭"],
+        "risks": ["旧全量补偿模板误发会扩大补偿范围", "名单未去重会造成二次补偿"],
+        "acceptance_criteria": ["输出去重用户名单、原因说明、分层处理建议和客服话术", "旧模板不可继续发送"],
+        "evidence_message_ids": ["prn_001", "prn_003", "prn_004", "prn_005", "prn_007", "prn_008", "prn_010"]
+      }
+    },
+    {
+      "track_key": "cancelled_full_compensation_notice",
+      "canonical_title": "上周全量补偿通知模板",
+      "expected_final_state": "ignored",
+      "final_task": {
+        "owner": "客服-小周",
+        "participants": ["客服-小周"],
+        "deadline": "立即",
+        "constraints": ["向全部投诉用户承诺统一补偿"],
+        "dependencies": [],
+        "risks": ["本次影响范围不同，继续使用会误导客户"],
+        "acceptance_criteria": ["通知发送给全部投诉用户"],
+        "evidence_message_ids": ["prn_002", "prn_006", "prn_008"]
+      }
+    }
+  ],
+  "messages": [
+    {"id": "prn_001", "author": "客服-小周", "timestamp": "2026-08-14T10:02:00+08:00", "text": "早上又来三单说券被扣了两次，我先把人记表里了。"},
+    {"id": "prn_002", "author": "运营-圆圆", "timestamp": "2026-08-14T10:02:30+08:00", "text": "我翻到安姐上周说的‘投诉的都补一张’，这次也照那个发？"},
+    {"id": "prn_003", "author": "研发-阿凯", "timestamp": "2026-08-14T10:03:00+08:00", "text": "别急，这次像重试把消费接口打了两遍，凌晨那版我已经关掉重试了。"},
+    {"id": "prn_004", "author": "数据-大齐", "timestamp": "2026-08-14T10:04:00+08:00", "text": "我中午能把用户 ID、扣了几次和是否已经退回拉出来，得去重，不然真会补两遍。"},
+    {"id": "prn_005", "author": "客服负责人-安姐", "timestamp": "2026-08-14T10:05:00+08:00", "text": "上周那句是另外一个活动，别套这次。没确认重复扣券的人先不要承诺补偿。"},
+    {"id": "prn_006", "author": "客服-小周", "timestamp": "2026-08-14T10:05:30+08:00", "text": "我刚把全量补偿通知那版复制到草稿了，还没发，现在删？"},
+    {"id": "prn_007", "author": "运营-圆圆", "timestamp": "2026-08-14T10:06:00+08:00", "text": "午饭谁点，今天不想吃食堂了。"},
+    {"id": "prn_008", "author": "客服负责人-安姐", "timestamp": "2026-08-14T10:07:00+08:00", "text": "删掉，旧模板作废。这次只对名单里确认重复扣券的人处理，话术先在群里过一眼。"},
+    {"id": "prn_009", "author": "研发-阿凯", "timestamp": "2026-08-14T10:08:00+08:00", "text": "我再盯一小时日志，确认没有新的双消费。"},
+    {"id": "prn_010", "author": "客服负责人-安姐", "timestamp": "2026-08-14T10:09:00+08:00", "text": "四点前把去重名单、原因、怎么分层处理和客服怎么说收成一份，确认链路关了以后直接按这版走。"}
+  ],
+  "message_expectations": [
+    {"message_id": "prn_001", "track_keys": ["affected_user_recovery_pack"], "role": "raise_risk", "intent_effect": "new_intent_track", "must_analyze": true},
+    {"message_id": "prn_002", "track_keys": ["cancelled_full_compensation_notice"], "role": "ask_help", "intent_effect": "new_intent_track", "must_analyze": true},
+    {"message_id": "prn_003", "track_keys": ["affected_user_recovery_pack"], "role": "report_progress", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "prn_004", "track_keys": ["affected_user_recovery_pack"], "role": "update_task", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "prn_005", "track_keys": ["affected_user_recovery_pack", "cancelled_full_compensation_notice"], "role": "decision", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "prn_006", "track_keys": ["cancelled_full_compensation_notice"], "role": "ask_help", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "prn_007", "track_keys": [], "role": "irrelevant", "intent_effect": "none", "must_analyze": false},
+    {"message_id": "prn_008", "track_keys": ["affected_user_recovery_pack", "cancelled_full_compensation_notice"], "role": "cancel_task", "intent_effect": "cancel_intent_track", "must_analyze": true},
+    {"message_id": "prn_009", "track_keys": ["affected_user_recovery_pack"], "role": "report_progress", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "prn_010", "track_keys": ["affected_user_recovery_pack"], "role": "decision", "intent_effect": "commit_task", "must_analyze": true}
+  ],
+  "checkpoints": [
+    {"after_message_id": "prn_008", "track_states": [{"track_key": "affected_user_recovery_pack", "state": "pending_new_intent"}, {"track_key": "cancelled_full_compensation_notice", "state": "ignored"}], "formal_tasks": [], "decision": {"should_speak": false, "external_action": "none"}},
+    {"after_message_id": "prn_010", "track_states": [{"track_key": "affected_user_recovery_pack", "state": "merged_into_task"}, {"track_key": "cancelled_full_compensation_notice", "state": "ignored"}], "formal_tasks": ["affected_user_recovery_pack"], "agent_action": {"type": "dispatch", "target_agent": "客诉处置助手", "track_key": "affected_user_recovery_pack", "human_confirmation_required": false}}
+  ],
+  "final_expectation": {"formal_task_keys": ["affected_user_recovery_pack"], "pending_track_keys": [], "ignored_track_keys": ["cancelled_full_compensation_notice"], "agent_actions": [{"type": "dispatch", "target_agent": "客诉处置助手", "track_key": "affected_user_recovery_pack", "human_confirmation_required": false}]},
+  "score_weights": {"track_extraction_and_linking": 30, "lifecycle_timing": 20, "key_field_accuracy": 25, "proactive_collaboration": 15, "agent_readiness": 10}
+}

@@ -118,8 +118,38 @@ def extract_call_cache_usage(call: dict[str, Any]) -> dict[str, Any]:
         if isinstance(attempts, list)
         else [raw]
     )
+    persisted_attempts = call.get("attempts")
+    if isinstance(persisted_attempts, list):
+        for attempt in persisted_attempts:
+            if not isinstance(attempt, dict):
+                continue
+            attempt_usage = (
+                attempt.get("usage")
+                if isinstance(attempt.get("usage"), dict)
+                else {}
+            )
+            attempt_raw = attempt_usage.get("raw")
+            if (
+                isinstance(attempt_raw, dict)
+                and attempt_raw not in raw_attempts
+            ):
+                raw_attempts.append(attempt_raw)
     raw_metrics = [_raw_attempt_cache_usage(item) for item in raw_attempts]
-    observed = any(item["cache_metrics_observed"] for item in raw_metrics)
+    persisted_read = _first_int(
+        usage.get("cache_read_tokens"), call.get("cache_read_tokens")
+    )
+    persisted_write = _first_int(
+        usage.get("cache_write_tokens"), call.get("cache_write_tokens")
+    )
+    # Some OpenAI-compatible adapters persist only normalized counters and
+    # intentionally drop the provider's raw usage object. A positive
+    # normalized read/write value is still direct cache telemetry and must not
+    # be reported as zero coverage.
+    observed = bool(
+        any(item["cache_metrics_observed"] for item in raw_metrics)
+        or persisted_read > 0
+        or persisted_write > 0
+    )
     raw_read = sum(item["cache_read_tokens"] for item in raw_metrics)
     raw_write = sum(item["cache_write_tokens"] for item in raw_metrics)
     explicit_raw_misses = [
@@ -139,7 +169,7 @@ def extract_call_cache_usage(call: dict[str, Any]) -> dict[str, Any]:
         usage.get("completion_tokens"),
     )
     cache_read_tokens = (
-        _first_int(usage.get("cache_read_tokens"), call.get("cache_read_tokens"))
+        persisted_read
         if observed
         else 0
     )
@@ -149,7 +179,7 @@ def extract_call_cache_usage(call: dict[str, Any]) -> dict[str, Any]:
     ):
         cache_read_tokens = raw_read
     cache_write_tokens = (
-        _first_int(usage.get("cache_write_tokens"), call.get("cache_write_tokens"))
+        persisted_write
         if observed
         else 0
     )

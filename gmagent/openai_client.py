@@ -9,7 +9,7 @@ from typing import Any, TypeVar
 
 import httpx
 
-from .intent_skill import INTENT_SKILL_INSTRUCTIONS
+from .intent_skill import INTENT_SKILL_INSTRUCTIONS, TASK_DELTA_SKILL_INSTRUCTIONS
 from .llm_io_logging import emit_llm_io
 from .mock_skill import mock_intent_skill
 from .prompt_cache import (
@@ -19,6 +19,12 @@ from .prompt_cache import (
 )
 from .runtime_policy import fallback_to_mock_enabled, resolve_mock_reason
 from .schema import INTENT_OUTPUT_SCHEMA, IntentResult, empty_intent_result
+from .task_delta_contract import (
+    INTENT_DELTA_OUTPUT_SCHEMA,
+    IntentDeltaResult,
+    canonicalize_task_delta_transport_aliases,
+    intent_delta_to_legacy,
+)
 
 
 OPENAI_RESPONSES_URL = "https://api.openai.com/v1/responses"
@@ -201,17 +207,42 @@ async def _call_openai_responses(
     reasoning_effort: str,
     timeout_seconds: float,
 ) -> tuple[IntentResult, dict[str, Any]]:
-    return await call_openai_structured_skill(
+    use_v3 = os.getenv(
+        "GM_AGENT_INTENT_CONTRACT_VERSION",
+        "3.0",
+    ).strip() != "2.0"
+    result, meta = await call_openai_structured_skill(
         payload,
         api_key=api_key,
         model=model,
         reasoning_effort=reasoning_effort,
         timeout_seconds=timeout_seconds,
-        instructions=INTENT_SKILL_INSTRUCTIONS,
-        output_name="gm_agent_intent_result_v2",
-        output_schema=INTENT_OUTPUT_SCHEMA,
-        parse_output=IntentResult.model_validate_json,
+        instructions=(
+            TASK_DELTA_SKILL_INSTRUCTIONS if use_v3 else INTENT_SKILL_INSTRUCTIONS
+        ),
+        output_name=(
+            "gm_agent_intent_delta_v3" if use_v3 else "gm_agent_intent_result_v2"
+        ),
+        output_schema=(INTENT_DELTA_OUTPUT_SCHEMA if use_v3 else INTENT_OUTPUT_SCHEMA),
+        parse_output=(
+            _parse_openai_task_delta_output
+            if use_v3
+            else IntentResult.model_validate_json
+        ),
     )
+    meta["intent_contract_version"] = "3.0" if use_v3 else "2.0"
+    return result, meta
+
+
+def _parse_openai_task_delta_output(raw: str) -> IntentResult:
+    data = json.loads(raw)
+    canonicalizations: list[str] = []
+    canonicalize_task_delta_transport_aliases(data, canonicalizations)
+    parsed = intent_delta_to_legacy(IntentDeltaResult.model_validate(data))
+    # OpenAI strict structured output should not need aliases.  Retain them on
+    # the in-memory result only through the canonical projection; callers may
+    # reject any future semantic (non-vocabulary) mismatch.
+    return parsed
 
 
 async def call_openai_structured_skill(

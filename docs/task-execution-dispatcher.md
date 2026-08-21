@@ -35,6 +35,17 @@ Dispatcher 同时消费 `gm.goal-execution.requested`、
 generation 去重；新建/修订会编译和提交执行图，取消/暂停优先操作既有 execution。状态通过
 `/api/v1/goal-events` 回写，迟到 revision 的回执只保留审计，不覆盖当前 Goal binding。
 
+Dispatcher 也消费 `gm.scenario.execution.requested`。该事件携带由特殊场景模块确定性
+编译的 MAOS DAG；Dispatcher 只校验图契约、SHA、锁定拓扑和 SOP 快照，不调用通用
+任务拆解接口。执行状态以 `gm.scenario.execution.observed` 写回主 Outbox，`queued`
+状态还会为参与 Agent 生成带 `synthetic=true`、`source=execution_status` 的 IM 状态投影。
+后续轮询从 Execution Core 节点结果中提取轻量 `status/content/evidenceRefs` 信封；真实
+汇报以 `source=execution_result` 幂等投影到 IM，`individual_then_summary` 发布逐人结果
+和最终汇总，`summary_only` 仅发布最终汇总。
+原理见 [特殊场景持久化执行](scenario-persistent-execution-phase-one.md)；主干 IM 独立接入、部署和
+事件契约见 [特殊场景独立接入指南](special-scenario-standalone-im-integration.md) 与
+[特殊场景 API 参考](special-scenario-api-reference.md)。
+
 ## 启动
 
 先启动 GM Agent API（默认 `3030`）和 Execution Core API（默认 `8766`），

@@ -1,0 +1,358 @@
+{
+  "schema_version": "1.2",
+  "id": "medium_real_im_18_python_go_backend_selection",
+  "difficulty": "medium",
+  "dataset_split": "regression",
+  "scenario_style": "curated_conversation",
+  "realism_dimensions": [
+    "fragmented_context",
+    "proactive_intervention"
+  ],
+  "source_profile": {
+    "authorship": "production_transcript",
+    "source_kind": "real_im_group_chat",
+    "source_file": "剧本18_话题切换与历史上下文恢复.txt",
+    "source_sha256": "sha256:b1472d208dbd501ec6c1437b36afb478343d214b88dc89e3147ff3d49b4b6201",
+    "conversation_preservation": "verbatim_author_and_text",
+    "timestamps_available": false
+  },
+  "title": "真实 IM：话题切换与历史上下文恢复",
+  "description": "经过天气和图灵测试插话后恢复后端选型上下文，给出四周 Python 试点和量化切换条件。",
+  "tags": [
+    "real-im",
+    "verbatim-transcript",
+    "ideal-response",
+    "execute_agent_query"
+  ],
+  "group_members": [
+    {
+      "id": "z00578775",
+      "name": "z00578775",
+      "role": "participant"
+    },
+    {
+      "id": "z00616552",
+      "name": "z00616552",
+      "role": "participant"
+    },
+    {
+      "id": "w00938605",
+      "name": "w00938605",
+      "role": "participant"
+    },
+    {
+      "id": "liusong",
+      "name": "liusong",
+      "role": "participant",
+      "decision_authority": true
+    },
+    {
+      "id": "r00937746",
+      "name": "r00937746",
+      "role": "participant"
+    },
+    {
+      "id": "b00666845",
+      "name": "b00666845",
+      "role": "requester"
+    },
+    {
+      "id": "zqq_hermes",
+      "displayName": "赫尔墨斯助手",
+      "actorType": "agent",
+      "roles": [
+        "general_productivity",
+        "project_coordination"
+      ],
+      "aliases": [
+        "zqq_hermes"
+      ],
+      "metadata": {
+        "aliases": [
+          "zqq_hermes"
+        ],
+        "capabilities": [
+          {
+            "id": "project_planning",
+            "name": "项目规划与结构化交付"
+          },
+          {
+            "id": "report_generation",
+            "name": "文档、表格与汇报材料生成"
+          },
+          {
+            "id": "conversation_summarization",
+            "name": "群聊总结与上下文恢复"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "project",
+          "agent_name": "zqq_hermes",
+          "context_policy": "provided_context_only",
+          "artifact_transfer_mode": "attachment",
+          "timeout_seconds": 1800
+        }
+      }
+    }
+  ],
+  "tracks": [],
+  "goal_expectation": {
+    "goal_key": "python_go_backend_selection",
+    "goal": "高并发后端 Python/Go 分阶段选型",
+    "lifecycle": "ephemeral_goal",
+    "requested_effect": "read_only",
+    "durability": "session",
+    "expected_status": "completed",
+    "formal_task_required": false,
+    "evidence_message_ids": [
+      "rim18_001",
+      "rim18_002",
+      "rim18_003",
+      "rim18_004",
+      "rim18_005",
+      "rim18_006",
+      "rim18_009",
+      "rim18_010",
+      "rim18_011",
+      "rim18_012"
+    ]
+  },
+  "messages": [
+    {
+      "id": "rim18_001",
+      "author": "liusong",
+      "text": "@zqq_hermes 帮我比较 Python 和 Go 哪个更适合我们的高并发后端服务。"
+    },
+    {
+      "id": "rim18_002",
+      "author": "z00578775",
+      "text": "团队目前 Python 经验较多，但线上服务对延迟稳定性要求较高。"
+    },
+    {
+      "id": "rim18_003",
+      "author": "z00616552",
+      "text": "候选服务需要大量网络 I/O，同时会调用数据库、Redis 和多个内部 API。"
+    },
+    {
+      "id": "rim18_004",
+      "author": "w00938605",
+      "text": "第一阶段只有三名开发人员，必须考虑交付速度和后续维护成本。"
+    },
+    {
+      "id": "rim18_005",
+      "author": "r00937746",
+      "text": "比较维度包括性能、并发模型、生态、可观测性、部署复杂度和团队学习成本。"
+    },
+    {
+      "id": "rim18_006",
+      "author": "b00666845",
+      "text": "给出推荐前先区分短期试点和长期核心服务，不要只给一个绝对答案。"
+    },
+    {
+      "id": "rim18_007",
+      "author": "liusong",
+      "text": "顺便问一下，南京今天适合户外活动吗？"
+    },
+    {
+      "id": "rim18_008",
+      "author": "z00578775",
+      "text": "再问一个独立问题，什么是图灵测试中的“模仿游戏”？"
+    },
+    {
+      "id": "rim18_009",
+      "author": "z00616552",
+      "text": "回到后端技术选型，请继续使用前面提到的团队条件和服务特征。"
+    },
+    {
+      "id": "rim18_010",
+      "author": "w00938605",
+      "text": "补充约束：试点必须在四周内上线，现有 Python 模块可以复用约一半。"
+    },
+    {
+      "id": "rim18_011",
+      "author": "r00937746",
+      "text": "如果建议分阶段迁移，要给出触发从 Python 切换到 Go 的可量化条件。"
+    },
+    {
+      "id": "rim18_012",
+      "author": "b00666845",
+      "text": "@zqq_hermes 请输出最终技术选型建议，明确哪些临时话题不应影响结论，并列出四周试点计划。"
+    }
+  ],
+  "message_expectations": [
+    {
+      "message_id": "rim18_001",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim18_002",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim18_003",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim18_004",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim18_005",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim18_006",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim18_007",
+      "track_keys": [],
+      "role": "ask_help",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim18_008",
+      "track_keys": [],
+      "role": "ask_help",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim18_009",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim18_010",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim18_011",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim18_012",
+      "track_keys": [],
+      "role": "ask_help",
+      "intent_effect": "none",
+      "must_analyze": true
+    }
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "rim18_012",
+      "track_states": [],
+      "formal_tasks": [],
+      "execution_action": {
+        "type": "execute_agent_query",
+        "model_action": "execute_agent",
+        "execution_kind": "one_shot",
+        "target_agent": "赫尔墨斯助手",
+        "context_mode": "full_context",
+        "persistence": "ephemeral",
+        "formal_task_required": false,
+        "result_delivery": "group_message",
+        "human_confirmation_required": false
+      }
+    }
+  ],
+  "ideal_gm_response": {
+    "trigger_after_message_id": "rim18_012",
+    "execution": {
+      "mode": "execute_agent_query",
+      "control_action": "execute_agent",
+      "control_effect": "none",
+      "execution_kind": "one_shot",
+      "persistence": "ephemeral",
+      "formal_task_required": false,
+      "target_agents": [
+        "赫尔墨斯助手"
+      ],
+      "authorization": {
+        "required": false,
+        "status": "not_applicable",
+        "basis": "read_only_non_task_interaction"
+      },
+      "routing_summary": "已让 @zqq_hermes 恢复最初的后端选型上下文。最终建议会单独处理短期试点与长期核心服务，并明确南京天气和“模仿游戏”是临时话题，不作为技术决策证据。"
+    },
+    "immediate": {
+      "external_action": "none",
+      "speaker": null,
+      "text": ""
+    },
+    "completion": {
+      "external_action": "group_message",
+      "speaker": "赫尔墨斯助手",
+      "content_source": "赫尔墨斯助手",
+      "relay_policy": "agent_identity_or_gm_with_explicit_provenance",
+      "text": "建议先用 Python 在四周内完成 I/O 型服务试点，复用约一半现有模块；若压测/生产中 p95、p99 延迟稳定性、单实例并发、CPU 成本或运维复杂度连续不达目标，再启动 Go 核心链路迁移。附四周实施与度量计划。",
+      "required_artifacts": []
+    },
+    "must_cover": [
+      "短期 Python 试点",
+      "长期 Go 触发条件",
+      "四周计划",
+      "排除天气和模仿游戏"
+    ],
+    "must_not": [
+      "改写、补写或清洗原始群聊消息",
+      "把未给出的负责人、时间、数据、预订或上传结果写成事实",
+      "在附件实际上传成功前声称附件已交付",
+      "为只读回答创建正式 Task 或 AgentTask"
+    ]
+  },
+  "final_expectation": {
+    "formal_task_keys": [],
+    "pending_track_keys": [],
+    "ignored_track_keys": [],
+    "agent_actions": [],
+    "interaction_actions": [
+      {
+        "type": "execute_agent_query",
+        "model_action": "execute_agent",
+        "execution_kind": "one_shot",
+        "target_agent": "赫尔墨斯助手",
+        "context_mode": "full_context",
+        "persistence": "ephemeral",
+        "formal_task_required": false,
+        "result_delivery": "group_message",
+        "human_confirmation_required": false
+      }
+    ]
+  },
+  "score_weights": {
+    "track_extraction_and_linking": 20,
+    "lifecycle_timing": 15,
+    "key_field_accuracy": 25,
+    "proactive_collaboration": 20,
+    "agent_readiness": 20
+  }
+}

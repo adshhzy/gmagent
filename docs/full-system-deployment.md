@@ -31,7 +31,7 @@
 | 服务 | 所属项目 | 作用 |
 | --- | --- | --- |
 | GM Agent API / WebUI | `gmagent` | 接收 IM 事件、查询群状态、任务确认、任务拆解、Web 演示 |
-| GM Intent Worker | `gmagent` | 从 durable inbox 领取群消息，调用 LLM，合并意图状态 |
+| GM Intent Worker | `gmagent` | 从 durable inbox 领取群消息，调用 V6 Planner，校验 ActionPlan 并投影群状态 |
 | Task Execution Dispatcher | `gmagent` | 领取 AgentTask 规划/派发与 Goal 执行命令，持久化任务图，幂等提交 Execution Core 并回传状态 |
 | GM Outbox Relay | `gmagent` | 将主动回复等 outbox 事件可靠投递到 IM Adapter |
 | PostgreSQL | 基础设施 | 生产环境的群状态、消息收件箱、租约、幂等记录和 outbox |
@@ -263,6 +263,8 @@ GM_AGENT_FALLBACK_TO_MOCK=0
 
 # 选择一个真实 Provider
 GM_AGENT_MODEL=deepseek:deepseek-v4-flash
+GM_AGENT_INTENT_PIPELINE_VERSION=6
+GM_AGENT_V6_TRANSPORT_RETRY_LIMIT=2
 GM_AGENT_TIMEZONE=Asia/Shanghai
 DEEPSEEK_API_KEY=<secret>
 DEEPSEEK_BASE_URL=https://api.deepseek.com
@@ -273,6 +275,11 @@ DEEPSEEK_STRUCTURED_OUTPUT_RETRIES=1
 OPENAI_API_KEY=
 DASHSCOPE_API_KEY=
 MODELARTS_API_KEY=
+VOLCENGINE_ARK_API_KEY=
+VOLCENGINE_ARK_BASE_URL=https://ark.cn-beijing.volces.com/api/v3
+VOLCENGINE_ARK_MODELS=deepseek-v4-flash-ga-260731
+VOLCENGINE_ARK_SEND_THINKING_DISABLED=true
+VOLCENGINE_ARK_TEMPERATURE=0
 
 # PostgreSQL 是生产真相源
 GM_AGENT_DATABASE_URL=postgresql://gmagent:<password>@postgres-host:5432/gmagent
@@ -338,6 +345,16 @@ GM_OUTBOX_BATCH_SIZE=10
 GM_OUTBOX_RELAY_CONCURRENCY=8
 GM_OUTBOX_MAX_ATTEMPTS=5
 ```
+
+`GM_AGENT_INTENT_PIPELINE_VERSION=6` 使用 V6 的 semantic observation → dedicated
+action decision → finite validation → immutable ActionPlan → effect projection 主线。旧实现已隔离在
+`gmagent/legacy/intent_v5/`；只有事故回滚时才临时设为 `5` 或 `4`，修改后必须
+同时重启 API 与所有 Intent Worker，不能让同一集群中的副本使用不同版本。完整边界见
+[意图理解 V6 主线架构](intent-understanding-v6-architecture.md)。
+
+V6 只允许一次 JSON/Schema 传输恢复、一次微批失败项独立恢复，以及动作被硬约束拒绝或最终批准边界漏报时的一次
+受限动作复议；复议不能修改 TaskDelta。批量评测和生产观测必须同时查看逻辑 `llm_calls` 与物理
+`provider_requests`；后者才是供应商计费、限流和真实调用放大的依据。
 
 ### 6.2 Provider 配置原则
 
@@ -1344,5 +1361,7 @@ Invoke-RestMethod http://127.0.0.1:8766/api/provider-status
 - [任务拆解与执行图](task-decomposition.md)
 - [微服务 API](microservice-api.md)
 - [完整 API 参考](api-reference.md)
+- [特殊场景独立接入主干 IM](special-scenario-standalone-im-integration.md)
+- [特殊场景 API 与事件契约](special-scenario-api-reference.md)
 - [项目结构](project-structure.md)
 - [Execution Core README](https://github.com/adshhzy/maos)

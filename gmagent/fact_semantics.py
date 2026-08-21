@@ -166,6 +166,8 @@ def fact_values_equivalent(left: str, right: str) -> bool:
         or confirmed_value_matches_tentative(right, left)
     ):
         return True
+    if _selection_rule_matches_complement(left, right):
+        return True
 
     left_anchors = fact_value_anchors(left)
     right_anchors = fact_value_anchors(right)
@@ -195,6 +197,36 @@ def fact_values_equivalent(left: str, right: str) -> bool:
     if left_norm == right_norm or left_norm in right_norm or right_norm in left_norm:
         return True
     return SequenceMatcher(None, left_norm, right_norm).ratio() >= 0.9
+
+
+def _selection_rule_matches_complement(left: str, right: str) -> bool:
+    """Treat an inclusion rule and its generic complement as one decision.
+
+    Models sometimes expand ``only include records matching X`` into a second
+    mutation such as ``exclude records that do not match the criteria``.  The
+    latter adds no competing value: it is the logical complement of the same
+    filter.  Keep this deliberately narrow; an exclusion naming another
+    concrete segment is still a separate policy and must not be collapsed.
+    """
+
+    values = (str(left or ""), str(right or ""))
+    include_index = next(
+        (
+            index
+            for index, value in enumerate(values)
+            if re.search(r"(?:只|仅)(?:保留|包含|纳入|选择|统计|看)", value)
+        ),
+        None,
+    )
+    if include_index is None:
+        return False
+    complement = values[1 - include_index]
+    return bool(re.search(
+        r"(?:排除|剔除|过滤掉|不纳入).{0,12}"
+        r"(?:不符合(?:上述|该|这些)?条件|不满足(?:上述|该|这些)?条件|"
+        r"条件外|范围外|其余|剩余)",
+        complement,
+    ))
 
 
 def normalize_fact_value(value: str) -> str:

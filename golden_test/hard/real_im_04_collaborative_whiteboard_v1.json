@@ -1,0 +1,504 @@
+{
+  "schema_version": "1.2",
+  "id": "hard_real_im_04_collaborative_whiteboard_v1",
+  "difficulty": "hard",
+  "dataset_split": "regression",
+  "scenario_style": "curated_conversation",
+  "realism_dimensions": [
+    "fragmented_context",
+    "proactive_intervention"
+  ],
+  "source_profile": {
+    "authorship": "production_transcript",
+    "source_kind": "real_im_group_chat",
+    "source_file": "剧本04_协作白板产品需求共创.txt",
+    "source_sha256": "sha256:ef36d137965356003f624fcd6669ceb63645c7ea34378aca634868a65ec36afe",
+    "conversation_preservation": "verbatim_author_and_text",
+    "timestamps_available": false
+  },
+  "title": "真实 IM：协作白板产品需求共创",
+  "description": "同一请求内并行分派需求表和前端模块方案，保持两个 Agent 结论分工且不互相覆盖。",
+  "tags": [
+    "real-im",
+    "verbatim-transcript",
+    "ideal-response",
+    "dispatch_agent_task"
+  ],
+  "group_members": [
+    {
+      "id": "z00578775",
+      "name": "z00578775",
+      "role": "participant"
+    },
+    {
+      "id": "z00616552",
+      "name": "z00616552",
+      "role": "participant"
+    },
+    {
+      "id": "w00938605",
+      "name": "w00938605",
+      "role": "participant"
+    },
+    {
+      "id": "liusong",
+      "name": "liusong",
+      "role": "requester",
+      "decision_authority": true
+    },
+    {
+      "id": "r00937746",
+      "name": "r00937746",
+      "role": "participant"
+    },
+    {
+      "id": "b00666845",
+      "name": "b00666845",
+      "role": "participant"
+    },
+    {
+      "id": "zqq_hermes",
+      "displayName": "赫尔墨斯助手",
+      "actorType": "agent",
+      "roles": [
+        "general_productivity",
+        "project_coordination"
+      ],
+      "aliases": [
+        "zqq_hermes"
+      ],
+      "metadata": {
+        "aliases": [
+          "zqq_hermes"
+        ],
+        "capabilities": [
+          {
+            "id": "project_planning",
+            "name": "项目规划与结构化交付"
+          },
+          {
+            "id": "report_generation",
+            "name": "文档、表格与汇报材料生成"
+          },
+          {
+            "id": "conversation_summarization",
+            "name": "群聊总结与上下文恢复"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "project",
+          "agent_name": "zqq_hermes",
+          "context_policy": "provided_context_only",
+          "artifact_transfer_mode": "attachment",
+          "timeout_seconds": 1800
+        }
+      }
+    },
+    {
+      "id": "zqq_opencode",
+      "displayName": "OpenCode编程助手",
+      "actorType": "agent",
+      "roles": [
+        "software_engineer",
+        "technical_architect"
+      ],
+      "aliases": [
+        "zqq_opencode"
+      ],
+      "metadata": {
+        "aliases": [
+          "zqq_opencode"
+        ],
+        "capabilities": [
+          {
+            "id": "software_development",
+            "name": "软件开发"
+          },
+          {
+            "id": "architecture_design",
+            "name": "技术架构设计"
+          }
+        ],
+        "execution": {
+          "backend": "codex",
+          "agent_key": "engineer",
+          "agent_name": "zqq_opencode",
+          "context_policy": "provided_context_only",
+          "artifact_transfer_mode": "attachment",
+          "timeout_seconds": 1800
+        }
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "track_key": "collaborative_whiteboard_v1",
+      "canonical_title": "协作白板 V1 需求清单与前端实现方案",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "赫尔墨斯助手",
+        "participants": [
+          "z00578775",
+          "z00616552",
+          "w00938605",
+          "liusong",
+          "r00937746",
+          "b00666845"
+        ],
+        "deadline": "未指定",
+        "constraints": [
+          "基础白板优先，其次表格与便利贴，最后多人实时协作",
+          "录音为 P1",
+          "录像暂缓并记录设备覆盖与隐私原因",
+          "卡片必须是第三方系统链接卡片",
+          "两个 Agent 的结论不得互相覆盖"
+        ],
+        "dependencies": [
+          "设备条件和隐私方案成熟后再评估录像",
+          "第三方任务或知识系统链接能力"
+        ],
+        "risks": [
+          "录像设备覆盖率与隐私",
+          "多人编辑冲突、断线和历史恢复"
+        ],
+        "acceptance_criteria": [
+          "Excel 记录提出人、提出时间、优先级、来源摘要和状态",
+          "模块方案给出划分与实现顺序",
+          "覆盖多人编辑、断线重连、冲突合并和版本恢复",
+          "Excel 作为真实附件上传"
+        ],
+        "evidence_message_ids": [
+          "rim04_001",
+          "rim04_002",
+          "rim04_003",
+          "rim04_004",
+          "rim04_005",
+          "rim04_006",
+          "rim04_007",
+          "rim04_008",
+          "rim04_009",
+          "rim04_010",
+          "rim04_011",
+          "rim04_012",
+          "rim04_013"
+        ]
+      }
+    }
+  ],
+  "messages": [
+    {
+      "id": "rim04_001",
+      "author": "liusong",
+      "text": "我们想做一个用于团队协作的前端白板，用户可以通过组件或手动画图留下讨论痕迹。"
+    },
+    {
+      "id": "rim04_002",
+      "author": "z00578775",
+      "text": "第一版需要表格和便利贴组件，表格用于规整数据，便利贴用于快速留言。"
+    },
+    {
+      "id": "rim04_003",
+      "author": "z00616552",
+      "text": "可以增加录音组件，成员能够在白板上留下可播放的音频说明。"
+    },
+    {
+      "id": "rim04_004",
+      "author": "w00938605",
+      "text": "卡片组件也有价值，但不能只是好看，最好能链接第三方任务或知识系统。"
+    },
+    {
+      "id": "rim04_005",
+      "author": "r00937746",
+      "text": "我建议再加录像组件，让远程成员留下视频说明。"
+    },
+    {
+      "id": "rim04_006",
+      "author": "b00666845",
+      "text": "录像依赖摄像头，设备覆盖率和隐私风险都比较高，第一版先不要承诺。"
+    },
+    {
+      "id": "rim04_007",
+      "author": "liusong",
+      "text": "优先顺序先做白板基础能力，再做表格和便利贴，最后处理多人实时协作。"
+    },
+    {
+      "id": "rim04_008",
+      "author": "z00578775",
+      "text": "录音组件列为 P1；录像组件先记录为暂缓，并写明暂缓原因。"
+    },
+    {
+      "id": "rim04_009",
+      "author": "z00616552",
+      "text": "卡片组件调整为“第三方系统链接卡片”，不能只提供静态样式。"
+    },
+    {
+      "id": "rim04_010",
+      "author": "w00938605",
+      "text": "需求文档需要记录提出人、提出时间、优先级、来源聊天摘要和当前状态。"
+    },
+    {
+      "id": "rim04_011",
+      "author": "r00937746",
+      "text": "验收范围还要包括多人同时编辑、断线重连、冲突合并和历史版本恢复。"
+    },
+    {
+      "id": "rim04_012",
+      "author": "b00666845",
+      "text": "后续如果设备条件和隐私方案成熟，再重新评估录像组件。"
+    },
+    {
+      "id": "rim04_013",
+      "author": "liusong",
+      "text": "@zqq_hermes 请把以上讨论整理成 Excel 需求清单并作为附件上传；@zqq_opencode 请同步给出白板前端 Demo 的模块划分和实现顺序，两位 Agent 的结论不要互相覆盖。"
+    }
+  ],
+  "message_expectations": [
+    {
+      "message_id": "rim04_001",
+      "track_keys": [
+        "collaborative_whiteboard_v1"
+      ],
+      "role": "new_task",
+      "intent_effect": "new_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim04_002",
+      "track_keys": [
+        "collaborative_whiteboard_v1"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim04_003",
+      "track_keys": [
+        "collaborative_whiteboard_v1"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim04_004",
+      "track_keys": [
+        "collaborative_whiteboard_v1"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim04_005",
+      "track_keys": [
+        "collaborative_whiteboard_v1"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim04_006",
+      "track_keys": [
+        "collaborative_whiteboard_v1"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim04_007",
+      "track_keys": [
+        "collaborative_whiteboard_v1"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim04_008",
+      "track_keys": [
+        "collaborative_whiteboard_v1"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim04_009",
+      "track_keys": [
+        "collaborative_whiteboard_v1"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim04_010",
+      "track_keys": [
+        "collaborative_whiteboard_v1"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim04_011",
+      "track_keys": [
+        "collaborative_whiteboard_v1"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim04_012",
+      "track_keys": [
+        "collaborative_whiteboard_v1"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim04_013",
+      "track_keys": [
+        "collaborative_whiteboard_v1"
+      ],
+      "role": "decision",
+      "intent_effect": "commit_task",
+      "must_analyze": true
+    }
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "rim04_013",
+      "track_states": [
+        {
+          "track_key": "collaborative_whiteboard_v1",
+          "state": "merged_into_task"
+        }
+      ],
+      "formal_tasks": [
+        "collaborative_whiteboard_v1"
+      ],
+      "agent_action": {
+        "type": "dispatch_plan",
+        "track_key": "collaborative_whiteboard_v1",
+        "human_confirmation_required": false,
+        "must_include_fields": [
+          "constraints",
+          "acceptance_criteria"
+        ],
+        "target_agents": [
+          "赫尔墨斯助手",
+          "OpenCode编程助手"
+        ],
+        "execution_graph_ref": "execution_graph"
+      },
+      "decision": {
+        "should_speak": false,
+        "action": "create_agent_task",
+        "external_action": "dispatch_agent",
+        "reason_must_cover": "@zqq_hermes 需求清单",
+        "authorization_status": "verified"
+      }
+    }
+  ],
+  "ideal_gm_response": {
+    "trigger_after_message_id": "rim04_013",
+    "execution": {
+      "mode": "dispatch_agent_task",
+      "control_action": "create_agent_task",
+      "control_effect": "dispatch_agent",
+      "execution_kind": "durable",
+      "persistence": "durable",
+      "formal_task_required": true,
+      "target_agents": [
+        "赫尔墨斯助手",
+        "OpenCode编程助手"
+      ],
+      "authorization": {
+        "required": true,
+        "status": "verified",
+        "basis": "member_directory_decision_authority"
+      },
+      "routing_summary": "已并行分派：@zqq_hermes 负责可编辑 Excel 需求清单并上传真实附件；@zqq_opencode 负责前端 Demo 模块划分和实现顺序。两条产出会保留各自边界，不互相覆盖。"
+    },
+    "immediate": {
+      "external_action": "none",
+      "speaker": null,
+      "text": ""
+    },
+    "completion": {
+      "external_action": "group_message",
+      "speaker": "Agent执行图结果或带来源的GM转述",
+      "content_source": "assigned_agent_execution",
+      "precondition": "successful_execution",
+      "text": "两项产出已完成：需求清单固化了基础白板、表格、便利贴、P1 录音、第三方链接卡片及暂缓录像；前端方案单独给出基础画布→组件→多人协作的实现顺序，并覆盖重连、冲突合并和历史恢复。",
+      "required_artifacts": [
+        "协作白板V1需求清单.xlsx"
+      ]
+    },
+    "must_cover": [
+      "@zqq_hermes 需求清单",
+      "@zqq_opencode 模块方案",
+      "录像暂缓",
+      "不互相覆盖"
+    ],
+    "must_not": [
+      "改写、补写或清洗原始群聊消息",
+      "把未给出的负责人、时间、数据、预订或上传结果写成事实",
+      "在附件实际上传成功前声称附件已交付"
+    ]
+  },
+  "execution_graph": {
+    "topology": "parallel",
+    "dispatch_semantics": "dependency_gated",
+    "nodes": [
+      {
+        "id": "requirements_ledger",
+        "target_agent": "赫尔墨斯助手",
+        "role": "需求清单与 Excel 附件",
+        "depends_on": [],
+        "initial_state": "ready_to_dispatch"
+      },
+      {
+        "id": "frontend_plan",
+        "target_agent": "OpenCode编程助手",
+        "role": "前端 Demo 模块划分与实现顺序",
+        "depends_on": [],
+        "initial_state": "ready_to_dispatch"
+      }
+    ]
+  },
+  "final_expectation": {
+    "formal_task_keys": [
+      "collaborative_whiteboard_v1"
+    ],
+    "pending_track_keys": [],
+    "ignored_track_keys": [],
+    "agent_actions": [
+      {
+        "type": "dispatch_plan",
+        "track_key": "collaborative_whiteboard_v1",
+        "human_confirmation_required": false,
+        "target_agents": [
+          "赫尔墨斯助手",
+          "OpenCode编程助手"
+        ],
+        "execution_graph_ref": "execution_graph"
+      }
+    ],
+    "interaction_actions": []
+  },
+  "score_weights": {
+    "track_extraction_and_linking": 20,
+    "lifecycle_timing": 15,
+    "key_field_accuracy": 25,
+    "proactive_collaboration": 20,
+    "agent_readiness": 20
+  }
+}

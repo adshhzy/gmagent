@@ -95,6 +95,10 @@ Rules:
     never claim that the Agent already has a channel-reading CLI. Only missing Agent or
     capability coverage, authorization/safety restrictions, or a genuinely absent required
     user input may return blocked.
+20. task.child_work_items are typed child deliverables of the parent task, not separate
+    top-level tasks. Preserve every active child item as one or more graph nodes, keep its
+    owner as human accountability rather than an Agent assignment, and carry its deadline,
+    dependencies, constraints and acceptance criteria into the generated DAG.
 """.strip()
 
 
@@ -126,6 +130,13 @@ def mock_task_plan(payload: dict[str, Any]) -> TaskPlanDraft:
         agents[0],
     )
     units = _string_list(task.get("execution_steps"))
+    child_units = [
+        str(item.get("title") or item.get("deliverable") or "").strip()
+        for item in task.get("child_work_items") or []
+        if isinstance(item, dict)
+        and str(item.get("title") or item.get("deliverable") or "").strip()
+    ]
+    units = list(dict.fromkeys([*units, *child_units]))
     if len(units) < 2:
         units = _string_list(task.get("scope"))
     distinct_capability_agents = [

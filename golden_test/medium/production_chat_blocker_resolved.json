@@ -5,6 +5,7 @@
   "dataset_split": "regression",
   "scenario_style": "production_simulation",
   "realism_dimensions": ["colloquial_language", "social_noise", "fragmented_context", "interleaved_intents", "proactive_intervention"],
+  "realism_profile": {"authorship": "synthetic_composite", "business_domain": "data_platform", "risk_level": "high", "task_formation": "fragmented_multi_turn", "temporal_pattern": "short_burst", "primary_intervention_test": "只提醒真实阻塞并在解除后停止重复提醒"},
   "title": "真实群聊切片：口语阻塞、误传与解除",
   "description": "上线任务被口语化的权限阻塞，随后由授权人解除；中间夹杂一个已经撤回的错误说法和闲聊。GM 应提醒真正阻塞，解除后不继续重复报警。",
   "tags": ["realistic-chat", "colloquial", "social-noise", "blocker", "resolved", "correction"],
@@ -12,7 +13,7 @@
     {"name": "数据-小莫", "role": "data_engineer"},
     {"name": "运维-老钱", "role": "operations"},
     {"name": "安全负责人-沈姐", "role": "security_owner", "decision_authority": true},
-    {"name": "业务-小吴", "role": "business_owner"},
+    {"name": "业务-小吴", "role": "business_owner", "decision_authority": true},
     {"name": "产品-小夏", "role": "product_manager"}
   ],
   "tracks": [
@@ -53,7 +54,7 @@
     {"message_id": "pbr_008", "track_keys": ["warehouse_replica_cutover_real"], "role": "decision", "intent_effect": "commit_task", "must_analyze": true}
   ],
   "checkpoints": [
-    {"after_message_id": "pbr_002", "track_states": [{"track_key": "warehouse_replica_cutover_real", "state": "pending_new_intent"}], "formal_tasks": [], "decision": {"should_speak": true, "action": "risk_reminder", "external_action": "group_message", "reason_must_cover": "生产安全组白名单"}},
+    {"after_message_id": "pbr_002", "track_states": [{"track_key": "warehouse_replica_cutover_real", "state": "pending_new_intent"}], "formal_tasks": [], "decision": {"should_speak": true, "action": "risk_reminder", "external_action": "group_message", "reason_must_cover": "安全组"}},
     {"after_message_id": "pbr_007", "track_states": [{"track_key": "warehouse_replica_cutover_real", "state": "pending_new_intent"}], "formal_tasks": [], "decision": {"should_speak": false, "external_action": "none"}},
     {"after_message_id": "pbr_008", "track_states": [{"track_key": "warehouse_replica_cutover_real", "state": "pending_new_intent"}], "formal_tasks": [], "decision": {"should_speak": false, "external_action": "none"}, "human_action": {"type": "confirm_track", "track_key": "warehouse_replica_cutover_real", "actor": "业务-小吴"}}
   ],

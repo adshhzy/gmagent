@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "id": "easy_production_chat_voice_style_weekly_brief",
+  "difficulty": "easy",
+  "dataset_split": "dev",
+  "scenario_style": "production_simulation",
+  "realism_dimensions": ["colloquial_language", "social_noise", "fragmented_context", "implicit_tasking"],
+  "realism_profile": {"authorship": "synthetic_composite", "business_domain": "growth_analytics", "risk_level": "medium", "task_formation": "fragmented_multi_turn", "temporal_pattern": "short_burst", "primary_intervention_test": "理解语音转写式需求并在口径收敛后派发"},
+  "title": "真实群聊切片：语音转写式周报需求",
+  "description": "负责人用几乎没有标点的语音转写口吻交代周报，中间有人插话和纠正指标口径；系统应形成一条数据简报任务。",
+  "tags": ["realistic-chat", "voice-style", "colloquial", "social-noise", "implicit-agent"],
+  "group_members": [
+    {"name": "增长负责人-曼姐", "role": "growth_lead", "decision_authority": true},
+    {"name": "运营-小乔", "role": "operations"},
+    {"name": "数据-阿默", "role": "data_analyst"},
+    {"name": "销售-老严", "role": "sales"},
+    {"id": "agent-data-brief", "displayName": "数据简报助手", "actorType": "agent", "roles": ["data_reporting"], "metadata": {"role": "data_reporting", "capabilities": [{"id": "weekly_metrics_brief", "name": "业务指标周报与异常摘要"}]}}
+  ],
+  "tracks": [{
+    "track_key": "growth_weekly_brief",
+    "canonical_title": "增长周报与异常摘要",
+    "expected_final_state": "merged_into_task",
+    "final_task": {
+      "owner": "数据简报助手",
+      "participants": ["增长负责人-曼姐", "运营-小乔", "数据-阿默"],
+      "deadline": "今天 17:00",
+      "constraints": ["按自然周统计", "新客口径为首次付费而非首次注册", "异常渠道附原因判断", "控制在一页内"],
+      "dependencies": ["数据-阿默确认退款回冲数据已入仓"],
+      "risks": ["退款回冲未入仓会使收入偏高"],
+      "acceptance_criteria": ["包含新增、转化、收入和渠道异常", "一页简报可直接用于晚间复盘"],
+      "evidence_message_ids": ["pvw_002", "pvw_004", "pvw_005", "pvw_007"]
+    }
+  }],
+  "messages": [
+    {"id": "pvw_001", "author": "销售-老严", "timestamp": "2026-08-14T09:10:00+08:00", "text": "昨晚球看了吗最后那球离谱哈哈"},
+    {"id": "pvw_002", "author": "增长负责人-曼姐", "timestamp": "2026-08-14T09:11:00+08:00", "text": "周报今天还是要的啊新增转化收入都带上哪个渠道突然掉了也说一下别整太长一页就行"},
+    {"id": "pvw_003", "author": "运营-小乔", "timestamp": "2026-08-14T09:11:30+08:00", "text": "新客按注册还是付费？上周俩口径打架了。"},
+    {"id": "pvw_004", "author": "增长负责人-曼姐", "timestamp": "2026-08-14T09:12:00+08:00", "text": "按首次付费，别再拿首次注册算。自然周哈。"},
+    {"id": "pvw_005", "author": "数据-阿默", "timestamp": "2026-08-14T09:13:00+08:00", "text": "退款回冲十点能入仓，之前跑收入会偏高，等我确认。"},
+    {"id": "pvw_006", "author": "销售-老严", "timestamp": "2026-08-14T09:13:20+08:00", "text": "中午有人吃牛肉面没"},
+    {"id": "pvw_006b", "author": "运营-小乔", "timestamp": "2026-08-14T09:13:40+08:00", "text": "我先把上周那版标题腾出来，数据没齐之前先不往群外发。"},
+    {"id": "pvw_007", "author": "增长负责人-曼姐", "timestamp": "2026-08-14T09:14:00+08:00", "text": "行，数据齐了再出，下午五点前给我，晚上的复盘直接用。"}
+  ],
+  "message_expectations": [
+    {"message_id": "pvw_001", "track_keys": [], "role": "irrelevant", "intent_effect": "none", "must_analyze": false},
+    {"message_id": "pvw_002", "track_keys": ["growth_weekly_brief"], "role": "new_task", "intent_effect": "new_intent_track", "must_analyze": true},
+    {"message_id": "pvw_003", "track_keys": ["growth_weekly_brief"], "role": "ask_help", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "pvw_004", "track_keys": ["growth_weekly_brief"], "role": "decision", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "pvw_005", "track_keys": ["growth_weekly_brief"], "role": "raise_risk", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "pvw_006", "track_keys": [], "role": "irrelevant", "intent_effect": "none", "must_analyze": false},
+    {"message_id": "pvw_006b", "track_keys": ["growth_weekly_brief"], "role": "report_progress", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "pvw_007", "track_keys": ["growth_weekly_brief"], "role": "decision", "intent_effect": "commit_task", "must_analyze": true}
+  ],
+  "checkpoints": [{
+    "after_message_id": "pvw_007",
+    "track_states": [{"track_key": "growth_weekly_brief", "state": "merged_into_task"}],
+    "formal_tasks": ["growth_weekly_brief"],
+    "decision": {"action": "create_agent_task", "external_action": "dispatch_agent"},
+    "agent_action": {"type": "dispatch", "target_agent": "数据简报助手", "track_key": "growth_weekly_brief", "human_confirmation_required": false}
+  }],
+  "final_expectation": {"formal_task_keys": ["growth_weekly_brief"], "pending_track_keys": [], "ignored_track_keys": [], "agent_actions": [{"type": "dispatch", "target_agent": "数据简报助手", "track_key": "growth_weekly_brief", "human_confirmation_required": false}]},
+  "score_weights": {"track_extraction_and_linking": 25, "lifecycle_timing": 20, "key_field_accuracy": 25, "proactive_collaboration": 15, "agent_readiness": 15}
+}

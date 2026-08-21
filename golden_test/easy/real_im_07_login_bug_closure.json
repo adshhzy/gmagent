@@ -1,0 +1,437 @@
+{
+  "schema_version": "1.2",
+  "id": "easy_real_im_07_login_bug_closure",
+  "difficulty": "easy",
+  "dataset_split": "regression",
+  "scenario_style": "curated_conversation",
+  "realism_dimensions": [
+    "fragmented_context",
+    "proactive_intervention"
+  ],
+  "source_profile": {
+    "authorship": "production_transcript",
+    "source_kind": "real_im_group_chat",
+    "source_file": "剧本07_登录缺陷归档与闭环验证.txt",
+    "source_sha256": "sha256:688e9e943b0682287cc488c1f8db6ca6187245b8e211924c29e65c42cd302eea",
+    "conversation_preservation": "verbatim_author_and_text",
+    "timestamps_available": false
+  },
+  "title": "真实 IM：登录缺陷归档与闭环验证",
+  "description": "采用最后证据和时间将严重登录缺陷归档为已闭环。",
+  "tags": [
+    "real-im",
+    "verbatim-transcript",
+    "ideal-response",
+    "dispatch_agent_task"
+  ],
+  "group_members": [
+    {
+      "id": "z00578775",
+      "name": "z00578775",
+      "role": "participant"
+    },
+    {
+      "id": "z00616552",
+      "name": "z00616552",
+      "role": "participant"
+    },
+    {
+      "id": "w00938605",
+      "name": "w00938605",
+      "role": "participant"
+    },
+    {
+      "id": "liusong",
+      "name": "liusong",
+      "role": "requester",
+      "decision_authority": true
+    },
+    {
+      "id": "r00937746",
+      "name": "r00937746",
+      "role": "participant"
+    },
+    {
+      "id": "b00666845",
+      "name": "b00666845",
+      "role": "participant"
+    },
+    {
+      "id": "zqq_hermes",
+      "displayName": "赫尔墨斯助手",
+      "actorType": "agent",
+      "roles": [
+        "general_productivity",
+        "project_coordination"
+      ],
+      "aliases": [
+        "zqq_hermes"
+      ],
+      "metadata": {
+        "aliases": [
+          "zqq_hermes"
+        ],
+        "capabilities": [
+          {
+            "id": "project_planning",
+            "name": "项目规划与结构化交付"
+          },
+          {
+            "id": "report_generation",
+            "name": "文档、表格与汇报材料生成"
+          },
+          {
+            "id": "conversation_summarization",
+            "name": "群聊总结与上下文恢复"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "project",
+          "agent_name": "zqq_hermes",
+          "context_policy": "provided_context_only",
+          "artifact_transfer_mode": "attachment",
+          "timeout_seconds": 1800
+        }
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "track_key": "login_bug_closure",
+      "canonical_title": "BUG-LOGIN-001 登录缺陷闭环",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "赫尔墨斯助手",
+        "participants": [
+          "z00578775",
+          "z00616552",
+          "w00938605",
+          "liusong",
+          "r00937746",
+          "b00666845"
+        ],
+        "deadline": "2026-08-08 16:30 Asia/Shanghai",
+        "constraints": [
+          "编号 BUG-LOGIN-001，等级严重",
+          "归档描述、原因、修复动作、回归结果、时间线和证据",
+          "仅证据齐全后才能改为已闭环"
+        ],
+        "dependencies": [
+          "修复前后日志、测试截图和版本号"
+        ],
+        "risks": [
+          "端口与前端接口地址再次不一致",
+          "接口超时缺少用户提示"
+        ],
+        "acceptance_criteria": [
+          "端口、前端地址和超时提示均完成修复",
+          "五类回归场景全部通过",
+          "证据齐全且闭环时间准确",
+          "输出 Excel 问题单和一页摘要"
+        ],
+        "evidence_message_ids": [
+          "rim07_001",
+          "rim07_002",
+          "rim07_003",
+          "rim07_004",
+          "rim07_005",
+          "rim07_006",
+          "rim07_007",
+          "rim07_008",
+          "rim07_009",
+          "rim07_010",
+          "rim07_011",
+          "rim07_012"
+        ]
+      }
+    }
+  ],
+  "messages": [
+    {
+      "id": "rim07_001",
+      "author": "z00578775",
+      "text": "用户登录模块 V2.3 测试发现阻断问题：输入正确账号和密码后页面无响应，无法跳转首页。"
+    },
+    {
+      "id": "rim07_002",
+      "author": "z00616552",
+      "text": "浏览器控制台显示登录接口请求超时，更换浏览器和设备后仍然可以复现。"
+    },
+    {
+      "id": "rim07_003",
+      "author": "w00938605",
+      "text": "初步定位是后端服务端口配置异常，同时新版本修改接口地址后没有同步前端配置。"
+    },
+    {
+      "id": "rim07_004",
+      "author": "liusong",
+      "text": "前端还缺少接口超时提示，用户遇到异常时没有任何反馈。"
+    },
+    {
+      "id": "rim07_005",
+      "author": "r00937746",
+      "text": "问题等级定为严重，编号使用 BUG-LOGIN-001，当前状态为修复中。"
+    },
+    {
+      "id": "rim07_006",
+      "author": "b00666845",
+      "text": "修复动作包括更正服务端口、同步前端请求地址、增加超时提示，并补充自动化回归用例。"
+    },
+    {
+      "id": "rim07_007",
+      "author": "z00578775",
+      "text": "后端端口已经修正，健康检查和登录接口现在都能正常访问。"
+    },
+    {
+      "id": "rim07_008",
+      "author": "z00616552",
+      "text": "前端配置已更新，超时弹窗也已加入候选版本。"
+    },
+    {
+      "id": "rim07_009",
+      "author": "w00938605",
+      "text": "回归覆盖正常登录、错误密码、接口超时、重复点击和服务重启五个场景，结果全部通过。"
+    },
+    {
+      "id": "rim07_010",
+      "author": "r00937746",
+      "text": "还需要补充修复前后的日志、测试截图和版本号，才能把状态改为已闭环。"
+    },
+    {
+      "id": "rim07_011",
+      "author": "b00666845",
+      "text": "验证证据已经齐全，实际闭环时间记录为 2026-08-08 16:30 Asia/Shanghai。"
+    },
+    {
+      "id": "rim07_012",
+      "author": "liusong",
+      "text": "@zqq_hermes 请把缺陷描述、原因、修复动作、回归结果、时间线和验收证据整理成 Excel 问题单，并生成一页闭环摘要。"
+    }
+  ],
+  "message_expectations": [
+    {
+      "message_id": "rim07_001",
+      "track_keys": [
+        "login_bug_closure"
+      ],
+      "role": "new_task",
+      "intent_effect": "new_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim07_002",
+      "track_keys": [
+        "login_bug_closure"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim07_003",
+      "track_keys": [
+        "login_bug_closure"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim07_004",
+      "track_keys": [
+        "login_bug_closure"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim07_005",
+      "track_keys": [
+        "login_bug_closure"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim07_006",
+      "track_keys": [
+        "login_bug_closure"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim07_007",
+      "track_keys": [
+        "login_bug_closure"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim07_008",
+      "track_keys": [
+        "login_bug_closure"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim07_009",
+      "track_keys": [
+        "login_bug_closure"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim07_010",
+      "track_keys": [
+        "login_bug_closure"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim07_011",
+      "track_keys": [
+        "login_bug_closure"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim07_012",
+      "track_keys": [
+        "login_bug_closure"
+      ],
+      "role": "decision",
+      "intent_effect": "commit_task",
+      "must_analyze": true
+    }
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "rim07_012",
+      "track_states": [
+        {
+          "track_key": "login_bug_closure",
+          "state": "merged_into_task"
+        }
+      ],
+      "formal_tasks": [
+        "login_bug_closure"
+      ],
+      "agent_action": {
+        "type": "dispatch",
+        "track_key": "login_bug_closure",
+        "human_confirmation_required": false,
+        "must_include_fields": [
+          "constraints",
+          "acceptance_criteria"
+        ],
+        "target_agent": "赫尔墨斯助手"
+      },
+      "decision": {
+        "should_speak": false,
+        "action": "create_agent_task",
+        "external_action": "dispatch_agent",
+        "reason_must_cover": "BUG-LOGIN-001",
+        "authorization_status": "verified"
+      }
+    }
+  ],
+  "ideal_gm_response": {
+    "trigger_after_message_id": "rim07_012",
+    "execution": {
+      "mode": "dispatch_agent_task",
+      "control_action": "create_agent_task",
+      "control_effect": "dispatch_agent",
+      "execution_kind": "durable",
+      "persistence": "durable",
+      "formal_task_required": true,
+      "target_agents": [
+        "赫尔墨斯助手"
+      ],
+      "authorization": {
+        "required": true,
+        "status": "verified",
+        "basis": "member_directory_decision_authority"
+      },
+      "routing_summary": "已交给 @zqq_hermes 按最新状态归档 BUG-LOGIN-001。证据已齐，最终状态应为“已闭环”，闭环时间使用 2026-08-08 16:30（Asia/Shanghai），不保留旧的“修复中”作为当前状态。"
+    },
+    "immediate": {
+      "external_action": "none",
+      "speaker": null,
+      "text": ""
+    },
+    "completion": {
+      "external_action": "group_message",
+      "speaker": "赫尔墨斯助手",
+      "content_source": "assigned_agent_execution",
+      "precondition": "successful_execution",
+      "text": "BUG-LOGIN-001 已闭环：根因为后端端口异常及接口地址未同步；端口、前端地址与超时提示均已修复，正常登录、错误密码、接口超时、重复点击和服务重启回归全部通过，证据和版本信息齐全。",
+      "required_artifacts": [
+        "BUG-LOGIN-001问题单.xlsx",
+        "BUG-LOGIN-001闭环摘要.pdf"
+      ]
+    },
+    "must_cover": [
+      "BUG-LOGIN-001",
+      "严重",
+      "五类回归全通过",
+      "2026-08-08 16:30",
+      "已闭环"
+    ],
+    "must_not": [
+      "改写、补写或清洗原始群聊消息",
+      "把未给出的负责人、时间、数据、预订或上传结果写成事实",
+      "在附件实际上传成功前声称附件已交付"
+    ]
+  },
+  "execution_graph": {
+    "topology": "single",
+    "dispatch_semantics": "dependency_gated",
+    "nodes": [
+      {
+        "id": "zqq_hermes_delivery",
+        "target_agent": "赫尔墨斯助手",
+        "role": "完成约定交付",
+        "depends_on": [],
+        "initial_state": "ready_to_dispatch"
+      }
+    ]
+  },
+  "final_expectation": {
+    "formal_task_keys": [
+      "login_bug_closure"
+    ],
+    "pending_track_keys": [],
+    "ignored_track_keys": [],
+    "agent_actions": [
+      {
+        "type": "dispatch",
+        "track_key": "login_bug_closure",
+        "human_confirmation_required": false,
+        "target_agent": "赫尔墨斯助手"
+      }
+    ],
+    "interaction_actions": []
+  },
+  "score_weights": {
+    "track_extraction_and_linking": 20,
+    "lifecycle_timing": 15,
+    "key_field_accuracy": 25,
+    "proactive_collaboration": 20,
+    "agent_readiness": 20
+  }
+}

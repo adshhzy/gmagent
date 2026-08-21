@@ -7,12 +7,15 @@ from collections.abc import Callable
 from datetime import datetime, timezone
 from typing import Any, TypeVar
 
+import httpx
+
 from .bailian_client import DEFAULT_BAILIAN_BASE_URL
 from .deepseek_client import DEFAULT_DEEPSEEK_BASE_URL, _strict_inference_base_url
 from .model_catalog import (
     BAILIAN_PROVIDER,
     DEEPSEEK_PROVIDER,
     MODELARTS_PROVIDER,
+    VOLCENGINE_PROVIDER,
     api_model_name,
     provider_for_model,
 )
@@ -32,6 +35,12 @@ from .openai_compatible_chat import (
     call_openai_compatible_structured_skill,
 )
 from .runtime_policy import ensure_mock_allowed, global_mock_requested
+from .structured_retry import with_structured_retry_feedback
+from .volcengine_client import (
+    DEFAULT_VOLCENGINE_BASE_URL,
+    VOLCENGINE_LIMIT_ERROR_CODE,
+    volcengine_request_overrides,
+)
 
 
 T = TypeVar("T")
@@ -55,6 +64,7 @@ async def run_structured_skill(
     timeout_seconds: float | None = None,
     tool_description: str = "Return the executable task decomposition plan.",
     retry_limit: int | None = None,
+    retry_structured_output: bool = True,
 ) -> tuple[T, dict[str, Any]]:
     """Run any strict JSON skill through the existing provider catalog.
 
@@ -96,10 +106,11 @@ async def run_structured_skill(
         if retry_limit is None
         else max(0, min(int(retry_limit), 3))
     )
+    attempt_payload = payload
     for attempt in range(1, effective_retry_limit + 2):
         try:
             result, response_meta = await _call_provider(
-                payload,
+                attempt_payload,
                 provider=provider,
                 api_key=api_key,
                 model=actual_model,
@@ -142,7 +153,7 @@ async def run_structured_skill(
                 "error_position": exc.error_position,
                 "error_context_excerpt": exc.error_context_excerpt,
             })
-            if attempt > effective_retry_limit:
+            if not retry_structured_output or attempt > effective_retry_limit:
                 _attach_failure_meta(
                     exc,
                     provider=provider,
@@ -154,6 +165,11 @@ async def run_structured_skill(
                     response_meta=exc.response_meta,
                 )
                 raise
+            attempt_payload = with_structured_retry_feedback(
+                payload,
+                exc,
+                next_attempt=attempt + 1,
+            )
             await asyncio.sleep(_retry_backoff_seconds(attempt))
         except Exception as exc:
             attempts.append({
@@ -163,8 +179,7 @@ async def run_structured_skill(
                 "error": str(exc),
             })
             if (
-                provider == MODELARTS_PROVIDER
-                and _is_modelarts_transient_error(exc)
+                _is_transient_provider_error(provider, exc)
                 and attempt <= effective_retry_limit
             ):
                 await asyncio.sleep(_retry_backoff_seconds(attempt))
@@ -198,7 +213,12 @@ async def _call_provider(
     timeout_seconds: float | None,
     tool_description: str,
 ) -> tuple[T, dict[str, Any]]:
-    if provider not in {DEEPSEEK_PROVIDER, MODELARTS_PROVIDER, BAILIAN_PROVIDER}:
+    if provider not in {
+        DEEPSEEK_PROVIDER,
+        MODELARTS_PROVIDER,
+        BAILIAN_PROVIDER,
+        VOLCENGINE_PROVIDER,
+    }:
         return await call_openai_structured_skill(
             payload,
             api_key=api_key,
@@ -233,11 +253,26 @@ async def _call_provider(
         request_overrides = _modelarts_request_overrides(model)
         structured_output_mode = "named_tool"
         default_timeout = float(os.getenv("MODELARTS_TIMEOUT_SECONDS", "90"))
+    elif provider == VOLCENGINE_PROVIDER:
+        base_url = os.getenv(
+            "VOLCENGINE_ARK_BASE_URL",
+            DEFAULT_VOLCENGINE_BASE_URL,
+        )
+        provider_label = "Volcengine Ark"
+        request_overrides = volcengine_request_overrides()
+        structured_output_mode = "named_tool"
+        # Ark supports the OpenAI-compatible strict function flag. V6 used to
+        # omit it in the generic structured-skill path even though the legacy
+        # provider adapter enabled it, leaving deep enum constraints advisory.
+        strict_tool_schema = True
+        default_timeout = float(
+            os.getenv("VOLCENGINE_ARK_TIMEOUT_SECONDS", "90")
+        )
     else:
         base_url = os.getenv("BAILIAN_BASE_URL", DEFAULT_BAILIAN_BASE_URL)
         provider_label = "Bailian"
         request_overrides = {}
-        if model.startswith(("glm-", "qwen")):
+        if model.startswith(("glm-", "qwen", "deepseek-v4")):
             request_overrides["enable_thinking"] = False
         if model.startswith("glm-"):
             request_overrides["reasoning_effort"] = reasoning_effort or "none"
@@ -271,6 +306,8 @@ def _api_key(provider: str) -> str | None:
         return os.getenv("MODELARTS_API_KEY") or os.getenv("HUAWEI_MODELARTS_API_KEY")
     if provider == BAILIAN_PROVIDER:
         return os.getenv("DASHSCOPE_API_KEY") or os.getenv("BAILIAN_API_KEY")
+    if provider == VOLCENGINE_PROVIDER:
+        return os.getenv("VOLCENGINE_ARK_API_KEY") or os.getenv("ARK_API_KEY")
     return os.getenv("OPENAI_API_KEY")
 
 
@@ -279,6 +316,7 @@ def _api_key_label(provider: str) -> str:
         DEEPSEEK_PROVIDER: "DEEPSEEK_API_KEY",
         MODELARTS_PROVIDER: "MODELARTS_API_KEY",
         BAILIAN_PROVIDER: "DASHSCOPE_API_KEY",
+        VOLCENGINE_PROVIDER: "VOLCENGINE_ARK_API_KEY",
     }.get(provider, "OPENAI_API_KEY")
 
 
@@ -298,6 +336,21 @@ def _retry_backoff_seconds(attempt: int) -> float:
     return max(0.0, min(base * (2 ** max(0, attempt - 1)), 4.0))
 
 
+def _is_transient_provider_error(provider: str, exc: BaseException) -> bool:
+    if provider == MODELARTS_PROVIDER and _is_modelarts_transient_error(exc):
+        return True
+    if isinstance(exc, (httpx.TransportError, httpx.TimeoutException, TimeoutError)):
+        return True
+    text = str(exc).casefold()
+    return any(marker in text for marker in (
+        "connection reset",
+        "server disconnected",
+        "temporarily unavailable",
+        "timed out",
+        "timeout",
+    ))
+
+
 def _attach_failure_meta(
     exc: BaseException,
     *,
@@ -309,6 +362,15 @@ def _attach_failure_meta(
     attempts: list[dict[str, Any]],
     response_meta: dict[str, Any],
 ) -> None:
+    error_code = str(getattr(exc, "error_code", "") or "").strip() or None
+    http_status = getattr(exc, "status_code", None)
+    quota_blocked = (
+        provider == VOLCENGINE_PROVIDER
+        and (
+            error_code == VOLCENGINE_LIMIT_ERROR_CODE
+            or VOLCENGINE_LIMIT_ERROR_CODE.casefold() in str(exc).casefold()
+        )
+    )
     meta = {
         "provider": provider,
         "model": model,
@@ -321,6 +383,20 @@ def _attach_failure_meta(
         "retry_count": max(0, attempt - 1),
         "attempts": list(attempts),
         "llm_called": True,
+        "failure_category": (
+            "account_inference_limit" if quota_blocked else type(exc).__name__
+        ),
+        "provider_response_received": http_status is not None,
+        "http_status": http_status,
+        "error_code": error_code,
+        "quota_blocked": quota_blocked,
+        "operator_action_required": quota_blocked,
+        "operator_action": (
+            "Open Ark Model Activation, then raise or close the model's "
+            "Safety Experience Mode inference limit."
+            if quota_blocked
+            else None
+        ),
         **response_meta,
     }
     if not isinstance(meta.get("usage"), dict):

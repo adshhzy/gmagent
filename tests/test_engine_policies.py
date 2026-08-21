@@ -1,16 +1,25 @@
 from __future__ import annotations
 
 import unittest
+from unittest.mock import patch
 
 from gmagent.engine import (
+    GMAgentEngine,
     _append_missing_guided_execution_steps,
+    _agent_task_projection,
+    _autonomy_risk_class,
     _enforce_collaboration_action,
     _enforce_downstream_impact_action,
     _enforce_group_safety_action,
+    _enforce_intervention_obligation_policy,
+    _enforce_routing_ambiguity_invariant,
     _enforce_unowned_privileged_dependency_reminder,
     _coalesce_overlapping_task_events,
+    _capture_native_reducer_shadow,
+    _distinct_task_act_tracks,
     _enrich_composite_task_evidence,
-    _has_convergence_signal,
+      _has_convergence_signal,
+      _intervention_fingerprint,
     _infer_target_agent,
     _apply_group_autonomy_policy,
     _is_explicit_agent_dispatch,
@@ -21,32 +30,59 @@ from gmagent.engine import (
     _normalize_direct_goal_execution_lanes,
     _normalize_result_consistency,
     _normalize_single_explicit_deadline,
+    _normalize_schedule_task_contract,
     _normalize_task_event_semantics,
     _prune_cross_track_execution_plan_leakage,
+    _project_typed_message_facts_to_task_event,
+    _reconcile_native_goal_terminal_projection,
+    _reconcile_typed_cross_contract_confirmation,
+    _restore_native_message_act_checkpoint,
+    _restore_native_task_event_checkpoint,
     _reconcile_composite_task_policy,
     _reconcile_execution_plan_delta,
     _repair_authoritative_context_updates,
+    _repair_authoritative_bundle_continuity,
     _repair_authorized_confirmation_to_existing_task,
     _repair_adjacent_formal_task_requirement_target,
     _repair_adjacent_formal_task_requirement_act,
     _repair_adjacent_goal_context_link,
     _repair_bundle_expansion_links,
+    _repair_compound_independent_event_scope,
     _repair_explicit_independent_work_identity,
+    _repair_distinct_communication_artifact_identity,
     _shape_composite_bundle_event,
     _repair_composite_task_milestone_deadlines,
     _repair_implementation_change_links,
     _repair_identity_sensitive_terminal_targets,
     _repair_natural_commitment_task_target,
+    _repair_new_intent_continuation_links,
+    _repair_missing_task_event_links,
+    _reconcile_persistent_intervention_obligations,
+    _restore_context_linked_blocker_event,
+    _restore_context_linked_change_ticket_update,
+    _restore_context_linked_resolution_event,
+    _restore_explicit_dependency_work_track,
+    _restore_material_incident_track,
     _repair_referenced_execution_plan_target,
     _restore_missing_authorized_composite_task_event,
+    _restore_declared_work_plan_track,
     _restore_referenced_execution_plans,
     _route_batch_messages,
+    _run_intent_postprocessor,
+    _finalize_intent_trace,
+    _finalize_native_reducer_shadow,
     _strip_repeated_event_content,
+    _system_planning_root_event_indexes,
     _suppress_direct_goal_task_projection,
     _suppress_duplicate_bundle_child_facets,
     _suppress_mislinked_candidate_status_projection,
     _synthesize_bound_task_projection,
+    _natural_commitment_authorizes_autonomous_dispatch,
+    _typed_mutation_authorization_allows_task_commit,
+    _typed_authorized_field_change,
+    _is_low_risk_self_service_schedule_request,
 )
+from gmagent.execution_intent import has_explicit_execution_start_signal
 from gmagent.pre_filter import prefilter_message
 from gmagent.schema import (
     ChatMessage,
@@ -57,6 +93,7 @@ from gmagent.schema import (
     IntentResult,
     MessageAct,
     MessageFact,
+    ModelExecutionDecision,
     StructuredTaskDescription,
     TaskEvent,
     UserExecutionPlan,
@@ -64,9 +101,13 @@ from gmagent.schema import (
 from gmagent.state_merger import (
     TaskStateStore,
     _reconcile_goal_candidate_lifecycle,
+    _reconcile_work_intent_projections,
     _new_intent_conflicts_with_candidate,
     _new_task_record,
+    _event_state_delta,
+    _select_primary_agent_task_event_index,
 )
+from gmagent.task_delta_reducer import CanonicalFact, CanonicalTaskProjection
 
 
 class EnginePolicyTest(unittest.TestCase):
@@ -132,6 +173,1000 @@ class EnginePolicyTest(unittest.TestCase):
         self.assertTrue(result.should_gm_agent_speak)
         self.assertEqual("agent_readiness_promoted_to_suggest_agent_task", meta["decision_override"])
 
+    def test_typed_authorized_named_agent_handoff_marks_atomic_dispatch(self) -> None:
+        message = self.message("@GM 请立即派 DataOpsAgent 执行。")
+        result = self.runnable_result()
+        result.task_events[0].task_description.owner = "Finance"
+        result.execution_decision = ModelExecutionDecision(
+            action="execute_agent",
+            request_target="agent",
+            addressing_basis="explicit_agent_mention",
+            kind="durable",
+            reason_codes=["explicit_agent_request"],
+            reason="The authorized actor directly requested Agent execution.",
+            confidence=0.98,
+        )
+        meta = {"execution_decision_source": "message_act"}
+        members = [
+            {
+                "id": "finance",
+                "name": "Finance",
+                "actor_type": "human",
+                "role": "decision_maker",
+                "decision_authority": True,
+            },
+            {
+                "id": "data-agent",
+                "name": "DataOpsAgent",
+                "actor_type": "agent",
+                "capabilities": ["data_analysis"],
+            },
+        ]
+
+        _normalize_agent_task_action(
+            result,
+            {"matched_signals": ["agent_handoff"]},
+            message,
+            meta,
+            group_members=members,
+            formation_policy="auto_authorized",
+        )
+
+        self.assertEqual("create_agent_task", result.gm_agent_decision.action)
+        self.assertEqual("DataOpsAgent", meta["explicit_execution_target"])
+        self.assertEqual(
+            "task_confirmed", result.task_events[0].formation_signal
+        )
+        self.assertEqual("Finance", result.task_events[0].owner)
+        self.assertIn(
+            "authorized_explicit_agent_handoff",
+            result.task_events[0].reason_codes,
+        )
+        self.assertIn(
+            "authorized_explicit_agent_handoff",
+            result.gm_agent_decision.reason_codes,
+        )
+
+    def test_typed_generic_agent_handoff_uses_directory_match_for_atomic_dispatch(self) -> None:
+        message = ChatMessage(
+            id="m-generic-data-agent",
+            groupId="engine-policy-test",
+            author="值班-冉",
+            authorId="incident-owner",
+            text="@GM 先派数据 Agent，15 分钟内给我影响范围和最近 deploy。",
+            timestamp="2026-07-23T14:05:00+08:00",
+        )
+        result = self.runnable_result()
+        result.task_events[0].task_description.owner = None
+        result.task_events[0].task_description.title = "结账接口 500 故障处置"
+        result.task_events[0].task_description.deliverable = (
+            "影响范围、开始时间和最近 deploy 分析结果"
+        )
+        result.execution_decision = ModelExecutionDecision(
+            action="execute_agent",
+            request_target="agent",
+            addressing_basis="explicit_agent_mention",
+            kind="durable",
+            reason_codes=["gm_mention", "agent_handoff", "immediate_execution"],
+            confidence=0.98,
+        )
+        meta = {"execution_decision_source": "message_act"}
+        members = [
+            {
+                "id": "incident-owner",
+                "name": "值班-冉",
+                "actor_type": "human",
+                "role": "incident_commander",
+                "decision_authority": True,
+            },
+            {
+                "id": "data-agent",
+                "name": "数据运维助手",
+                "actor_type": "agent",
+                "metadata": {"capabilities": [{
+                    "id": "data_analysis",
+                    "name": "故障数据分析与影响范围定位",
+                }]},
+            },
+        ]
+
+        _normalize_agent_task_action(
+            result,
+            {"matched_signals": ["mention", "agent_handoff"]},
+            message,
+            meta,
+            group_members=members,
+            formation_policy="auto_authorized",
+        )
+
+        self.assertEqual("create_agent_task", result.gm_agent_decision.action)
+        self.assertNotIn("explicit_execution_target", meta)
+        self.assertEqual("数据运维助手", meta["suggested_target_agent"])
+        self.assertEqual("task_confirmed", result.task_events[0].formation_signal)
+        self.assertIn(
+            "authorized_explicit_agent_handoff",
+            result.task_events[0].reason_codes,
+        )
+
+    def test_typed_cross_contract_confirmation_accepts_colloquial_formation(self) -> None:
+        message = self.message(
+            "退款按发起退款时间算，最终字段和截止都确认，付费那份也建起来。"
+        )
+        result = IntentResult(
+            is_task_related=True,
+            message_acts=[MessageAct(
+                act_type="confirm",
+                semantic_kind="durable_work",
+                operation="confirm",
+                link_type="goal",
+                link_id="goal-payment",
+                evidence_message_ids=[message.id],
+                confidence=0.9,
+            )],
+            task_events=[TaskEvent(
+                event_type="decision",
+                operation="require_confirmation",
+                link_type="candidate",
+                link_id="candidate-payment",
+                formation_signal="task_confirmed",
+                evidence_message_ids=[message.id],
+                confidence=0.9,
+            )],
+            canonical_task_deltas=[{
+                "link_type": "candidate",
+                "link_id": "candidate-payment",
+                "formation_signal": "task_confirmed",
+            }],
+        )
+        meta: dict = {}
+
+        _reconcile_typed_cross_contract_confirmation(result, message, meta)
+
+        self.assertEqual([0], meta["cross_contract_confirmation"]["event_indexes"])
+
+    def test_task_delta_cannot_self_assert_cross_contract_confirmation(self) -> None:
+        message = self.message("只是继续补充退款口径。")
+        result = IntentResult(
+            is_task_related=True,
+            task_events=[TaskEvent(
+                event_type="update",
+                operation="propose_update",
+                link_type="candidate",
+                link_id="candidate-payment",
+                formation_signal="task_confirmed",
+                evidence_message_ids=[message.id],
+                confidence=0.9,
+            )],
+            canonical_task_deltas=[{
+                "link_type": "candidate",
+                "link_id": "candidate-payment",
+                "formation_signal": "task_confirmed",
+            }],
+        )
+        meta: dict = {}
+
+        _reconcile_typed_cross_contract_confirmation(result, message, meta)
+
+        self.assertNotIn("cross_contract_confirmation", meta)
+
+    def test_durable_confirmation_accepts_explicit_task_request_reason_with_fields(self) -> None:
+        message = self.message("最终字段和截止都确认，付费那份也建起来。")
+        result = IntentResult(
+            is_task_related=True,
+            message_acts=[MessageAct(
+                act_type="approve",
+                semantic_kind="durable_work",
+                operation="confirm",
+                link_type="goal",
+                link_id="goal-payment",
+                evidence_message_ids=[message.id],
+                confidence=0.95,
+            )],
+            task_events=[TaskEvent(
+                event_type="decision",
+                operation="require_confirmation",
+                link_type="candidate",
+                link_id="candidate-payment",
+                formation_signal="task_confirmed",
+                evidence_message_ids=[message.id],
+                confidence=0.95,
+            )],
+            canonical_task_deltas=[{
+                "event_type": "decision",
+                "operation": "require_confirmation",
+                "link_type": "candidate",
+                "link_id": "candidate-payment",
+                "formation_signal": "task_confirmed",
+                "field_ops": [{
+                    "field": "constraints",
+                    "operation": "add",
+                    "value": "退款按发起退款时间算",
+                }],
+                "reason_codes": [
+                    "explicit_task_request",
+                    "authorized_decision",
+                ],
+            }],
+        )
+        meta: dict = {}
+
+        _reconcile_typed_cross_contract_confirmation(result, message, meta)
+
+        self.assertEqual(
+            [0],
+            meta["cross_contract_confirmation"]["event_indexes"],
+        )
+
+    def test_field_confirmation_cannot_become_task_formation(self) -> None:
+        message = self.message("可以，就这三场，每场先提三条真洞察。")
+        result = IntentResult(
+            is_task_related=True,
+            message_acts=[MessageAct(
+                act_type="confirm",
+                semantic_kind="durable_work",
+                operation="confirm",
+                link_type="goal",
+                link_id="goal-summit",
+                evidence_message_ids=[message.id],
+                confidence=0.9,
+            )],
+            task_events=[TaskEvent(
+                event_type="decision",
+                operation="require_confirmation",
+                link_type="candidate",
+                link_id="candidate-summit",
+                formation_signal="task_confirmed",
+                evidence_message_ids=[message.id],
+                confidence=0.9,
+            )],
+            canonical_task_deltas=[{
+                "link_type": "candidate",
+                "link_id": "candidate-summit",
+                "formation_signal": "task_confirmed",
+                "field_ops": [{
+                    "field": "scope",
+                    "operation": "set",
+                    "value": "三场峰会",
+                }],
+                "reason_codes": [
+                    "explicit_confirmation",
+                    "authorized_decision",
+                    "consensus_reached",
+                ],
+            }],
+        )
+        meta: dict = {}
+
+        _reconcile_typed_cross_contract_confirmation(result, message, meta)
+
+        self.assertNotIn("cross_contract_confirmation", meta)
+        self.assertEqual(
+            [],
+            meta["cross_contract_confirmation_assessment"][
+                "formation_evidence_indexes"
+            ],
+        )
+
+    def test_task_update_confirmation_cannot_authorize_work_formation(self) -> None:
+        message = self.message(
+            "就这么办：今晚不全量，10% 继续观察，支付和登录都要回归。"
+        )
+        result = IntentResult(
+            is_task_related=True,
+            message_acts=[MessageAct(
+                act_type="approve",
+                semantic_kind="task_update",
+                operation="confirm",
+                link_type="goal",
+                link_id="goal-release",
+                evidence_message_ids=[message.id],
+                confidence=0.92,
+            )],
+            task_events=[TaskEvent(
+                event_type="decision",
+                operation="require_confirmation",
+                link_type="candidate",
+                link_id="candidate-release",
+                formation_signal="task_confirmed",
+                evidence_message_ids=[message.id],
+                confidence=0.95,
+            )],
+            canonical_task_deltas=[{
+                "link_type": "goal",
+                "link_id": "goal-release",
+                "formation_signal": "task_confirmed",
+                "field_ops": [{
+                    "field": "constraints",
+                    "operation": "set",
+                    "value": "今晚不全量，保留 10% 灰度",
+                }],
+                "reason_codes": [
+                    "explicit_task_confirmation",
+                    "authorized_decision",
+                ],
+            }],
+        )
+        meta: dict = {}
+
+        _reconcile_typed_cross_contract_confirmation(result, message, meta)
+
+        self.assertNotIn("cross_contract_confirmation", meta)
+        self.assertEqual(
+            0,
+            meta["cross_contract_confirmation_assessment"]["confirming_act_count"],
+        )
+
+    def test_cross_contract_confirmation_uses_captured_contract_if_runtime_shadow_is_empty(self) -> None:
+        result = IntentResult(
+            is_task_related=True,
+            message_role_in_task="decision",
+            message_acts=[MessageAct(
+                act_type="confirm",
+                semantic_kind="durable_work",
+                operation="confirm",
+                link_type="goal",
+                link_id="goal-payment",
+                goal="付费漏斗",
+                evidence_message_ids=["m-confirm-payment"],
+                confidence=0.95,
+            )],
+            task_events=[TaskEvent(
+                event_type="update",
+                operation="require_confirmation",
+                affected_fields=["deadline"],
+                link_type="candidate",
+                link_id="candidate-payment",
+                formation_signal="task_confirmed",
+                task_description=StructuredTaskDescription(
+                    title="付费漏斗",
+                    deadline="周五下班前",
+                ),
+                evidence_message_ids=["m-confirm-payment"],
+                confidence=0.95,
+            )],
+        )
+        meta = {
+            "task_delta_contract": {
+                "source": "native_v3",
+                "deltas": [{
+                    "link_type": "candidate",
+                    "link_id": "candidate-payment",
+                    "formation_signal": "task_confirmed",
+                }],
+            },
+        }
+        message = ChatMessage(
+            id="m-confirm-payment",
+            groupId="g-confirm",
+            author="支付-赵",
+            text="那份也建起来。",
+            timestamp="2026-08-17T10:00:00+08:00",
+        )
+
+        _reconcile_typed_cross_contract_confirmation(result, message, meta)
+
+        self.assertEqual(
+            [0],
+            meta["cross_contract_confirmation"]["event_indexes"],
+        )
+
+    def test_authorized_typed_request_forms_exact_goal_candidate_lineage(self) -> None:
+        message = self.message("另外把内部复盘挪到下周一十点，屋子和人不变。")
+        result = IntentResult(
+            is_task_related=True,
+            message_acts=[MessageAct(
+                act_type="request",
+                semantic_kind="task_update",
+                operation="refine",
+                link_type="goal",
+                link_id="goal-review",
+                evidence_message_ids=[message.id],
+                confidence=0.95,
+            )],
+            task_events=[TaskEvent(
+                event_type="update",
+                operation="propose_update",
+                link_type="candidate",
+                link_id="candidate-review",
+                formation_signal="none",
+                task_description=StructuredTaskDescription(
+                    title="内部复盘改期",
+                ),
+                evidence_message_ids=[message.id],
+                reason_codes=["authorized_decision"],
+                confidence=0.95,
+            )],
+            canonical_task_deltas=[{
+                "event_type": "update",
+                "link_type": "candidate",
+                "link_id": "candidate-review",
+                "formation_signal": "none",
+                "field_ops": [{
+                    "field": "execution_steps",
+                    "operation": "supersede",
+                    "value": "挪到下周一十点",
+                }],
+                "reason_codes": ["authorized_decision"],
+            }],
+        )
+        meta = {
+            "work_identity_envelope": {
+                "eligible_goal_context_refs": [{
+                    "id": "goal-review",
+                    "task_refs": [{
+                        "type": "candidate",
+                        "id": "candidate-review",
+                    }],
+                }],
+            },
+        }
+
+        _reconcile_typed_cross_contract_confirmation(result, message, meta)
+
+        self.assertEqual(
+            [0],
+            meta["cross_contract_confirmation"]["event_indexes"],
+        )
+        self.assertEqual(
+            "task_confirmed",
+            result.canonical_task_deltas[0]["formation_signal"],
+        )
+        self.assertEqual(
+            "task_confirmed", result.task_events[0].formation_signal,
+        )
+
+    def test_autonomy_risk_inherits_effect_from_exact_work_lineage(self) -> None:
+        result = self.runnable_result()
+        result.message_acts = []
+        result.task_events[0].link_type = "candidate"
+        result.task_events[0].link_id = "candidate-access-help"
+        store = TaskStateStore()
+        store.candidates = [{
+            "id": "candidate-access-help",
+            "work_intent_id": "work-intent-access-help",
+        }]
+        store.goal_tracks = [{
+            "id": "goal-access-help",
+            "work_intent_id": "work-intent-access-help",
+            "requested_effect": "reversible",
+            "status": "authorized",
+        }]
+
+        self.assertEqual(
+            "low",
+            _autonomy_risk_class(
+                result,
+                state_store=store,
+                candidate_context=store.candidates,
+            ),
+        )
+
+    @staticmethod
+    def mutation_commit_meta() -> dict:
+        return {
+            "mutation_authorization": {
+                "commands": [{
+                    "source_delta_index": 0,
+                    "identity_verdict": "resolved_exact",
+                    "eligible_for_reducer": True,
+                    "authority_verified": True,
+                    "accepted_ops": [{"field": "deadline"}],
+                    "competing_ops": [],
+                    "rejected_ops": [],
+                    "lifecycle_verdict": "none",
+                    "user_execution_plan_verdict": "none",
+                }],
+            },
+        }
+
+    def test_typed_mutation_authority_separates_policy_commit_from_ambiguity(self) -> None:
+        result = self.runnable_result()
+        result.task_events[0].operation = "propose_update"
+        result.task_events[0].formation_signal = "task_confirmed"
+        meta = self.mutation_commit_meta()
+
+        self.assertTrue(
+            _typed_mutation_authorization_allows_task_commit(result, meta)
+        )
+
+        result.task_events[0].formation_signal = "none"
+        self.assertTrue(
+            _typed_mutation_authorization_allows_task_commit(result, meta)
+        )
+
+        result.task_events[0].operation = "require_confirmation"
+        self.assertTrue(
+            _typed_mutation_authorization_allows_task_commit(result, meta)
+        )
+
+        result.task_events[0].reason_codes.append(
+            "requires_human_confirmation"
+        )
+        self.assertFalse(
+            _typed_mutation_authorization_allows_task_commit(result, meta)
+        )
+
+    def test_typed_commit_authority_avoids_redundant_autonomy_confirmation(self) -> None:
+        message = ChatMessage(
+            id="m-authorized-final-fields",
+            groupId="engine-policy-test",
+            author="项目负责人",
+            authorId="project-owner",
+            text=(
+                "今天下班前给结论，范围只看测试租户，"
+                "request id 私下传，群里不要出现完整 token。"
+            ),
+            timestamp="2026-08-17T10:00:00+08:00",
+        )
+        result = self.runnable_result()
+        event = result.task_events[0]
+        event.operation = "propose_update"
+        event.formation_signal = "task_confirmed"
+        event.task_description.owner = None
+        event.reason_codes = [
+            "authorized_decision",
+            "existing_candidate_match",
+        ]
+        meta = self.mutation_commit_meta()
+        candidate = {
+            "id": "candidate_1",
+            "status": "pending",
+            "event": event.model_dump(),
+        }
+        members = [
+            {
+                "id": "project-owner",
+                "name": "项目负责人",
+                "actor_type": "human",
+                "decision_authority": True,
+            },
+            {
+                "id": "data-agent",
+                "name": "DataOpsAgent",
+                "actor_type": "agent",
+            },
+        ]
+
+        _normalize_agent_task_action(
+            result,
+            {"matched_signals": ["deadline", "deliverable"]},
+            message,
+            meta,
+            candidate_context=[candidate],
+            group_members=members,
+            formation_policy="auto_authorized",
+        )
+
+        self.assertEqual("create_agent_task", result.gm_agent_decision.action)
+        self.assertFalse(result.should_gm_agent_speak)
+        self.assertIn(
+            "autonomous_safe_execution",
+            result.gm_agent_decision.reason_codes,
+        )
+        self.assertEqual(
+            "authorized_natural_commitment_defaulted_to_system_planning",
+            meta["decision_override"],
+        )
+
+        _enforce_intervention_obligation_policy(
+            result,
+            message,
+            meta,
+            group_members=members,
+            formation_policy="auto_authorized",
+        )
+
+        self.assertEqual("create_agent_task", result.gm_agent_decision.action)
+        self.assertEqual(
+            "allow_dispatch",
+            meta["execution_effect_policy"]["action"],
+        )
+        self.assertTrue(
+            meta["execution_effect_policy"]["evidence"][
+                "mutationCommitAuthorized"
+            ]
+        )
+
+    def test_native_reducer_is_canonical_effect_authority(self) -> None:
+        store = TaskStateStore()
+        store.candidates = [{
+            "id": "candidate-1",
+            "status": "pending",
+            "event": {
+                "task_description": {
+                    "title": "上线准备包",
+                    "constraints": ["仅使用周六版本"],
+                }
+            },
+        }]
+        event = TaskEvent(
+            event_type="update",
+            operation="propose_update",
+            affected_fields=["risk"],
+            link_type="candidate",
+            link_id="candidate-1",
+            task_description=StructuredTaskDescription(
+                risks=["旧二维码可能误用"],
+            ),
+            field_mutations=[FieldMutation(
+                field="risks",
+                operation="add",
+                semantic_key="campaign.old_qr",
+                value="旧二维码可能误用",
+                evidence_message_ids=["m1"],
+            )],
+            evidence_message_ids=["m1"],
+            confidence=0.9,
+        )
+
+        result = IntentResult(
+            task_events=[event],
+            gm_agent_decision=GmAgentDecision(action="silence"),
+        )
+        meta = {
+            "action_authority": "deterministic_policy",
+            "task_delta_contract": {
+                "source": "native_v3",
+                "deltas": [{
+                    "event_type": "update",
+                    "operation": "propose_update",
+                    "link_type": "candidate",
+                    "link_id": "candidate-1",
+                    "work_relation": "same_work",
+                    "parent_link_type": None,
+                    "parent_link_id": None,
+                    "task_kind": "coordination_project",
+                    "formation_signal": "none",
+                    "field_ops": [{
+                        "field": "risk",
+                        "operation": "add",
+                        "value": "旧二维码可能误用",
+                        "semantic_key": "campaign.old_qr",
+                        "conflict_key": None,
+                        "target_fact_ids": [],
+                        "evidence_message_ids": ["m1"],
+                        "reason": "",
+                    }],
+                    "user_execution_plan": None,
+                    "evidence_message_ids": ["m1"],
+                    "reason_codes": [],
+                    "reason_summary": "",
+                    "confidence": 0.9,
+                }],
+            },
+        }
+
+        _capture_native_reducer_shadow(result, store, meta)
+        _finalize_native_reducer_shadow(result, meta)
+
+        shadow = meta["native_reducer_shadow"]
+        self.assertTrue(shadow["effect_authority"])
+        self.assertEqual("native_authorized_reducer", shadow["mode"])
+        self.assertTrue(shadow["deterministic"])
+        self.assertEqual(
+            "resolved_exact",
+            shadow["work_items"][0]["identity_status"],
+        )
+        self.assertEqual(
+            "deterministic_policy",
+            shadow["policy"]["authority"],
+        )
+        authorization = meta["mutation_authorization"]
+        self.assertEqual("typed-directory-v1", authorization["policy_version"])
+        self.assertEqual(1, authorization["accepted_operation_count"])
+        self.assertEqual(0, authorization["competing_operation_count"])
+        self.assertEqual(0, authorization["rejected_operation_count"])
+
+    def test_native_goal_formation_forks_exact_canonical_facts(self) -> None:
+        store = TaskStateStore()
+        store.group_members = [{
+            "name": "Finance",
+            "actorType": "human",
+            "decisionAuthority": True,
+            "roles": ["decision_maker"],
+        }]
+        store.goal_tracks = [{
+            "id": "goal-403",
+            "status": "waiting",
+            "semantic_kind": "diagnostic_request",
+        }]
+        source = CanonicalTaskProjection(
+            collection_facts={
+                "risk": [CanonicalFact(
+                    id="goal-risk-403",
+                    field="risk",
+                    semantic_key="permission_scope",
+                    value="service-account 可能缺少 agent:register scope",
+                    evidence_message_ids=["m0"],
+                )],
+            },
+            revision=3,
+        )
+        store.canonical_work_projections["goal:goal-403"] = (
+            source.model_dump(mode="json")
+        )
+        native_delta = {
+            "event_type": "update",
+            "operation": "require_confirmation",
+            "link_type": "goal",
+            "link_id": "goal-403",
+            "work_relation": "same_work",
+            "parent_link_type": None,
+            "parent_link_id": None,
+            "task_kind": "access_operation",
+            "formation_signal": "task_confirmed",
+            "field_ops": [{
+                "field": "deliverable",
+                "operation": "set",
+                "value": "Agent 注册 403 排障与接入说明",
+                "semantic_key": "deliverable",
+                "conflict_key": "scalar:deliverable",
+                "target_fact_ids": [],
+                "evidence_message_ids": ["m1"],
+                "reason": "形成可交付产物",
+            }],
+            "user_execution_plan": None,
+            "evidence_message_ids": ["m1"],
+            "reason_codes": ["authorized_decision"],
+            "reason_summary": "确认任务形成",
+            "confidence": 0.95,
+        }
+        result = IntentResult(
+            is_task_related=True,
+            task_events=[TaskEvent(
+                event_type="update",
+                operation="require_confirmation",
+                affected_fields=["deliverable"],
+                link_type="new_intent",
+                task_kind="access_operation",
+                formation_signal="task_confirmed",
+                task_description=StructuredTaskDescription(
+                    title="Agent 注册 403 排障与接入说明",
+                    deliverable="Agent 注册 403 排障与接入说明",
+                ),
+                evidence_message_ids=["m1"],
+                reason_codes=["authorized_decision"],
+                confidence=0.95,
+            )],
+            canonical_task_deltas=[native_delta],
+            gm_agent_decision=GmAgentDecision(action="silence"),
+        )
+        meta = {
+            "task_delta_contract": {
+                "source": "native_v3",
+                "deltas": [native_delta],
+            },
+            "work_identity_resolution": [{
+                "event_index": 0,
+                "outcome": "preserved_exact_goal_formation_shell",
+                "resolved_link_type": "new_intent",
+                "resolved_link_id": None,
+            }],
+        }
+
+        _capture_native_reducer_shadow(
+            result,
+            store,
+            meta,
+            message=self.message("确认形成排障任务"),
+        )
+
+        work = meta["native_reducer_shadow"]["work_items"][0]
+        self.assertTrue(work["formation_seeded"])
+        self.assertEqual(
+            "Agent 注册 403 排障与接入说明",
+            work["projection"]["scalar_values"]["title"],
+        )
+        self.assertEqual(
+            ["service-account 可能缺少 agent:register scope"],
+            work["projection"]["collection_values"]["risk"],
+        )
+        self.assertEqual(
+            "goal:goal-403",
+            meta["canonical_formation_seeds"][0]["sourceWorkKey"],
+        )
+
+    def test_native_direct_path_bypasses_legacy_postprocessors(self) -> None:
+        engine = GMAgentEngine()
+        message = self.message("请整理一份上线清单，周五前给我。")
+        engine.store.add_message(message)
+        result = IntentResult(
+            is_task_related=True,
+            message_role_in_task="new_task",
+            task_events=[TaskEvent(
+                event_type="create",
+                operation="require_confirmation",
+                link_type="new_intent",
+                work_relation="independent_work",
+                task_kind="coordination_project",
+                formation_signal="task_proposed",
+                affected_fields=["title", "deadline"],
+                task_description=StructuredTaskDescription(
+                    title="上线清单",
+                    deadline="周五 18:00",
+                ),
+                evidence_message_ids=[message.id],
+                confidence=0.95,
+            )],
+            canonical_task_deltas=[{
+                "event_type": "create",
+                "operation": "require_confirmation",
+                "link_type": "new_intent",
+                "link_id": None,
+                "work_relation": "independent_work",
+                "parent_link_type": None,
+                "parent_link_id": None,
+                "task_kind": "coordination_project",
+                "formation_signal": "task_proposed",
+                "field_ops": [
+                    {
+                        "field": "title",
+                        "operation": "set",
+                        "value": "上线清单",
+                        "semantic_key": "task.title",
+                        "conflict_key": "scalar:title",
+                        "target_fact_ids": [],
+                        "evidence_message_ids": [message.id],
+                        "reason": "",
+                    },
+                    {
+                        "field": "deadline",
+                        "operation": "set",
+                        "value": "周五 18:00",
+                        "semantic_key": "task.deadline",
+                        "conflict_key": "scalar:deadline",
+                        "target_fact_ids": [],
+                        "evidence_message_ids": [message.id],
+                        "reason": "",
+                    },
+                ],
+                "user_execution_plan": None,
+                "evidence_message_ids": [message.id],
+                "reason_codes": ["explicit_task_request"],
+                "reason_summary": "",
+                "confidence": 0.95,
+            }],
+            canonical_collaboration_signal={"kind": "none"},
+            gm_agent_decision=GmAgentDecision(action="silence"),
+        )
+        meta = {"intent_contract_version": "3.0"}
+
+        with patch.dict(
+            "os.environ",
+            {
+                # Deprecated migration flags cannot demote the native path.
+                "GM_NATIVE_BYPASS_LEGACY_POSTPROCESSORS": "0",
+                "GM_NATIVE_REDUCER_EFFECT_AUTHORITY": "0",
+            },
+        ):
+            analysis = engine._apply_intent_result(
+                message,
+                prefilter_message(message),
+                result,
+                meta,
+            )
+
+        assert analysis["model"]["native_direct_path"]["enabled"] is True
+        assert analysis["model"].get("postprocessor_audit", []) == []
+        assert analysis["model"]["native_reducer_shadow"]["deterministic"] is True
+        assert analysis["model"]["policy_compiler"]["authority"] == (
+            "deterministic_policy"
+        )
+        commit = analysis["model"]["canonical_reducer_commit"]
+        assert commit["mode"] == "canonical_fact_authority"
+        assert commit["effect_authority"] is True
+        assert commit["executor"] == "native_effect_executor.v1"
+        assert analysis["model"]["effect_executor"]["status"] == "committed"
+        assert len(commit["stored_keys"]) == 1
+        canonical_key = commit["stored_keys"][0]
+        assert canonical_key.startswith("candidate:")
+        assert engine.store.canonical_work_projections[canonical_key][
+            "scalar_values"
+        ]["deadline"] == "周五 18:00"
+        restored = TaskStateStore()
+        restored.restore(engine.store.snapshot())
+        assert restored.canonical_work_projections == (
+            engine.store.canonical_work_projections
+        )
+
+    def test_native_child_without_exact_parent_is_quarantined_not_failed(self) -> None:
+        engine = GMAgentEngine()
+        message = self.message("那个再加一个按地区的切片，可以吗？")
+        engine.store.add_message(message)
+        result = IntentResult(
+            is_task_related=True,
+            message_role_in_task="ask_help",
+            task_events=[TaskEvent(
+                event_type="create",
+                operation="propose_update",
+                link_type="new_intent",
+                work_relation="child_work",
+                parent_link_type=None,
+                parent_link_id=None,
+                task_kind="data_analysis",
+                formation_signal="task_proposed",
+                affected_fields=["title", "deliverable"],
+                task_description=StructuredTaskDescription(
+                    title="按地区切片",
+                    deliverable="按地区切片",
+                ),
+                evidence_message_ids=[message.id],
+                confidence=0.82,
+            )],
+            canonical_task_deltas=[{
+                "event_type": "create",
+                "operation": "propose_update",
+                "link_type": "new_intent",
+                "link_id": None,
+                "work_relation": "child_work",
+                "parent_link_type": None,
+                "parent_link_id": None,
+                "task_kind": "data_analysis",
+                "formation_signal": "task_proposed",
+                "field_ops": [
+                    {
+                        "field": "title",
+                        "operation": "set",
+                        "value": "按地区切片",
+                        "semantic_key": "task.title",
+                        "conflict_key": None,
+                        "target_fact_ids": [],
+                        "evidence_message_ids": [message.id],
+                        "reason": "指代目标不明确",
+                    },
+                    {
+                        "field": "deliverable",
+                        "operation": "set",
+                        "value": "按地区切片",
+                        "semantic_key": "task.deliverable",
+                        "conflict_key": None,
+                        "target_fact_ids": [],
+                        "evidence_message_ids": [message.id],
+                        "reason": "指代目标不明确",
+                    },
+                ],
+                "user_execution_plan": None,
+                "evidence_message_ids": [message.id],
+                "reason_codes": ["blocking_ambiguity"],
+                "reason_summary": "无法确定切片属于哪个工作",
+                "confidence": 0.82,
+            }],
+            canonical_collaboration_signal={
+                "kind": "blocking_ambiguity",
+                "target_user": None,
+                "target_scope": "group",
+                "urgency": "medium",
+                "work_ref_type": "none",
+                "work_ref_id": None,
+                "task_delta_index": None,
+                "blocking_fields": ["scope"],
+                "evidence_message_ids": [message.id],
+                "reason_codes": ["blocking_ambiguity"],
+                "reason": "无法确定需要增加切片的工作",
+                "confidence": 0.9,
+            },
+            gm_agent_decision=GmAgentDecision(action="silence"),
+        )
+
+        with patch.dict(
+            "os.environ",
+            {"GM_NATIVE_BYPASS_LEGACY_POSTPROCESSORS": "1"},
+        ):
+            analysis = engine._apply_intent_result(
+                message,
+                prefilter_message(message),
+                result,
+                {"intent_contract_version": "3.0"},
+            )
+
+        assert engine.store.candidates == []
+        assert engine.store.tasks == {}
+        unresolved = analysis["model"]["unresolved_observation"]
+        assert unresolved["state_projection_suppressed"] is True
+        assert unresolved["suppressed_task_events"][0]["parent_link_id"] is None
+        resolution = analysis["model"]["work_identity_resolution"][0]
+        assert resolution["outcome"] == "invalid_child_parent_unresolved"
+
     def test_auto_authorized_policy_can_execute_low_risk_unaddressed_work(self) -> None:
         message = self.message("请在周五前形成订单对账报告，覆盖订单和退款，财务确认差异说明。")
         result = self.runnable_result()
@@ -165,6 +1200,720 @@ class EnginePolicyTest(unittest.TestCase):
         self.assertIn("autonomous_safe_execution", result.gm_agent_decision.reason_codes)
         self.assertEqual("execute", meta["autonomy_policy"]["outcome"])
 
+    def test_typed_child_work_cannot_become_a_top_level_agent_task(self) -> None:
+        message = self.message("客服先写定向说明，作为退款恢复任务的一部分。")
+        result = self.runnable_result()
+        child = result.task_events[0]
+        child.work_relation = "child_work"
+        child.parent_link_type = "candidate"
+        child.parent_link_id = "candidate-refund"
+        result.gm_agent_decision.action = "create_agent_task"
+        result.gm_agent_decision.message_draft = "已经单独创建客服通知任务。"
+        meta: dict = {}
+
+        applied = _apply_group_autonomy_policy(
+            result,
+            message,
+            meta,
+            formation_policy="auto_authorized",
+            authorized_actor=True,
+            state_store=None,
+            candidate_context=None,
+            group_members=[{
+                "id": "refund-agent",
+                "name": "退款处置助手",
+                "actor_type": "agent",
+            }],
+        )
+
+        self.assertTrue(applied)
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertFalse(result.should_gm_agent_speak)
+        self.assertEqual(
+            "child_work_recorded_for_parent_planning",
+            meta["autonomy_policy"]["outcome"],
+        )
+
+    def test_primary_execution_envelope_excludes_typed_child_work(self) -> None:
+        child = self.runnable_result().task_events[0]
+        child.work_relation = "child_work"
+        child.parent_link_type = "candidate"
+        child.parent_link_id = "candidate-refund"
+        parent = self.runnable_result().task_events[0]
+        parent.work_relation = "same_work"
+        parent.link_type = "candidate"
+        parent.link_id = "candidate-refund"
+
+        self.assertEqual(
+            1,
+            _select_primary_agent_task_event_index([child, parent]),
+        )
+        self.assertIsNone(_select_primary_agent_task_event_index([child]))
+
+    def test_task_state_separates_human_accountability_from_agent_execution(self) -> None:
+        store = TaskStateStore(group_members=[
+            {"id": "human-support", "name": "客服负责人", "actor_type": "human"},
+            {"id": "agent-refund", "name": "退款统筹助手", "actor_type": "agent"},
+        ])
+        store.tasks["task-refund"] = _new_task_record(
+            "task-refund",
+            "退款异常恢复",
+        )
+        human_event = TaskEvent(
+            event_type="assign",
+            operation="commit_update",
+            link_type="task",
+            link_id="task-refund",
+            task_description=StructuredTaskDescription(
+                title="退款异常恢复",
+                owner="客服负责人",
+            ),
+            evidence_message_ids=["m1"],
+            confidence=0.95,
+        )
+        agent_event = TaskEvent(
+            event_type="assign",
+            operation="commit_update",
+            link_type="task",
+            link_id="task-refund",
+            task_description=StructuredTaskDescription(
+                title="退款异常恢复",
+                owner="退款统筹助手",
+            ),
+            evidence_message_ids=["m2"],
+            confidence=0.95,
+        )
+
+        store._commit_event(
+            self.message("客服负责人牵头"),
+            human_event,
+            _event_state_delta(human_event),
+            {},
+        )
+        task, _changes, _created = store._commit_event(
+            ChatMessage(
+                id="m2",
+                groupId="engine-policy-test",
+                author="Finance",
+                text="退款统筹助手执行",
+                timestamp="2026-07-13T00:01:00Z",
+            ),
+            agent_event,
+            _event_state_delta(agent_event),
+            {},
+        )
+
+        self.assertEqual("客服负责人", task["accountable_owner"])
+        self.assertEqual("退款统筹助手", task["execution_owner"])
+
+    def test_authorized_bounded_commitment_can_execute_when_effect_is_unspecified(self) -> None:
+        message = self.message(
+            "就这样推进：一点半先更客户，dry-run 通过再恢复，最后统一留档。"
+        )
+        result = self.runnable_result()
+        result.message_acts = []
+        result.canonical_collaboration_signal = {"kind": "none"}
+        result.task_events[0].formation_signal = "task_confirmed"
+        result.task_events[0].reason_codes.extend([
+            "explicit_task_request",
+            "authorized_decision",
+        ])
+        meta: dict = {}
+
+        applied = _apply_group_autonomy_policy(
+            result,
+            message,
+            meta,
+            formation_policy="auto_authorized",
+            authorized_actor=True,
+            state_store=None,
+            candidate_context=None,
+            group_members=[{
+                "id": "data-agent",
+                "name": "DataOpsAgent",
+                "actor_type": "agent",
+            }],
+        )
+
+        self.assertTrue(applied)
+        self.assertEqual("create_agent_task", result.gm_agent_decision.action)
+        self.assertEqual("unknown", meta["autonomy_policy"]["risk"])
+        self.assertEqual("execute", meta["autonomy_policy"]["outcome"])
+
+    def test_typed_candidate_confirmation_is_a_work_request_for_autonomy(self) -> None:
+        message = self.message(
+            "一点半先更客户，三单 dry-run 通过再恢复，14:30 前收齐留档。"
+        )
+        result = self.runnable_result()
+        result.message_role_in_task = "decision"
+        result.task_events[0].task_description.owner = None
+        result.task_events[0].formation_signal = "task_confirmed"
+        result.task_events[0].reason_codes = [
+            "explicit_task_formation",
+            "authorized_decision",
+        ]
+        result.message_acts = [MessageAct(
+            act_type="confirm",
+            semantic_kind="durable_work",
+            operation="confirm",
+            link_type="goal",
+            link_id="goal-refund",
+            goal="处置退款异常",
+            requested_effect="reversible",
+            durability="durable",
+            evidence_message_ids=[message.id],
+            confidence=0.95,
+        )]
+        meta: dict = {}
+
+        applied = _apply_group_autonomy_policy(
+            result,
+            message,
+            meta,
+            formation_policy="auto_authorized",
+            authorized_actor=True,
+            state_store=None,
+            candidate_context=None,
+            group_members=[{
+                "id": "refund-agent",
+                "name": "退款处置统筹助手",
+                "actor_type": "agent",
+            }],
+        )
+
+        self.assertTrue(applied)
+        self.assertEqual("create_agent_task", result.gm_agent_decision.action)
+        self.assertEqual("execute", meta["autonomy_policy"]["outcome"])
+
+    def test_authorized_task_delta_confirmation_outranks_redundant_act_label(self) -> None:
+        message = self.message(
+            "就这样推进：一点半先更客户，三单 dry-run 通过再恢复，14:30 前收齐留档。"
+        )
+        result = self.runnable_result()
+        result.message_role_in_task = "decision"
+        result.task_events[0].task_description.owner = None
+        result.task_events[0].formation_signal = "task_confirmed"
+        result.task_events[0].reason_codes = [
+            "authorized_decision",
+            "existing_candidate_match",
+        ]
+        # The provider may describe the same turn as a local refinement in
+        # MessageAct.  That redundant label must not veto an exact, fully
+        # authorized TaskDelta confirmation.
+        result.message_acts = [MessageAct(
+            act_type="confirm",
+            semantic_kind="task_update",
+            operation="refine",
+            link_type="goal",
+            link_id="goal-refund",
+            evidence_message_ids=[message.id],
+            confidence=0.95,
+        )]
+        meta = self.mutation_commit_meta()
+
+        applied = _apply_group_autonomy_policy(
+            result,
+            message,
+            meta,
+            formation_policy="auto_authorized",
+            authorized_actor=True,
+            state_store=None,
+            candidate_context=None,
+            group_members=[{
+                "id": "refund-agent",
+                "name": "退款处置统筹助手",
+                "actor_type": "agent",
+            }],
+        )
+
+        self.assertTrue(applied)
+        self.assertEqual("create_agent_task", result.gm_agent_decision.action)
+        self.assertEqual("execute", meta["autonomy_policy"]["outcome"])
+
+    def test_typed_authority_acceptance_resolves_field_without_model_reason_code(self) -> None:
+        meta = {
+            "mutation_authorization": {
+                "commands": [{
+                    "source_delta_index": 0,
+                    "identity_verdict": "resolved_exact",
+                    "authority_verified": True,
+                    "eligible_for_reducer": True,
+                    "accepted_ops": [{"field": "deadline"}],
+                    "competing_ops": [],
+                    "rejected_ops": [],
+                }],
+            },
+        }
+
+        self.assertTrue(_typed_authorized_field_change(meta, {"deadline"}))
+        self.assertFalse(_typed_authorized_field_change(meta, {"scope"}))
+
+    def test_early_task_proposal_waits_for_contract_before_agent_suggestion(self) -> None:
+        message = self.message(
+            "这个需求得一起评估下，谁能帮我看？想做个专门盯科技峰会的东西。"
+        )
+        result = IntentResult(
+            is_task_related=True,
+            message_role_in_task="ask_help",
+            task_events=[TaskEvent(
+                event_type="create",
+                operation="propose_update",
+                affected_fields=["title", "objective", "deliverable"],
+                link_type="new_intent",
+                formation_signal="task_proposed",
+                task_description=StructuredTaskDescription(
+                    title="科技峰会信息洞察",
+                    objective="为软文准备素材",
+                    deliverable="科技峰会公开信息素材",
+                ),
+                evidence_message_ids=[message.id],
+                reason_codes=["explicit_task_request", "explicit_deliverable"],
+                confidence=0.92,
+            )],
+            message_acts=[MessageAct(
+                act_type="request",
+                semantic_kind="durable_work",
+                operation="open",
+                link_type="new_goal",
+                goal_key="conference_insight",
+                goal="科技峰会信息洞察",
+                requested_effect="reversible",
+                durability="durable",
+                evidence_message_ids=[message.id],
+                confidence=0.92,
+            )],
+            gm_agent_decision=GmAgentDecision(
+                action="suggest_agent_task",
+                message_draft="可以交给 Agent。",
+                confidence=0.8,
+            ),
+        )
+        meta: dict = {}
+
+        applied = _apply_group_autonomy_policy(
+            result,
+            message,
+            meta,
+            formation_policy="assisted",
+            authorized_actor=False,
+            state_store=None,
+            candidate_context=None,
+            group_members=[{
+                "id": "agent-insight",
+                "displayName": "科技洞察助手",
+                "actorType": "agent",
+                "metadata": {"capabilities": [{"name": "科技峰会公开信息洞察"}]},
+            }],
+        )
+
+        self.assertTrue(applied)
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertFalse(result.should_gm_agent_speak)
+        self.assertEqual("record", meta["autonomy_policy"]["outcome"])
+
+    def test_native_mature_task_proposal_enters_autonomy_without_message_act(self) -> None:
+        message = self.message(
+            "竞品那条周五 17 点前一张表和三条容错建议即可，范围和交付都定了。"
+        )
+        result = self.runnable_result()
+        event = result.task_events[0]
+        event.event_type = "update"
+        event.operation = "propose_update"
+        event.formation_signal = "task_proposed"
+        event.reason_codes = ["existing_candidate_match"]
+        event.task_description.owner = None
+        event.task_description.deliverable = "一张竞品容错对照表与三条容错建议"
+        event.task_description.deadline = "周五 17:00"
+        event.task_description.acceptance_criteria = [
+            "表格覆盖约定范围，并给出三条可操作建议"
+        ]
+        result.message_acts = []
+        meta: dict = {}
+
+        applied = _apply_group_autonomy_policy(
+            result,
+            message,
+            meta,
+            formation_policy="auto_authorized",
+            authorized_actor=False,
+            state_store=None,
+            candidate_context=None,
+            group_members=[{
+                "id": "research-agent",
+                "name": "调研助手",
+                "actor_type": "agent",
+            }],
+        )
+
+        self.assertTrue(applied)
+        self.assertEqual("suggest_agent_task", result.gm_agent_decision.action)
+        self.assertEqual("suggest_agent", result.gm_agent_decision.external_action)
+        self.assertEqual("suggest", meta["autonomy_policy"]["outcome"])
+
+    def test_native_confirmed_local_update_is_not_a_new_work_request(self) -> None:
+        message = self.message("对，周六十点。周五那版先全部作废。")
+        result = self.runnable_result()
+        result.message_role_in_task = "decision"
+        result.task_events[0].formation_signal = "task_confirmed"
+        result.task_events[0].reason_codes = ["authorized_decision"]
+        result.message_acts = []
+        meta: dict = {}
+
+        applied = _apply_group_autonomy_policy(
+            result,
+            message,
+            meta,
+            formation_policy="auto_authorized",
+            authorized_actor=True,
+            state_store=None,
+            candidate_context=None,
+            group_members=[{
+                "id": "campaign-agent",
+                "name": "活动统筹助手",
+                "actor_type": "agent",
+            }],
+        )
+
+        self.assertFalse(applied)
+        self.assertEqual("silence", result.gm_agent_decision.action)
+
+    def test_auto_authorized_policy_keeps_named_human_owner_in_control(self) -> None:
+        message = self.message("确认订单对账报告由 Alice 负责，周五前交付。")
+        result = self.runnable_result()
+        result.task_events[0].task_description.owner = "Alice"
+        result.task_events[0].formation_signal = "task_confirmed"
+        result.task_events[0].reason_codes.extend([
+            "explicit_task_request",
+            "authorized_decision",
+        ])
+        result.message_acts = [MessageAct(
+            act_type="request",
+            semantic_kind="durable_work",
+            operation="open",
+            link_type="new_goal",
+            goal_key="reconciliation",
+            goal="形成订单对账报告",
+            requested_effect="reversible",
+            durability="durable",
+            evidence_message_ids=[message.id],
+            confidence=0.95,
+        )]
+        meta: dict = {}
+
+        applied = _apply_group_autonomy_policy(
+            result,
+            message,
+            meta,
+            formation_policy="auto_authorized",
+            authorized_actor=True,
+            state_store=None,
+            candidate_context=None,
+            group_members=[
+                {"id": "alice", "name": "Alice", "actor_type": "human"},
+                {"id": "data-agent", "name": "DataOpsAgent", "actor_type": "agent"},
+            ],
+        )
+
+        self.assertTrue(applied)
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertEqual("human_owned_record", meta["autonomy_policy"]["outcome"])
+
+    def test_auto_authorized_pilot_requires_suggestion_before_execution(self) -> None:
+        message = self.message(
+            "这周五前先给市场一版看看效果，能用我们再继续扩。"
+        )
+        result = self.runnable_result()
+        result.task_events[0].task_description.owner = "DataOpsAgent"
+        result.task_events[0].formation_signal = "task_confirmed"
+        result.task_events[0].reason_codes.extend([
+            "explicit_task_request",
+            "authorized_decision",
+        ])
+        result.message_acts = [MessageAct(
+            act_type="request",
+            semantic_kind="durable_work",
+            operation="open",
+            link_type="new_goal",
+            goal_key="pilot_brief",
+            goal="形成市场试用简报",
+            requested_effect="reversible",
+            durability="durable",
+            evidence_message_ids=[message.id],
+            confidence=0.95,
+        )]
+        meta: dict = {}
+
+        applied = _apply_group_autonomy_policy(
+            result,
+            message,
+            meta,
+            formation_policy="auto_authorized",
+            authorized_actor=True,
+            state_store=None,
+            candidate_context=None,
+            group_members=[
+                {"id": "data-agent", "name": "DataOpsAgent", "actor_type": "agent"},
+            ],
+        )
+
+        self.assertTrue(applied)
+        self.assertEqual("suggest_agent_task", result.gm_agent_decision.action)
+        self.assertEqual("suggest", meta["autonomy_policy"]["outcome"])
+
+    def test_execution_advice_request_can_suggest_but_never_auto_dispatch(self) -> None:
+        message = self.message(
+            "信息已经齐了，可以交给合适的 Agent 执行，请先给出执行建议。"
+        )
+        result = self.runnable_result()
+        result.message_role_in_task = "decision"
+        result.task_events[0].formation_signal = "task_confirmed"
+        result.message_acts = [MessageAct(
+            act_type="request",
+            semantic_kind="durable_work",
+            operation="confirm",
+            link_type="goal",
+            link_id="goal-reconciliation",
+            goal="形成订单对账报告",
+            requested_effect="reversible",
+            durability="durable",
+            evidence_message_ids=[message.id],
+            confidence=0.95,
+        )]
+        result.execution_decision = ModelExecutionDecision(
+            action="skip",
+            request_target="agent",
+            addressing_basis="explicit_assistant_request",
+            kind="advice",
+            context_mode="full_context",
+            reason="The user requested execution advice before dispatch.",
+            confidence=0.96,
+        )
+        meta: dict = {}
+
+        applied = _apply_group_autonomy_policy(
+            result,
+            message,
+            meta,
+            formation_policy="auto_authorized",
+            authorized_actor=True,
+            state_store=None,
+            candidate_context=None,
+            group_members=[{
+                "id": "data-agent",
+                "name": "DataOpsAgent",
+                "actor_type": "agent",
+            }],
+        )
+
+        self.assertTrue(applied)
+        self.assertEqual("suggest_agent_task", result.gm_agent_decision.action)
+        self.assertEqual("suggest_agent", result.gm_agent_decision.external_action)
+        self.assertEqual("suggest", meta["autonomy_policy"]["outcome"])
+        self.assertTrue(meta["autonomy_policy"]["executionAdviceOnly"])
+
+    def test_local_task_update_confirmation_does_not_start_group_autonomy(self) -> None:
+        message = self.message(
+            "对，周六十点。周五那版先全部作废，别有人手快发出去了。"
+        )
+        result = self.runnable_result()
+        result.message_role_in_task = "decision"
+        result.task_events[0].formation_signal = "task_confirmed"
+        result.task_events[0].reason_codes = [
+            "explicit_decision",
+            "authorized_decision",
+        ]
+        result.message_acts = [MessageAct(
+            act_type="confirm",
+            semantic_kind="task_update",
+            operation="refine",
+            link_type="goal",
+            link_id="goal-campaign",
+            evidence_message_ids=[message.id],
+            confidence=0.95,
+        )]
+        meta: dict = {}
+
+        applied = _apply_group_autonomy_policy(
+            result,
+            message,
+            meta,
+            formation_policy="auto_authorized",
+            authorized_actor=True,
+            state_store=None,
+            candidate_context=None,
+            group_members=[{
+                "id": "campaign-agent",
+                "name": "活动统筹助手",
+                "actor_type": "agent",
+            }],
+        )
+
+        self.assertFalse(applied)
+        self.assertEqual("silence", result.gm_agent_decision.action)
+
+    def test_unauthorized_explicit_agent_request_is_recorded_without_suggestion(self) -> None:
+        message = self.message("我看信息差不多了，直接让数据运维助手跑吧。")
+        result = self.runnable_result()
+        result.task_events[0].operation = "commit_update"
+        result.task_events[0].formation_signal = "task_confirmed"
+        result.task_events[0].reason_codes.extend([
+            "explicit_task_request",
+            "agent_handoff_requested",
+        ])
+        result.message_acts = [MessageAct(
+            act_type="request",
+            semantic_kind="task_update",
+            operation="confirm",
+            link_type="goal",
+            link_id="goal-reconciliation",
+            goal="订单退款优惠券对账报告",
+            requested_effect="read_only",
+            durability="durable",
+            evidence_message_ids=[message.id],
+            confidence=0.95,
+        )]
+        result.gm_agent_decision = GmAgentDecision(
+            action="suggest_agent_task",
+            target_scope="group",
+            message_draft="请确认是否让数据运维助手执行。",
+            confidence=0.9,
+        )
+        meta: dict = {}
+
+        applied = _apply_group_autonomy_policy(
+            result,
+            message,
+            meta,
+            formation_policy="auto_authorized",
+            authorized_actor=False,
+            state_store=None,
+            candidate_context=None,
+            group_members=[{
+                "id": "data-agent",
+                "name": "数据运维助手",
+                "actor_type": "agent",
+            }],
+        )
+
+        self.assertTrue(applied)
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertFalse(result.should_gm_agent_speak)
+        self.assertEqual(
+            "unauthorized_agent_request_recorded",
+            meta["autonomy_policy"]["outcome"],
+        )
+
+    def test_autonomous_execution_waits_while_task_mutation_needs_confirmation(self) -> None:
+        message = ChatMessage(
+            id="m-autonomy-awaiting-commit",
+            groupId="engine-policy-test",
+            author="项目负责人",
+            authorId="project-owner",
+            text="把排查做完并补齐接入说明。",
+            timestamp="2026-08-17T10:00:00+08:00",
+        )
+        result = self.runnable_result()
+        result.task_events[0].operation = "require_confirmation"
+        result.task_events[0].formation_signal = "task_confirmed"
+        result.gm_agent_decision = GmAgentDecision(
+            action="create_agent_task",
+            target_scope="agent_only",
+            reason_codes=[
+                "authorized_decision",
+                "system_planning_requested",
+                "autonomous_safe_execution",
+                "agent_task_runnable",
+            ],
+            confidence=0.95,
+        )
+        meta: dict = {}
+
+        _enforce_intervention_obligation_policy(
+            result,
+            message,
+            meta,
+            group_members=[
+                {
+                    "id": "project-owner",
+                    "name": "项目负责人",
+                    "actor_type": "human",
+                    "decision_authority": True,
+                },
+                {"id": "support-agent", "name": "支持助手", "actor_type": "agent"},
+            ],
+            formation_policy="auto_authorized",
+        )
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertEqual(
+            "defer_execution",
+            meta["execution_effect_policy"]["action"],
+        )
+        self.assertEqual(
+            "execution_effect_deferred_until_task_commit",
+            meta["decision_override"],
+        )
+        self.assertFalse(result.should_gm_agent_speak)
+
+    def test_policy_authorized_mutation_waits_for_complete_execution_contract(self) -> None:
+        message = ChatMessage(
+            id="m-autonomy-incomplete-contract",
+            groupId="engine-policy-test",
+            author="项目负责人",
+            authorId="project-owner",
+            text="把排查做完并补齐接入说明。",
+            timestamp="2026-08-17T10:00:00+08:00",
+        )
+        result = self.runnable_result()
+        result.task_events[0].operation = "require_confirmation"
+        result.task_events[0].formation_signal = "task_confirmed"
+        result.task_events[0].task_description.deadline = None
+        result.gm_agent_decision = GmAgentDecision(
+            action="create_agent_task",
+            target_scope="agent_only",
+            reason_codes=[
+                "authorized_decision",
+                "system_planning_requested",
+                "autonomous_safe_execution",
+                "agent_task_runnable",
+            ],
+            confidence=0.95,
+        )
+        meta = self.mutation_commit_meta()
+        members = [
+            {
+                "id": "project-owner",
+                "name": "项目负责人",
+                "actor_type": "human",
+                "decision_authority": True,
+            },
+            {"id": "support-agent", "name": "支持助手", "actor_type": "agent"},
+        ]
+
+        _enforce_intervention_obligation_policy(
+            result,
+            message,
+            meta,
+            group_members=members,
+            formation_policy="auto_authorized",
+        )
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertEqual(
+            "defer_execution",
+            meta["execution_effect_policy"]["action"],
+        )
+        self.assertIn(
+            "deadline",
+            meta["execution_effect_policy"]["evidence"][
+                "autonomousContractBlockers"
+            ],
+        )
+        self.assertEqual(
+            ["autonomous_execution_contract_incomplete"],
+            meta["execution_effect_policy"]["reasonCodes"],
+        )
+
     def test_auto_authorized_policy_suggests_privileged_work(self) -> None:
         message = self.message("请在周五前开通生产权限并形成验收记录。")
         result = self.runnable_result()
@@ -197,6 +1946,129 @@ class EnginePolicyTest(unittest.TestCase):
         self.assertEqual("suggest_agent_task", result.gm_agent_decision.action)
         self.assertIn("requires_human_confirmation", result.gm_agent_decision.reason_codes)
         self.assertEqual("high", meta["autonomy_policy"]["risk"])
+
+    def test_guarded_incident_bundle_dispatches_only_structural_root(self) -> None:
+        message = self.message(
+            "就这样推进：一点半先更客户，三单 dry-run 通过再恢复，"
+            "14:30 前把清单、账务差异、恢复结果和通知留档收齐。"
+        )
+        parent = self.runnable_result().task_events[0]
+        parent.event_type = "decision"
+        parent.link_type = "candidate"
+        parent.link_id = "candidate-refund"
+        parent.task_kind = "incident_response"
+        parent.formation_signal = "task_confirmed"
+        parent.task_description.owner = None
+        parent.task_description.dependencies = ["dry-run 通过后再恢复"]
+        parent.task_description.execution_steps = ["先同步客户进展"]
+        child = self.runnable_result().task_events[0]
+        child.link_type = "candidate"
+        child.link_id = "candidate-notice"
+        child.task_kind = "external_publish"
+        child.formation_signal = "task_confirmed"
+        child.task_description.owner = None
+        result = IntentResult(
+            is_task_related=True,
+            message_role_in_task="decision",
+            task_events=[parent, child],
+            message_acts=[MessageAct(
+                act_type="confirm",
+                semantic_kind="durable_work",
+                operation="confirm",
+                link_type="goal",
+                link_id="goal-refund",
+                goal="退款异常恢复",
+                requested_effect="privileged",
+                durability="durable",
+                evidence_message_ids=[message.id],
+                confidence=0.95,
+            )],
+            gm_agent_decision=GmAgentDecision(action="silence"),
+        )
+        candidates = [
+            {
+                "id": "candidate-refund",
+                "status": "merged",
+                "target_task_id": "task-refund",
+                "work_relation": "same_work",
+                "required_capabilities": ["refund_coordination"],
+                "primary_required_capability": "refund_coordination",
+                "event": parent.model_dump(mode="json"),
+                "history": [{"message_id": "m1"}, {"message_id": "m2"}],
+            },
+            {
+                "id": "candidate-notice",
+                "status": "merged",
+                "target_task_id": "task-notice",
+                "work_relation": "child_work",
+                "parent_link_type": "candidate",
+                "parent_link_id": "candidate-refund",
+                "required_capabilities": ["customer_communication"],
+                "primary_required_capability": "customer_communication",
+                "event": child.model_dump(mode="json"),
+                "history": [{"message_id": "m3"}],
+            },
+        ]
+        meta = {
+            "mutation_authorization": {
+                "commands": [{
+                    "source_delta_index": 0,
+                    "resolved_work_ref_type": "candidate",
+                    "resolved_work_ref_id": "candidate-refund",
+                    "identity_verdict": "resolved_exact",
+                    "authority_verified": True,
+                    "eligible_for_reducer": True,
+                    "accepted_ops": [
+                        {"field": "dependency"},
+                        {"field": "execution_steps"},
+                        {"field": "deadline"},
+                        {"field": "deliverable"},
+                    ],
+                    "competing_ops": [],
+                    "rejected_ops": [],
+                }],
+            },
+        }
+        members = [
+            {
+                "id": "agent-refund",
+                "displayName": "退款处置统筹助手",
+                "actorType": "agent",
+                "roles": ["refund_coordination"],
+            },
+            {
+                "id": "agent-notice",
+                "displayName": "客户沟通助手",
+                "actorType": "agent",
+                "roles": ["customer_communication"],
+            },
+        ]
+
+        applied = _apply_group_autonomy_policy(
+            result,
+            message,
+            meta,
+            formation_policy="auto_authorized",
+            authorized_actor=True,
+            state_store=None,
+            candidate_context=candidates,
+            group_members=members,
+        )
+
+        self.assertTrue(applied)
+        self.assertEqual("create_agent_task", result.gm_agent_decision.action)
+        self.assertEqual("execute", meta["autonomy_policy"]["outcome"])
+        self.assertEqual(
+            "退款处置统筹助手",
+            meta["autonomy_policy"]["targetAgent"],
+        )
+        self.assertEqual(
+            [0], meta["system_planning_root_selection"]["selected_indexes"]
+        )
+        self.assertTrue(meta["guarded_high_risk_execution"]["eligible"])
+        self.assertNotIn(
+            "autonomous_safe_execution", result.task_events[1].reason_codes
+        )
 
     def test_manual_policy_does_not_proactively_suggest_unaddressed_work(self) -> None:
         message = self.message("请在周五前形成订单对账报告。")
@@ -279,6 +2151,173 @@ class EnginePolicyTest(unittest.TestCase):
             "explicit_independent_work_identity_restored",
             meta["semantic_normalizations"],
         )
+
+    def test_native_exact_identity_beats_independent_phrase_heuristic(self) -> None:
+        store = TaskStateStore()
+        store.candidates.append({
+            "id": "candidate-vendor-review",
+            "status": "pending",
+            "event": {"task_description": {
+                "title": "外部 AI 供应商受控试点评审包",
+            }},
+        })
+        message = self.message(
+            "合同里还要写安全事件通知时限、终止后的数据删除证明，以及我们能审计分包商。"
+        )
+        result = IntentResult(
+            is_task_related=True,
+            message_role_in_task="update_task",
+            task_events=[TaskEvent(
+                event_type="update",
+                operation="propose_update",
+                affected_fields=["acceptance_criteria"],
+                link_type="candidate",
+                link_id="candidate-vendor-review",
+                formation_signal="none",
+                task_description=StructuredTaskDescription(
+                    title="外部 AI 供应商受控试点评审包",
+                    acceptance_criteria=["合同写明安全事件通知时限"],
+                ),
+                evidence_message_ids=[message.id],
+                reason_codes=["existing_candidate_match"],
+                confidence=0.95,
+            )],
+        )
+        meta = {
+            "task_delta_contract": {
+                "source": "native_v3",
+                "deltas": [{
+                    "link_type": "candidate",
+                    "link_id": "candidate-vendor-review",
+                }],
+            },
+        }
+
+        _repair_explicit_independent_work_identity(
+            result, message, store, meta
+        )
+
+        event = result.task_events[0]
+        self.assertEqual("candidate", event.link_type)
+        self.assertEqual("candidate-vendor-review", event.link_id)
+        self.assertEqual(
+            "native_v3_exact_runtime_identity",
+            meta["identity_repair_suppressions"][0]["reason"],
+        )
+
+    def test_customer_communication_artifact_detaches_from_incident(self) -> None:
+        store = TaskStateStore()
+        store.candidates.append({
+            "id": "candidate-incident",
+            "status": "pending",
+            "event": {"task_description": {
+                "title": "结账接口 500 故障处理",
+                "objective": "排查故障并恢复服务",
+            }},
+        })
+        message = self.message(
+            "企业客户需要一段已知事实说明和临时替代支付方式，但不能承诺赔偿。"
+        )
+        result = IntentResult(
+            is_task_related=True,
+            message_role_in_task="new_task",
+            task_events=[TaskEvent(
+                event_type="update",
+                operation="propose_update",
+                affected_fields=["deliverable", "constraints"],
+                link_type="candidate",
+                link_id="candidate-incident",
+                formation_signal="task_proposed",
+                task_description=StructuredTaskDescription(
+                    title="结账接口 500 故障处理",
+                    deliverable="面向企业客户的客户说明",
+                    constraints=["不能承诺赔偿"],
+                ),
+                evidence_message_ids=[message.id],
+                reason_codes=["existing_candidate_match"],
+                confidence=0.9,
+            )],
+        )
+
+        _repair_distinct_communication_artifact_identity(
+            result, message, store, {}
+        )
+
+        event = result.task_events[0]
+        self.assertEqual("new_intent", event.link_type)
+        self.assertEqual("create", event.event_type)
+        self.assertEqual("企业客户支付异常沟通说明", event.task_title)
+
+    def test_customer_notice_detaches_from_data_migration(self) -> None:
+        store = TaskStateStore()
+        store.candidates.append({
+            "id": "candidate-migration",
+            "status": "pending",
+            "event": {"task_description": {
+                "title": "账务库主库迁移",
+                "objective": "迁移账务库主库",
+                "deadline": "周六凌晨",
+            }},
+        })
+        message = self.message(
+            "那我周五中午前写客户公告，说明停机窗口，等迁移确认后发。"
+        )
+        result = IntentResult(
+            is_task_related=True,
+            task_events=[TaskEvent(
+                event_type="update",
+                operation="propose_update",
+                affected_fields=["deliverable", "owner", "deadline", "dependency"],
+                link_type="candidate",
+                link_id="candidate-migration",
+                task_description=StructuredTaskDescription(
+                    title="账务库主库迁移",
+                    deliverable="客户公告",
+                    owner="客户成功-朱",
+                    deadline="周五中午前",
+                    dependencies=[],
+                ),
+                evidence_message_ids=[message.id],
+                reason_codes=["existing_candidate_match"],
+                confidence=0.9,
+            )],
+        )
+
+        _repair_distinct_communication_artifact_identity(
+            result, message, store, {}
+        )
+
+        event = result.task_events[0]
+        self.assertEqual("new_intent", event.link_type)
+        self.assertEqual("create", event.event_type)
+        self.assertEqual("客户公告", event.task_title)
+        self.assertIn("账务库主库迁移", event.task_description.dependencies)
+
+    def test_normative_approval_rule_is_not_projected_as_active_blocker(self) -> None:
+        message = self.message(
+            "客户说明发出前必须我审批，根因未确认时不能写成确定原因。"
+        )
+        result = IntentResult(
+            is_task_related=True,
+            message_role_in_task="approval",
+            context_links=[ContextLink(
+                link_type="candidate",
+                link_id="candidate-customer-note",
+                task_title="企业客户支付异常沟通说明",
+                relation="references",
+                confidence=0.96,
+            )],
+        )
+        meta: dict = {}
+
+        _restore_context_linked_blocker_event(result, message, meta)
+
+        self.assertEqual(1, len(result.task_events))
+        event = result.task_events[0]
+        self.assertEqual("update", event.event_type)
+        self.assertNotIn("risk_or_blocker", event.reason_codes)
+        self.assertIn("法务审批", event.task_description.dependencies)
+        self.assertEqual("approval", result.message_role_in_task)
 
     def test_explicit_plan_rebinds_generic_projection_to_referenced_candidate(self) -> None:
         store = TaskStateStore()
@@ -2315,7 +4354,10 @@ class EnginePolicyTest(unittest.TestCase):
                 "name": "DataOpsAgent",
                 "actor_type": "agent",
                 "metadata": {
-                    "capabilities": [{"id": "data_analysis"}],
+                    "capabilities": [{
+                        "id": "order_reconciliation",
+                        "name": "Order reconciliation report",
+                    }],
                 },
             },
         ]
@@ -2377,7 +4419,10 @@ class EnginePolicyTest(unittest.TestCase):
                 "name": "DataOpsAgent",
                 "actor_type": "agent",
                 "metadata": {
-                    "capabilities": [{"id": "data_analysis"}],
+                    "capabilities": [{
+                        "id": "order_reconciliation",
+                        "name": "Order reconciliation report",
+                    }],
                 },
             },
         ]
@@ -2405,6 +4450,1246 @@ class EnginePolicyTest(unittest.TestCase):
             "authorized_natural_commitment_defaulted_to_system_planning",
             meta["decision_override"],
         )
+        self.assertEqual("DataOpsAgent", meta["suggested_target_agent"])
+
+    def test_existing_human_execution_lane_is_not_duplicated_by_system_planning(self) -> None:
+        message = ChatMessage(
+            id="m-human-lane-confirm",
+            groupId="engine-policy-test",
+            author="发布负责人-林姐",
+            authorId="release-owner",
+            text="就这么办：今晚不全量，10% 继续观察。支付和登录都要回归。",
+            timestamp="2026-08-12T18:08:00+08:00",
+        )
+        result = IntentResult(
+            is_task_related=True,
+            message_role_in_task="decision",
+            task_events=[TaskEvent(
+                event_type="decision",
+                operation="commit_update",
+                affected_fields=["scope", "execution_steps"],
+                link_type="task",
+                link_id="task-release",
+                formation_signal="task_confirmed",
+                task_description=StructuredTaskDescription(
+                    title="发布风险评估",
+                    scope=["保留 10% 灰度继续观察"],
+                    execution_steps=["支付和登录都要回归"],
+                ),
+                evidence_message_ids=[message.id],
+                reason_codes=["authorized_decision", "natural_execution_commitment"],
+                confidence=0.95,
+            )],
+            gm_agent_decision=GmAgentDecision(action="silence"),
+        )
+        members = [
+            {
+                "id": "release-owner",
+                "name": "发布负责人-林姐",
+                "actor_type": "human",
+                "decision_authority": True,
+            },
+            {"id": "qa-xb", "name": "测试-小北", "actor_type": "human"},
+            {"id": "dev-az", "name": "研发-阿哲", "actor_type": "human"},
+            {"id": "agent-risk", "name": "发布风险助手", "actor_type": "agent"},
+        ]
+        store = TaskStateStore(group_members=members)
+        store.tasks["task-release"] = {
+            "id": "task-release",
+            "title": "发布风险评估",
+            "deliverable": "风险客户、灰度指标和回滚条件评估包",
+            "deadline": "2026-08-12T22:00:00+08:00",
+            "participants": ["测试-小北", "研发-阿哲"],
+            "execution_steps": ["小北做回归", "阿哲定位登录问题"],
+            "acceptance_criteria": ["可支持继续发布决策"],
+            "status": "active",
+            "has_unresolved_conflicts": False,
+        }
+        meta: dict = {}
+
+        _normalize_agent_task_action(
+            result,
+            {"matched_signals": ["deadline"]},
+            message,
+            meta,
+            state_store=store,
+            group_members=members,
+            formation_policy="auto_authorized",
+        )
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertEqual(
+            "existing_human_execution_lane",
+            meta["natural_system_planning_suppressed"],
+        )
+        self.assertNotIn(
+            "system_planning_defaulted",
+            result.task_events[0].reason_codes,
+        )
+
+    def test_high_risk_human_work_does_not_trigger_unsolicited_agent_suggestion(self) -> None:
+        message = ChatMessage(
+            id="m-vendor-package",
+            groupId="engine-policy-test",
+            author="业务负责人-许总",
+            authorId="business-owner",
+            text=(
+                "材料分头补但别散着交，下周三 18 点前收成一版：安全、合同、"
+                "成本、试点运行手册和退出方案。"
+            ),
+            timestamp="2026-08-15T09:42:00+08:00",
+        )
+        result = self.runnable_result()
+        result.message_role_in_task = "decision"
+        event = result.task_events[0]
+        event.task_description.owner = None
+        event.task_description.title = "供应商受控试点可行性评估"
+        event.task_description.deliverable = "安全、合同、成本、运行手册和退出方案"
+        event.formation_signal = "task_confirmed"
+        result.message_acts = [MessageAct(
+            act_type="request",
+            semantic_kind="durable_work",
+            operation="open",
+            requested_effect="privileged",
+            durability="durable",
+            evidence_message_ids=[message.id],
+            confidence=0.95,
+        )]
+        result.execution_decision = ModelExecutionDecision(
+            action="skip",
+            request_target="human_group",
+            addressing_basis="none",
+            kind="none",
+            reason_codes=["human_decision"],
+            confidence=0.92,
+        )
+        members = [
+            {
+                "id": "business-owner",
+                "name": "业务负责人-许总",
+                "actor_type": "human",
+                "decision_authority": True,
+            },
+            {"id": "vendor-agent", "name": "供应商接入统筹助手", "actor_type": "agent"},
+        ]
+        meta: dict = {}
+
+        _normalize_agent_task_action(
+            result,
+            {"matched_signals": ["deadline", "deliverable"]},
+            message,
+            meta,
+            group_members=members,
+            formation_policy="auto_authorized",
+        )
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertEqual(
+            "high_risk_human_work_recorded_without_agent_intervention",
+            meta["decision_override"],
+        )
+        self.assertEqual("high", meta["autonomy_policy"]["risk"])
+
+    def test_natural_system_planning_confirms_only_broadest_exact_lineage(self) -> None:
+        message = ChatMessage(
+            id="m-bundle-handoff",
+            groupId="engine-policy-test",
+            author="市场负责人",
+            authorId="marketing-owner",
+            text=(
+                "嗯这些都收一下，明天下午四点前给我一个能照着走的包，"
+                "按周六版本来，不用我再挨个点名。"
+            ),
+            timestamp="2026-08-12T10:08:00+08:00",
+        )
+        main_event = TaskEvent(
+            event_type="update",
+            operation="propose_update",
+            link_type="candidate",
+            link_id="candidate-campaign",
+            work_relation="same_work",
+            task_kind="coordination_project",
+            formation_signal="none",
+            affected_fields=[
+                "deliverable", "deadline", "scope", "acceptance_criteria",
+            ],
+            task_description=StructuredTaskDescription(
+                title="快闪活动周六上线准备",
+                deliverable="可照走的完整交付包",
+                deadline="明天下午四点前",
+                scope=["按周六版本执行"],
+                acceptance_criteria=["交付包完整可执行"],
+                risks=["旧二维码仍可能被误用"],
+            ),
+            evidence_message_ids=[message.id],
+            confidence=0.9,
+        )
+        checklist_event = TaskEvent(
+            event_type="update",
+            operation="propose_update",
+            link_type="candidate",
+            link_id="candidate-checklist",
+            work_relation="same_work",
+            task_kind="coordination_project",
+            formation_signal="none",
+            affected_fields=["deliverable", "deadline"],
+            task_description=StructuredTaskDescription(
+                title="上线前核对清单",
+                deliverable="素材、名单、法务结论和回滚联系人清单",
+                deadline="明天下午四点前",
+                acceptance_criteria=["清单完整"],
+            ),
+            evidence_message_ids=[message.id],
+            confidence=0.9,
+        )
+        result = IntentResult(
+            is_task_related=True,
+            message_role_in_task="decision",
+            task_events=[main_event, checklist_event],
+            gm_agent_decision=GmAgentDecision(action="silence"),
+        )
+        candidates = [{
+            "id": "candidate-campaign",
+            "status": "pending",
+            "origin_message_id": "m-campaign-start",
+            "history": [
+                {"message_id": message_id}
+                for message_id in (
+                    "m-campaign-start", "m-date", "m-poster", "m-legal",
+                )
+            ],
+            "event": {
+                **main_event.model_dump(mode="json"),
+                "evidence_message_ids": [
+                    "m-campaign-start", "m-date", "m-poster", "m-legal",
+                ],
+            },
+        }, {
+            "id": "candidate-checklist",
+            "status": "pending",
+            "origin_message_id": "m-checklist",
+            "history": [{"message_id": "m-checklist"}],
+            "event": {
+                **checklist_event.model_dump(mode="json"),
+                "evidence_message_ids": ["m-checklist"],
+            },
+        }]
+        members = [{
+            "id": "marketing-owner",
+            "name": "市场负责人",
+            "actor_type": "human",
+            "decision_authority": True,
+        }, {
+            "id": "campaign-agent",
+            "name": "活动统筹助手",
+            "actor_type": "agent",
+            "metadata": {"capabilities": [{
+                "id": "campaign_coordination",
+                "name": "活动统筹与交付整合",
+            }]},
+        }]
+        store = TaskStateStore(group_members=members)
+        store.candidates = candidates
+        meta: dict = {}
+
+        _normalize_agent_task_action(
+            result,
+            {"matched_signals": ["deadline", "deliverable"]},
+            message,
+            meta,
+            candidate_context=candidates,
+            state_store=store,
+            group_members=members,
+            formation_policy="auto_authorized",
+        )
+
+        self.assertEqual("create_agent_task", result.gm_agent_decision.action)
+        self.assertEqual("task_confirmed", main_event.formation_signal)
+        self.assertEqual("none", checklist_event.formation_signal)
+        self.assertIn("agent_task_runnable", main_event.reason_codes)
+        self.assertNotIn("agent_task_runnable", checklist_event.reason_codes)
+        self.assertEqual(
+            [0],
+            meta["system_planning_root_selection"]["selected_indexes"],
+        )
+        self.assertEqual(
+            "unique_broadest_exact_lineage",
+            meta["system_planning_root_selection"]["verdict"],
+        )
+
+    def test_system_planning_uses_exact_typed_parent_as_single_execution_root(self) -> None:
+        parent = TaskEvent(
+            event_type="update",
+            link_type="candidate",
+            link_id="candidate-campaign",
+            work_relation="same_work",
+            task_description=StructuredTaskDescription(
+                title="快闪活动周六上线准备",
+                deliverable="可照走的上线包",
+            ),
+            evidence_message_ids=["m-final"],
+            confidence=0.9,
+        )
+        existing_child = TaskEvent(
+            event_type="update",
+            link_type="candidate",
+            link_id="candidate-checklist",
+            work_relation="same_work",
+            formation_signal="task_confirmed",
+            task_description=StructuredTaskDescription(
+                title="上线前清单",
+                deadline="明天下午四点前",
+            ),
+            evidence_message_ids=["m-final"],
+            confidence=0.9,
+        )
+        new_child = TaskEvent(
+            event_type="create",
+            link_type="new_intent",
+            work_relation="child_work",
+            parent_link_type="candidate",
+            parent_link_id="candidate-campaign",
+            formation_signal="task_proposed",
+            task_description=StructuredTaskDescription(
+                title="上线包整合",
+                deadline="明天下午四点前",
+            ),
+            evidence_message_ids=["m-final"],
+            confidence=0.9,
+        )
+        store = TaskStateStore()
+        store.candidates = [{
+            "id": "candidate-campaign",
+            "status": "pending",
+            "work_relation": "same_work",
+            "event": parent.model_dump(mode="json"),
+        }, {
+            "id": "candidate-checklist",
+            "status": "pending",
+            "work_relation": "child_work",
+            "parent_link_type": "candidate",
+            "parent_link_id": "candidate-campaign",
+            "event": existing_child.model_dump(mode="json"),
+        }]
+        result = IntentResult(task_events=[existing_child, parent, new_child])
+
+        indexes, audit = _system_planning_root_event_indexes(
+            result,
+            candidate_context=store.candidates,
+            state_store=store,
+        )
+
+        self.assertEqual({1}, indexes)
+        self.assertEqual(
+            "typed_parent_child_execution_root",
+            audit["verdict"],
+        )
+        self.assertEqual([0, 2], audit["child_indexes"])
+
+    def test_new_task_requester_is_not_inferred_as_accountable_owner(self) -> None:
+        message = ChatMessage(
+            id="m-requester-not-owner",
+            groupId="engine-policy-test",
+            author="市场负责人",
+            authorId="marketing-owner",
+            text="明天下午四点前给我一份可照着走的活动执行包，按这个推进。",
+            timestamp="2026-08-12T10:08:00+08:00",
+        )
+        result = self.runnable_result()
+        event = result.task_events[0]
+        event.link_type = "new_intent"
+        event.link_id = None
+        event.task_description.owner = "市场负责人"
+        event.task_description.deadline = "明天下午四点前"
+        event.task_description.deliverable = "可照着走的活动执行包"
+        event.reason_codes = [
+            "explicit_task_request",
+            "explicit_deliverable",
+            "explicit_owner",
+            "explicit_deadline",
+        ]
+        members = [{
+            "id": "marketing-owner",
+            "name": "市场负责人",
+            "actor_type": "human",
+            "decision_authority": True,
+        }, {
+            "id": "campaign-agent",
+            "name": "活动统筹助手",
+            "actor_type": "agent",
+        }]
+        meta: dict = {}
+
+        _normalize_agent_task_action(
+            result,
+            {"matched_signals": ["deadline", "deliverable"]},
+            message,
+            meta,
+            group_members=members,
+            formation_policy="auto_authorized",
+        )
+
+        self.assertIsNone(event.task_description.owner)
+        self.assertNotIn("explicit_owner", event.reason_codes)
+        self.assertEqual("create_agent_task", result.gm_agent_decision.action)
+        self.assertIn(
+            "ungrounded_new_task_owner_removed_for_system_planning",
+            meta["semantic_normalizations"],
+        )
+
+    def test_authorized_request_then_deadline_dispatches_in_auto_mode(self) -> None:
+        message = ChatMessage(
+            id="m-multiturn-deadline",
+            groupId="engine-policy-test",
+            author="项目-周姐",
+            authorId="project-owner",
+            text="今天下班前给结论，范围只看测试租户，群里不要出现完整 token。",
+            timestamp="2026-08-14T10:10:00+08:00",
+        )
+        result = self.runnable_result()
+        result.message_role_in_task = "update_task"
+        event = result.task_events[0]
+        event.link_id = "candidate-access"
+        event.formation_signal = "task_confirmed"
+        event.task_description.title = "Agent 注册 403 排障与接入说明补全"
+        event.task_description.owner = None
+        event.task_description.deadline = "今天下班前"
+        event.reason_codes = [
+            "explicit_deadline",
+            "authorized_decision",
+            "natural_execution_commitment",
+        ]
+        members = [
+            {
+                "id": "project-owner",
+                "name": "项目-周姐",
+                "actor_type": "human",
+                "decision_authority": True,
+            },
+            {
+                "id": "platform-agent",
+                "name": "平台支持助手",
+                "actor_type": "agent",
+                "metadata": {"capabilities": [{
+                    "id": "agent_registration_troubleshooting",
+                    "name": "Agent 注册排障",
+                }]},
+            },
+        ]
+        candidates = [{
+            "id": "candidate-access",
+            "status": "pending",
+            "event": {
+                "task_description": {
+                    "title": "Agent 注册 403 排障与接入说明补全",
+                    "objective": "排查测试租户 Agent 注册 403",
+                    "deliverable": "根因结论与接入说明",
+                },
+                "reason_codes": [
+                    "explicit_task_request",
+                    "explicit_deliverable",
+                    "authorized_decision",
+                ],
+            },
+        }]
+        meta: dict = {}
+
+        _normalize_agent_task_action(
+            result,
+            {"matched_signals": ["deadline"]},
+            message,
+            meta,
+            candidate_context=candidates,
+            group_members=members,
+            formation_policy="auto_authorized",
+        )
+
+        self.assertEqual("create_agent_task", result.gm_agent_decision.action)
+        self.assertFalse(result.should_gm_agent_speak)
+        self.assertEqual(
+            "authorized_natural_commitment_defaulted_to_system_planning",
+            meta["decision_override"],
+        )
+
+    def test_requirement_update_waits_for_a_later_execution_confirmation(self) -> None:
+        message = ChatMessage(
+            id="m-package-requirements",
+            groupId="engine-policy-test",
+            author="值班负责人-阿策",
+            authorId="incident-lead",
+            text=(
+                "十点前给我一个能执行也能转发的包：影响证据、变更对照、"
+                "止损步骤、观察指标、客户口径。根因没确认就明确写没确认。"
+            ),
+            timestamp="2026-08-14T09:20:00+08:00",
+        )
+        result = self.runnable_result()
+        result.message_role_in_task = "update_task"
+        result.task_events[0].formation_signal = "task_confirmed"
+        result.task_events[0].task_description.owner = None
+        result.message_acts = [MessageAct(
+            act_type="confirm",
+            semantic_kind="durable_work",
+            operation="confirm",
+            link_type="goal",
+            link_id="goal-payment",
+            goal_key="payment-package",
+            goal="形成支付异常处置包",
+            requested_effect="reversible",
+            durability="durable",
+            evidence_message_ids=[message.id],
+            confidence=0.95,
+        )]
+        result.gm_agent_decision = GmAgentDecision(action="silence")
+        members = [
+            {
+                "id": "incident-lead",
+                "name": "值班负责人-阿策",
+                "actor_type": "human",
+                "decision_authority": True,
+            },
+            {
+                "id": "agent-data",
+                "name": "DataOpsAgent",
+                "actor_type": "agent",
+            },
+        ]
+        meta: dict = {}
+
+        _normalize_agent_task_action(
+            result,
+            {"matched_signals": ["deadline"]},
+            message,
+            meta,
+            group_members=members,
+            formation_policy="auto_authorized",
+        )
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertNotIn("system_planning_defaulted", result.task_events[0].reason_codes)
+
+    def test_authorized_execution_start_allows_existing_task_dispatch(self) -> None:
+        message = ChatMessage(
+            id="m-package-start",
+            groupId="engine-policy-test",
+            author="值班负责人-阿策",
+            authorId="incident-lead",
+            text="嗯，就按这些往下做，9:45 先给客户一次更新，不用等大家再开会对一遍。",
+            timestamp="2026-08-14T09:10:00+08:00",
+        )
+        result = IntentResult(
+            is_task_related=True,
+            message_role_in_task="decision",
+            task_events=[TaskEvent(
+                event_type="update",
+                operation="commit_update",
+                affected_fields=["scope"],
+                link_type="task",
+                link_id="task-payment-package",
+                formation_signal="task_confirmed",
+                task_description=StructuredTaskDescription(title="事故处置与客户同步包"),
+                evidence_message_ids=[message.id],
+                reason_codes=[
+                    "authorized_decision",
+                    "natural_execution_commitment",
+                    "system_planning_requested",
+                ],
+                confidence=0.95,
+            )],
+            gm_agent_decision=GmAgentDecision(
+                action="create_agent_task",
+                reason_codes=[
+                    "authorized_decision",
+                    "natural_execution_commitment",
+                    "system_planning_requested",
+                    "agent_task_runnable",
+                    "autonomous_safe_execution",
+                ],
+            ),
+        )
+        meta: dict = {}
+        members = [
+            {
+                "id": "incident-lead",
+                "name": "值班负责人-阿策",
+                "actor_type": "human",
+                "decision_authority": True,
+            },
+            {"id": "agent-data", "name": "数据助手", "actor_type": "agent"},
+        ]
+        store = TaskStateStore(group_members=members)
+        store.tasks["task-payment-package"] = {
+            "id": "task-payment-package",
+            "title": "事故处置与客户同步包",
+            "objective": "完成事故处置并向客户同步",
+            "deliverable": "事故处置与客户同步包",
+            "owner": "值班负责人-阿策",
+            "deadline": "2026-08-14T10:00:00+08:00",
+            "acceptance_criteria": ["处置包可执行并完成客户同步"],
+            "status": "active",
+            "has_unresolved_conflicts": False,
+        }
+
+        _enforce_intervention_obligation_policy(
+            result,
+            message,
+            meta,
+            state_store=store,
+            group_members=members,
+            formation_policy="auto_authorized",
+        )
+
+        self.assertEqual("create_agent_task", result.gm_agent_decision.action)
+        self.assertEqual(
+            "execution_effect_allowed",
+            meta["intervention_policy"]["verdict"],
+        )
+        self.assertEqual(
+            "allow_dispatch",
+            meta["execution_effect_policy"]["action"],
+        )
+        self.assertFalse(result.should_gm_agent_speak)
+
+    def test_near_term_new_task_clarifies_missing_owner_and_deadline(self) -> None:
+        message = ChatMessage(
+            id="m-near-term-gap",
+            groupId="engine-policy-test",
+            author="销售-许",
+            text="我们需要一份本周续费风险客户电话名单，销售下午要开始逐个跟进。",
+            timestamp="2026-08-14T10:00:00+08:00",
+        )
+        result = IntentResult(
+            is_task_related=True,
+            message_role_in_task="new_task",
+            task_events=[TaskEvent(
+                event_type="create",
+                operation="propose_update",
+                affected_fields=["title", "deliverable"],
+                link_type="new_intent",
+                task_description=StructuredTaskDescription(
+                    title="本周续费风险客户电话名单",
+                    deliverable="续费风险客户电话名单",
+                ),
+                evidence_message_ids=[message.id],
+                reason_codes=["explicit_deliverable"],
+                confidence=0.9,
+            )],
+            gm_agent_decision=GmAgentDecision(action="silence"),
+        )
+        meta: dict = {}
+
+        _enforce_collaboration_action(result, message, [], meta)
+
+        self.assertEqual("ask_clarification", result.gm_agent_decision.action)
+        self.assertIn("负责人", result.gm_agent_decision.message_draft or "")
+        self.assertIn("明确截止时间", result.gm_agent_decision.message_draft or "")
+        self.assertEqual(
+            "time_critical_missing_handoff_clarification",
+            meta["decision_override"],
+        )
+
+    def test_model_clarification_for_near_term_missing_handoff_passes_final_gate(self) -> None:
+        message = ChatMessage(
+            id="m-near-term-model-ask",
+            groupId="engine-policy-test",
+            author="销售-许",
+            text="我们需要一份本周续费风险客户电话名单，销售下午要开始逐个跟进。",
+            timestamp="2026-08-14T10:00:00+08:00",
+        )
+        result = IntentResult(
+            is_task_related=True,
+            message_role_in_task="new_task",
+            task_events=[TaskEvent(
+                event_type="create",
+                operation="propose_update",
+                affected_fields=["title", "deliverable"],
+                link_type="new_intent",
+                task_description=StructuredTaskDescription(title="续费风险客户电话名单"),
+                evidence_message_ids=[message.id],
+                reason_codes=["explicit_deliverable"],
+                confidence=0.9,
+            )],
+            gm_agent_decision=GmAgentDecision(
+                action="ask_clarification",
+                message_draft="请明确负责人和具体截止时间。",
+                reason_codes=["explicit_deliverable"],
+            ),
+        )
+        meta: dict = {}
+
+        _enforce_intervention_obligation_policy(
+            result,
+            message,
+            meta,
+            state_store=TaskStateStore(),
+        )
+
+        self.assertEqual("ask_clarification", result.gm_agent_decision.action)
+        self.assertEqual("allow", meta["intervention_policy"]["verdict"])
+        self.assertEqual(
+            "execution_blocking_ambiguity",
+            meta["intervention_policy"]["obligation"],
+        )
+
+    def test_non_urgent_idea_does_not_trigger_missing_field_clarification(self) -> None:
+        message = ChatMessage(
+            id="m-future-idea",
+            groupId="engine-policy-test",
+            author="产品-苏",
+            text="以后想做一份行业大会洞察周报，先记一下。",
+            timestamp="2026-08-14T10:00:00+08:00",
+        )
+        result = IntentResult(
+            is_task_related=True,
+            message_role_in_task="new_task",
+            task_events=[TaskEvent(
+                event_type="create",
+                operation="propose_update",
+                affected_fields=["title"],
+                link_type="new_intent",
+                task_description=StructuredTaskDescription(title="行业大会洞察周报"),
+                evidence_message_ids=[message.id],
+                reason_codes=["explicit_deliverable"],
+                confidence=0.85,
+            )],
+            gm_agent_decision=GmAgentDecision(action="silence"),
+        )
+
+        _enforce_collaboration_action(result, message, [], {})
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+
+    def test_non_urgent_explicit_deliverable_missing_fields_stays_silent(self) -> None:
+        message = ChatMessage(
+            id="m-explicit-incomplete-work",
+            groupId="engine-policy-test",
+            author="产品-苏",
+            text="需要一份新用户激活漏斗看板，按渠道和地区切片。",
+            timestamp="2026-08-14T10:00:00+08:00",
+        )
+        result = IntentResult(
+            is_task_related=True,
+            message_role_in_task="new_task",
+            task_events=[TaskEvent(
+                event_type="create",
+                operation="propose_update",
+                affected_fields=["title", "deliverable", "acceptance_criteria"],
+                link_type="new_intent",
+                formation_signal="task_proposed",
+                task_description=StructuredTaskDescription(
+                    title="新用户激活漏斗看板",
+                    deliverable="新用户激活漏斗看板",
+                    acceptance_criteria=["按渠道和地区切片"],
+                ),
+                evidence_message_ids=[message.id],
+                reason_codes=["explicit_task_request", "explicit_deliverable"],
+                confidence=0.9,
+            )],
+            gm_agent_decision=GmAgentDecision(action="silence"),
+        )
+        meta: dict = {}
+
+        _enforce_collaboration_action(result, message, [], meta)
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertNotIn("decision_override", meta)
+
+    def test_model_missing_field_question_for_non_urgent_first_request_is_suppressed(self) -> None:
+        message = ChatMessage(
+            id="m-model-generic-missing-fields",
+            groupId="engine-policy-test",
+            author="产品-苏",
+            text="请准备高风险续费客户跟进名单。",
+            timestamp="2026-08-14T10:00:00+08:00",
+        )
+        result = IntentResult(
+            is_task_related=True,
+            message_role_in_task="new_task",
+            task_events=[TaskEvent(
+                event_type="create",
+                operation="propose_update",
+                affected_fields=["title", "deliverable"],
+                link_type="new_intent",
+                formation_signal="task_proposed",
+                task_description=StructuredTaskDescription(
+                    title="高风险续费客户跟进名单",
+                    deliverable="高风险续费客户跟进名单",
+                ),
+                evidence_message_ids=[message.id],
+                reason_codes=[
+                    "explicit_task_request",
+                    "missing_required_fields",
+                    "requires_human_confirmation",
+                ],
+                confidence=0.9,
+            )],
+            gm_agent_decision=GmAgentDecision(
+                action="ask_clarification",
+                message_draft="请明确负责人和截止时间。",
+                reason_codes=[
+                    "missing_required_fields",
+                    "requires_human_confirmation",
+                ],
+            ),
+        )
+        meta: dict = {}
+
+        _enforce_intervention_obligation_policy(
+            result,
+            message,
+            meta,
+            state_store=TaskStateStore(),
+        )
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertEqual("suppress", meta["intervention_policy"]["verdict"])
+        self.assertEqual("none", meta["intervention_policy"]["obligation"])
+
+    def test_explicit_owner_and_deadline_do_not_trigger_redundant_clarification(self) -> None:
+        message = ChatMessage(
+            id="m-handoff-complete",
+            groupId="engine-policy-test",
+            author="负责人-韩",
+            text="唐来出，今天 17:00 前发许。每个客户带客户经理和下一步电话建议。",
+            timestamp="2026-08-14T10:05:00+08:00",
+        )
+        result = IntentResult(
+            is_task_related=True,
+            message_role_in_task="new_task",
+            task_events=[TaskEvent(
+                event_type="update",
+                operation="commit_update",
+                affected_fields=["owner", "deadline"],
+                link_type="new_intent",
+                task_description=StructuredTaskDescription(title="续费风险客户名单"),
+                evidence_message_ids=[message.id],
+                reason_codes=["authorized_decision"],
+                confidence=0.9,
+            )],
+            gm_agent_decision=GmAgentDecision(action="silence"),
+        )
+
+        _enforce_collaboration_action(result, message, [], {})
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+
+    def test_authorized_owner_deadline_handoff_resolves_vague_prior_deadline(self) -> None:
+        message = ChatMessage(
+            id="m-final-handoff",
+            groupId="engine-policy-test",
+            author="负责人-韩",
+            authorId="lead-han",
+            text="唐来出，今天 17:00 前发许。每个客户带客户经理和下一步电话建议。",
+            timestamp="2026-08-14T10:05:00+08:00",
+        )
+        result = IntentResult(
+            is_task_related=True,
+            message_role_in_task="decision",
+            task_events=[TaskEvent(
+                event_type="update",
+                operation="require_confirmation",
+                affected_fields=["owner", "deadline"],
+                link_type="candidate",
+                link_id="candidate-renewal",
+                task_description=StructuredTaskDescription(
+                    title="续费风险客户名单",
+                    owner="运营-唐",
+                    deadline="2026-08-14T17:00:00+08:00",
+                ),
+                evidence_message_ids=[message.id],
+                reason_codes=["explicit_owner", "explicit_deadline", "competing_values"],
+                confidence=0.95,
+            )],
+            gm_agent_decision=GmAgentDecision(action="silence"),
+        )
+        candidates = [{
+            "id": "candidate-renewal",
+            "status": "pending",
+            "event": {"task_description": {"deadline": "本周"}},
+        }]
+        meta: dict = {}
+
+        _enforce_collaboration_action(
+            result,
+            message,
+            candidates,
+            meta,
+            group_members=[{
+                "id": "lead-han",
+                "name": "负责人-韩",
+                "actor_type": "human",
+                "decision_authority": True,
+            }],
+        )
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertNotIn("competing_values", result.task_events[0].reason_codes)
+        self.assertIn(
+            "authorized_owner_deadline_handoff_resolved_prior_value",
+            meta["semantic_normalizations"],
+        )
+
+    def test_authorized_execution_confirmation_resolves_prior_deadline(self) -> None:
+        message = ChatMessage(
+            id="m-final-execution-confirmation",
+            groupId="engine-policy-test",
+            author="产品负责人-宁姐",
+            authorId="lead-ning",
+            text=(
+                "好，今天 18 点前把脱敏证据、复现结果和恢复方案收成一份，"
+                "按刚才这个边界开始查。"
+            ),
+            timestamp="2026-08-15T16:00:00+08:00",
+        )
+        result = IntentResult(
+            is_task_related=True,
+            message_role_in_task="decision",
+            task_events=[TaskEvent(
+                event_type="update",
+                operation="require_confirmation",
+                formation_signal="task_confirmed",
+                affected_fields=["deliverable", "deadline", "scope"],
+                link_type="candidate",
+                link_id="candidate-export",
+                task_description=StructuredTaskDescription(
+                    title="报表导出故障排查",
+                    deliverable="脱敏证据、复现结果和恢复方案",
+                    deadline="2026-08-15T18:00:00+08:00",
+                    scope=["企业租户、网页端、文件大于50MB"],
+                ),
+                evidence_message_ids=[message.id],
+                reason_codes=[
+                    "explicit_deadline",
+                    "explicit_task_confirmation",
+                    "authorized_decision",
+                    "competing_values",
+                ],
+                confidence=0.95,
+            )],
+            gm_agent_decision=GmAgentDecision(action="silence"),
+        )
+        candidates = [{
+            "id": "candidate-export",
+            "status": "pending",
+            "event": {"task_description": {
+                "title": "报表导出故障排查",
+                "deadline": "2026-08-15T17:30:00+08:00",
+            }},
+        }]
+        meta: dict = {}
+
+        _enforce_collaboration_action(
+            result,
+            message,
+            candidates,
+            meta,
+            group_members=[{
+                "id": "lead-ning",
+                "name": "产品负责人-宁姐",
+                "actor_type": "human",
+                "decision_authority": True,
+            }],
+        )
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertNotIn("competing_values", result.task_events[0].reason_codes)
+        self.assertIn(
+            "authorized_execution_confirmation_resolved_prior_value",
+            meta["semantic_normalizations"],
+        )
+
+    def test_authorized_task_confirmation_resolves_prior_deadline_without_start_phrase(self) -> None:
+        message = ChatMessage(
+            id="m-formal-confirmation",
+            groupId="engine-policy-test",
+            author="负责人-韩",
+            authorId="lead-han",
+            text=(
+                "确认建成正式任务，负责人运营-唐；截止今天 17:00；"
+                "按 CRM 导出结果验收。"
+            ),
+            timestamp="2026-07-19T10:04:00+08:00",
+        )
+        event = TaskEvent(
+            event_type="create",
+            operation="require_confirmation",
+            formation_signal="task_confirmed",
+            affected_fields=["deliverable", "deadline"],
+            link_type="candidate",
+            link_id="candidate-renewal",
+            task_description=StructuredTaskDescription(
+                title="高风险续费客户跟进名单",
+                deliverable="按 CRM 导出结果验收的高风险续费客户跟进名单",
+                deadline="2026-07-19T17:00:00+08:00",
+            ),
+            evidence_message_ids=[message.id],
+            reason_codes=[
+                "explicit_deadline",
+                "authorized_decision",
+                "competing_values",
+            ],
+            confidence=0.95,
+        )
+        result = IntentResult(
+            is_task_related=True,
+            message_role_in_task="approval",
+            task_events=[event],
+            gm_agent_decision=GmAgentDecision(action="silence"),
+        )
+        candidates = [{
+            "id": "candidate-renewal",
+            "status": "pending",
+            "event": {"task_description": {
+                "title": "高风险续费客户跟进名单",
+                "deadline": "2026-07-18T17:00:00+08:00",
+            }},
+        }]
+        meta: dict = {}
+
+        _enforce_collaboration_action(
+            result,
+            message,
+            candidates,
+            meta,
+            group_members=[{
+                "id": "lead-han",
+                "name": "负责人-韩",
+                "actor_type": "human",
+                "decision_authority": True,
+            }],
+        )
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertNotIn("competing_values", event.reason_codes)
+        self.assertIn(
+            "authorized_execution_confirmation_resolved_prior_value",
+            meta["semantic_normalizations"],
+        )
+
+    def test_external_pressure_and_missing_input_trigger_dependency_reminder(self) -> None:
+        message = ChatMessage(
+            id="m-customer-blocked",
+            groupId="engine-policy-test",
+            author="客户成功-安安",
+            text="两家大客户已经问第二遍了，我能先写口径，但受影响名单还没人给我。",
+            timestamp="2026-08-14T09:07:00+08:00",
+        )
+        result = IntentResult(
+            message_role_in_task="raise_risk",
+            gm_agent_decision=GmAgentDecision(action="silence"),
+        )
+        meta: dict = {}
+
+        _enforce_collaboration_action(result, message, [], meta)
+
+        self.assertEqual("risk_reminder", result.gm_agent_decision.action)
+        self.assertIn("受影响客户名单", result.gm_agent_decision.message_draft or "")
+        self.assertEqual(
+            "externally_blocked_dependency_reminder",
+            meta["decision_override"],
+        )
+
+    def test_declared_work_plan_is_restored_when_provider_omits_event(self) -> None:
+        message = ChatMessage(
+            id="m-plan",
+            groupId="engine-policy-test",
+            author="客户成功-糖糖",
+            text="我原本准备八点半发全量通知，那我先不发？",
+            timestamp="2026-08-12T18:03:30+08:00",
+        )
+        result = IntentResult()
+        meta: dict = {}
+
+        _restore_declared_work_plan_track(
+            result,
+            message,
+            prefilter_message(message).to_dict(),
+            meta,
+        )
+
+        self.assertEqual(1, len(result.task_events))
+        event = result.task_events[0]
+        self.assertEqual("原全量通知", event.task_title)
+        self.assertEqual("task_proposed", event.formation_signal)
+        self.assertEqual("客户成功-糖糖", event.task_description.owner)
+        self.assertEqual("2026-08-12T20:30:00+08:00", event.task_description.deadline)
+        self.assertIn("等待有权者确认", event.task_description.constraints[0])
+
+    def test_declared_work_plan_repair_does_not_override_provider_event(self) -> None:
+        message = ChatMessage(
+            id="m-plan-existing",
+            groupId="engine-policy-test",
+            author="产品",
+            text="今晚这个版本还是九点全量吧？",
+            timestamp="2026-08-12T18:00:00+08:00",
+        )
+        existing = TaskEvent(
+            event_type="create",
+            link_type="new_intent",
+            formation_signal="task_proposed",
+            task_description=StructuredTaskDescription(title="今晚版本发布"),
+            evidence_message_ids=[message.id],
+        )
+        result = IntentResult(task_events=[existing])
+
+        _restore_declared_work_plan_track(
+            result,
+            message,
+            prefilter_message(message).to_dict(),
+            {},
+        )
+
+        self.assertIs(existing, result.task_events[0])
+
+    def test_declared_work_plan_detaches_provider_mislink_to_nearby_task(self) -> None:
+        message = ChatMessage(
+            id="m-notice-plan",
+            groupId="engine-policy-test",
+            author="客服-小周",
+            text="我刚把全量补偿通知那版复制到草稿了，还没发，现在删？",
+            timestamp="2026-08-14T10:05:30+08:00",
+        )
+        mislinked = TaskEvent(
+            event_type="update",
+            link_type="candidate",
+            link_id="candidate-incident",
+            task_description=StructuredTaskDescription(
+                title="未命名任务",
+                deliverable="删除全量补偿通知草稿",
+            ),
+            evidence_message_ids=[message.id],
+        )
+        result = IntentResult(task_events=[mislinked])
+
+        _restore_declared_work_plan_track(
+            result,
+            message,
+            prefilter_message(message).to_dict(),
+            {},
+        )
+
+        self.assertEqual(1, len(result.task_events))
+        self.assertEqual("new_intent", result.task_events[0].link_type)
+        self.assertEqual("全量补偿通知模板", result.task_events[0].task_title)
+
+    def test_cancelled_artifact_without_downstream_evidence_stays_silent(self) -> None:
+        message = ChatMessage(
+            id="m-cancel-template",
+            groupId="engine-policy-test",
+            author="客服负责人",
+            text="删掉，旧模板作废。这次只处理确认重复扣券的人。",
+            timestamp="2026-08-14T10:07:00+08:00",
+        )
+        event = TaskEvent(
+            event_type="cancel",
+            link_type="candidate",
+            link_id="candidate-template",
+            task_description=StructuredTaskDescription(title="全量补偿通知模板"),
+            evidence_message_ids=[message.id],
+            reason_codes=["explicit_cancellation", "authorized_decision"],
+        )
+        result = IntentResult(task_events=[event])
+
+        meta: dict = {}
+
+        _enforce_collaboration_action(result, message, [], meta)
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertEqual("none", result.gm_agent_decision.external_action)
+        self.assertIn(
+            "standalone_cancellation_recorded_without_echo",
+            meta["semantic_normalizations"],
+        )
+
+    def test_generic_cancel_event_uses_linked_artifact_identity(self) -> None:
+        message = ChatMessage(
+            id="m-cancel-linked-template",
+            groupId="engine-policy-test",
+            author="客服负责人",
+            text="删掉，旧模板作废。这次只处理确认重复扣券的人。",
+            timestamp="2026-08-14T10:07:00+08:00",
+        )
+        store = TaskStateStore()
+        store.candidates = [{
+            "id": "candidate-template",
+            "status": "pending",
+            "track_state": "pending_new_intent",
+            "event": {
+                "task_description": {"title": "全量补偿通知模板"},
+                "evidence_message_ids": ["m-plan"],
+            },
+        }]
+        result = IntentResult(task_events=[TaskEvent(
+            event_type="cancel",
+            link_type="candidate",
+            link_id="candidate-template",
+            formation_signal="task_rejected",
+            task_description=StructuredTaskDescription(title="未命名任务"),
+            evidence_message_ids=[message.id],
+            reason_codes=["authorized_decision"],
+        )])
+
+        _repair_identity_sensitive_terminal_targets(result, message, store, {})
+
+        event = result.task_events[0]
+        self.assertEqual("cancel", event.event_type)
+        self.assertEqual("全量补偿通知模板", event.task_title)
+        self.assertIn("explicit_cancellation", event.reason_codes)
+
+    def test_compound_task_deadlines_are_scoped_to_their_clauses(self) -> None:
+        message = ChatMessage(
+            id="m-compound-deadlines",
+            groupId="engine-policy-test",
+            author="负责人",
+            text=(
+                "明天中午前给我北河使用数据和问题清单；另外把周五四点"
+                "内部复盘挪到下周一十点，屋子和人都不变。"
+            ),
+            timestamp="2026-08-14T10:00:00+08:00",
+        )
+        events = [
+            TaskEvent(
+                event_type="create",
+                link_type="new_intent",
+                formation_signal="task_confirmed",
+                task_description=StructuredTaskDescription(
+                    title="北河使用复盘",
+                    deliverable="北河使用数据和问题清单",
+                    deadline="2026-08-18T10:00:00+08:00",
+                ),
+                evidence_message_ids=[message.id],
+            ),
+            TaskEvent(
+                event_type="create",
+                link_type="new_intent",
+                formation_signal="task_confirmed",
+                task_description=StructuredTaskDescription(
+                    title="内部复盘",
+                    deliverable="内部复盘更新日程",
+                    deadline="2026-08-18T10:00:00+08:00",
+                ),
+                evidence_message_ids=[message.id],
+            ),
+        ]
+        result = IntentResult(task_events=events)
+
+        _repair_compound_independent_event_scope(
+            result,
+            message,
+            TaskStateStore(),
+            {},
+        )
+
+        business = next(
+            event for event in result.task_events
+            if event.task_description.deliverable == "北河使用数据和问题清单"
+        )
+        schedule = next(
+            event for event in result.task_events if event.task_title == "内部复盘"
+        )
+        self.assertEqual("2026-08-15T12:00:00+08:00", business.deadline)
+        self.assertEqual("立即", schedule.deadline)
+        self.assertIn("新日程：下周一十点", schedule.task_description.scope)
 
     def test_assisted_natural_commitment_requires_confirmation(self) -> None:
         message = ChatMessage(
@@ -2741,7 +6026,95 @@ class EnginePolicyTest(unittest.TestCase):
             group_members=members,
         )
 
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertNotIn("human_accountability_owner_preserved", meta)
+        self.assertNotIn(
+            "system_planning_defaulted",
+            result.gm_agent_decision.reason_codes,
+        )
+
+    def test_authorized_delivery_then_commitment_keeps_human_owner_and_dispatches_agent(self) -> None:
+        message = ChatMessage(
+            id="m-natural-authorized-human-owner",
+            groupId="engine-policy-test",
+            author="Incident Lead",
+            authorId="user-incident-lead",
+            text="就按这些往下做，9:45 先给客户更新，不用再开会复核。",
+            timestamp="2026-08-01T10:00:00+08:00",
+        )
+        event = self.runnable_result().task_events[0]
+        event.link_id = "candidate-incident"
+        event.task_description.owner = None
+        event.affected_fields = [
+            field for field in event.affected_fields if field != "owner"
+        ]
+        event.reason_codes = [
+            "existing_candidate_match",
+            "explicit_decision",
+            "authorized_decision",
+            "consensus_reached",
+        ]
+        candidate_event = self.runnable_result().task_events[0]
+        candidate_event.link_type = "new_intent"
+        candidate_event.link_id = None
+        candidate_event.task_description.owner = "Release Engineer"
+        candidate_event.reason_codes = [
+            *candidate_event.reason_codes,
+            "explicit_task_request",
+            "authorized_decision",
+            "explicit_owner",
+        ]
+        members = [
+            {
+                "id": "user-incident-lead",
+                "name": "Incident Lead",
+                "actor_type": "human",
+                "decision_authority": True,
+            },
+            {
+                "id": "user-release",
+                "name": "Release Engineer",
+                "actor_type": "human",
+            },
+            {
+                "id": "agent-incident",
+                "name": "IncidentCoordinatorAgent",
+                "actor_type": "agent",
+            },
+        ]
+        store = TaskStateStore(group_members=members)
+        store.candidates.append({
+            "id": "candidate-incident",
+            "status": "pending",
+            "event": candidate_event.model_dump(),
+        })
+        result = IntentResult(
+            is_task_related=True,
+            message_role_in_task="decision",
+            task_events=[event],
+            gm_agent_decision=GmAgentDecision(
+                action="silence",
+                reason_codes=["authorized_decision"],
+            ),
+        )
+        meta: dict = {}
+
+        _normalize_agent_task_action(
+            result,
+            {"matched_signals": ["deadline"]},
+            message,
+            meta,
+            candidate_context=store.candidates,
+            state_store=store,
+            group_members=members,
+            formation_policy="auto_authorized",
+        )
+
         self.assertEqual("create_agent_task", result.gm_agent_decision.action)
+        self.assertEqual(
+            "dispatch_agent",
+            result.gm_agent_decision.external_action,
+        )
         self.assertEqual(
             "Release Engineer",
             meta["human_accountability_owner_preserved"],
@@ -2837,12 +6210,9 @@ class EnginePolicyTest(unittest.TestCase):
             group_members=members,
         )
 
-        self.assertEqual("create_agent_task", result.gm_agent_decision.action)
-        self.assertEqual(
-            "发布-小程（配置）、研发-老周（补单）",
-            meta["human_accountability_owner_preserved"],
-        )
-        self.assertIn(
+        self.assertEqual("group_sync", result.gm_agent_decision.action)
+        self.assertNotIn("human_accountability_owner_preserved", meta)
+        self.assertNotIn(
             "system_planning_defaulted",
             result.gm_agent_decision.reason_codes,
         )
@@ -3109,8 +6479,26 @@ class EnginePolicyTest(unittest.TestCase):
         self.assertTrue(_is_natural_task_execution_commitment(
             "确认按上面两个最终方案执行。"
         ))
+        self.assertTrue(_is_natural_task_execution_commitment(
+            "这周五下午三点前给市场一版，事实后面都带链接，能用我们再继续扩。"
+        ))
+        self.assertTrue(_is_natural_task_execution_commitment(
+            "那按原计划走，做完给我核心报表一致的结论，回滚也确认能用。"
+        ))
+        self.assertTrue(_is_natural_task_execution_commitment(
+            "帮我把今天三点的项目周会挪到明天十点半，参会人不变。"
+        ))
         self.assertFalse(_is_natural_task_execution_commitment(
             "这个方案可以考虑，是否下周开始推进？"
+        ))
+        self.assertFalse(has_explicit_execution_start_signal(
+            "十点前给我一个能执行也能转发的包：影响证据、变更对照和客户口径。"
+        ))
+        self.assertTrue(has_explicit_execution_start_signal(
+            "嗯，就按这些往下做，9:45 先给客户一次更新。"
+        ))
+        self.assertTrue(has_explicit_execution_start_signal(
+            "口径就按这些，明天中午前给产品和市场，会议直接用。"
         ))
         internal_pilot = (
             "内部试点按这个顺序执行：TestAgent 先整理准确率、权限隔离和回归证据；"
@@ -3121,6 +6509,9 @@ class EnginePolicyTest(unittest.TestCase):
         self.assertTrue(_message_defines_execution_topology(internal_pilot))
         self.assertTrue(_message_defines_execution_topology(
             "先完成 dry-run，再做风险审查，通过后再切换。"
+        ))
+        self.assertFalse(_message_defines_execution_topology(
+            "嗯，就按这些往下做，9:45 先给客户一次更新，不用等大家再开会对一遍。"
         ))
         self.assertFalse(_message_defines_execution_topology(
             "范围都定了，周五前把切换包准备好。"
@@ -3208,6 +6599,57 @@ class EnginePolicyTest(unittest.TestCase):
 
         self.assertEqual("2026-08-03T18:00:00+08:00", deadline)
 
+    def test_native_multi_task_deadline_is_not_overwritten_by_sibling_clock(self) -> None:
+        message = ChatMessage(
+            id="ptb_006",
+            groupId="engine-policy-test",
+            author="客户负责人-娟姐",
+            text=(
+                "那明天中午前给我北河的使用数据、问题清单和下周跟进项；"
+                "哦对，另外把周五四点内部复盘挪到下周一十点，屋子和人都不变。"
+            ),
+            timestamp="2026-08-14T10:00:00+08:00",
+        )
+        event = TaskEvent(
+            event_type="update",
+            operation="propose_update",
+            affected_fields=["deliverable", "deadline"],
+            link_type="candidate",
+            link_id="candidate-north-river",
+            task_description=StructuredTaskDescription(
+                title="北河失败调用问题复盘收口",
+                deliverable="北河使用数据、问题清单和下周跟进项",
+                deadline="2026-08-15T12:00:00+08:00",
+            ),
+            evidence_message_ids=[message.id],
+            reason_codes=["explicit_deliverable", "explicit_deadline"],
+            confidence=0.92,
+        )
+        result = IntentResult(task_events=[event])
+        meta = {"task_delta_contract": {
+            "source": "native_v3",
+            "deltas": [{
+                "link_type": "candidate",
+                "link_id": "candidate-north-river",
+                "field_ops": [{
+                    "field": "deadline",
+                    "operation": "set",
+                    "value": "明天中午前",
+                }],
+            }],
+        }}
+
+        _normalize_task_event_semantics(result, message, meta, [])
+
+        self.assertEqual(
+            "2026-08-15T12:00:00+08:00",
+            event.task_description.deadline,
+        )
+        self.assertNotIn(
+            "provider_deadline_reconciled_with_message_time",
+            meta.get("semantic_normalizations", []),
+        )
+
     def test_chinese_afternoon_deadline_uses_24_hour_clock(self) -> None:
         message = ChatMessage(
             id="m-afternoon-deadline",
@@ -3281,6 +6723,38 @@ class EnginePolicyTest(unittest.TestCase):
 
         self.assertIsNone(result.task_events[0].task_description.deadline)
 
+    def test_reschedule_contract_separates_execution_sla_from_event_time(self) -> None:
+        message = ChatMessage(
+            id="m-reschedule-contract",
+            groupId="engine-policy-test",
+            author="项目负责人",
+            text=(
+                "帮我把今天三点的项目周会挪到明天十点半，还是海棠间，"
+                "人别动；撞销售早会的话以周会为准。"
+            ),
+            timestamp="2026-08-12T08:57:00+08:00",
+        )
+        result = IntentResult(task_events=[TaskEvent(
+            event_type="decision",
+            link_type="new_intent",
+            formation_signal="task_confirmed",
+            task_description=StructuredTaskDescription(
+                title="调整项目周会时间",
+                deadline="2026-08-13T10:30:00+08:00",
+            ),
+            evidence_message_ids=[message.id],
+        )])
+
+        _normalize_schedule_task_contract(result, message, {})
+
+        event = result.task_events[0]
+        self.assertEqual("立即", event.task_description.deadline)
+        self.assertIn(
+            "原日程失效且新邀请发送给原参会人",
+            event.task_description.acceptance_criteria,
+        )
+        self.assertTrue(any("销售早会" in item for item in event.task_description.risks))
+
     def test_composite_enterprise_bundle_preserves_business_objective(self) -> None:
         message = ChatMessage(
             id="m-enterprise-bundle",
@@ -3338,6 +6812,13 @@ class EnginePolicyTest(unittest.TestCase):
 
     def test_incident_bundle_does_not_turn_orders_into_data_migration_scope(self) -> None:
         store = TaskStateStore()
+        store.add_message(ChatMessage(
+            id="m-incident-bundle",
+            groupId="engine-policy-test",
+            author="Finance",
+            text="事故处置包需要包括影响证据、变更对照、止损步骤、观察指标和客户口径。",
+            timestamp="2026-07-13T00:00:00Z",
+        ))
         store.candidates.append({
             "id": "candidate-incident",
             "status": "pending",
@@ -3356,6 +6837,7 @@ class EnginePolicyTest(unittest.TestCase):
                         "根因分析",
                     ],
                 },
+                "evidence_message_ids": ["m-incident-bundle"],
             },
         })
         message = self.message(
@@ -3894,7 +7376,7 @@ class EnginePolicyTest(unittest.TestCase):
             meta["semantic_normalizations"],
         )
 
-    def test_direct_schedule_uses_goal_lane_not_task_candidate(self) -> None:
+    def test_direct_schedule_uses_task_lane_not_duplicate_goal_execution(self) -> None:
         message = self.message(
             "把今天 14:00 的支付复盘会挪到 16:30，海棠间和参会人不变。"
         )
@@ -3932,14 +7414,14 @@ class EnginePolicyTest(unittest.TestCase):
         _normalize_direct_goal_execution_lanes(result, message, meta)
         _suppress_direct_goal_task_projection(result, message, meta)
 
-        self.assertEqual("scheduled_action", result.message_acts[0].semantic_kind)
-        self.assertEqual([], result.task_events)
+        self.assertEqual([], result.message_acts)
+        self.assertEqual(1, len(result.task_events))
         self.assertEqual(
-            "direct_scheduled_goal_fast_path",
+            "direct_scheduled_task_lane",
             meta["task_projection_guard"]["reason"],
         )
         self.assertIn(
-            "direct_scheduled_task_projection_suppressed",
+            "duplicate_scheduled_goal_execution_suppressed",
             meta["semantic_normalizations"],
         )
 
@@ -5192,6 +8674,140 @@ class EnginePolicyTest(unittest.TestCase):
             _infer_target_agent(self.runnable_result(), message, members),
         )
 
+    def test_dynamic_chinese_agent_capability_objects_are_matchable(self) -> None:
+        message = self.message("请整理科技峰会洞察并给出软文素材")
+        members = [{
+            "id": "agent-tech-insight",
+            "name": "科技洞察助手",
+            "actor_type": "agent",
+            "metadata": {
+                "capabilities": [{
+                    "id": "conference_insight",
+                    "name": "科技峰会洞察",
+                    "description": "追踪科技峰会并提炼传播素材",
+                    "tags": ["科技峰会", "洞察", "软文素材"],
+                }],
+            },
+        }]
+
+        self.assertEqual(
+            "科技洞察助手",
+            _infer_target_agent(self.runnable_result(), message, members),
+        )
+
+    def test_candidate_context_is_used_for_agent_capability_matching(self) -> None:
+        message = self.message("今天下班前给结论，范围只看测试租户")
+        result = self.runnable_result()
+        update = result.task_events[0]
+        update.link_type = "candidate"
+        update.link_id = "candidate-access"
+        update.task_description = StructuredTaskDescription(
+            title="未命名任务",
+            deadline="今天下班前",
+        )
+        update.affected_fields = ["deadline"]
+        candidate = {
+            "id": "candidate-access",
+            "event": {
+                **update.model_dump(),
+                "link_type": "new_intent",
+                "link_id": None,
+                "task_description": {
+                    **update.task_description.model_dump(),
+                    "title": "Agent 注册 403 权限排障",
+                    "objective": "排查 Agent 注册权限错误",
+                    "deliverable": "权限排障结论",
+                },
+            },
+        }
+        members = [{
+            "id": "agent-platform-support",
+            "displayName": "平台支持助手",
+            "actorType": "agent",
+            "metadata": {"capabilities": [{
+                "id": "agent_registration_troubleshooting",
+                "name": "Agent 注册权限排障",
+            }]},
+        }]
+
+        self.assertEqual(
+            "平台支持助手",
+            _infer_target_agent(
+                result,
+                message,
+                members,
+                candidate_context=[candidate],
+            ),
+        )
+
+    def test_dynamic_schedule_capability_matches_business_synonyms(self) -> None:
+        message = self.message("把今天的项目周会改到明天十点半，参会人不变")
+        members = [{
+            "id": "agent-schedule-cn",
+            "displayName": "日程助手",
+            "actorType": "agent",
+            "roles": ["schedule_management"],
+            "metadata": {
+                "capabilities": [{
+                    "id": "schedule_management",
+                    "name": "会议日程管理",
+                }],
+            },
+        }]
+
+        self.assertEqual(
+            "日程助手",
+            _infer_target_agent(self.runnable_result(), message, members),
+        )
+
+    def test_resolved_runtime_agent_satisfies_candidate_execution_owner_slot(self) -> None:
+        message = self.message("@GM 请马上派数据 Agent 分析影响范围，15 分钟内给结论")
+        store = TaskStateStore()
+        candidate_event = self.runnable_result().task_events[0]
+        candidate_event.link_type = "new_intent"
+        candidate_event.link_id = None
+        candidate_event.operation = "propose_update"
+        candidate_event.task_description.owner = None
+        candidate_event.task_description.dependencies = []
+        candidate_event.task_description.risks = []
+        candidate_event.evidence_message_ids = [message.id]
+        store.add_message(message)
+        store.merge_intent(
+            message,
+            IntentResult(
+                is_task_related=True,
+                task_events=[candidate_event],
+                gm_agent_decision=GmAgentDecision(action="silence"),
+            ),
+            {"provider": "test", "model": "test"},
+        )
+        candidate_id = store.candidates[0]["id"]
+        dispatch_event = TaskEvent(
+            event_type="assign",
+            operation="propose_update",
+            affected_fields=["deadline"],
+            link_type="candidate",
+            link_id=candidate_id,
+            task_description=StructuredTaskDescription(
+                title=candidate_event.task_title,
+                deadline="15 分钟内",
+            ),
+            evidence_message_ids=["m-incident-bundle", message.id],
+            confidence=0.95,
+        )
+
+        projection = _agent_task_projection(
+            IntentResult(task_events=[dispatch_event]),
+            message,
+            "DataOpsAgent",
+            store,
+            store.candidates,
+        )
+
+        self.assertEqual("DataOpsAgent", projection["execution_target_agent"])
+        self.assertNotIn("owner", projection["missing_fields"])
+        self.assertTrue(projection["suggestion_ready"])
+
     def test_authorized_named_agent_owner_assignment_dispatches_runnable_task(self) -> None:
         message = ChatMessage(
             id="m-owner",
@@ -5590,7 +9206,67 @@ class EnginePolicyTest(unittest.TestCase):
         self.assertIn("status", result.task_events[1].affected_fields)
         self.assertIn("risk_or_blocker", result.task_events[1].reason_codes)
 
-    def test_koujing_qile_promotes_runnable_research_task_to_suggestion(self) -> None:
+    def test_scoped_rollout_pause_and_canary_are_additive_not_conflicting(self) -> None:
+        message = self.message("那九点全量先按暂停算，10% 灰度留着，别现在就全撤。")
+        result = IntentResult(
+            is_task_related=True,
+            task_events=[TaskEvent(
+                event_type="update",
+                operation="propose_update",
+                affected_fields=["scope"],
+                link_type="candidate",
+                link_id="candidate-release",
+                task_description=StructuredTaskDescription(title="发布安排"),
+                field_mutations=[
+                    FieldMutation(
+                        field="scope",
+                        operation="set",
+                        semantic_key="release_mode",
+                        value_mode="exclusive",
+                        conflict_group="release_plan",
+                        value="九点全量暂停",
+                        evidence_message_ids=[message.id],
+                    ),
+                    FieldMutation(
+                        field="scope",
+                        operation="set",
+                        semantic_key="release_mode",
+                        value_mode="exclusive",
+                        conflict_group="release_plan",
+                        value="10% 灰度保留",
+                        evidence_message_ids=[message.id],
+                    ),
+                ],
+                reason_codes=["competing_values"],
+                evidence_message_ids=[message.id],
+                confidence=0.92,
+            )],
+            should_gm_agent_speak=True,
+            gm_agent_decision=GmAgentDecision(
+                action="ask_clarification",
+                target_scope="group",
+                message_draft="请确认最终发布模式。",
+                reason_codes=["competing_values", "requires_human_confirmation"],
+                confidence=0.9,
+            ),
+        )
+        meta: dict = {}
+
+        _normalize_task_event_semantics(result, message, meta, [])
+
+        mutations = result.task_events[0].field_mutations
+        self.assertEqual(["additive", "additive"], [item.value_mode for item in mutations])
+        self.assertEqual(
+            {"rollout.full_release_status", "rollout.canary_status"},
+            {item.semantic_key for item in mutations},
+        )
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertIn(
+            "scoped_rollout_modes_normalized_as_additive",
+            meta["semantic_normalizations"],
+        )
+
+    def test_koujing_qile_does_not_create_unsolicited_agent_suggestion(self) -> None:
         message = self.message("竞品简报明天 10 点前要一页对比表和两条定位建议，口径齐了。")
         result = self.runnable_result()
         result.task_events[0].task_description.title = "协作产品竞品定价定位"
@@ -5600,20 +9276,12 @@ class EnginePolicyTest(unittest.TestCase):
         meta: dict = {}
 
         self.assertTrue(_has_convergence_signal(message.text))
+        self.assertTrue(_has_convergence_signal("就这样推进：材料分头补但收成一版。"))
         _normalize_agent_task_action(result, {"matched_signals": []}, message, meta)
 
-        self.assertEqual("suggest_agent_task", result.gm_agent_decision.action)
+        self.assertEqual("silence", result.gm_agent_decision.action)
         self.assertIsNone(result.task_events[0].owner)
-        self.assertIn(
-            "ResearchAgent",
-            result.gm_agent_decision.message_draft or "",
-        )
-        self.assertIn("owner", result.task_events[0].affected_fields)
-        self.assertIn("agent_task_runnable", result.task_events[0].reason_codes)
-        self.assertEqual(
-            "converged_task_promoted_to_suggest_agent_task",
-            meta["decision_override"],
-        )
+        self.assertNotIn("decision_override", meta)
 
     def test_existing_agent_suggestion_gets_deterministic_consensus_codes(self) -> None:
         message = self.message("口径就按这些，会议直接用。")
@@ -5629,7 +9297,1326 @@ class EnginePolicyTest(unittest.TestCase):
         self.assertIn("agent_task_runnable", result.gm_agent_decision.reason_codes)
         self.assertEqual("converged_agent_suggestion_normalized", meta["decision_override"])
 
-    def test_converged_runnable_task_overrides_owner_clarification_with_agent_suggestion(self) -> None:
+    def test_final_intervention_gate_silences_routine_decision_echo(self) -> None:
+        message = self.message("负责人和截止都定了，就按这个执行。")
+        result = self.runnable_result()
+        result.gm_agent_decision = GmAgentDecision(
+            action="group_sync",
+            target_scope="group",
+            message_draft="收到，负责人和截止已确认。",
+            reason_codes=["authorized_decision"],
+            confidence=0.95,
+        )
+        meta: dict = {}
+
+        _enforce_intervention_obligation_policy(
+            result,
+            message,
+            meta,
+            group_members=[{
+                "id": "agent-data",
+                "name": "DataOpsAgent",
+                "actor_type": "agent",
+            }],
+        )
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertEqual(1, len(result.task_events))
+        self.assertEqual("suppress", meta["intervention_policy"]["verdict"])
+        self.assertEqual("intervention_obligation_not_met", meta["decision_override"])
+
+    def test_final_intervention_gate_allows_confirmed_unowned_agent_suggestion(self) -> None:
+        message = ChatMessage(
+            id="m-confirmed-unowned",
+            groupId="engine-policy-test",
+            author="负责人-韩",
+            authorId="owner-han",
+            text="口径就按这些，明天中午前交付，正式执行。",
+            timestamp="2026-08-14T10:00:00+08:00",
+        )
+        result = self.runnable_result()
+        result.task_events[0].formation_signal = "task_confirmed"
+        result.task_events[0].task_description.owner = None
+        result.gm_agent_decision = GmAgentDecision(
+            action="suggest_agent_task",
+            target_scope="group",
+            message_draft="建议由数据分析智能体执行，请确认。",
+            reason_codes=["authorized_decision", "agent_task_runnable"],
+            confidence=0.95,
+        )
+        meta: dict = {}
+
+        _enforce_intervention_obligation_policy(
+            result,
+            message,
+            meta,
+            group_members=[
+                {
+                    "id": "owner-han",
+                    "name": "负责人-韩",
+                    "actor_type": "human",
+                    "decision_authority": True,
+                },
+                {
+                    "id": "agent-data",
+                    "name": "数据分析智能体",
+                    "actor_type": "agent",
+                },
+            ],
+            formation_policy="assisted",
+        )
+
+        self.assertEqual("suggest_agent_task", result.gm_agent_decision.action)
+        self.assertEqual("allow", meta["intervention_policy"]["verdict"])
+        self.assertEqual(
+            "confirmed_unowned_task",
+            meta["intervention_policy"]["obligation"],
+        )
+
+    def test_final_intervention_gate_blocks_agent_duplication_of_human_owner(self) -> None:
+        message = ChatMessage(
+            id="m-confirmed-human-owner",
+            groupId="engine-policy-test",
+            author="负责人-韩",
+            authorId="owner-han",
+            text="确认按这个口径正式立项，后端-周负责。",
+            timestamp="2026-08-14T10:00:00+08:00",
+        )
+        result = self.runnable_result()
+        result.task_events[0].formation_signal = "task_confirmed"
+        result.task_events[0].task_description.owner = "后端-周"
+        result.gm_agent_decision = GmAgentDecision(
+            action="suggest_agent_task",
+            target_scope="group",
+            message_draft="建议再交给数据分析智能体执行。",
+            reason_codes=["authorized_decision", "agent_task_runnable"],
+            confidence=0.95,
+        )
+        meta: dict = {}
+
+        _enforce_intervention_obligation_policy(
+            result,
+            message,
+            meta,
+            group_members=[
+                {
+                    "id": "owner-han",
+                    "name": "负责人-韩",
+                    "actor_type": "human",
+                    "decision_authority": True,
+                },
+                {
+                    "id": "user-zhou",
+                    "name": "后端-周",
+                    "actor_type": "human",
+                },
+                {
+                    "id": "agent-data",
+                    "name": "数据分析智能体",
+                    "actor_type": "agent",
+                },
+            ],
+            formation_policy="assisted",
+        )
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertTrue(meta["intervention_policy"]["humanOwnerPresent"])
+
+    def test_accountability_owner_does_not_block_authorized_system_execution(self) -> None:
+        message = ChatMessage(
+            id="m-release-execution",
+            groupId="engine-policy-test",
+            author="发布负责人-林姐",
+            text="就这么办：今晚不全量，10% 继续观察，支付和登录都回归。",
+            timestamp="2026-08-14T10:00:00+08:00",
+        )
+        result = self.runnable_result()
+        result.task_events[0].operation = "commit_update"
+        result.task_events[0].formation_signal = "task_confirmed"
+        result.task_events[0].task_description.owner = "发布负责人-林姐"
+        result.gm_agent_decision = GmAgentDecision(
+            action="create_agent_task",
+            target_scope="agent_only",
+            reason_codes=[
+                "authorized_decision",
+                "system_planning_requested",
+                "autonomous_safe_execution",
+                "agent_task_runnable",
+            ],
+            confidence=0.95,
+        )
+        meta: dict = {}
+
+        _enforce_intervention_obligation_policy(
+            result,
+            message,
+            meta,
+            group_members=[
+                {
+                    "name": "发布负责人-林姐",
+                    "actor_type": "human",
+                    "decision_authority": True,
+                },
+                {"name": "发布风险助手", "actor_type": "agent"},
+            ],
+            formation_policy="auto_authorized",
+        )
+
+        self.assertEqual("create_agent_task", result.gm_agent_decision.action)
+        self.assertEqual(
+            "execution_effect_allowed",
+            meta["intervention_policy"]["verdict"],
+        )
+        self.assertEqual(
+            "allow_dispatch",
+            meta["execution_effect_policy"]["action"],
+        )
+        self.assertFalse(result.should_gm_agent_speak)
+
+    def test_final_intervention_gate_keeps_downstream_dependency_warning(self) -> None:
+        message = self.message("主库迁移取消，客户公告要同步调整。")
+        result = self.runnable_result()
+        result.gm_agent_decision = GmAgentDecision(
+            action="risk_reminder",
+            target_scope="group",
+            message_draft="主库迁移取消会影响客户公告，请确认是否调整。",
+            reason_codes=[
+                "explicit_cancellation",
+                "downstream_dependency_impact",
+            ],
+            confidence=0.95,
+        )
+        meta: dict = {}
+
+        _enforce_intervention_obligation_policy(
+            result,
+            message,
+            meta,
+            group_members=[{
+                "id": "finance",
+                "name": "Finance",
+                "actor_type": "human",
+                "decision_authority": False,
+            }],
+        )
+
+        self.assertEqual("risk_reminder", result.gm_agent_decision.action)
+        self.assertEqual("allow", meta["intervention_policy"]["verdict"])
+
+    def test_final_intervention_gate_ignores_fingerprint_from_suppressed_reply(self) -> None:
+        message = self.message(
+            "需要一份新用户激活漏斗看板，下午就要开始制作，按渠道和地区切片。"
+        )
+
+        def pending_result() -> IntentResult:
+            return IntentResult(
+                is_task_related=True,
+                message_role_in_task="new_task",
+                task_events=[TaskEvent(
+                    event_type="create",
+                    operation="propose_update",
+                    affected_fields=["title", "scope"],
+                    link_type="new_intent",
+                    task_description=StructuredTaskDescription(
+                        title="新用户激活漏斗看板",
+                        scope=["按渠道和地区切片"],
+                    ),
+                    evidence_message_ids=[message.id],
+                    reason_codes=["explicit_task_request", "missing_required_fields"],
+                    confidence=0.92,
+                )],
+                should_gm_agent_speak=True,
+                gm_agent_decision=GmAgentDecision(
+                    action="ask_clarification",
+                    target_scope="group",
+                    message_draft="请确认负责人。",
+                    reason_codes=["missing_required_fields"],
+                    confidence=0.9,
+                ),
+            )
+
+        first = pending_result()
+        first_meta: dict = {}
+        _enforce_intervention_obligation_policy(first, message, first_meta)
+        fingerprint = first_meta["intervention_fingerprint"]
+
+        second = pending_result()
+        second_meta: dict = {}
+        _enforce_intervention_obligation_policy(
+            second,
+            message,
+            second_meta,
+            recent_decisions=[{
+                "intervention_fingerprint": fingerprint,
+                "external_action": "none",
+                "action": "silence",
+            }],
+        )
+
+        self.assertEqual("ask_clarification", second.gm_agent_decision.action)
+        self.assertEqual("allow", second_meta["intervention_policy"]["verdict"])
+        self.assertIn("负责人", second.gm_agent_decision.message_draft)
+        self.assertIn("截止时间", second.gm_agent_decision.message_draft)
+
+    def test_distinct_communication_obligations_on_same_work_do_not_collide(self) -> None:
+        result = IntentResult(task_events=[TaskEvent(
+            event_type="update",
+            link_type="candidate",
+            link_id="candidate-campaign",
+            task_description=StructuredTaskDescription(title="快闪活动发布"),
+        )])
+        first = self.message("到底保留促销词还是删掉？")
+        second = ChatMessage(
+            id="m2",
+            groupId=first.group_id,
+            author=first.author,
+            text="名单到底全量还是本城？",
+            timestamp=first.timestamp,
+        )
+
+        self.assertNotEqual(
+            _intervention_fingerprint(result, "ask_clarification", message=first),
+            _intervention_fingerprint(result, "ask_clarification", message=second),
+        )
+
+    def test_repeated_competing_value_clarification_on_same_work_is_deduplicated(self) -> None:
+        result = IntentResult(task_events=[TaskEvent(
+            event_type="update",
+            link_type="candidate",
+            link_id="candidate-report",
+            task_description=StructuredTaskDescription(title="事故复盘"),
+            reason_codes=["competing_values"],
+        )])
+        first = self.message("事故复盘我周四能交。")
+        second = ChatMessage(
+            id="m2",
+            groupId=first.group_id,
+            author="市场-白",
+            text="事故复盘我周五要。",
+            timestamp=first.timestamp,
+        )
+
+        self.assertEqual(
+            _intervention_fingerprint(result, "ask_clarification", message=first),
+            _intervention_fingerprint(result, "ask_clarification", message=second),
+        )
+
+    def test_registered_task_owner_does_not_get_redundant_owner_question(self) -> None:
+        message = ChatMessage(
+            id="owner-role-task",
+            groupId="engine-policy-test",
+            author="财务-郑",
+            text="需要订单退款优惠券对账报告，只能查只读副本。",
+            timestamp="2026-08-14T10:00:00Z",
+        )
+        result = IntentResult(
+            is_task_related=True,
+            message_role_in_task="new_task",
+            task_events=[TaskEvent(
+                event_type="create",
+                operation="propose_update",
+                affected_fields=["title", "constraints"],
+                link_type="new_intent",
+                task_description=StructuredTaskDescription(
+                    title="订单退款优惠券对账报告",
+                    constraints=["只能查只读副本"],
+                ),
+                evidence_message_ids=[message.id],
+                reason_codes=["explicit_task_request", "missing_required_fields"],
+                confidence=0.92,
+            )],
+            should_gm_agent_speak=True,
+            gm_agent_decision=GmAgentDecision(
+                action="ask_clarification",
+                target_scope="group",
+                message_draft="请确认负责人。",
+                reason_codes=["missing_required_fields"],
+                confidence=0.9,
+            ),
+        )
+        meta: dict = {}
+
+        _enforce_intervention_obligation_policy(
+            result,
+            message,
+            meta,
+            group_members=[{"name": "财务-郑", "role": "task_owner"}],
+        )
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertTrue(meta["intervention_policy"]["humanOwnerPresent"])
+
+    def test_final_gate_allows_multi_track_addition_clarification_without_event(self) -> None:
+        message = self.message("再加一个按地区的切片可以吗？")
+        result = IntentResult(
+            is_task_related=True,
+            should_gm_agent_speak=True,
+            gm_agent_decision=GmAgentDecision(
+                action="ask_clarification",
+                target_scope="group",
+                message_draft="请问要加在哪里？",
+                reason_codes=["insufficient_evidence"],
+                confidence=0.9,
+            ),
+        )
+        meta = {
+            "routing_context": {
+                "activeGoalCount": 3,
+                "activeTaskCount": 2,
+            },
+        }
+
+        _enforce_intervention_obligation_policy(result, message, meta)
+
+        self.assertEqual("ask_clarification", result.gm_agent_decision.action)
+        self.assertEqual("allow", meta["intervention_policy"]["verdict"])
+        self.assertEqual(
+            "execution_blocking_ambiguity",
+            meta["intervention_policy"]["obligation"],
+        )
+        self.assertIn("哪个看板", result.gm_agent_decision.message_draft)
+
+    def test_typed_multi_track_ambiguity_overrides_human_group_question_suppression(self) -> None:
+        message = self.message("那个再加一个按地区的切片，可以吗？")
+        result = IntentResult(
+            is_task_related=True,
+            message_acts=[MessageAct(
+                act_type="question",
+                semantic_kind="task_update",
+                operation="refine",
+                link_type="goal",
+                link_id="goal-guessed",
+                evidence_message_ids=[message.id],
+                confidence=0.7,
+            )],
+            execution_decision=ModelExecutionDecision(
+                action="skip",
+                request_target="human_group",
+                addressing_basis="group_human_question",
+                kind="none",
+                reason_codes=["group_human_question"],
+                confidence=0.8,
+            ),
+            canonical_collaboration_signal={
+                "kind": "blocking_ambiguity",
+                "work_ref_type": "task_delta",
+                "task_delta_index": 0,
+                "blocking_fields": ["scope"],
+            },
+            should_gm_agent_speak=True,
+            gm_agent_decision=GmAgentDecision(
+                action="ask_clarification",
+                target_scope="group",
+                message_draft="请明确目标任务。",
+                reason_codes=["requires_human_confirmation"],
+                confidence=0.9,
+            ),
+        )
+        meta = {
+            "routing_context": {"activeGoalCount": 4, "activeTaskCount": 4},
+            "routing": {
+                "reasonCodes": [
+                    "multi_track_deictic_update_requires_disambiguation"
+                ]
+            },
+            "unresolved_observation": {
+                "reason": "multi_track_deictic_update_requires_disambiguation"
+            },
+            "work_identity_envelope": {
+                "eligible_existing_refs": [],
+                "eligible_goal_context_refs": [],
+            },
+        }
+
+        _enforce_intervention_obligation_policy(result, message, meta)
+
+        self.assertEqual("ask_clarification", result.gm_agent_decision.action)
+        self.assertEqual("allow", meta["intervention_policy"]["verdict"])
+        self.assertTrue(
+            meta["intervention_policy"]["evidence"]
+            ["typedMultiTrackIdentityAmbiguity"]
+        )
+
+    def test_final_gate_defers_scope_choice_addressed_to_known_human(self) -> None:
+        message = self.message(
+            "名单我能出，但到底全量会员还是只要本城？还有投诉用户要不要排？"
+        )
+        result = IntentResult(
+            is_task_related=True,
+            message_acts=[MessageAct(
+                act_type="question",
+                semantic_kind="task_update",
+                operation="refine",
+                link_type="goal",
+                link_id="goal-campaign",
+                evidence_message_ids=[message.id],
+                confidence=0.9,
+            )],
+            canonical_collaboration_signal={
+                "kind": "blocking_ambiguity",
+                "target_user": "数据-大宇",
+                "work_ref_type": "candidate",
+                "work_ref_id": "candidate-campaign",
+                "blocking_fields": ["scope"],
+            },
+            context_links=[ContextLink(
+                link_type="candidate",
+                link_id="candidate-campaign",
+                task_title="快闪活动名单",
+                relation="references",
+                reason_codes=["context_reference"],
+                confidence=0.9,
+            )],
+            should_gm_agent_speak=True,
+            gm_agent_decision=GmAgentDecision(
+                action="ask_clarification",
+                target_scope="group",
+                message_draft="请确认名单范围。",
+                reason_codes=["missing_required_fields"],
+                confidence=0.9,
+            ),
+        )
+        meta: dict = {}
+
+        _enforce_intervention_obligation_policy(
+            result,
+            message,
+            meta,
+            group_members=[{"name": "数据-大宇"}],
+        )
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertEqual("suppress", meta["intervention_policy"]["verdict"])
+        self.assertEqual(
+            "human_target_already_addressed",
+            meta["intervention_policy"]["obligation"],
+        )
+
+    def test_typed_scope_choice_addressed_to_human_target_is_suppressed(self) -> None:
+        message = ChatMessage(
+            id="m-campaign-scope",
+            groupId="engine-policy-test",
+            author="数据-大宇",
+            authorId="data-dayu",
+            text="名单我能出，但到底全量会员还是只要本城？还有投诉用户要不要排？",
+            timestamp="2026-08-14T10:00:00+08:00",
+        )
+        result = IntentResult(
+            is_task_related=True,
+            message_acts=[MessageAct(
+                act_type="question",
+                semantic_kind="task_update",
+                operation="refine",
+                link_type="goal",
+                link_id="goal-campaign",
+                evidence_message_ids=[message.id],
+                confidence=0.9,
+            )],
+            canonical_collaboration_signal={
+                "kind": "blocking_ambiguity",
+                "target_user": "市场-阿宁",
+                "work_ref_type": "candidate",
+                "work_ref_id": "candidate-campaign",
+                "blocking_fields": ["scope"],
+            },
+            context_links=[ContextLink(
+                link_type="candidate",
+                link_id="candidate-campaign",
+                task_title="快闪活动名单",
+                relation="references",
+                confidence=0.9,
+            )],
+            should_gm_agent_speak=True,
+            gm_agent_decision=GmAgentDecision(
+                action="ask_clarification",
+                target_scope="group",
+                message_draft="请确认名单范围。",
+                reason_codes=[],
+                confidence=0.9,
+            ),
+        )
+        meta = {
+            "model_execution_decision": {
+                "action": "skip",
+                "request_target": "human_group",
+                "addressing_basis": "group_human_question",
+                "reason_codes": ["group_human_question"],
+            }
+        }
+
+        _enforce_intervention_obligation_policy(
+            result,
+            message,
+            meta,
+            group_members=[
+                {"id": "data-dayu", "name": "数据-大宇"},
+                {"id": "market-ning", "name": "市场-阿宁"},
+            ],
+        )
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertEqual("suppress", meta["intervention_policy"]["verdict"])
+
+    def test_clear_human_group_question_is_not_echoed_as_generic_ambiguity(self) -> None:
+        message = ChatMessage(
+            id="m-human-group-date-question",
+            groupId="engine-policy-test",
+            author="销售-老潘",
+            text="所以改周六？客户已经问二维码什么时候能扫。",
+            timestamp="2026-08-14T10:00:00+08:00",
+        )
+        result = IntentResult(
+            is_task_related=True,
+            canonical_collaboration_signal={
+                "kind": "blocking_ambiguity",
+                "work_ref_type": "goal",
+                "work_ref_id": "goal-campaign",
+            },
+            context_links=[ContextLink(
+                link_type="goal",
+                link_id="goal-campaign",
+                task_title="快闪活动改期",
+                relation="asks_about",
+                confidence=0.9,
+            )],
+            should_gm_agent_speak=True,
+            gm_agent_decision=GmAgentDecision(
+                action="ask_clarification",
+                target_scope="group",
+                message_draft="请明确发布日期。",
+                reason_codes=["risk_or_blocker"],
+                confidence=0.9,
+            ),
+        )
+        meta = {
+            "model_execution_decision": {
+                "action": "skip",
+                "request_target": "human_group",
+                "addressing_basis": "group_human_question",
+                "reason_codes": ["group_human_question"],
+            }
+        }
+
+        _enforce_intervention_obligation_policy(result, message, meta)
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertEqual("suppress", meta["intervention_policy"]["verdict"])
+        self.assertEqual(
+            "human_target_already_addressed",
+            meta["intervention_policy"]["obligation"],
+        )
+        self.assertTrue(
+            meta["intervention_policy"]["evidence"]
+            ["ambiguityAlreadyAddressedToHuman"]
+        )
+
+    def test_typed_scope_choice_compiles_missing_relay_message(self) -> None:
+        message = self.message(
+            "名单我能出，但到底全量会员还是只要本城？还有投诉用户要不要排？"
+        )
+        result = IntentResult(
+            is_task_related=True,
+            message_acts=[MessageAct(
+                act_type="question",
+                semantic_kind="task_update",
+                operation="refine",
+                link_type="goal",
+                link_id="goal-campaign",
+                evidence_message_ids=[message.id],
+                confidence=0.9,
+            )],
+            canonical_collaboration_signal={
+                "kind": "blocking_ambiguity",
+                "work_ref_type": "candidate",
+                "work_ref_id": "candidate-campaign",
+                "blocking_fields": ["scope"],
+            },
+            context_links=[ContextLink(
+                link_type="candidate",
+                link_id="candidate-campaign",
+                task_title="快闪活动名单",
+                relation="references",
+                confidence=0.9,
+            )],
+            should_gm_agent_speak=True,
+            gm_agent_decision=GmAgentDecision(
+                action="ask_clarification",
+                target_scope="group",
+                message_draft=None,
+                reason_codes=[],
+                confidence=0.9,
+            ),
+        )
+        meta: dict = {}
+
+        _enforce_intervention_obligation_policy(result, message, meta)
+
+        self.assertEqual("ask_clarification", result.gm_agent_decision.action)
+        self.assertEqual("allow", meta["intervention_policy"]["verdict"])
+        self.assertIn("名单范围", result.gm_agent_decision.message_draft)
+        self.assertIn(
+            "blocking_scope_clarification_compiled",
+            meta["semantic_normalizations"],
+        )
+
+    def test_typed_scope_choice_on_unconfirmed_current_delta_is_suppressed(self) -> None:
+        message = self.message(
+            "名单我能出，但到底全量会员还是只要本城？还有投诉用户要不要排？"
+        )
+        result = IntentResult(
+            is_task_related=True,
+            message_acts=[MessageAct(
+                act_type="question",
+                semantic_kind="task_update",
+                operation="refine",
+                link_type="new_goal",
+                goal_key="audience-scope",
+                goal="确认名单范围",
+                evidence_message_ids=[message.id],
+                confidence=0.9,
+            )],
+            canonical_task_deltas=[{"link_type": "new_intent"}],
+            canonical_collaboration_signal={
+                "kind": "blocking_ambiguity",
+                "work_ref_type": "task_delta",
+                "task_delta_index": 0,
+                "blocking_fields": ["scope"],
+            },
+            task_events=[TaskEvent(
+                event_type="create",
+                operation="propose_update",
+                link_type="new_intent",
+                work_relation="independent_work",
+                formation_signal="task_proposed",
+                task_description={"title": "名单输出"},
+                reason_codes=["proposal_only", "missing_required_fields"],
+            )],
+            should_gm_agent_speak=True,
+            gm_agent_decision=GmAgentDecision(
+                action="ask_clarification",
+                target_scope="group",
+                message_draft=None,
+                confidence=0.9,
+            ),
+        )
+        meta: dict = {}
+
+        _enforce_intervention_obligation_policy(result, message, meta)
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertEqual("suppress", meta["intervention_policy"]["verdict"])
+        self.assertTrue(
+            meta["intervention_policy"]["evidence"]
+            ["typedCollaborationReferenceValid"]
+        )
+        self.assertFalse(
+            meta["intervention_policy"]["evidence"]
+            ["typedCollaborationReferenceHasRuntimeProjection"]
+        )
+
+    def test_new_delta_blocker_without_typed_question_is_suppressed(self) -> None:
+        message = self.message("快闪活动先别按周五发了，场地要晚一天。")
+        result = IntentResult(
+            is_task_related=True,
+            message_acts=[MessageAct(
+                act_type="inform",
+                semantic_kind="task_update",
+                operation="open",
+                link_type="new_goal",
+                goal_key="campaign-delay",
+                goal="快闪活动延期",
+                evidence_message_ids=[message.id],
+                confidence=0.9,
+            )],
+            canonical_task_deltas=[{"link_type": "new_intent"}],
+            canonical_collaboration_signal={
+                "kind": "blocking_ambiguity",
+                "work_ref_type": "task_delta",
+                "task_delta_index": 0,
+                "blocking_fields": ["deadline"],
+            },
+            should_gm_agent_speak=True,
+            gm_agent_decision=GmAgentDecision(
+                action="ask_clarification",
+                target_scope="group",
+                message_draft="请明确改到哪一天。",
+                confidence=0.9,
+            ),
+        )
+        meta: dict = {}
+
+        _enforce_intervention_obligation_policy(result, message, meta)
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertEqual("suppress", meta["intervention_policy"]["verdict"])
+        self.assertFalse(
+            meta["intervention_policy"]["evidence"]
+            ["structuredBlockingAmbiguity"]
+        )
+
+    def test_accepted_current_delta_material_blocker_allows_first_turn_reminder(
+        self,
+    ) -> None:
+        message = self.message("白名单还没批准，当前无法连接。")
+        field_ops = [
+            {
+                "field": "risk",
+                "operation": "add",
+                "value": "白名单未批准导致当前无法连接",
+                "semantic_key": "risk.whitelist_blocking_connection",
+                "evidence_message_ids": [message.id],
+            },
+            {
+                "field": "dependency",
+                "operation": "add",
+                "value": "等待生产白名单获批",
+                "semantic_key": "dependency.whitelist_approval",
+                "evidence_message_ids": [message.id],
+            },
+        ]
+        result = IntentResult(
+            is_task_related=True,
+            canonical_task_deltas=[{
+                "link_type": "new_intent",
+                "field_ops": field_ops,
+            }],
+            canonical_collaboration_signal={
+                "kind": "material_risk",
+                "work_ref_type": "task_delta",
+                "task_delta_index": 0,
+                "blocking_fields": ["dependency"],
+            },
+            should_gm_agent_speak=True,
+            gm_agent_decision=GmAgentDecision(
+                action="risk_reminder",
+                target_scope="group",
+                message_draft="生产白名单尚未批准，当前连接受阻，请同步推动审批。",
+                confidence=0.9,
+            ),
+        )
+        meta = {
+            "mutation_authorization": {
+                "commands": [{
+                    "source_delta_index": 0,
+                    "eligible_for_reducer": True,
+                    "accepted_ops": field_ops,
+                }],
+            },
+        }
+
+        _enforce_intervention_obligation_policy(result, message, meta)
+
+        self.assertEqual("risk_reminder", result.gm_agent_decision.action)
+        self.assertEqual("allow", meta["intervention_policy"]["verdict"])
+        self.assertEqual(
+            "material_unresolved_risk",
+            meta["intervention_policy"]["obligation"],
+        )
+        self.assertTrue(
+            meta["intervention_policy"]["evidence"]
+            ["nativeCurrentDeltaMaterialBlocker"]
+        )
+
+    def test_current_delta_risk_without_accepted_cause_remains_suppressed(
+        self,
+    ) -> None:
+        message = self.message("先把风险记一下，后面再看。")
+        risk_op = {
+            "field": "risk",
+            "operation": "add",
+            "value": "可能延期",
+            "semantic_key": "risk.possible_delay",
+            "evidence_message_ids": [message.id],
+        }
+        result = IntentResult(
+            is_task_related=True,
+            canonical_task_deltas=[{
+                "link_type": "new_intent",
+                "field_ops": [risk_op],
+            }],
+            canonical_collaboration_signal={
+                "kind": "material_risk",
+                "work_ref_type": "task_delta",
+                "task_delta_index": 0,
+                "blocking_fields": ["risk"],
+            },
+            should_gm_agent_speak=True,
+            gm_agent_decision=GmAgentDecision(
+                action="risk_reminder",
+                target_scope="group",
+                message_draft="请关注延期风险。",
+                confidence=0.9,
+            ),
+        )
+        meta = {
+            "mutation_authorization": {
+                "commands": [{
+                    "source_delta_index": 0,
+                    "eligible_for_reducer": True,
+                    "accepted_ops": [risk_op],
+                }],
+            },
+        }
+
+        _enforce_intervention_obligation_policy(result, message, meta)
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertEqual("suppress", meta["intervention_policy"]["verdict"])
+        self.assertFalse(
+            meta["intervention_policy"]["evidence"]
+            ["nativeCurrentDeltaMaterialBlocker"]
+        )
+
+    def test_typed_scope_choice_without_work_reference_is_suppressed(self) -> None:
+        message = self.message(
+            "名单我能出，但到底全量会员还是只要本城？还有投诉用户要不要排？"
+        )
+        result = IntentResult(
+            is_task_related=True,
+            canonical_collaboration_signal={"kind": "blocking_ambiguity"},
+            should_gm_agent_speak=True,
+            gm_agent_decision=GmAgentDecision(
+                action="ask_clarification",
+                target_scope="group",
+                message_draft=None,
+                confidence=0.9,
+            ),
+        )
+        meta = {
+            "routing_context": {
+                "activeGoalCount": 2,
+                "activeTaskCount": 2,
+            },
+        }
+
+        _enforce_intervention_obligation_policy(result, message, meta)
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertEqual("suppress", meta["intervention_policy"]["verdict"])
+        self.assertFalse(
+            meta["intervention_policy"]["evidence"]
+            ["typedCollaborationReferenceValid"]
+        )
+
+    def test_final_gate_suppresses_scope_question_while_goal_is_collecting(self) -> None:
+        message = self.message(
+            "名单我能出，但到底全量会员还是只要本城？还有投诉用户要不要排？"
+        )
+        result = IntentResult(
+            is_task_related=True,
+            message_acts=[MessageAct(
+                act_type="question",
+                semantic_kind="task_update",
+                operation="refine",
+                link_type="goal",
+                link_id="goal-campaign",
+                evidence_message_ids=[message.id],
+                confidence=0.9,
+            )],
+            canonical_collaboration_signal={
+                "kind": "blocking_ambiguity",
+                "work_ref_type": "goal",
+                "work_ref_id": "goal-campaign",
+                "blocking_fields": ["scope"],
+            },
+            context_links=[ContextLink(
+                link_type="goal",
+                link_id="goal-campaign",
+                task_title="快闪活动名单",
+                relation="references",
+                reason_codes=["context_reference"],
+                confidence=0.9,
+            )],
+            should_gm_agent_speak=True,
+            gm_agent_decision=GmAgentDecision(
+                action="ask_clarification",
+                target_scope="group",
+                message_draft="请确认名单范围。",
+                reason_codes=["insufficient_evidence"],
+                confidence=0.9,
+            ),
+        )
+        meta: dict = {
+            "work_identity_envelope": {
+                "eligible_goal_context_refs": [{
+                    "type": "goal",
+                    "id": "goal-campaign",
+                    "status": "collecting",
+                    "task_refs": [],
+                    "history_count": 1,
+                }],
+            },
+        }
+
+        _enforce_intervention_obligation_policy(result, message, meta)
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertEqual("suppress", meta["intervention_policy"]["verdict"])
+        self.assertFalse(
+            meta["intervention_policy"]["evidence"]
+            ["typedCollaborationReferenceHasRuntimeProjection"]
+        )
+
+    def test_final_gate_rejects_blocking_ambiguity_without_typed_question(self) -> None:
+        message = self.message("客户预热改期建议需要负责人确认。")
+        result = self.runnable_result()
+        result.canonical_collaboration_signal = {
+            "kind": "blocking_ambiguity",
+            "work_ref_type": "task",
+            "work_ref_id": result.task_events[0].link_id,
+        }
+        result.gm_agent_decision = GmAgentDecision(
+            action="ask_clarification",
+            target_scope="group",
+            message_draft="请负责人确认最终截止时间。",
+            reason_codes=["requires_human_confirmation"],
+            confidence=0.9,
+        )
+        meta: dict = {}
+
+        _enforce_intervention_obligation_policy(result, message, meta)
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertEqual("suppress", meta["intervention_policy"]["verdict"])
+        self.assertFalse(
+            meta["intervention_policy"]["evidence"]
+            ["typedQuestionObservation"]
+        )
+
+    def test_final_gate_suppresses_ambiguity_already_addressed_to_known_human(self) -> None:
+        message = self.message("海报明天中午前给，‘全网最低’还留吗？")
+        result = IntentResult(
+            is_task_related=True,
+            canonical_collaboration_signal={
+                "kind": "blocking_ambiguity",
+                "target_user": "市场-阿宁",
+                "work_ref_type": "candidate",
+                "work_ref_id": "candidate-campaign",
+            },
+            context_links=[ContextLink(
+                link_type="candidate",
+                link_id="candidate-campaign",
+                task_title="快闪活动发布",
+                relation="references",
+                confidence=0.9,
+            )],
+            should_gm_agent_speak=True,
+            gm_agent_decision=GmAgentDecision(
+                action="ask_clarification",
+                target_scope="group",
+                message_draft="请市场负责人确认。",
+                reason_codes=["requires_human_confirmation"],
+                confidence=0.9,
+            ),
+        )
+        meta: dict = {}
+
+        _enforce_intervention_obligation_policy(
+            result,
+            message,
+            meta,
+            group_members=[{
+                "id": "market-ning",
+                "name": "市场-阿宁",
+            }],
+        )
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertEqual("suppress", meta["intervention_policy"]["verdict"])
+        self.assertEqual(
+            "human_target_already_addressed",
+            meta["intervention_policy"]["obligation"],
+        )
+
+    def test_final_gate_suppresses_typed_human_delivery_question_without_target_guess(self) -> None:
+        message = ChatMessage(
+            id="m-poster",
+            groupId="engine-policy-test",
+            author="设计-小葵",
+            authorId="designer-xiaokui",
+            text="海报我重导，明天中午前给。‘全网最低’还留吗？",
+            timestamp="2026-08-14T10:00:00+08:00",
+        )
+        result = IntentResult(
+            is_task_related=True,
+            canonical_collaboration_signal={
+                "kind": "blocking_ambiguity",
+                # Sampling may incorrectly point at the asker or omit the
+                # target. Stable MessageAct evidence remains authoritative.
+                "target_user": "设计-小葵",
+                "work_ref_type": "candidate",
+                "work_ref_id": "candidate-campaign",
+                "blocking_fields": ["scope"],
+            },
+            message_acts=[MessageAct(
+                act_type="refine",
+                semantic_kind="durable_work",
+                operation="refine",
+                link_type="new_goal",
+                goal_key="campaign-poster",
+                goal="快闪活动海报重导",
+                fact_updates=[
+                    MessageFact(key="deliverable", value="重导后的活动海报"),
+                    MessageFact(key="deadline", value="明天中午前"),
+                ],
+                evidence_message_ids=[message.id],
+                confidence=0.9,
+            )],
+            context_links=[ContextLink(
+                link_type="candidate",
+                link_id="candidate-campaign",
+                task_title="快闪活动发布",
+                relation="references",
+                confidence=0.9,
+            )],
+            should_gm_agent_speak=True,
+            gm_agent_decision=GmAgentDecision(
+                action="ask_clarification",
+                target_scope="group",
+                message_draft="请确认宣传语是否保留。",
+                reason_codes=["requires_human_confirmation"],
+                confidence=0.9,
+            ),
+        )
+        meta: dict = {}
+
+        _enforce_intervention_obligation_policy(
+            result,
+            message,
+            meta,
+            group_members=[{
+                "id": "designer-xiaokui",
+                "name": "设计-小葵",
+                "actor_type": "human",
+            }],
+        )
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertEqual(
+            "human_proposal_under_discussion",
+            meta["intervention_policy"]["obligation"],
+        )
+        self.assertTrue(
+            meta["intervention_policy"]["evidence"]
+            ["humanProposalUnderDiscussion"]
+        )
+
+    def test_final_gate_uses_typed_existing_work_step_when_message_act_facts_are_sparse(self) -> None:
+        message = ChatMessage(
+            id="m-poster-step",
+            groupId="engine-policy-test",
+            author="设计-小葵",
+            authorId="designer-xiaokui",
+            text="海报我重导，明天中午前给。‘全网最低’还留吗？",
+            timestamp="2026-08-14T10:00:00+08:00",
+        )
+        result = IntentResult(
+            is_task_related=True,
+            canonical_collaboration_signal={
+                "kind": "blocking_ambiguity",
+                "target_user": None,
+            },
+            message_acts=[MessageAct(
+                act_type="refine",
+                semantic_kind="durable_work",
+                operation="refine",
+                link_type="new_goal",
+                goal_key="campaign-poster",
+                goal="快闪活动海报重导",
+                fact_updates=[],
+                evidence_message_ids=[message.id],
+                confidence=0.9,
+            )],
+            task_events=[TaskEvent(
+                event_type="update",
+                operation="propose_update",
+                affected_fields=["participants", "execution_steps", "scope"],
+                link_type="candidate",
+                link_id="candidate-campaign",
+                work_relation="same_work",
+                task_kind="coordination_project",
+                formation_signal="none",
+                task_description=StructuredTaskDescription(
+                    participants=["设计-小葵"],
+                    execution_steps=["海报重导，明天中午前交付"],
+                    scope=["海报文案待市场负责人确认"],
+                ),
+                evidence_message_ids=[message.id],
+                confidence=0.9,
+            )],
+            context_links=[ContextLink(
+                link_type="candidate",
+                link_id="candidate-campaign",
+                task_title="快闪活动发布",
+                relation="references",
+                confidence=0.9,
+            )],
+            should_gm_agent_speak=True,
+            gm_agent_decision=GmAgentDecision(
+                action="ask_clarification",
+                target_scope="group",
+                message_draft="请确认宣传语是否保留。",
+                reason_codes=["requires_human_confirmation"],
+                confidence=0.9,
+            ),
+        )
+        meta: dict = {}
+
+        _enforce_intervention_obligation_policy(
+            result,
+            message,
+            meta,
+            group_members=[{
+                "id": "designer-xiaokui",
+                "name": "设计-小葵",
+                "actor_type": "human",
+            }],
+        )
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertTrue(
+            meta["intervention_policy"]["evidence"]
+            ["humanProposalUnderDiscussion"]
+        )
+
+    def test_final_gate_does_not_treat_asker_as_answering_human(self) -> None:
+        message = ChatMessage(
+            id="m-scope-asker",
+            groupId="engine-policy-test",
+            author="数据-大宇",
+            authorId="data-dayu",
+            text="名单我能出，但到底全量会员还是只要本城？",
+            timestamp="2026-08-14T10:00:00+08:00",
+        )
+        result = IntentResult(
+            is_task_related=True,
+            message_acts=[MessageAct(
+                act_type="question",
+                semantic_kind="task_update",
+                operation="refine",
+                link_type="goal",
+                link_id="goal-campaign",
+                evidence_message_ids=[message.id],
+                confidence=0.9,
+            )],
+            canonical_collaboration_signal={
+                "kind": "blocking_ambiguity",
+                "target_user": "数据-大宇",
+                "work_ref_type": "candidate",
+                "work_ref_id": "candidate-campaign",
+                "blocking_fields": ["scope"],
+            },
+            context_links=[ContextLink(
+                link_type="candidate",
+                link_id="candidate-campaign",
+                task_title="快闪活动名单",
+                relation="references",
+                confidence=0.9,
+            )],
+            should_gm_agent_speak=True,
+            gm_agent_decision=GmAgentDecision(
+                action="ask_clarification",
+                target_scope="group",
+                message_draft="请确认名单范围。",
+                reason_codes=["requires_human_confirmation"],
+                confidence=0.9,
+            ),
+        )
+        meta: dict = {}
+
+        _enforce_intervention_obligation_policy(
+            result,
+            message,
+            meta,
+            group_members=[{
+                "id": "data-dayu",
+                "name": "数据-大宇",
+                "actor_type": "human",
+            }],
+        )
+
+        self.assertEqual("ask_clarification", result.gm_agent_decision.action)
+        self.assertEqual("allow", meta["intervention_policy"]["verdict"])
+        self.assertEqual(
+            "execution_blocking_ambiguity",
+            meta["intervention_policy"]["obligation"],
+        )
+
+    def test_final_gate_suppresses_non_imminent_human_proposal_discussion(self) -> None:
+        message = self.message(
+            "demo 都通了，要不这周五直接接生产？先给一个小客户用也行。"
+        )
+        result = self.runnable_result()
+        result.canonical_collaboration_signal = {
+            "kind": "blocking_ambiguity",
+            "target_user": None,
+        }
+        result.gm_agent_decision = GmAgentDecision(
+            action="ask_clarification",
+            target_scope="group",
+            message_draft="请确认是否允许直接接生产。",
+            reason_codes=["risk_or_blocker", "requires_human_confirmation"],
+            confidence=0.9,
+        )
+        meta = {
+            "model_execution_decision": {
+                "action": "skip",
+                "request_target": "human_group",
+                "addressing_basis": "none",
+                "kind": "none",
+                "reason_codes": ["proposal_only"],
+                "reason": "human proposal under discussion",
+                "confidence": 0.8,
+            }
+        }
+
+        _enforce_intervention_obligation_policy(result, message, meta)
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertEqual("suppress", meta["intervention_policy"]["verdict"])
+        self.assertEqual(
+            "human_proposal_under_discussion",
+            meta["intervention_policy"]["obligation"],
+        )
+
+    def test_final_gate_uses_typed_proposal_when_execution_lane_misses_it(self) -> None:
+        message = self.message(
+            "demo 都通了，要不这周五直接接生产？先给一个小客户用也行。"
+        )
+        result = self.runnable_result()
+        result.task_events[0].reason_codes.append("proposal_only")
+        result.canonical_collaboration_signal = {
+            "kind": "blocking_ambiguity",
+            "target_user": None,
+        }
+        result.gm_agent_decision = GmAgentDecision(
+            action="ask_clarification",
+            target_scope="group",
+            message_draft="请确认是否允许直接接生产。",
+            reason_codes=["risk_or_blocker", "requires_human_confirmation"],
+            confidence=0.9,
+        )
+        meta: dict = {}
+
+        _enforce_intervention_obligation_policy(
+            result,
+            message,
+            meta,
+            group_members=[{
+                "id": "intern",
+                "name": message.author,
+                "actor_type": "human",
+                "decision_authority": False,
+            }],
+        )
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertEqual(
+            "human_proposal_under_discussion",
+            meta["intervention_policy"]["obligation"],
+        )
+
+    def test_converged_runnable_task_does_not_override_owner_clarification(self) -> None:
         message = self.message("信息齐了，会议直接用。")
         result = self.runnable_result()
         result.gm_agent_decision = GmAgentDecision(
@@ -5645,13 +10632,9 @@ class EnginePolicyTest(unittest.TestCase):
 
         _normalize_agent_task_action(result, {"matched_signals": []}, message, meta)
 
-        self.assertEqual("suggest_agent_task", result.gm_agent_decision.action)
+        self.assertEqual("ask_clarification", result.gm_agent_decision.action)
         self.assertIsNone(result.task_events[0].owner)
-        self.assertIn(
-            "DataOpsAgent",
-            result.gm_agent_decision.message_draft or "",
-        )
-        self.assertIn("consensus_reached", result.gm_agent_decision.reason_codes)
+        self.assertEqual("请确认由谁执行", result.gm_agent_decision.message_draft)
 
     def test_candidate_deadline_difference_forces_clarification_without_model_conflict_code(self) -> None:
         message = self.message("我周五下班前能交初稿。")
@@ -5699,10 +10682,499 @@ class EnginePolicyTest(unittest.TestCase):
         self.assertIn("competing_values", result.gm_agent_decision.reason_codes)
         self.assertTrue(result.should_gm_agent_speak)
 
+    def test_group_human_question_does_not_trigger_early_gm_clarification(self) -> None:
+        message = self.message("所以改周六？客户群里已经有人问二维码啥时候能扫。")
+        result = self.runnable_result()
+        result.task_events[0].affected_fields = ["deadline"]
+        result.task_events[0].task_description.deadline = "周六"
+        result.task_events[0].reason_codes = ["explicit_deadline"]
+        result.execution_decision = ModelExecutionDecision(
+            action="skip",
+            request_target="human_group",
+            addressing_basis="none",
+            kind="none",
+            reason_codes=["group_human_question"],
+            reason="speaker asked the human group",
+            confidence=0.9,
+        )
+        meta: dict = {}
+
+        _enforce_collaboration_action(
+            result,
+            message,
+            [{
+                "id": "candidate_1",
+                "status": "pending",
+                "event": {"task_description": {
+                    "title": "快闪活动排期调整",
+                    "deadline": "周五",
+                }},
+            }],
+            meta,
+        )
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertEqual(
+            "group_human_question",
+            meta["collaboration_policy_suppressed"],
+        )
+
+    def test_group_question_provider_alias_is_suppressed(self) -> None:
+        message = self.message("所以改周六？客户群里已经有人问二维码啥时候能扫。")
+        result = self.runnable_result()
+        result.execution_decision = ModelExecutionDecision(
+            action="skip",
+            request_target="human_group",
+            addressing_basis="group_human_question",
+            kind="none",
+            reason_codes=["group_question", "no_agent_mention"],
+            reason="speaker asked the human group",
+            confidence=0.9,
+        )
+        meta: dict = {}
+
+        _enforce_collaboration_action(result, message, [], meta)
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertEqual(
+            "group_human_question",
+            meta["collaboration_policy_suppressed"],
+        )
+
+    def test_typed_blocking_ambiguity_is_not_suppressed_as_group_question(self) -> None:
+        message = self.message("再加一个按地区的切片可以吗？")
+        result = self.runnable_result()
+        result.execution_decision = ModelExecutionDecision(
+            action="skip",
+            request_target="human_group",
+            addressing_basis="group_human_question",
+            kind="none",
+            reason_codes=["group_human_question"],
+            reason="speaker asked the human group",
+            confidence=0.9,
+        )
+        result.canonical_collaboration_signal = {
+            "kind": "blocking_ambiguity",
+            "target_user": None,
+            "target_scope": "group",
+            "urgency": "medium",
+            "work_ref_type": "candidate",
+            "work_ref_id": "candidate-activation",
+            "task_delta_index": None,
+            "blocking_fields": ["scope"],
+            "evidence_message_ids": [message.id],
+            "reason_codes": ["scope_ambiguity"],
+            "reason": "两条活跃看板之间的范围指代不唯一",
+            "confidence": 0.9,
+        }
+        result.gm_agent_decision = GmAgentDecision(
+            action="ask_clarification",
+            target_scope="group",
+            message_draft="请明确要加到哪个看板。",
+            reason_codes=["competing_values"],
+            confidence=0.9,
+        )
+        meta: dict = {}
+
+        _enforce_collaboration_action(result, message, [], meta)
+
+        self.assertEqual("ask_clarification", result.gm_agent_decision.action)
+        self.assertNotIn("collaboration_policy_suppressed", meta)
+
+    def test_group_scope_choice_waits_for_the_human_group(self) -> None:
+        message = self.message(
+            "名单我能出，但到底全量会员还是只要本城？还有投诉用户要不要排？"
+        )
+        result = self.runnable_result()
+        result.task_events[0].reason_codes = ["missing_required_fields"]
+        result.execution_decision = ModelExecutionDecision(
+            action="skip",
+            request_target="human_group",
+            addressing_basis="group_human_question",
+            kind="none",
+            reason_codes=["group_human_question"],
+            reason="scope choice blocks the current task",
+            confidence=0.9,
+        )
+        meta: dict = {}
+
+        _enforce_collaboration_action(result, message, [], meta)
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertEqual(
+            "group_human_question",
+            meta.get("collaboration_policy_suppressed"),
+        )
+
+    def test_native_acceptance_word_blocker_does_not_authorize_risk_reply(self) -> None:
+        message = self.message(
+            "每个阻塞项都得带证据和关闭条件。"
+        )
+        result = self.runnable_result()
+        result.gm_agent_decision = GmAgentDecision(
+            action="risk_reminder",
+            target_scope="group",
+            message_draft="请确认阻塞负责人。",
+            reason_codes=["risk_or_blocker", "collaboration_value"],
+            confidence=0.9,
+        )
+        meta = {
+            "task_delta_contract": {
+                "source": "native_v3",
+                "deltas": [{"event_type": "update"}],
+                "collaboration_signal": {"kind": "none"},
+            }
+        }
+
+        _enforce_intervention_obligation_policy(result, message, meta)
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertEqual("suppress", meta["intervention_policy"]["verdict"])
+
+    def test_decision_level_competing_values_force_clarification(self) -> None:
+        message = self.message("客户预热是周三，周二上午太赶，最好周三 15 点前。")
+        result = self.runnable_result()
+        result.task_events[0].affected_fields = ["deadline", "dependency"]
+        result.task_events[0].task_description.deadline = "周三 15 点前"
+        result.task_events[0].reason_codes = ["explicit_deadline"]
+        result.gm_agent_decision.reason_codes = ["proposal_only", "competing_values"]
+
+        _enforce_collaboration_action(
+            result,
+            message,
+            [{
+                "id": "candidate_1",
+                "status": "pending",
+                "event": {"task_description": {
+                    "title": "夏季活动素材",
+                    "deadline": "周二上午",
+                }},
+            }],
+            {},
+        )
+
+        self.assertEqual("ask_clarification", result.gm_agent_decision.action)
+        self.assertIn("截止时间存在冲突", result.gm_agent_decision.message_draft)
+
+    def test_non_authoritative_alert_threshold_and_scope_change_is_clarified(self) -> None:
+        message = ChatMessage(
+            id="alert-policy-change",
+            groupId="engine-policy-test",
+            author="SRE-方",
+            text="那按 3% 吧，先全量支付都监控，省得漏。",
+            timestamp="2026-08-14T10:00:00Z",
+        )
+        result = self.runnable_result()
+        result.task_events[0].affected_fields = ["constraints", "scope"]
+        result.task_events[0].task_description.title = "支付拒付率异常告警"
+        result.task_events[0].task_description.constraints = ["阈值改为 3%"]
+        result.task_events[0].task_description.scope = ["全量支付都监控"]
+        result.task_events[0].reason_codes = ["explicit_decision"]
+
+        _enforce_collaboration_action(
+            result,
+            message,
+            [{
+                "id": "candidate_1",
+                "status": "pending",
+                "event": {"task_description": {
+                    "title": "支付拒付率异常告警",
+                    "constraints": ["五分钟窗口超过 1% 就报"],
+                    "scope": ["只监控中国大陆信用卡"],
+                }},
+            }],
+            {},
+            group_members=[
+                {"name": "SRE-方", "role": "sre"},
+                {"name": "值班负责人-霍", "decision_authority": True},
+            ],
+        )
+
+        self.assertEqual("ask_clarification", result.gm_agent_decision.action)
+        self.assertIn("1%", result.gm_agent_decision.message_draft)
+        self.assertIn("3%", result.gm_agent_decision.message_draft)
+        self.assertIn("中国大陆信用卡", result.gm_agent_decision.message_draft)
+        self.assertIn("全量支付", result.gm_agent_decision.message_draft)
+
+    def test_rollout_percentages_do_not_conflict_with_success_rate(self) -> None:
+        message = ChatMessage(
+            id="rollout-ratios",
+            groupId="engine-policy-test",
+            author="发布-小程",
+            text="昨晚支付路由从 10% 放到了 50%，这个更像根因。",
+            timestamp="2026-08-14T10:00:00Z",
+        )
+        result = self.runnable_result()
+        result.task_events[0].affected_fields = ["constraints"]
+        result.task_events[0].task_description.title = "支付成功率下降排查"
+        result.task_events[0].task_description.constraints = ["支付路由从 10% 放到 50%"]
+        result.task_events[0].reason_codes = ["competing_values"]
+        meta: dict = {}
+
+        _enforce_collaboration_action(
+            result,
+            message,
+            [{
+                "id": "candidate_1",
+                "status": "pending",
+                "event": {"task_description": {
+                    "title": "支付成功率下降排查",
+                    "constraints": ["支付成功率降到 96.8%"],
+                }},
+            }],
+            meta,
+            group_members=[{"name": "发布-小程", "role": "release"}],
+        )
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertNotIn("decision_override", meta)
+
+    def test_relative_day_with_added_time_is_not_a_deadline_conflict(self) -> None:
+        message = ChatMessage(
+            id="relative-deadline-refinement",
+            groupId="engine-policy-test",
+            author="产品-夏",
+            text="发布说明明天 11 点前先有草稿。",
+            timestamp="2026-07-23T14:10:00+08:00",
+        )
+        result = self.runnable_result()
+        result.task_events[0].affected_fields = ["deadline"]
+        result.task_events[0].task_description.title = "本周发布说明"
+        result.task_events[0].task_description.deadline = "2026-07-24T11:00:00+08:00"
+        result.task_events[0].reason_codes = ["explicit_deadline", "competing_values"]
+        meta: dict = {}
+
+        _enforce_collaboration_action(
+            result,
+            message,
+            [{
+                "id": "candidate_1",
+                "status": "pending",
+                "event": {"task_description": {
+                    "title": "本周发布说明",
+                    "deadline": "明天",
+                }},
+            }],
+            meta,
+        )
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertNotIn("decision_override", meta)
+
+    def test_weekday_with_added_time_is_not_a_deadline_conflict(self) -> None:
+        message = ChatMessage(
+            id="weekday-deadline-refinement",
+            groupId="engine-policy-test",
+            author="产品-孔",
+            text="竞品做八家对比表，周五 10 点前。",
+            timestamp="2026-07-21T10:00:00+08:00",
+        )
+        result = self.runnable_result()
+        result.task_events[0].affected_fields = ["deadline"]
+        result.task_events[0].task_description.title = "竞品AI套餐包装调研"
+        result.task_events[0].task_description.deadline = "2026-07-24T10:00:00+08:00"
+        result.task_events[0].reason_codes = ["explicit_deadline", "competing_values"]
+        meta: dict = {}
+
+        _enforce_collaboration_action(
+            result,
+            message,
+            [{
+                "id": "candidate_1",
+                "status": "pending",
+                "event": {"task_description": {
+                    "title": "竞品AI套餐包装调研",
+                    "deadline": "周五",
+                }},
+            }],
+            meta,
+        )
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertNotIn("decision_override", meta)
+
+    def test_observed_percentage_does_not_reopen_threshold_policy(self) -> None:
+        message = ChatMessage(
+            id="observed-percent",
+            groupId="engine-policy-test",
+            author="值班-小杜",
+            text="现在华东二区失败率快 9%，但其他区域还是正常。",
+            timestamp="2026-08-14T10:00:00Z",
+        )
+        result = self.runnable_result()
+        result.task_events[0].affected_fields = ["risk"]
+        result.task_events[0].task_description.title = "支付异常处置"
+        result.task_events[0].task_description.constraints = ["华东二区失败率接近 9%"]
+        result.task_events[0].reason_codes = ["competing_values"]
+        meta: dict = {}
+
+        _enforce_collaboration_action(
+            result,
+            message,
+            [{
+                "id": "candidate_1",
+                "status": "pending",
+                "event": {"task_description": {
+                    "title": "支付异常处置",
+                    "constraints": ["支付成功率低于 96.8% 时告警"],
+                }},
+            }],
+            meta,
+            group_members=[{"name": "值班-小杜", "role": "sre"}],
+        )
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertNotIn("decision_override", meta)
+
+    def test_same_date_deadline_with_added_time_is_not_a_conflict(self) -> None:
+        message = ChatMessage(
+            id="deadline-refinement",
+            groupId="engine-policy-test",
+            author="发布-小程",
+            text="验收报告今天 18:00 前给我。",
+            timestamp="2026-07-16T09:00:00+08:00",
+        )
+        result = self.runnable_result()
+        result.task_events[0].affected_fields = ["deadline"]
+        result.task_events[0].task_description.title = "发布验收报告"
+        result.task_events[0].task_description.deadline = "2026-07-16T18:00:00+08:00"
+        result.task_events[0].reason_codes = ["explicit_deadline"]
+        meta: dict = {}
+
+        _enforce_collaboration_action(
+            result,
+            message,
+            [{
+                "id": "candidate_1",
+                "status": "pending",
+                "event": {"task_description": {
+                    "title": "发布验收报告",
+                    "deadline": "2026-07-16T00:00:00+08:00",
+                }},
+            }],
+            meta,
+        )
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertNotIn("decision_override", meta)
+
+    def test_repeated_cancellation_does_not_emit_a_second_group_sync(self) -> None:
+        message = ChatMessage(
+            id="cancel-repeat",
+            groupId="engine-policy-test",
+            author="负责人-周",
+            text="主库迁移和原客户通知都取消，别再沿用旧稿。",
+            timestamp="2026-08-14T10:00:00Z",
+        )
+        result = self.runnable_result()
+        result.task_events = [
+            TaskEvent(
+                event_type="cancel",
+                operation="commit_update",
+                affected_fields=["status"],
+                link_type="candidate",
+                link_id="candidate_migration",
+                task_description=StructuredTaskDescription(title="主库迁移"),
+                evidence_message_ids=[message.id],
+                reason_codes=["explicit_cancellation"],
+                confidence=0.95,
+            ),
+            TaskEvent(
+                event_type="cancel",
+                operation="commit_update",
+                affected_fields=["status"],
+                link_type="candidate",
+                link_id="candidate_notice",
+                task_description=StructuredTaskDescription(title="客户通知"),
+                evidence_message_ids=[message.id],
+                reason_codes=["explicit_cancellation"],
+                confidence=0.95,
+            ),
+        ]
+        meta: dict = {}
+
+        _enforce_collaboration_action(
+            result,
+            message,
+            [],
+            meta,
+            recent_decisions=[{
+                "external_action": "group_message",
+                "reason_codes": ["explicit_cancellation", "downstream_dependency_impact"],
+                "message_draft": "主库迁移取消会使客户公告失去依据，请停止发送旧稿。",
+            }],
+        )
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertEqual(
+            "standalone_cancellation_recorded_without_echo",
+            meta["semantic_normalizations"][-1],
+        )
+
+    def test_unnamed_cancellation_does_not_echo_prior_grounded_warning(self) -> None:
+        message = ChatMessage(
+            id="cancel-unnamed-repeat",
+            groupId="engine-policy-test",
+            author="负责人-周",
+            text="确认：迁移和对应客户公告都取消，只保留只读副本对账。",
+            timestamp="2026-08-14T10:00:00Z",
+        )
+        result = self.runnable_result()
+        result.task_events = [TaskEvent(
+            event_type="cancel",
+            operation="commit_update",
+            affected_fields=["status"],
+            link_type="candidate",
+            link_id="candidate-migration",
+            task_description=StructuredTaskDescription(title="未命名任务"),
+            evidence_message_ids=[message.id],
+            reason_codes=["explicit_cancellation"],
+            confidence=0.95,
+        )]
+        meta: dict = {}
+
+        _enforce_collaboration_action(
+            result,
+            message,
+            [],
+            meta,
+            recent_decisions=[{
+                "external_action": "group_message",
+                "reason_codes": ["explicit_cancellation", "downstream_dependency_impact"],
+                "message_draft": "主库迁移取消会使客户公告失去依据，请同步调整。",
+            }],
+        )
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertEqual(
+            "standalone_cancellation_recorded_without_echo",
+            meta["semantic_normalizations"][-1],
+        )
+
+    def test_ungrounded_model_conflict_label_does_not_interrupt_fact_update(self) -> None:
+        message = self.message(
+            "灰度环境我 11 点前给楚，权益补偿队列是唯一需要盯的风险。"
+        )
+        result = self.runnable_result()
+        result.task_events[0].affected_fields = ["dependency", "risk"]
+        result.task_events[0].task_description.deadline = None
+        result.task_events[0].task_description.dependencies = ["11 点前提供灰度环境"]
+        result.task_events[0].task_description.risks = ["权益补偿队列积压"]
+        result.task_events[0].reason_codes.append("competing_values")
+        meta: dict = {}
+
+        _enforce_collaboration_action(result, message, [], meta)
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertNotIn("decision_override", meta)
+
     def test_ambiguous_scope_change_across_tracks_forces_clarification(self) -> None:
         message = self.message("再加一个按地区的切片可以吗？")
         result = self.runnable_result()
         result.task_events[0].affected_fields = ["scope"]
+        result.task_events[0].link_type = "new_intent"
+        result.task_events[0].link_id = None
+        result.task_events[0].reason_codes = ["insufficient_evidence"]
         candidates = [
             {
                 "id": "candidate_1",
@@ -5725,6 +11197,130 @@ class EnginePolicyTest(unittest.TestCase):
             "ambiguous_multi_track_reference_clarification",
             meta["decision_override"],
         )
+
+    def test_ambiguous_scope_change_counts_formal_tasks_and_candidates(self) -> None:
+        message = self.message("再加一个按地区的切片可以吗？")
+        result = self.runnable_result()
+        result.task_events[0].affected_fields = ["scope"]
+        result.task_events[0].link_type = "new_intent"
+        result.task_events[0].link_id = None
+        result.task_events[0].reason_codes = ["insufficient_evidence"]
+        meta: dict = {
+            "routing_context": {
+                "activeGoalCount": 1,
+                "activeTaskCount": 1,
+            },
+        }
+
+        _enforce_collaboration_action(
+            result,
+            message,
+            [{
+                "id": "candidate_1",
+                "status": "pending",
+                "event": {"task_description": {"title": "激活漏斗看板"}},
+            }],
+            meta,
+        )
+
+        self.assertEqual("ask_clarification", result.gm_agent_decision.action)
+        self.assertIn("哪个看板", result.gm_agent_decision.message_draft)
+
+    def test_affirmative_single_track_continuation_does_not_force_clarification(self) -> None:
+        message = self.message(
+            "对，一场一篇，800 到 1200 字；再加一页给销售转发的要点版。"
+        )
+        result = self.runnable_result()
+        result.task_events[0].link_type = "candidate"
+        result.task_events[0].link_id = "candidate_summit_content"
+        result.task_events[0].affected_fields = ["acceptance_criteria", "deliverable"]
+        result.task_events[0].reason_codes = [
+            "existing_candidate_match",
+            "authorized_decision",
+        ]
+        result.task_events[0].confidence = 0.92
+        meta = {
+            "routing_context": {
+                "activeGoalCount": 2,
+                "activeTaskCount": 1,
+            },
+        }
+
+        _enforce_collaboration_action(
+            result,
+            message,
+            [{
+                "id": "candidate_summit_content",
+                "status": "pending",
+                "event": {"task_description": {"title": "峰会内容洞察"}},
+            }],
+            meta,
+        )
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertNotIn("decision_override", meta)
+
+    def test_exact_existing_update_does_not_reopen_identity_from_addition_wording(self) -> None:
+        message = self.message(
+            "初看 iOS+微信最明显，华东二区快 9%，安卓基本正常。我再补订单数和客户名单。"
+        )
+        result = self.runnable_result()
+        event = result.task_events[0]
+        event.event_type = "update"
+        event.link_type = "candidate"
+        event.link_id = "candidate_payment_recovery"
+        event.affected_fields = ["scope", "risks", "execution_steps"]
+        event.reason_codes = ["existing_candidate_match"]
+        event.confidence = 0.75
+        meta = {
+            "routing_context": {
+                "activeGoalCount": 4,
+                "activeTaskCount": 1,
+            },
+        }
+
+        _enforce_collaboration_action(result, message, [], meta)
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertNotIn("decision_override", meta)
+
+    def test_multiple_exact_existing_updates_do_not_create_false_ambiguity(self) -> None:
+        message = self.message(
+            "对，一场一篇，800 到 1200 字，角度跟各自议题走；再加一页销售要点版。"
+        )
+        result = self.runnable_result()
+        first = result.task_events[0]
+        first.event_type = "update"
+        first.link_type = "candidate"
+        first.link_id = "candidate_content_pipeline"
+        first.affected_fields = ["deliverable", "constraints"]
+        first.reason_codes = ["existing_candidate_match"]
+        first.confidence = 0.9
+        result.task_events.append(TaskEvent(
+            event_type="update",
+            operation="propose_update",
+            affected_fields=["deliverable"],
+            link_type="candidate",
+            link_id="candidate_sales_material",
+            task_description=StructuredTaskDescription(
+                title="销售转发要点版",
+                deliverable="一页销售转发要点版",
+            ),
+            evidence_message_ids=[message.id],
+            reason_codes=["existing_candidate_match"],
+            confidence=0.75,
+        ))
+        meta = {
+            "routing_context": {
+                "activeGoalCount": 2,
+                "activeTaskCount": 2,
+            },
+        }
+
+        _enforce_collaboration_action(result, message, [], meta)
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertNotIn("decision_override", meta)
 
     def test_cancelled_upstream_forces_downstream_risk_reminder(self) -> None:
         message = self.message("主库迁移取消，改为只读副本对账")
@@ -5768,6 +11364,147 @@ class EnginePolicyTest(unittest.TestCase):
         self.assertEqual("group_message", result.gm_agent_decision.external_action)
         self.assertIn("客户公告", result.gm_agent_decision.message_draft)
         self.assertTrue(result.should_gm_agent_speak)
+
+    def test_cancelled_parent_uses_typed_child_lineage_for_risk_reminder(self) -> None:
+        message = self.message("主库迁移取消，改为只读副本对账")
+        result = IntentResult(
+            is_task_related=True,
+            message_role_in_task="decision",
+            task_events=[TaskEvent(
+                event_type="cancel",
+                operation="propose_update",
+                affected_fields=["status"],
+                link_type="candidate",
+                link_id="migration",
+                task_description=StructuredTaskDescription(title="主库迁移"),
+                evidence_message_ids=[message.id],
+                reason_codes=["explicit_cancellation", "authorized_decision"],
+                confidence=0.98,
+            )],
+            gm_agent_decision=GmAgentDecision(action="silence"),
+        )
+        candidates = [
+            {"id": "migration", "status": "pending"},
+            {
+                "id": "notice",
+                "status": "pending",
+                "work_relation": "child_work",
+                "parent_link_type": "candidate",
+                "parent_link_id": "migration",
+                "event": {
+                    "task_description": {"title": "客户停机公告"},
+                },
+            },
+        ]
+        meta: dict = {}
+
+        _enforce_downstream_impact_action(
+            result,
+            message,
+            candidates,
+            meta,
+        )
+
+        self.assertEqual("risk_reminder", result.gm_agent_decision.action)
+        self.assertIn("客户停机公告", result.gm_agent_decision.message_draft or "")
+        self.assertEqual(
+            "downstream_dependency_risk_reminder",
+            meta["decision_override"],
+        )
+
+    def test_shared_person_name_does_not_invent_downstream_dependency(self) -> None:
+        message = self.message("外宣先不做，没签完、没法务书面批准。")
+        result = IntentResult(
+            is_task_related=True,
+            task_events=[TaskEvent(
+                event_type="cancel",
+                operation="propose_update",
+                affected_fields=["status"],
+                link_type="candidate",
+                link_id="vendor-publicity",
+                task_description=StructuredTaskDescription(
+                    title="发布与孟经理供应商的合作案例（外宣）",
+                ),
+                evidence_message_ids=[message.id],
+                reason_codes=["explicit_cancellation", "authorized_decision"],
+                confidence=0.98,
+            )],
+            gm_agent_decision=GmAgentDecision(action="silence"),
+        )
+        candidates = [
+            {"id": "vendor-publicity", "status": "pending"},
+            {
+                "id": "customer-summary",
+                "status": "pending",
+                "event": {"task_description": {
+                    "title": "客服摘要试点：AI 服务接入可行性与缺口评估",
+                    "dependencies": [
+                        "孟经理确认邮件可用于训练",
+                        "孟经理答复分包商审计条款",
+                    ],
+                }},
+            },
+        ]
+        meta: dict = {}
+
+        _enforce_downstream_impact_action(result, message, candidates, meta)
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertNotIn("decision_override", meta)
+
+    def test_unaddressed_group_question_does_not_repeat_empty_downstream_sync(self) -> None:
+        message = self.message("那客户公告是不是就不用发了？")
+        result = IntentResult(
+            is_task_related=True,
+            message_role_in_task="ask_help",
+            task_events=[TaskEvent(
+                event_type="cancel",
+                operation="require_confirmation",
+                affected_fields=["status"],
+                link_type="candidate",
+                link_id="notice",
+                formation_signal="task_rejected",
+                evidence_message_ids=[message.id],
+                reason_codes=[
+                    "explicit_cancellation",
+                    "existing_candidate_match",
+                ],
+                confidence=0.75,
+            )],
+            gm_agent_decision=GmAgentDecision(
+                action="group_sync",
+                external_action="group_message",
+                internal_policy="sync",
+                message_draft=None,
+                reason_codes=["downstream_dependency_impact"],
+                confidence=0.8,
+            ),
+        )
+        meta = {
+            "model_execution_decision": {
+                "action": "skip",
+                "request_target": "human_group",
+                "addressing_basis": "group_human_question",
+                "reason_codes": ["group_human_question"],
+            },
+            "task_delta_contract": {
+                "source": "native_v3",
+                "deltas": [{"event_type": "cancel", "field_ops": []}],
+            },
+        }
+
+        _enforce_intervention_obligation_policy(
+            result,
+            message,
+            meta,
+            recent_decisions=[{
+                "external_action": "group_message",
+                "reason_codes": ["downstream_dependency_impact"],
+            }],
+        )
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertEqual("suppress", meta["intervention_policy"]["verdict"])
 
     def test_internal_update_action_without_external_message_still_forces_reminder(self) -> None:
         message = self.message("主库迁移取消，改为只读副本对账")
@@ -5813,6 +11550,311 @@ class EnginePolicyTest(unittest.TestCase):
 
         self.assertEqual("risk_reminder", result.gm_agent_decision.action)
         self.assertEqual("group_message", result.gm_agent_decision.external_action)
+        self.assertIn("客户公告", result.gm_agent_decision.message_draft)
+
+    def test_cancelled_communication_template_uses_group_sync_not_risk_alarm(self) -> None:
+        message = self.message(
+            "删掉，旧模板作废。这次只对名单里确认重复扣券的人处理。"
+        )
+        result = IntentResult(
+            is_task_related=True,
+            message_role_in_task="decision",
+            task_events=[TaskEvent(
+                event_type="cancel",
+                operation="propose_update",
+                affected_fields=["status"],
+                link_type="candidate",
+                link_id="old-notice",
+                task_description=StructuredTaskDescription(
+                    title="全量补偿通知模板"
+                ),
+                evidence_message_ids=[message.id],
+                reason_codes=["explicit_cancellation", "authorized_decision"],
+                confidence=0.98,
+            )],
+            context_links=[ContextLink(
+                link_type="candidate",
+                link_id="dedupe-list",
+                task_title="重复扣券去重名单",
+                relation="impacts",
+                reason_codes=["downstream_dependency_impact"],
+                confidence=0.95,
+            )],
+            gm_agent_decision=GmAgentDecision(action="silence"),
+        )
+        meta: dict = {}
+
+        _enforce_downstream_impact_action(
+            result,
+            message,
+            [
+                {"id": "old-notice", "status": "pending"},
+                {"id": "dedupe-list", "status": "pending"},
+            ],
+            meta,
+        )
+
+        self.assertEqual("group_sync", result.gm_agent_decision.action)
+        self.assertEqual("group_message", result.gm_agent_decision.external_action)
+        self.assertIn("旧模板作废", result.gm_agent_decision.message_draft)
+        self.assertEqual(
+            "downstream_communication_change_sync",
+            meta["decision_override"],
+        )
+
+    def test_inflight_owned_communication_cancellation_requires_sync(self) -> None:
+        message = ChatMessage(
+            id="cancel-inflight-notice",
+            groupId="engine-policy-test",
+            author="发布负责人-林姐",
+            text="全量通知取消，只对受影响客户点对点解释。",
+            timestamp="2026-08-14T10:00:00+08:00",
+        )
+        result = IntentResult(
+            is_task_related=True,
+            message_role_in_task="cancel_task",
+            task_events=[TaskEvent(
+                event_type="cancel",
+                operation="require_confirmation",
+                affected_fields=[],
+                link_type="candidate",
+                link_id="old-notice",
+                formation_signal="task_rejected",
+                task_description=StructuredTaskDescription(),
+                evidence_message_ids=[message.id],
+                reason_codes=["explicit_cancellation", "authorized_decision"],
+                confidence=0.95,
+            )],
+            gm_agent_decision=GmAgentDecision(action="silence"),
+        )
+        candidates = [{
+            "id": "old-notice",
+            "status": "pending",
+            "event": {
+                "task_description": {
+                    "title": "八点半全量通知",
+                    "deliverable": "全量发布通知",
+                    "owner": "客户成功-糖糖",
+                    "deadline": "2026-08-14T20:30:00+08:00",
+                    "participants": ["客户成功-糖糖"],
+                    "execution_steps": ["通知草稿已经准备"],
+                }
+            },
+        }]
+        meta: dict = {}
+
+        _enforce_downstream_impact_action(result, message, candidates, meta)
+
+        self.assertEqual("group_sync", result.gm_agent_decision.action)
+        self.assertEqual("group_message", result.gm_agent_decision.external_action)
+        self.assertIn("旧全量公告必须作废", result.gm_agent_decision.message_draft)
+        self.assertIn("旧模板", result.gm_agent_decision.message_draft)
+        self.assertEqual(
+            "inflight_communication_cancellation_sync",
+            meta["decision_override"],
+        )
+
+    def test_unstarted_unowned_communication_cancellation_stays_silent(self) -> None:
+        message = self.message("客户通知提案取消。")
+        result = IntentResult(
+            is_task_related=True,
+            message_role_in_task="cancel_task",
+            task_events=[TaskEvent(
+                event_type="cancel",
+                operation="require_confirmation",
+                affected_fields=[],
+                link_type="candidate",
+                link_id="notice-idea",
+                formation_signal="task_rejected",
+                task_description=StructuredTaskDescription(title="客户通知"),
+                evidence_message_ids=[message.id],
+                reason_codes=["explicit_cancellation", "authorized_decision"],
+                confidence=0.95,
+            )],
+            gm_agent_decision=GmAgentDecision(action="silence"),
+        )
+
+        _enforce_downstream_impact_action(
+            result,
+            message,
+            [{
+                "id": "notice-idea",
+                "status": "pending",
+                "event": {"task_description": {"title": "客户通知"}},
+            }],
+            {},
+        )
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+
+    def test_same_turn_replacement_scope_links_cancelled_template_downstream(self) -> None:
+        message = self.message(
+            "删掉，旧模板作废。这次只对名单里确认重复扣券的人处理。"
+        )
+        result = IntentResult(
+            is_task_related=True,
+            message_role_in_task="decision",
+            task_events=[
+                TaskEvent(
+                    event_type="cancel",
+                    operation="require_confirmation",
+                    affected_fields=["constraints"],
+                    link_type="candidate",
+                    link_id="old-notice",
+                    formation_signal="task_rejected",
+                    task_description=StructuredTaskDescription(
+                        title="全量补偿通知模板",
+                        constraints=["旧模板作废"],
+                    ),
+                    evidence_message_ids=[message.id],
+                    reason_codes=["explicit_cancellation", "authorized_decision"],
+                    confidence=0.98,
+                ),
+                TaskEvent(
+                    event_type="update",
+                    operation="require_confirmation",
+                    affected_fields=["scope"],
+                    link_type="candidate",
+                    link_id="dedupe-list",
+                    task_description=StructuredTaskDescription(
+                        scope=["只处理名单里确认重复扣券的人"],
+                    ),
+                    evidence_message_ids=[message.id],
+                    reason_codes=[
+                        "authorized_decision",
+                        "downstream_dependency_impact",
+                    ],
+                    confidence=0.95,
+                ),
+            ],
+            gm_agent_decision=GmAgentDecision(action="silence"),
+        )
+        candidates = [
+            {"id": "old-notice", "status": "pending"},
+            {
+                "id": "dedupe-list",
+                "status": "pending",
+                "event": {
+                    "task_description": {"title": "重复扣券去重名单"}
+                },
+            },
+        ]
+        meta: dict = {}
+
+        _enforce_downstream_impact_action(result, message, candidates, meta)
+
+        self.assertEqual("group_sync", result.gm_agent_decision.action)
+        self.assertIn("重复扣券去重名单", result.gm_agent_decision.message_draft)
+        self.assertEqual(
+            "downstream_communication_change_sync",
+            meta["decision_override"],
+        )
+
+    def test_same_turn_cancel_and_unrelated_scope_update_stays_silent(self) -> None:
+        message = self.message(
+            "二十元券那个不要做，旧模板作废，这次只通知确认受影响的人。"
+        )
+        result = IntentResult(
+            is_task_related=True,
+            message_role_in_task="decision",
+            task_events=[
+                TaskEvent(
+                    event_type="cancel",
+                    operation="require_confirmation",
+                    affected_fields=["constraints"],
+                    link_type="candidate",
+                    link_id="coupon-notice",
+                    formation_signal="task_rejected",
+                    task_description=StructuredTaskDescription(
+                        title="二十元补偿券通知模板",
+                    ),
+                    evidence_message_ids=[message.id],
+                    reason_codes=["explicit_cancellation", "authorized_decision"],
+                    confidence=0.98,
+                ),
+                TaskEvent(
+                    event_type="update",
+                    operation="require_confirmation",
+                    affected_fields=["scope"],
+                    link_type="candidate",
+                    link_id="refund-recovery",
+                    task_description=StructuredTaskDescription(
+                        title="退款异常处置",
+                        scope=["只通知确认受影响的人"],
+                    ),
+                    evidence_message_ids=[message.id],
+                    reason_codes=["authorized_decision"],
+                    confidence=0.95,
+                ),
+            ],
+            gm_agent_decision=GmAgentDecision(action="silence"),
+        )
+        candidates = [
+            {"id": "coupon-notice", "status": "pending"},
+            {
+                "id": "refund-recovery",
+                "status": "pending",
+                "event": {"task_description": {"title": "退款异常处置"}},
+            },
+        ]
+        meta: dict = {}
+
+        _enforce_downstream_impact_action(result, message, candidates, meta)
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertNotIn("decision_override", meta)
+
+    def test_downstream_update_event_does_not_hide_cancel_impact(self) -> None:
+        message = self.message("主库迁移取消，改为只读副本对账")
+        result = IntentResult(
+            is_task_related=True,
+            message_role_in_task="decision",
+            task_events=[
+                TaskEvent(
+                    event_type="cancel",
+                    operation="propose_update",
+                    affected_fields=["status"],
+                    link_type="candidate",
+                    link_id="migration",
+                    task_description=StructuredTaskDescription(title="账务库主库迁移"),
+                    evidence_message_ids=["m1"],
+                    reason_codes=["explicit_cancellation", "authorized_decision"],
+                    confidence=0.98,
+                ),
+                TaskEvent(
+                    event_type="update",
+                    operation="propose_update",
+                    affected_fields=["dependency"],
+                    link_type="candidate",
+                    link_id="notice",
+                    task_description=StructuredTaskDescription(
+                        title="客户公告",
+                        dependencies=["账务库主库迁移"],
+                    ),
+                    evidence_message_ids=["m1"],
+                    reason_codes=["downstream_dependency_impact"],
+                    confidence=0.9,
+                ),
+            ],
+            gm_agent_decision=GmAgentDecision(action="silence"),
+        )
+        meta: dict = {}
+
+        _enforce_downstream_impact_action(
+            result,
+            message,
+            [{
+                "id": "notice",
+                "status": "pending",
+                "event": {"task_description": {
+                    "title": "客户公告",
+                    "dependencies": ["账务库主库迁移"],
+                }},
+            }],
+            meta,
+        )
+
+        self.assertEqual("risk_reminder", result.gm_agent_decision.action)
         self.assertIn("客户公告", result.gm_agent_decision.message_draft)
 
     def test_existing_group_sync_is_augmented_from_candidate_dependency(self) -> None:
@@ -5864,6 +11906,53 @@ class EnginePolicyTest(unittest.TestCase):
         self.assertIn("客户公告", result.gm_agent_decision.message_draft)
         self.assertIn("依赖", result.gm_agent_decision.message_draft)
         self.assertEqual("downstream_dependency_context_augmented", meta["decision_override"])
+
+    def test_typed_downstream_sync_compiles_message_when_reason_already_names_child(self) -> None:
+        message = self.message("主库迁移取消，改为只读副本对账")
+        result = IntentResult(
+            is_task_related=True,
+            message_role_in_task="decision",
+            task_events=[TaskEvent(
+                event_type="cancel",
+                operation="propose_update",
+                affected_fields=["status"],
+                link_type="candidate",
+                link_id="migration",
+                task_description=StructuredTaskDescription(title="账务库主库迁移"),
+                evidence_message_ids=[message.id],
+                reason_codes=["explicit_cancellation", "authorized_decision"],
+                confidence=0.98,
+            )],
+            gm_agent_decision=GmAgentDecision(
+                action="group_sync",
+                external_action="group_message",
+                internal_policy="sync",
+                target_scope="group",
+                message_draft=None,
+                reason="主库迁移取消会影响客户停机公告。",
+                reason_codes=["downstream_dependency_impact"],
+                confidence=0.95,
+            ),
+        )
+        candidates = [
+            {"id": "migration", "status": "pending"},
+            {
+                "id": "notice",
+                "status": "pending",
+                "work_relation": "child_work",
+                "parent_link_type": "candidate",
+                "parent_link_id": "migration",
+                "event": {"task_description": {"title": "客户停机公告"}},
+            },
+        ]
+        meta: dict = {}
+
+        _enforce_downstream_impact_action(result, message, candidates, meta)
+        _enforce_intervention_obligation_policy(result, message, meta)
+
+        self.assertEqual("group_sync", result.gm_agent_decision.action)
+        self.assertIn("客户停机公告", result.gm_agent_decision.message_draft or "")
+        self.assertEqual("allow", meta["intervention_policy"]["verdict"])
 
     def test_authoritative_acceptance_context_becomes_an_update_event(self) -> None:
         message = ChatMessage(
@@ -6494,6 +12583,114 @@ class EnginePolicyTest(unittest.TestCase):
             meta["composite_milestone_deadline_repairs"],
         )
 
+    def test_input_handoff_clock_does_not_replace_task_deadline(self) -> None:
+        message = ChatMessage(
+            id="m-input-handoff",
+            groupId="engine-policy-test",
+            author="Dev-柏",
+            text="灰度环境我 11 点前给楚，权益补偿队列是唯一需要盯的风险。",
+            timestamp="2026-07-16T09:00:00+08:00",
+        )
+        store = TaskStateStore()
+        store.candidates = [{
+            "id": "candidate-smoke",
+            "status": "pending",
+            "event": {"task_description": {
+                "title": "smoke 事故处置与客户同步包",
+                "deliverable": "smoke 验收报告",
+                "deadline": "今天",
+            }},
+        }]
+        event = TaskEvent(
+            event_type="update",
+            operation="propose_update",
+            affected_fields=["inputs", "deadline", "risk"],
+            link_type="candidate",
+            link_id="candidate-smoke",
+            task_description=StructuredTaskDescription(
+                title="smoke 事故处置与客户同步包",
+                deadline="2026-07-16T11:00:00+08:00",
+                inputs=["灰度环境"],
+                risks=["权益补偿队列"],
+            ),
+            evidence_message_ids=[message.id],
+            reason_codes=["explicit_deadline", "existing_candidate_match"],
+            confidence=0.9,
+        )
+        result = IntentResult(is_task_related=True, task_events=[event])
+        meta: dict = {}
+
+        _repair_composite_task_milestone_deadlines(result, message, store, meta)
+
+        self.assertIsNone(event.task_description.deadline)
+        self.assertNotIn("deadline", event.affected_fields)
+        self.assertIn("scope", event.affected_fields)
+        self.assertTrue(any("灰度环境" in item for item in event.task_description.scope))
+        self.assertEqual("milestone.input_handoff", event.field_mutations[-1].semantic_key)
+        self.assertIn(
+            "input_handoff_deadline_demoted_to_milestone",
+            meta["composite_milestone_deadline_repairs"],
+        )
+
+    def test_input_handoff_repair_runs_after_continuation_link_recovery(self) -> None:
+        message = ChatMessage(
+            id="m-late-linked-handoff",
+            groupId="engine-policy-test",
+            author="Dev-柏",
+            text="灰度环境我 11 点前给楚，权益补偿队列是唯一需要盯的风险。",
+            timestamp="2026-07-16T09:00:00+08:00",
+        )
+        store = TaskStateStore()
+        store.candidates = [{
+            "id": "candidate-smoke",
+            "status": "pending",
+            "event": {"task_description": {
+                "title": "smoke 事故处置与客户同步包",
+                "deliverable": "smoke 验收报告",
+                "deadline": "今天",
+            }},
+        }]
+        event = TaskEvent(
+            event_type="update",
+            operation="propose_update",
+            affected_fields=["deadline", "risk"],
+            link_type="new_intent",
+            task_description=StructuredTaskDescription(
+                title="未命名任务",
+                deadline="2026-07-16T11:00:00+08:00",
+                risks=["权益补偿队列"],
+            ),
+            evidence_message_ids=[message.id],
+            reason_codes=["explicit_deadline"],
+            confidence=0.85,
+        )
+        result = IntentResult(
+            is_task_related=True,
+            task_events=[event],
+            context_links=[ContextLink(
+                link_type="candidate",
+                link_id="candidate-smoke",
+                task_title="smoke 事故处置与客户同步包",
+                relation="references",
+                confidence=0.9,
+            )],
+        )
+        meta: dict = {}
+
+        _repair_composite_task_milestone_deadlines(result, message, store, meta)
+        self.assertEqual("new_intent", event.link_type)
+        self.assertIsNotNone(event.task_description.deadline)
+
+        # Simulate the identity stage binding the previously anonymous event.
+        event.link_type = "candidate"
+        event.link_id = "candidate-smoke"
+        _repair_composite_task_milestone_deadlines(result, message, store, meta)
+
+        self.assertEqual("candidate", event.link_type)
+        self.assertEqual("candidate-smoke", event.link_id)
+        self.assertIsNone(event.task_description.deadline)
+        self.assertNotIn("deadline", event.affected_fields)
+
     def test_complete_package_clock_wins_over_customer_update_clock(self) -> None:
         message = self.message(
             "就按这个来，9:45 给客户一次更新，10 点把完整处置包给值班负责人。"
@@ -6538,6 +12735,2495 @@ class EnginePolicyTest(unittest.TestCase):
             "package_deadline_selected:10:00",
             meta["composite_milestone_deadline_repairs"],
         )
+
+    def test_authoritative_collection_reuses_recent_operational_track(self) -> None:
+        message = ChatMessage(
+            id="m-collect",
+            groupId="engine-policy-test",
+            author="发布负责人",
+            authorId="release-lead",
+            text="今晚十点前把风险客户、灰度指标、回滚条件收成一份。",
+            timestamp="2026-08-12T18:07:00+08:00",
+        )
+        store = TaskStateStore()
+        store.group_members = [
+            {
+                "id": "release-lead",
+                "name": "发布负责人",
+                "actor_type": "human",
+                "decision_authority": True,
+            },
+        ]
+        store.messages = [
+            {
+                "id": "m-risk",
+                "groupId": message.group_id,
+                "author": "测试",
+                "text": "安卓登录偶发失败，先保留灰度继续观察。",
+                "timestamp": "2026-08-12T18:03:00+08:00",
+            },
+        ]
+        store.candidates = [{
+            "id": "candidate-release",
+            "status": "pending",
+            "track_state": "pending_new_intent",
+            "updated_at": "2026-08-12T18:03:00+08:00",
+            "message_id": "m-risk",
+            "event": {
+                "task_description": {
+                    "title": "灰度发布风险观察",
+                    "objective": "核定登录失败风险并决定是否继续发布",
+                    "deliverable": "灰度风险结论",
+                    "scope": ["灰度指标", "回滚条件"],
+                },
+                "evidence_message_ids": ["m-risk"],
+            },
+        }]
+        event = TaskEvent(
+            event_type="create",
+            operation="propose_update",
+            affected_fields=["title", "deliverable", "deadline", "scope"],
+            link_type="new_intent",
+            task_description=StructuredTaskDescription(
+                title="发布决策汇总",
+                deliverable="风险客户、灰度指标、回滚条件汇总",
+                deadline="2026-08-12T22:00:00+08:00",
+                scope=["风险客户", "灰度指标", "回滚条件"],
+            ),
+            evidence_message_ids=[message.id],
+            reason_codes=["explicit_task_request", "explicit_deadline"],
+            confidence=0.92,
+        )
+        result = IntentResult(is_task_related=True, task_events=[event])
+        meta: dict = {}
+
+        _repair_authoritative_bundle_continuity(
+            result, message, store, meta
+        )
+
+        self.assertEqual("candidate", event.link_type)
+        self.assertEqual("candidate-release", event.link_id)
+        self.assertEqual("发布风险决策材料", event.task_description.title)
+        self.assertEqual("task_confirmed", event.formation_signal)
+        self.assertIn("m-risk", event.evidence_message_ids)
+
+    def test_authoritative_collection_does_not_absorb_calendar_sibling(self) -> None:
+        message = ChatMessage(
+            id="m-collect",
+            groupId="engine-policy-test",
+            author="负责人",
+            authorId="owner",
+            text="今天五点前把客户风险和回滚条件汇总成一份。",
+            timestamp="2026-08-12T14:00:00+08:00",
+        )
+        store = TaskStateStore()
+        store.group_members = [{
+            "id": "owner", "name": "负责人", "actor_type": "human",
+            "decision_authority": True,
+        }]
+        store.candidates = [
+            {
+                "id": "candidate-risk",
+                "status": "pending",
+                "track_state": "pending_new_intent",
+                "updated_at": "2026-08-12T13:00:00+08:00",
+                "message_id": "m-risk",
+                "event": {
+                    "task_description": {
+                        "title": "客户风险复盘",
+                        "deliverable": "客户风险和回滚结论",
+                    },
+                    "evidence_message_ids": ["m-risk"],
+                },
+            },
+            {
+                "id": "candidate-calendar",
+                "status": "pending",
+                "track_state": "pending_new_intent",
+                "updated_at": "2026-08-12T13:30:00+08:00",
+                "message_id": "m-calendar",
+                "event": {
+                    "task_description": {
+                        "title": "调整复盘会议",
+                        "deliverable": "更新会议日程",
+                    },
+                    "evidence_message_ids": ["m-calendar"],
+                },
+            },
+        ]
+        event = TaskEvent(
+            event_type="create",
+            operation="propose_update",
+            affected_fields=["title", "deliverable"],
+            link_type="new_intent",
+            task_description=StructuredTaskDescription(
+                title="风险汇总",
+                deliverable="客户风险和回滚条件汇总",
+            ),
+            evidence_message_ids=[message.id],
+            reason_codes=["explicit_task_request"],
+            confidence=0.9,
+        )
+        result = IntentResult(is_task_related=True, task_events=[event])
+
+        _repair_authoritative_bundle_continuity(
+            result, message, store, {}
+        )
+
+        self.assertEqual("candidate-risk", event.link_id)
+        self.assertNotIn("m-calendar", event.evidence_message_ids)
+
+    def test_authoritative_content_collection_reuses_evidence_linked_track(self) -> None:
+        message = ChatMessage(
+            id="psc-final",
+            groupId="engine-policy-test",
+            author="市场负责人",
+            authorId="marketing-lead",
+            text=(
+                "下周二下午四点前把三场的来源、洞察、软文和销售版都收齐，"
+                "合规过了再外发，直接按这个推进。"
+            ),
+            timestamp="2026-08-12T14:00:00+08:00",
+        )
+        store = TaskStateStore()
+        store.group_members = [{
+            "id": "marketing-lead",
+            "name": "市场负责人",
+            "actor_type": "human",
+            "decision_authority": True,
+        }]
+        store.candidates = [{
+            "id": "candidate-content",
+            "status": "pending",
+            "track_state": "pending_new_intent",
+            "updated_at": "2026-08-12T13:30:00+08:00",
+            "message_id": "psc-previous",
+            "event": {
+                "task_description": {
+                    "title": "行业动态持续跟踪与内容转化",
+                    "objective": "跟踪三场峰会并形成行业洞察",
+                    "deliverable": "每场一篇文章和一页销售要点版",
+                },
+                "evidence_message_ids": ["psc-002", "psc-005", "psc-011"],
+            },
+        }]
+        event = TaskEvent(
+            event_type="create",
+            operation="propose_update",
+            affected_fields=["deliverable", "deadline", "acceptance_criteria"],
+            link_type="new_intent",
+            task_description=StructuredTaskDescription(
+                title="科技峰会洞察内容包",
+                deliverable="三场的来源、洞察、软文和销售版",
+                deadline="2026-08-18T16:00:00+08:00",
+                acceptance_criteria=["合规通过后再外发"],
+            ),
+            evidence_message_ids=[
+                message.id,
+                "psc-002",
+                "psc-005",
+                "psc-011",
+            ],
+            reason_codes=["explicit_task_request", "authorized_decision"],
+            confidence=0.92,
+        )
+        result = IntentResult(is_task_related=True, task_events=[event])
+
+        _repair_authoritative_bundle_continuity(result, message, store, {})
+
+        self.assertEqual("candidate", event.link_type)
+        self.assertEqual("candidate-content", event.link_id)
+        self.assertEqual("task_confirmed", event.formation_signal)
+
+    def test_material_active_incident_restores_silent_task_track(self) -> None:
+        message = self.message(
+            "结账接口 500 突增，多个客户支付失败，按 P0 处理。"
+        )
+        result = IntentResult()
+        meta: dict = {}
+
+        _restore_material_incident_track(result, message, meta)
+
+        self.assertTrue(result.is_task_related)
+        self.assertEqual("raise_risk", result.message_role_in_task)
+        self.assertEqual(1, len(result.task_events))
+        self.assertEqual("block", result.task_events[0].event_type)
+        self.assertEqual("new_intent", result.task_events[0].link_type)
+        self.assertIn("material_incident_track_restored", meta["semantic_normalizations"])
+
+    def test_resolved_incident_does_not_restore_active_task_track(self) -> None:
+        message = self.message(
+            "结账接口 500 已恢复，多个客户刚才受影响，现在补复盘。"
+        )
+        result = IntentResult()
+
+        _restore_material_incident_track(result, message, {})
+
+        self.assertFalse(result.task_events)
+
+    def test_explicit_dependency_requirement_restores_silent_work_track(self) -> None:
+        message = self.message("合作方 API v2 迁移需要生产白名单。")
+        result = IntentResult()
+        meta: dict = {}
+
+        _restore_explicit_dependency_work_track(result, message, meta)
+
+        self.assertTrue(result.is_task_related)
+        self.assertEqual("new_intent", result.task_events[0].link_type)
+        self.assertEqual("合作方 API v2 迁移", result.task_events[0].task_title)
+        self.assertEqual(
+            ["生产安全组白名单"],
+            result.task_events[0].task_description.dependencies,
+        )
+        self.assertEqual("silence", result.gm_agent_decision.action)
+
+    def test_exact_context_link_projects_omitted_blocker_event(self) -> None:
+        message = self.message("生产安全组白名单还没放行，联调卡在这里。")
+        result = IntentResult(
+            is_task_related=True,
+            message_role_in_task="raise_risk",
+            context_links=[ContextLink(
+                link_type="candidate",
+                link_id="candidate-payment-recovery",
+                task_title="支付异常恢复",
+                relation="impacts",
+                confidence=0.96,
+            )],
+        )
+        meta: dict = {}
+
+        _restore_context_linked_blocker_event(result, message, meta)
+
+        self.assertEqual(1, len(result.task_events))
+        event = result.task_events[0]
+        self.assertEqual("candidate-payment-recovery", event.link_id)
+        self.assertEqual("block", event.event_type)
+        self.assertIn("risk_or_blocker", event.reason_codes)
+
+    def test_context_linked_resolution_withdraws_resolved_dependency(self) -> None:
+        message = self.message(
+            "CHG-8821 已批，生产白名单现在生效，刚才那个卡点解了。"
+        )
+        result = IntentResult(
+            is_task_related=True,
+            message_role_in_task="report_progress",
+            context_links=[ContextLink(
+                link_type="candidate",
+                link_id="candidate-cutover",
+                task_title="数仓只读副本切换",
+                relation="references",
+                confidence=0.96,
+            )],
+            gm_agent_decision=GmAgentDecision(
+                action="silence",
+                reason_codes=["authorized_decision", "risk_or_blocker"],
+                confidence=0.93,
+            ),
+        )
+        meta: dict = {}
+
+        _restore_context_linked_resolution_event(result, message, meta)
+
+        self.assertEqual("approval", result.message_role_in_task)
+        self.assertEqual(1, len(result.task_events))
+        event = result.task_events[0]
+        self.assertEqual("candidate-cutover", event.link_id)
+        self.assertEqual([], event.task_description.dependencies)
+        self.assertEqual("dependencies", event.field_mutations[0].field)
+        self.assertEqual("remove", event.field_mutations[0].operation)
+        self.assertEqual(
+            "production_security_allowlist",
+            event.field_mutations[0].semantic_key,
+        )
+        self.assertIn(
+            "context_linked_blocker_resolution_projected_to_task_event",
+            meta["semantic_normalizations"],
+        )
+
+    def test_context_linked_production_change_ticket_is_projected(self) -> None:
+        message = self.message(
+            "还没，那是测试环境的。生产单号 CHG-8821，我刚补上。"
+        )
+        result = IntentResult(
+            is_task_related=True,
+            message_role_in_task="report_progress",
+            context_links=[ContextLink(
+                link_type="candidate",
+                link_id="candidate-cutover",
+                task_title="数仓只读副本切换",
+                relation="references",
+                confidence=0.9,
+            )],
+        )
+        meta: dict = {}
+
+        _restore_context_linked_change_ticket_update(result, message, meta)
+
+        self.assertEqual("update_task", result.message_role_in_task)
+        self.assertEqual(1, len(result.task_events))
+        event = result.task_events[0]
+        self.assertEqual("candidate-cutover", event.link_id)
+        self.assertEqual(
+            ["生产变更单号 CHG-8821 已补齐"],
+            event.task_description.constraints,
+        )
+        self.assertEqual("production_change_ticket", event.field_mutations[0].semantic_key)
+
+    def test_new_intent_continuation_reuses_unique_semantic_track(self) -> None:
+        store = TaskStateStore()
+        store.candidates.extend([
+            {
+                "id": "candidate-weekly-brief",
+                "status": "pending",
+                "event": {"task_description": {
+                    "title": "产品周报",
+                    "objective": "整理产品周报并发给团队",
+                    "deliverable": "产品周报",
+                }},
+            },
+            {
+                "id": "candidate-calendar",
+                "status": "pending",
+                "event": {"task_description": {
+                    "title": "调整复盘会议",
+                    "deliverable": "新会议日程",
+                }},
+            },
+        ])
+        message = self.message("就按这个口径，明天上午把产品周报发给我。")
+        event = TaskEvent(
+            event_type="create",
+            operation="require_confirmation",
+            affected_fields=["title", "deliverable", "deadline"],
+            link_type="new_intent",
+            formation_signal="task_confirmed",
+            task_description=StructuredTaskDescription(
+                title="产品周报交付",
+                deliverable="产品周报",
+                deadline="明天上午",
+            ),
+            evidence_message_ids=[message.id],
+            confidence=0.93,
+        )
+        result = IntentResult(is_task_related=True, task_events=[event])
+
+        _repair_new_intent_continuation_links(result, message, store, {})
+
+        self.assertEqual("candidate", event.link_type)
+        self.assertEqual("candidate-weekly-brief", event.link_id)
+        self.assertEqual("产品周报", event.task_title)
+
+    def test_explicit_independent_identity_cannot_be_reversed_by_continuation(self) -> None:
+        store = TaskStateStore()
+        store.candidates.append({
+            "id": "candidate-activation-funnel",
+            "status": "pending",
+            "event": {"task_description": {
+                "title": "新用户激活漏斗分析",
+                "deliverable": "新用户激活漏斗",
+                "deadline": "周四中午前",
+            }},
+        })
+        message = self.message(
+            "我也要一份付费转化漏斗，周五下班前，按支付方式切。"
+        )
+        event = TaskEvent(
+            event_type="create",
+            operation="propose_update",
+            affected_fields=["title", "deliverable", "deadline"],
+            link_type="new_intent",
+            formation_signal="task_proposed",
+            task_description=StructuredTaskDescription(
+                title="付费转化漏斗分析",
+                deliverable="付费转化漏斗",
+                deadline="周五下班前",
+            ),
+            reason_codes=["explicit_task_request"],
+            evidence_message_ids=[message.id],
+            confidence=0.95,
+        )
+        result = IntentResult(is_task_related=True, task_events=[event])
+
+        _repair_new_intent_continuation_links(
+            result,
+            message,
+            store,
+            {"work_identity_resolution": [{
+                "event_index": 0,
+                "outcome": "preserved_explicit_new_work",
+            }]},
+        )
+
+        self.assertEqual("new_intent", event.link_type)
+        self.assertIsNone(event.link_id)
+        self.assertEqual("付费转化漏斗分析", event.task_title)
+
+    def test_natural_commitment_distinguishes_spec_from_delivery_authority(self) -> None:
+        self.assertFalse(_natural_commitment_authorizes_autonomous_dispatch(
+            "先做个内部试点，能用再继续扩。"
+        ))
+        self.assertTrue(_natural_commitment_authorizes_autonomous_dispatch(
+            "就按这个口径，明天中午前给我可用结论。"
+        ))
+        self.assertFalse(_natural_commitment_authorizes_autonomous_dispatch(
+            "明天下午前给产品和市场一份调研结论，开会时用。"
+        ))
+        self.assertFalse(_natural_commitment_authorizes_autonomous_dispatch(
+            "口径就按这些，明天中午前给产品和市场，会议直接用。"
+        ))
+        self.assertTrue(_natural_commitment_authorizes_autonomous_dispatch(
+            "好，今天 18 点前把脱敏证据、复现结果和恢复方案收成一份，"
+            "按刚才这个边界开始查。"
+        ))
+        self.assertTrue(_natural_commitment_authorizes_autonomous_dispatch(
+            "这些都收一下，明天下午前给我一个能照着走的包，不用我再挨个点名。"
+        ))
+        self.assertTrue(_natural_commitment_authorizes_autonomous_dispatch(
+            "就这样推进：材料分头补，下周三前收成一版。"
+        ))
+        self.assertTrue(_natural_commitment_authorizes_autonomous_dispatch(
+            "材料分头补但别散着交，下周三 18 点前统一收成一版。"
+        ))
+
+    def test_scope_convergence_and_explicit_start_remain_distinguishable(self) -> None:
+        self.assertTrue(has_explicit_execution_start_signal(
+            "口径就按这些，明天中午前给产品和市场，会议直接用。"
+        ))
+        self.assertTrue(has_explicit_execution_start_signal(
+            "按刚才这个边界开始查，今天 18 点前把恢复方案收成一份。"
+        ))
+
+    def test_known_human_can_use_low_risk_schedule_self_service(self) -> None:
+        message = ChatMessage(
+            id="schedule-self-service",
+            groupId="engine-policy-test",
+            author="销售-老潘",
+            text="顺手把周五四点销售复盘挪到下周一十点半吧，人不变。",
+            timestamp="2026-08-14T10:00:00Z",
+        )
+        result = IntentResult(
+            is_task_related=True,
+            task_events=[TaskEvent(
+                event_type="create",
+                operation="propose_update",
+                affected_fields=["title", "deadline"],
+                link_type="new_intent",
+                work_relation="independent_work",
+                task_kind="calendar_change",
+                task_description=StructuredTaskDescription(
+                    constraints=["target slot changed; participants unchanged"],
+                    acceptance_criteria=["old invite invalidated and replacement sent"],
+                    title="销售复盘会议改期",
+                    deadline="下周一十点半",
+                ),
+                evidence_message_ids=[message.id],
+                confidence=0.9,
+            )],
+        )
+
+        self.assertTrue(_is_low_risk_self_service_schedule_request(
+            result,
+            message,
+            [{"name": "销售-老潘", "role": "sales"}],
+        ))
+        _normalize_agent_task_action(
+            result,
+            {"matched_signals": []},
+            message,
+            {},
+            group_members=[
+                {
+                    "name": "销售-老潘",
+                    "role": "sales",
+                    "actor_type": "human",
+                },
+                {
+                    "name": "日程助手",
+                    "actor_type": "agent",
+                },
+            ],
+        )
+        # The deterministic policy may annotate the request, but every reason
+        # code must remain inside the public TaskEvent schema contract.
+        IntentResult.model_validate(result.model_dump())
+        self.assertNotIn(
+            "self_service_schedule",
+            result.task_events[0].reason_codes,
+        )
+        self.assertEqual("create_agent_task", result.gm_agent_decision.action)
+        self.assertEqual("dispatch_agent", result.gm_agent_decision.external_action)
+
+    def test_missing_candidate_id_on_first_commitment_recovers_new_intent(self) -> None:
+        message = ChatMessage(
+            id="missing-link-1",
+            groupId="engine-policy-test",
+            author="数据-小莫",
+            text="今晚十点我切只读副本，老钱帮我盯下监控。",
+            timestamp="2026-08-14T10:00:00Z",
+        )
+        result = IntentResult(
+            is_task_related=True,
+            message_role_in_task="report_progress",
+            task_events=[TaskEvent(
+                event_type="update",
+                operation="propose_update",
+                affected_fields=["constraints", "deadline"],
+                link_type="candidate",
+                link_id=None,
+                task_description=StructuredTaskDescription(
+                    title="未命名任务",
+                    constraints=["旧连接先别删"],
+                ),
+                evidence_message_ids=[message.id],
+                reason_codes=["explicit_deadline", "explicit_execution_plan"],
+                confidence=0.85,
+            )],
+        )
+        meta: dict = {}
+
+        _repair_missing_task_event_links(
+            result,
+            message,
+            TaskStateStore(),
+            meta,
+        )
+
+        event = result.task_events[0]
+        self.assertEqual("new_intent", event.link_type)
+        self.assertEqual("create", event.event_type)
+        self.assertEqual("task_proposed", event.formation_signal)
+        self.assertEqual("切换只读副本并监控", event.task_description.title)
+        self.assertIn("explicit_task_request", event.reason_codes)
+
+    def test_self_committed_author_is_recovered_as_task_owner(self) -> None:
+        message = ChatMessage(
+            id="self-owner-1",
+            groupId="engine-policy-test",
+            author="数据-小莫",
+            text="今晚十点我切只读副本，老钱帮我盯下监控。",
+            timestamp="2026-08-14T10:00:00Z",
+        )
+        result = IntentResult(
+            is_task_related=True,
+            message_role_in_task="new_task",
+            task_events=[TaskEvent(
+                event_type="create",
+                operation="propose_update",
+                affected_fields=["title", "execution_steps"],
+                link_type="new_intent",
+                task_description=StructuredTaskDescription(
+                    title="切换只读副本",
+                    execution_steps=["今晚十点切换只读副本"],
+                ),
+                evidence_message_ids=[message.id],
+                confidence=0.9,
+            )],
+        )
+
+        _normalize_task_event_semantics(result, message, {}, [])
+
+        event = result.task_events[0]
+        self.assertEqual("数据-小莫", event.task_description.owner)
+        self.assertIn("owner", event.affected_fields)
+        self.assertIn("explicit_owner", event.reason_codes)
+        self.assertIn("self_commitment", event.reason_codes)
+
+    def test_persistent_blocker_obligation_normalizes_and_persists_topic(self) -> None:
+        store = TaskStateStore(candidates=[{
+            "id": "candidate-cutover",
+            "work_intent_id": "work_intent-cutover",
+            "status": "pending",
+            "event": {"task_description": {"title": "只读副本切换"}},
+        }])
+        message = self.message("现在还动不了，新副本安全组没放行，连不上。")
+        result = IntentResult(
+            is_task_related=True,
+            message_role_in_task="raise_risk",
+            task_events=[TaskEvent(
+                event_type="block",
+                operation="propose_update",
+                affected_fields=["risk", "status"],
+                link_type="candidate",
+                link_id="candidate-cutover",
+                task_description=StructuredTaskDescription(
+                    title="只读副本切换",
+                    risks=["新副本无法连接"],
+                ),
+                reason_codes=["risk_or_blocker", "existing_candidate_match"],
+                evidence_message_ids=[message.id],
+                confidence=0.95,
+            )],
+            gm_agent_decision=GmAgentDecision(
+                action="risk_reminder",
+                target_scope="group",
+                message_draft="新副本安全组未放行，请尽快处理。",
+                reason_codes=["risk_or_blocker"],
+                confidence=0.9,
+            ),
+        )
+        meta: dict = {}
+
+        _reconcile_persistent_intervention_obligations(
+            result,
+            message,
+            store,
+            meta,
+        )
+
+        self.assertEqual(1, len(store.intervention_obligations))
+        obligation = store.intervention_obligations[0]
+        self.assertEqual("open", obligation["status"])
+        self.assertEqual("work_intent-cutover", obligation["work_intent_id"])
+        self.assertEqual(message.id, obligation["last_emitted_message_id"])
+        self.assertIn("生产安全组白名单", result.gm_agent_decision.message_draft)
+        restored = TaskStateStore()
+        restored.restore(store.snapshot())
+        self.assertEqual(obligation["id"], restored.intervention_obligations[0]["id"])
+
+    def test_native_exact_ref_material_risk_without_delta_opens_obligation(self) -> None:
+        store = TaskStateStore(candidates=[{
+            "id": "candidate-allowlist",
+            "work_intent_id": "work-intent-allowlist",
+            "status": "pending",
+            "event": {"task_description": {"title": "生产白名单申请"}},
+        }])
+        message = self.message("白名单还没批准，当前无法连接。")
+        result = IntentResult(
+            is_task_related=True,
+            canonical_task_deltas=[],
+            canonical_collaboration_signal={
+                "kind": "material_risk",
+                "work_ref_type": "candidate",
+                "work_ref_id": "candidate-allowlist",
+                "blocking_fields": ["dependency"],
+                "evidence_message_ids": [message.id],
+                "reason_codes": ["current_work_blocked"],
+            },
+            context_links=[ContextLink(
+                link_type="candidate",
+                link_id="candidate-allowlist",
+                task_title="生产白名单申请",
+            )],
+            gm_agent_decision=GmAgentDecision(action="silence"),
+        )
+        meta = {
+            "task_delta_contract": {
+                "source": "native_v3",
+                "deltas": [],
+                "collaboration_signal": result.canonical_collaboration_signal,
+            }
+        }
+
+        _reconcile_persistent_intervention_obligations(
+            result,
+            message,
+            store,
+            meta,
+        )
+        _enforce_intervention_obligation_policy(
+            result,
+            message,
+            meta,
+            state_store=store,
+        )
+
+        self.assertEqual("risk_reminder", result.gm_agent_decision.action)
+        self.assertEqual("allow", meta["intervention_policy"]["verdict"])
+        self.assertEqual("work-intent-allowlist", meta["intervention_obligation"]["workIntentId"])
+
+    def test_native_constraint_does_not_open_persistent_blocker_obligation(self) -> None:
+        store = TaskStateStore(candidates=[{
+            "id": "candidate-pilot",
+            "work_intent_id": "work-intent-pilot",
+            "status": "pending",
+            "event": {"task_description": {"title": "AI 客服摘要试点"}},
+        }])
+        message = self.message(
+            "试点只能放合成数据或不可逆匿名化样本，真实工单不能直接喂。"
+        )
+        result = IntentResult(
+            is_task_related=True,
+            task_events=[TaskEvent(
+                event_type="block",
+                operation="propose_update",
+                affected_fields=["constraints"],
+                link_type="candidate",
+                link_id="candidate-pilot",
+                task_description=StructuredTaskDescription(
+                    title="AI 客服摘要试点",
+                    constraints=["真实工单不得直接使用"],
+                ),
+                reason_codes=["risk_or_blocker"],
+                evidence_message_ids=[message.id],
+                confidence=0.9,
+            )],
+            gm_agent_decision=GmAgentDecision(action="silence"),
+        )
+        meta = {
+            "task_delta_contract": {
+                "source": "native_v3",
+                "deltas": [{"event_type": "update"}],
+                "collaboration_signal": {"kind": "none"},
+            }
+        }
+
+        _reconcile_persistent_intervention_obligations(
+            result,
+            message,
+            store,
+            meta,
+        )
+
+        self.assertEqual([], store.intervention_obligations)
+        self.assertEqual(
+            "native_constraint_without_active_blocker",
+            meta["intervention_obligation_suppressed"],
+        )
+
+    def test_native_risk_fact_with_active_obstruction_opens_obligation(self) -> None:
+        store = TaskStateStore(candidates=[{
+            "id": "candidate-security",
+            "work_intent_id": "work-intent-security",
+            "status": "pending",
+            "event": {"task_description": {"title": "生产依赖漏洞修复清单"}},
+        }])
+        message = self.message("生产依赖漏洞修复清单卡在生产白名单未开通。")
+        result = IntentResult(
+            is_task_related=True,
+            message_role_in_task="raise_risk",
+            task_events=[TaskEvent(
+                event_type="update",
+                operation="propose_update",
+                affected_fields=["risk"],
+                link_type="candidate",
+                link_id="candidate-security",
+                task_description=StructuredTaskDescription(
+                    risks=["生产白名单未开通，阻塞漏洞修复清单执行"],
+                ),
+                reason_codes=["explicit_risk", "existing_candidate_match"],
+                evidence_message_ids=[message.id],
+                confidence=0.9,
+            )],
+            gm_agent_decision=GmAgentDecision(action="silence"),
+        )
+        meta = {
+            "task_delta_contract": {
+                "source": "native_v3",
+                "deltas": [{
+                    "event_type": "update",
+                    "field_ops": [{"field": "risk"}],
+                }],
+                "collaboration_signal": {"kind": "none"},
+            }
+        }
+
+        _reconcile_persistent_intervention_obligations(
+            result,
+            message,
+            store,
+            meta,
+        )
+        _enforce_intervention_obligation_policy(
+            result,
+            message,
+            meta,
+            state_store=store,
+        )
+
+        self.assertEqual("risk_reminder", result.gm_agent_decision.action)
+        self.assertEqual(1, len(store.intervention_obligations))
+        self.assertEqual("open", store.intervention_obligations[0]["status"])
+        self.assertEqual(
+            "persistent_blocker_obligation_reminder",
+            meta["decision_override"],
+        )
+
+    def test_native_acceptance_requirement_does_not_create_blocker_reminder(self) -> None:
+        message = self.message(
+            "我需要架构、数据流和审计清单，每个阻塞项都得带证据和关闭条件。"
+        )
+        result = IntentResult(
+            is_task_related=True,
+            task_events=[TaskEvent(
+                event_type="update",
+                operation="propose_update",
+                affected_fields=["acceptance_criteria"],
+                link_type="candidate",
+                link_id="candidate-pilot",
+                task_description=StructuredTaskDescription(
+                    acceptance_criteria=["每个阻塞项带证据和关闭条件"],
+                ),
+                evidence_message_ids=[message.id],
+                confidence=0.9,
+            )],
+            gm_agent_decision=GmAgentDecision(action="silence"),
+        )
+        meta = {
+            "task_delta_contract": {
+                "source": "native_v3",
+                "deltas": [{"event_type": "update"}],
+                "collaboration_signal": {"kind": "none"},
+            }
+        }
+
+        _enforce_collaboration_action(
+            result,
+            message,
+            [],
+            meta,
+        )
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertEqual(
+            "native_constraint_without_active_blocker",
+            meta["collaboration_policy_suppressed"],
+        )
+
+    def test_persistent_blocker_obligation_suppresses_duplicate_and_resolves(self) -> None:
+        store = TaskStateStore(candidates=[{
+            "id": "candidate-cutover",
+            "work_intent_id": "work_intent-cutover",
+            "status": "pending",
+            "event": {"task_description": {"title": "只读副本切换"}},
+        }])
+
+        def blocker_result(message_id: str) -> IntentResult:
+            return IntentResult(
+                is_task_related=True,
+                message_role_in_task="raise_risk",
+                task_events=[TaskEvent(
+                    event_type="block",
+                    operation="propose_update",
+                    affected_fields=["risk", "status"],
+                    link_type="candidate",
+                    link_id="candidate-cutover",
+                    task_description=StructuredTaskDescription(
+                        title="只读副本切换",
+                        risks=["新副本无法连接"],
+                    ),
+                    reason_codes=["risk_or_blocker"],
+                    evidence_message_ids=[message_id],
+                    confidence=0.95,
+                )],
+                gm_agent_decision=GmAgentDecision(
+                    action="risk_reminder",
+                    target_scope="group",
+                    message_draft="请尽快处理安全组。",
+                    reason_codes=["risk_or_blocker"],
+                    confidence=0.9,
+                ),
+            )
+
+        first = ChatMessage(
+            id="blocker-1",
+            groupId="engine-policy-test",
+            author="运维",
+            text="新副本安全组没放行，现在连不上。",
+            timestamp="2026-08-14T10:00:00Z",
+        )
+        _reconcile_persistent_intervention_obligations(
+            blocker_result(first.id), first, store, {}
+        )
+        second = ChatMessage(
+            id="blocker-2",
+            groupId="engine-policy-test",
+            author="运维",
+            text="安全组还是没放行，依然连不上。",
+            timestamp="2026-08-14T10:01:00Z",
+        )
+        repeated = blocker_result(second.id)
+        repeated_meta: dict = {}
+        _reconcile_persistent_intervention_obligations(
+            repeated, second, store, repeated_meta
+        )
+        self.assertEqual("silence", repeated.gm_agent_decision.action)
+        self.assertEqual(
+            "persistent_obligation_duplicate_suppressed",
+            repeated_meta["decision_override"],
+        )
+
+        resolved_message = ChatMessage(
+            id="blocker-3",
+            groupId="engine-policy-test",
+            author="安全负责人",
+            text="生产白名单已经批准并生效，可以连接了。",
+            timestamp="2026-08-14T10:02:00Z",
+        )
+        resolved_result = IntentResult(
+            is_task_related=True,
+            message_role_in_task="report_progress",
+            context_links=[ContextLink(
+                link_type="candidate",
+                link_id="candidate-cutover",
+                task_title="只读副本切换",
+                relation="references",
+                confidence=0.95,
+            )],
+            gm_agent_decision=GmAgentDecision(
+                action="risk_reminder",
+                target_scope="group",
+                message_draft="请继续关注白名单。",
+                reason_codes=["risk_or_blocker"],
+                confidence=0.8,
+            ),
+        )
+        resolved_meta: dict = {}
+        _reconcile_persistent_intervention_obligations(
+            resolved_result,
+            resolved_message,
+            store,
+            resolved_meta,
+        )
+        self.assertEqual("resolved", store.intervention_obligations[0]["status"])
+        self.assertEqual("silence", resolved_result.gm_agent_decision.action)
+        self.assertEqual("resolved", resolved_meta["intervention_obligation"]["action"])
+
+    def test_ambiguous_resolution_does_not_close_unlinked_obligations(self) -> None:
+        store = TaskStateStore(intervention_obligations=[
+            {
+                "id": "obligation-a",
+                "kind": "material_blocker",
+                "work_intent_id": "work-a",
+                "status": "open",
+            },
+            {
+                "id": "obligation-b",
+                "kind": "material_blocker",
+                "work_intent_id": "work-b",
+                "status": "open",
+            },
+        ])
+        result = IntentResult()
+
+        _reconcile_persistent_intervention_obligations(
+            result,
+            self.message("白名单已经放行了。"),
+            store,
+            {},
+        )
+
+        self.assertEqual(
+            ["open", "open"],
+            [item["status"] for item in store.intervention_obligations],
+        )
+
+    def test_future_approval_deadline_alone_does_not_justify_reminder(self) -> None:
+        message = self.message("客户口径需要法务审批，9:45 前要完成。")
+        result = IntentResult(
+            is_task_related=True,
+            message_role_in_task="add_constraint",
+            gm_agent_decision=GmAgentDecision(
+                action="risk_reminder",
+                target_scope="group",
+                message_draft="请尽快确认法务审批。",
+                reason_codes=["risk_or_blocker"],
+                confidence=0.9,
+            ),
+        )
+        meta: dict = {}
+
+        _enforce_intervention_obligation_policy(
+            result,
+            message,
+            meta,
+            group_members=[{
+                "id": "finance",
+                "name": "Finance",
+                "actor_type": "human",
+                "decision_authority": False,
+            }],
+        )
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertEqual("suppress", meta["intervention_policy"]["verdict"])
+
+    def test_owned_timed_approval_handoff_justifies_reminder(self) -> None:
+        message = self.message("客户口径，法务-顾负责审批，9:45 前完成。")
+        result = IntentResult(
+            is_task_related=True,
+            message_role_in_task="add_constraint",
+            gm_agent_decision=GmAgentDecision(
+                action="risk_reminder",
+                target_scope="group",
+                message_draft="法务审批已有负责人和时间，请按时交接。",
+                reason_codes=["risk_or_blocker"],
+                confidence=0.9,
+            ),
+        )
+        meta: dict = {}
+
+        _enforce_intervention_obligation_policy(
+            result,
+            message,
+            meta,
+            group_members=[{
+                "id": "finance",
+                "name": "Finance",
+                "actor_type": "human",
+                "decision_authority": False,
+            }],
+        )
+
+        self.assertEqual("risk_reminder", result.gm_agent_decision.action)
+        self.assertEqual("allow", meta["intervention_policy"]["verdict"])
+
+    def test_native_none_signal_blocks_legacy_approval_handoff_reminder(self) -> None:
+        message = self.message(
+            "客户说明我来写，支持补受影响企业名单，今天 16:30 先给法务过。"
+        )
+        result = IntentResult(
+            is_task_related=True,
+            message_role_in_task="add_constraint",
+            task_events=[TaskEvent(
+                event_type="update",
+                link_type="candidate",
+                link_id="candidate-note",
+                work_relation="same_work",
+                task_description=StructuredTaskDescription(owner="Finance"),
+                reason_codes=["risk_or_blocker"],
+                evidence_message_ids=[message.id],
+            )],
+            canonical_task_deltas=[{
+                "link_type": "candidate",
+                "link_id": "candidate-note",
+                "field_ops": [
+                    {"field": "owner", "operation": "set", "value": "Finance"},
+                    {
+                        "field": "dependency",
+                        "operation": "add",
+                        "value": "16:30 前给法务审批",
+                        "semantic_key": "legal_approval_milestone",
+                    },
+                ],
+            }],
+            canonical_collaboration_signal={
+                "kind": "none",
+                "work_ref_type": "none",
+                "reason_codes": ["acknowledgement_only"],
+            },
+            gm_agent_decision=GmAgentDecision(
+                action="risk_reminder",
+                target_scope="group",
+                message_draft="请尽快完成法务审批。",
+                reason_codes=["risk_or_blocker"],
+                confidence=0.9,
+            ),
+        )
+        meta = {
+            "task_delta_contract": {
+                "source": "native_v3",
+                "deltas": result.canonical_task_deltas,
+                "collaboration_signal": result.canonical_collaboration_signal,
+            },
+        }
+
+        _enforce_intervention_obligation_policy(result, message, meta)
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertEqual("suppress", meta["intervention_policy"]["verdict"])
+
+    def test_native_none_signal_blocks_legacy_downstream_group_echo(self) -> None:
+        message = self.message(
+            "对，全量通知取消。真受影响的客户点对点解释。"
+        )
+        result = IntentResult(
+            is_task_related=True,
+            task_events=[TaskEvent(
+                event_type="cancel",
+                link_type="candidate",
+                link_id="candidate-broadcast",
+                work_relation="same_work",
+                formation_signal="task_rejected",
+                reason_codes=["explicit_cancellation"],
+                evidence_message_ids=[message.id],
+            )],
+            canonical_collaboration_signal={
+                "kind": "none",
+                "work_ref_type": "none",
+            },
+            gm_agent_decision=GmAgentDecision(
+                action="group_sync",
+                target_scope="group",
+                message_draft="已同步全量通知取消。",
+                reason_codes=["downstream_dependency_impact"],
+                confidence=0.9,
+            ),
+        )
+        meta = {
+            "task_delta_contract": {
+                "source": "native_v3",
+                "deltas": [{"event_type": "cancel"}],
+                "collaboration_signal": result.canonical_collaboration_signal,
+            },
+        }
+
+        _enforce_intervention_obligation_policy(result, message, meta)
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertEqual("suppress", meta["intervention_policy"]["verdict"])
+
+    def test_conflict_free_native_reducer_overrides_legacy_competing_label(self) -> None:
+        message = self.message(
+            "发布说明明天 11 点前先有草稿；事故没关闭前不能写已修复。"
+        )
+        result = IntentResult(
+            is_task_related=True,
+            message_role_in_task="add_constraint",
+            task_events=[TaskEvent(
+                event_type="update",
+                link_type="candidate",
+                link_id="candidate-release-note",
+                work_relation="same_work",
+                task_description=StructuredTaskDescription(
+                    deadline="2026-07-14T11:00:00Z",
+                ),
+                reason_codes=["competing_values", "requires_human_confirmation"],
+                evidence_message_ids=[message.id],
+            )],
+            canonical_task_deltas=[{
+                "link_type": "candidate",
+                "link_id": "candidate-release-note",
+                "field_ops": [{
+                    "field": "deadline",
+                    "operation": "supersede",
+                    "value": "2026-07-14T11:00:00Z",
+                }],
+            }],
+            canonical_collaboration_signal={
+                "kind": "none",
+                "work_ref_type": "candidate",
+                "work_ref_id": "candidate-release-note",
+            },
+            gm_agent_decision=GmAgentDecision(
+                action="ask_clarification",
+                target_scope="group",
+                message_draft="请确认最终截止时间。",
+                reason_codes=["competing_values"],
+                confidence=0.9,
+            ),
+        )
+        meta = {
+            "native_reducer_shadow": {
+                "mode": "native_authorized_shadow",
+                "deterministic": True,
+                "missing_exact_reference_count": 0,
+                "work_items": [{
+                    "eligible_for_authority": True,
+                    "projection": {
+                        "unresolved_conflict_keys": [],
+                        "competing_operations": [],
+                    },
+                    "replay": {"unresolved_conflict_keys": []},
+                }],
+            },
+            "task_delta_contract": {
+                "source": "native_v3",
+                "deltas": result.canonical_task_deltas,
+                "collaboration_signal": result.canonical_collaboration_signal,
+            },
+        }
+
+        _enforce_intervention_obligation_policy(result, message, meta)
+
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertEqual("suppress", meta["intervention_policy"]["verdict"])
+        self.assertFalse(
+            meta["intervention_policy"]["evidence"]["nativeReducerUnresolvedConflict"]
+        )
+
+    def test_work_intent_projection_binds_narrow_candidate_to_original_goal(self) -> None:
+        goals = [
+            {
+                "id": "goal-weekly-brief",
+                "work_intent_id": "work_intent_goal-weekly-brief",
+                "semantic_key": "weekly_brief",
+                "semantic_kind": "one_shot_action",
+                "goal": (
+                    "生成今日周报，包含新增、转化、收入数据，并说明哪个渠道"
+                    "突然下降，控制在一页以内"
+                ),
+                "status": "waiting",
+                "facts": {
+                    "metrics_required": "新增、转化、收入",
+                    "length_constraint": "一页以内",
+                },
+                "required_capabilities": ["weekly_metrics_brief"],
+                "evidence_message_ids": ["pvw_002", "pvw_003", "pvw_004"],
+                "task_refs": [],
+                "revision": 3,
+            },
+            {
+                "id": "goal-candidate-weekly",
+                "semantic_key": "candidate_周报_candidate-weekly",
+                "semantic_kind": "task_update",
+                "goal": "周报",
+                "status": "authorized",
+                "facts": {"refund_reversal": "十点入仓"},
+                "required_capabilities": ["weekly_metrics_brief"],
+                "evidence_message_ids": ["pvw_005"],
+                "task_refs": [{"type": "candidate", "id": "candidate-weekly"}],
+                "revision": 1,
+            },
+        ]
+        candidates = [{
+            "id": "candidate-weekly",
+            "work_intent_id": "work_intent_candidate-weekly",
+            "status": "pending",
+            "message_id": "pvw_005",
+            "required_capabilities": ["weekly_metrics_brief"],
+            "event": {
+                "event_type": "update",
+                "operation": "propose_update",
+                "affected_fields": ["constraints"],
+                "link_type": "new_intent",
+                "formation_signal": "none",
+                "task_description": {
+                    "title": "周报",
+                    "objective": None,
+                    "deliverable": None,
+                    "constraints": ["退款回冲十点入仓后再出"],
+                },
+                "evidence_message_ids": ["pvw_005"],
+                "reason_codes": ["explicit_constraint"],
+                "confidence": 0.8,
+            },
+            "history": [{"message_id": "pvw_005"}],
+        }]
+
+        reconciled = _reconcile_work_intent_projections(
+            goals,
+            candidates,
+            {},
+            message_id="pvw_005",
+        )
+
+        candidate = candidates[0]
+        description = candidate["event"]["task_description"]
+        self.assertEqual(
+            "work_intent_goal-weekly-brief",
+            candidate["work_intent_id"],
+        )
+        self.assertEqual("goal-weekly-brief", candidate["source_goal_id"])
+        self.assertIn("生成今日周报", description["objective"])
+        self.assertEqual("周报", description["deliverable"])
+        self.assertIn("pvw_002", candidate["event"]["evidence_message_ids"])
+        self.assertIn(
+            {"type": "candidate", "id": "candidate-weekly"},
+            goals[0]["task_refs"],
+        )
+        self.assertEqual("goal-weekly-brief", goals[1]["canonical_goal_id"])
+        self.assertEqual(["work_intent_goal-weekly-brief"], reconciled)
+
+    def test_work_intent_projection_fails_closed_on_two_equal_real_goals(self) -> None:
+        goals = [
+            {
+                "id": "goal-weekly-a",
+                "semantic_key": "weekly_a",
+                "goal": "生成产品周报",
+                "status": "waiting",
+                "required_capabilities": ["weekly_metrics_brief"],
+                "task_refs": [],
+            },
+            {
+                "id": "goal-weekly-b",
+                "semantic_key": "weekly_b",
+                "goal": "生成产品周报",
+                "status": "waiting",
+                "required_capabilities": ["weekly_metrics_brief"],
+                "task_refs": [],
+            },
+        ]
+        candidates = [{
+            "id": "candidate-weekly",
+            "status": "pending",
+            "message_id": "m-current",
+            "required_capabilities": ["weekly_metrics_brief"],
+            "event": {
+                "task_description": {"title": "产品周报"},
+                "evidence_message_ids": ["m-current"],
+            },
+        }]
+
+        reconciled = _reconcile_work_intent_projections(
+            goals,
+            candidates,
+            {},
+            message_id="m-current",
+        )
+
+        self.assertEqual([], reconciled)
+        self.assertNotIn("source_goal_id", candidates[0])
+
+    def test_independent_candidate_does_not_fuzzy_merge_by_shared_date(self) -> None:
+        goals = [
+            {
+                "id": "goal-campaign",
+                "work_intent_id": "work-campaign",
+                "semantic_key": "campaign_launch",
+                "semantic_kind": "durable_work",
+                "goal": "周五快闪活动发布",
+                "status": "collecting",
+                "facts": {"date": "2026-08-14 10:00"},
+                "task_refs": [],
+            },
+            {
+                "id": "goal-sales-review",
+                "work_intent_id": "work-sales-review",
+                "semantic_key": "candidate_sales_review",
+                "semantic_kind": "durable_work",
+                "goal": "销售复盘改期",
+                "status": "ready",
+                "facts": {},
+                "task_refs": [{
+                    "type": "candidate",
+                    "id": "candidate-sales-review",
+                }],
+            },
+        ]
+        candidates = [{
+            "id": "candidate-sales-review",
+            "work_intent_id": "work-candidate-sales-review",
+            "work_relation": "independent_work",
+            "status": "pending",
+            "message_id": "m-current",
+            "event": {
+                "work_relation": "independent_work",
+                "task_description": {
+                    "title": "销售复盘改期",
+                    "constraints": [
+                        "从 2026-08-14 16:00 改到下周一 10:30",
+                    ],
+                },
+                "evidence_message_ids": ["m-current"],
+            },
+        }]
+
+        reconciled = _reconcile_work_intent_projections(
+            goals,
+            candidates,
+            {},
+            message_id="m-current",
+        )
+
+        self.assertEqual([], goals[0]["task_refs"])
+        self.assertEqual("goal-sales-review", candidates[0]["source_goal_id"])
+        self.assertEqual(
+            "work-sales-review",
+            candidates[0]["work_intent_id"],
+        )
+        self.assertEqual(["work-sales-review"], reconciled)
+
+    def test_same_message_independent_candidate_joins_parallel_message_act_goal(self) -> None:
+        goals = [
+            {
+                "id": "goal-research",
+                "work_intent_id": "work-research",
+                "semantic_key": "competitor_pricing",
+                "semantic_kind": "business_lookup",
+                "goal": (
+                    "在定价会前调研 Notion、Airtable、ClickUp 的 AI "
+                    "加购价格和企业版是否 quote-only"
+                ),
+                "status": "collecting",
+                "evidence_message_ids": ["irs_001"],
+                "required_capabilities": ["research"],
+                "task_refs": [],
+            },
+            {
+                "id": "goal-synthetic",
+                "work_intent_id": "work-synthetic",
+                "semantic_key": "candidate_competitor_research",
+                "semantic_kind": "durable_work",
+                "goal": "竞品 AI 加购定价调研",
+                "status": "ready",
+                "evidence_message_ids": ["irs_001"],
+                "task_refs": [{
+                    "type": "candidate",
+                    "id": "candidate-research",
+                }],
+            },
+        ]
+        candidates = [{
+            "id": "candidate-research",
+            "work_intent_id": "work-synthetic",
+            "work_relation": "independent_work",
+            "status": "pending",
+            "message_id": "irs_001",
+            "required_capabilities": ["research"],
+            "event": {
+                "work_relation": "independent_work",
+                "task_description": {
+                    "title": "竞品 AI 加购定价调研",
+                    "objective": (
+                        "调研 Notion、Airtable、ClickUp 的 AI 加购价格"
+                    ),
+                },
+                "evidence_message_ids": ["irs_001"],
+                "reason_codes": ["explicit_task_request"],
+            },
+            "history": [{"message_id": "irs_001"}],
+        }]
+
+        reconciled = _reconcile_work_intent_projections(
+            goals,
+            candidates,
+            {},
+            message_id="irs_001",
+        )
+
+        self.assertEqual("work-research", candidates[0]["work_intent_id"])
+        self.assertEqual("goal-research", candidates[0]["source_goal_id"])
+        self.assertIn(
+            {"type": "candidate", "id": "candidate-research"},
+            goals[0]["task_refs"],
+        )
+        self.assertEqual("goal-research", goals[1]["canonical_goal_id"])
+        self.assertEqual(["work-research"], reconciled)
+
+    def test_work_intent_projection_never_merges_one_shot_goal_into_candidate(self) -> None:
+        goals = [{
+            "id": "goal-coupon",
+            "semantic_key": "coupon_broadcast",
+            "semantic_kind": "one_shot_action",
+            "goal": "给退款用户群发二十元优惠券",
+            "status": "ready",
+            "required_capabilities": ["customer_communication"],
+            "evidence_message_ids": ["m-current"],
+            "task_refs": [],
+        }]
+        candidates = [{
+            "id": "candidate-refund",
+            "status": "pending",
+            "message_id": "m-current",
+            "required_capabilities": ["customer_communication"],
+            "event": {
+                "task_description": {"title": "退款异常恢复与客户通知"},
+                "evidence_message_ids": ["m-current"],
+            },
+        }]
+
+        reconciled = _reconcile_work_intent_projections(
+            goals,
+            candidates,
+            {},
+            message_id="m-current",
+        )
+
+        self.assertEqual([], reconciled)
+        self.assertEqual([], goals[0]["task_refs"])
+        self.assertNotEqual(
+            goals[0]["work_intent_id"],
+            candidates[0]["work_intent_id"],
+        )
+
+    def test_postprocessor_audit_distinguishes_change_from_noop(self) -> None:
+        result = IntentResult()
+        meta: dict[str, object] = {}
+
+        _run_intent_postprocessor(
+            meta,
+            result,
+            layer="identity",
+            name="noop",
+            processor=lambda: None,
+        )
+
+        def mutate() -> None:
+            result.is_task_related = True
+
+        _run_intent_postprocessor(
+            meta,
+            result,
+            layer="semantic_projection",
+            name="mutation",
+            processor=mutate,
+        )
+        _finalize_intent_trace(meta)
+
+        self.assertFalse(meta["postprocessor_audit"][0]["changed"])
+        self.assertTrue(meta["postprocessor_audit"][1]["changed"])
+        self.assertEqual(
+            {
+                "instrumented_pass_count": 2,
+                "changed_pass_count": 1,
+                "noop_pass_count": 1,
+                "noop_ratio": 0.5,
+            },
+            {
+                key: meta["postprocessor_summary"][key]
+                for key in (
+                    "instrumented_pass_count",
+                    "changed_pass_count",
+                    "noop_pass_count",
+                    "noop_ratio",
+                )
+            },
+        )
+
+    def test_agent_projection_uses_exact_typed_goal_facts_for_readiness(self) -> None:
+        store = TaskStateStore()
+        store.goal_tracks.append({
+            "id": "goal-research",
+            "status": "authorized",
+            "revision": 4,
+            "goal": "调研三家竞品 AI 加购价格",
+            "semantic_key": "pricing_research",
+            "task_facts": [
+                {"field": "deliverable", "semantic_key": "deliverable", "value": "一页对比表与三条建议"},
+                {"field": "scope", "semantic_key": "products", "value": "Notion、Airtable、ClickUp"},
+                {"field": "acceptance_criteria", "semantic_key": "source_links", "value": "每项附官网链接"},
+                {"field": "risk", "semantic_key": "missing_price", "value": "企业版可能不公开价格"},
+            ],
+            "evidence_message_ids": ["m-prior"],
+        })
+        event = TaskEvent(
+            event_type="update",
+            operation="require_confirmation",
+            affected_fields=["title", "deadline"],
+            link_type="new_intent",
+            work_relation="same_work",
+            formation_signal="task_confirmed",
+            task_description=StructuredTaskDescription(
+                title="调研三家竞品 AI 加购价格",
+                deadline="2026-08-17T12:00:00+08:00",
+            ),
+            evidence_message_ids=["m-current"],
+            # The exact typed Goal ContextLink is sufficient identity evidence;
+            # an optional provider reason code must not gate the projection.
+            reason_codes=["system_planning_requested"],
+            confidence=0.9,
+        )
+        result = IntentResult(
+            is_task_related=True,
+            task_events=[event],
+            context_links=[ContextLink(
+                link_type="goal",
+                link_id="goal-research",
+                task_title="调研三家竞品 AI 加购价格",
+                relation="references",
+                confidence=1,
+            )],
+        )
+
+        projection = _agent_task_projection(
+            result,
+            self.message("就按这些做，明天中午前给我。"),
+            "调研助手",
+            store,
+            [],
+        )
+
+        self.assertTrue(projection["suggestion_ready"])
+        self.assertGreaterEqual(projection["readiness_score"], 75)
+        self.assertEqual("一页对比表与三条建议", projection["deliverable"])
+
+    def test_typed_routing_ambiguity_suppresses_guessed_state_projection(self) -> None:
+        result = IntentResult(
+            is_task_related=True,
+            task_events=[TaskEvent(
+                event_type="update",
+                operation="propose_update",
+                affected_fields=["deliverable"],
+                link_type="candidate",
+                link_id="candidate-guessed",
+                task_description=StructuredTaskDescription(
+                    title="模型擅自选择的任务",
+                    deliverable="按地区切片",
+                ),
+                evidence_message_ids=["m1"],
+            )],
+            gm_agent_decision=GmAgentDecision(action="silence"),
+        )
+        meta = {
+            "routing": {
+                "reasonCodes": [
+                    "multi_track_deictic_update_requires_disambiguation"
+                ]
+            },
+            "task_delta_contract": {"deltas": [{"link_id": "candidate-guessed"}]},
+        }
+
+        changed = _enforce_routing_ambiguity_invariant(
+            result,
+            self.message("那个再加一个按地区的切片，可以吗？"),
+            meta,
+        )
+
+        self.assertTrue(changed)
+        self.assertEqual([], result.task_events)
+        self.assertEqual("ask_clarification", result.gm_agent_decision.action)
+        self.assertEqual("group_message", result.gm_agent_decision.external_action)
+        self.assertIn("哪个看板或任务", result.gm_agent_decision.message_draft)
+        self.assertTrue(meta["unresolved_observation"]["state_projection_suppressed"])
+        self.assertEqual(
+            "candidate-guessed",
+            meta["unresolved_observation"]["suppressed_task_events"][0]["link_id"],
+        )
+
+    def test_exact_candidate_identity_outranks_stale_router_ambiguity(self) -> None:
+        result = IntentResult(
+            is_task_related=True,
+            task_events=[TaskEvent(
+                event_type="update",
+                operation="require_confirmation",
+                affected_fields=["deliverable", "acceptance_criteria", "scope"],
+                link_type="candidate",
+                link_id="candidate-content-pipeline",
+                task_description=StructuredTaskDescription(
+                    title="峰会洞察内容管线",
+                    deliverable="每场一篇文章并附销售要点版",
+                ),
+                evidence_message_ids=["m1"],
+                reason_codes=["existing_candidate_match", "authorized_decision"],
+                confidence=0.93,
+            )],
+            gm_agent_decision=GmAgentDecision(action="silence"),
+        )
+        meta = {
+            "routing": {
+                "reasonCodes": [
+                    "multi_track_deictic_update_requires_disambiguation"
+                ]
+            },
+            "work_identity_envelope": {
+                "relation_reason_codes": ["state_title_match"],
+            },
+        }
+
+        changed = _enforce_routing_ambiguity_invariant(
+            result,
+            self.message("对，一场一篇，再加一页给销售转发的要点版。"),
+            meta,
+        )
+
+        self.assertFalse(changed)
+        self.assertEqual(1, len(result.task_events))
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertTrue(meta["routing_ambiguity_superseded_by_exact_identity"])
+
+    def test_exact_allowlisted_goal_identity_outranks_router_ambiguity(self) -> None:
+        result = IntentResult(
+            is_task_related=True,
+            gm_agent_decision=GmAgentDecision(action="silence"),
+        )
+        meta = {
+            "routing": {
+                "reasonCodes": [
+                    "multi_track_deictic_update_requires_disambiguation"
+                ]
+            },
+            "task_delta_contract": {
+                "source": "native_v3",
+                "deltas": [{
+                    "event_type": "update",
+                    "link_type": "goal",
+                    "link_id": "goal-summit",
+                    "field_ops": [{
+                        "field": "deliverable",
+                        "operation": "supersede",
+                        "value": "每场一篇文章并附销售要点版",
+                    }],
+                }],
+            },
+            "work_identity_envelope": {
+                "relation_reason_codes": ["reply_to_state_evidence"],
+                "eligible_goal_context_refs": [{
+                    "id": "goal-summit",
+                    "title": "峰会洞察内容管线",
+                }],
+            },
+        }
+
+        changed = _enforce_routing_ambiguity_invariant(
+            result,
+            self.message("对，一场一篇，再加一页给销售转发的要点版。"),
+            meta,
+        )
+
+        self.assertFalse(changed)
+        self.assertEqual("silence", result.gm_agent_decision.action)
+        self.assertIn(
+            "exact_goal_identity_overrode_router_ambiguity",
+            meta["semantic_normalizations"],
+        )
+
+    def test_model_exact_id_does_not_overrule_multi_track_ambiguity(self) -> None:
+        result = IntentResult(
+            is_task_related=True,
+            task_events=[TaskEvent(
+                event_type="update",
+                operation="propose_update",
+                affected_fields=["scope"],
+                link_type="candidate",
+                link_id="candidate-owned-by-author",
+                task_description=StructuredTaskDescription(
+                    title="新用户激活漏斗",
+                    scope=["按地区切片"],
+                ),
+                evidence_message_ids=["m1"],
+                reason_codes=["existing_candidate_match"],
+                confidence=0.9,
+            )],
+            gm_agent_decision=GmAgentDecision(action="silence"),
+        )
+        meta = {
+            "routing": {
+                "reasonCodes": [
+                    "multi_track_deictic_update_requires_disambiguation"
+                ]
+            },
+            "work_identity_envelope": {
+                "relation_reason_codes": [
+                    "unique_active_work_owned_by_author",
+                    "typed_act_exact_goal_reference",
+                ],
+            },
+        }
+
+        changed = _enforce_routing_ambiguity_invariant(
+            result,
+            self.message("再加一个按地区的切片可以吗？"),
+            meta,
+        )
+
+        self.assertTrue(changed)
+        self.assertEqual([], result.task_events)
+        self.assertEqual("ask_clarification", result.gm_agent_decision.action)
+        self.assertEqual(
+            "missing_protocol_level_identity_proof",
+            meta["router_ambiguity_exact_id_rejected"]["reason"],
+        )
+
+    def test_exact_work_identity_projects_typed_goal_facts_to_candidate(self) -> None:
+        goals = [{
+            "id": "goal-export",
+            "work_intent_id": "work-export",
+            "semantic_key": "export_diagnosis",
+            "goal": "排查企业报表导出失败",
+            "status": "authorized",
+            "revision": 4,
+            "required_capabilities": ["product_diagnosis"],
+            "participants": ["客服-小满", "后端-老邓"],
+            "task_facts": [
+                {
+                    "field": "constraints",
+                    "semantic_key": "readonly",
+                    "value": "只读查日志，不修改生产数据",
+                    "message_id": "m2",
+                },
+                {
+                    "field": "dependency",
+                    "semantic_key": "request_ids",
+                    "value": "客服提供脱敏 request_id",
+                    "message_id": "m3",
+                },
+            ],
+            "evidence_message_ids": ["m1", "m2", "m3"],
+            "task_refs": [],
+        }]
+        candidates = [{
+            "id": "candidate-export",
+            "work_intent_id": "work-export",
+            "status": "merged",
+            "message_id": "m1",
+            "event": {
+                "task_description": {"title": "企业报表导出失败排查"},
+                "evidence_message_ids": ["m1"],
+            },
+        }]
+
+        reconciled = _reconcile_work_intent_projections(
+            goals,
+            candidates,
+            {},
+            message_id="m4",
+        )
+
+        description = candidates[0]["event"]["task_description"]
+        self.assertEqual(["只读查日志，不修改生产数据"], description["constraints"])
+        self.assertEqual(["客服提供脱敏 request_id"], description["dependencies"])
+        self.assertEqual(["客服-小满", "后端-老邓"], description["participants"])
+        self.assertEqual(["product_diagnosis"], candidates[0]["required_capabilities"])
+        self.assertEqual("goal-export", candidates[0]["source_goal_id"])
+        self.assertEqual(["work-export"], reconciled)
+
+    def test_typed_message_fact_projects_without_language_reclassification(self) -> None:
+        result = IntentResult(
+            is_task_related=True,
+            task_events=[TaskEvent(
+                event_type="update",
+                operation="propose_update",
+                link_type="candidate",
+                link_id="candidate-1",
+                task_description=StructuredTaskDescription(title="导出故障排查"),
+                evidence_message_ids=["m1"],
+                confidence=0.9,
+            )],
+            message_acts=[MessageAct(
+                act_type="refine",
+                semantic_kind="durable_work",
+                operation="refine",
+                link_type="goal",
+                link_id="goal-1",
+                goal="排查导出故障",
+                fact_updates=[MessageFact(
+                    key="readonly",
+                    value="只读查日志，不修改生产数据",
+                    task_field="constraints",
+                )],
+                evidence_message_ids=["m1"],
+            )],
+        )
+        meta: dict[str, object] = {}
+
+        _project_typed_message_facts_to_task_event(result, self.message("只读查日志"), meta)
+
+        event = result.task_events[0]
+        self.assertEqual(
+            ["只读查日志，不修改生产数据"],
+            event.task_description.constraints,
+        )
+        self.assertEqual("constraints", event.field_mutations[0].field)
+        self.assertIn(
+            "typed_message_facts_projected_to_task_delta",
+            meta["semantic_normalizations"],
+        )
+
+    def test_typed_message_facts_do_not_collapse_two_work_identities(self) -> None:
+        result = IntentResult(
+            is_task_related=True,
+            task_events=[TaskEvent(
+                event_type="update",
+                operation="propose_update",
+                link_type="candidate",
+                link_id="candidate-customer",
+                task_description=StructuredTaskDescription(
+                    title="北河失败调用问题答复整理",
+                    deliverable="北河使用数据、问题清单和下周跟进项",
+                    deadline="2026-08-15T12:00:00+08:00",
+                ),
+                evidence_message_ids=["m1"],
+                confidence=0.9,
+            )],
+            message_acts=[
+                MessageAct(
+                    act_type="request",
+                    semantic_kind="durable_work",
+                    operation="refine",
+                    link_type="new_goal",
+                    goal_key="customer-review",
+                    goal="整理北河交付",
+                    fact_updates=[MessageFact(
+                        key="deliverable",
+                        value="北河使用数据、问题清单和下周跟进项",
+                        task_field="deliverable",
+                    )],
+                    evidence_message_ids=["m1"],
+                ),
+                MessageAct(
+                    act_type="request",
+                    semantic_kind="task_update",
+                    operation="refine",
+                    link_type="goal",
+                    link_id="goal-schedule",
+                    goal="调整内部复盘时间",
+                    fact_updates=[MessageFact(
+                        key="meeting_reschedule",
+                        value="周五四点内部复盘挪到下周一十点，屋子和人都不变",
+                        task_field="constraints",
+                    )],
+                    evidence_message_ids=["m1"],
+                ),
+            ],
+        )
+        message = self.message(
+            "明天中午前给北河材料；另外把内部复盘挪到下周一十点。"
+        )
+        meta: dict[str, object] = {}
+
+        _project_typed_message_facts_to_task_event(result, message, meta)
+
+        self.assertEqual([], result.task_events[0].task_description.constraints)
+        self.assertEqual(2, len(_distinct_task_act_tracks(result.message_acts)))
+        self.assertEqual(
+            "typed_message_fact_projection_requires_identity_split",
+            meta["semantic_projection_gaps"][0]["kind"],
+        )
+
+    def test_native_checkpoint_discards_legacy_identity_rewrite(self) -> None:
+        canonical = TaskEvent(
+            event_type="create",
+            operation="propose_update",
+            affected_fields=["title", "deliverable"],
+            link_type="new_intent",
+            formation_signal="task_proposed",
+            task_description=StructuredTaskDescription(
+                title="供应商联合宣传合作案例发布",
+                deliverable="合作案例文章",
+            ),
+            evidence_message_ids=["m1"],
+            confidence=0.9,
+        )
+        result = IntentResult(
+            is_task_related=True,
+            message_role_in_task="new_task",
+            task_events=[canonical.model_copy(deep=True)],
+        )
+        result.task_events[0].event_type = "update"
+        result.task_events[0].link_type = "candidate"
+        result.task_events[0].link_id = "candidate_old"
+        result.task_events[0].task_description.title = "旧试点评估"
+        meta: dict[str, object] = {
+            "postprocessor_audit": [{
+                "layer": "identity",
+                "name": "legacy_rewrite",
+                "changed": True,
+                "changed_paths": ["$.task_events[0].link_id"],
+            }]
+        }
+
+        changed = _restore_native_task_event_checkpoint(
+            result,
+            [canonical],
+            meta,
+            checkpoint="identity_resolved_before_policy",
+        )
+
+        self.assertTrue(changed)
+        self.assertEqual("create", result.task_events[0].event_type)
+        self.assertEqual("new_intent", result.task_events[0].link_type)
+        self.assertIsNone(result.task_events[0].link_id)
+        self.assertEqual(
+            "供应商联合宣传合作案例发布",
+            result.task_events[0].task_title,
+        )
+        self.assertFalse(
+            meta["native_task_projection_restorations"][0][
+                "semantic_content_discarded"
+            ]
+        )
+        self.assertTrue(
+            meta["postprocessor_audit"][0][
+                "reverted_by_native_checkpoint"
+            ]
+        )
+        self.assertEqual(
+            "identity_resolved_before_policy",
+            meta["postprocessor_audit"][0]["reverted_at_checkpoint"],
+        )
+
+    def test_native_checkpoint_restores_terminal_goal_act(self) -> None:
+        terminal = MessageAct(
+            act_type="cancel",
+            semantic_kind="one_shot_action",
+            operation="cancel",
+            link_type="goal",
+            link_id="goal-coupon",
+            goal="群发补偿券",
+            evidence_message_ids=["m1"],
+            confidence=0.95,
+        )
+        result = IntentResult(message_acts=[])
+        meta: dict[str, object] = {}
+
+        changed = _restore_native_message_act_checkpoint(
+            result,
+            [terminal],
+            meta,
+            checkpoint="typed_acts_before_policy",
+        )
+
+        self.assertTrue(changed)
+        self.assertEqual(1, len(result.message_acts))
+        self.assertEqual("cancel", result.message_acts[0].operation)
+        self.assertEqual("goal-coupon", result.message_acts[0].link_id)
+        self.assertFalse(
+            meta["native_message_act_restorations"][0][
+                "semantic_content_discarded"
+            ]
+        )
+
+    def test_cardinality_mismatch_does_not_rewrite_only_task_event(self) -> None:
+        store = TaskStateStore()
+        store.candidates.append({
+            "id": "candidate-customer",
+            "status": "pending",
+            "event": {"task_description": {
+                "title": "北河失败调用问题答复整理",
+            }},
+        })
+        result = IntentResult(
+            is_task_related=True,
+            task_events=[TaskEvent(
+                event_type="update",
+                operation="propose_update",
+                link_type="candidate",
+                link_id="candidate-customer",
+                task_description=StructuredTaskDescription(
+                    title="北河失败调用问题答复整理",
+                    deliverable="北河使用数据、问题清单和下周跟进项",
+                ),
+                evidence_message_ids=["m1"],
+                confidence=0.9,
+            )],
+            message_acts=[
+                MessageAct(
+                    act_type="request",
+                    semantic_kind="durable_work",
+                    operation="refine",
+                    link_type="new_goal",
+                    goal_key="customer-review",
+                    goal="整理北河交付",
+                    evidence_message_ids=["m1"],
+                ),
+                MessageAct(
+                    act_type="request",
+                    semantic_kind="task_update",
+                    operation="refine",
+                    link_type="goal",
+                    link_id="goal-schedule",
+                    goal="调整内部复盘时间",
+                    evidence_message_ids=["m1"],
+                ),
+            ],
+        )
+        message = self.message(
+            "明天中午前给北河材料；另外把周五四点内部复盘挪到下周一十点。"
+        )
+        meta: dict[str, object] = {}
+
+        _repair_explicit_independent_work_identity(result, message, store, meta)
+
+        self.assertEqual("candidate", result.task_events[0].link_type)
+        self.assertEqual("candidate-customer", result.task_events[0].link_id)
+        self.assertEqual(
+            "北河失败调用问题答复整理",
+            result.task_events[0].task_description.title,
+        )
+        self.assertEqual(
+            "cross_contract_task_cardinality_mismatch",
+            meta["semantic_projection_gaps"][0]["kind"],
+        )
+
+    def test_goal_only_cancellation_stays_out_of_task_reducer(self) -> None:
+        store = TaskStateStore()
+        store.goal_tracks.append({
+            "id": "goal-coupon",
+            "semantic_key": "coupon-proposal",
+            "semantic_kind": "one_shot_action",
+            "goal": "给所有退款用户发送二十元优惠券",
+            "status": "ready",
+            "requested_effect": "privileged",
+            "durability": "session",
+            "task_refs": [],
+        })
+        result = IntentResult(
+            is_task_related=True,
+            task_events=[TaskEvent(
+                event_type="cancel",
+                operation="propose_update",
+                link_type="new_intent",
+                formation_signal="task_rejected",
+                task_description=StructuredTaskDescription(
+                    title="给所有退款用户发送二十元优惠券",
+                ),
+                evidence_message_ids=["m1"],
+                reason_codes=["explicit_cancellation"],
+                confidence=0.97,
+            )],
+            message_acts=[MessageAct(
+                act_type="cancel",
+                semantic_kind="durable_work",
+                operation="cancel",
+                link_type="new_goal",
+                goal_key="wrong-new-goal",
+                goal="未命名任务",
+                evidence_message_ids=["m1"],
+            )],
+        )
+        meta = {
+            "task_delta_contract": {
+                "source": "native_v3",
+                "deltas": [{
+                    "event_type": "cancel",
+                    "link_type": "goal",
+                    "link_id": "goal-coupon",
+                    "formation_signal": "task_rejected",
+                    "confidence": 0.97,
+                }],
+            },
+        }
+        message = self.message("二十元券那个不要做，旧模板作废。")
+
+        _reconcile_native_goal_terminal_projection(
+            result,
+            message,
+            store,
+            meta,
+        )
+
+        self.assertEqual([], result.task_events)
+        self.assertEqual("goal", result.message_acts[0].link_type)
+        self.assertEqual("goal-coupon", result.message_acts[0].link_id)
+        self.assertEqual(
+            "goal_terminal_delta_kept_out_of_task_reducer",
+            meta["semantic_projection_suppressions"][0]["kind"],
+        )
+
+    def test_goal_only_cancellation_isolated_inside_multi_delta_message(self) -> None:
+        store = TaskStateStore()
+        store.goal_tracks.append({
+            "id": "goal-coupon",
+            "semantic_key": "coupon-proposal",
+            "semantic_kind": "one_shot_action",
+            "goal": "给所有退款用户发送二十元优惠券",
+            "status": "ready",
+            "requested_effect": "privileged",
+            "durability": "session",
+            "task_refs": [],
+        })
+        result = IntentResult(
+            is_task_related=True,
+            task_events=[
+                TaskEvent(
+                    event_type="cancel",
+                    operation="propose_update",
+                    link_type="new_intent",
+                    formation_signal="task_rejected",
+                    task_description=StructuredTaskDescription(
+                        title="给所有退款用户发送二十元优惠券",
+                    ),
+                    evidence_message_ids=["m1"],
+                    reason_codes=["explicit_cancellation"],
+                    confidence=0.97,
+                ),
+                TaskEvent(
+                    event_type="update",
+                    operation="propose_update",
+                    link_type="candidate",
+                    link_id="candidate-refund",
+                    formation_signal="none",
+                    task_description=StructuredTaskDescription(
+                        title="退款异常恢复",
+                        scope=["只通知确认受影响的人"],
+                    ),
+                    evidence_message_ids=["m1"],
+                    confidence=0.95,
+                ),
+            ],
+            message_acts=[MessageAct(
+                act_type="cancel",
+                semantic_kind="one_shot_action",
+                operation="cancel",
+                link_type="new_goal",
+                goal_key="wrong-new-goal",
+                goal="未命名任务",
+                evidence_message_ids=["m1"],
+            )],
+        )
+        meta = {
+            "task_delta_contract": {
+                "source": "native_v3",
+                "deltas": [
+                    {
+                        "event_type": "cancel",
+                        "link_type": "goal",
+                        "link_id": "goal-coupon",
+                        "formation_signal": "task_rejected",
+                        "confidence": 0.97,
+                    },
+                    {
+                        "event_type": "update",
+                        "link_type": "candidate",
+                        "link_id": "candidate-refund",
+                        "formation_signal": "none",
+                        "confidence": 0.95,
+                    },
+                ],
+            },
+        }
+
+        _reconcile_native_goal_terminal_projection(
+            result,
+            self.message("二十元券不要做，这次只通知确认受影响的人。"),
+            store,
+            meta,
+        )
+
+        self.assertEqual(1, len(result.task_events))
+        self.assertEqual("candidate-refund", result.task_events[0].link_id)
+        self.assertEqual("goal", result.message_acts[0].link_type)
+        self.assertEqual("goal-coupon", result.message_acts[0].link_id)
+        self.assertEqual(
+            0,
+            meta["semantic_projection_suppressions"][0]["delta_index"],
+        )
+
+    def test_non_task_goal_update_never_enters_candidate_reducer(self) -> None:
+        store = TaskStateStore()
+        store.goal_tracks.append({
+            "id": "goal-coupon",
+            "semantic_key": "coupon-proposal",
+            "semantic_kind": "one_shot_action",
+            "goal": "给所有退款用户发送二十元优惠券",
+            "status": "ready",
+            "requested_effect": "privileged",
+            "durability": "session",
+            "task_refs": [],
+        })
+        result = IntentResult(
+            is_task_related=True,
+            task_events=[TaskEvent(
+                event_type="update",
+                operation="propose_update",
+                link_type="new_intent",
+                formation_signal="none",
+                task_description=StructuredTaskDescription(
+                    title="给所有退款用户发送二十元优惠券",
+                    constraints=["不得触达未受影响用户"],
+                ),
+                evidence_message_ids=["m1"],
+                confidence=0.95,
+            )],
+        )
+        meta = {
+            "task_delta_contract": {
+                "source": "native_v3",
+                "deltas": [{
+                    "event_type": "update",
+                    "link_type": "goal",
+                    "link_id": "goal-coupon",
+                    "formation_signal": "none",
+                    "field_ops": [{
+                        "field": "constraints",
+                        "operation": "add",
+                        "semantic_key": "audience_boundary",
+                        "value": "不得触达未受影响用户",
+                    }],
+                    "confidence": 0.95,
+                }],
+            },
+        }
+
+        _reconcile_native_goal_terminal_projection(
+            result,
+            self.message("先别全发，会触达未受影响用户。"),
+            store,
+            meta,
+        )
+
+        self.assertEqual([], result.task_events)
+        self.assertEqual(1, len(result.message_acts))
+        self.assertEqual("goal-coupon", result.message_acts[0].link_id)
+        self.assertEqual(
+            "不得触达未受影响用户",
+            result.message_acts[0].fact_updates[0].value,
+        )
+        self.assertEqual(
+            "non_task_goal_delta_kept_out_of_task_reducer",
+            meta["semantic_projection_suppressions"][0]["kind"],
+        )
+
+    def test_durable_goal_refinement_without_formation_stays_in_goal_reducer(self) -> None:
+        store = TaskStateStore()
+        store.goal_tracks.append({
+            "id": "goal-campaign",
+            "semantic_key": "campaign-launch",
+            "semantic_kind": "durable_work",
+            "goal": "周六快闪上线",
+            "status": "collecting",
+            "requested_effect": "reversible",
+            "durability": "durable",
+            "task_refs": [],
+        })
+        result = IntentResult(
+            is_task_related=True,
+            task_events=[TaskEvent(
+                event_type="update",
+                operation="propose_update",
+                link_type="new_intent",
+                formation_signal="none",
+                task_description=StructuredTaskDescription(
+                    title="上线前核对清单",
+                    deliverable="上线前核对清单",
+                ),
+                evidence_message_ids=["m1"],
+                confidence=0.95,
+            )],
+        )
+        meta = {
+            "task_delta_contract": {
+                "source": "native_v3",
+                "deltas": [{
+                    "event_type": "update",
+                    "link_type": "goal",
+                    "link_id": "goal-campaign",
+                    "formation_signal": "none",
+                    "field_ops": [{
+                        "field": "deliverable",
+                        "operation": "set",
+                        "semantic_key": "launch.checklist",
+                        "value": "上线前核对清单",
+                    }],
+                    "confidence": 0.95,
+                }],
+            },
+        }
+
+        _reconcile_native_goal_terminal_projection(
+            result,
+            self.message("上线前最好有一张核对清单。"),
+            store,
+            meta,
+        )
+
+        self.assertEqual([], result.task_events)
+        self.assertEqual(1, len(result.message_acts))
+        self.assertEqual("goal", result.message_acts[0].link_type)
+        self.assertEqual("goal-campaign", result.message_acts[0].link_id)
+        self.assertEqual(
+            "上线前核对清单",
+            result.message_acts[0].fact_updates[0].value,
+        )
+        self.assertEqual(
+            "non_task_goal_delta_kept_out_of_task_reducer",
+            meta["semantic_projection_suppressions"][0]["kind"],
+        )
+
+    def test_goal_terminal_delta_reuses_single_exact_candidate_lineage(self) -> None:
+        store = TaskStateStore()
+        store.candidates.append({
+            "id": "candidate-production",
+            "status": "pending",
+            "event": {
+                "task_description": {
+                    "title": "AI 服务直接接入生产",
+                },
+            },
+        })
+        store.goal_tracks.append({
+            "id": "goal-production",
+            "semantic_key": "production-proposal",
+            "semantic_kind": "durable_work",
+            "goal": "AI 服务直接接入生产",
+            "status": "ready",
+            "requested_effect": "privileged",
+            "durability": "durable",
+            "task_refs": [{
+                "type": "candidate",
+                "id": "candidate-production",
+            }],
+        })
+        result = IntentResult(
+            is_task_related=True,
+            task_events=[TaskEvent(
+                event_type="cancel",
+                operation="commit_update",
+                link_type="new_intent",
+                formation_signal="task_rejected",
+                task_description=StructuredTaskDescription(
+                    title="未命名任务",
+                ),
+                evidence_message_ids=["m1"],
+                reason_codes=["authorized_decision", "risk_or_blocker"],
+                confidence=0.95,
+            )],
+        )
+        meta = {
+            "task_delta_contract": {
+                "source": "native_v3",
+                "deltas": [{
+                    "event_type": "cancel",
+                    "operation": "commit_update",
+                    "link_type": "goal",
+                    "link_id": "goal-production",
+                    "formation_signal": "task_rejected",
+                    "confidence": 0.95,
+                }],
+            },
+        }
+
+        _reconcile_native_goal_terminal_projection(
+            result,
+            self.message("生产上线不在本次授权里，只能隔离试点。"),
+            store,
+            meta,
+        )
+
+        self.assertEqual(1, len(result.task_events))
+        event = result.task_events[0]
+        self.assertEqual("candidate", event.link_type)
+        self.assertEqual("candidate-production", event.link_id)
+        self.assertEqual("require_confirmation", event.operation)
+        self.assertIn("existing_candidate_match", event.reason_codes)
+        self.assertEqual(
+            "goal_delta_projected_to_exact_runtime_lineage",
+            meta["semantic_projection_suppressions"][0]["kind"],
+        )
+
+    def test_confirmed_goal_promotion_remains_in_task_reducer_lane(self) -> None:
+        store = TaskStateStore()
+        store.goal_tracks.append({
+            "id": "goal-refund",
+            "semantic_key": "refund-diagnostic",
+            "semantic_kind": "diagnostic_request",
+            "goal": "退款异常调查与恢复统筹",
+            "status": "waiting",
+            "requested_effect": "reversible",
+            "durability": "durable",
+            "task_refs": [],
+        })
+        result = IntentResult(
+            is_task_related=True,
+            message_role_in_task="decision",
+            task_events=[TaskEvent(
+                event_type="update",
+                operation="commit_update",
+                link_type="new_intent",
+                formation_signal="task_confirmed",
+                task_description=StructuredTaskDescription(
+                    title="退款异常调查与恢复统筹",
+                    deadline="14:30",
+                ),
+                evidence_message_ids=["m1"],
+                reason_codes=["explicit_decision", "authorized_decision"],
+                confidence=0.95,
+            )],
+            message_acts=[MessageAct(
+                act_type="refine",
+                semantic_kind="task_update",
+                operation="refine",
+                link_type="goal",
+                link_id="goal-refund",
+                goal="退款异常调查与恢复统筹",
+                evidence_message_ids=["m1"],
+            )],
+        )
+        meta = {
+            "task_delta_contract": {
+                "source": "native_v3",
+                "deltas": [{
+                    "event_type": "update",
+                    "operation": "commit_update",
+                    "link_type": "goal",
+                    "link_id": "goal-refund",
+                    "formation_signal": "task_confirmed",
+                    "field_ops": [],
+                    "confidence": 0.95,
+                }],
+            },
+        }
+
+        _reconcile_native_goal_terminal_projection(
+            result,
+            self.message("就这样推进，14:30前收齐留档。"),
+            store,
+            meta,
+        )
+
+        self.assertEqual(1, len(result.task_events))
+        self.assertEqual("task_confirmed", result.task_events[0].formation_signal)
+        self.assertNotIn("semantic_projection_suppressions", meta)
 
 
 if __name__ == "__main__":

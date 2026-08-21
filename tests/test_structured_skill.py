@@ -3,9 +3,11 @@ from __future__ import annotations
 import asyncio
 from datetime import datetime
 
+import httpx
 import pytest
 
 import gmagent.structured_llm as structured_llm
+from gmagent.openai_compatible_chat import StructuredOutputError
 from gmagent.structured_llm import (
     StructuredSkillConfigurationError,
     run_structured_skill,
@@ -63,6 +65,7 @@ def test_generic_structured_skill_does_not_fabricate_plan_without_provider_key(
             parse_output=parse_task_plan_output,
             model="gpt-test",
             mock_factory=mock_task_plan,
+            retry_limit=0,
         ))
 
 
@@ -84,6 +87,7 @@ def test_generic_structured_skill_attaches_failed_call_telemetry(
             parse_output=parse_task_plan_output,
             model="gpt-test",
             mock_factory=mock_task_plan,
+            retry_limit=0,
         ))
 
     meta = captured.value.planner_meta
@@ -91,3 +95,192 @@ def test_generic_structured_skill_attaches_failed_call_telemetry(
     assert meta["attempt_count"] == 1
     assert meta["attempts"][0]["status"] == "failed"
     assert meta["latency_ms"] >= 0
+
+
+def test_structured_retry_adds_bounded_validator_feedback_to_dynamic_payload(
+    monkeypatch,
+) -> None:
+    payloads: list[dict] = []
+
+    async def invalid_once(payload, **kwargs):
+        payloads.append(payload)
+        if len(payloads) == 1:
+            raise StructuredOutputError(
+                "schema validation failed: task_deltas.0 multiple deadline values "
+                "[type=value_error, input_value={'large': 'omitted'}]",
+                category="schema_validation_error",
+                response_meta={},
+                output_text="{}",
+            )
+        return TaskPlanDraft.model_validate({
+            "mode": "single_agent",
+            "rationale": ["corrected"],
+            "subtasks": [{
+                "id": "report",
+                "label": "生成报告",
+                "objective": "生成报告",
+                "deliverable": "报告",
+                "required_capabilities": ["report"],
+                "deps": [],
+                "estimated_complexity": "low",
+            }],
+            "confidence": 1,
+        }), {"usage": {"input_tokens": 1, "output_tokens": 1}}
+
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    monkeypatch.setenv("GM_STRUCTURED_SKILL_RETRY_BACKOFF_SECONDS", "0")
+    monkeypatch.setattr(structured_llm, "_call_provider", invalid_once)
+
+    result, meta = asyncio.run(run_structured_skill(
+        _payload(),
+        instructions="test",
+        output_name="gmagent_task_plan_v1",
+        output_schema=TASK_PLAN_OUTPUT_SCHEMA,
+        parse_output=parse_task_plan_output,
+        model="gpt-test",
+        retry_limit=1,
+    ))
+
+    assert result.subtasks[0].id == "report"
+    assert "structured_retry_feedback" not in payloads[0]
+    feedback = payloads[1]["structured_retry_feedback"]
+    assert feedback["attempt"] == 2
+    assert feedback["failure_category"] == "schema_validation_error"
+    assert "multiple deadline values" in feedback["validation_error"]
+    assert "input_value" not in feedback["validation_error"]
+    assert meta["retry_count"] == 1
+
+
+def test_deepseek_structured_skill_retries_transient_transport_failure(
+    monkeypatch,
+) -> None:
+    calls = 0
+
+    async def disconnected_once(*args, **kwargs):
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            raise httpx.ConnectError("temporary connection failure")
+        return TaskPlanDraft.model_validate({
+            "mode": "single_agent",
+            "rationale": ["test"],
+            "subtasks": [{
+                "id": "report",
+                "label": "生成报告",
+                "objective": "生成报告",
+                "deliverable": "报告",
+                "required_capabilities": ["report"],
+                "deps": [],
+                "estimated_complexity": "low",
+            }],
+            "confidence": 1,
+        }), {"usage": {"input_tokens": 1, "output_tokens": 1}}
+
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "test-key")
+    monkeypatch.setenv("GM_STRUCTURED_SKILL_RETRY_BACKOFF_SECONDS", "0")
+    monkeypatch.setattr(structured_llm, "_call_provider", disconnected_once)
+
+    result, meta = asyncio.run(run_structured_skill(
+        _payload(),
+        instructions="test",
+        output_name="gmagent_task_plan_v1",
+        output_schema=TASK_PLAN_OUTPUT_SCHEMA,
+        parse_output=parse_task_plan_output,
+        model="deepseek:deepseek-v4-flash",
+        retry_limit=1,
+    ))
+
+    assert result.subtasks[0].id == "report"
+    assert calls == 2
+    assert meta["retry_count"] == 1
+    assert meta["attempts"][0]["failure_category"] == "ConnectError"
+
+
+def test_volcengine_structured_skill_uses_ark_named_tool_mode(monkeypatch) -> None:
+    captured = {}
+
+    async def fake_compatible_call(payload, **kwargs):
+        captured.update(kwargs)
+        return TaskPlanDraft.model_validate({
+            "mode": "single_agent",
+            "rationale": ["test"],
+            "subtasks": [{
+                "id": "report",
+                "label": "生成报告",
+                "objective": "生成报告",
+                "deliverable": "报告",
+                "required_capabilities": ["report"],
+                "deps": [],
+                "estimated_complexity": "low",
+            }],
+            "confidence": 1,
+        }), {"response_id": "ark-response"}
+
+    monkeypatch.setenv("VOLCENGINE_ARK_API_KEY", "test-key")
+    monkeypatch.setattr(
+        structured_llm,
+        "call_openai_compatible_structured_skill",
+        fake_compatible_call,
+    )
+
+    result, meta = asyncio.run(run_structured_skill(
+        _payload(),
+        instructions="test",
+        output_name="gmagent_task_plan_v1",
+        output_schema=TASK_PLAN_OUTPUT_SCHEMA,
+        parse_output=parse_task_plan_output,
+        model="volcengine:deepseek-v4-flash-ga-260731",
+        retry_limit=0,
+    ))
+
+    assert result.subtasks[0].id == "report"
+    assert meta["provider"] == "volcengine"
+    assert captured["base_url"] == "https://ark.cn-beijing.volces.com/api/v3"
+    assert captured["structured_output_mode"] == "named_tool"
+    assert captured["strict_tool_schema"] is True
+    assert captured["request_overrides"] == {
+        "temperature": 0.0,
+        "thinking": {"type": "disabled"},
+    }
+
+
+def test_bailian_deepseek_structured_skill_omits_unsupported_none_effort(
+    monkeypatch,
+) -> None:
+    captured = {}
+
+    async def fake_compatible_call(payload, **kwargs):
+        captured.update(kwargs)
+        return TaskPlanDraft.model_validate({
+            "mode": "single_agent",
+            "rationale": ["test"],
+            "subtasks": [{
+                "id": "report",
+                "label": "生成报告",
+                "objective": "生成报告",
+                "deliverable": "报告",
+                "required_capabilities": ["report"],
+                "deps": [],
+                "estimated_complexity": "low",
+            }],
+            "confidence": 1,
+        }), {"response_id": "bailian-response"}
+
+    monkeypatch.setenv("DASHSCOPE_API_KEY", "test-key")
+    monkeypatch.setattr(
+        structured_llm,
+        "call_openai_compatible_structured_skill",
+        fake_compatible_call,
+    )
+
+    asyncio.run(run_structured_skill(
+        _payload(),
+        instructions="test",
+        output_name="gmagent_task_plan_v1",
+        output_schema=TASK_PLAN_OUTPUT_SCHEMA,
+        parse_output=parse_task_plan_output,
+        model="deepseek-v4-flash-0731",
+        retry_limit=0,
+    ))
+
+    assert captured["request_overrides"] == {"enable_thinking": False}

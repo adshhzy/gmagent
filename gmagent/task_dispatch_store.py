@@ -899,6 +899,16 @@ def _dispatch_fields(item: dict[str, Any]) -> dict[str, Any]:
         if isinstance(payload.get("command"), dict)
         else {}
     )
+    scenario_run = (
+        payload.get("scenarioRun")
+        if isinstance(payload.get("scenarioRun"), dict)
+        else {}
+    )
+    scenario_plan = (
+        payload.get("scenarioPlan")
+        if isinstance(payload.get("scenarioPlan"), dict)
+        else {}
+    )
     group = payload.get("group") if isinstance(payload.get("group"), dict) else {}
     group_key = str(
         item.get("groupKey")
@@ -914,19 +924,31 @@ def _dispatch_fields(item: dict[str, Any]) -> dict[str, Any]:
         # column name is historical; this stable synthetic ID keeps goal and
         # Agent-task dispatches idempotent without a schema migration.
         agent_task_id = f"goal_{goal_id}_{command_id}"
+    scenario_run_id = str(scenario_run.get("id") or "").strip()
+    if not agent_task_id and scenario_run_id:
+        agent_task_id = f"scenario_{scenario_run_id}"
     outbox_id = str(item.get("id") or "").strip()
     event_type = str(
         item.get("eventType") or item.get("event_type") or ""
     ).strip()
     if not group_key or not agent_task_id or not outbox_id or not event_type:
         raise ValueError(
-            "task outbox requires id, groupKey, eventType, and agentTask.id"
+            "task outbox requires id, groupKey, eventType, and a dispatch subject"
         )
-    source_revision = (
-        _goal_command_revision(command)
-        if command and goal_id
-        else agent_task_revision(agent_task)
-    )
+    if scenario_run_id:
+        plan_digest = str(
+            scenario_plan.get("graphSha256")
+            or scenario_plan.get("graph_sha256")
+            or ""
+        )
+        source_revision = (
+            f"scenario-r{int(scenario_run.get('revision') or 1)}"
+            f"-g{plan_digest[:16]}"
+        )
+    elif command and goal_id:
+        source_revision = _goal_command_revision(command)
+    else:
+        source_revision = agent_task_revision(agent_task)
     dispatch_key = f"{group_key}:{agent_task_id}:{source_revision}"
     digest = hashlib.sha256(dispatch_key.encode("utf-8")).hexdigest()[:24]
     return {

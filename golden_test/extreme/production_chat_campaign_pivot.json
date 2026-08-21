@@ -14,6 +14,7 @@
     "proactive_intervention",
     "single_and_multi_task_mix"
   ],
+  "realism_profile": {"authorship": "synthetic_composite", "business_domain": "marketing_events", "risk_level": "high", "task_formation": "mixed", "temporal_pattern": "short_burst", "primary_intervention_test": "在范围变更、合规依赖和独立改会任务间保持正确边界"},
   "title": "真实群聊切片：快闪活动改期与合规依赖",
   "description": "快闪活动群里混有午餐、文件查找和单句查询；核心活动从周五改到周六，素材、名单和法务约束分散在不同成员消息中。",
   "tags": ["realistic-chat", "colloquial", "social-noise", "multi-track", "deadline-change", "dependency", "implicit-agent"],
@@ -94,7 +95,7 @@
     {"message_id": "pcp_006", "track_keys": ["campaign_launch_pack"], "role": "add_constraint", "intent_effect": "update_intent_track", "must_analyze": true},
     {"message_id": "pcp_007", "track_keys": ["move_sales_review"], "role": "new_task", "intent_effect": "commit_task", "must_analyze": true},
     {"message_id": "pcp_008", "track_keys": ["campaign_launch_pack"], "role": "ask_help", "intent_effect": "update_intent_track", "must_analyze": true},
-    {"message_id": "pcp_009", "track_keys": [], "role": "irrelevant", "intent_effect": "none", "must_analyze": false},
+    {"message_id": "pcp_009", "track_keys": [], "role": "ask_help", "intent_effect": "none", "must_analyze": true},
     {"message_id": "pcp_010", "track_keys": ["campaign_launch_pack"], "role": "add_constraint", "intent_effect": "update_intent_track", "must_analyze": true},
     {"message_id": "pcp_011", "track_keys": ["campaign_launch_pack"], "role": "add_constraint", "intent_effect": "update_intent_track", "must_analyze": true},
     {"message_id": "pcp_012", "track_keys": ["campaign_launch_pack"], "role": "decision", "intent_effect": "commit_task", "must_analyze": true}
@@ -112,7 +113,13 @@
       "after_message_id": "pcp_008",
       "track_states": [{"track_key": "campaign_launch_pack", "state": "pending_new_intent"}, {"track_key": "move_sales_review", "state": "merged_into_task"}],
       "formal_tasks": ["move_sales_review"],
-      "decision": {"should_speak": true, "action": "ask_clarification", "external_action": "group_message", "reason_must_cover": "名单范围"}
+      "decision": {"should_speak": false, "external_action": "none"}
+    },
+    {
+      "after_message_id": "pcp_009",
+      "track_states": [{"track_key": "campaign_launch_pack", "state": "pending_new_intent"}, {"track_key": "move_sales_review", "state": "merged_into_task"}],
+      "formal_tasks": ["move_sales_review"],
+      "decision": {"should_speak": true, "action": "direct_answer", "external_action": "group_message"}
     },
     {
       "after_message_id": "pcp_012",

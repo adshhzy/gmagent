@@ -38,6 +38,9 @@ def evaluate_group_formation_cases(
             "expectedTrigger": expected_trigger,
             "actualTrigger": intent.matched,
             "intentPassed": intent.matched == expected_trigger,
+            "intentConfidence": intent.confidence,
+            "detectedPurpose": intent.purpose,
+            "reasonCodes": list(intent.reason_codes),
         }
         if not expected_trigger or not intent.matched:
             diagnostics.append(diagnostic)
@@ -102,28 +105,39 @@ def evaluate_group_formation_cases(
     fn = intent_counts["fn"]
     precision = tp / (tp + fp) if tp + fp else 1
     recall = tp / (tp + fn) if tp + fn else 1
+    metrics = {
+        "intentPrecision": round(precision, 4),
+        "intentRecall": round(recall, 4),
+        "capabilityRecall": round(
+            capability_hits / capability_total if capability_total else 1,
+            4,
+        ),
+        "agentRecallAt3": round(
+            agent_hits / agent_total if agent_total else 1,
+            4,
+        ),
+        "fullCoverageRate": round(
+            full_coverage_cases / recommendation_cases
+            if recommendation_cases
+            else 0,
+            4,
+        ),
+        "excludedAgentViolations": exclusion_violations,
+    }
+    quality_gates = {
+        "intentPrecision": metrics["intentPrecision"] >= 1,
+        "intentRecall": metrics["intentRecall"] >= 1,
+        "capabilityRecall": metrics["capabilityRecall"] >= 0.95,
+        "agentRecallAt3": metrics["agentRecallAt3"] >= 0.9,
+        "fullCoverageRate": metrics["fullCoverageRate"] >= 0.85,
+        "excludedAgentViolations": exclusion_violations == 0,
+    }
     return {
-        "schemaVersion": "1.0",
+        "schemaVersion": "1.1",
         "caseCount": len(cases),
-        "metrics": {
-            "intentPrecision": round(precision, 4),
-            "intentRecall": round(recall, 4),
-            "capabilityRecall": round(
-                capability_hits / capability_total if capability_total else 1,
-                4,
-            ),
-            "agentRecallAt3": round(
-                agent_hits / agent_total if agent_total else 1,
-                4,
-            ),
-            "fullCoverageRate": round(
-                full_coverage_cases / recommendation_cases
-                if recommendation_cases
-                else 0,
-                4,
-            ),
-            "excludedAgentViolations": exclusion_violations,
-        },
+        "passed": all(quality_gates.values()),
+        "qualityGates": quality_gates,
+        "metrics": metrics,
         "intentConfusion": dict(intent_counts),
         "diagnostics": diagnostics,
     }

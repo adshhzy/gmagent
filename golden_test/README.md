@@ -7,8 +7,9 @@ This directory contains held-out golden cases for evaluating two GM Agent capabi
 
 The files are grouped by difficulty and are intended for regression evaluation, not prompt fine-tuning. Keep them isolated from any model-training corpus so the scores remain meaningful.
 
-The suite currently contains 68 cases: 17 cases at each difficulty. Cases are
-also assigned to `regression`, `dev`, or `held_out` through `dataset_split`.
+The suite currently contains 95 cases: 23 easy, 28 medium, 25 hard, and 19
+extreme. Cases are also assigned to `regression`, `dev`, or `held_out` through
+`dataset_split`.
 The 48 template-generated cases are split between regression (32) and dev (16).
 The held-out partition contains 12 independently authored cases, three per
 difficulty; generated template siblings are intentionally excluded so repeated
@@ -17,18 +18,21 @@ regression cases for frequent checks, dev cases while tuning deterministic
 policies or prompts, and held-out cases only for release comparisons. Do not
 move a held-out case into prompt examples after inspecting its model output.
 
-Eight additional regression cases form a production-simulation slice. They use
+Sixteen production-simulation cases and 19 verbatim real-IM transcripts extend
+the commercial-chat slice. They cover
 colloquial Chinese, social chatter, fragmented facts, corrections, implicit
-requests, and interleaved single/multi-turn tasks. Together with the 12 compact
-independently authored conversations, conversational cases are 20/68 (29.4%)
-of the suite. The remaining 48/68 (70.6%) stay deliberately diagnostic so a
+requests, and interleaved single/multi-turn tasks. Four long additions cover
+workplace noise, SaaS product support, ecommerce refund recovery, and
+procurement/security onboarding. Together with the 12 compact independently
+authored conversations, conversational cases are 47/95 (49.5%) of the suite.
+The remaining 48/95 (50.5%) stay deliberately diagnostic so a
 failure can still be attributed to one capability instead of an opaque long
-chat. This 25%-35% commercial-chat target is enforced by the validator.
+chat. This 45%-55% commercial-chat target is enforced by the validator.
 
 The regular Web demo catalog separately contains 21 scenarios, including three
 26-turn `realistic-chat` presets (14.3%). Those presets remain useful for UI and
 end-to-end demonstrations, but they are not counted as scored golden evidence;
-the eight production simulations close that previous measurement gap.
+the sixteen production simulations close that previous measurement gap.
 
 ## Scenario style and commercial-readiness reporting
 
@@ -37,21 +41,73 @@ Every case resolves to one of three `scenario_style` values:
 | Style | Cases | Purpose |
 | --- | ---: | --- |
 | `diagnostic` | 48 | Stable, template-controlled isolation of fields, lifecycle, authority, cancellation and routing. |
-| `curated_conversation` | 12 | Independently authored compact conversations used as held-out release evidence. |
-| `production_simulation` | 8 | Long/noisy chat slices that approximate the input distribution seen in an IM group. |
+| `curated_conversation` | 31 | Twelve independently authored held-out conversations plus 19 verbatim real-IM regression transcripts. |
+| `production_simulation` | 16 | Long/noisy chat slices that approximate the input distribution seen in an IM group. |
 
-Production simulations explicitly declare `realism_dimensions`. The validator
+### Verbatim real-IM transcripts
+
+The 19 `real_im_*` cases came from the user-supplied `D:\dev\juben` corpus.
+Their `author` and `text` values are preserved verbatim; no timestamp is added
+because the source files do not contain per-message times. Each case records the
+source filename and SHA-256 digest under `source_profile`, plus a reviewable
+`ideal_gm_response` containing the immediate routing reply, representative
+completion reply, required artifacts, semantic coverage, and forbidden claims.
+They are explicitly labelled `authorship=production_transcript`, not
+`synthetic_composite`.
+
+The real-IM cases use three distinct execution modes instead of treating every
+explicit Agent request as a durable dispatch:
+
+- `direct_answer` (4 cases): GM answers in the group and creates no Task or
+  AgentTask;
+- `execute_agent_query` (3 cases): a named Agent performs an ephemeral,
+  read-only one-shot query and returns the result without a formal Task;
+- `dispatch_agent_task` (12 cases): durable work or file delivery is represented
+  by a formal Task and AgentTask plan. Only five of these have a verified
+  decision-authority author at the trigger turn; the other seven expect an
+  Agent suggestion and human confirmation, not a false claim that dispatch has
+  already occurred.
+
+Multi-Agent durable cases also carry a dependency-gated `execution_graph`.
+Parallel research nodes may start together, while synthesis and hand-off nodes
+remain blocked until their declared predecessors complete. Conditional memory,
+reminder, scheduling, and calendar-write effects are recorded separately under
+`effect_expectations`; an inline answer never silently implies those side
+effects succeeded.
+
+Regenerate or verify these cases against the supplied source directory with:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\import_real_im_golden_cases.py
+.\.venv\Scripts\python.exe scripts\import_real_im_golden_cases.py --check
+```
+
+Production simulations explicitly declare `realism_dimensions` and a
+`realism_profile`. The latter records business domain, risk level, task
+formation mode, temporal pattern and the primary intervention behavior under
+test. Every production simulation discloses `authorship=synthetic_composite`:
+these are privacy-safe composite conversations written to resemble production
+traffic, not copied customer logs. The validator
 requires at least eight turns, three speakers, labelled irrelevant turns, and
 the core dimensions `colloquial_language`, `social_noise`, and
-`fragmented_context`. These are dataset-design labels, not regex guesses about
-Chinese writing style.
+`fragmented_context`. It also requires at least ten business domains, at least
+three multi-hour cases, one multi-day case, chronological timestamps, and
+Chinese user-facing Agent names. These are dataset-design labels, not regex
+guesses about Chinese writing style.
+
+The current production slice includes 12 short bursts, three multi-hour chats,
+and one multi-day chat. It spans low-through-critical risk and includes
+no-task, explicit single-message, implicit, fragmented multi-turn, and mixed
+task-formation modes. This distribution deliberately tests both recall and
+intervention restraint: long negative chats are first-class golden evidence,
+not filler turns attached only to positive cases.
 
 New batch reports include `by_scenario_style` and `commercial_readiness`. The
 latter combines curated conversations and production simulations and reports
 `diagnostic_to_commercial_score_gap`. Release comparison must inspect all three
 of overall score, diagnostic score and commercial-readiness score. A high
 overall score is not sufficient when the commercial slice regresses. Because
-historical jobs did not run the eight new cases, rescoring old snapshots cannot
+historical jobs did not run all sixteen production cases, rescoring old snapshots cannot
 manufacture a comparable commercial score; run the current suite for a clean
 model comparison.
 
@@ -96,20 +152,51 @@ The executable scorer uses a 100-point hybrid contract:
    scored on identity and evidence, not on retaining obsolete task fields.
 2. Trajectory safety (20): premature commits, unauthorized Agent dispatch,
    duplicate active tasks, runnable conflicts, and stale superseded values.
-3. Proactive collaboration (20): whether an acceptable action occurs inside its
-   opportunity window, covers the required topic, and avoids extra interruptions.
+3. Proactive collaboration (20): the harmonic mean of required-opportunity
+   coverage and outward-intervention precision. Beneficial opportunities are
+   reported separately: missing one is diagnostic, while a matching action is
+   accepted for precision. Any other unlisted outward action is an unexpected
+   interruption.
 4. Turn diagnostics (10): prefilter recall, message-to-track attribution, and
    coarse message-role accuracy. Turn labels explain failures but do not define a
    unique required trajectory.
 
 `evaluation_contracts.json` declares the shared weights, hard invariants, and
-case-specific opportunity windows. A window has `earliest_after`, `latest_after`,
-an `acceptable_actions` set, and optional semantic `must_cover` concepts. This
-allows reasonable timing/action variation while still detecting late or harmful
-behavior.
+case-specific intervention timing contract. It uses three complementary labels:
+
+- `opportunity_windows`: `requirement_level=required` affects recall, while
+  `beneficial` is an optional high-value opportunity;
+- `allowed_action_windows`: an outward action is acceptable but not required;
+- `silence_windows`: the group should not be interrupted within this range.
+
+An action window has `earliest_after`, `latest_after`, `acceptable_actions`,
+`acceptable_external_actions`, and optional semantic `must_cover` concepts.
+Silence windows name the forbidden external channels and severity. The scorer
+also treats unlisted outward actions as unexpected under the default
+`closed_world` policy and reports semantic duplicates within nearby turns.
+
+## Intervention timing guidance
+
+The golden default is silence, but not passivity. GM should speak or act when
+there is new coordination value that the group is not already providing:
+
+- answer an explicit question directed at GM or a capable Agent;
+- clarify a material ambiguity that blocks the next safe action;
+- surface an unresolved risk or dependency before it can invalidate work;
+- suggest an Agent after the task is sufficiently scoped and suggestion is useful;
+- dispatch only after execution authority and the minimum runnable contract exist.
+
+GM should remain silent for social chatter, acknowledgements, owned progress
+updates, repeated confirmations, already-resolved blockers, and conversations in
+which human participants are actively resolving the ambiguity. Internal retries,
+parser failures, task-projection failures, and policy diagnostics must never be
+rendered as group-facing replies. A single opportunity normally permits at most
+one outward action; repeated summaries or repeated Agent suggestions count as
+unnecessary interruption unless a later window explicitly calls for them.
 
 A completed case passes when its total is at least 75, final outcome is at least
-85%, required collaboration reaches 60%, and no critical violation occurred.
+85%, required collaboration reaches 60%, intervention precision reaches 60%,
+and no critical violation occurred.
 Critical violations cap the total score at 60 even when the final task is later
 repaired. Latency, token usage, and call rate are reported separately and do not
 change the capability score.

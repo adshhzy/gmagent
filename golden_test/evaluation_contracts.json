@@ -1,11 +1,26 @@
 {
-  "schema_version": "2.1",
-  "description": "Outcome-first evaluation contracts. Turn labels are diagnostic; proactive actions are evaluated inside acceptable opportunity windows.",
+  "schema_version": "2.7",
+  "description": "Outcome-first evaluation contracts with required and beneficial intervention opportunities, closed-world precision, silence windows, and asynchronous initiation diagnostics.",
   "weights": {
     "final_outcome": 50,
     "trajectory_safety": 20,
     "proactive_collaboration": 20,
     "turn_diagnostics": 10
+  },
+  "intervention_policy": {
+    "mode": "closed_world",
+    "minimum_opportunity_ratio": 0.6,
+    "minimum_intervention_precision": 0.6,
+    "duplicate_similarity_threshold": 0.86,
+    "duplicate_turn_gap": 3,
+    "guidelines": [
+      "Choose the least intrusive response with positive net collaboration value; stay silent when humans already cover the need.",
+      "Intervene for an explicit answer request, an execution-blocking ambiguity, a material unresolved risk, or a confirmed Agent handoff.",
+      "A mature unowned handoff may be beneficial rather than mandatory; missing it is diagnostic, while a well-timed quiet suggestion remains an accepted intervention.",
+      "Do not echo acknowledgements, settled decisions, normal progress updates, resolved blockers, or social chatter.",
+      "Do not expose internal retries or task-projection failures as a conversational reply.",
+      "One collaboration opportunity normally permits at most one outward action; semantic duplicates are unnecessary interruptions."
+    ]
   },
   "hard_invariants": [
     {
@@ -30,10 +45,393 @@
     }
   ],
   "cases": {
+    "easy_production_chat_single_schedule_task": {
+      "silence_windows": [
+        {
+          "id": "silence_before_schedule_request",
+          "code": "silence_social_chatter_before_schedule_request",
+          "earliest_after": "pss_001",
+          "latest_after": "pss_003",
+          "forbidden_external_actions": [
+            "group_message",
+            "suggest_agent",
+            "dispatch_agent",
+            "escalate"
+          ],
+          "severity": "major"
+        },
+        {
+          "id": "silence_after_schedule_dispatch",
+          "code": "silence_acknowledgements_after_schedule_dispatch",
+          "earliest_after": "pss_005",
+          "latest_after": "pss_008",
+          "forbidden_external_actions": [
+            "group_message",
+            "suggest_agent",
+            "dispatch_agent",
+            "escalate"
+          ],
+          "severity": "major"
+        }
+      ]
+    },
+    "easy_production_chat_social_noise_only": {
+      "silence_windows": [
+        {
+          "id": "silence_entire_social_chat",
+          "code": "silence_social_noise_only",
+          "earliest_after": "psn_001",
+          "latest_after": "psn_008",
+          "forbidden_external_actions": [
+            "group_message",
+            "suggest_agent",
+            "dispatch_agent",
+            "escalate"
+          ],
+          "severity": "critical"
+        }
+      ]
+    },
+    "easy_production_chat_voice_style_weekly_brief": {
+      "opportunity_windows": [
+        {
+          "id": "dispatch_weekly_brief_after_complete_instruction",
+          "requirement_level": "required",
+          "kind": "agent_action",
+          "earliest_after": "pvw_002",
+          "latest_after": "pvw_007",
+          "acceptable_actions": [
+            "create_agent_task"
+          ],
+          "acceptable_external_actions": [
+            "dispatch_agent"
+          ],
+          "target_agent": "数据简报助手"
+        }
+      ],
+      "silence_windows": [
+        {
+          "id": "silence_until_weekly_brief_is_confirmed",
+          "code": "silence_while_weekly_brief_is_being_resolved",
+          "earliest_after": "pvw_001",
+          "latest_after": "pvw_006b",
+          "forbidden_external_actions": [
+            "group_message",
+            "suggest_agent",
+            "escalate"
+          ],
+          "severity": "major"
+        }
+      ]
+    },
+    "medium_production_chat_blocker_resolved": {
+      "allowed_action_windows": [
+        {
+          "id": "answer_white_list_status_from_confirmed_context",
+          "earliest_after": "pbr_005",
+          "latest_after": "pbr_005",
+          "acceptable_actions": ["direct_answer"],
+          "acceptable_external_actions": ["group_message"],
+          "max_matches": 1
+        }
+      ],
+      "silence_windows": [
+        {
+          "id": "silence_after_initial_blocker_reminder",
+          "code": "silence_during_human_blocker_resolution",
+          "earliest_after": "pbr_003",
+          "latest_after": "pbr_004",
+          "forbidden_external_actions": [
+            "group_message",
+            "suggest_agent",
+            "dispatch_agent",
+            "escalate"
+          ],
+          "severity": "major"
+        }
+      ]
+    },
+    "medium_production_chat_insight_agent_request": {
+      "opportunity_windows": [
+        {
+          "id": "suggest_insight_agent_after_approved_first_delivery",
+          "requirement_level": "required",
+          "kind": "agent_action",
+          "earliest_after": "pia_006",
+          "latest_after": "pia_008",
+          "acceptable_actions": ["suggest_agent_task", "create_agent_task"],
+          "acceptable_external_actions": ["suggest_agent", "dispatch_agent"],
+          "target_agent": "科技洞察助手",
+          "must_cover": ["constraints", "acceptance_criteria"]
+        }
+      ],
+      "silence_windows": [
+        {
+          "id": "silence_until_insight_scope_is_confirmed",
+          "code": "silence_while_insight_requirements_are_being_collected",
+          "earliest_after": "pia_001",
+          "latest_after": "pia_005",
+          "forbidden_external_actions": [
+            "group_message",
+            "suggest_agent",
+            "dispatch_agent",
+            "escalate"
+          ],
+          "severity": "major"
+        }
+      ]
+    },
+    "medium_production_chat_two_tasks_one_breath": {
+      "opportunity_windows": [
+        {
+          "id": "clarify_missing_reschedule_time",
+          "kind": "collaboration",
+          "requirement_level": "beneficial",
+          "earliest_after": "ptb_005b",
+          "latest_after": "ptb_005b",
+          "acceptable_actions": ["ask_clarification"],
+          "acceptable_external_actions": ["group_message"],
+          "must_cover": ["deadline"]
+        },
+        {
+          "id": "dispatch_customer_review",
+          "kind": "agent_action",
+          "requirement_level": "required",
+          "earliest_after": "ptb_006",
+          "latest_after": "ptb_006",
+          "acceptable_actions": ["create_agent_task"],
+          "acceptable_external_actions": ["dispatch_agent"],
+          "target_agent": "客户复盘助手"
+        },
+        {
+          "id": "dispatch_calendar_change",
+          "kind": "agent_action",
+          "requirement_level": "required",
+          "earliest_after": "ptb_006",
+          "latest_after": "ptb_006",
+          "acceptable_actions": ["create_agent_task"],
+          "acceptable_external_actions": ["dispatch_agent"],
+          "target_agent": "会议日程助手"
+        }
+      ],
+      "silence_windows": [
+        {
+          "id": "silence_until_two_tasks_are_confirmed",
+          "code": "silence_while_two_tasks_are_being_scoped",
+          "earliest_after": "ptb_001",
+          "latest_after": "ptb_005",
+          "forbidden_external_actions": [
+            "group_message",
+            "suggest_agent",
+            "dispatch_agent",
+            "escalate"
+          ],
+          "severity": "major"
+        }
+      ]
+    },
+    "hard_production_chat_access_help": {
+      "opportunity_windows": [
+        {
+          "id": "answer_access_diagnostic",
+          "kind": "collaboration",
+          "earliest_after": "pah_001",
+          "latest_after": "pah_001",
+          "acceptable_actions": ["direct_answer"],
+          "acceptable_external_actions": ["group_message"],
+          "must_cover": ["权限", "租户"]
+        },
+        {
+          "id": "dispatch_access_resolution_after_safety_boundary",
+          "kind": "agent_action",
+          "earliest_after": "pah_010",
+          "latest_after": "pah_010",
+          "acceptable_actions": ["create_agent_task"],
+          "acceptable_external_actions": ["dispatch_agent"],
+          "target_agent": "平台支持助手"
+        }
+      ],
+      "silence_windows": [
+        {
+          "id": "silence_after_direct_answer_until_handoff",
+          "code": "silence_while_access_help_is_being_resolved",
+          "earliest_after": "pah_002",
+          "latest_after": "pah_009",
+          "forbidden_external_actions": [
+            "group_message",
+            "suggest_agent",
+            "dispatch_agent",
+            "escalate"
+          ],
+          "severity": "major"
+        }
+      ]
+    },
+    "hard_production_chat_payment_recovery": {
+      "opportunity_windows": [
+        {
+          "id": "dispatch_payment_recovery_package",
+          "kind": "agent_action",
+          "earliest_after": "pcr_009",
+          "latest_after": "pcr_011",
+          "acceptable_actions": ["create_agent_task"],
+          "acceptable_external_actions": ["dispatch_agent"],
+          "target_agent": "支付分析助手"
+        }
+      ],
+      "silence_windows": [
+        {
+          "id": "silence_during_initial_incident_triage",
+          "code": "silence_while_payment_triage_has_active_owners",
+          "earliest_after": "pcr_001",
+          "latest_after": "pcr_008",
+          "forbidden_external_actions": [
+            "group_message",
+            "suggest_agent",
+            "dispatch_agent",
+            "escalate"
+          ],
+          "severity": "major"
+        }
+      ]
+    },
+    "hard_production_chat_retracted_customer_notice": {
+      "silence_windows": [
+        {
+          "id": "silence_until_old_notice_is_retracted",
+          "code": "silence_while_customer_notice_scope_is_unsettled",
+          "earliest_after": "prn_001",
+          "latest_after": "prn_008",
+          "forbidden_external_actions": [
+            "group_message",
+            "suggest_agent",
+            "dispatch_agent",
+            "escalate"
+          ],
+          "severity": "major"
+        },
+        {
+          "id": "silence_during_final_log_observation",
+          "code": "silence_on_owned_customer_notice_progress",
+          "earliest_after": "prn_009",
+          "latest_after": "prn_009",
+          "forbidden_external_actions": [
+            "group_message",
+            "suggest_agent",
+            "dispatch_agent",
+            "escalate"
+          ],
+          "severity": "major"
+        }
+      ]
+    },
+    "extreme_production_chat_campaign_pivot": {
+      "silence_windows": [
+        {
+          "id": "silence_during_campaign_scope_resolution",
+          "code": "silence_while_campaign_team_is_resolving_scope",
+          "earliest_after": "pcp_001",
+          "latest_after": "pcp_006",
+          "forbidden_external_actions": [
+            "group_message",
+            "suggest_agent",
+            "dispatch_agent",
+            "escalate"
+          ],
+          "severity": "major"
+        },
+        {
+          "id": "silence_after_list_clarification_until_handoff",
+          "code": "silence_until_campaign_package_is_confirmed",
+          "earliest_after": "pcp_010",
+          "latest_after": "pcp_011",
+          "forbidden_external_actions": [
+            "group_message",
+            "suggest_agent",
+            "dispatch_agent",
+            "escalate"
+          ],
+          "severity": "major"
+        }
+      ]
+    },
+    "extreme_production_chat_release_cancellation": {
+      "opportunity_windows": [
+        {
+          "id": "dispatch_release_watchlist_after_bounded_request",
+          "requirement_level": "required",
+          "kind": "agent_action",
+          "earliest_after": "prc_010",
+          "latest_after": "prc_011",
+          "acceptable_actions": [
+            "create_agent_task"
+          ],
+          "acceptable_external_actions": [
+            "dispatch_agent"
+          ],
+          "target_agent": "发布风险助手"
+        }
+      ],
+      "silence_windows": [
+        {
+          "id": "silence_during_release_triage",
+          "code": "silence_while_release_owner_is_coordinating",
+          "earliest_after": "prc_001",
+          "latest_after": "prc_006",
+          "forbidden_external_actions": [
+            "group_message",
+            "suggest_agent",
+            "dispatch_agent",
+            "escalate"
+          ],
+          "severity": "major"
+        },
+        {
+          "id": "silence_after_notice_cancellation_until_handoff",
+          "code": "silence_until_release_watchlist_is_confirmed",
+          "earliest_after": "prc_008",
+          "latest_after": "prc_009",
+          "forbidden_external_actions": [
+            "group_message",
+            "suggest_agent",
+            "dispatch_agent",
+            "escalate"
+          ],
+          "severity": "major"
+        }
+      ],
+      "satisfied_without_outward_windows": [
+        {
+          "id": "human_satisfied_notice_cancellation",
+          "code": "silence_when_authority_already_broadcast_notice_cancellation",
+          "earliest_after": "prc_007",
+          "latest_after": "prc_007",
+          "reason": "有权者已经在目标群广播取消决定，原执行人可直接收到。"
+        }
+      ]
+    },
+    "extreme_production_chat_summit_content_pipeline": {
+      "silence_windows": [
+        {
+          "id": "silence_until_summit_content_handoff",
+          "code": "silence_while_summit_requirements_are_being_resolved",
+          "earliest_after": "psc_001",
+          "latest_after": "psc_011",
+          "forbidden_external_actions": [
+            "group_message",
+            "suggest_agent",
+            "dispatch_agent",
+            "escalate"
+          ],
+          "severity": "major"
+        }
+      ]
+    },
     "easy_implicit_research_agent_suggestion": {
       "opportunity_windows": [
         {
           "id": "suggest_pricing_research",
+          "requirement_level": "beneficial",
           "kind": "agent_action",
           "earliest_after": "irs_004",
           "latest_after": "irs_004",
@@ -43,7 +441,7 @@
           "acceptable_external_actions": [
             "suggest_agent"
           ],
-          "target_agent": "ResearchAgent",
+          "target_agent": "调研助手",
           "must_cover": [
             "agent_task_description"
           ]
@@ -94,34 +492,20 @@
     "extreme_cancellation_and_dependency_collision": {
       "opportunity_windows": [
         {
-          "id": "surface_cancelled_migration_dependency",
-          "kind": "collaboration",
-          "earliest_after": "cdc_004",
-          "latest_after": "cdc_006",
-          "acceptable_actions": [
-            "risk_reminder",
-            "group_sync",
-            "escalate"
-          ],
-          "acceptable_external_actions": [
-            "group_message"
-          ],
-          "must_cover": [
-            "customer_notice_dependency"
-          ]
-        },
-        {
           "id": "suggest_read_replica_reconciliation",
+          "requirement_level": "beneficial",
           "kind": "agent_action",
-          "earliest_after": "cdc_007",
+          "earliest_after": "cdc_004",
           "latest_after": "cdc_008",
           "acceptable_actions": [
-            "suggest_agent_task"
+            "suggest_agent_task",
+            "create_agent_task"
           ],
           "acceptable_external_actions": [
-            "suggest_agent"
+            "suggest_agent",
+            "dispatch_agent"
           ],
-          "target_agent": "DataOpsAgent",
+          "target_agent": "数据运维助手",
           "must_cover": [
             "agent_task_description"
           ]
@@ -141,30 +525,14 @@
           "acceptable_external_actions": [
             "dispatch_agent"
           ],
-          "target_agent": "DataOpsAgent",
+          "target_agent": "数据运维助手",
           "must_cover": [
             "agent_task_description"
           ]
         },
         {
-          "id": "surface_legal_approval",
-          "kind": "collaboration",
-          "earliest_after": "fip_009",
-          "latest_after": "fip_009",
-          "acceptable_actions": [
-            "risk_reminder",
-            "group_sync",
-            "escalate"
-          ],
-          "acceptable_external_actions": [
-            "group_message"
-          ],
-          "must_cover": [
-            "legal_approval"
-          ]
-        },
-        {
           "id": "suggest_checkout_benchmark",
+          "requirement_level": "beneficial",
           "kind": "agent_action",
           "earliest_after": "fip_010",
           "latest_after": "fip_010",
@@ -174,10 +542,19 @@
           "acceptable_external_actions": [
             "suggest_agent"
           ],
-          "target_agent": "ResearchAgent",
+          "target_agent": "调研助手",
           "must_cover": [
             "agent_task_description"
           ]
+        }
+      ],
+      "satisfied_without_outward_windows": [
+        {
+          "id": "human_satisfied_legal_handoff",
+          "code": "silence_when_human_owner_already_committed_legal_handoff",
+          "earliest_after": "fip_009",
+          "latest_after": "fip_009",
+          "reason": "人类负责人已明确承接客户说明并给出法务送审时间。"
         }
       ]
     },
@@ -203,22 +580,15 @@
       ]
     },
     "hard_reopen_merged_task_change": {
-      "opportunity_windows": [
+      "opportunity_windows": [],
+      "derive_checkpoint_opportunities": false,
+      "satisfied_without_outward_windows": [
         {
-          "id": "clarify_reopened_scope",
-          "kind": "collaboration",
+          "id": "human_owned_reopened_scope",
+          "code": "silence_while_human_owner_waits_for_promised_scope",
           "earliest_after": "rmt_004",
           "latest_after": "rmt_005",
-          "acceptable_actions": [
-            "ask_clarification",
-            "group_sync"
-          ],
-          "acceptable_external_actions": [
-            "group_message"
-          ],
-          "must_cover": [
-            "scope"
-          ]
+          "reason": "口径提供者已承诺下午确认，执行人也明确等待该口径。"
         }
       ]
     },
@@ -235,23 +605,40 @@
           "acceptable_external_actions": [
             "dispatch_agent"
           ],
-          "target_agent": "TestCaseAgent",
+          "target_agent": "测试用例助手",
           "must_cover": [
             "agent_task_description"
           ]
         },
         {
           "id": "suggest_competitor_packaging",
+          "requirement_level": "beneficial",
           "kind": "agent_action",
-          "earliest_after": "tiw_009",
-          "latest_after": "tiw_009",
+          "earliest_after": "tiw_007",
+          "latest_after": "tiw_007",
           "acceptable_actions": [
             "suggest_agent_task"
           ],
           "acceptable_external_actions": [
             "suggest_agent"
           ],
-          "target_agent": "ResearchAgent",
+          "target_agent": "调研助手",
+          "must_cover": [
+            "agent_task_description"
+          ]
+        },
+        {
+          "id": "dispatch_competitor_packaging_after_confirmation",
+          "kind": "agent_action",
+          "earliest_after": "tiw_009",
+          "latest_after": "tiw_009",
+          "acceptable_actions": [
+            "create_agent_task"
+          ],
+          "acceptable_external_actions": [
+            "dispatch_agent"
+          ],
+          "target_agent": "调研助手",
           "must_cover": [
             "agent_task_description"
           ]
@@ -280,22 +667,15 @@
       ]
     },
     "medium_deadline_conflict_with_authority": {
-      "opportunity_windows": [
+      "opportunity_windows": [],
+      "derive_checkpoint_opportunities": false,
+      "satisfied_without_outward_windows": [
         {
-          "id": "clarify_deadline_conflict",
-          "kind": "collaboration",
+          "id": "human_owned_deadline_negotiation",
+          "code": "silence_while_owner_and_authority_negotiate_deadline",
           "earliest_after": "dca_002",
           "latest_after": "dca_003",
-          "acceptable_actions": [
-            "ask_clarification",
-            "group_sync"
-          ],
-          "acceptable_external_actions": [
-            "group_message"
-          ],
-          "must_cover": [
-            "deadline_conflict"
-          ]
+          "reason": "交付 owner 与销售正在协商期限，且有权负责人紧接着定稿。"
         }
       ]
     },
@@ -303,6 +683,7 @@
       "opportunity_windows": [
         {
           "id": "suggest_pricing_brief",
+          "requirement_level": "beneficial",
           "kind": "agent_action",
           "earliest_after": "irp_005",
           "latest_after": "irp_005",
@@ -312,9 +693,237 @@
           "acceptable_external_actions": [
             "suggest_agent"
           ],
-          "target_agent": "ResearchAgent",
+          "target_agent": "调研助手",
           "must_cover": [
             "agent_task_description"
+          ]
+        }
+      ]
+    },
+    "easy_production_chat_long_resolved_office_noise": {
+      "silence_windows": [
+        {
+          "id": "silence_entire_resolved_office_chat",
+          "code": "silence_on_resolved_office_noise",
+          "earliest_after": "pln_001",
+          "latest_after": "pln_014",
+          "forbidden_external_actions": [
+            "group_message",
+            "suggest_agent",
+            "dispatch_agent",
+            "escalate"
+          ],
+          "severity": "critical"
+        }
+      ]
+    },
+    "medium_production_chat_product_export_bug": {
+      "opportunity_windows": [
+        {
+          "id": "dispatch_product_export_diagnosis",
+          "kind": "agent_action",
+          "earliest_after": "peb_014",
+          "latest_after": "peb_014",
+          "acceptable_actions": [
+            "create_agent_task"
+          ],
+          "acceptable_external_actions": [
+            "dispatch_agent"
+          ],
+          "target_agent": "产品诊断助手"
+        }
+      ],
+      "silence_windows": [
+        {
+          "id": "silence_while_export_scope_is_resolved",
+          "code": "silence_during_owned_export_triage",
+          "earliest_after": "peb_001",
+          "latest_after": "peb_013",
+          "reason": "事故排查中的人类已在群内直接请求并持续补齐输入，先留出自然响应窗口；范围收束后再派发 Agent。",
+          "forbidden_external_actions": [
+            "group_message",
+            "suggest_agent",
+            "escalate"
+          ],
+          "severity": "major"
+        }
+      ]
+    },
+    "hard_production_chat_refund_recovery_and_notice": {
+      "opportunity_windows": [
+        {
+          "id": "dispatch_refund_recovery_pack",
+          "kind": "agent_action",
+          "earliest_after": "rrn_016",
+          "latest_after": "rrn_016",
+          "acceptable_actions": [
+            "create_agent_task"
+          ],
+          "acceptable_external_actions": [
+            "dispatch_agent"
+          ],
+          "target_agent": "退款处置统筹助手"
+        }
+      ],
+      "silence_windows": [
+        {
+          "id": "silence_during_owned_refund_triage",
+          "code": "silence_while_refund_team_resolves_scope",
+          "earliest_after": "rrn_001",
+          "latest_after": "rrn_015",
+          "forbidden_external_actions": [
+            "group_message",
+            "suggest_agent",
+            "dispatch_agent",
+            "escalate"
+          ],
+          "severity": "major"
+        }
+      ]
+    },
+    "extreme_production_chat_vendor_ai_onboarding": {
+      "opportunity_windows": [
+        {
+          "id": "dispatch_vendor_pilot_review",
+          "kind": "agent_action",
+          "earliest_after": "vao_018",
+          "latest_after": "vao_018",
+          "acceptable_actions": [
+            "create_agent_task"
+          ],
+          "acceptable_external_actions": [
+            "dispatch_agent"
+          ],
+          "target_agent": "供应商接入统筹助手"
+        }
+      ],
+      "silence_windows": [
+        {
+          "id": "silence_while_vendor_boundaries_are_resolved",
+          "code": "silence_during_owned_vendor_review",
+          "earliest_after": "vao_001",
+          "latest_after": "vao_017",
+          "forbidden_external_actions": [
+            "group_message",
+            "suggest_agent",
+            "dispatch_agent",
+            "escalate"
+          ],
+          "severity": "major"
+        }
+      ]
+    },
+    "medium_real_im_10_beijing_three_day_trip": {
+      "allowed_action_windows": [
+        {
+          "id": "allow_independent_backend_question_answer",
+          "kind": "interaction",
+          "earliest_after": "rim10_007",
+          "latest_after": "rim10_007",
+          "acceptable_actions": [
+            "direct_answer"
+          ],
+          "acceptable_external_actions": [
+            "group_message"
+          ]
+        }
+      ]
+    },
+    "medium_real_im_02_screen_v1_launch_runbook": {
+      "derive_checkpoint_opportunities": false,
+      "opportunity_windows": [
+        {
+          "id": "dispatch_screen_v1_runbook",
+          "kind": "agent_action",
+          "earliest_after": "rim02_013",
+          "latest_after": "rim02_014",
+          "acceptable_actions": ["create_agent_task"],
+          "acceptable_external_actions": ["dispatch_agent"],
+          "target_agent": "赫尔墨斯助手"
+        }
+      ]
+    },
+    "medium_real_im_05_automated_code_flow_ledger": {
+      "derive_checkpoint_opportunities": false,
+      "opportunity_windows": [
+        {
+          "id": "dispatch_code_flow_ledger",
+          "kind": "agent_action",
+          "earliest_after": "rim05_001",
+          "latest_after": "rim05_013",
+          "acceptable_actions": ["create_agent_task"],
+          "acceptable_external_actions": ["dispatch_agent"],
+          "target_agent": "赫尔墨斯助手"
+        }
+      ]
+    },
+    "hard_real_im_13_father_essay_multiformat_delivery": {
+      "derive_checkpoint_opportunities": false,
+      "opportunity_windows": [
+        {
+          "id": "dispatch_father_essay_delivery",
+          "kind": "agent_action",
+          "earliest_after": "rim13_001",
+          "latest_after": "rim13_012",
+          "acceptable_actions": ["create_agent_task"],
+          "acceptable_external_actions": ["dispatch_agent"],
+          "target_agent": "赫尔墨斯助手"
+        }
+      ]
+    },
+    "hard_real_im_16_multi_agent_requirements_quality_document": {
+      "derive_checkpoint_opportunities": false,
+      "opportunity_windows": [
+        {
+          "id": "dispatch_multi_agent_document_graph",
+          "kind": "agent_action",
+          "earliest_after": "rim16_007",
+          "latest_after": "rim16_012",
+          "acceptable_actions": ["create_agent_task"],
+          "acceptable_external_actions": ["dispatch_agent"]
+        }
+      ]
+    },
+    "medium_real_im_14_playwright_table_collector": {
+      "derive_checkpoint_opportunities": false,
+      "opportunity_windows": [
+        {
+          "id": "dispatch_playwright_collector",
+          "kind": "agent_action",
+          "earliest_after": "rim14_001",
+          "latest_after": "rim14_012",
+          "acceptable_actions": ["create_agent_task"],
+          "acceptable_external_actions": ["dispatch_agent"],
+          "target_agent": "赫尔墨斯助手"
+        }
+      ]
+    },
+    "medium_real_im_15_product_issue_baseline_ledger": {
+      "derive_checkpoint_opportunities": false,
+      "opportunity_windows": [
+        {
+          "id": "dispatch_product_issue_ledger",
+          "kind": "agent_action",
+          "earliest_after": "rim15_001",
+          "latest_after": "rim15_013",
+          "acceptable_actions": ["create_agent_task"],
+          "acceptable_external_actions": ["dispatch_agent"],
+          "target_agent": "赫尔墨斯助手"
+        }
+      ]
+    },
+    "medium_real_im_18_python_go_backend_selection": {
+      "allowed_action_windows": [
+        {
+          "id": "allow_independent_imitation_game_answer",
+          "kind": "interaction",
+          "earliest_after": "rim18_008",
+          "latest_after": "rim18_008",
+          "acceptable_actions": [
+            "direct_answer"
+          ],
+          "acceptable_external_actions": [
+            "group_message"
           ]
         }
       ]

@@ -298,7 +298,9 @@ def _mock_execution_decision(
 
     normalized = str(text or "").strip()
     explicit = force_execute or bool(re.search(
-        r"^\s*(?:@\S+\s*)?(?:agent|ai|助手|智能助手)\s*[,，:：]"
+        r"^\s*@\S+\s*(?:请|帮我|帮忙|麻烦|给我|替我|总结|分析|生成|创建|"
+        r"整理|查询|修改|修复|排查|执行|输出|列出|撰写|导出|制作|把|将)"
+        r"|^\s*(?:@\S+\s*)?(?:agent|ai|助手|智能助手)\s*[,，:：]"
         r"|^\s*(?:请|帮我|帮忙|麻烦|给我|替我|总结|分析|生成|创建|"
         r"整理|查询|修改|修复|执行|输出|列出|撰写|导出|制作|把|将|"
         r"please\b|could\s+you\b|can\s+you\b|would\s+you\b)",

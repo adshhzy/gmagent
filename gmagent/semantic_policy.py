@@ -20,8 +20,12 @@ WORK_DOMAIN_PATTERNS: dict[str, str] = {
     "change": r"deployment|release_diff|change_diff|变更|发布|版本|配置|对照",
     "recovery": r"recovery|mitigation|止损|恢复|回滚|降回|补单|处置|修复",
     "observation": r"observation|monitor|validation|观察|监控|验证|成功率|错误率|失败率|重复扣款",
-    "communication": r"communication|report|writing|公告|通知|话术|客户沟通|客户口径|客服口径|沟通|客户|报告|摘要|复盘|更新时间",
-    "analysis": r"analysis|diagnos|根因|原因|复盘|分析|诊断|排查",
+    "communication": (
+        r"communication|report|writing|公告|通知|话术|客户沟通|客户口径|"
+        r"客服口径|沟通|客户|报告|摘要|复盘|更新时间|文章|软文|写作|"
+        r"内容(?:撰写|转化|产出|创作|策划)"
+    ),
+    "analysis": r"analysis|diagnos|research|benchmark|根因|原因|复盘|分析|诊断|排查|调研|研究|洞察|对比",
     "schedule": r"schedule|calendar|meeting|会议|日程|改期|挪到|预约|参会|会议室",
     "marketing": r"audience|segment|channel|promotion|offer|creative|resize|design|growth|funnel|conversion|market|competitive|营销|活动|投放|渠道|促销|优惠|折扣|券|满减|海报|素材|KV|文案|人群|受众|客群|分群|画像",
     "budget": r"budget|cost|finance|预算|成本|报价|费用|ROI",
@@ -33,6 +37,7 @@ WORK_DOMAIN_PATTERNS: dict[str, str] = {
 # communication context while remaining independently cancellable artifacts.
 ARTIFACT_IDENTITY_PATTERNS: dict[str, str] = {
     "notification": r"通知|公告|客户沟通|客户口径|notice|notification|announcement",
+    "template": r"模板|template",
     "document": r"文档|说明(?:书|文档)?|材料|document|manual",
     "postmortem": r"复盘|事故回顾|根因回顾|postmortem|root.?cause.?review|\bRCA\b",
     "dashboard": r"看板|仪表盘|dashboard",
@@ -204,15 +209,29 @@ _GENERIC_WORK_COMMITMENT_PATTERN = (
 # uses the extracted label to stop an additive deliverable being folded into
 # the currently active task merely because both share business context.
 _INDEPENDENT_WORK_INTRO_PATTERN = re.compile(
-    r"(?:还(?:要|得|需要)|另外(?:再)?|另(?:外)?|单独|独立)"
-    r"(?:明确)?(?:提(?:一个|一项)?|新增|新建|创建|做|准备|产出|起草|编写|整理)?"
+    r"(?:新增(?:一项|一个)?|我也(?:要|想要|需要)|还(?:要|得|需要|想(?:要)?)(?:顺手)?|另外(?:再)?|另一个(?:事|事情)?|另(?:外)?|单独|独立|顺手(?:再)?|顺带(?:再)?)"
+    r"(?:明确)?(?:提(?:一个|一项)?|新增|新建|创建|做|准备|产出|起草|编写|整理|看|查|调研|对比)?"
     r"\s*(?:一个|一项|一份|一版|一套)?\s*",
+    re.I,
+)
+_INDEPENDENT_SCHEDULE_ACTION_PATTERN = re.compile(
+    r"(?:挪到|改到|调整到|改成|安排到|约到|取消)",
+    re.I,
+)
+_CALENDAR_SUBJECT_PATTERN = re.compile(
+    r"([A-Za-z0-9_\-\u4e00-\u9fff]{2,24}?(?:会议|周会|例会|评审会|复盘会|复盘))$",
+    re.I,
+)
+_LEADING_CALENDAR_TIME_PATTERN = re.compile(
+    r"^(?:把|将)?(?:今天|明天|后天|本周|这周|下周|周[一二三四五六日天]|"
+    r"星期[一二三四五六日天])?(?:上午|中午|下午|晚上|晚间)?"
+    r"(?:\d{1,2}(?:[:：]\d{1,2})?|[一二两三四五六七八九十]{1,3}点(?:半)?)?(?:的)?",
     re.I,
 )
 _INDEPENDENT_WORK_LABEL_PATTERN = re.compile(
     r"([A-Za-z0-9_\-\u4e00-\u9fff]{2,24}?"
     r"(?:任务|文档|报告|看板|通知|分析|调研|方案|清单|计划|说明|初稿|"
-    r"结论|材料|脚本|接口|页面|Agent|智能体))",
+    r"结论|材料|脚本|接口|页面|漏斗|指南|预案|名单|排查|邮件素材|素材|邮件|定位|Agent|智能体))",
     re.I,
 )
 
@@ -286,13 +305,61 @@ def extract_explicit_independent_work_label(text: str) -> str | None:
             suffix,
             maxsplit=1,
         )[0].strip()
+        # Colloquial research requests often name the research object but omit
+        # the formal artifact noun: ``还想顺手看五家竞品……``.  The additive
+        # marker already establishes a separate work identity, so normalize
+        # the common competitive-research object into a stable label instead
+        # of folding it into the nearest incident or delivery task.
+        if re.search(r"竞品|竞争对手", suffix, re.I) and re.search(
+            r"看|查|调研|对比|比较|截图|公开流程|公开资料",
+            clause,
+            re.I,
+        ):
+            subject = re.search(
+                r"(?:[一二两三四五六七八九十\d]+家)?(?:竞品|竞争对手)"
+                r"([A-Za-z0-9_\-\u4e00-\u9fff]{0,12}?)(?:是否|有没有|能否|的|，|,|$)",
+                suffix,
+                re.I,
+            )
+            focus = str(subject.group(1) or "").strip() if subject else ""
+            return f"竞品{focus}流程调研" if focus else "竞品公开资料调研"
+        schedule_action = _INDEPENDENT_SCHEDULE_ACTION_PATTERN.search(suffix)
+        if schedule_action is not None:
+            subject = suffix[:schedule_action.start()].strip()
+            subject = _LEADING_CALENDAR_TIME_PATTERN.sub("", subject).strip()
+            schedule_label = _CALENDAR_SUBJECT_PATTERN.fullmatch(subject)
+            if schedule_label is not None:
+                return str(schedule_label.group(1) or "").strip()
         match = _INDEPENDENT_WORK_LABEL_PATTERN.search(suffix)
         if match is None:
             continue
+        # ``另外请核对风险清单里的负责人`` adds a fact to an already
+        # referenced artifact; it does not introduce a separately cancellable
+        # ``风险清单`` task.  Possessive/location particles immediately after
+        # the artifact noun are structural reference evidence, so keep the
+        # utterance on the existing-work lane.  This is a relation boundary,
+        # not a domain-keyword exception.
+        trailing = suffix[match.end():].lstrip()
+        if re.match(r"(?:里|中|内|上|当中)(?:的)?", trailing):
+            continue
         label = str(match.group(1) or "").strip()
         label = re.sub(r"(?:工作)?任务$", "", label).strip() or label
+        if re.fullmatch(r"(?:把|将)?(?:这|这个|该|当前|原来|原有|上述)(?:个)?", label):
+            continue
         return label
     return None
+
+
+def has_explicit_independent_work_marker(text: str) -> bool:
+    """Return whether the utterance explicitly introduces another work item.
+
+    This marker is intentionally weaker than label extraction.  Identity code
+    may use it only together with typed model evidence (a create/new_intent
+    TaskEvent carrying explicit_task_request), so colloquial introductions do
+    not require an ever-growing artifact-noun parser.
+    """
+
+    return bool(_INDEPENDENT_WORK_INTRO_PATTERN.search(str(text or "")))
 
 
 def classify_task_domain_families(text: str) -> set[str]:
@@ -418,7 +485,29 @@ def looks_like_task_deferral(text: str) -> bool:
         value,
     ):
         return False
-    return bool(re.search(_TASK_DEFERRAL_PATTERN, value, re.I))
+    # Scope exclusions such as ``南江数据先别混`` or ``先不合并其他客户``
+    # constrain the contents of an active task; they do not defer execution of
+    # that task.  Keep the decision local to the clause that contains the
+    # execution object instead of letting ``先别/先不`` leak across an event's
+    # title, constraint and reason-summary concatenation.
+    clauses = [
+        clause.strip()
+        for clause in re.split(r"[，,；;。！？!?\n]+", value)
+        if clause.strip()
+    ]
+    lifecycle_noun = r"任务|工作|复盘|项目|处理|执行|方案|启动|开展|推进|培训"
+    deferral = r"延期|延后|推迟|暂缓|暂停|暂不|先不|先别|不在.{0,12}(?:前|之前)"
+    for clause in clauses:
+        if not re.search(lifecycle_noun, clause, re.I):
+            continue
+        if re.search(
+            rf"(?:{lifecycle_noun}).{{0,18}}(?:{deferral})|"
+            rf"(?:{deferral}).{{0,18}}(?:{lifecycle_noun})",
+            clause,
+            re.I,
+        ):
+            return True
+    return False
 
 
 def specific_domain_families(domains: Collection[str]) -> set[str]:
@@ -488,7 +577,23 @@ def is_narrower_bundle_facet(
 
 
 def has_bundle_marker(text: str) -> bool:
-    return bool(re.search(BUNDLE_MARKER_PATTERN, str(text or ""), re.I))
+    value = str(text or "")
+    # Scope words are contextual. "不全量" is a release-mode constraint and
+    # "不要出现完整 token" is a security constraint; neither authorizes
+    # widening one focused task into a cross-domain delivery bundle.
+    value = re.sub(
+        r"(?:不|别|不要|停止|暂停|取消|禁止|未|非)\s*全量",
+        " ",
+        value,
+        flags=re.I,
+    )
+    value = re.sub(
+        r"完整\s*(?:token|request\s*id|密钥|凭证|口令|密码|值|日志)",
+        " ",
+        value,
+        flags=re.I,
+    )
+    return bool(re.search(BUNDLE_MARKER_PATTERN, value, re.I))
 
 
 def extract_distinctive_identifiers(text: str) -> set[str]:
@@ -650,9 +755,19 @@ def contextual_terminal_action_is_grounded(message_text: str) -> bool:
     must independently prove that the immediately preceding context belongs to
     exactly the same persisted Goal.
     """
-    return bool(_CONTEXTUAL_TERMINAL_ACTION_PATTERN.search(
-        str(message_text or "")
-    ))
+    text = str(message_text or "")
+    return bool(
+        _CONTEXTUAL_TERMINAL_ACTION_PATTERN.search(text)
+        or (
+            _TERMINAL_ACTION_PATTERN.search(text)
+            and re.search(
+                r"(?:旧|原)(?:模板|稿|版本|公告|通知|话术)|"
+                r"(?:这|那)(?:版|份|个)(?:模板|稿|公告|通知)?",
+                text,
+                re.I,
+            )
+        )
+    )
 
 
 def terminal_action_target_is_grounded(

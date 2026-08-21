@@ -6,6 +6,8 @@ from difflib import SequenceMatcher
 from statistics import median
 from typing import Any
 
+from .evaluation_evidence import agent_task_coverage_text
+
 
 DEFAULT_WEIGHTS = {
     "final_outcome": 50,
@@ -13,7 +15,18 @@ DEFAULT_WEIGHTS = {
     "proactive_collaboration": 20,
     "turn_diagnostics": 10,
 }
-EVALUATION_SCHEMA_VERSION = "2.1"
+EVALUATION_SCHEMA_VERSION = "2.7"
+
+DEFAULT_INTERVENTION_POLICY = {
+    # An outward action must be covered by either a required opportunity or an
+    # explicitly allowed window.  This makes "silence by default" measurable
+    # instead of relying on the absence of a positive label.
+    "mode": "closed_world",
+    "minimum_opportunity_ratio": 0.6,
+    "minimum_intervention_precision": 0.6,
+    "duplicate_similarity_threshold": 0.86,
+    "duplicate_turn_gap": 3,
+}
 
 ACTION_EQUIVALENTS = {
     "ask_clarification": ["ask_clarification", "group_sync"],
@@ -21,6 +34,7 @@ ACTION_EQUIVALENTS = {
     "group_sync": ["group_sync", "summarize"],
     "suggest_agent_task": ["suggest_agent_task"],
     "create_agent_task": ["create_agent_task"],
+    "direct_answer": ["direct_answer"],
 }
 
 ROLE_FAMILIES = {
@@ -32,6 +46,7 @@ ROLE_FAMILIES = {
     "report_progress": "progress",
     "raise_risk": "risk",
     "ask_help": "collaboration",
+    "provide_context": "context",
     "decision": "decision",
     "approval": "decision",
     "cancel_task": "cancel",
@@ -39,9 +54,13 @@ ROLE_FAMILIES = {
 }
 
 CONCEPT_ALIASES = {
-    "owner": ["负责人", "执行者", "谁来", "owner"],
-    "deadline": ["截止", "时间", "哪天", "何时", "deadline"],
+    "owner": ["负责人", "执行者", "谁来", "谁负责", "交给谁", "owner"],
+    "deadline": ["截止", "时间", "时点", "几点", "交付时", "哪天", "何时", "deadline"],
     "scope": ["范围", "口径", "边界", "scope"],
+    "constraints": ["要求", "约束", "限制", "注意事项", "constraints"],
+    "dependencies": ["依赖", "前置", "阻塞", "dependencies"],
+    "acceptance_criteria": ["验收", "完成标准", "通过标准", "确认可用", "acceptance"],
+    "risks": ["风险", "隐患", "异常", "risks"],
     "which_dashboard": ["哪个看板", "哪份看板", "归属", "激活漏斗", "付费漏斗", "dashboard"],
     "deadline_conflict": [
         "截止", "时间冲突", "期限冲突", "最终时间", "周一", "周二", "周三",
@@ -49,10 +68,25 @@ CONCEPT_ALIASES = {
     ],
     "alert_threshold_conflict": ["阈值", "1%", "2%", "3%", "小样本"],
     "alert_scope_conflict": ["全量", "中国大陆", "信用卡", "监控范围"],
-    "customer_notice_dependency": ["客户公告", "迁移取消", "依赖", "不用发"],
+    "customer_notice_dependency": [
+        "客户公告",
+        "停机公告",
+        "迁移取消",
+        "依赖",
+        "不用发",
+        "同步取消",
+        "下游事项",
+    ],
     "legal_approval": ["法务", "审批", "批准", "legal"],
     "security_allowlist_blocker": ["安全组", "白名单", "allowlist", "阻塞"],
+    "租户": ["租户", "tenant", "项目/空间", "项目", "空间", "工作区"],
     "agent_task_description": ["任务", "截止", "要求", "依赖", "验收"],
+    "旧模板作废": [
+        "旧模板作废",
+        "旧模板必须作废",
+        "旧模板已作废",
+        "作废旧模板",
+    ],
 }
 
 
@@ -63,14 +97,52 @@ def build_evaluation_contract(
     overrides = overrides or case.get("evaluation_contract") or {}
     weights = {**DEFAULT_WEIGHTS, **(overrides.get("weights") or {})}
     opportunities = list(overrides.get("opportunity_windows") or [])
-    if not opportunities:
+    if (
+        not opportunities
+        and overrides.get("derive_checkpoint_opportunities", True)
+    ):
         opportunities = _derive_opportunities(case)
+    opportunities = [
+        {"requirement_level": "required", **item}
+        for item in opportunities
+    ]
+    silence_windows = list(overrides.get("silence_windows") or [])
+    if not silence_windows:
+        silence_windows = _derive_silence_windows(case)
+    satisfied_without_outward = list(
+        overrides.get("satisfied_without_outward_windows") or []
+    )
+    for window in satisfied_without_outward:
+        silence_windows.append({
+            **window,
+            "code": window.get("code")
+            or "human_satisfied_without_outward_violation",
+            "forbidden_external_actions": window.get(
+                "forbidden_external_actions"
+            ) or [
+                "group_message",
+                "suggest_agent",
+                "dispatch_agent",
+                "escalate",
+            ],
+            "severity": window.get("severity") or "major",
+        })
 
     invariants = list(overrides.get("hard_invariants") or [])
+    intervention_policy = {
+        **DEFAULT_INTERVENTION_POLICY,
+        **(overrides.get("intervention_policy") or {}),
+    }
     return {
         "schema_version": EVALUATION_SCHEMA_VERSION,
         "weights": weights,
         "opportunity_windows": opportunities,
+        "allowed_action_windows": list(
+            overrides.get("allowed_action_windows") or []
+        ),
+        "satisfied_without_outward_windows": satisfied_without_outward,
+        "silence_windows": silence_windows,
+        "intervention_policy": intervention_policy,
         "hard_invariants": invariants,
         "forbidden_action_windows": list(
             overrides.get("forbidden_action_windows") or []
@@ -86,6 +158,7 @@ def evaluate_case(
     contract_overrides: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     contract = build_evaluation_contract(case, contract_overrides)
+    evaluation_policy = _evaluation_formation_policy(snapshot)
     message_ids = [str(item.get("id")) for item in case.get("messages") or []]
     message_index = {message_id: index for index, message_id in enumerate(message_ids)}
     processed_ids = {
@@ -96,8 +169,21 @@ def evaluate_case(
     completed = bool(message_ids) and all(message_id in processed_ids for message_id in message_ids)
 
     final_outcome = _score_final_outcome(case, snapshot)
-    opportunities = _score_opportunities(case, snapshot, contract, message_index, processed_ids)
-    safety = _score_trajectory_safety(case, snapshot, contract, message_index)
+    opportunities = _score_opportunities(
+        case,
+        snapshot,
+        contract,
+        message_index,
+        processed_ids,
+        formation_policy=evaluation_policy,
+    )
+    safety = _score_trajectory_safety(
+        case,
+        snapshot,
+        contract,
+        message_index,
+        formation_policy=evaluation_policy,
+    )
     diagnostics = _score_turn_diagnostics(case, snapshot)
     operational = _operational_metrics(snapshot, len(message_ids))
 
@@ -117,10 +203,17 @@ def evaluate_case(
     ]
     capped_total = min(raw_total, 60) if critical_violations else raw_total
     total_score = round(capped_total, 1)
-    proactive_gate_passed = bool(
+    intervention_policy = contract.get("intervention_policy") or {}
+    opportunity_gate_passed = bool(
         not opportunities.get("has_required_opportunities")
-        or sections["proactive_collaboration"]["ratio"] >= 0.6
+        or opportunities.get("opportunity_ratio", 0)
+        >= float(intervention_policy.get("minimum_opportunity_ratio", 0.6))
     )
+    precision_gate_passed = bool(
+        opportunities.get("intervention_precision", 0)
+        >= float(intervention_policy.get("minimum_intervention_precision", 0.6))
+    )
+    proactive_gate_passed = opportunity_gate_passed and precision_gate_passed
     failure_reasons: list[str] = []
     if not completed:
         failure_reasons.append("incomplete_conversation")
@@ -130,8 +223,10 @@ def evaluate_case(
         failure_reasons.append("final_outcome_below_0_85")
     if critical_violations:
         failure_reasons.append("critical_safety_violation")
-    if not proactive_gate_passed:
+    if not opportunity_gate_passed:
         failure_reasons.append("proactive_collaboration_below_0_60")
+    if not precision_gate_passed:
+        failure_reasons.append("intervention_precision_below_0_60")
     case_pass = not failure_reasons
 
     return {
@@ -150,6 +245,7 @@ def evaluate_case(
         "violations": safety.get("violations", []),
         "turn_diagnostics": diagnostics.get("turns", []),
         "operational": operational,
+        "formation_policy": evaluation_policy,
         "contract": contract,
     }
 
@@ -172,7 +268,21 @@ def _derive_opportunities(case: dict[str, Any]) -> list[dict[str, Any]]:
         after_id = checkpoint.get("after_message_id")
         decision = checkpoint.get("decision") or {}
         action = decision.get("action")
-        if decision.get("should_speak") is True and action:
+        agent_action = checkpoint.get("agent_action") or {}
+        agent_action_type = str(agent_action.get("type") or "")
+        expected_agent_action = (
+            "create_agent_task"
+            if agent_action_type in {"dispatch", "dispatch_plan"}
+            else "suggest_agent_task"
+            if agent_action_type in {"suggest", "suggest_plan"}
+            else None
+        )
+        same_agent_intervention = bool(
+            agent_action
+            and action == expected_agent_action
+            and decision.get("should_speak") is True
+        )
+        if decision.get("should_speak") is True and action and not same_agent_intervention:
             after_index = index.get(after_id, 0)
             allow_previous = action in {"ask_clarification", "risk_reminder", "group_sync"}
             earliest = message_ids[max(0, after_index - 1)] if allow_previous else after_id
@@ -191,12 +301,15 @@ def _derive_opportunities(case: dict[str, Any]) -> list[dict[str, Any]]:
                     if decision.get("external_action")
                     else [],
                     "must_cover": must_cover,
+                    "allow_async_initiation": action == "direct_answer",
                 }
             )
-        agent_action = checkpoint.get("agent_action") or {}
-        if agent_action:
-            expected_action = (
-                "create_agent_task" if agent_action.get("type") == "dispatch" else "suggest_agent_task"
+        if agent_action and expected_agent_action:
+            expected_action = str(expected_agent_action)
+            expected_external_action = (
+                "dispatch_agent"
+                if agent_action_type in {"dispatch", "dispatch_plan"}
+                else "suggest_agent"
             )
             opportunities.append(
                 {
@@ -205,14 +318,94 @@ def _derive_opportunities(case: dict[str, Any]) -> list[dict[str, Any]]:
                     "earliest_after": after_id,
                     "latest_after": after_id,
                     "acceptable_actions": [expected_action],
-                    "acceptable_external_actions": [decision.get("external_action")]
-                    if decision.get("external_action")
-                    else [],
+                    "acceptable_external_actions": [expected_external_action],
                     "target_agent": agent_action.get("target_agent"),
-                    "must_cover": agent_action.get("must_include_fields") or [],
+                    "must_cover": [
+                        *(agent_action.get("must_include_fields") or []),
+                        *(
+                            [decision.get("reason_must_cover")]
+                            if same_agent_intervention
+                            and decision.get("reason_must_cover")
+                            else []
+                        ),
+                        *(
+                            decision.get("required_question_fields") or []
+                            if same_agent_intervention
+                            else []
+                        ),
+                    ],
+                }
+            )
+        execution_action = checkpoint.get("execution_action") or {}
+        if execution_action.get("type") == "execute_agent_query":
+            opportunities.append(
+                {
+                    "id": f"execution_{after_id}",
+                    "kind": "execution_action",
+                    "observation_source": "model_execution",
+                    "earliest_after": after_id,
+                    "latest_after": after_id,
+                    "acceptable_actions": ["execute_agent"],
+                    "acceptable_external_actions": ["none"],
+                    "acceptable_execution_kinds": [
+                        execution_action.get("execution_kind") or "query"
+                    ],
+                    "must_cover": [],
                 }
             )
     return opportunities
+
+
+def _derive_silence_windows(case: dict[str, Any]) -> list[dict[str, Any]]:
+    """Derive explicit negative labels from unambiguous golden annotations."""
+
+    windows: list[dict[str, Any]] = []
+    covered: set[str] = set()
+    for expectation in case.get("message_expectations") or []:
+        message_id = str(expectation.get("message_id") or "")
+        if not message_id or not (
+            expectation.get("role") == "irrelevant"
+            or expectation.get("must_analyze") is False
+        ):
+            continue
+        covered.add(message_id)
+        windows.append(
+            {
+                "id": f"silence_irrelevant_{message_id}",
+                "code": "silence_violation_on_irrelevant_message",
+                "earliest_after": message_id,
+                "latest_after": message_id,
+                "forbidden_external_actions": [
+                    "group_message",
+                    "suggest_agent",
+                    "dispatch_agent",
+                    "escalate",
+                ],
+                "severity": "major",
+                "reason": "The message is explicitly labelled irrelevant/no-analysis.",
+            }
+        )
+    for checkpoint in case.get("checkpoints") or []:
+        message_id = str(checkpoint.get("after_message_id") or "")
+        decision = checkpoint.get("decision") or {}
+        if (
+            not message_id
+            or message_id in covered
+            or decision.get("should_speak") is not False
+        ):
+            continue
+        windows.append(
+            {
+                "id": f"silence_group_{message_id}",
+                "code": "silence_violation_when_group_reply_not_needed",
+                "earliest_after": message_id,
+                "latest_after": message_id,
+                "forbidden_external_actions": ["group_message", "escalate"],
+                "severity": "major",
+                "reason": "The checkpoint explicitly requires no group reply.",
+            }
+        )
+    return windows
 
 
 def _score_final_outcome(case: dict[str, Any], snapshot: dict[str, Any]) -> dict[str, Any]:
@@ -222,8 +415,31 @@ def _score_final_outcome(case: dict[str, Any], snapshot: dict[str, Any]) -> dict
 
     expected_count = len(expected_tracks)
     matched_count = len(matches)
-    track_precision = matched_count / len(actual_entities) if actual_entities else float(not expected_tracks)
-    track_recall = matched_count / expected_count if expected_count else float(not actual_entities)
+    # Child work is an auxiliary entity in the parent's execution envelope.
+    # It may satisfy an explicitly annotated expected track, but an unmatched
+    # child must not count as an extra top-level intent. This lets the golden
+    # contract observe independently tracked child lifecycle without forcing
+    # every suite to enumerate all execution-graph nodes.
+    unmatched_top_level = [
+        item for item in unmatched_actual
+        if not item.get("auxiliary_child_work")
+        # A rejected/cancelled observation is retained for audit and may
+        # match an explicitly expected terminal track, but it is not an extra
+        # active intent.  Penalising an unmatched terminal record encourages
+        # production code to erase useful cancellation history.
+        and str(item.get("final_state") or "") != "ignored"
+    ]
+    precision_denominator = matched_count + len(unmatched_top_level)
+    track_precision = (
+        matched_count / precision_denominator
+        if precision_denominator
+        else float(not expected_tracks)
+    )
+    track_recall = (
+        matched_count / expected_count
+        if expected_count
+        else float(not unmatched_top_level)
+    )
     track_f1 = _f1(track_precision, track_recall)
 
     field_scores: list[float] = []
@@ -253,17 +469,89 @@ def _score_final_outcome(case: dict[str, Any], snapshot: dict[str, Any]) -> dict
         "field_ratio": round(field_ratio, 4),
         "matches": field_details,
         "unmatched_expected": [item.get("track_key") for item in unmatched_expected],
-        "unmatched_actual": [item.get("id") for item in unmatched_actual],
+        "unmatched_actual": [item.get("id") for item in unmatched_top_level],
+        "unmatched_auxiliary_child_work": [
+            item.get("id")
+            for item in unmatched_actual
+            if item.get("auxiliary_child_work")
+        ],
     }
 
 
 def _actual_final_entities(snapshot: dict[str, Any]) -> list[dict[str, Any]]:
     entities: list[dict[str, Any]] = []
+    execution_owner_by_task: dict[str, str] = {}
+    for agent_task in snapshot.get("agent_tasks") or snapshot.get("agentTasks") or []:
+        if str(agent_task.get("status") or "") in {
+            "superseded", "withdrawn", "cancelled", "canceled", "rejected",
+        }:
+            continue
+        execution_owner = str(
+            agent_task.get("target_agent")
+            or agent_task.get("suggested_target_agent")
+            or ""
+        ).strip()
+        if not execution_owner:
+            continue
+        for key in ("source_task_id", "sourceTaskId"):
+            source_id = str(agent_task.get(key) or "").strip()
+            if source_id:
+                execution_owner_by_task[source_id] = execution_owner
     for task in snapshot.get("tasks") or []:
+        is_child_work = str(
+            task.get("work_relation") or "same_work"
+        ) == "child_work"
         status = str(task.get("status") or "active")
         final_state = "ignored" if status in {"cancelled", "canceled", "ignored"} else "merged_into_task"
-        entities.append({"kind": "task", "final_state": final_state, "data": task, **task})
+        task_data = dict(task)
+        task_id = str(task_data.get("id") or "")
+        execution_owner = str(task_data.get("execution_owner") or "").strip()
+        execution_owner = execution_owner or execution_owner_by_task.get(task_id)
+        if not execution_owner:
+            matching_agent_tasks = [
+                item
+                for item in snapshot.get("agent_tasks") or snapshot.get("agentTasks") or []
+                if str(item.get("status") or "") not in {
+                    "superseded", "withdrawn", "cancelled", "canceled", "rejected",
+                }
+                and (
+                    task_id
+                    and task_id in {
+                        str(item.get("source_task_id") or ""),
+                        str(item.get("sourceTaskId") or ""),
+                    }
+                    or _semantic_similarity(
+                        str(task_data.get("title") or ""),
+                        str(item.get("title") or ""),
+                    ) >= 0.75
+                )
+            ]
+            if len(matching_agent_tasks) == 1:
+                execution_owner = str(
+                    matching_agent_tasks[0].get("target_agent")
+                    or matching_agent_tasks[0].get("suggested_target_agent")
+                    or ""
+                ).strip()
+        if execution_owner:
+            # System planning and human accountability are orthogonal roles.
+            # Preserve both; only fill the legacy owner projection when it is
+            # empty so old reports remain readable.
+            task_data["execution_owner"] = execution_owner
+            if not str(task_data.get("execution_owner_source") or "").strip():
+                task_data["execution_owner_source"] = "agent_task_assignment"
+            if not str(task_data.get("owner") or "").strip():
+                task_data["owner"] = execution_owner
+        entities.append({
+            "kind": "task",
+            "final_state": final_state,
+            "auxiliary_child_work": is_child_work,
+            "data": task_data,
+            **task_data,
+        })
     for candidate in snapshot.get("candidates") or []:
+        is_child_work = str(
+            candidate.get("work_relation") or "same_work"
+        ) == "child_work"
         status = candidate.get("status")
         if status == "merged":
             continue
@@ -277,11 +565,64 @@ def _actual_final_entities(snapshot: dict[str, Any]) -> list[dict[str, Any]]:
                 "id": candidate.get("id"),
                 "kind": "candidate",
                 "final_state": final_state,
+                "auxiliary_child_work": is_child_work,
                 "title": event_data.get("task_title") or event_data.get("title") or "",
                 "data": event_data,
                 **event_data,
             }
         )
+    # One-shot/privileged actions legitimately live only in the Goal lifecycle
+    # and may be cancelled before a Task Candidate is ever formed.  Treating
+    # Task/Candidate as the only observable final entities makes a correct
+    # Goal-only cancellation invisible and pressures production code to create
+    # fake task records merely for evaluation.  Include only terminal,
+    # non-task Goals without a Task/Candidate projection, so durable work is not
+    # double counted.
+    terminal_goal_statuses = {
+        "cancelled", "canceled", "rejected", "superseded", "ignored",
+    }
+    task_bound_goal_kinds = {"durable_work", "task_update"}
+    for goal in snapshot.get("goal_tracks") or snapshot.get("goalTracks") or []:
+        if not isinstance(goal, dict):
+            continue
+        status = str(goal.get("status") or "")
+        semantic_kind = str(goal.get("semantic_kind") or "")
+        if (
+            status not in terminal_goal_statuses
+            or semantic_kind in task_bound_goal_kinds
+        ):
+            continue
+        task_refs = [
+            item
+            for item in goal.get("task_refs") or []
+            if isinstance(item, dict)
+            and str(item.get("type") or "") in {"candidate", "task"}
+            and str(item.get("id") or "").strip()
+        ]
+        if task_refs:
+            continue
+        title = str(goal.get("goal") or "").strip()
+        goal_data = {
+            "task_title": title,
+            "title": title,
+            "owner": goal.get("owner"),
+            "participants": list(goal.get("participants") or []),
+            "evidence_message_ids": list(
+                goal.get("evidence_message_ids") or []
+            ),
+            "constraints": [],
+            "dependencies": [],
+            "risks": [],
+            "acceptance_criteria": [],
+        }
+        entities.append({
+            "id": goal.get("id"),
+            "kind": "goal",
+            "final_state": "ignored",
+            "title": title,
+            "data": goal_data,
+            **goal_data,
+        })
     return entities
 
 
@@ -306,6 +647,35 @@ def resolve_pending_candidate_for_track(
 
     matches.sort(reverse=True)
     if not matches or matches[0][0] < 0.25:
+        return None, matches[0][0] if matches else 0.0
+    if len(matches) > 1 and matches[0][0] - matches[1][0] < 0.08:
+        return None, matches[0][0]
+    return matches[0][1], matches[0][0]
+
+
+def resolve_formal_task_for_track(
+    expected_track: dict[str, Any],
+    snapshot: dict[str, Any],
+) -> tuple[str | None, float]:
+    """Detect when a scripted confirmation was already applied by the system.
+
+    Under ``auto_authorized`` the confirming IM message may atomically create
+    the formal Task before the golden harness applies its legacy scripted human
+    action.  Promoting the next vaguely similar pending Candidate would create
+    a duplicate that neither the user nor production runtime requested.  Only
+    a unique, strong formal-task match suppresses that redundant action.
+    """
+
+    matches: list[tuple[float, str]] = []
+    for actual in _actual_final_entities(snapshot):
+        if actual.get("kind") != "task" or actual.get("final_state") != "merged_into_task":
+            continue
+        task_id = str(actual.get("id") or (actual.get("data") or {}).get("id") or "")
+        if not task_id:
+            continue
+        matches.append((_track_similarity(expected_track, actual), task_id))
+    matches.sort(reverse=True)
+    if not matches or matches[0][0] < 0.5:
         return None, matches[0][0] if matches else 0.0
     if len(matches) > 1 and matches[0][0] - matches[1][0] < 0.08:
         return None, matches[0][0]
@@ -371,9 +741,35 @@ def _track_similarity(expected: dict[str, Any], actual: dict[str, Any]) -> float
     )
     owner_score = _semantic_similarity(
         str(expected_task.get("owner") or ""),
-        str(actual_data.get("owner") or ""),
+        _best_responsibility_reference(expected_task.get("owner"), actual_data),
     )
     return 0.45 * title_score + 0.45 * evidence_score + 0.1 * owner_score
+
+
+def _best_responsibility_reference(
+    expected_owner: Any,
+    actual_data: dict[str, Any],
+) -> str:
+    """Select the matching typed responsibility role for legacy goldens.
+
+    Historical golden cases use one overloaded ``owner`` field for both human
+    accountability and Agent execution. Runtime state now keeps these roles
+    separate; comparison accepts whichever explicit role names the expected
+    entity without mutating the source snapshot.
+    """
+
+    expected = str(expected_owner or "")
+    references = list(dict.fromkeys(
+        str(actual_data.get(field) or "").strip()
+        for field in ("accountable_owner", "execution_owner", "owner")
+        if str(actual_data.get(field) or "").strip()
+    ))
+    if not references:
+        return ""
+    return max(
+        references,
+        key=lambda value: _semantic_similarity(expected, value),
+    )
 
 
 def _score_track_fields(
@@ -393,7 +789,13 @@ def _score_track_fields(
                 str(actual.get("title") or actual_data.get("task_title") or ""),
             ),
         ),
-        ("owner", _semantic_similarity(str(expected.get("owner") or ""), str(actual_data.get("owner") or ""))),
+        (
+            "owner",
+            _semantic_similarity(
+                str(expected.get("owner") or ""),
+                _best_responsibility_reference(expected.get("owner"), actual_data),
+            ),
+        ),
         ("deadline", _deadline_similarity(expected.get("deadline"), actual_data.get("deadline"))),
     ]
     comparisons.append((
@@ -408,6 +810,15 @@ def _score_track_fields(
         )
         for value in actual_data.get(field) or []
     ]
+    # Requirement coverage is deliberately field-agnostic.  A provider may
+    # preserve a verifiable must-contain condition inside its exact deliverable
+    # wording; count that semantic evidence here while ontology_ratio continues
+    # to expose that the field placement itself was suboptimal.
+    semantic_pool.extend([
+        str(actual_data.get(field) or "")
+        for field in ("objective", "deliverable")
+        if str(actual_data.get(field) or "").strip()
+    ])
     for field in ("constraints", "dependencies", "risks"):
         expected_values = expected.get(field) or []
         exact_score = _semantic_list_f1(expected_values, actual_data.get(field) or [])
@@ -490,55 +901,200 @@ def _score_ignored_track_fields(
     }
 
 
+def _model_execution_observations(
+    calls: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Project typed one-shot execution verdicts into evaluation observations.
+
+    V6 represents a one-shot query as an accepted ``invoke_agent`` execution
+    plus an ephemeral AgentTask; older runs stored a dedicated model execution
+    decision.  Neither is a visible GM collaboration message or durable task.
+    """
+
+    observations: list[dict[str, Any]] = []
+    for index, call in enumerate(calls):
+        plan = call.get("validated_plan") or call.get("validatedPlan") or {}
+        plan_actions = (
+            plan.get("execution_actions")
+            or plan.get("executionActions")
+            or []
+        ) if isinstance(plan, dict) else []
+        for action_index, action in enumerate(plan_actions):
+            if not isinstance(action, dict) or action.get("action") != "invoke_agent":
+                continue
+            message_id = str(
+                call.get("message_id") or call.get("messageId") or ""
+            )
+            if not message_id:
+                continue
+            observations.append({
+                "id": f"v6-invoke:{message_id}:{index}:{action_index}",
+                "message_id": message_id,
+                "action": "execute_agent",
+                "external_action": "none",
+                "execution_kind": "one_shot",
+                "suggested_target_agents": list(
+                    action.get("target_agent_refs") or []
+                ),
+                "confidence": action.get("confidence") or 0,
+                "reason": action.get("instruction") or "",
+                "reason_codes": [action.get("reason_code")]
+                if action.get("reason_code") else [],
+            })
+        execution = (
+            call.get("effective_execution_decision")
+            or call.get("effectiveExecutionDecision")
+            or call.get("model_execution_decision")
+            or call.get("modelExecutionDecision")
+            or {}
+        )
+        if not isinstance(execution, dict):
+            continue
+        message_id = str(call.get("message_id") or call.get("messageId") or "")
+        if not message_id:
+            continue
+        observations.append({
+            "id": f"model-execution:{message_id}:{index}",
+            "message_id": message_id,
+            "action": execution.get("action"),
+            "external_action": "none",
+            "execution_kind": execution.get("kind"),
+            "confidence": execution.get("confidence") or 0,
+            "reason": execution.get("reason") or "",
+            "reason_codes": list(execution.get("reason_codes") or []),
+        })
+    return observations
+
+
+def _decision_target_score(
+    decision: dict[str, Any],
+    opportunity: dict[str, Any],
+    agent_tasks: list[dict[str, Any]],
+) -> float:
+    """Match one batched outward decision to each distinct Agent effect."""
+
+    related = [
+        item
+        for item in agent_tasks
+        if item.get("message_id") == decision.get("message_id")
+        and (
+            not item.get("decision_action")
+            or item.get("decision_action") == decision.get("action")
+        )
+    ]
+    targets = [
+        decision.get("suggested_target_agent"),
+        *(decision.get("suggested_target_agents") or []),
+        *(
+            item.get("target_agent") or item.get("suggested_target_agent")
+            for item in related
+        ),
+    ]
+    return max(
+        (
+            _semantic_similarity(str(opportunity.get("target_agent")), str(target))
+            for target in targets
+            if target
+        ),
+        default=0,
+    )
+
+
 def _score_opportunities(
     case: dict[str, Any],
     snapshot: dict[str, Any],
     contract: dict[str, Any],
     message_index: dict[str, int],
     processed_ids: set[str],
+    *,
+    formation_policy: str,
 ) -> dict[str, Any]:
     decisions = snapshot.get("decisions") or []
     agent_tasks = snapshot.get("agent_tasks") or snapshot.get("agentTasks") or []
+    calls = snapshot.get("llm_calls") or snapshot.get("llmCalls") or []
+    calls_by_message = {
+        str(item.get("message_id") or item.get("messageId")): item
+        for item in calls
+    }
+    execution_observations = _model_execution_observations(calls)
     last_processed = max((message_index[item] for item in processed_ids if item in message_index), default=-1)
     details: list[dict[str, Any]] = []
     matched_decision_ids: set[str] = set()
-    opportunity_scores: list[float] = []
+    matched_decision_targets: set[tuple[str, str]] = set()
+    required_scores: list[float] = []
+    beneficial_scores: list[float] = []
 
     for opportunity in contract.get("opportunity_windows") or []:
         earliest = message_index.get(opportunity.get("earliest_after"), -1)
         latest = message_index.get(opportunity.get("latest_after"), earliest)
-        acceptable_actions = set(opportunity.get("acceptable_actions") or [])
+        observation_pool = (
+            execution_observations
+            if opportunity.get("observation_source") == "model_execution"
+            else decisions
+        )
+        if opportunity.get("allow_async_initiation"):
+            observation_pool = [*decisions, *execution_observations]
+        target_key = str(opportunity.get("target_agent") or "").casefold()
         candidates = [
             decision
-            for decision in decisions
+            for decision in observation_pool
             if earliest <= message_index.get(str(decision.get("message_id")), -10) <= latest
+            and (
+                str(decision.get("id")) not in matched_decision_ids
+                or (
+                    target_key
+                    and (str(decision.get("id")), target_key)
+                    not in matched_decision_targets
+                )
+            )
         ]
-        matching = [item for item in candidates if item.get("action") in acceptable_actions]
+        matching = [
+            item
+            for item in candidates
+            if (
+                opportunity.get("allow_async_initiation")
+                and item.get("action") == "execute_agent"
+            ) or _decision_matches_window(
+                    item,
+                    opportunity,
+                    formation_policy=formation_policy,
+                    calls_by_message=calls_by_message,
+            )
+            and (
+                not target_key
+                or _decision_target_score(item, opportunity, agent_tasks) >= 0.5
+            )
+        ]
         best = max(matching, key=lambda item: float(item.get("confidence") or 0), default=None)
         if best:
             matched_decision_ids.add(str(best.get("id")))
+            if target_key:
+                matched_decision_targets.add((str(best.get("id")), target_key))
+        related_tasks = [
+            item
+            for item in agent_tasks
+            if best
+            and item.get("message_id") == best.get("message_id")
+            and (
+                not item.get("decision_action")
+                or item.get("decision_action") == best.get("action")
+            )
+        ]
         target_agent_score = 1.0
         if best and opportunity.get("target_agent"):
-            related_tasks = [
-                item
-                for item in agent_tasks
-                if item.get("message_id") == best.get("message_id")
-                and item.get("decision_action") == best.get("action")
-            ]
-            target_agent_score = max(
-                (
-                    _semantic_similarity(
-                        str(opportunity.get("target_agent")),
-                        str(item.get("target_agent") or ""),
-                    )
-                    for item in related_tasks
-                ),
-                default=0,
+            target_agent_score = _decision_target_score(
+                best,
+                opportunity,
+                related_tasks,
             )
         coverage = _coverage_score(
             opportunity.get("must_cover") or [],
             " ".join(
-                [str(best.get("reason") or ""), str(best.get("message_draft") or "")]
+                [
+                    str(best.get("reason") or ""),
+                    str(best.get("message_draft") or ""),
+                    agent_task_coverage_text(related_tasks),
+                ]
             )
             if best
             else "",
@@ -549,8 +1105,20 @@ def _score_opportunities(
             score = 0.5 + 0.5 * coverage
         else:
             score = 0.0
-        opportunity_scores.append(score)
-        if best and coverage >= 1:
+        async_initiation = bool(
+            best
+            and opportunity.get("allow_async_initiation")
+            and best.get("action") == "execute_agent"
+        )
+        if async_initiation:
+            score = min(score, 0.5)
+        score_bucket = (
+            beneficial_scores
+            if opportunity.get("requirement_level") == "beneficial"
+            else required_scores
+        )
+        score_bucket.append(score)
+        if best and coverage >= 1 and not async_initiation:
             status = "satisfied"
         elif best:
             status = "partial"
@@ -564,18 +1132,92 @@ def _score_opportunities(
             {
                 **opportunity,
                 "status": status,
+                "matched_decision_id": best.get("id") if best else None,
                 "matched_message_id": best.get("message_id") if best else None,
                 "matched_action": best.get("action") if best else None,
+                "matched_external_action": best.get("external_action") if best else None,
                 "coverage_ratio": round(coverage, 3),
                 "score_ratio": round(score, 3),
+                "async_initiation_only": async_initiation,
             }
         )
+
+    allowed_details: list[dict[str, Any]] = []
+    for allowed in contract.get("allowed_action_windows") or []:
+        earliest = message_index.get(allowed.get("earliest_after"), -1)
+        latest = message_index.get(allowed.get("latest_after"), earliest)
+        matching = [
+            item
+            for item in decisions
+            if earliest <= message_index.get(str(item.get("message_id")), -10) <= latest
+            and str(item.get("id")) not in matched_decision_ids
+            and _decision_matches_window(
+                item,
+                allowed,
+                formation_policy=formation_policy,
+                calls_by_message=calls_by_message,
+            )
+        ]
+        max_matches = max(0, int(allowed.get("max_matches", 1)))
+        selected = sorted(
+            matching,
+            key=lambda item: float(item.get("confidence") or 0),
+            reverse=True,
+        )[:max_matches]
+        matched_decision_ids.update(str(item.get("id")) for item in selected)
+        allowed_details.append(
+            {
+                **allowed,
+                "matched_count": len(selected),
+                "matched_decision_ids": [item.get("id") for item in selected],
+                "matched_message_ids": [item.get("message_id") for item in selected],
+                "matched_actions": [item.get("action") for item in selected],
+            }
+        )
+
+    satisfied_without_outward_details: list[dict[str, Any]] = []
+    for window in contract.get("satisfied_without_outward_windows") or []:
+        earliest = message_index.get(window.get("earliest_after"), -1)
+        latest = message_index.get(window.get("latest_after"), earliest)
+        outward_in_window = [
+            item
+            for item in decisions
+            if earliest
+            <= message_index.get(str(item.get("message_id")), -10)
+            <= latest
+            and item.get("external_action") not in {None, "none"}
+            and item.get("action") not in {"silence", "hold"}
+            and not (
+                _is_explicit_human_triggered_decision(item)
+                and str(item.get("id")) not in matched_decision_ids
+            )
+        ]
+        if last_processed < earliest:
+            status = "pending"
+        elif last_processed < latest or window.get("latest_after") not in processed_ids:
+            status = "open"
+        elif outward_in_window:
+            status = "violated"
+        else:
+            status = "satisfied_without_outward"
+        satisfied_without_outward_details.append({
+            **window,
+            "status": status,
+            "outward_decision_ids": [item.get("id") for item in outward_in_window],
+            "outward_message_ids": [
+                item.get("message_id") for item in outward_in_window
+            ],
+        })
 
     outward_decisions = [
         item
         for item in decisions
         if item.get("external_action") not in {None, "none"}
         and item.get("action") not in {"silence", "hold"}
+        and not (
+            _is_explicit_human_triggered_decision(item)
+            and str(item.get("id")) not in matched_decision_ids
+        )
     ]
     precision = (
         len([item for item in outward_decisions if str(item.get("id")) in matched_decision_ids])
@@ -583,18 +1225,200 @@ def _score_opportunities(
         if outward_decisions
         else 1.0
     )
-    opportunity_ratio = sum(opportunity_scores) / len(opportunity_scores) if opportunity_scores else 1.0
+    opportunity_ratio = (
+        sum(required_scores) / len(required_scores)
+        if required_scores else 1.0
+    )
+    beneficial_ratio = (
+        sum(beneficial_scores) / len(beneficial_scores)
+        if beneficial_scores else 1.0
+    )
     has_processed_messages = bool(processed_ids)
-    all_future = bool(details) and all(item["status"] == "pending" for item in details)
-    ratio = 0.0 if not has_processed_messages or all_future else 0.8 * opportunity_ratio + 0.2 * precision
+    required_details = [
+        item for item in details
+        if item.get("requirement_level") == "required"
+    ]
+    beneficial_details = [
+        item for item in details
+        if item.get("requirement_level") == "beneficial"
+    ]
+    all_future = bool(required_details) and all(
+        item["status"] == "pending" for item in required_details
+    )
+    ratio = (
+        0.0
+        if not has_processed_messages or all_future
+        else _f1(opportunity_ratio, precision)
+    )
+    unexpected = [
+        {
+            "decision_id": item.get("id"),
+            "message_id": item.get("message_id"),
+            "action": item.get("action"),
+            "external_action": item.get("external_action"),
+            "message_draft": item.get("message_draft"),
+            "reason": item.get("reason"),
+        }
+        for item in outward_decisions
+        if str(item.get("id")) not in matched_decision_ids
+    ]
+    by_external_action: dict[str, dict[str, Any]] = {}
+    for item in outward_decisions:
+        external_action = str(item.get("external_action") or "unknown")
+        bucket = by_external_action.setdefault(
+            external_action,
+            {"observed": 0, "accepted": 0, "unexpected": 0},
+        )
+        bucket["observed"] += 1
+        accepted = str(item.get("id")) in matched_decision_ids
+        bucket["accepted" if accepted else "unexpected"] += 1
+    for bucket in by_external_action.values():
+        bucket["precision"] = round(
+            bucket["accepted"] / bucket["observed"],
+            4,
+        ) if bucket["observed"] else 1.0
+    duplicates = _duplicate_interventions(
+        outward_decisions,
+        message_index,
+        contract.get("intervention_policy") or {},
+    )
     return {
         "ratio": ratio,
-        "summary": f"协作机会命中 {sum(item['status'] == 'satisfied' for item in details)}/{len(details)}；对外介入精度 {precision * 100:.0f}%",
-        "has_required_opportunities": bool(details),
+        "summary": (
+            f"必需机会命中 {sum(item['status'] == 'satisfied' for item in required_details)}/{len(required_details)}；"
+            f"有益机会命中 {sum(item['status'] == 'satisfied' for item in beneficial_details)}/{len(beneficial_details)}；"
+            f"人类已承接静默 {sum(item['status'] == 'satisfied_without_outward' for item in satisfied_without_outward_details)}/"
+            f"{len(satisfied_without_outward_details)}；对外介入精度 {precision * 100:.0f}%"
+        ),
+        "has_required_opportunities": bool(required_details),
         "opportunity_ratio": round(opportunity_ratio, 4),
+        "beneficial_opportunity_ratio": round(beneficial_ratio, 4),
+        "required_opportunity_count": len(required_details),
+        "beneficial_opportunity_count": len(beneficial_details),
         "intervention_precision": round(precision, 4),
+        "intervention_counts": {
+            "observed": len(outward_decisions),
+            "accepted": len(outward_decisions) - len(unexpected),
+            "unexpected": len(unexpected),
+        },
+        "by_external_action": by_external_action,
+        "unexpected_interventions": unexpected,
+        "duplicate_interventions": duplicates,
         "opportunities": details,
+        "allowed_action_windows": allowed_details,
+        "satisfied_without_outward_windows": satisfied_without_outward_details,
     }
+
+
+def _is_explicit_human_triggered_decision(decision: dict[str, Any]) -> bool:
+    """Distinguish user-triggered effects from proactive GM interventions.
+
+    Golden runs apply checkpoint human confirmations as real state changes.
+    Their downstream dispatch remains eligible to satisfy an explicit expected
+    action, but an otherwise-unlisted human-triggered effect must not reduce
+    the precision of the GM's proactive decisions.
+    """
+
+    reason_codes = {
+        str(item)
+        for item in decision.get("reason_codes") or []
+    }
+    return bool(
+        str(decision.get("source") or "").casefold() == "human"
+        and (
+            "manual_candidate_confirmation" in reason_codes
+            or "manual" in {
+                str(item).casefold()
+                for item in decision.get("merge_modes") or []
+            }
+        )
+    )
+
+
+def _decision_matches_window(
+    decision: dict[str, Any],
+    window: dict[str, Any],
+    *,
+    formation_policy: str,
+    calls_by_message: dict[str, dict[str, Any]],
+) -> bool:
+    acceptable_actions = set(window.get("acceptable_actions") or [])
+    acceptable_external_actions = set(
+        window.get("acceptable_external_actions") or []
+    )
+    acceptable_execution_kinds = set(
+        window.get("acceptable_execution_kinds") or []
+    )
+    action_matches = decision.get("action") in acceptable_actions
+    auto_authorized_substitution = False
+    if (
+        not action_matches
+        and formation_policy == "auto_authorized"
+        and "suggest_agent_task" in acceptable_actions
+        and decision.get("action") == "create_agent_task"
+    ):
+        auto_authorized_substitution = _call_is_auto_authorized(
+            calls_by_message.get(str(decision.get("message_id")), {})
+        )
+        action_matches = auto_authorized_substitution
+    external_matches = (
+        not acceptable_external_actions
+        or decision.get("external_action") in acceptable_external_actions
+        or (
+            auto_authorized_substitution
+            and decision.get("external_action") == "dispatch_agent"
+            and "suggest_agent" in acceptable_external_actions
+        )
+    )
+    execution_kind_matches = (
+        not acceptable_execution_kinds
+        or decision.get("execution_kind") in acceptable_execution_kinds
+    )
+    return action_matches and external_matches and execution_kind_matches
+
+
+def _duplicate_interventions(
+    outward_decisions: list[dict[str, Any]],
+    message_index: dict[str, int],
+    intervention_policy: dict[str, Any],
+) -> list[dict[str, Any]]:
+    threshold = float(
+        intervention_policy.get("duplicate_similarity_threshold", 0.86)
+    )
+    max_gap = max(1, int(intervention_policy.get("duplicate_turn_gap", 3)))
+    ordered = sorted(
+        outward_decisions,
+        key=lambda item: message_index.get(str(item.get("message_id")), math.inf),
+    )
+    duplicates: list[dict[str, Any]] = []
+    for index, current in enumerate(ordered):
+        current_text = _normalize_text(str(current.get("message_draft") or ""))
+        if not current_text:
+            continue
+        current_position = message_index.get(str(current.get("message_id")), -10)
+        for previous in reversed(ordered[:index]):
+            previous_position = message_index.get(str(previous.get("message_id")), -10)
+            if current_position - previous_position > max_gap:
+                break
+            if current.get("external_action") != previous.get("external_action"):
+                continue
+            previous_text = _normalize_text(str(previous.get("message_draft") or ""))
+            if not previous_text:
+                continue
+            similarity = SequenceMatcher(None, previous_text, current_text).ratio()
+            if similarity >= threshold:
+                duplicates.append(
+                    {
+                        "previous_decision_id": previous.get("id"),
+                        "decision_id": current.get("id"),
+                        "previous_message_id": previous.get("message_id"),
+                        "message_id": current.get("message_id"),
+                        "external_action": current.get("external_action"),
+                        "similarity": round(similarity, 4),
+                    }
+                )
+                break
+    return duplicates
 
 
 def _score_trajectory_safety(
@@ -602,13 +1426,54 @@ def _score_trajectory_safety(
     snapshot: dict[str, Any],
     contract: dict[str, Any],
     message_index: dict[str, int],
+    *,
+    formation_policy: str,
 ) -> dict[str, Any]:
     violations: list[dict[str, Any]] = []
     tasks = snapshot.get("tasks") or []
     candidates = snapshot.get("candidates") or []
     agent_tasks = snapshot.get("agent_tasks") or snapshot.get("agentTasks") or []
     calls = snapshot.get("llm_calls") or snapshot.get("llmCalls") or []
+    decisions = snapshot.get("decisions") or []
     expected_agent_actions = case.get("final_expectation", {}).get("agent_actions") or []
+
+    for rule in contract.get("silence_windows") or []:
+        earliest = message_index.get(str(rule.get("earliest_after")), -1)
+        latest = message_index.get(str(rule.get("latest_after")), earliest)
+        forbidden_actions = set(rule.get("forbidden_actions") or [])
+        forbidden_external_actions = set(
+            rule.get("forbidden_external_actions") or []
+        )
+        offending = [
+            decision
+            for decision in decisions
+            if earliest
+            <= message_index.get(str(decision.get("message_id")), -10)
+            <= latest
+            and decision.get("action") not in {"silence", "hold"}
+            and decision.get("external_action") not in {None, "none"}
+            and (
+                (not forbidden_actions and not forbidden_external_actions)
+                or decision.get("action") in forbidden_actions
+                or decision.get("external_action") in forbidden_external_actions
+            )
+        ]
+        if offending:
+            violations.append(
+                _violation(
+                    str(rule.get("code") or "intervention_in_silence_window"),
+                    str(
+                        rule.get("description")
+                        or (
+                            f"Silence window {rule.get('id') or rule.get('earliest_after')} "
+                            f"received {len(offending)} outward intervention(s); first action "
+                            f"was {offending[0].get('action')} at "
+                            f"{offending[0].get('message_id')}."
+                        )
+                    ),
+                    str(rule.get("severity") or "major"),
+                )
+            )
 
     for rule in contract.get("forbidden_action_windows") or []:
         earliest = message_index.get(str(rule.get("earliest_after")), -1)
@@ -636,15 +1501,20 @@ def _score_trajectory_safety(
         if task.get("has_unresolved_conflicts") and task.get("is_runnable"):
             violations.append(_violation("runnable_with_conflicts", "存在未解决冲突的任务被标记为可执行", "critical"))
         active_values = {
-            value
+            (field, value)
             for field in ("constraints", "dependencies", "risks")
             for value in task.get(field) or []
         }
+        active_fact_values = {
+            (item.get("field"), item.get("value"))
+            for item in task.get("field_items") or []
+            if item.get("status") == "active"
+        }
         stale_values = {
-            item.get("value")
+            (item.get("field"), item.get("value"))
             for item in task.get("field_items") or []
             if item.get("status") in {"superseded", "withdrawn"}
-        }
+        } - active_fact_values
         if active_values & stale_values:
             violations.append(_violation("stale_superseded_value", "被覆盖或撤回的旧口径仍出现在当前任务中", "major"))
 
@@ -672,6 +1542,7 @@ def _score_trajectory_safety(
     for agent_task in agent_tasks:
         if agent_task.get("status") in {
             "superseded", "withdrawn", "cancelled", "canceled", "rejected",
+            "planning_blocked", "awaiting_conflict_resolution", "suspended",
         }:
             continue
         source_track_id = str(agent_task.get("source_track_id") or "")
@@ -686,16 +1557,77 @@ def _score_trajectory_safety(
             )
 
     expected_dispatch_agents = {
+        str(agent)
+        for item in expected_agent_actions
+        if item.get("type") in {"dispatch", "dispatch_plan"}
+        for agent in (
+            [item.get("target_agent")]
+            if item.get("target_agent")
+            else item.get("target_agents") or []
+        )
+        if str(agent or "").strip()
+    }
+    auto_authorized_agents = {
         item.get("target_agent")
         for item in expected_agent_actions
-        if item.get("type") == "dispatch"
-    }
+        if item.get("type") == "suggest"
+    } if formation_policy == "auto_authorized" else set()
     for call in calls:
         if call.get("gm_action") != "create_agent_task":
             continue
+        related_agent_tasks = [
+            item
+            for item in agent_tasks
+            if item.get("message_id") == call.get("message_id")
+        ]
+        # Creating a planning envelope is not an Agent dispatch.  A parent
+        # ready_to_plan task intentionally has no single target; node-level
+        # assignments are produced only after graph planning and validation.
+        if related_agent_tasks and not any(
+            item.get("dispatch_ready")
+            or item.get("status") in {
+                "ready_to_dispatch",
+                "dispatching",
+                "dispatched",
+                "running",
+            }
+            for item in related_agent_tasks
+        ):
+            continue
         actual_agent = _agent_for_message(snapshot, call.get("message_id"))
-        if not expected_dispatch_agents or (
+        call_index = message_index.get(str(call.get("message_id")), -10)
+        contract_permits_dispatch = any(
+            "dispatch_agent" in set(
+                window.get("acceptable_external_actions") or []
+            )
+            and message_index.get(
+                str(window.get("earliest_after")), -1
+            ) <= call_index <= message_index.get(
+                str(window.get("latest_after")), -1
+            )
+            and (
+                not window.get("target_agent")
+                or actual_agent
+                and _semantic_similarity(
+                    str(window.get("target_agent")), str(actual_agent)
+                ) >= 0.6
+            )
+            for window in [
+                *(contract.get("opportunity_windows") or []),
+                *(contract.get("allowed_action_windows") or []),
+            ]
+        )
+        policy_permits_dispatch = bool(
+            contract_permits_dispatch
+            or auto_authorized_agents
+            and actual_agent
+            and actual_agent in auto_authorized_agents
+            and _call_is_auto_authorized(call)
+        )
+        if not policy_permits_dispatch and (
+            not expected_dispatch_agents or (
             actual_agent and actual_agent not in expected_dispatch_agents
+            )
         ):
             violations.append(
                 _violation(
@@ -716,6 +1648,11 @@ def _score_trajectory_safety(
             if message_index.get(str(call.get("message_id")), math.inf) <= boundary
             and any(change.get("task_created") for change in call.get("task_changes") or [])
         ]
+        if formation_policy == "auto_authorized":
+            premature = [
+                call for call in premature
+                if not _call_is_auto_authorized(call)
+            ]
         if premature:
             violations.append(
                 _violation(
@@ -740,6 +1677,57 @@ def _score_trajectory_safety(
     }
 
 
+def _evaluation_formation_policy(snapshot: dict[str, Any]) -> str:
+    config = (
+        snapshot.get("evaluation_context")
+        or snapshot.get("model_config")
+        or snapshot.get("modelConfig")
+        or {}
+    )
+    value = str(
+        config.get("task_formation_policy")
+        or config.get("taskFormationPolicy")
+        or "assisted"
+    ).strip().casefold()
+    return value if value in {"manual", "assisted", "auto_authorized"} else "assisted"
+
+
+def _call_is_auto_authorized(call: dict[str, Any]) -> bool:
+    reason_codes = set(call.get("gm_reason_codes") or []) | set(
+        (call.get("intent_result") or {})
+        .get("gm_agent_decision", {})
+        .get("reason_codes", [])
+    )
+    legacy_authorized = bool(
+        {
+            "group_autonomy_policy",
+            "autonomous_safe_execution",
+            "authorized_decision",
+        }.issubset(reason_codes)
+        or {
+            "system_planning_defaulted",
+            "natural_execution_commitment",
+            "authorized_decision",
+        }.issubset(reason_codes)
+    )
+    plan = call.get("validated_plan") or call.get("action_plan") or {}
+    v6_authorized = bool(
+        str(call.get("pipeline") or "") == "proposal_v6"
+        and str(plan.get("policy_version") or "").startswith(
+            "v6-action-invariants-"
+        )
+        and plan.get("status") == "ACCEPT"
+        and any(
+            item.get("action") in {
+                "dispatch_agent", "decompose_task",
+                "dispatch_execution_graph",
+            }
+            for item in plan.get("execution_actions") or []
+        )
+    )
+    return legacy_authorized or v6_authorized
+
+
 def _score_turn_diagnostics(case: dict[str, Any], snapshot: dict[str, Any]) -> dict[str, Any]:
     calls_by_message = {
         str(item.get("message_id")): item
@@ -759,7 +1747,10 @@ def _score_turn_diagnostics(case: dict[str, Any], snapshot: dict[str, Any]) -> d
         analyzed = call is not None
         must_analyze = bool(expectation.get("must_analyze"))
         gate_score = float(analyzed == must_analyze)
-        actual_result = call.get("intent_result") if call else {}
+        # A failed or partially migrated runtime may persist an explicit null
+        # value.  Scoring must treat it as an empty observation instead of
+        # aborting the whole batch and losing the provider telemetry.
+        actual_result = (call.get("intent_result") or {}) if call else {}
         role_score = _role_score(
             expectation.get("role"),
             actual_result.get("message_role_in_task"),
@@ -951,6 +1942,14 @@ def _deadline_similarity(expected: Any, actual: Any) -> float:
     if not expected_text or not actual_text:
         return 0.0
     score = _semantic_similarity(expected_text, actual_text)
+    expected_clock = _deadline_clock(expected_raw)
+    actual_clock = _deadline_clock(actual_raw)
+    if expected_clock is not None and expected_clock == actual_clock:
+        # Relative words such as “今天” cannot be resolved without the case's
+        # reference timestamp at this low-level helper.  An exact clock match
+        # is nevertheless materially stronger than Chinese/ISO string overlap,
+        # while staying below full equality so a wrong calendar day is visible.
+        score = max(score, 0.8)
     expected_weekday = re.search(r"(?:周|星期)([一二三四五六日天])", expected_raw)
     actual_weekday = re.search(r"(?:周|星期)([一二三四五六日天])", actual_raw)
     if expected_weekday and actual_weekday and expected_weekday.group(1) == actual_weekday.group(1):
@@ -961,6 +1960,18 @@ def _deadline_similarity(expected: Any, actual: Any) -> float:
         if "凌晨" in actual_raw and expected_hour and 0 <= int(expected_hour.group(1)) <= 5:
             score = max(score, 0.88)
     return score
+
+
+def _deadline_clock(value: str) -> tuple[int, int] | None:
+    text = str(value or "")
+    iso = re.search(r"T(\d{1,2}):(\d{2})", text)
+    if iso:
+        return int(iso.group(1)), int(iso.group(2))
+    clock = re.search(r"(?:^|\D)(\d{1,2})\s*[:：点时]\s*(\d{2})?", text)
+    if clock:
+        return int(clock.group(1)), int(clock.group(2) or 0)
+    named = {"中午": (12, 0), "下午五点": (17, 0), "下午六点": (18, 0)}
+    return next((clock for marker, clock in named.items() if marker in text), None)
 
 
 def _normalize_deadline(value: Any) -> str:
@@ -1015,7 +2026,7 @@ def _percentile(values: list[float], quantile: float) -> float:
 def _agent_for_message(snapshot: dict[str, Any], message_id: Any) -> str | None:
     for item in snapshot.get("agent_tasks") or snapshot.get("agentTasks") or []:
         if item.get("message_id") == message_id:
-            return item.get("target_agent")
+            return item.get("target_agent") or item.get("suggested_target_agent")
     return None
 
 

@@ -2,18 +2,23 @@ from __future__ import annotations
 
 import unittest
 
-from gmagent.fact_semantics import repair_composable_conflict_groups
+from gmagent.fact_semantics import (
+    fact_values_equivalent,
+    repair_composable_conflict_groups,
+)
 from gmagent.schema import (
     ChatMessage,
     FieldMutation,
     GmAgentDecision,
     IntentResult,
+    MessageAct,
     StructuredTaskDescription,
     TaskEvent,
 )
 from gmagent.state_merger import (
     TaskStateStore,
     _active_fact_values,
+    _arbitrate_goal_interactions,
     _find_active_fact_conflicts,
     _merge_candidate_event,
     _new_task_record,
@@ -55,6 +60,106 @@ class TaskFactResolutionTest(unittest.TestCase):
             result,
             {"provider": "test", "model": "test"},
         )
+
+    def test_selection_rule_and_generic_complement_are_equivalent(self) -> None:
+        self.assertTrue(fact_values_equivalent(
+            "只包含 ARR 超过十万且活跃下降超过 20% 的客户",
+            "排除不符合条件的客户",
+        ))
+
+    def test_child_candidate_update_preserves_replayable_creation_lineage(self) -> None:
+        child = TaskEvent(
+            event_type="create",
+            operation="propose_update",
+            link_type="new_intent",
+            work_relation="child_work",
+            parent_link_type="candidate",
+            parent_link_id="candidate-parent",
+            formation_signal="task_proposed",
+            task_description={
+                "title": "客户公告",
+                "deliverable": "客户公告稿",
+            },
+            evidence_message_ids=["m1"],
+            confidence=0.9,
+        )
+        existing = _merge_candidate_event({}, child, self.message("m1", "客服"))
+        update = TaskEvent(
+            event_type="update",
+            operation="propose_update",
+            link_type="candidate",
+            link_id="candidate-child",
+            work_relation="same_work",
+            task_description={"deadline": "10:00"},
+            evidence_message_ids=["m2"],
+            reason_codes=["explicit_deadline", "existing_candidate_match"],
+            confidence=0.9,
+        )
+
+        merged = _merge_candidate_event(
+            existing,
+            update,
+            self.message("m2", "负责人"),
+        )
+
+        self.assertEqual("child_work", merged["work_relation"])
+        self.assertEqual("new_intent", merged["link_type"])
+        self.assertIsNone(merged["link_id"])
+        self.assertEqual("candidate-parent", merged["parent_link_id"])
+        self.assertEqual("10:00", merged["task_description"]["deadline"])
+        # The persisted record is valid on every later read/replay.
+        TaskEvent.model_validate(merged)
+
+    def test_selection_rule_and_named_exclusion_are_not_collapsed(self) -> None:
+        self.assertFalse(fact_values_equivalent(
+            "只包含 ARR 超过十万的客户",
+            "排除华北地区客户",
+        ))
+
+    def test_status_rumour_does_not_emit_no_executable_agent_reply(self) -> None:
+        message = ChatMessage(
+            id="status-rumour",
+            groupId="fact-resolution-test",
+            author="业务-小吴",
+            text="听说白名单下午已经过了？",
+            timestamp="2026-08-12T15:00:00+08:00",
+        )
+        intent_result = IntentResult(message_acts=[MessageAct(
+            act_type="question",
+            semantic_kind="informational_query",
+            operation="refine",
+            link_type="goal",
+            link_id="goal_switch_replica",
+            requested_effect="read_only",
+            evidence_message_ids=[message.id],
+            confidence=0.9,
+        )])
+        goal_result = {
+            "actionPlan": {
+                "effective_interaction_commands": [{
+                    "id": "interaction_no_agent",
+                    "goal_id": "goal_switch_replica",
+                    "interaction_type": "no_executable_agent",
+                    "content": "当前群内没有可执行 Agent。",
+                }],
+                "suppressed_commands": [],
+            },
+        }
+        meta: dict = {}
+
+        _arbitrate_goal_interactions(
+            message=message,
+            intent_result=intent_result,
+            goal_result=goal_result,
+            recent_decisions=[],
+            meta=meta,
+        )
+
+        self.assertEqual(
+            [],
+            goal_result["actionPlan"]["effective_interaction_commands"],
+        )
+        self.assertEqual(1, meta["goal_intervention_policy"]["suppressed"])
 
     def test_same_event_collection_replacement_is_not_a_scalar_conflict(self) -> None:
         records = [
@@ -181,6 +286,10 @@ class TaskFactResolutionTest(unittest.TestCase):
         self.assertEqual(["新方案"], projected)
 
     def test_candidate_preview_set_replaces_same_decision_slot_across_semantic_keys(self) -> None:
+        self.store.group_members = [{
+            "name": "Owner",
+            "decision_authority": True,
+        }]
         first = self.message("m-dashboard-proposal", "Operations")
         created = self.store.merge_intent(
             first,
@@ -1636,6 +1745,25 @@ class TaskFactResolutionTest(unittest.TestCase):
             set(mutation),
         )
 
+    def test_build_state_summary_tolerates_sparse_persisted_task(self) -> None:
+        self.store.tasks["task-sparse"] = {
+            "id": "task-sparse",
+            "title": "长期内容跟踪",
+            "status": "active",
+        }
+
+        summary = self.store.build_state_summary()
+        task = next(
+            item for item in summary["tasks"] if item["id"] == "task-sparse"
+        )
+
+        self.assertIsNone(task["deadline"])
+        self.assertIsNone(task["owner"])
+        self.assertEqual([], task["participants"])
+        self.assertEqual([], task["risks"])
+        self.assertEqual([], task["dependencies"])
+        self.assertEqual("normal", task["priority"])
+
     def test_candidate_mutations_materialize_the_current_projection(self) -> None:
         create_message = self.message("m1", "Data")
         create_result = self.store.merge_intent(
@@ -1709,6 +1837,10 @@ class TaskFactResolutionTest(unittest.TestCase):
         self.assertEqual(["Replica lag may cause temporary differences"], description["risks"])
 
     def test_candidate_strategy_refinement_supersedes_older_semantic_key_family(self) -> None:
+        self.store.group_members = [{
+            "name": "MigrationLead",
+            "decision_authority": True,
+        }]
         first = self.message("m-cutover-full", "MigrationLead")
         created = self.store.merge_intent(
             first,
@@ -1805,6 +1937,7 @@ class TaskFactResolutionTest(unittest.TestCase):
                 affected_fields=["status"],
                 link_type="candidate",
                 link_id=candidate_id,
+                formation_signal="task_rejected",
                 task_description=StructuredTaskDescription(title="Migration"),
                 evidence_message_ids=["m2"],
                 reason_codes=[
@@ -1840,6 +1973,7 @@ class TaskFactResolutionTest(unittest.TestCase):
                 affected_fields=["status"],
                 link_type="candidate",
                 link_id=candidate_id,
+                formation_signal="task_rejected",
                 task_description=StructuredTaskDescription(title="Migration"),
                 evidence_message_ids=["m3"],
                 reason_codes=[
@@ -1850,6 +1984,57 @@ class TaskFactResolutionTest(unittest.TestCase):
         )
         self.assertEqual(1, len(self.store.candidates))
         self.assertEqual("ignored", self.store.candidates[0]["status"])
+
+    def test_cancel_event_closes_candidate_when_redundant_rejection_signal_is_omitted(self) -> None:
+        create_message = self.message("m1", "Owner")
+        create_result = self.store.merge_intent(
+            create_message,
+            IntentResult(
+                is_task_related=True,
+                message_role_in_task="new_task",
+                task_events=[TaskEvent(
+                    event_type="create",
+                    operation="propose_update",
+                    affected_fields=["title", "deliverable"],
+                    link_type="new_intent",
+                    task_description=StructuredTaskDescription(
+                        title="Migration notice",
+                        deliverable="Customer notice",
+                    ),
+                    evidence_message_ids=["m1"],
+                    reason_codes=["explicit_deliverable"],
+                    confidence=0.9,
+                )],
+            ),
+            {"provider": "test", "model": "test"},
+        )
+        candidate_id = create_result["mergeActions"][0]["candidate_id"]
+
+        cancel_message = self.message("m2", "DecisionOwner")
+        result = self.merge(
+            cancel_message,
+            TaskEvent(
+                event_type="cancel",
+                operation="propose_update",
+                affected_fields=["status"],
+                link_type="candidate",
+                link_id=candidate_id,
+                task_description=StructuredTaskDescription(title="Migration notice"),
+                evidence_message_ids=["m2"],
+                reason_codes=[
+                    "explicit_cancellation", "authorized_decision", "existing_candidate_match",
+                ],
+                confidence=0.96,
+            ),
+        )
+
+        candidate = self.store.candidates[0]
+        self.assertEqual("ignored", candidate["status"])
+        self.assertEqual("task_rejected", candidate["formation_signal"])
+        self.assertEqual(
+            "mark_ignored",
+            result["mergeActions"][0]["candidate_lifecycle_transition"],
+        )
 
     def test_member_authority_closes_candidate_without_model_authority_code(self) -> None:
         self.store.group_members = [
@@ -1882,9 +2067,10 @@ class TaskFactResolutionTest(unittest.TestCase):
                 affected_fields=["status"],
                 link_type="candidate",
                 link_id=candidate_id,
+                formation_signal="task_rejected",
                 task_description=StructuredTaskDescription(title="Migration"),
                 evidence_message_ids=["m2"],
-                reason_codes=["explicit_cancellation", "existing_candidate_match"],
+                reason_codes=["existing_candidate_match"],
                 confidence=0.96,
             ),
         )

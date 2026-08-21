@@ -23,6 +23,17 @@ Temporal Execution Core 负责实际执行。
 `tenantId + platform + conversation.id` 唯一确定一个群聊运行时。每群有独立消息窗口、意图轨迹、
 任务、成员权限、上下文和串行处理锁，不同群可并行处理。
 
+### 1.1 自然语言建群的独立边界
+
+`collaboration.group_formation` 是运行在通用意图识别之前的独立特殊场景模块。它拥有专用结构化 LLM、
+Agent Directory、Formation Session、推荐快照和 Provisioning Plan，不依赖当前主干采用哪一版 Intent
+Schema。模块命中后短路通用意图链路；未命中返回 `None`，原消息继续进入主干现有意图模块。
+
+因此仍使用旧版意图识别的主干可以单独移植该模块，而不合并 Prompt 或升级 TaskDelta。推荐的代码边界、
+异步受理、回复关联、API、表结构和迁移清单见
+[自然语言建群主干 IM 独立集成指南](group-formation-standalone-im-integration.md)。模块内部设计见
+[自然语言建群特殊场景子模块](special-scenario-group-formation-module.md)。
+
 ## 2. 入站 IM 事件
 
 `POST /api/v1/im/events`
@@ -230,6 +241,14 @@ Dispatcher 完成拆解后调用
 
 ## 6. 管理与 WebUI 接口
 
+- `GET /api/v1/special-scenarios/modules`：发现自然语言建群等独立模块。
+- `GET /api/v1/special-scenarios/gateway`：查看规则 claim、LLM 精判和通用意图回退计数。
+- `GET /api/v1/special-scenarios/instances/{id}?scenarioType=...`：查询统一实例投影。
+- `POST /api/v1/group-formations/recommendations`：一次性只读 Agent 团队推荐。
+- `POST /api/v1/group-formations`：创建可多轮调整的 Formation Session。
+- `POST /api/v1/group-formations/{id}/feedback|selection|cancel|restore`：会话交互。
+- `POST /api/v1/group-formations/{id}/provisioning-plans`：从 selected 方案创建受控建群计划。
+- `GET/POST /api/v1/group-provisioning-plans/{id}/...`：查询、审批、执行、重试和取消计划。
 - `POST /api/v1/groups`：预注册群运行时。
 - `GET /api/v1/groups`：列出群运行时，WebUI 的群选择器使用此接口。
 - `GET /api/v1/groups/{group_key}/state`：读取一个群的完整状态。

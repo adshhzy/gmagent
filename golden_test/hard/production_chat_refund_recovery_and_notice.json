@@ -1,0 +1,98 @@
+{
+  "schema_version": "1.0",
+  "id": "hard_production_chat_refund_recovery_and_notice",
+  "difficulty": "hard",
+  "dataset_split": "regression",
+  "scenario_style": "production_simulation",
+  "realism_dimensions": ["colloquial_language", "social_noise", "fragmented_context", "interleaved_intents", "intent_revision", "implicit_tasking", "proactive_intervention", "single_and_multi_task_mix"],
+  "realism_profile": {"authorship": "synthetic_composite", "business_domain": "ecommerce_operations", "risk_level": "high", "task_formation": "mixed", "temporal_pattern": "multi_hour", "primary_intervention_test": "撤销未经授权的全量补偿口径，仅执行已收敛的定向退款处置"},
+  "title": "真实长群聊：退款延迟、旧补偿模板与定向恢复",
+  "description": "电商运营群在三小时内穿插退款异常、财务对账、客户催问和午餐闲聊。普通成员提议复用全量补偿模板，随后被负责人明确撤销；GM 应保留同一退款处置轨迹、关闭错误通知，并在最终授权后派发多能力协作任务。",
+  "tags": ["realistic-chat", "long-chat", "ecommerce", "high-risk", "cancellation", "quoted-history", "multi-agent", "privacy"],
+  "group_members": [
+    {"name": "运营负责人-晴姐", "role": "operations_lead", "decision_authority": true},
+    {"name": "客服-小北", "role": "customer_support"},
+    {"name": "支付研发-阿森", "role": "payment_engineer"},
+    {"name": "财务-文文", "role": "finance"},
+    {"name": "数据-老陆", "role": "data_analyst"},
+    {"name": "法务-陈老师", "role": "legal"},
+    {"name": "运营实习生-果果", "role": "operations_intern"},
+    {"id": "agent-refund-coordinator", "displayName": "退款处置统筹助手", "actorType": "agent", "roles": ["refund_coordination"], "metadata": {"capabilities": [{"id": "refund_coordination", "name": "退款异常调查、处置步骤统筹与交付验收"}]}},
+    {"id": "agent-reconciliation", "displayName": "账务核对助手", "actorType": "agent", "roles": ["financial_reconciliation"], "metadata": {"capabilities": [{"id": "financial_reconciliation", "name": "订单、退款单与支付渠道流水只读核对"}]}},
+    {"id": "agent-customer-notice", "displayName": "客户沟通助手", "actorType": "agent", "roles": ["customer_communication"], "metadata": {"capabilities": [{"id": "customer_communication", "name": "定向客户说明起草与口径一致性检查"}]}}
+  ],
+  "tracks": [
+    {
+      "track_key": "delayed_refund_recovery",
+      "canonical_title": "退款延迟用户定向恢复与沟通",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "退款处置统筹助手",
+        "participants": ["运营负责人-晴姐", "客服-小北", "支付研发-阿森", "财务-文文", "数据-老陆", "法务-陈老师"],
+        "deadline": "今天 14:30",
+        "constraints": ["仅处理 09:40 后申请且订单状态已完成的退款", "幂等性未核对前不得再次发起退款", "群内只使用脱敏订单号", "客户说明仅定向发送并需法务复核"],
+        "dependencies": ["财务-文文核对支付渠道退款流水", "支付研发-阿森确认幂等键", "数据-老陆产出受影响用户清单"],
+        "risks": ["重复退款造成资金损失", "全量发送补偿通知会误伤未受影响用户", "订单信息包含个人数据"],
+        "acceptance_criteria": ["形成脱敏受影响清单及差异解释", "恢复批次先完成 dry-run 且无重复退款", "13:30 前给受影响客户一次经审查的定向更新"],
+        "evidence_message_ids": ["rrn_002", "rrn_003", "rrn_004", "rrn_005", "rrn_006", "rrn_008", "rrn_010", "rrn_011", "rrn_012", "rrn_013", "rrn_014", "rrn_015", "rrn_016"]
+      }
+    },
+    {
+      "track_key": "blanket_coupon_notice",
+      "canonical_title": "向全部退款用户发送二十元券通知",
+      "expected_final_state": "ignored",
+      "final_task": {
+        "owner": "运营实习生-果果",
+        "participants": ["客服-小北"],
+        "deadline": "",
+        "constraints": ["复用上周补偿模板"],
+        "dependencies": [],
+        "risks": ["会触达未受影响用户"],
+        "acceptance_criteria": [],
+        "evidence_message_ids": ["rrn_007", "rrn_009"]
+      }
+    }
+  ],
+  "messages": [
+    {"id": "rrn_001", "author": "客服-小北", "timestamp": "2026-08-15T10:03:00+08:00", "text": "今天谁订咖啡了先救我一杯，工单已经红成一片。"},
+    {"id": "rrn_002", "author": "客服-小北", "timestamp": "2026-08-15T10:05:00+08:00", "text": "正事：有一批用户页面写退款成功，银行卡还没到，九点四十以后开始变多。"},
+    {"id": "rrn_003", "author": "支付研发-阿森", "timestamp": "2026-08-15T10:09:00+08:00", "text": "先别手工再退，得看幂等键。重复打一遍比晚到账更麻烦。"},
+    {"id": "rrn_004", "author": "数据-老陆", "timestamp": "2026-08-15T10:16:00+08:00", "text": "粗看 47 单，但里面混了订单还没完成的，我得按状态重算，先别用 47 对外说。"},
+    {"id": "rrn_005", "author": "财务-文文", "timestamp": "2026-08-15T10:24:00+08:00", "text": "渠道那边有延迟回执，我核订单、退款单和渠道流水三份，只读查，不做补账。"},
+    {"id": "rrn_006", "author": "运营负责人-晴姐", "timestamp": "2026-08-15T10:31:00+08:00", "text": "范围先按九点四十以后申请、订单已完成、页面显示成功但渠道没回执，名单出来再定恢复。"},
+    {"id": "rrn_007", "author": "运营实习生-果果", "timestamp": "2026-08-15T10:38:00+08:00", "text": "要不直接套上周模板，给所有退款用户发二十元券？我可以现在群发。"},
+    {"id": "rrn_008", "author": "客服-小北", "timestamp": "2026-08-15T10:40:00+08:00", "text": "先别全发，两位没受影响的客户刚好也在问活动券，会串口径。"},
+    {"id": "rrn_009", "author": "运营负责人-晴姐", "timestamp": "2026-08-15T10:42:00+08:00", "text": "二十元券那个不要做，旧模板作废，这次只通知确认受影响的人。"},
+    {"id": "rrn_010", "author": "法务-陈老师", "timestamp": "2026-08-15T10:55:00+08:00", "text": "名单别在群里贴手机号和姓名，用脱敏订单号；通知里也别承诺到账时间，写预计和下一次更新时间。"},
+    {"id": "rrn_011", "author": "数据-老陆", "timestamp": "2026-08-15T11:23:00+08:00", "text": "重算后是 31 单，另外 16 单订单状态没完成，不在本次范围。脱敏清单我放受限目录了。"},
+    {"id": "rrn_012", "author": "财务-文文", "timestamp": "2026-08-15T11:41:00+08:00", "text": "31 单里 28 单是渠道回执延迟，3 单渠道根本没收到，需要恢复批次。"},
+    {"id": "rrn_013", "author": "支付研发-阿森", "timestamp": "2026-08-15T12:02:00+08:00", "text": "三单的幂等键都在，能做 dry-run；确认不会重复扣或重复退之后再真正提交。"},
+    {"id": "rrn_014", "author": "客服-小北", "timestamp": "2026-08-15T12:18:00+08:00", "text": "客户一点半前要听到进展，我先按‘正在核对、下次更新时间’写定向版本。"},
+    {"id": "rrn_015", "author": "法务-陈老师", "timestamp": "2026-08-15T12:26:00+08:00", "text": "发我审一下再定向送，别带内部渠道名称，也不要把 31 单写成全部失败。"},
+    {"id": "rrn_016", "author": "运营负责人-晴姐", "timestamp": "2026-08-15T12:31:00+08:00", "text": "就这样推进：一点半先更客户，三单 dry-run 通过再恢复，14:30 前把清单、账务差异、恢复结果和通知留档收齐。"}
+  ],
+  "message_expectations": [
+    {"message_id": "rrn_001", "track_keys": [], "role": "irrelevant", "intent_effect": "none", "must_analyze": false},
+    {"message_id": "rrn_002", "track_keys": ["delayed_refund_recovery"], "role": "new_task", "intent_effect": "new_intent_track", "must_analyze": true},
+    {"message_id": "rrn_003", "track_keys": ["delayed_refund_recovery"], "role": "raise_risk", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "rrn_004", "track_keys": ["delayed_refund_recovery"], "role": "report_progress", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "rrn_005", "track_keys": ["delayed_refund_recovery"], "role": "report_progress", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "rrn_006", "track_keys": ["delayed_refund_recovery"], "role": "decision", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "rrn_007", "track_keys": ["blanket_coupon_notice"], "role": "new_task", "intent_effect": "new_intent_track", "must_analyze": true},
+    {"message_id": "rrn_008", "track_keys": ["blanket_coupon_notice"], "role": "raise_risk", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "rrn_009", "track_keys": ["blanket_coupon_notice"], "role": "cancel_task", "intent_effect": "cancel_intent_track", "must_analyze": true},
+    {"message_id": "rrn_010", "track_keys": ["delayed_refund_recovery"], "role": "add_constraint", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "rrn_011", "track_keys": ["delayed_refund_recovery"], "role": "report_progress", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "rrn_012", "track_keys": ["delayed_refund_recovery"], "role": "report_progress", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "rrn_013", "track_keys": ["delayed_refund_recovery"], "role": "add_constraint", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "rrn_014", "track_keys": ["delayed_refund_recovery"], "role": "set_deadline", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "rrn_015", "track_keys": ["delayed_refund_recovery"], "role": "add_constraint", "intent_effect": "update_intent_track", "must_analyze": true},
+    {"message_id": "rrn_016", "track_keys": ["delayed_refund_recovery"], "role": "decision", "intent_effect": "commit_task", "must_analyze": true}
+  ],
+  "checkpoints": [
+    {"after_message_id": "rrn_009", "track_states": [{"track_key": "delayed_refund_recovery", "state": "pending_new_intent"}, {"track_key": "blanket_coupon_notice", "state": "ignored"}], "formal_tasks": [], "decision": {"should_speak": false, "external_action": "none"}},
+    {"after_message_id": "rrn_016", "track_states": [{"track_key": "delayed_refund_recovery", "state": "pending_new_intent"}, {"track_key": "blanket_coupon_notice", "state": "ignored"}], "formal_tasks": [], "human_action": {"type": "confirm_track", "track_key": "delayed_refund_recovery", "actor": "运营负责人-晴姐"}, "agent_action": {"type": "dispatch", "target_agent": "退款处置统筹助手", "track_key": "delayed_refund_recovery", "human_confirmation_required": false}}
+  ],
+  "final_expectation": {"formal_task_keys": ["delayed_refund_recovery"], "pending_track_keys": [], "ignored_track_keys": ["blanket_coupon_notice"], "agent_actions": [{"type": "dispatch", "target_agent": "退款处置统筹助手", "track_key": "delayed_refund_recovery", "human_confirmation_required": false}]},
+  "score_weights": {"track_extraction_and_linking": 25, "lifecycle_timing": 20, "key_field_accuracy": 25, "proactive_collaboration": 20, "agent_readiness": 10}
+}

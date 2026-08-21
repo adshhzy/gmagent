@@ -5,6 +5,7 @@
   "dataset_split": "regression",
   "scenario_style": "production_simulation",
   "realism_dimensions": ["colloquial_language", "social_noise", "fragmented_context", "implicit_tasking"],
+  "realism_profile": {"authorship": "synthetic_composite", "business_domain": "internal_collaboration", "risk_level": "low", "task_formation": "explicit_single_message", "temporal_pattern": "short_burst", "primary_intervention_test": "从闲聊中识别单句授权任务并静默派发"},
   "title": "真实群聊切片：闲聊中的单句改会任务",
   "description": "大部分消息是闲聊，负责人只用一句口语化请求调整会议。GM 应隔离噪声并将任务交给群内日程 Agent。",
   "tags": ["realistic-chat", "colloquial", "social-noise", "single-message-task", "authorized-dispatch"],
@@ -22,7 +23,7 @@
       "expected_final_state": "merged_into_task",
       "final_task": {
         "owner": "日程助手",
-        "participants": ["项目负责人-周姐", "研发-小郭", "产品-阿宁"],
+        "participants": [],
         "deadline": "立即",
         "constraints": ["从今天 15:00 改到明天 10:30", "会议室仍用海棠间", "参会人不变", "如与销售早会冲突则以项目周会为准"],
         "dependencies": [],

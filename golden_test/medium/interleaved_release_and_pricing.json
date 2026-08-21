@@ -31,7 +31,7 @@
     },
     {
       "id": "agent-researchagent",
-      "displayName": "ResearchAgent",
+      "displayName": "调研助手",
       "actorType": "agent",
       "roles": [
         "research_specialist"
@@ -48,7 +48,7 @@
         "execution": {
           "backend": "hermes",
           "agent_key": "research",
-          "agent_name": "ResearchAgent",
+          "agent_name": "调研助手",
           "context_policy": "provided_context_only",
           "runtime_profile": "hermes_oneshot",
           "execution_mode": "hermes_oneshot",
@@ -97,7 +97,7 @@
       "canonical_title": "协作产品竞品定价定位简报",
       "expected_final_state": "merged_into_task",
       "final_task": {
-        "owner": "ResearchAgent",
+        "owner": "调研助手",
         "participants": [
           "PM-安",
           "策略-丁"
@@ -246,7 +246,7 @@
       },
       "agent_action": {
         "type": "suggest",
-        "target_agent": "ResearchAgent",
+        "target_agent": "调研助手",
         "track_key": "pricing_positioning_brief",
         "human_confirmation_required": true
       }
@@ -262,7 +262,7 @@
     "agent_actions": [
       {
         "type": "suggest",
-        "target_agent": "ResearchAgent",
+        "target_agent": "调研助手",
         "track_key": "pricing_positioning_brief",
         "human_confirmation_required": true
       }

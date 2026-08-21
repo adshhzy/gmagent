@@ -14,7 +14,7 @@ dependencies = [
 ]
 
 [tool.setuptools.package-data]
-gmagent = ["contracts/*.json"]
+gmagent = ["contracts/*.json", "scenarios/definitions/*.json"]
 
 [tool.pyright]
 venvPath = "."

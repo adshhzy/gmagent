@@ -15,6 +15,7 @@ from gmagent.goal_orchestration import (
     finalize_batch_action_plans,
     _match_agent,
     _new_goal,
+    _plan_goal_actions,
     _repair_orphan_adjacent_fact_correction,
     _repair_serial_adjacent_answer_link,
     _required_capability_concepts,
@@ -28,14 +29,116 @@ from gmagent.schema import (
     IntentResult,
     MessageAct,
     MessageFact,
+    ModelExecutionDecision,
     StructuredTaskDescription,
     TaskEvent,
 )
 from gmagent.state_merger import (
     TaskStateStore,
+    _arbitrate_goal_interactions,
+    _goal_action_owns_initial_execution,
     _project_goal_action_plan,
+    _suppress_goal_execution_without_model_authorization,
     _suppress_goal_work_for_blocking_decision,
 )
+
+
+def test_goal_capability_clarification_is_suppressed_for_human_fact_answer() -> None:
+    message = _message(
+        "本城会员，去重，近 30 天投诉的先排掉。旧二维码也列成风险。",
+        "m-human-answer",
+    )
+    intent = IntentResult(
+        message_acts=[MessageAct(
+            act_type="correct",
+            semantic_kind="task_update",
+            operation="resolve",
+            link_type="goal",
+            link_id="goal-list",
+            goal_key="list-scope",
+            requested_effect="reversible",
+            durability="durable",
+            evidence_message_ids=[message.id],
+        )],
+        execution_decision=ModelExecutionDecision(
+            action="skip",
+            request_target="unspecified",
+            addressing_basis="none",
+            kind="none",
+            reason_codes=["no_agent_mention", "group_member_discussion"],
+        ),
+    )
+    plan = {
+        "effective_interaction_commands": [{
+            "id": "interaction-list-capability",
+            "interaction_type": "requirements_unresolved",
+            "goal_id": "goal-list",
+            "content": "请补充期望产物、范围或专业要求。",
+        }],
+        "suppressed_commands": [],
+    }
+    meta: dict = {}
+
+    _arbitrate_goal_interactions(
+        message=message,
+        intent_result=intent,
+        goal_result={"actionPlan": plan},
+        recent_decisions=[],
+        meta=meta,
+    )
+
+    assert plan["effective_interaction_commands"] == []
+    assert meta["goal_intervention_policy"]["verdicts"][0][
+        "reason"
+    ] == "no_response_obligation"
+
+
+def test_goal_capability_clarification_is_allowed_for_typed_agent_request() -> None:
+    message = _message("请帮我把上线包整理出来。", "m-agent-request")
+    interaction = {
+        "id": "interaction-package-capability",
+        "interaction_type": "requirements_unresolved",
+        "goal_id": "goal-package",
+        "content": "请补充期望产物、范围或专业要求。",
+    }
+    intent = IntentResult(
+        message_acts=[MessageAct(
+            act_type="request",
+            semantic_kind="durable_work",
+            operation="open",
+            link_type="goal",
+            link_id="goal-package",
+            goal_key="package",
+            requested_effect="reversible",
+            durability="durable",
+            evidence_message_ids=[message.id],
+        )],
+        execution_decision=ModelExecutionDecision(
+            action="execute_agent",
+            request_target="agent",
+            addressing_basis="explicit_assistant_request",
+            kind="durable",
+        ),
+    )
+    plan = {
+        "effective_interaction_commands": [interaction],
+        "suppressed_commands": [],
+    }
+    meta: dict = {}
+
+    _arbitrate_goal_interactions(
+        message=message,
+        intent_result=intent,
+        goal_result={"actionPlan": plan},
+        recent_decisions=[],
+        meta=meta,
+    )
+
+    assert plan["effective_interaction_commands"][0]["id"] == interaction["id"]
+    assert plan["effective_interaction_commands"][0][
+        "response_obligation"
+    ] == "blocking_reply_to_explicit_request"
+    assert meta["goal_intervention_policy"]["allowed"] == 1
 from gmagent.task_decomposer import TaskDecomposer
 
 
@@ -64,6 +167,402 @@ def _support_agent() -> dict:
             ]
         },
     }
+
+
+def _merge_goal_acts_for_lineage_test(
+    *,
+    goals: list[dict],
+    message: ChatMessage,
+    acts: list[MessageAct],
+    history: list[ChatMessage],
+) -> dict:
+    return merge_message_acts(
+        goal_tracks=goals,
+        action_plans=[],
+        goal_attempts=[],
+        goal_diagnoses=[],
+        goal_inquiries=[],
+        message=message,
+        intent_result=IntentResult(message_acts=acts),
+        task_merge_actions=[],
+        group_members=[],
+        message_history=[item.model_dump(mode="json") for item in history],
+    )
+
+
+def test_unaddressed_group_human_query_does_not_create_executable_goal() -> None:
+    message = _message("今天周会还是三点对吧？", "m-human-question")
+    goals: list[dict] = []
+    action_plans: list[dict] = []
+    intent = IntentResult(
+        message_acts=[MessageAct(
+            act_type="question",
+            semantic_kind="informational_query",
+            operation="open",
+            link_type="new_goal",
+            goal_key="informational_query_m-human-question_1",
+            goal=message.text,
+            requested_effect="read_only",
+            durability="session",
+            evidence_message_ids=[message.id],
+            confidence=0.9,
+        )],
+        execution_decision=ModelExecutionDecision(
+            action="skip",
+            request_target="human_group",
+            addressing_basis="group_human_question",
+            kind="none",
+            reason_codes=["group_human_question", "no_agent_mention"],
+            confidence=0.92,
+        ),
+    )
+
+    result = merge_message_acts(
+        goal_tracks=goals,
+        action_plans=action_plans,
+        goal_attempts=[],
+        goal_diagnoses=[],
+        goal_inquiries=[],
+        message=message,
+        intent_result=intent,
+        task_merge_actions=[],
+        group_members=[],
+        message_history=[message.model_dump(mode="json")],
+    )
+
+    assert goals == []
+    assert result["goalActions"] == [{
+        "act_index": 0,
+        "mode": "observed",
+        "goal_id": None,
+        "semantic_kind": "informational_query",
+        "reason": "unaddressed_group_human_query",
+    }]
+    assert action_plans[0]["goal_ids"] == []
+    assert action_plans[0]["execution_commands"] == []
+    assert action_plans[0]["interaction_commands"] == []
+
+
+def test_authorized_gm_read_only_answer_keeps_session_goal_lineage() -> None:
+    message = _message(
+        "我注册 Agent 一直 403，提示没权限，这一般是哪儿没配呀？",
+        "m-gm-diagnostic-question",
+    )
+    goals: list[dict] = []
+    action_plans: list[dict] = []
+    intent = IntentResult(
+        message_acts=[MessageAct(
+            act_type="question",
+            semantic_kind="diagnostic_request",
+            operation="open",
+            link_type="new_goal",
+            goal_key="agent-registration-403-diagnosis",
+            goal="诊断 Agent 注册 403 无权限的配置原因",
+            requested_effect="read_only",
+            durability="session",
+            required_capabilities=["agent_registration_troubleshooting"],
+            evidence_message_ids=[message.id],
+            confidence=0.9,
+        )],
+        execution_decision=ModelExecutionDecision(
+            action="skip",
+            request_target="human_group",
+            addressing_basis="group_human_question",
+            kind="none",
+            reason_codes=["group_human_question", "no_agent_mention"],
+            confidence=0.92,
+        ),
+    )
+
+    result = merge_message_acts(
+        goal_tracks=goals,
+        action_plans=action_plans,
+        goal_attempts=[],
+        goal_diagnoses=[],
+        goal_inquiries=[],
+        message=message,
+        intent_result=intent,
+        task_merge_actions=[],
+        group_members=[],
+        message_history=[message.model_dump(mode="json")],
+        gm_read_only_assistance_authorized=True,
+    )
+
+    assert len(goals) == 1
+    assert goals[0]["semantic_kind"] == "diagnostic_request"
+    assert goals[0]["durability"] == "session"
+    assert result["goalActions"][0]["mode"] == "created"
+    assert result["goalActions"][0]["goal_id"] == goals[0]["id"]
+    assert action_plans[0]["execution_commands"] == []
+
+
+def test_immediate_group_human_query_does_not_create_executable_goal() -> None:
+    message = _message("名单范围按哪个口径？", "m-immediate-human-question")
+    goals: list[dict] = []
+    action_plans: list[dict] = []
+    intent = IntentResult(
+        message_acts=[MessageAct(
+            act_type="question",
+            semantic_kind="informational_query",
+            operation="none",
+            link_type="none",
+            goal_key="informational_query_m-immediate-human-question_1",
+            goal=message.text,
+            requested_effect="read_only",
+            durability="immediate",
+            evidence_message_ids=[message.id],
+            confidence=0.9,
+        )],
+        execution_decision=ModelExecutionDecision(
+            action="skip",
+            request_target="human_group",
+            addressing_basis="group_human_question",
+            kind="none",
+            reason_codes=["group_human_question", "no_agent_mention"],
+            confidence=0.92,
+        ),
+    )
+
+    result = merge_message_acts(
+        goal_tracks=goals,
+        action_plans=action_plans,
+        goal_attempts=[],
+        goal_diagnoses=[],
+        goal_inquiries=[],
+        message=message,
+        intent_result=intent,
+        task_merge_actions=[],
+        group_members=[],
+        message_history=[message.model_dump(mode="json")],
+    )
+
+    assert goals == []
+    assert result["goalActions"][0]["reason"] == (
+        "unaddressed_group_human_query"
+    )
+    assert action_plans[0]["goal_ids"] == []
+
+
+def test_coordination_question_to_human_group_does_not_open_goal() -> None:
+    message = _message(
+        "名单我能出，但到底全量还是本城？投诉用户要不要排？",
+        "m-human-coordination-question",
+    )
+    goals: list[dict] = []
+    action_plans: list[dict] = []
+    intent = IntentResult(
+        message_acts=[MessageAct(
+            act_type="question",
+            semantic_kind="coordination",
+            operation="open",
+            link_type="new_goal",
+            goal_key="list-scope-question",
+            goal=message.text,
+            requested_effect="read_only",
+            durability="session",
+            evidence_message_ids=[message.id],
+            confidence=0.9,
+        )],
+        execution_decision=ModelExecutionDecision(
+            action="skip",
+            request_target="unspecified",
+            addressing_basis="none",
+            kind="none",
+            reason_codes=["group_human_question"],
+            confidence=0.9,
+        ),
+    )
+
+    result = merge_message_acts(
+        goal_tracks=goals,
+        action_plans=action_plans,
+        goal_attempts=[],
+        goal_diagnoses=[],
+        goal_inquiries=[],
+        message=message,
+        intent_result=intent,
+        task_merge_actions=[],
+        group_members=[],
+        message_history=[message.model_dump(mode="json")],
+    )
+
+    assert goals == []
+    assert result["goalActions"][0]["reason"] == (
+        "unaddressed_group_human_query"
+    )
+    assert action_plans[0]["interaction_commands"] == []
+
+
+def test_group_human_question_with_exact_goal_link_remains_an_inquiry() -> None:
+    opening = _message("支付事故恢复包", "m-work")
+    goal = _new_goal(opening, MessageAct(
+        act_type="request",
+        semantic_kind="durable_work",
+        operation="open",
+        link_type="new_goal",
+        goal_key="payment_recovery",
+        goal="支付事故恢复包",
+        evidence_message_ids=[opening.id],
+        confidence=0.9,
+    ))
+    goals = [goal]
+    question = _message("这个包现在谁负责？", "m-linked-question")
+    intent = IntentResult(
+        message_acts=[MessageAct(
+            act_type="question",
+            semantic_kind="informational_query",
+            operation="reference",
+            link_type="goal",
+            link_id=goal["id"],
+            goal_key=goal["semantic_key"],
+            goal="查询支付事故恢复包负责人",
+            requested_effect="read_only",
+            durability="session",
+            evidence_message_ids=[question.id],
+            confidence=0.9,
+        )],
+        execution_decision=ModelExecutionDecision(
+            action="skip",
+            request_target="human_group",
+            addressing_basis="group_human_question",
+            kind="none",
+            reason_codes=["group_human_question"],
+            confidence=0.9,
+        ),
+    )
+
+    merge_message_acts(
+        goal_tracks=goals,
+        action_plans=[],
+        goal_attempts=[],
+        goal_diagnoses=[],
+        goal_inquiries=[],
+        message=question,
+        intent_result=intent,
+        task_merge_actions=[],
+        group_members=[],
+        message_history=[
+            opening.model_dump(mode="json"),
+            question.model_dump(mode="json"),
+        ],
+    )
+
+    assert len(goals) == 1
+    assert goals[0]["id"] == goal["id"]
+
+
+def test_child_clarification_projects_typed_answer_to_parent_work() -> None:
+    opening = _message("周报今天还是要的", "m-open")
+    parent = _new_goal(opening, MessageAct(
+        act_type="request",
+        semantic_kind="durable_work",
+        operation="open",
+        link_type="new_goal",
+        goal_key="weekly_brief",
+        goal="业务指标周报",
+        evidence_message_ids=[opening.id],
+        confidence=0.9,
+    ))
+    goals = [parent]
+    question = _message("新客按注册还是付费？", "m-question")
+    _merge_goal_acts_for_lineage_test(
+        goals=goals,
+        message=question,
+        acts=[MessageAct(
+            act_type="question",
+            semantic_kind="informational_query",
+            operation="open",
+            link_type="new_goal",
+            goal_key="informational_query_m-question_1",
+            goal="业务指标周报",
+            evidence_message_ids=[question.id],
+            confidence=0.9,
+        )],
+        history=[opening, question],
+    )
+    query = goals[-1]
+    assert query["parent_goal_id"] == parent["id"]
+
+    answer = _message("按首次付费，自然周。", "m-answer")
+    _merge_goal_acts_for_lineage_test(
+        goals=goals,
+        message=answer,
+        acts=[MessageAct(
+            act_type="answer",
+            semantic_kind="informational_query",
+            operation="resolve",
+            link_type="goal",
+            link_id=query["id"],
+            goal_key=query["semantic_key"],
+            fact_updates=[
+                MessageFact(
+                    key="metric_definition",
+                    value="新客按首次付费",
+                    task_field="constraints",
+                ),
+                MessageFact(
+                    key="time_scope",
+                    value="自然周",
+                    task_field="constraints",
+                ),
+            ],
+            evidence_message_ids=[answer.id],
+            confidence=0.95,
+        )],
+        history=[opening, question, answer],
+    )
+
+    assert query["status"] == "completed"
+    assert parent["status"] != "completed"
+    assert {
+        (item["semantic_key"], item["value"])
+        for item in parent["task_facts"]
+    } >= {
+        ("metric_definition", "新客按首次付费"),
+        ("time_scope", "自然周"),
+    }
+
+
+def test_unambiguous_task_update_refines_sole_active_work_goal() -> None:
+    opening = _message("周报今天还是要的", "m-open")
+    parent = _new_goal(opening, MessageAct(
+        act_type="request",
+        semantic_kind="durable_work",
+        operation="open",
+        link_type="new_goal",
+        goal_key="weekly_brief",
+        goal="业务指标周报",
+        evidence_message_ids=[opening.id],
+        confidence=0.9,
+    ))
+    goals = [parent]
+    update = _message("数据没齐之前先不往群外发。", "m-update")
+    _merge_goal_acts_for_lineage_test(
+        goals=goals,
+        message=update,
+        acts=[MessageAct(
+            act_type="inform",
+            semantic_kind="task_update",
+            operation="open",
+            link_type="new_goal",
+            goal_key="task_update_m-update_1",
+            goal=update.text,
+            fact_updates=[MessageFact(
+                key="external_dispatch_hold",
+                value="数据未齐之前暂不向群外发送",
+                task_field="constraints",
+            )],
+            evidence_message_ids=[update.id],
+            confidence=0.9,
+        )],
+        history=[opening, update],
+    )
+
+    assert len(goals) == 1
+    assert any(
+        item["semantic_key"] == "external_dispatch_hold"
+        for item in parent["task_facts"]
+    )
 
 
 def test_adjacent_answer_prefers_goal_anchored_on_previous_message() -> None:
@@ -490,9 +989,18 @@ def test_same_message_explicit_multi_agent_assignments_stay_independent_and_disp
                 "missing_required_fields",
                 "requires_human_confirmation",
             ],
-            confidence=0.9,
-        ),
-    )
+                confidence=0.9,
+            ),
+            execution_decision=ModelExecutionDecision(
+                action="execute_agent",
+                request_target="agent",
+                addressing_basis="explicit_agent_mention",
+                kind="durable",
+                reason_codes=["explicit_agent_mention"],
+                reason="three Agents are explicitly addressed",
+                confidence=1.0,
+            ),
+        )
 
     analysis = engine._apply_intent_result(
         message,
@@ -679,45 +1187,237 @@ def test_direct_goal_execution_suppresses_duplicate_legacy_agent_task() -> None:
 
     assert result["actionPlan"]["execution_commands"][0]["command_type"] == "invoke_agent"
     assert result["agentTask"] is None
+    assert result["decision"]["action"] == "invoke_agent"
+    assert result["decision"]["external_action"] == "dispatch_agent"
+    assert result["decision"]["agent_task_id"] is None
+    assert result["decision"]["execution_command_ids"] == [
+        result["actionPlan"]["execution_commands"][0]["id"]
+    ]
     assert store.agent_tasks == []
-    task = next(iter(store.tasks.values()))
-    assert task["execution_projection"]["path"] == "goal"
+    assert store.tasks == {}
+    assert len(store.candidates) == 1
     restored = TaskStateStore(group_members=store.group_members)
     restored.restore(store.snapshot())
     assert restored.agent_tasks == []
-    late_message = _message("要不再准备一个备用版本。", "m-direct-late-update")
-    update = TaskEvent(
-        event_type="update",
-        operation="propose_update",
-        affected_fields=["risk"],
-        link_type="task",
-        link_id=str(task["id"]),
-        formation_signal="none",
-        task_description=StructuredTaskDescription(
-            title=str(task["title"]),
-            risks=["可能需要备用版本"],
-        ),
-        evidence_message_ids=[late_message.id],
-        reason_codes=["existing_task_match"],
-        confidence=0.7,
-    )
-    late_agent_task = store._record_agent_task_if_ready(
-        late_message,
-        IntentResult(
-            is_task_related=True,
-            message_role_in_task="add_constraint",
-            task_events=[update],
-            gm_agent_decision=GmAgentDecision(action="silence"),
-        ),
-        {},
-        [{"mode": "candidate", "target_task_id": task["id"]}],
-    )
-    assert late_agent_task is None
-    assert store.agent_tasks == []
     assert (
         result["llmCall"]["agent_task_record_action"]
         == "suppressed_by_goal_execution"
     )
+
+
+def test_durable_formal_task_projects_goal_execution_to_agent_task() -> None:
+    store = TaskStateStore(
+        formation_policy="auto_authorized",
+        group_members=[
+            {
+                "id": "alice",
+                "name": "Alice",
+                "actor_type": "human",
+                "decision_authority": True,
+            },
+            {
+                "id": "agent-creative",
+                "name": "CreativeAgent",
+                "actor_type": "agent",
+                "metadata": {
+                    "capabilities": [
+                        {"id": "creative_resize", "name": "海报调整"}
+                    ],
+                    "execution": {
+                        "backend": "hermes",
+                        "agent_key": "creative",
+                    },
+                },
+            },
+        ],
+    )
+    proposal_message = _message(
+        "上线前先准备一份海报成稿。",
+        "m-durable-single-task-proposal",
+    )
+    store.add_message(proposal_message)
+    proposal = store.merge_intent(
+        proposal_message,
+        IntentResult(
+            is_task_related=True,
+            message_role_in_task="new_task",
+            message_acts=[MessageAct(
+                act_type="request",
+                semantic_kind="one_shot_action",
+                operation="refine",
+                link_type="new_goal",
+                goal_key="resize_poster_durable",
+                goal="把海报调整为 1080×1440 并给出成稿",
+                fact_updates=[{
+                    "key": "poster_deliverable",
+                    "value": "1080×1440 海报成稿",
+                    "task_field": "deliverable",
+                }, {
+                    "key": "poster_timing",
+                    "value": "上线前",
+                    "task_field": "deadline",
+                }],
+                requested_effect="reversible",
+                durability="durable",
+                required_capabilities=["creative_resize"],
+                evidence_message_ids=[proposal_message.id],
+                confidence=0.82,
+            )],
+            task_events=[TaskEvent(
+                event_type="create",
+                operation="propose_update",
+                affected_fields=["title", "objective", "deliverable"],
+                link_type="new_intent",
+                formation_signal="task_proposed",
+                task_description=StructuredTaskDescription(
+                    title="海报尺寸调整",
+                    objective="把海报调整为 1080×1440",
+                    deliverable="调整后的海报成稿",
+                    acceptance_criteria=["尺寸为 1080×1440"],
+                ),
+                evidence_message_ids=[proposal_message.id],
+                reason_codes=[
+                    "explicit_task_request",
+                    "explicit_deliverable",
+                ],
+                confidence=0.9,
+            )],
+            should_gm_agent_speak=False,
+            gm_agent_decision=GmAgentDecision(action="silence"),
+        ),
+        {"provider": "test", "model": "test"},
+    )
+    candidate_id = proposal["mergeActions"][0]["candidate_id"]
+    goal_id = proposal["goalActions"][0]["goal_id"]
+    message = _message(
+        "就按前面那版，今天三点前给我成稿。",
+        "m-durable-single-task",
+    )
+    store.add_message(message)
+    event = TaskEvent(
+        event_type="update",
+        operation="require_confirmation",
+        affected_fields=[
+            "title",
+            "objective",
+            "deliverable",
+            "deadline",
+        ],
+        link_type="candidate",
+        link_id=candidate_id,
+        formation_signal="task_confirmed",
+        task_description=StructuredTaskDescription(
+            title="未命名任务",
+            deadline="今天三点前",
+        ),
+        evidence_message_ids=[message.id],
+        reason_codes=[
+            "authorized_decision",
+            "explicit_task_request",
+            "explicit_task_confirmation",
+            "explicit_deadline",
+            "explicit_deliverable",
+            "system_planning_requested",
+            "natural_execution_commitment",
+            "agent_handoff_requested",
+            "agent_task_runnable",
+            "group_autonomy_policy",
+            "autonomous_safe_execution",
+        ],
+        confidence=0.95,
+    )
+    act = MessageAct(
+        act_type="request",
+        semantic_kind="one_shot_action",
+        operation="refine",
+        link_type="goal",
+        link_id=goal_id,
+        goal_key="resize_poster_durable",
+        goal="把海报调整为 1080×1440，今天三点前给出成稿",
+        fact_updates=[{
+            "key": "delivery_deadline",
+            "value": "今天三点前",
+            "task_field": "deadline",
+        }],
+        requested_effect="reversible",
+        durability="durable",
+        required_capabilities=["creative_resize"],
+        evidence_message_ids=[message.id],
+        confidence=0.95,
+    )
+
+    result = store.merge_intent(
+        message,
+        IntentResult(
+            is_task_related=True,
+            message_role_in_task="decision",
+            message_acts=[act],
+            task_events=[event],
+            should_gm_agent_speak=True,
+            gm_agent_decision=GmAgentDecision(
+                action="create_agent_task",
+                reason_codes=[
+                    "authorized_decision",
+                    "system_planning_requested",
+                    "natural_execution_commitment",
+                    "agent_handoff_requested",
+                    "agent_task_runnable",
+                    "group_autonomy_policy",
+                    "autonomous_safe_execution",
+                ],
+                confidence=0.95,
+            ),
+        ),
+        {"provider": "test", "model": "test"},
+    )
+
+    assert len(store.tasks) == 1
+    assert result["agentTask"] is not None
+    agent_task = result["agentTask"]
+    assert agent_task["source_task_id"] in store.tasks
+    assert agent_task["suggested_target_agent"] == "CreativeAgent"
+    assert result["decision"]["action"] == "create_agent_task"
+    assert result["decision"]["agent_task_id"] == agent_task["id"]
+    assert result["actionPlan"]["effective_execution_commands"], result[
+        "actionPlan"
+    ]
+    command = result["actionPlan"]["effective_execution_commands"][0]
+    assert command["projected_agent_task_id"] == agent_task["id"]
+    assert command["effect_authority"] == "agent_task"
+    assert result["actionPlan"]["effective_interaction_commands"] == []
+    task = store.tasks[agent_task["source_task_id"]]
+    assert task["execution_projection"]["path"] == "agent_task"
+    assert task["execution_projection"]["agent_task_id"] == agent_task["id"]
+
+
+def test_suppressed_goal_command_does_not_own_initial_execution() -> None:
+    suppressed = {
+        "command_type": "invoke_agent",
+        "status": "suppressed",
+        "executor": {"id": "agent-platform", "name": "平台支持助手"},
+    }
+    plan = {
+        "batch_finalized": False,
+        "execution_commands": [suppressed],
+        "effective_execution_commands": [],
+    }
+
+    assert _goal_action_owns_initial_execution({"actionPlan": plan}) is False
+
+
+def test_effective_goal_command_still_owns_initial_execution() -> None:
+    requested = {
+        "command_type": "invoke_agent",
+        "status": "requested",
+        "executor": {"id": "agent-platform", "name": "平台支持助手"},
+    }
+    plan = {
+        "batch_finalized": False,
+        "execution_commands": [requested],
+        "effective_execution_commands": [requested],
+    }
+
+    assert _goal_action_owns_initial_execution({"actionPlan": plan}) is True
 
 
 def test_sibling_goal_evidence_does_not_claim_broad_formal_task_execution() -> None:
@@ -742,6 +1442,32 @@ def test_sibling_goal_evidence_does_not_claim_broad_formal_task_execution() -> N
         "execution_binding": {
             "command_id": "command-channel-attribution",
             "status": "requested",
+        },
+    }]
+
+    assert store._task_has_canonical_goal_execution(task) is False
+    assert "execution_projection" not in task
+
+
+def test_not_authorized_goal_binding_does_not_claim_formal_task_execution() -> None:
+    store = TaskStateStore()
+    task = {
+        "id": "task-access-help",
+        "title": "排查 Agent 注册 403",
+        "objective": "排查 Agent 注册 403 权限问题",
+        "deliverable": "权限排查结论",
+        "evidence_message_ids": ["m-access"],
+        "history": [{"message_id": "m-access", "event_type": "create"}],
+    }
+    store.goal_tracks = [{
+        "id": "goal-access-help",
+        "goal": "排查 Agent 注册 403 权限问题",
+        "anchor_message_id": "m-access",
+        "evidence_message_ids": ["m-access"],
+        "task_refs": [{"type": "task", "id": "task-access-help"}],
+        "execution_binding": {
+            "command_id": "command-access-help",
+            "status": "not_authorized",
         },
     }]
 
@@ -912,6 +1638,39 @@ def test_data_agent_can_generate_a_data_analysis_report() -> None:
 
     assert result["status"] == "selected"
     assert result["selected_agent"]["id"] == "agent-dataops"
+
+
+def test_exact_support_capability_is_not_vetoed_by_generic_prose_concepts() -> None:
+    result = _match_agent(
+        {
+            "semantic_kind": "diagnostic_request",
+            "goal": "排清 Agent 注册 403 问题并补一份接入说明文档",
+            "required_capabilities": ["agent_registration_troubleshooting"],
+            "required_capability_concepts": [
+                "issue_clustering",
+                "report_generation",
+                "issue_resolution",
+            ],
+        },
+        [{
+            "id": "agent-platform-support",
+            "name": "平台支持助手",
+            "actor_type": "agent",
+            "metadata": {"capabilities": [{
+                "id": "agent_registration_troubleshooting",
+                "name": "Agent 注册权限排障",
+            }]},
+        }],
+    )
+
+    assert result["status"] == "selected"
+    assert result["selected_agent"]["id"] == "agent-platform-support"
+    assert set(result["advisory_capability_concepts"]) == {
+        "issue_clustering",
+        "report_generation",
+        "issue_resolution",
+    }
+    assert result["missing_capabilities"] == []
 
 
 def test_system_gm_account_named_agent_is_never_an_execution_candidate() -> None:
@@ -2816,6 +3575,92 @@ def test_risk_reminder_preempts_lower_priority_goal_clarification() -> None:
     assert llm_call["gm_action"] == "risk_reminder"
 
 
+def test_goal_execution_does_not_hide_concurrent_formal_task_action() -> None:
+    decision = {
+        "action": "create_agent_task",
+        "effective_action": "create_agent_task",
+        "external_action": "dispatch_agent",
+        "effective_external_action": "dispatch_agent",
+        "internal_policy": "dispatch_agent",
+        "effective_internal_policy": "dispatch_agent",
+        "should_speak": False,
+        "message_draft": "已创建客户复盘任务。",
+        "reason": "主任务已达到派发条件",
+        "reason_codes": ["agent_task_runnable"],
+        "decision_override_chain": [],
+    }
+    llm_call: dict = {"agent_task_id": "agent-task-formal"}
+    plan = {
+        "effective_execution_commands": [{
+            "command_type": "invoke_agent",
+            "goal_id": "goal-schedule",
+            "executor": {"id": "schedule-agent"},
+        }],
+        "effective_interaction_commands": [{
+            "interaction_type": "accepted",
+            "content": "日程调整已接收。",
+        }],
+        "effective_planning_requests": [],
+    }
+
+    _project_goal_action_plan(
+        decision=decision,
+        llm_call=llm_call,
+        goal_result={"actionPlan": plan},
+    )
+
+    assert decision["effective_action"] == "create_agent_task"
+    assert decision["external_action"] == "dispatch_agent"
+    assert decision["goal_action_concurrent"] is True
+    assert decision["execution_command_types"] == ["invoke_agent"]
+    assert "formal_task_action_preserved_alongside_goal_plan" in (
+        decision["decision_override_chain"]
+    )
+
+
+def test_deterministic_policy_clarification_owns_goal_interaction_effect() -> None:
+    decision = {
+        "action": "ask_clarification",
+        "effective_action": "ask_clarification",
+        "external_action": "group_message",
+        "effective_external_action": "group_message",
+        "internal_policy": "clarify",
+        "effective_internal_policy": "clarify",
+        "should_speak": True,
+        "target_scope": "group",
+        "message_draft": "请确认名单范围：全量会员还是仅本城，并说明是否排除投诉用户。",
+        "reason": "名单范围会阻塞执行。",
+        "reason_codes": ["risk_or_blocker"],
+        "decision_override_chain": [],
+    }
+    llm_call: dict = {"action_authority": "deterministic_policy"}
+    interaction = {
+        "id": "interaction-generic",
+        "interaction_type": "requirements_unresolved",
+        "goal_id": "goal-list",
+        "content": "请补充期望产物或专业要求。",
+    }
+    plan = {
+        "effective_execution_commands": [],
+        "effective_interaction_commands": [interaction],
+        "effective_planning_requests": [],
+    }
+
+    _project_goal_action_plan(
+        decision=decision,
+        llm_call=llm_call,
+        goal_result={"actionPlan": plan},
+    )
+
+    assert decision["action"] == "ask_clarification"
+    assert "名单范围" in decision["message_draft"]
+    assert plan["effective_interaction_commands"] == []
+    assert plan["projected_interaction_commands"][0][
+        "effect_authority"
+    ] == "policy_verdict"
+    assert llm_call["goal_interaction_projected_to_policy"] is True
+
+
 def test_batch_suppression_does_not_restore_superseded_model_clarification() -> None:
     decision = {
         "action": "ask_clarification",
@@ -3048,6 +3893,47 @@ def test_task_reference_does_not_reopen_cancelled_goal() -> None:
 
     assert goal["status"] == "cancelled"
     assert result["goalActions"][0]["status"] == "cancelled"
+
+
+def test_waiting_goal_without_bound_execution_cancels_without_false_ack() -> None:
+    message = _message("确认：客户公告取消。", "m-cancel-waiting")
+    goal = _new_goal(message, MessageAct(
+        act_type="question",
+        semantic_kind="informational_query",
+        operation="open",
+        link_type="new_goal",
+        goal_key="customer_notice_question",
+        goal="客户公告是不是不用发了",
+        requested_effect="read_only",
+        durability="session",
+        evidence_message_ids=[message.id],
+        confidence=0.9,
+    ))
+    goal["status"] = "cancelled"
+    goal["last_execution_command_id"] = None
+
+    commands, interactions, outcome = _plan_goal_actions(
+        goal=goal,
+        act=MessageAct(
+            act_type="cancel",
+            semantic_kind="informational_query",
+            operation="cancel",
+            link_type="goal",
+            link_id=goal["id"],
+            evidence_message_ids=[message.id],
+            confidence=0.95,
+        ),
+        message=message,
+        group_members=[],
+        prior_status="waiting",
+        message_history=[message.model_dump()],
+        action_plans=[],
+        mutation={"change_type": "cancel"},
+    )
+
+    assert commands == []
+    assert interactions == []
+    assert outcome["outcome"] == "cancelled"
 
 
 def test_terminal_task_title_rebinds_cancel_act_to_the_named_goal() -> None:
@@ -3741,7 +4627,7 @@ def test_goal_interaction_outbox_keeps_action_plan_identity_for_im_rendering() -
         assert "星期" in payload["content"]
 
 
-def test_diagnostic_question_routes_to_single_registered_agent() -> None:
+def test_untyped_mock_diagnostic_fails_closed_without_text_heuristic() -> None:
     engine = GMAgentEngine(group_members=[_support_agent()])
 
     result = asyncio.run(engine.ingest_message(
@@ -3760,13 +4646,121 @@ def test_diagnostic_question_routes_to_single_registered_agent() -> None:
     assert snapshot["candidates"] == []
     goal = snapshot["goalTracks"][0]
     assert goal["semantic_kind"] == "diagnostic_request"
-    assert goal["status"] == "queued"
-    command = result["merge_result"]["actionPlan"]["execution_commands"][0]
-    assert command["command_type"] == "invoke_agent"
-    assert command["executor"]["id"] == "platform-support"
+    assert goal["status"] == "collecting"
+    plan = result["merge_result"]["actionPlan"]
+    assert plan["effective_execution_commands"] == []
+    assert plan["effective_interaction_commands"] == []
     decision = result["merge_result"]["decision"]
-    assert decision["effective_action"] == "invoke_agent"
-    assert decision["external_action"] == "dispatch_agent"
+    assert decision["effective_action"] == "silence"
+    assert decision["external_action"] == "none"
+
+
+def test_execution_suppression_does_not_invent_a_text_based_answer() -> None:
+    message = _message(
+        "我注册 Agent 一直 403，提示没权限，这一般是哪儿没配呀？",
+        "m-diagnostic-execute",
+    )
+    command = {
+        "id": "command-diagnostic",
+        "goal_id": "goal-diagnostic",
+        "command_type": "invoke_agent",
+        "status": "requested",
+    }
+    interaction = {
+        "id": "interaction-diagnostic",
+        "goal_id": "goal-diagnostic",
+        "interaction_type": "accepted",
+        "content": "已提交 Agent。",
+    }
+    plan = {
+        "execution_commands": [dict(command)],
+        "effective_execution_commands": [dict(command)],
+        "interaction_commands": [dict(interaction)],
+        "effective_interaction_commands": [dict(interaction)],
+    }
+    goal_result = {"actionPlan": plan}
+    goals = [{
+        "id": "goal-diagnostic",
+        "status": "queued",
+        "execution_binding": {"command_id": "command-diagnostic"},
+    }]
+    meta: dict = {}
+
+    _suppress_goal_execution_without_model_authorization(
+        {"action": "execute_agent"},
+        goal_result,
+        goals,
+        message,
+        meta,
+    )
+
+    assert plan["execution_commands"] == []
+    assert plan["effective_execution_commands"] == []
+    assert plan["interaction_commands"] == []
+    assert plan["effective_interaction_commands"] == []
+    assert meta["goal_execution_authorization"]["replacement"] == "observe"
+
+
+def test_unaddressed_human_deliverable_request_cannot_dispatch_agent() -> None:
+    message = ChatMessage(
+        id="m-human-deliverable",
+        groupId="release-group",
+        author="客户成功-糖糖",
+        text="收到，旧稿我标作废。那给我一份可能受影响的客户名单和解释口径就行。",
+        timestamp="2026-08-12T18:06:00+08:00",
+    )
+    command = {
+        "id": "command-release-risk",
+        "goal_id": "goal-release-risk",
+        "command_type": "invoke_agent",
+        "status": "requested",
+    }
+    interaction = {
+        "id": "interaction-release-risk",
+        "goal_id": "goal-release-risk",
+        "interaction_type": "accepted",
+        "content": "已向发布风险助手提交。",
+    }
+    plan = {
+        "execution_commands": [dict(command)],
+        "effective_execution_commands": [dict(command)],
+        "interaction_commands": [dict(interaction)],
+        "effective_interaction_commands": [dict(interaction)],
+    }
+    meta: dict = {}
+
+    _suppress_goal_execution_without_model_authorization(
+        {
+            "action": "execute_agent",
+            "addressing_basis": "explicit_assistant_request",
+        },
+        {"actionPlan": plan},
+        [{
+            "id": "goal-release-risk",
+            "status": "queued",
+            "execution_binding": {"command_id": "command-release-risk"},
+        }],
+        message,
+        meta,
+        group_members=[
+            {"name": "客户成功-糖糖", "role": "customer_success"},
+            {
+                "id": "agent-release-risk",
+                "displayName": "发布风险助手",
+                "actorType": "agent",
+            },
+        ],
+    )
+
+    assert plan["effective_execution_commands"] == []
+    assert plan["effective_interaction_commands"] == []
+    assert meta["goal_execution_authorization"] == {
+        "verdict": "suppressed",
+        "modelExecutionAction": "execute_agent",
+        "observableAuthority": False,
+        "commandIds": ["command-release-risk"],
+        "replacement": "observe",
+    }
 
 
 def test_missing_history_is_diagnosed_before_agent_matching() -> None:
@@ -5640,10 +6634,11 @@ def test_batch_refinement_and_cancellation_suppress_stale_invocations() -> None:
     final_decision = result["items"][2]["analysis"]["merge_result"]["decision"]
     assert first_decision["effective_action"] != "invoke_agent"
     assert second_decision["effective_action"] != "invoke_agent"
-    assert (
-        first_decision["decision_override"]
-        == "goal_action_plan_suppressed_in_batch"
-    )
+    # The first turn may now be denied before an ActionPlan command is ever
+    # projected (for example by the observable authorization gate).  Batch
+    # correctness is the absence of an effective stale invocation, not one
+    # historical override label from the later suppression implementation.
+    assert first_plan["batch_finalized"] is True
     assert final_decision["effective_action"] == "cancel_execution"
 
 
@@ -5676,7 +6671,7 @@ def test_goal_execution_command_and_receipt_complete_the_service_loop() -> None:
                     },
                 ],
                 "content": {
-                    "text": "我注册 Agent 时提示没有权限，是什么问题？"
+                    "text": "@PlatformSupportAgent 请排查 Agent 注册权限问题。"
                 },
                 "timestamp": "2026-07-29T09:00:00+08:00",
                 "forceMock": True,
@@ -5762,7 +6757,7 @@ def test_outbox_supersedes_pending_revision_and_ignores_stale_receipt() -> None:
             "sender": members[0],
             "members": members,
             "content": {
-                "text": "我注册 Agent 时提示没有权限，是什么问题？"
+                "text": "@PlatformSupportAgent 请排查 Agent 注册权限问题。"
             },
             "sequence": 1,
             "forceMock": True,

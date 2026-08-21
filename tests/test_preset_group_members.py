@@ -36,7 +36,7 @@ def _member_name(member: dict) -> str:
 
 def test_all_scenario_files_have_complete_group_members() -> None:
     paths = _scenario_paths()
-    assert len(paths) == 89
+    assert len(paths) == 117
     failures = {}
     for path in paths:
         scenario = json.loads(path.read_text(encoding="utf-8"))
@@ -88,6 +88,64 @@ def test_loader_repairs_future_scenario_without_a_roster() -> None:
     assert by_name["PM-Alice"]["metadata"]["decision_authority"] is True
     assert by_name["ResearchAgent"]["actorType"] == "agent"
     assert by_name["ResearchAgent"]["metadata"]["execution"]["agent_key"] == "research"
+
+
+def test_loader_repairs_chinese_agent_reference_without_a_roster() -> None:
+    scenario = {
+        "messages": [
+            {"author": "负责人-韩", "text": "请让测试用例助手按已确认范围执行。"},
+        ],
+    }
+    members = complete_group_members(scenario)
+    by_name = {_member_name(member): member for member in members}
+
+    assert set(by_name) == {"负责人-韩", "测试用例助手"}
+    assert by_name["测试用例助手"]["actorType"] == "agent"
+    execution = by_name["测试用例助手"]["metadata"]["execution"]
+    assert execution["agent_key"] == "test"
+    assert execution["agent_name"] == "测试用例助手"
+
+
+def test_roster_alias_satisfies_raw_im_agent_handle_reference() -> None:
+    scenario = {
+        "messages": [{"author": "请求人", "text": "@zqq_hermes 请整理群聊。"}],
+        "group_members": [
+            {"name": "请求人", "role": "requester"},
+            {
+                "id": "zqq_hermes",
+                "displayName": "赫尔墨斯助手",
+                "actorType": "agent",
+                "aliases": ["zqq_hermes"],
+            },
+        ],
+    }
+
+    assert scenario_group_member_issues(scenario) == {
+        "missing_authors": [],
+        "missing_agents": [],
+    }
+    completed = complete_group_members(scenario)
+    agents = [
+        member for member in completed
+        if (member.get("actorType") or member.get("actor_type")) == "agent"
+    ]
+    assert len(agents) == 1
+    assert _member_name(agents[0]) == "赫尔墨斯助手"
+
+
+def test_loader_does_not_turn_dispatch_verb_into_agent_name() -> None:
+    scenario = {
+        "messages": [{
+            "author": "负责人-韩",
+            "text": "周五前完成。@GM 请立即派数据运维助手执行。",
+        }],
+        "expected_agent_task": {"target_agent": "数据运维助手"},
+    }
+
+    names = {_member_name(member) for member in complete_group_members(scenario)}
+
+    assert "数据运维助手" in names
+    assert "立即派数据运维助手" not in names
 
 
 def test_scenario_context_distinguishes_omitted_and_explicit_empty_rosters() -> None:

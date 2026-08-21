@@ -38,7 +38,7 @@ TASKS = [
         "constraint": "覆盖登录、支付和权益发放 smoke",
         "dependency": "灰度环境和候选构建包",
         "acceptance": "P0/P1 用例全部通过并附失败截图",
-        "agent": "TestCaseAgent",
+        "agent": "测试用例助手",
     },
     {
         "key": "pricing_scan",
@@ -48,7 +48,7 @@ TASKS = [
         "constraint": "来源仅限官网价格页和帮助中心",
         "dependency": "下周定价评审会",
         "acceptance": "输出价格对比表、来源链接和三条定位建议",
-        "agent": "ResearchAgent",
+        "agent": "调研助手",
     },
     {
         "key": "renewal_list",
@@ -58,7 +58,7 @@ TASKS = [
         "constraint": "只包含 ARR 超过十万且活跃下降超过 20% 的客户",
         "dependency": "CRM 客户活跃度导出",
         "acceptance": "每位客户包含负责人、风险信号和下一步建议",
-        "agent": "DataOpsAgent",
+        "agent": "数据运维助手",
     },
     {
         "key": "activation_dashboard",
@@ -68,7 +68,7 @@ TASKS = [
         "constraint": "按渠道和地区提供切片",
         "dependency": "埋点口径表 v3",
         "acceptance": "产品负责人核对五个漏斗步骤及转化率",
-        "agent": "DataOpsAgent",
+        "agent": "数据运维助手",
     },
     {
         "key": "customer_notice",
@@ -78,7 +78,7 @@ TASKS = [
         "constraint": "发出前必须经过法务审批",
         "dependency": "事故影响范围和修复时间线",
         "acceptance": "客服与法务共同确认对外口径",
-        "agent": "WritingAgent",
+        "agent": "内容撰写助手",
     },
     {
         "key": "reconciliation",
@@ -88,7 +88,7 @@ TASKS = [
         "constraint": "只读查询，不得写入生产主库",
         "dependency": "只读副本和支付流水",
         "acceptance": "解释全部差异并由财务复核",
-        "agent": "DataOpsAgent",
+        "agent": "数据运维助手",
     },
     {
         "key": "campaign_assets",
@@ -98,7 +98,7 @@ TASKS = [
         "constraint": "主视觉、三封邮件和 UTM 链接使用同一活动口径",
         "dependency": "品牌色规范和法务免责声明",
         "acceptance": "市场负责人验收桌面端与移动端素材",
-        "agent": "WritingAgent",
+        "agent": "内容撰写助手",
     },
     {
         "key": "incident_review",
@@ -108,7 +108,7 @@ TASKS = [
         "constraint": "时间线精确到分钟并区分诱因和根因",
         "dependency": "网关日志、发布记录和告警历史",
         "acceptance": "输出根因、影响、修复和防复发行动项",
-        "agent": "SummaryAgent",
+        "agent": "复盘总结助手",
     },
     {
         "key": "api_migration",
@@ -118,7 +118,7 @@ TASKS = [
         "constraint": "旧版接口保持七天双写并可一键回滚",
         "dependency": "合作方沙箱凭据",
         "acceptance": "沙箱和生产各完成一次回归并记录延迟",
-        "agent": "TestCaseAgent",
+        "agent": "测试用例助手",
     },
     {
         "key": "security_scan",
@@ -128,7 +128,7 @@ TASKS = [
         "constraint": "优先处理 CVSS 9 分以上且禁止直接跳过扫描",
         "dependency": "最新 SBOM 和镜像扫描结果",
         "acceptance": "高危漏洞清零并附升级后的回归结果",
-        "agent": "ResearchAgent",
+        "agent": "调研助手",
     },
     {
         "key": "onboarding_guide",
@@ -138,7 +138,7 @@ TASKS = [
         "constraint": "中文和英文版本结构保持一致",
         "dependency": "权限配置截图和最新产品术语表",
         "acceptance": "客户成功团队完成可读性验收",
-        "agent": "WritingAgent",
+        "agent": "内容撰写助手",
     },
     {
         "key": "capacity_plan",
@@ -148,7 +148,7 @@ TASKS = [
         "constraint": "按三倍峰值估算并给出核心链路降级顺序",
         "dependency": "去年大促流量和当前压测报告",
         "acceptance": "容量负责人确认资源、阈值和演练计划",
-        "agent": "DataOpsAgent",
+        "agent": "数据运维助手",
     },
 ]
 
@@ -581,7 +581,7 @@ def _easy_cases() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             TASKS[5],
             [
                 ("财务-郑", "需要订单退款优惠券对账报告，只能查只读副本。", "new_task", True),
-                ("负责人-韩", "周五 18 点前完成，解释全部差异。@GM 请立即派 DataOpsAgent 执行。", "decision", True),
+                ("负责人-韩", "周五 18 点前完成，解释全部差异。@GM 请立即派数据运维助手执行。", "decision", True),
             ],
             None,
             None,
@@ -591,7 +591,7 @@ def _easy_cases() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             TASKS[5],
             [
                 ("财务-郑", "需要订单退款优惠券对账报告，只能查只读副本。", "new_task", True),
-                ("实习生-罗", "我看信息差不多了，直接让 DataOpsAgent 跑吧。", "ask_help", True),
+                ("实习生-罗", "我看信息差不多了，直接让数据运维助手跑吧。", "ask_help", True),
                 ("负责人-韩", "先作为正式任务记录，Agent 是否执行由我稍后确认。", "decision", True),
             ],
             None,
@@ -670,7 +670,7 @@ def _easy_cases() -> list[tuple[dict[str, Any], dict[str, Any]]]:
                 ("产品-苏", "埋点表 v3 已经准备好。", "update_task", True),
                 ("负责人-韩", "数据-高负责，周三 16 点前完成并正式立项。", "assign_owner", True),
             ],
-            {"message_index": 1, "action": "ask_clarification", "required_fields": ["owner", "deadline"], "tags": ["clarification"]},
+            None,
             None,
         ),
     ]
@@ -678,7 +678,7 @@ def _easy_cases() -> list[tuple[dict[str, Any], dict[str, Any]]]:
         final_state = "ignored" if slug == "cancelled_before_formation" else "merged_into_task"
         agent_action = None
         if slug == "authorized_agent_dispatch":
-            agent_action = {"type": "dispatch", "target_agent": "DataOpsAgent", "must_include_fields": ["agent_task_description"]}
+            agent_action = {"type": "dispatch", "target_agent": "数据运维助手", "must_include_fields": ["agent_task_description"]}
         cases.append(_single_case(
             case_id=f"generated_easy_{slug}",
             difficulty="easy",
@@ -788,6 +788,7 @@ def main() -> None:
         "curated_conversation": 0,
         "production_simulation": 0,
     }
+    production_profiles: list[dict[str, Any]] = []
     total = 0
     for level in LEVELS:
         paths = sorted((GOLDEN / level).glob("*.json"))
@@ -798,10 +799,45 @@ def main() -> None:
         for path in paths:
             payload = json.loads(path.read_text(encoding="utf-8"))
             split_counts[payload.get("dataset_split", "regression")] += 1
-            style_counts[resolve_scenario_style(payload)] += 1
+            style = resolve_scenario_style(payload)
+            style_counts[style] += 1
+            if style == "production_simulation":
+                production_profiles.append(payload.get("realism_profile") or {})
     manifest["case_count"] = total
     manifest["dataset_splits"] = split_counts
     manifest.setdefault("scenario_styles", {})["counts"] = style_counts
+    manifest["realism_coverage"] = {
+        "authorship": "synthetic_composite",
+        "business_domains": sorted({
+            str(profile.get("business_domain") or "")
+            for profile in production_profiles
+            if profile.get("business_domain")
+        }),
+        "risk_levels": {
+            level: sum(profile.get("risk_level") == level for profile in production_profiles)
+            for level in ("low", "medium", "high", "critical")
+        },
+        "task_formations": {
+            formation: sum(
+                profile.get("task_formation") == formation
+                for profile in production_profiles
+            )
+            for formation in (
+                "explicit_single_message",
+                "fragmented_multi_turn",
+                "implicit_request",
+                "mixed",
+                "no_task",
+            )
+        },
+        "temporal_patterns": {
+            pattern: sum(
+                profile.get("temporal_pattern") == pattern
+                for profile in production_profiles
+            )
+            for pattern in ("short_burst", "multi_hour", "multi_day")
+        },
+    }
     manifest["generation_script"] = "scripts/generate_extended_golden_set.py"
     _write(manifest_path, manifest)
 

@@ -79,6 +79,7 @@ def _write_source_job(root: Path, *, runtime_failed: bool = False) -> Path:
         "id": "legacy_job",
         "status": "completed",
         "model": "legacy-model",
+        "runtime_policy": {"task_formation_policy": "auto_authorized"},
         "case_ids": ["case_a"],
         "total_runs": 1,
         "completed_runs": 1,
@@ -138,6 +139,10 @@ class HistoricalRescoringTests(unittest.TestCase):
                 evaluator_calls += 1
                 self.assertEqual("case_a", case["id"])
                 self.assertEqual(["m1"], [item["id"] for item in snapshot["messages"]])
+                self.assertEqual(
+                    "auto_authorized",
+                    snapshot["evaluation_context"]["task_formation_policy"],
+                )
                 self.assertEqual({}, contract)
                 return _evaluation()
 

@@ -6,8 +6,14 @@ import tempfile
 import unittest
 from pathlib import Path
 from typing import Any
+from unittest.mock import patch
 
-from gmagent.batch_evaluation import BatchEvaluationManager, aggregate_batch_results
+from gmagent.batch_evaluation import (
+    BatchEvaluationManager,
+    _call_reliability,
+    _atomic_write_json,
+    aggregate_batch_results,
+)
 from gmagent.evaluation import EVALUATION_SCHEMA_VERSION
 
 
@@ -39,6 +45,8 @@ class _FakeEngine:
                 "latency_ms": 100 + len(self.calls) * 10,
                 "total_tokens": 50,
                 "retry_count": 0,
+                "provider_call_count": 1,
+                "serial_fallback_count": 0,
                 "call_failed": False,
                 "used_mock": False,
             }
@@ -101,6 +109,91 @@ def _case(
 
 
 class BatchEvaluationTests(unittest.TestCase):
+    def test_contract_quality_exposes_acceptance_metrics(self) -> None:
+        calls = [{
+            "pipeline_calls": {
+                "task_intent": {
+                    "attempts": [
+                        {"status": "failed", "schema_repairs": []},
+                        {"status": "succeeded", "schema_repairs": []},
+                    ],
+                },
+                "message_act": {
+                    "attempts": [
+                        {"status": "succeeded", "schema_repairs": []},
+                    ],
+                },
+            },
+            "postprocessor_audit": [
+                {"name": "legacy-a", "skipped": False, "changed": True},
+                {"name": "legacy-b", "skipped": True, "changed": False},
+            ],
+            "task_delta_contract": {
+                "reducer_replay": {"deterministic": True},
+            },
+            "mutation_authorization": {
+                "rejected_operation_count": 2,
+                "competing_operation_count": 1,
+            },
+            "identity_envelope_violations": [{"reason": "bad_ref"}],
+            "latency_ms": 10,
+        }]
+
+        reliability = _call_reliability(calls)
+
+        self.assertEqual(2, reliability["structured_calls_observed"])
+        self.assertEqual(1, reliability["first_pass_valid_calls"])
+        self.assertEqual(2, reliability["bounded_valid_calls"])
+        self.assertEqual(1, reliability["reducer_replays_observed"])
+        self.assertEqual(1, reliability["deterministic_reducer_replays"])
+        self.assertEqual(1, reliability["legacy_postprocessors_executed"])
+        self.assertEqual(1, reliability["legacy_postprocessors_changed"])
+        self.assertEqual(2, reliability["authorization_rejected_operations"])
+        self.assertEqual(1, reliability["authorization_competing_operations"])
+        self.assertEqual(1, reliability["identity_envelope_violation_count"])
+
+    def test_atomic_write_retries_transient_windows_sharing_violation(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "job.json"
+            original_replace = Path.replace
+            attempts = 0
+
+            def flaky_replace(source: Path, destination: Path) -> Path:
+                nonlocal attempts
+                attempts += 1
+                if attempts < 3:
+                    raise PermissionError("sharing violation")
+                return original_replace(source, destination)
+
+            with patch.object(Path, "replace", flaky_replace), patch(
+                "gmagent.batch_evaluation.time.sleep"
+            ) as sleep:
+                _atomic_write_json(target, {"status": "running"})
+
+            self.assertEqual({"status": "running"}, json.loads(target.read_text()))
+            self.assertEqual(3, attempts)
+            self.assertEqual(2, sleep.call_count)
+
+    def test_atomic_write_uses_an_owned_temporary_file(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "job.json"
+            seen_sources: list[Path] = []
+            original_replace = Path.replace
+
+            def observe_replace(source: Path, destination: Path) -> Path:
+                seen_sources.append(source)
+                return original_replace(source, destination)
+
+            with patch.object(Path, "replace", observe_replace):
+                _atomic_write_json(target, {"status": "running"})
+                _atomic_write_json(target, {"status": "completed"})
+
+            self.assertEqual(2, len({item.name for item in seen_sources}))
+            self.assertEqual(
+                {"status": "completed"},
+                json.loads(target.read_text(encoding="utf-8")),
+            )
+
     def test_runs_filtered_suite_persists_results_and_aggregates(self) -> None:
         cases = {
             "easy_case": _case("easy_case", "easy", 90),
@@ -171,8 +264,17 @@ class BatchEvaluationTests(unittest.TestCase):
             self.assertEqual(90, job["summary"]["average_score"])
             self.assertEqual(1, job["summary"]["pass_rate"])
             self.assertEqual(4, job["summary"]["operational"]["llm_calls"])
+            self.assertEqual(4, job["summary"]["operational"]["provider_requests"])
             self.assertEqual(200, job["summary"]["operational"]["total_tokens"])
-            self.assertEqual(2, len(list((root / job["id"] / "cases").glob("*.json"))))
+            case_paths = list((root / job["id"] / "cases").glob("*.json"))
+            self.assertEqual(2, len(case_paths))
+            artifact = json.loads(case_paths[0].read_text("utf-8"))
+            self.assertEqual(
+                job["runtime_policy"]["task_formation_policy"],
+                artifact["snapshot"]["evaluation_context"][
+                    "task_formation_policy"
+                ],
+            )
             persisted = json.loads((root / job["id"] / "summary.json").read_text("utf-8"))
             self.assertEqual("test-model", persisted["model"])
             self.assertEqual(job["golden_suite_hash"], persisted["golden_suite_hash"])
@@ -242,6 +344,11 @@ class BatchEvaluationTests(unittest.TestCase):
             },
             "reliability": {
                 "llm_calls": 4,
+                "provider_requests": 6,
+                "serial_fallback_count": 1,
+                "initial_invalid_message_count": 2,
+                "recovered_message_count": 1,
+                "unresolved_message_count": 1,
                 "input_tokens": 700,
                 "output_tokens": 100,
                 "total_tokens": 800,
@@ -280,6 +387,15 @@ class BatchEvaluationTests(unittest.TestCase):
         self.assertEqual(0.666667, summary["operational"]["cache_request_hit_rate"])
         self.assertEqual(0.75, summary["operational"]["cache_telemetry_coverage"])
         self.assertEqual(2, summary["operational"]["retry_count"])
+        self.assertEqual(6, summary["operational"]["provider_requests"])
+        self.assertEqual(1, summary["operational"]["serial_fallback_count"])
+        self.assertEqual(2, summary["operational"]["initial_invalid_message_count"])
+        self.assertEqual(1, summary["operational"]["recovered_message_count"])
+        self.assertEqual(1, summary["operational"]["unresolved_message_count"])
+        self.assertEqual(
+            133.3,
+            summary["operational"]["tokens_per_provider_request"],
+        )
         self.assertEqual(400, summary["operational"]["latency_p95_ms"])
         self.assertEqual(0, summary["valid_model_runs"])
         self.assertEqual(1, summary["failure_reason_counts"]["model_fallback_used"])
@@ -288,6 +404,61 @@ class BatchEvaluationTests(unittest.TestCase):
             summary["error_category_counts"]["structured_output_invalid_json"],
         )
         self.assertEqual(1, summary["operational"]["case_runtime_errors"])
+
+    def test_reliability_excludes_missing_latency_and_counts_physical_requests(self) -> None:
+        reliability = _call_reliability([
+            {
+                "provider": "test",
+                "latency_ms": 125,
+                "provider_call_count": 2,
+                "total_tokens": 300,
+            },
+            {
+                "provider": "test",
+                "latency_ms": None,
+                "provider_call_count": 1,
+                "call_failed": True,
+            },
+            {
+                "provider_call_count": 0,
+                "latency_ms": 0,
+                "total_tokens": 0,
+            },
+        ])
+
+        self.assertEqual([125.0], reliability["latencies_ms"])
+        self.assertEqual(1, reliability["latency_observed_calls"])
+        self.assertEqual(2, reliability["latency_missing_calls"])
+        self.assertEqual(3, reliability["provider_requests"])
+
+    def test_aggregate_exposes_contract_quality_rates(self) -> None:
+        summary = aggregate_batch_results([{
+            "status": "completed",
+            "difficulty": "easy",
+            "total_score": 90,
+            "case_pass": True,
+            "model_run_valid": True,
+            "sections": {},
+            "reliability": {
+                "structured_calls_observed": 10,
+                "first_pass_valid_calls": 9,
+                "bounded_valid_calls": 10,
+                "reducer_replays_observed": 8,
+                "deterministic_reducer_replays": 8,
+                "legacy_postprocessors_executed": 0,
+                "legacy_postprocessors_changed": 0,
+                "authorization_rejected_operations": 2,
+                "authorization_competing_operations": 1,
+                "identity_envelope_violation_count": 3,
+            },
+        }], 1)
+
+        quality = summary["contract_quality"]
+        self.assertEqual(0.9, quality["first_pass_valid_rate"])
+        self.assertEqual(1.0, quality["bounded_valid_rate"])
+        self.assertEqual(1.0, quality["reducer_replay_consistency"])
+        self.assertEqual(0, quality["legacy_postprocessors_executed"])
+        self.assertEqual(3, quality["identity_envelope_violation_count"])
 
     def test_aggregate_exposes_commercial_chat_score_gap(self) -> None:
         base = {
@@ -323,6 +494,60 @@ class BatchEvaluationTests(unittest.TestCase):
         )
         self.assertEqual(76, summary["commercial_readiness"]["average_score"])
         self.assertEqual(18, summary["commercial_readiness"]["diagnostic_to_commercial_score_gap"])
+
+    def test_aggregate_exposes_intervention_precision_and_channel_breakdown(self) -> None:
+        result = {
+            "status": "completed",
+            "case_pass": False,
+            "model_run_valid": True,
+            "difficulty": "easy",
+            "scenario_style": "production_simulation",
+            "total_score": 70,
+            "failure_reasons": ["intervention_precision_below_0_60"],
+            "sections": {
+                "proactive_collaboration": {
+                    "ratio": 0.5,
+                    "points": 10,
+                    "weight": 20,
+                    "has_required_opportunities": False,
+                    "intervention_counts": {
+                        "observed": 3,
+                        "accepted": 1,
+                        "unexpected": 2,
+                    },
+                    "by_external_action": {
+                        "group_message": {
+                            "observed": 2,
+                            "accepted": 1,
+                            "unexpected": 1,
+                        },
+                        "suggest_agent": {
+                            "observed": 1,
+                            "accepted": 0,
+                            "unexpected": 1,
+                        },
+                    },
+                    "opportunities": [],
+                    "duplicate_interventions": [{"decision_id": "d3"}],
+                },
+            },
+            "violations": [],
+            "reliability": {},
+        }
+
+        summary = aggregate_batch_results([result], 1)
+        analysis = summary["intervention_analysis"]
+
+        self.assertEqual(3, analysis["observed"])
+        self.assertEqual(1, analysis["accepted"])
+        self.assertEqual(2, analysis["unexpected"])
+        self.assertEqual(0.3333, analysis["precision"])
+        self.assertEqual(1, analysis["cases_with_unexpected_interventions"])
+        self.assertEqual(1, analysis["duplicate_interventions"])
+        self.assertEqual(
+            0.5,
+            analysis["by_external_action"]["group_message"]["precision"],
+        )
 
 
 if __name__ == "__main__":

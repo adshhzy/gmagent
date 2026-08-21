@@ -4,8 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light">
-    <title>Agent 任务中心 · GM Agent</title>
-    <link rel="stylesheet" href="/agent-tasks.css?v=20260804-1">
+    <meta name="theme-color" content="#f5f4ff">
+    <title>群聊意图空间 · GM Agent</title>
+    <link rel="stylesheet" href="/agent-tasks.css?v=20260820-8">
   </head>
   <body>
     <main class="task-center-shell">
@@ -13,7 +14,7 @@
         <header class="brand-header">
           <a class="brand" href="/">GM</a>
           <div>
-            <strong>Agent 任务中心</strong>
+            <strong>群聊意图空间</strong>
             <span id="groupCount">正在读取群组…</span>
           </div>
         </header>
@@ -32,7 +33,7 @@
       <section class="workspace">
         <header class="workspace-header">
           <div>
-            <div class="eyebrow">持久化任务投影</div>
+            <div class="eyebrow"><span class="eyebrow-signal"></span> Group intelligence · live</div>
             <h1 id="groupTitle">选择一个群组</h1>
             <p id="groupMeta">从 GM Agent 状态 API 与 Dispatcher API 读取真实数据</p>
           </div>
@@ -55,13 +56,28 @@
 
         <section class="content-panel">
           <div class="toolbar">
-            <div id="filterTabs" class="filter-tabs" role="tablist" aria-label="任务状态筛选">
-              <button class="active" type="button" data-filter="all">全部</button>
-              <button type="button" data-filter="candidate">待确认</button>
-              <button type="button" data-filter="created">已创建</button>
-              <button type="button" data-filter="dispatched">已派发</button>
-              <button type="button" data-filter="blocked">阻塞 / 抑制</button>
-              <button type="button" data-filter="terminal">已结束</button>
+            <div class="toolbar-left">
+              <div id="viewTabs" class="view-tabs" role="tablist" aria-label="任务视图">
+                <button class="active" type="button" data-view="list" aria-selected="true">协作流</button>
+                <button type="button" data-view="map" aria-selected="false">意图星图</button>
+              </div>
+              <div id="filterTabs" class="filter-tabs" role="tablist" aria-label="任务状态筛选">
+                <button class="active" type="button" data-filter="all">全部</button>
+                <button type="button" data-filter="candidate">待确认</button>
+                <button type="button" data-filter="created">已创建</button>
+                <button type="button" data-filter="dispatched">已派发</button>
+                <button type="button" data-filter="blocked">阻塞 / 抑制</button>
+                <button type="button" data-filter="terminal">已结束</button>
+              </div>
+              <div id="graphControls" class="graph-controls hidden">
+                <div id="graphScopeTabs" class="filter-tabs" aria-label="意图星图范围">
+                  <button class="active" type="button" data-graph-scope="active">活跃</button>
+                  <button type="button" data-graph-scope="attention">需回应</button>
+                  <button type="button" data-graph-scope="all">全景</button>
+                </div>
+                <label class="evidence-toggle"><input id="includeEvidence" type="checkbox"> 原话脉络</label>
+                <button id="fitGraphBtn" class="button compact" type="button">回到全景</button>
+              </div>
             </div>
             <label class="task-search">
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg>
@@ -69,7 +85,7 @@
             </label>
           </div>
 
-          <div class="task-content">
+          <div id="taskContent" class="task-content">
             <div id="taskList" class="task-list" aria-live="polite"></div>
             <aside id="taskDetail" class="task-detail" aria-live="polite">
               <div class="detail-empty">
@@ -79,10 +95,41 @@
               </div>
             </aside>
           </div>
+          <div id="graphContent" class="graph-content hidden">
+            <section class="state-map-stage" aria-label="群聊意图星图">
+              <div class="state-map-ambient" aria-hidden="true"><i></i><i></i><i></i></div>
+              <div id="stateMapCanvas" class="state-map-canvas"></div>
+              <div id="stateMapLoading" class="state-map-loading">
+                <span class="loading-orbit" aria-hidden="true"><i></i></span>
+                <strong>正在汇聚群聊意图</strong>
+                <small>梳理人物、任务与状态变化</small>
+              </div>
+              <div class="state-map-presence" aria-live="polite">
+                <span class="presence-live"><i></i>群体态势在线</span>
+                <div id="stateMapAvatars" class="presence-avatars" aria-label="当前轨迹负责人"></div>
+                <span id="stateMapPulseSummary" class="presence-summary">等待首次同步</span>
+              </div>
+              <div class="state-map-legend" aria-label="状态图图例">
+                <span><i class="legend-dot forming"></i>萌芽</span>
+                <span><i class="legend-dot planning"></i>推进</span>
+                <span><i class="legend-dot blocked"></i>卡点</span>
+                <span><i class="legend-dot completed"></i>收束</span>
+                <span><i class="legend-line relation"></i>意图关联</span>
+              </div>
+            </section>
+            <aside id="stateMapDetail" class="task-detail state-map-detail" aria-live="polite">
+              <div class="detail-empty">
+                <span class="empty-orbit">✦</span>
+                <strong>选择一条意图轨迹</strong>
+                <p>感受它如何从一句群聊，逐步形成任务、推进、遇到卡点并最终收束。</p>
+              </div>
+            </aside>
+          </div>
         </section>
       </section>
     </main>
     <div id="toastRegion" class="toast-region" aria-live="polite"></div>
-    <script src="/agent-tasks.js?v=20260804-2" type="module"></script>
+    <script src="/vendor/g6.bundle.js?v=5.1.1"></script>
+    <script src="/agent-tasks.js?v=20260820-8" type="module"></script>
   </body>
 </html>

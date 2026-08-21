@@ -45,8 +45,8 @@
       "role": "security_owner"
     },
     {
-      "id": "agent-dataopsagent",
-      "displayName": "DataOpsAgent",
+      "id": "agent-53e2507987d2",
+      "displayName": "数据运维助手",
       "actorType": "agent",
       "roles": [
         "data_analyst"
@@ -63,7 +63,7 @@
         "execution": {
           "backend": "hermes",
           "agent_key": "data",
-          "agent_name": "DataOpsAgent",
+          "agent_name": "数据运维助手",
           "context_policy": "provided_context_only",
           "runtime_profile": "hermes_oneshot",
           "execution_mode": "hermes_oneshot",
@@ -213,7 +213,7 @@
       },
       "agent_action": {
         "type": "suggest",
-        "target_agent": "DataOpsAgent",
+        "target_agent": "数据运维助手",
         "track_key": "activation_dashboard",
         "human_confirmation_required": true,
         "must_include_fields": [
@@ -250,7 +250,7 @@
     "agent_actions": [
       {
         "type": "suggest",
-        "target_agent": "DataOpsAgent",
+        "target_agent": "数据运维助手",
         "track_key": "activation_dashboard",
         "human_confirmation_required": true
       }

@@ -11,14 +11,22 @@ from pydantic import BaseModel, ConfigDict, Field
 from .batch_envelope import canonicalize_batch_envelope
 from .intent_skill import (
     INTENT_SKILL_INSTRUCTIONS,
+    TASK_DELTA_SKILL_INSTRUCTIONS,
     build_intent_skill_payload,
 )
 from .mock_skill import mock_intent_skill
-from .openai_compatible_chat import (
-    normalize_intent_schema_aliases,
-    normalize_json_output,
-)
+from .openai_compatible_chat import normalize_intent_schema_aliases, normalize_json_output
 from .schema import ChatMessage, INTENT_OUTPUT_SCHEMA, IntentResult
+from .task_delta_contract import (
+    INTENT_DELTA_OUTPUT_SCHEMA,
+    IntentDeltaResult,
+    canonicalize_task_delta_transport_aliases,
+    intent_delta_to_legacy,
+)
+from .structured_output_normalizer import (
+    normalize_structured_output_defaults,
+    repair_common_structured_json_syntax,
+)
 from .structured_llm import run_structured_skill
 
 
@@ -43,6 +51,22 @@ BATCH_INTENT_INSTRUCTIONS = (
 """.strip()
 )
 
+BATCH_TASK_DELTA_INSTRUCTIONS = (
+    TASK_DELTA_SKILL_INSTRUCTIONS
+    + """
+
+批量增量识别补充规则：
+- messages 是同群按 sequence、timestamp、id 稳定排序的新消息；每条必须独立输出 message_result，不得合并。
+- event_intent_keys 与该条的 task_deltas 按下标一一对应；同一轨迹用同键，独立任务用不同键。
+  它仅是批内归属键，不是 task/candidate ID；无 task_deltas 时必须 []。
+- 每个 intent_result 只表达该条消息的增量；可用更早消息解析指代，不得把后续裁决倒灌给前文。
+- task_delta.evidence_message_ids 必须含本条 message_id；可引用 recent_messages 或本批更早消息，不得引用不存在/更晚消息。
+- 每个 message 项的 task_projection_required=true 时，该项 task_deltas 至少一项；这只要求保存任务状态，
+  不代表允许发言或执行。身份未形成时使用 new_intent 和有证据的 title，不得用空引用规避。
+- message_id、sequence 与输入逐项完全一致，不得遗漏、重复或编造。非任务消息也返回独立结果。
+""".strip()
+)
+
 
 class BatchMessageIntent(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -58,6 +82,22 @@ class BatchIntentResult(BaseModel):
 
     schema_version: str = Field(pattern=r"^3\.0$")
     message_results: list[BatchMessageIntent]
+
+
+class _BatchMessageTaskDelta(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    message_id: str
+    sequence: int | None = None
+    event_intent_keys: list[str] = Field(default_factory=list)
+    intent_result: IntentDeltaResult
+
+
+class _BatchTaskDeltaResult(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    schema_version: str = Field(pattern=r"^4\.0$")
+    message_results: list[_BatchMessageTaskDelta]
 
 
 class BatchIntentValidationError(ValueError):
@@ -100,6 +140,42 @@ BATCH_INTENT_OUTPUT_SCHEMA: dict[str, Any] = {
     "$defs": _INTENT_DEFS,
 }
 
+_NESTED_DELTA_SCHEMA = copy.deepcopy(INTENT_DELTA_OUTPUT_SCHEMA)
+_DELTA_DEFS = _NESTED_DELTA_SCHEMA.pop("$defs", {})
+BATCH_TASK_DELTA_OUTPUT_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": ["schema_version", "message_results"],
+    "properties": {
+        "schema_version": {"type": "string", "enum": ["4.0"]},
+        "message_results": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 12,
+            "items": {
+                "type": "object",
+                "additionalProperties": False,
+                "required": [
+                    "message_id",
+                    "sequence",
+                    "event_intent_keys",
+                    "intent_result",
+                ],
+                "properties": {
+                    "message_id": {"type": "string"},
+                    "sequence": {"type": ["integer", "null"]},
+                    "event_intent_keys": {
+                        "type": "array",
+                        "items": {"type": "string", "minLength": 1, "maxLength": 120},
+                    },
+                    "intent_result": _NESTED_DELTA_SCHEMA,
+                },
+            },
+        },
+    },
+    "$defs": _DELTA_DEFS,
+}
+
 
 def build_batch_intent_payload(
     *,
@@ -110,6 +186,9 @@ def build_batch_intent_payload(
     prefilter_results: list[dict[str, Any]],
     group_members: list[dict[str, Any]] | None = None,
     external_context: dict[str, Any] | None = None,
+    goal_state_summary: dict[str, Any] | None = None,
+    task_projection_required_message_ids: set[str] | None = None,
+    work_identity_envelopes: dict[str, dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     if not messages:
         raise ValueError("batch intent payload requires at least one message")
@@ -121,6 +200,15 @@ def build_batch_intent_payload(
         prefilter_result=prefilter_results[0] if prefilter_results else {},
         group_members=group_members,
         external_context=external_context,
+        goal_state_summary=goal_state_summary,
+        task_projection_required=False,
+        work_identity_envelope={
+            "schema_version": "1.0",
+            "strict_existing_ref_allowlist": True,
+            "eligible_existing_refs": [],
+            "eligible_goal_context_refs": [],
+            "mode": "per_message",
+        },
     )
     prefix["skill"] = BATCH_INTENT_SKILL_NAME
     prefix.pop("prefilter_result", None)
@@ -135,9 +223,24 @@ def build_batch_intent_payload(
                 if index < len(prefilter_results)
                 else {}
             ),
+            "task_projection_required": (
+                message.id in (task_projection_required_message_ids or set())
+            ),
+            "work_identity_envelope": copy.deepcopy(
+                (work_identity_envelopes or {}).get(message.id)
+                or {
+                    "schema_version": "1.0",
+                    "strict_existing_ref_allowlist": True,
+                    "eligible_existing_refs": [],
+                    "eligible_goal_context_refs": [],
+                }
+            ),
         }
         for index, message in enumerate(messages)
     ]
+    prefix["task_projection_required_message_ids"] = sorted(
+        task_projection_required_message_ids or set()
+    )
     return prefix
 
 
@@ -148,12 +251,30 @@ async def run_batch_intent_skill(
     model: str,
 ) -> tuple[BatchIntentResult, dict[str, Any]]:
     schema_repairs: list[str] = []
+    transport_canonicalizations: list[str] = []
+    use_v3 = (not force_mock) and os.getenv(
+        "GM_AGENT_INTENT_CONTRACT_VERSION",
+        "3.0",
+    ).strip() != "2.0"
     result, meta = await run_structured_skill(
         payload,
-        instructions=BATCH_INTENT_INSTRUCTIONS,
-        output_name="batch_intent_result",
-        output_schema=BATCH_INTENT_OUTPUT_SCHEMA,
-        parse_output=lambda raw: _parse_batch_intent_output(raw, schema_repairs),
+        instructions=(
+            BATCH_TASK_DELTA_INSTRUCTIONS if use_v3 else BATCH_INTENT_INSTRUCTIONS
+        ),
+        output_name=(
+            "batch_task_delta_result_v4" if use_v3 else "batch_intent_result"
+        ),
+        output_schema=(
+            BATCH_TASK_DELTA_OUTPUT_SCHEMA if use_v3 else BATCH_INTENT_OUTPUT_SCHEMA
+        ),
+        parse_output=(
+            lambda raw: _parse_batch_task_delta_output(
+                raw,
+                transport_canonicalizations,
+            )
+            if use_v3
+            else _parse_batch_intent_output(raw, schema_repairs)
+        ),
         model=model,
         force_mock=force_mock,
         mock_factory=_mock_batch_intent,
@@ -171,6 +292,11 @@ async def run_batch_intent_skill(
     )
     if schema_repairs:
         meta["schema_repairs"] = list(schema_repairs)
+    if transport_canonicalizations:
+        meta["transport_canonicalizations"] = list(
+            transport_canonicalizations
+        )
+    meta["intent_contract_version"] = "3.0" if use_v3 else "2.0"
     try:
         validate_batch_intent_result(payload, result)
     except BatchIntentValidationError as exc:
@@ -218,7 +344,18 @@ def validate_batch_intent_result(
     batch_ids = [message_id for message_id, _ in expected]
     allowed_ids = recent_ids | set(batch_ids)
     position = {message_id: index for index, message_id in enumerate(batch_ids)}
+    required_projection_ids = {
+        str(value)
+        for value in payload.get("task_projection_required_message_ids") or []
+    }
     for index, item in enumerate(result.message_results):
+        if (
+            item.message_id in required_projection_ids
+            and not item.intent_result.task_events
+        ):
+            raise BatchIntentValidationError(
+                f"required_task_projection_missing:{item.message_id}"
+            )
         if len(item.event_intent_keys) != len(item.intent_result.task_events):
             raise BatchIntentValidationError(
                 f"event_intent_key_count_mismatch:{item.message_id}"
@@ -302,7 +439,10 @@ def _parse_batch_intent_output(
     try:
         data = json.loads(normalized)
     except json.JSONDecodeError as original_error:
-        repaired = _repair_common_batch_json_syntax(normalized)
+        repaired = repair_common_structured_json_syntax(
+            normalized,
+            repair_missing_property_separators=True,
+        )
         if repaired == normalized:
             raise
         try:
@@ -322,69 +462,43 @@ def _parse_batch_intent_output(
                 nested = item.get("intent_result")
                 if isinstance(nested, dict):
                     normalize_intent_schema_aliases(nested, repairs=repair_log)
-                    _normalize_null_collection_fields(nested, repair_log)
+                    normalize_structured_output_defaults(
+                        nested,
+                        repair_log,
+                        path="intent_result",
+                    )
                     _repair_event_intent_key_count(item, nested, repair_log)
     return BatchIntentResult.model_validate(data)
 
 
-_EMPTY_COLLECTION_FIELDS = {
-    # IntentResult and MessageAct collections.
-    "message_acts",
-    "task_events",
-    "context_links",
-    "collaboration_intents",
-    "fact_updates",
-    "required_capabilities",
-    "evidence_message_ids",
-    # TaskEvent and structured-task collections.
-    "affected_fields",
-    "field_mutations",
-    "reason_codes",
-    "participants",
-    "scope",
-    "inputs",
-    "execution_steps",
-    "acceptance_criteria",
-    "constraints",
-    "dependencies",
-    "risks",
-    # Field-mutation and user-plan collections.
-    "target_fact_ids",
-    "assignment_evidence_message_ids",
-    "deps",
-}
+def _parse_batch_task_delta_output(
+    raw: str,
+    canonicalizations: list[str] | None = None,
+) -> BatchIntentResult:
+    """Strict v3 batch boundary followed by a deterministic legacy adapter."""
 
-
-def _normalize_null_collection_fields(
-    value: Any,
-    repairs: list[str],
-    *,
-    path: str = "intent_result",
-) -> None:
-    """Normalize provider ``null`` only where the schema means an empty list.
-
-    Several strict-tool providers still occasionally serialize a default-empty
-    array as JSON ``null``.  Treating that representation as an empty collection
-    is lossless, unlike inventing a missing object or scalar.  All normalized
-    output still passes the complete Pydantic, evidence and ordering validators.
-    """
-    if isinstance(value, list):
-        for index, item in enumerate(value):
-            _normalize_null_collection_fields(
-                item,
-                repairs,
-                path=f"{path}[{index}]",
+    log = canonicalizations if canonicalizations is not None else []
+    normalized = normalize_json_output(raw)
+    data = json.loads(normalized)
+    if isinstance(data, dict):
+        for item in data.get("message_results") or []:
+            if not isinstance(item, dict):
+                continue
+            nested = item.get("intent_result")
+            canonicalize_task_delta_transport_aliases(nested, log)
+    parsed = _BatchTaskDeltaResult.model_validate(data)
+    return BatchIntentResult(
+        schema_version="3.0",
+        message_results=[
+            BatchMessageIntent(
+                message_id=item.message_id,
+                sequence=item.sequence,
+                event_intent_keys=item.event_intent_keys,
+                intent_result=intent_delta_to_legacy(item.intent_result),
             )
-        return
-    if not isinstance(value, dict):
-        return
-    for key, item in list(value.items()):
-        field_path = f"{path}.{key}"
-        if item is None and key in _EMPTY_COLLECTION_FIELDS:
-            value[key] = []
-            repairs.append(f"normalized_null_collection:{field_path}")
-            continue
-        _normalize_null_collection_fields(item, repairs, path=field_path)
+            for item in parsed.message_results
+        ],
+    )
 
 
 def _repair_event_intent_key_count(
@@ -414,168 +528,12 @@ def _repair_event_intent_key_count(
 
 
 def _repair_common_batch_json_syntax(text: str) -> str:
-    """Conservatively repair common tool-argument JSON syntax defects.
+    """Backward-compatible alias for the shared structured JSON repair."""
 
-    The repaired value is never trusted directly: callers still run the full
-    Pydantic model and batch evidence/order validators. This helper only fixes
-    syntax that strict tool providers occasionally emit (missing separators,
-    trailing commas, or literal quotation marks inside a string value).
-    """
-    # DeepSeek occasionally omits the outer ``message_result`` terminator while
-    # still closing ``gm_agent_decision`` and ``intent_result`` correctly.  The
-    # next object then appears where a property name would be required:
-    # ``... "confidence": 0.8}}, {"message_id": ...``.  Repair only this exact
-    # schema tail; a valid item has three closing braces and therefore cannot
-    # match this pattern.
-    candidate = re.sub(
-        r'("confidence"\s*:\s*(?:0(?:\.\d+)?|1(?:\.0+)?)\s*})'
-        r'\s*}\s*]\s*}\s*,(?=\s*{\s*"message_id"\s*:)',
-        r'\1}},',
+    return repair_common_structured_json_syntax(
         text,
+        repair_missing_property_separators=True,
     )
-    candidate = re.sub(
-        r'("confidence"\s*:\s*(?:0(?:\.\d+)?|1(?:\.0+)?)\s*})'
-        r'\s*}(?=\s*,?\s*{\s*"message_id"\s*:)',
-        r'\1}}',
-        candidate,
-    )
-    # DeepSeek occasionally serializes two ``message_results`` items as
-    # ``...}} {"message_id":...``: both result objects are otherwise complete,
-    # but the array-item comma is missing.  Limit the repair to the exact
-    # top-level batch item boundary so nested objects cannot be joined by
-    # accident.
-    candidate = re.sub(
-        r'}\s*(?={\s*"message_id"\s*:)',
-        r'},',
-        candidate,
-    )
-    candidate = re.sub(
-        r'([}\]"0-9])\s+(?="[^"\\]+"\s*:)',
-        r"\1,",
-        candidate,
-    )
-    candidate = re.sub(
-        r'\b(true|false|null)\s+(?="[^"\\]+"\s*:)',
-        r"\1,",
-        candidate,
-    )
-    candidate = re.sub(
-        r'("confidence"\s*:\s*(?:0(?:\.\d+)?|1(?:\.0+)?)\s*})'
-        r'\s*}(?=\s*,\s*{"event_type")',
-        r"\1",
-        candidate,
-    )
-    # Some strict-tool responses close the final task-event object twice.  If
-    # the real array terminator is still present, discard only the duplicate
-    # object terminator.  This pattern is deliberately tied to the schema's
-    # next property so it cannot rebalance arbitrary malformed JSON.
-    candidate = re.sub(
-        r'("confidence"\s*:\s*(?:0(?:\.\d+)?|1(?:\.0+)?)\s*})'
-        r'\s*}(?=\s*]\s*,\s*"context_links"\s*:)',
-        r"\1",
-        candidate,
-    )
-    # A related provider defect emits ``}`` where the task_events array should
-    # end.  Replace that one token only at the exact task_events/context_links
-    # schema boundary; subsequent Pydantic and evidence validation still run.
-    candidate = re.sub(
-        r'("confidence"\s*:\s*(?:0(?:\.\d+)?|1(?:\.0+)?)\s*})'
-        r'\s*}\s*,\s*\{\s*"context_links"\s*:',
-        r'\1], "context_links":',
-        candidate,
-    )
-    candidate = re.sub(
-        r'("confidence"\s*:\s*(?:0(?:\.\d+)?|1(?:\.0+)?)\s*})'
-        r'\s*}(?=\s*,\s*"context_links"\s*:)',
-        r"\1]",
-        candidate,
-    )
-    candidate = re.sub(r",\s*([}\]])", r"\1", candidate)
-
-    output: list[str] = []
-    in_string = False
-    escaped = False
-    length = len(candidate)
-    for index, char in enumerate(candidate):
-        if not in_string:
-            if char == "，":
-                output.append(",")
-                continue
-            if char == "：":
-                output.append(":")
-                continue
-            output.append(char)
-            if char == '"':
-                in_string = True
-            continue
-        if escaped:
-            output.append(char)
-            escaped = False
-            continue
-        if char == "\\":
-            output.append(char)
-            escaped = True
-            continue
-        if char != '"':
-            output.append(char)
-            continue
-
-        lookahead = index + 1
-        while lookahead < length and candidate[lookahead].isspace():
-            lookahead += 1
-        next_char = candidate[lookahead] if lookahead < length else ""
-        if next_char in {"", ":", ",", "，", "：", "}", "]"}:
-            output.append(char)
-            in_string = False
-        else:
-            output.append('\\"')
-    return _balance_batch_json_delimiters("".join(output))
-
-
-def _balance_batch_json_delimiters(text: str) -> str:
-    """Close only structural JSON delimiters; schema validation remains final."""
-    output: list[str] = []
-    stack: list[str] = []
-    in_string = False
-    escaped = False
-    opening = {"{": "}", "[": "]"}
-    closing = {"}": "{", "]": "["}
-    for index, char in enumerate(text):
-        if in_string:
-            output.append(char)
-            if escaped:
-                escaped = False
-            elif char == "\\":
-                escaped = True
-            elif char == '"':
-                in_string = False
-            continue
-        if char == '"':
-            in_string = True
-            output.append(char)
-            continue
-        if char in opening:
-            stack.append(char)
-            output.append(char)
-            continue
-        if char not in closing:
-            output.append(char)
-            continue
-        expected_open = closing[char]
-        while stack and stack[-1] != expected_open:
-            output.append(opening[stack.pop()])
-        if stack and stack[-1] == expected_open:
-            stack.pop()
-            output.append(char)
-            continue
-        # Ignore only an unmatched trailing closer. Any non-closer suffix keeps
-        # the defect visible to json.loads rather than rewriting arbitrary JSON.
-        if re.fullmatch(r"[}\]\s]*", text[index:]):
-            continue
-        output.append(char)
-    while stack:
-        output.append(opening[stack.pop()])
-    return "".join(output)
 
 
 def _mock_batch_intent(payload: dict[str, Any]) -> BatchIntentResult:
@@ -625,6 +583,7 @@ def _message_sequence(message: ChatMessage) -> int | None:
 
 __all__ = [
     "BATCH_INTENT_OUTPUT_SCHEMA",
+    "BATCH_TASK_DELTA_OUTPUT_SCHEMA",
     "BATCH_INTENT_SKILL_NAME",
     "BatchIntentResult",
     "BatchIntentValidationError",

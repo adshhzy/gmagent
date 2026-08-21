@@ -1,0 +1,171 @@
+from __future__ import annotations
+
+"""Dedicated LLM participation decision over immutable semantic facts."""
+
+import json
+from typing import Any
+
+from ..openai_compatible_chat import normalize_json_output
+from ..structured_llm import run_structured_skill
+from ..structured_output_normalizer import repair_common_structured_json_syntax
+from .action_context import (
+    compact_group_directory,
+    compact_recent_interventions,
+    compact_recent_messages,
+    compact_work_items,
+    semantic_observation_payload,
+)
+from .action_envelope import (
+    ActionDecisionEnvelope,
+    mock_action_envelope,
+    parse_action_envelope_data,
+)
+from .action_grounding import action_evidence_ids, validate_action_grounding
+from .collaboration_context import build_collaboration_context
+from .contracts import ACTION_ENVELOPE_SCHEMA, UnifiedMessageObservationV6
+from .participation_policy_prompt import ACTION_DECISION_INSTRUCTIONS
+from .participation_examples import select_participation_examples
+
+
+ActionDecision = ActionDecisionEnvelope
+ACTION_DECISION_SCHEMA: dict[str, Any] = ACTION_ENVELOPE_SCHEMA
+
+
+def needs_action_decision(
+    observation: UnifiedMessageObservationV6,
+    open_obligations: list[dict[str, Any]] | None = None,
+) -> bool:
+    if any(
+        item.act_type in {"request", "question", "safety_signal"}
+        or item.semantic_kind in {"coordination", "safety"}
+        for item in observation.message_acts
+    ):
+        return True
+    for delta in observation.task_deltas:
+        if delta.formation_signal in {"task_confirmed", "task_rejected"}:
+            return True
+        if delta.execution_commitment != "none":
+            return True
+        if delta.event_type in {
+            "assign", "cancel", "block", "unblock", "complete", "decision",
+            "deadline_change",
+        }:
+            return True
+        if delta.user_execution_plan is not None:
+            return True
+        if any(op.field in {"risk", "dependency"} for op in delta.field_ops):
+            return True
+    work_refs = {
+        f"intent:{delta.intent_key}" for delta in observation.task_deltas
+    } | {
+        f"{delta.link_type}:{delta.link_id}"
+        for delta in observation.task_deltas
+        if delta.link_type in {"task", "candidate"} and delta.link_id
+    }
+    return any(
+        str(item.get("work_intent_id") or "") in work_refs
+        for item in (open_obligations or [])
+        if item.get("status") == "open"
+    )
+
+
+async def decide_actions(
+    payload: dict[str, Any],
+    observation: UnifiedMessageObservationV6,
+    *,
+    model: str,
+    force_mock: bool,
+) -> tuple[ActionDecisionEnvelope, dict[str, Any]]:
+    def parse(raw: str) -> ActionDecision:
+        try:
+            text = normalize_json_output(raw)
+        except (json.JSONDecodeError, ValueError):
+            text = repair_common_structured_json_syntax(raw)
+        result = parse_action_envelope_data(json.loads(text))
+        if result.message_id != observation.message_id:
+            raise ValueError("action_decision_message_id_mismatch")
+        validate_action_grounding(
+            result,
+            observation,
+            allowed_evidence_message_ids=action_evidence_ids(payload),
+            recent_interventions=payload.get("recent_interventions") or [],
+            action_payload=payload,
+        )
+        return result
+
+    result, meta = await run_structured_skill(
+        payload,
+        instructions=ACTION_DECISION_INSTRUCTIONS,
+        output_name="gm_agent_action_decision_v6",
+        output_schema=ACTION_DECISION_SCHEMA,
+        parse_output=parse,
+        model=model,
+        force_mock=force_mock,
+        mock_factory=lambda _payload: mock_action_envelope(
+            observation.message_id,
+            observation.participation,
+            observation.proposals,
+        ),
+        tool_description="Decide GM participation and action from semantic facts.",
+        retry_limit=1,
+        retry_structured_output=True,
+    )
+    meta["intervention_disposition"] = result.intervention_disposition
+    meta["action_decision_contract_version"] = "6.1"
+    return result, meta
+
+
+def build_action_decision_payload(
+    message: Any,
+    observation: UnifiedMessageObservationV6,
+    recent_messages: list[dict[str, Any]],
+    group_members: list[dict[str, Any]],
+    work_items: list[dict[str, Any]],
+    formation_policy: str,
+    trusted_runtime_facts: dict[str, Any] | None = None,
+    recent_interventions: list[dict[str, Any]] | None = None,
+    open_obligations: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    return {
+        "current_message": message.model_dump(by_alias=True),
+        "recent_messages": compact_recent_messages(recent_messages),
+        "recent_interventions": compact_recent_interventions(
+            recent_interventions or []
+        ),
+        "open_participation_obligations": [
+            {
+                key: item.get(key)
+                for key in (
+                    "id", "kind", "work_intent_id", "topic",
+                    "acceptable_actions", "evidence_message_ids",
+                )
+                if item.get(key) not in (None, "", [], {})
+            }
+            for item in (open_obligations or [])[-6:]
+            if item.get("status") == "open"
+        ],
+        "group_directory": compact_group_directory(
+            group_members,
+            current_actor_refs=tuple(filter(None, (
+                getattr(message, "author", None),
+                getattr(message, "author_id", None),
+            ))),
+        ),
+        "work_items": compact_work_items(work_items, observation),
+        "policy_context": {"formation_policy": formation_policy},
+        "trusted_action_facts": trusted_runtime_facts or {},
+        "collaboration_context": build_collaboration_context(
+            observation, work_items, trusted_runtime_facts or {},
+        ),
+        "policy_examples": select_participation_examples(observation),
+        "semantic_observation": semantic_observation_payload(observation),
+    }
+
+
+__all__ = [
+    "ACTION_DECISION_INSTRUCTIONS",
+    "ACTION_DECISION_SCHEMA",
+    "build_action_decision_payload",
+    "decide_actions",
+    "needs_action_decision",
+]

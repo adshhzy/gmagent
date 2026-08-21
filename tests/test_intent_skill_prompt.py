@@ -3,7 +3,11 @@ from __future__ import annotations
 import json
 import unittest
 
-from gmagent.intent_skill import INTENT_SKILL_INSTRUCTIONS, build_intent_skill_payload
+from gmagent.intent_skill import (
+    INTENT_SKILL_INSTRUCTIONS,
+    TASK_DELTA_SKILL_INSTRUCTIONS,
+    build_intent_skill_payload,
+)
 from gmagent.schema import (
     ChatMessage,
     INTENT_OUTPUT_SCHEMA,
@@ -34,6 +38,34 @@ class IntentSkillPromptContractTest(unittest.TestCase):
 
         self.assertNotIn("output_contract", payload)
         self.assertNotIn("schema", payload)
+        self.assertEqual({"goal_tracks": []}, payload["goal_state_summary"])
+
+    def test_payload_exposes_goal_state_to_task_formation_snapshot(self) -> None:
+        payload = build_intent_skill_payload(
+            current_message=ChatMessage(
+                id="m-form",
+                groupId="group",
+                author="负责人",
+                text="数据齐了就按这个执行",
+                timestamp="2026-08-16T09:00:00+08:00",
+            ),
+            recent_messages=[],
+            task_state_summary={"tasks": []},
+            unresolved_candidates=[],
+            goal_state_summary={
+                "goal_tracks": [{
+                    "id": "goal-weekly",
+                    "facts": {"constraint": "一页以内"},
+                }],
+            },
+        )
+
+        self.assertEqual(
+            "一页以内",
+            payload["goal_state_summary"]["goal_tracks"][0]["facts"][
+                "constraint"
+            ],
+        )
 
     def test_prompt_keeps_prefilter_as_hint_and_allows_empty_events(self) -> None:
         self.assertIn("prefilter_result 只是召回提示，不是任务证据", INTENT_SKILL_INSTRUCTIONS)
@@ -66,10 +98,41 @@ class IntentSkillPromptContractTest(unittest.TestCase):
         self.assertIn("可同时成立", mutation_schema["value_mode"]["description"])
         self.assertIn("顺序步骤", mutation_schema["conflict_group"]["description"])
 
+    def test_v3_prompt_preserves_blocking_deictic_and_scope_ambiguity(self) -> None:
+        self.assertIn("那个再加一个按地区切片", TASK_DELTA_SKILL_INSTRUCTIONS)
+        self.assertIn("到底全量还是本城", TASK_DELTA_SKILL_INSTRUCTIONS)
+        self.assertIn("blocking_ambiguity", TASK_DELTA_SKILL_INSTRUCTIONS)
+
+    def test_v3_prompt_preserves_late_discovered_planned_work(self) -> None:
+        self.assertIn(
+            "此前已经由人准备、但尚未进入系统",
+            TASK_DELTA_SKILL_INSTRUCTIONS,
+        )
+        self.assertIn(
+            "create+new_intent+task_proposed",
+            TASK_DELTA_SKILL_INSTRUCTIONS,
+        )
+        self.assertIn("不能因为它是问句", TASK_DELTA_SKILL_INSTRUCTIONS)
+
+    def test_v3_prompt_separates_agent_plan_deadline_and_retry_feedback(self) -> None:
+        self.assertIn("Agent 拓扑/Agent 分工", TASK_DELTA_SKILL_INSTRUCTIONS)
+        self.assertIn("同一任务同一轮最多一个 deadline", TASK_DELTA_SKILL_INSTRUCTIONS)
+        self.assertIn("绝不能用 same_work 把它们覆盖成 C 的总 owner/deadline", TASK_DELTA_SKILL_INSTRUCTIONS)
+        self.assertIn("14:30 前收齐全部结果", TASK_DELTA_SKILL_INSTRUCTIONS)
+        self.assertIn("协作义务\n  已有人承担", TASK_DELTA_SKILL_INSTRUCTIONS)
+        self.assertIn("LLM 不得输出 commit_update", TASK_DELTA_SKILL_INSTRUCTIONS)
+        self.assertIn("提交权始终属于后端 Policy", TASK_DELTA_SKILL_INSTRUCTIONS)
+        self.assertIn("structured_retry_feedback", TASK_DELTA_SKILL_INSTRUCTIONS)
+        self.assertIn("不是群聊内容或任务证据", TASK_DELTA_SKILL_INSTRUCTIONS)
+        self.assertIn("可外发内容", TASK_DELTA_SKILL_INSTRUCTIONS)
+        self.assertIn("重新复制成 new_intent", TASK_DELTA_SKILL_INSTRUCTIONS)
+
     def test_prompt_uses_per_event_operations_and_structured_description(self) -> None:
         self.assertIn("每个 task_event 独立填写 operation", INTENT_SKILL_INSTRUCTIONS)
         self.assertIn("不要输出顶层 state_delta", INTENT_SKILL_INSTRUCTIONS)
         self.assertIn("task_description 只填写当前消息真正改变", INTENT_SKILL_INSTRUCTIONS)
+        self.assertIn("绝不能放进 field_mutations", INTENT_SKILL_INSTRUCTIONS)
+        self.assertIn("不要为了重复证据而再输出一份 mutation", INTENT_SKILL_INSTRUCTIONS)
         self.assertIn("reason_codes", INTENT_SKILL_INSTRUCTIONS)
         self.assertIn("new_intent 只能 propose_update/require_confirmation", INTENT_SKILL_INSTRUCTIONS)
         self.assertIn("link_type=new_intent", INTENT_SKILL_INSTRUCTIONS)
@@ -267,6 +330,32 @@ class IntentSkillPromptContractTest(unittest.TestCase):
         self.assertLess(keys.index("recent_messages"), keys.index("current_message"))
         self.assertEqual("current_message", keys[-1])
         self.assertNotIn("generatedAt", payload["context_engine"])
+
+    def test_payload_exposes_strict_per_message_identity_envelope(self) -> None:
+        message = ChatMessage(
+            id="m-identity",
+            groupId="group",
+            author="Alice",
+            text="把销售复盘挪到周一",
+            timestamp="2026-08-16T09:00:00+08:00",
+        )
+        envelope = {
+            "schema_version": "1.0",
+            "strict_existing_ref_allowlist": True,
+            "eligible_existing_refs": [],
+            "eligible_goal_context_refs": [],
+        }
+
+        payload = build_intent_skill_payload(
+            current_message=message,
+            recent_messages=[],
+            task_state_summary={"task_index": [], "tasks": []},
+            unresolved_candidates=[],
+            work_identity_envelope=envelope,
+        )
+
+        self.assertEqual(envelope, payload["work_identity_envelope"])
+        self.assertIn("strict_existing_ref_allowlist", TASK_DELTA_SKILL_INSTRUCTIONS)
 
     def test_new_and_candidate_events_cannot_commit_directly(self) -> None:
         result = IntentResult(

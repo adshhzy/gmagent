@@ -2,6 +2,12 @@
 
 本文档以当前 FastAPI 实现为准，覆盖外部微服务 API、事件结构、状态枚举、错误码和 WebUI 兼容 API。
 
+特殊场景 SOP 是默认运行在 `3050` 的独立服务，不注册到本页所述的主 `3030` API，也不依赖意图
+识别模块。主干 IM 的独立接入方式见
+[特殊场景模块独立接入主干 IM 指南](special-scenario-standalone-im-integration.md)，完整 Scenario HTTP、
+调度、执行事件和 IM 投影契约见
+[特殊场景 API 与事件契约](special-scenario-api-reference.md)。
+
 ## 1. 基本约定
 
 ### 1.1 地址、编码和时间
@@ -19,7 +25,9 @@ http://127.0.0.1:3030
 
 ### 1.2 认证和安全
 
-当前代码没有内置鉴权。生产部署必须由 API Gateway、反向代理或服务网格提供：
+当前代码只对 Provisioning/Orchestration 副作用接口提供
+`GM_AGENT_ORCHESTRATION_TOKEN` Bearer Token；它是服务间保护，不替代用户、租户和资源级授权。
+其余接口仍需要由 API Gateway、反向代理或服务网格提供：
 
 - 服务身份认证或 mTLS
 - tenant 访问控制
@@ -57,6 +65,22 @@ http://127.0.0.1:3030
 | POST | `/api/v1/groups/{group_key}/candidates/{candidate_id}/confirm` | 确认意图轨迹 |
 | POST | `/api/v1/groups/{group_key}/candidates/{candidate_id}/reject` | 拒绝意图轨迹 |
 | POST | `/api/v1/groups/{group_key}/agent-tasks/{agent_task_id}/confirm` | 人工授权 AgentTask |
+| GET | `/api/v1/special-scenarios/modules` | 发现自然语言建群等独立特殊场景模块 |
+| GET | `/api/v1/special-scenarios/gateway` | 查询前置规则与紧凑 LLM 精判运行计数 |
+| GET | `/api/v1/special-scenarios/instances/{instance_id}` | 查询特殊场景统一实例投影 |
+| POST | `/api/v1/group-formations/recommendations` | 一次性只读 Agent 团队推荐 |
+| POST | `/api/v1/group-formations` | 创建可多轮调整的建群推荐会话 |
+| GET | `/api/v1/group-formations/{session_id}` | 查询会话和可选历史 |
+| POST | `/api/v1/group-formations/{session_id}/feedback` | 应用自然语言调整 |
+| POST | `/api/v1/group-formations/{session_id}/selection` | 选择当前推荐方案 |
+| POST | `/api/v1/group-formations/{session_id}/cancel` | 取消建群推荐会话 |
+| POST | `/api/v1/group-formations/{session_id}/restore` | 恢复取消或过期会话 |
+| POST | `/api/v1/group-formations/{session_id}/provisioning-plans` | 从已选方案创建受控建群计划 |
+| GET | `/api/v1/group-provisioning-plans/{plan_id}` | 查询计划、审批和执行步骤 |
+| POST | `/api/v1/group-provisioning-plans/{plan_id}/approve` | 审批计划并可立即执行 |
+| POST | `/api/v1/group-provisioning-plans/{plan_id}/execute` | 执行或重试计划 |
+| POST | `/api/v1/group-provisioning-plans/{plan_id}/cancel` | 取消未激活计划 |
+| GET | `/api/v1/agent-directory` | 查询调用者可见的 Agent 目录摘要 |
 | POST | `/api/v1/im/events` | 写入原始 IM 消息事件 |
 | GET | `/api/v1/im/events/{receipt_id}` | 查询异步处理 receipt |
 | GET | `/api/v1/outbox` | 观察 outbox |
@@ -75,6 +99,11 @@ Dispatcher 运维 API 是独立进程，默认 Base URL 为
 `http://127.0.0.1:3040`，提供 `/health`、`/api/v1/dispatches` 和
 `/api/v1/dispatches/{dispatch_id}`。完整契约见
 [Task Execution Dispatcher](task-execution-dispatcher.md)。
+
+Scenario SOP API 是另一个独立进程，默认 Base URL 为 `http://127.0.0.1:3050`。主入口为
+`POST /api/v1/scenario-runs`；它直接生成锁定 SOP 执行图并写入共享主 Outbox，不经过旧版意图识别
+或通用任务拆解。接口总览与字段见
+[特殊场景 API 与事件契约](special-scenario-api-reference.md)。
 
 ### 2.2 WebUI 和测评兼容 API
 
@@ -270,20 +299,20 @@ grp_8db645dd0e1f99cae1af
 
 ### 4.1 直接请求与群组自治的授权边界
 
-意图响应中的 `model_execution_decision` 仅表示当前消息是否直接请求 Agent 立即执行，
-不再作为“是否形成任务”的总开关。未 @ Agent 的工作请求可以同时得到
-`model_execution_decision.action=skip` 和非空 `task_events`。最终行为由后端
-`GM_AGENT_TASK_FORMATION_POLICY`、成员权限、任务可运行性、风险和能力覆盖共同决定：
+V6 中 `observation.participation` 记录参与必要性、时机、人类覆盖、呈现方式与首选动作，`llm_proposal` 记录具体交互/执行提案；`validated_plan` 是有限硬约束编译后的唯一执行授权。
+语义观察器输出的 `formation_signal` 决定 Candidate/Task 生命周期，但不直接授权 Agent 执行。未 @ Agent 的工作请求
+可以形成 Task，同时保持 `proposals.execution=[]`；一次性 @Agent 只读请求则可有 `invoke_agent`，同时
+`task_deltas=[]`。最终行为由 `GM_AGENT_TASK_FORMATION_POLICY`、可信成员权限、工作所有权、精确 Agent 身份、
+任务可运行性、风险和能力覆盖共同决定：
 
 - `manual`：只记录任务/候选状态；
 - `assisted`：生成 Agent 建议并等待确认；
-- `auto_authorized`：仅对有权成员提出的低风险、无冲突、可运行任务主动建立 AgentTask；
-- `privileged`/`destructive`、信息不足或存在冲突时固定回退到建议或澄清。
+- `auto_authorized`：只允许动作 LLM 已明确提出，且有权、低风险、无冲突、可运行的执行 Proposal 建立 AgentTask；
+- `privileged`/`destructive`、信息不足或存在冲突时由 Validator 驳回，最多交给动作 LLM 复议一次；后端不固定改写为建议或澄清。
 
-审计字段中，直接请求使用 `model_execution_decision`；自主策略结果使用
-`autonomy_policy`、`decision_override` 与 `agent_task_gate`。Provider 返回的冗余字段
-若冲突，会先经统一归一化；无法完整归一化时保留经验证的 MessageAct 业务语义、丢弃直接执行授权，
-再进入完整意图分析，不使用生产 Mock。
+审计使用 `llm_proposal`、`initial_action_plan_validation`、`validated_plan` 和 `effective_outcome` 四层视图。
+旧字段 `model_execution_decision`、`autonomy_policy`、`decision_override` 仅为旧客户端兼容数据，不参与 V6 决策。
+生产 Provider 失败不会回退 Mock。
 
 ## 5. 群运行时 API
 
@@ -628,6 +657,233 @@ HTTP 状态为 409。异步 worker 会对顺序缺口退避重试，让较早的
 
 `context.source` 可能为 `remote`、`cached` 或 `cached-fallback`。
 
+## 6A. 自然语言 Agent 建群特殊场景 API
+
+自然语言建群是 `collaboration.group_formation` 独立特殊场景模块。它的专用 LLM、会话状态和推荐服务
+不依赖通用意图识别版本。主干 IM 的推荐接法是在旧意图链路之前调用特殊场景网关：模块命中后短路，
+未命中返回 `None` 并把原消息交回旧意图链路。完整移植说明见
+[主干 IM 独立集成指南](group-formation-standalone-im-integration.md)。
+
+### 6A.1 模块发现
+
+```http
+GET /api/v1/special-scenarios/modules
+GET /api/v1/special-scenarios/gateway
+GET /api/v1/special-scenarios/instances/{instanceId}?scenarioType=collaboration.group_formation
+```
+
+Gateway 现在统一注册自然语言建群、晨会、日报和周报。它先做无副作用规则 claim，只在没有强 claim 时
+对排名最高的弱候选执行最多一次紧凑语义精判；未命中才进入通用意图。完整合同见
+[统一前置路由设计](special-scenario-gateway-routing.md)。
+
+目录响应中的建群模块具有：
+
+```json
+{
+  "scenarioType": "collaboration.group_formation",
+  "version": "1.0.0",
+  "moduleKind": "interactive",
+  "triggerMode": "pre_intent",
+  "stateModel": "dedicated",
+  "uiRenderer": "group_formation"
+}
+```
+
+实例接口只返回跨模块统一投影；完整推荐读取 Formation Session，完整执行步骤读取 Provisioning Plan。
+
+### 6A.2 一次性推荐和会话创建
+
+只读推荐：
+
+```http
+POST /api/v1/group-formations/recommendations
+Content-Type: application/json; charset=utf-8
+```
+
+创建有状态会话：
+
+```http
+POST /api/v1/group-formations
+Content-Type: application/json; charset=utf-8
+```
+
+两者使用相同基础字段；会话接口额外支持 `expiresInHours`：
+
+| 字段 | 类型 | 必填 | 默认 | 说明 |
+| --- | --- | --- | --- | --- |
+| `tenantId` | string | 否 | `default` | 租户 |
+| `platform` | string | 否 | `generic` | IM 平台 |
+| `purpose` | string | 是 | - | 2 到 4000 字符的自然语言目标 |
+| `requesterId` | string | 否 | `anonymous` | 可信请求者 ID |
+| `requesterPermissions` | string[] | 否 | `[]` | 可信权限声明 |
+| `constraintOverrides` | object/null | 否 | `null` | 人数、预算、数据、联网等硬约束覆盖 |
+| `excludedAgentIds` | string[] | 否 | `[]` | 明确排除 Agent |
+| `requiredCapabilityIds` | string[] | 否 | `[]` | 必需能力 ID |
+| `optionalCapabilityIds` | string[] | 否 | `[]` | 可选能力 ID |
+| `maxRecommendations` | integer | 否 | `3` | 1 到 5 |
+| `sourceMessageId` | string/null | 否 | `null` | 消息级幂等键 |
+| `originGroupKey` | string/null | 否 | `null` | 来源群，用于多轮关联 |
+| `expiresInHours` | integer | 否 | `24` | 仅会话接口；1 到 720 小时 |
+
+```json
+{
+  "tenantId": "company-a",
+  "platform": "teams",
+  "purpose": "帮我建一个 Agent 群分析退款上涨原因并写报告",
+  "requesterId": "user-1007",
+  "requesterPermissions": [],
+  "maxRecommendations": 3,
+  "expiresInHours": 24,
+  "originGroupKey": "grp_control_room",
+  "sourceMessageId": "msg-101"
+}
+```
+
+会话成功返回 HTTP 201、`schemaVersion=2.0` 和以下关键字段：
+
+- `id`、`status`、`revision`、`recommendationRevision`；
+- `brief` 和 `brief.interpretationTrace`；
+- `currentRecommendation.recommendations`；
+- `selectedRecommendationId`、`selectedAgentIds`；
+- `expiresAt`；
+- `readOnly=true`、`provisioningSupported=true`。
+
+### 6A.3 反馈、选择和生命周期
+
+```http
+GET  /api/v1/group-formations/{sessionId}?includeHistory=true
+POST /api/v1/group-formations/{sessionId}/feedback
+POST /api/v1/group-formations/{sessionId}/selection
+POST /api/v1/group-formations/{sessionId}/cancel
+POST /api/v1/group-formations/{sessionId}/restore
+```
+
+反馈：
+
+```json
+{
+  "expectedRevision": 1,
+  "text": "再给我五套，最多三个 Agent，不要联网",
+  "actorId": "user-1007",
+  "sourceMessageId": "msg-102"
+}
+```
+
+选择：
+
+```json
+{
+  "expectedRevision": 2,
+  "recommendationId": "gfr_abc123",
+  "selectedAgentIds": ["agent-data", "agent-review"],
+  "actorId": "user-1007",
+  "sourceMessageId": "msg-103"
+}
+```
+
+取消和恢复使用：
+
+```json
+{
+  "expectedRevision": 3,
+  "actorId": "user-1007",
+  "reason": "暂时不需要",
+  "sourceMessageId": "msg-104"
+}
+```
+
+所有写操作使用 CAS revision。收到 `409 group_formation_revision_conflict` 后先 GET 最新会话，再根据
+最新卡片重试；不能自动覆盖。相同 `sourceMessageId` 的重放返回已有结果。
+
+### 6A.4 受控建群
+
+```http
+POST /api/v1/group-formations/{sessionId}/provisioning-plans
+GET  /api/v1/group-formations/{sessionId}/provisioning-plan
+GET  /api/v1/group-provisioning-plans/{planId}?includeHistory=true
+POST /api/v1/group-provisioning-plans/{planId}/approve
+POST /api/v1/group-provisioning-plans/{planId}/execute
+POST /api/v1/group-provisioning-plans/{planId}/cancel
+```
+
+计划只能来自 `selected` 会话：
+
+```json
+{
+  "expectedSessionRevision": 3,
+  "actorId": "user-1007",
+  "displayName": "退款问题分析协作群",
+  "idempotencyKey": "refund-analysis-2026-08",
+  "sourceMessageId": "msg-105"
+}
+```
+
+审批：
+
+```json
+{
+  "expectedRevision": 1,
+  "actorId": "security-admin-1",
+  "actorPermissions": ["group_formation.approve_high_risk"],
+  "sourceMessageId": "approval-9001",
+  "executeImmediately": true
+}
+```
+
+计划响应 `schemaVersion=3.0`，关键字段为 `status/revision/highRisk/riskReasons`、
+`requiredApprovalPermission`、`steps`、`externalGroupId` 和 `groupKey`。
+
+所有计划都会经过 `approved` 审计状态。普通风险在用户明确确认时可由发起人审批并立即执行；高风险
+计划停在 `pending_approval`，要求可信身份具有 `group_formation.approve_high_risk`。计划创建、审批、
+执行和取消接口在生产还要求 `GM_AGENT_ORCHESTRATION_TOKEN` Bearer Token。
+
+### 6A.5 IM 异步结果和卡片回填
+
+通过 `/api/v1/im/events` 命中模块时，receipt 的最终结果包含：
+
+```json
+{
+  "status": "completed",
+  "result": {
+    "analysis": {
+      "routing": {"route": "group_formation"},
+      "specialScenario": {
+        "scenarioType": "collaboration.group_formation",
+        "instanceId": "gfs_...",
+        "status": "awaiting_selection",
+        "revision": 1,
+        "uiRenderer": "group_formation"
+      },
+      "groupFormation": {
+        "id": "gfs_...",
+        "currentRecommendation": {"recommendations": []}
+      }
+    }
+  }
+}
+```
+
+客户端可以在收到 HTTP 202 后立即显示“已受理”，轮询 receipt 到终态，再用
+`result.analysis.groupFormation` 回填推荐卡片。刷新页面后应恢复 receipt 轮询。最终 IM outbox 只携带
+轻量 `groupFormationSession` / `groupProvisioningPlan` 引用；需要完整卡片时查询对应领域 GET API。
+
+### 6A.6 错误
+
+| 状态 | detail/code | 说明 |
+| --- | --- | --- |
+| 401 | `unauthorized` | Provisioning Bearer Token 无效 |
+| 403 | `group_formation_requester_mismatch` | 非会话发起人修改 |
+| 403 | `group_provisioning_actor_not_allowed` | 操作者无权管理计划 |
+| 403 | `group_provisioning_approval_required` | 缺少高风险审批权限 |
+| 404 | `group_formation_session_not_found` | 会话不存在 |
+| 404 | `group_provisioning_plan_not_found` | 计划不存在 |
+| 409 | `group_formation_revision_conflict` | 会话版本冲突 |
+| 409 | `group_provisioning_revision_conflict` | 计划版本冲突 |
+| 409 | `group_formation_invalid_state:*` | 会话状态不允许操作 |
+| 409 | `group_provisioning_invalid_state:*` | 计划状态不允许操作 |
+| 422 | `group_formation_feedback_ambiguous` | 反馈无法唯一解释 |
+| 503 | `GM_AGENT_ORCHESTRATION_TOKEN is required in production` | 生产缺少副作用接口服务令牌 |
+
 ## 7. Candidate 人工审核
 
 ### POST `/api/v1/groups/{group_key}/candidates/{candidate_id}/confirm`
@@ -854,6 +1110,42 @@ mode 可能为 `group_message`、`private_message`、`suggest_agent`、`escalate
 ```
 
 即使消息被 prefilter 跳过也会产生。记忆引擎按 outbox.id 去重。
+
+V6 分析对象同时保留三个不混淆的视图：
+
+- `observation.participation`：`required/beneficial/none`、`now/defer/wait_human/not_applicable`、判断依据、人类覆盖、呈现方式、首选动作、相关 delta、静默风险与打扰成本；
+- `llm_proposal`：动作 LLM 输出的 interaction/execution proposals；Provider wire schema 为扁平结构且不包含 state，领域层只做机械封装；
+- `intervention_disposition`：由 Proposal 是否为空机械投影的 `no_action/action_proposed`，仅用于观测；
+- `action_decision_count`：本消息执行的主动作语义决策次数；
+- `silence_review_count`：首轮低置信静默或主动作结构失败后执行的参与复核次数，正常为 `0` 或 `1`；
+- `action_decision_meta / silence_review_meta / action_revision_meta`：三个语义阶段各自的 Provider、模型、时延、token 和介入结果摘要；
+- `silence_review_error`：参与复核失败时的诊断；失败时不由本地规则生成备用动作；
+- `interventionObligations / intervention_obligations`：尚待后续相关事实复核的参与义务，以及已关闭义务的审计记录；
+- `initial_action_plan_validation` / `initial_action_violation_codes`：第一次硬约束驳回的完整计划和代码；
+- `final_action_violation_codes`：有界 LLM 复议后的最终驳回代码；
+- `validated_plan`：身份、权限、能力、并发、风险和 DAG 硬约束编译后的不可变计划；
+- `effective_outcome`：实际写入的 Candidate/Task、AgentTask 和对外消息效果。
+
+旧客户端仍可读取 `decision.action`，但该字段是 `effective_outcome_compatibility` 投影；`decision.llm_action` 才表示原始交互 Proposal，`llm_proposal_unchanged=true` 表示后端没有改写模型提案。
+
+精确 @Agent 的一次性分析、查询或总结使用 `execution.action=invoke_agent`。它不引用
+`source_delta_indexes`，`effect_level=read_only`，完整请求位于 `instruction`。验证通过后兼容决策投影为：
+
+```json
+{
+  "action": "execute_agent",
+  "external_action": "none",
+  "execution_kind": "one_shot"
+}
+```
+
+对应执行信封具有 `planning_request_type=one_shot_agent_query`、`persistence=ephemeral`、
+`formal_task_required=false`，不会创建 Candidate 或正式 Task。持久 Agent 派发仍使用 `dispatch_agent`，必须引用
+TaskDelta，且 `instruction=null`；完整目标从所引用的 Task/Candidate 当前投影读取。
+
+动作 JSON 结构合法但字段语义矛盾时不会直接丢弃整份结果。`initial_action_violation_codes` 会记录例如
+`ONE_SHOT_SOURCE_DELTA_NOT_ALLOWED` 或 `DURABLE_EXECUTION_INSTRUCTION_NOT_ALLOWED`，随后最多执行一次只修改
+Proposal 的有界 LLM 复议；后端不会按固定规则把它改成另一动作。
 
 ### 9.3 `task / gm.task.upserted`
 

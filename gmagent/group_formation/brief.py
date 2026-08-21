@@ -114,6 +114,7 @@ def build_group_brief(request: GroupRecommendationRequest) -> GroupBrief:
         constraints=constraints,
         excluded_agent_ids=excluded,
         group_name_suggestion=_group_name(text),
+        max_recommendations=request.max_recommendations,
         clarification_questions=(
             ["当前目的较宽泛；可以补充期望交付物，以获得更精确的 Agent 组合。"]
             if requirements[0].id == "general_execution"

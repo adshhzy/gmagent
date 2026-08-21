@@ -920,6 +920,7 @@ function renderModelConfig(config = {}) {
       deepseek: "DeepSeek 官方",
       modelarts: "华为云 ModelArts",
       bailian: "阿里云百炼",
+      volcengine: "火山方舟",
       openai: "OpenAI"
     };
     const grouped = modelOptions.reduce((result, option) => {
@@ -928,7 +929,7 @@ function renderModelConfig(config = {}) {
       result[provider].push(option);
       return result;
     }, {});
-    els.modelSelect.innerHTML = ["deepseek", "modelarts", "bailian", "openai"]
+    els.modelSelect.innerHTML = ["deepseek", "modelarts", "bailian", "volcengine", "openai"]
       .filter((provider) => grouped[provider]?.length)
       .map((provider) => `
         <optgroup label="${escapeHtml(providerLabels[provider] || provider)}">
@@ -965,7 +966,7 @@ function renderModelConfig(config = {}) {
   const apiReady = Boolean(config.api_key_configured ?? config.apiKeyConfigured);
   const providerStatus = config.provider_status || config.providerStatus || {};
   const currentStatus = providerStatus[currentProvider] || {};
-  const providerNames = { deepseek: "DeepSeek 官方", modelarts: "ModelArts", bailian: "百炼", openai: "OpenAI" };
+  const providerNames = { deepseek: "DeepSeek 官方", modelarts: "ModelArts", bailian: "百炼", volcengine: "火山方舟", openai: "OpenAI" };
   const providerName = providerNames[currentProvider] || currentProvider;
   const providerModelCount = currentStatus.selected_model_count
     || modelOptions.filter((option) => option.provider === currentProvider).length;
@@ -1438,6 +1439,7 @@ function renderTaskGraphEvaluation() {
       ${batchSummaryMetric("重复分数波动", repeatDeviationDisplay)}
       ${batchSummaryMetric("平均节点数", formatScore(summary.average_node_count))}
       ${batchSummaryMetric("LLM 调用", operational.llm_calls || 0)}
+      ${batchSummaryMetric("Provider 实际请求", operational.provider_requests || 0)}
       ${batchSummaryMetric("Token", formatTokenCount(operational.total_tokens || 0))}
       ${batchSummaryMetric("Cache Token 命中", cacheTokenHit, observedCalls ? "" : "warning")}
       ${batchSummaryMetric("Cache 请求命中", cacheRequestHit, observedCalls ? "" : "warning")}
@@ -4274,6 +4276,7 @@ function renderOutcomeFirstScore(score) {
       </div>
       <div class="evaluation-operational">
         <span>LLM ${Number(operational.llm_calls || 0)} 次</span>
+        <span>Provider ${Number(operational.provider_requests || 0)} 次</span>
         <span>${Number(operational.total_tokens || 0).toLocaleString()} tokens</span>
         <span>调用率 ${Math.round(Number(operational.call_rate || 0) * 100)}%</span>
         <span>P50 ${Math.round(Number(operational.latency_p50_ms || 0))}ms</span>

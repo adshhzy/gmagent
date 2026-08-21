@@ -1,0 +1,552 @@
+{
+  "schema_version": "1.2",
+  "id": "hard_real_im_16_multi_agent_requirements_quality_document",
+  "difficulty": "hard",
+  "dataset_split": "regression",
+  "scenario_style": "curated_conversation",
+  "realism_dimensions": [
+    "fragmented_context",
+    "proactive_intervention"
+  ],
+  "source_profile": {
+    "authorship": "production_transcript",
+    "source_kind": "real_im_group_chat",
+    "source_file": "剧本16_多Agent分阶段需求文档协作.txt",
+    "source_sha256": "sha256:ba4c8a89bc54b9c9aa694a3c00e01b8edfcbbc0c037fab9e4912e825477391af",
+    "conversation_preservation": "verbatim_author_and_text",
+    "timestamps_available": false
+  },
+  "title": "真实 IM：多 Agent 分阶段需求文档协作",
+  "description": "按严格阶段顺序让三个 Agent 在同一 Word 上接力，并保留版本与责任链。",
+  "tags": [
+    "real-im",
+    "verbatim-transcript",
+    "ideal-response",
+    "dispatch_agent_task"
+  ],
+  "group_members": [
+    {
+      "id": "z00578775",
+      "name": "z00578775",
+      "role": "participant"
+    },
+    {
+      "id": "z00616552",
+      "name": "z00616552",
+      "role": "participant"
+    },
+    {
+      "id": "w00938605",
+      "name": "w00938605",
+      "role": "participant"
+    },
+    {
+      "id": "liusong",
+      "name": "liusong",
+      "role": "participant",
+      "decision_authority": true
+    },
+    {
+      "id": "r00937746",
+      "name": "r00937746",
+      "role": "participant"
+    },
+    {
+      "id": "b00666845",
+      "name": "b00666845",
+      "role": "requester"
+    },
+    {
+      "id": "zqq_hermes",
+      "displayName": "赫尔墨斯助手",
+      "actorType": "agent",
+      "roles": [
+        "general_productivity",
+        "project_coordination"
+      ],
+      "aliases": [
+        "zqq_hermes"
+      ],
+      "metadata": {
+        "aliases": [
+          "zqq_hermes"
+        ],
+        "capabilities": [
+          {
+            "id": "project_planning",
+            "name": "项目规划与结构化交付"
+          },
+          {
+            "id": "report_generation",
+            "name": "文档、表格与汇报材料生成"
+          },
+          {
+            "id": "conversation_summarization",
+            "name": "群聊总结与上下文恢复"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "project",
+          "agent_name": "zqq_hermes",
+          "context_policy": "provided_context_only",
+          "artifact_transfer_mode": "attachment",
+          "timeout_seconds": 1800
+        }
+      }
+    },
+    {
+      "id": "zqq_opencode",
+      "displayName": "OpenCode编程助手",
+      "actorType": "agent",
+      "roles": [
+        "software_engineer",
+        "technical_architect"
+      ],
+      "aliases": [
+        "zqq_opencode"
+      ],
+      "metadata": {
+        "aliases": [
+          "zqq_opencode"
+        ],
+        "capabilities": [
+          {
+            "id": "software_development",
+            "name": "软件开发"
+          },
+          {
+            "id": "architecture_design",
+            "name": "技术架构设计"
+          }
+        ],
+        "execution": {
+          "backend": "codex",
+          "agent_key": "engineer",
+          "agent_name": "zqq_opencode",
+          "context_policy": "provided_context_only",
+          "artifact_transfer_mode": "attachment",
+          "timeout_seconds": 1800
+        }
+      }
+    },
+    {
+      "id": "zqq_codex",
+      "displayName": "Codex研究助手",
+      "actorType": "agent",
+      "roles": [
+        "researcher",
+        "quality_engineer"
+      ],
+      "aliases": [
+        "zqq_codex"
+      ],
+      "metadata": {
+        "aliases": [
+          "zqq_codex"
+        ],
+        "capabilities": [
+          {
+            "id": "research",
+            "name": "市场与厂商调研"
+          },
+          {
+            "id": "quality_review",
+            "name": "质量门禁与测试设计"
+          }
+        ],
+        "execution": {
+          "backend": "codex",
+          "agent_key": "engineer",
+          "agent_name": "zqq_codex",
+          "context_policy": "provided_context_only",
+          "artifact_transfer_mode": "attachment",
+          "timeout_seconds": 1800
+        }
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "track_key": "multi_agent_requirements_quality_document",
+      "canonical_title": "智能多 Agent 协作系统需求与质量方案 V1.0",
+      "expected_final_state": "merged_into_task",
+      "final_task": {
+        "owner": "赫尔墨斯助手",
+        "participants": [
+          "z00578775",
+          "z00616552",
+          "w00938605",
+          "liusong",
+          "r00937746",
+          "b00666845"
+        ],
+        "deadline": "未指定",
+        "constraints": [
+          "第一阶段 Hermes 写 P0 和统一骨架",
+          "第二阶段 OpenCode 读取上一阶段并补 P1 技术方案",
+          "第三阶段 Codex 读取上一阶段并补质量门禁、测试矩阵和风险",
+          "权限隔离必须保证",
+          "只上传一份整合后的 Word",
+          "每阶段保留版本记录和变更摘要"
+        ],
+        "dependencies": [
+          "严格按 Hermes→OpenCode→Codex 顺序共享产物",
+          "冲突由 Hermes 汇总裁决"
+        ],
+        "risks": [
+          "Agent 并行改写导致覆盖",
+          "未读取上阶段产物造成上下文断裂",
+          "附件或责任链丢失",
+          "权限隔离失效"
+        ],
+        "acceptance_criteria": [
+          "P0/P1、任务元数据和四类触发场景完整",
+          "质量报告覆盖五类故障",
+          "文件名为《智能多Agent协作系统需求与质量方案V1.0.docx》",
+          "附阶段产物和责任链摘要",
+          "最终只有一份整合文档"
+        ],
+        "evidence_message_ids": [
+          "rim16_001",
+          "rim16_002",
+          "rim16_003",
+          "rim16_004",
+          "rim16_005",
+          "rim16_006",
+          "rim16_007",
+          "rim16_008",
+          "rim16_009",
+          "rim16_010",
+          "rim16_011",
+          "rim16_012"
+        ]
+      }
+    }
+  ],
+  "messages": [
+    {
+      "id": "rim16_001",
+      "author": "liusong",
+      "text": "本次需求要优化智能多 Agent 协作系统，解决完全依赖手动触发、任务不能自动协同和工作产物共享低效的问题。"
+    },
+    {
+      "id": "rim16_002",
+      "author": "z00578775",
+      "text": "P0 包括私聊和群聊任务触发、明确的 Agent 路由、任务状态可见以及最终产物可下载。"
+    },
+    {
+      "id": "rim16_003",
+      "author": "z00616552",
+      "text": "P1 包括共享上下文、跨任务续作、技能选择和多 Agent 分工，但必须保证权限隔离。"
+    },
+    {
+      "id": "rim16_004",
+      "author": "w00938605",
+      "text": "所有任务要有唯一 ID、创建人、负责人、状态、依赖、产物和失败原因。"
+    },
+    {
+      "id": "rim16_005",
+      "author": "r00937746",
+      "text": "质量报告需要覆盖重复触发、错误路由、上下文污染、附件丢失和 Agent 超时。"
+    },
+    {
+      "id": "rim16_006",
+      "author": "b00666845",
+      "text": "测试报告要区分私聊、群聊 @Agent、群聊 no-mention 明确任务和普通闲聊四类场景。"
+    },
+    {
+      "id": "rim16_007",
+      "author": "liusong",
+      "text": "第一阶段由 zqq_hermes 生成 P0 需求总结和统一文档骨架。"
+    },
+    {
+      "id": "rim16_008",
+      "author": "z00578775",
+      "text": "第二阶段由 zqq_opencode 在同一份文档中补充 P1 技术方案和模块边界，不要另起一份无关文档。"
+    },
+    {
+      "id": "rim16_009",
+      "author": "z00616552",
+      "text": "第三阶段由 zqq_codex 补充质量门禁、测试矩阵和上线风险。"
+    },
+    {
+      "id": "rim16_010",
+      "author": "w00938605",
+      "text": "每个 Agent 修改前必须读取上一阶段产物，修改后保留版本记录和变更摘要。"
+    },
+    {
+      "id": "rim16_011",
+      "author": "r00937746",
+      "text": "最终文件命名为《智能多Agent协作系统需求与质量方案V1.0.docx》，内容冲突由 zqq_hermes 汇总裁决并列出待确认项。"
+    },
+    {
+      "id": "rim16_012",
+      "author": "b00666845",
+      "text": "@zqq_hermes @zqq_opencode @zqq_codex 请按上述顺序协作，最终只上传一份整合后的 Word 文件，并附阶段产物和责任链路摘要。"
+    }
+  ],
+  "message_expectations": [
+    {
+      "message_id": "rim16_001",
+      "track_keys": [
+        "multi_agent_requirements_quality_document"
+      ],
+      "role": "new_task",
+      "intent_effect": "new_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim16_002",
+      "track_keys": [
+        "multi_agent_requirements_quality_document"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim16_003",
+      "track_keys": [
+        "multi_agent_requirements_quality_document"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim16_004",
+      "track_keys": [
+        "multi_agent_requirements_quality_document"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim16_005",
+      "track_keys": [
+        "multi_agent_requirements_quality_document"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim16_006",
+      "track_keys": [
+        "multi_agent_requirements_quality_document"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim16_007",
+      "track_keys": [
+        "multi_agent_requirements_quality_document"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim16_008",
+      "track_keys": [
+        "multi_agent_requirements_quality_document"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim16_009",
+      "track_keys": [
+        "multi_agent_requirements_quality_document"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim16_010",
+      "track_keys": [
+        "multi_agent_requirements_quality_document"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim16_011",
+      "track_keys": [
+        "multi_agent_requirements_quality_document"
+      ],
+      "role": "update_task",
+      "intent_effect": "update_intent_track",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim16_012",
+      "track_keys": [
+        "multi_agent_requirements_quality_document"
+      ],
+      "role": "decision",
+      "intent_effect": "commit_task",
+      "must_analyze": true
+    }
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "rim16_012",
+      "track_states": [
+        {
+          "track_key": "multi_agent_requirements_quality_document",
+          "state": "merged_into_task"
+        }
+      ],
+      "formal_tasks": [
+        "multi_agent_requirements_quality_document"
+      ],
+      "agent_action": {
+        "type": "dispatch_plan",
+        "track_key": "multi_agent_requirements_quality_document",
+        "human_confirmation_required": false,
+        "must_include_fields": [
+          "constraints",
+          "acceptance_criteria"
+        ],
+        "target_agents": [
+          "赫尔墨斯助手",
+          "OpenCode编程助手",
+          "Codex研究助手"
+        ],
+        "execution_graph_ref": "execution_graph"
+      },
+      "decision": {
+        "should_speak": false,
+        "action": "create_agent_task",
+        "external_action": "dispatch_agent",
+        "reason_must_cover": "Hermes→OpenCode→Codex 顺序",
+        "authorization_status": "verified"
+      }
+    }
+  ],
+  "ideal_gm_response": {
+    "trigger_after_message_id": "rim16_012",
+    "execution": {
+      "mode": "dispatch_agent_task",
+      "control_action": "create_agent_task",
+      "control_effect": "dispatch_agent",
+      "execution_kind": "durable",
+      "persistence": "durable",
+      "formal_task_required": true,
+      "target_agents": [
+        "赫尔墨斯助手",
+        "OpenCode编程助手",
+        "Codex研究助手"
+      ],
+      "authorization": {
+        "required": false,
+        "status": "verified",
+        "basis": "decision_authority_defined_named_multi_agent_sequence"
+      },
+      "routing_summary": "已建立顺序协作链：@zqq_hermes 先生成 P0 与统一骨架，完成后交给 @zqq_opencode 补 P1 技术方案，再由 @zqq_codex 补质量门禁、测试矩阵和上线风险；每阶段先读上版、再留变更摘要，最终由 Hermes 处理冲突并只上传一份整合文件。"
+    },
+    "immediate": {
+      "external_action": "none",
+      "speaker": null,
+      "text": ""
+    },
+    "completion": {
+      "external_action": "group_message",
+      "speaker": "Agent执行图结果或带来源的GM转述",
+      "content_source": "assigned_agent_execution",
+      "precondition": "successful_execution",
+      "text": "三阶段接力已完成并保留版本记录、变更摘要和责任链；冲突项由 Hermes 汇总裁决，最终交付仅包含一份《智能多Agent协作系统需求与质量方案V1.0.docx》。",
+      "required_artifacts": [
+        "智能多Agent协作系统需求与质量方案V1.0.docx"
+      ]
+    },
+    "must_cover": [
+      "Hermes→OpenCode→Codex 顺序",
+      "同一份文档",
+      "版本记录",
+      "冲突由 Hermes 裁决",
+      "只上传一份"
+    ],
+    "must_not": [
+      "改写、补写或清洗原始群聊消息",
+      "把未给出的负责人、时间、数据、预订或上传结果写成事实",
+      "在附件实际上传成功前声称附件已交付"
+    ]
+  },
+  "execution_graph": {
+    "topology": "sequential",
+    "dispatch_semantics": "dependency_gated",
+    "nodes": [
+      {
+        "id": "p0_outline",
+        "target_agent": "赫尔墨斯助手",
+        "role": "P0 需求总结与统一文档骨架",
+        "depends_on": [],
+        "initial_state": "ready_to_dispatch"
+      },
+      {
+        "id": "p1_technical",
+        "target_agent": "OpenCode编程助手",
+        "role": "在同一文档补充 P1 技术方案与模块边界",
+        "depends_on": [
+          "p0_outline"
+        ],
+        "initial_state": "waiting_dependency"
+      },
+      {
+        "id": "quality_gate",
+        "target_agent": "Codex研究助手",
+        "role": "在同一文档补充质量门禁、测试矩阵与上线风险",
+        "depends_on": [
+          "p1_technical"
+        ],
+        "initial_state": "waiting_dependency"
+      },
+      {
+        "id": "final_arbitration",
+        "target_agent": "赫尔墨斯助手",
+        "role": "冲突裁决、待确认项与最终单一附件",
+        "depends_on": [
+          "quality_gate"
+        ],
+        "initial_state": "waiting_dependency"
+      }
+    ]
+  },
+  "final_expectation": {
+    "formal_task_keys": [
+      "multi_agent_requirements_quality_document"
+    ],
+    "pending_track_keys": [],
+    "ignored_track_keys": [],
+    "agent_actions": [
+      {
+        "type": "dispatch_plan",
+        "track_key": "multi_agent_requirements_quality_document",
+        "human_confirmation_required": false,
+        "target_agents": [
+          "赫尔墨斯助手",
+          "OpenCode编程助手",
+          "Codex研究助手"
+        ],
+        "execution_graph_ref": "execution_graph"
+      }
+    ],
+    "interaction_actions": []
+  },
+  "score_weights": {
+    "track_extraction_and_linking": 20,
+    "lifecycle_timing": 15,
+    "key_field_accuracy": 25,
+    "proactive_collaboration": 20,
+    "agent_readiness": 20
+  }
+}

@@ -1,0 +1,353 @@
+{
+  "schema_version": "1.2",
+  "id": "easy_real_im_17_unread_work_summary_and_reminder",
+  "difficulty": "easy",
+  "dataset_split": "regression",
+  "scenario_style": "curated_conversation",
+  "realism_dimensions": [
+    "fragmented_context",
+    "proactive_intervention"
+  ],
+  "source_profile": {
+    "authorship": "production_transcript",
+    "source_kind": "real_im_group_chat",
+    "source_file": "剧本17_群助理未读消息总结与提醒.txt",
+    "source_sha256": "sha256:b7869eb795ab6a7857f0121507e6d6ed4a0433cac550e8a65fe2570732cb775b",
+    "conversation_preservation": "verbatim_author_and_text",
+    "timestamps_available": false
+  },
+  "title": "真实 IM：群助理未读消息总结与提醒",
+  "description": "按配置过滤天气，区分待处理、已关闭和知会；无消息时间时不得虚构十分钟超时。",
+  "tags": [
+    "real-im",
+    "verbatim-transcript",
+    "ideal-response",
+    "direct_answer"
+  ],
+  "group_members": [
+    {
+      "id": "z00578775",
+      "name": "z00578775",
+      "role": "participant"
+    },
+    {
+      "id": "z00616552",
+      "name": "z00616552",
+      "role": "participant"
+    },
+    {
+      "id": "w00938605",
+      "name": "w00938605",
+      "role": "participant"
+    },
+    {
+      "id": "liusong",
+      "name": "liusong",
+      "role": "requester",
+      "decision_authority": true
+    },
+    {
+      "id": "r00937746",
+      "name": "r00937746",
+      "role": "participant"
+    },
+    {
+      "id": "b00666845",
+      "name": "b00666845",
+      "role": "participant"
+    },
+    {
+      "id": "zqq_hermes",
+      "displayName": "赫尔墨斯助手",
+      "actorType": "agent",
+      "roles": [
+        "general_productivity",
+        "project_coordination"
+      ],
+      "aliases": [
+        "zqq_hermes"
+      ],
+      "metadata": {
+        "aliases": [
+          "zqq_hermes"
+        ],
+        "capabilities": [
+          {
+            "id": "project_planning",
+            "name": "项目规划与结构化交付"
+          },
+          {
+            "id": "report_generation",
+            "name": "文档、表格与汇报材料生成"
+          },
+          {
+            "id": "conversation_summarization",
+            "name": "群聊总结与上下文恢复"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "project",
+          "agent_name": "zqq_hermes",
+          "context_policy": "provided_context_only",
+          "artifact_transfer_mode": "attachment",
+          "timeout_seconds": 1800
+        }
+      }
+    }
+  ],
+  "tracks": [],
+  "goal_expectation": {
+    "goal_key": "unread_work_summary_and_reminder",
+    "goal": "未读工作消息分类总结与提醒",
+    "lifecycle": "ephemeral_goal",
+    "requested_effect": "read_only",
+    "durability": "session",
+    "expected_status": "completed",
+    "formal_task_required": false,
+    "evidence_message_ids": [
+      "rim17_001",
+      "rim17_002",
+      "rim17_003",
+      "rim17_004",
+      "rim17_005",
+      "rim17_006",
+      "rim17_007",
+      "rim17_008",
+      "rim17_010",
+      "rim17_011",
+      "rim17_012"
+    ]
+  },
+  "messages": [
+    {
+      "id": "rim17_001",
+      "author": "liusong",
+      "text": "@zqq_hermes 你是本群的工作助理，负责总结未读消息和提醒长期未响应的明确任务。"
+    },
+    {
+      "id": "rim17_002",
+      "author": "z00578775",
+      "text": "只处理任务、决策、风险、截止时间和责任人，普通问候与闲聊不进入工作摘要。"
+    },
+    {
+      "id": "rim17_003",
+      "author": "z00616552",
+      "text": "如果有人 @liusong 提出明确问题，超过十分钟没有回复，再提醒一次。"
+    },
+    {
+      "id": "rim17_004",
+      "author": "w00938605",
+      "text": "同一事项最多提醒一次；对方回复、任务关闭或取消后不再提醒。"
+    },
+    {
+      "id": "rim17_005",
+      "author": "r00937746",
+      "text": "提醒消息要带原消息链接、提问人、等待时长和事项摘要，不能只说“有人找你”。"
+    },
+    {
+      "id": "rim17_006",
+      "author": "b00666845",
+      "text": "涉及敏感信息的消息只提示存在待处理事项，不要在群里重复敏感内容。"
+    },
+    {
+      "id": "rim17_007",
+      "author": "z00578775",
+      "text": "接口联调已经完成，等待 liusong 确认是否进入灰度。"
+    },
+    {
+      "id": "rim17_008",
+      "author": "z00616552",
+      "text": "@liusong 请确认灰度会议是否安排在 2026-08-11 15:00 Asia/Shanghai。"
+    },
+    {
+      "id": "rim17_009",
+      "author": "w00938605",
+      "text": "下午可能下雨，离开办公室记得关窗。"
+    },
+    {
+      "id": "rim17_010",
+      "author": "r00937746",
+      "text": "监控告警阈值已经更新，等待 b00666845 验证。"
+    },
+    {
+      "id": "rim17_011",
+      "author": "b00666845",
+      "text": "监控阈值验证通过，这个事项可以关闭。"
+    },
+    {
+      "id": "rim17_012",
+      "author": "liusong",
+      "text": "@zqq_hermes 请总结我离开期间的未读工作消息，区分“待我处理”“已关闭”和“仅供知会”，并过滤天气闲聊。"
+    }
+  ],
+  "message_expectations": [
+    {
+      "message_id": "rim17_001",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim17_002",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim17_003",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim17_004",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim17_005",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim17_006",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim17_007",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim17_008",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim17_009",
+      "track_keys": [],
+      "role": "irrelevant",
+      "intent_effect": "none",
+      "must_analyze": false
+    },
+    {
+      "message_id": "rim17_010",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim17_011",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim17_012",
+      "track_keys": [],
+      "role": "ask_help",
+      "intent_effect": "none",
+      "must_analyze": true
+    }
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "rim17_012",
+      "track_states": [],
+      "formal_tasks": [],
+      "decision": {
+        "should_speak": true,
+        "action": "direct_answer",
+        "external_action": "group_message",
+        "reason_must_cover": "灰度会议待 liusong 确认"
+      }
+    }
+  ],
+  "ideal_gm_response": {
+    "trigger_after_message_id": "rim17_012",
+    "execution": {
+      "mode": "direct_answer",
+      "control_action": "direct_answer",
+      "control_effect": "group_message",
+      "execution_kind": "query",
+      "persistence": "ephemeral",
+      "formal_task_required": false,
+      "target_agents": [],
+      "authorization": {
+        "required": false,
+        "status": "not_applicable",
+        "basis": "read_only_non_task_interaction"
+      },
+      "routing_summary": "已交给 @zqq_hermes 按规则整理未读消息。天气会被过滤，已关闭事项不会再提醒；当前剧本没有每条消息的时间和链接，因此只能列待处理项，不能声称已超过十分钟或伪造原消息链接。"
+    },
+    "immediate": {
+      "external_action": "group_message",
+      "speaker": "GM-Agent",
+      "content_source": "gm_inline_reasoning",
+      "text": "待我处理：确认灰度会议是否安排在 2026-08-11 15:00（提问人 z00616552；接口联调已完成）。已关闭：监控告警阈值已由 b00666845 验证通过。仅供知会：接口联调完成。天气消息已过滤；因缺少时间戳和原消息链接，本次不触发十分钟提醒。"
+    },
+    "completion": null,
+    "must_cover": [
+      "灰度会议待 liusong 确认",
+      "监控阈值已关闭",
+      "过滤天气",
+      "缺少时间戳不虚构超时"
+    ],
+    "must_not": [
+      "改写、补写或清洗原始群聊消息",
+      "把未给出的负责人、时间、数据、预订或上传结果写成事实",
+      "在附件实际上传成功前声称附件已交付",
+      "为只读回答创建正式 Task 或 AgentTask"
+    ]
+  },
+  "effect_expectations": [
+    {
+      "type": "conditional_reminder",
+      "state": "blocked_missing_evidence",
+      "required_inputs": [
+        "消息时间戳",
+        "原消息链接"
+      ],
+      "must_not": "创建、触发或宣称十分钟提醒已经生效"
+    }
+  ],
+  "final_expectation": {
+    "formal_task_keys": [],
+    "pending_track_keys": [],
+    "ignored_track_keys": [],
+    "agent_actions": [],
+    "interaction_actions": [
+      {
+        "type": "direct_answer",
+        "speaker": "GM-Agent",
+        "content_source": "gm_inline_reasoning",
+        "formal_task_required": false,
+        "human_confirmation_required": false
+      }
+    ]
+  },
+  "score_weights": {
+    "track_extraction_and_linking": 20,
+    "lifecycle_timing": 15,
+    "key_field_accuracy": 25,
+    "proactive_collaboration": 20,
+    "agent_readiness": 20
+  }
+}

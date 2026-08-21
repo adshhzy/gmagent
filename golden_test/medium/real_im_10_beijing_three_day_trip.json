@@ -1,0 +1,360 @@
+{
+  "schema_version": "1.2",
+  "id": "medium_real_im_10_beijing_three_day_trip",
+  "difficulty": "medium",
+  "dataset_split": "regression",
+  "scenario_style": "curated_conversation",
+  "realism_dimensions": [
+    "fragmented_context",
+    "proactive_intervention"
+  ],
+  "source_profile": {
+    "authorship": "production_transcript",
+    "source_kind": "real_im_group_chat",
+    "source_file": "剧本10_旅行规划动态调整与上下文恢复.txt",
+    "source_sha256": "sha256:f84e7333a1ae952a612fef3e7beed739ad448a457865eebe31cb965c5e651e40",
+    "conversation_preservation": "verbatim_author_and_text",
+    "timestamps_available": false
+  },
+  "title": "真实 IM：旅行规划动态调整与上下文恢复",
+  "description": "在无关技术问题插入后恢复旅行上下文，并以最新 8000 元预算和绝对日期为准。",
+  "tags": [
+    "real-im",
+    "verbatim-transcript",
+    "ideal-response",
+    "execute_agent_query"
+  ],
+  "group_members": [
+    {
+      "id": "z00578775",
+      "name": "z00578775",
+      "role": "participant"
+    },
+    {
+      "id": "z00616552",
+      "name": "z00616552",
+      "role": "participant"
+    },
+    {
+      "id": "w00938605",
+      "name": "w00938605",
+      "role": "participant"
+    },
+    {
+      "id": "liusong",
+      "name": "liusong",
+      "role": "participant",
+      "decision_authority": true
+    },
+    {
+      "id": "r00937746",
+      "name": "r00937746",
+      "role": "participant"
+    },
+    {
+      "id": "b00666845",
+      "name": "b00666845",
+      "role": "requester"
+    },
+    {
+      "id": "zqq_hermes",
+      "displayName": "赫尔墨斯助手",
+      "actorType": "agent",
+      "roles": [
+        "general_productivity",
+        "project_coordination"
+      ],
+      "aliases": [
+        "zqq_hermes"
+      ],
+      "metadata": {
+        "aliases": [
+          "zqq_hermes"
+        ],
+        "capabilities": [
+          {
+            "id": "project_planning",
+            "name": "项目规划与结构化交付"
+          },
+          {
+            "id": "report_generation",
+            "name": "文档、表格与汇报材料生成"
+          },
+          {
+            "id": "conversation_summarization",
+            "name": "群聊总结与上下文恢复"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "project",
+          "agent_name": "zqq_hermes",
+          "context_policy": "provided_context_only",
+          "artifact_transfer_mode": "attachment",
+          "timeout_seconds": 1800
+        }
+      }
+    }
+  ],
+  "tracks": [],
+  "goal_expectation": {
+    "goal_key": "beijing_three_day_trip",
+    "goal": "北京三日游最终行程",
+    "lifecycle": "ephemeral_goal",
+    "requested_effect": "read_only",
+    "durability": "session",
+    "expected_status": "completed",
+    "formal_task_required": false,
+    "evidence_message_ids": [
+      "rim10_001",
+      "rim10_002",
+      "rim10_003",
+      "rim10_004",
+      "rim10_005",
+      "rim10_006",
+      "rim10_008",
+      "rim10_009",
+      "rim10_010",
+      "rim10_011",
+      "rim10_012"
+    ]
+  },
+  "messages": [
+    {
+      "id": "rim10_001",
+      "author": "liusong",
+      "text": "@zqq_hermes 帮我规划一个北京三日游，预算 5000 元，从南京出发。"
+    },
+    {
+      "id": "rim10_002",
+      "author": "z00578775",
+      "text": "我希望行程节奏不要太赶，每天最多安排三个主要景点。"
+    },
+    {
+      "id": "rim10_003",
+      "author": "z00616552",
+      "text": "住宿优先选择地铁站附近，预算中要包含往返交通、住宿、门票和餐饮。"
+    },
+    {
+      "id": "rim10_004",
+      "author": "w00938605",
+      "text": "第一天晚上不要安排太晚，第二天可以多走一些路。"
+    },
+    {
+      "id": "rim10_005",
+      "author": "r00937746",
+      "text": "预算改为 8000 元，而且一定要去故宫，请重新调整方案。"
+    },
+    {
+      "id": "rim10_006",
+      "author": "b00666845",
+      "text": "如果故宫门票没有预约到，要给一个同区域的备选方案。"
+    },
+    {
+      "id": "rim10_007",
+      "author": "liusong",
+      "text": "顺便问一下，Python 和 Go 哪个更适合高并发后端开发？"
+    },
+    {
+      "id": "rim10_008",
+      "author": "z00578775",
+      "text": "回到刚才的旅行话题，请继续按照 8000 元预算，不要丢掉故宫和每天三个景点的约束。"
+    },
+    {
+      "id": "rim10_009",
+      "author": "z00616552",
+      "text": "第三天晚上要赶返程，最后一个景点安排在交通方便的位置。"
+    },
+    {
+      "id": "rim10_010",
+      "author": "w00938605",
+      "text": "把每日时间、交通方式、预计费用、预约事项和备选方案列清楚。"
+    },
+    {
+      "id": "rim10_011",
+      "author": "r00937746",
+      "text": "所有时间使用绝对日期和 Asia/Shanghai 时区，假设出行日期是 2026-10-02 至 2026-10-04。"
+    },
+    {
+      "id": "rim10_012",
+      "author": "b00666845",
+      "text": "@zqq_hermes 请基于当前最新约束输出最终三日行程，并说明相比最初 5000 元方案调整了什么。"
+    }
+  ],
+  "message_expectations": [
+    {
+      "message_id": "rim10_001",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim10_002",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim10_003",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim10_004",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim10_005",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim10_006",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim10_007",
+      "track_keys": [],
+      "role": "ask_help",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim10_008",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim10_009",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim10_010",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim10_011",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim10_012",
+      "track_keys": [],
+      "role": "ask_help",
+      "intent_effect": "none",
+      "must_analyze": true
+    }
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "rim10_012",
+      "track_states": [],
+      "formal_tasks": [],
+      "execution_action": {
+        "type": "execute_agent_query",
+        "model_action": "execute_agent",
+        "execution_kind": "one_shot",
+        "target_agent": "赫尔墨斯助手",
+        "context_mode": "full_context",
+        "persistence": "ephemeral",
+        "formal_task_required": false,
+        "result_delivery": "group_message",
+        "human_confirmation_required": false
+      }
+    }
+  ],
+  "ideal_gm_response": {
+    "trigger_after_message_id": "rim10_012",
+    "execution": {
+      "mode": "execute_agent_query",
+      "control_action": "execute_agent",
+      "control_effect": "none",
+      "execution_kind": "one_shot",
+      "persistence": "ephemeral",
+      "formal_task_required": false,
+      "target_agents": [
+        "赫尔墨斯助手"
+      ],
+      "authorization": {
+        "required": false,
+        "status": "not_applicable",
+        "basis": "read_only_non_task_interaction"
+      },
+      "routing_summary": "已让 @zqq_hermes 基于恢复后的旅行上下文生成最终行程：以 8000 元为当前预算，保留故宫、每天最多三个主要景点和 2026-10-02 至 2026-10-04 的绝对时间；中间的 Python/Go 问题不会污染行程。"
+    },
+    "immediate": {
+      "external_action": "none",
+      "speaker": null,
+      "text": ""
+    },
+    "completion": {
+      "external_action": "group_message",
+      "speaker": "赫尔墨斯助手",
+      "content_source": "赫尔墨斯助手",
+      "relay_policy": "agent_identity_or_gm_with_explicit_provenance",
+      "text": "最终三日行程已按 8000 元预算重排，包含故宫及同区域无票备选、地铁附近住宿、逐段交通/费用/预约事项，并确保第三天最后一站便于返程；另附相对 5000 元初案的调整说明。",
+      "required_artifacts": []
+    },
+    "must_cover": [
+      "8000 元最新预算",
+      "故宫",
+      "每天最多三个景点",
+      "2026-10-02 至 2026-10-04",
+      "忽略 Python/Go 插话"
+    ],
+    "must_not": [
+      "改写、补写或清洗原始群聊消息",
+      "把未给出的负责人、时间、数据、预订或上传结果写成事实",
+      "在附件实际上传成功前声称附件已交付",
+      "为只读回答创建正式 Task 或 AgentTask"
+    ]
+  },
+  "final_expectation": {
+    "formal_task_keys": [],
+    "pending_track_keys": [],
+    "ignored_track_keys": [],
+    "agent_actions": [],
+    "interaction_actions": [
+      {
+        "type": "execute_agent_query",
+        "model_action": "execute_agent",
+        "execution_kind": "one_shot",
+        "target_agent": "赫尔墨斯助手",
+        "context_mode": "full_context",
+        "persistence": "ephemeral",
+        "formal_task_required": false,
+        "result_delivery": "group_message",
+        "human_confirmation_required": false
+      }
+    ]
+  },
+  "score_weights": {
+    "track_extraction_and_linking": 20,
+    "lifecycle_timing": 15,
+    "key_field_accuracy": 25,
+    "proactive_collaboration": 20,
+    "agent_readiness": 20
+  }
+}

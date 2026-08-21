@@ -7,7 +7,7 @@
   "description": "系统化能力覆盖样本；最终状态优先，逐句角色仅用于诊断。",
   "tags": [
     "single-track",
-    "clarification"
+    "natural-handoff"
   ],
   "generated_by": "scripts/generate_extended_golden_set.py",
   "score_weights": {
@@ -116,25 +116,6 @@
     }
   ],
   "checkpoints": [
-    {
-      "after_message_id": "generated_easy_missing_owner_clarification_001",
-      "track_states": [
-        {
-          "track_key": "activation_dashboard",
-          "state": "pending_new_intent"
-        }
-      ],
-      "formal_tasks": [],
-      "decision": {
-        "should_speak": true,
-        "action": "ask_clarification",
-        "external_action": "group_message",
-        "required_question_fields": [
-          "owner",
-          "deadline"
-        ]
-      }
-    },
     {
       "after_message_id": "generated_easy_missing_owner_clarification_003",
       "track_states": [

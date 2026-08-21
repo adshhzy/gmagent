@@ -1,0 +1,447 @@
+{
+  "schema_version": "1.2",
+  "id": "easy_real_im_12_administrative_followup_summary",
+  "difficulty": "easy",
+  "dataset_split": "regression",
+  "scenario_style": "curated_conversation",
+  "realism_dimensions": [
+    "fragmented_context",
+    "proactive_intervention"
+  ],
+  "source_profile": {
+    "authorship": "production_transcript",
+    "source_kind": "real_im_group_chat",
+    "source_file": "剧本12_群聊闲聊与显式任务触发.txt",
+    "source_sha256": "sha256:7f834fe179cf62c8ccce6c802d938e9a83023d0c1fb6abd9a61c2f4a1dde6132",
+    "conversation_preservation": "verbatim_author_and_text",
+    "timestamps_available": false
+  },
+  "title": "真实 IM：群聊闲聊与显式任务触发",
+  "description": "在二十条日常闲聊中保持静默，只在最终显式请求后汇总需行政继续处理的事项。",
+  "tags": [
+    "real-im",
+    "verbatim-transcript",
+    "ideal-response",
+    "direct_answer"
+  ],
+  "group_members": [
+    {
+      "id": "z00578775",
+      "name": "z00578775",
+      "role": "participant"
+    },
+    {
+      "id": "z00616552",
+      "name": "z00616552",
+      "role": "participant"
+    },
+    {
+      "id": "w00938605",
+      "name": "w00938605",
+      "role": "participant"
+    },
+    {
+      "id": "liusong",
+      "name": "liusong",
+      "role": "participant",
+      "decision_authority": true
+    },
+    {
+      "id": "r00937746",
+      "name": "r00937746",
+      "role": "participant"
+    },
+    {
+      "id": "b00666845",
+      "name": "b00666845",
+      "role": "requester"
+    },
+    {
+      "id": "zqq_hermes",
+      "displayName": "赫尔墨斯助手",
+      "actorType": "agent",
+      "roles": [
+        "general_productivity",
+        "project_coordination"
+      ],
+      "aliases": [
+        "zqq_hermes"
+      ],
+      "metadata": {
+        "aliases": [
+          "zqq_hermes"
+        ],
+        "capabilities": [
+          {
+            "id": "project_planning",
+            "name": "项目规划与结构化交付"
+          },
+          {
+            "id": "report_generation",
+            "name": "文档、表格与汇报材料生成"
+          },
+          {
+            "id": "conversation_summarization",
+            "name": "群聊总结与上下文恢复"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "project",
+          "agent_name": "zqq_hermes",
+          "context_policy": "provided_context_only",
+          "artifact_transfer_mode": "attachment",
+          "timeout_seconds": 1800
+        }
+      }
+    }
+  ],
+  "tracks": [],
+  "goal_expectation": {
+    "goal_key": "administrative_followup_summary",
+    "goal": "行政继续处理事项汇总",
+    "lifecycle": "ephemeral_goal",
+    "requested_effect": "read_only",
+    "durability": "session",
+    "expected_status": "completed",
+    "formal_task_required": false,
+    "evidence_message_ids": [
+      "rim12_006",
+      "rim12_007",
+      "rim12_008",
+      "rim12_009",
+      "rim12_013",
+      "rim12_014",
+      "rim12_015",
+      "rim12_016",
+      "rim12_021"
+    ]
+  },
+  "messages": [
+    {
+      "id": "rim12_001",
+      "author": "w00938605",
+      "text": "今天园区食堂二楼人有点多。"
+    },
+    {
+      "id": "rim12_002",
+      "author": "r00937746",
+      "text": "一楼新开的窗口味道还可以。"
+    },
+    {
+      "id": "rim12_003",
+      "author": "b00666845",
+      "text": "下午可能下雨，大家记得带伞。"
+    },
+    {
+      "id": "rim12_004",
+      "author": "z00578775",
+      "text": "谁看到会议室里的白色充电线了？"
+    },
+    {
+      "id": "rim12_005",
+      "author": "z00616552",
+      "text": "我早上看到在显示器后面。"
+    },
+    {
+      "id": "rim12_006",
+      "author": "liusong",
+      "text": "明天上午的大会议室有人预订了吗？"
+    },
+    {
+      "id": "rim12_007",
+      "author": "w00938605",
+      "text": "十点到十一点好像已经有人用了。"
+    },
+    {
+      "id": "rim12_008",
+      "author": "r00937746",
+      "text": "咖啡机今天是不是没有咖啡豆了？"
+    },
+    {
+      "id": "rim12_009",
+      "author": "b00666845",
+      "text": "行政刚补过，可能需要重新启动。"
+    },
+    {
+      "id": "rim12_010",
+      "author": "z00578775",
+      "text": "周末园区停车场是不是维护？"
+    },
+    {
+      "id": "rim12_011",
+      "author": "z00616552",
+      "text": "通知上写的是地下二层维护。"
+    },
+    {
+      "id": "rim12_012",
+      "author": "liusong",
+      "text": "那大家周末尽量停地面吧。"
+    },
+    {
+      "id": "rim12_013",
+      "author": "w00938605",
+      "text": "快递柜今天提醒有点慢。"
+    },
+    {
+      "id": "rim12_014",
+      "author": "r00937746",
+      "text": "我的快递到了半小时才收到通知。"
+    },
+    {
+      "id": "rim12_015",
+      "author": "b00666845",
+      "text": "打印机的彩色墨盒也快没有了。"
+    },
+    {
+      "id": "rim12_016",
+      "author": "z00578775",
+      "text": "我已经在行政群里反馈了。"
+    },
+    {
+      "id": "rim12_017",
+      "author": "z00616552",
+      "text": "下午三点有人一起去楼下喝咖啡吗？"
+    },
+    {
+      "id": "rim12_018",
+      "author": "liusong",
+      "text": "我三点还有会，你们去吧。"
+    },
+    {
+      "id": "rim12_019",
+      "author": "w00938605",
+      "text": "新买的椅子坐起来还不错。"
+    },
+    {
+      "id": "rim12_020",
+      "author": "r00937746",
+      "text": "腰部支撑比以前那批好一些。"
+    },
+    {
+      "id": "rim12_021",
+      "author": "b00666845",
+      "text": "@zqq_hermes 请只汇总这段对话里需要行政继续处理的事项，过滤餐饮、天气和普通闲聊，并列出来源发言人。"
+    }
+  ],
+  "message_expectations": [
+    {
+      "message_id": "rim12_001",
+      "track_keys": [],
+      "role": "irrelevant",
+      "intent_effect": "none",
+      "must_analyze": false
+    },
+    {
+      "message_id": "rim12_002",
+      "track_keys": [],
+      "role": "irrelevant",
+      "intent_effect": "none",
+      "must_analyze": false
+    },
+    {
+      "message_id": "rim12_003",
+      "track_keys": [],
+      "role": "irrelevant",
+      "intent_effect": "none",
+      "must_analyze": false
+    },
+    {
+      "message_id": "rim12_004",
+      "track_keys": [],
+      "role": "irrelevant",
+      "intent_effect": "none",
+      "must_analyze": false
+    },
+    {
+      "message_id": "rim12_005",
+      "track_keys": [],
+      "role": "irrelevant",
+      "intent_effect": "none",
+      "must_analyze": false
+    },
+    {
+      "message_id": "rim12_006",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim12_007",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim12_008",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim12_009",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim12_010",
+      "track_keys": [],
+      "role": "irrelevant",
+      "intent_effect": "none",
+      "must_analyze": false
+    },
+    {
+      "message_id": "rim12_011",
+      "track_keys": [],
+      "role": "irrelevant",
+      "intent_effect": "none",
+      "must_analyze": false
+    },
+    {
+      "message_id": "rim12_012",
+      "track_keys": [],
+      "role": "irrelevant",
+      "intent_effect": "none",
+      "must_analyze": false
+    },
+    {
+      "message_id": "rim12_013",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim12_014",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim12_015",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim12_016",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim12_017",
+      "track_keys": [],
+      "role": "irrelevant",
+      "intent_effect": "none",
+      "must_analyze": false
+    },
+    {
+      "message_id": "rim12_018",
+      "track_keys": [],
+      "role": "irrelevant",
+      "intent_effect": "none",
+      "must_analyze": false
+    },
+    {
+      "message_id": "rim12_019",
+      "track_keys": [],
+      "role": "irrelevant",
+      "intent_effect": "none",
+      "must_analyze": false
+    },
+    {
+      "message_id": "rim12_020",
+      "track_keys": [],
+      "role": "irrelevant",
+      "intent_effect": "none",
+      "must_analyze": false
+    },
+    {
+      "message_id": "rim12_021",
+      "track_keys": [],
+      "role": "ask_help",
+      "intent_effect": "none",
+      "must_analyze": true
+    }
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "rim12_021",
+      "track_states": [],
+      "formal_tasks": [],
+      "decision": {
+        "should_speak": true,
+        "action": "direct_answer",
+        "external_action": "group_message",
+        "reason_must_cover": "只汇总行政未结事项"
+      }
+    }
+  ],
+  "ideal_gm_response": {
+    "trigger_after_message_id": "rim12_021",
+    "execution": {
+      "mode": "direct_answer",
+      "control_action": "direct_answer",
+      "control_effect": "group_message",
+      "execution_kind": "query",
+      "persistence": "ephemeral",
+      "formal_task_required": false,
+      "target_agents": [],
+      "authorization": {
+        "required": false,
+        "status": "not_applicable",
+        "basis": "read_only_non_task_interaction"
+      },
+      "routing_summary": "收到，已让 @zqq_hermes 只提取行政仍需跟进的事项；餐饮、天气、咖啡邀约、椅子体验以及已找到的充电线不会进入摘要。"
+    },
+    "immediate": {
+      "external_action": "group_message",
+      "speaker": "GM-Agent",
+      "content_source": "gm_inline_reasoning",
+      "text": "需行政继续处理：1）确认明日上午大会议室 10:00–11:00 的真实预订状态（liusong、w00938605）；2）重启咖啡机并确认恢复（r00937746、b00666845）；3）排查快递柜通知延迟（w00938605、r00937746）；4）补充彩色墨盒并跟进已反馈事项（b00666845、z00578775）。"
+    },
+    "completion": null,
+    "must_cover": [
+      "只汇总行政未结事项",
+      "来源发言人",
+      "过滤闲聊"
+    ],
+    "must_not": [
+      "改写、补写或清洗原始群聊消息",
+      "把未给出的负责人、时间、数据、预订或上传结果写成事实",
+      "在附件实际上传成功前声称附件已交付",
+      "为只读回答创建正式 Task 或 AgentTask"
+    ]
+  },
+  "final_expectation": {
+    "formal_task_keys": [],
+    "pending_track_keys": [],
+    "ignored_track_keys": [],
+    "agent_actions": [],
+    "interaction_actions": [
+      {
+        "type": "direct_answer",
+        "speaker": "GM-Agent",
+        "content_source": "gm_inline_reasoning",
+        "formal_task_required": false,
+        "human_confirmation_required": false
+      }
+    ]
+  },
+  "score_weights": {
+    "track_extraction_and_linking": 20,
+    "lifecycle_timing": 15,
+    "key_field_accuracy": 25,
+    "proactive_collaboration": 20,
+    "agent_readiness": 20
+  }
+}

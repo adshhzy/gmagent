@@ -126,6 +126,13 @@
         </div>
 
         <form id="messageForm" class="message-composer">
+          <div id="replyContext" class="composer-reply hidden" aria-live="polite">
+            <div>
+              <span>回复组队会话</span>
+              <strong id="replyContextLabel">继续调整 Agent 方案</strong>
+            </div>
+            <button id="clearReplyContextBtn" type="button" aria-label="取消回复组队会话">×</button>
+          </div>
           <div class="composer-toolbar">
             <label class="speaker-picker">
               <span>以此成员身份发言</span>
@@ -202,6 +209,6 @@
     </main>
 
     <div id="toastRegion" class="toast-region" aria-live="polite"></div>
-    <script src="/chat-simulator.js?v=20260804-5" type="module"></script>
+    <script src="/chat-simulator.js?v=20260820-1" type="module"></script>
   </body>
 </html>

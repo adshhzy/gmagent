@@ -51,6 +51,7 @@ async def test_model_failover_uses_ordered_fallback_after_structured_failure():
     controller = ModelFailoverController(
         primary_model="deepseek:deepseek-v4-flash",
         fallback_models=["modelarts:deepseek-v3.2"],
+        enabled=True,
         attempt_timeout_seconds=1,
         total_timeout_seconds=3,
     )
@@ -79,6 +80,7 @@ async def test_valid_skip_is_success_and_does_not_call_fallback():
     controller = ModelFailoverController(
         primary_model="deepseek:deepseek-v4-flash",
         fallback_models=["modelarts:deepseek-v3.2"],
+        enabled=True,
     )
     calls: list[str] = []
 
@@ -97,6 +99,7 @@ async def test_provider_auth_failure_can_fail_over_but_business_4xx_cannot():
     controller = ModelFailoverController(
         primary_model="deepseek:deepseek-v4-flash",
         fallback_models=["modelarts:deepseek-v3.2"],
+        enabled=True,
     )
     calls: list[str] = []
 
@@ -123,6 +126,7 @@ async def test_http_status_and_model_specific_runtime_errors_are_classified_safe
     controller = ModelFailoverController(
         primary_model="deepseek:missing-model",
         fallback_models=["deepseek:deepseek-v4-pro"],
+        enabled=True,
     )
     request = httpx.Request("POST", "https://provider.invalid/chat/completions")
     calls: list[str] = []

@@ -10,6 +10,16 @@ _DIRECT_AGENT_ADDRESSING_BASES = {
     "active_agent_followup",
 }
 
+_EXECUTION_KINDS = {
+    "none",
+    "advice",
+    "query",
+    "one_shot",
+    "durable",
+    "scheduled",
+    "task_update",
+}
+
 
 def normalize_model_execution_decision(
     decision: Any,
@@ -46,6 +56,32 @@ def normalize_model_execution_decision(
             _record(repairs, f"normalized_group_human_execution_decision:{evidence_id}")
         action, target, kind = "skip", "human_group", "none"
 
+    if action == "execute_agent" and kind == "advice":
+        if target == "agent" and basis in _DIRECT_AGENT_ADDRESSING_BASES:
+            decision["action"] = "skip"
+            action = "skip"
+            _record(repairs, f"demoted_execution_advice_to_control_plane:{evidence_id}")
+        else:
+            decision.update({
+                "action": "skip",
+                "request_target": "unspecified",
+                "addressing_basis": "none",
+                "kind": "none",
+            })
+            _record(repairs, f"demoted_unsubstantiated_execution_advice:{evidence_id}")
+            return "skip"
+
+    if action == "skip" and kind == "advice":
+        if target == "agent" and basis in _DIRECT_AGENT_ADDRESSING_BASES:
+            return "skip"
+        decision.update({
+            "request_target": "unspecified",
+            "addressing_basis": "none",
+            "kind": "none",
+        })
+        _record(repairs, f"cleared_unsubstantiated_execution_advice:{evidence_id}")
+        return "skip"
+
     if action == "skip" and kind != "none":
         decision["kind"] = "none"
         kind = "none"
@@ -67,9 +103,18 @@ def normalize_model_execution_decision(
     if target != "agent":
         decision["request_target"] = "agent"
         _record(repairs, f"filled_agent_execution_target:{evidence_id}")
-    if kind == "none":
+    # Some compatible providers copy the action vocabulary (for example
+    # ``suggest_agent``) into ``kind``.  Do not guess a string alias: infer the
+    # execution duration from the independently parsed MessageActs/TaskEvents,
+    # which is the same evidence path used when the field is omitted.
+    if kind not in _EXECUTION_KINDS or kind == "none":
         decision["kind"] = _execution_kind(acts, has_task_events=has_task_events)
-        _record(repairs, f"inferred_agent_execution_kind:{evidence_id}")
+        repair = (
+            "replaced_invalid_agent_execution_kind"
+            if kind not in _EXECUTION_KINDS
+            else "inferred_agent_execution_kind"
+        )
+        _record(repairs, f"{repair}:{evidence_id}")
     return "execute_agent"
 
 

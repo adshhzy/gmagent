@@ -1,0 +1,91 @@
+from __future__ import annotations
+
+import pytest
+
+from gmagent.intent_v6.retry_guidance import build_contract_retry_feedback
+
+
+@pytest.mark.parametrize(
+    ("error", "expected"),
+    [
+        (
+            "context_links.0.relation input_value='independent_work'",
+            "context_links.relation",
+        ),
+        (
+            "cancel requires reason_code explicit_cancellation",
+            "explicit_cancellation",
+        ),
+        (
+            "task_deltas.0.task_kind\n  Input should be 'general', "
+            "'research' or 'document_generation' "
+            "[type=literal_error, input_value='analysis_report']",
+            "字段 task_deltas.0.task_kind",
+        ),
+        (
+            "Value error, candidate/task requires an exact link_id",
+            "link_type=new_intent",
+        ),
+        (
+            "Value error, scalar field deliverable must use set or supersede",
+            "标量字段",
+        ),
+        (
+            "task_deltas.0.intent_key\n  Field required "
+            "[type=missing, input_value={}, input_type=dict]",
+            "intent_key",
+        ),
+        (
+            "task_deltas.0.confidence\n  Field required "
+            "[type=missing, input_value={}, input_type=dict]",
+            "confidence",
+        ),
+        (
+            "Value error, one message must combine duplicate work identity "
+            "into one TaskDelta",
+            "必须合并到一个",
+        ),
+        (
+            "Value error, new_intent create requires a title field operation",
+            "field=title",
+        ),
+        (
+            "Value error, multiple current values for scalar field owner",
+            "只能保留一个当前值",
+        ),
+        (
+            "Value error, self_owner_requires_proposer_commitment",
+            "删除该 owner",
+        ),
+        (
+            "Value error, actual_reschedule requires a bounded calendar scope",
+            "field=scope",
+        ),
+    ],
+)
+def test_retry_guidance_targets_contract_path(error: str, expected: str) -> None:
+    feedback = build_contract_retry_feedback(
+        "m1",
+        {"category": "message_schema_validation", "error": error},
+    )
+
+    assert feedback["message_id"] == "m1"
+    assert any(expected in rule for rule in feedback["contract_rules"])
+    assert "保持原始语义" in feedback["instruction"]
+
+
+def test_retry_guidance_preserves_rejected_observation_and_attempt() -> None:
+    rejected = {"message_id": "m1", "task_deltas": [{"event_type": "create"}]}
+    feedback = build_contract_retry_feedback(
+        "m1",
+        {
+            "category": "message_schema_validation",
+            "error": "new_intent create requires a title field operation",
+            "invalid_observation": rejected,
+        },
+        recovery_attempt=2,
+    )
+
+    assert feedback["error_code"] == "new_intent_create_missing_title"
+    assert feedback["recovery_attempt"] == 2
+    assert feedback["rejected_observation"] == rejected

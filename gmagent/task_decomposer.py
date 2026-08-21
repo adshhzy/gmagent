@@ -1101,6 +1101,13 @@ def _normalize_task(task: dict[str, Any]) -> dict[str, Any]:
             normalized[field] = []
         elif not isinstance(value, list):
             normalized[field] = [str(value)]
+    child_work_items = normalized.get("child_work_items")
+    if child_work_items is None:
+        normalized["child_work_items"] = []
+    elif not isinstance(child_work_items, list) or any(
+        not isinstance(item, dict) for item in child_work_items
+    ):
+        raise TaskPlanningBlocked(["task.child_work_items 必须是 object 数组"])
     return normalized
 
 

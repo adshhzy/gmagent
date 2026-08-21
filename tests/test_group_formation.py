@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import asyncio
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -10,6 +12,7 @@ from fastapi.testclient import TestClient
 from gmagent.api import create_integration_router
 from gmagent.core_service import GMAgentCoreService
 from gmagent.group_formation.directory import JsonAgentDirectory
+from gmagent.group_formation.evaluation import evaluate_group_formation_cases
 from gmagent.group_formation.intent import detect_group_formation_intent
 from gmagent.group_formation.schema import GroupRecommendationRequest
 from gmagent.group_formation.service import GroupFormationService
@@ -42,6 +45,56 @@ def test_group_formation_intent_is_explicit_and_negation_aware() -> None:
 
     assert detect_group_formation_intent("如果以后需要就拉个群").matched is False
     assert detect_group_formation_intent("群里的 DataAgent 查一下退款").matched is False
+
+
+def test_group_formation_intent_handles_adversarial_request_boundaries() -> None:
+    positive = {
+        "如果可以，帮我拉个 Agent 群分析退款": "分析退款",
+        "给我配一组智能体做竞品研究": "竞品研究",
+        "拉个群分析退款原因并写报告": "退款原因",
+        "不要建群，只推荐几个 Agent 分析退款": "分析退款",
+    }
+    for text, purpose_fragment in positive.items():
+        intent = detect_group_formation_intent(text)
+        assert intent.matched is True, text
+        assert purpose_fragment in intent.purpose, text
+
+    negative = [
+        "怎么创建一个 Agent 群？",
+        "他说“帮我建个 Agent 群分析退款”",
+        "我不想建 Agent 群，只要一份报告",
+        "帮我建一个团队，把张三李四拉进来讨论排期",
+        "以后要分析竞品时再拉个 Agent 群",
+        "你觉得建一个 Agent 群有必要吗？",
+        "我不是让你建 Agent 群，只是在解释需求",
+        "客户说“请建一个 Agent 群”",
+        "帮我建个 Agent 群，把张三也拉进来分析退款",
+    ]
+    for text in negative:
+        assert detect_group_formation_intent(text).matched is False, text
+
+
+def test_group_formation_evaluation_quality_gates_and_direct_script() -> None:
+    cases = json.loads(
+        (ROOT / "group_formation_eval" / "cases.json").read_text(
+            encoding="utf-8"
+        )
+    )["cases"]
+    result = evaluate_group_formation_cases(_service(), cases)
+    assert result["caseCount"] >= 24
+    assert result["passed"] is True
+    assert all(result["qualityGates"].values())
+
+    completed = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "evaluate_group_formation.py")],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        check=False,
+    )
+    assert completed.returncode == 0, completed.stderr
 
 
 def test_recommendation_covers_required_capabilities_and_is_read_only() -> None:

@@ -1,13 +1,15 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 from gmagent.group_formation.evaluation import evaluate_group_formation_cases
 from gmagent.group_formation.service import create_default_group_formation_service
-
-
-ROOT = Path(__file__).resolve().parent.parent
 
 
 def main() -> None:
@@ -21,6 +23,8 @@ def main() -> None:
         cases,
     )
     print(json.dumps(result, ensure_ascii=False, indent=2))
+    if not result["passed"]:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

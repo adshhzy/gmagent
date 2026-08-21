@@ -53,8 +53,8 @@
       "role": "security_owner"
     },
     {
-      "id": "agent-testcaseagent",
-      "displayName": "TestCaseAgent",
+      "id": "agent-0fcc472985d9",
+      "displayName": "测试用例助手",
       "actorType": "agent",
       "roles": [
         "test_specialist"
@@ -71,7 +71,7 @@
         "execution": {
           "backend": "hermes",
           "agent_key": "test",
-          "agent_name": "TestCaseAgent",
+          "agent_name": "测试用例助手",
           "context_policy": "provided_context_only",
           "runtime_profile": "hermes_oneshot",
           "execution_mode": "hermes_oneshot",
@@ -221,7 +221,7 @@
       "id": "generated_extreme_03_authorized_dispatch_005",
       "author": "负责人-韩",
       "timestamp": "2026-08-06T09:05:00+08:00",
-      "text": "确认合作方 API v2 迁移计划按这个口径建成正式任务：负责人后端-周；截止下周二 18:00；旧版接口保持七天双写并可一键回滚；依赖合作方沙箱凭据；验收为沙箱和生产各完成一次回归并记录延迟。 @GM 请立即派 TestCaseAgent 执行。"
+      "text": "确认合作方 API v2 迁移计划按这个口径建成正式任务：负责人后端-周；截止下周二 18:00；旧版接口保持七天双写并可一键回滚；依赖合作方沙箱凭据；验收为沙箱和生产各完成一次回归并记录延迟。 @GM 请立即派 测试用例助手 执行。"
     },
     {
       "id": "generated_extreme_03_authorized_dispatch_006",
@@ -335,7 +335,7 @@
       },
       "agent_action": {
         "type": "dispatch",
-        "target_agent": "TestCaseAgent",
+        "target_agent": "测试用例助手",
         "track_key": "api_migration",
         "human_confirmation_required": false,
         "must_include_fields": [
@@ -413,7 +413,7 @@
     "agent_actions": [
       {
         "type": "dispatch",
-        "target_agent": "TestCaseAgent",
+        "target_agent": "测试用例助手",
         "track_key": "api_migration",
         "human_confirmation_required": false
       }

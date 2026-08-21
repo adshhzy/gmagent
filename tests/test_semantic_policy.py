@@ -7,6 +7,7 @@ from gmagent.semantic_policy import (
     explicit_cancellation_target_is_grounded,
     extract_explicit_independent_work_label,
     extract_distinctive_identifiers,
+    has_bundle_marker,
     looks_like_composite_bundle,
     looks_like_non_work_social_coordination,
     looks_like_task_deferral,
@@ -44,6 +45,22 @@ def test_task_deferral_requires_execution_lifecycle_language() -> None:
     assert looks_like_task_deferral("事故复盘任务延期，不在故障恢复前启动")
     assert looks_like_task_deferral("客户培训先暂缓，等灰度完成再启动")
     assert not looks_like_task_deferral("请核对合同里的延期通知条款")
+    assert not looks_like_task_deferral(
+        "汇总北河失败调用问题；先不合并南江数据，避免对不上"
+    )
+
+
+def test_content_writing_is_a_communication_work_domain() -> None:
+    assert "communication" in classify_work_domains(
+        "持续跟踪科技峰会，产出洞察文章和软文",
+        profile="all",
+    )
+
+
+def test_bundle_marker_ignores_negated_release_mode_and_secret_integrity() -> None:
+    assert not has_bundle_marker("今晚不全量，10% 继续观察")
+    assert not has_bundle_marker("群里不要出现完整 token")
+    assert has_bundle_marker("把风险、指标和回滚条件收成一份完整处置包")
 
 
 def test_incident_family_covers_hotfix_and_does_not_treat_notice_copy_as_marketing() -> None:
@@ -99,6 +116,7 @@ def test_terminal_target_requires_same_clause_grounding() -> None:
 def test_contextual_terminal_action_recognizes_action_without_inventing_target() -> None:
     assert contextual_terminal_action_is_grounded("先不用查了，我选错账号了。")
     assert contextual_terminal_action_is_grounded("这个先暂停处理。")
+    assert contextual_terminal_action_is_grounded("删掉，旧模板作废。")
     assert not contextual_terminal_action_is_grounded("先不用担心，我继续查。")
 
 
@@ -192,9 +210,45 @@ def test_independent_work_formation_requires_marker_and_artifact_identity() -> N
         "迁移后还需要一个独立质量看板，展示空值率。"
     ) == "独立质量看板"
     assert extract_explicit_independent_work_label(
+        "周五前还想顺手看五家竞品结账是否支持失败重试，公开流程截图就行。"
+    ) == "竞品结账流程调研"
+    assert extract_explicit_independent_work_label(
+        "我也要一份付费转化漏斗，周五下班前，按支付方式切。"
+    ) == "付费转化漏斗"
+    assert extract_explicit_independent_work_label(
+        "新增一项：企业客户管理员上手指南，文档-乔负责。"
+    ) == "企业客户管理员上手指南"
+    assert extract_explicit_independent_work_label(
+        "新增一项：大促容量与降级预案，架构-秦负责。"
+    ) == "大促容量与降级预案"
+    assert extract_explicit_independent_work_label(
+        "新增一项：夏季活动落地页与邮件素材，设计-姚负责。"
+    ) == "夏季活动落地页与邮件素材"
+    assert extract_explicit_independent_work_label(
+        "顺带准备明天的协作产品竞品定价定位。"
+    ) == "明天的协作产品竞品定价定位"
+    assert extract_explicit_independent_work_label(
         "验收还要加入主键唯一性和回滚演练。"
     ) is None
+    assert extract_explicit_independent_work_label(
+        "另外请核对风险清单里的负责人。"
+    ) is None
+    assert extract_explicit_independent_work_label(
+        "另外补一下方案中的验收口径。"
+    ) is None
     assert extract_explicit_independent_work_label("帮我分析一下这个错误。") is None
+
+
+def test_additive_calendar_change_is_an_independent_work_identity() -> None:
+    assert extract_explicit_independent_work_label(
+        "顺手把周五四点销售复盘挪到下周一十点半吧，人不变。"
+    ) == "销售复盘"
+    assert extract_explicit_independent_work_label(
+        "另外把明天下午的版本评审会改到周五上午。"
+    ) == "版本评审会"
+    assert extract_explicit_independent_work_label(
+        "顺手把这个任务的截止时间改到周五。"
+    ) is None
 
 
 def test_artifact_identity_is_narrower_than_shared_release_context() -> None:

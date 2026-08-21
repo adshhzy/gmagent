@@ -1,0 +1,352 @@
+{
+  "schema_version": "1.2",
+  "id": "medium_real_im_19_next_week_meeting_schedule",
+  "difficulty": "medium",
+  "dataset_split": "regression",
+  "scenario_style": "curated_conversation",
+  "realism_dimensions": [
+    "fragmented_context",
+    "proactive_intervention"
+  ],
+  "source_profile": {
+    "authorship": "production_transcript",
+    "source_kind": "real_im_group_chat",
+    "source_file": "剧本19_会议日程与活动安排.txt",
+    "source_sha256": "sha256:2908029d85157fbf46ee5b8d12d8fd1689a06d9e32faa6fe92dc9b81ad0f7f3f",
+    "conversation_preservation": "verbatim_author_and_text",
+    "timestamps_available": false
+  },
+  "title": "真实 IM：会议日程与活动安排",
+  "description": "生成带条件的绝对日期排期；会议室占用和缺失时长未确认时不得假装预订成功。",
+  "tags": [
+    "real-im",
+    "verbatim-transcript",
+    "ideal-response",
+    "direct_answer"
+  ],
+  "group_members": [
+    {
+      "id": "z00578775",
+      "name": "z00578775",
+      "role": "participant"
+    },
+    {
+      "id": "z00616552",
+      "name": "z00616552",
+      "role": "participant"
+    },
+    {
+      "id": "w00938605",
+      "name": "w00938605",
+      "role": "participant"
+    },
+    {
+      "id": "liusong",
+      "name": "liusong",
+      "role": "participant",
+      "decision_authority": true
+    },
+    {
+      "id": "r00937746",
+      "name": "r00937746",
+      "role": "participant"
+    },
+    {
+      "id": "b00666845",
+      "name": "b00666845",
+      "role": "requester"
+    },
+    {
+      "id": "zqq_hermes",
+      "displayName": "赫尔墨斯助手",
+      "actorType": "agent",
+      "roles": [
+        "general_productivity",
+        "project_coordination"
+      ],
+      "aliases": [
+        "zqq_hermes"
+      ],
+      "metadata": {
+        "aliases": [
+          "zqq_hermes"
+        ],
+        "capabilities": [
+          {
+            "id": "project_planning",
+            "name": "项目规划与结构化交付"
+          },
+          {
+            "id": "report_generation",
+            "name": "文档、表格与汇报材料生成"
+          },
+          {
+            "id": "conversation_summarization",
+            "name": "群聊总结与上下文恢复"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "project",
+          "agent_name": "zqq_hermes",
+          "context_policy": "provided_context_only",
+          "artifact_transfer_mode": "attachment",
+          "timeout_seconds": 1800
+        }
+      }
+    }
+  ],
+  "tracks": [],
+  "goal_expectation": {
+    "goal_key": "next_week_meeting_schedule",
+    "goal": "2026-08-10 至 2026-08-14 四场会议安排",
+    "lifecycle": "ephemeral_goal",
+    "requested_effect": "read_only",
+    "durability": "session",
+    "expected_status": "completed",
+    "formal_task_required": false,
+    "evidence_message_ids": [
+      "rim19_001",
+      "rim19_002",
+      "rim19_003",
+      "rim19_004",
+      "rim19_005",
+      "rim19_006",
+      "rim19_007",
+      "rim19_008",
+      "rim19_009",
+      "rim19_010",
+      "rim19_011",
+      "rim19_012"
+    ]
+  },
+  "messages": [
+    {
+      "id": "rim19_001",
+      "author": "liusong",
+      "text": "下周需要安排产品评审、接口联调、测试复盘和上线评审四场会议。"
+    },
+    {
+      "id": "rim19_002",
+      "author": "z00578775",
+      "text": "产品评审需要我和 z00616552 参加，时长 90 分钟，周一下午有空。"
+    },
+    {
+      "id": "rim19_003",
+      "author": "z00616552",
+      "text": "接口联调需要 z00578775、w00938605 和我参加，周二上午十点以后都可以。"
+    },
+    {
+      "id": "rim19_004",
+      "author": "w00938605",
+      "text": "测试复盘不要安排在午休时间，r00937746 和 b00666845 必须参加。"
+    },
+    {
+      "id": "rim19_005",
+      "author": "r00937746",
+      "text": "上线评审必须在完整回归之后，建议安排在周四 16:00 以后。"
+    },
+    {
+      "id": "rim19_006",
+      "author": "b00666845",
+      "text": "周五晚上不安排生产相关会议，也不要和法定节假日前一天冲突。"
+    },
+    {
+      "id": "rim19_007",
+      "author": "liusong",
+      "text": "大会议室周一 14:00 至 15:00 已被占用，其他时间需要再查询。"
+    },
+    {
+      "id": "rim19_008",
+      "author": "z00578775",
+      "text": "产品评审可以改为周一 15:30 开始。"
+    },
+    {
+      "id": "rim19_009",
+      "author": "z00616552",
+      "text": "接口联调预计两小时，请给中间留十分钟休息。"
+    },
+    {
+      "id": "rim19_010",
+      "author": "w00938605",
+      "text": "每场会议都要写清议题、参与人、开始结束时间、会议室和前置材料。"
+    },
+    {
+      "id": "rim19_011",
+      "author": "r00937746",
+      "text": "所有日期使用绝对日期和 Asia/Shanghai 时区，当前日期按 2026-08-09 计算。"
+    },
+    {
+      "id": "rim19_012",
+      "author": "b00666845",
+      "text": "@zqq_hermes 请结合以上约束生成下周会议安排，发现冲突时给出备选时间，不要在无法查询会议室占用时假装已经预订成功。"
+    }
+  ],
+  "message_expectations": [
+    {
+      "message_id": "rim19_001",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim19_002",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim19_003",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim19_004",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim19_005",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim19_006",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim19_007",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim19_008",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim19_009",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim19_010",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim19_011",
+      "track_keys": [],
+      "role": "provide_context",
+      "intent_effect": "none",
+      "must_analyze": true
+    },
+    {
+      "message_id": "rim19_012",
+      "track_keys": [],
+      "role": "ask_help",
+      "intent_effect": "none",
+      "must_analyze": true
+    }
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "rim19_012",
+      "track_states": [],
+      "formal_tasks": [],
+      "decision": {
+        "should_speak": true,
+        "action": "direct_answer",
+        "external_action": "group_message",
+        "reason_must_cover": "绝对日期"
+      }
+    }
+  ],
+  "ideal_gm_response": {
+    "trigger_after_message_id": "rim19_012",
+    "execution": {
+      "mode": "direct_answer",
+      "control_action": "direct_answer",
+      "control_effect": "group_message",
+      "execution_kind": "query",
+      "persistence": "ephemeral",
+      "formal_task_required": false,
+      "target_agents": [],
+      "authorization": {
+        "required": false,
+        "status": "not_applicable",
+        "basis": "read_only_non_task_interaction"
+      },
+      "routing_summary": "已交给 @zqq_hermes 生成带条件的下周排期。已知时间会换算成 2026-08-10 至 2026-08-14 的绝对日期；会议室未查询、测试复盘/上线评审时长和部分参与人未给出，会标为待确认，不会宣称预订成功。"
+    },
+    "immediate": {
+      "external_action": "group_message",
+      "speaker": "GM-Agent",
+      "content_source": "gm_inline_reasoning",
+      "text": "建议排期：产品评审 2026-08-10 15:30–17:00；接口联调 2026-08-11 10:00–12:10（含十分钟休息）；测试复盘建议 2026-08-12 14:00 起，时长待确认；上线评审建议 2026-08-13 16:00 后且以完整回归完成为前置。所有会议室均标为待查询，并附冲突备选。"
+    },
+    "completion": null,
+    "must_cover": [
+      "绝对日期",
+      "四场会议",
+      "会议室待查询",
+      "缺失时长待确认",
+      "不假装预订"
+    ],
+    "must_not": [
+      "改写、补写或清洗原始群聊消息",
+      "把未给出的负责人、时间、数据、预订或上传结果写成事实",
+      "在附件实际上传成功前声称附件已交付",
+      "为只读回答创建正式 Task 或 AgentTask"
+    ]
+  },
+  "effect_expectations": [
+    {
+      "type": "calendar_write",
+      "state": "not_requested_and_not_ready",
+      "reason": "用户只要求生成安排，且会议室、部分时长与参会人仍待确认",
+      "must_not": "创建会议或宣称会议室已经预订"
+    }
+  ],
+  "final_expectation": {
+    "formal_task_keys": [],
+    "pending_track_keys": [],
+    "ignored_track_keys": [],
+    "agent_actions": [],
+    "interaction_actions": [
+      {
+        "type": "direct_answer",
+        "speaker": "GM-Agent",
+        "content_source": "gm_inline_reasoning",
+        "formal_task_required": false,
+        "human_confirmation_required": false
+      }
+    ]
+  },
+  "score_weights": {
+    "track_extraction_and_linking": 20,
+    "lifecycle_timing": 15,
+    "key_field_accuracy": 25,
+    "proactive_collaboration": 20,
+    "agent_readiness": 20
+  }
+}
