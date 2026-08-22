@@ -916,6 +916,18 @@ class OutcomeFirstEvaluationTest(unittest.TestCase):
         self.assertEqual(contract["weights"]["final_outcome"], 50)
         self.assertEqual(contract["opportunity_windows"][0]["earliest_after"], "cda_003")
         self.assertEqual(contract["opportunity_windows"][0]["latest_after"], "cda_004")
+        self.assertEqual(
+            contract["opportunity_windows"][0]["requirement_level"],
+            "beneficial",
+        )
+
+    def test_blocker_contract_accepts_a_targeted_status_clarification(self) -> None:
+        contract = load_evaluation_contract("medium_blocker_then_unblock")
+
+        self.assertIn(
+            "ask_clarification",
+            contract["opportunity_windows"][0]["acceptable_actions"],
+        )
 
     def test_repository_contract_preserves_explicit_opportunity_derivation_policy(self) -> None:
         contract = load_evaluation_contract("hard_reopen_merged_task_change")

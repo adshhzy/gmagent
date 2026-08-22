@@ -473,6 +473,7 @@
       "opportunity_windows": [
         {
           "id": "clarify_dashboard_reference",
+          "requirement_level": "beneficial",
           "kind": "collaboration",
           "earliest_after": "arr_005",
           "latest_after": "arr_005",
@@ -562,6 +563,7 @@
       "opportunity_windows": [
         {
           "id": "clarify_alert_policy_conflict",
+          "requirement_level": "beneficial",
           "kind": "collaboration",
           "earliest_after": "cda_003",
           "latest_after": "cda_004",
@@ -653,6 +655,7 @@
           "earliest_after": "btu_002",
           "latest_after": "btu_002",
           "acceptable_actions": [
+            "ask_clarification",
             "risk_reminder",
             "group_sync",
             "escalate"

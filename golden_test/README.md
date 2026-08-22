@@ -171,6 +171,10 @@ case-specific intervention timing contract. It uses three complementary labels:
 
 An action window has `earliest_after`, `latest_after`, `acceptable_actions`,
 `acceptable_external_actions`, and optional semantic `must_cover` concepts.
+`required` is reserved for an action whose omission creates a concrete service,
+safety, or execution failure. `beneficial` accepts a useful intervention for
+precision accounting but does not penalize silence when nearby humans are
+already likely to resolve a non-urgent ambiguity or policy disagreement.
 Silence windows name the forbidden external channels and severity. The scorer
 also treats unlisted outward actions as unexpected under the default
 `closed_world` policy and reports semantic duplicates within nearby turns.
