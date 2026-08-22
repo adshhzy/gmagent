@@ -39,7 +39,7 @@ def validate_action_grounding(
         )
         if unknown:
             raise ValueError("participation cites unknown message evidence")
-    validate_execution_directive(decision, observation)
+    validate_execution_directive(decision, observation, action_payload or {})
     validate_execution_idempotency(
         decision, observation, recent_interventions or [],
         list((action_payload or {}).get("work_items") or []),

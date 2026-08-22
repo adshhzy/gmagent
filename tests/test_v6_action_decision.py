@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+from types import SimpleNamespace
 import pytest
 from pydantic import ValidationError
 
@@ -21,6 +22,10 @@ from gmagent.intent_v6.action_envelope import parse_action_envelope_data
 from gmagent.intent_v6.action_grounding import validate_action_grounding
 from gmagent.intent_v6.prompt import V6_INTENT_INSTRUCTIONS
 from gmagent.intent_v6.participation_policy_prompt import PARTICIPATION_POLICY
+from gmagent.intent_v6.execution_obligation import (
+    proposal_matches_open_obligation,
+)
+from gmagent.intent_v6.deferred_effects import deferred_effect_actions
 from gmagent.schema import ContextLink
 
 
@@ -67,6 +72,111 @@ def test_proceed_now_observation_offers_durable_execution() -> None:
         "action"
     ]["enum"]
     assert "dispatch_agent" in actions
+
+
+def test_runtime_schema_hides_agent_effects_without_agent_capability() -> None:
+    from test_intent_v6_architecture import _observation
+
+    schema = action_arbiter_schema(_observation(), {
+        "group_directory": [{"id": "human-1", "actor_type": "human"}],
+        "trusted_action_facts": {"explicit_agent_refs": []},
+    })
+    execution = schema["properties"]["execution"]["items"]["properties"][
+        "action"
+    ]["enum"]
+    interaction = schema["properties"]["interaction"]["anyOf"][0][
+        "properties"
+    ]["action"]["enum"]
+    assert "invoke_agent" not in execution
+    assert "dispatch_agent" not in execution
+    assert "suggest_agent_task" not in interaction
+
+
+def test_runtime_schema_makes_durable_instruction_structurally_null() -> None:
+    from test_intent_v6_architecture import _observation
+
+    schema = action_arbiter_schema(_observation(), {
+        "group_directory": [{"id": "agent-1", "actor_type": "agent"}],
+        "trusted_action_facts": {"explicit_agent_refs": []},
+    })
+    execution = schema["properties"]["execution"]["items"]["properties"]
+
+    assert "invoke_agent" not in execution["action"]["enum"]
+    assert execution["instruction"] == {"type": "null"}
+
+
+def test_runtime_schema_exposes_invoke_only_for_exact_agent_addressee() -> None:
+    from test_intent_v6_architecture import _observation
+
+    payload = {
+        "group_directory": [{"id": "agent-1", "actor_type": "agent"}],
+        "trusted_action_facts": {"explicit_agent_refs": ["agent-1"]},
+    }
+    schema = action_arbiter_schema(_observation(), payload)
+    execution = schema["properties"]["execution"]["items"]["properties"][
+        "action"
+    ]["enum"]
+    assert "invoke_agent" in execution
+
+
+def test_open_typed_request_keeps_durable_action_available() -> None:
+    from test_intent_v6_architecture import _observation
+
+    observation = _observation()
+    delta = observation.task_deltas[0].model_copy(update={
+        "link_type": "task",
+        "link_id": "task-a",
+        "execution_triggers": ("deadline_only",),
+        "execution_trigger": "deadline_only",
+        "execution_directive": "permission_only",
+    })
+    observation = observation.model_copy(update={"task_deltas": [delta]})
+    payload = {
+        "group_directory": [{"id": "agent-1", "actor_type": "agent"}],
+        "trusted_action_facts": {"explicit_agent_refs": []},
+        "open_participation_obligations": [{
+            "work_intent_id": "work:work-intent-a",
+            "acceptable_actions": ["dispatch_agent"],
+        }],
+        "work_items": [{
+            "type": "task", "id": "task-a",
+            "work_intent_id": "work-intent-a",
+        }],
+    }
+    schema = action_arbiter_schema(observation, payload)
+    execution = schema["properties"]["execution"]["items"]["properties"][
+        "action"
+    ]["enum"]
+    assert "dispatch_agent" in execution
+    assert proposal_matches_open_obligation(
+        SimpleNamespace(action="dispatch_agent", source_delta_indexes=(0,)),
+        observation,
+        payload,
+    )
+
+
+def test_temporarily_rejected_durable_effect_is_projected_for_lifecycle() -> None:
+    from gmagent.action_protocol import compile_action_plan
+    from test_intent_v6_architecture import _context, _observation
+
+    observation = _observation()
+    observation = observation.model_copy(update={
+        "task_deltas": [observation.task_deltas[0].model_copy(update={
+            "execution_triggers": ("explicit_start",),
+            "execution_trigger": "explicit_start",
+            "execution_directive": "proceed_now",
+        })],
+    })
+    proposal = observation.proposals.execution[0].model_copy(update={
+        "instruction": "持久指令应从任务读取",
+    })
+    observation = observation.model_copy(update={
+        "proposals": observation.proposals.model_copy(update={
+            "execution": (proposal,),
+        }),
+    })
+    plan = compile_action_plan(observation, _context())
+    assert deferred_effect_actions(plan, observation) == ("dispatch_agent",)
 
 
 def test_plain_fact_update_does_not_pay_for_action_decision() -> None:
@@ -944,7 +1054,7 @@ def test_permission_only_delta_cannot_be_dispatched() -> None:
         }],
     })
 
-    with pytest.raises(ValueError, match="requires proceed_now"):
+    with pytest.raises(ValueError, match="current or carried request"):
         validate_action_grounding(decision, observation)
 
 

@@ -24,6 +24,7 @@ from .action_recovery_context import build_action_recovery_context
 from .collaboration_context import build_collaboration_context
 from .call_meta import merge_revision_meta
 from .action_grounding import action_evidence_ids, validate_action_grounding
+from .action_schema_scope import scoped_action_schema
 
 
 ACTION_REVISION_INSTRUCTIONS = """
@@ -106,7 +107,7 @@ async def revise_action_proposals(
         payload,
         instructions=ACTION_REVISION_INSTRUCTIONS,
         output_name="gm_agent_action_revision_v6",
-        output_schema=ACTION_REVISION_SCHEMA,
+        output_schema=scoped_action_schema(observation, payload),
         parse_output=parse,
         model=model,
         force_mock=force_mock,

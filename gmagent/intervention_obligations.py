@@ -152,6 +152,7 @@ def resolve_obligations(
     work_intent_ids: Iterable[str] = (),
     topic: str | None = None,
     kinds: Iterable[str] = (),
+    satisfied_actions: Iterable[str] = (),
 ) -> ObligationLedgerTransition:
     """Resolve exact obligations, failing closed when a selector is absent.
 
@@ -174,6 +175,11 @@ def resolve_obligations(
         for value in kinds
         if str(value or "").strip()
     }
+    completed = {
+        _canonical_token(value)
+        for value in satisfied_actions
+        if str(value or "").strip()
+    }
 
     if not targets and not canonical_topic:
         eligible = [
@@ -181,6 +187,7 @@ def resolve_obligations(
             for item in open_items
             if not canonical_kinds
             or _canonical_token(item.get("kind")) in canonical_kinds
+            if not completed or _actions_satisfied(item, completed)
         ]
         matching = eligible if len(eligible) == 1 else []
     else:
@@ -190,6 +197,9 @@ def resolve_obligations(
             if (
                 not canonical_kinds
                 or _canonical_token(item.get("kind")) in canonical_kinds
+            )
+            and (
+                not completed or _actions_satisfied(item, completed)
             )
             and (
                 (
@@ -248,6 +258,21 @@ def mark_obligation_emitted(
 
 def _canonical_token(value: Any) -> str:
     return re.sub(r"\s+", " ", str(value or "").strip()).casefold()
+
+
+def _actions_satisfied(item: dict[str, Any], completed: set[str]) -> bool:
+    acceptable = {
+        _canonical_token(value)
+        for value in item.get("acceptable_actions") or []
+    }
+    if acceptable.intersection(completed):
+        return True
+    # Executing an authorized durable action fulfills an earlier suggestion
+    # opportunity, but a suggestion never fulfills a pending execution request.
+    durable = {
+        "dispatch_agent", "decompose_task", "dispatch_execution_graph",
+    }
+    return bool("suggest_agent_task" in acceptable and durable.intersection(completed))
 
 
 __all__ = [

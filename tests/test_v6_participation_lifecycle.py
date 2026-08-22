@@ -61,6 +61,23 @@ def test_deferred_participation_opens_one_persistent_obligation() -> None:
     )
 
 
+def test_protocol_deferred_effect_survives_revision_to_wait() -> None:
+    from test_intent_v6_architecture import _context
+
+    store = RuntimeStateStore()
+    observation = _deferred_observation()
+    apply_participation_lifecycle(
+        store,
+        _message(),
+        observation,
+        compile_action_plan(observation, _context()),
+        unmet_actions=("dispatch_agent",),
+    )
+    assert store.intervention_obligations[0]["acceptable_actions"] == [
+        "dispatch_agent"
+    ]
+
+
 def test_accepted_followup_action_resolves_the_obligation() -> None:
     from test_intent_v6_architecture import _context, _observation
 

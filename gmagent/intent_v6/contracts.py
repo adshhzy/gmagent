@@ -91,9 +91,8 @@ def build_v6_output_schema() -> dict[str, Any]:
             "deadline_only", "approval_only",
         ]},
         "description": (
-            "All observed execution-timing evidence. Do not discard an "
-            "explicit start/no-wait merely because the same message has a "
-            "deadline. The system selects the strongest trigger."
+            "Collect all triggers. A same-author execution request immediately "
+            "followed by boundary details includes explicit_continue."
         ),
     }
     operation_item = copy.deepcopy(

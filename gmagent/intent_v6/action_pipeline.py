@@ -16,6 +16,7 @@ from .action_revision import (
 )
 from .contracts import UnifiedMessageObservationV6
 from .action_context import trusted_action_facts
+from .deferred_effects import deferred_effect_actions
 
 
 @dataclass(frozen=True)
@@ -27,6 +28,7 @@ class ActionPhaseResult:
     revision_count: int = 0
     revision_applied: bool = False
     revision_mode: str = "none"
+    deferred_actions: tuple[str, ...] = ()
 
 
 async def resolve_action_phase(
@@ -63,6 +65,7 @@ async def resolve_action_phase(
     current = deliberation.observation
 
     plan = compile_action_plan(current, context)
+    deferred_actions = deferred_effect_actions(plan, current)
     revision_count = 0
     revision_applied = False
     revision_mode = "none"
@@ -115,6 +118,7 @@ async def resolve_action_phase(
         revision_count=revision_count,
         revision_applied=revision_applied,
         revision_mode=revision_mode,
+        deferred_actions=deferred_actions,
     )
 
 

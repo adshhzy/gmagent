@@ -158,3 +158,34 @@ def test_resolve_can_limit_transition_to_one_obligation_kind() -> None:
 
     by_kind = {item["kind"]: item["status"] for item in resolved.obligations}
     assert by_kind == {"material_blocker": "open", "clarification": "resolved"}
+
+
+def test_resolution_action_must_satisfy_the_open_obligation() -> None:
+    opened = open_or_update_obligation(
+        [],
+        InterventionObligationSpec(
+            kind="participation_followup",
+            work_intent_id="work:task-a",
+            topic="explicit_request",
+            acceptable_actions=("dispatch_agent",),
+        ),
+        evidence_message_id="m1",
+        observed_at="2026-08-16T10:00:00+08:00",
+    )
+    suggestion = resolve_obligations(
+        opened.obligations,
+        evidence_message_id="m2",
+        observed_at="2026-08-16T10:01:00+08:00",
+        work_intent_ids=("work:task-a",),
+        satisfied_actions=("suggest_agent_task",),
+    )
+    assert suggestion.obligations[0]["status"] == "open"
+
+    dispatched = resolve_obligations(
+        suggestion.obligations,
+        evidence_message_id="m3",
+        observed_at="2026-08-16T10:02:00+08:00",
+        work_intent_ids=("work:task-a",),
+        satisfied_actions=("dispatch_agent",),
+    )
+    assert dispatched.obligations[0]["status"] == "resolved"

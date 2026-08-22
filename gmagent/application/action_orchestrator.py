@@ -107,6 +107,7 @@ class ActionOrchestrator:
             observation,
             plan,
             merge_result.get("merge_actions") or [],
+            unmet_actions=action_phase.deferred_actions,
         )
         merge_result["participationLifecycle"] = lifecycle
         merge_result["participation_lifecycle"] = lifecycle

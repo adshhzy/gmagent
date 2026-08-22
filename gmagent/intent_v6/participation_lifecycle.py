@@ -22,6 +22,8 @@ def apply_participation_lifecycle(
     observation: UnifiedMessageObservationV6,
     plan: ActionPlan,
     merge_actions: list[dict[str, Any]] | None = None,
+    *,
+    unmet_actions: tuple[str, ...] = (),
 ) -> dict[str, Any]:
     """Apply only typed lifecycle transitions; never manufacture an action."""
 
@@ -39,6 +41,7 @@ def apply_participation_lifecycle(
             observed_at=message.timestamp,
             work_intent_ids=work_ids,
             topic=assessment.basis if not work_ids else None,
+            satisfied_actions=accepted_actions,
         )
         store.intervention_obligations = transition.obligations
         return _summary(transition.action, transition.affected_ids)
@@ -46,6 +49,7 @@ def apply_participation_lifecycle(
     proposed_actions = bool(
         observation.proposals.interaction is not None
         or observation.proposals.execution
+        or unmet_actions
     )
     unmet = (
         assessment.necessity in {"required", "beneficial"}
@@ -66,8 +70,12 @@ def apply_participation_lifecycle(
                 kind="participation_followup",
                 work_intent_id=work_id,
                 topic=assessment.basis,
-                acceptable_actions=assessment.preferred_actions,
-                allowed_channels=_allowed_channels(assessment.preferred_actions),
+                acceptable_actions=(
+                    unmet_actions or assessment.preferred_actions
+                ),
+                allowed_channels=_allowed_channels(
+                    unmet_actions or assessment.preferred_actions
+                ),
             ),
             evidence_message_id=message.id,
             observed_at=message.timestamp,

@@ -3,7 +3,6 @@ from __future__ import annotations
 """Single LLM authority for GM participation and outward action semantics."""
 
 import json
-from copy import deepcopy
 from typing import Any
 
 from ..openai_compatible_chat import normalize_json_output
@@ -25,40 +24,12 @@ from .action_grounding import action_evidence_ids, validate_action_grounding
 from .collaboration_context import build_collaboration_context
 from .contracts import ACTION_ENVELOPE_SCHEMA, UnifiedMessageObservationV6
 from .participation_policy_prompt import ACTION_ARBITER_INSTRUCTIONS
+from .action_schema_scope import scoped_action_schema
 
 
 ActionArbiterDecision = ActionDecisionEnvelope
 ACTION_ARBITER_SCHEMA: dict[str, Any] = ACTION_ENVELOPE_SCHEMA
-_DURABLE_EXECUTION_ACTIONS = {
-    "dispatch_agent", "decompose_task", "dispatch_execution_graph",
-}
-
-
-def action_arbiter_schema(
-    observation: UnifiedMessageObservationV6,
-) -> dict[str, Any]:
-    """Expose only execution actions authorized by immutable typed facts.
-
-    This is pre-inference capability scoping, not semantic postprocessing.
-    The model still owns whether to stay silent, speak, suggest, or select one
-    of the exposed execution actions.
-    """
-
-    schema = deepcopy(ACTION_ARBITER_SCHEMA)
-    if not any(
-        delta.execution_directive == "proceed_now"
-        for delta in observation.task_deltas
-    ):
-        action_schema = schema["properties"]["execution"]["items"][
-            "properties"
-        ]["action"]
-        action_schema["enum"] = [
-            action for action in action_schema["enum"]
-            if action not in _DURABLE_EXECUTION_ACTIONS
-        ]
-    return schema
-
-
+action_arbiter_schema = scoped_action_schema
 def needs_action_arbitration(
     observation: UnifiedMessageObservationV6,
     open_obligations: list[dict[str, Any]] | None = None,
@@ -129,7 +100,7 @@ async def arbitrate_action(
         payload,
         instructions=ACTION_ARBITER_INSTRUCTIONS,
         output_name="gm_agent_action_arbiter_v6",
-        output_schema=action_arbiter_schema(observation),
+        output_schema=scoped_action_schema(observation, payload),
         parse_output=parse,
         model=model,
         force_mock=force_mock,

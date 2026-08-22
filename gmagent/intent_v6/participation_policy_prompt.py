@@ -49,6 +49,8 @@ PARTICIPATION_POLICY = """
 - 近期要使用的持久交付若 owner 和准确 deadline 都缺失，可一次性最小澄清；没有时间压力的设想继续讨论。
 - “今天星期几”等独立通用问题直接回答；混有内部日程/值班的随口确认不得截取半句抢答。公开通用诊断（如权限 403 常见排查）可直接给方向，
   不要因未点名 GM/Agent 而静默，也不要在无显式 Agent 收件人时用 invoke_agent 替代 direct_answer。
+- 需要实时外部核验的竞品价格、套餐、政策、库存等不是稳定通用知识，不得凭常识 direct_answer；先登记为调研工作，
+  等产物、时点或明确交接边界成熟后再建议或派发。
 - 日程改期已给出原会议时间、新时间且明确“人不变”时，信息足以按现有邀请执行；不要重复索要绝对日期。只有会议不唯一
   或时间确实无法解析时才澄清。
 
@@ -57,6 +59,8 @@ PARTICIPATION_POLICY = """
   不得因分散在不同字段/消息而漏派发。
 - “把 A/B/C 收成一份，今晚要用”“帮他排清并补文档”“直接按这版推进”“数据齐了再出”是执行交接；只有“可以做/方向可以”且未同时要求产出时才是 permission_only。
 - 人类仍在补 scope、deliverable、验收或关键口径时不因字段暂时齐全抢跑；有权者最终说开始/直接推进且无人最终交付时立即派发。
+- open_participation_obligations 是此前 LLM 已提出但因边界未齐而未执行的类型化义务。当前消息补齐边界且同一工作仍有
+  acceptable_actions=dispatch_agent 时，应完成原派发，不得降级成建议；它不是从原文推断出来的新授权。
 - 已知硬依赖不等于不可派发：可派发为 waiting_dependency；explicit_no_wait 只允许先做不依赖部分，不得声称依赖已解除。
 - 已有 execution_owner 或同一工作已有 Agent 动作时不重复；派发后的普通补充由 Agent 消化，除非新事实使执行不安全。
 - dispatch_agent 必须引用当前 confirmed TaskDelta 和唯一精确 Agent ID；一句含多个独立 confirmed TaskDelta 时逐项执行，
@@ -70,6 +74,7 @@ execution.invoke_agent；授权持久工作 -> dispatch_agent/decompose_task。
 只输出 message_id、participation、interaction、execution。participation 只输出 disposition、basis、human_coverage、silence_risk、
 interruption_cost、basis_evidence_message_ids、basis_summary、confidence。basis_summary 用一句话说明静默的损失、介入的打扰成本及最终选择。
 不输出 necessity、timing、presentation、preferred_actions、work_delta_indexes、TaskDelta/state 或 execution.required_capabilities。
+只有 invoke_agent 可填写 instruction，其余 execution.instruction 必须为 null。
 证据 ID、工作索引、工作引用和 Agent ID 只能来自输入。
 """.strip()
 
