@@ -239,19 +239,22 @@ def test_coordination_observation_gets_action_decision_without_task_delta() -> N
 def test_one_shot_agent_query_is_separated_from_durable_work_in_prompt() -> None:
     assert "semantic_kind=one_shot_action" in V6_INTENT_INSTRUCTIONS
     assert "用 invoke_agent 执行" in V6_INTENT_INSTRUCTIONS
-    assert "不得在中途新建 Candidate" in V6_INTENT_INSTRUCTIONS
+    assert "前两者不建 TaskDelta" in V6_INTENT_INSTRUCTIONS
+    assert "角色、口径、格式或安全规则" in V6_INTENT_INSTRUCTIONS
+    assert "scheduled 仅用于明确创建、修改、取消日历邀请或预订" in (
+        V6_INTENT_INSTRUCTIONS
+    )
 
 
 def test_semantic_prompt_requires_artifact_and_existing_work_identity() -> None:
-    assert "一页周报/风险报告/能照着走的执行包" in V6_INTENT_INSTRUCTIONS
+    assert "明确产物仍须写" in V6_INTENT_INSTRUCTIONS
     assert "work_items 有对应项就精确更新" in V6_INTENT_INSTRUCTIONS
 
 
 def test_semantic_prompt_separates_approval_from_an_artifact_command() -> None:
-    assert "产出请求本身就是 explicit_start" in V6_INTENT_INSTRUCTIONS
-    assert "结果最好是一页" in V6_INTENT_INSTRUCTIONS
-    assert "周五前给市场" in V6_INTENT_INSTRUCTIONS
-    assert "本身不是开工指令" in V6_INTENT_INSTRUCTIONS
+    assert "委托实际产出则为 explicit_start" in V6_INTENT_INSTRUCTIONS
+    assert "一页结果、期限或接收人通常是规格/定稿" in V6_INTENT_INSTRUCTIONS
+    assert "不是开工命令" in V6_INTENT_INSTRUCTIONS
 
 
 def test_action_schema_has_no_propertyless_object_for_strict_providers() -> None:

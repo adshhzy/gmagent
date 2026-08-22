@@ -55,12 +55,10 @@ completion reply, required artifacts, semantic coverage, and forbidden claims.
 They are explicitly labelled `authorship=production_transcript`, not
 `synthetic_composite`.
 
-The real-IM cases use three distinct execution modes instead of treating every
-explicit Agent request as a durable dispatch:
+The real-IM cases use two execution modes instead of treating every explicit
+Agent request as a durable dispatch:
 
-- `direct_answer` (4 cases): GM answers in the group and creates no Task or
-  AgentTask;
-- `execute_agent_query` (3 cases): a named Agent performs an ephemeral,
+- `execute_agent_query` (7 cases): a named Agent performs an ephemeral,
   read-only one-shot query and returns the result without a formal Task;
 - `dispatch_agent_task` (12 cases): durable work or file delivery is represented
   by a formal Task and AgentTask plan. Only five of these have a verified
@@ -68,7 +66,20 @@ explicit Agent request as a durable dispatch:
   Agent suggestion and human confirmation, not a false claim that dispatch has
   already occurred.
 
+The 19 source transcripts do not ask GM itself for an inline answer. Direct
+answer coverage therefore remains in the broader golden suite rather than
+being manufactured inside the verbatim-transcript cohort.
+
 Multi-Agent durable cases also carry a dependency-gated `execution_graph`.
+
+## Reproducible evaluation cohorts
+
+[`cohorts.json`](cohorts.json) fixes the case IDs and role of each evaluation
+slice. `lifecycle_boundary_9` is a repeated diagnostic screen only. Release
+decisions must report both `commercial_fixed_27` and `real_im_19` separately;
+their averages must not be merged, and cases must not be swapped after seeing a
+model run. This protects historical comparability while keeping all 19
+verbatim IM transcripts visible as an independent commercial-reality gate.
 Parallel research nodes may start together, while synthesis and hand-off nodes
 remain blocked until their declared predecessors complete. Conditional memory,
 reminder, scheduling, and calendar-write effects are recorded separately under

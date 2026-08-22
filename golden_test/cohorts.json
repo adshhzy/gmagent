@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0",
+  "selection_policy": {
+    "release_gate": [
+      "commercial_fixed_27",
+      "real_im_19"
+    ],
+    "diagnostic_only": [
+      "lifecycle_boundary_9"
+    ],
+    "rules": [
+      "发布结论分别报告固定商用保护集与真实逐字剧本，不用合并平均分掩盖退化",
+      "生命周期诊断集只用于快速筛选改动，不得替代发布门禁",
+      "同一候选版本使用固定 case_id，禁止根据单轮得分临时换例"
+    ]
+  },
+  "cohorts": {
+    "lifecycle_boundary_9": {
+      "purpose": "快速检出一次性服务误建持久任务，并保护两个易退化的持久派发边界",
+      "expected_mix": {
+        "execute_agent_query": 7,
+        "dispatch_agent_task": 2
+      },
+      "repeats": 3,
+      "case_ids": [
+        "easy_real_im_03_microservice_migration_review",
+        "easy_real_im_12_administrative_followup_summary",
+        "easy_real_im_17_unread_work_summary_and_reminder",
+        "hard_real_im_04_collaborative_whiteboard_v1",
+        "hard_real_im_09_cloud_desktop_market_technology_review",
+        "medium_real_im_10_beijing_three_day_trip",
+        "medium_real_im_11_current_member_profile_summary",
+        "medium_real_im_18_python_go_backend_selection",
+        "medium_real_im_19_next_week_meeting_schedule"
+      ]
+    },
+    "real_im_19": {
+      "purpose": "覆盖 19 份逐字真实 IM 剧本的口语化、多轮、噪声与生命周期表现",
+      "expected_mix": {
+        "execute_agent_query": 7,
+        "dispatch_agent_task": 12
+      },
+      "repeats": 1,
+      "selector": {
+        "required_tag": "real-im",
+        "source_authorship": "production_transcript"
+      }
+    },
+    "commercial_fixed_27": {
+      "purpose": "保持跨版本商用回归可比；覆盖 16 个 production_simulation、11 个 curated_conversation，且分层包含 dev/held_out/regression",
+      "expected_mix": {
+        "production_simulation": 16,
+        "curated_conversation": 11,
+        "dev": 6,
+        "held_out": 11,
+        "regression": 10
+      },
+      "repeats": 1,
+      "case_ids": [
+        "easy_implicit_research_agent_suggestion",
+        "easy_missing_owner_and_deadline",
+        "easy_production_chat_long_resolved_office_noise",
+        "easy_production_chat_single_schedule_task",
+        "easy_production_chat_social_noise_only",
+        "easy_production_chat_voice_style_weekly_brief",
+        "extreme_ambiguous_reference_resolution",
+        "extreme_cancellation_and_dependency_collision",
+        "extreme_four_track_incident_and_planning",
+        "extreme_production_chat_campaign_pivot",
+        "extreme_production_chat_release_cancellation",
+        "extreme_production_chat_summit_content_pipeline",
+        "extreme_production_chat_vendor_ai_onboarding",
+        "hard_consensus_drift_and_decision_authority",
+        "hard_production_chat_access_help",
+        "hard_production_chat_payment_recovery",
+        "hard_production_chat_refund_recovery_and_notice",
+        "hard_production_chat_retracted_customer_notice",
+        "hard_reopen_merged_task_change",
+        "hard_three_interleaved_workstreams",
+        "medium_blocker_then_unblock",
+        "medium_deadline_conflict_with_authority",
+        "medium_interleaved_release_and_pricing",
+        "medium_production_chat_blocker_resolved",
+        "medium_production_chat_insight_agent_request",
+        "medium_production_chat_product_export_bug",
+        "medium_production_chat_two_tasks_one_breath"
+      ]
+    }
+  }
+}

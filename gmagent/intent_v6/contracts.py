@@ -116,14 +116,18 @@ def build_v6_output_schema() -> dict[str, Any]:
     task_delta["items"]["required"].append("intent_key")
     task_delta["items"]["required"].append("execution_triggers")
 
-    # Keep one semantic_kind for no-task requests across the V6 boundary;
-    # do not restore the legacy goal/operation/link/durability state machine.
+    # Keep only the semantic fields needed by V6.  ``durability`` is the
+    # lifecycle boundary between an in-chat service and persisted work; the
+    # legacy goal/operation/link state machine remains outside this contract.
     message_act = _strict_object({
         "act_type": copy.deepcopy(
             MESSAGE_ACT_SCHEMA["properties"]["act_type"]
         ),
         "semantic_kind": copy.deepcopy(
             MESSAGE_ACT_SCHEMA["properties"]["semantic_kind"]
+        ),
+        "durability": copy.deepcopy(
+            MESSAGE_ACT_SCHEMA["properties"]["durability"]
         ),
         "evidence_message_ids": copy.deepcopy(
             MESSAGE_ACT_SCHEMA["properties"]["evidence_message_ids"]

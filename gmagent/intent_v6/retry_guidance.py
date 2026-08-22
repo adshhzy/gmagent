@@ -106,6 +106,22 @@ def build_contract_retry_feedback(
             "只有作者原话明确“我来/我负责”时才能把作者写入 owner，并标 proposer_commitment；"
             "作者只是审批、定稿、补 deadline 或验收时，删除该 owner field_op，不能猜测自我承接。"
         )
+    if "task_delta_requires_durable_message_act" in normalized:
+        add(
+            "TaskDelta 表示跨消息保存或执行的工作，必须有对应 MessageAct.durability="
+            "durable/scheduled；若只是本轮回答或一次性 Agent 结果，则保留 durability="
+            "immediate/session 并删除误生成的 TaskDelta。"
+        )
+    if "durable_semantic_kind_requires_durable_lifecycle" in normalized:
+        add(
+            "semantic_kind=durable_work/task_update 时 durability 必须是 durable；"
+            "日历修改可使用 scheduled。"
+        )
+    if "one_shot_action_cannot_be_durable" in normalized:
+        add(
+            "semantic_kind=one_shot_action 只用于当前群内一次性结果，durability 必须是"
+            " immediate/session，且不要为该请求创建 TaskDelta。"
+        )
     if "extra inputs are not permitted" in normalized and any(
         value in normalized
         for value in (
@@ -164,6 +180,12 @@ def _contract_error_code(normalized_error: str) -> str:
         return "duplicate_intent_key"
     if "self_owner_requires_proposer_commitment" in normalized_error:
         return "self_owner_requires_proposer_commitment"
+    if "task_delta_requires_durable_message_act" in normalized_error:
+        return "task_delta_requires_durable_message_act"
+    if "durable_semantic_kind_requires_durable_lifecycle" in normalized_error:
+        return "durable_semantic_kind_requires_durable_lifecycle"
+    if "one_shot_action_cannot_be_durable" in normalized_error:
+        return "one_shot_action_cannot_be_durable"
     if "actual_reschedule requires a bounded calendar scope" in normalized_error:
         return "actual_reschedule_missing_scope"
     if "field required" in normalized_error:

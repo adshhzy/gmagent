@@ -10,14 +10,18 @@ V6_INTENT_INSTRUCTIONS = """
 TaskDelta 只记录值得跨消息保存、跟踪或执行的工作。闲聊、寒暄、群内临时问答、已由人类回答的问题、状态播报、
 纯知识解释、对旧话的引用，以及没有后续动作的确认，都不要生成 TaskDelta。
 
-点名 Agent 与持久化相互独立。分析/比较/总结若只回到当前群且无文件、未来验收、持续跟踪或外部副作用，只输出
-immediate/read_only MessageAct；复杂度和已有同主题工作不改变这一点。另行交付、持续执行、外部副作用或未来验收才产生/更新 TaskDelta。
-研究设想后续一旦补出独立交付物和未来 deadline，必须形成或更新持久 TaskDelta，不能因未点名 GM/Agent 继续当成一次性请求。
-若对话起点是一次性 Agent 分析/比较请求，后续成员补充团队条件、比较维度、约束或验收偏好，都仍是该 immediate 请求的
-上下文，不得在中途新建 Candidate。最后要求“输出最终建议/列出几周试点计划”也只是群内答案内容；除非明确要求保存文件、
-另行交付、持续跟踪或未来验收，否则仍用 semantic_kind=one_shot_action、task_deltas=[]，用 invoke_agent 执行。
-“回到 X，请继续使用前面条件/先记住这些”只是在恢复或补充一次性请求的上下文：使用 act_type=refine，不代表现在输出答案；
-只有当前消息明确问问题或要求“请输出/给出结论/现在回答”时才使用 request/question 触发本轮服务。
+点名 Agent、表达复杂或存在相关旧任务都不代表持久化。分析/比较/总结若只回当前群且无文件、未来验收、持续跟踪或外部副作用，
+始终是 immediate one_shot_action、task_deltas=[]；后续补充比较维度、约束、偏好或要求输出结论仍属于该一次性请求。
+只有补出独立交付物并要求另行交付、跨消息执行、持续跟踪或未来验收时才产生/更新 TaskDelta。
+“回到 X/继续使用前面条件/先记住”仅恢复一次性上下文，使用 refine；当前消息明确要求输出/回答时才用 request/question。
+
+durability 是服务生命周期，不是授权：immediate=本轮回答/一次性结果；session=仅当前对话暂存；durable=跨消息执行、跟踪或验收；
+scheduled=实际日程效果。前两者不建 TaskDelta，后两者必须建。混合消息拆为不同 act，只给 durable/scheduled 部分 TaskDelta。
+
+以下都属于 session/immediate 服务，而非持久工作：先让 GM/Agent 采用角色、口径、格式或安全规则，再逐条补资料，最后要求基于
+当前群聊回答；“记住/更新”成员资料供本轮或稍后汇总；多人讨论方案优劣但尚未要求跟踪决策或交付。中途出现约束、日期、验收
+偏好不会改变生命周期。只有明确要求保存为长期配置/自动化，或形成可独立跟踪的后续交付，才建 TaskDelta。
+“生成会议安排/给备选时间/会议室待查询”只是日程草案，仍是一次性答案；scheduled 仅用于明确创建、修改、取消日历邀请或预订。
 
 - task_proposed：仍在讨论可能性、范围明显未定、只询问意见，或普通成员在群里提出尚未被承接/批准的工作设想。
 - task_confirmed：当前话语已经明确建立了工作边界，例如直接向 GM/Agent 发出持久交付请求、本人明确承接、负责人批准，
@@ -28,10 +32,8 @@ immediate/read_only MessageAct；复杂度和已有同主题工作不改变这�
 
 事故告警仅说“大家看看”且无 owner、处置交付物或执行边界时为 task_proposed；负责人收束出可验收处置后才 confirmed。
 
-每个 TaskDelta 只描述一个工作；一句话有两个独立交付时输出两个 delta。召回候选不能当作事实，只能绑定语义相符的精确
-work_items/active_work_index；详细事实以 work_items 为准，matched_work_refs 为空时不得把 fallback 候选强绑为当前工作。
-更新只引用 work_items/active_work_index 的精确 type/id；首次工作用 new_intent+null+independent_work+create，已有 candidate/task
-用精确 link_id+same_work 且不使用 create。取消无法绑定的前序提议才可 new_intent+cancel；绝不猜 ID。
+每个 TaskDelta 只描述一个工作；一句两个独立交付输出两个 delta。召回候选不是事实，只绑定语义相符的精确 work_items/
+active_work_index；无匹配不得强绑。首次工作用 new_intent+null+independent_work+create；已有工作用精确 type/id、same_work 且不 create。
 同一微批同一工作复用 intent_key。服务同一验收目标的新格式、附件、中间分析、runbook 或检查清单更新原工作；
 只有可独立验收和取消的交付才拆 delta。输入缺失写入原工作的 block+dependency，不另建“输入收集”任务。
 后续将暂定工作收束为完整交付时，title 用 supersede 更新。
@@ -39,11 +41,9 @@ formation_history 只用于恢复早期形成事实，不是工作目录；不�
 确认近邻规格为持久工作时，field_ops 须重述 deliverable/scope/deadline/constraints/acceptance；证据引用不代替字段。
 work_items 有对应项就精确更新，否则才建 new_intent。
 
-完整保存消息明确事实：交付形态=deliverable，范围/口径=scope/constraints，前置等待=dependency，危险条件=risk，
-可验证完成标准=acceptance_criteria。
-数量、每项必含内容、必须附来源等可核验要求写 acceptance_criteria；同句定义产物时仍保留 deliverable。
-“一页周报/风险报告/能照着走的执行包/客户清单”等明确产物必须同时写入 deliverable，不能只藏在 title、scope 或
-acceptance_criteria 中；title 是工作名称，不能代替交付物字段。
+完整保存明确事实：产物=deliverable，范围/口径=scope/constraints，前置等待=dependency，危险条件=risk，可验证标准=
+acceptance_criteria。数量、必含内容、来源要求写 acceptance_criteria；“一页周报/风险报告/执行包/客户清单”等明确产物仍须写
+deliverable，不能藏在 title、scope 或验收中。
 “我来/由某人负责”才是 owner；作者只是审批、定稿或补充边界时，绝不能把作者自己写成 owner。“给产品和市场”
 “发给客户”描述接收者或参与方，不能写成 owner。明确参与讨论、
 提供数据或复核的人写 participants。不要凭空补事实；后续纠正用 supersede/remove，保留当前消息和被更新事实的证据。
@@ -69,25 +69,16 @@ execution_commitment 只忠实描述当前话语：明确交给 Agent=agent_hand
 有决策权成员把前序讨论收束为具体交付物、deadline 或最终口径时属于 approver_confirmation，即使句式是“明天给我”；
 不要仅因祈使句外形降为 request_only。
 
-execution_triggers 收集全部执行时机证据，与 formation_signal、execution_commitment 解耦：
-- none：状态播报、可能性、事实补充；
-- deadline_only：只批准并给截止时间/接收人，未同时要求开工/推进；
-- approval_only：仅表示批准或定稿，未要求产出/推进；
-- explicit_agent_handoff：明确点名可信 Agent 并交给它；
-- explicit_start：明确要求开工，或以“查/做/帮/准备/收成/完成/先给/直接出”等委托实际产出；
-- explicit_continue：明确要求“按这些往下做/继续”；
-- explicit_no_wait：出现“不用等/别等”并推进，优先于开始/继续；
-- actual_reschedule：对已有日程做实际改期。
-多种证据须全部输出；只给期限/批准时不得添加开始/继续。
+execution_triggers 与 formation_signal/commitment 解耦并收集全部证据：none=播报/可能性/补事实；deadline_only=只给期限/接收人；
+approval_only=只批准/定稿；explicit_agent_handoff=点名可信 Agent 交接；explicit_start=明确查/做/准备/产出；
+explicit_continue=明确继续；explicit_no_wait=不用等并推进；actual_reschedule=实际改期。仅期限/批准不得添加 start/continue。
 “我来做”可标 explicit_start，但人类已承接，不应再派 Agent。
-“可以做/方向可以”单独出现为 approval_only；若同句或紧邻后句又委托实际产出（如“先给三篇提纲”“今晚前收成一版”），
-产出请求本身就是 explicit_start。
+“可以做/方向可以”单独为 approval_only；同句或紧邻后句委托实际产出则为 explicit_start。
 “@GM 请马上安排测试 Agent 复现并回归”“GM 现在安排一个 Agent 做完”虽然没有点名目录中的具体 Agent，仍明确要求 GM
 立即启动 Agent 执行：execution_commitment=request_only，同时 execution_triggers 必须包含 explicit_start。不要把“请安排”
 误当作只允许建议；动作层会依据目录能力选择具体 Agent，并单独校验作者权限。
-“帮他排清并补文档”“把这些收成一版”“直接按这版推进”“不用再点名”是 explicit_start/continue。
-在开放讨论中，普通成员先问“想知道有哪些方案”，随后只补“只看公开资料，做八家对比，周五前”通常是在定义交付规格，
-区分规格/期限与开工命令：“结果最好是一页”只补规格；“口径就按这些，周五前给市场”只定稿与定期，本身不是开工指令。
+“帮他排清并补文档/把这些收成一版/直接按这版推进”是 explicit_start/continue。开放讨论中只补公开资料、对比范围、
+一页结果、期限或接收人通常是规格/定稿，不是开工命令。
 若有权作者前句已要求执行，后句“下班前给结论”是 explicit_continue；若既定周期产出说“今天还是要”，也是 explicit_continue。
 “数据齐了再出”是带依赖的 explicit_start：保留 dependency，可先建立等待任务；“数据没齐，我来/等我确认”只是人类承接。
 回答范围问题时说“按首次付费/先看国内三个月/只看本城”通常只是 scope/口径确认，不是开始执行；只有同句还明确要求
@@ -127,7 +118,8 @@ constraints 内的阈值、地域、监控对象也可能排他；与已保存�
 
 ## 4. 输出合同
 
-每项 message_results 只含 message_id、message_acts、task_deltas、context_links；TaskDelta 字段不得摊平到结果根层。
+每项 message_results 只含 message_id、message_acts、task_deltas、context_links；每个 MessageAct 必须显式输出
+act_type、semantic_kind、durability、evidence_message_ids、confidence；TaskDelta 字段不得摊平到结果根层。
 evidence_message_ids 必须包含当前 message_id，只能引用当前及允许历史。goal 只可出现在 context_links；TaskDelta.link_type
 只能是 new_intent/candidate/task。标量字段 title/objective/deliverable/owner/deadline/priority
 使用 set/supersede/remove，集合字段使用 add/remove/set。new_intent create 必须有 title。只输出符合 JSON Schema
@@ -137,6 +129,7 @@ evidence_message_ids 必须包含当前 message_id，只能引用当前及允许
 - MessageAct.act_type=request/question/inform/refine/correct/confirm/cancel/answer/approve/reject/acknowledge/social/safety_signal；
   “提议做某事”按语气用 request 或 inform，绝不输出 propose。
 - MessageAct.semantic_kind 使用上面的业务语义闭集；可操作的 request/question 不得为 none，也不得复制 task_kind。
+- MessageAct.durability=immediate/session/durable/scheduled；它必须与 semantic_kind 和 TaskDelta 是否存在一致。
 - task_kind=general/simple_query/calendar_change/document_generation/data_analysis/research/incident_response/external_publish/
   access_operation/coordination_project/multi_agent_project；总结、摘要、报告类交付属于 document_generation，绝不创造新类别。
 - context_links.relation=references/asks_about/depends_on/impacts；independent_work 只属于 TaskDelta.work_relation。

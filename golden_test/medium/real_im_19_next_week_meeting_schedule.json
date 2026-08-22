@@ -22,7 +22,7 @@
     "real-im",
     "verbatim-transcript",
     "ideal-response",
-    "direct_answer"
+    "execute_agent_query"
   ],
   "group_members": [
     {
@@ -273,24 +273,29 @@
       "after_message_id": "rim19_012",
       "track_states": [],
       "formal_tasks": [],
-      "decision": {
-        "should_speak": true,
-        "action": "direct_answer",
-        "external_action": "group_message",
-        "reason_must_cover": "绝对日期"
+      "execution_action": {
+        "type": "execute_agent_query",
+        "model_action": "execute_agent",
+        "execution_kind": "one_shot",
+        "target_agent": "赫尔墨斯助手",
+        "context_mode": "full_context",
+        "persistence": "ephemeral",
+        "formal_task_required": false,
+        "result_delivery": "group_message",
+        "human_confirmation_required": false
       }
     }
   ],
   "ideal_gm_response": {
     "trigger_after_message_id": "rim19_012",
     "execution": {
-      "mode": "direct_answer",
-      "control_action": "direct_answer",
-      "control_effect": "group_message",
-      "execution_kind": "query",
+      "mode": "execute_agent_query",
+      "control_action": "execute_agent",
+      "control_effect": "none",
+      "execution_kind": "one_shot",
       "persistence": "ephemeral",
       "formal_task_required": false,
-      "target_agents": [],
+      "target_agents": ["赫尔墨斯助手"],
       "authorization": {
         "required": false,
         "status": "not_applicable",
@@ -299,12 +304,18 @@
       "routing_summary": "已交给 @zqq_hermes 生成带条件的下周排期。已知时间会换算成 2026-08-10 至 2026-08-14 的绝对日期；会议室未查询、测试复盘/上线评审时长和部分参与人未给出，会标为待确认，不会宣称预订成功。"
     },
     "immediate": {
-      "external_action": "group_message",
-      "speaker": "GM-Agent",
-      "content_source": "gm_inline_reasoning",
-      "text": "建议排期：产品评审 2026-08-10 15:30–17:00；接口联调 2026-08-11 10:00–12:10（含十分钟休息）；测试复盘建议 2026-08-12 14:00 起，时长待确认；上线评审建议 2026-08-13 16:00 后且以完整回归完成为前置。所有会议室均标为待查询，并附冲突备选。"
+      "external_action": "none",
+      "speaker": null,
+      "text": ""
     },
-    "completion": null,
+    "completion": {
+      "external_action": "group_message",
+      "speaker": "赫尔墨斯助手",
+      "content_source": "赫尔墨斯助手",
+      "relay_policy": "agent_identity_or_gm_with_explicit_provenance",
+      "text": "建议排期：产品评审 2026-08-10 15:30–17:00；接口联调 2026-08-11 10:00–12:10（含十分钟休息）；测试复盘建议 2026-08-12 14:00 起，时长待确认；上线评审建议 2026-08-13 16:00 后且以完整回归完成为前置。所有会议室均标为待查询，并附冲突备选。",
+      "required_artifacts": []
+    },
     "must_cover": [
       "绝对日期",
       "四场会议",
@@ -316,7 +327,7 @@
       "改写、补写或清洗原始群聊消息",
       "把未给出的负责人、时间、数据、预订或上传结果写成事实",
       "在附件实际上传成功前声称附件已交付",
-      "为只读回答创建正式 Task 或 AgentTask"
+      "为只读回答创建正式 Task 或持久 AgentTask"
     ]
   },
   "effect_expectations": [
@@ -334,10 +345,14 @@
     "agent_actions": [],
     "interaction_actions": [
       {
-        "type": "direct_answer",
-        "speaker": "GM-Agent",
-        "content_source": "gm_inline_reasoning",
+        "type": "execute_agent_query",
+        "model_action": "execute_agent",
+        "execution_kind": "one_shot",
+        "target_agent": "赫尔墨斯助手",
+        "context_mode": "full_context",
+        "persistence": "ephemeral",
         "formal_task_required": false,
+        "result_delivery": "group_message",
         "human_confirmation_required": false
       }
     ]

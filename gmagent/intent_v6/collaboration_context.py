@@ -24,6 +24,7 @@ def build_collaboration_context(
             {
                 "act_type": item.act_type,
                 "semantic_kind": item.semantic_kind,
+                "durability": item.durability,
                 "confidence": item.confidence,
             }
             for item in observation.message_acts

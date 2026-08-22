@@ -31,6 +31,7 @@ from gmagent.intent_v6.contracts import (
 )
 from gmagent.intent_v6.prompt import V6_INTENT_INSTRUCTIONS
 from gmagent.intent_v6.extractor import parse_v6_output
+from gmagent.intent_v6.semantic_consistency import validate_semantic_consistency
 from gmagent.runtime.effect_executor import execute_action_plan
 from gmagent.runtime.state_store import RuntimeStateStore
 from gmagent.schema import ChatMessage, IntentResult, MessageAct
@@ -146,7 +147,8 @@ def test_v6_schema_replaces_redundant_decision_contracts():
     ]["items"]["properties"]["message_acts"]["items"]
     assert "semantic_kind" in message_act_schema["properties"]
     assert "operation" not in message_act_schema["properties"]
-    assert "durability" not in message_act_schema["properties"]
+    assert "durability" in message_act_schema["properties"]
+    assert "durability" in message_act_schema["required"]
     interaction_schema = ACTION_PROPOSAL_SET_SCHEMA["properties"][
         "interaction"
     ]
@@ -273,6 +275,49 @@ def test_v6_parser_rejects_self_owner_without_self_commitment():
 
     with pytest.raises(Exception, match="self_owner_requires_proposer_commitment"):
         parse_v6_output(raw, payload)
+
+
+def test_v6_rejects_task_delta_for_non_persistent_message_act() -> None:
+    observation = _observation().model_copy(update={
+        "message_acts": [_observation().message_acts[0].model_copy(update={
+            "semantic_kind": "one_shot_action",
+            "durability": "immediate",
+        })],
+    })
+
+    with pytest.raises(ValueError, match="task_delta_requires_durable"):
+        validate_semantic_consistency({}, observation)
+
+
+@pytest.mark.parametrize(
+    ("semantic_kind", "durability", "error"),
+    [
+        ("one_shot_action", "durable", "one_shot_action_cannot_be_durable"),
+        (
+            "durable_work",
+            "immediate",
+            "durable_semantic_kind_requires_durable_lifecycle",
+        ),
+    ],
+)
+def test_v6_rejects_message_act_lifecycle_conflicts(
+    semantic_kind: str,
+    durability: str,
+    error: str,
+) -> None:
+    observation = UnifiedMessageObservationV6(
+        message_id="m1",
+        message_acts=[MessageAct(
+            act_type="request",
+            semantic_kind=semantic_kind,
+            durability=durability,
+            evidence_message_ids=["m1"],
+            confidence=0.95,
+        )],
+    )
+
+    with pytest.raises(ValueError, match=error):
+        validate_semantic_consistency({}, observation)
 
 
 def test_v6_is_the_default_and_legacy_requires_explicit_version(monkeypatch):

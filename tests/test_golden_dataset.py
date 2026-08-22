@@ -47,6 +47,41 @@ def test_golden_suite_preserves_diagnostic_core_and_adds_commercial_slice() -> N
     assert manifest["scenario_styles"]["commercial_chat_target_ratio"] == [0.45, 0.55]
 
 
+def test_evaluation_cohorts_are_fixed_disjoint_and_representative() -> None:
+    cases = {case["id"]: case for _, case in _cases()}
+    manifest = json.loads((GOLDEN / "cohorts.json").read_text(encoding="utf-8"))
+    cohorts = manifest["cohorts"]
+    lifecycle_ids = cohorts["lifecycle_boundary_9"]["case_ids"]
+    fixed_ids = cohorts["commercial_fixed_27"]["case_ids"]
+    real_ids = [
+        case_id for case_id, case in cases.items()
+        if "real-im" in (case.get("tags") or [])
+    ]
+
+    assert manifest["selection_policy"]["release_gate"] == [
+        "commercial_fixed_27", "real_im_19",
+    ]
+    assert len(lifecycle_ids) == len(set(lifecycle_ids)) == 9
+    assert len(fixed_ids) == len(set(fixed_ids)) == 27
+    assert len(real_ids) == 19
+    assert set(lifecycle_ids) < set(real_ids)
+    assert set(fixed_ids).isdisjoint(real_ids)
+    assert set(lifecycle_ids) | set(fixed_ids) <= set(cases)
+    assert Counter(
+        cases[case_id]["ideal_gm_response"]["execution"]["mode"]
+        for case_id in lifecycle_ids
+    ) == {"execute_agent_query": 7, "dispatch_agent_task": 2}
+    assert Counter(resolve_scenario_style(cases[case_id]) for case_id in fixed_ids) == {
+        "production_simulation": 16,
+        "curated_conversation": 11,
+    }
+    assert Counter(cases[case_id]["dataset_split"] for case_id in fixed_ids) == {
+        "dev": 6,
+        "held_out": 11,
+        "regression": 10,
+    }
+
+
 def test_real_im_cases_preserve_source_shape_and_define_ideal_responses() -> None:
     real_im_cases = [
         case
@@ -63,8 +98,7 @@ def test_real_im_cases_preserve_source_shape_and_define_ideal_responses() -> Non
         for case in real_im_cases
     )
     assert execution_modes == {
-        "direct_answer": 4,
-        "execute_agent_query": 3,
+        "execute_agent_query": 7,
         "dispatch_agent_task": 12,
     }
 

@@ -23,6 +23,12 @@ PARTICIPATION_POLICY = """
 6. **默认静默**：闲聊、普通播报、首次不同意见、自然需求收集、活跃的人类评审/排障、有人刚向正确负责人索取输入或裁决，
    均 none 或 defer/wait_human，不复述、不抢答、不列清单。
 
+## 遵守上游服务生命周期
+- MessageAct.durability 是上游 LLM 已完成的语义判断，不得按文字长度、复杂度或相关旧任务重新猜测。
+- immediate/session 且没有 TaskDelta：只在本轮 direct_answer、invoke_agent 或静默；禁止 suggest_agent_task 和任何持久派发。
+- durable/scheduled 与 TaskDelta：才进入候选、任务、建议或持久执行判断。一个消息可同时含即时与持久 act，动作分别引用对应证据。
+- semantic_kind=one_shot_action 是一次性 Agent 服务：有精确 Agent 收件人时 invoke_agent；没有可信收件人时不要伪造 Agent 或持久任务。
+
 ## 覆盖必须与待执行对象对齐
 - human_coverage 必须针对当前 basis 和本轮待执行对象，不能只因“群里有人在忙”就标记 in_progress。
 - 最终交付覆盖要有具名人明确承诺完成该交付；设定 deadline、审批方案、提供步骤/数据/口径都只是部分贡献。

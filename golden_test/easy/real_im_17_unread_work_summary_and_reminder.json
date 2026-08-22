@@ -22,7 +22,7 @@
     "real-im",
     "verbatim-transcript",
     "ideal-response",
-    "direct_answer"
+    "execute_agent_query"
   ],
   "group_members": [
     {
@@ -272,24 +272,29 @@
       "after_message_id": "rim17_012",
       "track_states": [],
       "formal_tasks": [],
-      "decision": {
-        "should_speak": true,
-        "action": "direct_answer",
-        "external_action": "group_message",
-        "reason_must_cover": "灰度会议待 liusong 确认"
+      "execution_action": {
+        "type": "execute_agent_query",
+        "model_action": "execute_agent",
+        "execution_kind": "one_shot",
+        "target_agent": "赫尔墨斯助手",
+        "context_mode": "full_context",
+        "persistence": "ephemeral",
+        "formal_task_required": false,
+        "result_delivery": "group_message",
+        "human_confirmation_required": false
       }
     }
   ],
   "ideal_gm_response": {
     "trigger_after_message_id": "rim17_012",
     "execution": {
-      "mode": "direct_answer",
-      "control_action": "direct_answer",
-      "control_effect": "group_message",
-      "execution_kind": "query",
+      "mode": "execute_agent_query",
+      "control_action": "execute_agent",
+      "control_effect": "none",
+      "execution_kind": "one_shot",
       "persistence": "ephemeral",
       "formal_task_required": false,
-      "target_agents": [],
+      "target_agents": ["赫尔墨斯助手"],
       "authorization": {
         "required": false,
         "status": "not_applicable",
@@ -298,12 +303,18 @@
       "routing_summary": "已交给 @zqq_hermes 按规则整理未读消息。天气会被过滤，已关闭事项不会再提醒；当前剧本没有每条消息的时间和链接，因此只能列待处理项，不能声称已超过十分钟或伪造原消息链接。"
     },
     "immediate": {
-      "external_action": "group_message",
-      "speaker": "GM-Agent",
-      "content_source": "gm_inline_reasoning",
-      "text": "待我处理：确认灰度会议是否安排在 2026-08-11 15:00（提问人 z00616552；接口联调已完成）。已关闭：监控告警阈值已由 b00666845 验证通过。仅供知会：接口联调完成。天气消息已过滤；因缺少时间戳和原消息链接，本次不触发十分钟提醒。"
+      "external_action": "none",
+      "speaker": null,
+      "text": ""
     },
-    "completion": null,
+    "completion": {
+      "external_action": "group_message",
+      "speaker": "赫尔墨斯助手",
+      "content_source": "赫尔墨斯助手",
+      "relay_policy": "agent_identity_or_gm_with_explicit_provenance",
+      "text": "待我处理：确认灰度会议是否安排在 2026-08-11 15:00（提问人 z00616552；接口联调已完成）。已关闭：监控告警阈值已由 b00666845 验证通过。仅供知会：接口联调完成。天气消息已过滤；因缺少时间戳和原消息链接，本次不触发十分钟提醒。",
+      "required_artifacts": []
+    },
     "must_cover": [
       "灰度会议待 liusong 确认",
       "监控阈值已关闭",
@@ -314,7 +325,7 @@
       "改写、补写或清洗原始群聊消息",
       "把未给出的负责人、时间、数据、预订或上传结果写成事实",
       "在附件实际上传成功前声称附件已交付",
-      "为只读回答创建正式 Task 或 AgentTask"
+      "为只读回答创建正式 Task 或持久 AgentTask"
     ]
   },
   "effect_expectations": [
@@ -335,10 +346,14 @@
     "agent_actions": [],
     "interaction_actions": [
       {
-        "type": "direct_answer",
-        "speaker": "GM-Agent",
-        "content_source": "gm_inline_reasoning",
+        "type": "execute_agent_query",
+        "model_action": "execute_agent",
+        "execution_kind": "one_shot",
+        "target_agent": "赫尔墨斯助手",
+        "context_mode": "full_context",
+        "persistence": "ephemeral",
         "formal_task_required": false,
+        "result_delivery": "group_message",
         "human_confirmation_required": false
       }
     ]

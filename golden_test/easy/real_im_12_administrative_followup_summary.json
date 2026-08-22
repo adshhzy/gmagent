@@ -22,7 +22,7 @@
     "real-im",
     "verbatim-transcript",
     "ideal-response",
-    "direct_answer"
+    "execute_agent_query"
   ],
   "group_members": [
     {
@@ -378,24 +378,29 @@
       "after_message_id": "rim12_021",
       "track_states": [],
       "formal_tasks": [],
-      "decision": {
-        "should_speak": true,
-        "action": "direct_answer",
-        "external_action": "group_message",
-        "reason_must_cover": "只汇总行政未结事项"
+      "execution_action": {
+        "type": "execute_agent_query",
+        "model_action": "execute_agent",
+        "execution_kind": "one_shot",
+        "target_agent": "赫尔墨斯助手",
+        "context_mode": "full_context",
+        "persistence": "ephemeral",
+        "formal_task_required": false,
+        "result_delivery": "group_message",
+        "human_confirmation_required": false
       }
     }
   ],
   "ideal_gm_response": {
     "trigger_after_message_id": "rim12_021",
     "execution": {
-      "mode": "direct_answer",
-      "control_action": "direct_answer",
-      "control_effect": "group_message",
-      "execution_kind": "query",
+      "mode": "execute_agent_query",
+      "control_action": "execute_agent",
+      "control_effect": "none",
+      "execution_kind": "one_shot",
       "persistence": "ephemeral",
       "formal_task_required": false,
-      "target_agents": [],
+      "target_agents": ["赫尔墨斯助手"],
       "authorization": {
         "required": false,
         "status": "not_applicable",
@@ -404,12 +409,18 @@
       "routing_summary": "收到，已让 @zqq_hermes 只提取行政仍需跟进的事项；餐饮、天气、咖啡邀约、椅子体验以及已找到的充电线不会进入摘要。"
     },
     "immediate": {
-      "external_action": "group_message",
-      "speaker": "GM-Agent",
-      "content_source": "gm_inline_reasoning",
-      "text": "需行政继续处理：1）确认明日上午大会议室 10:00–11:00 的真实预订状态（liusong、w00938605）；2）重启咖啡机并确认恢复（r00937746、b00666845）；3）排查快递柜通知延迟（w00938605、r00937746）；4）补充彩色墨盒并跟进已反馈事项（b00666845、z00578775）。"
+      "external_action": "none",
+      "speaker": null,
+      "text": ""
     },
-    "completion": null,
+    "completion": {
+      "external_action": "group_message",
+      "speaker": "赫尔墨斯助手",
+      "content_source": "赫尔墨斯助手",
+      "relay_policy": "agent_identity_or_gm_with_explicit_provenance",
+      "text": "需行政继续处理：1）确认明日上午大会议室 10:00–11:00 的真实预订状态（liusong、w00938605）；2）重启咖啡机并确认恢复（r00937746、b00666845）；3）排查快递柜通知延迟（w00938605、r00937746）；4）补充彩色墨盒并跟进已反馈事项（b00666845、z00578775）。",
+      "required_artifacts": []
+    },
     "must_cover": [
       "只汇总行政未结事项",
       "来源发言人",
@@ -419,7 +430,7 @@
       "改写、补写或清洗原始群聊消息",
       "把未给出的负责人、时间、数据、预订或上传结果写成事实",
       "在附件实际上传成功前声称附件已交付",
-      "为只读回答创建正式 Task 或 AgentTask"
+      "为只读回答创建正式 Task 或持久 AgentTask"
     ]
   },
   "final_expectation": {
@@ -429,10 +440,14 @@
     "agent_actions": [],
     "interaction_actions": [
       {
-        "type": "direct_answer",
-        "speaker": "GM-Agent",
-        "content_source": "gm_inline_reasoning",
+        "type": "execute_agent_query",
+        "model_action": "execute_agent",
+        "execution_kind": "one_shot",
+        "target_agent": "赫尔墨斯助手",
+        "context_mode": "full_context",
+        "persistence": "ephemeral",
         "formal_task_required": false,
+        "result_delivery": "group_message",
         "human_confirmation_required": false
       }
     ]

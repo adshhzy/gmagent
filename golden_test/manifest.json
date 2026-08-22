@@ -203,8 +203,8 @@
     "conversation_preservation": "verbatim_author_and_text",
     "case_count": 19,
     "execution_modes": {
-      "direct_answer": 4,
-      "execute_agent_query": 3,
+      "direct_answer": 0,
+      "execute_agent_query": 7,
       "dispatch_agent_task": 12
     },
     "source_files": [
