@@ -244,7 +244,7 @@ def test_one_shot_agent_query_is_separated_from_durable_work_in_prompt() -> None
 
 def test_semantic_prompt_requires_artifact_and_existing_work_identity() -> None:
     assert "一页周报/风险报告/能照着走的执行包" in V6_INTENT_INSTRUCTIONS
-    assert "必须引用其精确 candidate/task ID 并更新" in V6_INTENT_INSTRUCTIONS
+    assert "work_items 有对应项就精确更新" in V6_INTENT_INSTRUCTIONS
 
 
 def test_semantic_prompt_separates_approval_from_an_artifact_command() -> None:

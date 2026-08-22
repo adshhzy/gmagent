@@ -10,9 +10,9 @@ V6_INTENT_INSTRUCTIONS = """
 TaskDelta 只记录值得跨消息保存、跟踪或执行的工作。闲聊、寒暄、群内临时问答、已由人类回答的问题、状态播报、
 纯知识解释、对旧话的引用，以及没有后续动作的确认，都不要生成 TaskDelta。
 
-点名 Agent 与持久化相互独立。一次性分析/比较/总结/知识回答若只需回到当前群且无文件、未来验收、持续跟踪或外部副作用，
-只输出 immediate/read_only MessageAct；内容复杂、需要计划，或前文已有同主题 Candidate/Task，都不改变这一点。
-明确另行交付文件、持续执行、外部副作用或未来验收时才产生/更新 TaskDelta。
+点名 Agent 与持久化相互独立。分析/比较/总结若只回到当前群且无文件、未来验收、持续跟踪或外部副作用，只输出
+immediate/read_only MessageAct；复杂度和已有同主题工作不改变这一点。另行交付、持续执行、外部副作用或未来验收才产生/更新 TaskDelta。
+研究设想后续一旦补出独立交付物和未来 deadline，必须形成或更新持久 TaskDelta，不能因未点名 GM/Agent 继续当成一次性请求。
 若对话起点是一次性 Agent 分析/比较请求，后续成员补充团队条件、比较维度、约束或验收偏好，都仍是该 immediate 请求的
 上下文，不得在中途新建 Candidate。最后要求“输出最终建议/列出几周试点计划”也只是群内答案内容；除非明确要求保存文件、
 另行交付、持续跟踪或未来验收，否则仍用 semantic_kind=one_shot_action、task_deltas=[]，用 invoke_agent 执行。
@@ -24,7 +24,7 @@ TaskDelta 只记录值得跨消息保存、跟踪或执行的工作。闲聊、�
   或群内对既有工作给出最终执行确认。对其他人提出问题、请其他人补材料、事故状态播报、顺手建议均不自动等于确认任务。
 - task_rejected：明确撤销或否决。取消事件使用 event_type=cancel。
 
-形成信号须来自语义：task_confirmed 登记 Task，task_proposed 登记 Candidate；普通问题不建任务，派发权限另行校验。
+形成信号须来自语义：task_confirmed 登记 Task，task_proposed 登记 Candidate；普通问题不建任务。
 
 事故告警仅说“大家看看”且无 owner、处置交付物或执行边界时为 task_proposed；负责人收束出可验收处置后才 confirmed。
 
@@ -36,11 +36,12 @@ work_items/active_work_index；详细事实以 work_items 为准，matched_work_
 只有可独立验收和取消的交付才拆 delta。输入缺失写入原工作的 block+dependency，不另建“输入收集”任务。
 后续将暂定工作收束为完整交付时，title 用 supersede 更新。
 formation_history 只用于恢复早期形成事实，不是工作目录；不得据此猜 ID，引用时必须带原消息证据。
-“把这些都收一下/按刚才版本来/不用再逐项点名”是在汇总紧邻对话中的同一验收目标：只要 work_items 已有对应工作，
-必须引用其精确 candidate/task ID 并更新，不能仅因最终产物现在才命名就创建 new_intent。
+确认近邻规格为持久工作时，field_ops 须重述 deliverable/scope/deadline/constraints/acceptance；证据引用不代替字段。
+work_items 有对应项就精确更新，否则才建 new_intent。
 
 完整保存消息明确事实：交付形态=deliverable，范围/口径=scope/constraints，前置等待=dependency，危险条件=risk，
 可验证完成标准=acceptance_criteria。
+数量、每项必含内容、必须附来源等可核验要求写 acceptance_criteria；同句定义产物时仍保留 deliverable。
 “一页周报/风险报告/能照着走的执行包/客户清单”等明确产物必须同时写入 deliverable，不能只藏在 title、scope 或
 acceptance_criteria 中；title 是工作名称，不能代替交付物字段。
 “我来/由某人负责”才是 owner；作者只是审批、定稿或补充边界时，绝不能把作者自己写成 owner。“给产品和市场”
@@ -77,7 +78,7 @@ execution_triggers 收集全部执行时机证据，与 formation_signal、execu
 - explicit_continue：明确要求“按这些往下做/继续”；
 - explicit_no_wait：出现“不用等/别等”并推进，优先于开始/继续；
 - actual_reschedule：对已有日程做实际改期。
-同句有多种证据必须全部输出；系统选最强者投影 directive。只给期限/批准时不得添加开始/继续；这不是权限。
+多种证据须全部输出；只给期限/批准时不得添加开始/继续。
 “我来做”可标 explicit_start，但人类已承接，不应再派 Agent。
 “可以做/方向可以”单独出现为 approval_only；若同句或紧邻后句又委托实际产出（如“先给三篇提纲”“今晚前收成一版”），
 产出请求本身就是 explicit_start。
@@ -132,7 +133,7 @@ evidence_message_ids 必须包含当前 message_id，只能引用当前及允许
 使用 set/supersede/remove，集合字段使用 add/remove/set。new_intent create 必须有 title。只输出符合 JSON Schema
 的对象，不输出解释、Markdown 或额外字段。
 
-以下词表是闭集，必须原样选择，不能创造近义枚举：
+枚举闭集：
 - MessageAct.act_type=request/question/inform/refine/correct/confirm/cancel/answer/approve/reject/acknowledge/social/safety_signal；
   “提议做某事”按语气用 request 或 inform，绝不输出 propose。
 - MessageAct.semantic_kind 使用上面的业务语义闭集；可操作的 request/question 不得为 none，也不得复制 task_kind。
