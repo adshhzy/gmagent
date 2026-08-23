@@ -5,6 +5,8 @@
 [特殊场景模块独立接入主干 IM 指南](special-scenario-standalone-im-integration.md)。
 自然语言前置路由、LLM 调用预算和仲裁规则见
 [SpecialScenarioGateway 统一前置路由设计](special-scenario-gateway-routing.md)。
+从旧版执行适配升级到当前闭环版本时，按
+[特殊场景执行闭环 v2 升级指南](special-scenario-execution-v2-upgrade.md) 操作。
 
 ## 1. 基本约定
 

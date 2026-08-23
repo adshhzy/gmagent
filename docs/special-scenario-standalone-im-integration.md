@@ -4,7 +4,8 @@
 意图识别版本，也不要求修改旧版意图模型、意图 Schema 或通用任务拆解逻辑。
 
 接口逐字段说明见 [特殊场景 API 与事件契约](special-scenario-api-reference.md)，执行适配原理见
-[特殊场景持久化执行](scenario-persistent-execution-phase-one.md)。
+[特殊场景持久化执行](scenario-persistent-execution-phase-one.md)。已有第一阶段部署升级时，另见
+[特殊场景执行闭环 v2 升级指南](special-scenario-execution-v2-upgrade.md)。
 
 ## 1. 接入结论
 
@@ -463,15 +464,15 @@ Scenario 业务授权还会要求发起者 `actorType=human`，并满足 SOP `al
 5. 先开放人工 `meeting.daily_standup`，验证 `approvalMode=none` 和 `before_publish`；
 6. 验证执行回写、改期重建、运行中取消、幂等、Agent 真实数据访问、IM 顺序和失败提示；
 7. 再开放日报、周报与定时计划；
-8. 最后再决定新版意图识别是否只作为另一个结构化触发源接入。
+8. 最后再开放自然语言 Gateway 规则与紧凑 LLM 精判；未命中继续回到主干通用意图。
 
 即使未来接入新版意图识别，它也只应产生已确认的结构化启动请求；SOP 版本选择、参与者绑定和任务图
 生成仍由 Scenario 模块负责。
 
 ## 12. 验收清单
 
-- [ ] 普通群消息仍只进入主干旧版意图链路
-- [ ] 只有专用按钮/命令/结构化事件调用 Scenario Service
+- [ ] 普通群消息未被规则/精判命中时仍进入主干旧版意图链路
+- [ ] 只有按钮/命令/结构化事件或 Gateway 唯一胜出的自然语言事件调用 Scenario Service
 - [ ] `/health` 返回 `intentIntegration=false`、`executionIntegration=true`
 - [ ] Scenario Service、Dispatcher、Relay 指向同一个主集成数据库
 - [ ] 一次含 `N` 个合资格 Agent 的启动响应含 `N+1` 个执行节点

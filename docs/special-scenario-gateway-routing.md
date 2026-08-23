@@ -30,6 +30,9 @@ flowchart LR
     Winner --> SOP["Scenario Service 固定 SOP"]
     SOP --> Dispatcher["Task Dispatcher"]
     Dispatcher --> Execution["持久化 Execution Core"]
+    Execution --> Dispatcher
+    Dispatcher -->|"execution-events"| SOP
+    Dispatcher --> IM["主 IM Outbox"]
 ```
 
 硬约束：
@@ -93,9 +96,25 @@ Scenario Service 冻结参与者、时间窗、SOP 版本和 SHA，并确定性�
 - 一个依赖全部汇报节点的汇总节点；
 - 持久化执行所需的图身份、幂等键和 Outbox 事件。
 
+参与者选择也属于固定场景参数，而不是临时任务拆解结果：
+
+| 自然语言/产品输入 | `participantScope` | 配套字段 |
+| --- | --- | --- |
+| 未指定成员 | `all_active_group_agents` | 无 |
+| 仅项目成员 | `project_agents` | 无 |
+| 明确 `@Agent` 或多选成员 | `selected_agents` | `participantIds` |
+| 指定角色 | `role_filtered_agents` | `participantRoles` |
+
+模块只把能够解析到当前群稳定成员 ID 的 `@` 提及传给 Scenario Service；未知成员不会被当作文本名称
+猜测。四种范围都可以叠加 `excludedParticipantIds`。
+
 Gateway 不改造 Execution Core，只把已选中的固定任务图交给现有 Dispatcher/Execution Core。缺少项目、权限
 或可执行 Agent 时返回澄清/阻断，不创建运行。当前状态收集澄清采用安全的一次性补全：用户需把缺失参数
 补进一条新消息重新发起；没有可靠 reply 或签名关联时不会维持一个会吸收普通消息的活动草稿。
+
+执行开始后不再经过 Gateway。Dispatcher 会把 queued/running/terminal 快照和节点结果回写 Scenario
+Service，由后者更新参与者、汇总、审批状态和业务终态；IM 消息继续通过主 Outbox 投影。`amend`、改期
+和取消也通过独立的 Scenario execution control 事件进入 Dispatcher，不回到通用意图或通用拆解。
 
 ## 4. 与异步微批的关系
 
@@ -163,6 +182,7 @@ GET /api/v1/special-scenarios/gateway
 | `GM_SCENARIO_API_BASE` | `http://127.0.0.1:3050` | 固定 SOP 服务地址 |
 | `GM_SCENARIO_API_BEARER_TOKEN` | 空 | 内部服务令牌 |
 | `GM_SCENARIO_API_TIMEOUT_SECONDS` | `15` | Scenario HTTP 超时 |
+| `GM_SCENARIO_EXECUTION_CALLBACK_ENABLED` | `true` | Dispatcher 是否向 Scenario Service 回写执行快照 |
 
 建议先以默认值上线，通过 `llmRefinementsPerMessage` 和误判集观察；只有可接受规则召回率已经验证时才将
 精判上限设为 `0`。多副本部署应在监控系统中按实例采集并聚合计数器。

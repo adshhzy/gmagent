@@ -6,7 +6,8 @@
 面向主干 IM 集成请优先阅读
 [特殊场景模块独立接入主干 IM 指南](special-scenario-standalone-im-integration.md) 和
 [特殊场景 API 与事件契约](special-scenario-api-reference.md)。本文保留第一阶段执行适配的设计原理，并
-补充当前 `scenario-execution-closed-loop-v2` 相对第一阶段的升级结果。
+补充当前 `scenario-execution-closed-loop-v2` 相对第一阶段的升级结果。生产迁移顺序见
+[执行闭环 v2 升级指南](special-scenario-execution-v2-upgrade.md)。
 
 ## 已实现链路
 

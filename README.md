@@ -340,6 +340,7 @@ See:
 - `docs/special-scenario-gateway-routing.md`
 - `docs/special-scenario-standalone-im-integration.md`
 - `docs/special-scenario-api-reference.md`
+- `docs/special-scenario-execution-v2-upgrade.md`
 - `docs/group-formation-standalone-im-integration.md`
 
 ## Task Decomposition and MAOS Graph Output

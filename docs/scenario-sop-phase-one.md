@@ -123,16 +123,18 @@ success_ratio = (reported + no_activity) / frozen_participant_count
 达到阈值进入汇总；有失败或超时则标记 `completionMode=partial`。低于阈值进入 `blocked`，不得生成
 看似完整的晨会总结。
 
-## 6. 合并前置条件
+## 6. 原合并前置条件的当前状态
 
-正式接入现有系统前需要完成：
+第一阶段列出的主链路条件现已大部分完成：
 
-1. 意图模块提供稳定场景信号和必要参数，但不选择 SOP 版本；
-2. Context/Project Resolver 将项目名称解析成稳定 `project.id`；
-3. Agent Report Adapter 消费汇报命令并调用现有执行引擎；
-4. IM Adapter 消费发布命令；
-5. 为独立 Outbox 增加生产级租约、重试和死信，或映射到现有共享 Outbox；
-6. 对 `control_flow/all_settled` 计划与 Execution Core 的支持方式作最终选择；
-7. 接入服务间鉴权、租户隔离和调用审计。
+- `SpecialScenarioGateway` 在通用意图前做规则优先路由，未命中才进入旧意图链路；
+- Context/Project Adapter 仍必须从可信目录解析稳定 `project.id`，该责任没有下放给 LLM；
+- 生产执行改走共享 `gm.scenario.execution.requested`，Dispatcher 直接提交预编译固定 DAG；
+- 节点结果通过 `execution-events` 自动回写，IM 内容通过共享 Outbox/Relay 发布；
+- Outbox 已复用主集成库的租约、重试、死信与幂等；
+- Scenario API 支持可选 Bearer，租户身份与管理审计仍由部署 Gateway/平台负责；
+- `scenario_outbox` 保留为兼容接口，但不能再与主 `task` Outbox 同时作为执行消费者。
 
-在这些条件完成前，不应把独立路由注册进 `gmagent/api.py`。
+当前生产边界、环境变量和上线顺序见
+[特殊场景模块独立接入主干 IM 指南](special-scenario-standalone-im-integration.md)；从旧适配升级见
+[特殊场景执行闭环 v2 升级指南](special-scenario-execution-v2-upgrade.md)。
