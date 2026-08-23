@@ -11,12 +11,14 @@ from ..intent_shared.context import ContextBudget, build_semantic_payload
 from ..intent_shared.cost_router import CostRoute, decide_cost_route
 from ..intent_shared.prefilter import PrefilterResult, prefilter_message
 from ..schema import ChatMessage
+from .call_aggregation import combine_call_meta
 from .contracts import (
     ActionProposalSet,
     InteractionProposal,
     UnifiedMessageObservationV6,
 )
 from .recovery import run_v6_intent_planner
+from .execution_directive_review import review_execution_directive
 from .prompt import V6_INTENT_INSTRUCTIONS
 
 
@@ -64,6 +66,7 @@ class IntentProposalPipelineV6:
             index for index, route in enumerate(routes) if route.needs_provider
         ]
         observations: dict[str, UnifiedMessageObservationV6] = {}
+        directive_review_metas: dict[str, dict[str, Any]] = {}
         payload: dict[str, Any] | None = None
         shared_meta: dict[str, Any] = {
             "semantic_contract_version": "6.0",
@@ -138,6 +141,24 @@ class IntentProposalPipelineV6:
                     ),
                 },
             }
+            for message in provider_messages:
+                observation = observations.get(message.id)
+                if observation is None:
+                    continue
+                try:
+                    reviewed, review_meta = await review_execution_directive(
+                        payload, observation, model=model, force_mock=force_mock,
+                    )
+                    observations[message.id] = reviewed
+                    if review_meta:
+                        directive_review_metas[message.id] = review_meta
+                except Exception as exc:
+                    directive_review_metas[message.id] = {
+                        "execution_directive_review_count": 1,
+                        "execution_directive_review_error": (
+                            f"{type(exc).__name__}: {exc}"[:500]
+                        ),
+                    }
 
         items: list[PipelineItemV6] = []
         usage_owner = provider_indexes[0] if provider_indexes else -1
@@ -170,6 +191,17 @@ class IntentProposalPipelineV6:
                 meta["attempts"] = []
                 meta["attempt_count"] = 0
                 meta["retry_count"] = 0
+            review_meta = directive_review_metas.get(message.id) or {}
+            if review_meta.get("usage"):
+                provider_calls = int(meta.get("provider_call_count") or 0)
+                invocations = int(meta.get("semantic_invocation_count") or 0)
+                meta = combine_call_meta([meta, review_meta])
+                meta["provider_call_count"] = provider_calls + 1
+                meta["semantic_invocation_count"] = invocations + 1
+            meta.update({
+                key: deepcopy(value) for key, value in review_meta.items()
+                if key.startswith("execution_directive_review")
+            })
             if route.mode == "drop":
                 observation = None
             elif route.mode == "deterministic":

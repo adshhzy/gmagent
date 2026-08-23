@@ -172,8 +172,9 @@ def build_contract_retry_feedback(
         )
     if "user_execution_plan_requires_agent_handoff" in normalized:
         add(
-            "user_execution_plan 表示当前消息已明确把图中工作交给 Agent；必须使用"
-            "execution_commitment=agent_handoff，不能降为 request_only。"
+            "mode=user_defined 表示当前消息已把完整分工交给点名 Agent，必须使用"
+            "agent_handoff。若用户只给部分拓扑而未全点名，改为 user_guided；若用户"
+            "根本未给子任务/Agent/依赖，删除模型自行生成的 user_execution_plan。"
         )
     if "agent_handoff_requires_explicit_user_authority" in normalized:
         add(

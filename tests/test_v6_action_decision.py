@@ -31,7 +31,7 @@ from gmagent.intent_v6.execution_obligation import (
     proposal_matches_open_obligation,
 )
 from gmagent.intent_v6.deferred_effects import deferred_effect_actions
-from gmagent.schema import ContextLink
+from gmagent.schema import ContextLink, MessageAct
 
 
 def test_task_observation_requires_dedicated_action_decision() -> None:
@@ -157,6 +157,66 @@ def test_runtime_schema_exposes_invoke_only_for_exact_agent_addressee() -> None:
         "action"
     ]["enum"]
     assert "invoke_agent" in execution
+
+
+def test_explicit_one_shot_schema_can_only_emit_a_valid_agent_call() -> None:
+    from test_intent_v6_architecture import _observation
+
+    observation = _observation().model_copy(update={
+        "message_acts": [MessageAct(
+            act_type="request",
+            semantic_kind="one_shot_action",
+            durability="session",
+            evidence_message_ids=["m1"],
+            confidence=0.96,
+        )],
+        "task_deltas": [],
+        "proposals": ActionProposalSet(),
+    })
+    schema = action_arbiter_schema(observation, {
+        "group_directory": [{"id": "agent-1", "actor_type": "agent"}],
+        "trusted_action_facts": {"explicit_agent_refs": ["agent-1"]},
+    })
+    execution = schema["properties"]["execution"]
+    properties = execution["items"]["properties"]
+
+    assert execution["minItems"] == 1
+    assert properties["action"]["enum"] == ["invoke_agent"]
+    assert properties["source_delta_indexes"]["maxItems"] == 0
+    assert properties["target_agent_refs"]["items"]["enum"] == ["agent-1"]
+    assert properties["effect_level"]["enum"] == ["read_only"]
+    assert properties["instruction"] == {"type": "string", "minLength": 1}
+
+
+def test_typed_reference_ambiguity_schema_requires_model_clarification() -> None:
+    from test_intent_v6_architecture import _observation
+
+    observation = _observation().model_copy(update={
+        "task_deltas": [],
+        "context_links": [
+            ContextLink(
+                link_type="task", link_id="task-a", task_title="任务 A",
+                relation="asks_about",
+                evidence_message_ids=["m1"], confidence=0.8,
+            ),
+            ContextLink(
+                link_type="task", link_id="task-b", task_title="任务 B",
+                relation="asks_about",
+                evidence_message_ids=["m1"], confidence=0.4,
+            ),
+        ],
+        "proposals": ActionProposalSet(),
+    })
+    schema = action_arbiter_schema(observation, {})
+    interaction = schema["properties"]["interaction"]
+
+    assert interaction["type"] == "object"
+    properties = interaction["properties"]
+    assert "ask_clarification" in properties["action"]["enum"]
+    assert schema["properties"]["execution"]["maxItems"] == 0
+    participation = schema["properties"]["participation"]["properties"]
+    assert participation["disposition"]["enum"] == ["act_now"]
+    assert participation["basis"]["enum"] == ["blocking_ambiguity"]
 
 
 def test_open_typed_request_keeps_durable_action_available() -> None:
@@ -294,8 +354,12 @@ def test_semantic_prompt_requires_artifact_and_existing_work_identity() -> None:
 
 def test_semantic_prompt_separates_approval_from_an_artifact_command() -> None:
     assert "委托实际产出则为 explicit_start" in V6_INTENT_INSTRUCTIONS
-    assert "一页结果、期限或接收人通常是规格/定稿" in V6_INTENT_INSTRUCTIONS
+    assert "范围/格式/页数/期限/接收人是规格" in V6_INTENT_INSTRUCTIONS
+    assert "即使未点名Agent也是 explicit_start" in V6_INTENT_INSTRUCTIONS
     assert "不是开工命令" in V6_INTENT_INSTRUCTIONS
+    assert "请先给执行建议/先推荐谁做" in V6_INTENT_INSTRUCTIONS
+    assert "候选置信度有高低也不能代替唯一身份依据" in V6_INTENT_INSTRUCTIONS
+    assert "转述、引用或回复旧消息只提供上下文" in V6_INTENT_INSTRUCTIONS
 
 
 def test_action_schema_has_no_propertyless_object_for_strict_providers() -> None:

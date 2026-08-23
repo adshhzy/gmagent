@@ -129,7 +129,11 @@ gmagent/
 │  │  ├─ action_arbiter.py           唯一参与/回复/执行语义决策器
 │  │  ├─ action_decision.py          V6.1调用名兼容门面
 │  │  ├─ action_arbiter_review.py    仅高风险低置信动作的否决式复核
+│  │  ├─ execution_directive_review.py 仅复核“立即执行/只授权建议”的双向 LLM 裁决
+│  │  ├─ execution_directive_review_gate.py 基于结构化事实限制执行指令复核调用范围
 │  │  ├─ action_revision.py          被硬约束驳回后的单次动作复议
+│  │  ├─ explicit_agent_service.py   显式单 Agent 请求的有限结构合同
+│  │  ├─ ambiguous_reference_contract.py 多候选指代必须澄清的有限合同
 │  │  ├─ call_meta.py                多阶段调用 token/时延观测机械聚合
 │  │  └─ action_pipeline.py          动作决策、编译与复议编排
 │  ├─ action_protocol/               有限不变量和不可变 ActionPlan Compiler
@@ -281,7 +285,7 @@ gmagent/
 2. `intent_shared/cost_router.py` 仅选择 `drop/deterministic/semantic`；日期/星期等精确查询由独立 deterministic capability 完整返回 act 和回复，零 LLM、零旧路由依赖。
 3. `intent_shared/work_retrieval.py` 对微批中的每条消息独立召回，再 round-robin 合并为有界候选；`context.py` 只组装 Minimal Context View 和逐消息 `candidate_work_refs`。
 4. 语义观察 LLM 只得到逐消息 MessageAct、TaskDelta 和 context links，不输出动作。
-5. 对存在工作或请求的观察，单一 Action Arbiter 输出最终 participation/interaction/execution；静默不会进入第二个模型重新创造动作。只有已产生动作、置信度低且副作用或打扰成本高时，才允许一次只能 keep/withdraw 的复核。
+5. 对存在工作或请求的观察，单一 Action Arbiter 输出最终 participation/interaction/execution；静默不会进入第二个模型重新创造动作。只有已产生动作、置信度低且副作用或打扰成本高时，才允许一次只能 keep/withdraw 的复核。对已确认且具有结构化执行信号的存量工作，可再进行一次狭范围的双向执行指令复核；该复核只能在 `proceed_now` 与 `permission_only` 之间裁决，不能改 Agent、任务事实或动作类型。
 6. 严格 Schema 与 Pydantic 只校验 JSON 结构、字段类型和闭集枚举；JSON 传输恢复不修改业务语义。动作跨字段矛盾进入 Protocol verdict，避免局部错误丢弃整份 Proposal。
 7. `action_protocol` 用不含原消息文本的受信上下文校验身份、权限、能力、消息版本、风险、回复收件人资格、并发和图合法性；它不从原文重判业务介入时机，只驳回模型字段自身矛盾（如 `mature_unowned_work + new_intent`）。
 8. Compiler 从 TaskDelta 和 formation signal 推导生命周期动作，并原样校验 LLM 的交互/执行提案，生成 `ACCEPT/NEEDS_REVISION/NEEDS_APPROVAL/REJECT/STALE` 的不可变 ActionPlan；动作被硬约束驳回时，只允许一次不修改 TaskDelta 的动作复议，不用本地规则补写漏报动作。
@@ -576,6 +580,7 @@ Engine，并分别持久化到 `evaluation_runs/{jobId}` 与 `evaluation_runs/ta
 | `GM_AGENT_FALLBACK_TO_MOCK` | `1` | 模型失败后是否 Mock 降级；生产环境固定关闭 |
 | `OPENAI_API_KEY` | 空 | OpenAI 凭证 |
 | `DEEPSEEK_API_KEY` | 空 | DeepSeek 官方凭证 |
+| `DEEPSEEK_TEMPERATURE` | `0` | DeepSeek 结构化意图与动作决策温度；默认零以降低同输入波动 |
 | `DASHSCOPE_API_KEY` | 空 | 百炼凭证 |
 | `MODELARTS_API_KEY` | 空 | ModelArts 凭证 |
 | `VOLCENGINE_ARK_API_KEY` | 空 | 火山方舟 API Key |

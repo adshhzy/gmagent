@@ -20,6 +20,7 @@ from .action_envelope import (
     mock_action_envelope,
     parse_action_envelope_data,
 )
+from .ambiguous_reference_contract import validate_ambiguity_coverage
 from .action_grounding import action_evidence_ids, validate_action_grounding
 from .action_request_consistency import validate_explicit_service_coverage
 from .collaboration_context import build_collaboration_context
@@ -96,6 +97,7 @@ async def arbitrate_action(
             action_payload=payload,
         )
         validate_explicit_service_coverage(result, observation, payload)
+        validate_ambiguity_coverage(result, observation)
         return result
 
     result, meta = await run_structured_skill(

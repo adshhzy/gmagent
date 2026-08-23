@@ -66,6 +66,10 @@
           {
             "id": "data_analysis",
             "name": "数据分析"
+          },
+          {
+            "id": "capacity_planning",
+            "name": "容量规划与降级预案"
           }
         ],
         "execution": {

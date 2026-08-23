@@ -24,6 +24,22 @@ def validate_execution_authority(
 ) -> tuple[Violation, ...]:
     member = actor_member(context.group_members, context.author)
     authority = has_decision_authority(member)
+    source_work = work_index(context.work_items).get(
+        str(resolved_work_ref or "")
+    )
+    actor_controls_source = bool(
+        authority
+        or actor_owns_work(member, source_work)
+        or (
+            resolved_work_ref is None
+            and source_deltas
+            and all(
+                delta.link_type == "new_intent"
+                and resolve_delta_work_ref(delta, context) is None
+                for delta in source_deltas
+            )
+        )
+    )
     if proposal.action == "invoke_agent":
         resolved_targets = {
             resolved
@@ -47,13 +63,46 @@ def validate_execution_authority(
             return ()
         return (_approval("STOP_REQUIRES_AUTHORITY"),)
     if proposal.action == "decompose_task":
-        if set(source_commitments).intersection({
+        requested = bool(set(source_commitments).intersection({
             "request_only", "agent_handoff", "approver_confirmation",
-        }):
+        }))
+        approved = bool(
+            authority
+            and requested
+            and source_deltas
+            and all(
+                delta.execution_directive == "proceed_now"
+                for delta in source_deltas
+            )
+        )
+        explicit_handoff = bool(
+            actor_controls_source and "agent_handoff" in source_commitments
+        )
+        autonomous = bool(
+            requested
+            and actor_controls_source
+            and context.formation_policy == "auto_authorized"
+        )
+        if approved or explicit_handoff or autonomous:
             return ()
-        return (_revision("DECOMPOSITION_REQUEST_NOT_OBSERVED"),)
+        if not requested:
+            return (_revision("DECOMPOSITION_REQUEST_NOT_OBSERVED"),)
+        return (_approval("DECOMPOSITION_REQUIRES_EXECUTION_AUTHORITY"),)
     if proposal.action == "dispatch_execution_graph":
-        if "agent_handoff" in source_commitments or (
+        resolved_targets = {
+            resolved
+            for reference in proposal.target_agent_refs
+            if (resolved := resolve_agent_reference(
+                context.group_members, reference,
+            ))
+        }
+        explicit_handoff = bool(
+            "agent_handoff" in source_commitments
+            and actor_controls_source
+            and resolved_targets
+            and resolved_targets.issubset(set(context.explicit_agent_refs))
+        )
+        if explicit_handoff or (
             "approver_confirmation" in source_commitments and authority
             and source_deltas
             and all(
@@ -77,22 +126,6 @@ def validate_execution_authority(
     if len(resolved_target_list) != len(proposal.target_agent_refs):
         return ()
     resolved_targets = set(resolved_target_list)
-    source_work = work_index(context.work_items).get(
-        str(resolved_work_ref or "")
-    )
-    actor_controls_source = bool(
-        authority
-        or actor_owns_work(member, source_work)
-        or (
-            resolved_work_ref is None
-            and source_deltas
-            and all(
-                delta.link_type == "new_intent"
-                and resolve_delta_work_ref(delta, context) is None
-                for delta in source_deltas
-            )
-        )
-    )
     safe_self_directed = bool(
         actor_controls_source
         and (

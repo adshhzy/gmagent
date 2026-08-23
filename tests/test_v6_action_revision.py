@@ -40,8 +40,45 @@ def test_revision_prompt_preserves_explicit_one_shot_after_effect_fix() -> None:
     assert "不得删除明确请求或改成静默" in ACTION_REVISION_INSTRUCTIONS
     assert "EXECUTION_GRAPH_REQUIRED" in ACTION_REVISION_INSTRUCTIONS
     assert "改为 decompose_task" in ACTION_REVISION_INSTRUCTIONS
-    assert "只说明派发不合法，不说明建议有价值" in ACTION_REVISION_INSTRUCTIONS
+    assert "明确完整 Agent 分工不能无声丢失" in ACTION_REVISION_INSTRUCTIONS
     assert "不能吞掉已授权执行" in ACTION_REVISION_INSTRUCTIONS
+
+
+def test_rejected_user_graph_schema_requires_visible_confirmation() -> None:
+    from gmagent.intent_v6.action_revision_schema_scope import (
+        scoped_revision_schema,
+    )
+    from gmagent.schema import UserExecutionPlan, UserPlanSubtask
+    from test_intent_v6_architecture import _observation
+
+    observation = _observation()
+    plan = UserExecutionPlan(
+        mode="user_defined",
+        subtasks=[UserPlanSubtask(
+            id="report", label="报告", deliverable="报告",
+            assigned_agent="报告助手", assignment_source="explicit_user",
+            assignment_policy="hard",
+        )],
+    )
+    observation.task_deltas = [observation.task_deltas[0].model_copy(update={
+        "task_kind": "multi_agent_project", "user_execution_plan": plan,
+    })]
+    schema = scoped_revision_schema(observation, {
+        "trusted_action_facts": {"explicit_agent_refs": ["报告助手"]},
+        "rejected_verdicts": [{"violations": [{
+            "code": "GRAPH_DISPATCH_REQUIRES_APPROVAL",
+        }]}],
+    })
+
+    interaction = schema["properties"]["interaction"]
+    assert interaction["type"] == "object"
+    properties = interaction["properties"]
+    assert "suggest_agent_task" in properties["action"]["enum"]
+    assert properties["target_agent_refs"]["items"]["enum"] == ["报告助手"]
+    assert schema["properties"]["execution"]["maxItems"] == 0
+    participation = schema["properties"]["participation"]["properties"]
+    assert participation["disposition"]["enum"] == ["act_now"]
+    assert participation["basis"]["enum"] == ["handoff_ready"]
 
 
 def test_action_grounding_rejects_out_of_range_delta_before_indexing() -> None:

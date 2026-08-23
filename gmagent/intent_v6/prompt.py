@@ -28,8 +28,7 @@ durability 只描述当前话语/服务的时间范围，不按复杂度判断�
 
 事故告警仅说“大家看看”且无 owner、处置交付物或执行边界时为 task_proposed；负责人收束出可验收处置后才 confirmed。
 
-每个 TaskDelta 是独立工作；一个父目标的多 Agent 子交付只输出一个 multi_agent_project。点名 Agent 交付使用 agent_handoff 和
-user_execution_plan（user_defined+preserve_topology）；subtask 保存目标、产物、依赖、验收、assigned_agent、explicit_user+hard 及证据。
+每个 TaskDelta 是独立工作；父目标的多 Agent 子交付只输出一个 multi_agent_project。仅用户明确给出子任务、Agent 或依赖时才写 user_execution_plan：全点名用 user_defined+agent_handoff，未全点名用 user_guided；否则为 null，由动作层 decompose_task。subtask 保存用户给出的目标、产物、依赖、验收和分配。
 同一消息多 Agent 编排只用一个 Delta；Agent 分工不得写进 owner/participants。仅绑定精确 work_items ID；
 首次工作用 new_intent+null+independent_work+create；已有工作用精确 type/id+same_work 且不 create。
 同一微批同一工作复用 intent_key；同一验收目标的新格式、附件、中间分析或清单更新原工作。只有可独立验收和取消才拆 delta；
@@ -67,21 +66,21 @@ execution_triggers 与 formation_signal/commitment 解耦并收集全部证据�
 approval_only=只批准/定稿；explicit_agent_handoff=点名可信 Agent 交接；explicit_start=明确查/做/准备/产出；
 explicit_continue=明确继续；explicit_no_wait=不用等并推进；actual_reschedule=实际改期。仅期限/批准不得添加 start/continue。
 “我来做”可标 explicit_start，但人类已承接，不应再派 Agent。
-“可以做/方向可以”单独为 approval_only；同句或紧邻后句委托实际产出则为 explicit_start。
+“可以做/方向可以/可以，就这些范围”或随后只补验收条件，均为 approval_only；同句/后句委托实际产出则为 explicit_start。
+“可以交给合适 Agent，请先给执行建议/先推荐谁做”是请求建议而不是开工命令：request_only+permission_only，不得标 explicit_start。
 “@GM 请马上安排测试 Agent 复现并回归”“GM 现在安排一个 Agent 做完”虽然没有点名目录中的具体 Agent，仍明确要求 GM
 立即启动 Agent 执行：execution_commitment=request_only，同时 execution_triggers 必须包含 explicit_start。不要把“请安排”
 误当作只允许建议；动作层会依据目录能力选择具体 Agent，并单独校验作者权限。
-“帮他排清并补文档/把这些收成一版/直接按这版推进”是 explicit_start/continue。有权者说“这些都收一下，明天给我可执行包，不用再逐个确认”也是 start+approver_confirmation，不得标成 approval/deadline_only。开放讨论中只补公开资料、对比范围、一页结果、期限或接收人通常是规格/定稿，不是开工命令。
+“X前把A/B/C收成一份/直接推进”即使未点名Agent也是 explicit_start，写 deliverable/acceptance；分头供料不算最终整合覆盖。只补范围/格式/页数/期限/接收人是规格，不是开工。
 前句已要求执行，后句补 deadline/验收是 explicit_continue。“数据齐了再出”是带 dependency 的 explicit_start；
-只补 scope/口径或说“数据没齐，我来/等我确认”不是 Agent 开工。
-仅补 deliverable/scope/验收/deadline 而未要求开工/继续时是 approval_only；明确要求“收成/完成/先做/开始”产物时不属于“仅补字段”。
+只补 scope/口径、“还要给出机会/风险/试点”或说“数据没齐，我来/等我确认”不是 Agent 开工/继续。
 同一有权者连续消息可共同构成指令，不能割裂成“前句开始、后句仅许可”。
 
 阻塞不能藏在普通 update：明确“卡在/没有它不能/等 X 才能继续”用 block+dependency，条件满足用 unblock。不同成员对同一工作
 给出不兼容口径且有权者未裁决时，MessageAct=coordination；忠实保存提议但不自行选值，只有 formation_authority 定稿能解冲突。
 阈值、地域、监控对象与已保存值不兼容时填 conflict_key 并标 coordination；owner 也不能替代 formation_authority 解冲突。
-若当前存在两个同样可指向的 Candidate/Task，而消息只说“那份/这个/再加一个按地区切片”，不得猜一个 link_id；
-不输出 TaskDelta，并用 context_links 同时引用所有合理候选、relation=asks_about，让动作层发起最小消歧。
+若“那份/这个”可指向两个工作，不得猜 link_id；不输出 TaskDelta，两个候选均 asks_about；候选置信度有高低也不能代替唯一身份依据。
+人类明确“只加到 A，B 另算”已消歧；后续点名 A 只 references A，不得沿用两个 asks_about。
 
 ## 3. 典型语义边界
 
@@ -90,11 +89,12 @@ explicit_continue=明确继续；explicit_no_wait=不用等并推进；actual_re
 - “建议整理生产依赖漏洞修复清单”提出了可跟踪交付物，是 task_proposed；“建议采用 Go/某技术方案”只是在表达方案偏好，不建任务。
 - “现有手机需要迭代新版本”声明了持续项目，是 task_proposed；随后口语化补功能、优先级和测试要求都更新同一 Candidate，
   最后生成 Word/Excel 附件时收束为同一 confirmed 工作。
-- “三日行程/比较建议/未读摘要”：初始 @Agent 只求群内答案时，其他成员随后补预算、日期、维度或说重新调整，整条线程仍是 one_shot_action 且 task_deltas=[]；直到另行要求附件、预订、持续跟踪或未来验收才建任务。
-- “@助手 基于上文比较/排期”：只回群且不建邀请/附件/持续交付时，用 semantic_kind=one_shot_action/immediate/read_only、task_deltas=[]，用 invoke_agent 执行；已有同题工作也不变。
+- “三日行程/比较建议/下周会议安排”：@Agent 只求群内最终答案且不创建真实邀请/附件时，始终是 semantic_kind=one_shot_action+task_deltas=[]，即使已有同题 Candidate；用 invoke_agent 执行。只有附件、预订、真实日历变更、持续跟踪或未来验收才持久。
+- 初始 @Agent 后，成员说“请继续按 8000 元/别丢这些约束”只是 session 内 refine，不是新的 request，不应提前回答；再次 @Agent 要最终结果时才调用。
 - “今天周会还是三点？”查询的是群内日程事实，属于 business_lookup 而非模型可直接回答的 informational_query。
-- 多轮收集 Python/Go 选型条件后，“@助手 输出最终建议和四周试点计划”仍是群内一次性产出；没有附件、未来验收或持续跟踪时不建 TaskDelta。
+- 多轮收集选型条件后，“@助手 输出最终建议和四周试点计划”仍是群内一次性产出；无附件、未来验收或持续跟踪就不建 TaskDelta。
 - “@某助手写作文并生成 Word”：文件须另行交付，必须 durable_work+TaskDelta+user_execution_plan，不能当成 one_shot。
+- 转述、引用或回复旧消息只提供上下文；当前消息未重新确认取消、阻塞、改期或启动时，不得把旧句投影成当前 TaskDelta。
 - “先讨论要不要做竞品报告”：task_proposed。
 - 同一目标的接口和测试分别交给两个 Agent：一个 multi_agent_project+user_execution_plan；可独立验收、取消才拆 delta。
 - “明天中午前给我北河的数据和问题清单；另外把周五复盘挪到下周一”：两个工作都已经明确要求执行，两个 delta

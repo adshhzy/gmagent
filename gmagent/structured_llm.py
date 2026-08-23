@@ -10,7 +10,11 @@ from typing import Any, TypeVar
 import httpx
 
 from .bailian_client import DEFAULT_BAILIAN_BASE_URL
-from .deepseek_client import DEFAULT_DEEPSEEK_BASE_URL, _strict_inference_base_url
+from .deepseek_client import (
+    DEFAULT_DEEPSEEK_BASE_URL,
+    _strict_inference_base_url,
+    deepseek_request_overrides,
+)
 from .model_catalog import (
     BAILIAN_PROVIDER,
     DEEPSEEK_PROVIDER,
@@ -243,7 +247,7 @@ async def _call_provider(
             os.getenv("DEEPSEEK_BASE_URL", DEFAULT_DEEPSEEK_BASE_URL)
         )
         provider_label = "DeepSeek"
-        request_overrides = {"thinking": {"type": "disabled"}}
+        request_overrides = deepseek_request_overrides()
         structured_output_mode = "named_tool"
         strict_tool_schema = True
         default_timeout = float(os.getenv("DEEPSEEK_TIMEOUT_SECONDS", "90"))

@@ -12,6 +12,12 @@ _RECOVERY_OPTIONS: dict[str, tuple[str, ...]] = {
         "wait_human",
         "silence",
     ),
+    "DECOMPOSITION_REQUIRES_EXECUTION_AUTHORITY": (
+        "request_approval",
+        "defer",
+        "wait_human",
+        "silence",
+    ),
     "APPROVAL_REQUEST_REQUIRES_VISIBLE_INTERACTION": (
         "dispatch_if_already_authorized",
         "request_approval_with_visible_question_if_authority_missing",
@@ -19,10 +25,26 @@ _RECOVERY_OPTIONS: dict[str, tuple[str, ...]] = {
         "wait_human",
     ),
     "GRAPH_DISPATCH_REQUIRES_APPROVAL": (
+        "suggest_agent_task_with_exact_directory_targets",
         "ask_clarification",
         "request_approval",
         "defer",
         "silence",
+    ),
+    "USER_GRAPH_REQUIRES_GRAPH_DISPATCH": (
+        "dispatch_execution_graph_preserving_user_topology",
+        "suggest_agent_task_with_exact_directory_targets",
+        "defer",
+    ),
+    "USER_DEFINED_GRAPH_REQUIRES_GRAPH_DISPATCH": (
+        "dispatch_execution_graph_preserving_user_topology",
+        "suggest_agent_task_with_exact_directory_targets",
+        "defer",
+    ),
+    "USER_GUIDED_PLAN_REQUIRES_DECOMPOSITION": (
+        "decompose_task_preserving_user_topology",
+        "request_approval",
+        "defer",
     ),
     "STOP_REQUIRES_AUTHORITY": (
         "ask_clarification",

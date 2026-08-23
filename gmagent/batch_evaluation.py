@@ -14,6 +14,7 @@ from statistics import median
 from typing import Any
 
 from .engine import GMAgentEngine
+from .evaluation_identity import EvaluationIdentityMap
 from .evaluation import (
     EVALUATION_SCHEMA_VERSION,
     evaluate_case,
@@ -310,6 +311,7 @@ class BatchEvaluationManager:
         job["current"] = progress
         self._persist_job(job)
 
+        identity = EvaluationIdentityMap.for_case(case_id, messages)
         engine = self.engine_factory(group_members=case.get("group_members") or [])
         engine.set_model(str(job["model"]))
         human_actions: list[dict[str, Any]] = []
@@ -319,10 +321,7 @@ class BatchEvaluationManager:
                 if str(job["id"]) in self._cancel_requested:
                     raise _BatchCancelled
                 await engine.ingest_message(
-                    {
-                        **message,
-                        "groupId": case_id,
-                    },
+                    identity.runtime_message(message),
                     force_mock=bool(job.get("force_mock")),
                 )
                 action = _apply_golden_human_action(engine, case, str(message.get("id") or ""))
@@ -336,7 +335,9 @@ class BatchEvaluationManager:
         except Exception as exc:
             case_error = _error_message(exc)
 
-        snapshot = _compact_snapshot(engine.snapshot())
+        snapshot = _compact_snapshot(
+            identity.restore_snapshot(engine.snapshot())
+        )
         snapshot["evaluation_context"] = {
             "task_formation_policy": (
                 job.get("runtime_policy") or {}

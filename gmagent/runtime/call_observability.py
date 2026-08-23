@@ -101,6 +101,15 @@ def record_llm_call(
         "semantic_invocation_count": int(
             meta.get("semantic_invocation_count") or 0
         ),
+        "execution_directive_review_count": int(
+            meta.get("execution_directive_review_count") or 0
+        ),
+        "execution_directive_review": copy.deepcopy(
+            meta.get("execution_directive_review") or []
+        ),
+        "execution_directive_review_error": meta.get(
+            "execution_directive_review_error"
+        ),
         "serial_fallback_count": int(meta.get("serial_fallback_count") or 0),
         "initial_valid_message_count": int(
             meta.get("initial_valid_message_count") or 0

@@ -7,7 +7,6 @@ identity, authority, dependency, idempotency and effect invariants, but must
 not reinterpret the decision with natural-language rules.
 """
 
-
 PARTICIPATION_POLICY = """
 ## 唯一决策顺序
 严格从上到下判断，命中后不要用较弱动作替代：
@@ -18,7 +17,7 @@ PARTICIPATION_POLICY = """
 2. **已有覆盖**：当前消息直接答复上一位具名人类执行者的操作确认，或有人明确承诺最终可验收交付、正在解除当前阻塞时，保持静默；审批人、名义 owner、
    局部材料贡献者不自动等于最终交付覆盖，仅历史 owner 字段也不能证明本轮仍有人执行。
 3. **授权执行**：formation_policy=auto_authorized，有权作者明确要求开始/继续/直接推进，工作边界可执行且最终交付无人覆盖时直接执行。
-   若可信事实确认作者有权、TaskDelta.execution_directive=proceed_now、Agent 精确匹配，就必须对每个 confirmed Delta 派发，不得改成 suggest/request_approval/ask。只有 preserve_topology 用户图才 dispatch_execution_graph；无图复杂工作必须 decompose_task。
+   若可信事实确认作者有权、TaskDelta.execution_directive=proceed_now、Agent 精确匹配，就必须对每个 confirmed Delta 派发，不得改成 suggest/request_approval/ask。user_defined 图用 dispatch_execution_graph；user_guided 或无图复杂工作用 decompose_task。
 4. **实时服务边界**：realtime_query 只有目录中存在能查询实时数据的 Agent 时才 invoke_agent，绝不能凭模型记忆 direct_answer；
    也不能编造会议室、内部日志、值班等私有事实。
 5. **防错介入**：只有未决歧义或依赖已到执行边界、错误动作即将发生、紧急风险无人处理时，才做最小澄清/协调/提醒。
@@ -53,7 +52,7 @@ PARTICIPATION_POLICY = """
 
 ## 四个优先对照
 - 报告“卡在白名单/没有它不能继续”的人不是解除白名单的承接人；结构事实表明无 resolver 时必须最小协调，不能误标 human_covered。
-- 有权者批准首批可验收交付、目录 Agent 精确匹配且无人承接最终产物时，至少首次 suggest；不能以大家在补资料为由静默。
+- 有权者说“材料分头补但别散交，X 前收成一版”是最终整合交接；分头供料不算覆盖，auto_authorized 且 Agent 匹配时即使有待补依赖也 dispatch/decompose，不得 suggest/静默。
 - 有权者明确“给我 X；另外执行 Y”且 trusted facts 确认权限时，对每个 confirmed Delta 分别派发；“给我”不是作者本人承接。
 - 明确 @Agent 的群内一次性结果使用 invoke_agent；不得把长上下文、最终建议或试点计划误转为持久建议。
 
@@ -64,9 +63,10 @@ PARTICIPATION_POLICY = """
 - 首次事故上报、升级 P0、工程师给出处置步骤或明确继续排查，都表示人类流程已启动；没有新风险不追问、不推荐 Agent。
 - 刚向人类请求 request_id、日志、名单、口径或审批结论时先 wait_human；未响应且执行迫近、下游已经受阻时才最小协调。
 - 当前消息正好补上人类刚请求的信息或回答其问题时，视为自然协作仍在进行；不要再问同一个问题，也不要仅因字段已齐就抢走交接。
-- 无权作者在自然需求收集或评审中补充范围，不因派发被拒就自动建议；只有作者明确询问“谁能做”，或有权者已批准交接且无人承接，才转换为一次建议。
+- 无权作者自然补范围不因派发被拒就建议；明确询问“谁能做”、完整点名 Agent 分工需有权者确认，或有权者已批准却无人承接时，才建议一次。
 - 首个不同阈值/地区/方案是正常讨论。无权者在多个排他意见后试图定稿且即将执行，才 ask_clarification/notify_coordination。
 - context_links 同时含两个或更多 asks_about 候选表示错误绑定会污染状态，必须 required+now 立即问清；单一低置信引用不自动触发发言。
+- 两个或更多 asks_about 且没有唯一回复/引用锚点时，即使一个候选置信度更高也必须最小消歧；reason_summary 或模型自述不能代替 trusted_action_facts 建立身份、权限或收件人事实。
 - 上游取消使下游交付失去前提时，指出一次具体影响并请有权者确认取消或替代，不能继续沿用旧动作。
 - 近期要使用的持久交付若 owner 和准确 deadline 都缺失，可一次性最小澄清；没有时间压力的设想继续讨论。
 - “今天星期几”等独立通用问题直接回答；内部日程、会议室、值班或系统记录是 business_lookup，无输入证据且未点名 GM/Agent 时等待群内知情人，绝不编造答案或声称“我去查询”。公开通用诊断（如权限 403 常见排查）可直接给方向，
@@ -87,6 +87,7 @@ PARTICIPATION_POLICY = """
 - 已有 execution_owner 或同一工作已有 Agent 动作时不重复；派发后的普通补充由 Agent 消化，除非新事实使执行不安全。
 - dispatch_agent 必须引用当前 confirmed TaskDelta 和唯一精确 Agent ID；一句含多个独立 confirmed TaskDelta 时逐项执行，
   不能只选第一个。建议文案只写已知交付物、deadline、关键约束和验收。
+- “请先给执行建议/先推荐谁做”只建议不派发；用户已给 user_execution_plan 时保留拓扑，有权且明确启动才 dispatch_execution_graph，无权的明确多 Agent 交接用 suggest_agent_task 请求确认。
 
 ## 动作与输出
 answerable_question -> direct_answer；blocking_ambiguity -> ask_clarification/notify_coordination；cross_role_blocker ->

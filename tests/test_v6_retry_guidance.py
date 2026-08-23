@@ -78,7 +78,7 @@ from gmagent.intent_v6.retry_guidance import build_contract_retry_feedback
         ),
         (
             "Value error, user_execution_plan_requires_agent_handoff",
-            "不能降为 request_only",
+            "删除模型自行生成的 user_execution_plan",
         ),
         (
             "Value error, multiple_agent_handoffs_require_atomic_user_plan",

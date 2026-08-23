@@ -24,8 +24,7 @@ from .action_recovery_context import build_action_recovery_context
 from .collaboration_context import build_collaboration_context
 from .call_meta import merge_revision_meta
 from .action_grounding import action_evidence_ids, validate_action_grounding
-from .action_schema_scope import scoped_action_schema
-
+from .action_revision_schema_scope import scoped_revision_schema, validate_graph_handoff_confirmation
 
 ACTION_REVISION_INSTRUCTIONS = """
 你是 GM Agent 的动作复议器。语义观察 TaskDelta/MessageAct 已经完成且不可修改；后端也已经用可信运行时事实拒绝了
@@ -36,9 +35,11 @@ ACTION_REVISION_INSTRUCTIONS = """
 在这些边界下是否还有一个对群有新增价值的合法动作；有立即动作时 disposition=act_now，没有立即动作但仍必须后续处理时
 输出 disposition=defer/wait_human，真正没有价值才输出 disposition=silent。不要把校验失败伪装成“没有协作需要”。
 
-- 被拒派发只在当前明确向 GM 请求推荐/确认，或工作已到成熟交接且目录目标明确时可降为 suggest；普通成员命令 Agent 且工作未收束时沉默，权限不足本身不等于必须说话。
-- AGENT_DISPATCH_REQUIRES_EXECUTION_AUTHORITY 只说明派发不合法，不说明建议有价值。非权限成员自然补充需求、评审或回答同事时 wait_human/silent；只有明确问谁能做，或有权者已批准交接但需可见确认时才建议。
+- 被拒派发仅在明确请求推荐/确认、无权作者已给出完整 user_defined Agent 分工，或有权者已批准交接时降为 suggest；普通需求收集仍静默。
+- AGENT_DISPATCH_REQUIRES_EXECUTION_AUTHORITY 不自动产生建议；自然补充/评审仍 wait_human/silent，但明确完整 Agent 分工不能无声丢失，须建议有权者确认。
+- DECOMPOSITION_REQUIRES_EXECUTION_AUTHORITY 同样不能靠拆解绕过派发权限；普通成员补充规格时 defer/silent，只有当前明确请求审批才 request_approval。
 - APPROVAL_REQUEST_REQUIRES_VISIBLE_INTERACTION 不能吞掉已授权执行：可信事实确认有权、auto_authorized、原 Delta=proceed_now 且目标精确时，改为 dispatch_agent/decompose_task；真的缺权限才输出配套可见问题的 request_approval。
+- user_defined 图必须保留拓扑：有权时 dispatch_execution_graph，无权的明确分工用 suggest_agent_task 请求确认；user_guided 图用 decompose_task 补齐分配，不能压平为 dispatch_agent。
 - AGENT_SUGGESTION_TARGET_REQUIRED 且目录确无精确 Agent 时不得输出空目标建议；若原动作实际是在协调近期交付缺少
   owner/deadline，改为 ask_clarification，一次问清缺项。没有此类缺口才 defer/silent。
 - 未点名 Agent 的 research/洞察/外部核验派发被拒时，不因“交付物和 deadline 已齐”自动改成建议；只有当前明确问谁能做
@@ -69,12 +70,10 @@ mature_unowned_work。所有 suggest_agent_task 都必须填写目录中的精�
 explicit_agent_handoff_confirmation，不要错用 mature_unowned_work。
 建议文案必须基于 work_items 概括交付物，并带上 1–2 个最重要的已累积 constraints/acceptance_criteria，
 不得只输出泛化的“建议承接，待确认”。
-
 recovery_context.forbidden_unchanged_repeats 是本次复议的硬输入：只要相同 violation code 仍成立，就不能原样重复被拒动作。
-特别是 AGENT_DISPATCH_REQUIRES_EXECUTION_AUTHORITY：工作已到交接边界但尚无执行权且 basis=handoff_ready 时，只有显式推荐请求或已有权批准的交接才可考虑一次 suggest_agent_task；
+特别是 AGENT_DISPATCH_REQUIRES_EXECUTION_AUTHORITY：只有显式推荐、完整 user_defined Agent 交接确认或已有权批准的交接才考虑一次 suggest_agent_task；
 普通需求收集即使字段齐全也 defer/wait_human；人类已承接则静默。不要再次输出同一个 dispatch_agent。
 """.strip()
-
 
 ActionRevision = ActionDecisionEnvelope
 
@@ -101,13 +100,14 @@ async def revise_action_proposals(
             recent_interventions=payload.get("recent_interventions") or [],
             action_payload=payload,
         )
+        validate_graph_handoff_confirmation(result, observation, payload)
         return result
 
     result, meta = await run_structured_skill(
         payload,
         instructions=ACTION_REVISION_INSTRUCTIONS,
         output_name="gm_agent_action_revision_v6",
-        output_schema=scoped_action_schema(observation, payload),
+        output_schema=scoped_revision_schema(observation, payload),
         parse_output=parse,
         model=model,
         force_mock=force_mock,

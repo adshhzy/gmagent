@@ -545,6 +545,180 @@ def test_explicit_user_graph_handoff_does_not_require_management_deadline():
     ]
 
 
+def test_user_graph_cannot_be_flattened_into_single_agent_dispatch():
+    observation = _observation()
+    graph = UserExecutionPlan(
+        mode="user_defined",
+        subtasks=[UserPlanSubtask(
+            id="research", label="调研", deliverable="调研结论",
+            assigned_agent="报告助手", assignment_source="explicit_user",
+            assignment_policy="hard", assignment_evidence_message_ids=["m1"],
+        )],
+    )
+    delta = observation.task_deltas[0].model_copy(update={
+        "task_kind": "multi_agent_project",
+        "user_execution_plan": graph,
+    })
+    flattened = observation.proposals.execution[0].model_copy(update={
+        "action": "dispatch_agent",
+    })
+    plan = compile_action_plan(observation.model_copy(update={
+        "task_deltas": [delta],
+        "proposals": ActionProposalSet(execution=(flattened,)),
+    }), _context())
+
+    verdict = next(item for item in plan.verdicts if item.proposal_id == "exec-1")
+    assert plan.status == "NEEDS_REVISION"
+    assert {item.code for item in verdict.violations} == {
+        "USER_GRAPH_REQUIRES_GRAPH_DISPATCH",
+    }
+
+
+def test_existing_user_graph_requires_source_execution_authority():
+    graph = UserExecutionPlan(
+        mode="user_defined",
+        subtasks=[
+            UserPlanSubtask(
+                id="market", label="市场分析", deliverable="市场结论",
+                assigned_agent="报告助手", assignment_source="explicit_user",
+                assignment_policy="hard",
+                assignment_evidence_message_ids=["m1"],
+            ),
+            UserPlanSubtask(
+                id="technology", label="技术分析", deliverable="技术结论",
+                assigned_agent="工程助手", assignment_source="explicit_user",
+                assignment_policy="hard",
+                assignment_evidence_message_ids=["m1"],
+            ),
+        ],
+    )
+    delta = _delta(kind="multi_agent_project").model_copy(update={
+        "event_type": "update", "link_type": "candidate",
+        "link_id": "candidate-research", "work_relation": "same_work",
+        "user_execution_plan": graph,
+    })
+    observation = _observation().model_copy(update={
+        "task_deltas": [delta],
+        "proposals": ActionProposalSet(execution=(ExecutionProposal(
+            proposal_id="graph-unauthorized",
+            action="dispatch_execution_graph",
+            source_delta_indexes=(0,),
+            target_agent_refs=("报告助手", "工程助手"),
+            effect_level="internal_reversible",
+            evidence_message_ids=("m1",),
+            reason_code="explicit_user_graph",
+            confidence=0.96,
+        ),)),
+    })
+    members = (*_members(), {
+        "id": "agent-engineering", "name": "工程助手",
+        "actorType": "agent",
+        "metadata": {"capabilities": [{"id": "architecture_design"}]},
+    })
+    plan = compile_action_plan(observation, _context(
+        author="普通成员", group_members=members,
+        explicit_agent_refs=("报告助手", "工程助手"),
+        work_items=({
+            "type": "candidate", "id": "candidate-research",
+            "created_by": "负责人", "owner": "负责人",
+        },),
+    ))
+
+    verdict = next(
+        item for item in plan.verdicts
+        if item.proposal_id == "graph-unauthorized"
+    )
+    assert plan.status == "NEEDS_APPROVAL"
+    assert {item.code for item in verdict.violations} == {
+        "GRAPH_DISPATCH_REQUIRES_APPROVAL",
+    }
+
+
+def test_user_guided_topology_is_refined_instead_of_claiming_handoff():
+    from gmagent.intent_v6.handoff_consistency import (
+        validate_handoff_consistency,
+    )
+
+    observation = _observation()
+    guided = UserExecutionPlan(
+        mode="user_guided",
+        subtasks=[UserPlanSubtask(
+            id="review", label="评审", deliverable="评审结论",
+            assigned_agent=None, assignment_source="unassigned",
+            assignment_policy="auto",
+        )],
+    )
+    delta = observation.task_deltas[0].model_copy(update={
+        "task_kind": "multi_agent_project",
+        "execution_commitment": "request_only",
+        "execution_directive": "proceed_now",
+        "user_execution_plan": guided,
+        "field_ops": [
+            *observation.task_deltas[0].field_ops,
+            TaskFieldOperation(
+                field="deliverable", operation="set", value="评审结论",
+                semantic_key="deliverable", evidence_message_ids=["m1"],
+            ),
+        ],
+    })
+    decomposition = observation.proposals.execution[0].model_copy(update={
+        "action": "decompose_task", "target_agent_refs": (),
+    })
+    guided_observation = observation.model_copy(update={
+        "task_deltas": [delta],
+        "proposals": ActionProposalSet(execution=(decomposition,)),
+    })
+
+    validate_handoff_consistency(guided_observation)
+    plan = compile_action_plan(guided_observation, _context())
+    assert plan.status == "ACCEPT"
+    assert [item.action for item in plan.execution_actions] == [
+        "decompose_task",
+    ]
+
+    direct = decomposition.model_copy(update={
+        "action": "dispatch_execution_graph",
+        "target_agent_refs": ("报告助手",),
+    })
+    rejected = compile_action_plan(guided_observation.model_copy(update={
+        "proposals": ActionProposalSet(execution=(direct,)),
+    }), _context())
+    verdict = next(item for item in rejected.verdicts if item.proposal_id == "exec-1")
+    assert "USER_GUIDED_PLAN_REQUIRES_DECOMPOSITION" in {
+        item.code for item in verdict.violations
+    }
+
+
+def test_decomposition_cannot_bypass_existing_work_authority():
+    observation = _observation()
+    delta = observation.task_deltas[0].model_copy(update={
+        "event_type": "update", "link_type": "candidate",
+        "link_id": "candidate-research", "work_relation": "same_work",
+        "execution_commitment": "approver_confirmation",
+    })
+    decomposition = observation.proposals.execution[0].model_copy(update={
+        "action": "decompose_task", "target_agent_refs": (),
+    })
+    proposed = observation.model_copy(update={
+        "task_deltas": [delta],
+        "proposals": ActionProposalSet(execution=(decomposition,)),
+    })
+
+    rejected = compile_action_plan(proposed, _context(
+        author="普通成员",
+        work_items=({
+            "type": "candidate", "id": "candidate-research",
+            "created_by": "负责人", "owner": "负责人",
+        },),
+    ))
+    verdict = next(
+        item for item in rejected.verdicts if item.proposal_id == "exec-1"
+    )
+    assert "DECOMPOSITION_REQUIRES_EXECUTION_AUTHORITY" in {
+        item.code for item in verdict.violations
+    }
+
+
 def test_unassigned_confirmed_work_forms_without_rule_based_second_guessing():
     observation = _observation()
     observation.task_deltas = [observation.task_deltas[0].model_copy(update={

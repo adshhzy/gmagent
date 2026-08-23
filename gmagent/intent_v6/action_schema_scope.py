@@ -5,9 +5,15 @@ from __future__ import annotations
 from copy import deepcopy
 from typing import Any
 
+from .ambiguous_reference_contract import (
+    constrain_ambiguity_schema, has_blocking_reference_ambiguity,
+)
 from .contracts import ACTION_ENVELOPE_SCHEMA, UnifiedMessageObservationV6
 from .execution_obligation import DURABLE_ACTIONS, has_open_durable_obligation
-
+from .explicit_agent_service import (
+    constrain_explicit_agent_service_schema,
+    requires_explicit_agent_service,
+)
 
 def scoped_action_schema(
     observation: UnifiedMessageObservationV6,
@@ -56,8 +62,12 @@ def scoped_action_schema(
         schema["properties"]["execution"]["items"]["properties"][
             "instruction"
         ] = {"type": "null"}
+    if requires_explicit_agent_service(observation, payload):
+        constrain_explicit_agent_service_schema(schema, explicit_agent_refs)
     interaction = schema["properties"]["interaction"]["anyOf"][0]
     interaction["properties"]["action"]["enum"] = sorted(allowed_interaction)
+    if has_blocking_reference_ambiguity(observation):
+        constrain_ambiguity_schema(schema)
     return schema
 
 

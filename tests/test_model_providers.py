@@ -552,6 +552,19 @@ def test_deepseek_defaults_to_two_structured_output_retries(monkeypatch) -> None
     assert deepseek_client._structured_output_retry_limit() == 3
 
 
+def test_deepseek_structured_decisions_default_to_zero_temperature(
+    monkeypatch,
+) -> None:
+    monkeypatch.delenv("DEEPSEEK_TEMPERATURE", raising=False)
+    assert deepseek_client.deepseek_request_overrides() == {
+        "temperature": 0.0,
+        "thinking": {"type": "disabled"},
+    }
+
+    monkeypatch.setenv("DEEPSEEK_TEMPERATURE", "0.25")
+    assert deepseek_client.deepseek_request_overrides()["temperature"] == 0.25
+
+
 def test_openai_retries_transient_errors_before_success(monkeypatch) -> None:
     attempts = 0
 

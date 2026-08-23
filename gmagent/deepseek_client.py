@@ -67,7 +67,7 @@ async def run_deepseek_intent_skill(
                     provider_label="DeepSeek",
                     timeout_seconds=timeout_seconds
                     or float(os.getenv("DEEPSEEK_TIMEOUT_SECONDS", "90")),
-                    request_overrides={"thinking": {"type": "disabled"}},
+                    request_overrides=deepseek_request_overrides(),
                     structured_output_mode="named_tool",
                     strict_tool_schema=True,
                 )
@@ -149,6 +149,21 @@ async def run_deepseek_intent_skill(
 def _strict_inference_base_url(base_url: str) -> str:
     normalized = base_url.rstrip("/")
     return normalized if normalized.endswith("/beta") else f"{normalized}/beta"
+
+
+def deepseek_request_overrides() -> dict[str, Any]:
+    """Keep structured decisions deterministic while thinking stays disabled."""
+
+    try:
+        temperature = float(os.getenv("DEEPSEEK_TEMPERATURE", "0"))
+    except ValueError as exc:
+        raise ValueError("DEEPSEEK_TEMPERATURE must be numeric") from exc
+    if not 0 <= temperature <= 2:
+        raise ValueError("DEEPSEEK_TEMPERATURE must be between 0 and 2")
+    return {
+        "temperature": temperature,
+        "thinking": {"type": "disabled"},
+    }
 
 
 def _structured_output_retry_limit() -> int:
