@@ -40,6 +40,8 @@ def test_revision_prompt_preserves_explicit_one_shot_after_effect_fix() -> None:
     assert "不得删除明确请求或改成静默" in ACTION_REVISION_INSTRUCTIONS
     assert "EXECUTION_GRAPH_REQUIRED" in ACTION_REVISION_INSTRUCTIONS
     assert "改为 decompose_task" in ACTION_REVISION_INSTRUCTIONS
+    assert "只说明派发不合法，不说明建议有价值" in ACTION_REVISION_INSTRUCTIONS
+    assert "不能吞掉已授权执行" in ACTION_REVISION_INSTRUCTIONS
 
 
 def test_action_grounding_rejects_out_of_range_delta_before_indexing() -> None:
@@ -124,6 +126,8 @@ def test_dispatch_authority_rejection_exposes_legal_llm_recovery_options() -> No
     rejected = recovery["rejected_actions"][0]
     assert rejected["rejected_action"] == "dispatch_agent"
     assert "suggest_agent_task" in rejected["legal_alternatives_to_consider"]
+    assert "wait_human" in rejected["legal_alternatives_to_consider"]
+    assert "request_approval" not in rejected["legal_alternatives_to_consider"]
     assert recovery["forbidden_unchanged_repeats"] == [{
         "action": "dispatch_agent",
         "while_violation_codes_remain": [

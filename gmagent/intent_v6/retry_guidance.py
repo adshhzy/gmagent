@@ -5,6 +5,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from .contract_diagnostic import contract_error_code
+
 
 def build_contract_retry_feedback(
     message_id: str,
@@ -46,7 +48,7 @@ def build_contract_retry_feedback(
             "每个 TaskDelta 和 MessageAct 都必须显式输出 0 到 1 的 confidence。"
         )
 
-    error_code = _contract_error_code(normalized)
+    error_code = contract_error_code(normalized)
     if error_code == "new_intent_create_missing_title":
         add(
             "new_intent + event_type=create 必须在同一 TaskDelta.field_ops 中包含且只包含一个 "
@@ -106,18 +108,42 @@ def build_contract_retry_feedback(
             "只有作者原话明确“我来/我负责”时才能把作者写入 owner，并标 proposer_commitment；"
             "作者只是审批、定稿、补 deadline 或验收时，删除该 owner field_op，不能猜测自我承接。"
         )
-    if "task_delta_requires_durable_message_act" in normalized:
+    if (
+        re.search(r"(?m)^confidence\n", error)
+        and "extra inputs are not permitted" in normalized
+    ):
         add(
-            "若 rejected TaskDelta 用精确 candidate/task ID 保存 scope/constraint/risk 等"
-            "既有工作事实，保留 Delta，并把对应 MessageAct 改为 semantic_kind=task_update、"
-            "durability=durable。只有确属本轮答案或会话素材时才保留 immediate/session 并删除 Delta。"
+            "observation 根层只能有 message_id/message_acts/task_deltas/"
+            "context_links；删除根层 confidence。confidence 只放在各 MessageAct、"
+            "TaskDelta 或 context_link 内。"
         )
-    if "new_intent_cannot_be_same_work" in normalized:
+    if re.search(r"(?m)^message_acts\.\d+\.durability\n", error):
         add(
-            "先复核当前话语是否真的建立持久工作：一次性群内结果应删除 TaskDelta。"
-            "若 rejected_observation.context_links 或 work_items 已给同一工作的精确"
-            "candidate/task，则把该 type/id 直接复制到 TaskDelta.link_type/link_id，"
-            "使用 event_type=update+same_work；不要用 new_intent 或把它写成 parent。"
+            "durability 只能逐字使用 immediate/session/durable/scheduled；"
+            "即时结果用 immediate，绝不能使用 instant/temporary 等近义词。"
+        )
+    if "new_intent cannot update existing work" in normalized:
+        add(
+            "new_intent 表示没有可更新的现存对象：若当前消息确实新建持久工作，改为"
+            "event_type=create 并给出 title；若只是更新一次性会话结果且 work_items 没有精确"
+            "目标，删除该 TaskDelta；若 work_items 有目标，引用其 candidate/task ID 并 update。"
+        )
+    if "new_intent cannot claim same_work" in normalized:
+        add(
+            "new_intent 没有现存对象，使用 independent_work；只有引用 work_items 中精确"
+            "candidate/task ID 时才使用 same_work。不得用 same_work 暗示一个未提供的对象。"
+        )
+    if "existing work reference cannot create new work" in normalized:
+        add(
+            "candidate/task 已指向现存工作，只能用 update/block/unblock/cancel/complete 等"
+            "生命周期事件；若当前消息确实建立一项独立新工作，改用 new_intent+create，"
+            "不得让校验器替你改变创建或更新语义。"
+        )
+    if "existing work target requires one exact non-empty link_id" in normalized:
+        add(
+            "candidate/task 必须逐字复制 work_items 中同 type 的精确非空 ID；若没有精确"
+            "目标，不得输出 candidate/task:null。当前消息只是一次性服务时删除 TaskDelta，"
+            "确实新建持久工作时才使用 new_intent+create+title。"
         )
     if "child_work is declared only when creating a new work item" in normalized:
         add(
@@ -125,23 +151,18 @@ def build_contract_retry_feedback(
             "work_relation=same_work，parent_link_type/parent_link_id=null。child_work"
             "只用于 new_intent+create 的独立新子工作，不能让同一 ID 同时充当自身父项。"
         )
-    if "durable_semantic_kind_requires_durable_lifecycle" in normalized:
-        add(
-            "没有 TaskDelta 时不得使用 durable_work：当前群内请求改为"
-            "one_shot_action+immediate，纯补充资料改为 none+session。确有持久工作时"
-            "才保留 durable_work+durable；日历副作用使用 scheduled。"
-        )
-    if "one_shot_action_cannot_be_durable" in normalized:
-        add(
-            "semantic_kind=one_shot_action 只用于当前群内一次性结果，durability 必须是"
-            " immediate/session，且不要为该请求创建 TaskDelta。"
-        )
     if "multiple_agent_handoffs_require_atomic_user_plan" in normalized:
         add(
             "同一消息中的多 Agent 明确分工必须合并为一个 multi_agent_project TaskDelta；"
             "每项分工成为同一个 user_execution_plan 的 subtask，保留并行/依赖和 Agent 身份。"
             "若 work_items 有同一父工作的精确 candidate/task，必须用其 ID+same_work 更新，"
             "不能另建 new_intent。"
+        )
+    if "references unknown dependencies" in normalized:
+        add(
+            "user_execution_plan 中每个 deps ID 必须同时出现在本次 subtasks。更新既有用户图时，"
+            "从 work_items.user_execution_plan 复制被依赖的既有节点并加入当前新增节点，保留原"
+            " assigned_agent/deps；不得删除用户明确依赖来规避校验。"
         )
     if "agent_handoff_requires_user_execution_plan" in normalized:
         add(
@@ -186,8 +207,7 @@ def build_contract_retry_feedback(
         "contract_rules": rules,
         "instruction": (
             "仅重输该消息的完整 observation。基于 rejected_observation 重判并修复列出的契约路径，"
-            "保持原始话语语义和证据不变。生命周期规则判定并非持久工作时必须删除误建 TaskDelta；"
-            "其他错误不得通过删除本来有效的 TaskDelta 规避校验。"
+            "保持原始话语语义和证据不变。不得通过删除本来有效的 TaskDelta 规避校验。"
         ),
     }
     rejected = diagnostic.get("invalid_observation")
@@ -202,43 +222,9 @@ def diagnostic_fingerprint(diagnostic: dict[str, Any]) -> str:
     error = " ".join(str(diagnostic.get("error") or "").casefold().split())
     return "|".join((
         str(diagnostic.get("category") or ""),
-        _contract_error_code(error),
+        contract_error_code(error),
         error[:800],
     ))
-
-
-def _contract_error_code(normalized_error: str) -> str:
-    if "new_intent create requires a title field operation" in normalized_error:
-        return "new_intent_create_missing_title"
-    if "multiple current values for scalar field" in normalized_error:
-        return "multiple_scalar_current_values"
-    if "duplicate work identity" in normalized_error:
-        return "duplicate_work_identity"
-    if "duplicate intent_key" in normalized_error:
-        return "duplicate_intent_key"
-    if "self_owner_requires_proposer_commitment" in normalized_error:
-        return "self_owner_requires_proposer_commitment"
-    if "task_delta_requires_durable_message_act" in normalized_error:
-        return "task_delta_requires_durable_message_act"
-    if "durable_semantic_kind_requires_durable_lifecycle" in normalized_error:
-        return "durable_semantic_kind_requires_durable_lifecycle"
-    if "one_shot_action_cannot_be_durable" in normalized_error:
-        return "one_shot_action_cannot_be_durable"
-    if "multiple_agent_handoffs_require_atomic_user_plan" in normalized_error:
-        return "multiple_agent_handoffs_require_atomic_user_plan"
-    if "agent_handoff_requires_user_execution_plan" in normalized_error:
-        return "agent_handoff_requires_user_execution_plan"
-    if "user_execution_plan_requires_agent_handoff" in normalized_error:
-        return "user_execution_plan_requires_agent_handoff"
-    if "agent_handoff_requires_explicit_user_authority" in normalized_error:
-        return "agent_handoff_requires_explicit_user_authority"
-    if "actual_reschedule requires a bounded calendar scope" in normalized_error:
-        return "actual_reschedule_missing_scope"
-    if "field required" in normalized_error:
-        return "missing_required_field"
-    if "literal_error" in normalized_error or "input should be" in normalized_error:
-        return "invalid_enum_value"
-    return "contract_validation_error"
 
 
 __all__ = ["build_contract_retry_feedback", "diagnostic_fingerprint"]

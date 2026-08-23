@@ -286,33 +286,32 @@ def test_v6_parser_rejects_self_owner_without_self_commitment():
         parse_v6_output(raw, payload)
 
 
-def test_v6_rejects_task_delta_for_non_persistent_message_act() -> None:
-    observation = _observation().model_copy(update={
-        "message_acts": [_observation().message_acts[0].model_copy(update={
-            "semantic_kind": "one_shot_action",
-            "durability": "immediate",
-        })],
-    })
+def test_v6_allows_immediate_report_to_form_durable_incident_state() -> None:
+    observation = UnifiedMessageObservationV6(
+        message_id="m1",
+        message_acts=[MessageAct(
+            act_type="inform",
+            semantic_kind="diagnostic_request",
+            durability="immediate",
+            evidence_message_ids=["m1"],
+            confidence=0.9,
+        )],
+        task_deltas=[_delta(commitment="request_only", kind="incident_response")],
+    )
 
-    with pytest.raises(ValueError, match="task_delta_requires_durable"):
-        validate_semantic_consistency({}, observation)
+    validate_semantic_consistency({}, observation)
 
 
 @pytest.mark.parametrize(
-    ("semantic_kind", "durability", "error"),
+    ("semantic_kind", "durability"),
     [
-        ("one_shot_action", "durable", "one_shot_action_cannot_be_durable"),
-        (
-            "durable_work",
-            "immediate",
-            "durable_semantic_kind_requires_durable_lifecycle",
-        ),
+        ("one_shot_action", "durable"),
+        ("durable_work", "immediate"),
     ],
 )
-def test_v6_rejects_message_act_lifecycle_conflicts(
+def test_v6_message_act_lifecycle_does_not_override_task_delta_authority(
     semantic_kind: str,
     durability: str,
-    error: str,
 ) -> None:
     observation = UnifiedMessageObservationV6(
         message_id="m1",
@@ -325,22 +324,15 @@ def test_v6_rejects_message_act_lifecycle_conflicts(
         )],
     )
 
-    with pytest.raises(ValueError, match=error):
-        validate_semantic_consistency({}, observation)
+    validate_semantic_consistency({}, observation)
 
 
 def test_v6_new_work_cannot_claim_existing_work_relation() -> None:
-    observation = _observation().model_copy(update={
-        "message_acts": [_observation().message_acts[0].model_copy(update={
-            "semantic_kind": "durable_work",
-        })],
-        "task_deltas": [_observation().task_deltas[0].model_copy(update={
-            "work_relation": "same_work",
-        })],
-    })
+    payload = _observation().task_deltas[0].model_dump(mode="json")
+    payload["work_relation"] = "same_work"
 
-    with pytest.raises(ValueError, match="new_intent_cannot_be_same_work"):
-        validate_semantic_consistency({}, observation)
+    with pytest.raises(ValueError, match="new_intent cannot claim same_work"):
+        ObservedTaskDelta.model_validate(payload)
 
 
 def test_v6_first_persisted_work_can_materialize_from_a_task_update() -> None:

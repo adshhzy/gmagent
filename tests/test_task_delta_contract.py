@@ -138,26 +138,43 @@ def test_same_work_without_identity_remains_parseable_for_semantic_gate() -> Non
     assert delta.work_relation == "same_work"
 
 
-def test_v6_identity_mechanically_derives_redundant_create_update_event() -> None:
-    delta = ObservedTaskDelta(
-        intent_key="payment_recovery",
-        event_type="update",
-        operation="propose_update",
-        link_type="new_intent",
-        link_id=None,
-        work_relation="independent_work",
-        task_kind="incident_response",
-        formation_signal="task_confirmed",
-        execution_commitment="approver_confirmation",
-        field_ops=[TaskFieldOperation(
-            field="title", operation="set", value="支付恢复包",
-            semantic_key="title", evidence_message_ids=["m1"],
-        )],
-        evidence_message_ids=["m1"],
-        confidence=0.9,
-    )
+def test_v6_identity_never_rewrites_create_or_update_semantics() -> None:
+    with pytest.raises(ValueError, match="new_intent cannot update"):
+        ObservedTaskDelta(
+            intent_key="payment_recovery",
+            event_type="update",
+            operation="propose_update",
+            link_type="new_intent",
+            link_id=None,
+            work_relation="independent_work",
+            task_kind="incident_response",
+            formation_signal="task_confirmed",
+            execution_commitment="approver_confirmation",
+            field_ops=[TaskFieldOperation(
+                field="title", operation="set", value="支付恢复包",
+                semantic_key="title", evidence_message_ids=["m1"],
+            )],
+            evidence_message_ids=["m1"],
+            confidence=0.9,
+        )
 
-    assert delta.event_type == "create"
+
+def test_v6_existing_target_requires_exact_link_id() -> None:
+    with pytest.raises(ValueError, match="exact non-empty link_id"):
+        ObservedTaskDelta(
+            intent_key="payment_recovery",
+            event_type="update",
+            operation="propose_update",
+            link_type="task",
+            link_id=None,
+            work_relation="same_work",
+            task_kind="incident_response",
+            formation_signal="task_confirmed",
+            execution_commitment="approver_confirmation",
+            field_ops=[],
+            evidence_message_ids=["m1"],
+            confidence=0.9,
+        )
 
 
 @pytest.mark.parametrize(("trigger", "directive"), [

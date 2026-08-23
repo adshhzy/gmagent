@@ -8,10 +8,15 @@ from typing import Any
 _RECOVERY_OPTIONS: dict[str, tuple[str, ...]] = {
     "AGENT_DISPATCH_REQUIRES_EXECUTION_AUTHORITY": (
         "suggest_agent_task",
-        "ask_clarification",
-        "request_approval",
         "defer",
+        "wait_human",
         "silence",
+    ),
+    "APPROVAL_REQUEST_REQUIRES_VISIBLE_INTERACTION": (
+        "dispatch_if_already_authorized",
+        "request_approval_with_visible_question_if_authority_missing",
+        "defer",
+        "wait_human",
     ),
     "GRAPH_DISPATCH_REQUIRES_APPROVAL": (
         "ask_clarification",

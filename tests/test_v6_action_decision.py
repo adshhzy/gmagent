@@ -11,7 +11,12 @@ from gmagent.intent_v6.action_decision import (
     needs_action_decision,
 )
 from gmagent.intent_v6.action_arbiter import action_arbiter_schema
-from gmagent.domain_contracts import ActionProposalSet, ParticipationAssessment
+from gmagent.domain_contracts import (
+    ActionProposalSet,
+    ExecutionProposal,
+    InteractionProposal,
+    ParticipationAssessment,
+)
 from gmagent.intent_v6.action_context import compact_work_items
 from gmagent.intent_v6.action_context import compact_group_directory
 from gmagent.intent_v6.action_context import compact_recent_interventions
@@ -33,6 +38,41 @@ def test_task_observation_requires_dedicated_action_decision() -> None:
     from test_intent_v6_architecture import _observation
 
     assert needs_action_decision(_observation())
+
+
+def test_policy_prioritizes_typed_blocker_and_ambiguity_signals() -> None:
+    assert "必须 required+now" in PARTICIPATION_POLICY
+    assert "两个或更多 asks_about" in PARTICIPATION_POLICY
+    assert "绝不编造答案或声称“我去查询”" in PARTICIPATION_POLICY
+
+
+def test_action_diagnostic_reason_does_not_discard_valid_proposal() -> None:
+    diagnostic = "provider_explained_the_action_boundary_" + ("x" * 120)
+    interaction = InteractionProposal(
+        action="direct_answer",
+        timing_basis="explicit_user_question",
+        target_scope="group",
+        evidence_message_ids=("m1",),
+        reason_code=diagnostic,
+        message_draft="答案。",
+        confidence=0.9,
+    )
+    execution = ExecutionProposal(
+        proposal_id="dispatch-1",
+        action="dispatch_agent",
+        source_delta_indexes=(0,),
+        target_agent_refs=("agent-1",),
+        effect_level="internal_reversible",
+        evidence_message_ids=("m1",),
+        reason_code=diagnostic,
+        confidence=0.9,
+    )
+
+    assert interaction.reason_code == diagnostic
+    assert execution.reason_code == diagnostic
+    assert ACTION_PROPOSAL_SET_SCHEMA["properties"]["interaction"]["anyOf"][0][
+        "properties"
+    ]["reason_code"]["maxLength"] == 256
 
 
 def test_permission_only_observation_does_not_offer_durable_execution() -> None:
@@ -239,14 +279,15 @@ def test_coordination_observation_gets_action_decision_without_task_delta() -> N
 def test_one_shot_agent_query_is_separated_from_durable_work_in_prompt() -> None:
     assert "semantic_kind=one_shot_action" in V6_INTENT_INSTRUCTIONS
     assert "用 invoke_agent 执行" in V6_INTENT_INSTRUCTIONS
-    assert "immediate/session 不建 TaskDelta" in V6_INTENT_INSTRUCTIONS
-    assert "角色、口径、格式或安全规则" in V6_INTENT_INSTRUCTIONS
+    assert "TaskDelta 独立描述工作状态变化" in V6_INTENT_INSTRUCTIONS
+    assert "纯一次性请求仍不得建 TaskDelta" in V6_INTENT_INSTRUCTIONS
+    assert "资料用 none/session" in V6_INTENT_INSTRUCTIONS
 
 
 def test_semantic_prompt_requires_artifact_and_existing_work_identity() -> None:
     assert "明确产物仍须写" in V6_INTENT_INSTRUCTIONS
     assert "work_items 有对应项就精确更新" in V6_INTENT_INSTRUCTIONS
-    assert "TaskDelta 是工作生命周期的状态变化" in V6_INTENT_INSTRUCTIONS
+    assert "new_intent 必须由当前消息自身提出" in V6_INTENT_INSTRUCTIONS
     assert "user_execution_plan" in V6_INTENT_INSTRUCTIONS
     assert "Agent 分工不得写进 owner/participants" in V6_INTENT_INSTRUCTIONS
 

@@ -142,12 +142,14 @@ class ObservedTaskDelta(TaskDelta):
 
     @model_validator(mode="before")
     @classmethod
-    def derive_identity_event(cls, value: Any) -> Any:
-        """Remove one redundant source of create/update contradictions.
+    def derive_execution_directive(cls, value: Any) -> Any:
+        """Project the execution directive from the typed trigger evidence.
 
-        ``link_type`` is the identity fact: ``new_intent`` has no object to
-        update, while an exact candidate/task reference already exists.  The
-        lifecycle-specific cancel/block/unblock events remain untouched.
+        Identity and lifecycle fields are deliberately left untouched.  The
+        old boundary silently rewrote ``update`` into ``create`` from
+        ``link_type`` and could turn a model identity error into a different
+        task-formation decision.  Those combinations are now rejected below
+        and returned to the semantic model for an explicit reconsideration.
         """
 
         if not isinstance(value, dict):
@@ -168,16 +170,38 @@ class ObservedTaskDelta(TaskDelta):
             normalized["execution_directive"] = "permission_only"
         elif trigger == "none":
             normalized["execution_directive"] = "none"
-        link_type = normalized.get("link_type")
-        event_type = normalized.get("event_type")
-        if link_type == "new_intent" and event_type == "update":
-            normalized["event_type"] = "create"
-        elif link_type in {"candidate", "task"} and event_type == "create":
-            normalized["event_type"] = "update"
         return normalized
 
     @model_validator(mode="after")
     def require_new_work_title(self) -> "ObservedTaskDelta":
+        if (
+            self.link_type == "new_intent"
+            and self.work_relation == "same_work"
+        ):
+            raise ValueError(
+                "new_intent cannot claim same_work; reference one exact "
+                "existing target or use independent_work"
+            )
+        if self.link_type == "new_intent" and self.event_type == "update":
+            raise ValueError(
+                "new_intent cannot update existing work; use create with a "
+                "title or reference one exact existing target"
+            )
+        if (
+            self.link_type in {"candidate", "task"}
+            and self.event_type == "create"
+        ):
+            raise ValueError(
+                "existing work reference cannot create new work; use an "
+                "update event or new_intent"
+            )
+        if (
+            self.link_type in {"candidate", "task"}
+            and not str(self.link_id or "").strip()
+        ):
+            raise ValueError(
+                "existing work target requires one exact non-empty link_id"
+            )
         if (
             self.link_type == "new_intent"
             and self.event_type == "create"
@@ -220,7 +244,10 @@ class InteractionProposal(BaseModel):
     source_delta_indexes: tuple[int, ...] = ()
     target_agent_refs: tuple[str, ...] = ()
     evidence_message_ids: tuple[str, ...]
-    reason_code: str = Field(min_length=1, max_length=96)
+    # Diagnostic prose is not semantic authority. Keep it bounded for storage,
+    # but do not discard an otherwise valid action because a provider emitted
+    # a descriptive code instead of the requested compact label.
+    reason_code: str = Field(min_length=1, max_length=256)
     message_draft: str | None = Field(default=None, max_length=1200)
     confidence: float = Field(ge=0, le=1)
 
@@ -247,7 +274,7 @@ class ExecutionProposal(BaseModel):
     effect_level: EffectLevel
     instruction: str | None = Field(default=None, max_length=1600)
     evidence_message_ids: tuple[str, ...]
-    reason_code: str = Field(min_length=1, max_length=96)
+    reason_code: str = Field(min_length=1, max_length=256)
     confidence: float = Field(ge=0, le=1)
 
     @model_validator(mode="after")

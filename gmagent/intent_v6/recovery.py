@@ -6,13 +6,17 @@ from copy import deepcopy
 from typing import Any
 
 from ..openai_compatible_chat import StructuredOutputError
-from ..structured_retry import with_structured_retry_feedback
 from .call_aggregation import combine_call_meta
 from .contracts import UnifiedIntentBatchV6
-from .provider_transport import invoke_v6_provider, transport_retry_limit
+from .provider_transport import invoke_v6_provider
 from .retry_guidance import (
     build_contract_retry_feedback,
     diagnostic_fingerprint,
+)
+from .transport_recovery import (
+    failure_meta,
+    invoke_primary,
+    transport_diagnostic,
 )
 SERIAL_RECOVERY_LIMIT = 3
 REPEATED_DIAGNOSTIC_LIMIT = 3
@@ -24,8 +28,11 @@ async def run_v6_intent_planner(
     force_mock: bool,
     model: str,
 ) -> tuple[UnifiedIntentBatchV6, dict[str, Any]]:
-    result, primary_metas, batch_recovery_count = await _invoke_primary(
-        payload, force_mock=force_mock, model=model,
+    result, primary_metas, batch_recovery_count = await invoke_primary(
+        payload,
+        invoke_provider=invoke_v6_provider,
+        force_mock=force_mock,
+        model=model,
     )
     metas = list(primary_metas)
     observations = {item.message_id: item for item in result.message_results}
@@ -68,12 +75,20 @@ async def run_v6_intent_planner(
                 )
             )
         for recovery_attempt in range(SERIAL_RECOVERY_LIMIT):
-            recovered, retry_meta = await invoke_v6_provider(
-                single_payload,
-                force_mock=force_mock,
-                model=model,
-                retry_limit=0,
-            )
+            try:
+                recovered, retry_meta = await invoke_v6_provider(
+                    single_payload,
+                    force_mock=force_mock,
+                    model=model,
+                    retry_limit=0,
+                )
+            except StructuredOutputError as exc:
+                retry_meta = failure_meta(exc, model)
+                diagnostic = transport_diagnostic(message_id, exc)
+                recovered = UnifiedIntentBatchV6(
+                    message_results=[],
+                    invalid_message_results=[diagnostic],
+                )
             retry_meta["serial_fallback_for_message_id"] = message_id
             retry_meta["serial_recovery_attempt"] = recovery_attempt + 1
             metas.append(retry_meta)
@@ -137,11 +152,13 @@ async def run_v6_intent_planner(
         "top_level_structured_recovery_count": batch_recovery_count,
         "initial_valid_message_count": initial_valid_count,
         "initial_invalid_message_count": len(initial_invalid),
+        "initial_invalid_error_counts": _diagnostic_counts(initial_invalid),
         "initial_invalid_message_observations": initial_invalid,
         "ignored_extraneous_message_count": len(extraneous_invalid),
         "ignored_extraneous_message_observations": extraneous_invalid,
         "recovered_message_count": max(0, len(observations) - initial_valid_count),
         "unresolved_message_count": len(unresolved),
+        "unresolved_error_counts": _diagnostic_counts(unresolved.values()),
         "unresolved_message_observations": list(unresolved.values()),
         "legacy_postprocessors_executed": 0,
     })
@@ -149,65 +166,6 @@ async def run_v6_intent_planner(
         message_results=ordered,
         invalid_message_results=list(unresolved.values()),
     ), combined
-
-
-async def _invoke_primary(
-    payload: dict[str, Any],
-    *,
-    force_mock: bool,
-    model: str,
-) -> tuple[UnifiedIntentBatchV6, list[dict[str, Any]], int]:
-    """Add one final full-batch retry if the transport exhausts malformed JSON."""
-
-    try:
-        result, meta = await invoke_v6_provider(
-            payload, force_mock=force_mock, model=model,
-            retry_limit=transport_retry_limit(),
-        )
-        return result, [meta], 0
-    except StructuredOutputError as first:
-        first_meta = _failure_meta(first, model)
-        retry_payload = with_structured_retry_feedback(
-            payload,
-            first,
-            next_attempt=int(first_meta.get("attempt_count") or 1) + 1,
-        )
-        try:
-            result, recovered_meta = await invoke_v6_provider(
-                retry_payload, force_mock=force_mock, model=model, retry_limit=0,
-            )
-        except StructuredOutputError as final:
-            final_meta = _failure_meta(final, model)
-            final_meta["retry_count"] = int(final_meta.get("retry_count") or 0) + 1
-            combined = combine_call_meta([first_meta, final_meta])
-            combined["top_level_structured_recovery_count"] = 1
-            final.planner_meta = {**combined, "error": str(final)}
-            raise
-        recovered_meta["top_level_structured_recovery"] = True
-        recovered_meta["retry_count"] = int(
-            recovered_meta.get("retry_count") or 0
-        ) + 1
-        return result, [first_meta, recovered_meta], 1
-
-
-def _failure_meta(exc: StructuredOutputError, model: str) -> dict[str, Any]:
-    existing = getattr(exc, "planner_meta", None)
-    if isinstance(existing, dict):
-        return deepcopy(existing)
-    response = deepcopy(exc.response_meta)
-    return {
-        "model": model,
-        "attempt_count": 1,
-        "retry_count": 0,
-        "attempts": [{
-            "attempt": 1,
-            "status": "failed",
-            "failure_category": exc.category,
-            "error": str(exc),
-        }],
-        "usage": response.get("usage") or {},
-        **response,
-    }
 
 
 def _unresolved_diagnostic(
@@ -226,6 +184,17 @@ def _unresolved_diagnostic(
             "error": "provider did not return a valid V6 observation",
         },
     )
+
+
+def _diagnostic_counts(items) -> dict[str, int]:
+    """Expose bounded contract codes without persisting provider prose."""
+
+    counts: dict[str, int] = {}
+    for item in items:
+        parts = diagnostic_fingerprint(dict(item)).split("|", 2)
+        code = parts[1] if len(parts) > 1 else "unknown_contract_error"
+        counts[code] = counts.get(code, 0) + 1
+    return counts
 __all__ = [
     "REPEATED_DIAGNOSTIC_LIMIT",
     "SERIAL_RECOVERY_LIMIT",

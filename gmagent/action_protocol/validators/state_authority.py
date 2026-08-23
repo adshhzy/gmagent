@@ -47,15 +47,16 @@ def validate_state_authority(
     ):
         return ()
     if (
-        proposal.action == "block_task"
+        proposal.action in {"block_task", "resolve_blocker"}
         and source_delta is not None
-        and source_delta.event_type == "block"
+        and source_delta.event_type in {"block", "unblock"}
         and _is_collaborative_content_update(source_delta)
     ):
-        # A typed blocker report is reversible collaborative state, not a
-        # protected owner/deadline/lifecycle decision. Keep its dependency
-        # evidence instead of discarding it merely because the reporter is not
-        # the task owner. Cancellation/completion remain authority-protected.
+        # Typed blocker and resolution reports are reversible collaborative
+        # state, not protected owner/deadline/cancellation decisions. Keep the
+        # dependency evidence instead of discarding it merely because the
+        # reporter is not the task owner. Execution remains independently
+        # authority-checked, so an unblock report cannot dispatch work.
         return ()
     if authority or actor_owns_work(member, work):
         return ()

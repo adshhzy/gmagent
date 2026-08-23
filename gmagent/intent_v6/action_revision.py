@@ -36,8 +36,9 @@ ACTION_REVISION_INSTRUCTIONS = """
 在这些边界下是否还有一个对群有新增价值的合法动作；有立即动作时 disposition=act_now，没有立即动作但仍必须后续处理时
 输出 disposition=defer/wait_human，真正没有价值才输出 disposition=silent。不要把校验失败伪装成“没有协作需要”。
 
-- 被拒的派发在当前消息明确向 GM 请求推荐/确认，或工作已经到成熟交接边界且目录目标明确时，可降为 beneficial 的
-  suggest_agent_task；普通成员只是直接命令 Agent 且工作尚未收束时保持沉默，权限不足本身不等于必须说话。
+- 被拒派发只在当前明确向 GM 请求推荐/确认，或工作已到成熟交接且目录目标明确时可降为 suggest；普通成员命令 Agent 且工作未收束时沉默，权限不足本身不等于必须说话。
+- AGENT_DISPATCH_REQUIRES_EXECUTION_AUTHORITY 只说明派发不合法，不说明建议有价值。非权限成员自然补充需求、评审或回答同事时 wait_human/silent；只有明确问谁能做，或有权者已批准交接但需可见确认时才建议。
+- APPROVAL_REQUEST_REQUIRES_VISIBLE_INTERACTION 不能吞掉已授权执行：可信事实确认有权、auto_authorized、原 Delta=proceed_now 且目标精确时，改为 dispatch_agent/decompose_task；真的缺权限才输出配套可见问题的 request_approval。
 - AGENT_SUGGESTION_TARGET_REQUIRED 且目录确无精确 Agent 时不得输出空目标建议；若原动作实际是在协调近期交付缺少
   owner/deadline，改为 ask_clarification，一次问清缺项。没有此类缺口才 defer/silent。
 - 未点名 Agent 的 research/洞察/外部核验派发被拒时，不因“交付物和 deadline 已齐”自动改成建议；只有当前明确问谁能做
@@ -70,9 +71,8 @@ explicit_agent_handoff_confirmation，不要错用 mature_unowned_work。
 不得只输出泛化的“建议承接，待确认”。
 
 recovery_context.forbidden_unchanged_repeats 是本次复议的硬输入：只要相同 violation code 仍成立，就不能原样重复被拒动作。
-特别是 AGENT_DISPATCH_REQUIRES_EXECUTION_AUTHORITY：工作已到交接边界但尚无执行权，且重新判断 basis=handoff_ready 时，
-  可考虑一次 suggest_agent_task；缺关键边界则 defer/wait_human；
-  人类已承接则静默。不要再次输出同一个 dispatch_agent 来浪费复议。
+特别是 AGENT_DISPATCH_REQUIRES_EXECUTION_AUTHORITY：工作已到交接边界但尚无执行权且 basis=handoff_ready 时，只有显式推荐请求或已有权批准的交接才可考虑一次 suggest_agent_task；
+普通需求收集即使字段齐全也 defer/wait_human；人类已承接则静默。不要再次输出同一个 dispatch_agent。
 """.strip()
 
 

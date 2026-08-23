@@ -24,7 +24,7 @@ def _common(actions: list[str]) -> dict[str, Any]:
         "source_delta_indexes": _array({"type": "integer", "minimum": 0}),
         "target_agent_refs": _array({"type": "string"}),
         "evidence_message_ids": _array({"type": "string"}),
-        "reason_code": {"type": "string", "minLength": 1, "maxLength": 96},
+        "reason_code": {"type": "string", "minLength": 1, "maxLength": 256},
         "confidence": {"type": "number", "minimum": 0, "maximum": 1},
     }
 
@@ -44,7 +44,7 @@ def build_action_proposal_set_schema() -> dict[str, Any]:
         "source_delta_indexes": _array({"type": "integer", "minimum": 0}),
         "target_agent_refs": _array({"type": "string"}),
         "evidence_message_ids": _array({"type": "string"}),
-        "reason_code": {"type": "string", "minLength": 1, "maxLength": 96},
+        "reason_code": {"type": "string", "minLength": 1, "maxLength": 256},
         "message_draft": {"type": ["string", "null"]},
         "confidence": {"type": "number", "minimum": 0, "maximum": 1},
     })

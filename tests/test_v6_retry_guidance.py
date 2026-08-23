@@ -23,6 +23,17 @@ from gmagent.intent_v6.retry_guidance import build_contract_retry_feedback
             "字段 task_deltas.0.task_kind",
         ),
         (
+            "message_acts.0.durability\n  Input should be 'immediate', "
+            "'session', 'durable' or 'scheduled' [type=literal_error, "
+            "input_value='instant']",
+            "绝不能使用 instant",
+        ),
+        (
+            "confidence\n  Extra inputs are not permitted "
+            "[type=extra_forbidden, input_value=1.0]",
+            "删除根层 confidence",
+        ),
+        (
             "Value error, candidate/task requires an exact link_id",
             "link_type=new_intent",
         ),
@@ -62,10 +73,6 @@ from gmagent.intent_v6.retry_guidance import build_contract_retry_feedback
             "field=scope",
         ),
         (
-            "Value error, durable_semantic_kind_requires_durable_lifecycle",
-            "没有 TaskDelta",
-        ),
-        (
             "Value error, agent_handoff_requires_user_execution_plan",
             "user_execution_plan",
         ),
@@ -80,6 +87,25 @@ from gmagent.intent_v6.retry_guidance import build_contract_retry_feedback
         (
             "Value error, child_work is declared only when creating a new work item",
             "event_type=update",
+        ),
+        (
+            "Value error, new_intent cannot update existing work; use create "
+            "with a title or reference one exact existing target",
+            "删除该 TaskDelta",
+        ),
+        (
+            "Value error, new_intent cannot claim same_work; reference one "
+            "exact existing target or use independent_work",
+            "不得用 same_work",
+        ),
+        (
+            "Value error, existing work reference cannot create new work; "
+            "use an update event or new_intent",
+            "不得让校验器替你改变",
+        ),
+        (
+            "Value error, existing work target requires one exact non-empty link_id",
+            "candidate/task:null",
         ),
     ],
 )

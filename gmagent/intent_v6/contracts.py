@@ -59,7 +59,8 @@ def build_v6_output_schema() -> dict[str, Any]:
     delta_properties = delta_root["properties"]
     task_delta = copy.deepcopy(delta_properties["task_deltas"])
     task_delta["description"] = (
-        "Empty for chat answers/plans or Agent setup/refinement; only durable/scheduled work changes."
+        "Only durable state transitions. Empty for a chat-only answer, plan, "
+        "comparison, Agent service result, or refinement of that result."
     )
     task_delta["items"]["properties"]["intent_key"] = {
         "type": "string", "minLength": 1, "maxLength": 80,
@@ -68,10 +69,16 @@ def build_v6_output_schema() -> dict[str, Any]:
         "type": "string",
         "enum": ["new_intent", "candidate", "task"],
         "description": (
-            "Use new_intent for first mention/no exact ID; candidate/task only "
-            "when work_items contains that exact ID."
+            "Identity discriminator. new_intent has no existing object and "
+            "uses create with a title; candidate/task requires the exact ID "
+            "from work_items and cannot use create."
         ),
     }
+    task_delta["items"]["properties"]["event_type"]["description"] = (
+        "Lifecycle event, never normalized after model output. new_intent uses "
+        "create for new work; candidate/task uses update or an explicit "
+        "block/unblock/cancel/complete/decision event."
+    )
     task_delta["items"]["properties"]["formation_signal"]["description"] = (
         "task_confirmed only when the current author explicitly requests, "
         "commits, or approves trackable work now. A stated need, desired final "
@@ -81,9 +88,10 @@ def build_v6_output_schema() -> dict[str, Any]:
     task_delta["items"]["properties"]["execution_commitment"][
         "description"
     ] = (
-        "Speech commitment only, never authorization: agent_handoff, "
-        "proposer_commitment, approver_confirmation, request_only, "
-        "cancellation, or none."
+        "Speech commitment only, never authorization. proposer_commitment "
+        "means the author personally promises to do the work (I will/I own), "
+        "not 'give me' or a command to others. A decision authority finalizing "
+        "or starting others' work is approver_confirmation."
     )
     task_delta["items"]["properties"]["execution_triggers"] = {
         "type": "array", "minItems": 1, "maxItems": 4,
@@ -122,9 +130,9 @@ def build_v6_output_schema() -> dict[str, Any]:
     task_delta["items"]["required"].append("intent_key")
     task_delta["items"]["required"].append("execution_triggers")
 
-    # Keep only the semantic fields needed by V6.  ``durability`` is the
-    # lifecycle boundary between an in-chat service and persisted work; the
-    # legacy goal/operation/link state machine remains outside this contract.
+    # Keep only the semantic fields needed by V6. ``durability`` describes the
+    # current speech/service horizon. TaskDelta independently owns durable
+    # state projection, so mixed incident reports do not need duplicate labels.
     message_act = _strict_object({
         "act_type": copy.deepcopy(
             MESSAGE_ACT_SCHEMA["properties"]["act_type"]

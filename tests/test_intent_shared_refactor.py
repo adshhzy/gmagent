@@ -225,6 +225,28 @@ def test_work_fact_budget_is_balanced_across_critical_fields() -> None:
     assert {"constraints", "dependency", "risk", "acceptance_criteria"} <= fields
 
 
+def test_retrieved_work_keeps_bounded_user_execution_topology() -> None:
+    payload = build_semantic_payload(
+        messages=[_message("m1", "第三阶段继续交给测试助手", 1)],
+        recent_messages=[],
+        tasks={"project": {
+            "id": "project", "title": "多阶段项目", "status": "active",
+            "user_execution_plan": {
+                "mode": "user_defined", "preserve_topology": True,
+                "subtasks": [
+                    {"id": "phase1", "label": "需求", "assigned_agent": "需求助手", "deps": []},
+                    {"id": "phase2", "label": "设计", "assigned_agent": "架构助手", "deps": ["phase1"]},
+                ],
+            },
+        }},
+        candidates=[], goals=[], group_members=[],
+    )
+
+    plan = payload["work_items"][0]["user_execution_plan"]
+    assert [item["id"] for item in plan["subtasks"]] == ["phase1", "phase2"]
+    assert plan["subtasks"][1]["deps"] == ["phase1"]
+
+
 def test_context_and_retrieval_responsibilities_remain_bounded() -> None:
     root = Path(__file__).resolve().parents[1]
     limits = {

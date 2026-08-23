@@ -60,6 +60,79 @@ def test_per_message_contract_recovery_has_three_bounded_attempts() -> None:
     assert recovery.SERIAL_RECOVERY_LIMIT == 3
 
 
+def test_malformed_batch_isolated_then_recovered_per_message(monkeypatch) -> None:
+    calls: list[dict] = []
+
+    async def invoke(payload, **_kwargs):
+        calls.append(payload)
+        if len(calls) <= 2:
+            raise StructuredOutputError(
+                "invalid V6 JSON",
+                category="invalid_json",
+                response_meta={"usage": {"input_tokens": 2}},
+                output_text="{",
+            )
+        return UnifiedIntentBatchV6(message_results=[
+            UnifiedMessageObservationV6(
+                message_id="m1",
+                message_acts=[MessageAct(
+                    act_type="social",
+                    evidence_message_ids=["m1"],
+                    confidence=1,
+                )],
+            ),
+        ]), {
+            "attempt_count": 1,
+            "retry_count": 0,
+            "attempts": [{"attempt": 1, "status": "succeeded"}],
+            "usage": {},
+        }
+
+    monkeypatch.setattr(recovery, "invoke_v6_provider", invoke)
+    result, meta = asyncio.run(recovery.run_v6_intent_planner(
+        {"messages": [{"message_id": "m1"}]},
+        force_mock=False,
+        model="deepseek:deepseek-v4-flash",
+    ))
+
+    assert [item.message_id for item in result.message_results] == ["m1"]
+    assert len(calls) == 3
+    assert calls[2]["structured_retry_feedback"]["category"] == (
+        "transport_structured_output"
+    )
+    assert meta["top_level_structured_recovery_count"] == 1
+    assert meta["serial_fallback_count"] == 1
+    assert meta["unresolved_message_count"] == 0
+
+
+def test_malformed_single_message_never_escapes_recovery_boundary(
+    monkeypatch,
+) -> None:
+    calls: list[dict] = []
+
+    async def invoke(payload, **_kwargs):
+        calls.append(payload)
+        raise StructuredOutputError(
+            "invalid V6 JSON",
+            category="invalid_json",
+            response_meta={},
+            output_text="{",
+        )
+
+    monkeypatch.setattr(recovery, "invoke_v6_provider", invoke)
+    result, meta = asyncio.run(recovery.run_v6_intent_planner(
+        {"messages": [{"message_id": "m1"}]},
+        force_mock=False,
+        model="deepseek:deepseek-v4-flash",
+    ))
+
+    assert result.message_results == []
+    assert result.invalid_message_results[0]["message_id"] == "m1"
+    assert len(calls) == 4
+    assert meta["unresolved_message_count"] == 1
+    assert meta["serial_fallback_count"] == 2
+
+
 def test_per_message_recovery_stops_after_repeated_diagnostic(monkeypatch) -> None:
     calls: list[dict] = []
     diagnostic = {

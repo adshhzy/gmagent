@@ -162,8 +162,10 @@ class IntentProposalPipelineV6:
                 meta["serial_fallback_count"] = 0
                 meta["initial_valid_message_count"] = 0
                 meta["initial_invalid_message_count"] = 0
+                meta["initial_invalid_error_counts"] = {}
                 meta["recovered_message_count"] = 0
                 meta["unresolved_message_count"] = 0
+                meta["unresolved_error_counts"] = {}
                 meta["latency_ms"] = None
                 meta["attempts"] = []
                 meta["attempt_count"] = 0

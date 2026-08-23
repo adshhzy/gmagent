@@ -618,6 +618,9 @@ def aggregate_batch_results(
         int(item.get("initial_invalid_message_count") or 0)
         for item in reliability_items
     )
+    initial_invalid_error_counts = _sum_error_counts(
+        reliability_items, "initial_invalid_error_counts",
+    )
     recovered_messages = sum(
         int(item.get("recovered_message_count") or 0)
         for item in reliability_items
@@ -625,6 +628,9 @@ def aggregate_batch_results(
     unresolved_messages = sum(
         int(item.get("unresolved_message_count") or 0)
         for item in reliability_items
+    )
+    unresolved_error_counts = _sum_error_counts(
+        reliability_items, "unresolved_error_counts",
     )
     structured_calls_observed = sum(
         int(item.get("structured_calls_observed") or 0)
@@ -824,8 +830,10 @@ def aggregate_batch_results(
             "retry_count": retries,
             "serial_fallback_count": serial_fallbacks,
             "initial_invalid_message_count": initial_invalid_messages,
+            "initial_invalid_error_counts": initial_invalid_error_counts,
             "recovered_message_count": recovered_messages,
             "unresolved_message_count": unresolved_messages,
+            "unresolved_error_counts": unresolved_error_counts,
             "case_runtime_errors": failed_runs,
             "latency_observed_calls": latency_observed_calls,
             "latency_missing_calls": latency_missing_calls,
@@ -948,6 +956,9 @@ def _call_reliability(calls: list[dict[str, Any]]) -> dict[str, Any]:
             int(item.get("initial_invalid_message_count") or 0)
             for item in calls
         ),
+        "initial_invalid_error_counts": _sum_error_counts(
+            calls, "initial_invalid_error_counts",
+        ),
         "recovered_message_count": sum(
             int(item.get("recovered_message_count") or 0)
             for item in calls
@@ -956,10 +967,28 @@ def _call_reliability(calls: list[dict[str, Any]]) -> dict[str, Any]:
             int(item.get("unresolved_message_count") or 0)
             for item in calls
         ),
+        "unresolved_error_counts": _sum_error_counts(
+            calls, "unresolved_error_counts",
+        ),
         "latency_observed_calls": len(latencies),
         "latency_missing_calls": len(calls) - len(latencies),
         "latencies_ms": latencies,
     }
+
+
+def _sum_error_counts(
+    items: list[dict[str, Any]],
+    field: str,
+) -> dict[str, int]:
+    result: dict[str, int] = {}
+    for item in items:
+        values = item.get(field) or {}
+        if not isinstance(values, dict):
+            continue
+        for code, count in values.items():
+            key = str(code or "unknown_contract_error")
+            result[key] = result.get(key, 0) + int(count or 0)
+    return dict(sorted(result.items(), key=lambda value: (-value[1], value[0])))
 
 
 def _provider_request_count(call: dict[str, Any]) -> int:

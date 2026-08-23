@@ -43,7 +43,7 @@ def work_view(
             if depth < len(values) and len(facts) < max_fact_items:
                 facts.append({"field": field, "value": str(values[depth])[:320]})
         depth += 1
-    return {
+    view = {
         "type": kind,
         "id": str(record.get("id")),
         "work_intent_id": str(record.get("work_intent_id") or ""),
@@ -60,6 +60,24 @@ def work_view(
         "has_conflict": bool(record.get("has_unresolved_conflicts")),
         "evidence_message_ids": sorted(evidence_ids(record))[-12:],
     }
+    plan = description.get("user_execution_plan") or record.get(
+        "user_execution_plan"
+    )
+    if isinstance(plan, dict) and isinstance(plan.get("subtasks"), list):
+        view["user_execution_plan"] = {
+            "mode": plan.get("mode"),
+            "preserve_topology": bool(plan.get("preserve_topology")),
+            "subtasks": [
+                {
+                    key: item.get(key)
+                    for key in ("id", "label", "assigned_agent", "deps")
+                    if item.get(key) not in (None, "", [])
+                }
+                for item in plan["subtasks"][:8]
+                if isinstance(item, dict)
+            ],
+        }
+    return view
 
 
 def work_phase(kind: str, record: dict[str, Any]) -> str:

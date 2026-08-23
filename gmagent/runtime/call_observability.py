@@ -108,8 +108,14 @@ def record_llm_call(
         "initial_invalid_message_count": int(
             meta.get("initial_invalid_message_count") or 0
         ),
+        "initial_invalid_error_counts": copy.deepcopy(
+            meta.get("initial_invalid_error_counts") or {}
+        ),
         "recovered_message_count": int(meta.get("recovered_message_count") or 0),
         "unresolved_message_count": int(meta.get("unresolved_message_count") or 0),
+        "unresolved_error_counts": copy.deepcopy(
+            meta.get("unresolved_error_counts") or {}
+        ),
         "ignored_extraneous_message_count": int(
             meta.get("ignored_extraneous_message_count") or 0
         ),
