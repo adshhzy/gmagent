@@ -16,7 +16,13 @@ from gmagent.scenarios.execution import (
     ScenarioExecutionBridge,
     compile_scenario_execution_plan,
 )
-from gmagent.scenarios.contracts import StartScenarioRunRequest
+from gmagent.scenarios.contracts import (
+    ApprovalDecisionRequest,
+    CancelScenarioRunRequest,
+    ExtendScenarioDeadlineRequest,
+    ScenarioExecutionEventRequest,
+    StartScenarioRunRequest,
+)
 from gmagent.scenarios.reporting import extract_natural_report
 from gmagent.scenarios.service import ScenarioService
 from gmagent.scenarios.store import ScenarioStore
@@ -231,6 +237,223 @@ def test_scenario_start_publishes_one_idempotent_precompiled_dispatch(
     integration_store.close()
 
 
+def test_execution_approval_releases_persisted_results_once(
+    tmp_path: Path,
+) -> None:
+    service, scenario_store, integration_store = _integrated_service(tmp_path)
+    request = start_request()
+    request.parameters.approval_mode = "before_publish"
+    started = service.start(request)
+    mapping = started.run.plan.graph["metadata"]["participant_node_ids"]
+    node_results = {
+        node_id: {
+            "structured_output": {
+                "status": "reported",
+                "content": "已完成计划内工作，正在推进下一项任务，目前没有阻塞。",
+                "evidenceRefs": [f"task://{participant_id}"],
+            },
+        }
+        for participant_id, node_id in mapping.items()
+    }
+    node_results["synthesize"] = {
+        "structured_output": {
+            "summaryMarkdown": "【晨会汇总】所有成员均已完成汇报。",
+            "followupSuggestions": ["继续跟进当前计划"],
+        },
+    }
+    projected, duplicate = service.record_execution_event(
+        started.run.id,
+        ScenarioExecutionEventRequest.model_validate({
+            "eventId": "execution-completed-for-approval",
+            "scenarioRunId": started.run.id,
+            "executionId": "execution-approval-1",
+            "status": "completed",
+            "nodeResults": node_results,
+            "occurredAt": "2026-08-16T09:03:00+08:00",
+        }),
+    )
+    assert duplicate is False
+    assert projected.status == "awaiting_approval"
+    approval_command = scenario_store.list_commands(
+        run_id=started.run.id,
+        event_type="gm.scenario.approval.requested",
+    )[0]
+    decision = ApprovalDecisionRequest.model_validate({
+        "eventId": "approve-execution-results",
+        "commandId": approval_command.id,
+        "actor": start_request().requester.model_dump(mode="json", by_alias=True),
+        "decision": "approve",
+        "reason": "内容确认无误",
+        "occurredAt": "2026-08-16T09:04:00+08:00",
+    })
+
+    approved = service.record_approval_decision(started.run.id, decision)
+    replayed = service.record_approval_decision(started.run.id, decision)
+
+    assert approved.status == "completed"
+    assert replayed.publication_outbox_ids == approved.publication_outbox_ids
+    messages = integration_store.list_outbox(channel="im", status="pending")
+    approved_messages = [
+        item for item in messages if item["payload"].get("approved") is True
+    ]
+    assert len(approved_messages) == len(projected.participants) + 1
+    assert len(approved.publication_outbox_ids) == len(approved_messages)
+
+    scenario_store.close()
+    integration_store.close()
+
+
+async def _dispatcher_replaces_execution_after_deadline_extension(
+    tmp_path: Path,
+) -> None:
+    service, scenario_store, integration_store = _integrated_service(tmp_path)
+    started = service.start(start_request())
+    dispatch_store = TaskDispatchStore(sqlite_path=tmp_path / "revision-dispatch.db")
+    submitted_ids = iter(("execution-original", "execution-replacement"))
+    cancelled: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.method == "POST" and request.url.path == "/api/tasks":
+            return httpx.Response(201, json={"task_ids": [next(submitted_ids)]})
+        if (
+            request.method == "POST"
+            and request.url.path == "/api/tasks/execution-original/cancel"
+        ):
+            cancelled.append("execution-original")
+            return httpx.Response(200, json={"status": "cancelled"})
+        if request.method == "POST" and request.url.path.endswith("/execution-events"):
+            event = ScenarioExecutionEventRequest.model_validate_json(request.content)
+            projected, duplicate = service.record_execution_event(started.run.id, event)
+            return httpx.Response(200, json={
+                "duplicate": duplicate,
+                "run": projected.model_dump(mode="json", by_alias=True),
+            })
+        raise AssertionError(f"unexpected request: {request.method} {request.url}")
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    dispatcher = TaskExecutionDispatcher(
+        integration_store=integration_store,
+        dispatch_store=dispatch_store,
+        config=TaskDispatcherConfig(
+            auto_submit=True,
+            execution_poll_seconds=3_600,
+            retry_base_seconds=0,
+            scenario_callback_enabled=True,
+        ),
+        http_client=client,
+        instance_id="scenario-revision-test",
+    )
+    assert await dispatcher.intake_once() == 1
+    assert await dispatcher.process_once(0)
+    assert await dispatcher.process_once(0)
+    assert await dispatcher.process_once(0)
+    assert scenario_store.require_run(started.run.id).execution_id == "execution-original"
+
+    extended = service.extend_deadline(
+        started.run.id,
+        ExtendScenarioDeadlineRequest.model_validate({
+            "eventId": "extend-live-execution",
+            "actor": start_request().requester.model_dump(mode="json", by_alias=True),
+            "reportDeadline": "2026-08-16T09:20:00+08:00",
+            "reason": "等待最后一名成员完成汇报",
+            "occurredAt": "2026-08-16T09:04:00+08:00",
+        }),
+    )
+    assert extended.plan.graph["metadata"]["plan_revision"] == extended.revision
+    assert await dispatcher.intake_once() == 1
+    assert await dispatcher.process_once(0)
+    assert await dispatcher.process_once(0)
+    assert await dispatcher.process_once(0)
+
+    current = scenario_store.require_run(started.run.id)
+    assert cancelled == ["execution-original"]
+    assert current.execution_id == "execution-replacement"
+    assert current.superseded_execution_ids == ["execution-original"]
+    records = dispatch_store.list(group_key=started.run.group_key)
+    assert {record["status"] for record in records} == {"cancelled", "queued"}
+
+    await client.aclose()
+    dispatch_store.close()
+    scenario_store.close()
+    integration_store.close()
+
+
+def test_dispatcher_replaces_execution_after_deadline_extension(
+    tmp_path: Path,
+) -> None:
+    asyncio.run(_dispatcher_replaces_execution_after_deadline_extension(tmp_path))
+
+
+async def _dispatcher_cancels_live_scenario_execution(tmp_path: Path) -> None:
+    service, scenario_store, integration_store = _integrated_service(tmp_path)
+    started = service.start(start_request())
+    dispatch_store = TaskDispatchStore(sqlite_path=tmp_path / "cancel-dispatch.db")
+    cancelled: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.method == "POST" and request.url.path == "/api/tasks":
+            return httpx.Response(201, json={"task_ids": ["execution-to-cancel"]})
+        if request.method == "POST" and request.url.path.endswith("/cancel"):
+            cancelled.append(request.url.path)
+            return httpx.Response(200, json={"status": "cancelled"})
+        if request.method == "POST" and request.url.path.endswith("/execution-events"):
+            event = ScenarioExecutionEventRequest.model_validate_json(request.content)
+            projected, duplicate = service.record_execution_event(started.run.id, event)
+            return httpx.Response(200, json={
+                "duplicate": duplicate,
+                "run": projected.model_dump(mode="json", by_alias=True),
+            })
+        raise AssertionError(f"unexpected request: {request.method} {request.url}")
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    dispatcher = TaskExecutionDispatcher(
+        integration_store=integration_store,
+        dispatch_store=dispatch_store,
+        config=TaskDispatcherConfig(
+            auto_submit=True,
+            execution_poll_seconds=3_600,
+            retry_base_seconds=0,
+            scenario_callback_enabled=True,
+        ),
+        http_client=client,
+        instance_id="scenario-cancel-test",
+    )
+    assert await dispatcher.intake_once() == 1
+    for _ in range(3):
+        assert await dispatcher.process_once(0)
+    service.cancel(
+        started.run.id,
+        CancelScenarioRunRequest.model_validate({
+            "eventId": "cancel-live-execution",
+            "actor": start_request().requester.model_dump(mode="json", by_alias=True),
+            "reason": "本次晨会取消",
+            "occurredAt": "2026-08-16T09:02:00+08:00",
+        }),
+    )
+    assert await dispatcher.intake_once() == 1
+    assert await dispatcher.process_once(0)
+
+    current = scenario_store.require_run(started.run.id)
+    assert current.status == "cancelled"
+    assert current.execution_status == "cancelled"
+    assert cancelled == ["/api/tasks/execution-to-cancel/cancel"]
+    terminal_messages = [
+        item
+        for item in integration_store.list_outbox(channel="im", status="pending")
+        if item["payload"].get("executionStatus") == "cancelled"
+    ]
+    assert len(terminal_messages) == 1
+
+    await client.aclose()
+    dispatch_store.close()
+    scenario_store.close()
+    integration_store.close()
+
+
+def test_dispatcher_cancels_live_scenario_execution(tmp_path: Path) -> None:
+    asyncio.run(_dispatcher_cancels_live_scenario_execution(tmp_path))
+
+
 def test_enqueue_once_rejects_semantic_key_reuse_with_changed_payload(
     tmp_path: Path,
 ) -> None:
@@ -327,6 +550,20 @@ async def _dispatcher_executes_precompiled_scenario_graph(tmp_path: Path) -> Non
                     "result": {"summary": "晨会汇总完成"},
                 },
             )
+        if (
+            request.method == "POST"
+            and request.url.path
+            == f"/api/v1/scenario-runs/{started.run.id}/execution-events"
+        ):
+            event = ScenarioExecutionEventRequest.model_validate_json(request.content)
+            projected, duplicate = service.record_execution_event(started.run.id, event)
+            return httpx.Response(
+                200,
+                json={
+                    "duplicate": duplicate,
+                    "run": projected.model_dump(mode="json", by_alias=True),
+                },
+            )
         raise AssertionError(f"unexpected request: {request.method} {request.url}")
 
     client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
@@ -337,6 +574,7 @@ async def _dispatcher_executes_precompiled_scenario_graph(tmp_path: Path) -> Non
             auto_submit=True,
             retry_base_seconds=0,
             execution_poll_seconds=0,
+            scenario_callback_enabled=True,
         ),
         http_client=client,
         instance_id="scenario-integration-test",
@@ -355,6 +593,9 @@ async def _dispatcher_executes_precompiled_scenario_graph(tmp_path: Path) -> Non
     queued = dispatch_store.list()[0]
     assert queued["status"] == "queued"
     assert queued["execution_id"] == "execution-standup-1"
+    queued_run = scenario_store.require_run(started.run.id)
+    assert queued_run.execution_status == "queued"
+    assert queued_run.execution_id == "execution-standup-1"
     assert submitted["source"]["scenarioRunId"] == started.run.id
     submitted_graph = submitted["graphs"][0]
     assert len(submitted_graph["nodes"]) == len(started.run.participants) + 1
@@ -372,6 +613,12 @@ async def _dispatcher_executes_precompiled_scenario_graph(tmp_path: Path) -> Non
 
     assert await dispatcher.process_once(0)
     assert dispatch_store.list()[0]["status"] == "running"
+    running_run = scenario_store.require_run(started.run.id)
+    assert running_run.execution_status == "running"
+    assert sum(
+        participant.status == "reported"
+        for participant in running_run.participants
+    ) == 1
     running_messages = integration_store.list_outbox(channel="im", status="pending")
     assert len(running_messages) == len(started.run.participants) + 1
     first_report = next(
@@ -399,6 +646,16 @@ async def _dispatcher_executes_precompiled_scenario_graph(tmp_path: Path) -> Non
     assert len(reports) == len(started.run.participants)
     assert len(summaries) == 1
     assert "晨会汇总" in summaries[0]["payload"]["content"]
+    completed_run = scenario_store.require_run(started.run.id)
+    assert completed_run.status == "completed"
+    assert completed_run.execution_status == "completed"
+    assert completed_run.execution_progress == 1
+    assert all(
+        participant.status == "reported"
+        for participant in completed_run.participants
+    )
+    assert "晨会汇总" in str(completed_run.summary_markdown)
+    assert len(scenario_store.list_execution_events(started.run.id)) == 3
     assert not any(path.endswith("/task-decompositions") for _, path in calls)
 
     await client.aclose()

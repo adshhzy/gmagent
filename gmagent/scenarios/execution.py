@@ -20,6 +20,8 @@ from .reporting import (
 
 
 SCENARIO_EXECUTION_EVENT = "gm.scenario.execution.requested"
+SCENARIO_EXECUTION_REVISION_EVENT = "gm.scenario.execution.revision-requested"
+SCENARIO_EXECUTION_CANCEL_EVENT = "gm.scenario.execution.cancel-requested"
 
 
 def compile_scenario_execution_plan(run: ScenarioRun) -> ScenarioPlan:
@@ -214,7 +216,172 @@ class ScenarioExecutionBridge:
 
     def dispatch(self, run: ScenarioRun) -> tuple[str, ScenarioPlan]:
         execution_plan = compile_scenario_execution_plan(run)
+        payload = self._execution_payload(run, execution_plan)
+        dedupe_key = (
+            f"scenario-execution:{run.id}:r{run.revision}:"
+            f"{execution_plan.graph_sha256}"
+        )
+        outbox_id = self.integration_store.enqueue_once(
+            run.group_key,
+            "task",
+            SCENARIO_EXECUTION_EVENT,
+            payload,
+            dedupe_key=dedupe_key,
+        )
+        return outbox_id, execution_plan
+
+    def revise(
+        self,
+        run: ScenarioRun,
+        *,
+        replaces_execution_id: str | None,
+        reason: str,
+        action: str,
+    ) -> tuple[str, ScenarioPlan]:
+        execution_plan = compile_scenario_execution_plan(run)
+        payload = self._execution_payload(run, execution_plan)
+        payload["control"] = {
+            "action": action,
+            "reason": reason,
+            "replacesExecutionId": replaces_execution_id,
+        }
+        outbox_id = self.integration_store.enqueue_once(
+            run.group_key,
+            "task",
+            SCENARIO_EXECUTION_REVISION_EVENT,
+            payload,
+            dedupe_key=(
+                f"scenario-execution-revision:{run.id}:r{run.revision}:"
+                f"{execution_plan.graph_sha256}"
+            ),
+        )
+        return outbox_id, execution_plan
+
+    def cancel(
+        self,
+        run: ScenarioRun,
+        *,
+        event_id: str,
+        reason: str,
+        actor: dict[str, Any],
+    ) -> str:
         payload = {
+            "schemaVersion": "1.0",
+            "group": {
+                "tenantId": run.tenant_id,
+                "groupKey": run.group_key,
+            },
+            "scenarioRun": self._run_snapshot(run),
+            "control": {
+                "action": "cancel",
+                "eventId": event_id,
+                "reason": reason,
+                "actor": actor,
+                "targetExecutionId": run.execution_id,
+            },
+        }
+        return self.integration_store.enqueue_once(
+            run.group_key,
+            "task",
+            SCENARIO_EXECUTION_CANCEL_EVENT,
+            payload,
+            dedupe_key=f"scenario-execution-cancel:{run.id}:{event_id}",
+        )
+
+    def publish_approved(self, run: ScenarioRun) -> list[str]:
+        """Release persisted execution results after a human approval decision."""
+
+        group = {
+            "tenantId": run.tenant_id,
+            "groupKey": run.group_key,
+        }
+        emitted: list[str] = []
+        if run.parameters.presentation_mode == "individual_then_summary":
+            for participant in run.participants:
+                report = participant.report if isinstance(participant.report, dict) else {}
+                content = str(report.get("content") or "").strip()
+                if not content or participant.status not in {"reported", "no_activity"}:
+                    continue
+                emitted.append(self.integration_store.enqueue_once(
+                    run.group_key,
+                    "im",
+                    "gm.collaboration.requested",
+                    {
+                        "schemaVersion": "1.0",
+                        "group": group,
+                        "mode": "group_message",
+                        "content": f"{participant.display_name}：{content}",
+                        "actor": {
+                            "id": participant.member_id,
+                            "displayName": participant.display_name,
+                            "actorType": "agent",
+                        },
+                        "synthetic": False,
+                        "agentGenerated": True,
+                        "projected": True,
+                        "approved": True,
+                        "source": "approved_execution_result",
+                        "sourceExecutionId": run.execution_id,
+                        "sourceScenarioRunId": run.id,
+                        "reportStatus": participant.status,
+                        "evidenceRefs": report.get("evidenceRefs") or [],
+                        "signals": report.get("signals") or {},
+                        "metadata": {
+                            "approvedBy": run.approved_by,
+                            "approvalReason": run.approval_reason,
+                        },
+                    },
+                    dedupe_key=(
+                        f"scenario-approved-report:{run.id}:"
+                        f"{run.execution_id}:{participant.member_id}"
+                    ),
+                ))
+        if run.parameters.publish_summary and run.summary_markdown:
+            coordinator = next(
+                participant
+                for participant in run.participants
+                if participant.member_id == run.coordinator_agent_id
+            )
+            emitted.append(self.integration_store.enqueue_once(
+                run.group_key,
+                "im",
+                "gm.collaboration.requested",
+                {
+                    "schemaVersion": "1.0",
+                    "group": group,
+                    "mode": "group_message",
+                    "content": run.summary_markdown,
+                    "actor": {
+                        "id": coordinator.member_id,
+                        "displayName": coordinator.display_name,
+                        "actorType": "agent",
+                    },
+                    "synthetic": False,
+                    "agentGenerated": True,
+                    "projected": True,
+                    "approved": True,
+                    "source": "approved_execution_result",
+                    "sourceExecutionId": run.execution_id,
+                    "sourceScenarioRunId": run.id,
+                    "reportStatus": "summary",
+                    "metadata": {
+                        "approvedBy": run.approved_by,
+                        "approvalReason": run.approval_reason,
+                    },
+                },
+                dedupe_key=(
+                    f"scenario-approved-summary:{run.id}:{run.execution_id}"
+                ),
+            ))
+        return emitted
+
+    @classmethod
+    def _execution_payload(
+        cls,
+        run: ScenarioRun,
+        execution_plan: ScenarioPlan,
+    ) -> dict[str, Any]:
+        return {
             "schemaVersion": "1.0",
             "group": {
                 "tenantId": run.tenant_id,
@@ -230,34 +397,27 @@ class ScenarioExecutionBridge:
                     for participant in run.participants
                 ],
             },
-            "scenarioRun": {
-                "id": run.id,
-                "revision": run.revision,
-                "scenarioType": run.scenario_type,
-                "sopId": run.sop_id,
-                "sopVersion": run.sop_version,
-                "sopSha256": run.sop_sha256,
-                "sourceMessageId": run.source_message_id,
-                "project": run.parameters.project.model_dump(mode="json"),
-            },
+            "scenarioRun": cls._run_snapshot(run),
             "scenarioPlan": execution_plan.model_dump(mode="json", by_alias=True),
             "dispatchPolicy": {
                 "autoSubmit": True,
                 "planningMode": "precompiled_sop",
             },
         }
-        dedupe_key = (
-            f"scenario-execution:{run.id}:r{run.revision}:"
-            f"{execution_plan.graph_sha256}"
-        )
-        outbox_id = self.integration_store.enqueue_once(
-            run.group_key,
-            "task",
-            SCENARIO_EXECUTION_EVENT,
-            payload,
-            dedupe_key=dedupe_key,
-        )
-        return outbox_id, execution_plan
+
+    @staticmethod
+    def _run_snapshot(run: ScenarioRun) -> dict[str, Any]:
+        return {
+            "id": run.id,
+            "revision": run.revision,
+            "scenarioType": run.scenario_type,
+            "sopId": run.sop_id,
+            "sopVersion": run.sop_version,
+            "sopSha256": run.sop_sha256,
+            "sourceMessageId": run.source_message_id,
+            "project": run.parameters.project.model_dump(mode="json"),
+            "executionId": run.execution_id,
+        }
 
 
 def _graph_agent(execution: dict[str, Any], *, prompt: str) -> dict[str, Any]:
@@ -299,6 +459,8 @@ def _max_concurrent_nodes() -> int:
 
 __all__ = [
     "SCENARIO_EXECUTION_EVENT",
+    "SCENARIO_EXECUTION_CANCEL_EVENT",
+    "SCENARIO_EXECUTION_REVISION_EVENT",
     "ScenarioExecutionBridge",
     "compile_scenario_execution_plan",
 ]

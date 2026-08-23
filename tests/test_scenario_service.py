@@ -180,6 +180,61 @@ def test_start_freezes_eligible_roster_and_compiles_locked_sop(tmp_path: object)
     assert result.run.plan.graph["metadata"]["planning_strategy"] == "sop_compiled"
 
 
+def test_start_supports_selected_and_role_filtered_participants(
+    tmp_path: object,
+) -> None:
+    selected_request = start_request()
+    selected_request.idempotency_key = "selected-participants"
+    selected_request.parameters.participant_scope = "selected_agents"
+    selected_request.parameters.participant_ids = ["agent-research"]
+    selected = service(tmp_path).start(selected_request).run
+    assert [item.member_id for item in selected.participants] == ["agent-research"]
+    assert selected.coordinator_agent_id == "agent-research"
+    assert any(
+        item.member_id == "agent-coordinator" and item.reason == "not_selected"
+        for item in selected.excluded_members
+    )
+
+    role_request = start_request()
+    role_request.idempotency_key = "role-filtered-participants"
+    role_request.parameters.participant_scope = "role_filtered_agents"
+    role_request.parameters.participant_roles = ["delivery_coordinator"]
+    role_service = ScenarioService(
+        store=ScenarioStore(
+            getattr(tmp_path, "__truediv__")("role-filtered-scenarios.db"),
+        ),
+    )
+    role_filtered = role_service.start(role_request).run
+    assert [item.member_id for item in role_filtered.participants] == [
+        "agent-coordinator",
+    ]
+
+    project_request = start_request()
+    project_request.idempotency_key = "project-participants"
+    project_request.parameters.participant_scope = "project_agents"
+    project_request.group_members.append(type(project_request.group_members[1]).model_validate({
+        "id": "agent-global",
+        "displayName": "GlobalAgent",
+        "actorType": "agent",
+        "metadata": {"execution": {"backend": "hermes"}},
+    }))
+    project_service = ScenarioService(
+        store=ScenarioStore(
+            getattr(tmp_path, "__truediv__")("project-participants.db"),
+        ),
+    )
+    project_filtered = project_service.start(project_request).run
+    assert [item.member_id for item in project_filtered.participants] == [
+        "agent-coordinator",
+        "agent-research",
+    ]
+    assert any(
+        item.member_id == "agent-global"
+        and item.reason == "project_membership_not_declared"
+        for item in project_filtered.excluded_members
+    )
+
+
 def test_start_is_idempotent_but_rejects_changed_payload(tmp_path: object) -> None:
     scenario_service = service(tmp_path)
     first = scenario_service.start(start_request())

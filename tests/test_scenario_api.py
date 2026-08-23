@@ -63,3 +63,26 @@ def test_scenario_api_returns_structured_authorization_error(tmp_path: object) -
     assert response.status_code == 403
     assert response.json()["detail"]["code"] == "scenario_not_authorized"
     store.close()
+
+
+def test_scenario_api_bearer_token_protects_private_routes(
+    tmp_path: object,
+    monkeypatch: object,
+) -> None:
+    monkeypatch.setenv("GM_SCENARIO_API_BEARER_TOKEN", "scenario-secret")
+    store = ScenarioStore(getattr(tmp_path, "__truediv__")("scenario-token.db"))
+    app = create_scenario_app(service=ScenarioService(store=store))
+
+    with TestClient(app) as client:
+        health = client.get("/health")
+        unauthorized = client.get("/api/v1/scenario-definitions")
+        authorized = client.get(
+            "/api/v1/scenario-definitions",
+            headers={"Authorization": "Bearer scenario-secret"},
+        )
+
+    assert health.status_code == 200
+    assert unauthorized.status_code == 401
+    assert unauthorized.json()["detail"]["code"] == "scenario_api_unauthorized"
+    assert authorized.status_code == 200
+    store.close()

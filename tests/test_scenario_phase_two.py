@@ -245,6 +245,103 @@ def test_daily_schedule_fires_once_and_derives_previous_day_window(
     assert restored_schedule.next_fire_at.isoformat() == "2026-08-17T09:00:00+08:00"
 
 
+def test_schedule_occurrence_lease_prevents_duplicate_multi_runner_fire(
+    tmp_path: object,
+) -> None:
+    service = scenario_service(tmp_path)
+    scheduler = ScenarioScheduler(service=service, instance_id="runner-b")
+    schedule = scheduler.create(schedule_request())
+    due = datetime(2026, 8, 16, 1, 1, tzinfo=timezone.utc)
+    assert service.store.claim_schedule_occurrence(
+        schedule.id,
+        schedule.next_fire_at,
+        owner="runner-a",
+        now=due,
+        lease_seconds=60,
+    )
+
+    skipped = scheduler.tick(now=due)
+    assert skipped["claimedCount"] == 0
+    assert skipped["firedCount"] == 0
+
+    service.store.fail_schedule_occurrence(
+        schedule.id,
+        schedule.next_fire_at,
+        owner="runner-a",
+        error="runner-a stopped",
+        now=due,
+    )
+    retried = scheduler.tick(now=due)
+    assert retried["claimedCount"] == 1
+    assert retried["firedCount"] == 1
+
+
+def test_schedule_refreshes_current_group_members_before_firing(
+    tmp_path: object,
+) -> None:
+    service = scenario_service(tmp_path)
+    original = schedule_request()
+    current_members = [
+        member.model_dump(mode="json", by_alias=True)
+        for member in original.group_members
+        if member.id != "agent-research"
+    ]
+    scheduler = ScenarioScheduler(
+        service=service,
+        member_resolver=lambda _tenant_id, _group_key: current_members,
+        instance_id="member-refresh-runner",
+    )
+    scheduler.create(original)
+
+    tick = scheduler.tick(
+        now=datetime(2026, 8, 16, 1, 1, tzinfo=timezone.utc),
+    )
+    run = service.store.require_run(str(tick["fired"][0]["runId"]))  # type: ignore[index]
+    assert tick["refreshedMemberRuns"] == 1
+    assert [participant.member_id for participant in run.participants] == [
+        "agent-coordinator",
+    ]
+
+
+def test_schedule_does_not_fall_back_to_stale_members_when_group_is_empty(
+    tmp_path: object,
+) -> None:
+    service = scenario_service(tmp_path)
+    scheduler = ScenarioScheduler(
+        service=service,
+        member_resolver=lambda _tenant_id, _group_key: [],
+        instance_id="empty-member-refresh-runner",
+    )
+    scheduler.create(schedule_request())
+
+    with pytest.raises(ScenarioBindingError, match="no eligible executable Agent"):
+        scheduler.tick(
+            now=datetime(2026, 8, 16, 1, 1, tzinfo=timezone.utc),
+        )
+
+    assert service.store.list_runs() == []
+
+
+def test_business_day_schedule_skips_weekend_and_uses_previous_workday(
+    tmp_path: object,
+) -> None:
+    service = scenario_service(tmp_path)
+    scheduler = ScenarioScheduler(service=service)
+    schedule = scheduler.create(schedule_request(
+        cadence="business_daily",
+        window_policy="previous_business_day",
+        occurred_at="2026-08-21T10:00:00+08:00",
+    ))
+    assert schedule.next_fire_at.isoformat() == "2026-08-24T09:00:00+08:00"
+
+    tick = scheduler.tick(
+        now=datetime(2026, 8, 24, 1, 1, tzinfo=timezone.utc),
+    )
+    run = service.store.require_run(str(tick["fired"][0]["runId"]))  # type: ignore[index]
+    assert run.parameters.time_window.start.isoformat() == "2026-08-21T00:00:00+08:00"
+    assert run.parameters.time_window.end.isoformat() == "2026-08-22T00:00:00+08:00"
+
+
 def test_weekly_schedule_derives_previous_calendar_week_and_can_pause_resume(
     tmp_path: object,
 ) -> None:

@@ -19,6 +19,7 @@ from .contracts import (
     ExtendScenarioDeadlineRequest,
     ParticipantResultRequest,
     PublishResultRequest,
+    ScenarioExecutionEventRequest,
     ScenarioOutboxCommand,
     ScenarioParticipant,
     ScenarioRun,
@@ -35,6 +36,7 @@ from .errors import (
 from .execution import ScenarioExecutionBridge
 from .registry import ScenarioRegistry
 from .management import ScenarioDefinitionManager
+from .reporting import extract_natural_report, extract_summary_markdown
 from .store import ScenarioStore
 
 
@@ -79,6 +81,13 @@ class ScenarioService:
         )
         self.execution_bridge = execution_bridge
         self._lock = threading.RLock()
+        self.metrics = {
+            "runsStarted": 0,
+            "executionEventsApplied": 0,
+            "executionEventDuplicates": 0,
+            "terminalExecutions": 0,
+            "approvedPublications": 0,
+        }
 
     def start(self, request: StartScenarioRunRequest) -> StartScenarioRunResponse:
         with self._lock:
@@ -183,6 +192,7 @@ class ScenarioService:
                     executionPlan=execution_plan,
                 )
             dispatch_id, execution_plan = self._dispatch_execution(run)
+            self.metrics["runsStarted"] += 1
             return StartScenarioRunResponse(
                 duplicate=False,
                 run=run,
@@ -204,6 +214,99 @@ class ScenarioService:
         if self.execution_bridge is None:
             return None, None
         return self.execution_bridge.dispatch(run)
+
+    def record_execution_event(
+        self,
+        run_id: str,
+        event: ScenarioExecutionEventRequest,
+    ) -> tuple[ScenarioRun, bool]:
+        """Project one durable execution snapshot back into Scenario state."""
+
+        with self._lock:
+            if event.scenario_run_id != run_id:
+                raise ScenarioConflictError(
+                    "execution event scenarioRunId does not match the request path",
+                )
+            run = self.store.require_run(run_id)
+            if self.store.execution_event_exists(event.event_id):
+                self.metrics["executionEventDuplicates"] += 1
+                return run, True
+            if event.execution_id in run.superseded_execution_ids:
+                return run, False
+            replacement_of = str(
+                event.metadata.get("replacesExecutionId") or ""
+            ).strip()
+            is_replacement = bool(
+                run.execution_id
+                and replacement_of == run.execution_id
+                and event.execution_id != run.execution_id
+            )
+            if run.status == "cancelled" and event.status != "cancelled":
+                return run, False
+            if run.execution_id and run.execution_id != event.execution_id and not is_replacement:
+                raise ScenarioConflictError(
+                    "scenario run is already bound to another execution",
+                )
+            if (
+                run.execution_status in {"completed", "failed", "cancelled", "blocked"}
+                and event.status not in {"completed", "failed", "cancelled", "blocked"}
+            ):
+                return run, False
+
+            previous_revision = run.revision
+            if is_replacement:
+                run.superseded_execution_ids = list(dict.fromkeys([
+                    *run.superseded_execution_ids,
+                    str(run.execution_id),
+                ]))
+                for participant in run.participants:
+                    participant.status = "pending"
+                    participant.report = None
+                    participant.error = None
+                    participant.responded_at = None
+                run.summary_markdown = None
+                run.followup_suggestions = []
+                run.completion_mode = None
+                run.blocking_reason = None
+                run.execution_started_at = None
+                run.execution_completed_at = None
+            run.execution_id = event.execution_id
+            run.execution_status = event.status
+            run.execution_progress = event.progress
+            run.execution_dispatch_id = str(
+                event.metadata.get("dispatchId") or run.execution_dispatch_id or ""
+            ) or None
+            run.execution_started_at = run.execution_started_at or event.occurred_at
+            run.last_execution_event_id = event.event_id
+            run.last_execution_event_at = event.occurred_at
+
+            _apply_execution_node_results(run, event)
+            commands = _apply_execution_run_status(self, run, event)
+            if event.status in {"completed", "failed", "cancelled", "blocked"}:
+                run.execution_completed_at = event.occurred_at
+                if run.execution_progress is None and event.status == "completed":
+                    run.execution_progress = 1.0
+            elif run.execution_progress is None:
+                terminal_count = sum(
+                    item.status in _TERMINAL_PARTICIPANT_STATUSES
+                    for item in run.participants
+                )
+                run.execution_progress = terminal_count / max(1, len(run.participants))
+
+            _touch(run, event.occurred_at)
+            stored = self.store.save_execution_event(
+                run,
+                event,
+                expected_revision=previous_revision,
+                commands=commands,
+            )
+            if not stored:
+                self.metrics["executionEventDuplicates"] += 1
+                return self.store.require_run(run_id), True
+            self.metrics["executionEventsApplied"] += 1
+            if event.status in {"completed", "failed", "cancelled", "blocked"}:
+                self.metrics["terminalExecutions"] += 1
+            return run, False
 
     def record_participant_result(
         self,
@@ -335,6 +438,15 @@ class ScenarioService:
                 raise ScenarioConflictError("unexpected approval command id")
             if run.approval_decision is not None:
                 if run.approval_decision == request.decision:
+                    if (
+                        request.decision == "approve"
+                        and run.status == "publishing"
+                        and self.execution_bridge is not None
+                    ):
+                        return self._complete_approved_publication(
+                            run,
+                            occurred_at=request.occurred_at,
+                        )
                     return run
                 raise ScenarioConflictError("scenario publication already has a decision")
             self._require_status(run, {"awaiting_approval"})
@@ -346,6 +458,8 @@ class ScenarioService:
             if request.decision == "reject":
                 run.status = "rejected"
                 run.blocking_reason = request.reason
+            elif self.execution_bridge is not None:
+                run.status = "publishing"
             elif run.parameters.publish_summary:
                 run.status = "publishing"
                 commands.append(self._publish_command(run))
@@ -365,7 +479,37 @@ class ScenarioService:
                 request.command_id,
                 acknowledged_at=request.occurred_at,
             )
+            if request.decision == "approve" and self.execution_bridge is not None:
+                return self._complete_approved_publication(
+                    run,
+                    occurred_at=request.occurred_at,
+                )
             return run
+
+    def _complete_approved_publication(
+        self,
+        run: ScenarioRun,
+        *,
+        occurred_at: datetime,
+    ) -> ScenarioRun:
+        if self.execution_bridge is None:
+            return run
+        outbox_ids = self.execution_bridge.publish_approved(run)
+        previous_revision = run.revision
+        run.publication_outbox_ids = list(dict.fromkeys([
+            *run.publication_outbox_ids,
+            *outbox_ids,
+        ]))
+        run.status = (
+            "partial_completed"
+            if run.completion_mode == "partial"
+            else "completed"
+        )
+        run.blocking_reason = None
+        _touch(run, occurred_at)
+        self.store.save_run(run, expected_revision=previous_revision)
+        self.metrics["approvedPublications"] += 1
+        return run
 
     def amend(
         self,
@@ -426,6 +570,13 @@ class ScenarioService:
                 expected_revision=previous_revision,
                 commands=[command],
             )
+            if self.execution_bridge is not None:
+                self.execution_bridge.revise(
+                    run,
+                    replaces_execution_id=run.execution_id,
+                    reason=request.reason,
+                    action="amend",
+                )
             return run
 
     def record_publish_result(
@@ -500,6 +651,13 @@ class ScenarioService:
                 expected_revision=previous_revision,
                 commands=[command],
             )
+            if self.execution_bridge is not None:
+                self.execution_bridge.revise(
+                    run,
+                    replaces_execution_id=run.execution_id,
+                    reason=request.reason,
+                    action="extend_deadline",
+                )
             return run
 
     def cancel(
@@ -511,6 +669,13 @@ class ScenarioService:
             run = self.store.require_run(run_id)
             self._authorize_control(run, request.actor)
             if run.status == "cancelled":
+                if self.execution_bridge is not None:
+                    self.execution_bridge.cancel(
+                        run,
+                        event_id=request.event_id,
+                        reason=request.reason,
+                        actor=request.actor.model_dump(mode="json", by_alias=True),
+                    )
                 return run
             if run.status in _TERMINAL_RUN_STATUSES:
                 raise ScenarioStateError(f"cannot cancel terminal run in status {run.status}")
@@ -534,6 +699,13 @@ class ScenarioService:
                 expected_revision=previous_revision,
                 commands=[command],
             )
+            if self.execution_bridge is not None:
+                self.execution_bridge.cancel(
+                    run,
+                    event_id=request.event_id,
+                    reason=request.reason,
+                    actor=request.actor.model_dump(mode="json", by_alias=True),
+                )
             return run
 
     def _advance_collection(
@@ -657,7 +829,12 @@ class ScenarioService:
             created_at=run.updated_at,
         )
 
-    def _approval_command(self, run: ScenarioRun) -> ScenarioOutboxCommand:
+    def _approval_command(
+        self,
+        run: ScenarioRun,
+        *,
+        created_at: datetime | None = None,
+    ) -> ScenarioOutboxCommand:
         return self._command(
             run,
             event_type="gm.scenario.approval.requested",
@@ -671,7 +848,7 @@ class ScenarioService:
                 "decisionSchema": {"enum": ["approve", "reject"]},
                 "requiredActorType": "human",
             },
-            created_at=run.updated_at,
+            created_at=created_at or run.updated_at,
         )
 
     def _command(
@@ -748,6 +925,143 @@ def _same_participant_result(
         and participant.report == report
         and participant.error == result.error
     )
+
+
+def _apply_execution_node_results(
+    run: ScenarioRun,
+    event: ScenarioExecutionEventRequest,
+) -> None:
+    metadata = run.plan.graph.get("metadata")
+    mapping = (
+        metadata.get("participant_node_ids")
+        if isinstance(metadata, dict)
+        else {}
+    )
+    if not isinstance(mapping, dict):
+        mapping = {}
+    min_chars = run.parameters.report_min_chars
+    max_chars = run.parameters.report_max_chars
+    for participant in run.participants:
+        node_id = str(mapping.get(participant.member_id) or "")
+        if not node_id or node_id not in event.node_results:
+            continue
+        report = extract_natural_report(
+            event.node_results[node_id],
+            min_chars=min_chars,
+            max_chars=max_chars,
+        )
+        if report is None:
+            if participant.status == "pending":
+                participant.status = "failed"
+                participant.error = "execution_result_missing_report_content"
+                participant.responded_at = event.occurred_at
+            continue
+        participant.status = report["status"]
+        participant.report = {
+            "schemaVersion": "1.1",
+            "status": report["status"],
+            "content": report["content"],
+            "evidenceRefs": report["evidenceRefs"],
+            "signals": report["signals"],
+            "quality": {
+                "originalChars": report["originalChars"],
+                "publishedChars": report["publishedChars"],
+                "contentTruncated": report["contentTruncated"],
+                "lengthBelowMinimum": report["lengthBelowMinimum"],
+                "status": report["qualityStatus"],
+                "issues": report["qualityIssues"],
+            },
+        }
+        participant.error = report["error"]
+        participant.responded_at = event.occurred_at
+
+    summary_payload = event.node_results.get("synthesize")
+    if summary_payload is not None:
+        summary = extract_summary_markdown(summary_payload)
+        if summary:
+            run.summary_markdown = summary
+        candidate = _structured_execution_result(summary_payload)
+        suggestions = candidate.get("followupSuggestions")
+        if not isinstance(suggestions, list):
+            suggestions = candidate.get("followup_suggestions")
+        if isinstance(suggestions, list):
+            run.followup_suggestions = list(dict.fromkeys(
+                str(item).strip()
+                for item in suggestions
+                if item is not None and str(item).strip()
+            ))
+
+
+def _apply_execution_run_status(
+    service: ScenarioService,
+    run: ScenarioRun,
+    event: ScenarioExecutionEventRequest,
+) -> list[ScenarioOutboxCommand]:
+    commands: list[ScenarioOutboxCommand] = []
+    terminal_execution = event.status in {"completed", "failed", "cancelled", "blocked"}
+    if not terminal_execution:
+        return commands
+
+    if event.status == "cancelled":
+        for participant in run.participants:
+            if participant.status == "pending":
+                participant.status = "skipped"
+                participant.error = "scenario_execution_cancelled"
+                participant.responded_at = event.occurred_at
+        run.status = "cancelled"
+        run.blocking_reason = event.error or run.blocking_reason or "execution cancelled"
+        return commands
+
+    for participant in run.participants:
+        if participant.status == "pending":
+            participant.status = "failed"
+            participant.error = event.error or "execution_completed_without_participant_result"
+            participant.responded_at = event.occurred_at
+
+    successful = [
+        participant
+        for participant in run.participants
+        if participant.status in _SUCCESSFUL_PARTICIPANT_STATUSES
+    ]
+    ratio = len(successful) / max(1, len(run.participants))
+    run.completion_mode = (
+        "full" if len(successful) == len(run.participants) else "partial"
+    )
+
+    if event.status in {"failed", "blocked"}:
+        run.status = event.status
+        run.blocking_reason = event.error or f"execution ended with status {event.status}"
+        return commands
+    if ratio < run.minimum_success_ratio:
+        run.status = "blocked"
+        run.blocking_reason = (
+            f"participant success ratio {ratio:.3f} is below required "
+            f"{run.minimum_success_ratio:.3f}"
+        )
+        return commands
+    if run.parameters.publish_summary and not run.summary_markdown:
+        run.status = "blocked"
+        run.blocking_reason = "execution completed without a synthesis result"
+        return commands
+    if run.approval_mode == "before_publish" and run.approval_decision is None:
+        run.status = "awaiting_approval"
+        commands.append(service._approval_command(run, created_at=event.occurred_at))
+        return commands
+    run.status = "partial_completed" if run.completion_mode == "partial" else "completed"
+    run.blocking_reason = None
+    return commands
+
+
+def _structured_execution_result(payload: Any) -> dict[str, Any]:
+    if not isinstance(payload, dict):
+        return {}
+    structured = payload.get("structured_output")
+    if isinstance(structured, dict):
+        return structured
+    result = payload.get("result")
+    if isinstance(result, dict):
+        return result
+    return payload
 
 
 def _touch(run: ScenarioRun, at: datetime) -> None:

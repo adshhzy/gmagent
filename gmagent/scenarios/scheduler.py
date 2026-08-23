@@ -3,8 +3,11 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import os
+import socket
 import threading
 from datetime import date, datetime, time, timedelta
+from typing import Any, Callable
 from zoneinfo import ZoneInfo
 
 from .contracts import (
@@ -34,9 +37,15 @@ class ScenarioScheduler:
         *,
         service: ScenarioService,
         store: ScenarioStore | None = None,
+        member_resolver: Callable[[str, str], list[dict[str, Any]] | None] | None = None,
+        instance_id: str | None = None,
+        occurrence_lease_seconds: int = 60,
     ) -> None:
         self.service = service
         self.store = store or service.store
+        self.member_resolver = member_resolver
+        self.instance_id = instance_id or f"{socket.gethostname()}-{os.getpid()}"
+        self.occurrence_lease_seconds = max(10, int(occurrence_lease_seconds))
         self._lock = threading.RLock()
 
     def create(self, request: CreateScenarioScheduleRequest) -> ScenarioSchedule:
@@ -140,6 +149,8 @@ class ScenarioScheduler:
     ) -> dict[str, object]:
         current = now or utc_now()
         fired: list[dict[str, str]] = []
+        claimed_count = 0
+        refreshed_member_runs = 0
         with self._lock:
             due = self.store.list_schedules(
                 status="active",
@@ -161,34 +172,74 @@ class ScenarioScheduler:
                         expected_revision=previous_revision,
                     )
                     continue
-                request = _run_request_for_schedule(
-                    schedule,
-                    fire_at=fire_at,
-                    occurred_at=current,
-                )
-                result = self.service.start(request)
-                previous_revision = schedule.revision
-                schedule.last_fire_at = fire_at
-                schedule.last_run_id = result.run.id
-                schedule.next_fire_at = next_occurrence(
-                    schedule.recurrence,
-                    after=current,
-                )
-                if schedule.ends_at and schedule.next_fire_at > schedule.ends_at:
-                    schedule.status = "expired"
-                    schedule.next_fire_at = None
-                schedule.updated_at = current
-                schedule.revision += 1
-                self.store.save_schedule(schedule, expected_revision=previous_revision)
-                fired.append({
-                    "scheduleId": schedule.id,
-                    "runId": result.run.id,
-                    "scheduledFor": fire_at.isoformat(),
-                })
+                if not self.store.claim_schedule_occurrence(
+                    schedule.id,
+                    fire_at,
+                    owner=self.instance_id,
+                    now=current,
+                    lease_seconds=self.occurrence_lease_seconds,
+                ):
+                    continue
+                claimed_count += 1
+                try:
+                    resolved_members = None
+                    if self.member_resolver is not None:
+                        resolved_members = self.member_resolver(
+                            schedule.tenant_id,
+                            schedule.group_key,
+                        )
+                        if resolved_members is not None:
+                            refreshed_member_runs += 1
+                    request = _run_request_for_schedule(
+                        schedule,
+                        fire_at=fire_at,
+                        occurred_at=current,
+                        group_members=resolved_members,
+                    )
+                    result = self.service.start(request)
+                    previous_revision = schedule.revision
+                    schedule.last_fire_at = fire_at
+                    schedule.last_run_id = result.run.id
+                    schedule.next_fire_at = next_occurrence(
+                        schedule.recurrence,
+                        after=current,
+                    )
+                    if schedule.ends_at and schedule.next_fire_at > schedule.ends_at:
+                        schedule.status = "expired"
+                        schedule.next_fire_at = None
+                    schedule.updated_at = current
+                    schedule.revision += 1
+                    self.store.save_schedule(
+                        schedule,
+                        expected_revision=previous_revision,
+                    )
+                    self.store.complete_schedule_occurrence(
+                        schedule.id,
+                        fire_at,
+                        owner=self.instance_id,
+                        run_id=result.run.id,
+                        now=current,
+                    )
+                    fired.append({
+                        "scheduleId": schedule.id,
+                        "runId": result.run.id,
+                        "scheduledFor": fire_at.isoformat(),
+                    })
+                except Exception as exc:
+                    self.store.fail_schedule_occurrence(
+                        schedule.id,
+                        fire_at,
+                        owner=self.instance_id,
+                        error=f"{type(exc).__name__}: {exc}",
+                        now=current,
+                    )
+                    raise
         return {
             "now": current.isoformat(),
             "dueCount": len(due),
+            "claimedCount": claimed_count,
             "firedCount": len(fired),
+            "refreshedMemberRuns": refreshed_member_runs,
             "fired": fired,
         }
 
@@ -211,6 +262,8 @@ class ScenarioSchedulerRunner:
         self.fired_count = 0
         self.last_error: str | None = None
         self.last_tick_at: str | None = None
+        self.claimed_count = 0
+        self.refreshed_member_runs = 0
 
     async def start(self) -> None:
         if not self.enabled or self._task is not None:
@@ -238,6 +291,8 @@ class ScenarioSchedulerRunner:
             "intervalSeconds": self.interval_seconds,
             "tickCount": self.tick_count,
             "firedCount": self.fired_count,
+            "claimedCount": self.claimed_count,
+            "refreshedMemberRuns": self.refreshed_member_runs,
             "lastTickAt": self.last_tick_at,
             "lastError": self.last_error,
         }
@@ -249,6 +304,8 @@ class ScenarioSchedulerRunner:
                 result = self.scheduler.tick(now=current)
                 self.tick_count += 1
                 self.fired_count += int(result["firedCount"])
+                self.claimed_count += int(result["claimedCount"])
+                self.refreshed_member_runs += int(result["refreshedMemberRuns"])
                 self.last_tick_at = current.isoformat()
                 self.last_error = None
             except asyncio.CancelledError:
@@ -274,6 +331,8 @@ def next_occurrence(
             recurrence.days_of_week
         ):
             continue
+        if recurrence.cadence == "business_daily" and candidate_date.weekday() >= 5:
+            continue
         candidate = datetime.combine(
             candidate_date,
             time(hour=hour, minute=minute),
@@ -296,6 +355,12 @@ def derive_time_window(
         end_date = local_day
         start_date = end_date - timedelta(days=1)
         raw = "previous calendar day"
+    elif recurrence.window_policy == "previous_business_day":
+        start_date = local_day - timedelta(days=1)
+        while start_date.weekday() >= 5:
+            start_date -= timedelta(days=1)
+        end_date = start_date + timedelta(days=1)
+        raw = "previous business day"
     else:
         end_date = local_day - timedelta(days=local_day.weekday())
         start_date = end_date - timedelta(days=7)
@@ -313,11 +378,16 @@ def _run_request_for_schedule(
     *,
     fire_at: datetime,
     occurred_at: datetime,
+    group_members: list[dict[str, Any]] | None = None,
 ) -> StartScenarioRunRequest:
     window = derive_time_window(schedule.recurrence, fire_at=fire_at)
     parameters = DailyStandupParameters(
         project=schedule.parameters.project,
         timeWindow=window,
+        participantScope=schedule.parameters.participant_scope,
+        participantIds=schedule.parameters.participant_ids,
+        participantRoles=schedule.parameters.participant_roles,
+        excludedParticipantIds=schedule.parameters.excluded_participant_ids,
         reportTimeoutSeconds=schedule.parameters.report_timeout_seconds,
         minimumSuccessRatio=schedule.parameters.minimum_success_ratio,
         presentationMode=schedule.parameters.presentation_mode,
@@ -336,7 +406,11 @@ def _run_request_for_schedule(
         requester=schedule.requester,
         scenarioType=schedule.scenario_type,
         parameters=parameters,
-        groupMembers=schedule.group_members,
+        groupMembers=(
+            group_members
+            if group_members is not None
+            else schedule.group_members
+        ),
         idempotencyKey=f"schedule:{schedule.id}:{occurrence_key}",
         occurredAt=occurred_at,
         triggerSource="schedule",

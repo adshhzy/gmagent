@@ -3,11 +3,12 @@ from __future__ import annotations
 import json
 import sqlite3
 import threading
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from .contracts import (
     ScenarioDefinitionRecord,
+    ScenarioExecutionEventRequest,
     ScenarioOutboxCommand,
     ScenarioRun,
     ScenarioSchedule,
@@ -52,6 +53,18 @@ class ScenarioStore:
                 CREATE INDEX IF NOT EXISTS idx_scenario_runs_group_status
                     ON scenario_runs(group_key, status, updated_at);
 
+                CREATE TABLE IF NOT EXISTS scenario_execution_events (
+                    event_id TEXT PRIMARY KEY,
+                    run_id TEXT NOT NULL,
+                    execution_id TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    occurred_at TEXT NOT NULL,
+                    payload_json TEXT NOT NULL,
+                    FOREIGN KEY(run_id) REFERENCES scenario_runs(id)
+                );
+                CREATE INDEX IF NOT EXISTS idx_scenario_execution_events_run
+                    ON scenario_execution_events(run_id, occurred_at, event_id);
+
                 CREATE TABLE IF NOT EXISTS scenario_outbox (
                     id TEXT PRIMARY KEY,
                     run_id TEXT NOT NULL,
@@ -85,6 +98,21 @@ class ScenarioStore:
                     ON scenario_schedules(status, next_fire_at);
                 CREATE INDEX IF NOT EXISTS idx_scenario_schedules_group
                     ON scenario_schedules(tenant_id, group_key, updated_at);
+
+                CREATE TABLE IF NOT EXISTS scenario_schedule_occurrences (
+                    schedule_id TEXT NOT NULL,
+                    scheduled_for TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    lease_owner TEXT,
+                    lease_until TEXT,
+                    run_id TEXT,
+                    last_error TEXT,
+                    updated_at TEXT NOT NULL,
+                    PRIMARY KEY(schedule_id, scheduled_for),
+                    FOREIGN KEY(schedule_id) REFERENCES scenario_schedules(id)
+                );
+                CREATE INDEX IF NOT EXISTS idx_scenario_occurrence_lease
+                    ON scenario_schedule_occurrences(status, lease_until);
 
                 CREATE TABLE IF NOT EXISTS scenario_definition_deployments (
                     scenario_type TEXT NOT NULL,
@@ -224,6 +252,95 @@ class ScenarioStore:
                 values,
             ).fetchall()
         return [ScenarioRun.model_validate_json(row["payload_json"]) for row in rows]
+
+    def execution_event_exists(self, event_id: str) -> bool:
+        with self._lock:
+            row = self._connection.execute(
+                "SELECT 1 FROM scenario_execution_events WHERE event_id = ?",
+                (event_id,),
+            ).fetchone()
+        return row is not None
+
+    def list_execution_events(
+        self,
+        run_id: str,
+        *,
+        limit: int = 500,
+    ) -> list[dict[str, object]]:
+        with self._lock:
+            rows = self._connection.execute(
+                """
+                SELECT payload_json FROM scenario_execution_events
+                WHERE run_id = ?
+                ORDER BY occurred_at, event_id
+                LIMIT ?
+                """,
+                (run_id, max(1, min(int(limit), 2_000))),
+            ).fetchall()
+        return [json.loads(row["payload_json"]) for row in rows]
+
+    def save_execution_event(
+        self,
+        run: ScenarioRun,
+        event: ScenarioExecutionEventRequest,
+        *,
+        expected_revision: int,
+        commands: list[ScenarioOutboxCommand] | None = None,
+    ) -> bool:
+        """Atomically persist an execution event and its ScenarioRun projection."""
+
+        event_payload = event.model_dump(mode="json", by_alias=True)
+        with self._lock:
+            try:
+                self._connection.execute("BEGIN IMMEDIATE")
+                duplicate = self._connection.execute(
+                    "SELECT 1 FROM scenario_execution_events WHERE event_id = ?",
+                    (event.event_id,),
+                ).fetchone()
+                if duplicate is not None:
+                    self._connection.execute("COMMIT")
+                    return False
+                cursor = self._connection.execute(
+                    """
+                    UPDATE scenario_runs
+                    SET status = ?, revision = ?, payload_json = ?, updated_at = ?
+                    WHERE id = ? AND revision = ?
+                    """,
+                    (
+                        run.status,
+                        run.revision,
+                        _json_dump(run.model_dump(mode="json", by_alias=True)),
+                        run.updated_at.isoformat(),
+                        run.id,
+                        expected_revision,
+                    ),
+                )
+                if cursor.rowcount != 1:
+                    raise ScenarioConflictError(
+                        f"scenario run {run.id} revision changed",
+                    )
+                self._connection.execute(
+                    """
+                    INSERT INTO scenario_execution_events (
+                        event_id, run_id, execution_id, status,
+                        occurred_at, payload_json
+                    ) VALUES (?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        event.event_id,
+                        event.scenario_run_id,
+                        event.execution_id,
+                        event.status,
+                        event.occurred_at.isoformat(),
+                        _json_dump(event_payload),
+                    ),
+                )
+                self._insert_commands(commands or [])
+                self._connection.execute("COMMIT")
+                return True
+            except Exception:
+                self._connection.execute("ROLLBACK")
+                raise
 
     def list_commands(
         self,
@@ -366,6 +483,121 @@ class ScenarioStore:
                 raise ScenarioConflictError(
                     f"scenario schedule {schedule.id} revision changed",
                 )
+
+    def claim_schedule_occurrence(
+        self,
+        schedule_id: str,
+        scheduled_for: datetime,
+        *,
+        owner: str,
+        now: datetime,
+        lease_seconds: int = 60,
+    ) -> bool:
+        scheduled_key = _db_datetime(scheduled_for)
+        current = _db_datetime(now)
+        lease_until = _db_datetime(
+            now + timedelta(seconds=max(10, int(lease_seconds))),
+        )
+        with self._lock:
+            try:
+                self._connection.execute("BEGIN IMMEDIATE")
+                row = self._connection.execute(
+                    """
+                    SELECT * FROM scenario_schedule_occurrences
+                    WHERE schedule_id = ? AND scheduled_for = ?
+                    """,
+                    (schedule_id, scheduled_key),
+                ).fetchone()
+                if row is not None:
+                    if row["status"] == "completed":
+                        self._connection.execute("COMMIT")
+                        return False
+                    active_lease = (
+                        row["lease_until"]
+                        and datetime.fromisoformat(row["lease_until"]) > now
+                        and row["lease_owner"] != owner
+                    )
+                    if active_lease:
+                        self._connection.execute("COMMIT")
+                        return False
+                    self._connection.execute(
+                        """
+                        UPDATE scenario_schedule_occurrences
+                        SET status='claimed', lease_owner=?, lease_until=?,
+                            last_error=NULL, updated_at=?
+                        WHERE schedule_id=? AND scheduled_for=?
+                        """,
+                        (owner, lease_until, current, schedule_id, scheduled_key),
+                    )
+                else:
+                    self._connection.execute(
+                        """
+                        INSERT INTO scenario_schedule_occurrences (
+                            schedule_id, scheduled_for, status, lease_owner,
+                            lease_until, run_id, last_error, updated_at
+                        ) VALUES (?, ?, 'claimed', ?, ?, NULL, NULL, ?)
+                        """,
+                        (schedule_id, scheduled_key, owner, lease_until, current),
+                    )
+                self._connection.execute("COMMIT")
+                return True
+            except Exception:
+                self._connection.execute("ROLLBACK")
+                raise
+
+    def complete_schedule_occurrence(
+        self,
+        schedule_id: str,
+        scheduled_for: datetime,
+        *,
+        owner: str,
+        run_id: str,
+        now: datetime,
+    ) -> None:
+        with self._lock:
+            cursor = self._connection.execute(
+                """
+                UPDATE scenario_schedule_occurrences
+                SET status='completed', lease_owner=NULL, lease_until=NULL,
+                    run_id=?, last_error=NULL, updated_at=?
+                WHERE schedule_id=? AND scheduled_for=? AND lease_owner=?
+                """,
+                (
+                    run_id,
+                    _db_datetime(now),
+                    schedule_id,
+                    _db_datetime(scheduled_for),
+                    owner,
+                ),
+            )
+            if cursor.rowcount != 1:
+                raise ScenarioConflictError("scenario schedule occurrence lease changed")
+
+    def fail_schedule_occurrence(
+        self,
+        schedule_id: str,
+        scheduled_for: datetime,
+        *,
+        owner: str,
+        error: str,
+        now: datetime,
+    ) -> None:
+        with self._lock:
+            self._connection.execute(
+                """
+                UPDATE scenario_schedule_occurrences
+                SET status='failed', lease_owner=NULL, lease_until=NULL,
+                    last_error=?, updated_at=?
+                WHERE schedule_id=? AND scheduled_for=? AND lease_owner=?
+                """,
+                (
+                    error[:2_000],
+                    _db_datetime(now),
+                    schedule_id,
+                    _db_datetime(scheduled_for),
+                    owner,
+                ),
+            )
 
     def get_schedule(self, schedule_id: str) -> ScenarioSchedule | None:
         with self._lock:

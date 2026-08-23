@@ -411,6 +411,7 @@ class StatusCollectionScenarioModule:
     ) -> dict[str, Any]:
         project: ProjectRef = claim.parameters["project"]
         event_id = context.event_id or context.message_id
+        participant_parameters = _explicit_participant_parameters(context)
         request = StartScenarioRunRequest.model_validate({
             "schemaVersion": "1.0",
             "eventId": event_id,
@@ -427,7 +428,7 @@ class StatusCollectionScenarioModule:
                     "raw": project.raw,
                 },
                 "timeWindow": claim.parameters["timeWindow"],
-                "participantScope": "all_active_group_agents",
+                **participant_parameters,
                 "presentationMode": (
                     "individual_then_summary"
                     if self.scenario_type == "meeting.daily_standup"
@@ -456,6 +457,7 @@ class StatusCollectionScenarioModule:
     ) -> dict[str, Any]:
         project: ProjectRef = claim.parameters["project"]
         event_id = context.event_id or context.message_id
+        participant_parameters = _explicit_participant_parameters(context)
         request = CreateScenarioScheduleRequest.model_validate({
             "schemaVersion": "1.0",
             "eventId": event_id,
@@ -469,6 +471,7 @@ class StatusCollectionScenarioModule:
                     "name": project.name,
                     "raw": project.raw,
                 },
+                **participant_parameters,
                 "presentationMode": "summary_only",
                 "reportMinChars": 60,
                 "reportMaxChars": 300,
@@ -739,6 +742,40 @@ def _normalize_members(
     return [item for item in normalized if item["id"] and item["displayName"]]
 
 
+def _explicit_participant_parameters(
+    context: ScenarioDispatchContext,
+) -> dict[str, Any]:
+    mentioned_ids: set[str] = set()
+    for key in ("mentionedActorIds", "mentioned_actor_ids", "mentions"):
+        values = context.external_context.get(key)
+        if isinstance(values, list):
+            for value in values:
+                if isinstance(value, dict):
+                    value = value.get("id") or value.get("actorId")
+                normalized = str(value or "").strip()
+                if normalized:
+                    mentioned_ids.add(normalized)
+    text = context.text
+    for member in _normalize_members(context.group_members):
+        if member["actorType"] != "agent":
+            continue
+        member_id = str(member["id"])
+        display_name = str(member["displayName"])
+        if f"@{display_name}" in text or f"@{member_id}" in text:
+            mentioned_ids.add(member_id)
+    selected = [
+        member["id"]
+        for member in _normalize_members(context.group_members)
+        if member["actorType"] == "agent" and member["id"] in mentioned_ids
+    ]
+    if selected:
+        return {
+            "participantScope": "selected_agents",
+            "participantIds": selected,
+        }
+    return {"participantScope": "all_active_group_agents"}
+
+
 def _eligible_agents(
     members: tuple[dict[str, Any], ...],
     project_id: str,
@@ -946,6 +983,14 @@ def _resolve_recurrence(
             "timezone": timezone_name,
             "daysOfWeek": [_WEEKDAY[weekday_match.group(1)]],
             "windowPolicy": "previous_calendar_week",
+        }
+    if re.search(r"每个?工作日|工作日", text):
+        return {
+            "cadence": "business_daily",
+            "localTime": clock,
+            "timezone": timezone_name,
+            "daysOfWeek": [],
+            "windowPolicy": "previous_business_day",
         }
     return {
         "cadence": "daily",

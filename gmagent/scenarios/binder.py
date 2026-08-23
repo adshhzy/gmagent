@@ -34,10 +34,34 @@ def bind_daily_standup(
     excluded: list[ParticipantExclusion] = []
     project_id = request.parameters.project.id
     selector = definition.participant_selector
+    group_agent_ids = {
+        member.id
+        for member in request.group_members
+        if member.actor_type == selector.actor_type
+    }
+    missing_selected = (
+        set(request.parameters.participant_ids) - group_agent_ids
+        if request.parameters.participant_scope == "selected_agents"
+        else set()
+    )
+    if missing_selected:
+        raise ScenarioBindingError([
+            "selected participant is not an Agent in this group: "
+            + ", ".join(sorted(missing_selected)),
+        ])
     for member in request.group_members:
         if member.actor_type != selector.actor_type:
             continue
-        reason = _exclusion_reason(
+        reason = _scope_exclusion_reason(
+            member.id,
+            member.roles,
+            member.metadata,
+            scope=request.parameters.participant_scope,
+            project_id=project_id,
+            participant_ids=request.parameters.participant_ids,
+            participant_roles=request.parameters.participant_roles,
+            excluded_participant_ids=request.parameters.excluded_participant_ids,
+        ) or _exclusion_reason(
             member.enabled,
             member.metadata,
             project_id=project_id,
@@ -84,6 +108,35 @@ def bind_daily_standup(
         coordinator_agent_id=coordinator_id,
         report_deadline=deadline,
     )
+
+
+def _scope_exclusion_reason(
+    member_id: str,
+    roles: list[str],
+    metadata: dict[str, Any],
+    *,
+    scope: str,
+    project_id: str,
+    participant_ids: list[str],
+    participant_roles: list[str],
+    excluded_participant_ids: list[str],
+) -> str | None:
+    if member_id in excluded_participant_ids:
+        return "explicitly_excluded"
+    if scope == "selected_agents" and member_id not in participant_ids:
+        return "not_selected"
+    if scope == "project_agents":
+        project_ids = metadata.get("project_ids", metadata.get("projectIds"))
+        if not isinstance(project_ids, list) or not project_ids:
+            return "project_membership_not_declared"
+        if project_id not in {str(item) for item in project_ids}:
+            return "project_access_not_granted"
+    if (
+        scope == "role_filtered_agents"
+        and not set(roles).intersection(participant_roles)
+    ):
+        return "role_not_selected"
+    return None
 
 
 def _authorize(

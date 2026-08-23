@@ -167,6 +167,11 @@ def extract_natural_report(
     )
     if not isinstance(evidence, list):
         evidence = []
+    normalized_evidence = list(dict.fromkeys(
+        str(item).strip()
+        for item in evidence
+        if item is not None and str(item).strip()
+    ))
     signals = candidate.get("signals") if isinstance(candidate.get("signals"), dict) else {}
     if not signals and legacy_report:
         signals = {
@@ -176,14 +181,17 @@ def extract_natural_report(
             or legacy_report.get("decisions_needed")
             or [],
         }
+    quality_issues: list[str] = []
+    if status == "reported" and original_chars < min_chars:
+        quality_issues.append("content_below_minimum")
+    if original_chars > len(content):
+        quality_issues.append("content_truncated")
+    if status == "reported" and not normalized_evidence:
+        quality_issues.append("evidence_not_supplied")
     return {
         "status": status,
         "content": content,
-        "evidenceRefs": list(dict.fromkeys(
-            str(item).strip()
-            for item in evidence
-            if item is not None and str(item).strip()
-        )),
+        "evidenceRefs": normalized_evidence,
         "signals": {
             key: [
                 str(item).strip()
@@ -198,6 +206,8 @@ def extract_natural_report(
         "publishedChars": len(content),
         "contentTruncated": original_chars > len(content),
         "lengthBelowMinimum": status == "reported" and original_chars < min_chars,
+        "qualityStatus": "warning" if quality_issues else "passed",
+        "qualityIssues": quality_issues,
     }
 
 

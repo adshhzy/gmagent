@@ -25,6 +25,14 @@ ScenarioRunStatus = Literal[
     "cancelled",
     "rejected",
 ]
+ScenarioExecutionStatus = Literal[
+    "queued",
+    "running",
+    "completed",
+    "failed",
+    "cancelled",
+    "blocked",
+]
 ParticipantStatus = Literal[
     "pending",
     "reported",
@@ -38,6 +46,12 @@ PresentationMode = Literal[
     "summary_only",
 ]
 ApprovalMode = Literal["none", "before_publish"]
+ParticipantScope = Literal[
+    "all_active_group_agents",
+    "project_agents",
+    "selected_agents",
+    "role_filtered_agents",
+]
 ScenarioType = Literal[
     "meeting.daily_standup",
     "report.daily_project_status",
@@ -47,6 +61,14 @@ ScenarioType = Literal[
 
 def utc_now() -> datetime:
     return datetime.now(timezone.utc)
+
+
+def _normalized_strings(values: list[str]) -> list[str]:
+    return list(dict.fromkeys(
+        str(value).strip()
+        for value in values
+        if str(value).strip()
+    ))
 
 
 class ScenarioActor(BaseModel):
@@ -113,9 +135,21 @@ class ScenarioTimeWindow(BaseModel):
 class DailyStandupParameters(BaseModel):
     project: ProjectReference
     time_window: ScenarioTimeWindow = Field(alias="timeWindow")
-    participant_scope: Literal["all_active_group_agents"] = Field(
+    participant_scope: ParticipantScope = Field(
         default="all_active_group_agents",
         alias="participantScope",
+    )
+    participant_ids: list[str] = Field(
+        default_factory=list,
+        alias="participantIds",
+    )
+    participant_roles: list[str] = Field(
+        default_factory=list,
+        alias="participantRoles",
+    )
+    excluded_participant_ids: list[str] = Field(
+        default_factory=list,
+        alias="excludedParticipantIds",
     )
     report_deadline: datetime | None = Field(default=None, alias="reportDeadline")
     report_timeout_seconds: int = Field(
@@ -166,6 +200,24 @@ class DailyStandupParameters(BaseModel):
     def validate_report_length_range(self) -> "DailyStandupParameters":
         if self.report_min_chars > self.report_max_chars:
             raise ValueError("reportMinChars cannot exceed reportMaxChars")
+        self.participant_ids = _normalized_strings(self.participant_ids)
+        self.participant_roles = _normalized_strings(self.participant_roles)
+        self.excluded_participant_ids = _normalized_strings(
+            self.excluded_participant_ids,
+        )
+        if self.participant_scope == "selected_agents" and not self.participant_ids:
+            raise ValueError("selected_agents requires participantIds")
+        if (
+            self.participant_scope == "role_filtered_agents"
+            and not self.participant_roles
+        ):
+            raise ValueError("role_filtered_agents requires participantRoles")
+        overlap = set(self.participant_ids).intersection(self.excluded_participant_ids)
+        if overlap:
+            raise ValueError(
+                "participantIds and excludedParticipantIds overlap: "
+                + ", ".join(sorted(overlap)),
+            )
         return self
 
 
@@ -425,6 +477,33 @@ class ScenarioPlan(BaseModel):
     model_config = {"populate_by_name": True, "extra": "forbid"}
 
 
+class ScenarioExecutionEventRequest(BaseModel):
+    """Idempotent projection of one persistent execution snapshot."""
+
+    schema_version: Literal["1.0"] = Field(default="1.0", alias="schemaVersion")
+    event_id: str = Field(min_length=1, alias="eventId")
+    group: dict[str, Any] = Field(default_factory=dict)
+    scenario_run_id: str = Field(min_length=1, alias="scenarioRunId")
+    execution_id: str = Field(min_length=1, alias="executionId")
+    status: ScenarioExecutionStatus
+    progress: float | None = Field(default=None, ge=0, le=1)
+    result: dict[str, Any] | None = None
+    node_results: dict[str, Any] = Field(default_factory=dict, alias="nodeResults")
+    error: str | None = None
+    actor: str = "task-execution-dispatcher"
+    occurred_at: datetime = Field(default_factory=utc_now, alias="occurredAt")
+    metadata: dict[str, Any] = Field(default_factory=dict)
+
+    model_config = {"populate_by_name": True, "extra": "forbid"}
+
+    @field_validator("occurred_at")
+    @classmethod
+    def validate_occurred_at(cls, value: datetime) -> datetime:
+        if value.tzinfo is None:
+            raise ValueError("occurredAt must be timezone-aware")
+        return value
+
+
 class ScenarioRun(BaseModel):
     schema_version: Literal["1.0"] = Field(default="1.0", alias="schemaVersion")
     id: str
@@ -476,7 +555,46 @@ class ScenarioRun(BaseModel):
         default_factory=list,
         alias="externalMessageIds",
     )
+    publication_outbox_ids: list[str] = Field(
+        default_factory=list,
+        alias="publicationOutboxIds",
+    )
     blocking_reason: str | None = Field(default=None, alias="blockingReason")
+    execution_id: str | None = Field(default=None, alias="executionId")
+    superseded_execution_ids: list[str] = Field(
+        default_factory=list,
+        alias="supersededExecutionIds",
+    )
+    execution_status: ScenarioExecutionStatus | None = Field(
+        default=None,
+        alias="executionStatus",
+    )
+    execution_progress: float | None = Field(
+        default=None,
+        ge=0,
+        le=1,
+        alias="executionProgress",
+    )
+    execution_dispatch_id: str | None = Field(
+        default=None,
+        alias="executionDispatchId",
+    )
+    execution_started_at: datetime | None = Field(
+        default=None,
+        alias="executionStartedAt",
+    )
+    execution_completed_at: datetime | None = Field(
+        default=None,
+        alias="executionCompletedAt",
+    )
+    last_execution_event_id: str | None = Field(
+        default=None,
+        alias="lastExecutionEventId",
+    )
+    last_execution_event_at: datetime | None = Field(
+        default=None,
+        alias="lastExecutionEventAt",
+    )
     created_at: datetime = Field(alias="createdAt")
     updated_at: datetime = Field(alias="updatedAt")
     revision: int = Field(default=1, ge=1)
@@ -516,6 +634,22 @@ class StartScenarioRunResponse(BaseModel):
 
 class ScheduledStatusParameters(BaseModel):
     project: ProjectReference
+    participant_scope: ParticipantScope = Field(
+        default="all_active_group_agents",
+        alias="participantScope",
+    )
+    participant_ids: list[str] = Field(
+        default_factory=list,
+        alias="participantIds",
+    )
+    participant_roles: list[str] = Field(
+        default_factory=list,
+        alias="participantRoles",
+    )
+    excluded_participant_ids: list[str] = Field(
+        default_factory=list,
+        alias="excludedParticipantIds",
+    )
     report_timeout_seconds: int = Field(
         default=300,
         ge=30,
@@ -557,16 +691,35 @@ class ScheduledStatusParameters(BaseModel):
     def validate_report_length_range(self) -> "ScheduledStatusParameters":
         if self.report_min_chars > self.report_max_chars:
             raise ValueError("reportMinChars cannot exceed reportMaxChars")
+        self.participant_ids = _normalized_strings(self.participant_ids)
+        self.participant_roles = _normalized_strings(self.participant_roles)
+        self.excluded_participant_ids = _normalized_strings(
+            self.excluded_participant_ids,
+        )
+        if self.participant_scope == "selected_agents" and not self.participant_ids:
+            raise ValueError("selected_agents requires participantIds")
+        if (
+            self.participant_scope == "role_filtered_agents"
+            and not self.participant_roles
+        ):
+            raise ValueError("role_filtered_agents requires participantRoles")
+        overlap = set(self.participant_ids).intersection(self.excluded_participant_ids)
+        if overlap:
+            raise ValueError(
+                "participantIds and excludedParticipantIds overlap: "
+                + ", ".join(sorted(overlap)),
+            )
         return self
 
 
 class ScenarioRecurrence(BaseModel):
-    cadence: Literal["daily", "weekly"]
+    cadence: Literal["daily", "business_daily", "weekly"]
     local_time: str = Field(alias="localTime", pattern=r"^(?:[01]\d|2[0-3]):[0-5]\d$")
     timezone_name: str = Field(alias="timezone")
     days_of_week: list[int] = Field(default_factory=list, alias="daysOfWeek")
     window_policy: Literal[
         "previous_calendar_day",
+        "previous_business_day",
         "previous_calendar_week",
     ] = Field(alias="windowPolicy")
 
@@ -581,7 +734,7 @@ class ScenarioRecurrence(BaseModel):
         self.days_of_week = sorted(set(self.days_of_week))
         if any(day < 0 or day > 6 for day in self.days_of_week):
             raise ValueError("daysOfWeek values must be between 0 and 6")
-        if self.cadence == "daily" and self.days_of_week:
+        if self.cadence in {"daily", "business_daily"} and self.days_of_week:
             raise ValueError("daily recurrence cannot set daysOfWeek")
         if self.cadence == "weekly" and not self.days_of_week:
             raise ValueError("weekly recurrence requires daysOfWeek")
@@ -622,10 +775,17 @@ class CreateScenarioScheduleRequest(BaseModel):
             if self.recurrence.window_policy != "previous_calendar_week":
                 raise ValueError("weekly project status requires previous_calendar_week")
         if self.scenario_type != "report.weekly_project_status":
-            if self.recurrence.cadence != "daily":
+            if self.recurrence.cadence not in {"daily", "business_daily"}:
                 raise ValueError("daily scenarios require daily recurrence")
-            if self.recurrence.window_policy != "previous_calendar_day":
-                raise ValueError("daily scenarios require previous_calendar_day")
+            expected_window = (
+                "previous_business_day"
+                if self.recurrence.cadence == "business_daily"
+                else "previous_calendar_day"
+            )
+            if self.recurrence.window_policy != expected_window:
+                raise ValueError(
+                    f"{self.recurrence.cadence} scenarios require {expected_window}",
+                )
         return self
 
 

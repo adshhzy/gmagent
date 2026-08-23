@@ -143,6 +143,17 @@ class TaskDispatchStore:
     def get(self, dispatch_id: str) -> dict[str, Any] | None:
         return self._backend.get(dispatch_id)
 
+    def supersede_execution(
+        self,
+        execution_id: str,
+        *,
+        replacement_dispatch_id: str,
+    ) -> dict[str, Any] | None:
+        return self._backend.supersede_execution(
+            execution_id,
+            replacement_dispatch_id=replacement_dispatch_id,
+        )
+
     def list(
         self,
         *,
@@ -463,6 +474,36 @@ class _SqliteBackend:
             row = connection.execute(
                 "SELECT * FROM task_dispatches WHERE id=?",
                 (dispatch_id,),
+            ).fetchone()
+        return _row(row) if row else None
+
+    def supersede_execution(
+        self,
+        execution_id: str,
+        *,
+        replacement_dispatch_id: str,
+    ) -> dict[str, Any] | None:
+        now = _now()
+        with self._connection() as connection:
+            connection.execute(
+                """
+                UPDATE task_dispatches
+                SET status='cancelled', execution_status='cancelled',
+                    lease_owner=NULL, lease_until=NULL, next_attempt_at=NULL,
+                    last_error=?, completed_at=?, updated_at=?
+                WHERE execution_id=?
+                  AND status NOT IN ('blocked','completed','failed','cancelled')
+                """,
+                (
+                    f"superseded by {replacement_dispatch_id}",
+                    now,
+                    now,
+                    execution_id,
+                ),
+            )
+            row = connection.execute(
+                "SELECT * FROM task_dispatches WHERE execution_id=?",
+                (execution_id,),
             ).fetchone()
         return _row(row) if row else None
 
@@ -840,6 +881,38 @@ class _PostgresBackend:
                 "SELECT * FROM task_dispatches WHERE id=%s",
                 (dispatch_id,),
             ).fetchone()
+        return _row(row) if row else None
+
+    def supersede_execution(
+        self,
+        execution_id: str,
+        *,
+        replacement_dispatch_id: str,
+    ) -> dict[str, Any] | None:
+        now = _now()
+        with self._connection() as connection:
+            row = connection.execute(
+                """
+                UPDATE task_dispatches
+                SET status='cancelled', execution_status='cancelled',
+                    lease_owner=NULL, lease_until=NULL, next_attempt_at=NULL,
+                    last_error=%s, completed_at=%s, updated_at=%s
+                WHERE execution_id=%s
+                  AND status NOT IN ('blocked','completed','failed','cancelled')
+                RETURNING *
+                """,
+                (
+                    f"superseded by {replacement_dispatch_id}",
+                    now,
+                    now,
+                    execution_id,
+                ),
+            ).fetchone()
+            if row is None:
+                row = connection.execute(
+                    "SELECT * FROM task_dispatches WHERE execution_id=%s",
+                    (execution_id,),
+                ).fetchone()
         return _row(row) if row else None
 
     def list(

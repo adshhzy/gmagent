@@ -28,6 +28,11 @@ from .scenarios.reporting import (
     extract_natural_report,
     extract_summary_markdown,
 )
+from .scenarios.execution import (
+    SCENARIO_EXECUTION_CANCEL_EVENT,
+    SCENARIO_EXECUTION_EVENT,
+    SCENARIO_EXECUTION_REVISION_EVENT,
+)
 from .task_dispatch_store import (
     DispatchLeaseConflictError,
     TaskDispatchStore,
@@ -42,7 +47,9 @@ DISPATCH_EVENT_TYPES = [
     "gm.goal-execution.revision-requested",
     "gm.goal-execution.cancel-requested",
     "gm.goal-execution.suspend-requested",
-    "gm.scenario.execution.requested",
+    SCENARIO_EXECUTION_EVENT,
+    SCENARIO_EXECUTION_REVISION_EVENT,
+    SCENARIO_EXECUTION_CANCEL_EVENT,
 ]
 DISPATCHER_TERMINAL_STATUSES = {
     "blocked",
@@ -74,6 +81,9 @@ def _now() -> str:
 class TaskDispatcherConfig:
     gm_api_base: str = "http://127.0.0.1:3030"
     execution_api_base: str = "http://127.0.0.1:8766"
+    scenario_api_base: str = "http://127.0.0.1:3050"
+    scenario_callback_enabled: bool = False
+    scenario_api_bearer_token: str | None = None
     worker_count: int = 2
     intake_limit: int = 20
     lease_seconds: int = 120
@@ -99,6 +109,17 @@ class TaskDispatcherConfig:
                 "GM_EXECUTION_CORE_URL",
                 "http://127.0.0.1:8766",
             ).rstrip("/"),
+            scenario_api_base=os.getenv(
+                "GM_SCENARIO_API_BASE",
+                "http://127.0.0.1:3050",
+            ).rstrip("/"),
+            scenario_callback_enabled=_truthy(
+                os.getenv("GM_SCENARIO_EXECUTION_CALLBACK_ENABLED"),
+                True,
+            ),
+            scenario_api_bearer_token=(
+                os.getenv("GM_SCENARIO_API_BEARER_TOKEN") or None
+            ),
             worker_count=max(
                 1,
                 int(os.getenv("GM_TASK_DISPATCHER_WORKERS", "2")),
@@ -235,6 +256,7 @@ class TaskExecutionDispatcher:
             "submissionsCreated": 0,
             "executionPolls": 0,
             "terminalExecutions": 0,
+            "scenarioCallbacks": 0,
             "retries": 0,
             "failures": 0,
         }
@@ -362,7 +384,9 @@ class TaskExecutionDispatcher:
     ) -> None:
         status = str(item["status"])
         if status == "received":
-            if _is_goal_control_dispatch(item):
+            if _is_scenario_control_dispatch(item):
+                await self._process_scenario_control(item, consumer=consumer)
+            elif _is_goal_control_dispatch(item):
                 await self._process_goal_control(item, consumer=consumer)
             elif _is_goal_dispatch(item):
                 await self._prepare_goal_plan(item, consumer=consumer)
@@ -658,6 +682,14 @@ class TaskExecutionDispatcher:
                 "scenario_run_id": run_id,
                 "sop_id": metadata.get("sop_id"),
                 "sop_version": metadata.get("sop_version"),
+                "replaces_execution_id": str(
+                    (
+                        payload.get("control")
+                        if isinstance(payload.get("control"), dict)
+                        else {}
+                    ).get("replacesExecutionId")
+                    or ""
+                ) or None,
             },
             "validation": {"status": "passed", "issues": []},
         }
@@ -675,6 +707,49 @@ class TaskExecutionDispatcher:
             error=None,
         )
         self.metrics["plansCreated"] += 1
+
+    async def _process_scenario_control(
+        self,
+        item: dict[str, Any],
+        *,
+        consumer: str,
+    ) -> None:
+        payload = item.get("payload") if isinstance(item.get("payload"), dict) else {}
+        control = payload.get("control") if isinstance(payload.get("control"), dict) else {}
+        action = str(control.get("action") or "")
+        if action != "cancel":
+            raise DispatcherHTTPError(
+                f"unsupported scenario execution control: {action or 'missing'}",
+                retryable=False,
+            )
+        target_execution_id = str(control.get("targetExecutionId") or "").strip()
+        if target_execution_id:
+            await self._request(
+                "POST",
+                (
+                    f"{self.config.execution_api_base}/api/tasks/"
+                    f"{quote(target_execution_id, safe='')}/cancel"
+                ),
+            )
+            self.dispatch_store.supersede_execution(
+                target_execution_id,
+                replacement_dispatch_id=str(item["id"]),
+            )
+        await self._post_task_event(
+            item,
+            execution_id=(target_execution_id or f"cancelled-{item['id']}"),
+            status="cancelled",
+            error=str(control.get("reason") or "scenario cancelled by requester"),
+        )
+        self.dispatch_store.update(
+            str(item["id"]),
+            consumer=consumer,
+            status="cancelled",
+            execution_id=None,
+            execution_status="cancelled",
+            error=None,
+            completed=True,
+        )
 
     async def _process_goal_control(
         self,
@@ -1038,6 +1113,10 @@ class TaskExecutionDispatcher:
                     f"{quote(replaces_execution_id, safe='')}/cancel"
                 ),
             )
+            self.dispatch_store.supersede_execution(
+                replaces_execution_id,
+                replacement_dispatch_id=str(item["id"]),
+            )
         result = await self._request(
             "POST",
             f"{self.config.execution_api_base}/api/tasks",
@@ -1129,13 +1208,13 @@ class TaskExecutionDispatcher:
         progress = _execution_progress(body)
         result = _execution_result(body)
         error = _execution_error(body)
+        node_results = execution_node_results(body)
         if _is_scenario_dispatch(item):
             self._project_scenario_outputs(
                 item,
                 body=body,
                 execution_id=execution_id,
             )
-        if execution_status in {"completed", "failed", "cancelled", "blocked"}:
             await self._post_task_event(
                 item,
                 execution_id=execution_id,
@@ -1143,7 +1222,18 @@ class TaskExecutionDispatcher:
                 progress=progress,
                 result=result,
                 error=error,
+                node_results=node_results,
             )
+        if execution_status in {"completed", "failed", "cancelled", "blocked"}:
+            if not _is_scenario_dispatch(item):
+                await self._post_task_event(
+                    item,
+                    execution_id=execution_id,
+                    status=execution_status,
+                    progress=progress,
+                    result=result,
+                    error=error,
+                )
             self.dispatch_store.update(
                 str(item["id"]),
                 consumer=consumer,
@@ -1155,7 +1245,10 @@ class TaskExecutionDispatcher:
             self.metrics["terminalExecutions"] += 1
             return
         normalized = "running" if execution_status == "running" else "queued"
-        if normalized != str(item.get("execution_status") or ""):
+        if (
+            not _is_scenario_dispatch(item)
+            and normalized != str(item.get("execution_status") or "")
+        ):
             await self._post_task_event(
                 item,
                 execution_id=execution_id,
@@ -1267,15 +1360,17 @@ class TaskExecutionDispatcher:
         progress: float | None = None,
         result: dict[str, Any] | None = None,
         error: str | None = None,
+        node_results: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         if _is_scenario_dispatch(item):
-            return self._post_scenario_execution_event(
+            return await self._post_scenario_execution_event(
                 item,
                 execution_id=execution_id,
                 status=status,
                 progress=progress,
                 result=result,
                 error=error,
+                node_results=node_results or {},
             )
         if _is_goal_dispatch(item):
             return await self._request(
@@ -1324,7 +1419,7 @@ class TaskExecutionDispatcher:
             },
         )
 
-    def _post_scenario_execution_event(
+    async def _post_scenario_execution_event(
         self,
         item: dict[str, Any],
         *,
@@ -1333,6 +1428,7 @@ class TaskExecutionDispatcher:
         progress: float | None,
         result: dict[str, Any] | None,
         error: str | None,
+        node_results: dict[str, Any],
     ) -> dict[str, Any]:
         payload = item.get("payload") if isinstance(item.get("payload"), dict) else {}
         scenario_run = (
@@ -1342,7 +1438,20 @@ class TaskExecutionDispatcher:
         )
         group = payload.get("group") if isinstance(payload.get("group"), dict) else {}
         run_id = _scenario_run_id(item)
-        event_id = f"{item['id']}:execution:{execution_id}:{status}"
+        result_digest = hashlib.sha256(json.dumps(
+            {
+                "nodeResults": node_results,
+                "result": result,
+                "error": error,
+            },
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+            default=str,
+        ).encode("utf-8")).hexdigest()[:16]
+        event_id = (
+            f"{item['id']}:execution:{execution_id}:{status}:{result_digest}"
+        )
         terminal = status in {"completed", "failed", "cancelled", "blocked"}
         event_payload = {
             "schemaVersion": "1.0",
@@ -1351,14 +1460,24 @@ class TaskExecutionDispatcher:
             "scenarioRunId": run_id,
             "executionId": execution_id,
             "status": status,
-            "progress": progress if terminal else None,
-            "result": result if terminal else None,
+            "progress": progress,
+            "result": result,
+            "nodeResults": node_results,
             "error": error if terminal else None,
             "actor": "task-execution-dispatcher",
+            "occurredAt": _now(),
             "metadata": {
                 "dispatchId": item["id"],
                 "graphSha256": item.get("graph_sha256"),
                 "sourceRevision": item.get("source_revision"),
+                "replacesExecutionId": str(
+                    (
+                        payload.get("control")
+                        if isinstance(payload.get("control"), dict)
+                        else {}
+                    ).get("replacesExecutionId")
+                    or ""
+                ) or None,
             },
         }
         emitted_ids = [self.integration_store.enqueue_once(
@@ -1415,10 +1534,66 @@ class TaskExecutionDispatcher:
                         f"{participant_id}:queued"
                     ),
                 ))
+        elif terminal:
+            status_text = {
+                "failed": "执行失败",
+                "blocked": "执行受阻",
+                "cancelled": "已取消",
+            }.get(status)
+            if status_text:
+                detail = str(error or "未提供具体原因").strip()
+                terminal_message = {
+                    "schemaVersion": "1.0",
+                    "group": group,
+                    "mode": "group_message",
+                    "content": f"本次{_scenario_title(scenario_run)}{status_text}：{detail}",
+                    "actor": {
+                        "id": "gm-system",
+                        "displayName": "GM",
+                        "actorType": "system",
+                    },
+                    "synthetic": True,
+                    "source": "execution_status",
+                    "sourceExecutionId": execution_id,
+                    "sourceScenarioRunId": run_id,
+                    "executionStatus": status,
+                    "reasonCodes": [
+                        "scenario_terminal_status",
+                        f"scenario_{status}",
+                    ],
+                    "metadata": {
+                        "synthetic": True,
+                        "source": "execution_status",
+                        "dispatchId": item["id"],
+                    },
+                }
+                emitted_ids.append(self.integration_store.enqueue_once(
+                    str(item["group_key"]),
+                    "im",
+                    "gm.collaboration.requested",
+                    terminal_message,
+                    dedupe_key=(
+                        f"scenario-terminal-status:{run_id}:{execution_id}:{status}"
+                    ),
+                ))
+        event_payload["metadata"]["emittedOutboxIds"] = emitted_ids
+        callback_result: dict[str, Any] | None = None
+        if self.config.scenario_callback_enabled and run_id:
+            callback_result = await self._request(
+                "POST",
+                (
+                    f"{self.config.scenario_api_base}/api/v1/scenario-runs/"
+                    f"{quote(str(run_id), safe='')}/execution-events"
+                ),
+                json=event_payload,
+                headers=self._scenario_headers(),
+            )
+            self.metrics["scenarioCallbacks"] += 1
         return {
             "duplicate": False,
             "eventId": event_id,
             "emittedOutboxIds": emitted_ids,
+            "scenarioCallback": callback_result,
         }
 
     def _project_scenario_outputs(
@@ -1513,6 +1688,8 @@ class TaskExecutionDispatcher:
                     "reportStatus": report["status"],
                     "evidenceRefs": report["evidenceRefs"],
                     "signals": report["signals"],
+                    "qualityStatus": report["qualityStatus"],
+                    "qualityIssues": report["qualityIssues"],
                     "metadata": {
                         "synthetic": failed,
                         "source": "execution_result",
@@ -1521,6 +1698,8 @@ class TaskExecutionDispatcher:
                         "publishedChars": report["publishedChars"],
                         "contentTruncated": report["contentTruncated"],
                         "lengthBelowMinimum": report["lengthBelowMinimum"],
+                        "qualityStatus": report["qualityStatus"],
+                        "qualityIssues": report["qualityIssues"],
                     },
                 }
                 emitted.append(self.integration_store.enqueue_once(
@@ -1702,6 +1881,10 @@ class TaskExecutionDispatcher:
             )
         return body
 
+    def _scenario_headers(self) -> dict[str, str]:
+        token = str(self.config.scenario_api_bearer_token or "").strip()
+        return {"Authorization": f"Bearer {token}"} if token else {}
+
     def health(self) -> dict[str, Any]:
         active = sum(1 for task in self._tasks if not task.done())
         return {
@@ -1725,6 +1908,8 @@ class TaskExecutionDispatcher:
                 "validateRemote": self.config.validate_remote,
                 "gmApiBase": self.config.gm_api_base,
                 "executionApiBase": self.config.execution_api_base,
+                "scenarioApiBase": self.config.scenario_api_base,
+                "scenarioCallbackEnabled": self.config.scenario_callback_enabled,
                 "deferPlanningUntilGroupIdle": (
                     self.config.defer_planning_until_group_idle
                 ),
@@ -1740,7 +1925,15 @@ def _is_goal_dispatch(item: dict[str, Any]) -> bool:
 
 
 def _is_scenario_dispatch(item: dict[str, Any]) -> bool:
-    return str(item.get("event_type") or "") == "gm.scenario.execution.requested"
+    return str(item.get("event_type") or "") in {
+        SCENARIO_EXECUTION_EVENT,
+        SCENARIO_EXECUTION_REVISION_EVENT,
+        SCENARIO_EXECUTION_CANCEL_EVENT,
+    }
+
+
+def _is_scenario_control_dispatch(item: dict[str, Any]) -> bool:
+    return str(item.get("event_type") or "") == SCENARIO_EXECUTION_CANCEL_EVENT
 
 
 def _is_goal_control_dispatch(item: dict[str, Any]) -> bool:
@@ -1770,6 +1963,14 @@ def _scenario_run_id(item: dict[str, Any]) -> str | None:
     payload = item.get("payload") if isinstance(item.get("payload"), dict) else {}
     run = payload.get("scenarioRun") if isinstance(payload.get("scenarioRun"), dict) else {}
     return str(run.get("id") or "") or None
+
+
+def _scenario_title(run: dict[str, Any]) -> str:
+    return {
+        "meeting.daily_standup": "晨会",
+        "report.daily_project_status": "项目日报",
+        "report.weekly_project_status": "项目周报",
+    }.get(str(run.get("scenarioType") or ""), "特殊场景任务")
 
 
 def _scenario_participants(graph: dict[str, Any]) -> list[dict[str, str]]:

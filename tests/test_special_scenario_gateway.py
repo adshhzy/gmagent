@@ -190,6 +190,22 @@ def test_explicit_standup_rule_short_circuits_intent_without_llm(
     assert info["rates"]["llmRefinementsPerMessage"] == 0
 
 
+def test_explicit_agent_mentions_select_only_mentioned_participants(
+    tmp_path: Path,
+) -> None:
+    client = RecordingScenarioClient()
+    core = _core(tmp_path, client)
+
+    asyncio.run(core.ingest_im_event(_event(
+        "standup-mentioned-agent",
+        "现在发起屏幕项目晨会，请 @BackendAgent 汇报昨天进展",
+    )))
+
+    parameters = client.started[0]["parameters"]
+    assert parameters["participantScope"] == "selected_agents"
+    assert parameters["participantIds"] == ["agent-backend"]
+
+
 def test_weak_status_candidate_uses_one_compact_llm_refinement(
     tmp_path: Path,
 ) -> None:

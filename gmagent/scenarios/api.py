@@ -1,11 +1,12 @@
 from __future__ import annotations
 
+import hmac
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, AsyncIterator
 
-from fastapi import FastAPI, HTTPException, Query, status
+from fastapi import FastAPI, HTTPException, Query, Request, status
 
 from gmagent.storage import create_integration_store
 
@@ -20,6 +21,7 @@ from .contracts import (
     ParticipantResultRequest,
     PublishResultRequest,
     RollbackScenarioDefinitionRequest,
+    ScenarioExecutionEventRequest,
     ScenarioDefinitionValidationRequest,
     ScenarioScheduleControlRequest,
     ScenarioSchedulerTickRequest,
@@ -59,7 +61,25 @@ def create_scenario_app(
         execution_bridge=ScenarioExecutionBridge(integration_store),
     )
 
-    scheduler = ScenarioScheduler(service=resolved_service)
+    def resolve_current_group_members(
+        _tenant_id: str,
+        group_key: str,
+    ) -> list[dict[str, Any]] | None:
+        if integration_store is None:
+            return None
+        group = integration_store.load_group(group_key)
+        if not isinstance(group, dict):
+            return None
+        members = group.get("group_members")
+        return members if isinstance(members, list) else None
+
+    scheduler = ScenarioScheduler(
+        service=resolved_service,
+        member_resolver=(resolve_current_group_members if integration_store else None),
+        occurrence_lease_seconds=int(
+            os.getenv("GM_SCENARIO_SCHEDULE_LEASE_SECONDS", "60")
+        ),
+    )
     resolved_scheduler_enabled = (
         scheduler_enabled
         if scheduler_enabled is not None
@@ -100,6 +120,23 @@ def create_scenario_app(
     app.state.scenario_service = resolved_service
     app.state.scenario_scheduler = scheduler
     app.state.scenario_scheduler_runner = runner
+
+    @app.middleware("http")
+    async def require_private_api_token(
+        request: Request,
+        call_next: Any,
+    ) -> Any:
+        expected = os.getenv("GM_SCENARIO_API_BEARER_TOKEN", "").strip()
+        if expected and request.url.path.startswith("/api/v1/"):
+            authorization = request.headers.get("Authorization", "")
+            provided = (
+                authorization[7:].strip()
+                if authorization[:7].lower() == "bearer "
+                else ""
+            )
+            if not provided or not hmac.compare_digest(provided, expected):
+                return _error_response(401, "scenario_api_unauthorized", "unauthorized")
+        return await call_next(request)
 
     @app.exception_handler(ScenarioNotFoundError)
     async def not_found_handler(_request: Any, exc: ScenarioNotFoundError) -> Any:
@@ -146,10 +183,11 @@ def create_scenario_app(
         return {
             "ok": True,
             "service": "gm-scenario-sop-service",
-            "phase": "scenario-phase-two+execution-adapter-phase-one",
+            "phase": "scenario-execution-closed-loop-v2",
             "intentIntegration": False,
             "executionIntegration": resolved_service.execution_bridge is not None,
             "scheduler": runner.health(),
+            "metrics": dict(resolved_service.metrics),
         }
 
     @app.get("/api/v1/scenario-definitions")
@@ -253,6 +291,30 @@ def create_scenario_app(
             mode="json",
             by_alias=True,
         )
+
+    @app.get("/api/v1/scenario-runs/{run_id}/execution-events")
+    async def list_execution_events(
+        run_id: str,
+        limit: int = Query(default=500, ge=1, le=2_000),
+    ) -> dict[str, Any]:
+        resolved_service.store.require_run(run_id)
+        return {
+            "items": resolved_service.store.list_execution_events(
+                run_id,
+                limit=limit,
+            ),
+        }
+
+    @app.post("/api/v1/scenario-runs/{run_id}/execution-events")
+    async def record_execution_event(
+        run_id: str,
+        request: ScenarioExecutionEventRequest,
+    ) -> dict[str, Any]:
+        run, duplicate = resolved_service.record_execution_event(run_id, request)
+        return {
+            "duplicate": duplicate,
+            "run": run.model_dump(mode="json", by_alias=True),
+        }
 
     @app.post("/api/v1/scenario-runs/{run_id}/dispatch")
     async def dispatch_run(run_id: str) -> dict[str, Any]:
