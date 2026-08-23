@@ -491,6 +491,32 @@ def test_volcengine_limit_error_requires_operator_action(monkeypatch) -> None:
     assert meta["operator_action_required"] is True
 
 
+def test_volcengine_overdue_error_requires_operator_action(monkeypatch) -> None:
+    async def fail_call(payload, **kwargs):
+        raise OpenAICompatibleAPIError(
+            "Volcengine Ark",
+            403,
+            '{"error":{"code":"AccountOverdueError",'
+            '"message":"account has an overdue balance"}}',
+        )
+
+    monkeypatch.setenv("VOLCENGINE_ARK_API_KEY", "test-key")
+    monkeypatch.setenv("GM_AGENT_FALLBACK_TO_MOCK", "0")
+    monkeypatch.setattr(
+        volcengine_client,
+        "call_openai_compatible_intent_skill",
+        fail_call,
+    )
+
+    with pytest.raises(OpenAICompatibleAPIError) as captured:
+        asyncio.run(volcengine_client.run_volcengine_intent_skill({}))
+
+    meta = captured.value.planner_meta
+    assert meta["failure_category"] == "account_balance_exhausted"
+    assert meta["quota_blocked"] is True
+    assert meta["operator_action_required"] is True
+
+
 def test_bailian_deepseek_v4_disables_thinking_without_reasoning_effort(
     monkeypatch,
 ) -> None:

@@ -34,7 +34,13 @@ from gmagent.intent_v6.extractor import parse_v6_output
 from gmagent.intent_v6.semantic_consistency import validate_semantic_consistency
 from gmagent.runtime.effect_executor import execute_action_plan
 from gmagent.runtime.state_store import RuntimeStateStore
-from gmagent.schema import ChatMessage, IntentResult, MessageAct
+from gmagent.schema import (
+    ChatMessage,
+    IntentResult,
+    MessageAct,
+    UserExecutionPlan,
+    UserPlanSubtask,
+)
 from gmagent.task_delta_contract import TaskFieldOperation
 
 
@@ -253,6 +259,9 @@ def test_v6_parser_rejects_self_owner_without_self_commitment():
     }]}
     item = _observation().model_copy(update={
         "message_id": "m1",
+        "message_acts": [_observation().message_acts[0].model_copy(update={
+            "semantic_kind": "durable_work",
+        })],
         "task_deltas": [_observation().task_deltas[0].model_copy(update={
             "execution_commitment": "approver_confirmation",
             "field_ops": [
@@ -320,6 +329,92 @@ def test_v6_rejects_message_act_lifecycle_conflicts(
         validate_semantic_consistency({}, observation)
 
 
+def test_v6_new_work_cannot_claim_existing_work_relation() -> None:
+    observation = _observation().model_copy(update={
+        "message_acts": [_observation().message_acts[0].model_copy(update={
+            "semantic_kind": "durable_work",
+        })],
+        "task_deltas": [_observation().task_deltas[0].model_copy(update={
+            "work_relation": "same_work",
+        })],
+    })
+
+    with pytest.raises(ValueError, match="new_intent_cannot_be_same_work"):
+        validate_semantic_consistency({}, observation)
+
+
+def test_v6_new_work_cannot_masquerade_as_existing_task_update() -> None:
+    observation = _observation().model_copy(update={
+        "message_acts": [_observation().message_acts[0].model_copy(update={
+            "semantic_kind": "task_update",
+        })],
+    })
+
+    with pytest.raises(ValueError, match="new_intent_requires_new_work_act"):
+        validate_semantic_consistency({}, observation)
+
+
+def test_v6_new_calendar_effect_accepts_scheduled_semantics() -> None:
+    observation = _observation().model_copy(update={
+        "message_acts": [_observation().message_acts[0].model_copy(update={
+            "semantic_kind": "scheduled_action", "durability": "scheduled",
+        })],
+        "task_deltas": [_observation().task_deltas[0].model_copy(update={
+            "task_kind": "calendar_change",
+            "execution_commitment": "request_only",
+        })],
+    })
+
+    validate_semantic_consistency({}, observation)
+
+
+def test_v6_session_task_update_label_without_delta_is_non_effecting() -> None:
+    observation = UnifiedMessageObservationV6(
+        message_id="m1",
+        message_acts=[MessageAct(
+            act_type="inform",
+            semantic_kind="task_update",
+            durability="session",
+            evidence_message_ids=["m1"],
+            confidence=0.9,
+        )],
+        task_deltas=[],
+    )
+
+    validate_semantic_consistency({}, observation)
+
+
+def test_v6_explicit_agent_handoff_requires_lossless_user_plan() -> None:
+    observation = _observation().model_copy(update={
+        "message_acts": [_observation().message_acts[0].model_copy(update={
+            "semantic_kind": "durable_work",
+        })],
+        "task_deltas": [_delta().model_copy(update={
+            "user_execution_plan": None,
+        })],
+    })
+
+    with pytest.raises(ValueError, match="requires_user_execution_plan"):
+        validate_semantic_consistency({}, observation)
+
+
+def test_v6_multiple_agent_handoffs_require_one_atomic_plan() -> None:
+    observation = _observation().model_copy(update={
+        "message_acts": [_observation().message_acts[0].model_copy(update={
+            "semantic_kind": "durable_work",
+        })],
+        "task_deltas": [
+            _delta(title="需求清单"),
+            _delta(title="前端方案").model_copy(update={
+                "intent_key": "frontend_plan",
+            }),
+        ],
+    })
+
+    with pytest.raises(ValueError, match="require_atomic_user_plan"):
+        validate_semantic_consistency({}, observation)
+
+
 def test_v6_is_the_default_and_legacy_requires_explicit_version(monkeypatch):
     monkeypatch.delenv("GM_AGENT_INTENT_PIPELINE_VERSION", raising=False)
     engine = GMAgentEngine()
@@ -360,6 +455,75 @@ def test_explicit_agent_handoff_is_accepted_without_action_rewrite():
     assert [item.action for item in plan.execution_actions] == ["dispatch_agent"]
     verdict = next(item for item in plan.verdicts if item.proposal_id == "exec-1")
     assert verdict.resolved_agent_refs == ("报告助手",)
+
+
+def test_explicit_user_graph_handoff_does_not_require_management_deadline():
+    graph = UserExecutionPlan(
+        mode="user_defined",
+        subtasks=[
+            UserPlanSubtask(
+                id="market",
+                label="市场分析",
+                deliverable="市场空间和商业建议",
+                assigned_agent="报告助手",
+                assignment_source="explicit_user",
+                assignment_policy="hard",
+                assignment_evidence_message_ids=["m1"],
+            ),
+            UserPlanSubtask(
+                id="technology",
+                label="技术分析",
+                deliverable="技术趋势和验证架构",
+                assigned_agent="工程助手",
+                assignment_source="explicit_user",
+                assignment_policy="hard",
+                assignment_evidence_message_ids=["m1"],
+            ),
+        ],
+    )
+    delta = _delta(kind="multi_agent_project").model_copy(update={
+        "user_execution_plan": graph,
+        "field_ops": [
+            TaskFieldOperation(
+                field="title", operation="set", value="云桌面方向评估",
+                semantic_key="title", evidence_message_ids=["m1"],
+            ),
+            TaskFieldOperation(
+                field="deliverable", operation="set",
+                value="一份合并报告与决策摘要",
+                semantic_key="deliverable", evidence_message_ids=["m1"],
+            ),
+        ],
+    })
+    observation = _observation().model_copy(update={
+        "task_deltas": [delta],
+        "proposals": ActionProposalSet(execution=(ExecutionProposal(
+            proposal_id="graph-1",
+            action="dispatch_execution_graph",
+            source_delta_indexes=(0,),
+            target_agent_refs=("报告助手", "工程助手"),
+            effect_level="internal_reversible",
+            evidence_message_ids=("m1",),
+            reason_code="explicit_user_graph",
+            confidence=0.96,
+        ),)),
+    })
+    members = (*_members(), {
+        "id": "agent-engineering",
+        "name": "工程助手",
+        "actorType": "agent",
+        "metadata": {"capabilities": [{"id": "architecture_design"}]},
+    })
+
+    compiled = compile_action_plan(observation, _context(
+        group_members=members,
+        explicit_agent_refs=("报告助手", "工程助手"),
+    ))
+
+    assert compiled.status == "ACCEPT"
+    assert [item.action for item in compiled.execution_actions] == [
+        "dispatch_execution_graph",
+    ]
 
 
 def test_unassigned_confirmed_work_forms_without_rule_based_second_guessing():

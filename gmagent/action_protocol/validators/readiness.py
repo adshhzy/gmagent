@@ -69,6 +69,18 @@ def validate_readiness(
             )
             missing = [] if ready else ["objective_or_deliverable"]
         elif (
+            proposal.action == "dispatch_execution_graph"
+            and delta.execution_commitment == "agent_handoff"
+        ):
+            # The user already supplied and authorized the executable graph.
+            # Graph shape is validated independently; a missing management
+            # deadline must not invalidate explicit Agent assignments.
+            ready = bool(
+                str(task.get("title") or "").strip()
+                and delta.user_execution_plan is not None
+            )
+            missing = [] if ready else ["title", "user_execution_plan"]
+        elif (
             proposal.action == "dispatch_agent"
             and delta.execution_commitment == "agent_handoff"
         ):

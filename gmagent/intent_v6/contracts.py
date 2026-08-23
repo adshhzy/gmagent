@@ -58,6 +58,9 @@ def build_v6_output_schema() -> dict[str, Any]:
     delta_root = copy.deepcopy(INTENT_DELTA_OUTPUT_SCHEMA)
     delta_properties = delta_root["properties"]
     task_delta = copy.deepcopy(delta_properties["task_deltas"])
+    task_delta["description"] = (
+        "Empty for chat answers/plans or Agent setup/refinement; only durable/scheduled work changes."
+    )
     task_delta["items"]["properties"]["intent_key"] = {
         "type": "string", "minLength": 1, "maxLength": 80,
     }
@@ -70,10 +73,10 @@ def build_v6_output_schema() -> dict[str, Any]:
         ),
     }
     task_delta["items"]["properties"]["formation_signal"]["description"] = (
-        "Semantic lifecycle decision. task_confirmed for a clear durable "
-        "request, approval, or assignment ready to register now, even without "
-        "a named Agent; task_proposed only when whether/what to do is still "
-        "being discussed."
+        "task_confirmed only when the current author explicitly requests, "
+        "commits, or approves trackable work now. A stated need, desired final "
+        "output, deadline, or specification alone is task_proposed/session; "
+        "a named Agent is not required."
     )
     task_delta["items"]["properties"]["execution_commitment"][
         "description"
@@ -91,8 +94,11 @@ def build_v6_output_schema() -> dict[str, Any]:
             "deadline_only", "approval_only",
         ]},
         "description": (
-            "Collect all triggers. A same-author execution request immediately "
-            "followed by boundary details includes explicit_continue."
+            "explicit_start requires a current command to start/do/produce now. "
+            "A desired final answer, output field, or stated need without an "
+            "addressee/command is none or approval_only, never start. A "
+            "same-author execution request followed by boundaries includes "
+            "explicit_continue."
         ),
     }
     operation_item = copy.deepcopy(
@@ -136,6 +142,26 @@ def build_v6_output_schema() -> dict[str, Any]:
             MESSAGE_ACT_SCHEMA["properties"]["confidence"]
         ),
     })
+    message_act["properties"]["semantic_kind"]["description"] = (
+        "one_shot_action=chat result; durable_work/task_update=persisted work."
+    )
+    message_act["properties"]["durability"] = {
+        "type": "string",
+        "oneOf": [
+            {"const": "immediate", "description": (
+                "Current-chat Agent answer, plan, report, summary, comparison, or draft."
+            )},
+            {"const": "session", "description": (
+                "Agent roles/rules and later refinements, or facts/preferences for a later reply."
+            )},
+            {"const": "durable", "description": (
+                "Separate tracked delivery or future acceptance; never complexity alone."
+            )},
+            {"const": "scheduled", "description": (
+                "Actual calendar create/update/cancel; a draft schedule is immediate."
+            )},
+        ],
+    }
 
     observation = _strict_object({
         "message_id": {"type": "string", "minLength": 1},

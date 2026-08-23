@@ -239,16 +239,16 @@ def test_coordination_observation_gets_action_decision_without_task_delta() -> N
 def test_one_shot_agent_query_is_separated_from_durable_work_in_prompt() -> None:
     assert "semantic_kind=one_shot_action" in V6_INTENT_INSTRUCTIONS
     assert "用 invoke_agent 执行" in V6_INTENT_INSTRUCTIONS
-    assert "前两者不建 TaskDelta" in V6_INTENT_INSTRUCTIONS
+    assert "immediate/session 不建 TaskDelta" in V6_INTENT_INSTRUCTIONS
     assert "角色、口径、格式或安全规则" in V6_INTENT_INSTRUCTIONS
-    assert "scheduled 仅用于明确创建、修改、取消日历邀请或预订" in (
-        V6_INTENT_INSTRUCTIONS
-    )
 
 
 def test_semantic_prompt_requires_artifact_and_existing_work_identity() -> None:
     assert "明确产物仍须写" in V6_INTENT_INSTRUCTIONS
     assert "work_items 有对应项就精确更新" in V6_INTENT_INSTRUCTIONS
+    assert "TaskDelta 是工作生命周期的状态变化" in V6_INTENT_INSTRUCTIONS
+    assert "user_execution_plan" in V6_INTENT_INSTRUCTIONS
+    assert "Agent 分工不得写进 owner/participants" in V6_INTENT_INSTRUCTIONS
 
 
 def test_semantic_prompt_separates_approval_from_an_artifact_command() -> None:

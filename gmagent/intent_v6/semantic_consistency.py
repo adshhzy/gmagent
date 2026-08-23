@@ -1,14 +1,11 @@
 from __future__ import annotations
 
-"""Cross-field consistency checks for semantic observations.
-
-These checks reject contradictory model fields; they never infer or rewrite
-natural-language meaning.
-"""
+"""Reject contradictory semantic fields without rewriting model meaning."""
 
 from typing import Any
 
 from .contracts import UnifiedMessageObservationV6
+from .handoff_consistency import validate_handoff_consistency
 
 
 def validate_semantic_consistency(
@@ -16,6 +13,7 @@ def validate_semantic_consistency(
     observation: UnifiedMessageObservationV6,
 ) -> None:
     _validate_lifecycle(observation)
+    validate_handoff_consistency(observation)
     current = next(
         (
             item.get("current_message") or {}
@@ -44,16 +42,24 @@ def validate_semantic_consistency(
 
 def _validate_lifecycle(observation: UnifiedMessageObservationV6) -> None:
     """Reject lifecycle contradictions without changing model semantics."""
-
     durable_acts = [
         act for act in observation.message_acts
         if act.durability in {"durable", "scheduled"}
     ]
     if observation.task_deltas and not durable_acts:
         raise ValueError("task_delta_requires_durable_message_act")
+    new_work = [delta for delta in observation.task_deltas
+                if delta.link_type == "new_intent"]
+    if new_work and not any(
+        act.semantic_kind in {"durable_work", "scheduled_action"}
+        for act in durable_acts
+    ):
+        raise ValueError("new_intent_requires_new_work_act")
+    if any(delta.work_relation == "same_work" for delta in new_work):
+        raise ValueError("new_intent_cannot_be_same_work")
     for act in observation.message_acts:
         if (
-            act.semantic_kind in {"durable_work", "task_update"}
+            act.semantic_kind == "durable_work"
             and act.durability not in {"durable", "scheduled"}
         ):
             raise ValueError("durable_semantic_kind_requires_durable_lifecycle")
@@ -62,6 +68,5 @@ def _validate_lifecycle(observation: UnifiedMessageObservationV6) -> None:
             and act.durability not in {"immediate", "session"}
         ):
             raise ValueError("one_shot_action_cannot_be_durable")
-
 
 __all__ = ["validate_semantic_consistency"]

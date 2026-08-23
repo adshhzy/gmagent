@@ -1,0 +1,29 @@
+from __future__ import annotations
+
+"""Validate the lossless envelope for explicit user Agent handoffs."""
+
+from ..domain_contracts import UnifiedMessageObservationV6
+
+
+def validate_handoff_consistency(
+    observation: UnifiedMessageObservationV6,
+) -> None:
+    handoffs = [
+        delta for delta in observation.task_deltas
+        if delta.execution_commitment == "agent_handoff"
+    ]
+    if len(handoffs) > 1:
+        raise ValueError("multiple_agent_handoffs_require_atomic_user_plan")
+    if not handoffs:
+        return
+    delta = handoffs[0]
+    plan = delta.user_execution_plan
+    if plan is None:
+        raise ValueError("agent_handoff_requires_user_execution_plan")
+    if plan.mode != "user_defined" or not plan.preserve_topology:
+        raise ValueError("agent_handoff_requires_explicit_user_authority")
+    if len(plan.subtasks) > 1 and delta.task_kind != "multi_agent_project":
+        raise ValueError("multi_agent_plan_requires_project_task_kind")
+
+
+__all__ = ["validate_handoff_consistency"]

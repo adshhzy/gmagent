@@ -112,16 +112,52 @@ def build_contract_retry_feedback(
             "durable/scheduled；若只是本轮回答或一次性 Agent 结果，则保留 durability="
             "immediate/session 并删除误生成的 TaskDelta。"
         )
+    if "new_intent_requires_new_work_act" in normalized:
+        add(
+            "task_update 与 new_intent 矛盾。先检查 work_items/active_work_index：若有"
+            "语义相同的精确 candidate/task ID，改为该 link_type+link_id、same_work 并"
+            "更新它；否则，稍后回答的资料用 none+session+task_deltas=[]，本轮群内产出"
+            "用 one_shot_action+immediate+task_deltas=[]。只有当前消息建立新可跟踪工作"
+            "才用 durable_work+durable；实际日历副作用才用 scheduled_action+scheduled。"
+        )
+    if "new_intent_cannot_be_same_work" in normalized:
+        add(
+            "先复核当前话语是否真的建立持久工作：群内答案/方案、Agent 角色规则或"
+            "一次性请求上下文应删除 TaskDelta 并使用 immediate/session。只有确实"
+            "新建可跟踪工作时才用 new_intent+independent_work；same_work 必须引用"
+            "已有 candidate/task。"
+        )
     if "durable_semantic_kind_requires_durable_lifecycle" in normalized:
         add(
-            "semantic_kind=durable_work/task_update 时 durability 必须是 durable；"
-            "日历修改可使用 scheduled。"
+            "没有 TaskDelta 时不得使用 durable_work：当前群内请求改为"
+            "one_shot_action+immediate，纯补充资料改为 none+session。确有持久工作时"
+            "才保留 durable_work+durable；日历副作用使用 scheduled。"
         )
     if "one_shot_action_cannot_be_durable" in normalized:
         add(
             "semantic_kind=one_shot_action 只用于当前群内一次性结果，durability 必须是"
             " immediate/session，且不要为该请求创建 TaskDelta。"
         )
+    if "multiple_agent_handoffs_require_atomic_user_plan" in normalized:
+        add(
+            "同一消息中的多 Agent 明确分工必须合并为一个 multi_agent_project TaskDelta；"
+            "每项分工成为同一个 user_execution_plan 的 subtask，保留并行/依赖和 Agent 身份。"
+            "若 work_items 有同一父工作的精确 candidate/task，必须用其 ID+same_work 更新，"
+            "不能另建 new_intent。"
+        )
+    if "agent_handoff_requires_user_execution_plan" in normalized:
+        add(
+            "execution_commitment=agent_handoff 必须原样保存用户点名的 Agent：输出"
+            "user_execution_plan，mode=user_defined、preserve_topology=true，分工使用"
+            "explicit_user+hard；不得把 Agent 写入 owner/participants。"
+        )
+    if "agent_handoff_requires_explicit_user_authority" in normalized:
+        add(
+            "显式 Agent 交接的 user_execution_plan 必须是 user_defined 且"
+            "preserve_topology=true，每个 subtask 使用 explicit_user+hard 分配。"
+        )
+    if "multi_agent_plan_requires_project_task_kind" in normalized:
+        add("含多个 subtask 的用户执行图必须使用 task_kind=multi_agent_project。")
     if "extra inputs are not permitted" in normalized and any(
         value in normalized
         for value in (
@@ -148,8 +184,9 @@ def build_contract_retry_feedback(
         "validation_error": error[:1200],
         "contract_rules": rules,
         "instruction": (
-            "仅重输该消息的完整 observation。基于 rejected_observation 就地修复列出的契约路径，"
-            "保持原始语义和证据不变；不得通过删除有效 TaskDelta 规避校验。"
+            "仅重输该消息的完整 observation。基于 rejected_observation 重判并修复列出的契约路径，"
+            "保持原始话语语义和证据不变。生命周期规则判定并非持久工作时必须删除误建 TaskDelta；"
+            "其他错误不得通过删除本来有效的 TaskDelta 规避校验。"
         ),
     }
     rejected = diagnostic.get("invalid_observation")
@@ -182,10 +219,20 @@ def _contract_error_code(normalized_error: str) -> str:
         return "self_owner_requires_proposer_commitment"
     if "task_delta_requires_durable_message_act" in normalized_error:
         return "task_delta_requires_durable_message_act"
+    if "new_intent_requires_new_work_act" in normalized_error:
+        return "new_intent_requires_new_work_act"
     if "durable_semantic_kind_requires_durable_lifecycle" in normalized_error:
         return "durable_semantic_kind_requires_durable_lifecycle"
     if "one_shot_action_cannot_be_durable" in normalized_error:
         return "one_shot_action_cannot_be_durable"
+    if "multiple_agent_handoffs_require_atomic_user_plan" in normalized_error:
+        return "multiple_agent_handoffs_require_atomic_user_plan"
+    if "agent_handoff_requires_user_execution_plan" in normalized_error:
+        return "agent_handoff_requires_user_execution_plan"
+    if "agent_handoff_requires_explicit_user_authority" in normalized_error:
+        return "agent_handoff_requires_explicit_user_authority"
+    if "multi_agent_plan_requires_project_task_kind" in normalized_error:
+        return "multi_agent_plan_requires_project_task_kind"
     if "actual_reschedule requires a bounded calendar scope" in normalized_error:
         return "actual_reschedule_missing_scope"
     if "field required" in normalized_error:

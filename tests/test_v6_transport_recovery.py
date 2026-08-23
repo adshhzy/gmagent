@@ -95,14 +95,14 @@ def test_per_message_recovery_stops_after_repeated_diagnostic(monkeypatch) -> No
     ))
 
     assert result.message_results == []
-    assert len(calls) == 2
+    assert len(calls) == 3
     assert calls[1]["structured_retry_feedback"]["error_code"] == (
         "new_intent_create_missing_title"
     )
     assert calls[1]["structured_retry_feedback"]["rejected_observation"] == (
         diagnostic["invalid_observation"]
     )
-    assert meta["serial_fallback_count"] == 1
+    assert meta["serial_fallback_count"] == 2
 
 
 def test_extraneous_historical_observations_are_audited_not_retried(monkeypatch) -> None:

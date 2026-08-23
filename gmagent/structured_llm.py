@@ -374,7 +374,10 @@ def _attach_failure_meta(
     )
     balance_exhausted = http_status == 402 or any(
         marker in error_text
-        for marker in ("insufficient balance", "insufficient credit")
+        for marker in (
+            "insufficient balance", "insufficient credit",
+            "accountoverdueerror", "overdue balance",
+        )
     )
     quota_blocked = volcengine_limit or balance_exhausted
     meta = {

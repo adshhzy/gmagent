@@ -228,6 +228,35 @@ def test_deepseek_balance_error_requires_operator_action(monkeypatch) -> None:
     assert meta["operator_action_required"] is True
 
 
+def test_volcengine_overdue_error_requires_operator_action(monkeypatch) -> None:
+    async def fail_provider(*args, **kwargs):
+        raise OpenAICompatibleAPIError(
+            "Volcengine Ark",
+            403,
+            '{"error":{"code":"AccountOverdueError",'
+            '"message":"account has an overdue balance"}}',
+        )
+
+    monkeypatch.setenv("VOLCENGINE_ARK_API_KEY", "test-key")
+    monkeypatch.setattr(structured_llm, "_call_provider", fail_provider)
+
+    with pytest.raises(OpenAICompatibleAPIError) as captured:
+        asyncio.run(run_structured_skill(
+            _payload(),
+            instructions="test",
+            output_name="gmagent_task_plan_v1",
+            output_schema=TASK_PLAN_OUTPUT_SCHEMA,
+            parse_output=parse_task_plan_output,
+            model="volcengine:deepseek-v4-flash-ga-260731",
+            retry_limit=0,
+        ))
+
+    meta = captured.value.planner_meta
+    assert meta["failure_category"] == "account_balance_exhausted"
+    assert meta["quota_blocked"] is True
+    assert meta["operator_action_required"] is True
+
+
 def test_volcengine_structured_skill_uses_ark_named_tool_mode(monkeypatch) -> None:
     captured = {}
 

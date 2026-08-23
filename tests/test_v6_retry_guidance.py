@@ -61,6 +61,22 @@ from gmagent.intent_v6.retry_guidance import build_contract_retry_feedback
             "Value error, actual_reschedule requires a bounded calendar scope",
             "field=scope",
         ),
+        (
+            "Value error, new_intent_requires_new_work_act",
+            "精确 candidate/task ID",
+        ),
+        (
+            "Value error, durable_semantic_kind_requires_durable_lifecycle",
+            "没有 TaskDelta",
+        ),
+        (
+            "Value error, agent_handoff_requires_user_execution_plan",
+            "user_execution_plan",
+        ),
+        (
+            "Value error, multiple_agent_handoffs_require_atomic_user_plan",
+            "一个 multi_agent_project",
+        ),
     ],
 )
 def test_retry_guidance_targets_contract_path(error: str, expected: str) -> None:
@@ -71,7 +87,7 @@ def test_retry_guidance_targets_contract_path(error: str, expected: str) -> None
 
     assert feedback["message_id"] == "m1"
     assert any(expected in rule for rule in feedback["contract_rules"])
-    assert "保持原始语义" in feedback["instruction"]
+    assert "保持原始话语语义" in feedback["instruction"]
 
 
 def test_retry_guidance_preserves_rejected_observation_and_attempt() -> None:

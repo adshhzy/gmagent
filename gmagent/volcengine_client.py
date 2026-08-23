@@ -229,10 +229,18 @@ def volcengine_failure_meta(
 ) -> dict[str, Any]:
     error_code = str(getattr(exc, "error_code", "") or "").strip() or None
     http_status = getattr(exc, "status_code", None)
-    quota_blocked = (
+    inference_limit = (
         error_code == VOLCENGINE_LIMIT_ERROR_CODE
         or VOLCENGINE_LIMIT_ERROR_CODE.casefold() in str(exc).casefold()
     )
+    error_text = str(exc).casefold()
+    balance_exhausted = http_status == 402 or any(
+        marker in error_text for marker in (
+            "insufficient balance", "insufficient credit",
+            "accountoverdueerror", "overdue balance",
+        )
+    )
+    quota_blocked = inference_limit or balance_exhausted
     structured = isinstance(exc, StructuredOutputError)
     attempts = list(getattr(exc, "attempts", []) or [])
     response_meta = exc.response_meta if structured else {}
@@ -249,7 +257,9 @@ def volcengine_failure_meta(
         "call_failed": True,
         "failure_category": (
             "account_inference_limit"
-            if quota_blocked
+            if inference_limit
+            else "account_balance_exhausted"
+            if balance_exhausted
             else exc.category
             if structured
             else "provider_api_error"
@@ -262,7 +272,9 @@ def volcengine_failure_meta(
         "operator_action": (
             "Open Ark Model Activation, then raise or close the model's "
             "Safety Experience Mode inference limit."
-            if quota_blocked
+            if inference_limit
+            else "Recharge the provider API account before retrying."
+            if balance_exhausted
             else None
         ),
         "response_id": response_meta.get("response_id"),

@@ -15,7 +15,7 @@ from .retry_guidance import (
     diagnostic_fingerprint,
 )
 SERIAL_RECOVERY_LIMIT = 3
-REPEATED_DIAGNOSTIC_LIMIT = 2
+REPEATED_DIAGNOSTIC_LIMIT = 3
 
 
 async def run_v6_intent_planner(
