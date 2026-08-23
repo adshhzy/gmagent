@@ -2,8 +2,11 @@ from __future__ import annotations
 
 import asyncio
 
+import pytest
+
 from gmagent.action_protocol import compile_action_plan
 from gmagent.intent_v6.action_revision import (
+    ACTION_REVISION_INSTRUCTIONS,
     action_rejection_count,
     merge_revision_meta,
     needs_action_revision,
@@ -12,6 +15,7 @@ from gmagent.intent_v6.action_revision import (
 from gmagent.intent_v6.action_recovery_context import (
     build_action_recovery_context,
 )
+from gmagent.intent_v6.action_grounding import validate_action_grounding
 
 
 def test_action_revision_is_bounded_to_rejected_proposals() -> None:
@@ -29,6 +33,41 @@ def test_action_revision_is_bounded_to_rejected_proposals() -> None:
     assert needs_action_revision(denied)
     assert action_rejection_count(denied) == 1
     assert not needs_action_revision(accepted)
+
+
+def test_revision_prompt_preserves_explicit_one_shot_after_effect_fix() -> None:
+    assert "ONE_SHOT_READ_ONLY_REQUIRED" in ACTION_REVISION_INSTRUCTIONS
+    assert "不得删除明确请求或改成静默" in ACTION_REVISION_INSTRUCTIONS
+    assert "EXECUTION_GRAPH_REQUIRED" in ACTION_REVISION_INSTRUCTIONS
+    assert "改为 decompose_task" in ACTION_REVISION_INSTRUCTIONS
+
+
+def test_action_grounding_rejects_out_of_range_delta_before_indexing() -> None:
+    from gmagent.intent_v6.action_revision import ActionRevision
+    from test_intent_v6_architecture import _observation
+
+    observation = _observation()
+    decision = ActionRevision.model_validate({
+        "message_id": "m1",
+        "participation": {
+            "necessity": "required", "timing": "now",
+            "basis": "explicit_request", "human_coverage": "none",
+            "presentation": "internal_execution",
+            "preferred_actions": ["dispatch_agent"],
+            "work_delta_indexes": [99], "silence_risk": "high",
+            "interruption_cost": "low", "confidence": 0.9,
+        },
+        "proposals": {"interaction": None, "state": [], "execution": [{
+            "proposal_id": "bad-index", "action": "dispatch_agent",
+            "source_delta_indexes": [99], "target_agent_refs": ["zqq_hermes"],
+            "required_capabilities": [], "effect_level": "internal_reversible",
+            "instruction": None, "evidence_message_ids": ["m1"],
+            "reason_code": "explicit_request", "confidence": 0.9,
+        }]},
+    })
+
+    with pytest.raises(ValueError, match="source_delta_index out of range"):
+        validate_action_grounding(decision, observation)
 
 
 def test_incomplete_readiness_waits_without_noisy_revision() -> None:

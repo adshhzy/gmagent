@@ -62,10 +62,6 @@ from gmagent.intent_v6.retry_guidance import build_contract_retry_feedback
             "field=scope",
         ),
         (
-            "Value error, new_intent_requires_new_work_act",
-            "精确 candidate/task ID",
-        ),
-        (
             "Value error, durable_semantic_kind_requires_durable_lifecycle",
             "没有 TaskDelta",
         ),
@@ -74,8 +70,16 @@ from gmagent.intent_v6.retry_guidance import build_contract_retry_feedback
             "user_execution_plan",
         ),
         (
+            "Value error, user_execution_plan_requires_agent_handoff",
+            "不能降为 request_only",
+        ),
+        (
             "Value error, multiple_agent_handoffs_require_atomic_user_plan",
             "一个 multi_agent_project",
+        ),
+        (
+            "Value error, child_work is declared only when creating a new work item",
+            "event_type=update",
         ),
     ],
 )

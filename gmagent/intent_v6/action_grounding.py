@@ -21,6 +21,7 @@ def validate_action_grounding(
     recent_interventions: list[dict] | None = None,
     action_payload: dict | None = None,
 ) -> None:
+    _validate_source_delta_indexes(decision, observation)
     interaction = decision.proposals.interaction
     if interaction is not None and interaction.action == "suggest_agent_task":
         if not interaction.target_agent_refs:
@@ -52,4 +53,21 @@ def validate_action_grounding(
         recent_interventions or [],
         list((action_payload or {}).get("work_items") or []),
     )
+
+
+def _validate_source_delta_indexes(
+    decision: ActionDecisionEnvelope,
+    observation: UnifiedMessageObservationV6,
+) -> None:
+    limit = len(observation.task_deltas)
+    indexes = [
+        *(decision.proposals.interaction.source_delta_indexes
+          if decision.proposals.interaction else ()),
+        *(index for item in decision.proposals.execution
+          for index in item.source_delta_indexes),
+    ]
+    if any(index < 0 or index >= limit for index in indexes):
+        raise ValueError("action source_delta_index out of range")
+
+
 __all__ = ["action_evidence_ids", "validate_action_grounding"]

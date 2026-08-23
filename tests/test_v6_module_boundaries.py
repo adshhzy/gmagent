@@ -67,6 +67,7 @@ def test_split_orchestrators_remain_bounded() -> None:
         ROOT / "gmagent" / "intent_v6" / "action_coherence.py": 100,
         ROOT / "gmagent" / "intent_v6" / "action_effect_coherence.py": 40,
         ROOT / "gmagent" / "intent_v6" / "action_grounding.py": 90,
+        ROOT / "gmagent" / "intent_v6" / "action_request_consistency.py": 50,
         ROOT / "gmagent" / "intent_v6" / "action_evidence.py": 40,
         ROOT / "gmagent" / "intent_v6" / "answer_grounding.py": 30,
         ROOT / "gmagent" / "intent_v6" / "action_idempotency.py": 80,

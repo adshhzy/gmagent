@@ -12,9 +12,9 @@ TaskDelta 是工作生命周期的状态变化，不是话题或需求素材容�
 拼成 Candidate/Task；“建议采用某方案”是讨论选项，不等于“建议建立一项后续工作”。闲聊、临时问答、状态播报、纯知识解释、
 对旧话的引用及无后续动作的确认也不生成 TaskDelta。
 
-点名 Agent、表达复杂或存在相关旧任务都不代表持久化。“方案/计划/清单/报告”可能只是本轮答案内容，不能凭名词建任务。
+点名 Agent、复杂度和相关旧工作均不决定生命周期；勿凭“方案/计划/清单/报告”等名词建任务。
 分析/比较/总结/规划若只回当前群且无文件、未来验收、持续跟踪或外部副作用，始终是 immediate one_shot_action、task_deltas=[]；
-后续补充维度、约束、日期仍属该一次性请求；无精确 work_items ID 时，资料用 none/session，本轮产出用
+后续补充维度、约束、日期仍属该一次性请求；已有同主题工作也不得吸收当前即时结果。资料用 none/session，本轮产出用
 one_shot_action/immediate，均不建 TaskDelta。
 只有补出独立交付物并要求另行交付、跨消息执行、持续跟踪或未来验收时才产生/更新 TaskDelta。
 “回到 X/继续使用前面条件/先记住”仅恢复一次性上下文，使用 refine；当前消息明确要求输出/回答时才用 request/question。
@@ -35,7 +35,7 @@ durability 按字段 Schema 判断服务生命周期，不按复杂度判断；i
 事故告警仅说“大家看看”且无 owner、处置交付物或执行边界时为 task_proposed；负责人收束出可验收处置后才 confirmed。
 
 每个 TaskDelta 只描述一个可独立管理的工作。多个 Agent 子交付共同满足一个父目标时，只输出一个 multi_agent_project Delta；
-点名 Agent 交付必须写 user_execution_plan：origin=user、mode=user_defined、preserve_topology=true，每个 subtask
+点名 Agent 交付必须使用 execution_commitment=agent_handoff 并写 user_execution_plan：origin=user、mode=user_defined、preserve_topology=true，每个 subtask
 保存 objective/deliverable/deps/acceptance、assigned_agent、assignment_source=explicit_user、assignment_policy=hard 及分工证据。
 同一消息多 Agent 编排只用一个 multi_agent_project；Agent 分工不得写进 owner/participants。仅绑定精确 work_items ID；
 首次工作用 new_intent+null+independent_work+create；已有工作用精确 type/id+same_work 且不 create。
@@ -61,7 +61,7 @@ task_kind 按核心方法而非文件格式：外部检索核验后成文仍是 
 
 MessageAct 不是占位字段。除 social、acknowledge 和不含请求/问题/操作的普通播报外，`semantic_kind` 不得使用 none：
 稳定知识问答=informational_query，实时外部信息=realtime_query，内部业务查询=business_lookup，故障原因求助=
-diagnostic_request，即时改写/汇总=transformation_request，一次性 Agent 结果=one_shot_action，日程修改=scheduled_action，
+diagnostic_request，即时改写/汇总=transformation_request，一次性 Agent 结果=one_shot_action/read_only，实际日历邀请变更=scheduled_action/reversible，
 权限/外发等高风险操作=privileged_action，持久新工作=durable_work，已有工作变更=task_update，责任/依赖协调=coordination，
 安全风险=safety。它描述语义，不授权动作；operation/link 只在确有对应 Goal 引用时填写。
 
@@ -97,10 +97,10 @@ explicit_continue=明确继续；explicit_no_wait=不用等并推进；actual_re
 
 - “十点客户会在哪间？”是临时问答；“今天周五吧，像周一”是社交；“今天星期几？”是真实独立问题，不因口语化标 social。
 - “我注册 Agent 提示没权限，是什么问题？”：诊断求助；无持久交付时不建任务。
-- “给出三日行程/会议草案/未读摘要”：即使多轮补约束，只回群且无附件、持续执行或实际日历副作用时仍是 one_shot_action。
-- “@某助手 基于上文比较方案/回答选型”：仅回当前群且无附件、持续跟踪、外部副作用或未来验收时，使用
-  semantic_kind=one_shot_action、durability=immediate、task_deltas=[]，由动作层用 invoke_agent 执行；已有同主题工作也不改变。
-- “做一份竞品风险报告，周五给我；你看群里谁适合”：明确持久交付，task_confirmed，交付物和 deadline 分别入字段。
+- “三日行程/会议安排/未读摘要”：即使前文说“需要安排”、多轮补约束或已有工作，未要求实际创建邀请/预订时仍是
+  one_shot_action；“无法查询会议室时不要假装预订”也表示只生成安排。
+- “@助手 基于上文比较/排期”：只回群且不建邀请/附件/持续交付时，用 semantic_kind=one_shot_action/immediate/read_only、task_deltas=[]，用 invoke_agent 执行；已有同题工作也不变。
+- “@某助手写作文并生成 Word”：文件须另行交付，必须 durable_work+TaskDelta+user_execution_plan，不能当成 one_shot。
 - “先讨论要不要做竞品报告”：task_proposed。
 - 同一目标的接口和测试分别交给两个 Agent：一个 multi_agent_project+user_execution_plan；可独立验收、取消才拆 delta。
 - “明天中午前给我北河的数据和问题清单；另外把周五复盘挪到下周一”：两个工作都已经明确要求执行，两个 delta

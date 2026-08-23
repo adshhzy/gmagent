@@ -50,11 +50,6 @@ def _validate_lifecycle(observation: UnifiedMessageObservationV6) -> None:
         raise ValueError("task_delta_requires_durable_message_act")
     new_work = [delta for delta in observation.task_deltas
                 if delta.link_type == "new_intent"]
-    if new_work and not any(
-        act.semantic_kind in {"durable_work", "scheduled_action"}
-        for act in durable_acts
-    ):
-        raise ValueError("new_intent_requires_new_work_act")
     if any(delta.work_relation == "same_work" for delta in new_work):
         raise ValueError("new_intent_cannot_be_same_work")
     for act in observation.message_acts:

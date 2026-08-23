@@ -21,6 +21,7 @@ from .action_envelope import (
     parse_action_envelope_data,
 )
 from .action_grounding import action_evidence_ids, validate_action_grounding
+from .action_request_consistency import validate_explicit_service_coverage
 from .collaboration_context import build_collaboration_context
 from .contracts import ACTION_ENVELOPE_SCHEMA, UnifiedMessageObservationV6
 from .participation_policy_prompt import ACTION_ARBITER_INSTRUCTIONS
@@ -94,6 +95,7 @@ async def arbitrate_action(
             recent_interventions=payload.get("recent_interventions") or [],
             action_payload=payload,
         )
+        validate_explicit_service_coverage(result, observation, payload)
         return result
 
     result, meta = await run_structured_skill(

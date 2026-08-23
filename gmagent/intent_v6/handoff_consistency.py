@@ -8,6 +8,12 @@ from ..domain_contracts import UnifiedMessageObservationV6
 def validate_handoff_consistency(
     observation: UnifiedMessageObservationV6,
 ) -> None:
+    planned = [
+        delta for delta in observation.task_deltas
+        if delta.user_execution_plan is not None
+    ]
+    if any(delta.execution_commitment != "agent_handoff" for delta in planned):
+        raise ValueError("user_execution_plan_requires_agent_handoff")
     handoffs = [
         delta for delta in observation.task_deltas
         if delta.execution_commitment == "agent_handoff"
@@ -22,8 +28,6 @@ def validate_handoff_consistency(
         raise ValueError("agent_handoff_requires_user_execution_plan")
     if plan.mode != "user_defined" or not plan.preserve_topology:
         raise ValueError("agent_handoff_requires_explicit_user_authority")
-    if len(plan.subtasks) > 1 and delta.task_kind != "multi_agent_project":
-        raise ValueError("multi_agent_plan_requires_project_task_kind")
 
 
 __all__ = ["validate_handoff_consistency"]

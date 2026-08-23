@@ -343,15 +343,17 @@ def test_v6_new_work_cannot_claim_existing_work_relation() -> None:
         validate_semantic_consistency({}, observation)
 
 
-def test_v6_new_work_cannot_masquerade_as_existing_task_update() -> None:
+def test_v6_first_persisted_work_can_materialize_from_a_task_update() -> None:
     observation = _observation().model_copy(update={
         "message_acts": [_observation().message_acts[0].model_copy(update={
             "semantic_kind": "task_update",
         })],
+        "task_deltas": [_observation().task_deltas[0].model_copy(update={
+            "execution_commitment": "request_only",
+        })],
     })
 
-    with pytest.raises(ValueError, match="new_intent_requires_new_work_act"):
-        validate_semantic_consistency({}, observation)
+    validate_semantic_consistency({}, observation)
 
 
 def test_v6_new_calendar_effect_accepts_scheduled_semantics() -> None:
@@ -395,6 +397,31 @@ def test_v6_explicit_agent_handoff_requires_lossless_user_plan() -> None:
     })
 
     with pytest.raises(ValueError, match="requires_user_execution_plan"):
+        validate_semantic_consistency({}, observation)
+
+
+def test_v6_user_plan_cannot_downgrade_explicit_handoff() -> None:
+    observation = _observation().model_copy(update={
+        "message_acts": [_observation().message_acts[0].model_copy(update={
+            "semantic_kind": "durable_work",
+        })],
+        "task_deltas": [_delta().model_copy(update={
+            "execution_commitment": "request_only",
+            "user_execution_plan": UserExecutionPlan(
+                mode="user_defined",
+                subtasks=[UserPlanSubtask(
+                    id="report",
+                    label="整理报告",
+                    assigned_agent="报告助手",
+                    assignment_source="explicit_user",
+                    assignment_policy="hard",
+                    assignment_evidence_message_ids=["m1"],
+                )],
+            ),
+        })],
+    })
+
+    with pytest.raises(ValueError, match="requires_agent_handoff"):
         validate_semantic_consistency({}, observation)
 
 

@@ -44,12 +44,13 @@ ACTION_REVISION_INSTRUCTIONS = """
   或已到明确交接边界才建议。
 - 提前建议因交接边界不足被拒时，不得靠改写文案绕过：当前 delta 必须已经 task_confirmed，并由有权确认新增
   deliverable/deadline/acceptance_criteria 之一；否则 defer/wait_human 或真正静默。
+- EXECUTION_GRAPH_REQUIRED 表示没有用户执行图：复杂且已确认的自主工作改为 decompose_task；单 Agent 工作改为 dispatch_agent，不得因动作类型选错而删除已经合法开始的执行。
 - EXECUTION_NOT_READY、身份无法解析或仍在自然讨论时删除执行；不要把每个失败派发都转换成群消息。
 - AUTONOMOUS_EXECUTION_BOUNDARY_INCOMPLETE 表示隐式自主派发仍缺稳定交付边界；保持静默或等待后续边界，
   不得降级成提前建议，也不得原样重试派发。
 - 只有 immutable_observation.task_deltas=[] 的精确 @Agent 一次性只读请求才修订为 invoke_agent；它不引用 TaskDelta，
   instruction 必须完整。若存在 task_confirmed 的持久 TaskDelta 且 execution_commitment=agent_handoff，特别是出现
-  ONE_SHOT_SOURCE_DELTA_NOT_ALLOWED 时，应引用原 delta 修订为 dispatch_agent，而不是删除执行或继续 invoke_agent。
+  ONE_SHOT_SOURCE_DELTA_NOT_ALLOWED 时，应引用原 delta 修订为 dispatch_agent，而不是删除执行或继续 invoke_agent；ONE_SHOT_READ_ONLY_REQUIRED 只把同一个 invoke_agent 的 effect_level 改为 read_only，不得删除明确请求或改成静默。
 - 可见交互被收件人边界拒绝时，尊重人类对话线程，除非当前另有独立的紧急安全义务，否则静默。
 recent_interventions 是已经发过的 GM 对外动作；当前没有新增事实时不要重复建议或提醒。proposals 中所有 reason_code
 必须是简短稳定的 snake_case，长度不超过 64 字符；自然语言理由只放在 message_draft。
@@ -76,7 +77,6 @@ recovery_context.forbidden_unchanged_repeats 是本次复议的硬输入：只�
 
 
 ActionRevision = ActionDecisionEnvelope
-
 
 ACTION_REVISION_SCHEMA = ACTION_ENVELOPE_SCHEMA
 
