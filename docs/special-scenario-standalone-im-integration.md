@@ -33,6 +33,7 @@ flowchart LR
     Scenario -->|"gm.scenario.execution.requested"| MainDB[("主集成 DB / task Outbox")]
     MainDB --> Dispatcher["Task Dispatcher :3040"]
     Dispatcher --> Core["Execution Core :8766"]
+    Dispatcher -->|"POST execution-events"| Scenario
     Dispatcher -->|"gm.collaboration.requested"| IMOutbox["主集成 DB / im Outbox"]
     IMOutbox --> Relay["IM Outbox Relay"]
     Relay --> AdapterWebhook["主干 IM Webhook"]
@@ -58,14 +59,15 @@ flowchart LR
 5. 生成一个依赖全部汇报节点的协调 Agent 汇总节点；
 6. 将锁定拓扑的 MAOS DAG 幂等写入主 `task` Outbox；
 7. 由普通 Dispatcher 提交给持久化 Execution Core；
-8. 向群里投影每个 Agent 的接收提示、真实汇报和最终汇总。
+8. 将执行状态、节点结果、质量提示、汇总和终态幂等回写 Scenario Run；
+9. 向群里投影每个 Agent 的接收提示、真实汇报和最终汇总。
 
 Gateway/Scenario 模块不执行以下工作：
 
 - 不用通用 Intent Prompt 判断晨会，也不让 LLM 直接执行场景；
 - 不调用通用 LLM 任务拆解；
 - 不替主干认证系统判断用户真实身份；
-- 不读取主干群成员，调用方必须传入实时成员快照；
+- 人工启动由调用方传入实时成员快照；计划触发在可访问主 IntegrationStore 时会重新读取群成员；
 - 不自动读取任务列表、聊天历史、Git 提交或项目事实；
 - 不把汇总中的建议自动创建成正式任务。
 
@@ -118,16 +120,6 @@ Adapter 需要从主干可信数据源取得：
 
 | Scenario 字段 | 主干来源 | 要求 |
 | --- | --- | --- |
-| `tenantId` | 登录租户/网关身份 | 不允许客户端任意覆盖 |
-| `groupKey` | 当前 IM 群稳定主键 | 与出站消息使用同一个值 |
-| `sourceMessageId` | 按钮/命令对应 IM 消息或交互 ID | 重试时保持不变 |
-| `requester` | 已认证的人类身份与角色 | 服务端映射，不能信任前端自报 |
-| `project.id` | 项目目录或表单选择值 | 必须是稳定 ID，不只传显示名 |
-| `timeWindow` | 表单或产品默认规则 | 起止时间必须带时区 |
-| `groupMembers` | 当前群成员/Agent 目录 | 每次人工启动使用实时快照 |
-| `metadata.execution` | Agent 注册表 | 至少含非空 `backend` |
-| `metadata.projectIds` | Agent 项目授权 | 非空时必须包含本次项目 ID |
-
 ### 4.2 推荐的 Adapter 伪代码
 
 ```python
@@ -176,6 +168,18 @@ async def start_daily_standup(im_event, form, services):
 
 同一用户交互的网络重试必须复用 `eventId`、`sourceMessageId` 和 `idempotencyKey`。不要在每次 HTTP
 重试时生成新的随机值。
+
+参与者范围可按产品入口选择：
+
+| `participantScope` | 配套字段 | 语义 |
+| --- | --- | --- |
+| `all_active_group_agents` | 无 | 群内全部合资格 Agent |
+| `project_agents` | 无 | 只选显式具备本项目访问权的 Agent |
+| `selected_agents` | `participantIds` | 只选用户点名或自然语言 `@` 的 Agent |
+| `role_filtered_agents` | `participantRoles` | 只选命中指定角色的 Agent |
+
+四种范围均可再用 `excludedParticipantIds` 排除请假或无需参会的 Agent。自然语言提及必须先解析成稳定
+成员 ID，不要把显示名直接当 ID 传给 Scenario Service。
 
 ### 4.3 群成员映射
 
@@ -293,6 +297,9 @@ GM_SCENARIO_HOST=0.0.0.0
 GM_SCENARIO_PORT=3050
 GM_SCENARIO_DB_PATH=D:/data/gmagent-scenarios.db
 GM_SCENARIO_SCHEDULER_INTERVAL_SECONDS=5
+GM_SCENARIO_SCHEDULE_LEASE_SECONDS=60
+GM_SCENARIO_API_BASE=http://scenario-service:3050
+GM_SCENARIO_API_BEARER_TOKEN=<shared-secret>
 
 # 三个进程共享的主集成库；生产使用 PostgreSQL
 GM_AGENT_DATABASE_URL=postgresql://gmagent:<password>@postgres:5432/gmagent
@@ -306,6 +313,7 @@ GM_EXECUTION_CORE_URL=http://execution-api:8766
 GM_TASK_DISPATCHER_WORKERS=2
 GM_TASK_DISPATCH_AUTO_SUBMIT=true
 GM_TASK_DISPATCH_VALIDATE_REMOTE=true
+GM_SCENARIO_EXECUTION_CALLBACK_ENABLED=true
 
 # IM Relay
 GM_IM_RELAY_WEBHOOK_URL=https://im-adapter.internal/gm/outbox
@@ -338,6 +346,9 @@ GET http://execution-api:8766/api/health
 ```
 
 Scenario `/health` 必须显示 `intentIntegration=false` 和 `executionIntegration=true`。
+
+`GM_SCENARIO_API_BEARER_TOKEN` 配置后保护 Scenario `/api/v1/*`，Adapter 与 Dispatcher 必须使用同一个
+Secret；`/health` 保持无鉴权以供内部探针使用。不要把该 Secret 下发到浏览器。
 
 ## 7. IM 出站接入
 
@@ -386,20 +397,25 @@ Dispatcher 把 IM 消息写到共享 Outbox 的 `channel=im`，事件类型为
 2. `individual_then_summary` 下，各 Agent 节点完成后投影真实自然语言汇报；
 3. 协调节点完成后投影最终汇总。
 
+`approvalMode=before_publish` 是例外：接收提示仍可见，真实汇报和汇总只回写 Scenario Run；批准后再
+一次性写入 IM Outbox。运行失败、blocked 或 cancelled 时，系统身份会发送一条终态说明。
+
 真实 Agent 输出带 `synthetic=false`、`agentGenerated=true`、`projected=true`、
 `source=execution_result`。执行状态提示带 `synthetic=true`；失败说明由系统身份发送，也带
 `synthetic=true`。
 
 ## 8. 幂等、失败和重复消费
 
-链路共有四层幂等：
+链路共有六层幂等：
 
 | 层 | 稳定身份 |
 | --- | --- |
 | Scenario Run | 调用方 `idempotencyKey`，或租户/群/源消息/场景/动作组合 |
 | 执行事件 | `runId + revision + graphSha256` |
 | Execution Core 提交 | Scenario 来源版本 + `graphSha256` |
+| 执行状态回写 | Dispatcher 生成的稳定 `eventId` |
 | IM 投影 | `runId + executionId + nodeId/状态` |
+| 定时触发 | `scheduleId + scheduledFor` occurrence lease |
 
 相同幂等键和相同请求会返回已有运行并标记 `duplicate=true`；相同幂等键但请求内容变化返回
 HTTP 409。Adapter 网络超时后应查询原请求结果或用同一键重试，不能换键创建第二次晨会。
@@ -413,7 +429,8 @@ HTTP 409。Adapter 网络超时后应查询原请求结果或用同一键重试�
 
 ## 9. 安全要求
 
-Scenario HTTP 服务当前没有内置网络鉴权中间件。生产必须放在内网 Gateway、服务网格或 mTLS 后：
+Scenario HTTP 服务支持可选的 `GM_SCENARIO_API_BEARER_TOKEN`，生产仍必须放在内网 Gateway、服务网格
+或 mTLS 后：
 
 - Adapter 用服务身份访问 Scenario Service；
 - Gateway 从登录态注入租户和调用者，不接受浏览器自报 `decisionAuthority=true`；
@@ -429,16 +446,12 @@ Scenario 业务授权还会要求发起者 `actorType=human`，并满足 SOP `al
 
 主干接入前必须了解以下限制：
 
-- 持久化执行结果已能投影到 IM，但尚未自动回写 `ScenarioRun.participants` 和业务运行完成状态；
-- `approvalMode=before_publish` 会阻止真实结果直接投影，但持久化执行结果尚未自动接入审批回调，首轮
-  主干上线建议使用 `approvalMode=none`；
-- Scenario 的 `cancel`、`amend`、`extend-deadline` 仍主要作用于业务状态/兼容命令，不会可靠取消或重编译
-  已提交给 Execution Core 的 DAG；生产 UI 暂不要把这些接口宣传为强执行控制；
 - Execution Core 进程/后端级节点失败能否继续到汇总取决于现有引擎失败语义；领域层返回
   `status=failed` 可以被正常投影和汇总；
-- 定时计划保存的是创建时的群成员快照，尚不会在每次触发时自动查询主干最新群成员；成员变化频繁的群
-  应由主干定期重建计划或先只开放人工触发；
-- Scenario 业务库当前为 SQLite，调度器没有分布式租约，不应多副本同时启用调度循环；
+- Scenario 业务库当前为 SQLite。持久化 occurrence lease 只在 runner 共享同一 DB 文件时有效；多主机
+  本地 SQLite 仍应只启用一个调度实例；
+- `business_daily` 只排除周末，未接企业节假日日历；
+- `evidenceRefs` 会产生缺失质量警告，但当前不验证引用对象真实性和访问权限；
 - 当前仓库没有专用 Scenario WebUI，主干需要实现入口和状态展示，或用 Scenario `/docs` 验证。
 
 ## 11. 推荐合入顺序
@@ -447,8 +460,8 @@ Scenario 业务授权还会要求发起者 `actorType=human`，并满足 SOP `al
 2. 合入 Scenario 执行事件对现有 Dispatcher 的适配，以及 IM 结果投影；
 3. 部署共享主集成数据库、Execution Core、Dispatcher 和 Relay；
 4. 在测试群增加显式按钮/命令和 Scenario IM Adapter；
-5. 先只开放人工 `meeting.daily_standup`、`approvalMode=none`；
-6. 验证幂等、Agent 真实数据访问、IM 顺序和失败提示；
+5. 先开放人工 `meeting.daily_standup`，验证 `approvalMode=none` 和 `before_publish`；
+6. 验证执行回写、改期重建、运行中取消、幂等、Agent 真实数据访问、IM 顺序和失败提示；
 7. 再开放日报、周报与定时计划；
 8. 最后再决定新版意图识别是否只作为另一个结构化触发源接入。
 
@@ -465,10 +478,14 @@ Scenario 业务授权还会要求发起者 `actorType=human`，并满足 SOP `al
 - [ ] Dispatcher 记录显示 `planning_strategy=sop_compiled`，没有调用通用任务拆解
 - [ ] 每个 Agent 只收到自己的项目、时间窗和汇报命令
 - [ ] IM 先收到合成接收提示，再收到真实结果和汇总
+- [ ] Run 查询同步显示 executionId、进度、参与者结果、汇总和终态
+- [ ] `before_publish` 审批前不发真实结果，批准后只发布一次
+- [ ] amend/extend 会替换旧 Execution，cancel 会取消当前 Execution
 - [ ] 重放同一启动请求不会新增 Scenario Run、Execution 或 IM 消息
 - [ ] Webhook 重放同一 Outbox ID 不会重复发群消息
 - [ ] 无执行后端/无项目权限的 Agent 被排除并有明确原因
 - [ ] Agent 没有事实数据时返回 `no_activity`，没有生成臆造内容
+- [ ] 多 runner 扫描同一计划 occurrence 时只产生一个 Run，触发时使用最新群成员
 - [ ] `scenario_outbox` 兼容命令未被第二套消费者重复执行
 - [ ] 内部端口、管理 API 和 Webhook 已完成认证与网络隔离
 

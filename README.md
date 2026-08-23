@@ -322,6 +322,12 @@ general intent pipeline.
 Standup/report winners call the independent Scenario Service, which freezes the
 SOP and participants, creates one report node per eligible Agent plus a synthesis
 node, and sends the immutable MAOS DAG through the persistent Task Dispatcher.
+The dispatcher writes execution snapshots and node results back to the Scenario
+Run, while still projecting synthetic acknowledgements and Agent-authored results
+through the normal IM outbox. Approval-before-publish, execution cancellation,
+revision replacement, selected/role-scoped participants, live scheduled-member
+refresh, and persisted schedule occurrence leases are supported without changing
+the general intent or task-decomposition paths.
 
 ```text
 python scripts/run_scenario_service.py   # default :3050

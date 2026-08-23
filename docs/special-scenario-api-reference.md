@@ -23,8 +23,12 @@ Scenario Service 是独立 FastAPI 应用，没有注册到主 GM API。所有 J
 
 ### 1.2 认证
 
-当前服务没有内置 HTTP 鉴权。下文 `requester`/`actor` 是业务授权数据，不是网络身份凭证。生产调用方
-必须经 Gateway/mTLS 认证，并由服务端把已认证用户映射成这些字段。
+设置 `GM_SCENARIO_API_BEARER_TOKEN` 后，Scenario Service 会保护所有 `/api/v1/*` 接口，调用方必须
+携带 `Authorization: Bearer <token>`；`/health` 和 OpenAPI 文档仍可用于内部探针。Task Dispatcher 和
+`HTTPScenarioCommandClient` 会读取同一个变量。生产仍建议叠加内网 Gateway 或 mTLS。
+
+下文 `requester`/`actor` 是业务授权数据，不是网络身份凭证。服务端应从已认证身份构造这些字段，不能
+信任浏览器自行提交的角色或 `decisionAuthority`。
 
 ### 1.3 场景类型
 
@@ -43,6 +47,7 @@ POST /api/v1/scenario-runs
   -> 主 Outbox: gm.scenario.execution.requested
   -> Task Dispatcher
   -> Execution Core
+  -> Scenario API: execution-events（状态、节点结果和终态回写）
   -> 主 Outbox: gm.collaboration.requested
   -> IM Relay
 ```
@@ -71,6 +76,8 @@ POST /api/v1/scenario-runs
 | POST | `/api/v1/scenario-runs` | 人工启动一次场景，自动投递持久化执行图 |
 | GET | `/api/v1/scenario-runs` | 按群/状态查询运行 |
 | GET | `/api/v1/scenario-runs/{runId}` | 查询单次运行和冻结计划 |
+| GET | `/api/v1/scenario-runs/{runId}/execution-events` | 查询持久化执行回写事件 |
+| POST | `/api/v1/scenario-runs/{runId}/execution-events` | Dispatcher 幂等回写执行快照 |
 | POST | `/api/v1/scenario-schedules` | 创建每日/每周计划 |
 | GET | `/api/v1/scenario-schedules` | 查询计划 |
 | GET | `/api/v1/scenario-schedules/{scheduleId}` | 查询单个计划 |
@@ -90,7 +97,7 @@ POST /api/v1/scenario-runs
 | POST | `/api/v1/scenario-scheduler/tick` | 手工执行一次到期扫描 |
 
 `dispatch` 是运维恢复接口。运行 revision 或图 SHA 变化时会产生新的执行身份，不应作为普通用户的
-“重试”按钮。
+“重试”按钮。业务改期或修改策略应使用控制接口，它们会发布显式 revision 事件。
 
 ### 2.3 业务控制和兼容回调接口
 
@@ -107,8 +114,8 @@ POST /api/v1/scenario-runs
 | GET | `/api/v1/scenario-outbox` | 查询兼容业务 Outbox |
 | POST | `/api/v1/scenario-outbox/{commandId}/ack` | 确认兼容命令 |
 
-当前 `amend`、`extend-deadline` 和 `cancel` 不构成对已提交 Execution Core DAG 的可靠控制面；详见
-[当前边界](#12-当前边界)。
+装配执行桥后，`amend` 和 `extend-deadline` 会取消旧 Execution 并提交当前 revision 的新图；`cancel`
+会向 Dispatcher 发布取消事件，并调用 Execution Core 的取消接口。所有控制事件均使用稳定幂等键。
 
 ## 3. 健康接口
 
@@ -120,12 +127,15 @@ POST /api/v1/scenario-runs
 {
   "ok": true,
   "service": "gm-scenario-sop-service",
-  "phase": "scenario-phase-two+execution-adapter-phase-one",
+  "phase": "scenario-execution-closed-loop-v2",
   "intentIntegration": false,
   "executionIntegration": true,
   "scheduler": {
-    "enabled": true
-  }
+    "enabled": true,
+    "instanceId": "scenario-host-1234",
+    "metrics": {"claimedCount": 0, "refreshedMemberRuns": 0}
+  },
+  "metrics": {"runsStarted": 0, "executionEventsApplied": 0}
 }
 ```
 
@@ -276,7 +286,10 @@ POST /api/v1/scenario-runs
 | --- | --- | --- |
 | `project` | 无 | `{id,name,raw?}`，`id/name` 非空 |
 | `timeWindow` | 无 | `{start,end,timezone,raw?}`；`end > start`，时间带时区 |
-| `participantScope` | `all_active_group_agents` | 当前唯一值 |
+| `participantScope` | `all_active_group_agents` | `all_active_group_agents`、`project_agents`、`selected_agents` 或 `role_filtered_agents` |
+| `participantIds` | `[]` | `selected_agents` 必填；稳定 Agent ID 数组 |
+| `participantRoles` | `[]` | `role_filtered_agents` 必填；命中任一角色即可 |
+| `excludedParticipantIds` | `[]` | 在上述范围选择后显式排除；不能与 `participantIds` 重叠 |
 | `reportDeadline` | `occurredAt + reportTimeoutSeconds` | 可选，必须晚于 `occurredAt` |
 | `reportTimeoutSeconds` | `300` | `30..86400` |
 | `minimumSuccessRatio` | `0.6` | `0..1` |
@@ -285,7 +298,7 @@ POST /api/v1/scenario-runs
 | `reportMaxChars` | `300` | `20..2000`，且不小于最小值 |
 | `coordinatorAgentId` | 自动选择 | 必须是合资格 Agent |
 | `publishSummary` | `true` | 是否发布最终汇总 |
-| `approvalMode` | `none` | 或 `before_publish`；当前生产主链路建议 `none` |
+| `approvalMode` | `none` | 或 `before_publish`；后者会缓存真实结果，批准后一次性幂等发布 |
 
 `summary_only` 不发布逐 Agent 真实汇报，但仍会发布最终汇总；`publishSummary=false` 只关闭最终汇总，
 不会自动关闭 `individual_then_summary` 下的逐 Agent 汇报。
@@ -319,7 +332,15 @@ agent_disabled
 reporting_disabled
 missing_execution_backend
 project_access_not_granted
+not_selected
+role_not_selected
+explicitly_excluded
+project_membership_not_declared
 ```
+
+`project_agents` 使用既有 `metadata.projectIds/project_ids` 授权过滤；`selected_agents` 中不存在于群成员
+快照的 ID 会导致 HTTP 422，避免拼写错误被静默忽略。自然语言触发中明确 `@Agent` 时，Gateway 会把
+提及对象转换为 `selected_agents + participantIds`。
 
 没有任何合资格 Agent 时返回 HTTP 422 `scenario_binding_failed`。
 
@@ -336,6 +357,10 @@ project_access_not_granted
     "scenarioType": "meeting.daily_standup",
     "status": "collecting",
     "revision": 1,
+    "executionId": null,
+    "executionStatus": null,
+    "executionProgress": null,
+    "supersededExecutionIds": [],
     "participants": [],
     "excludedMembers": [],
     "coordinatorAgentId": "agent-coordinator",
@@ -365,6 +390,8 @@ project_access_not_granted
 - `executionPlan.graph.metadata.planning_strategy=sop_compiled`；
 - `executionPlan.graph.metadata.topology_policy=locked`；
 - `duplicate=true` 表示返回的是已有幂等运行。
+- Dispatcher 首次回写后，Run 会记录 `executionId`、`executionStatus`、`executionProgress`、
+  `executionDispatchId` 和最后事件时间；节点完成后同步更新 `participants`、`summaryMarkdown` 和终态。
 
 ## 5. 运行查询和补发
 
@@ -390,6 +417,40 @@ completed | partial_completed | blocked | failed | cancelled | rejected
 ### GET `/api/v1/scenario-runs/{runId}`
 
 返回完整 `ScenarioRun`，包含参与者快照、排除原因、业务控制计划、SOP SHA、revision 和业务状态。
+执行闭环字段还包括 `executionId`、`supersededExecutionIds`、`executionStatus`、`executionProgress`、
+`executionStartedAt`、`executionCompletedAt`、`lastExecutionEventId` 和 `publicationOutboxIds`。
+
+### GET/POST `/api/v1/scenario-runs/{runId}/execution-events`
+
+GET 返回按接收顺序保存的执行事件，`limit=1..2000`。POST 仅供受信任的 Task Dispatcher 使用：
+
+```json
+{
+  "schemaVersion": "1.0",
+  "eventId": "scenario-execution-snapshot-sha256",
+  "group": {"groupKey": "tenant-a:feishu:group-001"},
+  "scenarioRunId": "scenario_run_...",
+  "executionId": "execution-id",
+  "status": "running",
+  "progress": 0.5,
+  "result": null,
+  "nodeResults": {
+    "report_agent-backend_...": {
+      "status": "reported",
+      "content": "已完成接口联调，正在补充回归测试。",
+      "evidenceRefs": ["task://123"]
+    }
+  },
+  "error": null,
+  "actor": "task-execution-dispatcher",
+  "occurredAt": "2026-08-21T09:03:00+08:00",
+  "metadata": {"dispatchId": "dispatch-id"}
+}
+```
+
+状态允许 `queued | running | completed | failed | cancelled | blocked`。`eventId` 全局幂等；重复请求返回
+`duplicate=true`。当前 Execution 被 revision 替换时，首个新事件的 `metadata.replacesExecutionId` 指向
+旧 ID；旧 Execution 的迟到事件不会覆盖新运行快照。
 
 ### POST `/api/v1/scenario-runs/{runId}/dispatch`
 
@@ -428,6 +489,9 @@ completed | partial_completed | blocked | failed | cancelled | rejected
   "scenarioType": "report.daily_project_status",
   "parameters": {
     "project": {"id": "project-screen-v1", "name": "屏幕项目 V1"},
+    "participantScope": "role_filtered_agents",
+    "participantRoles": ["developer"],
+    "excludedParticipantIds": ["agent-on-leave"],
     "reportTimeoutSeconds": 600,
     "minimumSuccessRatio": 0.6,
     "presentationMode": "summary_only",
@@ -437,11 +501,11 @@ completed | partial_completed | blocked | failed | cancelled | rejected
     "approvalMode": "none"
   },
   "recurrence": {
-    "cadence": "daily",
+    "cadence": "business_daily",
     "localTime": "18:00",
     "timezone": "Asia/Shanghai",
     "daysOfWeek": [],
-    "windowPolicy": "previous_calendar_day"
+    "windowPolicy": "previous_business_day"
   },
   "groupMembers": [],
   "idempotencyKey": "tenant-a:group-001:daily-status:v1",
@@ -459,10 +523,13 @@ completed | partial_completed | blocked | failed | cancelled | rejected
 | 场景 | `cadence` | `daysOfWeek` | `windowPolicy` |
 | --- | --- | --- | --- |
 | 晨会/日报 | `daily` | 必须为空 | `previous_calendar_day` |
+| 工作日晨会/日报 | `business_daily` | 必须为空 | `previous_business_day` |
 | 周报 | `weekly` | 至少一个 `0..6`，周一为 `0` | `previous_calendar_week` |
 
 `localTime` 使用 `HH:mm`。服务停机跨过多个周期时采用 latest-only misfire，只补最近一次，不制造历史
-运行风暴。计划当前冻结创建时的 `groupMembers`，不会自动刷新主干实时成员。
+运行风暴。独立服务装配主 IntegrationStore 后，每次触发会按 `tenantId + groupKey` 刷新主干实时成员；
+查不到群时回退到计划快照。每个 `scheduleId + scheduledFor` 通过持久化 occurrence lease 抢占，避免
+多个 runner 对同一业务库重复触发。`business_daily` 只处理周一至周五，尚不识别法定节假日。
 
 ### GET `/api/v1/scenario-schedules`
 
@@ -504,7 +571,8 @@ completed | partial_completed | blocked | failed | cancelled | rejected
 }
 ```
 
-供测试和运维扫描到期计划。正常部署由嵌入式 runner 自动调用。
+供测试和运维扫描到期计划。正常部署由嵌入式 runner 自动调用。响应额外包含 `claimedCount` 和
+`refreshedMemberRuns`，可用于判断租约竞争和成员刷新是否生效。
 
 ## 7. 主 Outbox 执行事件
 
@@ -552,6 +620,26 @@ Dispatcher 对此事件不会调用 `/task-decompositions`，而是验证图契�
 
 Scenario Service 和 Dispatcher 必须共享 `GM_AGENT_DATABASE_URL` 或本机同一个
 `GM_AGENT_DB_PATH`。
+
+控制面还会在同一 `task` Outbox 发布：
+
+```text
+gm.scenario.execution.revision-requested  # amend / extend-deadline
+gm.scenario.execution.cancel-requested    # cancel
+```
+
+revision 事件包含重新编译后的锁定 SOP 图、`replacesExecutionId` 和原因；Dispatcher 先取消旧执行，再
+以新 graph SHA 提交新 Execution，并把旧 dispatch 标记为已替换。cancel 事件按目标 execution ID 调用
+`POST /api/tasks/{executionId}/cancel`。重复控制事件不会产生第二次有效提交。
+
+Dispatcher 对每次有意义的 queued/running/terminal 快照调用 Scenario Service 的
+`POST /execution-events`。配置项：
+
+```dotenv
+GM_SCENARIO_API_BASE=http://scenario-service:3050
+GM_SCENARIO_API_BEARER_TOKEN=<shared-secret>
+GM_SCENARIO_EXECUTION_CALLBACK_ENABLED=true
+```
 
 ## 8. Dispatcher 运维 API
 
@@ -676,14 +764,17 @@ Authorization: Bearer <token>   # 配置后存在
     "originalChars": 45,
     "publishedChars": 45,
     "contentTruncated": false,
-    "lengthBelowMinimum": true
+    "lengthBelowMinimum": true,
+    "qualityStatus": "warning",
+    "qualityIssues": ["content_below_minimum"]
   }
 }
 ```
 
 投影器接受 `reported | no_activity | failed`。正文超过 `reportMaxChars` 会硬截断并设置
 `contentTruncated=true`；短于最小值不会丢弃，只标记 `lengthBelowMinimum=true`。`failed` 由系统
-身份发布失败说明，不伪装成 Agent 自主内容。
+身份发布失败说明，不伪装成 Agent 自主内容。质量检查不会强制 Agent 使用机械化正文结构；当前警告码为
+`content_below_minimum`、`content_truncated` 和 `evidence_not_supplied`，同时持久化到参与者 report。
 
 ### 9.3 最终汇总 payload
 
@@ -788,6 +879,10 @@ Webhook 成功返回任意 `2xx`。`408/425/429/5xx` 会重试；其他 `4xx` �
 }
 ```
 
+执行闭环模式下，`before_publish` 会先把节点结果和汇总回写到 Run，但不会写 IM Outbox；批准后由同一
+执行投影器一次性发布允许展示的逐人汇报与汇总，并把 Outbox ID 保存到 `publicationOutboxIds`。重复
+批准不会重复发消息；拒绝则进入 `rejected`。
+
 ### Publish result
 
 `POST /api/v1/scenario-runs/{runId}/publish-result`
@@ -812,6 +907,10 @@ Webhook 成功返回任意 `2xx`。`408/425/429/5xx` 会重试；其他 `4xx` �
 
 `POST /api/v1/scenario-runs/{runId}/cancel` 请求字段为 `eventId`、`actor`、`reason`、
 `occurredAt`。
+
+装配执行桥时，前两个接口都会提升 Run revision、重编译图并发布
+`gm.scenario.execution.revision-requested`；旧 execution ID 进入 `supersededExecutionIds`。取消接口发布
+`gm.scenario.execution.cancel-requested`。未装配执行桥的纯兼容部署仍只产生 Scenario 业务命令。
 
 ### Scenario Outbox
 
@@ -889,15 +988,13 @@ gm.scenario.run.cancel-requested
 
 ## 12. 当前边界
 
-- 持久化节点结果尚未自动归并回 `ScenarioRun.participants` 和 Run 终态，运行查询主要展示业务快照，
-  实际执行状态应从 Dispatcher/Execution Core 查询；
-- `approvalMode=before_publish` 会让 Dispatcher 暂停真实 IM 结果投影，但 Execution Core 结果尚未自动
-  驱动业务审批接口；
-- 业务 `cancel` 不会发布 `gm.scenario.execution.cancel-requested`，因此不能保证取消已运行的 DAG；
-- `amend` 和 `extend-deadline` 不会自动取消旧执行并提交新 DAG；
-- 计划任务使用创建时成员快照；
+- Scenario 业务库仍为 SQLite。occurrence lease 能避免共享同一 DB 文件的多 runner 重复执行，但多主机
+  各自使用本地 SQLite 文件时不构成分布式一致性；生产建议单写实例或把业务库迁移到共享存储；
+- `business_daily` 仅排除周末，尚未接入国家/企业节假日日历；
 - 执行输入不自动包含任务清单、聊天历史、项目文档和代码事实；
+- `evidenceRefs` 当前只做存在性提示，不校验证据对象是否真实存在、调用 Agent 是否有权限读取；
 - 领域结果 `status=failed` 可参与收敛，但执行后端/进程级失败的 all-settled 行为依赖当前 Execution Core；
+- 当前仓库没有专用 Scenario WebUI，主干需自行实现触发、进度、审批和控制界面；
 - `scenario_outbox` 兼容链路和主 `task` Outbox 链路不能同时作为执行消费者。
 
 ## 13. 错误、幂等和重试
@@ -916,6 +1013,7 @@ Scenario 业务错误：
 
 | HTTP | `detail.code` | 含义 |
 | ---: | --- | --- |
+| `401` | `scenario_api_unauthorized` | 配置 Bearer 后缺少或提供了错误凭证 |
 | `403` | `scenario_not_authorized` | 发起人不是人类或无权启动/控制 |
 | `404` | `scenario_not_found` | Run、Schedule、Definition 或命令不存在 |
 | `409` | `scenario_conflict` | 幂等键载荷冲突、版本冲突等 |
@@ -940,5 +1038,8 @@ Scenario 业务错误：
 4. 确认响应 `executionDispatchOutboxId` 非空，执行图有三个节点；
 5. 在 Dispatcher `/api/v1/dispatches?groupKey=...` 找到 Scenario 派发；
 6. 确认 IM Webhook 收到两条 `synthetic=true` 接收提示；
-7. Execution Core 节点完成后，确认逐人结果和 `synthesize` 汇总各只投递一次；
-8. 原样重放启动请求，确认 `duplicate=true` 且没有新增执行和 IM 消息。
+7. Execution Core 节点完成后，确认逐人结果和 `synthesize` 汇总各只投递一次，Run 的 participants、
+   summary、executionStatus 和业务终态同步更新；
+8. 原样重放启动请求，确认 `duplicate=true` 且没有新增执行和 IM 消息；
+9. 分别验证 `before_publish`、改期重建执行和运行中取消，确认审批前无真实结果、旧执行被替换、取消状态
+   能回写 Scenario Run。
