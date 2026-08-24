@@ -51,6 +51,16 @@ class StructuredOutputError(ValueError):
         )
 
 
+class OpenAICompatibleResponseError(RuntimeError):
+    """An OpenAI-compatible endpoint returned a non-success HTTP response."""
+
+    def __init__(self, provider_label: str, status_code: int, detail: str) -> None:
+        super().__init__(f"{provider_label} API {status_code}: {detail[:600]}")
+        self.provider_label = provider_label
+        self.status_code = status_code
+        self.detail = detail[:4000]
+
+
 _REASON_CODES = {
     "explicit_task_request", "explicit_deliverable", "explicit_owner",
     "explicit_deadline", "explicit_constraint", "explicit_risk",
@@ -231,8 +241,10 @@ async def call_openai_compatible_structured_skill(
             status=response.status_code,
             error=f"provider HTTP {response.status_code}",
         )
-        raise RuntimeError(
-            f"{provider_label} API {response.status_code}: {response.text[:600]}"
+        raise OpenAICompatibleResponseError(
+            provider_label,
+            response.status_code,
+            response.text,
         )
 
     body = response.json()
