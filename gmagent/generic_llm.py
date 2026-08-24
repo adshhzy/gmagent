@@ -39,6 +39,7 @@ async def run_generic_intent_skill(
             structured_output_mode=mode,
             strict_tool_schema=strict_tool_schema,
             request_overrides=request_overrides,
+            tls_verify=target.tls_verify,
         )
 
     result, meta = await _with_protocol_negotiation(target, invoke)
@@ -81,6 +82,7 @@ async def run_generic_structured_skill(
             structured_output_mode=mode,
             strict_tool_schema=strict_tool_schema,
             request_overrides=request_overrides,
+            tls_verify=target.tls_verify,
         )
 
     result, meta = await _with_protocol_negotiation(target, invoke)

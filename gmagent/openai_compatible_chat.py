@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-import json
 import hashlib
+import json
 import re
 import time
 from collections.abc import Callable
@@ -9,9 +9,9 @@ from typing import Any, TypeVar
 
 import httpx
 
+from .fact_semantics import repair_composable_conflict_groups
 from .intent_skill import INTENT_SKILL_INSTRUCTIONS
 from .llm_io_logging import emit_llm_io
-from .fact_semantics import repair_composable_conflict_groups
 from .openai_client import _normalize_usage
 from .prompt_cache import (
     build_prompt_cache_diagnostics,
@@ -22,7 +22,6 @@ from .schema import (
     IntentResult,
     canonical_task_affected_field,
 )
-
 
 T = TypeVar("T")
 
@@ -119,6 +118,7 @@ async def call_openai_compatible_intent_skill(
     request_overrides: dict[str, Any] | None = None,
     structured_output_mode: str = "json_schema",
     strict_tool_schema: bool = False,
+    tls_verify: bool = True,
 ) -> tuple[IntentResult, dict[str, Any]]:
     schema_repairs: list[str] = []
     result, response_meta = await call_openai_compatible_structured_skill(
@@ -137,6 +137,7 @@ async def call_openai_compatible_intent_skill(
         request_overrides=request_overrides,
         structured_output_mode=structured_output_mode,
         strict_tool_schema=strict_tool_schema,
+        tls_verify=tls_verify,
     )
     return result, {**response_meta, "schema_repairs": schema_repairs}
 
@@ -158,6 +159,7 @@ async def call_openai_compatible_structured_skill(
     request_overrides: dict[str, Any] | None = None,
     structured_output_mode: str = "json_schema",
     strict_tool_schema: bool = False,
+    tls_verify: bool = True,
 ) -> tuple[T, dict[str, Any]]:
     """Call an OpenAI-compatible chat endpoint with a caller-owned schema."""
     cache_diagnostics = build_prompt_cache_diagnostics(
@@ -208,7 +210,10 @@ async def call_openai_compatible_structured_skill(
     endpoint = f"{base_url.rstrip('/')}/chat/completions"
     started = time.perf_counter()
     try:
-        async with httpx.AsyncClient(timeout=timeout_seconds) as client:
+        async with httpx.AsyncClient(
+            timeout=timeout_seconds,
+            verify=tls_verify,
+        ) as client:
             response = await client.post(
                 endpoint,
                 headers={
@@ -254,7 +259,11 @@ async def call_openai_compatible_structured_skill(
         else extract_chat_output_text(body)
     )
     if not output_text:
-        expected = "named tool arguments" if structured_output_mode == "named_tool" else "assistant JSON"
+        expected = (
+            "named tool arguments"
+            if structured_output_mode == "named_tool"
+            else "assistant JSON"
+        )
         raise RuntimeError(f"{provider_label} response did not contain {expected}")
     response_meta = {
         "response_id": body.get("id"),

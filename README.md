@@ -63,6 +63,22 @@ The generic path defaults to a 90-second per-slot timeout, 190-second total
 budget, three-failure circuit threshold, and 60-second cooldown; environment
 overrides are optional and normally unnecessary.
 
+HTTPS certificate and hostname verification is enabled by default for each
+slot. If an internal TLS proxy replaces the provider certificate, the preferred
+configuration is to mount the proxy's root CA and set `SSL_CERT_FILE` to that
+PEM bundle. As a controlled-network escape hatch, verification can be disabled
+independently for either slot:
+
+```powershell
+$env:GM_AGENT_PRIMARY_LLM_TLS_VERIFY="false"
+$env:GM_AGENT_FALLBACK_LLM_TLS_VERIFY="false"
+```
+
+Accepted values are `true/false`, `1/0`, `yes/no`, and `on/off`. Disabling
+verification permits man-in-the-middle interception of the API key and model
+traffic, so it must not be the default. It also cannot fix DNS resolution or
+TCP connectivity failures.
+
 Legacy provider-specific configuration remains available only when the generic
 configuration above is completely absent:
 

@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+import json
+
+import httpx
 import pytest
 
-from gmagent import generic_llm, structured_llm
+from gmagent import generic_llm, openai_compatible_chat, structured_llm
 from gmagent.engine import GMAgentEngine
 from gmagent.generic_llm import clear_protocol_cache, run_generic_intent_skill
 from gmagent.llm_config import LLMConfigurationError, LLMTarget, load_llm_config
@@ -10,6 +13,7 @@ from gmagent.model_failover import ModelFailoverController, ModelFailoverExhaust
 from gmagent.openai_compatible_chat import (
     OpenAICompatibleResponseError,
     StructuredOutputError,
+    call_openai_compatible_structured_skill,
 )
 from gmagent.structured_llm import run_structured_skill
 from gmagent.task_decomposition_schema import TASK_PLAN_OUTPUT_SCHEMA
@@ -19,9 +23,11 @@ GENERIC_ENV_NAMES = (
     "GM_AGENT_PRIMARY_LLM_BASE_URL",
     "GM_AGENT_PRIMARY_LLM_API_KEY",
     "GM_AGENT_PRIMARY_LLM_MODEL",
+    "GM_AGENT_PRIMARY_LLM_TLS_VERIFY",
     "GM_AGENT_FALLBACK_LLM_BASE_URL",
     "GM_AGENT_FALLBACK_LLM_API_KEY",
     "GM_AGENT_FALLBACK_LLM_MODEL",
+    "GM_AGENT_FALLBACK_LLM_TLS_VERIFY",
 )
 
 
@@ -62,6 +68,45 @@ def test_generic_config_preserves_identical_primary_and_fallback(monkeypatch):
     assert "placeholder-test-key" not in repr(config.primary)
 
 
+def test_generic_config_enables_tls_verification_by_default(monkeypatch):
+    _clear_generic_env(monkeypatch)
+    _set_same_target_env(monkeypatch)
+
+    config = load_llm_config()
+
+    assert config is not None
+    assert config.primary.tls_verify is True
+    assert config.fallback is not None
+    assert config.fallback.tls_verify is True
+
+
+def test_generic_config_controls_tls_verification_per_slot(monkeypatch):
+    _clear_generic_env(monkeypatch)
+    _set_same_target_env(monkeypatch)
+    monkeypatch.setenv("GM_AGENT_PRIMARY_LLM_TLS_VERIFY", "false")
+    monkeypatch.setenv("GM_AGENT_FALLBACK_LLM_TLS_VERIFY", "true")
+
+    config = load_llm_config()
+
+    assert config is not None
+    assert config.primary.tls_verify is False
+    assert config.fallback is not None
+    assert config.fallback.tls_verify is True
+    assert not config.primary.same_endpoint_as(config.fallback)
+
+
+def test_generic_config_rejects_invalid_tls_verification_value(monkeypatch):
+    _clear_generic_env(monkeypatch)
+    _set_same_target_env(monkeypatch)
+    monkeypatch.setenv("GM_AGENT_PRIMARY_LLM_TLS_VERIFY", "sometimes")
+
+    with pytest.raises(
+        LLMConfigurationError,
+        match="GM_AGENT_PRIMARY_LLM_TLS_VERIFY",
+    ):
+        load_llm_config()
+
+
 def test_engine_model_config_reports_generic_provider_without_exposing_key(monkeypatch):
     _clear_generic_env(monkeypatch)
     _set_same_target_env(monkeypatch)
@@ -76,6 +121,58 @@ def test_engine_model_config_reports_generic_provider_without_exposing_key(monke
         "api_mode": "openai-chat-completions-auto-structured",
     }
     assert "placeholder-test-key" not in repr(config)
+
+
+@pytest.mark.asyncio
+async def test_openai_compatible_transport_receives_tls_verification_setting(
+    monkeypatch,
+):
+    client_options: dict = {}
+
+    class FakeAsyncClient:
+        def __init__(self, **kwargs):
+            client_options.update(kwargs)
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return None
+
+        async def post(self, endpoint, **kwargs):
+            return httpx.Response(
+                200,
+                request=httpx.Request("POST", endpoint),
+                json={
+                    "id": "response-test",
+                    "choices": [{
+                        "message": {"content": '{"result":"ok"}'},
+                    }],
+                },
+            )
+
+    monkeypatch.setattr(
+        openai_compatible_chat.httpx,
+        "AsyncClient",
+        FakeAsyncClient,
+    )
+
+    result, _ = await call_openai_compatible_structured_skill(
+        {"input": "test"},
+        api_key="placeholder-test-key",
+        base_url="https://proxy.example/v1",
+        model="model-a",
+        provider_label="Generic-primary",
+        timeout_seconds=1,
+        instructions="Return JSON.",
+        output_name="test_output",
+        output_schema={"type": "object"},
+        parse_output=json.loads,
+        tls_verify=False,
+    )
+
+    assert result == {"result": "ok"}
+    assert client_options["verify"] is False
 
 
 @pytest.mark.asyncio
@@ -217,13 +314,21 @@ def test_generic_targets_use_production_defaults_without_optional_env(monkeypatc
 @pytest.mark.asyncio
 async def test_protocol_is_negotiated_per_endpoint_and_cached(monkeypatch):
     clear_protocol_cache()
-    target = LLMTarget("primary", "https://proxy.example/v1", "test-key", "model-a")
+    target = LLMTarget(
+        "primary",
+        "https://proxy.example/v1",
+        "test-key",
+        "model-a",
+        tls_verify=False,
+    )
     modes: list[tuple[str, bool]] = []
+    tls_verify_values: list[bool] = []
 
     async def fake_call(*args, **kwargs):
         mode = kwargs["structured_output_mode"]
         strict = kwargs["strict_tool_schema"]
         modes.append((mode, strict))
+        tls_verify_values.append(kwargs["tls_verify"])
         if mode == "json_schema":
             raise OpenAICompatibleResponseError("Generic", 400, "unsupported response_format")
         return "parsed", {"response_id": "response-1"}
@@ -232,11 +337,14 @@ async def test_protocol_is_negotiated_per_endpoint_and_cached(monkeypatch):
     result, meta = await run_generic_intent_skill({}, target=target, timeout_seconds=1)
     assert result == "parsed"
     assert modes == [("json_schema", False), ("named_tool", True)]
+    assert tls_verify_values == [False, False]
     assert meta["protocol_negotiated"] is True
 
     modes.clear()
+    tls_verify_values.clear()
     await run_generic_intent_skill({}, target=target, timeout_seconds=1)
     assert modes == [("named_tool", True)]
+    assert tls_verify_values == [False]
 
 
 @pytest.mark.asyncio
