@@ -266,15 +266,15 @@ def is_failover_eligible(exc: BaseException) -> bool:
         return True
     if isinstance(exc, httpx.HTTPStatusError):
         status = exc.response.status_code
-        return status in {401, 403, 404, 408, 409, 425, 429} or status >= 500
+        return status in {401, 402, 403, 404, 408, 409, 425, 429} or status >= 500
     if isinstance(exc, OpenAIResponseError):
         # Authentication/authorization and missing-model failures are scoped to
         # one configured provider/model and may be recovered by the next one.
         # Other semantic/business 4xx responses remain fail-closed and never
         # trip the provider circuit.
-        return exc.status_code in {401, 403, 404, 408, 409, 425, 429} or exc.status_code >= 500
+        return exc.status_code in {401, 402, 403, 404, 408, 409, 425, 429} or exc.status_code >= 500
     if isinstance(exc, OpenAICompatibleResponseError):
-        return exc.status_code in {401, 403, 404, 408, 409, 425, 429} or exc.status_code >= 500
+        return exc.status_code in {401, 402, 403, 404, 408, 409, 425, 429} or exc.status_code >= 500
     if not isinstance(exc, RuntimeError):
         return False
     text = str(exc).casefold()
@@ -297,7 +297,7 @@ def is_failover_eligible(exc: BaseException) -> bool:
     status_match = re.search(r"(?:api|http)\s+(\d{3})", text)
     if status_match:
         status = int(status_match.group(1))
-        return status in {401, 403, 404, 408, 409, 425, 429} or status >= 500
+        return status in {401, 402, 403, 404, 408, 409, 425, 429} or status >= 500
     return False
 
 
