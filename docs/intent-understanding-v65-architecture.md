@@ -53,7 +53,8 @@ flowchart LR
 | `intent_v65/parser.py` | JSON、Schema、消息覆盖顺序和证据边界校验 |
 | `intent_v65/action_arbiter.py` | 唯一参与/交互/执行语义决策，不重复输出状态 |
 | `intent_v65/action_pipeline.py` | 调用 Arbiter、Compiler；协议拒绝时允许同一 Arbiter 一次有界重试 |
-| `action_protocol/` | 校验身份、权限、能力、并发、幂等、风险和图拓扑，不读取原始消息文本 |
+| `application/execution_state.py` | 从未完成 AgentTask 投影精确 work ID，供防重复执行合同使用 |
+| `action_protocol/` | 校验身份、权限、能力、并发、精确重复执行、风险和图拓扑，不读取原始消息文本 |
 | `runtime/effect_executor.py` | 事务性消费 ActionPlan，生成 ActionOutcome |
 | `runtime/call_observability.py` | 保存四阶段审计、调用时延、token 和结构校验结果 |
 
@@ -91,7 +92,7 @@ Arbiter 按顺序判断：
 3. 是否满足明确开始请求、权限、能力和风险条件，从而调用/派发/拆解/提交图。
 
 `record_candidate/form_task/update/block/resolve/cancel/complete` 不再由 LLM 重复输出。Compiler 只依据已经确认的
-`TaskDelta.operation + formation_signal + readiness` 做一次确定性状态投影；这个投影不读取原始自然语言，也不改写
+`TaskDelta.operation + formation_signal` 做一次确定性状态投影；readiness 是动作诊断，不是第二个状态权威。这个投影不读取原始自然语言，也不改写
 Arbiter 的参与、交互或执行判断。
 
 新增交互：
@@ -110,8 +111,9 @@ V6.5 不允许后处理通过自然语言关键词或 violation-to-action 映射
 
 Observer 的语义字段也不再由跨字段规则互相强绑：`agent_handoff`、`user_execution_plan`、本人承接和角色事实分别保存。
 简单单 Agent 交接不必伪造一张用户图，用户描述图也不等于已经要求启动；它们由 Action Arbiter 在完整上下文中一次解释。
-同一 work 可能有多个合法阶段，V6.5 也不再用“同一 work 已经介入/派发过”做粗粒度语义驳回；Arbiter 根据最近介入判断是否重复，
-系统层只对相同消息版本、ActionPlan 与 outbox effect 保持精确幂等。
+同一 work 可能有多个合法阶段，V6.5 不使用文本相似度或“曾经介入过”做粗粒度语义驳回。Arbiter 根据最近介入判断是否重复；此外，
+系统把未完成 AgentTask 的稳定 work ID 投影为 `active_execution_work_refs`，只对同一精确 lineage 的第二次持久派发给出
+`DUPLICATE_ACTIVE_EXECUTION`。状态更新仍正常写入并刷新既有执行信封。
 
 若 Proposal 被拒绝，系统最多把原 Observation、原 ActionDecision 和 violation 的 `code/path/message` 交还同一 Action Arbiter
 重试一次。规则层不告诉模型应该改成建议、澄清或静默，也不会自行补一个动作。
@@ -155,5 +157,11 @@ Observer 的语义字段也不再由跨字段规则互相强绑：`agent_handoff
 token/调用从 12,085 降至 10,583；但一次过强的主动参与 Prompt 使 Precision 降至 61.3%，该 Prompt 未进入最终提交。
 最终 turn-taking 边界在 8 个集中失败例上达到 Precision 88.9%、必需机会 Recall 72.7%、8/8 有效且 0 未恢复。
 
-这意味着 V6.5 已完成架构与可靠性基线，不代表全量效果已经稳定超越 V6.4；V6.4 标签仍是事故回退点。完整数据、运行 ID 和
-已知差异见 [V6.5 架构迭代与 DeepSeek 官方测评报告](../reports/20260824_v65_architecture_iteration_deepseek_official.md)。
+2026-08-25 的泛化改造先建立了最终 V6.5 的 95 例基线：95/95 有效、均分 78.0、Precision 78.05%、必需机会 30/68、0 未恢复；
+随后在 22 个高风险案例上进行了三轮真实 DeepSeek 迭代。R3 共同有效 20 例相对 V6.5 原始基线从 55.3 提升到 69.5，Precision
+从 40% 提升到 80%，必需机会从 6/22 提升到 13/22，非预期介入从 9 降到 4，且 0 非预期派发。ActionDecision 错误从基线
+17 次降到 R3 的 0 次。
+
+R3 最后一例因 DeepSeek 官方余额不足失败，另有一例 Observer 结构未恢复；因此尚未完成改造后的 95 例发布复验。V6.4 标签仍是事故
+回退点，本轮只作为候选分支保存。完整运行、配对口径、成本和剩余负向差异见
+[V6.5 泛化性确认与改造报告](../reports/20260825_v65_generalization_iteration_deepseek_official.md)。

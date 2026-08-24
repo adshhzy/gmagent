@@ -20,7 +20,7 @@ from .state_compiler import (
 from .validators.concurrency import validate_concurrency
 from .verdicts import effective_plan_status
 
-ACTION_POLICY_VERSION = "v6.5-single-action-authority-1.0"
+ACTION_POLICY_VERSION = "v6.5-single-action-authority-1.1"
 
 
 def compile_action_plan(

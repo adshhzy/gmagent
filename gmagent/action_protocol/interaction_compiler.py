@@ -25,6 +25,7 @@ def compile_interaction(
     identity_violations, resolved_agents = validate_interaction_identity(
         proposal,
         context,
+        len(observation.task_deltas),
     )
     violations = (
         *concurrency,

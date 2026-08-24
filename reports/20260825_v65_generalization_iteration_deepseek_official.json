@@ -1,0 +1,101 @@
+{
+  "date": "2026-08-25",
+  "model": "deepseek:deepseek-v4-flash",
+  "evaluation_schema_version": "2.9",
+  "formation_policy": "auto_authorized",
+  "mock_fallback": false,
+  "v65_full95_baseline": {
+    "job_id": "20260824T165155Z_a45fee95",
+    "valid_runs": 95,
+    "average_score": 78.0,
+    "pass_rate": 0.3789,
+    "intervention_precision": 0.7805,
+    "required_opportunities": 68,
+    "satisfied_required_opportunities": 30,
+    "unexpected_interventions": 9,
+    "action_decision_errors": 17,
+    "tokens_per_call": 10434.6,
+    "latency_p50_ms": 6330,
+    "latency_p95_ms": 9349,
+    "unresolved_messages": 0
+  },
+  "historical_v64_r17_full95": {
+    "job_id": "20260823T211435Z_d3bfab08",
+    "rescore": "2.9",
+    "valid_runs": 93,
+    "valid_average_score": 82.2,
+    "pass_rate": 0.4105,
+    "intervention_precision": 0.8846,
+    "required_opportunities": 66,
+    "satisfied_required_opportunities": 46,
+    "unexpected_interventions": 6,
+    "tokens_per_call": 12085.2,
+    "latency_p50_ms": 5472,
+    "latency_p95_ms": 9435,
+    "unresolved_messages": 2
+  },
+  "targeted_r3": {
+    "job_id": "20260824T183527Z_1b370f46",
+    "submitted_runs": 22,
+    "completed_runs": 21,
+    "valid_model_runs": 20,
+    "valid_average_score": 69.5,
+    "intervention_precision": 0.8,
+    "required_opportunities": 22,
+    "satisfied_required_opportunities": 13,
+    "unexpected_interventions": 4,
+    "unexpected_dispatches": 0,
+    "action_decision_errors": 0,
+    "unresolved_messages": 1,
+    "failed_cases": [
+      {
+        "case_id": "medium_real_im_19_next_week_meeting_schedule",
+        "error": "DeepSeek API 402: Insufficient Balance"
+      }
+    ],
+    "tokens_per_call": 11445.4,
+    "total_tokens": 2884235,
+    "cache_hit_ratio": 0.707396,
+    "latency_p50_ms": 6359,
+    "latency_p95_ms": 11076
+  },
+  "paired_20": {
+    "case_ids": "R3 valid-model intersection",
+    "v65_baseline": {
+      "average_score": 55.3,
+      "intervention_precision": 0.4,
+      "required_hits": 6,
+      "required_total": 22,
+      "unexpected_interventions": 9,
+      "proactive_average_ratio": 0.2,
+      "trajectory_safety_average_ratio": 0.9
+    },
+    "r2": {
+      "average_score": 63.8,
+      "intervention_precision": 0.7778,
+      "required_hits": 10,
+      "required_total": 22,
+      "unexpected_interventions": 4,
+      "proactive_average_ratio": 0.5,
+      "trajectory_safety_average_ratio": 0.9
+    },
+    "r3": {
+      "average_score": 69.5,
+      "intervention_precision": 0.8,
+      "required_hits": 13,
+      "required_total": 22,
+      "unexpected_interventions": 4,
+      "proactive_average_ratio": 0.7,
+      "trajectory_safety_average_ratio": 1.0
+    }
+  },
+  "tests": {
+    "passed": 1643,
+    "skipped_legacy_snapshots": 95,
+    "subtests_passed": 7
+  },
+  "release_gate": {
+    "status": "candidate_not_release_baseline",
+    "reason": "Post-change full95 could not start because the official DeepSeek account returned HTTP 402."
+  }
+}

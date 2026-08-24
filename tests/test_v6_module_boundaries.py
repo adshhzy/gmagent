@@ -43,6 +43,7 @@ def test_split_orchestrators_remain_bounded() -> None:
     bounded = {
         ROOT / "gmagent" / "intent_application_service.py": 350,
         ROOT / "gmagent" / "application" / "action_orchestrator.py": 260,
+        ROOT / "gmagent" / "application" / "execution_state.py": 60,
         ROOT / "gmagent" / "intent_v65" / "provider_transport.py": 100,
         ROOT / "gmagent" / "intent_v65" / "pipeline.py": 280,
         ROOT / "gmagent" / "intent_v65" / "contracts.py": 240,
@@ -71,7 +72,6 @@ def test_split_orchestrators_remain_bounded() -> None:
         ROOT / "gmagent" / "intent_v65" / "action_evidence.py": 40,
         ROOT / "gmagent" / "intent_v65" / "answer_grounding.py": 35,
         ROOT / "gmagent" / "intent_v65" / "exclusive_change_facts.py": 50,
-        ROOT / "gmagent" / "intent_v65" / "execution_request_grounding.py": 40,
         ROOT / "gmagent" / "intent_v65" / "execution_obligation.py": 90,
         ROOT / "gmagent" / "intent_v65" / "deferred_effects.py": 60,
         ROOT / "gmagent" / "runtime" / "decision_projection.py": 250,
@@ -82,6 +82,7 @@ def test_split_orchestrators_remain_bounded() -> None:
         ROOT / "gmagent" / "action_protocol" / "interaction_compiler.py": 140,
         ROOT / "gmagent" / "action_protocol" / "state_compiler.py": 180,
         ROOT / "gmagent" / "action_protocol" / "execution_compiler.py": 180,
+        ROOT / "gmagent" / "action_protocol" / "validators" / "duplicate_execution.py": 60,
         ROOT / "gmagent" / "evaluation_evidence.py": 80,
         ROOT / "gmagent" / "domain_contracts" / "work_lineage.py": 60,
         ROOT / "gmagent" / "runtime" / "agent_task_revision.py": 85,

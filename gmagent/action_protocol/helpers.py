@@ -7,11 +7,12 @@ from ..domain_contracts import ObservedTaskDelta
 from ..task_delta_projection import project_task_delta
 
 
-_AUTHORITY_ROLES = {
+_STRONG_AUTHORITY_ROLES = {
     "owner", "admin", "manager", "decision_maker", "approver", "负责人",
-    "requester", "product_owner", "project_manager",
-    "管理员", "决策人", "审批人", "请求人", "产品负责人", "项目经理",
+    "product_owner", "project_manager",
+    "管理员", "决策人", "审批人", "产品负责人", "项目经理",
 }
+_AUTHORITY_ROLES = _STRONG_AUTHORITY_ROLES | {"requester", "请求人"}
 
 
 def actor_member(
@@ -48,6 +49,28 @@ def has_decision_authority(member: dict[str, Any] | None) -> bool:
         or member.get("decisionAuthority") is True
         or metadata.get("decision_authority") is True
         or roles.intersection(_AUTHORITY_ROLES)
+    )
+
+
+def has_graph_execution_authority(member: dict[str, Any] | None) -> bool:
+    """Require an explicit/managerial mandate for multi-Agent execution."""
+
+    if not isinstance(member, dict):
+        return False
+    metadata = member.get("metadata") if isinstance(member.get("metadata"), dict) else {}
+    roles = {
+        str(value or "").strip().casefold()
+        for value in [
+            member.get("role"), metadata.get("role"),
+            *(member.get("roles") if isinstance(member.get("roles"), list) else []),
+        ]
+        if str(value or "").strip()
+    }
+    return bool(
+        member.get("decision_authority") is True
+        or member.get("decisionAuthority") is True
+        or metadata.get("decision_authority") is True
+        or roles.intersection(_STRONG_AUTHORITY_ROLES)
     )
 
 
@@ -213,6 +236,7 @@ __all__ = [
     "canonical_member_ref",
     "effective_task_from_delta",
     "has_decision_authority",
+    "has_graph_execution_authority",
     "normalized_work_ref",
     "resolve_delta_work_ref",
     "task_with_available_agent",

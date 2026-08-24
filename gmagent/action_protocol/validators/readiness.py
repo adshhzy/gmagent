@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from ...domain_contracts import ExecutionProposal, ObservedTaskDelta
 from ...domain_contracts.commitment_evidence import (
+    commitment_evidence,
     has_no_wait_request,
     has_start_request,
 )
@@ -29,15 +30,28 @@ def validate_readiness(
             message="执行提案必须引用本消息中的任务变化或一个已有工作。",
         ),)
     failures: list[dict[str, object]] = []
-    for index, delta in zip(proposal.source_delta_indexes, source, strict=True):
-        if delta.formation_signal != "task_confirmed":
-            failures.append({
-                "delta_index": index,
-                "missing_fields": ["task_confirmation"],
-            })
+    for index in proposal.source_delta_indexes:
+        if not 0 <= index < len(deltas):
+            # Identity validation owns referential integrity and emits the
+            # auditable SOURCE_DELTA_INDEX_OUT_OF_RANGE verdict.  Readiness
+            # must remain total for a proposal that mixes valid and invalid
+            # references instead of turning a model error into a pipeline
+            # exception.
             continue
+        delta = deltas[index]
+        calendar_execution = bool(
+            proposal.action == "dispatch_agent"
+            and delta.task_kind == "calendar_change"
+            and "actual_reschedule_request" in commitment_evidence(delta)
+            and proposal.target_agent_refs
+        )
         task = effective_task_from_delta(delta, context)
-        if (
+        if calendar_execution:
+            # Calendar execution and durable task formation are independent:
+            # a typed reversible reschedule may execute while its work record
+            # remains a Candidate.
+            pass
+        elif (
             has_no_wait_request(delta)
             and str(task.get("status") or "").casefold() == "blocked"
         ):
@@ -60,7 +74,10 @@ def validate_readiness(
             task["status"] = "active"
         if proposal.target_agent_refs and not task.get("owner"):
             task["execution_owner"] = proposal.target_agent_refs[0]
-        if proposal.action == "decompose_task":
+        if calendar_execution:
+            ready = bool(str(task.get("title") or "").strip())
+            missing = [] if ready else ["title"]
+        elif proposal.action == "decompose_task":
             # Decomposition needs a bounded objective, not every leaf-level
             # execution parameter. The decomposer supplies the detailed graph.
             ready = bool(

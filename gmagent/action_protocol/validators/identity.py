@@ -97,6 +97,12 @@ def validate_execution_identity(
     resolved_refs: list[str] = []
     for source_index in proposal.source_delta_indexes:
         if not 0 <= source_index < len(deltas):
+            violations.append(Violation(
+                code="SOURCE_DELTA_INDEX_OUT_OF_RANGE",
+                path=f"source_delta_indexes[{source_index}]",
+                message="执行动作只能引用当前观察中存在的 TaskDelta。",
+                details={"delta_count": len(deltas)},
+            ))
             continue
         delta = deltas[source_index]
         resolved = resolve_delta_work_ref(delta, context, context_links)
@@ -119,14 +125,26 @@ def validate_execution_identity(
 def validate_interaction_identity(
     proposal: InteractionProposal | None,
     context: ValidationContext,
+    delta_count: int,
 ) -> tuple[tuple[Violation, ...], tuple[str, ...]]:
     """Resolve typed Agent suggestions against the closed group directory."""
 
-    if proposal is None or proposal.action not in {
-        "suggest_agent_task", "propose_execution_plan",
-    }:
+    if proposal is None:
         return (), ()
     violations: list[Violation] = []
+    for source_index in proposal.source_delta_indexes:
+        if not 0 <= source_index < delta_count:
+            violations.append(Violation(
+                code="SOURCE_DELTA_INDEX_OUT_OF_RANGE",
+                path=(
+                    "proposals.interaction.source_delta_indexes"
+                    f"[{source_index}]"
+                ),
+                message="交互动作只能引用当前观察中存在的 TaskDelta。",
+                details={"delta_count": delta_count},
+            ))
+    if proposal.action not in {"suggest_agent_task", "propose_execution_plan"}:
+        return tuple(violations), ()
     resolved_agents: list[str] = []
     for index, reference in enumerate(proposal.target_agent_refs):
         resolved = resolve_agent_reference(context.group_members, reference)

@@ -21,6 +21,9 @@ INSTRUCTIONS = ACTION_ARBITER_V65_INSTRUCTIONS + """
 当前 ActionDecision 的部分提案未通过有限系统约束。immutable_observation 与 trusted_action_facts 不可修改。阅读 rejected_verdicts
 的 code/path/message，重新输出完整 ActionDecision；保留仍有价值且已合法的独立提案，不得通过换一个动作名绕过仍成立的约束，也不得
 伪造身份、权限、Agent、任务事实、开始请求或用户执行图。本次是同一 Action Arbiter 的一次有界重试，不是第二决策者。
+若明确执行请求因 AGENT_DISPATCH_REQUIRES_EXECUTION_AUTHORITY、GRAPH_DISPATCH_REQUIRES_APPROVAL 或 STOP_REQUIRES_AUTHORITY
+被拒绝，不要删除用户请求后静默：普通无权派发用 request_authorization；完整多人图缺执行权时，用 propose_execution_plan 展示原图并
+请有权者确认。若因 DUPLICATE_ACTIVE_EXECUTION 被拒绝，保留合法的状态更新但删除重复执行；除非用户明确询问状态，否则保持静默。
 """
 
 

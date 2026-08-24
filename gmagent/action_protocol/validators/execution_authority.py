@@ -13,6 +13,7 @@ from ..helpers import (
     actor_member,
     actor_owns_work,
     has_decision_authority,
+    has_graph_execution_authority,
     resolve_delta_work_ref,
     work_index,
 )
@@ -28,6 +29,7 @@ def validate_execution_authority(
 ) -> tuple[Violation, ...]:
     member = actor_member(context.group_members, context.author)
     authority = has_decision_authority(member)
+    graph_authority = has_graph_execution_authority(member)
     source_work = work_index(context.work_items).get(
         str(resolved_work_ref or "")
     )
@@ -105,6 +107,7 @@ def validate_execution_authority(
             "agent_handoff" in source_commitments
             and all(has_explicit_agent_handoff(delta) for delta in source_deltas)
             and actor_controls_source
+            and (graph_authority or actor_owns_work(member, source_work))
             and resolved_targets
             and resolved_targets.issubset(set(context.explicit_agent_refs))
         )

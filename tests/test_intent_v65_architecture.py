@@ -19,6 +19,7 @@ from gmagent.domain_contracts import (
 from gmagent.engine import active_intent_pipeline_version
 from gmagent.intent_shared.directory_projection import project_directory
 from gmagent.intent_v65.contracts import V65_INTENT_OUTPUT_SCHEMA
+from gmagent.intent_v65.action_grounding import validate_action_grounding
 from gmagent.intent_v65.action_schema_scope import scoped_action_schema
 from gmagent.intent_v65.parser import parse_v65_output
 from gmagent.schema import MessageAct
@@ -179,6 +180,269 @@ def test_v65_observer_facts_do_not_require_cross_field_semantic_coupling() -> No
     assert parsed.message_results[0].task_deltas[0].execution_commitment == (
         "agent_handoff"
     )
+
+
+def test_invalid_one_shot_delta_reference_is_a_protocol_verdict() -> None:
+    observation = SemanticObservation(
+        message_id="m1",
+        message_acts=(MessageAct(
+            act_type="request",
+            semantic_kind="one_shot_action",
+            durability="immediate",
+            addressed_agent_ref="a1",
+            evidence_message_ids=["m1"],
+        ),),
+    )
+    decision = ActionDecision(
+        message_id="m1",
+        participation=ParticipationAssessment(
+            necessity="required", timing="now", basis="explicit_request",
+            human_coverage="none", presentation="internal_execution",
+            preferred_actions=("invoke_agent",),
+            basis_evidence_message_ids=("m1",), basis_summary="点名即时请求",
+        ),
+        proposals=ActionProposalSet(execution=(ExecutionProposal(
+            proposal_id="invoke-1", action="invoke_agent",
+            source_delta_indexes=(0,), target_agent_refs=("a1",),
+            effect_level="read_only", instruction="返回当前问题的答案",
+            evidence_message_ids=("m1",), reason_code="explicit_one_shot",
+            confidence=0.95,
+        ),)),
+    )
+    context = ValidationContext(
+        message_id="m1", group_id="g1", author="张三",
+        explicit_agent_refs=("问答助手",),
+        group_members=(
+            {"id": "u1", "name": "张三", "actorType": "human"},
+            {"id": "a1", "name": "问答助手", "actorType": "agent"},
+        ),
+    )
+
+    validate_action_grounding(
+        decision, observation, allowed_evidence_message_ids={"m1"},
+    )
+    plan = compile_action_plan(observation, context, decision=decision)
+
+    assert plan.execution_actions == ()
+    assert "SOURCE_DELTA_INDEX_OUT_OF_RANGE" in {
+        violation.code
+        for verdict in plan.verdicts
+        for violation in verdict.violations
+    }
+
+
+def test_readiness_diagnostic_cannot_suppress_valid_one_shot_action() -> None:
+    observation = SemanticObservation(
+        message_id="m1",
+        message_acts=(MessageAct(
+            act_type="request", semantic_kind="one_shot_action",
+            durability="immediate", addressed_agent_ref="a1",
+            evidence_message_ids=["m1"],
+        ),),
+    )
+    decision = ActionDecision(
+        message_id="m1",
+        participation=ParticipationAssessment(
+            necessity="required", timing="now", basis="explicit_request",
+            human_coverage="none", presentation="internal_execution",
+            preferred_actions=("invoke_agent",),
+            basis_evidence_message_ids=("m1",), basis_summary="点名即时请求",
+        ),
+        # This provider diagnostic contradicts the scoped schema, but it has
+        # no action authority and must not discard the valid proposal.
+        work_readiness=(WorkReadinessAssessment(
+            source_delta_index=0, status="not_applicable",
+            evidence_message_ids=("m1",), summary="即时请求",
+        ),),
+        proposals=ActionProposalSet(execution=(ExecutionProposal(
+            proposal_id="invoke-1", action="invoke_agent",
+            source_delta_indexes=(), target_agent_refs=("a1",),
+            effect_level="read_only", instruction="返回比较结论",
+            evidence_message_ids=("m1",), reason_code="explicit_one_shot",
+            confidence=0.95,
+        ),)),
+    )
+    context = ValidationContext(
+        message_id="m1", group_id="g1", author="张三",
+        explicit_agent_refs=("问答助手",),
+        group_members=(
+            {"id": "u1", "name": "张三", "actorType": "human"},
+            {"id": "a1", "name": "问答助手", "actorType": "agent"},
+        ),
+    )
+
+    validate_action_grounding(
+        decision, observation, allowed_evidence_message_ids={"m1"},
+    )
+    plan = compile_action_plan(observation, context, decision=decision)
+
+    assert [item.action for item in plan.execution_actions] == ["invoke_agent"]
+
+
+def test_calendar_execution_does_not_require_formal_task_promotion() -> None:
+    delta = ObservedTaskDelta(
+        intent_key="calendar-change",
+        event_type="create",
+        operation="propose_update",
+        link_type="new_intent",
+        link_id=None,
+        work_relation="independent_work",
+        task_kind="calendar_change",
+        formation_signal="task_proposed",
+        execution_commitment="request_only",
+        commitment_evidence=("actual_reschedule_request",),
+        field_ops=[
+            _op("title", "set", "调整销售复盘会议", "title"),
+            _op("deadline", "set", "下周一10:30", "deadline"),
+        ],
+        evidence_message_ids=("m1",),
+        confidence=0.95,
+    )
+    observation = SemanticObservation(
+        message_id="m1",
+        message_acts=(MessageAct(
+            act_type="request", semantic_kind="scheduled_action",
+            durability="scheduled", evidence_message_ids=["m1"],
+        ),),
+        task_deltas=(delta,),
+    )
+    decision = ActionDecision(
+        message_id="m1",
+        participation=ParticipationAssessment(
+            necessity="required", timing="now", basis="explicit_request",
+            human_coverage="none", presentation="internal_execution",
+            preferred_actions=("dispatch_agent",), work_delta_indexes=(0,),
+            basis_evidence_message_ids=("m1",), basis_summary="真实会议改期",
+        ),
+        work_readiness=(WorkReadinessAssessment(
+            source_delta_index=0, status="ready",
+            evidence_message_ids=("m1",), summary="边界完整",
+        ),),
+        proposals=ActionProposalSet(execution=(ExecutionProposal(
+            proposal_id="calendar-1", action="dispatch_agent",
+            source_delta_indexes=(0,), target_agent_refs=("a1",),
+            effect_level="external_reversible",
+            evidence_message_ids=("m1",), reason_code="calendar_reschedule",
+            confidence=0.95,
+        ),)),
+    )
+    context = ValidationContext(
+        message_id="m1", group_id="g1", author="张三",
+        formation_policy="auto_authorized",
+        group_members=(
+            {"id": "u1", "name": "张三", "actorType": "human"},
+            {"id": "a1", "name": "日程助手", "actorType": "agent"},
+        ),
+    )
+
+    plan = compile_action_plan(observation, context, decision=decision)
+
+    assert [item.action for item in plan.state_actions] == ["record_candidate"]
+    assert [item.action for item in plan.execution_actions] == ["dispatch_agent"]
+
+
+def test_authorized_start_is_independent_from_candidate_lifecycle() -> None:
+    observation = _observation()
+    observation = observation.model_copy(update={
+        "task_deltas": (
+            observation.task_deltas[0].model_copy(update={
+                "formation_signal": "task_proposed",
+            }),
+        ),
+    })
+    decision = _decision().model_copy(update={
+        "proposals": ActionProposalSet(execution=(
+            _decision().proposals.execution[0],
+        )),
+    })
+    context = ValidationContext(
+        message_id="m1", group_id="g1", author="张三",
+        formation_policy="auto_authorized",
+        group_members=(
+            {"id": "u1", "name": "张三", "actorType": "human"},
+            {
+                "id": "a1", "name": "报告助手", "actorType": "agent",
+                "metadata": {"capabilities": [{"id": "report_writing"}]},
+            },
+        ),
+    )
+
+    plan = compile_action_plan(observation, context, decision=decision)
+
+    assert [item.action for item in plan.state_actions] == ["record_candidate"]
+    assert [item.action for item in plan.execution_actions] == ["dispatch_agent"]
+
+
+def test_mixed_valid_and_invalid_delta_references_never_raise() -> None:
+    observation = _observation()
+    execution = _decision().proposals.execution[0].model_copy(update={
+        "source_delta_indexes": (0, 3),
+    })
+    decision = _decision().model_copy(update={
+        "proposals": ActionProposalSet(execution=(execution,)),
+    })
+    context = ValidationContext(
+        message_id="m1", group_id="g1", author="张三",
+        formation_policy="auto_authorized",
+        group_members=(
+            {"id": "u1", "name": "张三", "actorType": "human"},
+            {
+                "id": "a1", "name": "报告助手", "actorType": "agent",
+                "metadata": {"capabilities": [{"id": "report_writing"}]},
+            },
+        ),
+    )
+
+    plan = compile_action_plan(observation, context, decision=decision)
+
+    assert plan.execution_actions == ()
+    assert "SOURCE_DELTA_INDEX_OUT_OF_RANGE" in {
+        violation.code
+        for verdict in plan.verdicts
+        for violation in verdict.violations
+    }
+
+
+def test_active_exact_work_lineage_rejects_duplicate_dispatch() -> None:
+    original = _observation().task_deltas[0]
+    delta = original.model_copy(update={
+        "event_type": "update",
+        "link_type": "task",
+        "link_id": "task-1",
+        "work_relation": "same_work",
+    })
+    observation = _observation().model_copy(update={"task_deltas": (delta,)})
+    decision = _decision().model_copy(update={
+        "proposals": ActionProposalSet(execution=(
+            _decision().proposals.execution[0],
+        )),
+    })
+    context = ValidationContext(
+        message_id="m1", group_id="g1", author="张三",
+        formation_policy="auto_authorized",
+        active_execution_work_refs=("task:task-1",),
+        work_items=({
+            "type": "task", "id": "task-1", "title": "客户风险报告",
+            "owner": "张三", "status": "active",
+        },),
+        group_members=(
+            {"id": "u1", "name": "张三", "actorType": "human"},
+            {
+                "id": "a1", "name": "报告助手", "actorType": "agent",
+                "metadata": {"capabilities": [{"id": "report_writing"}]},
+            },
+        ),
+    )
+
+    plan = compile_action_plan(observation, context, decision=decision)
+
+    assert [item.action for item in plan.state_actions] == ["update_task"]
+    assert plan.execution_actions == ()
+    assert "DUPLICATE_ACTIVE_EXECUTION" in {
+        violation.code
+        for verdict in plan.verdicts
+        for violation in verdict.violations
+    }
 
 
 def _observation() -> SemanticObservation:

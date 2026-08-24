@@ -73,6 +73,10 @@ class ValidationContext(BaseModel):
     reply_eligibility: ReplyEligibilityFacts = ReplyEligibilityFacts()
     work_items: tuple[dict[str, Any], ...] = ()
     batch_work_refs: dict[str, str] = Field(default_factory=dict)
+    # Exact durable work identities with an unfinished Agent envelope.  This
+    # is runtime state, not a semantic guess, and is used only to reject a
+    # second dispatch for the same lineage.
+    active_execution_work_refs: tuple[str, ...] = ()
 
 
 class ActionPlan(BaseModel):

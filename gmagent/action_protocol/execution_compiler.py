@@ -12,6 +12,7 @@ from .validators.execution_authority import validate_execution_authority
 from .validators.capability import validate_capabilities
 from .validators.evidence import validate_evidence
 from .validators.execution_consistency import validate_execution_consistency
+from .validators.duplicate_execution import validate_duplicate_execution
 from .validators.graph import validate_user_graphs
 from .validators.identity import validate_execution_identity
 from .validators.readiness import validate_readiness
@@ -60,6 +61,9 @@ def compile_execution_actions(
                     ),
                     source_deltas=source_deltas,
                     resolved_work_ref=resolved_work,
+                ),
+                *validate_duplicate_execution(
+                    proposal, context, resolved_work,
                 ),
                 *validate_capabilities(proposal, context),
                 *validate_readiness(
