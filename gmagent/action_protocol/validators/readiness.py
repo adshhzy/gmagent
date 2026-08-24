@@ -1,6 +1,10 @@
 from __future__ import annotations
 
 from ...domain_contracts import ExecutionProposal, ObservedTaskDelta
+from ...domain_contracts.commitment_evidence import (
+    has_no_wait_request,
+    has_start_request,
+)
 from ...task_readiness import score_task_readiness
 from ..contracts import ValidationContext, Violation
 from ..helpers import effective_task_from_delta
@@ -34,7 +38,7 @@ def validate_readiness(
             continue
         task = effective_task_from_delta(delta, context)
         if (
-            delta.execution_trigger == "explicit_no_wait"
+            has_no_wait_request(delta)
             and str(task.get("status") or "").casefold() == "blocked"
         ):
             # The trusted semantic observation says the authorized actor
@@ -44,7 +48,7 @@ def validate_readiness(
             task["status"] = "active"
         elif (
             proposal.action == "dispatch_agent"
-            and delta.execution_directive == "proceed_now"
+            and has_start_request(delta)
             and str(task.get("status") or "").casefold() == "blocked"
             and task.get("dependencies")
         ):

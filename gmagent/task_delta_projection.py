@@ -14,10 +14,14 @@ from .task_delta_contract import TaskDelta
 
 
 SCALAR_FIELDS = {
-    "title", "objective", "deliverable", "owner", "deadline", "priority",
+    "title", "objective", "deliverable", "owner", "accountable_owner",
+    "execution_owner", "deadline", "priority",
 }
 COLLECTION_FIELDS = {
     "participants": "participants",
+    "reviewers": "reviewers",
+    "approvers": "approvers",
+    "delivery_recipients": "delivery_recipients",
     "scope": "scope",
     "inputs": "inputs",
     "execution_steps": "execution_steps",

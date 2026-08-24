@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-"""V6 production application service.
+"""V6.5 production application service.
 
 This is the sole V6 orchestrator.  It does not contain semantic repair rules:
 provider observation -> invariant validation -> immutable plan -> effects.
@@ -22,13 +22,16 @@ from .application.model_config import (
     load_formation_policy,
     model_config_view,
 )
-from .intent_v6.pipeline import IntentProposalPipelineV6, PipelineItemV6
+from .intent_v65.pipeline import (
+    PipelineItemV65,
+    SemanticObservationPipelineV65,
+)
 from .model_catalog import is_model_accessible
 from .runtime.state_store import RuntimeStateStore
 from .schema import ChatMessage, ChatMessageIn
 
 
-class GMAgentEngineV6:
+class GMAgentEngineV65:
     def __init__(
         self,
         *,
@@ -42,7 +45,7 @@ class GMAgentEngineV6:
         self.task_formation_policy = load_formation_policy()
         self.available_models = load_available_models()
         self.selected_model = initial_model(self.available_models)
-        self.intent_pipeline_v6 = IntentProposalPipelineV6()
+        self.intent_pipeline_v6 = SemanticObservationPipelineV65()
         self.store = RuntimeStateStore(
             group_members=self.group_members,
             formation_policy=self.task_formation_policy,
@@ -240,7 +243,7 @@ class GMAgentEngineV6:
         return {
             "schemaVersion": "2.0",
             "batchId": stable_batch_id,
-            "analysisMode": "micro_batch_v6",
+            "analysisMode": "micro_batch_v65",
             "batchSize": len(messages),
             "model": batch.shared_meta,
             "items": projected,
@@ -249,7 +252,7 @@ class GMAgentEngineV6:
 
     async def _apply_item(
         self,
-        item: PipelineItemV6,
+        item: PipelineItemV65,
         *,
         batch_work_refs: dict[str, str],
     ) -> dict[str, Any]:
@@ -289,4 +292,7 @@ class GMAgentEngineV6:
     def finalize_projected_batch(self, _items: list[dict[str, Any]]) -> None:
         return None
 
-__all__ = ["GMAgentEngineV6"]
+# Import compatibility only; both names instantiate the V6.5 implementation.
+GMAgentEngineV6 = GMAgentEngineV65
+
+__all__ = ["GMAgentEngineV65", "GMAgentEngineV6"]

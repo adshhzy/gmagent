@@ -108,6 +108,12 @@ def build_semantic_payload(
                     item.id,
                     [],
                 ),
+                "candidate_work_matches": [
+                    {"work_ref": ref, "reasons": list(reasons)}
+                    for ref, reasons in selection.match_reasons_by_message.get(
+                        item.id, {}
+                    ).items()
+                ],
             }
             for item in messages
         ],

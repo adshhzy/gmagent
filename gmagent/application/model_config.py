@@ -47,8 +47,8 @@ def model_config_view(
     provider = provider_for_model(selected_model)
     options = build_model_options(available_models)
     return {
-        "pipeline_version": "6",
-        "pipelineVersion": "6",
+        "pipeline_version": "6.5",
+        "pipelineVersion": "6.5",
         "current_model": selected_model,
         "currentModel": selected_model,
         "current_model_name": api_model_name(selected_model),
@@ -86,8 +86,8 @@ def failure_meta(exc: BaseException, model: str) -> dict[str, Any]:
         **(copy.deepcopy(attached) if isinstance(attached, dict) else {}),
         "provider": provider_for_model(model),
         "model": api_model_name(model),
-        "semantic_contract_version": "6.0",
-        "pipeline": "proposal_v6",
+        "semantic_contract_version": "6.5",
+        "pipeline": "semantic_observation_plus_action_decision_v65",
         "failure_category": getattr(exc, "category", "provider_failure"),
         "error": str(exc),
         "used_mock": False,

@@ -10,6 +10,8 @@ from pathlib import Path
 
 import pytest
 
+pytestmark = pytest.mark.skip(reason="V6.4 snapshot; replaced by test_intent_v65_architecture")
+
 from gmagent.action_protocol import ValidationContext, compile_action_plan
 from gmagent.action_protocol.contracts import ReplyEligibilityFacts
 from gmagent.action_protocol.reply_eligibility import (
@@ -31,7 +33,7 @@ from gmagent.intent_v6.contracts import (
 )
 from gmagent.intent_v6.prompt import V6_INTENT_INSTRUCTIONS
 from gmagent.intent_v6.extractor import parse_v6_output
-from gmagent.intent_v6.semantic_consistency import validate_semantic_consistency
+from gmagent.legacy.intent_v64.semantic_consistency import validate_semantic_consistency
 from gmagent.runtime.effect_executor import execute_action_plan
 from gmagent.runtime.state_store import RuntimeStateStore
 from gmagent.schema import (
@@ -635,7 +637,7 @@ def test_existing_user_graph_requires_source_execution_authority():
 
 
 def test_user_guided_topology_is_refined_instead_of_claiming_handoff():
-    from gmagent.intent_v6.handoff_consistency import (
+    from gmagent.legacy.intent_v64.handoff_consistency import (
         validate_handoff_consistency,
     )
 

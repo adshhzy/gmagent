@@ -122,7 +122,9 @@ def validate_interaction_identity(
 ) -> tuple[tuple[Violation, ...], tuple[str, ...]]:
     """Resolve typed Agent suggestions against the closed group directory."""
 
-    if proposal is None or proposal.action != "suggest_agent_task":
+    if proposal is None or proposal.action not in {
+        "suggest_agent_task", "propose_execution_plan",
+    }:
         return (), ()
     violations: list[Violation] = []
     resolved_agents: list[str] = []
@@ -130,9 +132,9 @@ def validate_interaction_identity(
         resolved = resolve_agent_reference(context.group_members, reference)
         if resolved is None:
             violations.append(Violation(
-                code="SUGGESTED_AGENT_NOT_FOUND",
+                code="INTERACTION_AGENT_NOT_FOUND",
                 path=f"target_agent_refs[{index}]",
-                message="建议目标必须是当前群目录中的唯一 Agent。",
+                message="交互中引用的 Agent 必须来自当前群目录。",
                 details={"requested": reference},
             ))
         else:

@@ -263,7 +263,7 @@ GM_AGENT_FALLBACK_TO_MOCK=0
 
 # 选择一个真实 Provider
 GM_AGENT_MODEL=deepseek:deepseek-v4-flash
-GM_AGENT_INTENT_PIPELINE_VERSION=6
+GM_AGENT_INTENT_PIPELINE_VERSION=6.5
 GM_AGENT_V6_TRANSPORT_RETRY_LIMIT=2
 GM_AGENT_TIMEZONE=Asia/Shanghai
 DEEPSEEK_API_KEY=<secret>
@@ -347,14 +347,14 @@ GM_OUTBOX_RELAY_CONCURRENCY=8
 GM_OUTBOX_MAX_ATTEMPTS=5
 ```
 
-`GM_AGENT_INTENT_PIPELINE_VERSION=6` 使用 V6 的 semantic observation → dedicated
-action decision → finite validation → immutable ActionPlan → effect projection 主线。旧实现已隔离在
-`gmagent/legacy/intent_v5/`；只有事故回滚时才临时设为 `5` 或 `4`，修改后必须
+`GM_AGENT_INTENT_PIPELINE_VERSION=6.5` 使用 SemanticObservation → single ActionDecision → finite validation →
+immutable ActionPlan → ActionOutcome 主线。V6.4 退役源码位于 `gmagent/legacy/intent_v64/`，可执行回退使用
+Git 标签 `baseline/v6.4-20260824`；V4/V5 位于 `gmagent/legacy/intent_v5/`。只有事故回滚时才临时切换，修改后必须
 同时重启 API 与所有 Intent Worker，不能让同一集群中的副本使用不同版本。完整边界见
-[意图理解 V6 主线架构](intent-understanding-v6-architecture.md)。
+[意图理解 V6.5 架构](intent-understanding-v65-architecture.md)。
 
-V6 只允许一次 JSON/Schema 传输恢复、一次微批失败项独立恢复，以及动作被硬约束拒绝或最终批准边界漏报时的一次
-受限动作复议；复议不能修改 TaskDelta。批量评测和生产观测必须同时查看逻辑 `llm_calls` 与物理
+V6.5 只允许一次 JSON/Schema 传输恢复、一次微批失败项独立恢复，以及动作被有限协议拒绝时同一 Action Arbiter 的一次
+受限重试；重试不能修改 TaskDelta。批量评测和生产观测必须同时查看逻辑 `llm_calls` 与物理
 `provider_requests`；后者才是供应商计费、限流和真实调用放大的依据。
 
 ### 6.2 Provider 配置原则

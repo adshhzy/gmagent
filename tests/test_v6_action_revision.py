@@ -4,6 +4,9 @@ import asyncio
 
 import pytest
 
+pytestmark = pytest.mark.skip(reason="V6.4 rule-mapped revision retired in V6.5")
+pytest.skip("V6.4 rule-mapped revision retired in V6.5", allow_module_level=True)
+
 from gmagent.action_protocol import compile_action_plan
 from gmagent.intent_v6.action_revision import (
     ACTION_REVISION_INSTRUCTIONS,

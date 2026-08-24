@@ -9,14 +9,17 @@ from ..contracts import Violation
 
 def validate_execution_consistency(
     proposal: ExecutionProposal,
-    observation: UnifiedMessageObservation,
+    decision: UnifiedMessageObservation,
 ) -> tuple[Violation, ...]:
     if (
         proposal.action == "request_approval"
         and (
-            observation.proposals.interaction is None
-            or observation.proposals.interaction.action
-            not in {"ask_clarification", "notify_coordination", "risk_reminder"}
+            decision.proposals.interaction is None
+            or decision.proposals.interaction.action
+            not in {
+                "ask_clarification", "request_authorization",
+                "notify_coordination", "risk_reminder",
+            }
         )
     ):
         return (Violation(

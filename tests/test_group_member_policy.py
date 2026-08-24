@@ -6,6 +6,7 @@ from gmagent.group_member_policy import (
     resolve_agent_reference,
     resolve_human_reference,
 )
+from gmagent.action_protocol.helpers import has_decision_authority
 
 
 def test_human_reference_resolves_unique_directory_suffix() -> None:
@@ -76,3 +77,19 @@ def test_agent_addressee_accepts_trusted_im_mention_metadata() -> None:
     assert explicitly_addressed_agents(
         members, "请处理一下", mentions=["a1"]
     ) == ("报告助手",)
+
+
+def test_agent_name_in_assignment_is_not_an_explicit_im_addressee() -> None:
+    members = [{"id": "a1", "name": "报告助手", "actorType": "agent"}]
+
+    assert explicitly_addressed_agents(
+        members, "第一阶段由报告助手整理材料"
+    ) == ()
+    assert explicitly_addressed_agents(
+        members, "@报告助手 请开始整理材料"
+    ) == ("报告助手",)
+
+
+def test_requester_role_has_task_formation_authority_but_intern_does_not() -> None:
+    assert has_decision_authority({"name": "需求方", "role": "requester"})
+    assert not has_decision_authority({"name": "实习生", "role": "intern"})

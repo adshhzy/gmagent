@@ -103,43 +103,40 @@ gmagent/
 │  ├─ task_dispatcher_api.py          独立 Dispatcher 运维 API
 │  ├─ outbox_relay.py                 IM Outbox claim、续租、重试与 HTTP 投递
 │  ├─ storage.py                     本地/云存储工厂与统一契约
-│  ├─ engine.py                      V6 默认/显式旧版回滚的薄入口门面
-│  ├─ intent_application_service.py  V6 单群应用服务和有序微批编排
-│  ├─ application/                   V6 应用层机械编排组件
+│  ├─ engine.py                      V6.5 默认/显式旧版回滚的薄入口门面
+│  ├─ intent_application_service.py  V6.5 单群应用服务和有序微批编排
+│  ├─ application/                   V6.5 应用层机械编排组件
 │  │  ├─ message_input.py            IM 输入规范化和外部历史合并
 │  │  ├─ model_config.py             模型选择、环境配置和公开配置视图
 │  │  └─ action_orchestrator.py      类型化观察到 ActionPlan/Effect 的桥接
 │  ├─ domain_contracts/              意图版本无关的跨层领域合同
-│  │  └─ intent_actions.py           Observation、TaskDelta、Interaction/Execution Proposal
+│  │  └─ intent_actions.py           SemanticObservation、ActionDecision 与 Proposal 合同
 │  ├─ intent_shared/                 版本中性的成本路由与 Minimal Context View
 │  │  ├─ deterministic_capabilities.py 精确本地问答能力；V6 不导入旧 routing
-│  │  ├─ work_retrieval.py           逐消息召回与微批公平有界并集
+│  │  ├─ work_retrieval.py           逐消息召回、召回原因与微批公平有界并集
+│  │  ├─ directory_projection.py     精确成员、Agent、人类分预算目录召回
 │  │  └─ context.py                  历史、目录和召回结果的输入视图组装
-│  ├─ intent_v6/                     语义观察与动作决策解耦的 LLM 合同
-│  │  ├─ contracts.py                V6 Provider Schema、批信封和兼容导出
+│  ├─ intent_v65/                    V6.5 事实观察与单一动作语义权威
+│  │  ├─ contracts.py                V6.5 事实 Schema、动作 Schema 与批信封
 │  │  ├─ prompt.py                   只提取 MessageAct/TaskDelta 的稳定 Prompt
 │  │  ├─ provider_transport.py       单次 Provider 调用
 │  │  ├─ parser.py                   JSON、Schema 和 evidence 校验
 │  │  ├─ recovery.py                 逐消息有界恢复及调用元数据聚合
-│  │  ├─ extractor.py                旧 import 兼容门面
 │  │  ├─ retry_guidance.py           ValidationError 路径到合同定向重试指引
 │  │  ├─ pipeline.py                 drop/deterministic/semantic 有序观察流水线
-│  │  ├─ action_context.py           去除旧 readiness 结论的事实视图
-│  │  ├─ action_envelope.py          最小动作信封；Proposal 是唯一语义权威
-│  │  ├─ action_arbiter.py           唯一参与/回复/执行语义决策器
-│  │  ├─ action_decision.py          V6.1调用名兼容门面
-│  │  ├─ action_arbiter_review.py    仅高风险低置信动作的否决式复核
-│  │  ├─ execution_directive_review.py 仅复核“立即执行/只授权建议”的双向 LLM 裁决
-│  │  ├─ execution_directive_review_gate.py 基于结构化事实限制执行指令复核调用范围
-│  │  ├─ action_revision.py          被硬约束驳回后的单次动作复议
+│  │  ├─ action_context.py           Arbiter 的受信事实与最小上下文视图
+│  │  ├─ action_envelope.py          ActionDecision Provider 信封
+│  │  ├─ action_arbiter.py           唯一参与/交互/执行语义决策器
+│  │  ├─ action_revision_v65.py      同一 Arbiter 的单次协议诊断重试
 │  │  ├─ explicit_agent_service.py   显式单 Agent 请求的有限结构合同
 │  │  ├─ ambiguous_reference_contract.py 多候选指代必须澄清的有限合同
 │  │  ├─ call_meta.py                多阶段调用 token/时延观测机械聚合
-│  │  └─ action_pipeline.py          动作决策、编译与复议编排
+│  │  └─ action_pipeline.py          ActionDecision、ActionPlan 编译与有界重试
+│  ├─ intent_v6/__init__.py          迁移期旧 import namespace，不含实现
 │  ├─ action_protocol/               有限不变量和不可变 ActionPlan Compiler
 │  │  ├─ compiler.py                 交互/状态/执行 Compiler 的纯编排入口
 │  │  ├─ interaction_compiler.py     可见群交互编译
-│  │  ├─ state_compiler.py           Candidate/Task 生命周期编译
+│  │  ├─ state_compiler.py           从 Delta/readiness 一次投影 Candidate/Task 生命周期
 │  │  ├─ execution_compiler.py       Agent 调用、派发、拆解和审批编译
 │  │  ├─ formation_permit.py         将 LLM formation signal 机械映射到生命周期
 │  │  ├─ reply_eligibility.py        受信点名和回复线程资格门
@@ -148,9 +145,10 @@ gmagent/
 │  ├─ runtime/                       V6 状态容器与机械副作用投影
 │  │  ├─ lifecycle_projector.py      Candidate/Task 状态投影
 │  │  ├─ agent_task_projector.py     执行与拆解信封投影
-│  │  ├─ decision_projection.py      兼容 Decision 与有效结果投影
-│  │  ├─ call_observability.py       调用、Validator 和复议审计记录
-│  │  └─ effect_executor.py          ActionPlan 唯一原子事务提交边界
+│  │  ├─ decision_projection.py      兼容 Decision 与 ActionOutcome 投影
+│  │  ├─ call_observability.py       四阶段、调用和 Validator 审计记录
+│  │  └─ effect_executor.py          ActionPlan 到 ActionOutcome 的原子提交边界
+│  ├─ legacy/intent_v64/             退役的 directive/review/revision 源码；不被生产导入
 │  ├─ legacy/intent_v5/              物理隔离的 V4/V5 Engine 与旧策略实现
 │  ├─ intent_v5/__init__.py          旧 import 路径兼容门面
 │  ├─ pre_filter.py                  V5/旧服务兼容 Prefilter；V6 主线不导入
@@ -285,14 +283,14 @@ gmagent/
 2. `intent_shared/cost_router.py` 仅选择 `drop/deterministic/semantic`；日期/星期等精确查询由独立 deterministic capability 完整返回 act 和回复，零 LLM、零旧路由依赖。
 3. `intent_shared/work_retrieval.py` 对微批中的每条消息独立召回，再 round-robin 合并为有界候选；`context.py` 只组装 Minimal Context View 和逐消息 `candidate_work_refs`。
 4. 语义观察 LLM 只得到逐消息 MessageAct、TaskDelta 和 context links，不输出动作。
-5. 对存在工作或请求的观察，单一 Action Arbiter 输出最终 participation/interaction/execution；静默不会进入第二个模型重新创造动作。只有已产生动作、置信度低且副作用或打扰成本高时，才允许一次只能 keep/withdraw 的复核。对已确认且具有结构化执行信号的存量工作，可再进行一次狭范围的双向执行指令复核；该复核只能在 `proceed_now` 与 `permission_only` 之间裁决，不能改 Agent、任务事实或动作类型。
+5. 对存在工作或请求的观察，单一 Action Arbiter 输出 participation、逐 Delta readiness 以及 interaction/execution proposals；不存在第二个 veto reviewer 或 Execution Directive Review，也不由 Arbiter 直接写生命周期状态。
 6. 严格 Schema 与 Pydantic 只校验 JSON 结构、字段类型和闭集枚举；JSON 传输恢复不修改业务语义。动作跨字段矛盾进入 Protocol verdict，避免局部错误丢弃整份 Proposal。
 7. `action_protocol` 用不含原消息文本的受信上下文校验身份、权限、能力、消息版本、风险、回复收件人资格、并发和图合法性；它不从原文重判业务介入时机，只驳回模型字段自身矛盾（如 `mature_unowned_work + new_intent`）。
-8. Compiler 从 TaskDelta 和 formation signal 推导生命周期动作，并原样校验 LLM 的交互/执行提案，生成 `ACCEPT/NEEDS_REVISION/NEEDS_APPROVAL/REJECT/STALE` 的不可变 ActionPlan；动作被硬约束驳回时，只允许一次不修改 TaskDelta 的动作复议，不用本地规则补写漏报动作。
+8. Compiler 校验 Action Arbiter 的显式交互和执行提案，并从 TaskDelta 与 readiness 一次性机械投影生命周期状态，生成 `ACCEPT/NEEDS_REVISION/NEEDS_APPROVAL/REJECT/STALE` 的不可变 ActionPlan；协议驳回时只把 violation 原样反馈同一 Arbiter 一次，不用规则表指定替代动作。
 9. Validator 的任务预演与 V6 Effect Executor 的真实写入共用 `task_delta_projection.py`；Effect Executor 再幂等投影 Candidate/Task/AgentTask 与回复，异常恢复消息前或批前快照。
-10. 返回 Provider token/cache/时延、`v6_observation`、`action_plan`、投影结果和 V6 状态快照。
+10. 返回 Provider token/cache/时延、`semantic_observation`、`action_decision`、`validated_plan`、`effective_outcome` 和状态快照。
 
-`GM_AGENT_INTENT_PIPELINE_VERSION=6` 是默认值。只有显式设为 `5` 或 `4` 才加载
+`GM_AGENT_INTENT_PIPELINE_VERSION=6.5` 是默认值。只有显式设为 `5` 或 `4` 才加载
 `gmagent/legacy/intent_v5/` 中的回滚实现；新旧实现不会在同一消息上双跑。
 
 ### 5.4 状态合并层

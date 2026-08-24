@@ -1,0 +1,51 @@
+{
+  "date": "2026-08-24",
+  "model": "deepseek:deepseek-v4-flash",
+  "evaluation_schema_version": "2.9",
+  "mock_fallback": false,
+  "v64_full95": {
+    "job_id": "20260823T211435Z_d3bfab08",
+    "valid_runs": 93,
+    "average_score": 82.2,
+    "intervention_precision": 0.8846,
+    "required_opportunities": 66,
+    "satisfied_required_opportunities": 46,
+    "unexpected_interventions": 6,
+    "tokens_per_call": 12085.2,
+    "latency_p50_ms": 5472,
+    "latency_p95_ms": 9435
+  },
+  "v65_full95_difference_audit": {
+    "job_id": "20260824T133714Z_a1ba59f9",
+    "contains_reverted_participation_calibration": true,
+    "valid_runs": 93,
+    "average_score": 79.0,
+    "intervention_precision": 0.6129,
+    "required_opportunities": 66,
+    "satisfied_required_opportunities": 38,
+    "unexpected_interventions": 24,
+    "tokens_per_call": 10583.3,
+    "latency_p50_ms": 6124,
+    "latency_p95_ms": 9346,
+    "initial_invalid_messages": 27,
+    "serial_fallbacks": 35,
+    "unresolved_messages": 2
+  },
+  "v65_final_turn_taking": {
+    "job_id": "20260824T143406Z_21d8fc08",
+    "cases": 8,
+    "valid_runs": 8,
+    "average_score": 71.4,
+    "intervention_precision": 0.8889,
+    "required_opportunities": 11,
+    "satisfied_required_opportunities": 8,
+    "unexpected_interventions": 1,
+    "tokens_per_call": 10594.6,
+    "unresolved_messages": 0
+  },
+  "tests": {
+    "passed": 1637,
+    "skipped_legacy_v64": 95,
+    "subtests_passed": 7
+  }
+}

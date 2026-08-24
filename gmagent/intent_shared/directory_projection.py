@@ -6,6 +6,7 @@ import re
 from typing import Any
 
 from ..schema import ChatMessage
+from .directory_member import member_view
 
 
 def compact_directory(
@@ -26,66 +27,65 @@ def compact_directory(
         for value in (message.author, message.author_id or "")
         if value
     }
-    selected: list[dict[str, Any]] = []
-    deferred_agents: list[dict[str, Any]] = []
+    return project_directory(
+        members,
+        referenced_refs=tuple(referenced),
+        author_refs=tuple(authors),
+        max_agents=max_agents,
+    )
+
+
+def project_directory(
+    members: list[dict[str, Any]],
+    *,
+    referenced_refs: tuple[str, ...] = (),
+    author_refs: tuple[str, ...] = (),
+    max_agents: int = 12,
+    max_other_humans: int = 4,
+) -> list[dict[str, Any]]:
+    """Keep exact identities, then a bounded Agent/authority catalog.
+
+    The old total-row cap let ordinary human members consume every slot and
+    silently hid unmentioned Agents from the semantic model.  The budgets are
+    now per category; exact mentions and current authors are never evicted.
+    """
+
+    exact_refs = {
+        str(value).lstrip("@").strip().casefold()
+        for value in (*referenced_refs, *author_refs)
+        if str(value).strip()
+    }
+    exact: list[dict[str, Any]] = []
+    agents: list[dict[str, Any]] = []
+    authority_humans: list[dict[str, Any]] = []
+    other_humans: list[dict[str, Any]] = []
     for member in members:
         if not isinstance(member, dict):
             continue
-        compact = _member_view(member)
-        exact = {compact["id"].lower(), compact["name"].lower()}.intersection(
-            referenced | authors
+        compact = member_view(member)
+        is_exact = bool(
+            {compact["id"].casefold(), compact["name"].casefold()}
+            .intersection(exact_refs)
         )
-        if compact["actor_type"] != "agent" or exact:
-            selected.append(compact)
+        if is_exact:
+            exact.append(compact)
+        elif compact["actor_type"] == "agent":
+            agents.append(compact)
+        elif compact["formation_authority"]:
+            authority_humans.append(compact)
         else:
-            deferred_agents.append(compact)
-    remaining = max(0, max_agents - len(selected))
-    return [*selected, *deferred_agents[:remaining]][:max_agents]
-
-
-def _member_view(member: dict[str, Any]) -> dict[str, Any]:
-    member_id = str(member.get("id") or member.get("user_id") or "")
-    name = str(
-        member.get("name") or member.get("displayName")
-        or member.get("display_name") or member_id
-    )
-    actor_type = str(
-        member.get("actor_type") or member.get("actorType") or "human"
-    )
-    roles = [str(value) for value in member.get("roles") or []]
-    role = str(member.get("role") or (roles[0] if roles else "member"))
-    return {
-        "id": member_id or name,
-        "name": name,
-        "actor_type": actor_type,
-        "role": role,
-        "capability_ids": _member_capability_ids(member),
-        "formation_authority": bool(
-            member.get("formation_authority")
-            or member.get("decision_authority")
-            or role in {
-                "decision_maker", "project_manager", "product_owner",
-                "incident_commander", "负责人", "项目经理",
-            }
-        ),
-    }
-
-
-def _member_capability_ids(member: dict[str, Any]) -> list[str]:
-    metadata = member.get("metadata") if isinstance(member.get("metadata"), dict) else {}
-    values = [
-        *(member.get("capabilities") or []),
-        *(metadata.get("capabilities") or []),
+            other_humans.append(compact)
+    exact_agent_count = sum(item["actor_type"] == "agent" for item in exact)
+    human_tail = [*authority_humans, *other_humans][:max_other_humans]
+    return [
+        *exact,
+        *agents[:max(0, max_agents - exact_agent_count)],
+        *human_tail,
     ]
-    return sorted({
-        str(item.get("id") if isinstance(item, dict) else item).strip()
-        for item in values
-        if str(item.get("id") if isinstance(item, dict) else item).strip()
-    })
 
 
 def _inline_mentions(text: str) -> list[str]:
     return re.findall(r"@([^\s，,。；;:：!?！？]+)", str(text or ""))
 
 
-__all__ = ["compact_directory"]
+__all__ = ["compact_directory", "project_directory"]

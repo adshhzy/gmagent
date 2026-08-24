@@ -2,7 +2,7 @@ from __future__ import annotations
 
 """Stable engine entry point.
 
-V6 is the production default.  The former V4/V5 implementation lives under
+V6.5 is the production default. The former V4/V5 implementation lives under
 ``gmagent.legacy.intent_v5`` and is loaded only when an explicit rollback
 version is selected.  This file contains no legacy decision logic.
 """
@@ -13,7 +13,9 @@ import importlib
 from types import ModuleType
 from typing import Any
 
-from .intent_application_service import GMAgentEngineV6
+from .intent_application_service import GMAgentEngineV65
+
+GMAgentEngineV6 = GMAgentEngineV65
 
 
 _legacy_module: ModuleType | None = None
@@ -30,12 +32,12 @@ def _load_legacy() -> ModuleType:
 
 
 def active_intent_pipeline_version() -> str:
-    value = os.getenv("GM_AGENT_INTENT_PIPELINE_VERSION", "6").strip().lower()
+    value = os.getenv("GM_AGENT_INTENT_PIPELINE_VERSION", "6.5").strip().lower()
     if value in {"4", "v4"}:
         return "4"
     if value in {"5", "v5", "legacy"}:
         return "5"
-    return "6"
+    return "6.5"
 
 
 class GMAgentEngine:
@@ -43,8 +45,8 @@ class GMAgentEngine:
 
     def __new__(cls, *args: Any, **kwargs: Any) -> Any:
         implementation = (
-            GMAgentEngineV6
-            if active_intent_pipeline_version() == "6"
+            GMAgentEngineV65
+            if active_intent_pipeline_version() == "6.5"
             else _load_legacy().GMAgentEngine
         )
         return implementation(*args, **kwargs)
@@ -72,6 +74,7 @@ class _EngineFacadeModule(ModuleType):
     _local_names = {
         "GMAgentEngine",
         "GMAgentEngineV6",
+        "GMAgentEngineV65",
         "LegacyGMAgentEngine",
         "active_intent_pipeline_version",
     }
@@ -101,6 +104,7 @@ sys.modules[__name__].__class__ = _EngineFacadeModule
 
 __all__ = [
     "GMAgentEngine",
+    "GMAgentEngineV65",
     "GMAgentEngineV6",
     "LegacyGMAgentEngine",
     "active_intent_pipeline_version",

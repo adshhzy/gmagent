@@ -2,6 +2,11 @@ from __future__ import annotations
 
 import asyncio
 
+import pytest
+
+pytestmark = pytest.mark.skip(reason="Execution Directive Review retired in V6.5")
+pytest.skip("Execution Directive Review retired in V6.5", allow_module_level=True)
+
 import gmagent.intent_v6.execution_directive_review as review_module
 from gmagent.task_delta_contract import TaskFieldOperation
 from test_intent_v6_architecture import _observation

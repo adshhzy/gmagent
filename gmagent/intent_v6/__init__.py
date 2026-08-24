@@ -1,25 +1,13 @@
-"""GM Agent V6 intent mainline.
+"""Deprecated import namespace for V6-era integrations.
 
-V6 gives the model proposal authority while retaining deterministic identity,
-authorization, validation and effect authority in the application layer.
+The active implementation lives in :mod:`gmagent.intent_v65`.  This package
+contains no decision implementation; extending its search path keeps stored
+imports readable during the V6.5 transition without mixing V6.4 source into
+the production package.
 """
 
-from .contracts import (
-    ActionProposalSet,
-    ExecutionProposal,
-    InteractionProposal,
-    ObservedTaskDelta,
-    StateProposal,
-    UnifiedIntentBatchV6,
-    UnifiedMessageObservationV6,
-)
+from importlib import import_module
+from pathlib import Path
 
-__all__ = [
-    "ActionProposalSet",
-    "ExecutionProposal",
-    "InteractionProposal",
-    "ObservedTaskDelta",
-    "StateProposal",
-    "UnifiedIntentBatchV6",
-    "UnifiedMessageObservationV6",
-]
+_active = import_module("gmagent.intent_v65")
+__path__ = [str(Path(__file__).resolve().parent), *list(_active.__path__)]

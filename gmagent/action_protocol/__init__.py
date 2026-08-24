@@ -3,6 +3,7 @@
 from .compiler import compile_action_plan
 from .contracts import (
     ActionPlan,
+    ActionOutcome,
     ProposalVerdict,
     ReplyEligibilityFacts,
     ValidationContext,
@@ -12,6 +13,7 @@ from .formation_permit import FormationPermit, evaluate_formation_permit
 
 __all__ = [
     "ActionPlan",
+    "ActionOutcome",
     "FormationPermit",
     "ProposalVerdict",
     "ReplyEligibilityFacts",

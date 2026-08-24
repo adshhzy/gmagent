@@ -1,14 +1,7 @@
-"""Compatibility facade for the split V6 extraction pipeline.
+"""Deprecated parser import compatibility."""
 
-New code should import transport, parser, or recovery directly according to
-the responsibility it needs. Existing callers keep a stable public surface.
-"""
+from ..intent_v65.parser import parse_v65_output
 
-from .parser import parse_v6_output, validate_v6_result
-from .recovery import run_v6_intent_planner
+parse_v6_output = parse_v65_output
 
-__all__ = [
-    "parse_v6_output",
-    "run_v6_intent_planner",
-    "validate_v6_result",
-]
+__all__ = ["parse_v6_output"]

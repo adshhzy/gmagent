@@ -1,5 +1,8 @@
 # GM Agent 意图理解 V6 主线架构
 
+> 历史文档：本页描述 V6.0—V6.4。当前生产主线为
+> [V6.5 架构](intent-understanding-v65-architecture.md)；其中独立 veto review、Execution Directive Review 和旧动作复议已退役。
+
 ## 1. 当前结论
 
 V6 生产链路采用“语义观察、动作决策、硬约束编译、机械执行”四段式架构：

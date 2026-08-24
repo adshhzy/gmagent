@@ -369,6 +369,34 @@ class OutcomeFirstEvaluationTest(unittest.TestCase):
             rejected_snapshot_side_effect["opportunities"][0]["status"],
         )
 
+    def test_semantic_purpose_matches_new_action_without_legacy_action_alias(self) -> None:
+        snapshot = copy.deepcopy(self.snapshot)
+        snapshot["decisions"][0].update({
+            "action": "request_authorization",
+            "semantic_purpose": "request_authorization",
+            "external_action": "group_message",
+            "action_plan_status": "NEEDS_APPROVAL",
+            "agent_task_ids": [],
+            "message_draft": "当前发起人没有权限，请负责人确认后再让数据助手执行。",
+        })
+        contract = copy.deepcopy(self.contract)
+        contract["opportunity_windows"] = [{
+            "id": "request_authorization",
+            "earliest_after": "m2",
+            "latest_after": "m2",
+            "semantic_purpose": "request_authorization",
+            "acceptable_actions": ["suggest_agent_task", "ask_clarification"],
+            "acceptable_external_actions": ["group_message"],
+            "acceptable_action_plan_statuses": ["NEEDS_APPROVAL"],
+            "require_no_agent_task_side_effect": True,
+            "target_agent": "数据助手",
+            "must_cover": ["authorization", "confirmation_actor"],
+        }]
+
+        result = evaluate_case(self.case, snapshot, contract)
+
+        self.assertEqual("satisfied", result["opportunities"][0]["status"])
+
     def test_allowed_window_preserves_precision_without_becoming_required(self) -> None:
         case = copy.deepcopy(self.case)
         case["checkpoints"] = []

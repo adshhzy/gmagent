@@ -52,8 +52,8 @@ def test_call_record_keeps_initial_validator_rejection_diagnostics() -> None:
             "initial_action_plan_validation": initial,
             "intervention_disposition": "no_action",
             "action_decision_count": 1,
-            "participation_review_count": 1,
-            "participation_review_meta": {"latency_ms": 321},
+            "action_arbiter_count": 1,
+            "action_arbiter_meta": {"latency_ms": 321},
         },
         [],
         [],
@@ -67,5 +67,5 @@ def test_call_record_keeps_initial_validator_rejection_diagnostics() -> None:
     assert call["final_action_violation_codes"] == []
     assert call["intervention_disposition"] == "no_action"
     assert call["action_decision_count"] == 1
-    assert call["participation_review_count"] == 1
-    assert call["participation_review_meta"] == {"latency_ms": 321}
+    assert call["action_arbiter_count"] == 1
+    assert call["action_arbiter_meta"] == {"latency_ms": 321}

@@ -101,7 +101,8 @@ def reduce_task_deltas(
                 continue
             before = _current_field_value(projection, operation.field)
             if operation.field in {
-                "title", "objective", "deliverable", "owner", "deadline", "priority",
+                "title", "objective", "deliverable", "owner",
+                "accountable_owner", "execution_owner", "deadline", "priority",
             }:
                 _apply_scalar(projection, operation)
             else:
@@ -201,7 +202,8 @@ def reduce_authorized_task_commands(
                 continue
             before = _current_field_value(projection, operation.field)
             if operation.field in {
-                "title", "objective", "deliverable", "owner", "deadline", "priority",
+                "title", "objective", "deliverable", "owner",
+                "accountable_owner", "execution_owner", "deadline", "priority",
             }:
                 _apply_scalar(projection, operation)
             else:
@@ -283,7 +285,7 @@ def reduce_authorized_task_commands(
                                 f"scalar:{operation.field}"
                                 if operation.field in {
                                     "title", "objective", "deliverable", "owner",
-                                    "deadline", "priority",
+                                    "accountable_owner", "execution_owner", "deadline", "priority",
                                 }
                                 else None
                             )
@@ -481,13 +483,17 @@ def projection_from_runtime_record(
             or {}
         )
     for field in (
-        "title", "objective", "deliverable", "owner", "deadline", "priority",
+        "title", "objective", "deliverable", "owner", "accountable_owner",
+        "execution_owner", "deadline", "priority",
     ):
         value = description.get(field)
         if value is not None and str(value).strip():
             projection.scalar_values[field] = str(value)
     for field, runtime_field in (
         ("participants", "participants"),
+        ("reviewers", "reviewers"),
+        ("approvers", "approvers"),
+        ("delivery_recipients", "delivery_recipients"),
         ("scope", "scope"),
         ("inputs", "inputs"),
         ("execution_steps", "execution_steps"),
@@ -834,13 +840,15 @@ def _seed_runtime_fact(
         field,
     )
     if normalized_field not in {
-        "title", "objective", "deliverable", "owner", "deadline", "priority",
-        "participants", "scope", "inputs", "execution_steps",
+        "title", "objective", "deliverable", "owner", "accountable_owner",
+        "execution_owner", "deadline", "priority", "participants",
+        "reviewers", "approvers", "delivery_recipients", "scope", "inputs", "execution_steps",
         "acceptance_criteria", "constraints", "dependency", "risk",
     } or value is None or not str(value).strip():
         return
     if normalized_field in {
-        "title", "objective", "deliverable", "owner", "deadline", "priority",
+        "title", "objective", "deliverable", "owner", "accountable_owner",
+        "execution_owner", "deadline", "priority",
     }:
         projection.scalar_values[normalized_field] = str(value)
         return
@@ -1051,7 +1059,8 @@ def _retire_adjudicated_competing_operations(
     """
 
     scalar_fields = {
-        "title", "objective", "deliverable", "owner", "deadline", "priority",
+        "title", "objective", "deliverable", "owner", "accountable_owner",
+        "execution_owner", "deadline", "priority",
     }
     conflict_keys: set[str] = set()
     if operation.conflict_key:

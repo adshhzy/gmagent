@@ -1,3 +1,5 @@
+import { renderV65CallPhases } from "/v65-observability.js";
+
 const TERMINAL_STATUSES = new Set(["completed", "failed", "superseded", "cancelled"]);
 const POLL_INTERVAL_MS = 250;
 
@@ -1429,6 +1431,7 @@ function callResultDetailsHtml(call) {
         ${detailItem("结构修复", repairs.length ? repairs.join("、") : "无")}
         ${detailItem("请求追踪", `response ${call.response_id || "—"} · retry ${Number(call.retry_count || 0)} · attempts ${Number(call.attempt_count || 1)}`)}
       </dl>
+      ${renderV65CallPhases(call)}
       ${events.length ? `
         <section class="call-event-section">
           <h4>识别出的任务事件</h4>

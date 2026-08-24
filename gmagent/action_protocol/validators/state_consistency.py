@@ -25,7 +25,7 @@ def validate_state_consistency(
             continue
         delta = deltas[index]
         if proposal.action == "record_candidate":
-            if resolved_work_ref is not None:
+            if delta.link_type != "new_intent" or resolved_work_ref is not None:
                 violations.append(_violation(
                     "CANDIDATE_REQUIRES_NEW_INTENT",
                     index,

@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from ..action_protocol.contracts import ActionPlan
-from ..domain_contracts import UnifiedMessageObservation
+from ..domain_contracts import ActionDecision, UnifiedMessageObservation
 from ..schema import ChatMessage, IntentResult
 from .call_observability import record_llm_call
 from .decision_projection import (
@@ -25,9 +25,16 @@ def execute_action_plan(
     compatibility_result: IntentResult,
     plan: ActionPlan,
     meta: dict[str, Any],
+    *,
+    decision: ActionDecision | None = None,
 ) -> dict[str, Any]:
+    effective_decision = decision or ActionDecision(
+        message_id=observation.message_id,
+        participation=observation.participation,
+        proposals=observation.proposals,
+    )
     if plan.idempotency_key in store.consumed_action_plan_keys:
-        llm_proposal = observation.proposals.model_dump(mode="json")
+        llm_proposal = effective_decision.proposals.model_dump(mode="json")
         validated_plan = plan.model_dump(mode="json")
         return {
             "duplicate": True,
@@ -66,7 +73,8 @@ def execute_action_plan(
             )
         )
         decision = record_decision(
-            store, message, observation, plan, agent_tasks
+            store, message, observation, plan, agent_tasks,
+            action_decision=effective_decision,
         )
         outcome = effective_outcome(
             plan,
@@ -91,6 +99,7 @@ def execute_action_plan(
             agent_tasks,
             decision,
             outcome,
+            action_decision=effective_decision,
         )
         store.action_plans.append(plan.model_dump(mode="json"))
         store.action_plans[:] = store.action_plans[-500:]
@@ -98,7 +107,7 @@ def execute_action_plan(
     except Exception:
         store.restore(before)
         raise
-    llm_proposal = observation.proposals.model_dump(mode="json")
+    llm_proposal = effective_decision.proposals.model_dump(mode="json")
     validated_plan = plan.model_dump(mode="json")
     return {
         "mergeActions": merge_actions,
@@ -114,8 +123,8 @@ def execute_action_plan(
         "llm_proposal": llm_proposal,
         "validatedPlan": validated_plan,
         "validated_plan": validated_plan,
-        "effectiveOutcome": outcome,
-        "effective_outcome": outcome,
+        "effectiveOutcome": outcome.model_dump(mode="json"),
+        "effective_outcome": outcome.model_dump(mode="json"),
         "llmCall": call,
         "llm_call": call,
         "actionPlan": validated_plan,

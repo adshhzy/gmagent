@@ -8,12 +8,12 @@ from gmagent.domain_contracts.work_lineage import (
     canonical_work_ref,
     inherit_work_lineage,
 )
-from gmagent.intent_v6.action_idempotency import validate_action_idempotency
+from gmagent.legacy.intent_v64.action_idempotency import validate_action_idempotency
 from gmagent.runtime.agent_task_revision import reconcile_agent_task_revisions
 from gmagent.runtime.decision_projection import _plan_source_delta_indexes
 from gmagent.runtime.state_store import RuntimeStateStore
 from gmagent.runtime.work_ref_projection import agent_task_work_refs
-from gmagent.intent_v6.execution_idempotency import (
+from gmagent.legacy.intent_v64.execution_idempotency import (
     validate_execution_idempotency,
 )
 

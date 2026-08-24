@@ -24,9 +24,11 @@ from ..task_delta_contract import (
 InteractionAction = Literal[
     "direct_answer",
     "ask_clarification",
+    "request_authorization",
     "notify_coordination",
     "risk_reminder",
     "suggest_agent_task",
+    "propose_execution_plan",
 ]
 InteractionTimingBasis = Literal[
     "explicit_user_question",
@@ -73,13 +75,18 @@ ParticipationBasis = Literal[
     "human_covered",
     "no_added_value",
 ]
-HumanCoverage = Literal["none", "in_progress", "resolved", "not_applicable"]
+# ``resolved`` remains readable for stored V6.4 envelopes.  V6.5 provider
+# output uses the unambiguous ``covered_by_human`` spelling.
+HumanCoverage = Literal[
+    "none", "in_progress", "covered_by_human", "resolved", "not_applicable",
+]
 ParticipationPresentation = Literal[
     "group_message", "quiet_suggestion", "internal_execution", "none",
 ]
 ParticipationAction = Literal[
-    "direct_answer", "ask_clarification", "notify_coordination",
-    "risk_reminder", "suggest_agent_task", "invoke_agent",
+    "direct_answer", "ask_clarification", "request_authorization",
+    "notify_coordination", "risk_reminder", "suggest_agent_task",
+    "propose_execution_plan", "invoke_agent",
     "dispatch_agent", "decompose_task", "dispatch_execution_graph",
     "request_approval", "stop_execution",
 ]
@@ -91,6 +98,16 @@ ExecutionTrigger = Literal[
     "explicit_continue",
     "explicit_no_wait",
     "actual_reschedule",
+    "deadline_only",
+    "approval_only",
+]
+CommitmentEvidenceKind = Literal[
+    "none",
+    "explicit_agent_handoff",
+    "explicit_start_request",
+    "explicit_continue_request",
+    "explicit_no_wait_request",
+    "actual_reschedule_request",
     "deadline_only",
     "approval_only",
 ]
@@ -136,6 +153,11 @@ class ObservedTaskDelta(TaskDelta):
     intent_key: str = Field(min_length=1, max_length=80)
     link_type: Literal["new_intent", "candidate", "task"]
     execution_commitment: ExecutionCommitment
+    # V6.5 semantic evidence. It records only what the speaker expressed;
+    # the Action Arbiter owns the resulting state, interaction and execution.
+    commitment_evidence: tuple[CommitmentEvidenceKind, ...] = ()
+    # Retained only for V6.4 snapshots and compatibility callers. These
+    # fields are absent from the V6.5 provider contract.
     execution_triggers: tuple[ExecutionTrigger, ...] = ()
     execution_trigger: ExecutionTrigger = "none"
     execution_directive: ExecutionDirective = "none"
@@ -230,8 +252,8 @@ class ObservedTaskDelta(TaskDelta):
 
     def to_task_delta(self) -> TaskDelta:
         return TaskDelta.model_validate(self.model_dump(exclude={
-            "intent_key", "execution_triggers", "execution_trigger",
-            "execution_directive",
+            "intent_key", "commitment_evidence", "execution_triggers",
+            "execution_trigger", "execution_directive",
         }))
 
 
@@ -288,21 +310,87 @@ class ActionProposalSet(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     interaction: InteractionProposal | None = None
-    # State proposals are derived mechanically from formation_signal.
-    state: tuple[Any, ...] = ()
+    # Compatibility field for stored V6.4 envelopes and non-provider callers.
+    # V6.5 provider output leaves this empty: ActionPlan projects lifecycle
+    # state mechanically from the immutable TaskDelta contract.
+    state: tuple[StateProposal, ...] = ()
     execution: tuple[ExecutionProposal, ...] = ()
 
     @model_validator(mode="after")
     def require_unique_ids(self) -> "ActionProposalSet":
-        if self.state:
-            raise ValueError("state proposals are derived and must be empty")
-        ids = [item.proposal_id for item in self.execution]
+        ids = [
+            *(item.proposal_id for item in self.state),
+            *(item.proposal_id for item in self.execution),
+        ]
         if len(ids) != len(set(ids)):
             raise ValueError("action proposal ids must be unique per message")
         return self
 
 
+WorkReadinessStatus = Literal[
+    "ready",
+    "needs_information",
+    "needs_authorization",
+    "human_covered",
+    "blocked",
+    "not_applicable",
+]
+
+
+class WorkReadinessAssessment(BaseModel):
+    """The Arbiter's auditable readiness judgment for one observed delta."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    source_delta_index: int = Field(ge=0)
+    status: WorkReadinessStatus
+    gaps: tuple[str, ...] = ()
+    evidence_message_ids: tuple[str, ...] = ()
+    summary: str = Field(default="", max_length=720)
+    confidence: float = Field(default=1.0, ge=0, le=1)
+
+
+class SemanticObservation(BaseModel):
+    """Immutable-language facts emitted by the V6.5 semantic observer.
+
+    This contract intentionally has no participation or action proposals.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    message_id: str
+    message_acts: tuple[MessageAct, ...] = ()
+    task_deltas: tuple[ObservedTaskDelta, ...] = ()
+    context_links: tuple[IntentContextLink, ...] = ()
+
+    @property
+    def event_intent_keys(self) -> list[str]:
+        return [item.intent_key for item in self.task_deltas]
+
+    @model_validator(mode="after")
+    def validate_local_references(self) -> "SemanticObservation":
+        _validate_observation_identity(self.task_deltas)
+        return self
+
+    def to_compatibility_intent_result(self) -> IntentResult:
+        return _observation_to_compatibility(self)
+
+
+class ActionDecision(BaseModel):
+    """Semantic authority for readiness, interaction and execution."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    message_id: str
+    participation: ParticipationAssessment = Field(
+        default_factory=ParticipationAssessment
+    )
+    work_readiness: tuple[WorkReadinessAssessment, ...] = ()
+    proposals: ActionProposalSet = Field(default_factory=ActionProposalSet)
+
+
 class UnifiedMessageObservation(BaseModel):
+    """V6.4 compatibility aggregate; V6.5 mainline must not produce it."""
     model_config = ConfigDict(extra="forbid")
 
     message_id: str
@@ -355,21 +443,49 @@ class UnifiedMessageObservation(BaseModel):
         return self
 
     def to_compatibility_intent_result(self) -> IntentResult:
-        delta = IntentDeltaResult(
-            is_task_related=bool(self.task_deltas or self.context_links),
-            message_role_in_task=_derive_message_role(self.task_deltas),
-            task_deltas=[item.to_task_delta() for item in self.task_deltas],
-            context_links=copy.deepcopy(self.context_links),
-            collaboration_signal=CollaborationSignal(kind="none", confidence=1.0),
-        )
-        result = intent_delta_to_legacy(delta)
-        result.message_acts = copy.deepcopy(self.message_acts)
-        return result
+        return _observation_to_compatibility(self)
 
 
 # Compatibility name for stored snapshots and public imports.  New policy and
 # runtime code imports UnifiedMessageObservation instead of a pipeline version.
 UnifiedMessageObservationV6 = UnifiedMessageObservation
+
+
+def _validate_observation_identity(
+    task_deltas: tuple[ObservedTaskDelta, ...] | list[ObservedTaskDelta],
+) -> None:
+    identities = [
+        (
+            f"{delta.link_type}:{delta.link_id}"
+            if delta.link_type in {"candidate", "task"} and delta.link_id
+            else f"intent:{delta.intent_key}"
+        )
+        for delta in task_deltas
+    ]
+    if len(identities) != len(set(identities)):
+        raise ValueError(
+            "one message must combine duplicate work identity into one TaskDelta"
+        )
+    intent_keys = [delta.intent_key for delta in task_deltas]
+    if len(intent_keys) != len(set(intent_keys)):
+        raise ValueError(
+            "one message must combine duplicate intent_key into one TaskDelta"
+        )
+
+
+def _observation_to_compatibility(observation: Any) -> IntentResult:
+    deltas = list(observation.task_deltas)
+    links = list(observation.context_links)
+    delta = IntentDeltaResult(
+        is_task_related=bool(deltas or links),
+        message_role_in_task=_derive_message_role(deltas),
+        task_deltas=[item.to_task_delta() for item in deltas],
+        context_links=copy.deepcopy(links),
+        collaboration_signal=CollaborationSignal(kind="none", confidence=1.0),
+    )
+    result = intent_delta_to_legacy(delta)
+    result.message_acts = copy.deepcopy(list(observation.message_acts))
+    return result
 
 
 def _derive_message_role(deltas: list[ObservedTaskDelta]) -> str:
@@ -390,7 +506,9 @@ def _derive_message_role(deltas: list[ObservedTaskDelta]) -> str:
 
 
 __all__ = [
+    "ActionDecision",
     "ActionProposalSet",
+    "CommitmentEvidenceKind",
     "EffectLevel",
     "ExecutionDirective",
     "ExecutionProposal",
@@ -398,7 +516,10 @@ __all__ = [
     "InteractionTimingBasis",
     "ObservedTaskDelta",
     "ParticipationAssessment",
+    "SemanticObservation",
     "StateProposal",
     "UnifiedMessageObservation",
     "UnifiedMessageObservationV6",
+    "WorkReadinessAssessment",
+    "WorkReadinessStatus",
 ]

@@ -8,9 +8,10 @@ It includes:
 
 - rule-based prefiltering for noisy group messages
 - an explicit Intent Skill prompt and strict JSON schema
-- a V6 two-stage intent mainline: one LLM call extracts typed semantic facts,
-  a smaller dedicated call decides interaction/execution when needed, and
-  finite validators compile one immutable plan without re-parsing chat text
+- a V6.5 two-stage intent mainline: one LLM call extracts immutable semantic
+  facts, one Action Arbiter decides readiness/interaction/execution when needed, and
+  finite validators project lifecycle state once and compile one immutable plan without
+  re-parsing chat text
 - OpenAI Responses API plus DeepSeek official, Alibaba Cloud Bailian, Huawei
   Cloud ModelArts, and Volcengine Ark adapters, defaulting to official
   `deepseek-v4-flash`
@@ -64,7 +65,7 @@ $env:DEEPSEEK_BASE_URL="https://api.deepseek.com"
 $env:DEEPSEEK_STRUCTURED_OUTPUT_RETRIES="1"
 $env:DEEPSEEK_TEMPERATURE="0"
 $env:GM_AGENT_MODEL="deepseek:deepseek-v4-flash"
-$env:GM_AGENT_INTENT_PIPELINE_VERSION="6"
+$env:GM_AGENT_INTENT_PIPELINE_VERSION="6.5"
 $env:GM_AGENT_MODEL_FAILOVER_ENABLED="true"
 # Ordered, optional intent-only fallback chain. Every provider must return the
 # same strict V2 execution decision; credentials stay in provider API-key vars.

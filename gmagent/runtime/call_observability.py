@@ -5,8 +5,8 @@ from __future__ import annotations
 import copy
 from typing import Any
 
-from ..action_protocol.contracts import ActionPlan
-from ..domain_contracts import UnifiedMessageObservation
+from ..action_protocol.contracts import ActionOutcome, ActionPlan
+from ..domain_contracts import ActionDecision, UnifiedMessageObservation
 from ..schema import ChatMessage, IntentResult
 from .state_store import RuntimeStateStore, new_id, now_iso
 
@@ -21,8 +21,15 @@ def record_llm_call(
     merge_actions: list[dict[str, Any]],
     agent_tasks: list[dict[str, Any]],
     decision: dict[str, Any],
-    effective_outcome: dict[str, Any],
+    effective_outcome: ActionOutcome,
+    *,
+    action_decision: ActionDecision | None = None,
 ) -> dict[str, Any]:
+    semantic_decision = action_decision or ActionDecision(
+        message_id=observation.message_id,
+        participation=observation.participation,
+        proposals=observation.proposals,
+    )
     usage = copy.deepcopy(meta.get("usage") or {})
     intent_result = compatibility_result.model_dump()
     initial_validation = copy.deepcopy(
@@ -62,10 +69,19 @@ def record_llm_call(
         "retry_count": int(meta.get("retry_count") or 0),
         "callFailed": False,
         "call_failed": False,
-        "semantic_contract_version": "6.0",
-        "pipeline": "proposal_v6",
+        "semantic_contract_version": str(
+            meta.get("semantic_contract_version") or "6.5"
+        ),
+        "action_contract_version": str(
+            meta.get("action_contract_version") or "6.5"
+        ),
+        "pipeline": str(
+            meta.get("pipeline") or "semantic_observation_plus_action_decision_v65"
+        ),
         "observation": observation.model_dump(mode="json"),
-        "llm_proposal": observation.proposals.model_dump(mode="json"),
+        "semantic_observation": observation.model_dump(mode="json"),
+        "action_decision": semantic_decision.model_dump(mode="json"),
+        "llm_proposal": semantic_decision.proposals.model_dump(mode="json"),
         "intervention_disposition": meta.get("intervention_disposition"),
         "action_plan": plan.model_dump(mode="json"),
         "validated_plan": plan.model_dump(mode="json"),
@@ -76,7 +92,11 @@ def record_llm_call(
         "final_action_violation_codes": _violation_codes(
             plan.model_dump(mode="json")
         ),
-        "effective_outcome": copy.deepcopy(effective_outcome),
+        "effective_outcome": (
+            effective_outcome.model_dump(mode="json")
+            if isinstance(effective_outcome, ActionOutcome)
+            else copy.deepcopy(effective_outcome)
+        ),
         "merge_actions": copy.deepcopy(merge_actions),
         "merge_modes": [str(item.get("mode") or "") for item in merge_actions],
         "task_changes": task_changes,
@@ -100,15 +120,6 @@ def record_llm_call(
         ),
         "semantic_invocation_count": int(
             meta.get("semantic_invocation_count") or 0
-        ),
-        "execution_directive_review_count": int(
-            meta.get("execution_directive_review_count") or 0
-        ),
-        "execution_directive_review": copy.deepcopy(
-            meta.get("execution_directive_review") or []
-        ),
-        "execution_directive_review_error": meta.get(
-            "execution_directive_review_error"
         ),
         "serial_fallback_count": int(meta.get("serial_fallback_count") or 0),
         "initial_valid_message_count": int(
@@ -137,28 +148,8 @@ def record_llm_call(
         ),
         "action_replan_applied": bool(meta.get("action_replan_applied")),
         "action_review_mode": str(meta.get("action_review_mode") or "none"),
-        "participation_review_count": int(
-            meta.get("participation_review_count") or 0
-        ),
-        "action_arbiter_review_count": int(
-            meta.get("action_arbiter_review_count")
-            or meta.get("participation_review_count")
-            or 0
-        ),
-        "action_arbiter_review_gate": copy.deepcopy(
-            meta.get("action_arbiter_review_gate")
-        ),
-        "participation_review_gate": copy.deepcopy(
-            meta.get("participation_review_gate")
-        ),
         "action_decision_meta": copy.deepcopy(meta.get("action_decision_meta")),
         "action_arbiter_meta": copy.deepcopy(meta.get("action_arbiter_meta")),
-        "action_arbiter_review_meta": copy.deepcopy(
-            meta.get("action_arbiter_review_meta")
-        ),
-        "participation_review_meta": copy.deepcopy(
-            meta.get("participation_review_meta")
-        ),
         "action_revision_meta": copy.deepcopy(meta.get("action_revision_meta")),
         "initial_action_rejection_count": int(
             meta.get("initial_action_rejection_count") or 0
@@ -166,10 +157,6 @@ def record_llm_call(
         "action_revision_eligible": bool(meta.get("action_revision_eligible")),
         "action_decision_error": meta.get("action_decision_error"),
         "action_arbiter_error": meta.get("action_arbiter_error"),
-        "action_arbiter_review_error": meta.get(
-            "action_arbiter_review_error"
-        ),
-        "participation_review_error": meta.get("participation_review_error"),
         "action_revision_error": meta.get("action_revision_error"),
         "legacy_postprocessors_executed": 0,
     }

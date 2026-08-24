@@ -45,7 +45,12 @@ TaskDeltaField = Literal[
     "objective",
     "deliverable",
     "owner",
+    "accountable_owner",
+    "execution_owner",
     "participants",
+    "reviewers",
+    "approvers",
+    "delivery_recipients",
     "deadline",
     "priority",
     "scope",
@@ -83,10 +88,12 @@ CollaborationWorkRefType = Literal[
 ]
 
 _SCALAR_FIELDS = {
-    "title", "objective", "deliverable", "owner", "deadline", "priority",
+    "title", "objective", "deliverable", "owner", "accountable_owner",
+    "execution_owner", "deadline", "priority",
 }
 _COLLECTION_FIELDS = {
-    "participants", "scope", "inputs", "execution_steps",
+    "participants", "reviewers", "approvers", "delivery_recipients",
+    "scope", "inputs", "execution_steps",
     "acceptance_criteria", "constraints", "dependency", "risk",
 }
 _LEGACY_COLLECTION_FIELD = {
@@ -97,6 +104,10 @@ _LEGACY_COLLECTION_FIELD = {
     "constraints": "constraints",
     "dependency": "dependencies",
     "risk": "risks",
+}
+_V65_ROLE_FIELDS = {
+    "accountable_owner", "execution_owner", "reviewers", "approvers",
+    "delivery_recipients",
 }
 _LEGACY_AFFECTED_FIELD = {
     "dependency": "dependency",
@@ -721,8 +732,16 @@ def _legacy_to_collaboration_signal(value: IntentResult) -> CollaborationSignal:
 def _delta_to_legacy_event(delta: TaskDelta) -> TaskEvent:
     description = StructuredTaskDescription()
     mutations: list[FieldMutation] = []
-    affected = delta.affected_fields
+    # V2 has only owner/participants. Keep V6.5 role facts in
+    # canonical_task_deltas instead of collapsing distinct responsibilities
+    # into a misleading legacy field.
+    affected = [
+        field for field in delta.affected_fields
+        if field not in _V65_ROLE_FIELDS
+    ]
     for item in delta.field_ops:
+        if item.field in _V65_ROLE_FIELDS:
+            continue
         if item.field in _SCALAR_FIELDS:
             if item.operation == "remove":
                 # v2 cannot encode removal of scalar projections.  The full

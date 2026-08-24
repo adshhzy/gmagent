@@ -1,0 +1,125 @@
+from __future__ import annotations
+
+"""One bounded semantic revision after finite protocol rejection."""
+
+import json
+from typing import Any
+
+from ..openai_compatible_chat import normalize_json_output
+from ..structured_llm import run_structured_skill
+from ..structured_output_normalizer import repair_common_structured_json_syntax
+from .action_envelope import ActionDecisionEnvelope, parse_action_envelope_data
+from .action_grounding import action_evidence_ids, validate_action_grounding
+from .action_recovery_context import build_action_recovery_context
+from .action_arbiter_prompt_v65 import ACTION_ARBITER_V65_INSTRUCTIONS
+from .action_schema_scope import scoped_action_schema
+
+
+INSTRUCTIONS = ACTION_ARBITER_V65_INSTRUCTIONS + """
+
+## 一次性协议修订
+当前 ActionDecision 的部分提案未通过有限系统约束。immutable_observation 与 trusted_action_facts 不可修改。阅读 rejected_verdicts
+的 code/path/message，重新输出完整 ActionDecision；保留仍有价值且已合法的独立提案，不得通过换一个动作名绕过仍成立的约束，也不得
+伪造身份、权限、Agent、任务事实、开始请求或用户执行图。本次是同一 Action Arbiter 的一次有界重试，不是第二决策者。
+"""
+
+
+async def revise_action_decision(
+    payload: dict[str, Any],
+    observation: Any,
+    *,
+    model: str,
+    force_mock: bool,
+) -> tuple[ActionDecisionEnvelope, dict[str, Any]]:
+    def parse(raw: str) -> ActionDecisionEnvelope:
+        try:
+            text = normalize_json_output(raw)
+        except (json.JSONDecodeError, ValueError):
+            text = repair_common_structured_json_syntax(raw)
+        result = parse_action_envelope_data(json.loads(text))
+        if result.message_id != observation.message_id:
+            raise ValueError("action_revision_message_id_mismatch")
+        validate_action_grounding(
+            result,
+            observation,
+            allowed_evidence_message_ids=action_evidence_ids(payload),
+            recent_interventions=payload.get("recent_interventions") or [],
+            action_payload=payload,
+        )
+        return result
+
+    result, meta = await run_structured_skill(
+        payload,
+        instructions=INSTRUCTIONS,
+        output_name="gm_agent_action_revision_v65",
+        output_schema=scoped_action_schema(observation, payload),
+        parse_output=parse,
+        model=model,
+        force_mock=force_mock,
+        mock_factory=lambda _payload: ActionDecisionEnvelope.model_validate(
+            payload["current_action_decision"]
+        ),
+        tool_description="Revise rejected V6.5 action proposals once.",
+        retry_limit=1,
+        retry_structured_output=True,
+    )
+    meta["action_decision_contract_version"] = "6.5"
+    return result, meta
+
+
+def build_revision_payload(
+    base_payload: dict[str, Any],
+    decision: ActionDecisionEnvelope,
+    plan: Any,
+) -> dict[str, Any]:
+    return {
+        **base_payload,
+        "immutable_observation": base_payload.get("semantic_observation") or {},
+        "current_action_decision": decision.model_dump(mode="json"),
+        "rejected_verdicts": [
+            verdict.model_dump(mode="json")
+            for verdict in plan.verdicts
+            if verdict.verdict != "ACCEPT"
+        ],
+        "recovery_context": build_action_recovery_context(plan),
+    }
+
+
+def action_rejection_count(plan: Any) -> int:
+    return sum(
+        verdict.proposal_kind in {"interaction", "state", "execution"}
+        and verdict.verdict != "ACCEPT"
+        for verdict in plan.verdicts
+    )
+
+
+def needs_action_revision(plan: Any) -> bool:
+    if plan.status in {"STALE", "REJECT"}:
+        return False
+    rejected = [
+        verdict
+        for verdict in plan.verdicts
+        if verdict.proposal_kind in {"interaction", "state", "execution"}
+        and verdict.verdict != "ACCEPT"
+    ]
+    immutable_codes = {
+        "TARGET_AGENT_NOT_FOUND",
+        "AUTONOMOUS_EXECUTION_BOUNDARY_INCOMPLETE",
+        "EXECUTION_NOT_READY",
+    }
+    if rejected and all(
+        bool(codes := {item.code for item in verdict.violations})
+        and codes.issubset(immutable_codes)
+        for verdict in rejected
+    ):
+        return False
+    return bool(rejected)
+
+
+__all__ = [
+    "INSTRUCTIONS",
+    "action_rejection_count",
+    "build_revision_payload",
+    "needs_action_revision",
+    "revise_action_decision",
+]

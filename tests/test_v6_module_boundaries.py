@@ -8,6 +8,7 @@ from gmagent.domain_contracts import (
     UnifiedMessageObservationV6,
 )
 from gmagent.intent_v6 import contracts as v6_contracts
+from gmagent.intent_v65 import contracts as v65_contracts
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,6 +33,7 @@ def test_policy_and_runtime_do_not_import_an_intent_version() -> None:
 def test_v6_contract_module_is_a_compatibility_export() -> None:
     assert UnifiedMessageObservationV6 is UnifiedMessageObservation
     assert v6_contracts.UnifiedMessageObservationV6 is UnifiedMessageObservation
+    assert v6_contracts.V6_INTENT_OUTPUT_SCHEMA is v65_contracts.V65_INTENT_OUTPUT_SCHEMA
 
 
 def test_split_orchestrators_remain_bounded() -> None:
@@ -41,55 +43,42 @@ def test_split_orchestrators_remain_bounded() -> None:
     bounded = {
         ROOT / "gmagent" / "intent_application_service.py": 350,
         ROOT / "gmagent" / "application" / "action_orchestrator.py": 260,
-        ROOT / "gmagent" / "intent_v6" / "provider_transport.py": 140,
-        ROOT / "gmagent" / "intent_v6" / "pipeline.py": 330,
-        ROOT / "gmagent" / "intent_v6" / "contracts.py": 300,
-        ROOT / "gmagent" / "intent_v6" / "action_provider_schema.py": 130,
-        ROOT / "gmagent" / "intent_v6" / "action_schema_scope.py": 90,
-        ROOT / "gmagent" / "intent_v6" / "provider_schema.py": 45,
-        ROOT / "gmagent" / "intent_v6" / "parser.py": 240,
-        ROOT / "gmagent" / "intent_v6" / "recovery.py": 235,
-        ROOT / "gmagent" / "intent_v6" / "transport_recovery.py": 110,
-        ROOT / "gmagent" / "intent_v6" / "retry_guidance.py": 260,
-        ROOT / "gmagent" / "intent_v6" / "contract_diagnostic.py": 70,
-        ROOT / "gmagent" / "intent_v6" / "action_context.py": 300,
-        ROOT / "gmagent" / "intent_v6" / "action_pipeline.py": 200,
-        ROOT / "gmagent" / "intent_v6" / "action_deliberation.py": 175,
-        ROOT / "gmagent" / "intent_v6" / "action_decision.py": 40,
-        ROOT / "gmagent" / "intent_v6" / "action_arbiter.py": 210,
-        ROOT / "gmagent" / "intent_v6" / "participation_policy_prompt.py": 120,
-        ROOT / "gmagent" / "intent_v6" / "action_revision.py": 230,
-        ROOT / "gmagent" / "intent_v6" / "action_revision_schema_scope.py": 80,
-        ROOT / "gmagent" / "intent_v6" / "action_arbiter_review.py": 120,
-        ROOT / "gmagent" / "intent_v6" / "action_arbiter_review_gate.py": 55,
-        ROOT / "gmagent" / "intent_v6" / "action_arbiter_review_prompt.py": 35,
-        ROOT / "gmagent" / "intent_v6" / "action_arbiter_review_contract.py": 65,
-        ROOT / "gmagent" / "intent_v6" / "participation_lifecycle.py": 150,
-        ROOT / "gmagent" / "intent_v6" / "action_envelope.py": 130,
-        ROOT / "gmagent" / "intent_v6" / "action_wire_contract.py": 110,
-        ROOT / "gmagent" / "intent_v6" / "action_coherence.py": 100,
-        ROOT / "gmagent" / "intent_v6" / "action_effect_coherence.py": 40,
-        ROOT / "gmagent" / "intent_v6" / "action_grounding.py": 90,
-        ROOT / "gmagent" / "intent_v6" / "action_request_consistency.py": 50,
-        ROOT / "gmagent" / "intent_v6" / "explicit_agent_service.py": 85,
-        ROOT / "gmagent" / "intent_v6" / "ambiguous_reference_contract.py": 70,
-        ROOT / "gmagent" / "intent_v6" / "execution_directive_review.py": 170,
-        ROOT / "gmagent" / "intent_v6" / "execution_directive_review_gate.py": 45,
-        ROOT / "gmagent" / "intent_v6" / "action_evidence.py": 40,
-        ROOT / "gmagent" / "intent_v6" / "answer_grounding.py": 30,
-        ROOT / "gmagent" / "intent_v6" / "action_idempotency.py": 80,
-        ROOT / "gmagent" / "intent_v6" / "execution_idempotency.py": 40,
-        ROOT / "gmagent" / "intent_v6" / "semantic_consistency.py": 72,
-        ROOT / "gmagent" / "intent_v6" / "handoff_consistency.py": 35,
-        ROOT / "gmagent" / "intent_v6" / "exclusive_change_facts.py": 60,
-        ROOT / "gmagent" / "intent_v6" / "execution_directive_grounding.py": 35,
-        ROOT / "gmagent" / "intent_v6" / "execution_obligation.py": 90,
-        ROOT / "gmagent" / "intent_v6" / "deferred_effects.py": 60,
-        ROOT / "gmagent" / "runtime" / "decision_projection.py": 220,
+        ROOT / "gmagent" / "intent_v65" / "provider_transport.py": 100,
+        ROOT / "gmagent" / "intent_v65" / "pipeline.py": 280,
+        ROOT / "gmagent" / "intent_v65" / "contracts.py": 240,
+        ROOT / "gmagent" / "intent_v65" / "action_provider_schema.py": 160,
+        ROOT / "gmagent" / "intent_v65" / "action_schema_scope.py": 130,
+        ROOT / "gmagent" / "intent_v65" / "provider_schema.py": 45,
+        ROOT / "gmagent" / "intent_v65" / "parser.py": 240,
+        ROOT / "gmagent" / "intent_v65" / "recovery.py": 240,
+        ROOT / "gmagent" / "intent_v65" / "transport_recovery.py": 110,
+        ROOT / "gmagent" / "intent_v65" / "retry_guidance.py": 260,
+        ROOT / "gmagent" / "intent_v65" / "contract_diagnostic.py": 70,
+        ROOT / "gmagent" / "intent_v65" / "action_context.py": 240,
+        ROOT / "gmagent" / "intent_v65" / "action_pipeline.py": 160,
+        ROOT / "gmagent" / "intent_v65" / "action_deliberation.py": 120,
+        ROOT / "gmagent" / "intent_v65" / "action_arbiter.py": 210,
+        ROOT / "gmagent" / "intent_v65" / "action_revision_v65.py": 150,
+        ROOT / "gmagent" / "intent_v65" / "participation_lifecycle.py": 175,
+        ROOT / "gmagent" / "intent_v65" / "action_envelope.py": 130,
+        ROOT / "gmagent" / "intent_v65" / "action_wire_contract.py": 110,
+        ROOT / "gmagent" / "intent_v65" / "action_coherence.py": 100,
+        ROOT / "gmagent" / "intent_v65" / "action_effect_coherence.py": 40,
+        ROOT / "gmagent" / "intent_v65" / "action_grounding.py": 130,
+        ROOT / "gmagent" / "intent_v65" / "action_request_consistency.py": 20,
+        ROOT / "gmagent" / "intent_v65" / "explicit_agent_service.py": 90,
+        ROOT / "gmagent" / "intent_v65" / "ambiguous_reference_contract.py": 70,
+        ROOT / "gmagent" / "intent_v65" / "action_evidence.py": 40,
+        ROOT / "gmagent" / "intent_v65" / "answer_grounding.py": 35,
+        ROOT / "gmagent" / "intent_v65" / "exclusive_change_facts.py": 50,
+        ROOT / "gmagent" / "intent_v65" / "execution_request_grounding.py": 40,
+        ROOT / "gmagent" / "intent_v65" / "execution_obligation.py": 90,
+        ROOT / "gmagent" / "intent_v65" / "deferred_effects.py": 60,
+        ROOT / "gmagent" / "runtime" / "decision_projection.py": 250,
         ROOT / "gmagent" / "runtime" / "work_ref_projection.py": 40,
-        ROOT / "gmagent" / "intent_v6" / "call_meta.py": 100,
-        ROOT / "gmagent" / "intent_v6" / "call_aggregation.py": 70,
-        ROOT / "gmagent" / "action_protocol" / "compiler.py": 140,
+        ROOT / "gmagent" / "intent_v65" / "call_meta.py": 100,
+        ROOT / "gmagent" / "intent_v65" / "call_aggregation.py": 70,
+        ROOT / "gmagent" / "action_protocol" / "compiler.py": 150,
         ROOT / "gmagent" / "action_protocol" / "interaction_compiler.py": 140,
         ROOT / "gmagent" / "action_protocol" / "state_compiler.py": 180,
         ROOT / "gmagent" / "action_protocol" / "execution_compiler.py": 180,
@@ -108,7 +97,7 @@ def test_split_orchestrators_remain_bounded() -> None:
     } == {}
 
 
-def test_retired_multi_stage_review_chain_is_not_in_v6_mainline() -> None:
+def test_retired_multi_stage_review_chain_is_not_in_v65_mainline() -> None:
     retired = (
         "intervention_critic.py",
         "intervention_critic_prompt.py",
@@ -117,9 +106,16 @@ def test_retired_multi_stage_review_chain_is_not_in_v6_mainline() -> None:
         "omission_review_prompt.py",
         "participation_review.py",
         "review_gate.py",
+        "action_arbiter_review.py",
+        "execution_directive_review.py",
+        "participation_policy_prompt.py",
+        "semantic_consistency.py",
+        "handoff_consistency.py",
+        "action_idempotency.py",
+        "execution_idempotency.py",
     )
     assert [
         name
         for name in retired
-        if (ROOT / "gmagent" / "intent_v6" / name).exists()
+        if (ROOT / "gmagent" / "intent_v65" / name).exists()
     ] == []

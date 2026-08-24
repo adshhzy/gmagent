@@ -2,7 +2,11 @@ from __future__ import annotations
 
 """Compile execution proposals against trusted hard boundaries."""
 
-from ..domain_contracts import ExecutionProposal, UnifiedMessageObservation
+from ..domain_contracts import (
+    ActionDecision,
+    ExecutionProposal,
+    UnifiedMessageObservation,
+)
 from .contracts import ProposalVerdict, ValidationContext, Violation
 from .validators.execution_authority import validate_execution_authority
 from .validators.capability import validate_capabilities
@@ -18,12 +22,13 @@ from .verdicts import proposal_verdict
 
 def compile_execution_actions(
     observation: UnifiedMessageObservation,
+    decision: ActionDecision | UnifiedMessageObservation,
     context: ValidationContext,
     concurrency: tuple[Violation, ...],
 ) -> tuple[list[ProposalVerdict], list[ExecutionProposal]]:
     verdicts: list[ProposalVerdict] = []
     accepted: list[ExecutionProposal] = []
-    for proposal in observation.proposals.execution:
+    for proposal in decision.proposals.execution:
         identity_violations, resolved_agents, resolved_work = (
             validate_execution_identity(
                 proposal,
@@ -45,7 +50,7 @@ def compile_execution_actions(
                 *concurrency,
                 *validate_execution_shape(proposal),
                 *validate_evidence(proposal, context),
-                *validate_execution_consistency(proposal, observation),
+                *validate_execution_consistency(proposal, decision),
                 *identity_violations,
                 *validate_execution_authority(
                     proposal,

@@ -65,24 +65,8 @@ from gmagent.intent_v6.retry_guidance import build_contract_retry_feedback
             "只能保留一个当前值",
         ),
         (
-            "Value error, self_owner_requires_proposer_commitment",
-            "删除该 owner",
-        ),
-        (
             "Value error, actual_reschedule requires a bounded calendar scope",
             "field=scope",
-        ),
-        (
-            "Value error, agent_handoff_requires_user_execution_plan",
-            "user_execution_plan",
-        ),
-        (
-            "Value error, user_execution_plan_requires_agent_handoff",
-            "删除模型自行生成的 user_execution_plan",
-        ),
-        (
-            "Value error, multiple_agent_handoffs_require_atomic_user_plan",
-            "一个 multi_agent_project",
         ),
         (
             "Value error, child_work is declared only when creating a new work item",

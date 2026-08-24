@@ -18,6 +18,7 @@ class WorkSelection:
     items: list[dict[str, Any]]
     refs_by_message: dict[str, list[str]]
     matched_refs_by_message: dict[str, list[str]]
+    match_reasons_by_message: dict[str, dict[str, tuple[str, ...]]]
 
 
 def select_work_context(
@@ -34,6 +35,7 @@ def select_work_context(
         empty = {item.id: [] for item in messages}
         return WorkSelection(
             items=[], refs_by_message=empty, matched_refs_by_message=empty,
+            match_reasons_by_message={item.id: {} for item in messages},
         )
     catalog = build_work_catalog(
         tasks=tasks, candidates=candidates, goals=goals,
@@ -81,6 +83,15 @@ def select_work_context(
                 if item.identity in identities
                 and item.identity in matched[message.id]
             ]
+            for message in messages
+        },
+        match_reasons_by_message={
+            message.id: {
+                item.ref: matched[message.id][item.identity]
+                for item in ranked[message.id]
+                if item.identity in identities
+                and item.identity in matched[message.id]
+            }
             for message in messages
         },
     )

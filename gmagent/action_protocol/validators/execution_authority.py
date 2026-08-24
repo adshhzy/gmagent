@@ -3,6 +3,10 @@ from __future__ import annotations
 """Trusted authority checks for Agent and execution effects."""
 
 from ...domain_contracts import ExecutionProposal, ObservedTaskDelta
+from ...domain_contracts.commitment_evidence import (
+    has_explicit_agent_handoff,
+    has_start_request,
+)
 from ...group_member_policy import resolve_agent_reference
 from ..contracts import ValidationContext, Violation
 from ..helpers import (
@@ -70,18 +74,19 @@ def validate_execution_authority(
             authority
             and requested
             and source_deltas
-            and all(
-                delta.execution_directive == "proceed_now"
-                for delta in source_deltas
-            )
+            and all(has_start_request(delta) for delta in source_deltas)
         )
         explicit_handoff = bool(
-            actor_controls_source and "agent_handoff" in source_commitments
+            actor_controls_source
+            and "agent_handoff" in source_commitments
+            and all(has_explicit_agent_handoff(delta) for delta in source_deltas)
         )
         autonomous = bool(
             requested
             and actor_controls_source
             and context.formation_policy == "auto_authorized"
+            and source_deltas
+            and all(has_start_request(delta) for delta in source_deltas)
         )
         if approved or explicit_handoff or autonomous:
             return ()
@@ -98,6 +103,7 @@ def validate_execution_authority(
         }
         explicit_handoff = bool(
             "agent_handoff" in source_commitments
+            and all(has_explicit_agent_handoff(delta) for delta in source_deltas)
             and actor_controls_source
             and resolved_targets
             and resolved_targets.issubset(set(context.explicit_agent_refs))
@@ -105,10 +111,7 @@ def validate_execution_authority(
         if explicit_handoff or (
             "approver_confirmation" in source_commitments and authority
             and source_deltas
-            and all(
-                delta.execution_directive == "proceed_now"
-                for delta in source_deltas
-            )
+            and all(has_start_request(delta) for delta in source_deltas)
         ):
             return ()
         return (_approval("GRAPH_DISPATCH_REQUIRES_APPROVAL"),)
@@ -142,6 +145,7 @@ def validate_execution_authority(
     )
     explicit_handoff = bool(
         "agent_handoff" in source_commitments
+        and all(has_explicit_agent_handoff(delta) for delta in source_deltas)
         and resolved_targets
         and resolved_targets.issubset(explicitly_addressed)
         and actor_controls_source
@@ -150,10 +154,7 @@ def validate_execution_authority(
         "approver_confirmation" in source_commitments
         and authority
         and source_deltas
-        and all(
-            delta.execution_directive == "proceed_now"
-            for delta in source_deltas
-        )
+        and all(has_start_request(delta) for delta in source_deltas)
         and resolved_targets
         and resolved_targets.issubset(explicitly_addressed)
     )
@@ -168,6 +169,7 @@ def validate_execution_authority(
         # destructive effects and for somebody else's work.
         and (authority or safe_self_directed)
         and source_deltas
+        and all(has_start_request(delta) for delta in source_deltas)
     )
     if explicit_handoff or approved or autonomous:
         return ()

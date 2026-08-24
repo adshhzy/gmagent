@@ -9,7 +9,8 @@ from ..task_delta_projection import project_task_delta
 
 _AUTHORITY_ROLES = {
     "owner", "admin", "manager", "decision_maker", "approver", "负责人",
-    "管理员", "决策人", "审批人",
+    "requester", "product_owner", "project_manager",
+    "管理员", "决策人", "审批人", "请求人", "产品负责人", "项目经理",
 }
 
 

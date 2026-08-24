@@ -15,7 +15,7 @@ DEFAULT_WEIGHTS = {
     "proactive_collaboration": 20,
     "turn_diagnostics": 10,
 }
-EVALUATION_SCHEMA_VERSION = "2.8"
+EVALUATION_SCHEMA_VERSION = "2.9"
 
 DEFAULT_INTERVENTION_POLICY = {
     # An outward action must be covered by either a required opportunity or an
@@ -982,6 +982,17 @@ def _decision_target_score(
 ) -> float:
     """Match one batched outward decision to each distinct Agent effect."""
 
+    expected = _normalize_text(opportunity.get("target_agent"))
+    outward_text = _normalize_text(" ".join([
+        str(decision.get("message_draft") or ""),
+        str(decision.get("reason") or ""),
+    ]))
+    # Authorization and clarification messages intentionally have no
+    # execution target refs. An exact Agent mention in the outward message is
+    # nevertheless auditable target coverage, not an execution side effect.
+    if expected and expected in outward_text:
+        return 1.0
+
     related = [
         item
         for item in agent_tasks
@@ -1364,7 +1375,12 @@ def _decision_matches_window(
     acceptable_action_plan_statuses = set(
         window.get("acceptable_action_plan_statuses") or []
     )
-    action_matches = decision.get("action") in acceptable_actions
+    semantic_purpose = str(window.get("semantic_purpose") or "")
+    action_matches = (
+        str(decision.get("semantic_purpose") or "") == semantic_purpose
+        if semantic_purpose
+        else decision.get("action") in acceptable_actions
+    )
     auto_authorized_substitution = False
     if (
         not action_matches
@@ -1756,7 +1772,10 @@ def _call_is_auto_authorized(call: dict[str, Any]) -> bool:
     )
     plan = call.get("validated_plan") or call.get("action_plan") or {}
     v6_authorized = bool(
-        str(call.get("pipeline") or "") == "proposal_v6"
+        str(call.get("pipeline") or "") in {
+            "proposal_v6",
+            "semantic_observation_plus_action_decision_v65",
+        }
         and str(plan.get("policy_version") or "").startswith(
             "v6-action-invariants-"
         )

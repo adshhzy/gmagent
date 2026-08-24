@@ -261,10 +261,6 @@ def explicitly_addressed_agents(
         }
         if references.intersection(normalized_mentions) or any(
             f"@{reference}" in normalized
-            or (
-                len(reference) >= 2
-                and reference in normalized
-            )
             for reference in references
         ):
             addressed.append(canonical)

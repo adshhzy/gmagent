@@ -70,10 +70,10 @@ def derive_reply_eligibility_facts(
 
 
 def validate_reply_eligibility(
-    observation: UnifiedMessageObservation,
+    decision_or_observation: Any,
     context: ValidationContext,
 ) -> tuple[Violation, ...]:
-    proposal = observation.proposals.interaction
+    proposal = decision_or_observation.proposals.interaction
     if proposal is None:
         return ()
     facts = context.reply_eligibility

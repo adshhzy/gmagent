@@ -299,9 +299,10 @@ grp_8db645dd0e1f99cae1af
 
 ### 4.1 直接请求与群组自治的授权边界
 
-V6 中 `observation.participation` 记录参与必要性、时机、人类覆盖、呈现方式与首选动作，`llm_proposal` 记录具体交互/执行提案；`validated_plan` 是有限硬约束编译后的唯一执行授权。
-语义观察器输出的 `formation_signal` 决定 Candidate/Task 生命周期，但不直接授权 Agent 执行。未 @ Agent 的工作请求
-可以形成 Task，同时保持 `proposals.execution=[]`；一次性 @Agent 只读请求则可有 `invoke_agent`，同时
+V6.5 把事实与动作分开：`semantic_observation` 只含 MessageAct、TaskDelta、ContextLink；`action_decision` 是参与必要性、
+readiness、交互和执行提案的唯一语义权威；生命周期状态由 TaskDelta 与 readiness 一次投影到 `validated_plan`，后者是有限硬约束编译后的唯一执行授权。
+语义观察器输出的 `formation_signal` 只是用户工作声明，不直接决定 Candidate/Task 生命周期，也不授权 Agent 执行。未 @ Agent 的工作请求
+可以由 Compiler 投影出 `form_task`，同时保持 `proposals.execution=[]`；一次性 @Agent 只读请求可有 `invoke_agent`，同时
 `task_deltas=[]`。最终行为由 `GM_AGENT_TASK_FORMATION_POLICY`、可信成员权限、工作所有权、精确 Agent 身份、
 任务可运行性、风险和能力覆盖共同决定：
 
@@ -310,7 +311,7 @@ V6 中 `observation.participation` 记录参与必要性、时机、人类覆盖
 - `auto_authorized`：只允许动作 LLM 已明确提出，且有权、低风险、无冲突、可运行的执行 Proposal 建立 AgentTask；
 - `privileged`/`destructive`、信息不足或存在冲突时由 Validator 驳回，最多交给动作 LLM 复议一次；后端不固定改写为建议或澄清。
 
-审计使用 `llm_proposal`、`initial_action_plan_validation`、`validated_plan` 和 `effective_outcome` 四层视图。
+审计使用 `semantic_observation`、`action_decision`、`validated_plan` 和 `effective_outcome` 四层视图。
 旧字段 `model_execution_decision`、`autonomy_policy`、`decision_override` 仅为旧客户端兼容数据，不参与 V6 决策。
 生产 Provider 失败不会回退 Mock。
 
@@ -1111,20 +1112,21 @@ mode 可能为 `group_message`、`private_message`、`suggest_agent`、`escalate
 
 即使消息被 prefilter 跳过也会产生。记忆引擎按 outbox.id 去重。
 
-V6 分析对象同时保留三个不混淆的视图：
+V6.5 分析对象保留四个不混淆的视图：
 
-- `observation.participation`：`required/beneficial/none`、`now/defer/wait_human/not_applicable`、判断依据、人类覆盖、呈现方式、首选动作、相关 delta、静默风险与打扰成本；
-- `llm_proposal`：动作 LLM 输出的 interaction/execution proposals；Provider wire schema 为扁平结构且不包含 state，领域层只做机械封装；
+- `semantic_observation`：只读的 MessageAct、TaskDelta、ContextLink 和证据，不含参与或动作结论；
+- `action_decision`：参与必要性、每个 Delta 的 `work_readiness`，以及显式 interaction/execution proposals；生命周期状态只在 `validated_plan` 中由 Compiler 机械投影；
+- `llm_proposal`：`action_decision.proposals` 的兼容快捷视图；
 - `intervention_disposition`：由 Proposal 是否为空机械投影的 `no_action/action_proposed`，仅用于观测；
 - `action_decision_count`：本消息执行的主动作语义决策次数；
-- `silence_review_count`：首轮低置信静默或主动作结构失败后执行的参与复核次数，正常为 `0` 或 `1`；
-- `action_decision_meta / silence_review_meta / action_revision_meta`：三个语义阶段各自的 Provider、模型、时延、token 和介入结果摘要；
-- `silence_review_error`：参与复核失败时的诊断；失败时不由本地规则生成备用动作；
+- `action_decision_meta / action_revision_meta`：主 Arbiter 及其一次有界协议重试的 Provider、模型、时延和 token；不存在独立 silence/veto reviewer；
 - `interventionObligations / intervention_obligations`：尚待后续相关事实复核的参与义务，以及已关闭义务的审计记录；
 - `initial_action_plan_validation` / `initial_action_violation_codes`：第一次硬约束驳回的完整计划和代码；
 - `final_action_violation_codes`：有界 LLM 复议后的最终驳回代码；
 - `validated_plan`：身份、权限、能力、并发、风险和 DAG 硬约束编译后的不可变计划；
 - `effective_outcome`：实际写入的 Candidate/Task、AgentTask 和对外消息效果。
+
+完整架构和 Prompt 边界见 [意图理解 V6.5 架构](intent-understanding-v65-architecture.md)。
 
 旧客户端仍可读取 `decision.action`，但该字段是 `effective_outcome_compatibility` 投影；`decision.llm_action` 才表示原始交互 Proposal，`llm_proposal_unchanged=true` 表示后端没有改写模型提案。
 

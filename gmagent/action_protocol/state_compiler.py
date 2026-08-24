@@ -2,7 +2,12 @@ from __future__ import annotations
 
 """Derive and compile lifecycle actions from the sole TaskDelta authority."""
 
-from ..domain_contracts import StateProposal, UnifiedMessageObservation
+from ..domain_contracts import (
+    ActionDecision,
+    SemanticObservation,
+    StateProposal,
+    UnifiedMessageObservation,
+)
 from .contracts import ProposalVerdict, ValidationContext, Violation
 from .formation_permit import evaluate_formation_permit
 from .helpers import resolve_delta_work_ref
@@ -15,12 +20,13 @@ from .verdicts import proposal_verdict
 
 def compile_state_actions(
     observation: UnifiedMessageObservation,
+    decision: ActionDecision | UnifiedMessageObservation,
     context: ValidationContext,
     concurrency: tuple[Violation, ...],
 ) -> tuple[list[ProposalVerdict], list[StateProposal]]:
     verdicts: list[ProposalVerdict] = []
     accepted: list[StateProposal] = []
-    for proposal in derive_state_proposals(observation, context):
+    for proposal in decision.proposals.state:
         identity_violations, resolved_work = validate_state_identity(
             proposal,
             context,
@@ -99,4 +105,21 @@ def derive_state_proposals(
     return tuple(result)
 
 
-__all__ = ["compile_state_actions", "derive_state_proposals"]
+def project_state_decision(
+    observation: UnifiedMessageObservation,
+    decision: ActionDecision,
+    context: ValidationContext,
+) -> ActionDecision:
+    """Attach the single mechanical TaskDelta lifecycle projection for V6.5."""
+
+    if not isinstance(observation, SemanticObservation) or decision.proposals.state:
+        return decision
+    proposals = decision.proposals.model_copy(update={
+        "state": derive_state_proposals(observation, context),
+    })
+    return decision.model_copy(update={"proposals": proposals})
+
+
+__all__ = [
+    "compile_state_actions", "derive_state_proposals", "project_state_decision",
+]

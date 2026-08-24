@@ -74,25 +74,33 @@ def rank_work_for_message(
     catalog: list[WorkCandidate],
     *,
     limit: int,
-) -> tuple[list[WorkCandidate], set[str]]:
+) -> tuple[list[WorkCandidate], dict[str, tuple[str, ...]]]:
     lowered = str(message.text or "").casefold()
     tokens = _tokens(message.text)
-    scored: list[tuple[float, int, WorkCandidate]] = []
+    scored: list[tuple[float, int, WorkCandidate, tuple[str, ...]]] = []
     active_fallbacks: list[WorkCandidate] = []
     for item in catalog:
-        score = _overlap(tokens, _tokens(item.text))
+        reasons: list[str] = []
+        lexical_score = _overlap(tokens, _tokens(item.text))
+        score = lexical_score
+        if lexical_score > 0:
+            reasons.append("lexical_overlap")
         if str(item.view["id"]).casefold() in lowered:
             score += 100.0
+            reasons.append("exact_id")
         if len(item.title) >= 2 and item.title.casefold() in lowered:
             score += 80.0
+            reasons.append("exact_title")
         if message.reply_to_message_id in item.evidence_message_ids:
             score += 60.0
+            reasons.append("reply_lineage")
         if message.thread_id and item.thread_id == message.thread_id:
             score += 40.0
+            reasons.append("thread_lineage")
         if item.active:
             score += 1.0
         if score > 1.0:
-            scored.append((score, item.ordinal, item))
+            scored.append((score, item.ordinal, item, tuple(dict.fromkeys(reasons))))
         if item.active and item.durable:
             active_fallbacks.append(item)
     ranked = [
@@ -100,7 +108,11 @@ def rank_work_for_message(
             scored, key=lambda value: (value[0], value[1]), reverse=True,
         )
     ]
-    matched = {item.identity for item in ranked}
+    matched = {
+        value[2].identity: value[3]
+        for value in scored
+        if value[3]
+    }
     identities = set(matched)
     fallbacks = sorted(active_fallbacks, key=lambda item: item.ordinal, reverse=True)
     for item in fallbacks:

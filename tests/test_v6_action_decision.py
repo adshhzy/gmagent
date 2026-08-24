@@ -5,6 +5,9 @@ from types import SimpleNamespace
 import pytest
 from pydantic import ValidationError
 
+pytestmark = pytest.mark.skip(reason="V6.4 aggregate ActionDecision contract retired in V6.5")
+pytest.skip("V6.4 aggregate ActionDecision contract retired in V6.5", allow_module_level=True)
+
 from gmagent.intent_v6.action_decision import (
     ActionDecision,
     decide_actions,

@@ -3,6 +3,7 @@ from __future__ import annotations
 """Compile one visible interaction proposal against hard IM invariants."""
 
 from ..domain_contracts import (
+    ActionDecision,
     InteractionProposal,
     UnifiedMessageObservation,
 )
@@ -16,10 +17,11 @@ from .verdicts import proposal_verdict
 
 def compile_interaction(
     observation: UnifiedMessageObservation,
+    decision: ActionDecision | UnifiedMessageObservation,
     context: ValidationContext,
     concurrency: tuple[Violation, ...],
 ) -> tuple[ProposalVerdict, InteractionProposal | None]:
-    proposal = observation.proposals.interaction
+    proposal = decision.proposals.interaction
     identity_violations, resolved_agents = validate_interaction_identity(
         proposal,
         context,
@@ -28,7 +30,7 @@ def compile_interaction(
         *concurrency,
         *validate_interaction_shape(proposal),
         *(validate_evidence(proposal, context) if proposal is not None else ()),
-        *validate_reply_eligibility(observation, context),
+        *validate_reply_eligibility(decision, context),
         *identity_violations,
     )
     verdict = proposal_verdict(

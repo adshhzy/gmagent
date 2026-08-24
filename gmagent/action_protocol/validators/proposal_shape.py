@@ -36,13 +36,18 @@ def validate_interaction_shape(
             "proposals.interaction.target_agent_refs",
             "Agent 建议必须包含目录中的目标 Agent。",
         ))
-    if proposal.action == "suggest_agent_task" and not proposal.source_delta_indexes:
+    if proposal.action in {
+        "suggest_agent_task", "propose_execution_plan",
+        "request_authorization",
+    } and not proposal.source_delta_indexes:
         violations.append(_violation(
-            "AGENT_SUGGESTION_WORK_REQUIRED",
+            "INTERACTION_WORK_REQUIRED",
             "proposals.interaction.source_delta_indexes",
-            "Agent 建议必须引用本消息中已观察到的持久工作。",
+            "工作协作动作必须引用本消息中已观察到的持久工作。",
         ))
-    if proposal.action != "suggest_agent_task" and proposal.target_agent_refs:
+    if proposal.action not in {
+        "suggest_agent_task", "propose_execution_plan",
+    } and proposal.target_agent_refs:
         violations.append(_violation(
             "INTERACTION_AGENT_TARGET_NOT_ALLOWED",
             "proposals.interaction.target_agent_refs",

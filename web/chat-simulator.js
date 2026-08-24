@@ -1,3 +1,5 @@
+import { renderV65CallPhases } from "/v65-observability.js";
+
 const appState = {
   source: "regular",
   catalogs: { regular: [], golden: [] },
@@ -2268,7 +2270,7 @@ function renderGmContext() {
         const usage = call.usage || {};
         const latency = call.latency_ms ?? call.latencyMs;
         const attempts = recordedProviderCallCount(call);
-        return `<div class="llm-line"><strong>${escapeHtml(call.model || call.provider || "LLM")}</strong><strong>${escapeHtml(latency === undefined ? "—" : `${latency}ms`)}</strong><span>${escapeHtml(`${call.provider || "provider"} · ${attempts} 次请求`)}</span><span>${escapeHtml(`${usage.total_tokens || usage.totalTokens || 0} tokens`)}</span></div>`;
+        return `<div class="llm-line"><strong>${escapeHtml(call.model || call.provider || "LLM")}</strong><strong>${escapeHtml(latency === undefined ? "—" : `${latency}ms`)}</strong><span>${escapeHtml(`${call.provider || "provider"} · ${attempts} 次请求`)}</span><span>${escapeHtml(`${usage.total_tokens || usage.totalTokens || 0} tokens`)}</span><details class="call-result-details"><summary>查看 V6.5 四阶段</summary>${renderV65CallPhases(call)}</details></div>`;
       }).join("")
     : '<div class="context-empty">当前会话还没有实际 LLM 调用。</div>';
 }

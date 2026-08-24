@@ -189,7 +189,7 @@ class RuntimeStateStore:
             self.agent_tasks,
         )
         return {
-            "schemaVersion": "6.0",
+            "schemaVersion": "6.5",
             "metrics": metrics,
             "groupMembers": copy.deepcopy(self.group_members),
             "group_members": copy.deepcopy(self.group_members),
@@ -369,7 +369,8 @@ class RuntimeStateStore:
 
 _TASK_FIELDS = (
     "created_by", "task_kind", "required_capabilities", "title", "objective", "deliverable",
-    "owner", "participants", "deadline", "priority", "scope", "inputs",
+    "owner", "accountable_owner", "execution_owner", "participants",
+    "reviewers", "approvers", "delivery_recipients", "deadline", "priority", "scope", "inputs",
     "execution_steps", "user_execution_plan", "acceptance_criteria",
     "constraints", "dependencies", "risks", "evidence_message_ids",
     "confidence", "readiness_score", "missing_fields", "is_runnable",
@@ -395,6 +396,9 @@ def _task_record(task_id: str, title: str) -> dict[str, Any]:
         "accountable_owner": None,
         "execution_owner": None,
         "participants": [],
+        "reviewers": [],
+        "approvers": [],
+        "delivery_recipients": [],
         "deadline": None,
         "priority": "normal",
         "scope": [],

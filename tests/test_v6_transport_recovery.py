@@ -2,6 +2,10 @@ from __future__ import annotations
 
 import asyncio
 
+import pytest
+
+pytestmark = pytest.mark.skip(reason="V6.4 batch envelope replaced by V6.5 fact-only envelope")
+
 import gmagent.intent_v6.recovery as recovery
 from gmagent.intent_v6.contracts import (
     UnifiedIntentBatchV6,

@@ -41,7 +41,8 @@ IdentityVerdict = Literal[
 ]
 
 _SCALAR_FIELDS = {
-    "title", "objective", "deliverable", "owner", "deadline", "priority",
+    "title", "objective", "deliverable", "owner", "accountable_owner",
+    "execution_owner", "deadline", "priority",
 }
 _AUTHORITY_ROLES = {
     "decision_maker",

@@ -9,9 +9,10 @@ from typing import Any
 from ..action_protocol import ValidationContext
 from ..action_protocol.reply_eligibility import derive_reply_eligibility_facts
 from ..group_member_policy import explicitly_addressed_agents
-from ..intent_v6.action_pipeline import resolve_action_phase
-from ..intent_v6.participation_lifecycle import apply_participation_lifecycle
-from ..intent_v6.pipeline import PipelineItemV6
+from ..intent_v65.action_pipeline import resolve_action_phase
+from ..intent_v65.capability_action import deterministic_capability_decision
+from ..intent_v65.participation_lifecycle import apply_participation_lifecycle
+from ..intent_v65.pipeline import PipelineItemV65
 from ..runtime.effect_executor import execute_action_plan
 from ..runtime.state_store import RuntimeStateStore
 from ..schema import ChatMessage
@@ -31,7 +32,7 @@ class ActionOrchestrator:
 
     async def apply(
         self,
-        item: PipelineItemV6,
+        item: PipelineItemV65,
         *,
         batch_work_refs: dict[str, str],
         group_members: list[dict[str, Any]],
@@ -70,24 +71,30 @@ class ActionOrchestrator:
             ),
             formation_policy=formation_policy,
             model=model,
+            precomputed_decision=(
+                deterministic_capability_decision(
+                    item.message,
+                    str(item.meta.get("deterministic_reply") or ""),
+                )
+                if item.route.mode == "deterministic"
+                else None
+            ),
         )
         observation = action_phase.observation
+        decision = action_phase.decision
         item.observation = observation
         plan = action_phase.plan
         compatibility = observation.to_compatibility_intent_result()
         item.meta.update({
-            "semantic_contract_version": "6.0",
-            "pipeline": "proposal_v6",
+            "semantic_contract_version": "6.5",
+            "action_contract_version": "6.5",
+            "pipeline": "semantic_observation_plus_action_decision_v65",
             "action_plan_validation": plan.model_dump(mode="json"),
             "action_decision_count": action_phase.decision_count,
             "action_arbiter_count": action_phase.decision_count,
-            "participation_review_count": action_phase.participation_review_count,
-            "action_arbiter_review_count": (
-                action_phase.participation_review_count
-            ),
             "action_replan_count": action_phase.revision_count,
             "action_replan_applied": action_phase.revision_applied,
-            "action_replan_policy": "single_action_arbiter_plus_protocol_revision",
+            "action_replan_policy": "single_action_arbiter_v65_plus_protocol_revision",
             "action_review_mode": action_phase.revision_mode,
             "legacy_postprocessors_executed": 0,
             "state_merger_executed": False,
@@ -100,6 +107,7 @@ class ActionOrchestrator:
             compatibility,
             plan,
             item.meta,
+            decision=decision,
         )
         lifecycle = apply_participation_lifecycle(
             self.store,
@@ -108,10 +116,11 @@ class ActionOrchestrator:
             plan,
             merge_result.get("merge_actions") or [],
             unmet_actions=action_phase.deferred_actions,
+            decision=decision,
         )
         merge_result["participationLifecycle"] = lifecycle
         merge_result["participation_lifecycle"] = lifecycle
-        llm_proposal = observation.proposals.model_dump(mode="json")
+        llm_proposal = decision.proposals.model_dump(mode="json")
         validated_plan = plan.model_dump(mode="json")
         effective_outcome = merge_result.get("effective_outcome") or {}
         return {
@@ -123,6 +132,8 @@ class ActionOrchestrator:
             "model": item.meta,
             "skill_result": compatibility.model_dump(),
             "v6_observation": observation.model_dump(mode="json"),
+            "semantic_observation": observation.model_dump(mode="json"),
+            "action_decision": decision.model_dump(mode="json"),
             "llm_proposal": llm_proposal,
             "validated_plan": validated_plan,
             "effective_outcome": effective_outcome,
@@ -131,7 +142,7 @@ class ActionOrchestrator:
             "snapshot": self.snapshot(),
         }
 
-    def _apply_without_observation(self, item: PipelineItemV6) -> dict[str, Any]:
+    def _apply_without_observation(self, item: PipelineItemV65) -> dict[str, Any]:
         if item.route.mode == "drop":
             decision = self.store.record_skipped(item.message, item.prefilter)
             return {
@@ -145,12 +156,12 @@ class ActionOrchestrator:
             }
         failure = {
             **item.meta,
-            "failure_category": "unresolved_v6_observation",
+            "failure_category": "unresolved_v65_observation",
             "error": str(item.meta.get("unresolved_observation") or ""),
         }
         self.store.record_failed_llm_call(item.message, failure)
         decision = self.store.record_skipped(item.message, item.prefilter)
-        decision["reason"] = "V6 observation unresolved; no effects applied."
+        decision["reason"] = "V6.5 observation unresolved; no effects applied."
         return {
             "message": item.message.model_dump(by_alias=True),
             "prefilter": item.prefilter.to_dict(),

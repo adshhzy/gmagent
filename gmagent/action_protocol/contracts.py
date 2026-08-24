@@ -95,8 +95,24 @@ class ActionPlan(BaseModel):
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
+class ActionOutcome(BaseModel):
+    """Applied result of one immutable plan; never an alternative decision."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    schema_version: Literal["1.0"] = "1.0"
+    action_plan_id: str
+    plan_status: ValidationVerdict
+    compatibility_action: str | None = None
+    visible_interaction: dict[str, Any] | None = None
+    participation: dict[str, Any] = Field(default_factory=dict)
+    state_effects: tuple[dict[str, Any], ...] = ()
+    execution_effects: tuple[dict[str, Any], ...] = ()
+
+
 __all__ = [
     "ActionPlan",
+    "ActionOutcome",
     "ProposalVerdict",
     "ReplyEligibilityFacts",
     "ValidationContext",

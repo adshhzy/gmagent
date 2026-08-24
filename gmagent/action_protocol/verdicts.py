@@ -55,6 +55,23 @@ def plan_status(verdicts: list[ProposalVerdict]) -> ValidationVerdict:
     return "ACCEPT"
 
 
+def effective_plan_status(
+    verdicts: list[ProposalVerdict],
+    *,
+    interaction_action: str | None = None,
+    execution_actions: Iterable[str] = (),
+) -> ValidationVerdict:
+    """Expose a deliberate approval request as pending, not completed."""
+
+    status = plan_status(verdicts)
+    if status == "ACCEPT" and (
+        interaction_action == "request_authorization"
+        or "request_approval" in set(execution_actions)
+    ):
+        return "NEEDS_APPROVAL"
+    return status
+
+
 def is_approval_violation(code: str) -> bool:
     return bool(
         "REQUIRES_APPROVAL" in code
@@ -75,4 +92,4 @@ def unique_violations(values: Iterable[Violation]) -> list[Violation]:
     return result
 
 
-__all__ = ["plan_status", "proposal_verdict"]
+__all__ = ["effective_plan_status", "plan_status", "proposal_verdict"]

@@ -1,8 +1,6 @@
-from __future__ import annotations
+"""Deprecated Action Arbiter naming compatibility."""
 
-"""Compatibility facade for the V6.2 single Action Arbiter."""
-
-from .action_arbiter import (
+from ..intent_v65.action_arbiter import (
     ACTION_ARBITER_INSTRUCTIONS as ACTION_DECISION_INSTRUCTIONS,
     ACTION_ARBITER_SCHEMA as ACTION_DECISION_SCHEMA,
     ActionArbiterDecision as ActionDecision,
@@ -12,10 +10,7 @@ from .action_arbiter import (
 )
 
 __all__ = [
-    "ACTION_DECISION_INSTRUCTIONS",
-    "ACTION_DECISION_SCHEMA",
-    "ActionDecision",
-    "build_action_decision_payload",
-    "decide_actions",
+    "ACTION_DECISION_INSTRUCTIONS", "ACTION_DECISION_SCHEMA",
+    "ActionDecision", "build_action_decision_payload", "decide_actions",
     "needs_action_decision",
 ]

@@ -5,8 +5,8 @@ from __future__ import annotations
 import copy
 from typing import Any
 
-from ..action_protocol.contracts import ActionPlan
-from ..domain_contracts import UnifiedMessageObservation
+from ..action_protocol.contracts import ActionOutcome, ActionPlan
+from ..domain_contracts import ActionDecision, UnifiedMessageObservation
 from ..domain_contracts.work_lineage import canonical_work_ref
 from ..schema import ChatMessage, IntentResult
 from .work_ref_projection import agent_task_work_refs
@@ -16,10 +16,16 @@ from .state_store import RuntimeStateStore, new_id, now_iso
 _INTERACTION_TO_COMPAT = {
     "direct_answer": ("direct_answer", "group_message", "observe"),
     "ask_clarification": ("ask_clarification", "group_message", "clarify"),
+    "request_authorization": (
+        "request_authorization", "group_message", "request_approval"
+    ),
     "notify_coordination": ("group_sync", "group_message", "sync"),
     "risk_reminder": ("risk_reminder", "group_message", "remind"),
     "suggest_agent_task": (
         "suggest_agent_task", "suggest_agent", "suggest_agent"
+    ),
+    "propose_execution_plan": (
+        "propose_execution_plan", "group_message", "propose_execution_plan"
     ),
 }
 
@@ -30,7 +36,14 @@ def record_decision(
     observation: UnifiedMessageObservation,
     plan: ActionPlan,
     agent_tasks: list[dict[str, Any]],
-) -> dict[str, Any]:
+    *,
+    action_decision: ActionDecision | None = None,
+) -> ActionOutcome:
+    semantic_decision = action_decision or ActionDecision(
+        message_id=observation.message_id,
+        participation=observation.participation,
+        proposals=observation.proposals,
+    )
     proposal = plan.interaction
     interaction_verdict = next(
         (
@@ -48,7 +61,9 @@ def record_decision(
         suggested_agents = list(
             interaction_verdict.resolved_agent_refs
             if interaction_verdict is not None
-            and proposal.action == "suggest_agent_task"
+            and proposal.action in {
+                "suggest_agent_task", "propose_execution_plan",
+            }
             else ()
         )
     else:
@@ -59,7 +74,7 @@ def record_decision(
         reason_codes = [
             (
                 "v6_deliberate_defer"
-                if observation.participation.necessity in {
+                if semantic_decision.participation.necessity in {
                     "required", "beneficial"
                 }
                 else "v6_no_added_value"
@@ -121,7 +136,19 @@ def record_decision(
             *_source_work_refs(store, observation, source_delta_indexes),
             *agent_task_work_refs(store, agent_tasks),
         ])),
-        "participation": observation.participation.model_dump(mode="json"),
+        "participation": semantic_decision.participation.model_dump(mode="json"),
+        "work_readiness": [
+            item.model_dump(mode="json")
+            for item in semantic_decision.work_readiness
+        ],
+        "semantic_purpose": (
+            proposal.action
+            if proposal is not None
+            and proposal.action in {
+                "request_authorization", "propose_execution_plan",
+            }
+            else None
+        ),
     }
     store._push_decision(decision)
     return decision
@@ -165,14 +192,14 @@ def effective_outcome(
     merge_actions: list[dict[str, Any]],
     agent_tasks: list[dict[str, Any]],
     decision: dict[str, Any],
-) -> dict[str, Any]:
+) -> ActionOutcome:
     """Describe applied effects without presenting them as an LLM rewrite."""
 
-    return {
-        "action_plan_id": plan.action_plan_id,
-        "plan_status": plan.status,
-        "compatibility_action": decision.get("effective_action"),
-        "visible_interaction": (
+    return ActionOutcome(
+        action_plan_id=plan.action_plan_id,
+        plan_status=plan.status,
+        compatibility_action=decision.get("effective_action"),
+        visible_interaction=(
             {
                 "action": plan.interaction.action,
                 "message_draft": plan.interaction.message_draft,
@@ -180,10 +207,10 @@ def effective_outcome(
             }
             if plan.interaction is not None else None
         ),
-        "participation": copy.deepcopy(decision.get("participation") or {}),
-        "state_effects": copy.deepcopy(merge_actions),
-        "execution_effects": copy.deepcopy(agent_tasks),
-    }
+        participation=copy.deepcopy(decision.get("participation") or {}),
+        state_effects=tuple(copy.deepcopy(merge_actions)),
+        execution_effects=tuple(copy.deepcopy(agent_tasks)),
+    )
 
 
 def apply_compatibility_decision(

@@ -1,5 +1,10 @@
 from __future__ import annotations
 
+import pytest
+
+pytestmark = pytest.mark.skip(reason="Independent veto/silence review retired in V6.5")
+pytest.skip("Independent veto/silence review retired in V6.5", allow_module_level=True)
+
 from gmagent.intent_v6.action_arbiter_review_gate import (
     action_arbiter_review_reasons,
 )
