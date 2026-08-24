@@ -26,6 +26,7 @@ from .goal_orchestration import (
 from .group_member_policy import group_has_executable_agent, is_agent_member
 from .intent_skill import build_intent_skill_payload
 from .llm_client import run_intent_skill
+from .llm_config import configured_primary_model, load_llm_config
 from .message_act_skill import (
     build_message_act_payload,
     run_message_act_skill,
@@ -1006,7 +1007,15 @@ class GMAgentEngine:
 
     def get_model_config(self) -> dict[str, Any]:
         current_provider = provider_for_model(self.selected_model)
+        generic_config = load_llm_config()
         provider_status = {
+            "generic": {
+                "configured": generic_config is not None,
+                "selected_model_count": (
+                    len(generic_config.targets) if generic_config is not None else 0
+                ),
+                "api_mode": "openai-chat-completions-auto-structured",
+            },
             "deepseek": {
                 "configured": bool(os.getenv("DEEPSEEK_API_KEY")),
                 "selected_model_count": len(DEEPSEEK_MODELS),
@@ -1053,8 +1062,8 @@ class GMAgentEngine:
             "currentModelName": api_model_name(self.selected_model),
             "current_provider": current_provider,
             "currentProvider": current_provider,
-            "default_model": DEFAULT_GM_MODEL,
-            "defaultModel": DEFAULT_GM_MODEL,
+            "default_model": configured_primary_model() or DEFAULT_GM_MODEL,
+            "defaultModel": configured_primary_model() or DEFAULT_GM_MODEL,
             "available_models": self.available_models,
             "availableModels": self.available_models,
             "model_options": build_model_options(self.available_models),
@@ -9511,7 +9520,11 @@ def _load_available_models() -> list[str]:
 
 
 def _initial_model(available_models: list[str]) -> str:
-    selected = os.getenv("GM_AGENT_MODEL", DEFAULT_GM_MODEL).strip() or DEFAULT_GM_MODEL
+    selected = (
+        configured_primary_model()
+        or os.getenv("GM_AGENT_MODEL", DEFAULT_GM_MODEL).strip()
+        or DEFAULT_GM_MODEL
+    )
     if selected not in available_models:
         available_models.insert(0, selected)
     return selected
