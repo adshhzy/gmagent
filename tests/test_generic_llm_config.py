@@ -131,6 +131,44 @@ async def test_identical_target_does_not_repeat_deterministic_auth_failure():
 
 
 @pytest.mark.asyncio
+async def test_distinct_target_fails_over_on_payment_required():
+    primary = LLMTarget(
+        "primary",
+        "https://primary.example/v1",
+        "primary-key",
+        "primary-model",
+    )
+    fallback = LLMTarget(
+        "fallback",
+        "https://fallback.example/v1",
+        "fallback-key",
+        "fallback-model",
+    )
+    controller = ModelFailoverController(
+        primary_model=primary.model,
+        targets=[primary, fallback],
+    )
+    calls: list[str] = []
+
+    async def invoke(target):
+        calls.append(target.role)
+        if target.role == "primary":
+            raise OpenAICompatibleResponseError(
+                "Generic",
+                402,
+                "insufficient balance",
+            )
+        return "ok"
+
+    result, meta = await controller.run(invoke)
+    assert result == "ok"
+    assert calls == ["primary", "fallback"]
+    assert meta["fallback_used"] is True
+    assert meta["same_target_retry_used"] is False
+    assert meta["selected_role"] == "fallback"
+
+
+@pytest.mark.asyncio
 async def test_generic_fallback_presence_overrides_legacy_disable_flag(monkeypatch):
     monkeypatch.setenv("GM_AGENT_MODEL_FAILOVER_ENABLED", "false")
     primary = LLMTarget("primary", "https://proxy.example/v1", "test-key", "same-model")
