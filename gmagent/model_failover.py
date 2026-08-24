@@ -100,31 +100,50 @@ class ModelFailoverController:
         if not self.enabled and self.models:
             self.models = self.models[:1]
             self.candidates = self.candidates[:1]
+        generic_targets = targets is not None
         self.attempt_timeout_seconds = _positive_float(
             attempt_timeout_seconds,
-            os.getenv("GM_AGENT_LLM_ATTEMPT_TIMEOUT_SECONDS")
-            or os.getenv("GM_AGENT_MODEL_ATTEMPT_TIMEOUT_SECONDS"),
-            fallback=float(os.getenv("GM_AGENT_TIMEOUT_SECONDS", "30")),
+            (
+                os.getenv("GM_AGENT_LLM_ATTEMPT_TIMEOUT_SECONDS")
+                if generic_targets
+                else os.getenv("GM_AGENT_MODEL_ATTEMPT_TIMEOUT_SECONDS")
+            ),
+            fallback=(
+                90.0
+                if generic_targets
+                else float(os.getenv("GM_AGENT_TIMEOUT_SECONDS", "30"))
+            ),
         )
         self.total_timeout_seconds = _positive_float(
             total_timeout_seconds,
-            os.getenv("GM_AGENT_LLM_TOTAL_TIMEOUT_SECONDS")
-            or os.getenv("GM_AGENT_MODEL_TOTAL_TIMEOUT_SECONDS"),
-            fallback=max(self.attempt_timeout_seconds, 60.0),
+            (
+                os.getenv("GM_AGENT_LLM_TOTAL_TIMEOUT_SECONDS")
+                if generic_targets
+                else os.getenv("GM_AGENT_MODEL_TOTAL_TIMEOUT_SECONDS")
+            ),
+            fallback=(
+                190.0 if generic_targets else max(self.attempt_timeout_seconds, 60.0)
+            ),
         )
         self.circuit_fail_threshold = _bounded_int(
             circuit_fail_threshold,
-            os.getenv("GM_AGENT_LLM_CIRCUIT_FAIL_THRESHOLD")
-            or os.getenv("GM_AGENT_MODEL_CIRCUIT_FAIL_THRESHOLD"),
+            (
+                os.getenv("GM_AGENT_LLM_CIRCUIT_FAIL_THRESHOLD")
+                if generic_targets
+                else os.getenv("GM_AGENT_MODEL_CIRCUIT_FAIL_THRESHOLD")
+            ),
             fallback=3,
             minimum=1,
             maximum=20,
         )
         self.circuit_cooldown_seconds = _positive_float(
             circuit_cooldown_seconds,
-            os.getenv("GM_AGENT_LLM_CIRCUIT_COOLDOWN_SECONDS")
-            or os.getenv("GM_AGENT_MODEL_CIRCUIT_COOLDOWN_SECONDS"),
-            fallback=30.0,
+            (
+                os.getenv("GM_AGENT_LLM_CIRCUIT_COOLDOWN_SECONDS")
+                if generic_targets
+                else os.getenv("GM_AGENT_MODEL_CIRCUIT_COOLDOWN_SECONDS")
+            ),
+            fallback=60.0 if generic_targets else 30.0,
         )
         self._circuits: dict[str, _CircuitState] = {}
 

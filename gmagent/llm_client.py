@@ -48,10 +48,7 @@ async def run_intent_skill(
         timeout = timeout_seconds or float(
             os.getenv(
                 "GM_AGENT_LLM_REQUEST_TIMEOUT_SECONDS",
-                os.getenv(
-                    "GM_AGENT_LLM_ATTEMPT_TIMEOUT_SECONDS",
-                    os.getenv("GM_AGENT_MODEL_ATTEMPT_TIMEOUT_SECONDS", "90"),
-                ),
+                os.getenv("GM_AGENT_LLM_ATTEMPT_TIMEOUT_SECONDS", "90"),
             )
         )
         return await run_generic_intent_skill(
