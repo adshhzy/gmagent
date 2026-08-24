@@ -1043,7 +1043,7 @@ def _decide_execution_policy(
             execution_action = "execute"
             reason_codes = ["named_agent_vocative"]
             confidence = 1.0
-    elif not hints.no_mention_scheduling_enabled:
+    elif hints.group_intent_recognition_policy != 1:
         execution_action = "skip"
         reason_codes = ["no_mention_scheduling_disabled"]
         confidence = 1.0
