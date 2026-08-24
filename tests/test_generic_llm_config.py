@@ -240,6 +240,47 @@ async def test_protocol_is_negotiated_per_endpoint_and_cached(monkeypatch):
 
 
 @pytest.mark.asyncio
+async def test_protocol_disables_thinking_when_tool_choice_requires_it(monkeypatch):
+    clear_protocol_cache()
+    target = LLMTarget("primary", "https://proxy.example/v1", "test-key", "model-a")
+    attempts: list[tuple[str, bool, dict | None]] = []
+
+    async def fake_call(*args, **kwargs):
+        mode = kwargs["structured_output_mode"]
+        strict = kwargs["strict_tool_schema"]
+        overrides = kwargs["request_overrides"]
+        attempts.append((mode, strict, overrides))
+        if mode == "json_schema":
+            raise OpenAICompatibleResponseError(
+                "Generic", 400, "unsupported response_format"
+            )
+        if overrides is None:
+            raise OpenAICompatibleResponseError(
+                "Generic",
+                400,
+                "Thinking mode does not support this tool_choice",
+            )
+        return "parsed", {"response_id": "response-thinking-disabled"}
+
+    monkeypatch.setattr(generic_llm, "call_openai_compatible_intent_skill", fake_call)
+    result, meta = await run_generic_intent_skill({}, target=target, timeout_seconds=1)
+
+    assert result == "parsed"
+    assert attempts == [
+        ("json_schema", False, None),
+        ("named_tool", True, None),
+        ("named_tool", True, {"thinking": {"type": "disabled"}}),
+    ]
+    assert meta["protocol_attempts"][-1]["request_profile"] == "thinking_disabled"
+
+    attempts.clear()
+    await run_generic_intent_skill({}, target=target, timeout_seconds=1)
+    assert attempts == [
+        ("named_tool", True, {"thinking": {"type": "disabled"}}),
+    ]
+
+
+@pytest.mark.asyncio
 async def test_structured_skill_uses_same_generic_target_as_second_attempt(monkeypatch):
     _clear_generic_env(monkeypatch)
     _set_same_target_env(monkeypatch)
