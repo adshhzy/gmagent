@@ -153,6 +153,29 @@ async def test_generic_fallback_presence_overrides_legacy_disable_flag(monkeypat
     assert meta["same_target_retry_used"] is True
 
 
+def test_generic_targets_use_production_defaults_without_optional_env(monkeypatch):
+    for name in (
+        "GM_AGENT_LLM_ATTEMPT_TIMEOUT_SECONDS",
+        "GM_AGENT_LLM_TOTAL_TIMEOUT_SECONDS",
+        "GM_AGENT_LLM_CIRCUIT_FAIL_THRESHOLD",
+        "GM_AGENT_LLM_CIRCUIT_COOLDOWN_SECONDS",
+    ):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("GM_AGENT_MODEL_ATTEMPT_TIMEOUT_SECONDS", "1")
+    monkeypatch.setenv("GM_AGENT_MODEL_TOTAL_TIMEOUT_SECONDS", "2")
+    primary = LLMTarget("primary", "https://proxy.example/v1", "test-key", "model-a")
+    fallback = LLMTarget("fallback", "https://backup.example/v1", "test-key", "model-b")
+
+    controller = ModelFailoverController(
+        primary_model=primary.model,
+        targets=[primary, fallback],
+    )
+    assert controller.attempt_timeout_seconds == 90.0
+    assert controller.total_timeout_seconds == 190.0
+    assert controller.circuit_fail_threshold == 3
+    assert controller.circuit_cooldown_seconds == 60.0
+
+
 @pytest.mark.asyncio
 async def test_protocol_is_negotiated_per_endpoint_and_cached(monkeypatch):
     clear_protocol_cache()
