@@ -9,6 +9,8 @@ from typing import Any, TypeVar
 
 from .bailian_client import DEFAULT_BAILIAN_BASE_URL
 from .deepseek_client import DEFAULT_DEEPSEEK_BASE_URL, _strict_inference_base_url
+from .generic_llm import run_generic_structured_skill
+from .llm_config import LLMTarget, bind_llm_target, load_llm_config
 from .model_catalog import (
     BAILIAN_PROVIDER,
     DEEPSEEK_PROVIDER,
@@ -18,9 +20,11 @@ from .model_catalog import (
 )
 from .modelarts_client import (
     DEFAULT_MODELARTS_BASE_URL,
+    _is_modelarts_transient_error,
     _modelarts_request_overrides,
     _wait_for_modelarts_rate_slot,
 )
+from .model_failover import ModelFailoverController, ModelFailoverExhausted
 from .openai_client import (
     _elapsed_ms,
     _empty_usage,
@@ -30,6 +34,7 @@ from .openai_compatible_chat import (
     StructuredOutputError,
     call_openai_compatible_structured_skill,
 )
+from .runtime_policy import ensure_mock_allowed, global_mock_requested
 
 
 T = TypeVar("T")
@@ -51,6 +56,8 @@ async def run_structured_skill(
     mock_factory: Callable[[dict[str, Any]], T] | None = None,
     reasoning_effort: str | None = None,
     timeout_seconds: float | None = None,
+    tool_description: str = "Return the executable task decomposition plan.",
+    retry_limit: int | None = None,
 ) -> tuple[T, dict[str, Any]]:
     """Run any strict JSON skill through the existing provider catalog.
 
@@ -60,7 +67,8 @@ async def run_structured_skill(
     """
     started_at = time.perf_counter()
     started_at_utc = _utc_now_iso()
-    if force_mock or os.getenv("GM_AGENT_MOCK_LLM") == "1":
+    ensure_mock_allowed(force_mock=force_mock)
+    if force_mock or global_mock_requested():
         if mock_factory is None:
             raise StructuredSkillConfigurationError(
                 f"structured skill {output_name} has no mock implementation"
@@ -77,6 +85,66 @@ async def run_structured_skill(
             "usage": _empty_usage(),
         }
 
+    generic_config = load_llm_config()
+    if generic_config is not None:
+        controller = ModelFailoverController(
+            primary_model=generic_config.primary.model,
+            targets=generic_config.targets,
+        )
+        request_timeout = timeout_seconds or float(
+            os.getenv(
+                "GM_AGENT_LLM_REQUEST_TIMEOUT_SECONDS",
+                os.getenv("GM_AGENT_LLM_ATTEMPT_TIMEOUT_SECONDS", "90"),
+            )
+        )
+
+        async def call_target(candidate: str | LLMTarget):
+            if not isinstance(candidate, LLMTarget):  # pragma: no cover - generic invariant
+                raise StructuredSkillConfigurationError("generic LLM target is invalid")
+            with bind_llm_target(candidate):
+                return await run_generic_structured_skill(
+                    payload,
+                    target=candidate,
+                    timeout_seconds=request_timeout,
+                    instructions=instructions,
+                    output_name=output_name,
+                    output_schema=output_schema,
+                    parse_output=parse_output,
+                    tool_description=tool_description,
+                )
+
+        try:
+            (result, response_meta), failover_meta = await controller.run(call_target)
+        except ModelFailoverExhausted as exc:
+            terminal = exc.last_error or exc
+            existing = getattr(terminal, "planner_meta", {})
+            try:
+                setattr(terminal, "planner_meta", {
+                    **(existing if isinstance(existing, dict) else {}),
+                    "model_failover": {
+                        "attempts": [attempt.to_dict() for attempt in exc.attempts],
+                        "exhausted": True,
+                    },
+                })
+            except (AttributeError, TypeError):
+                pass
+            raise terminal
+        completed_at_utc = _utc_now_iso()
+        return result, {
+            "provider": "generic",
+            "model": failover_meta["selected_model"],
+            "usedMock": False,
+            "used_mock": False,
+            "started_at": started_at_utc,
+            "completed_at": completed_at_utc,
+            "latency_ms": _elapsed_ms(started_at),
+            "attempt_count": len(failover_meta["attempts"]),
+            "retry_count": max(0, len(failover_meta["attempts"]) - 1),
+            "attempts": failover_meta["attempts"],
+            "model_failover": failover_meta,
+            **response_meta,
+        }
+
     provider = provider_for_model(model)
     actual_model = api_model_name(model)
     api_key = _api_key(provider)
@@ -86,8 +154,12 @@ async def run_structured_skill(
         )
 
     attempts: list[dict[str, Any]] = []
-    retry_limit = _structured_retry_limit()
-    for attempt in range(1, retry_limit + 2):
+    effective_retry_limit = (
+        _structured_retry_limit()
+        if retry_limit is None
+        else max(0, min(int(retry_limit), 3))
+    )
+    for attempt in range(1, effective_retry_limit + 2):
         try:
             result, response_meta = await _call_provider(
                 payload,
@@ -100,6 +172,7 @@ async def run_structured_skill(
                 parse_output=parse_output,
                 reasoning_effort=reasoning_effort,
                 timeout_seconds=timeout_seconds,
+                tool_description=tool_description,
             )
             attempts.append({
                 "attempt": attempt,
@@ -127,8 +200,12 @@ async def run_structured_skill(
                 "failure_category": exc.category,
                 "error": str(exc),
                 "response_id": exc.response_meta.get("response_id"),
+                "output_length": exc.output_length,
+                "output_sha256": exc.output_sha256,
+                "error_position": exc.error_position,
+                "error_context_excerpt": exc.error_context_excerpt,
             })
-            if attempt > retry_limit:
+            if attempt > effective_retry_limit:
                 _attach_failure_meta(
                     exc,
                     provider=provider,
@@ -148,6 +225,13 @@ async def run_structured_skill(
                 "failure_category": type(exc).__name__,
                 "error": str(exc),
             })
+            if (
+                provider == MODELARTS_PROVIDER
+                and _is_modelarts_transient_error(exc)
+                and attempt <= effective_retry_limit
+            ):
+                await asyncio.sleep(_retry_backoff_seconds(attempt))
+                continue
             _attach_failure_meta(
                 exc,
                 provider=provider,
@@ -175,6 +259,7 @@ async def _call_provider(
     parse_output: Callable[[str], T],
     reasoning_effort: str | None,
     timeout_seconds: float | None,
+    tool_description: str,
 ) -> tuple[T, dict[str, Any]]:
     if provider not in {DEEPSEEK_PROVIDER, MODELARTS_PROVIDER, BAILIAN_PROVIDER}:
         return await call_openai_structured_skill(
@@ -234,7 +319,7 @@ async def _call_provider(
         output_name=output_name,
         output_schema=output_schema,
         tool_name=f"emit_{output_name}",
-        tool_description="Return the executable task decomposition plan.",
+        tool_description=tool_description,
         parse_output=parse_output,
         request_overrides=request_overrides,
         structured_output_mode=structured_output_mode,

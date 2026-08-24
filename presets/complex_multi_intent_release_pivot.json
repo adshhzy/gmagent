@@ -488,11 +488,14 @@
         "title": "竞品 AI 搜索价盘分析",
         "objective": "比较三家竞品的免费额度、按量价格和超额计费",
         "deliverable": "竞品价盘对比和两条定价建议",
-        "deadline": "下周一 10:00",
+        "deadline": "月底定价会前",
         "acceptance_criteria": [
-          "使用公开来源",
-          "缺失信息标记 unknown",
-          "输出两条建议"
+          "覆盖免费额度、按量价格和超额计费",
+          "输出两条定价建议"
+        ],
+        "constraints": [
+          "不看年付折扣",
+          "步骤顺序不变"
         ],
         "status": "ready_to_dispatch",
         "user_execution_plan": {
@@ -585,6 +588,7 @@
     {
       "track_key": "pricing_review",
       "planning_strategy": "user_guided",
+      "llm_planner_required": false,
       "nodes": [
         "collect_prices",
         "analyze_pricing",

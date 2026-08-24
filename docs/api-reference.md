@@ -24,7 +24,8 @@ http://127.0.0.1:3030
 - 服务身份认证或 mTLS
 - tenant 访问控制
 - 请求大小和频率限制
-- `forceMock` 字段剥离
+- `forceMock` 字段剥离（服务在 `GM_AGENT_ENVIRONMENT=production` 时也会返回
+  `403 production_mock_disabled`，形成纵深保护）
 - 任务回执调用方白名单
 
 ### 1.3 错误格式
@@ -48,18 +49,32 @@ http://127.0.0.1:3030
 | POST | `/api/v1/groups` | 注册或确保群运行时存在 |
 | GET | `/api/v1/groups` | 列出群运行时 |
 | GET | `/api/v1/groups/{group_key}/state` | 获取单群完整状态 |
+| GET | `/api/v1/groups/{group_key}/processing-overview` | 获取单群异步 job 状态计数 |
 | POST | `/api/v1/groups/{group_key}/reset` | 重置单群运行时 |
+| DELETE | `/api/v1/groups/{group_key}` | 删除非默认群及其持久化状态 |
 | PUT | `/api/v1/groups/{group_key}/context` | 推送 ContextBundle |
 | PUT | `/api/v1/groups/{group_key}/members` | 更新群成员和权限 |
 | POST | `/api/v1/groups/{group_key}/candidates/{candidate_id}/confirm` | 确认意图轨迹 |
 | POST | `/api/v1/groups/{group_key}/candidates/{candidate_id}/reject` | 拒绝意图轨迹 |
+| POST | `/api/v1/groups/{group_key}/agent-tasks/{agent_task_id}/confirm` | 人工授权 AgentTask |
 | POST | `/api/v1/im/events` | 写入原始 IM 消息事件 |
-| GET | `/api/v1/outbox` | 拉取待投递事件 |
+| GET | `/api/v1/im/events/{receipt_id}` | 查询异步处理 receipt |
+| GET | `/api/v1/outbox` | 观察 outbox |
+| POST | `/api/v1/outbox/claims` | 原子领取可投递事件 |
+| POST | `/api/v1/outbox/{item_id}/lease/renew` | 续期投递租约 |
 | POST | `/api/v1/outbox/{item_id}/ack` | 确认投递成功 |
 | POST | `/api/v1/outbox/{item_id}/fail` | 记录投递失败 |
+| POST | `/api/v1/outbox/{item_id}/replay` | 重放死信事件 |
 | GET | `/api/v1/integration/overview` | 获取集成通道统计 |
 | POST | `/api/v1/task-events` | 回写任务执行状态 |
+| POST | `/api/v1/goal-events` | 回写轻量 Goal 执行状态 |
 | POST | `/api/v1/groups/{group_key}/task-decompositions` | 将 AgentTask 或详细任务编译为 MAOS 执行图 |
+| POST | `/api/v1/groups/{group_key}/agent-tasks/{agent_task_id}/plan-events` | 幂等回写规划结果并按授权产生 dispatch outbox |
+
+Dispatcher 运维 API 是独立进程，默认 Base URL 为
+`http://127.0.0.1:3040`，提供 `/health`、`/api/v1/dispatches` 和
+`/api/v1/dispatches/{dispatch_id}`。完整契约见
+[Task Execution Dispatcher](task-execution-dispatcher.md)。
 
 ### 2.2 WebUI 和测评兼容 API
 
@@ -75,6 +90,8 @@ http://127.0.0.1:3030
 | POST | `/api/scenario-context` | 设置预设成员角色 |
 | POST | `/api/candidates/{candidate_id}/confirm` | WebUI 确认轨迹 |
 | POST | `/api/candidates/{candidate_id}/reject` | WebUI 拒绝轨迹 |
+| POST | `/api/agent-tasks/{agent_task_id}/confirm` | WebUI 授权 AgentTask |
+| GET | `/api/task-dispatches?groupKey=...` | WebUI BFF 读取指定群在 Dispatcher 中的持久派发记录；Dispatcher 不可用时返回 `available=false` |
 | POST | `/api/demo` | 整段运行一个预设 |
 | POST | `/api/reset` | 重置当前群 |
 | GET | `/api/evaluation` | 当前单样本评分 |
@@ -82,8 +99,22 @@ http://127.0.0.1:3030
 | GET | `/api/evaluation/batch/{job_id}` | 批量任务详情 |
 | POST | `/api/evaluation/batch/{job_id}/cancel` | 取消批量任务 |
 | POST | `/api/evaluation/human-action` | 应用黄金集人工动作 |
+| GET | `/api/evaluation/task-graph/suite` | 校验并列出任务图黄金集 |
+| GET/POST | `/api/evaluation/task-graph/batch` | 查询或启动任务图批量测评 |
+| GET | `/api/evaluation/task-graph/batch/{job_id}` | 任务图测评详情 |
+| POST | `/api/evaluation/task-graph/batch/{job_id}/cancel` | 取消任务图测评 |
 
 外部系统应使用 `/api/v1`。兼容 API 的行为可能随 WebUI 演进。
+
+### 2.3 页面与静态资源
+
+| 方法 | 路径 | 用途 |
+| --- | --- | --- |
+| GET | `/` | 主控制台 |
+| GET | `/chat-simulator` | 独立 IM 风格单群模拟器 |
+| GET | `/agent-tasks?groupKey=...` | Agent 任务中心；汇总 Candidate、AgentTask、Goal 派发指令和 Dispatcher 实际记录 |
+| GET | `/multi-group` | 多群异步并发模拟器 |
+| GET | `/{file_name}` | `web/` 下的静态资源兼容路由；API 路由优先匹配 |
 
 ## 3. 公共数据结构
 
@@ -199,15 +230,43 @@ grp_8db645dd0e1f99cae1af
   "capabilities": [
     "multi-group-isolation",
     "im-event-idempotency",
-    "external-context",
-    "collaboration-outbox",
-    "memory-observation-outbox",
-    "task-command-outbox",
-    "task-execution-receipts"
+    "leased-outbox-relay",
+    "durable-task-execution-dispatcher",
+    "durable-async-im-processing",
+    "same-group-intent-micro-batching",
+    "message-act-goal-orchestration",
+    "deterministic-simple-query-fast-path",
+    "strict-serial-validation-fallback",
+    "postgresql-cloud-storage"
   ],
+  "asyncProcessing": true,
+  "localWorkerCount": 4,
+  "debounceMs": 1000,
+  "intentBatching": {
+    "enabled": true,
+    "maxMessages": 8,
+    "quietWindowMs": 1000,
+    "maxWaitMs": 3000,
+    "fallbackMode": "strict_serial"
+  },
+  "outboxDelivery": {
+    "claimLeaseEnabled": true,
+    "defaultLeaseSeconds": 30,
+    "maxAttempts": 5,
+    "deadLetterReplayEnabled": true
+  },
+  "runtimePolicy": {
+    "environment": "production",
+    "production": true,
+    "mockExecutionAllowed": false,
+    "providerFailureMockFallbackEnabled": false
+  },
   "defaultGroupKey": "grp_8db645dd0e1f99cae1af"
 }
 ```
+
+`capabilities` 是可扩展列表，客户端应按包含关系判断，不应要求与示例完全相等。`localWorkerCount=0`
+表示 API 使用独立 Intent Worker；不代表异步处理不可用。
 
 ## 5. 群运行时 API
 
@@ -293,6 +352,17 @@ grp_8db645dd0e1f99cae1af
   "llm_calls": [],
   "agentTasks": [],
   "agent_tasks": [],
+  "goalTracks": [],
+  "goal_tracks": [],
+  "actionPlans": [],
+  "action_plans": [],
+  "goalAttempts": [],
+  "goal_attempts": [],
+  "goalDiagnoses": [],
+  "goal_diagnoses": [],
+  "goalInquiries": [],
+  "goal_inquiries": [],
+  "processingBatches": [],
   "modelConfig": {},
   "model_config": {},
   "group": {},
@@ -318,12 +388,47 @@ camelCase 与 snake_case 双份字段是 WebUI 兼容输出，新客户端优先
 
 不存在的 groupKey 返回 404 `group_not_found`。
 
-### 5.4 POST `/api/v1/groups/{group_key}/reset`
+### 5.4 GET `/api/v1/groups/{group_key}/processing-overview`
+
+返回该群持久化异步 job 的计数，用于模拟器、Dispatcher 空闲门禁和运维观测：
+
+```json
+{
+  "groupKey": "grp_15a2c4d5e6f7a8b9c0d1",
+  "counts": {
+    "queued": 0,
+    "processing": 1,
+    "completed": 23,
+    "failed": 0,
+    "superseded": 2
+  },
+  "pendingTotal": 1
+}
+```
+
+不存在的群返回 404 `group_not_found`。
+
+### 5.5 POST `/api/v1/groups/{group_key}/reset`
 
 请求体为空。清除消息、任务、Candidate、决策、LLM 调用、Agent Task、Context、sequence、幂等记录和
 outbox；保留群身份、成员和模型。响应为重置后的完整 state。
 
-### 5.5 PUT `/api/v1/groups/{group_key}/members`
+### 5.6 DELETE `/api/v1/groups/{group_key}`
+
+删除非默认群的状态、Inbox/job、幂等记录和 Outbox，并从当前进程运行时注册表移除：
+
+```json
+{
+  "schemaVersion": "1.0",
+  "groupKey": "grp_15a2c4d5e6f7a8b9c0d1",
+  "deleted": true,
+  "deletedAt": "2026-08-04T10:30:00+00:00"
+}
+```
+
+默认群不可删除，返回 HTTP 409 `default_group_cannot_be_deleted`；需要清空默认群时调用 reset。
+
+### 5.7 PUT `/api/v1/groups/{group_key}/members`
 
 ```json
 {
@@ -348,7 +453,7 @@ outbox；保留群身份、成员和模型。响应为重置后的完整 state�
 
 执行全量替换，不是增量 patch。响应为完整 group state。
 
-### 5.6 PUT `/api/v1/groups/{group_key}/context`
+### 5.8 PUT `/api/v1/groups/{group_key}/context`
 
 请求体为 ContextBundle。响应：
 
@@ -379,11 +484,13 @@ outbox；保留群身份、成员和模型。响应为重置后的完整 state�
 | --- | --- | --- | --- | --- |
 | `schemaVersion` | string | 否 | `1.0` | 事件版本 |
 | `eventId` | string | 是 | - | 该群内唯一事件 ID |
-| `eventType` | enum | 否 | `message.created` | 当前只支持该值 |
+| `eventType` | enum | 否 | `message.created` | `message.created`、`message.edited`、`message.recalled` |
 | `tenantId` | string | 否 | `default` | 租户 ID |
 | `platform` | string | 否 | `generic` | IM 平台标识 |
 | `conversation` | ConversationRef | 是 | - | 群和 thread |
 | `messageId` | string | 是 | - | 原始消息 ID |
+| `messageVersion` | integer | 否 | `1` | 同一 messageId 的递增版本 |
+| `previousMessageVersion` | integer/null | 否 | `null` | 编辑前版本，必须小于 messageVersion |
 | `sender` | ActorRef | 是 | - | 发送者 |
 | `content` | IMMessageContent | 是 | - | 正文与引用 |
 | `timestamp` | string | 否 | 当前时间 | 原始消息时间 |
@@ -433,45 +540,57 @@ outbox；保留群身份、成员和模型。响应为重置后的完整 state�
 }
 ```
 
-成功响应：
+默认异步成功响应为 HTTP 202：
 
 ```json
 {
   "schemaVersion": "1.0",
+  "receiptId": "rcpt_e11fa0...",
   "eventId": "evt_20260715_000031",
-  "group": {
-    "groupKey": "grp_15a2c4d5e6f7a8b9c0d1",
-    "tenantId": "company-a",
-    "platform": "teams",
-    "groupId": "group-product-release",
-    "displayName": "产品发布协作群",
-    "memberCount": 8,
-    "model": "gpt-5.4-mini",
-    "createdAt": "...",
-    "updatedAt": "..."
-  },
+  "groupKey": "grp_15a2c4d5e6f7a8b9c0d1",
+  "messageId": "msg_8931",
+  "messageVersion": 1,
+  "eventType": "message.created",
+  "status": "queued",
   "duplicate": false,
-  "analysis": {
-    "message": {},
-    "prefilter": {},
-    "analyzed": true,
-    "model": {},
-    "skill_result": {},
-    "merge_result": {},
-    "snapshot": {}
-  },
-  "context": {"source": "remote", "remoteConfigured": true},
-  "emittedOutboxIds": ["out_5fb30c...", "out_b54142..."],
-  "processedAt": "2026-07-15T02:20:32+00:00"
+  "result": null,
+  "error": null,
+  "attempts": 0,
+  "jobId": "job_...",
+  "workerId": null,
+  "availableAt": "...",
+  "startedAt": null,
+  "completedAt": null,
+  "leaseUntil": null,
+  "batchId": null,
+  "analysisMode": null,
+  "batchSize": null,
+  "batchIndex": null,
+  "fallbackReason": null,
+  "acceptedAt": "...",
+  "updatedAt": "..."
 }
 ```
 
-prefilter 跳过时 `analysis.analyzed=false`，没有 model、skill_result 和 merge_result，但仍产生 memory outbox。
+响应头 `Location` 指向 receipt 查询地址；queued/processing 响应还会提供 `Retry-After`。
+
+### GET `/api/v1/im/events/{receipt_id}`
+
+查询持久化处理结果。状态为 `completed` 时，`result` 包含原同步接口的 group、analysis、context、
+emittedOutboxIds 和 processedAt。`queued/processing` 应按照 `Retry-After` 继续轮询；终态为
+`completed/failed/superseded`。异步服务未启用时返回 503 `async_processing_not_configured`。
+
+调试时可使用 `POST /api/v1/im/events?wait=true` 同步等待；编辑事件必须走异步模式。
+
+同群连续新消息进入意图微批后，这些字段会分别显示共享批次、逐条位置和处理模式。
+`analysisMode=micro_batch` 表示共享一次 LLM 调用并逐条投影；
+`strict_serial_fallback` 表示批量输出校验失败后已回滚并安全地逐条重跑，
+`fallbackReason` 给出可诊断原因。编辑和撤回固定走 `strict_serial`。
 
 #### 幂等
 
-幂等 key 为 `im:{groupKey}:{eventId}`。相同 key 重投不会再次调用上下文服务、LLM 或写 outbox；服务
-返回首次完整响应并把 `duplicate` 改为 `true`。同一 messageId 但不同 eventId 不视为重复。
+入口使用 `(groupKey, eventId)` 唯一约束。相同事件重投返回原 receiptId 并标记 `duplicate=true`，
+不会创建第二个 job 或再次调用 LLM。处理结果仍使用 `im:{groupKey}:{eventId}` 保证状态提交幂等。
 
 #### 顺序
 
@@ -487,7 +606,8 @@ sequence 必须是每群连续序号。首次可从任意值开始，之后只�
 }
 ```
 
-HTTP 状态为 409。无法提供每群连续序号的平台应省略 sequence，服务按到达顺序处理。
+HTTP 状态为 409。异步 worker 会对顺序缺口退避重试，让较早的 queued 消息先处理。无法提供每群
+连续序号的平台应省略 sequence，服务按持久化到达顺序处理。
 
 `context.source` 可能为 `remote`、`cached` 或 `cached-fallback`。
 
@@ -511,6 +631,26 @@ Pending Candidate 合入正式 Task，Candidate 变为 `merged/merged_into_task`
 
 错误：404 `group_not_found`、404 `candidate_not_found`、409 当前状态不允许操作。
 
+### POST `/api/v1/groups/{group_key}/agent-tasks/{agent_task_id}/confirm`
+
+确认待人工授权的 Agent Task，允许它进入后续规划或分发阶段：
+
+```json
+{
+  "actor": "user_1007",
+  "reason": "任务范围和执行风险已确认"
+}
+```
+
+`pending_human_confirmation` 会推进为 `ready_to_plan` 并产生 planning-requested；已经处于
+`awaiting_dispatch_authorization` 的任务会推进为 `ready_to_dispatch` 并产生 dispatch-requested。该接口
+不会直接调用执行引擎；规划与提交分别由 Dispatcher 消费事件后完成。
+
+WebUI 兼容接口 `POST /api/agent-tasks/{agent_task_id}/confirm` 行为相同，目标群由
+`groupKey` query 或默认群确定。
+
+错误：404 `group_not_found`、404 `agent_task_not_found`、409 当前状态不允许确认。
+
 ## 8. Outbox API
 
 ### 8.1 GET `/api/v1/outbox`
@@ -518,9 +658,19 @@ Pending Candidate 合入正式 Task，Candidate 变为 `merged/merged_into_task`
 | 参数 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
 | `channel` | string/null | null | `im`、`memory`、`task` |
-| `status` | string/null | `pending` | `pending`、`delivered`、`failed`，空字符串表示全部 |
+| `status` | string/null | `pending` | `pending`、`delivering`、`delivered`、`failed`，空字符串表示全部 |
 | `groupKey` | string/null | null | 只读取一个群 |
 | `limit` | integer | 100 | 1 到 500 |
+
+查询会先应用 `channel/status/groupKey` 条件，再按 `createdAt` 升序返回最多 `limit` 条记录。群聊页面、
+单群诊断工具和其他只关心一个群的消费者必须传入 `groupKey`。未传 `groupKey` 的查询面向全局运维观察；
+当全局记录数超过 `limit` 时，它不代表任意特定群的最新记录，不能先全局查询再由客户端按群过滤。
+
+独立群聊模拟器使用以下只读查询展示 GM Agent 回复，不会调用 ack：
+
+```http
+GET /api/v1/outbox?channel=im&status=&limit=500&groupKey=grp_15a2c...
+```
 
 ```json
 {
@@ -536,6 +686,11 @@ Pending Candidate 合入正式 Task，Candidate 变为 `merged/merged_into_task`
       "consumer": null,
       "deliveryId": null,
       "lastError": null,
+      "leaseOwner": null,
+      "leaseUntil": null,
+      "nextAttemptAt": null,
+      "deadLetteredAt": null,
+      "replayCount": 0,
       "createdAt": "...",
       "updatedAt": "...",
       "deliveredAt": null
@@ -544,32 +699,70 @@ Pending Candidate 合入正式 Task，Candidate 变为 `merged/merged_into_task`
 }
 ```
 
-按 createdAt 升序返回，提供 at-least-once 语义。读取不会 claim，当前版本要求每个 channel 只有一个
-活跃 relay，或由 relay 自行选主。
+按 createdAt 升序返回。该接口只用于观察，Relay 不应通过 list 后发送。
 
-### 8.2 POST `/api/v1/outbox/{item_id}/ack`
+### 8.2 POST `/api/v1/outbox/claims`
+
+```json
+{
+  "consumer": "teams-connector-1",
+  "channel": "im",
+  "groupKey": null,
+  "limit": 10,
+  "leaseSeconds": 30
+}
+```
+
+原子领取当前可投递项并设为 `delivering`。同 channel 内同群保持先进先出，不同群可并行。
+每次成功领取使 attempts 加 1。过期 lease 会被下一次 claim 回收；达到
+`GM_OUTBOX_MAX_ATTEMPTS` 时转为 failed。
+
+### 8.3 POST `/api/v1/outbox/{item_id}/lease/renew`
+
+```json
+{"consumer": "teams-connector-1", "leaseSeconds": 30}
+```
+
+只有当前 lease owner 可以续租，否则返回 HTTP 409。
+
+### 8.4 POST `/api/v1/outbox/{item_id}/ack`
 
 ```json
 {"consumer": "teams-connector-1", "deliveryId": "teams-msg-991"}
 ```
 
-status 设为 delivered，attempts 加 1，并记录 consumer、deliveryId 和 deliveredAt。
+status 设为 delivered，清理 lease，并记录 consumer、deliveryId 和 deliveredAt。通过 claim
+投递时 attempts 已在领取阶段增加；兼容旧客户端直接 ack pending 时才在 ack 增加一次。
 
-### 8.3 POST `/api/v1/outbox/{item_id}/fail`
+### 8.5 POST `/api/v1/outbox/{item_id}/fail`
 
 ```json
 {
   "consumer": "teams-connector-1",
   "error": "HTTP 429 rate limited",
-  "retryable": true
+  "retryable": true,
+  "retryAfterSeconds": 30
 }
 ```
 
-retryable 为 true 时保持 pending；否则设为 failed。attempts 加 1，错误截断到 2000 字符。
+可重试且未达到最大次数时回到 pending，并在 nextAttemptAt 后才可重新领取。永久错误或达到最大
+次数时进入 failed/dead-letter。只有当前 lease owner 可以 fail delivering 项。
 
 ack/fail 返回更新后的 item；不存在返回 404 `outbox_item_not_found`。
 
-### 8.4 GET `/api/v1/integration/overview`
+### 8.6 POST `/api/v1/outbox/{item_id}/replay`
+
+```json
+{
+  "actor": "oncall-operator",
+  "reason": "IM provider recovered",
+  "resetAttempts": true
+}
+```
+
+只允许重放 failed 项。记录 replayCount、lastReplayedAt、lastReplayedBy 和原因。
+
+### 8.7 GET `/api/v1/integration/overview`
 
 可选 query `groupKey`。
 
@@ -599,17 +792,26 @@ group 和 contextVersion 只在指定 groupKey 时返回。
   "group": {},
   "traceId": "trace_aa72",
   "sourceMessageId": "msg_8931",
+  "actionPlanId": "action-plan_1a2b",
+  "interactionId": "interaction_3c4d",
+  "goalId": "goal_5e6f",
   "mode": "group_message",
   "targetScope": "group",
   "targetUser": null,
-  "content": "当前截止时间存在两个版本，请负责人确认最终时间。",
-  "reason": "deadline has competing values",
-  "reasonCodes": ["competing_values", "requires_human_confirmation"],
-  "confidence": 0.93
+  "replyToMessageId": "msg_8931",
+  "interactionType": "direct_answer",
+  "content": "今天是星期二。",
+  "reason": "goal_interaction_policy",
+  "reasonCodes": [],
+  "confidence": 1.0
 }
 ```
 
-mode 可能为 `group_message`、`private_message`、`suggest_agent`、`escalate`。Agent 直接派发走 task outbox。
+mode 可能为 `group_message`、`private_message`、`suggest_agent`、`escalate`。`interactionType` 描述
+交互语义，例如 `direct_answer`、澄清、需求未解决或执行状态反馈；其中 `direct_answer` 仍使用
+`mode=group_message` 投递。Agent 直接派发走 task outbox。
+由 Goal ActionPlan 产生的消息会携带 `actionPlanId` 和 `interactionId`，供 IM Connector、管理界面和
+审计链路稳定关联及去重。普通主动协作提醒和执行回执产生的消息可以不携带这两个字段。
 
 ### 9.2 `memory / gm.conversation.observed`
 
@@ -679,18 +881,44 @@ mode 可能为 `group_message`、`private_message`、`suggest_agent`、`escalate
 
 不能直接执行，应展示任务卡并等待人类确认。
 
-### 9.5 `task / gm.agent-task.dispatch-requested`
+### 9.5 `task / gm.agent-task.planning-requested`
 
-结构同 proposed，但 `requiresHumanConfirmation=false` 且 Agent Task 状态为 `ready_to_dispatch`。任务执行
-引擎可以按 agentTask.id 幂等创建 execution。
+结构同 proposed，但 Agent Task 状态为 `ready_to_plan` 且 `planning_ready=true`。Dispatcher 应按
+`agentTask.id + planning fingerprint` 幂等生成、校验并持久化执行图，然后通过 plan event API 回报；该事件
+本身不代表可以提交执行引擎。
 
-### 9.6 `memory / gm.task-execution.observed`
+### 9.6 `task / gm.agent-task.planning-blocked`
 
-包含原始 executionEvent 和 GM Core 更新后的 `changed.task/changed.agentTask`，供记忆引擎保存结果。
+表示当前群能力、任务输入或执行图校验无法满足规划要求。`requiresHumanConfirmation=true`，消费者应展示
+`agentTask.planning_error`，不能将其当作待执行任务。
+
+### 9.7 `task / gm.agent-task.dispatch-requested`
+
+结构同 proposed，但 `requiresHumanConfirmation=false` 且 Agent Task 状态为 `ready_to_dispatch`。Dispatcher
+可以按 `agentTask.id + graph_sha256` 幂等向持久执行引擎创建 execution。
+
+### 9.8 Goal 执行命令事件
+
+| eventType | 含义 |
+| --- | --- |
+| `gm.goal-execution.requested` | 为新 Goal 建立执行 |
+| `gm.goal-execution.revision-requested` | 按新 Goal revision 修订或重编译执行 |
+| `gm.goal-execution.cancel-requested` | 取消当前执行 |
+| `gm.goal-execution.suspend-requested` | 暂停当前执行 |
+
+payload 包含 `goalId`、完整 `goal`、`command`、来源消息和群信息。Dispatcher 以 command ID 和 Goal
+revision 去重，避免相同对话状态被重复提交。
+
+### 9.9 重新校验与观察事件
+
+- `task / gm.task.revalidation-requested`：消息撤回或证据失效后，要求下游停止使用旧结论并重新校验。
+- `memory / gm.agent-task.plan-observed`：保存 Dispatcher 的规划结果和最新 Agent Task。
+- `memory / gm.task-execution.observed`：保存普通任务执行回执和变更后的 Task/Agent Task。
+- `memory / gm.goal-execution.observed`：保存 Goal 执行回执、stale 判定和最新 Goal 状态。
 
 ## 10. 任务执行回执
 
-### POST `/api/v1/task-events`
+### 10.1 POST `/api/v1/task-events`
 
 | 字段 | 类型 | 必填 | 默认 | 说明 |
 | --- | --- | --- | --- | --- |
@@ -749,12 +977,85 @@ mode 可能为 `group_message`、`private_message`、`suggest_agent`、`escalate
 回执是可信事实，不经过 LLM。blocked/failed 会额外生成 IM 风险提醒。每次回执都产生 memory observation。
 幂等 key 为 `task:{eventId}`。目标不存在返回 404 `task_or_group_not_found`。
 
+### 10.2 POST `/api/v1/goal-events`
+
+接收持久执行引擎对 Goal 命令的状态回执：
+
+```json
+{
+  "schemaVersion": "1.0",
+  "eventId": "goal_evt_301",
+  "groupKey": "grp_15a2c4d5e6f7a8b9c0d1",
+  "goalId": "goal_5e6f",
+  "commandId": "execution-command_91",
+  "executionId": "execution_20260715_23",
+  "status": "running",
+  "progress": 0.45,
+  "result": null,
+  "error": null,
+  "metadata": {"goalRevision": 2}
+}
+```
+
+状态为 `accepted`、`queued`、`running`、`blocked`、`completed`、`failed` 或 `cancelled`。系统按
+`eventId` 幂等，并用 command ID/Goal revision 判断迟到回执；迟到事件保留审计但不能覆盖当前 execution
+binding。`completed`、`blocked`、`failed` 会按交互策略生成 IM 反馈。
+
+### 10.3 POST `/api/v1/groups/{group_key}/agent-tasks/{agent_task_id}/plan-events`
+
+Dispatcher 回报任务拆解与执行图校验结果：
+
+```json
+{
+  "eventId": "plan_evt_301",
+  "agentTaskId": "agent_task_88c1",
+  "groupKey": "grp_15a2c4d5e6f7a8b9c0d1",
+  "status": "planned",
+  "planId": "plan_17",
+  "planVersion": 1,
+  "graphId": "graph_17",
+  "graphSha256": "9b0e...",
+  "graphUri": "task-graph://graph_17",
+  "planningMode": "llm",
+  "planningStrategy": "autonomous",
+  "validation": {"valid": true, "errors": []},
+  "dispatchReady": true,
+  "metadata": {}
+}
+```
+
+`status` 只能是 `planned` 或 `blocked`。planned 且 `dispatchReady=true` 时，Core 将任务推进为
+`ready_to_dispatch` 并产生 dispatch-requested；planned 但未获授权时进入
+`awaiting_dispatch_authorization`；blocked 时保存错误并产生 planning-blocked。path 中的群和任务 ID 必须
+与 body 一致。
+
+### 10.4 POST `/api/v1/groups/{group_key}/task-decompositions`
+
+供 Dispatcher 或调试工具按 Agent Task 生成并校验执行图。请求至少提供 `agentTaskId` 或 `task`：
+
+```json
+{
+  "agentTaskId": "agent_task_88c1",
+  "model": "deepseek:deepseek-v4-flash",
+  "forceMock": false,
+  "persist": true,
+  "validateRemote": true,
+  "reasoningEffort": "medium",
+  "timeoutSeconds": 120
+}
+```
+
+响应包含规划模式、LLM 调用、验证报告、稳定 graph hash/URI 和执行图。生产环境在
+`GM_PRODUCTION_MODE=true` 时禁止 `forceMock=true`；远端执行图校验不可用时按配置返回 503 或本地验证
+结果。完整执行图契约见 [任务拆解模块](task-decomposition.md)。
+
 ## 11. 外部 Context Engine 拉取契约
 
-配置 `GM_CONTEXT_ENGINE_URL=http://context-engine:3040` 后，GM Core 调用：
+配置 `GM_CONTEXT_ENGINE_URL=http://context-engine:3050` 后，GM Core 调用（端口由上下文服务决定；本机
+示例避开 Dispatcher 的 `3040`）：
 
 ```http
-POST http://context-engine:3040/v1/context/query
+POST http://context-engine:3050/v1/context/query
 Content-Type: application/json; charset=utf-8
 ```
 
@@ -945,6 +1246,43 @@ job 状态包括 `queued`、`running`、`cancelling`、`cancelled`、`completed`
 
 查找 checkpoint 对应 Candidate，并执行黄金集中声明的 confirm/reject，仅用于自动测评。
 
+### 13.7 GET `/api/evaluation/task-graph/suite`
+
+返回任务图黄金集元数据、难度/数据集切分统计和可选模型列表。用它确认 UI 与批量任务实际引用的是同一版
+黄金集，而不是读取历史报告中的内嵌副本。
+
+### 13.8 POST `/api/evaluation/task-graph/batch`
+
+```json
+{
+  "model": "deepseek:deepseek-v4-flash",
+  "difficulties": ["easy", "medium", "hard", "extreme"],
+  "datasetSplits": ["regression", "dev", "held_out"],
+  "caseIds": [],
+  "repeats": 3,
+  "forceMock": false
+}
+```
+
+- `model` 必填；`repeats` 为 1 到 5。
+- caseIds 为空时按 difficulty 和 datasetSplit 选择样本。
+- 每次 run 分别记录结构有效性、任务覆盖、依赖关系、Agent 分配、用户约束遵循、稳定性、LLM 延迟与 token。
+- 生产模式禁止 `forceMock=true`。
+
+响应是异步 job；状态为 `queued`、`running`、`cancelling`、`cancelled`、`completed` 或 `failed`。
+
+### 13.9 GET `/api/evaluation/task-graph/batch`
+
+可选 query `limit`，返回最近任务图测评任务 `{"jobs": [...]}`。
+
+### 13.10 GET `/api/evaluation/task-graph/batch/{job_id}`
+
+返回实时进度、逐次 run、逐例聚合和模型总分，也包含 LLM/cache 使用量、失败阶段及结构校验诊断。
+
+### 13.11 POST `/api/evaluation/task-graph/batch/{job_id}/cancel`
+
+当前模型调用完成后停止继续调度。不存在返回 404 `task_graph_batch_evaluation_not_found`。
+
 ## 14. GM 决策枚举
 
 ### 14.1 action
@@ -1051,10 +1389,18 @@ Core 产生：
 
 ```text
 pending_human_confirmation
+ready_to_plan
+planning
+planned
+planning_blocked
+awaiting_dispatch_authorization
 ready_to_dispatch
+dispatching
+dispatched
+dispatch_failed
 ```
 
-执行引擎回写：
+执行引擎回写或映射：
 
 ```text
 accepted
@@ -1071,11 +1417,14 @@ cancelled
 | 状态码 | 场景 |
 | --- | --- |
 | 200 | 成功，包括幂等重复事件 |
+| 202 | IM 事件已进入 durable inbox，需轮询 receipt |
 | 400 | 文本为空、模型不可用、非法 preset source 或业务参数错误 |
+| 403 | 生产模式禁止 Mock/不安全调试路径 |
 | 404 | 群、Candidate、任务、outbox、preset 或 batch job 不存在 |
-| 409 | IM sequence 乱序、Candidate 状态不允许操作 |
+| 409 | IM sequence 乱序、审核/规划状态冲突、租约或版本不匹配 |
 | 422 | Pydantic 字段或枚举校验失败 |
 | 500 | 未处理的模型、上下文、数据库或内部异常 |
+| 503 | durable inbox、持久化、远程依赖或生产必需能力不可用 |
 
 ## 17. 推荐接入流程
 
@@ -1086,13 +1435,16 @@ cancelled
   -> 生成并持久化稳定 eventId
   -> 映射 sender.id、mentions、reply/thread
   -> POST /api/v1/im/events
-  -> 保存响应中的 groupKey
+  -> 200 时保存响应中的 groupKey 和结果
+  -> 202 时保存 receiptId/Location，并轮询 GET /api/v1/im/events/{receipt_id}
+  -> receipt completed 后再消费其 groupKey/result；failed 时按 retryable 分类处理
 
 后台 relay
-  -> GET /api/v1/outbox?channel=im&status=pending
+  -> POST /api/v1/outbox/claims 原子领取
   -> 按 mode 调用群发、私聊或升级 API
+  -> 使用 outbox.id 作为平台幂等键
   -> 成功 POST /outbox/{id}/ack
-  -> 失败 POST /outbox/{id}/fail
+  -> 失败 POST /outbox/{id}/fail 并给出 retryAfterSeconds
 ```
 
 ### 17.2 记忆与上下文引擎
@@ -1115,16 +1467,20 @@ cancelled
 消费 task outbox
   -> gm.task.upserted: 按 task.id upsert
   -> gm.agent-task.proposed: 展示给人类，不执行
-  -> gm.agent-task.dispatch-requested: 按 agentTask.id 创建 execution
+  -> gm.agent-task.planning-requested: 生成和校验执行图
+  -> POST /groups/{groupKey}/agent-tasks/{agentTaskId}/plan-events 回报 planned/blocked
+  -> gm.agent-task.dispatch-requested: 按 agentTask.id + graphSha256 创建 execution
+  -> gm.goal-execution.*-requested: 按 commandId + goalRevision 创建、修订、暂停或取消执行
 
 执行状态变化
   -> POST /api/v1/task-events
+  -> Goal 命令使用 POST /api/v1/goal-events
   -> 每次变化使用唯一且重试稳定的 eventId
 ```
 
 ## 18. cURL 示例
 
-写入一条无需真实模型的测试消息：
+开发环境写入一条无需真实模型的测试消息（生产模式会拒绝 `forceMock=true`）：
 
 ```bash
 curl -X POST http://127.0.0.1:3030/api/v1/im/events \
@@ -1141,10 +1497,10 @@ curl -X POST http://127.0.0.1:3030/api/v1/im/events \
   }'
 ```
 
-读取 IM outbox：
+观察指定群的 IM outbox（Relay 应使用 claims 接口）：
 
 ```bash
-curl "http://127.0.0.1:3030/api/v1/outbox?channel=im&status=pending&limit=100"
+curl "http://127.0.0.1:3030/api/v1/outbox?channel=im&status=pending&groupKey=grp_15a2c&limit=100"
 ```
 
 OpenAPI 交互文档：

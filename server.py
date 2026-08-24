@@ -1,24 +1,40 @@
 from __future__ import annotations
 
+import json
 import os
+from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, AsyncIterator
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+import httpx
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from gmagent.api import create_integration_router
+from gmagent.async_processing import AsyncIMProcessingService
 from gmagent.batch_evaluation import BatchEvaluationManager
 from gmagent.core_service import GMAgentCoreService
+from gmagent.decision_logging import emit_decision, new_request_id
 from gmagent.evaluation import evaluate_case, resolve_pending_candidate_for_track
 from gmagent.group_profiles import list_group_profiles, load_group_profile
 from gmagent.integration_schema import GroupProfileActivationRequest
+from gmagent.openai_compatible_chat import StructuredOutputError
+from gmagent.orchestration_decomposition_service import OrchestrationDecompositionService
+from gmagent.orchestration_evaluation_service import OrchestrationEvaluationService
 from gmagent.presets import list_presets, load_evaluation_contract, load_preset
+from gmagent.runtime_policy import (
+    ProductionMockDisabledError,
+    ProductionModelCredentialError,
+    public_runtime_policy,
+    validate_runtime_policy,
+)
 from gmagent.schema import (
-    CandidateActionRequest,
     BatchEvaluationRequest,
+    CandidateActionRequest,
     ChatMessageIn,
     DemoRequest,
     GoldenHumanActionRequest,
@@ -26,13 +42,14 @@ from gmagent.schema import (
     ScenarioContextRequest,
     TaskGraphBatchEvaluationRequest,
 )
+from gmagent.storage import create_integration_store
 from gmagent.task_graph_batch_evaluation import TaskGraphBatchEvaluationManager
 from gmagent.task_graph_golden import (
     list_task_graph_cases,
     load_task_graph_manifest,
     validate_task_graph_golden_suite,
 )
-
+from gmagent.conversation_routing import RedisConversationRouteStore, normalize_redis_url
 
 ROOT = Path(__file__).resolve().parent
 WEB_ROOT = ROOT / "web"
@@ -54,11 +71,7 @@ def _load_dotenv() -> None:
 
 
 _load_dotenv()
-
-app = FastAPI(
-    title="GM Agent Intent Recognition",
-    version="0.1.0",
-)
+validate_runtime_policy()
 
 DEFAULT_GROUP_MEMBERS = [
     {"name": "Alice", "role": "decision_maker"},
@@ -67,33 +80,326 @@ DEFAULT_GROUP_MEMBERS = [
     {"name": "Dave", "role": "project_manager"},
 ]
 
+integration_store = create_integration_store(
+    database_url=os.getenv("GM_AGENT_DATABASE_URL"),
+    sqlite_path=os.getenv("GM_AGENT_DB_PATH", str(ROOT / "data" / "gmagent.db")),
+)
+conversation_route_store = None
+_conversation_redis_url = normalize_redis_url(os.getenv("GMAGENT_REDIS_URL", ""))
+if _conversation_redis_url:
+    from redis.asyncio import from_url as redis_from_url
+
+
+    conversation_route_store = RedisConversationRouteStore(
+        redis_from_url(
+            _conversation_redis_url,
+            password=os.getenv("GMAGENT_REDIS_PASSWORD") or None,
+            decode_responses=False,
+        ),
+        prefix=os.getenv(
+            "GMAGENT_REDIS_KEY_PREFIX",
+            "gmagent:conversation-route:v1:",
+        ),
+        delivered_ttl_seconds=int(os.getenv("GMAGENT_CONTINUATION_TTL_SECONDS", "60")),
+        running_ttl_seconds=int(os.getenv("GMAGENT_RUNNING_ROUTE_TTL_SECONDS", "600")),
+        event_ttl_seconds=int(os.getenv("GMAGENT_ROUTE_EVENT_TTL_SECONDS", "1800")),
+    )
 core = GMAgentCoreService(
-    db_path=os.getenv("GM_AGENT_DB_PATH", str(ROOT / "data" / "gmagent.db")),
+    store=integration_store,
     default_group_members=DEFAULT_GROUP_MEMBERS,
 )
+async_processing_enabled = os.getenv(
+    "GM_AGENT_ASYNC_PROCESSING_ENABLED",
+    "true",
+).lower() not in {"0", "false", "no"}
+async_processing = (
+    AsyncIMProcessingService(
+        core,
+        worker_count=int(os.getenv("GM_AGENT_EMBEDDED_WORKERS", "4")),
+        debounce_ms=int(os.getenv("GM_AGENT_DEBOUNCE_MS", "1000")),
+        poll_interval_ms=int(os.getenv("GM_AGENT_WORKER_POLL_MS", "100")),
+        lease_seconds=int(os.getenv("GM_AGENT_JOB_LEASE_SECONDS", "45")),
+        max_attempts=int(os.getenv("GM_AGENT_JOB_MAX_ATTEMPTS", "3")),
+        batching_enabled=os.getenv(
+            "GM_AGENT_INTENT_BATCHING_ENABLED",
+            "true",
+        ).lower() not in {"0", "false", "no"},
+        batch_max_messages=int(
+            os.getenv("GM_AGENT_INTENT_BATCH_MAX_MESSAGES", "8")
+        ),
+        batch_quiet_window_ms=int(
+            os.getenv(
+                "GM_AGENT_INTENT_BATCH_QUIET_WINDOW_MS",
+                os.getenv("GM_AGENT_DEBOUNCE_MS", "1000"),
+            )
+        ),
+        batch_max_wait_ms=int(
+            os.getenv("GM_AGENT_INTENT_BATCH_MAX_WAIT_MS", "3000")
+        ),
+    )
+    if async_processing_enabled
+    else None
+)
+
+
+@asynccontextmanager
+async def app_lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    if async_processing is not None:
+        await async_processing.start()
+    try:
+        yield
+    finally:
+        if async_processing is not None:
+            await async_processing.stop()
+        if conversation_route_store is not None:
+            await conversation_route_store.close()
+
+
+app = FastAPI(
+    title="GM Agent Intent Recognition",
+    version="0.1.0",
+    lifespan=app_lifespan,
+)
+
+
+@app.exception_handler(RequestValidationError)
+async def orchestration_validation_error_handler(
+    request: Request,
+    exc: RequestValidationError,
+) -> JSONResponse:
+    if request.url.path.startswith("/api/v1/orchestration/"):
+        try:
+            raw_body = await request.body()
+            body: Any = json.loads(raw_body) if raw_body else {}
+        except (ValueError, UnicodeDecodeError):
+            body = {"unparsed_body": True}
+        event = body.get("event") if isinstance(body, dict) and isinstance(body.get("event"), dict) else {}
+        conversation = event.get("conversation") if isinstance(event.get("conversation"), dict) else {}
+        emit_decision(
+            "gmagent.api.validation_error",
+            stage="api_validation",
+            correlation={
+                "request_id": new_request_id(),
+                "trace_id": request.headers.get("X-Trace-ID") or event.get("traceId") or "",
+                "event_id": request.headers.get("X-Event-ID") or event.get("eventId") or "",
+                "post_id": request.headers.get("X-Post-ID") or event.get("messageId") or "",
+                "channel_id": request.headers.get("X-Channel-ID") or conversation.get("id") or "",
+            },
+            basis={"endpoint": request.url.path, "validation_errors": exc.errors()},
+            result={"status": 422, "accepted": False},
+            input_payload=body,
+            level="WARNING",
+        )
+    return await request_validation_exception_handler(request, exc)
+
+
+@app.exception_handler(ProductionMockDisabledError)
+async def production_mock_disabled_handler(
+    _request: Request,
+    exc: ProductionMockDisabledError,
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=403,
+        content={
+            "detail": {
+                "code": "production_mock_disabled",
+                "message": str(exc),
+            }
+        },
+    )
+
+
+@app.exception_handler(ProductionModelCredentialError)
+async def production_model_credential_handler(
+    _request: Request,
+    exc: ProductionModelCredentialError,
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=503,
+        content={
+            "detail": {
+                "code": "model_provider_not_configured",
+                "message": str(exc),
+            }
+        },
+    )
+
+
+@app.exception_handler(StructuredOutputError)
+async def structured_output_error_handler(
+    _request: Request,
+    exc: StructuredOutputError,
+) -> JSONResponse:
+    meta = getattr(exc, "planner_meta", {})
+    return JSONResponse(
+        status_code=502,
+        content={
+            "detail": {
+                "code": "model_structured_output_invalid",
+                "message": "模型结构化输出未通过语义校验，请重试当前消息。",
+                "retryable": True,
+                "category": exc.category,
+                "attemptCount": int(meta.get("attempt_count") or 1),
+            }
+        },
+    )
+
+
 batch_evaluations = BatchEvaluationManager(ROOT / "evaluation_runs")
 task_graph_batch_evaluations = TaskGraphBatchEvaluationManager(
     ROOT / "evaluation_runs" / "task_graph"
 )
 
 app.mount("/assets", StaticFiles(directory=WEB_ROOT), name="assets")
-app.include_router(create_integration_router(core))
+_gm_orchestration_enabled = os.getenv(
+    "GM_AGENT_ORCHESTRATION_ENABLED", "true"
+).lower() not in {"0", "false", "no"}
+orchestration_evaluation = (
+    OrchestrationEvaluationService(
+        default_model=os.getenv("GM_AGENT_MODEL"),
+        force_mock=os.getenv("GM_AGENT_ENVIRONMENT", "").lower() != "production"
+        or os.getenv("GM_AGENT_FORCE_MOCK") == "true",
+        conversation_route_store=conversation_route_store,
+    )
+    if _gm_orchestration_enabled
+    else None
+)
+orchestration_decomposition = (
+    OrchestrationDecompositionService(
+        default_model=os.getenv("GM_AGENT_MODEL"),
+        force_mock=os.getenv("GM_AGENT_ENVIRONMENT", "").lower() != "production"
+        or os.getenv("GM_AGENT_FORCE_MOCK") == "true",
+    )
+    if _gm_orchestration_enabled
+    else None
+)
+app.include_router(
+    create_integration_router(
+        core,
+        processing_service=async_processing,
+        orchestration_evaluation=orchestration_evaluation,
+        orchestration_decomposition=orchestration_decomposition,
+        conversation_route_store=conversation_route_store,
+    )
+)
 
 
 @app.get("/healthz")
 async def healthz() -> dict[str, Any]:
-    return {"status": "ok", "service": "gm-agent-core"}
+    overview = core.store.overview()
+    return {
+        "status": "ok",
+        "service": "gm-agent-core",
+        "storage": overview.get("persistence"),
+        "runtimePolicy": public_runtime_policy(),
+        "asyncProcessing": {
+            "enabled": async_processing is not None,
+            "localWorkerCount": (
+                async_processing.worker_count
+                if async_processing is not None
+                else 0
+            ),
+            "intentBatching": {
+                "enabled": bool(
+                    async_processing
+                    and async_processing.batching_enabled
+                ),
+                "maxMessages": (
+                    async_processing.batch_max_messages
+                    if async_processing is not None
+                    else 1
+                ),
+                "quietWindowMs": (
+                    async_processing.batch_quiet_window_ms
+                    if async_processing is not None
+                    else 0
+                ),
+            },
+            **(core.store.processing_overview() if async_processing is not None else {}),
+        },
+    }
 
 
 @app.get("/")
 async def index() -> FileResponse:
-    return FileResponse(WEB_ROOT / "index.html")
+    return FileResponse(
+        WEB_ROOT / "index.html",
+        headers={"Cache-Control": "no-store, max-age=0"},
+    )
+
+
+@app.get("/multi-group")
+async def multi_group_simulator() -> FileResponse:
+    return FileResponse(
+        WEB_ROOT / "multi-group.html",
+        headers={"Cache-Control": "no-store, max-age=0"},
+    )
+
+
+@app.get("/chat-simulator")
+async def chat_simulator() -> FileResponse:
+    return FileResponse(
+        WEB_ROOT / "chat-simulator.html",
+        headers={"Cache-Control": "no-store, max-age=0"},
+    )
+
+
+@app.get("/agent-tasks")
+async def agent_task_center() -> FileResponse:
+    return FileResponse(
+        WEB_ROOT / "agent-tasks.html",
+        headers={"Cache-Control": "no-store, max-age=0"},
+    )
+
+
+@app.get("/api/task-dispatches")
+async def task_dispatches(
+    groupKey: str | None = None,
+    limit: int = 200,
+) -> dict[str, Any]:
+    """WebUI-safe view of the dispatcher's durable task records.
+
+    The browser stays on the GM Agent origin while this BFF endpoint talks to
+    the independently deployed dispatcher.  A stopped dispatcher must not make
+    persisted intent/AgentTask state unreadable, so unavailability is returned
+    as data instead of failing the whole task-center page.
+    """
+    base_url = os.getenv(
+        "GM_TASK_DISPATCHER_API_BASE",
+        "http://127.0.0.1:3040",
+    ).rstrip("/")
+    params: dict[str, Any] = {"limit": max(1, min(limit, 500))}
+    if groupKey:
+        params["groupKey"] = groupKey
+    try:
+        async with httpx.AsyncClient(timeout=3.0) as client:
+            response = await client.get(
+                f"{base_url}/api/v1/dispatches",
+                params=params,
+            )
+            response.raise_for_status()
+            payload = response.json()
+    except (httpx.HTTPError, ValueError) as exc:
+        return {
+            "available": False,
+            "service": base_url,
+            "items": [],
+            "error": str(exc),
+        }
+    items = payload.get("items") if isinstance(payload, dict) else []
+    return {
+        "available": True,
+        "service": base_url,
+        "items": items if isinstance(items, list) else [],
+        "error": None,
+    }
 
 
 @app.get("/api/state")
 async def get_state(groupKey: str | None = None) -> dict[str, Any]:
     try:
-        return core.state(groupKey)
+        await core.refresh_runtime_if_shared(groupKey or core.default_group_key)
+        return await core.state_consistent(groupKey)
     except KeyError:
         raise HTTPException(status_code=404, detail="group_not_found") from None
 
@@ -369,10 +675,21 @@ async def set_scenario_context(
         if request.reset:
             await core.reset_group(runtime.group_key)
         await core.update_members(runtime.group_key, group_members)
+        if request.preset_id is not None:
+            await core.update_simulator_scenario(
+                runtime.group_key,
+                preset_id=request.preset_id,
+                preset_source=request.preset_source,
+                title=request.preset_title,
+                description=request.preset_description,
+                tags=request.preset_tags,
+            )
     except KeyError:
         raise HTTPException(status_code=404, detail="group_not_found") from None
     return {
         "groupMembers": runtime.group_members,
+        "presetId": request.preset_id,
+        "presetSource": request.preset_source,
         "reset": request.reset,
         "snapshot": core.state(runtime.group_key),
     }

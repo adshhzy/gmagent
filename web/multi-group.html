@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>多群并发模拟器 · GM Agent</title>
+    <link rel="stylesheet" href="/multi-group.css">
+  </head>
+  <body>
+    <main class="sim-shell">
+      <header class="sim-topbar">
+        <a class="brand" href="/" aria-label="返回 GM Agent 主控制台">
+          <span class="brand-mark">GM</span>
+          <span>
+            <strong>GM Agent</strong>
+            <small>Concurrency Lab</small>
+          </span>
+        </a>
+        <div class="topbar-actions">
+          <span id="connectionStatus" class="status-pill neutral">
+            <span class="status-dot"></span>
+            正在连接
+          </span>
+          <a class="button-link secondary" href="/">返回主控制台</a>
+        </div>
+      </header>
+
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">MULTI-GROUP ASYNC SIMULATOR</p>
+          <h1>让多个群同时说话，观察 GM Agent 如何排队与并行</h1>
+          <p>
+            每次运行都会创建一组隔离群聊，直接向异步事件入口发送自然任务对话，
+            持续追踪 Worker、消息回执和最终意图状态。
+          </p>
+        </div>
+        <div class="hero-brief" aria-label="并发规则">
+          <div>
+            <span>群内</span>
+            <strong>严格串行</strong>
+            <small>保持意图轨迹顺序</small>
+          </div>
+          <div>
+            <span>跨群</span>
+            <strong>并发执行</strong>
+            <small>受 Worker 数量限制</small>
+          </div>
+        </div>
+      </section>
+
+      <section class="control-panel">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">RUN CONFIGURATION</p>
+            <h2>运行配置</h2>
+          </div>
+          <span id="runIdLabel" class="run-id">尚未开始</span>
+        </div>
+
+        <form id="runForm" class="control-grid">
+          <label>
+            <span>群组数量</span>
+            <input id="groupCount" type="number" min="2" max="12" value="4">
+            <small>建议不低于 Worker 数量</small>
+          </label>
+          <label>
+            <span>每群消息数</span>
+            <input id="messagesPerGroup" type="number" min="1" max="5" value="3">
+            <small>同群消息按 sequence 串行</small>
+          </label>
+          <label>
+            <span>消息发送间隔</span>
+            <div class="input-suffix">
+              <input id="submitInterval" type="number" min="0" max="3000" step="50" value="0">
+              <span>ms</span>
+            </div>
+            <small>0 表示同时突发提交</small>
+          </label>
+          <label>
+            <span>对话组合</span>
+            <select id="scenarioMode">
+              <option value="mixed">混合业务场景</option>
+              <option value="risk">客户风险排查</option>
+              <option value="release">版本发布保障</option>
+              <option value="supplier">供应商履约恢复</option>
+              <option value="campaign">市场活动筹备</option>
+            </select>
+            <small>每个群都会携带完整 Agent 名册</small>
+          </label>
+          <label class="model-mode">
+            <span>识别模式</span>
+            <span class="toggle-row">
+              <input id="forceMock" type="checkbox" checked>
+              <span class="toggle" aria-hidden="true"></span>
+              <strong>使用 Mock，不产生模型费用</strong>
+            </span>
+            <small id="modelModeHint">适合先验证队列、隔离和状态流转</small>
+          </label>
+          <div class="command-group">
+            <button id="startRunBtn" type="submit">开始并发模拟</button>
+            <button id="stopRunBtn" type="button" class="secondary" disabled>停止观察</button>
+            <button id="cleanupRunBtn" type="button" class="ghost" disabled>清理模拟群</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="system-strip" aria-label="服务运行信息">
+        <div>
+          <span>存储</span>
+          <strong id="storageBackend">—</strong>
+        </div>
+        <div>
+          <span>本地 Worker</span>
+          <strong id="workerCount">—</strong>
+        </div>
+        <div>
+          <span>Debounce</span>
+          <strong id="debounceValue">—</strong>
+        </div>
+        <div>
+          <span>意图微批</span>
+          <strong id="intentBatchValue">—</strong>
+        </div>
+        <div>
+          <span>当前队列</span>
+          <strong id="globalQueue">—</strong>
+        </div>
+        <p id="systemAdvice">正在读取服务配置…</p>
+      </section>
+
+      <div id="historyNotice" class="history-notice" hidden>
+        <span>HISTORY</span>
+        <strong id="historyNoticeTitle">已恢复最近一次运行</strong>
+        <small id="historyNoticeDetail">下方数据来自服务端保存的群状态快照。</small>
+      </div>
+
+      <section class="metric-grid" aria-label="本次运行指标">
+        <article class="metric-card primary">
+          <span>运行进度</span>
+          <strong id="metricProgress">0 / 0</strong>
+          <small id="metricProgressHint">等待开始</small>
+        </article>
+        <article class="metric-card">
+          <span>排队中</span>
+          <strong id="metricQueued">0</strong>
+          <small>queued</small>
+        </article>
+        <article class="metric-card live">
+          <span>处理中</span>
+          <strong id="metricProcessing">0</strong>
+          <small>processing</small>
+        </article>
+        <article class="metric-card">
+          <span>峰值并发</span>
+          <strong id="metricPeak">0</strong>
+          <small id="metricPeakHint">尚未观测</small>
+        </article>
+        <article class="metric-card llm">
+          <span>Provider 实际请求</span>
+          <strong id="metricRealLlm">0</strong>
+          <small id="metricRealLlmHint">包含失败重试</small>
+        </article>
+        <article class="metric-card">
+          <span>Mock / 预过滤</span>
+          <strong id="metricMockSkipped">0 / 0</strong>
+          <small>未产生 Provider 费用</small>
+        </article>
+        <article class="metric-card">
+          <span>总耗时</span>
+          <strong id="metricElapsed">0.0s</strong>
+          <small id="metricThroughput">0 msg/s</small>
+        </article>
+        <article class="metric-card">
+          <span>异常</span>
+          <strong id="metricErrors">0</strong>
+          <small>failed + superseded</small>
+        </article>
+      </section>
+
+      <section class="observability-grid">
+        <article class="chart-panel">
+          <div class="section-heading compact">
+            <div>
+              <p class="section-kicker">GLOBAL PROCESSING SAMPLES</p>
+              <h2>Worker 并发时间线</h2>
+            </div>
+            <span id="overlapBadge" class="counter-badge">等待样本</span>
+          </div>
+          <div id="concurrencyChart" class="concurrency-chart">
+            <div class="chart-empty">
+              运行后每 250ms 采样全局 processing 数量。
+            </div>
+          </div>
+          <div class="chart-legend">
+            <span><i class="legend-processing"></i>处理中</span>
+            <span><i class="legend-queued"></i>排队</span>
+            <small>图表包含服务中的全局任务，本次群组明细见下方。</small>
+          </div>
+        </article>
+
+        <article class="log-panel">
+          <div class="section-heading compact">
+            <div>
+              <p class="section-kicker">LIVE EVENT STREAM</p>
+              <h2>运行日志</h2>
+            </div>
+            <span id="logCount" class="counter-badge">0</span>
+          </div>
+          <div id="eventLog" class="event-log" aria-live="polite">
+            <div class="log-empty">提交、领取、完成和错误会显示在这里。</div>
+          </div>
+        </article>
+      </section>
+
+      <section class="llm-detail-panel">
+        <div class="section-heading compact">
+          <div>
+            <p class="section-kicker">LLM INVOCATION AUDIT</p>
+            <h2>LLM 实际调用与意图处理明细</h2>
+          </div>
+          <span id="llmCallBadge" class="counter-badge">等待调用</span>
+        </div>
+        <div id="llmOverview" class="llm-overview">
+          <div class="llm-empty">
+            运行后显示真实 Provider 请求次数、重试、Token、缓存命中和逐次调用延迟。
+          </div>
+        </div>
+      </section>
+
+      <section class="groups-section">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">ISOLATED GROUP RUNTIMES</p>
+            <h2>群组处理矩阵</h2>
+          </div>
+          <span id="groupSummary" class="run-id">0 个群</span>
+        </div>
+        <div id="groupGrid" class="group-grid">
+          <div class="groups-empty">
+            <strong>准备一次并发运行</strong>
+            <span>系统会为每个群显示消息队列、Worker、耗时和最终意图状态。</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="/multi-group.js" type="module"></script>
+  </body>
+</html>

@@ -1,0 +1,497 @@
+from __future__ import annotations
+
+import asyncio
+import json
+
+import pytest
+
+from gmagent.message_act_skill import (
+    MessageActBatchResult,
+    MessageActItem,
+    PrimaryActAnalysis,
+    repair_message_act_result,
+    _parse_output,
+    run_message_act_skill,
+    validate_message_act_result,
+)
+from gmagent.schema import MessageAct, ModelExecutionDecision
+
+
+def _payload(text: str = "结果是公众号成交率更高") -> dict:
+    return {
+        "messages": [{
+            "message_id": "m-current",
+            "sequence": 3,
+            "current_message": {"id": "m-current", "text": text},
+        }],
+        "recent_messages": [{"id": "m-recent", "text": "上一条"}],
+        "goal_state_summary": {
+            "goal_tracks": [{
+                "id": "goal-query",
+                "semantic_kind": "informational_query",
+                "evidence_message_ids": ["m-historical"],
+            }]
+        },
+    }
+
+
+def test_parse_normalizes_epistemic_status_as_a_separate_fact() -> None:
+    repairs: list[str] = []
+    parsed = _parse_output(json.dumps({
+        "schema_version": "1.0",
+        "message_results": [{
+            "message_id": "m-current",
+            "sequence": 3,
+            "message_acts": [{
+                "act_type": "request",
+                "semantic_kind": "informational_query",
+                "operation": "open",
+                "link_type": "new_goal",
+                "link_id": None,
+                "goal_key": "deepseek_v4_release",
+                "goal": "核验 DeepSeek V4 正式版是否发布",
+                "fact_updates": [{
+                    "key": "event_claim",
+                    "value": "听说 DeepSeek V4 正式版已发布",
+                    "epistemic_status": "unverified",
+                }],
+                "requested_effect": "read_only",
+                "durability": "session",
+                "required_capabilities": [],
+                "evidence_message_ids": ["m-current"],
+                "confidence": 0.9,
+            }],
+        }],
+    }, ensure_ascii=False), repairs)
+
+    facts = parsed.message_results[0].message_acts[0].fact_updates
+    assert [(fact.key, fact.value) for fact in facts] == [
+        ("event_claim", "听说 DeepSeek V4 正式版已发布"),
+        ("epistemic_status", "unverified"),
+    ]
+    assert repairs == ["normalized_fact_epistemic_status:m-current"]
+
+
+def test_parse_moves_single_act_fields_misnested_at_message_level() -> None:
+    repairs: list[str] = []
+    parsed = _parse_output(json.dumps({
+        "schema_version": "1.0",
+        "message_results": [{
+            "message_id": "m-current",
+            "sequence": 3,
+            "requested_effect": "reversible",
+            "durability": "durable",
+            "required_capabilities": ["report_generation"],
+            "evidence_message_ids": ["m-current"],
+            "confidence": 0.91,
+            "message_acts": [{
+                "act_type": "request",
+                "semantic_kind": "durable_work",
+                "operation": "open",
+                "link_type": "new_goal",
+                "link_id": None,
+                "goal_key": "report_delivery",
+                "goal": "形成并交付报告",
+                "fact_updates": [],
+            }],
+        }],
+    }, ensure_ascii=False), repairs)
+
+    act = parsed.message_results[0].message_acts[0]
+    assert act.requested_effect == "reversible"
+    assert act.durability == "durable"
+    assert act.required_capabilities == ["report_generation"]
+    assert repairs == ["moved_message_level_act_fields:m-current"]
+
+
+def _result(act: MessageAct) -> MessageActBatchResult:
+    return MessageActBatchResult(
+        schema_version="1.0",
+        message_results=[MessageActItem(
+            message_id="m-current",
+            sequence=3,
+            message_acts=[act],
+            primary_act_analysis=PrimaryActAnalysis(),
+        )],
+    )
+
+
+def test_goal_evidence_is_valid_historical_message_act_evidence() -> None:
+    result = _result(MessageAct(
+        act_type="inform",
+        semantic_kind="informational_query",
+        operation="refine",
+        link_type="goal",
+        link_id="goal-query",
+        goal_key="channel-result",
+        evidence_message_ids=["m-current", "m-historical"],
+        confidence=0.9,
+    ))
+
+    validate_message_act_result(_payload(), result)
+
+
+def test_unknown_historical_message_act_evidence_still_fails_closed() -> None:
+    result = _result(MessageAct(
+        act_type="inform",
+        semantic_kind="informational_query",
+        operation="refine",
+        link_type="goal",
+        link_id="goal-query",
+        goal_key="channel-result",
+        evidence_message_ids=["m-current", "m-invented"],
+        confidence=0.9,
+    ))
+
+    with pytest.raises(ValueError, match="unknown_act_evidence"):
+        validate_message_act_result(_payload(), result)
+
+
+def test_repairs_blank_key_and_resolves_reported_information_result() -> None:
+    result = _result(MessageAct(
+        act_type="inform",
+        semantic_kind="informational_query",
+        operation="refine",
+        link_type="goal",
+        link_id="goal-query",
+        goal_key=None,
+        required_capabilities=["audience_research"],
+        evidence_message_ids=["m-current"],
+        confidence=0.9,
+    ))
+    repairs: list[str] = []
+
+    repair_message_act_result(_payload("去年数据粗看完了：公众号成交率更高。"), result, repairs)
+
+    act = result.message_results[0].message_acts[0]
+    assert act.act_type == "answer"
+    assert act.operation == "resolve"
+    assert act.required_capabilities == []
+    assert "removed_inferred_capabilities_from_query_reply:m-current" in repairs
+    assert "resolved_information_query_from_result_report:m-current" in repairs
+
+
+def test_batch_envelope_restores_server_sequence_and_order() -> None:
+    payload = {
+        **_payload(),
+        "messages": [
+            {
+                "message_id": "m-1",
+                "sequence": 9,
+                "current_message": {"id": "m-1", "text": "第一条"},
+            },
+            {
+                "message_id": "m-2",
+                "sequence": 11,
+                "current_message": {"id": "m-2", "text": "第二条"},
+            },
+        ],
+    }
+    result = MessageActBatchResult(
+        schema_version="1.0",
+        message_results=[
+            MessageActItem(message_id="m-2", sequence=11, message_acts=[]),
+            MessageActItem(message_id="m-1", sequence=11, message_acts=[]),
+        ],
+    )
+    repairs: list[str] = []
+
+    repair_message_act_result(payload, result, repairs)
+    validate_message_act_result(payload, result)
+
+    assert [item.message_id for item in result.message_results] == ["m-1", "m-2"]
+    assert [item.sequence for item in result.message_results] == [9, 11]
+    assert "message_act_envelope:restored_input_order" in repairs
+    assert "message_act_envelope:restored_sequence:m-1" in repairs
+
+
+def test_provider_parser_repairs_blank_new_goal_key_before_validation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def fake_structured_skill(_payload: dict, **kwargs):
+        assert kwargs["retry_limit"] == 1
+        raw = json.dumps({
+            "schema_version": "1.0",
+            "message_results": [{
+                "message_id": "m-current",
+                "sequence": 3,
+                "message_acts": [{
+                    "act_type": "request",
+                    "semantic_kind": "business_lookup",
+                    "operation": "open",
+                    "link_type": "new_goal",
+                    "link_id": None,
+                    "goal_key": "",
+                    "goal": "查询订单",
+                    "fact_updates": [],
+                    "requested_effect": "read_only",
+                    "durability": "session",
+                    "required_capabilities": [],
+                    "evidence_message_ids": ["m-current"],
+                    "confidence": 0.9,
+                }],
+            }],
+        })
+        return kwargs["parse_output"](raw), {}
+
+    monkeypatch.setattr(
+        "gmagent.message_act_skill.run_structured_skill",
+        fake_structured_skill,
+    )
+
+    result, meta = asyncio.run(run_message_act_skill(
+        _payload("帮我查询订单"),
+        force_mock=False,
+        model="deepseek:deepseek-v4-flash",
+    ))
+
+    act = result.message_results[0].message_acts[0]
+    assert act.goal_key == "business_lookup-m-current-1"
+    assert meta["schema_repairs"] == ["filled_blank_goal_key:m-current:1"]
+
+
+@pytest.mark.parametrize("link_id", ["contract-lookup", "m-open"])
+def test_batch_accepts_semantic_link_to_goal_opened_earlier(link_id: str) -> None:
+    payload = {
+        "messages": [
+            {"message_id": "m-open", "sequence": 1},
+            {"message_id": "m-refine", "sequence": 2},
+        ],
+        "recent_messages": [],
+        "goal_state_summary": {"goal_tracks": []},
+    }
+    result = MessageActBatchResult(
+        schema_version="1.0",
+        message_results=[
+            MessageActItem(
+                message_id="m-open",
+                sequence=1,
+                message_acts=[MessageAct(
+                    act_type="request",
+                    semantic_kind="business_lookup",
+                    operation="open",
+                    link_type="new_goal",
+                    goal_key="contract_lookup",
+                    goal="查询合同",
+                    evidence_message_ids=["m-open"],
+                    confidence=0.9,
+                )],
+            ),
+            MessageActItem(
+                message_id="m-refine",
+                sequence=2,
+                message_acts=[MessageAct(
+                    act_type="inform",
+                    semantic_kind="business_lookup",
+                    operation="refine",
+                    link_type="goal",
+                    link_id=link_id,
+                    goal_key="contract_lookup",
+                    goal="查询合同",
+                    evidence_message_ids=["m-refine"],
+                    confidence=0.85,
+                )],
+            ),
+        ],
+    )
+
+    validate_message_act_result(payload, result)
+
+
+def test_non_work_social_coordination_is_normalized_without_opening_goal() -> None:
+    result = _result(MessageAct(
+        act_type="request",
+        semantic_kind="coordination",
+        operation="open",
+        link_type="new_goal",
+        goal_key="coffee_share",
+        goal="楼下咖啡第二杯半价，找人一起拼单",
+        requested_effect="none",
+        durability="session",
+        evidence_message_ids=["m-current"],
+        confidence=0.91,
+    ))
+    repairs: list[str] = []
+
+    repair_message_act_result(
+        _payload("楼下咖啡第二杯半价，有没有人一起拼单？"),
+        result,
+        repairs,
+    )
+
+    act = result.message_results[0].message_acts[0]
+    assert act.act_type == "social"
+    assert act.semantic_kind == "none"
+    assert act.link_type == "none"
+    assert act.goal_key is None
+    assert repairs == ["normalized_non_work_social_coordination:m-current:1"]
+
+
+def test_work_coordination_is_not_normalized_as_social() -> None:
+    result = _result(MessageAct(
+        act_type="question",
+        semantic_kind="coordination",
+        operation="open",
+        link_type="new_goal",
+        goal_key="release_meeting",
+        goal="明天下午开发布复盘会议，确认谁参加",
+        requested_effect="none",
+        durability="session",
+        evidence_message_ids=["m-current"],
+        confidence=0.91,
+    ))
+    repairs: list[str] = []
+
+    repair_message_act_result(
+        _payload("明天下午开发布复盘会议，谁一起参加？"),
+        result,
+        repairs,
+    )
+
+    act = result.message_results[0].message_acts[0]
+    assert act.semantic_kind == "coordination"
+    assert act.link_type == "new_goal"
+    assert repairs == []
+
+
+def test_primary_execute_request_requires_execute_agent_decision() -> None:
+    result = MessageActBatchResult(
+        schema_version="1.0",
+        message_results=[MessageActItem(
+            message_id="m-current",
+            sequence=3,
+            primary_act_analysis=PrimaryActAnalysis(
+                primary_act="execute_request",
+                predicate="给出",
+                object="推荐",
+                modifiers=[
+                    "区分短期试点和长期核心服务",
+                    "不要只给一个绝对答案",
+                ],
+                immediate_execution=True,
+                evidence_spans=["给出推荐"],
+            ),
+            execution_decision=ModelExecutionDecision(
+                action="skip",
+                request_target="unspecified",
+                addressing_basis="none",
+                kind="none",
+            ),
+        )],
+    )
+
+    with pytest.raises(
+        ValueError,
+        match="primary_act_execution_decision_conflict:m-current",
+    ):
+        validate_message_act_result(
+            _payload("给出推荐前先区分短期试点和长期核心服务，不要只给一个绝对答案。"),
+            result,
+        )
+
+
+def test_primary_execute_request_accepts_consistent_execute_agent_decision() -> None:
+    result = MessageActBatchResult(
+        schema_version="1.0",
+        message_results=[MessageActItem(
+            message_id="m-current",
+            sequence=3,
+            primary_act_analysis=PrimaryActAnalysis(
+                primary_act="execute_request",
+                predicate="给出",
+                object="推荐",
+                modifiers=[
+                    "区分短期试点和长期核心服务",
+                    "不要只给一个绝对答案",
+                ],
+                immediate_execution=True,
+                evidence_spans=["给出推荐"],
+            ),
+            message_acts=[MessageAct(
+                act_type="request",
+                semantic_kind="informational_query",
+                operation="open",
+                link_type="new_goal",
+                goal_key="short_and_long_term_recommendation",
+                goal="分别给出短期试点和长期核心服务推荐",
+                requested_effect="read_only",
+                evidence_message_ids=["m-current"],
+                confidence=0.95,
+            )],
+            execution_decision=ModelExecutionDecision(
+                action="execute_agent",
+                request_target="agent",
+                addressing_basis="explicit_assistant_request",
+                kind="query",
+                context_mode="full_context",
+            ),
+        )],
+    )
+
+    validate_message_act_result(
+        _payload("给出推荐前先区分短期试点和长期核心服务，不要只给一个绝对答案。"),
+        result,
+    )
+
+
+def test_request_act_cannot_be_downgraded_to_constraint_primary_act() -> None:
+    result = MessageActBatchResult(
+        schema_version="1.0",
+        message_results=[MessageActItem(
+            message_id="m-current",
+            sequence=3,
+            primary_act_analysis=PrimaryActAnalysis(
+                primary_act="constraint_update",
+                predicate="给出",
+                object="推荐",
+                immediate_execution=False,
+                evidence_spans=["给出推荐"],
+            ),
+            message_acts=[MessageAct(
+                act_type="request",
+                semantic_kind="durable_work",
+                operation="open",
+                link_type="new_goal",
+                goal_key="recommendation",
+                goal="给出推荐",
+                evidence_message_ids=["m-current"],
+            )],
+            execution_decision=ModelExecutionDecision(
+                action="skip",
+                request_target="agent",
+                addressing_basis="explicit_assistant_request",
+            ),
+        )],
+    )
+
+    with pytest.raises(ValueError, match="primary_act_message_act_conflict"):
+        validate_message_act_result(_payload(), result)
+
+
+def test_human_group_request_does_not_authorize_agent_execution() -> None:
+    result = MessageActBatchResult(
+        schema_version="1.0",
+        message_results=[MessageActItem(
+            message_id="m-current",
+            sequence=3,
+            primary_act_analysis=PrimaryActAnalysis(
+                primary_act="none",
+            ),
+            message_acts=[MessageAct(
+                act_type="request",
+                semantic_kind="coordination",
+                operation="open",
+                link_type="new_goal",
+                goal_key="human_followup",
+                goal="Ask the channel owner to follow up.",
+                evidence_message_ids=["m-current"],
+            )],
+            execution_decision=ModelExecutionDecision(
+                action="skip",
+                request_target="human_group",
+                addressing_basis="group_human_question",
+            ),
+        )],
+    )
+
+    validate_message_act_result(_payload(), result)

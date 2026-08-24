@@ -5,6 +5,7 @@ from typing import Any
 
 import httpx
 
+from .runtime_policy import ensure_mock_allowed
 from .task_decomposer import TaskDecomposer, TaskPlanningBlocked
 from .task_decomposition_schema import TaskDecompositionResult
 
@@ -30,6 +31,7 @@ class TaskDecompositionService:
         reasoning_effort: str | None = None,
         timeout_seconds: float | None = None,
     ) -> TaskDecompositionResult:
+        ensure_mock_allowed(force_mock=force_mock)
         result = await self.decomposer.decompose(
             task,
             group_members=group_members,

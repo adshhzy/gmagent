@@ -5,6 +5,8 @@ from pathlib import Path
 
 import uvicorn
 
+from gmagent.service_runtime import configure_service_event_loop_policy
+
 
 def _load_dotenv() -> None:
     env_path = Path(__file__).resolve().parent / ".env"
@@ -23,6 +25,7 @@ def _load_dotenv() -> None:
 
 if __name__ == "__main__":
     _load_dotenv()
+    configure_service_event_loop_policy()
     uvicorn.run(
         "server:app",
         host=os.getenv("GM_AGENT_HOST", "127.0.0.1"),

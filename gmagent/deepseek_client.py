@@ -10,6 +10,7 @@ from .openai_compatible_chat import (
     StructuredOutputError,
     call_openai_compatible_intent_skill,
 )
+from .runtime_policy import fallback_to_mock_enabled, resolve_mock_reason
 from .schema import IntentResult, empty_intent_result
 
 
@@ -20,22 +21,26 @@ async def run_deepseek_intent_skill(
     payload: dict[str, Any],
     *,
     force_mock: bool = False,
-    model: str = "deepseek-v4-pro",
+    model: str = "deepseek-v4-flash",
     reasoning_effort: str | None = None,
     timeout_seconds: float | None = None,
 ) -> tuple[IntentResult, dict[str, Any]]:
     del reasoning_effort  # Structured extraction runs in non-thinking mode.
     started_at = time.perf_counter()
     api_key = os.getenv("DEEPSEEK_API_KEY")
-    if force_mock or os.getenv("GM_AGENT_MOCK_LLM") == "1" or not api_key:
-        reason = "forced mock" if force_mock else "DEEPSEEK_API_KEY is not set"
+    mock_reason = resolve_mock_reason(
+        force_mock=force_mock,
+        api_key=api_key,
+        credential_name="DEEPSEEK_API_KEY",
+    )
+    if mock_reason:
         result = mock_intent_skill(payload)
         return result, {
             "provider": "mock",
             "model": "local-heuristic",
             "usedMock": True,
             "used_mock": True,
-            "reason": reason,
+            "reason": mock_reason,
             "latency_ms": _elapsed_ms(started_at),
             "usage": _empty_usage(),
         }
@@ -92,7 +97,7 @@ async def run_deepseek_intent_skill(
             **response_meta,
         }
     except Exception as exc:
-        if os.getenv("GM_AGENT_FALLBACK_TO_MOCK", "1") != "0":
+        if fallback_to_mock_enabled():
             # A provider or schema failure must not fabricate task state. Keep the
             # call visible to operators, but return a deterministic no-op result.
             result = empty_intent_result(

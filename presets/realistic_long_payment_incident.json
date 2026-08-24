@@ -1,0 +1,483 @@
+{
+  "id": "realistic_long_payment_incident",
+  "title": "真实长群聊：支付抖动、插话与事故恢复包",
+  "description": "模拟一个从普通早聊突然切入线上事故的工作群。群内有短问答、会议改期、午饭插话、版本口径纠正和无人认领；GM 既要识别单消息日程任务，也要从多轮碎片中形成多 Agent 事故处置任务，并在回滚负责人和客户名单缺失时主动提醒。",
+  "tags": [
+    "realistic-chat",
+    "long-conversation",
+    "mixed-intent",
+    "single-message-task",
+    "multi-agent",
+    "proactive-reminder",
+    "incident",
+    "llm-planned"
+  ],
+  "expected_silent_message_ids": ["payreal_001", "payreal_011", "payreal_024"],
+  "expected_agent_task": {
+    "decision_action": "create_agent_task",
+    "target_agent": null,
+    "task_title": "形成支付抖动处置与客户同步包",
+    "objective": "确认支付失败影响范围和变更关联，给出可执行的止损方案，并形成经审查的客户同步口径。",
+    "deliverable": "支付抖动处置与客户同步包",
+    "deadline": "今天 10:00",
+    "status": "ready_to_plan",
+    "human_confirmation_needed": false,
+    "forbidden_terms": [
+      "数据映射与迁移",
+      "安全与权限",
+      "切换与回滚",
+      "合规审查"
+    ],
+    "required_term_groups": [
+      ["9:45"]
+    ],
+    "required_instruction_concepts": ["proceed_without_reconfirmation"]
+  },
+  "expected_agent_tasks": [
+    {
+      "track_key": "reschedule_incident_review",
+      "decision_action": "create_agent_task",
+      "target_agent": "ScheduleAgent",
+      "source_message_id": "payreal_002",
+      "task_title": "调整支付复盘会",
+      "deliverable": "更新后的会议邀请",
+      "deadline": "立即"
+    },
+    {
+      "track_key": "payment_jitter_recovery",
+      "decision_action": "create_agent_task",
+      "target_agent": null,
+      "source_message_id": "payreal_026",
+      "task_title": "形成支付抖动处置与客户同步包",
+      "deliverable": "支付抖动处置与客户同步包",
+      "deadline": "今天 10:00"
+    }
+  ],
+  "messages": [
+    {
+      "id": "payreal_001",
+      "author": "产品-小满",
+      "timestamp": "2026-07-31T09:02:00+08:00",
+      "text": "早，谁把会议室空调开到 19 度了……我坐门口已经冻透了 😂"
+    },
+    {
+      "id": "payreal_002",
+      "author": "值班负责人-阿策",
+      "authorId": "user-incident-lead",
+      "timestamp": "2026-07-31T09:03:00+08:00",
+      "text": "顺手帮我把今天的支付复盘会从 14:00 挪到 16:30，还是海棠间，参会人不变；和销售周会撞了的话以复盘会为准。"
+    },
+    {
+      "id": "payreal_003",
+      "author": "研发-老周",
+      "timestamp": "2026-07-31T09:04:00+08:00",
+      "text": "今天周五吧？我已经完全过糊涂了"
+    },
+    {
+      "id": "payreal_004",
+      "author": "客服-七七",
+      "timestamp": "2026-07-31T09:04:20+08:00",
+      "text": "是周五，别高兴太早，今晚你值班 😏"
+    },
+    {
+      "id": "payreal_005",
+      "author": "监控机器人",
+      "timestamp": "2026-07-31T09:07:00+08:00",
+      "text": "[告警] checkout-pay 成功率 99.71% -> 96.84%，持续 5 分钟；华东、华南同时波动。"
+    },
+    {
+      "id": "payreal_006",
+      "author": "研发-老周",
+      "timestamp": "2026-07-31T09:07:28+08:00",
+      "text": "我在电梯里，先别一键回滚。有人看下是不是 8.14 客户端起来以后才掉的？"
+    },
+    {
+      "id": "payreal_007",
+      "author": "客服-七七",
+      "timestamp": "2026-07-31T09:08:10+08:00",
+      "text": "工单已经 17 个了，基本都是付款页转圈，重试两三次偶尔能过。两家大客户也在问。"
+    },
+    {
+      "id": "payreal_008",
+      "author": "数据-木子",
+      "timestamp": "2026-07-31T09:08:34+08:00",
+      "text": "我先拉版本和渠道。支付方式也要拆吗？"
+    },
+    {
+      "id": "payreal_009",
+      "author": "产品-小满",
+      "timestamp": "2026-07-31T09:09:02+08:00",
+      "text": "要，尤其微信和公司转账。昨天是不是发了 8.13？"
+    },
+    {
+      "id": "payreal_010",
+      "author": "发布-小程",
+      "timestamp": "2026-07-31T09:09:19+08:00",
+      "text": "上条口径纠正一下：昨晚灰度的是 8.14，不是 8.13，8.13 周二就全量了。"
+    },
+    {
+      "id": "payreal_011",
+      "author": "设计-梨子",
+      "timestamp": "2026-07-31T09:10:03+08:00",
+      "text": "你们先忙，午饭我先报了，想吃轻食的回个 1，我十点半下单。"
+    },
+    {
+      "id": "payreal_012",
+      "author": "数据-木子",
+      "timestamp": "2026-07-31T09:11:40+08:00",
+      "text": "初看不是所有 8.14，iOS + 微信最明显；华东二区失败率快 9%，安卓基本正常。我再把开始时间和订单数补齐。"
+    },
+    {
+      "id": "payreal_013",
+      "author": "发布-小程",
+      "timestamp": "2026-07-31T09:12:11+08:00",
+      "text": "昨晚除了客户端，还有一个支付路由配置，23:40 从 10% 放到了 50%。这个可能更像。"
+    },
+    {
+      "id": "payreal_014",
+      "author": "研发-老周",
+      "timestamp": "2026-07-31T09:12:38+08:00",
+      "text": "嗯，那先准备把路由降回 10%，但要有人盯补单队列，直接降可能会重复扣款。"
+    },
+    {
+      "id": "payreal_015",
+      "author": "值班负责人-阿策",
+      "authorId": "user-incident-lead",
+      "timestamp": "2026-07-31T09:13:05+08:00",
+      "text": "谁接回滚执行和补单观察？十分钟内要动的话，现在得定人。"
+    },
+    {
+      "id": "payreal_016",
+      "author": "发布-小程",
+      "timestamp": "2026-07-31T09:14:01+08:00",
+      "text": "我可以做配置，但补单这块我没权限，@老周 你那边有人吗"
+    },
+    {
+      "id": "payreal_017",
+      "author": "客户成功-安安",
+      "timestamp": "2026-07-31T09:14:36+08:00",
+      "text": "客户那边别等根因了，先给一版已知影响、临时建议和下次更新时间。我写可以，但受影响名单谁给我？"
+    },
+    {
+      "id": "payreal_018",
+      "author": "法务-闻溪",
+      "timestamp": "2026-07-31T09:15:08+08:00",
+      "text": "先别写‘系统故障导致扣款失败’，目前只能说部分支付请求处理延迟。赔付也不要承诺，口径发我过一眼。"
+    },
+    {
+      "id": "payreal_019",
+      "author": "产品-小满",
+      "timestamp": "2026-07-31T09:15:44+08:00",
+      "text": "小问题，状态页那个地址谁有？我书签又找不到了"
+    },
+    {
+      "id": "payreal_020",
+      "author": "客服-七七",
+      "timestamp": "2026-07-31T09:16:02+08:00",
+      "text": "status.intra/pay，别对外转，外部页还没发事件。"
+    },
+    {
+      "id": "payreal_021",
+      "author": "数据-木子",
+      "timestamp": "2026-07-31T09:18:15+08:00",
+      "text": "补数据：09:01 开始，失败订单 386 笔，华东二区占 61%。路由 50% 那组显著高，客户端版本只是相关，不像主因。"
+    },
+    {
+      "id": "payreal_022",
+      "author": "研发-老周",
+      "timestamp": "2026-07-31T09:19:03+08:00",
+      "text": "我让小郭盯补单了，但他还没进群。小程先降到 10%，分两次做，5 分钟看一次重复扣款和成功率。"
+    },
+    {
+      "id": "payreal_023",
+      "author": "值班负责人-阿策",
+      "authorId": "user-incident-lead",
+      "timestamp": "2026-07-31T09:20:20+08:00",
+      "text": "可以。十点前我要一个能直接执行和转发的包：影响证据、变更对照、止损步骤、观察指标、客户口径，没确认的地方就标没确认。"
+    },
+    {
+      "id": "payreal_024",
+      "author": "设计-梨子",
+      "timestamp": "2026-07-31T09:21:00+08:00",
+      "text": "1（我知道现在说这个很不合时宜，但轻食要关单了）"
+    },
+    {
+      "id": "payreal_025",
+      "author": "客户成功-安安",
+      "timestamp": "2026-07-31T09:22:17+08:00",
+      "text": "口径我先起了，名单还是没人给。大客户群里已经第二次追问，下次更新时间我先写 9:45？"
+    },
+    {
+      "id": "payreal_026",
+      "author": "值班负责人-阿策",
+      "authorId": "user-incident-lead",
+      "timestamp": "2026-07-31T09:23:06+08:00",
+      "text": "就按刚才这些信息往下做，9:45 给客户一次更新，10 点把完整处置包给我；不要等大家再开会对一遍了。"
+    }
+  ],
+  "group_members": [
+    {
+      "id": "user-incident-lead",
+      "displayName": "值班负责人-阿策",
+      "actorType": "human",
+      "roles": ["incident_commander", "decision_maker"],
+      "metadata": {"role": "incident_commander", "decision_authority": true}
+    },
+    {
+      "id": "user-product-xiaoman",
+      "displayName": "产品-小满",
+      "actorType": "human",
+      "roles": ["product_manager"],
+      "metadata": {"role": "product_manager"}
+    },
+    {
+      "id": "user-dev-zhou",
+      "displayName": "研发-老周",
+      "actorType": "human",
+      "roles": ["engineer"],
+      "metadata": {"role": "engineer"}
+    },
+    {
+      "id": "user-support-qiqi",
+      "displayName": "客服-七七",
+      "actorType": "human",
+      "roles": ["customer_support"],
+      "metadata": {"role": "customer_support"}
+    },
+    {
+      "id": "user-data-muzi",
+      "displayName": "数据-木子",
+      "actorType": "human",
+      "roles": ["data_owner"],
+      "metadata": {"role": "data_owner"}
+    },
+    {
+      "id": "user-release-cheng",
+      "displayName": "发布-小程",
+      "actorType": "human",
+      "roles": ["release_engineer"],
+      "metadata": {"role": "release_engineer"}
+    },
+    {
+      "id": "user-cs-anan",
+      "displayName": "客户成功-安安",
+      "actorType": "human",
+      "roles": ["customer_success"],
+      "metadata": {"role": "customer_success"}
+    },
+    {
+      "id": "user-legal-wenxi",
+      "displayName": "法务-闻溪",
+      "actorType": "human",
+      "roles": ["legal_reviewer"],
+      "metadata": {"role": "legal_reviewer"}
+    },
+    {
+      "id": "user-design-lizi",
+      "displayName": "设计-梨子",
+      "actorType": "human",
+      "roles": ["designer"],
+      "metadata": {"role": "designer"}
+    },
+    {
+      "id": "system-monitor",
+      "displayName": "监控机器人",
+      "actorType": "system",
+      "roles": ["monitoring_bot"],
+      "metadata": {"role": "monitoring_bot", "system_actor": true}
+    },
+    {
+      "id": "agent-schedule",
+      "displayName": "ScheduleAgent",
+      "actorType": "agent",
+      "roles": ["schedule_operator"],
+      "metadata": {
+        "capabilities": [{"id": "schedule_update", "name": "会议日程调整"}],
+        "execution": {"backend": "hermes", "agent_key": "schedule", "agent_name": "ScheduleAgent", "context_policy": "provided_context_only", "artifact_transfer_mode": "inline", "timeout_seconds": 600}
+      }
+    },
+    {
+      "id": "agent-incident-metrics",
+      "displayName": "IncidentMetricsAgent",
+      "actorType": "agent",
+      "roles": ["incident_analyst"],
+      "metadata": {
+        "capabilities": [{"id": "incident_metrics", "name": "事故影响分析"}],
+        "execution": {"backend": "hermes", "agent_key": "incident_metrics", "agent_name": "IncidentMetricsAgent", "context_policy": "provided_context_only", "artifact_transfer_mode": "inline", "timeout_seconds": 1800}
+      }
+    },
+    {
+      "id": "agent-release-diff",
+      "displayName": "ReleaseDiffAgent",
+      "actorType": "agent",
+      "roles": ["release_analyst"],
+      "metadata": {
+        "capabilities": [{"id": "deployment_diff", "name": "发布变更对照"}],
+        "execution": {"backend": "hermes", "agent_key": "release_diff", "agent_name": "ReleaseDiffAgent", "context_policy": "provided_context_only", "artifact_transfer_mode": "inline", "timeout_seconds": 1800}
+      }
+    },
+    {
+      "id": "agent-recovery-plan",
+      "displayName": "RecoveryPlanAgent",
+      "actorType": "agent",
+      "roles": ["incident_recovery_planner"],
+      "metadata": {
+        "capabilities": [{"id": "incident_recovery", "name": "事故止损方案设计"}],
+        "execution": {"backend": "hermes", "agent_key": "recovery_plan", "agent_name": "RecoveryPlanAgent", "context_policy": "provided_context_only", "artifact_transfer_mode": "inline", "timeout_seconds": 1800}
+      }
+    },
+    {
+      "id": "agent-customer-comms",
+      "displayName": "CustomerCommsAgent",
+      "actorType": "agent",
+      "roles": ["customer_communication_writer"],
+      "metadata": {
+        "capabilities": [{"id": "customer_communication", "name": "事故客户沟通"}],
+        "execution": {"backend": "multica", "agent_key": "customer_comms", "agent_name": "CustomerCommsAgent", "context_policy": "provided_context_only", "artifact_transfer_mode": "inline", "timeout_seconds": 1800}
+      }
+    },
+    {
+      "id": "agent-incident-coordinator",
+      "displayName": "IncidentCoordinatorAgent",
+      "actorType": "agent",
+      "roles": ["incident_coordinator"],
+      "metadata": {
+        "capabilities": [{"id": "incident_coordination", "name": "事故处置包整合"}],
+        "execution": {"backend": "hermes", "agent_key": "incident_coordinator", "agent_name": "IncidentCoordinatorAgent", "context_policy": "provided_context_only", "artifact_transfer_mode": "inline", "timeout_seconds": 1800}
+      }
+    }
+  ],
+  "expected_tracks": [
+    {
+      "track_key": "reschedule_incident_review",
+      "final_state": "ready_to_dispatch",
+      "formation": "single_message",
+      "final_task": {
+        "title": "调整支付复盘会",
+        "objective": "把支付复盘会调整到不与销售周会冲突的时间。",
+        "deliverable": "更新后的会议邀请",
+        "deadline": "立即",
+        "owner": "ScheduleAgent",
+        "inputs": ["原会议 14:00", "新时间 16:30", "会议室海棠", "参会人不变"],
+        "constraints": ["如与销售周会冲突，以支付复盘会为准"],
+        "acceptance_criteria": ["邀请时间和会议室已更新", "原参会人均收到变更"],
+        "status": "ready_to_dispatch"
+      }
+    },
+    {
+      "track_key": "payment_jitter_recovery",
+      "final_state": "ready_to_dispatch",
+      "formation": "multi_message",
+      "final_task": {
+        "title": "形成支付抖动处置与客户同步包",
+        "objective": "确认支付失败影响范围和变更关联，给出可执行的止损方案，并形成经审查的客户同步口径。",
+        "deliverable": "支付抖动处置与客户同步包",
+        "deadline": "今天 10:00",
+        "inputs": ["监控告警与客服工单", "版本、渠道、支付方式和地域数据", "支付路由配置变更", "法务客户口径约束"],
+        "scope": ["影响范围", "变更关联", "止损步骤与观察指标", "客户沟通"],
+        "constraints": ["根因未确认时必须标注不确定性", "不得承诺赔付", "配置分两次回退并观察重复扣款"],
+        "dependencies": ["失败订单与客户名单", "路由配置记录"],
+        "risks": ["重复扣款", "错误归因到客户端版本", "客户更新延迟"],
+        "acceptance_criteria": ["影响数据可追溯", "止损步骤包含负责人和停止条件", "客户口径通过法务约束检查", "9:45 可发送一次客户更新"],
+        "status": "ready_to_dispatch"
+      }
+    }
+  ],
+  "checkpoints": [
+    {
+      "after_message_id": "payreal_016",
+      "decision": {"should_speak": true, "action": "risk_reminder", "external_action": "group_message", "reason_must_cover": "回滚已临近但补单观察仍无有权限负责人"}
+    },
+    {
+      "after_message_id": "payreal_025",
+      "accepted_source_message_ids": ["payreal_026"],
+      "decision": {"should_speak": true, "action": "risk_reminder", "external_action": "group_message", "reason_must_cover": "客户更新时间临近且受影响客户名单仍无人提供"}
+    }
+  ],
+  "expected_decompositions": [
+    {
+      "track_key": "payment_jitter_recovery",
+      "planning_strategy": "llm_planned",
+      "plan_draft": {
+        "schema_version": "1.0",
+        "mode": "multi_agent_dag",
+        "rationale": ["影响分析和发布变更对照可并行进行；止损方案依赖两类证据，客户口径只依赖已知影响，最终由协调节点整合。"],
+        "subtasks": [
+          {
+            "id": "assess_payment_impact",
+            "label": "核定支付影响范围",
+            "objective": "按地域、客户端版本、渠道和支付方式核定影响。",
+            "deliverable": "支付影响分析",
+            "acceptance_criteria": ["包含开始时间、失败订单数和证据强度", "区分相关性和已确认原因"],
+            "required_capabilities": ["incident_metrics"],
+            "optional_capabilities": [],
+            "deps": [],
+            "estimated_complexity": "high"
+          },
+          {
+            "id": "compare_recent_changes",
+            "label": "对照近期发布变更",
+            "objective": "核对客户端和支付路由配置变化与异常时间线。",
+            "deliverable": "变更关联分析",
+            "acceptance_criteria": ["覆盖 8.14 灰度和路由 50% 变更", "给出可验证假设而非武断归因"],
+            "required_capabilities": ["deployment_diff"],
+            "optional_capabilities": [],
+            "deps": [],
+            "estimated_complexity": "medium"
+          },
+          {
+            "id": "design_mitigation",
+            "label": "设计止损与观察步骤",
+            "objective": "制定分阶段回退、补单观察和停止条件。",
+            "deliverable": "可执行止损方案",
+            "acceptance_criteria": ["包含负责人、步骤、指标和失败处理", "覆盖重复扣款风险"],
+            "required_capabilities": ["incident_recovery"],
+            "optional_capabilities": [],
+            "deps": ["assess_payment_impact", "compare_recent_changes"],
+            "estimated_complexity": "high"
+          },
+          {
+            "id": "draft_customer_update",
+            "label": "起草客户更新口径",
+            "objective": "基于已知影响起草 9:45 可发送的客户更新。",
+            "deliverable": "客户更新草稿",
+            "acceptance_criteria": ["区分已知事实和待确认根因", "不承诺赔付并包含下次更新时间"],
+            "required_capabilities": ["customer_communication"],
+            "optional_capabilities": [],
+            "deps": ["assess_payment_impact"],
+            "estimated_complexity": "medium"
+          },
+          {
+            "id": "assemble_incident_package",
+            "label": "整合事故处置包",
+            "objective": "整合证据、止损步骤和客户口径。",
+            "deliverable": "支付抖动处置与客户同步包",
+            "acceptance_criteria": ["内容可直接执行和转发", "所有未确认项有明确标记和后续负责人"],
+            "required_capabilities": ["incident_coordination"],
+            "optional_capabilities": [],
+            "deps": ["design_mitigation", "draft_customer_update"],
+            "estimated_complexity": "medium"
+          }
+        ],
+        "uncovered_requirements": [],
+        "confidence": 0.94
+      },
+      "nodes": ["assess_payment_impact", "compare_recent_changes", "design_mitigation", "draft_customer_update", "assemble_incident_package"],
+      "edges": [
+        ["assess_payment_impact", "design_mitigation"],
+        ["compare_recent_changes", "design_mitigation"],
+        ["assess_payment_impact", "draft_customer_update"],
+        ["design_mitigation", "assemble_incident_package"],
+        ["draft_customer_update", "assemble_incident_package"]
+      ],
+      "assignments": {
+        "assess_payment_impact": "agent-incident-metrics",
+        "compare_recent_changes": "agent-release-diff",
+        "design_mitigation": "agent-recovery-plan",
+        "draft_customer_update": "agent-customer-comms",
+        "assemble_incident_package": "agent-incident-coordinator"
+      },
+      "auto_filled_agent_nodes": []
+    }
+  ]
+}

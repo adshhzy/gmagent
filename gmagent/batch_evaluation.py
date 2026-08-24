@@ -21,6 +21,7 @@ from .evaluation import (
 )
 from .presets import list_presets, load_evaluation_contract, load_preset
 from .prompt_cache import aggregate_call_cache_usage
+from .runtime_policy import ensure_mock_allowed
 
 
 DIFFICULTY_ORDER = ("easy", "medium", "hard", "extreme")
@@ -71,6 +72,7 @@ class BatchEvaluationManager:
         repeats: int = 1,
         force_mock: bool = False,
     ) -> dict[str, Any]:
+        ensure_mock_allowed(force_mock=force_mock)
         normalized_difficulties = _normalize_difficulties(difficulties)
         repeats = max(1, min(int(repeats or 1), 5))
         available = self.preset_lister("golden")

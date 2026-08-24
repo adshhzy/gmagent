@@ -56,7 +56,7 @@
     },
     {
       "id": "mig_010",
-      "author": "GM-Agent",
+      "author": "PM-Alice",
       "text": "@GM 请帮忙判断当前 runbook 任务是否可执行，并在群里指出回滚条件冲突需要谁拍板。"
     }
   ],

@@ -8,6 +8,7 @@ from gmagent.schema import (
     ChatMessage,
     INTENT_OUTPUT_SCHEMA,
     IntentResult,
+    ModelExecutionDecision,
     StructuredTaskDescription,
     TaskEvent,
     UserExecutionPlan,
@@ -85,11 +86,68 @@ class IntentSkillPromptContractTest(unittest.TestCase):
         self.assertIn("formation_signal", event_schema["required"])
         self.assertNotIn("task_ref_id", event_schema["properties"])
         compact_schema = json.dumps(INTENT_OUTPUT_SCHEMA, ensure_ascii=False, separators=(",", ":"))
-        self.assertLess(len(compact_schema), 8000)
+        self.assertLess(len(compact_schema), 9000)
         self.assertIn("$defs", INTENT_OUTPUT_SCHEMA)
         self.assertIn("context_links", INTENT_OUTPUT_SCHEMA["properties"])
         self.assertIn("context_links", INTENT_SKILL_INSTRUCTIONS)
         self.assertIn("自然确认已收敛任务", INTENT_SKILL_INSTRUCTIONS)
+
+    def test_schema_has_one_authoritative_model_execution_decision(self) -> None:
+        execution_schema = INTENT_OUTPUT_SCHEMA["properties"]["execution_decision"]
+        self.assertIn("execution_decision", INTENT_OUTPUT_SCHEMA["required"])
+        self.assertEqual(
+            ["execute_agent", "skip"],
+            execution_schema["properties"]["action"]["enum"],
+        )
+        self.assertIn("request_target", execution_schema["required"])
+        self.assertIn("addressing_basis", execution_schema["required"])
+        self.assertEqual(
+            ["agent", "human_group", "unspecified"],
+            execution_schema["properties"]["request_target"]["enum"],
+        )
+        self.assertIn("唯一模型语义授权", INTENT_SKILL_INSTRUCTIONS)
+        self.assertIn(
+            "task_events 只表示任务状态增量",
+            INTENT_SKILL_INSTRUCTIONS,
+        )
+        with self.assertRaises(ValueError):
+            ModelExecutionDecision(action="execute_agent", kind="none")
+        with self.assertRaises(ValueError):
+            ModelExecutionDecision(action="skip", kind="query")
+        with self.assertRaises(ValueError):
+            ModelExecutionDecision(
+                action="execute_agent",
+                request_target="human_group",
+                addressing_basis="group_human_question",
+                kind="query",
+            )
+        with self.assertRaises(ValueError):
+            ModelExecutionDecision(
+                action="execute_agent",
+                request_target="agent",
+                addressing_basis="none",
+                kind="query",
+            )
+        valid = ModelExecutionDecision(
+            action="execute_agent",
+            request_target="agent",
+            addressing_basis="explicit_assistant_request",
+            kind="query",
+        )
+        self.assertEqual("agent", valid.request_target)
+
+    def test_prompts_distinguish_human_group_questions_from_agent_requests(self) -> None:
+        from gmagent.message_act_skill import MESSAGE_ACT_INSTRUCTIONS
+
+        for prompt in (INTENT_SKILL_INSTRUCTIONS, MESSAGE_ACT_INSTRUCTIONS):
+            self.assertIn("group_human_question", prompt)
+            self.assertIn("active_agent_followup", prompt)
+            self.assertIn("周末停车场维护吗", prompt)
+            self.assertIn("问号", prompt)
+            self.assertIn("请总结 Aurora 和 Borealis 项目的当前进展", prompt)
+            self.assertIn("明确助手请求优先于", prompt)
+            self.assertIn("不能撤销当前消息的执行授权", prompt)
+            self.assertIn("no_state_change", prompt)
 
     def test_intent_contract_carries_atomic_user_execution_plan(self) -> None:
         description_schema = (
@@ -241,8 +299,8 @@ class IntentSkillPromptContractTest(unittest.TestCase):
         self.assertEqual(["title", "deliverable"], event.affected_fields)
 
     def test_prompt_is_compact_enough_for_high_frequency_calls(self) -> None:
-        self.assertLess(len(INTENT_SKILL_INSTRUCTIONS), 5000)
-        self.assertLess(len(INTENT_SKILL_INSTRUCTIONS.splitlines()), 100)
+        self.assertLess(len(INTENT_SKILL_INSTRUCTIONS), 6500)
+        self.assertLess(len(INTENT_SKILL_INSTRUCTIONS.splitlines()), 115)
 
 
 if __name__ == "__main__":

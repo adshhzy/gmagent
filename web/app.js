@@ -45,7 +45,10 @@ const state = {
   executionGraphForceMock: false,
   executionGraphLoading: false,
   executionGraphError: "",
-  executionGraphErrorDetails: null
+  executionGraphErrorDetails: null,
+  imOutboxItems: [],
+  imFeedError: "",
+  lastMessageFeedSignature: ""
 };
 
 const els = {
@@ -60,6 +63,7 @@ const els = {
   authorInput: document.querySelector("#authorInput"),
   textInput: document.querySelector("#textInput"),
   messageList: document.querySelector("#messageList"),
+  imFeedSummary: document.querySelector("#imFeedSummary"),
   taskList: document.querySelector("#taskList"),
   decisionList: document.querySelector("#decisionList"),
   candidateList: document.querySelector("#candidateList"),
@@ -141,7 +145,10 @@ els.activateGroupProfileBtn.addEventListener("click", async () => {
     els.presetProgress.textContent = "未加载";
     els.presetCurrent.textContent = "当前为自由群聊模拟。";
     await loadGroups();
-    render(result.snapshot || await fetchJson(scopedUrl("/api/state")));
+    state.imOutboxItems = [];
+    state.imFeedError = "";
+    state.lastMessageFeedSignature = "";
+    await refresh();
   } finally {
     els.activateGroupProfileBtn.disabled = false;
   }
@@ -209,6 +216,9 @@ els.textInput.addEventListener("blur", () => {
 
 els.groupSelect.addEventListener("change", async () => {
   state.activeGroupKey = els.groupSelect.value;
+  state.imOutboxItems = [];
+  state.imFeedError = "";
+  state.lastMessageFeedSignature = "";
   state.evaluationRuntime = null;
   state.autoRunStopRequested = true;
   clearExecutionGraph();
@@ -486,7 +496,25 @@ setInterval(refreshTaskGraphEvaluation, 2000);
 setInterval(() => loadGroups().catch(() => {}), 10000);
 
 async function refresh() {
-  const snapshot = await fetchJson(scopedUrl("/api/state"));
+  const groupKey = state.activeGroupKey;
+  const stateUrl = groupKey
+    ? `/api/state?groupKey=${encodeURIComponent(groupKey)}`
+    : "/api/state";
+  const imFeedUrl = groupKey
+    ? `/api/v1/outbox?channel=im&status=&limit=500&groupKey=${encodeURIComponent(groupKey)}`
+    : "";
+  const [snapshot, imFeed] = await Promise.all([
+    fetchJson(stateUrl),
+    imFeedUrl
+      ? fetchJson(imFeedUrl).catch((error) => ({
+          items: [],
+          error: error.message || String(error),
+        }))
+      : Promise.resolve({ items: [] }),
+  ]);
+  if (groupKey !== state.activeGroupKey) return;
+  state.imOutboxItems = imFeed.items || [];
+  state.imFeedError = imFeed.error || "";
   if (state.scenarioSource === "golden" && getSelectedPresetId()) {
     try {
       state.evaluationScore = await fetchJson(scopedUrl(`/api/evaluation?presetId=${encodeURIComponent(getSelectedPresetId())}`));
@@ -508,11 +536,24 @@ function render(snapshot) {
   renderGroupSimulator(snapshot.group || {});
   renderAgentTasks(snapshot.agentTasks || snapshot.agent_tasks || []);
   renderExecutionGraph();
-  renderMessages(snapshot.messages || []);
+  renderMessages(
+    snapshot.messages || [],
+    snapshot.actionPlans || snapshot.action_plans || [],
+    state.imOutboxItems,
+  );
   renderTasks(snapshot.tasks || []);
-  renderDecisions(snapshot.decisions || [], llmCalls);
+  renderDecisions(
+    snapshot.decisions || [],
+    llmCalls,
+    snapshot.goalTracks || snapshot.goal_tracks || [],
+    snapshot.actionPlans || snapshot.action_plans || [],
+    snapshot.goalDiagnoses || snapshot.goal_diagnoses || [],
+  );
   renderCandidates(snapshot.candidates || []);
-  renderLlmCalls(llmCalls);
+  renderLlmCalls(
+    llmCalls,
+    snapshot.actionPlans || snapshot.action_plans || [],
+  );
   renderEvaluationPanel(snapshot);
   renderIntegration(snapshot.integration || {}, snapshot.group || {});
   updateRuntime(snapshot.decisions || [], modelConfig);
@@ -836,7 +877,10 @@ function setComposerText(text, declaredMentions = []) {
 
 function renderIntegration(integration = {}, group = {}) {
   const outbox = integration.outbox || {};
-  const pending = (channel) => Number(outbox[channel]?.pending || 0);
+  const pending = (channel) => (
+    Number(outbox[channel]?.pending || 0)
+    + Number(outbox[channel]?.delivering || 0)
+  );
   const pendingTotal = Number(integration.pendingTotal || 0);
   els.integrationStatus.textContent = pendingTotal ? `${pendingTotal} 待投递` : "通道就绪";
   els.integrationStatus.classList.toggle("ready", pendingTotal === 0);
@@ -1563,6 +1607,18 @@ function renderAgentTasks(agentTasks) {
       && task.status === "pending_human_confirmation"
       && task.suggestion_ready
     );
+    const dispatchLabel = task.status === "planning_blocked"
+      ? "规划受阻"
+      : task.planning_ready || task.status === "ready_to_plan"
+        ? "待执行图"
+        : task.dispatch_ready
+          ? "可派发"
+          : "待确认";
+    const dispatchColor = task.status === "planning_blocked"
+      ? "red"
+      : task.dispatch_ready
+        ? "green"
+        : "amber";
     return `
     <article class="agent-task${selected ? " selected-agent-task" : ""}">
       <div class="task-title">
@@ -1576,9 +1632,20 @@ function renderAgentTasks(agentTasks) {
         ${chip("规格完整度", readinessLabel(task), readinessColor(task))}
         ${chip("建议", task.suggestion_ready ? "可建议" : "暂不建议", task.suggestion_ready ? "green" : "amber")}
         ${task.planning_ready ? chip("规划", "可生成执行图", "blue") : ""}
-        ${chip("派发", task.dispatch_ready ? "可派发" : "待确认", task.dispatch_ready ? "green" : "amber")}
+        ${chip("派发", dispatchLabel, dispatchColor)}
         ${task.source_track_id ? chip("来源轨迹", `${task.source_track_id} · r${task.source_track_revision || 1}`, "blue") : ""}
         ${task.source_task_id ? chip("正式任务", task.source_task_id, "green") : ""}
+        ${task.source_goal_id ? chip("来源目标", `${task.source_goal_id} · r${task.source_goal_revision || 1}`, "violet") : ""}
+        ${Array.isArray(task.recommended_team) && task.recommended_team.length
+          ? chip(
+              "协作 Agent",
+              task.recommended_team
+                .map((item) => item?.name || item?.id)
+                .filter(Boolean)
+                .join("、"),
+              "blue",
+            )
+          : ""}
         ${hasGraph ? chip("执行图", graphRecord.result.graph.id || "已生成", selected ? "green" : "blue") : ""}
         ${chip("confidence", percent(task.confidence), "green")}
         ${chip("source", task.source || "unknown", "blue")}
@@ -1629,7 +1696,9 @@ function renderAgentTasks(agentTasks) {
               ? "重新生成"
               : canGenerate
                 ? "生成执行图"
-                : "待确认后生成"
+                : task.status === "planning_blocked"
+                  ? "规划受阻"
+                  : "待确认后生成"
         }</button>
         <button
           type="button"
@@ -1652,7 +1721,9 @@ function renderAgentTaskProvenance(task = {}) {
   const trigger = formatAgentTaskTrigger(task.trigger_type);
   const authorization = task.planning_authorized_at
     ? `${task.planning_authorized_by || "unknown"} · ${formatBatchTime(task.planning_authorized_at)} · ${formatAgentTaskTrigger(task.planning_trigger_type)}`
-    : "创建时已授权，无额外人工确认";
+    : task.trigger_type === "goal_multi_agent_planning"
+      ? "Goal 预检与执行策略已通过，无需额外人工确认"
+      : "创建时已授权，无额外人工确认";
   return `
     <section class="agent-task-provenance">
       <div class="agent-task-provenance-title">任务创建来源</div>
@@ -1680,6 +1751,7 @@ function formatAgentTaskTrigger(value) {
     explicit_agent_handoff_suggestion: "显式 Agent 执行建议",
     converged_task_suggestion: "已收敛任务执行建议",
     manual_agent_task_confirmation: "人工确认 Agent 任务",
+    goal_multi_agent_planning: "Goal 自动进入多 Agent 规划",
     manual_candidate_confirmation: "人工确认意图轨迹"
   };
   return labels[value] || value || "旧数据未记录";
@@ -1688,7 +1760,19 @@ function formatAgentTaskTrigger(value) {
 function formatGmActionTrace(action) {
   const value = action || "unknown";
   if (value === "unknown") return value;
-  return `${value}（${formatInternalPolicy({ action: value })}）`;
+  const labels = {
+    direct_answer: "直接回答",
+    invoke_agent: "调用单 Agent",
+    schedule: "创建调度",
+    cancel_execution: "取消执行",
+    clarification: "请求澄清",
+    confirmation_required: "请求授权确认",
+    authorization_required: "等待有权者确认",
+    capability_unavailable: "能力不可用",
+    accepted: "已受理",
+    cancelled: "已取消",
+  };
+  return `${labels[value] || value}（${formatInternalPolicy({ action: value })}）`;
 }
 
 function clearExecutionGraph() {
@@ -2216,13 +2300,83 @@ function downloadExecutionGraph() {
   URL.revokeObjectURL(url);
 }
 
-function renderMessages(messages) {
-  const recent = [...messages].slice(-30).reverse();
+function renderMessages(messages, actionPlans = [], imOutboxItems = []) {
+  const wasNearBottom = (
+    els.messageList.scrollHeight
+    - els.messageList.scrollTop
+    - els.messageList.clientHeight
+  ) < 80;
+  const echoedOutboxIds = new Set(messages.flatMap((message) => {
+    const metadata = message.metadata || {};
+    return [
+      metadata.outboxId,
+      metadata.outbox_id,
+      metadata.gmOutboxId,
+      metadata.gm_outbox_id,
+    ].filter(Boolean).map(String);
+  }));
+  const outboxMessages = imOutboxItems
+    .filter((item) => (
+      item?.channel === "im"
+      && item?.payload?.content
+      && !echoedOutboxIds.has(String(item.id))
+    ))
+    .map(imOutboxMessage);
+  const representedInteractionIds = new Set(outboxMessages
+    .map((message) => message.metadata.interactionId)
+    .filter(Boolean)
+    .map(String));
+  const representedFingerprints = new Set(outboxMessages.map(gmMessageFingerprint));
+  const fallbackInteractions = actionPlans.flatMap((plan) => (
+    plan.effective_interaction_commands
+    || plan.interaction_commands
+    || []
+  ).filter((interaction) => interaction?.content).map((interaction) => ({
+    id: interaction.id,
+    groupId: "gm-agent",
+    author: "GM Agent",
+    authorId: "gm-agent",
+    authorType: "agent",
+    text: interaction.content,
+    timestamp: interaction.created_at || plan.at,
+    replyToMessageId: interaction.reply_to_message_id || plan.message_id,
+    metadata: {
+      gmInteraction: true,
+      interactionType: interaction.interaction_type,
+      goalId: interaction.goal_id,
+      actionPlanId: plan.id,
+      interactionId: interaction.id,
+      deliveryStatus: "local",
+      fromOutbox: false,
+    },
+  }))).filter((message) => (
+    !representedInteractionIds.has(String(message.metadata.interactionId || ""))
+    && !representedFingerprints.has(gmMessageFingerprint(message))
+  ));
+  const recent = [...messages, ...outboxMessages, ...fallbackInteractions]
+    .sort(compareImMessages)
+    .slice(-50);
+  renderImFeedSummary(outboxMessages);
   if (!recent.length) {
     els.messageList.innerHTML = `<div class="empty">暂无消息</div>`;
+    state.lastMessageFeedSignature = "";
     return;
   }
+  const feedSignature = recent.map((message) => (
+    `${message.id}:${message.metadata?.deliveryStatus || ""}:${message.metadata?.updatedAt || ""}`
+  )).join("|");
+  const wasEmptyFeed = !state.lastMessageFeedSignature;
+  const feedChanged = feedSignature !== state.lastMessageFeedSignature;
   els.messageList.innerHTML = recent.map((message) => {
+    const isGmInteraction = Boolean(message.metadata?.gmInteraction);
+    const delivery = imDeliveryPresentation(message.metadata?.deliveryStatus);
+    const mode = imModePresentation(
+      message.metadata?.mode,
+      message.metadata?.targetScope,
+    );
+    const isPrivate = message.metadata?.targetScope === "private"
+      || message.metadata?.mode === "private_message";
+    const isEscalation = message.metadata?.mode === "escalate";
     const member = state.activeMembers.find((item) => (
       item.id === (message.authorId || message.author_id) || item.name === message.author
     ));
@@ -2231,14 +2385,25 @@ function renderMessages(messages) {
       return matched || { id: String(reference), name: String(reference), actorType: "human" };
     });
     return `
-    <article class="message">
+    <article class="message ${isGmInteraction ? "gm-interaction" : ""} ${isPrivate ? "gm-private" : ""} ${isEscalation ? "gm-escalation" : ""}">
       <div class="message-meta">
         <span class="message-author">${escapeHtml(message.author)}</span>
+        ${isGmInteraction ? '<span class="chip green">GM 响应</span>' : ""}
+        ${isGmInteraction ? `<span class="chip blue">${escapeHtml(message.metadata.interactionType || "interaction")}</span>` : ""}
+        ${isGmInteraction && mode.label ? `<span class="chip ${escapeHtml(mode.color)}">${escapeHtml(mode.label)}</span>` : ""}
+        ${isGmInteraction && delivery.label ? `<span class="chip ${escapeHtml(delivery.color)}">${escapeHtml(delivery.label)}</span>` : ""}
+        ${isGmInteraction && message.metadata.targetUser ? `<span class="chip violet">发送给 ${escapeHtml(message.metadata.targetUser)}</span>` : ""}
         ${member ? `<span class="chip blue">${escapeHtml(member.title)}</span>` : ""}
         <span class="message-time">${formatTime(message.timestamp)}</span>
         <span class="chip">${escapeHtml(message.id)}</span>
       </div>
       <div class="message-text">${renderMessageText(message.text)}</div>
+      ${isGmInteraction && message.replyToMessageId ? `<div class="muted">回复 ${escapeHtml(message.replyToMessageId)}</div>` : ""}
+      ${isGmInteraction && message.metadata.goalId ? `<div class="muted">关联 Goal：${escapeHtml(message.metadata.goalId)}</div>` : ""}
+      ${isGmInteraction && message.metadata.deliveryId ? `<div class="muted">IM 消息 ID：${escapeHtml(message.metadata.deliveryId)}${message.metadata.consumer ? ` · ${escapeHtml(message.metadata.consumer)}` : ""}</div>` : ""}
+      ${isGmInteraction && message.metadata.deliveryStatus === "delivering" ? `<div class="muted">Relay：${escapeHtml(message.metadata.leaseOwner || message.metadata.consumer || "处理中")} · 租约至 ${formatTime(message.metadata.leaseUntil)}</div>` : ""}
+      ${isGmInteraction && message.metadata.deliveryStatus === "pending" && message.metadata.nextAttemptAt ? `<div class="muted">下次投递：${formatTime(message.metadata.nextAttemptAt)}</div>` : ""}
+      ${isGmInteraction && message.metadata.lastError ? `<div class="im-delivery-error">投递失败：${escapeHtml(message.metadata.lastError)}${message.metadata.attempts ? ` · 已尝试 ${escapeHtml(message.metadata.attempts)} 次` : ""}</div>` : ""}
       ${mentionedMembers.length ? `
         <div class="message-mentions">
           <span>提及</span>
@@ -2250,6 +2415,131 @@ function renderMessages(messages) {
     </article>
   `;
   }).join("");
+  state.lastMessageFeedSignature = feedSignature;
+  if (feedChanged && (wasNearBottom || wasEmptyFeed)) {
+    window.requestAnimationFrame(() => {
+      els.messageList.scrollTop = els.messageList.scrollHeight;
+    });
+  }
+}
+
+function compareImMessages(left, right) {
+  const leftTime = Date.parse(left.timestamp || "");
+  const rightTime = Date.parse(right.timestamp || "");
+  if (Number.isFinite(leftTime) && Number.isFinite(rightTime) && leftTime !== rightTime) {
+    return leftTime - rightTime;
+  }
+  if (Number.isFinite(leftTime) !== Number.isFinite(rightTime)) {
+    return Number.isFinite(leftTime) ? -1 : 1;
+  }
+  const leftIsGm = Boolean(left.metadata?.gmInteraction);
+  const rightIsGm = Boolean(right.metadata?.gmInteraction);
+  if (leftIsGm !== rightIsGm) return leftIsGm ? 1 : -1;
+  return String(left.id || "").localeCompare(String(right.id || ""));
+}
+
+function imOutboxMessage(item) {
+  const payload = item.payload || {};
+  return {
+    id: `im:${item.id}`,
+    groupId: item.groupKey || "gm-agent",
+    author: "GM Agent",
+    authorId: "gm-agent",
+    authorType: "agent",
+    text: payload.content,
+    timestamp: item.createdAt || item.updatedAt,
+    replyToMessageId: payload.replyToMessageId || payload.sourceMessageId,
+    metadata: {
+      gmInteraction: true,
+      fromOutbox: true,
+      outboxId: item.id,
+      eventType: item.eventType,
+      interactionType: payload.interactionType || imInteractionType(payload),
+      interactionId: payload.interactionId,
+      actionPlanId: payload.actionPlanId,
+      goalId: payload.goalId,
+      sourceMessageId: payload.sourceMessageId,
+      mode: payload.mode || "group_message",
+      targetScope: payload.targetScope || "group",
+      targetUser: payload.targetUser,
+      deliveryStatus: item.status || "pending",
+      attempts: item.attempts || 0,
+      consumer: item.consumer,
+      deliveryId: item.deliveryId,
+      lastError: item.lastError,
+      leaseOwner: item.leaseOwner,
+      leaseUntil: item.leaseUntil,
+      nextAttemptAt: item.nextAttemptAt,
+      deadLetteredAt: item.deadLetteredAt,
+      updatedAt: item.updatedAt,
+    },
+  };
+}
+
+function imInteractionType(payload = {}) {
+  if (payload.interactionType) return payload.interactionType;
+  if (payload.mode === "escalate") return "escalation";
+  if (payload.mode === "private_message") return "private_notice";
+  if (payload.mode === "suggest_agent") return "agent_suggestion";
+  return "proactive_notice";
+}
+
+function gmMessageFingerprint(message) {
+  const metadata = message.metadata || {};
+  return [
+    metadata.goalId || "",
+    metadata.interactionType || "",
+    message.replyToMessageId || metadata.sourceMessageId || "",
+    String(message.text || "").trim(),
+  ].join("|");
+}
+
+function imDeliveryPresentation(status) {
+  return {
+    pending: { label: "待 IM 投递", color: "amber" },
+    delivering: { label: "IM 投递中", color: "blue" },
+    delivered: { label: "已投递", color: "green" },
+    failed: { label: "投递失败", color: "red" },
+    superseded: { label: "已替代", color: "" },
+    local: { label: "本地响应", color: "blue" },
+  }[status] || { label: status || "", color: "" };
+}
+
+function imModePresentation(mode, targetScope) {
+  if (mode === "private_message" || targetScope === "private") {
+    return { label: "私聊", color: "violet" };
+  }
+  return {
+    group_message: { label: "群聊", color: "blue" },
+    suggest_agent: { label: "Agent 建议", color: "violet" },
+    escalate: { label: "升级提醒", color: "red" },
+  }[mode] || { label: mode || "", color: "" };
+}
+
+function renderImFeedSummary(outboxMessages) {
+  if (!els.imFeedSummary) return;
+  const counts = outboxMessages.reduce((result, message) => {
+    const status = message.metadata.deliveryStatus || "pending";
+    result[status] = (result[status] || 0) + 1;
+    return result;
+  }, {});
+  if (!outboxMessages.length && !state.imFeedError) {
+    els.imFeedSummary.innerHTML = `
+      <span>IM 消息流</span>
+      <span class="muted">暂无 GM Agent 主动回复</span>
+    `;
+    return;
+  }
+  els.imFeedSummary.innerHTML = `
+    <span>IM 消息流</span>
+    <div class="chips">
+      ${counts.pending ? chip("IM Outbox", `${counts.pending} 待投递`, "amber") : ""}
+      ${counts.delivering ? chip("IM Outbox", `${counts.delivering} 投递中`, "blue") : ""}
+      ${counts.delivered ? chip("IM Outbox", `${counts.delivered} 已投递`, "green") : ""}
+      ${counts.failed ? chip("IM Outbox", `${counts.failed} 失败`, "red") : ""}
+      ${state.imFeedError ? chip("IM Outbox", "读取失败", "red") : ""}
+    </div>
+  `;
 }
 
 function renderMessageText(text) {
@@ -2386,40 +2676,188 @@ function formatFactField(field) {
   return labels[field] || field || "字段";
 }
 
-function renderDecisions(decisions, calls = []) {
+function renderDecisions(
+  decisions,
+  calls = [],
+  goalTracks = [],
+  actionPlans = [],
+  goalDiagnoses = [],
+) {
   const recent = [...decisions].slice(-30).reverse();
   const callsByMessage = new Map(calls.map((call) => [call.message_id, call]));
+  const goalsById = new Map(goalTracks.map((goal) => [goal.id, goal]));
+  const diagnosesById = new Map(goalDiagnoses.map((item) => [item.id, item]));
+  const plansByMessage = new Map(
+    actionPlans.map((plan) => [plan.message_id, plan]),
+  );
   if (!recent.length) {
     els.decisionList.innerHTML = `<div class="empty">暂无决策</div>`;
     return;
   }
   els.decisionList.innerHTML = recent.map((decision) => {
     const linkedCall = callsByMessage.get(decision.message_id) || null;
+    const actionPlan = plansByMessage.get(decision.message_id) || null;
+    const displayedDecision = decisionWithActionPlan(decision, actionPlan);
     const modelAction = decision.model_action || decision.action || "silence";
-    const effectiveAction = decision.effective_action || decision.action || "silence";
+    const effectiveAction = displayedDecision.effective_action
+      || displayedDecision.action
+      || "silence";
     const actionChanged = modelAction !== effectiveAction;
     return `
       <article class="decision">
         <div class="item-meta">
-          ${chip("external", formatExternalAction(decision), externalActionColor(decision))}
-          ${chip("policy", formatInternalPolicy(decision), internalPolicyColor(decision))}
+          ${chip("external", formatExternalAction(displayedDecision), externalActionColor(displayedDecision))}
+          ${chip("policy", formatInternalPolicy(displayedDecision), internalPolicyColor(displayedDecision))}
           ${chip(decision.source, decision.used_mock ? "mock" : decision.source, "blue")}
-          ${decision.decision_override ? chip("override", decision.decision_override, "amber") : ""}
+          ${decision.routing?.route ? chip("route", decision.routing.route, "blue") : ""}
+          ${displayedDecision.decision_override ? chip("override", displayedDecision.decision_override, "amber") : ""}
           ${actionChanged ? chip("模型原始", modelAction, "amber") : ""}
           ${actionChanged ? chip("系统有效", effectiveAction, "green") : ""}
           ${decision.agent_task_id ? chip("Agent Task", decision.agent_task_id, "green") : ""}
-          ${chip("confidence", percent(decision.confidence), "green")}
+          ${chip("confidence", percent(displayedDecision.confidence), "green")}
         </div>
         ${actionChanged ? `<div class="decision-line"><span>动作链路</span><strong>${escapeHtml(`${formatGmActionTrace(modelAction)} → ${formatGmActionTrace(effectiveAction)}`)}</strong></div>` : ""}
-        <div class="decision-line"><span>外部动作</span><strong>${escapeHtml(formatExternalAction(decision))}</strong></div>
-        <div class="decision-line"><span>内部策略</span><strong>${escapeHtml(formatInternalPolicy(decision))}</strong></div>
-        <div class="decision-line"><span>理由</span><div>${escapeHtml(decision.reason || "")}</div></div>
-        ${renderReasonCodes(decision.reason_codes)}
-        ${renderDecisionIntentContext(decision, linkedCall)}
-        ${decision.message_draft ? `<div class="muted">${escapeHtml(decision.message_draft)}</div>` : ""}
+        <div class="decision-line"><span>外部动作</span><strong>${escapeHtml(formatExternalAction(displayedDecision))}</strong></div>
+        <div class="decision-line"><span>内部策略</span><strong>${escapeHtml(formatInternalPolicy(displayedDecision))}</strong></div>
+        <div class="decision-line"><span>理由</span><div>${escapeHtml(displayedDecision.reason || "")}</div></div>
+        ${renderReasonCodes(displayedDecision.reason_codes)}
+        ${renderDecisionIntentContext(displayedDecision, linkedCall)}
+        ${renderGoalActionContext(actionPlan, goalsById, diagnosesById)}
+        ${displayedDecision.message_draft ? `<div class="muted">${escapeHtml(displayedDecision.message_draft)}</div>` : ""}
       </article>
     `;
   }).join("");
+}
+
+function decisionWithActionPlan(decision, actionPlan) {
+  if (!actionPlan) return decision;
+  const executions = actionPlan.effective_execution_commands
+    || actionPlan.execution_commands
+    || [];
+  const interactions = actionPlan.effective_interaction_commands
+    || actionPlan.interaction_commands
+    || [];
+  if (!executions.length && !interactions.length) return decision;
+  const executionType = executions.at(-1)?.command_type;
+  const interactionType = interactions.at(-1)?.interaction_type;
+  const effectiveAction = executionType || interactionType || decision.effective_action;
+  const messageDraft = [...interactions]
+    .reverse()
+    .find((interaction) => interaction?.content)?.content;
+  const externalAction = executions.length
+    ? (["cancel_execution", "suspend_execution"].includes(executionType)
+      ? "none"
+      : "dispatch_agent")
+    : "group_message";
+  const internalPolicy = executions.length
+    ? (["cancel_execution", "suspend_execution"].includes(executionType)
+      ? "observe"
+      : ["revise_execution", "amend_execution"].includes(executionType)
+        ? "update_execution"
+        : "dispatch_agent")
+    : {
+      clarification: "clarify",
+      confirmation_required: "await_confirmation",
+      authorization_required: "await_confirmation",
+      blocked: "remind",
+      failed: "remind",
+    }[interactionType] || "sync";
+  return {
+    ...decision,
+    action: effectiveAction,
+    effective_action: effectiveAction,
+    external_action: externalAction,
+    effective_external_action: externalAction,
+    internal_policy: internalPolicy,
+    effective_internal_policy: internalPolicy,
+    should_speak: Boolean(interactions.length),
+    message_draft: messageDraft || decision.message_draft,
+    reason: decision.decision_override === "goal_action_plan_authoritative"
+      ? decision.reason
+      : `ActionPlan 已选择 ${effectiveAction}，以 Goal 动作为最终结果。`,
+    reason_codes: decision.decision_override === "goal_action_plan_authoritative"
+      ? decision.reason_codes
+      : ["goal_action_plan", effectiveAction],
+    decision_override: "goal_action_plan_authoritative",
+    confidence: Math.max(Number(decision.confidence || 0), 0.99),
+  };
+}
+
+function renderGoalActionContext(actionPlan, goalsById, diagnosesById = new Map()) {
+  if (!actionPlan) return "";
+  const executions = actionPlan.effective_execution_commands
+    || actionPlan.execution_commands
+    || [];
+  const interactions = actionPlan.effective_interaction_commands
+    || actionPlan.interaction_commands
+    || [];
+  const suppressed = actionPlan.suppressed_commands || [];
+  const goals = (actionPlan.goal_ids || [])
+    .map((goalId) => goalsById.get(goalId))
+    .filter(Boolean);
+  const goalText = goals.map((goal) => (
+    `${goal.goal || goal.id} [${goal.semantic_kind || "unknown"} / `
+    + `${goal.durability || "unknown"} / ${goal.status || "unknown"} / `
+    + `revision ${goal.revision || 0} / task refs ${(goal.task_refs || []).length}]`
+  )).join("；");
+  const projectionWarning = goals.some((goal) => (
+    ["durable_work", "task_update"].includes(goal.semantic_kind)
+    && !(goal.task_refs || []).length
+  ))
+    ? "已识别持久任务，但尚未形成 Task/Candidate 投影；请查看下方诊断或等待安全重试。"
+    : "";
+  const executionText = executions.map((command) => {
+    const executor = command.executor?.name || command.executor?.id;
+    const supersedes = command.supersedes_command_ids
+      || [command.payload?.supersedes_command_id].filter(Boolean);
+    const lineage = supersedes.length
+      ? `（替代 ${supersedes.join("、")}）`
+      : "";
+    return `${command.command_type || "execute"}${executor ? ` → ${executor}` : ""}${lineage}`;
+  }).join("；");
+  const interactionText = interactions.map((interaction) => (
+    `${interaction.interaction_type || "interaction"}：${interaction.content || ""}`
+  )).join("；");
+  const diagnoses = (actionPlan.diagnosis_ids || [])
+    .map((diagnosisId) => diagnosesById.get(diagnosisId))
+    .filter(Boolean);
+  const diagnosisText = diagnoses.map((diagnosis) => (
+    `${diagnosis.stage || "unknown"} / ${diagnosis.code || "unknown"}：${diagnosis.summary || ""}`
+  )).join("；");
+  const missingText = diagnoses.flatMap((diagnosis) => (
+    (diagnosis.missing_inputs || []).map((item) => item.description || item.type)
+  )).filter(Boolean).join("、");
+  const capabilityText = diagnoses.flatMap((diagnosis) => (
+    diagnosis.required_capability_concepts || diagnosis.required_capabilities || []
+  )).filter(Boolean).join("、");
+  const candidateText = diagnoses.flatMap((diagnosis) => (
+    (diagnosis.agent_matches || [])
+      .filter((item) => (item.matched || []).length)
+      .map((item) => `${item.name || item.agent_id}(${(item.matched || []).join("、")})`)
+  )).join("；");
+  const nextActionText = diagnoses.flatMap((diagnosis) => (
+    (diagnosis.recommended_actions || []).map((item) => item.description || item.action)
+  )).filter(Boolean).join("；");
+  const mutationText = (actionPlan.goal_mutations || []).map((mutation) => (
+    `${mutation.change_type || "change"} / ${mutation.materiality || "unknown"}`
+    + `${(mutation.changed_fields || []).length ? `：${mutation.changed_fields.join("、")}` : ""}`
+  )).join("；");
+  return `
+    <section class="decision-context goal-action-context">
+      <div class="decision-line"><span>Goal</span><strong>${escapeHtml(goalText || "已记录")}</strong></div>
+      <div class="decision-line"><span>ActionPlan</span><strong>${escapeHtml(actionPlan.id || "—")}</strong></div>
+      ${projectionWarning ? `<div class="llm-fallback-warning">${escapeHtml(projectionWarning)}</div>` : ""}
+      ${executionText ? `<div class="muted">执行：${escapeHtml(executionText)}</div>` : ""}
+      ${mutationText ? `<div class="muted">Goal 修订：${escapeHtml(mutationText)}</div>` : ""}
+      ${interactionText ? `<div class="muted">交互：${escapeHtml(interactionText)}</div>` : ""}
+      ${diagnosisText ? `<div class="muted">诊断：${escapeHtml(diagnosisText)}</div>` : ""}
+      ${missingText ? `<div class="muted">缺少输入：${escapeHtml(missingText)}</div>` : ""}
+      ${capabilityText ? `<div class="muted">所需能力：${escapeHtml(capabilityText)}</div>` : ""}
+      ${candidateText ? `<div class="muted">候选 Agent：${escapeHtml(candidateText)}</div>` : ""}
+      ${nextActionText ? `<div class="muted">建议下一步：${escapeHtml(nextActionText)}</div>` : ""}
+      ${suppressed.length ? `<div class="muted">批末已抑制 ${suppressed.length} 个过时动作</div>` : ""}
+    </section>
+  `;
 }
 
 function renderDecisionIntentContext(decision, linkedCall) {
@@ -2539,7 +2977,7 @@ function renderCandidateActions(candidate = {}) {
   `;
 }
 
-function renderLlmCalls(calls) {
+function renderLlmCalls(calls, actionPlans = []) {
   const totalTokens = calls.reduce((sum, call) => sum + Number(call.total_tokens || call.usage?.total_tokens || 0), 0);
   const totalInputTokens = calls.reduce((sum, call) => sum + Number(call.input_tokens || call.usage?.input_tokens || 0), 0);
   const totalCacheRead = calls.reduce((sum, call) => sum + normalizedCacheUsage(call).read, 0);
@@ -2558,24 +2996,46 @@ function renderLlmCalls(calls) {
     return;
   }
 
+  const plansByMessage = new Map(
+    actionPlans.map((plan) => [plan.message_id, plan]),
+  );
   els.llmCallList.innerHTML = recent.map((call) => {
     const usage = call.usage || {};
     const cache = normalizedCacheUsage(call);
-    const gmReason = call.gm_reason || call.intent_result?.gm_agent_decision?.reason || "";
-    const gmAction = call.gm_action || call.intent_result?.gm_agent_decision?.action || "silence";
-    const modelAction = call.model_action || gmAction;
-    const effectiveAction = call.effective_action || gmAction;
+    const intentDecision = call.intent_result?.gm_agent_decision || {};
+    const rawGmReason = call.gm_reason || intentDecision.reason || "";
+    const rawGmAction = call.gm_action || intentDecision.action || "silence";
+    const displayedCall = decisionWithActionPlan({
+      ...call,
+      action: rawGmAction,
+      effective_action: call.effective_action || rawGmAction,
+      external_action: call.external_action || intentDecision.external_action,
+      internal_policy: call.internal_policy || intentDecision.internal_policy,
+      should_speak: call.should_speak ?? intentDecision.should_speak,
+      reason: rawGmReason,
+      reason_codes: call.gm_reason_codes || intentDecision.reason_codes || [],
+      message_draft: call.message_draft || intentDecision.message_draft,
+      confidence: call.confidence ?? intentDecision.confidence,
+    }, plansByMessage.get(call.message_id));
+    const gmReason = displayedCall.reason || "";
+    const gmAction = displayedCall.action || rawGmAction;
+    const modelAction = call.model_action || rawGmAction;
+    const effectiveAction = displayedCall.effective_action || gmAction;
     const actionChanged = modelAction !== effectiveAction;
     const gmDecision = {
       action: gmAction,
-      external_action: call.external_action || call.intent_result?.gm_agent_decision?.external_action,
-      internal_policy: call.internal_policy || call.intent_result?.gm_agent_decision?.internal_policy,
-      should_speak: call.should_speak
+      external_action: displayedCall.external_action,
+      internal_policy: displayedCall.internal_policy,
+      should_speak: displayedCall.should_speak
     };
     const resultJson = JSON.stringify(call.intent_result || {}, null, 2);
     const eventOperations = call.event_operations || (call.intent_result?.task_events || []).map((event) => event.operation);
     const eventLinks = call.event_links || (call.intent_result?.task_events || []).map((event) => ({ link_type: event.link_type, link_id: event.link_id }));
     const contextLinks = call.intent_result?.context_links || [];
+    const projectionGuard = call.task_projection_guard || {};
+    const projectionWarning = projectionGuard.missing
+      ? "轻量语义已识别持久任务，但 TaskIntent 没有返回任务事件；需求已保留并进入待重试状态。"
+      : "";
     const fallbackWarning = call.call_failed
       ? formatLlmFailure(call)
       : call.used_mock && call.fallback_from
@@ -2589,16 +3049,19 @@ function renderLlmCalls(calls) {
           ${chip("latency", `${call.latency_ms || 0}ms`, "green")}
           ${chip("tokens", `${usage.total_tokens || call.total_tokens || 0} tokens`, "amber")}
           ${chip("events", `${call.event_count || 0} events`, "green")}
+          ${call.routing?.route ? chip("route", call.routing.route, "blue") : ""}
+          ${call.routing_escalated ? chip("route-upgrade", "语义升级", "green") : ""}
           ${Number(call.attempt_count || 1) > 1 ? chip("attempts", `${call.attempt_count} 次`, "amber") : ""}
           ${call.failure_category ? chip("failure", formatLlmFailureCategory(call.failure_category), "amber") : ""}
           ${(call.schema_repairs || []).length ? chip("repairs", `${call.schema_repairs.length}`, "amber") : ""}
-          ${call.decision_override ? chip("override", call.decision_override, "amber") : ""}
+          ${displayedCall.decision_override ? chip("override", displayedCall.decision_override, "amber") : ""}
           ${actionChanged ? chip("模型原始", modelAction, "amber") : ""}
           ${actionChanged ? chip("系统有效", effectiveAction, "green") : ""}
           ${call.agent_task_id ? chip("Agent Task", call.agent_task_id, "green") : ""}
           ${chip("task", formatTaskEffectLabel(call), call.task_modified ? "green" : call.task_effect_type === "candidate" ? "amber" : "blue")}
         </div>
         ${fallbackWarning ? `<div class="llm-fallback-warning">${escapeHtml(fallbackWarning)}</div>` : ""}
+        ${projectionWarning ? `<div class="llm-fallback-warning">${escapeHtml(projectionWarning)}</div>` : ""}
         <div class="message-text">${escapeHtml(call.author || "")}: ${escapeHtml(call.text || "")}</div>
         <div class="chips">
           ${chip("input", `in ${usage.input_tokens || call.input_tokens || 0}`, "blue")}
@@ -2616,7 +3079,8 @@ function renderLlmCalls(calls) {
         <div class="decision-line"><span>外部动作</span><strong>${escapeHtml(formatExternalAction(gmDecision))}</strong></div>
         <div class="decision-line"><span>内部策略</span><strong>${escapeHtml(formatInternalPolicy(gmDecision))}</strong></div>
         <div class="decision-line"><span>决策理由</span><div>${escapeHtml(gmReason)}</div></div>
-        ${renderReasonCodes(call.gm_reason_codes || call.intent_result?.gm_agent_decision?.reason_codes)}
+        ${renderReasonCodes(displayedCall.reason_codes)}
+        ${displayedCall.message_draft ? `<div class="muted">${escapeHtml(displayedCall.message_draft)}</div>` : ""}
         ${renderTaskEffect(call)}
         ${Array.isArray(call.attempts) && call.attempts.length ? `
           <details>
@@ -3040,10 +3504,17 @@ function renderReadinessNotice(item = {}) {
   const missing = Array.isArray(item.missing_fields) ? item.missing_fields : [];
   const summary = item.readiness_summary || "";
   if (!summary && !missing.length) return "";
+  const dispatchNotice = item.status === "planning_blocked"
+    ? "规划受阻，需先补齐能力或输入"
+    : item.planning_ready || item.status === "ready_to_plan"
+      ? "等待生成并校验执行图"
+      : item.dispatch_ready
+        ? "可以派发"
+        : "仍需确认";
   return `
     <div class="track-note ${Number(item.readiness_score || 0) >= 75 ? "" : "attention"}">
       ${escapeHtml(summary || `规格完整度 ${readinessLabel(item)}`)}
-      <span>建议：${item.suggestion_ready ? "可生成执行建议" : "暂不建议"} · 派发：${item.dispatch_ready ? "可以派发" : "仍需确认"}</span>
+      <span>建议：${item.suggestion_ready ? "可生成执行建议" : "暂不建议"} · 派发：${dispatchNotice}</span>
       ${missing.length ? `<span>缺失：${escapeHtml(missing.map(formatMissingField).join("、"))}</span>` : ""}
     </div>
   `;
@@ -3974,6 +4445,7 @@ function precisePercent(value) {
 function formatAgentTaskStatus(status) {
   const labels = {
     ready_to_plan: "可生成执行图",
+    planning_blocked: "规划受阻",
     ready_to_dispatch: "可派发执行",
     pending_human_confirmation: "等待人类确认"
   };

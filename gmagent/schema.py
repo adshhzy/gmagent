@@ -20,6 +20,79 @@ MessageRoleType = Literal[
     "irrelevant",
 ]
 
+MessageActType = Literal[
+    "request",
+    "question",
+    "inform",
+    "refine",
+    "correct",
+    "confirm",
+    "cancel",
+    "answer",
+    "approve",
+    "reject",
+    "acknowledge",
+    "social",
+    "safety_signal",
+]
+
+GoalSemanticKind = Literal[
+    "none",
+    "informational_query",
+    "realtime_query",
+    "business_lookup",
+    "diagnostic_request",
+    "transformation_request",
+    "one_shot_action",
+    "scheduled_action",
+    "privileged_action",
+    "durable_work",
+    "task_update",
+    "coordination",
+    "safety",
+]
+
+GoalOperation = Literal[
+    "none",
+    "open",
+    "refine",
+    "correct",
+    "confirm",
+    "cancel",
+    "resolve",
+    "reference",
+]
+
+GoalLinkType = Literal["none", "new_goal", "goal"]
+GoalDurability = Literal["immediate", "session", "durable", "scheduled"]
+RequestedEffect = Literal[
+    "none",
+    "read_only",
+    "reversible",
+    "privileged",
+    "destructive",
+]
+
+ModelExecutionAction = Literal["execute_agent", "skip"]
+ModelRequestTarget = Literal["agent", "human_group", "unspecified"]
+ModelAddressingBasis = Literal[
+    "explicit_agent_mention",
+    "agent_vocative",
+    "explicit_assistant_request",
+    "active_agent_followup",
+    "group_human_question",
+    "none",
+]
+ModelExecutionKind = Literal[
+    "none",
+    "query",
+    "one_shot",
+    "durable",
+    "scheduled",
+    "task_update",
+]
+ModelContextMode = Literal["current_message_only", "full_context"]
+
 TaskEventType = Literal[
     "create",
     "update",
@@ -96,6 +169,34 @@ TaskAffectedField = Literal[
     "approval",
 ]
 
+# ``StructuredTaskDescription`` uses plural storage names for its collection
+# fields, while ``TaskEvent.affected_fields`` uses singular semantic names.
+# Keep that protocol boundary centralized so provider repair, engine
+# post-processing, and state merging cannot drift apart.
+TASK_AFFECTED_FIELD_ALIASES: dict[str, str] = {
+    "dependencies": "dependency",
+    "risks": "risk",
+    "user_execution_plan": "execution_plan",
+}
+TASK_AFFECTED_FIELDS = frozenset(get_args(TaskAffectedField))
+
+
+def canonical_task_affected_field(value: Any) -> str | None:
+    raw = str(value or "").strip()
+    canonical = TASK_AFFECTED_FIELD_ALIASES.get(raw, raw)
+    return canonical if canonical in TASK_AFFECTED_FIELDS else None
+
+
+def canonical_task_affected_fields(values: Any) -> list[str]:
+    if not isinstance(values, (list, tuple, set, frozenset)):
+        return []
+    normalized: list[str] = []
+    for value in values:
+        canonical = canonical_task_affected_field(value)
+        if canonical and canonical not in normalized:
+            normalized.append(canonical)
+    return normalized
+
 ReasonCode = Literal[
     "explicit_task_request",
     "explicit_deliverable",
@@ -125,6 +226,8 @@ ReasonCode = Literal[
     "system_planning_requested",
     "system_planning_defaulted",
     "natural_execution_commitment",
+    "cross_scope_bundle",
+    "child_bundle_merge",
     "collaboration_value",
     "recent_intervention_exists",
     "prefilter_only",
@@ -246,6 +349,50 @@ class ChatMessageIn(BaseModel):
     model_config = {
         "populate_by_name": True,
     }
+
+
+class MessageFact(BaseModel):
+    key: str
+    value: str
+
+    model_config = {"extra": "forbid"}
+
+
+class MessageAct(BaseModel):
+    act_type: MessageActType
+    semantic_kind: GoalSemanticKind = "none"
+    operation: GoalOperation = "none"
+    link_type: GoalLinkType = "none"
+    link_id: str | None = None
+    goal_key: str | None = None
+    goal: str | None = None
+    fact_updates: list[MessageFact] = Field(default_factory=list)
+    requested_effect: RequestedEffect = "none"
+    durability: GoalDurability = "immediate"
+    required_capabilities: list[str] = Field(default_factory=list)
+    evidence_message_ids: list[str] = Field(default_factory=list)
+    confidence: float = Field(default=0, ge=0, le=1)
+
+    model_config = {"extra": "forbid"}
+
+    @model_validator(mode="after")
+    def enforce_goal_link(self) -> "MessageAct":
+        if self.link_type == "new_goal":
+            self.link_id = None
+        if self.link_type == "none":
+            self.link_id = None
+        if self.semantic_kind == "none" and self.act_type not in {
+            "social",
+            "acknowledge",
+        }:
+            self.operation = "none"
+        if self.act_type in {"social", "acknowledge"}:
+            self.semantic_kind = "none"
+            self.operation = "none"
+            self.link_type = "none"
+            self.link_id = None
+            self.goal_key = None
+        return self
 
 
 class FieldMutation(BaseModel):
@@ -408,6 +555,20 @@ class TaskEvent(BaseModel):
     reason_summary: str = ""
     confidence: float = Field(default=0, ge=0, le=1)
 
+    @model_validator(mode="before")
+    @classmethod
+    def normalize_affected_field_aliases(cls, value: Any) -> Any:
+        """Enforce canonical affected-field names at every validation boundary."""
+
+        if not isinstance(value, dict):
+            return value
+        normalized = dict(value)
+        if "affected_fields" in normalized:
+            normalized["affected_fields"] = canonical_task_affected_fields(
+                normalized.get("affected_fields")
+            )
+        return normalized
+
     @model_validator(mode="after")
     def enforce_lifecycle_boundary(self) -> "TaskEvent":
         if self.link_type == "new_intent":
@@ -439,9 +600,10 @@ class TaskEvent(BaseModel):
             actual_fields.add("risk")
         if description.user_execution_plan is not None:
             actual_fields.add("execution_plan")
-        mutation_field_map = {"dependencies": "dependency", "risks": "risk"}
         for mutation in self.field_mutations:
-            actual_fields.add(mutation_field_map.get(mutation.field, mutation.field))
+            affected_field = canonical_task_affected_field(mutation.field)
+            if affected_field:
+                actual_fields.add(affected_field)
         if self.event_type in {"cancel", "block", "unblock"}:
             actual_fields.add("status")
         if self.event_type == "approval_required":
@@ -552,16 +714,72 @@ class GmAgentDecision(BaseModel):
         return self
 
 
+class ModelExecutionDecision(BaseModel):
+    """The model's sole semantic decision for downstream Agent execution.
+
+    Task events describe state changes and ``GmAgentDecision`` describes GM
+    communication. Neither one implicitly authorizes execution. Deterministic
+    routing and hard safety/scope checks may still veto or force the final
+    orchestration decision outside this model-owned semantic boundary.
+    """
+
+    action: ModelExecutionAction = "skip"
+    request_target: ModelRequestTarget = "unspecified"
+    addressing_basis: ModelAddressingBasis = "none"
+    kind: ModelExecutionKind = "none"
+    context_mode: ModelContextMode = "current_message_only"
+    retrieval_scope: Literal["current_scope", "cross_channel"] = "current_scope"
+    retrieval_query: str = ""
+    reason_codes: list[str] = Field(default_factory=list)
+    reason: str = ""
+    confidence: float = Field(default=0, ge=0, le=1)
+
+    model_config = {"extra": "forbid"}
+
+    @model_validator(mode="after")
+    def enforce_action_shape(self) -> "ModelExecutionDecision":
+        if self.action == "execute_agent" and self.kind == "none":
+            raise ValueError("execute_agent requires a non-none execution kind")
+        if self.action == "execute_agent" and self.request_target != "agent":
+            raise ValueError("execute_agent requires request_target agent")
+        if self.action == "execute_agent" and self.addressing_basis not in {
+            "explicit_agent_mention",
+            "agent_vocative",
+            "explicit_assistant_request",
+            "active_agent_followup",
+        }:
+            raise ValueError(
+                "execute_agent requires concrete evidence that the request targets an Agent"
+            )
+        if self.action == "skip" and self.kind != "none":
+            raise ValueError("skip requires execution kind none")
+        if self.addressing_basis == "group_human_question" and (
+            self.action != "skip" or self.request_target != "human_group"
+        ):
+            raise ValueError(
+                "group_human_question requires skip and request_target human_group"
+            )
+        return self
+
+
 class IntentResult(BaseModel):
     schema_version: Literal["2.0"] = "2.0"
     is_task_related: bool = False
     message_role_in_task: MessageRoleType = "irrelevant"
+    message_acts: list[MessageAct] = Field(default_factory=list)
     task_events: list[TaskEvent] = Field(default_factory=list)
     context_links: list[ContextLink] = Field(default_factory=list)
     collaboration_intents: list[CollaborationIntent] = Field(default_factory=list)
     state_delta: StateDelta = Field(default_factory=StateDelta, exclude=True)
     should_gm_agent_speak: bool = False
     gm_agent_decision: GmAgentDecision = Field(default_factory=GmAgentDecision)
+    # Parsed from the model's strict output and copied into pipeline metadata
+    # before legacy state-normalization runs. Excluding it from normal dumps
+    # avoids changing historical snapshots and state persistence contracts.
+    execution_decision: ModelExecutionDecision = Field(
+        default_factory=ModelExecutionDecision,
+        exclude=True,
+    )
 
     @model_validator(mode="after")
     def derive_compatibility_state_delta(self) -> "IntentResult":
@@ -634,6 +852,14 @@ class GoldenHumanActionRequest(BaseModel):
 class ScenarioContextRequest(BaseModel):
     group_members: list[dict[str, Any]] | None = Field(default=None, alias="groupMembers")
     reset: bool = False
+    preset_id: str | None = Field(default=None, alias="presetId")
+    preset_source: Literal["regular", "golden"] | None = Field(
+        default=None,
+        alias="presetSource",
+    )
+    preset_title: str | None = Field(default=None, alias="presetTitle")
+    preset_description: str | None = Field(default=None, alias="presetDescription")
+    preset_tags: list[str] = Field(default_factory=list, alias="presetTags")
 
     model_config = {
         "populate_by_name": True,
@@ -1023,7 +1249,7 @@ FIELD_MUTATION_SCHEMA = _strict_object(
         "operation": _enum_schema(FieldMutationOperation),
         "semantic_key": {
             "type": "string",
-            "description": "稳定的事实槽位标识；可组合的不同列表项使用不同标识",
+            "description": "事实槽位；可组合列表项使用不同标识",
         },
         "value_mode": {
             **_enum_schema(FactValueMode),
@@ -1098,6 +1324,24 @@ GM_DECISION_SCHEMA_V2 = _strict_object(
     }
 )
 
+MODEL_EXECUTION_DECISION_SCHEMA_V2 = _strict_object(
+    {
+        "action": _enum_schema(ModelExecutionAction),
+        "request_target": _enum_schema(ModelRequestTarget),
+        "addressing_basis": _enum_schema(ModelAddressingBasis),
+        "kind": _enum_schema(ModelExecutionKind),
+        "context_mode": _enum_schema(ModelContextMode),
+        "retrieval_scope": {
+            "type": "string",
+            "enum": ["current_scope", "cross_channel"],
+        },
+        "retrieval_query": {"type": "string"},
+        "reason_codes": {"type": "array", "items": {"type": "string"}},
+        "reason": {"type": "string"},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+    }
+)
+
 INTENT_OUTPUT_SCHEMA: dict[str, Any] = _strict_object(
     {
         "schema_version": {"type": "string", "enum": ["2.0"]},
@@ -1112,6 +1356,7 @@ INTENT_OUTPUT_SCHEMA: dict[str, Any] = _strict_object(
         },
         "should_gm_agent_speak": {"type": "boolean"},
         "gm_agent_decision": GM_DECISION_SCHEMA_V2,
+        "execution_decision": MODEL_EXECUTION_DECISION_SCHEMA_V2,
     }
 )
 INTENT_OUTPUT_SCHEMA["$defs"] = {
@@ -1151,6 +1396,14 @@ def empty_intent_result(reason: str = "no task signal") -> IntentResult:
             state_effect="none",
             target_scope="agent_only",
             message_draft=None,
+            reason=reason,
+            confidence=1,
+        ),
+        execution_decision=ModelExecutionDecision(
+            action="skip",
+            kind="none",
+            context_mode="current_message_only",
+            reason_codes=["insufficient_evidence"],
             reason=reason,
             confidence=1,
         ),

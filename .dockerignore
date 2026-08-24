@@ -1,0 +1,15 @@
+.git
+.venv
+__pycache__
+.pytest_cache
+.pytest-tmp-*
+.ruff_cache
+.mypy_cache
+.env
+data
+evaluation_runs
+*.pyc
+*.pyo
+*.db
+*.sqlite
+*.sqlite3

@@ -14,6 +14,9 @@ class AgentAssignmentError(ValueError):
     pass
 
 
+_GENERAL_EXECUTION_CAPABILITY = "general_execution"
+
+
 @dataclass(frozen=True)
 class AgentCapability:
     id: str
@@ -24,6 +27,8 @@ class AgentCapability:
 
     def matches(self, requirement: str) -> bool:
         expected = _normalize_token(requirement)
+        if _normalize_token(self.id) == _GENERAL_EXECUTION_CAPABILITY:
+            return bool(expected)
         values = [self.id, self.name, *self.tags]
         return expected in {_normalize_token(value) for value in values if value}
 

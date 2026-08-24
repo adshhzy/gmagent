@@ -10,12 +10,14 @@ from typing import Any, TypeVar
 import httpx
 
 from .intent_skill import INTENT_SKILL_INSTRUCTIONS
+from .llm_io_logging import emit_llm_io
 from .mock_skill import mock_intent_skill
 from .prompt_cache import (
     build_prompt_cache_diagnostics,
     normalize_cache_usage,
     serialize_prompt_payload,
 )
+from .runtime_policy import fallback_to_mock_enabled, resolve_mock_reason
 from .schema import INTENT_OUTPUT_SCHEMA, IntentResult, empty_intent_result
 
 
@@ -99,15 +101,19 @@ async def run_intent_skill(
 ) -> tuple[IntentResult, dict[str, Any]]:
     started_at = time.perf_counter()
     api_key = os.getenv("OPENAI_API_KEY")
-    if force_mock or os.getenv("GM_AGENT_MOCK_LLM") == "1" or not api_key:
-        reason = "forced mock" if force_mock else "OPENAI_API_KEY is not set"
+    mock_reason = resolve_mock_reason(
+        force_mock=force_mock,
+        api_key=api_key,
+        credential_name="OPENAI_API_KEY",
+    )
+    if mock_reason:
         result = mock_intent_skill(payload)
         return result, {
             "provider": "mock",
             "model": "local-heuristic",
             "usedMock": True,
             "used_mock": True,
-            "reason": reason,
+            "reason": mock_reason,
             "latency_ms": _elapsed_ms(started_at),
             "usage": _empty_usage(),
         }
@@ -157,7 +163,7 @@ async def run_intent_skill(
             **response_meta,
         }
     except Exception as exc:
-        if os.getenv("GM_AGENT_FALLBACK_TO_MOCK", "1") != "0":
+        if fallback_to_mock_enabled():
             result = empty_intent_result(
                 "OpenAI call failed; state update skipped for safety"
             )
@@ -254,24 +260,48 @@ async def call_openai_structured_skill(
         },
     }
 
-    async with httpx.AsyncClient(timeout=timeout_seconds) as client:
-        response = await client.post(
-            OPENAI_RESPONSES_URL,
-            headers={
-                "Authorization": f"Bearer {api_key}",
-                "Content-Type": "application/json",
-            },
-            json=request_body,
+    started = time.perf_counter()
+    try:
+        async with httpx.AsyncClient(timeout=timeout_seconds) as client:
+            response = await client.post(
+                OPENAI_RESPONSES_URL,
+                headers={
+                    "Authorization": f"Bearer {api_key}",
+                    "Content-Type": "application/json",
+                },
+                json=request_body,
+            )
+    except Exception as exc:
+        emit_llm_io(
+            phase=f"gmagent.{output_name}", provider="openai", model=model,
+            request_body=request_body, response_body=None,
+            duration_ms=int((time.perf_counter() - started) * 1000),
+            status="transport_error",
+            error=f"{type(exc).__name__}: {exc}",
         )
+        raise
 
     if response.status_code >= 400:
+        emit_llm_io(
+            phase=f"gmagent.{output_name}", provider="openai", model=model,
+            request_body=request_body, response_body={"raw": response.text[:4000]},
+            duration_ms=int((time.perf_counter() - started) * 1000), status=response.status_code,
+            error=f"OpenAI HTTP {response.status_code}",
+        )
         raise OpenAIResponseError(response.status_code, response.text[:600])
 
     body = response.json()
     output_text = _extract_output_text(body)
     if not output_text:
         raise RuntimeError("OpenAI response did not contain output text")
-    return parse_output(output_text), {
+    parsed = parse_output(output_text)
+    emit_llm_io(
+        phase=f"gmagent.{output_name}", provider="openai", model=model,
+        request_body=request_body, response_body=body,
+        parsed_output=(parsed.model_dump() if hasattr(parsed, "model_dump") else parsed),
+        duration_ms=int((time.perf_counter() - started) * 1000), status=response.status_code,
+    )
+    return parsed, {
         "response_id": body.get("id"),
         "usage": _normalize_usage(body.get("usage")),
         **cache_diagnostics,

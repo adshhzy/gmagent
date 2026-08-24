@@ -4,6 +4,7 @@ import unittest
 
 from gmagent.schema import (
     ChatMessage,
+    FieldMutation,
     GmAgentDecision,
     IntentResult,
     StructuredTaskDescription,
@@ -11,7 +12,15 @@ from gmagent.schema import (
     UserExecutionPlan,
     UserPlanSubtask,
 )
-from gmagent.state_merger import TaskStateStore
+from gmagent.state_merger import (
+    TaskStateStore,
+    _agent_task_work_identity_matches,
+    _composite_bundle_absorption_reasons,
+    _goal_envelope_semantically_matches_formal_task,
+    _merge_candidate_event,
+    _score_task_readiness,
+    _score_task_formation,
+)
 
 
 class TaskFormationPolicyTest(unittest.TestCase):
@@ -114,6 +123,599 @@ class TaskFormationPolicyTest(unittest.TestCase):
         self.assertEqual("merged_into_task", store.candidates[0]["track_state"])
         self.assertEqual(1, store.metrics["autoPromotedTasks"])
         self.assertEqual([], store.agent_tasks)
+
+    def test_user_guided_plan_counts_as_a_plannable_owner_for_formation(self) -> None:
+        event = TaskEvent(
+            event_type="decision",
+            operation="require_confirmation",
+            affected_fields=["execution_plan"],
+            link_type="candidate",
+            link_id="candidate-pricing",
+            formation_signal="task_confirmed",
+            task_description=StructuredTaskDescription(title="竞品价盘分析"),
+            evidence_message_ids=["m-confirm"],
+            reason_codes=["authorized_decision", "explicit_execution_plan"],
+            confidence=0.95,
+        )
+        task = {
+            "title": "竞品价盘分析",
+            "objective": "比较三家竞品价盘",
+            "deliverable": "价盘差异与定价建议",
+            "deadline": "下周一 10:00",
+            "evidence_message_ids": ["m-plan", "m-confirm"],
+            "user_execution_plan": {
+                "origin": "user",
+                "mode": "user_guided",
+                "preserve_topology": True,
+                "subtasks": [
+                    {
+                        "id": "collect",
+                        "label": "收集价盘",
+                        "assigned_agent": "agent-research",
+                        "assignment_source": "explicit_user",
+                        "assignment_policy": "hard",
+                        "deps": [],
+                    },
+                    {
+                        "id": "analyze",
+                        "label": "分析差异",
+                        "assigned_agent": None,
+                        "assignment_source": "unassigned",
+                        "assignment_policy": "auto",
+                        "deps": ["collect"],
+                    },
+                ],
+            },
+        }
+
+        formation = _score_task_formation(task, event)
+
+        self.assertEqual(100, formation["score"])
+        self.assertNotIn("owner", formation["missing_fields"])
+        self.assertNotIn("task_request", formation["missing_fields"])
+
+    def test_fully_human_plan_never_creates_agent_execution_envelope(self) -> None:
+        store = TaskStateStore(
+            formation_policy="auto_authorized",
+            group_members=[
+                {
+                    "id": "lead-helen",
+                    "name": "Lead-Helen",
+                    "actor_type": "human",
+                    "decision_authority": True,
+                },
+                {"id": "dev-bob", "name": "Dev-Bob", "actor_type": "human"},
+                {"id": "ops-frank", "name": "Ops-Frank", "actor_type": "human"},
+            ],
+        )
+        message = self.message(
+            "m-human-plan",
+            "先准备回滚，我来裁决；Bob 同步风险，Frank 给 dry-run 结果。",
+            author="Lead-Helen",
+        )
+        event = TaskEvent(
+            event_type="create",
+            operation="require_confirmation",
+            affected_fields=[
+                "title", "objective", "deliverable", "owner", "deadline",
+                "execution_plan", "acceptance_criteria",
+            ],
+            link_type="new_intent",
+            formation_signal="task_confirmed",
+            task_description=StructuredTaskDescription(
+                title="支付故障回滚决策",
+                objective="准备回滚材料并完成最终裁决",
+                deliverable="回滚决策和 dry-run 结果",
+                owner="Lead-Helen",
+                deadline="10 分钟内",
+                acceptance_criteria=["Helen 完成回滚裁决"],
+                user_execution_plan=UserExecutionPlan(
+                    origin="user",
+                    mode="user_guided",
+                    preserve_topology=True,
+                    subtasks=[
+                        UserPlanSubtask(
+                            id="risk",
+                            label="同步热修风险",
+                            assigned_agent="Dev-Bob",
+                            assignment_source="explicit_user",
+                            assignment_policy="preferred",
+                        ),
+                        UserPlanSubtask(
+                            id="dry_run",
+                            label="提供 dry-run 结果",
+                            assigned_agent="Ops-Frank",
+                            assignment_source="explicit_user",
+                            assignment_policy="preferred",
+                        ),
+                        UserPlanSubtask(
+                            id="decision",
+                            label="作出回滚裁决",
+                            assigned_agent="Lead-Helen",
+                            assignment_source="explicit_user",
+                            assignment_policy="preferred",
+                            deps=["risk", "dry_run"],
+                        ),
+                    ],
+                ),
+            ),
+            evidence_message_ids=[message.id],
+            reason_codes=[
+                "explicit_task_request",
+                "explicit_execution_plan",
+                "explicit_owner",
+                "explicit_deadline",
+                "authorized_decision",
+            ],
+            confidence=0.96,
+        )
+
+        result = self.merge(store, message, event)
+
+        self.assertEqual("committed", result["mergeActions"][0]["mode"])
+        self.assertEqual(1, len(store.tasks))
+        self.assertEqual([], store.agent_tasks)
+        self.assertTrue(store.goal_tracks)
+        self.assertTrue(all(
+            goal.get("multi_agent_planning_authorized") is False
+            for goal in store.goal_tracks
+        ))
+        self.assertNotEqual("create_agent_task", result["decision"]["effective_action"])
+
+    def test_authorized_same_title_confirmation_relinks_and_promotes_candidate(self) -> None:
+        store = self.store("auto_authorized")
+        proposed = self.event(
+            formation_signal="task_proposed",
+            reason_codes=["explicit_task_request", "explicit_deliverable"],
+        )
+        proposed.operation = "propose_update"
+        first = self.merge(
+            store,
+            self.message("m1", "建议先准备灰度验收报告。"),
+            proposed,
+        )
+        self.assertEqual("candidate", first["mergeActions"][0]["mode"])
+
+        confirmed = self.event(
+            formation_signal="task_confirmed",
+            link_type="new_intent",
+            reason_codes=[
+                "authorized_decision",
+                "explicit_task_confirmation",
+                "natural_execution_commitment",
+                "explicit_owner",
+            ],
+        )
+        confirmed.operation = "require_confirmation"
+        result = self.merge(
+            store,
+            self.message(
+                "m2",
+                "确认按这个执行：Bob 负责灰度验收报告，今天 18 点前完成。",
+            ),
+            confirmed,
+        )
+
+        action = result["mergeActions"][0]
+        self.assertEqual("committed", action["mode"])
+        self.assertNotIn("non_exact_track_link", action["promotion_blockers"])
+        self.assertEqual(1, len(store.candidates))
+        self.assertEqual("merged_into_task", store.candidates[0]["track_state"])
+
+    def test_confirmed_composite_new_intent_does_not_reuse_narrow_candidate_from_shared_evidence(self) -> None:
+        store = self.store("auto_authorized")
+        narrow = self.event(
+            formation_signal="task_proposed",
+            reason_codes=["explicit_task_request", "explicit_deliverable"],
+        )
+        narrow.task_description.title = "活动预算复核"
+        narrow.task_description.objective = "复核秋季活动预算"
+        narrow.task_description.deliverable = "预算复核结论"
+        narrow.task_description.scope = ["预算"]
+        narrow.evidence_message_ids = ["m-budget"]
+        first = self.merge(
+            store,
+            self.message("m-budget", "预算这块先复核一下，别超了。"),
+            narrow,
+        )
+        narrow_candidate_id = first["mergeActions"][0]["candidate_id"]
+
+        composite = self.event(
+            formation_signal="task_confirmed",
+            reason_codes=[
+                "authorized_decision",
+                "explicit_task_confirmation",
+                "natural_execution_commitment",
+                "system_planning_requested",
+                "agent_task_runnable",
+                "explicit_owner",
+                "explicit_deadline",
+            ],
+        )
+        composite.operation = "require_confirmation"
+        composite.task_description.title = "秋季发布活动整合交付包"
+        composite.task_description.objective = "完成受众、渠道、创意、预算与合规的整合交付"
+        composite.task_description.deliverable = "可执行的秋季发布活动整合交付包"
+        composite.task_description.scope = ["受众研究", "渠道分析", "创意设计", "预算", "合规"]
+        composite.evidence_message_ids = ["m-budget", "m-launch"]
+        result = self.merge(
+            store,
+            self.message(
+                "m-launch",
+                "确认创建秋季发布活动整合交付任务，由 Bob 负责，今天 18 点前把受众、渠道、创意、预算和合规一起交付。",
+            ),
+            composite,
+        )
+
+        action = result["mergeActions"][0]
+        self.assertEqual("committed", action["mode"])
+        self.assertNotEqual(narrow_candidate_id, action["candidate_id"])
+        self.assertEqual("秋季发布活动整合交付包", store.tasks[action["task_id"]]["title"])
+        self.assertEqual(
+            "活动预算复核",
+            next(
+                candidate for candidate in store.candidates
+                if candidate["id"] == narrow_candidate_id
+            )["event"]["task_description"]["title"],
+        )
+
+    def test_non_exact_candidate_link_cannot_bypass_formal_task_formation(self) -> None:
+        store = self.store("auto_authorized")
+        message = self.message("m-ambiguous", "按刚才聊的整体安排创建任务并交给 Agent。")
+        event = self.event(
+            formation_signal="task_confirmed",
+            reason_codes=[
+                "authorized_decision",
+                "system_planning_requested",
+                "agent_task_runnable",
+            ],
+        )
+        intent = IntentResult(
+            is_task_related=True,
+            message_role_in_task="decision",
+            task_events=[event],
+            gm_agent_decision=GmAgentDecision(
+                action="create_agent_task",
+                reason="创建 Agent 任务",
+                reason_codes=list(event.reason_codes),
+                confidence=0.95,
+            ),
+        )
+        meta: dict = {"provider": "test", "model": "test"}
+
+        result = store._record_agent_task_if_ready(
+            message,
+            intent,
+            meta,
+            [{
+                "candidate_id": "candidate-ambiguous",
+                "mode": "candidate",
+                "promotion_blockers": ["non_exact_track_link"],
+            }],
+        )
+
+        self.assertIsNone(result)
+        self.assertEqual([], store.agent_tasks)
+        self.assertEqual("silence", intent.gm_agent_decision.action)
+        self.assertEqual(
+            "blocked_by_ambiguous_track_identity",
+            meta["agent_task_record_action"],
+        )
+
+    def test_composite_auto_promotion_absorbs_covered_child_candidates_only(self) -> None:
+        store = self.store("auto_authorized")
+        child_specs = [
+            (
+                "m-data",
+                "字段映射校验",
+                "校验客户数据字段映射与迁移批次",
+                ["数据映射", "迁移批次"],
+            ),
+            (
+                "m-security",
+                "KMS 与审计日志核验",
+                "核验 KMS 加密和审计日志留存",
+                ["KMS 加密", "审计日志"],
+            ),
+            (
+                "m-uat",
+                "UAT 验收",
+                "完成 UAT 测试用户与关键场景验收",
+                ["UAT", "验收测试"],
+            ),
+            (
+                "m-contract",
+                "合同上线日期查询",
+                "查询合同和补充协议约定的上线日期",
+                ["合同", "补充协议"],
+            ),
+        ]
+        for message_id, title, deliverable, scope in child_specs:
+            event = self.event(formation_signal="task_proposed")
+            event.task_description.title = title
+            event.task_description.objective = deliverable
+            event.task_description.deliverable = deliverable
+            event.task_description.scope = scope
+            event.task_description.owner = None
+            event.task_description.participants = []
+            event.task_description.deadline = None
+            event.affected_fields = ["title", "objective", "deliverable", "scope"]
+            event.reason_codes = ["explicit_deliverable"]
+            event.evidence_message_ids = [message_id]
+            result = self.merge(
+                store,
+                self.message(message_id, deliverable),
+                event,
+            )
+            self.assertEqual("candidate", result["mergeActions"][0]["mode"])
+
+        bundle = self.event(formation_signal="task_confirmed")
+        bundle.task_description.title = "北辰上线包整合"
+        bundle.task_description.objective = (
+            "整合数据映射、SSO 集成、KMS 审计和 UAT 验收信息"
+        )
+        bundle.task_description.deliverable = "完整北辰上线包与切换包"
+        bundle.task_description.scope = [
+            "数据映射与迁移",
+            "SSO 集成",
+            "KMS 与审计日志",
+            "UAT 验收",
+            "上线切换与回滚",
+        ]
+        bundle.evidence_message_ids = [
+            "m-data",
+            "m-security",
+            "m-uat",
+            "m-bundle",
+        ]
+        covered_before_commit = {
+            candidate["event"]["task_description"]["title"]: (
+                _composite_bundle_absorption_reasons(candidate, bundle)
+            )
+            for candidate in store.candidates
+        }
+        self.assertTrue(
+            covered_before_commit["字段映射校验"],
+            next(
+                candidate
+                for candidate in store.candidates
+                if candidate["event"]["task_description"]["title"] == "字段映射校验"
+            ),
+        )
+        self.assertTrue(covered_before_commit["KMS 与审计日志核验"])
+        self.assertTrue(covered_before_commit["UAT 验收"])
+        self.assertEqual([], covered_before_commit["合同上线日期查询"])
+        result = self.merge(
+            store,
+            self.message(
+                "m-bundle",
+                "确认创建任务：现在把数据、SSO、安全和 UAT 整合成完整上线包。",
+            ),
+            bundle,
+        )
+
+        action = result["mergeActions"][0]
+        self.assertEqual("committed", action["mode"])
+        by_title = {
+            candidate["event"]["task_description"]["title"]: candidate
+            for candidate in store.candidates
+        }
+        for title in {
+            "字段映射校验",
+            "KMS 与审计日志核验",
+            "UAT 验收",
+            "北辰上线包整合",
+        }:
+            self.assertEqual("merged", by_title[title]["status"], title)
+            self.assertEqual("merged_into_task", by_title[title]["track_state"])
+        self.assertEqual("pending", by_title["合同上线日期查询"]["status"])
+        self.assertIn(
+            "composite_bundle_absorbs_child",
+            by_title["字段映射校验"]["merge_reason_codes"],
+        )
+        self.assertEqual(4, len(action["resolved_candidate_ids"]))
+        committed = store.tasks[action["task_id"]]
+        self.assertTrue(
+            any("数据映射" in item for item in committed["scope"])
+        )
+        self.assertIn("KMS 加密", committed["scope"])
+        self.assertTrue(any("UAT" in item for item in committed["scope"]))
+        self.assertNotIn("合同", committed["scope"])
+
+    def test_contextual_title_only_event_does_not_create_phantom_candidate(self) -> None:
+        store = self.store("auto_authorized")
+        event = TaskEvent(
+            event_type="update",
+            operation="propose_update",
+            affected_fields=["title"],
+            link_type="new_intent",
+            formation_signal="none",
+            task_description=StructuredTaskDescription(
+                title="Payment review meeting reschedule",
+            ),
+            evidence_message_ids=["m-correction"],
+            reason_codes=["explicit_task_request"],
+            confidence=0.7,
+        )
+
+        result = self.merge(
+            store,
+            self.message(
+                "m-correction",
+                "FYI, the release version was 8.14, not 8.13.",
+            ),
+            event,
+        )
+
+        self.assertEqual("ignored", result["mergeActions"][0]["mode"])
+        self.assertEqual([], store.candidates)
+
+    def test_compound_confirmation_envelopes_the_complete_parent_task(self) -> None:
+        store = TaskStateStore(
+            formation_policy="auto_authorized",
+            group_members=[
+                {
+                    "id": "alice",
+                    "name": "Alice",
+                    "actor_type": "human",
+                    "role": "decision_maker",
+                    "decision_authority": True,
+                },
+                {
+                    "id": "incident-agent",
+                    "name": "IncidentCoordinatorAgent",
+                    "actor_type": "agent",
+                },
+            ],
+        )
+        message = self.message(
+            "m-compound-package",
+            "客户沟通稿 9:45，事故处置包 10:00 前整合完成，现在执行。",
+        )
+        customer_note = self.event(formation_signal="task_confirmed")
+        customer_note.task_description.title = "客户沟通稿"
+        customer_note.task_description.deliverable = "客户沟通稿"
+        customer_note.task_description.deadline = "今天 09:45"
+        customer_note.task_description.owner = "IncidentCoordinatorAgent"
+        package = self.event(formation_signal="task_confirmed")
+        package.task_description.title = "事故处置包整合"
+        package.task_description.objective = "整合指标、发布差异、恢复方案与客户同步材料"
+        package.task_description.deliverable = "完整事故处置与客户同步包"
+        package.task_description.deadline = "今天 10:00"
+        package.task_description.owner = "IncidentCoordinatorAgent"
+        package.task_description.scope = ["指标", "发布差异", "恢复方案", "客户沟通"]
+        package.task_description.acceptance_criteria = [
+            "结论有证据",
+            "回滚与观察方案可执行",
+            "客户同步口径一致",
+        ]
+        store.add_message(message)
+
+        result = store.merge_intent(
+            message,
+            IntentResult(
+                is_task_related=True,
+                message_role_in_task="decision",
+                task_events=[customer_note, package],
+                gm_agent_decision=GmAgentDecision(
+                    action="update_task",
+                    reason_codes=["authorized_decision"],
+                    confidence=0.95,
+                ),
+            ),
+            {"provider": "test", "model": "test"},
+        )
+
+        self.assertEqual(2, len(result["mergeActions"]))
+        self.assertEqual(1, len(store.agent_tasks))
+        agent_task = store.agent_tasks[0]
+        self.assertEqual("事故处置包整合", agent_task["title"])
+        self.assertEqual(
+            result["mergeActions"][1]["task_id"],
+            agent_task["source_task_id"],
+        )
+        self.assertTrue(result["intent"]["should_gm_agent_speak"])
+        self.assertNotIn("Agent None", result["intent"]["gm_agent_decision"]["reason"])
+
+    def test_runtime_invariant_creates_envelopes_for_independent_formal_tasks(self) -> None:
+        members = [
+            {"id": "agent-test", "name": "TestAgent", "actor_type": "agent"},
+            {
+                "id": "agent-research",
+                "name": "ResearchAgent",
+                "actor_type": "agent",
+            },
+        ]
+        store = TaskStateStore(group_members=members)
+
+        def task(task_id: str, title: str, owner: str) -> dict:
+            return {
+                "id": task_id,
+                "title": title,
+                "objective": f"完成{title}",
+                "deliverable": f"{title}结论",
+                "owner": owner,
+                "deadline": "2026-08-07T17:00:00+08:00",
+                "scope": [title],
+                "acceptance_criteria": ["结论可核验"],
+                "evidence_message_ids": ["m-final"],
+                "status": "active",
+                "dispatch_ready": True,
+                "has_unresolved_conflicts": False,
+                "confidence": 0.95,
+                "history": [{
+                    "event_type": "create",
+                    "message_id": "m-final",
+                    "at": "2026-08-02T10:00:00+08:00",
+                    "reason_codes": [
+                        "authorized_decision",
+                        "explicit_owner",
+                    ],
+                }],
+            }
+
+        store.tasks = {
+            "task-pilot": task("task-pilot", "内部试点准入", "TestAgent"),
+            "task-pricing": task(
+                "task-pricing",
+                "竞品价盘分析",
+                "ResearchAgent",
+            ),
+        }
+
+        created = store._reconcile_agent_task_invariants()
+
+        self.assertEqual(2, len(created))
+        self.assertEqual(
+            {"task-pilot", "task-pricing"},
+            {item["source_task_id"] for item in store.agent_tasks},
+        )
+
+    def test_authorized_commit_clears_stale_premerge_competing_value_prompt(self) -> None:
+        store = self.store("auto_authorized")
+        store.tasks = {
+            "task-a": {"id": "task-a", "has_unresolved_conflicts": False},
+            "task-b": {"id": "task-b", "has_unresolved_conflicts": False},
+        }
+        intent = IntentResult(
+            is_task_related=True,
+            task_events=[
+                self.event(formation_signal="task_confirmed"),
+                self.event(formation_signal="task_confirmed"),
+            ],
+            should_gm_agent_speak=True,
+            gm_agent_decision=GmAgentDecision(
+                action="ask_clarification",
+                target_scope="group",
+                reason_codes=[
+                    "authorized_decision",
+                    "competing_values",
+                    "requires_human_confirmation",
+                ],
+                confidence=0.92,
+            ),
+        )
+        meta: dict = {}
+
+        store._reconcile_post_merge_conflict_action(
+            intent,
+            [
+                {"mode": "committed", "task_id": "task-a"},
+                {"mode": "committed", "task_id": "task-b"},
+            ],
+            meta,
+        )
+
+        self.assertEqual("silence", intent.gm_agent_decision.action)
+        self.assertFalse(intent.should_gm_agent_speak)
+        self.assertNotIn(
+            "competing_values",
+            intent.gm_agent_decision.reason_codes,
+        )
+        self.assertEqual(
+            "resolved_confirmation_cleared_stale_clarification",
+            meta["decision_override"],
+        )
 
     def test_authorized_system_planning_request_forms_agent_task(self) -> None:
         store = self.store("auto_authorized")
@@ -559,7 +1161,7 @@ class TaskFormationPolicyTest(unittest.TestCase):
         )
         meta: dict = {}
 
-        store._enforce_post_merge_conflict_action(
+        store._reconcile_post_merge_conflict_action(
             intent,
             [{"candidate_id": "candidate_conflict", "mode": "candidate"}],
             meta,
@@ -589,6 +1191,73 @@ class TaskFormationPolicyTest(unittest.TestCase):
         self.assertEqual([], list(store.tasks.values()))
         self.assertEqual("task_proposed", store.candidates[0]["formation_signal"])
         self.assertIn("formation_not_explicit", store.candidates[0]["promotion_blockers"])
+
+    def test_authorized_scope_pivot_replaces_stale_candidate_semantics(self) -> None:
+        message = self.message(
+            "m2",
+            "调整决定：不做外部 10% 灰度，改成内部员工试点。",
+            author="交付负责人",
+        )
+        existing = TaskEvent(
+            event_type="create",
+            operation="propose_update",
+            affected_fields=[
+                "title", "objective", "deliverable", "owner", "scope",
+            ],
+            link_type="new_intent",
+            formation_signal="task_proposed",
+            task_description=StructuredTaskDescription(
+                title="智能搜索外部灰度准入",
+                objective="评估灰度到 10% 外部用户的发布准入",
+                deliverable="外部灰度准入结论",
+                owner="WritingAgent",
+                scope=["智能搜索灰度到 10% 外部用户"],
+            ),
+            field_mutations=[FieldMutation(
+                field="scope",
+                operation="add",
+                semantic_key="gray_scope",
+                value_mode="additive",
+                value="灰度到 10% 外部用户",
+                evidence_message_ids=["m1"],
+            )],
+            evidence_message_ids=["m1"],
+            confidence=0.9,
+        ).model_dump()
+        pivot = TaskEvent(
+            event_type="update",
+            operation="propose_update",
+            affected_fields=["scope", "objective", "deliverable"],
+            link_type="candidate",
+            link_id="candidate-release",
+            formation_signal="task_confirmed",
+            task_description=StructuredTaskDescription(
+                title="智能搜索内部试点准入",
+                objective="验证内部员工试点是否可开",
+                deliverable="内部试点开放准入结论",
+                scope=["内部员工试点"],
+            ),
+            field_mutations=[FieldMutation(
+                field="scope",
+                operation="supersede",
+                semantic_key="gray_scope",
+                value_mode="exclusive",
+                conflict_group="gray_scope_decision",
+                value="内部员工试点",
+                evidence_message_ids=[message.id],
+            )],
+            evidence_message_ids=[message.id],
+            reason_codes=["authorized_decision", "explicit_constraint"],
+            confidence=0.95,
+        )
+
+        merged = _merge_candidate_event(existing, pivot, message)
+        description = merged["task_description"]
+
+        self.assertEqual("验证内部员工试点是否可开", description["objective"])
+        self.assertEqual("内部试点开放准入结论", description["deliverable"])
+        self.assertIsNone(description["owner"])
+        self.assertEqual(["内部员工试点"], description["scope"])
 
     def test_generic_authorized_scope_confirmation_is_not_task_formation(self) -> None:
         store = self.store("auto_authorized")
@@ -824,6 +1493,7 @@ class TaskFormationPolicyTest(unittest.TestCase):
                     "authorized_decision",
                     "agent_handoff_requested",
                     "agent_task_runnable",
+                    "natural_execution_commitment",
                 ],
                 confidence=0.96,
             ),
@@ -855,6 +1525,22 @@ class TaskFormationPolicyTest(unittest.TestCase):
         self.assertEqual(original_id, second["id"])
         self.assertEqual(2, second["source_track_revision"])
         self.assertEqual(1, second["refresh_count"])
+        self.assertTrue(first_intent.should_gm_agent_speak)
+        self.assertIn("已更新", first_intent.gm_agent_decision.message_draft)
+
+        second["status"] = "awaiting_dispatch_authorization"
+        candidate["revision"] = 3
+        third = store._record_agent_task_if_ready(
+            self.message("m-plan-3", "补充最终交付时限。"),
+            first_intent,
+            {"provider": "test", "model": "test"},
+            [{"candidate_id": candidate["id"], "mode": "candidate"}],
+        )
+
+        self.assertEqual(1, len(store.agent_tasks))
+        self.assertEqual(original_id, third["id"])
+        self.assertEqual(3, third["source_track_revision"])
+        self.assertEqual(2, third["refresh_count"])
 
     def test_natural_execution_commitment_creates_ready_to_plan_without_user_topology(
         self,
@@ -919,6 +1605,507 @@ class TaskFormationPolicyTest(unittest.TestCase):
         self.assertIsNone(agent_task["user_execution_plan"])
         self.assertIn("自主生成执行图", agent_task["description"])
         self.assertIn("由执行图逐节点分配", agent_task["description"])
+
+    def test_system_planning_envelope_allows_human_accountability_owner(self) -> None:
+        store = TaskStateStore(
+            formation_policy="auto_authorized",
+            group_members=[
+                {
+                    "id": "incident-lead",
+                    "name": "Incident Lead",
+                    "actor_type": "human",
+                    "decision_authority": True,
+                },
+                {
+                    "id": "release-owner",
+                    "name": "Release Engineer",
+                    "actor_type": "human",
+                },
+                {
+                    "id": "incident-agent",
+                    "name": "IncidentCoordinatorAgent",
+                    "actor_type": "agent",
+                },
+            ],
+        )
+        event = self.event(
+            formation_signal="task_confirmed",
+            reason_codes=[
+                "authorized_decision",
+                "system_planning_requested",
+                "system_planning_defaulted",
+                "natural_execution_commitment",
+                "agent_task_runnable",
+            ],
+        )
+        event.task_description.owner = "Release Engineer"
+        task_id = "task-payment-incident"
+        store.tasks[task_id] = {
+            "id": task_id,
+            "title": event.task_title,
+            "objective": event.task_description.objective,
+            "deliverable": event.task_description.deliverable,
+            "owner": "Release Engineer",
+            "status": "active",
+            "is_runnable": True,
+            "dispatch_ready": True,
+            "has_unresolved_conflicts": False,
+            "readiness_score": 100,
+            "missing_fields": [],
+            "history": [{
+                "message_id": "m-human-owner",
+                "reason_codes": list(event.reason_codes),
+            }],
+        }
+        event.link_type = "task"
+        event.link_id = task_id
+        intent = IntentResult(
+            is_task_related=True,
+            message_role_in_task="decision",
+            task_events=[event],
+            gm_agent_decision=GmAgentDecision(
+                action="silence",
+                reason_codes=["authorized_decision"],
+            ),
+        )
+
+        agent_task = store._record_agent_task_if_ready(
+            self.message(
+                "m-human-owner",
+                "按现有信息立即执行，不再等待复核。",
+                author="Incident Lead",
+            ),
+            intent,
+            {"provider": "test", "model": "test"},
+            [{"task_id": task_id, "mode": "committed"}],
+        )
+
+        self.assertIsNotNone(agent_task)
+        self.assertEqual("ready_to_plan", agent_task["status"])
+        self.assertIsNone(agent_task["target_agent"])
+
+    def test_committed_task_coalesces_with_matching_goal_agent_envelope(self) -> None:
+        store = self.store("auto_authorized")
+        event = self.event(
+            formation_signal="task_confirmed",
+            reason_codes=[
+                "authorized_decision",
+                "system_planning_requested",
+                "natural_execution_commitment",
+                "agent_task_runnable",
+            ],
+        )
+        event.task_description.title = "支付事故原因排查与止损"
+        event.task_description.objective = "定位支付事故原因并完成止损"
+        event.task_description.deliverable = "支付事故处置包"
+        event.task_description.deadline = "2026-07-31T09:45:00+08:00"
+        event.task_description.owner = None
+        event.evidence_message_ids = ["pay-009", "pay-010", "pay-016"]
+        task_id = "task-payment-incident"
+        store.tasks[task_id] = {
+            "id": task_id,
+            "title": event.task_title,
+            "objective": event.task_description.objective,
+            "deliverable": event.task_description.deliverable,
+            "deadline": "2026-07-31T10:00:00+08:00",
+            "owner": None,
+            "status": "active",
+            "is_runnable": True,
+            "dispatch_ready": True,
+            "readiness_score": 100,
+            "missing_fields": [],
+            "readiness_summary": "可执行",
+            "reason_codes": list(event.reason_codes),
+        }
+        original_id = "agent-task-goal-payment"
+        store.agent_tasks.append({
+            "id": original_id,
+            "created_at": "2026-07-13T00:00:00Z",
+            "status": "awaiting_dispatch_authorization",
+            "source_goal_id": "goal-payment-incident",
+            "source_goal_revision": 4,
+            "title": "checkout-pay 成功率事故排查",
+            "objective": "排查 checkout-pay 成功率下降事故",
+            "deliverable": "事故排查结果",
+            "target_agent": None,
+            "evidence_message_ids": [
+                "pay-005", "pay-009", "pay-010", "pay-016"
+            ],
+            "planning": {"status": "planned", "plan_id": "old-plan"},
+            "provenance_history": [],
+        })
+        self.assertTrue(_agent_task_work_identity_matches(
+            store.agent_tasks[0],
+            {
+                "title": event.task_title,
+                "objective": event.task_description.objective,
+                "deliverable": event.task_description.deliverable,
+                "target_agent": None,
+                "evidence_message_ids": [
+                    "pay-009", "pay-010", "pay-016", "pay-023"
+                ],
+            },
+        ))
+        message = self.message(
+            "pay-023",
+            "十点前给我支付事故影响证据、止损步骤和客户口径。",
+        )
+        intent = IntentResult(
+            is_task_related=True,
+            message_role_in_task="decision",
+            task_events=[event],
+            gm_agent_decision=GmAgentDecision(
+                action="create_agent_task",
+                target_scope="agent_only",
+                reason="已授权系统规划",
+                reason_codes=list(event.reason_codes),
+                confidence=0.95,
+            ),
+        )
+
+        result = store._record_agent_task_if_ready(
+            message,
+            intent,
+            {"provider": "test", "model": "test"},
+            [{"task_id": task_id, "mode": "committed"}],
+        )
+
+        self.assertEqual(1, len(store.agent_tasks))
+        self.assertEqual(original_id, result["id"])
+        self.assertEqual(task_id, result["source_task_id"])
+        self.assertIsNone(result["source_goal_id"])
+        self.assertEqual(
+            ["goal-payment-incident"],
+            result["absorbed_source_goal_ids"],
+        )
+        self.assertEqual("2026-07-31T10:00:00+08:00", result["deadline"])
+        self.assertTrue(result["identity_coalesced"])
+        self.assertEqual("old-plan", result["superseded_planning"]["plan_id"])
+        self.assertNotIn("planning", result)
+
+    def test_older_formal_task_snapshot_cannot_overwrite_newer_candidate_refresh(
+        self,
+    ) -> None:
+        store = self.store("auto_authorized")
+        old_message = self.message(
+            "pay-023",
+            "十点前形成完整事故处置包。",
+        )
+        new_message = self.message(
+            "pay-026",
+            "9:45 给客户更新，10 点交完整处置包，不再等开会。",
+        )
+        store.add_message(old_message)
+        store.add_message(new_message)
+        task_id = "task-payment-package"
+        store.tasks[task_id] = {
+            "id": task_id,
+            "revision": 1,
+            "title": "checkout-pay 事故处置包",
+            "objective": "整合影响证据、止损步骤和客户口径",
+            "deliverable": "完整事故处置包",
+            "deadline": "2026-07-31T10:00:00+08:00",
+            "scope": ["影响证据", "止损步骤", "客户口径"],
+            "acceptance_criteria": ["可执行、可转发"],
+            "constraints": [],
+            "dependencies": [],
+            "risks": [],
+            "participants": [],
+            "inputs": [],
+            "execution_steps": [],
+            "evidence_message_ids": [old_message.id],
+            "status": "active",
+            "is_runnable": True,
+            "dispatch_ready": True,
+            "readiness_score": 100,
+            "missing_fields": [],
+            "readiness_summary": "可执行",
+            "reason_codes": [
+                "authorized_decision",
+                "system_planning_requested",
+            ],
+        }
+        store.candidates.append({
+            "id": "candidate-payment-package",
+            "status": "pending",
+            "target_task_id": task_id,
+            "revision": 3,
+        })
+        store.agent_tasks.append({
+            "id": "agent-task-payment-package",
+            "revision": 2,
+            "created_at": "2026-07-13T00:00:00Z",
+            "status": "ready_to_plan",
+            "source_track_id": "candidate-payment-package",
+            "source_track_revision": 3,
+            "source_task_id": None,
+            "title": "checkout-pay 事故处置包",
+            "objective": "整合影响证据、止损步骤和客户口径",
+            "deliverable": "完整事故处置包",
+            "deadline": "2026-07-31T10:00:00+08:00",
+            "scope": [
+                "影响证据",
+                "止损步骤",
+                "客户口径",
+                "9:45 给客户更新",
+            ],
+            "acceptance_criteria": ["可执行、可转发", "不再等待开会"],
+            "target_agent": None,
+            "evidence_message_ids": [old_message.id, new_message.id],
+            "refresh_message_id": new_message.id,
+            "provenance_history": [{
+                "record_action": "refreshed",
+                "message_id": new_message.id,
+            }],
+        })
+        event = TaskEvent(
+            event_type="update",
+            operation="commit_update",
+            affected_fields=["scope"],
+            link_type="task",
+            link_id=task_id,
+            formation_signal="none",
+            task_description=StructuredTaskDescription(
+                title="checkout-pay 事故处置包",
+                scope=["影响证据", "止损步骤", "客户口径"],
+            ),
+            evidence_message_ids=[old_message.id],
+            reason_codes=[
+                "authorized_decision",
+                "system_planning_requested",
+                "natural_execution_commitment",
+                "agent_task_runnable",
+            ],
+            confidence=0.95,
+        )
+        intent = IntentResult(
+            is_task_related=True,
+            message_role_in_task="decision",
+            task_events=[event],
+            gm_agent_decision=GmAgentDecision(
+                action="create_agent_task",
+                reason="已授权系统规划",
+                reason_codes=list(event.reason_codes),
+                confidence=0.95,
+            ),
+        )
+
+        result = store._record_agent_task_if_ready(
+            old_message,
+            intent,
+            {"provider": "test", "model": "test"},
+            [{"task_id": task_id, "mode": "committed"}],
+        )
+
+        self.assertEqual(new_message.id, result["refresh_message_id"])
+        self.assertIn(new_message.id, result["evidence_message_ids"])
+        self.assertIn("9:45 给客户更新", result["scope"])
+        self.assertEqual(2, result["revision"])
+        self.assertEqual(
+            "stale_snapshot_ignored",
+            result["provenance_history"][-1]["record_action"],
+        )
+
+    def test_composite_candidate_coalesces_pre_dispatch_goal_envelope(self) -> None:
+        store = self.store("auto_authorized")
+        candidate_id = "candidate-payment-package"
+        store.candidates.append({
+            "id": candidate_id,
+            "status": "pending",
+            "has_unresolved_conflicts": False,
+            "suggestion_ready": True,
+            "spec_readiness_score": 100,
+            "readiness_score": 100,
+            "missing_fields": [],
+            "readiness_summary": "可执行",
+            "revision": 2,
+        })
+        original_id = "agent-task-incident-investigation"
+        store.agent_tasks.append({
+            "id": original_id,
+            "created_at": "2026-07-13T00:00:00Z",
+            "status": "awaiting_dispatch_authorization",
+            "source_goal_id": "goal-payment-incident",
+            "source_goal_revision": 3,
+            "title": "checkout-pay 成功率异常下降排查",
+            "objective": "排查 checkout-pay 成功率下降并评估影响",
+            "deliverable": "事故排查结果",
+            "target_agent": None,
+            "evidence_message_ids": ["pay-005", "pay-006", "pay-007"],
+            "planning": {"status": "planned", "plan_id": "investigation-plan"},
+            "provenance_history": [],
+        })
+        event = self.event(
+            formation_signal="task_confirmed",
+            link_type="candidate",
+            link_id=candidate_id,
+            reason_codes=[
+                "authorized_decision",
+                "system_planning_requested",
+                "natural_execution_commitment",
+                "agent_task_runnable",
+            ],
+        )
+        event.task_description.title = "checkout-pay 事故处置与客户同步包"
+        event.task_description.objective = (
+            "整合影响证据、变更对照、止损步骤、观察指标和客户口径"
+        )
+        event.task_description.deliverable = "事故处置与客户同步包"
+        event.task_description.owner = None
+        event.evidence_message_ids = [
+            "pay-005", "pay-006", "pay-007", "pay-023",
+        ]
+        message = self.message(
+            "pay-023",
+            "十点前给我影响证据、变更对照、止损步骤、观察指标和客户口径。",
+            author="Incident Lead",
+        )
+        intent = IntentResult(
+            is_task_related=True,
+            message_role_in_task="decision",
+            task_events=[event],
+            gm_agent_decision=GmAgentDecision(
+                action="create_agent_task",
+                target_scope="agent_only",
+                reason="已授权系统规划完整事故处置包",
+                reason_codes=list(event.reason_codes),
+                confidence=0.95,
+            ),
+        )
+
+        result = store._record_agent_task_if_ready(
+            message,
+            intent,
+            {
+                "provider": "test",
+                "model": "test",
+                "preferred_agent_task_id": original_id,
+            },
+            [{"candidate_id": candidate_id, "mode": "candidate"}],
+        )
+
+        self.assertEqual(1, len(store.agent_tasks))
+        self.assertEqual(original_id, result["id"])
+        self.assertEqual(candidate_id, result["source_track_id"])
+        self.assertIsNone(result["source_goal_id"])
+        self.assertEqual(
+            ["goal-payment-incident"],
+            result["absorbed_source_goal_ids"],
+        )
+        self.assertEqual(
+            "investigation-plan",
+            result["superseded_planning"]["plan_id"],
+        )
+        self.assertNotIn("planning", result)
+
+    def test_restore_supersedes_duplicate_track_and_task_envelopes(self) -> None:
+        store = self.store("auto_authorized")
+        task_id = "task-golive-package"
+        store.tasks[task_id] = {
+            "id": task_id,
+            "title": "上线包整合交付",
+            "objective": "整合数据、SSO、安全、UAT 和切换回滚",
+            "deliverable": "完整上线切换包",
+            "status": "active",
+            "reason_codes": ["authorized_decision", "system_planning_requested"],
+        }
+        store.candidates.append({
+            "id": "candidate-golive",
+            "status": "merged",
+            "target_task_id": task_id,
+            "merged_task_id": task_id,
+        })
+        common = {
+            "status": "awaiting_dispatch_authorization",
+            "title": "上线包整合交付",
+            "objective": "整合数据、SSO、安全、UAT 和切换回滚",
+            "deliverable": "完整上线切换包",
+            "target_agent": None,
+            "evidence_message_ids": ["golive_021", "golive_026"],
+            "reason_codes": ["authorized_decision", "system_planning_requested"],
+            "provenance_history": [],
+        }
+        store.agent_tasks.extend([
+            {
+                **common,
+                "id": "agent-task-original",
+                "created_at": "2026-08-01T14:17:00Z",
+                "source_track_id": "candidate-golive",
+                "source_task_id": None,
+            },
+            {
+                **common,
+                "id": "agent-task-duplicate",
+                "created_at": "2026-08-01T14:23:00Z",
+                "source_track_id": None,
+                "source_task_id": task_id,
+            },
+        ])
+
+        store._reconcile_agent_task_invariants()
+
+        original, duplicate = store.agent_tasks
+        self.assertEqual(task_id, original["source_task_id"])
+        self.assertTrue(original["identity_coalesced"])
+        self.assertEqual("superseded", duplicate["status"])
+        self.assertEqual(original["id"], duplicate["superseded_by_agent_task_id"])
+        self.assertEqual(
+            1,
+            len([
+                item for item in store.agent_tasks
+                if item["status"] != "superseded"
+            ]),
+        )
+
+    def test_goal_task_identity_accepts_strong_title_with_one_bridge_message(
+        self,
+    ) -> None:
+        self.assertTrue(_agent_task_work_identity_matches(
+            {
+                "title": "checkout-pay 成功率下降排查",
+                "objective": "排查 checkout-pay 成功率下降",
+                "deliverable": "排查结果",
+                "evidence_message_ids": ["pay-008", "pay-009"],
+            },
+            {
+                "title": "支付成功率下降事故排查",
+                "objective": "定位支付成功率下降原因",
+                "deliverable": "事故处置包",
+                "evidence_message_ids": ["pay-008", "pay-017"],
+            },
+        ))
+
+    def test_goal_task_identity_accepts_two_specific_facets_without_bridge_message(
+        self,
+    ) -> None:
+        goal_envelope = {
+            "source_goal_id": "goal-pricing",
+            "title": "月底定价会缺三家竞品 AI 搜索收费方式，需做一份价盘分析",
+            "objective": "收集三家竞品 AI 搜索收费方式",
+            "deliverable": "价盘分析",
+            "evidence_message_ids": ["rp-003"],
+        }
+        formal_task_envelope = {
+            "source_task_id": "task-pricing",
+            "title": "定价调研",
+            "objective": "比较智能搜索免费额度、按量价格和超额计费",
+            "deliverable": "两条定价建议",
+            "evidence_message_ids": ["rp-008", "rp-010", "rp-011"],
+        }
+
+        self.assertTrue(_goal_envelope_semantically_matches_formal_task(
+            goal_envelope,
+            formal_task_envelope,
+        ))
+        self.assertFalse(_goal_envelope_semantically_matches_formal_task(
+            goal_envelope,
+            {
+                "source_task_id": "task-pilot",
+                "title": "智能搜索内部试点准入",
+                "objective": "判断是否允许开启内部试点",
+                "deliverable": "准入结论",
+            },
+        ))
 
     def test_natural_system_planning_commitment_promotes_track_and_records_envelope(
         self,
@@ -1021,6 +2208,45 @@ class TaskFormationPolicyTest(unittest.TestCase):
             merge_result["llm_call"]["agent_task_id"],
         )
 
+    def test_restore_rebinds_single_candidate_envelope_to_formal_task(self) -> None:
+        store = self.store("auto_authorized")
+        task_id = "task-release"
+        store.tasks[task_id] = {
+            "id": task_id,
+            "revision": 4,
+            "title": "Release readiness",
+            "status": "active",
+            "history": [],
+        }
+        store.candidates.append({
+            "id": "candidate-release",
+            "status": "pending",
+            "track_state": "reopened_task_change",
+            "target_task_id": task_id,
+        })
+        store.agent_tasks.append({
+            "id": "agent-task-release",
+            "source_track_id": "candidate-release",
+            "source_task_id": None,
+            "source_goal_id": "goal-old",
+            "source_goal_revision": 2,
+            "status": "awaiting_dispatch_authorization",
+            "title": "Release readiness",
+            "created_at": "2026-08-03T09:00:00Z",
+            "reason_codes": [],
+        })
+
+        store._reconcile_agent_task_invariants()
+
+        envelope = store.agent_tasks[0]
+        self.assertEqual(task_id, envelope["source_task_id"])
+        self.assertEqual(4, envelope["source_task_revision"])
+        self.assertIsNone(envelope["source_goal_id"])
+        self.assertIn(
+            "rebound_candidate_envelope_to_formal_task",
+            envelope["reason_codes"],
+        )
+
     def test_capacity_constraint_cannot_create_agent_task_envelope(self) -> None:
         store = self.store("assisted")
         event = self.event(
@@ -1074,6 +2300,268 @@ class TaskFormationPolicyTest(unittest.TestCase):
             "agent_task_creation_blocked_missing_authorization",
             meta["decision_override"],
         )
+
+    def test_explicit_plan_core_can_run_without_optional_schedule_fields(self) -> None:
+        readiness = _score_task_readiness({
+            "title": "竞品价盘分析",
+            "objective": "比较三家竞品的 AI 搜索收费方式",
+            "deliverable": "竞品价盘对比和两条定价建议",
+            "scope": ["免费额度", "按量价格", "超额计费"],
+            "evidence_message_ids": ["m-plan", "m-confirm"],
+            "status": "active",
+            "has_unresolved_conflicts": False,
+            "user_execution_plan": {
+                "origin": "user",
+                "mode": "user_guided",
+                "preserve_topology": True,
+                "subtasks": [
+                    {
+                        "id": "research",
+                        "label": "收集公开价格",
+                        "assigned_agent": "ResearchAgent",
+                        "assignment_policy": "hard",
+                        "deps": [],
+                    },
+                    {
+                        "id": "analysis",
+                        "label": "归一化价盘",
+                        "assigned_agent": None,
+                        "assignment_policy": "auto",
+                        "deps": ["research"],
+                    },
+                    {
+                        "id": "recommend",
+                        "label": "形成定价建议",
+                        "assigned_agent": None,
+                        "assignment_policy": "auto",
+                        "deps": ["analysis"],
+                    },
+                ],
+            },
+        })
+
+        self.assertTrue(readiness["is_runnable"])
+        self.assertIn("deadline", readiness["missing_fields"])
+        self.assertIn("acceptance_criteria", readiness["missing_fields"])
+
+    def test_reconcile_refreshes_stale_pending_envelope_for_runnable_task(self) -> None:
+        store = TaskStateStore(group_members=[{
+            "id": "agent-research",
+            "name": "ResearchAgent",
+            "actor_type": "agent",
+        }])
+        task_id = "task-pricing"
+        store.tasks[task_id] = {
+            "id": task_id,
+            "title": "竞品价盘分析",
+            "objective": "比较三家竞品收费方式",
+            "deliverable": "价盘分析和两条建议",
+            "scope": ["免费额度", "按量价格", "超额计费"],
+            "evidence_message_ids": ["m-plan", "m-confirm"],
+            "status": "active",
+            "dispatch_ready": True,
+            "has_unresolved_conflicts": False,
+            "confidence": 0.95,
+            "user_execution_plan": {
+                "origin": "user",
+                "mode": "user_guided",
+                "preserve_topology": True,
+                "subtasks": [{
+                    "id": "research",
+                    "label": "收集公开价格",
+                    "assigned_agent": "ResearchAgent",
+                    "assignment_source": "explicit_user",
+                    "assignment_policy": "hard",
+                    "deps": [],
+                }],
+            },
+            "history": [{
+                "event_type": "decision",
+                "message_id": "m-confirm",
+                "at": "2026-08-02T10:00:00+08:00",
+                "reason_codes": [
+                    "authorized_decision",
+                    "explicit_execution_plan",
+                ],
+            }],
+        }
+        store.agent_tasks.append({
+            "id": "agent-task-pricing",
+            "source_task_id": task_id,
+            "status": "pending_human_confirmation",
+            "title": "竞品价盘分析",
+            "evidence_message_ids": ["m-plan"],
+            "created_at": "2026-08-02T09:00:00+08:00",
+            "provenance_history": [],
+        })
+
+        reconciled = store._reconcile_agent_task_invariants()
+
+        self.assertEqual(["agent-task-pricing"], reconciled)
+        self.assertEqual(1, len(store.agent_tasks))
+        self.assertEqual("ready_to_plan", store.agent_tasks[0]["status"])
+        self.assertTrue(store.agent_tasks[0]["planning_ready"])
+        self.assertEqual(task_id, store.agent_tasks[0]["source_task_id"])
+
+    def test_ignored_task_projection_cannot_leave_orphan_agent_task(self) -> None:
+        store = self.store("auto_authorized")
+        event = self.event(formation_signal="task_confirmed")
+        message = self.message("m-low-confidence", "按这个方案执行。")
+        intent = IntentResult(
+            is_task_related=True,
+            message_role_in_task="decision",
+            task_events=[event],
+            gm_agent_decision=GmAgentDecision(
+                action="create_agent_task",
+                target_scope="agent_only",
+                reason_codes=[
+                    "authorized_decision",
+                    "agent_handoff_requested",
+                    "agent_task_runnable",
+                ],
+                confidence=0.9,
+            ),
+        )
+        meta: dict = {}
+
+        agent_task = store._record_agent_task_if_ready(
+            message,
+            intent,
+            meta,
+            [{"mode": "ignored", "reason": "low_confidence"}],
+        )
+
+        self.assertIsNone(agent_task)
+        self.assertEqual([], store.agent_tasks)
+        self.assertEqual("blocked_by_task_projection", meta["agent_task_record_action"])
+        self.assertEqual("silence", intent.gm_agent_decision.action)
+
+    def test_restore_normalization_does_not_authorize_or_resurrect_guided_suggestion(
+        self,
+    ) -> None:
+        guided_plan = {
+            "origin": "user",
+            "mode": "user_guided",
+            "preserve_topology": True,
+            "subtasks": [{
+                "id": "draft",
+                "label": "准备初稿",
+                "assigned_agent": "WritingAgent",
+                "assignment_source": "explicit_user",
+                "assignment_policy": "hard",
+                "deps": [],
+            }],
+        }
+        store = TaskStateStore()
+        store.agent_tasks = [
+            {
+                "id": "suggestion",
+                "status": "pending_human_confirmation",
+                "effective_action": "suggest_agent_task",
+                "planning_ready": False,
+                "dispatch_ready": False,
+                "user_execution_plan": guided_plan,
+            },
+            {
+                "id": "cancelled",
+                "status": "superseded",
+                "effective_action": "suggest_agent_task",
+                "planning_ready": False,
+                "dispatch_ready": False,
+                "user_execution_plan": guided_plan,
+            },
+        ]
+
+        store._normalize_restored_guided_plans()
+
+        self.assertEqual("pending_human_confirmation", store.agent_tasks[0]["status"])
+        self.assertFalse(store.agent_tasks[0]["planning_ready"])
+        self.assertEqual("superseded", store.agent_tasks[1]["status"])
+        self.assertFalse(store.agent_tasks[1]["planning_ready"])
+
+    def test_candidate_refresh_cannot_downgrade_authorized_execution_envelope(
+        self,
+    ) -> None:
+        store = TaskStateStore()
+        task_id = "task-pilot"
+        candidate = {
+            "id": "candidate-pilot",
+            "status": "merged",
+            "target_task_id": task_id,
+            "revision": 3,
+        }
+        store.tasks[task_id] = {
+            "id": task_id,
+            "title": "内部试点准入",
+            "status": "active",
+            "is_runnable": True,
+        }
+        store.agent_tasks.append({
+            "id": "agent-task-pilot",
+            "source_track_id": candidate["id"],
+            "source_task_id": task_id,
+            "status": "ready_to_dispatch",
+            "effective_action": "create_agent_task",
+            "planning_ready": False,
+            "dispatch_ready": True,
+        })
+
+        store._refresh_agent_tasks_for_candidate(
+            candidate,
+            self.message("m-confirm", "确认按内部试点方案执行。"),
+        )
+
+        self.assertEqual("ready_to_dispatch", store.agent_tasks[0]["status"])
+        self.assertTrue(store.agent_tasks[0]["dispatch_ready"])
+
+    def test_linked_update_cannot_reopen_a_different_cancelled_candidate(self) -> None:
+        store = self.store("auto_authorized")
+        message = self.message("m-final", "确认按价盘方案执行。")
+        store.candidates = [
+            {
+                "id": "candidate-cancelled-notice",
+                "status": "ignored",
+                "group_id": message.group_id,
+                "updated_at": "2026-08-02T09:00:00Z",
+                "event": {
+                    "link_id": "candidate-cancelled-notice",
+                    "task_description": {"title": "已取消的客户通知"},
+                    "evidence_message_ids": ["m-final"],
+                },
+            },
+            {
+                "id": "candidate-pricing",
+                "status": "pending",
+                "group_id": message.group_id,
+                "updated_at": "2026-08-02T10:00:00Z",
+                "event": {
+                    "link_id": "candidate-pricing",
+                    "task_description": {"title": "竞品价盘分析"},
+                    "evidence_message_ids": ["m-final"],
+                },
+            },
+        ]
+        event = TaskEvent(
+            event_type="decision",
+            operation="propose_update",
+            affected_fields=["status"],
+            link_type="candidate",
+            link_id="candidate-pricing",
+            task_description=StructuredTaskDescription(title="竞品价盘分析"),
+            evidence_message_ids=["m-final"],
+            reason_codes=["authorized_decision"],
+            confidence=0.95,
+        )
+
+        match = store._find_matching_candidate_match(
+            message,
+            event,
+            allow_merged_ref_match=True,
+        )
+
+        self.assertIsNotNone(match)
+        self.assertEqual("candidate-pricing", match["candidate"]["id"])
+        self.assertEqual("ignored", store.candidates[0]["status"])
 
 
 if __name__ == "__main__":

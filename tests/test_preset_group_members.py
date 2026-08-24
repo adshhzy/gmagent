@@ -36,7 +36,7 @@ def _member_name(member: dict) -> str:
 
 def test_all_scenario_files_have_complete_group_members() -> None:
     paths = _scenario_paths()
-    assert len(paths) == 78
+    assert len(paths) == 81
     failures = {}
     for path in paths:
         scenario = json.loads(path.read_text(encoding="utf-8"))
@@ -123,6 +123,11 @@ def test_scenario_context_can_atomically_reset_stale_tasks_before_replacing_memb
                     params={"groupKey": runtime.group_key},
                     json={
                         "reset": True,
+                        "presetId": "realistic-long-payment-incident",
+                        "presetSource": "regular",
+                        "presetTitle": "支付抖动联合处置群",
+                        "presetDescription": "真实长群聊回归案例",
+                        "presetTags": ["realistic-chat", "multi-agent"],
                         "groupMembers": [{
                             "id": "agent-new",
                             "displayName": "NewAgent",
@@ -136,3 +141,10 @@ def test_scenario_context_can_atomically_reset_stale_tasks_before_replacing_memb
         assert payload["reset"] is True
         assert payload["snapshot"]["agentTasks"] == []
         assert [member["name"] for member in payload["groupMembers"]] == ["NewAgent"]
+        assert payload["snapshot"]["group"]["profileId"] == (
+            "realistic-long-payment-incident"
+        )
+        assert payload["snapshot"]["group"]["profileSource"] == "regular"
+        assert payload["snapshot"]["group"]["profileTitle"] == (
+            "支付抖动联合处置群"
+        )
