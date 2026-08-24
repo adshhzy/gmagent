@@ -15,7 +15,7 @@ DEFAULT_WEIGHTS = {
     "proactive_collaboration": 20,
     "turn_diagnostics": 10,
 }
-EVALUATION_SCHEMA_VERSION = "2.7"
+EVALUATION_SCHEMA_VERSION = "2.8"
 
 DEFAULT_INTERVENTION_POLICY = {
     # An outward action must be covered by either a required opportunity or an
@@ -81,6 +81,15 @@ CONCEPT_ALIASES = {
     "security_allowlist_blocker": ["安全组", "白名单", "allowlist", "阻塞"],
     "租户": ["租户", "tenant", "项目/空间", "项目", "空间", "工作区"],
     "agent_task_description": ["任务", "截止", "要求", "依赖", "验收"],
+    "authorization": [
+        "权限", "有权", "无权", "授权", "批准", "审批", "确认", "authorization",
+    ],
+    "confirmation_actor": [
+        "负责人", "有权者", "决策人", "管理员", "确认", "批准", "审批",
+    ],
+    "review_schedule_details": [
+        "参会人", "参与人", "与会人", "时长", "具体时间", "几点", "会议时段",
+    ],
     "旧模板作废": [
         "旧模板作废",
         "旧模板必须作废",
@@ -1059,6 +1068,7 @@ def _score_opportunities(
                     opportunity,
                     formation_policy=formation_policy,
                     calls_by_message=calls_by_message,
+                    agent_tasks=agent_tasks,
             )
             and (
                 not target_key
@@ -1156,6 +1166,7 @@ def _score_opportunities(
                 allowed,
                 formation_policy=formation_policy,
                 calls_by_message=calls_by_message,
+                agent_tasks=agent_tasks,
             )
         ]
         max_matches = max(0, int(allowed.get("max_matches", 1)))
@@ -1341,6 +1352,7 @@ def _decision_matches_window(
     *,
     formation_policy: str,
     calls_by_message: dict[str, dict[str, Any]],
+    agent_tasks: list[dict[str, Any]],
 ) -> bool:
     acceptable_actions = set(window.get("acceptable_actions") or [])
     acceptable_external_actions = set(
@@ -1348,6 +1360,9 @@ def _decision_matches_window(
     )
     acceptable_execution_kinds = set(
         window.get("acceptable_execution_kinds") or []
+    )
+    acceptable_action_plan_statuses = set(
+        window.get("acceptable_action_plan_statuses") or []
     )
     action_matches = decision.get("action") in acceptable_actions
     auto_authorized_substitution = False
@@ -1374,7 +1389,36 @@ def _decision_matches_window(
         not acceptable_execution_kinds
         or decision.get("execution_kind") in acceptable_execution_kinds
     )
-    return action_matches and external_matches and execution_kind_matches
+    call = calls_by_message.get(str(decision.get("message_id")), {})
+    action_plan_status = (
+        decision.get("action_plan_status")
+        or (call.get("validated_plan") or {}).get("status")
+        or (call.get("action_plan") or {}).get("status")
+    )
+    action_plan_status_matches = (
+        not acceptable_action_plan_statuses
+        or action_plan_status in acceptable_action_plan_statuses
+    )
+    related_agent_tasks = [
+        item
+        for item in agent_tasks
+        if str(item.get("message_id") or item.get("messageId") or "")
+        == str(decision.get("message_id") or "")
+    ]
+    no_agent_task_side_effect_matches = (
+        not window.get("require_no_agent_task_side_effect")
+        or (
+            not decision.get("agent_task_ids")
+            and not related_agent_tasks
+        )
+    )
+    return (
+        action_matches
+        and external_matches
+        and execution_kind_matches
+        and action_plan_status_matches
+        and no_agent_task_side_effect_matches
+    )
 
 
 def _duplicate_interventions(

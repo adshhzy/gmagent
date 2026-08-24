@@ -138,7 +138,10 @@ def test_real_im_cases_preserve_source_shape_and_define_ideal_responses() -> Non
             assert ideal["immediate"]["text"]
             assert ideal["completion"] is None
         elif mode == "execute_agent_query":
-            assert case["tracks"] == []
+            assert not any(
+                track["expected_final_state"] == "merged_into_task"
+                for track in case["tracks"]
+            )
             assert case["goal_expectation"]["evidence_message_ids"]
             assert case["final_expectation"]["agent_actions"] == []
             assert ideal["immediate"]["external_action"] == "none"
@@ -207,6 +210,11 @@ def test_real_im_mixed_side_effects_are_not_hidden_inside_answers() -> None:
     assert by_number[11]["effect_expectations"][0]["type"] == "memory_update"
     assert by_number[17]["effect_expectations"][0]["state"] == "blocked_missing_evidence"
     assert by_number[19]["effect_expectations"][0]["state"] == "not_requested_and_not_ready"
+
+    schedule_track = by_number[11]["tracks"][0]
+    assert schedule_track["track_key"] == "next_wednesday_review_schedule"
+    assert schedule_track["expected_final_state"] == "pending_new_intent"
+    assert by_number[11]["effect_expectations"][1]["state"] == "pending_clarification"
 
     assert "rim10_007" not in by_number[10]["goal_expectation"]["evidence_message_ids"]
     assert {

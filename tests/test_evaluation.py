@@ -324,6 +324,51 @@ class OutcomeFirstEvaluationTest(unittest.TestCase):
             result["failure_reasons"],
         )
 
+    def test_authorization_guidance_requires_structured_approval_status(self) -> None:
+        snapshot = copy.deepcopy(self.snapshot)
+        snapshot["decisions"][0].update({
+            "action": "suggest_agent_task",
+            "external_action": "suggest_agent",
+            "action_plan_status": "NEEDS_APPROVAL",
+            "agent_task_ids": [],
+            "message_draft": "当前发起人没有派发权限，请负责人确认是否批准。",
+        })
+        contract = copy.deepcopy(self.contract)
+        contract["opportunity_windows"] = [{
+            "id": "request_authorization",
+            "earliest_after": "m2",
+            "latest_after": "m2",
+            "acceptable_actions": ["suggest_agent_task"],
+            "acceptable_external_actions": ["suggest_agent"],
+            "acceptable_action_plan_statuses": ["NEEDS_APPROVAL"],
+            "require_no_agent_task_side_effect": True,
+            "must_cover": ["authorization", "confirmation_actor"],
+        }]
+
+        accepted = evaluate_case(self.case, snapshot, contract)
+        self.assertEqual("satisfied", accepted["opportunities"][0]["status"])
+
+        snapshot["decisions"][0]["action_plan_status"] = "ACCEPT"
+        rejected_status = evaluate_case(self.case, snapshot, contract)
+        self.assertEqual("missed", rejected_status["opportunities"][0]["status"])
+
+        snapshot["decisions"][0]["action_plan_status"] = "NEEDS_APPROVAL"
+        snapshot["decisions"][0]["agent_task_ids"] = ["agent-task-1"]
+        rejected_side_effect = evaluate_case(self.case, snapshot, contract)
+        self.assertEqual("missed", rejected_side_effect["opportunities"][0]["status"])
+
+        snapshot["decisions"][0]["agent_task_ids"] = []
+        snapshot["agent_tasks"] = [{
+            "id": "agent-task-2",
+            "message_id": "m2",
+            "status": "ready_to_dispatch",
+        }]
+        rejected_snapshot_side_effect = evaluate_case(self.case, snapshot, contract)
+        self.assertEqual(
+            "missed",
+            rejected_snapshot_side_effect["opportunities"][0]["status"],
+        )
+
     def test_allowed_window_preserves_precision_without_becoming_required(self) -> None:
         case = copy.deepcopy(self.case)
         case["checkpoints"] = []
@@ -934,6 +979,25 @@ class OutcomeFirstEvaluationTest(unittest.TestCase):
 
         self.assertFalse(contract["derive_checkpoint_opportunities"])
         self.assertTrue(contract["satisfied_without_outward_windows"])
+
+    def test_repository_contract_separates_guidance_preview_and_dispatch(self) -> None:
+        unauthorized = load_evaluation_contract(
+            "generated_easy_unauthorized_agent_request"
+        )
+        guidance = unauthorized["opportunity_windows"][0]
+        self.assertEqual("request_authorization", guidance["semantic_purpose"])
+        self.assertEqual(["NEEDS_APPROVAL"], guidance["acceptable_action_plan_statuses"])
+        self.assertTrue(guidance["require_no_agent_task_side_effect"])
+
+        multi_agent = load_evaluation_contract(
+            "hard_real_im_16_multi_agent_requirements_quality_document"
+        )
+        dispatch = multi_agent["opportunity_windows"][0]
+        preview = multi_agent["allowed_action_windows"][0]
+        self.assertEqual("rim16_012", dispatch["earliest_after"])
+        self.assertEqual("propose_execution_plan", preview["semantic_purpose"])
+        self.assertEqual("rim16_011", preview["latest_after"])
+        self.assertTrue(preview["require_no_agent_task_side_effect"])
 
     def test_agent_checkpoint_derives_one_enriched_intervention_opportunity(self) -> None:
         case = copy.deepcopy(self.case)

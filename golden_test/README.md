@@ -190,6 +190,17 @@ Silence windows name the forbidden external channels and severity. The scorer
 also treats unlisted outward actions as unexpected under the default
 `closed_world` policy and reports semantic duplicates within nearby turns.
 
+Contract v2.8 also separates low-risk conversational guidance from execution.
+`semantic_purpose=request_authorization` accepts a permission explanation only
+when the structured action plan is `NEEDS_APPROVAL`;
+`semantic_purpose=propose_execution_plan` can admit a quiet graph preview before
+the final handoff.
+Both can require `require_no_agent_task_side_effect=true`, so a helpful reply is
+not confused with creation or dispatch of an AgentTask. A no-mention service
+request may therefore remain as a pending intent and ask for missing scheduling
+details, while an unauthorized request receives a visible next step without
+silently starting work.
+
 ## Intervention timing guidance
 
 The golden default is silence, but not passivity. GM should speak or act when

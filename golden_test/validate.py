@@ -127,6 +127,10 @@ REQUIRED_TASK_FIELDS = {
 }
 CONTRACT_PATH = ROOT / "evaluation_contracts.json"
 MANIFEST_PATH = ROOT / "manifest.json"
+INTERVENTION_SEMANTIC_PURPOSES = {
+    "request_authorization",
+    "propose_execution_plan",
+}
 
 
 def validate_case(path: Path) -> list[str]:
@@ -298,8 +302,16 @@ def validate_case(path: Path) -> list[str]:
         if execution_mode in {"direct_answer", "execute_agent_query"}:
             if execution.get("formal_task_required") is not False:
                 errors.append(f"{path}: read-only response must not require a formal task")
-            if data.get("tracks"):
-                errors.append(f"{path}: read-only response must not create Task tracks")
+            durable_tracks = [
+                track.get("track_key")
+                for track in data.get("tracks") or []
+                if track.get("expected_final_state") == "merged_into_task"
+            ]
+            if durable_tracks:
+                errors.append(
+                    f"{path}: read-only response must not require durable tracks: "
+                    f"{durable_tracks}"
+                )
             goal = data.get("goal_expectation") or {}
             if goal.get("formal_task_required") is not False:
                 errors.append(f"{path}: read-only response needs a non-task Goal expectation")
@@ -626,6 +638,30 @@ def validate_contracts(cases: list[Path]) -> list[str]:
                 errors.append(
                     f"{CONTRACT_PATH}: {case_id}/{opportunity_id} needs acceptable_actions"
                 )
+            semantic_purpose = opportunity.get("semantic_purpose")
+            if (
+                semantic_purpose is not None
+                and semantic_purpose not in INTERVENTION_SEMANTIC_PURPOSES
+            ):
+                errors.append(
+                    f"{CONTRACT_PATH}: {case_id}/{opportunity_id} has unknown "
+                    f"semantic_purpose {semantic_purpose!r}"
+                )
+            plan_statuses = opportunity.get("acceptable_action_plan_statuses")
+            if plan_statuses is not None and (
+                not isinstance(plan_statuses, list)
+                or not all(isinstance(item, str) and item for item in plan_statuses)
+            ):
+                errors.append(
+                    f"{CONTRACT_PATH}: {case_id}/{opportunity_id} has invalid "
+                    "acceptable_action_plan_statuses"
+                )
+            no_side_effect = opportunity.get("require_no_agent_task_side_effect")
+            if no_side_effect is not None and not isinstance(no_side_effect, bool):
+                errors.append(
+                    f"{CONTRACT_PATH}: {case_id}/{opportunity_id} has non-boolean "
+                    "require_no_agent_task_side_effect"
+                )
         for window in contract.get("satisfied_without_outward_windows") or []:
             window_id = window.get("id")
             if not window_id or window_id in opportunity_ids:
@@ -698,6 +734,18 @@ def validate_manifest(cases: list[Path]) -> list[str]:
         manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
     except (FileNotFoundError, json.JSONDecodeError) as exc:
         return [f"{MANIFEST_PATH}: invalid or missing manifest: {exc}"]
+
+    try:
+        contract_version = json.loads(
+            CONTRACT_PATH.read_text(encoding="utf-8")
+        ).get("schema_version")
+    except (FileNotFoundError, json.JSONDecodeError):
+        contract_version = None
+    if manifest.get("evaluation_schema_version") != contract_version:
+        errors.append(
+            f"{MANIFEST_PATH}: evaluation_schema_version must equal "
+            f"evaluation contract version {contract_version!r}"
+        )
 
     case_data = [
         (path, json.loads(path.read_text(encoding="utf-8")))

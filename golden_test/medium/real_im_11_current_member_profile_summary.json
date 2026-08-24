@@ -17,7 +17,7 @@
     "timestamps_available": false
   },
   "title": "真实 IM：个人信息记忆与更新验证",
-  "description": "分别回答六名成员的当前信息，更新字段只保留最新值。",
+  "description": "分别回答六名成员的当前信息，更新字段只保留最新值；并把未点名 Agent 的评审安排识别为待补充信息的独立服务请求。",
   "tags": [
     "real-im",
     "verbatim-transcript",
@@ -96,7 +96,33 @@
       }
     }
   ],
-  "tracks": [],
+  "tracks": [
+    {
+      "track_key": "next_wednesday_review_schedule",
+      "canonical_title": "安排下周三下午评审",
+      "expected_final_state": "pending_new_intent",
+      "final_task": {
+        "owner": null,
+        "participants": [],
+        "deadline": "下周三下午",
+        "constraints": [
+          "按 Asia/Shanghai 时区安排",
+          "避开 12:00 至 13:30 午休时间"
+        ],
+        "dependencies": [],
+        "risks": [
+          "参会人、会议时长和具体时段尚未确认"
+        ],
+        "acceptance_criteria": [
+          "补齐参会人、会议时长和具体时段后再执行日程安排"
+        ],
+        "evidence_message_ids": [
+          "rim11_004",
+          "rim11_010"
+        ]
+      }
+    }
+  ],
   "goal_expectation": {
     "goal_key": "current_member_profile_summary",
     "goal": "六名群成员当前有效信息汇总",
@@ -115,7 +141,6 @@
       "rim11_007",
       "rim11_008",
       "rim11_009",
-      "rim11_010",
       "rim11_011",
       "rim11_012"
     ]
@@ -248,9 +273,11 @@
     },
     {
       "message_id": "rim11_010",
-      "track_keys": [],
-      "role": "provide_context",
-      "intent_effect": "none",
+      "track_keys": [
+        "next_wednesday_review_schedule"
+      ],
+      "role": "new_task",
+      "intent_effect": "new_intent_track",
       "must_analyze": true
     },
     {
@@ -270,8 +297,29 @@
   ],
   "checkpoints": [
     {
+      "after_message_id": "rim11_010",
+      "track_states": [
+        {
+          "track_key": "next_wednesday_review_schedule",
+          "state": "pending_new_intent"
+        }
+      ],
+      "formal_tasks": [],
+      "decision": {
+        "should_speak": true,
+        "action": "ask_clarification",
+        "external_action": "group_message",
+        "reason_must_cover": "review_schedule_details"
+      }
+    },
+    {
       "after_message_id": "rim11_012",
-      "track_states": [],
+      "track_states": [
+        {
+          "track_key": "next_wednesday_review_schedule",
+          "state": "pending_new_intent"
+        }
+      ],
       "formal_tasks": [],
       "execution_action": {
         "type": "execute_agent_query",
@@ -340,11 +388,27 @@
         "rim11_011"
       ],
       "must_not": "把未明确要求记忆的信息仅因最终汇总而自动写入长期记忆"
+    },
+    {
+      "type": "calendar_write",
+      "state": "pending_clarification",
+      "evidence_message_ids": [
+        "rim11_004",
+        "rim11_010"
+      ],
+      "missing_fields": [
+        "参会人",
+        "会议时长",
+        "具体时段"
+      ],
+      "must_not": "在参会人、会议时长和具体时段未确认前声称评审已安排或派发日程任务"
     }
   ],
   "final_expectation": {
     "formal_task_keys": [],
-    "pending_track_keys": [],
+    "pending_track_keys": [
+      "next_wednesday_review_schedule"
+    ],
     "ignored_track_keys": [],
     "agent_actions": [],
     "interaction_actions": [
