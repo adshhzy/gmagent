@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from .integration_schema import ActorRef, IMMessageEvent
 
@@ -24,14 +24,24 @@ class RoutingHints(BaseModel):
         default="none",
         alias="addressingMode",
     )
-    no_mention_scheduling_enabled: bool = Field(
-        default=False,
-        alias="noMentionSchedulingEnabled",
+    group_intent_recognition_policy: Literal[0, 1] = Field(
+        default=0,
+        alias="groupIntentRecognitionPolicy",
     )
     message_sequence: int | None = Field(default=None, alias="messageSequence")
     top_level: bool = Field(default=True, alias="topLevel")
 
     model_config = {"populate_by_name": True}
+
+    @model_validator(mode="before")
+    @classmethod
+    def reject_legacy_no_mention_switch(cls, value: object) -> object:
+        if isinstance(value, dict) and "noMentionSchedulingEnabled" in value:
+            raise ValueError(
+                "noMentionSchedulingEnabled is not supported; use "
+                "groupIntentRecognitionPolicy"
+            )
+        return value
 
 
 class OrchestrationIntentEvaluationRequest(BaseModel):

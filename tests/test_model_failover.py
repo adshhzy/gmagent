@@ -41,7 +41,7 @@ def _request(
             "mentionedAgentIds": mentioned,
             "mentionedHumanIds": [],
             "addressingMode": addressing_mode,
-            "noMentionSchedulingEnabled": True,
+            "groupIntentRecognitionPolicy": 1,
         },
     )
 

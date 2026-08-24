@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import pytest
+from pydantic import ValidationError
 
 from gmagent.engine import GMAgentEngine
 from gmagent.orchestration_contract import OrchestrationIntentEvaluationRequest
@@ -47,7 +48,7 @@ def _request(
             "mentionedAgentIds": mentioned_agent_ids or [],
             "mentionedHumanIds": mentioned_human_ids or [],
             "addressingMode": addressing_mode,
-            "noMentionSchedulingEnabled": no_mention,
+            "groupIntentRecognitionPolicy": 1 if no_mention else 0,
         },
         continuation_candidate=continuation,
     )
@@ -90,6 +91,30 @@ def _policy(
         prefilter=prefilter,
         routing=routing,
     )
+
+
+def test_routing_hints_use_canonical_group_intent_policy():
+    request = _request("请生成一份测试报告", no_mention=True)
+
+    assert request.routing_hints.group_intent_recognition_policy == 1
+
+
+def test_routing_hints_reject_legacy_no_mention_switch():
+    with pytest.raises(ValidationError, match="noMentionSchedulingEnabled is not supported"):
+        OrchestrationIntentEvaluationRequest(
+            event={
+                "eventId": "event-legacy",
+                "conversation": {"id": "channel-1", "name": "test"},
+                "messageId": "post-legacy",
+                "sender": {
+                    "id": "alice",
+                    "displayName": "Alice",
+                    "actorType": "human",
+                },
+                "content": {"text": "请生成一份测试报告", "mentions": []},
+            },
+            routing_hints={"noMentionSchedulingEnabled": True},
+        )
 
 
 def test_context_requirement_expands_broad_cross_channel_progress_request():
