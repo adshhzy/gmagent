@@ -5,6 +5,7 @@ import os
 import re
 import time
 import unicodedata
+from contextlib import nullcontext
 from dataclasses import dataclass
 from typing import Any
 
@@ -18,6 +19,7 @@ from .decision_logging import emit_decision, intent_correlation
 from .engine import GMAgentEngine
 from .integration_schema import IMMessageEvent
 from .llm_io_logging import bind_llm_correlation
+from .llm_config import LLMTarget, bind_llm_target, load_llm_config
 from .model_catalog import DEFAULT_GM_MODEL
 from .model_failover import ModelFailoverController, ModelFailoverExhausted
 from .memory_query_translation import translate_memory_queries
@@ -94,14 +96,20 @@ class OrchestrationEvaluationService:
         explicit_mention_model_failure_policy: str | None = None,
         conversation_route_store: ConversationRouteStore | None = None,
     ) -> None:
+        self.llm_config = load_llm_config()
         self.default_model = (
-            str(default_model or os.getenv("GM_AGENT_MODEL") or DEFAULT_GM_MODEL).strip()
-            or DEFAULT_GM_MODEL
+            self.llm_config.primary.model
+            if self.llm_config is not None
+            else (
+                str(default_model or os.getenv("GM_AGENT_MODEL") or DEFAULT_GM_MODEL).strip()
+                or DEFAULT_GM_MODEL
+            )
         )
         self.force_mock = force_mock
         self.model_failover = ModelFailoverController(
             primary_model=self.default_model,
             fallback_models=fallback_models,
+            targets=self.llm_config.targets if self.llm_config is not None else None,
         )
         configured_failure_policy = str(
             explicit_mention_model_failure_policy
@@ -285,20 +293,25 @@ class OrchestrationEvaluationService:
         if request.continuation_candidate:
             external_context["continuationCandidate"] = request.continuation_candidate
 
-        async def _call_model(model: str) -> dict[str, Any]:
-            engine = GMAgentEngine(group_members=_members_to_engine(request.members))
-            # Model selectors configured for failover are operator-owned. Add
-            # them to this stateless engine's local catalog before validation;
-            # the provider catalog still validates access and strips prefixes.
-            if model not in engine.available_models:
-                engine.available_models.insert(0, model)
-            engine.set_model(model)
-            _preload_recent_messages(engine, request.recent_messages)
-            return await engine.ingest_message(
-                message,
-                external_context=external_context or None,
-                force_mock=self.force_mock,
+        async def _call_model(candidate: str | LLMTarget) -> dict[str, Any]:
+            model = candidate.model if isinstance(candidate, LLMTarget) else candidate
+            target_context = (
+                bind_llm_target(candidate)
+                if isinstance(candidate, LLMTarget)
+                else nullcontext()
             )
+            with target_context:
+                engine = GMAgentEngine(group_members=_members_to_engine(request.members))
+                # Model selectors configured for failover are operator-owned.
+                if model not in engine.available_models:
+                    engine.available_models.insert(0, model)
+                engine.set_model(model)
+                _preload_recent_messages(engine, request.recent_messages)
+                return await engine.ingest_message(
+                    message,
+                    external_context=external_context or None,
+                    force_mock=self.force_mock,
+                )
 
         try:
             with bind_llm_correlation(correlation):
@@ -440,6 +453,11 @@ class OrchestrationEvaluationService:
             policy.reason_codes = list(dict.fromkeys([
                 *policy.reason_codes,
                 "model_fallback_used",
+            ]))
+        elif failover_meta.get("same_target_retry_used"):
+            policy.reason_codes = list(dict.fromkeys([
+                *policy.reason_codes,
+                "model_retry_succeeded",
             ]))
         if policy.execution_action != "execute":
             primary_task = None
@@ -1025,7 +1043,7 @@ def _decide_execution_policy(
             execution_action = "execute"
             reason_codes = ["named_agent_vocative"]
             confidence = 1.0
-    elif not hints.no_mention_scheduling_enabled:
+    elif hints.group_intent_recognition_policy != 1:
         execution_action = "skip"
         reason_codes = ["no_mention_scheduling_disabled"]
         confidence = 1.0

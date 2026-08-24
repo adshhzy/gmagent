@@ -5,6 +5,7 @@ import time
 from typing import Any
 
 from .decision_logging import decomposition_correlation, emit_decision
+from .llm_config import load_llm_config
 from .orchestration_contract import (
     OrchestrationTaskDecompositionRequest,
     OrchestrationTaskDecompositionResponse,
@@ -34,7 +35,12 @@ class OrchestrationDecompositionService:
         # Dev environments default to mock when the caller did not pin a value;
         # production must set force_mock explicitly (rejected by runtime_policy).
         self.force_mock = force_mock
-        self.default_model = default_model or "deepseek:deepseek-v4-flash"
+        generic_config = load_llm_config()
+        self.default_model = (
+            generic_config.primary.model
+            if generic_config is not None
+            else default_model or "deepseek:deepseek-v4-flash"
+        )
 
     async def decompose(
         self,
@@ -51,7 +57,9 @@ class OrchestrationDecompositionService:
             input_payload=request.model_dump(by_alias=True),
         )
         group_key = request.context.get("group_key") or "orchestration"
-        model = request.model or self.default_model
+        # Environment-owned generic targets are authoritative. A request may
+        # select a legacy catalog model only when generic configuration is off.
+        model = self.default_model if load_llm_config() is not None else request.model or self.default_model
         force_mock = (
             self.force_mock
             if self.force_mock is not None

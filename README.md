@@ -46,6 +46,27 @@ python -m venv .venv
 To use the real model:
 
 ```powershell
+$env:GM_AGENT_PRIMARY_LLM_BASE_URL="https://primary-proxy.example/v1"
+$env:GM_AGENT_PRIMARY_LLM_API_KEY="primary-placeholder-key"
+$env:GM_AGENT_PRIMARY_LLM_MODEL="primary-model"
+$env:GM_AGENT_FALLBACK_LLM_BASE_URL="https://fallback-proxy.example/v1"
+$env:GM_AGENT_FALLBACK_LLM_API_KEY="fallback-placeholder-key"
+$env:GM_AGENT_FALLBACK_LLM_MODEL="fallback-model"
+```
+
+Both endpoints use the OpenAI-compatible `POST /chat/completions` contract.
+The two slots may use different providers, URLs, credentials, and models. They
+may also be identical, in which case a transient primary failure is retried
+once through the fallback slot. Partial fallback configuration fails at
+startup, and API keys are never included in model metadata or logs.
+The generic path defaults to a 90-second per-slot timeout, 190-second total
+budget, three-failure circuit threshold, and 60-second cooldown; environment
+overrides are optional and normally unnecessary.
+
+Legacy provider-specific configuration remains available only when the generic
+configuration above is completely absent:
+
+```powershell
 $env:DASHSCOPE_API_KEY="your_bailian_api_key"
 $env:BAILIAN_BASE_URL="https://dashscope.aliyuncs.com/compatible-mode/v1"
 $env:MODELARTS_API_KEY="your_modelarts_api_key"

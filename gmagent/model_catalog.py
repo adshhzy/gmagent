@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from .llm_config import load_llm_config
 from .openai_client import DEFAULT_AVAILABLE_MODELS as OPENAI_MODELS
 
 
@@ -9,6 +10,7 @@ MODELARTS_PROVIDER = "modelarts"
 BAILIAN_PROVIDER = "bailian"
 DEEPSEEK_PROVIDER = "deepseek"
 OPENAI_PROVIDER = "openai"
+GENERIC_PROVIDER = "generic"
 MODELARTS_MODEL_PREFIX = f"{MODELARTS_PROVIDER}:"
 DEEPSEEK_MODEL_PREFIX = f"{DEEPSEEK_PROVIDER}:"
 BAILIAN_MODEL_PREFIX = f"{BAILIAN_PROVIDER}:"
@@ -62,6 +64,9 @@ BAILIAN_VERIFIED_ACCESSIBLE_MODELS = {"glm-5.1", "glm-5.2"}
 
 
 def provider_for_model(model: str) -> str:
+    generic = load_llm_config()
+    if generic is not None and any(target.model == model for target in generic.targets):
+        return GENERIC_PROVIDER
     if model.startswith(DEEPSEEK_MODEL_PREFIX):
         return DEEPSEEK_PROVIDER
     if model.startswith(MODELARTS_MODEL_PREFIX):
@@ -87,6 +92,8 @@ def api_model_name(model: str) -> str:
 
 def is_model_accessible(model: str) -> bool:
     provider = provider_for_model(model)
+    if provider == GENERIC_PROVIDER:
+        return True
     if provider == DEEPSEEK_PROVIDER:
         return api_model_name(model) in DEEPSEEK_VERIFIED_ACCESSIBLE_MODELS
     if provider == MODELARTS_PROVIDER:
@@ -97,6 +104,10 @@ def is_model_accessible(model: str) -> bool:
 
 
 def default_available_models(configured_openai_models: list[str] | None = None) -> list[str]:
+    generic = load_llm_config()
+    generic_models = [target.model for target in generic.targets] if generic else []
+    if generic is not None:
+        return _unique(generic_models)
     deepseek_models = [f"{DEEPSEEK_MODEL_PREFIX}{model}" for model in DEEPSEEK_MODELS]
     modelarts_models = [f"{MODELARTS_MODEL_PREFIX}{model}" for model in MODELARTS_MODELS]
     return _unique([
