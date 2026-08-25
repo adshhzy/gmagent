@@ -9,6 +9,8 @@ from typing import Any, TypeVar
 
 from .bailian_client import DEFAULT_BAILIAN_BASE_URL
 from .deepseek_client import DEFAULT_DEEPSEEK_BASE_URL, _strict_inference_base_url
+from .generic_llm import run_generic_structured_skill
+from .llm_config import LLMTarget, bind_llm_target, load_llm_config
 from .model_catalog import (
     BAILIAN_PROVIDER,
     DEEPSEEK_PROVIDER,
@@ -22,6 +24,7 @@ from .modelarts_client import (
     _modelarts_request_overrides,
     _wait_for_modelarts_rate_slot,
 )
+from .model_failover import ModelFailoverController, ModelFailoverExhausted
 from .openai_client import (
     _elapsed_ms,
     _empty_usage,
@@ -80,6 +83,66 @@ async def run_structured_skill(
             "completed_at": completed_at_utc,
             "latency_ms": _elapsed_ms(started_at),
             "usage": _empty_usage(),
+        }
+
+    generic_config = load_llm_config()
+    if generic_config is not None:
+        controller = ModelFailoverController(
+            primary_model=generic_config.primary.model,
+            targets=generic_config.targets,
+        )
+        request_timeout = timeout_seconds or float(
+            os.getenv(
+                "GM_AGENT_LLM_REQUEST_TIMEOUT_SECONDS",
+                os.getenv("GM_AGENT_LLM_ATTEMPT_TIMEOUT_SECONDS", "90"),
+            )
+        )
+
+        async def call_target(candidate: str | LLMTarget):
+            if not isinstance(candidate, LLMTarget):  # pragma: no cover - generic invariant
+                raise StructuredSkillConfigurationError("generic LLM target is invalid")
+            with bind_llm_target(candidate):
+                return await run_generic_structured_skill(
+                    payload,
+                    target=candidate,
+                    timeout_seconds=request_timeout,
+                    instructions=instructions,
+                    output_name=output_name,
+                    output_schema=output_schema,
+                    parse_output=parse_output,
+                    tool_description=tool_description,
+                )
+
+        try:
+            (result, response_meta), failover_meta = await controller.run(call_target)
+        except ModelFailoverExhausted as exc:
+            terminal = exc.last_error or exc
+            existing = getattr(terminal, "planner_meta", {})
+            try:
+                setattr(terminal, "planner_meta", {
+                    **(existing if isinstance(existing, dict) else {}),
+                    "model_failover": {
+                        "attempts": [attempt.to_dict() for attempt in exc.attempts],
+                        "exhausted": True,
+                    },
+                })
+            except (AttributeError, TypeError):
+                pass
+            raise terminal
+        completed_at_utc = _utc_now_iso()
+        return result, {
+            "provider": "generic",
+            "model": failover_meta["selected_model"],
+            "usedMock": False,
+            "used_mock": False,
+            "started_at": started_at_utc,
+            "completed_at": completed_at_utc,
+            "latency_ms": _elapsed_ms(started_at),
+            "attempt_count": len(failover_meta["attempts"]),
+            "retry_count": max(0, len(failover_meta["attempts"]) - 1),
+            "attempts": failover_meta["attempts"],
+            "model_failover": failover_meta,
+            **response_meta,
         }
 
     provider = provider_for_model(model)
