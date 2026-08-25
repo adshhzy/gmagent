@@ -26,7 +26,7 @@ class ActorRef(BaseModel):
 class ConversationRef(BaseModel):
     id: str
     name: str | None = None
-    conversation_type: Literal["group", "thread"] = Field(
+    conversation_type: Literal["direct", "group", "thread"] = Field(
         default="group",
         alias="conversationType",
     )

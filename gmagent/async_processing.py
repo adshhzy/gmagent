@@ -12,6 +12,7 @@ from typing import Any
 from .batch_intent import BatchIntentValidationError
 from .core_service import GMAgentCoreService, OutOfOrderEventError
 from .integration_schema import IMMessageEvent
+from .special_scenario_batching import SpecialScenarioBatchPreflight
 from .integration_store import StaleProcessingJobError
 from .openai_compatible_chat import StructuredOutputError
 from .runtime_policy import ensure_mock_allowed
@@ -305,6 +306,9 @@ class AsyncIMProcessingService:
 
     @staticmethod
     def _batch_ineligibility_reason(events: list[IMMessageEvent]) -> str | None:
+        special_reason = SpecialScenarioBatchPreflight.batch_ineligibility_reason(events)
+        if special_reason:
+            return special_reason
         if len(events) < 2:
             return "batch_too_small"
         if any(event.event_type != "message.created" for event in events):

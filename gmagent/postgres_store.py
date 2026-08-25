@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import os
 import uuid
 from contextlib import contextmanager
@@ -8,7 +9,9 @@ from datetime import UTC, datetime, timedelta
 from typing import Any, Iterator
 
 from .integration_store import (
+    FormationRevisionConflictError,
     OutboxLeaseConflictError,
+    ProvisioningRevisionConflictError,
     StaleProcessingJobError,
     _decode,
     _json,
@@ -242,6 +245,146 @@ class PostgresIntegrationStore:
             """
             CREATE INDEX IF NOT EXISTS idx_outbox_claim
             ON outbox(status, channel, next_attempt_at, created_at)
+            """,
+            """
+            CREATE TABLE IF NOT EXISTS group_formation_session (
+                id TEXT PRIMARY KEY,
+                tenant_id TEXT NOT NULL,
+                platform TEXT NOT NULL,
+                origin_group_key TEXT,
+                requester_id TEXT NOT NULL,
+                requester_permissions_json TEXT NOT NULL,
+                source_message_id TEXT,
+                status TEXT NOT NULL,
+                revision INTEGER NOT NULL,
+                recommendation_revision INTEGER NOT NULL,
+                raw_purpose TEXT NOT NULL,
+                brief_json TEXT NOT NULL,
+                current_recommendation_json TEXT NOT NULL,
+                selected_recommendation_id TEXT,
+                selected_agent_ids_json TEXT NOT NULL,
+                last_feedback_patch_json TEXT,
+                expires_at TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            )
+            """,
+            """
+            CREATE INDEX IF NOT EXISTS idx_formation_session_scope
+            ON group_formation_session(
+                origin_group_key, requester_id, status, updated_at
+            )
+            """,
+            """
+            CREATE UNIQUE INDEX IF NOT EXISTS idx_formation_session_source
+            ON group_formation_session(origin_group_key, source_message_id)
+            WHERE source_message_id IS NOT NULL
+            """,
+            """
+            CREATE TABLE IF NOT EXISTS group_formation_recommendation (
+                id TEXT PRIMARY KEY,
+                session_id TEXT NOT NULL REFERENCES group_formation_session(id),
+                session_revision INTEGER NOT NULL,
+                recommendation_revision INTEGER NOT NULL,
+                response_json TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                UNIQUE(session_id, recommendation_revision)
+            )
+            """,
+            """
+            CREATE INDEX IF NOT EXISTS idx_formation_recommendation_session
+            ON group_formation_recommendation(
+                session_id, recommendation_revision
+            )
+            """,
+            """
+            CREATE TABLE IF NOT EXISTS group_formation_event (
+                id TEXT PRIMARY KEY,
+                session_id TEXT NOT NULL REFERENCES group_formation_session(id),
+                event_type TEXT NOT NULL,
+                actor_id TEXT,
+                source_message_id TEXT,
+                session_revision INTEGER NOT NULL,
+                payload_json TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            )
+            """,
+            """
+            CREATE INDEX IF NOT EXISTS idx_formation_event_session
+            ON group_formation_event(session_id, created_at)
+            """,
+            """
+            CREATE INDEX IF NOT EXISTS idx_formation_event_source_message
+            ON group_formation_event(source_message_id, session_id)
+            """,
+            """
+            CREATE UNIQUE INDEX IF NOT EXISTS idx_formation_event_source_unique
+            ON group_formation_event(session_id, source_message_id)
+            WHERE source_message_id IS NOT NULL
+            """,
+            """
+            CREATE TABLE IF NOT EXISTS group_provisioning_plan (
+                id TEXT PRIMARY KEY,
+                session_id TEXT NOT NULL REFERENCES group_formation_session(id),
+                tenant_id TEXT NOT NULL,
+                platform TEXT NOT NULL,
+                requester_id TEXT NOT NULL,
+                status TEXT NOT NULL,
+                revision INTEGER NOT NULL,
+                selected_recommendation_id TEXT NOT NULL,
+                selected_agent_ids_json TEXT NOT NULL,
+                display_name TEXT NOT NULL,
+                idempotency_key TEXT NOT NULL,
+                source_message_id TEXT,
+                approval_required BOOLEAN NOT NULL,
+                high_risk BOOLEAN NOT NULL,
+                risk_reasons_json TEXT NOT NULL,
+                required_approval_permission TEXT,
+                approved_by TEXT,
+                approved_at TEXT,
+                adapter_name TEXT NOT NULL,
+                adapter_mode TEXT NOT NULL,
+                external_group_id TEXT,
+                group_key TEXT,
+                steps_json TEXT NOT NULL,
+                attempts INTEGER NOT NULL,
+                last_error TEXT,
+                adapter_payload_json TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                completed_at TEXT,
+                UNIQUE(session_id, idempotency_key)
+            )
+            """,
+            """
+            CREATE INDEX IF NOT EXISTS idx_group_provisioning_session
+            ON group_provisioning_plan(session_id, created_at)
+            """,
+            """
+            CREATE INDEX IF NOT EXISTS idx_group_provisioning_status
+            ON group_provisioning_plan(status, updated_at)
+            """,
+            """
+            CREATE TABLE IF NOT EXISTS group_provisioning_event (
+                id TEXT PRIMARY KEY,
+                plan_id TEXT NOT NULL REFERENCES group_provisioning_plan(id),
+                session_id TEXT NOT NULL REFERENCES group_formation_session(id),
+                event_type TEXT NOT NULL,
+                actor_id TEXT,
+                source_message_id TEXT,
+                plan_revision INTEGER NOT NULL,
+                payload_json TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            )
+            """,
+            """
+            CREATE INDEX IF NOT EXISTS idx_group_provisioning_event_plan
+            ON group_provisioning_event(plan_id, created_at)
+            """,
+            """
+            CREATE UNIQUE INDEX IF NOT EXISTS idx_group_provisioning_event_source
+            ON group_provisioning_event(plan_id, source_message_id)
+            WHERE source_message_id IS NOT NULL
             """,
         ]
         with self._connection() as connection:
@@ -600,6 +743,674 @@ class PostgresIntegrationStore:
                 (item_id, group_key, channel, event_type, _json(payload), now, now),
             )
         return item_id
+
+    def enqueue_once(
+        self,
+        group_key: str,
+        channel: str,
+        event_type: str,
+        payload: dict[str, Any],
+        *,
+        dedupe_key: str,
+    ) -> str:
+        normalized_key = dedupe_key.strip()
+        if not normalized_key:
+            raise ValueError("outbox dedupe_key is required")
+        item_id = "out_d_" + hashlib.sha256(
+            normalized_key.encode("utf-8")
+        ).hexdigest()[:32]
+        now = _now()
+        with self._connection() as connection:
+            inserted = connection.execute(
+                """
+                INSERT INTO outbox (
+                    id, group_key, channel, event_type, payload_json, status,
+                    attempts, created_at, updated_at
+                ) VALUES (%s, %s, %s, %s, %s, 'pending', 0, %s, %s)
+                ON CONFLICT(id) DO NOTHING
+                RETURNING id
+                """,
+                (item_id, group_key, channel, event_type, _json(payload), now, now),
+            ).fetchone()
+            if inserted is None:
+                existing = connection.execute(
+                    "SELECT * FROM outbox WHERE id=%s",
+                    (item_id,),
+                ).fetchone()
+                if existing is None or (
+                    str(existing["group_key"]) != group_key
+                    or str(existing["channel"]) != channel
+                    or str(existing["event_type"]) != event_type
+                    or _decode(existing["payload_json"], {}) != payload
+                ):
+                    raise ValueError(
+                        "outbox dedupe_key was reused with a different event"
+                    )
+        return item_id
+
+    def create_formation_session(
+        self,
+        session: dict[str, Any],
+        recommendation: dict[str, Any],
+        event: dict[str, Any],
+    ) -> dict[str, Any]:
+        with self._connection() as connection:
+            source_message_id = session.get("source_message_id")
+            if source_message_id and session.get("origin_group_key"):
+                existing = connection.execute(
+                    """
+                    SELECT * FROM group_formation_session
+                    WHERE origin_group_key=%s AND source_message_id=%s
+                    """,
+                    (session["origin_group_key"], source_message_id),
+                ).fetchone()
+                if existing:
+                    return self._formation_session_row(existing)
+            inserted = connection.execute(
+                """
+                INSERT INTO group_formation_session (
+                    id, tenant_id, platform, origin_group_key, requester_id,
+                    requester_permissions_json, source_message_id, status,
+                    revision, recommendation_revision, raw_purpose, brief_json,
+                    current_recommendation_json, selected_recommendation_id,
+                    selected_agent_ids_json, last_feedback_patch_json,
+                    expires_at, created_at, updated_at
+                ) VALUES (
+                    %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
+                    %s, %s, %s, %s, %s, %s, %s, %s, %s
+                )
+                ON CONFLICT (origin_group_key, source_message_id)
+                    WHERE source_message_id IS NOT NULL
+                DO NOTHING
+                RETURNING id
+                """,
+                self._formation_session_values(session),
+            ).fetchone()
+            if inserted is None:
+                existing = connection.execute(
+                    """
+                    SELECT * FROM group_formation_session
+                    WHERE origin_group_key=%s AND source_message_id=%s
+                    """,
+                    (session.get("origin_group_key"), source_message_id),
+                ).fetchone()
+                if existing:
+                    return self._formation_session_row(existing)
+                raise RuntimeError("formation_session_create_conflict_without_row")
+            self._insert_formation_recommendation(connection, recommendation)
+            self._insert_formation_event(connection, event)
+        return dict(session)
+
+    def load_formation_session(self, session_id: str) -> dict[str, Any] | None:
+        with self._connection() as connection:
+            row = connection.execute(
+                "SELECT * FROM group_formation_session WHERE id=%s",
+                (session_id,),
+            ).fetchone()
+        return self._formation_session_row(row) if row else None
+
+    def find_active_formation_session(
+        self,
+        *,
+        origin_group_key: str,
+        requester_id: str,
+        reply_to_message_id: str | None = None,
+        include_inactive: bool = False,
+    ) -> dict[str, Any] | None:
+        statuses = (
+            "('awaiting_selection', 'selected', 'cancelled', 'expired')"
+            if include_inactive
+            else "('awaiting_selection', 'selected')"
+        )
+        with self._connection() as connection:
+            row = None
+            if reply_to_message_id:
+                row = connection.execute(
+                    """
+                    SELECT s.* FROM group_formation_session s
+                    LEFT JOIN group_formation_event e ON e.session_id=s.id
+                    WHERE s.origin_group_key=%s AND s.requester_id=%s
+                      AND s.status IN """ + statuses + """
+                      AND (s.source_message_id=%s OR e.source_message_id=%s)
+                    ORDER BY s.updated_at DESC LIMIT 1
+                    """,
+                    (
+                        origin_group_key,
+                        requester_id,
+                        reply_to_message_id,
+                        reply_to_message_id,
+                    ),
+                ).fetchone()
+                if row is None:
+                    delivered = connection.execute(
+                        """
+                        SELECT payload_json FROM outbox
+                        WHERE group_key=%s AND channel='im'
+                          AND status='delivered' AND delivery_id=%s
+                        ORDER BY delivered_at DESC LIMIT 1
+                        """,
+                        (origin_group_key, reply_to_message_id),
+                    ).fetchone()
+                    payload = (
+                        _decode(delivered["payload_json"], {})
+                        if delivered is not None
+                        else {}
+                    )
+                    formation = payload.get("groupFormationSession") or {}
+                    provisioning = payload.get("groupProvisioningPlan") or {}
+                    scenario = payload.get("specialScenario") or {}
+                    session_id = (
+                        formation.get("sessionId")
+                        or provisioning.get("sessionId")
+                        or scenario.get("rootInstanceId")
+                    )
+                    if session_id:
+                        row = connection.execute(
+                            """
+                            SELECT * FROM group_formation_session
+                            WHERE id=%s AND origin_group_key=%s AND requester_id=%s
+                              AND status IN """ + statuses + """
+                            LIMIT 1
+                            """,
+                            (session_id, origin_group_key, requester_id),
+                        ).fetchone()
+            else:
+                rows = connection.execute(
+                    """
+                    SELECT * FROM group_formation_session
+                    WHERE origin_group_key=%s AND requester_id=%s
+                      AND status IN """ + statuses + """
+                    ORDER BY updated_at DESC LIMIT 2
+                    """,
+                    (origin_group_key, requester_id),
+                ).fetchall()
+                row = rows[0] if len(rows) == 1 else None
+        return self._formation_session_row(row) if row else None
+
+    def update_formation_session(
+        self,
+        *,
+        session: dict[str, Any],
+        expected_revision: int,
+        event: dict[str, Any],
+        recommendation: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        with self._connection() as connection:
+            source_message_id = event.get("source_message_id")
+            if source_message_id:
+                prior_event = connection.execute(
+                    """
+                    SELECT 1 FROM group_formation_event
+                    WHERE session_id=%s AND source_message_id=%s
+                    """,
+                    (session["id"], source_message_id),
+                ).fetchone()
+                if prior_event:
+                    current = connection.execute(
+                        "SELECT * FROM group_formation_session WHERE id=%s",
+                        (session["id"],),
+                    ).fetchone()
+                    if current:
+                        return self._formation_session_row(current)
+            row = connection.execute(
+                """
+                UPDATE group_formation_session SET
+                    status=%s, revision=%s, recommendation_revision=%s,
+                    brief_json=%s, current_recommendation_json=%s,
+                    selected_recommendation_id=%s, selected_agent_ids_json=%s,
+                    last_feedback_patch_json=%s, expires_at=%s, updated_at=%s
+                WHERE id=%s AND revision=%s
+                RETURNING id
+                """,
+                (
+                    session["status"], session["revision"],
+                    session["recommendation_revision"], _json(session["brief"]),
+                    _json(session["current_recommendation"]),
+                    session.get("selected_recommendation_id"),
+                    _json(session.get("selected_agent_ids", [])),
+                    _json(session["last_feedback_patch"])
+                    if session.get("last_feedback_patch") else None,
+                    session["expires_at"], session["updated_at"],
+                    session["id"], expected_revision,
+                ),
+            ).fetchone()
+            if row is None:
+                current = connection.execute(
+                    """
+                    SELECT revision FROM group_formation_session WHERE id=%s
+                    """,
+                    (session["id"],),
+                ).fetchone()
+                if current is None:
+                    raise KeyError(session["id"])
+                raise FormationRevisionConflictError(
+                    session["id"], expected_revision, int(current["revision"])
+                )
+            if recommendation is not None:
+                self._insert_formation_recommendation(connection, recommendation)
+            self._insert_formation_event(connection, event)
+        return dict(session)
+
+    def list_formation_recommendations(
+        self,
+        session_id: str,
+        *,
+        limit: int = 20,
+    ) -> list[dict[str, Any]]:
+        with self._connection() as connection:
+            rows = connection.execute(
+                """
+                SELECT * FROM group_formation_recommendation
+                WHERE session_id=%s
+                ORDER BY recommendation_revision DESC LIMIT %s
+                """,
+                (session_id, limit),
+            ).fetchall()
+        return [self._formation_recommendation_row(row) for row in rows]
+
+    def get_formation_recommendation(
+        self,
+        session_id: str,
+        recommendation_revision: int,
+    ) -> dict[str, Any] | None:
+        with self._connection() as connection:
+            row = connection.execute(
+                """
+                SELECT * FROM group_formation_recommendation
+                WHERE session_id=%s AND recommendation_revision=%s
+                """,
+                (session_id, recommendation_revision),
+            ).fetchone()
+        return self._formation_recommendation_row(row) if row else None
+
+    def list_formation_events(
+        self,
+        session_id: str,
+        *,
+        limit: int = 100,
+    ) -> list[dict[str, Any]]:
+        with self._connection() as connection:
+            rows = connection.execute(
+                """
+                SELECT * FROM group_formation_event
+                WHERE session_id=%s ORDER BY created_at ASC LIMIT %s
+                """,
+                (session_id, limit),
+            ).fetchall()
+        return [self._formation_event_row(row) for row in rows]
+
+    def formation_event_exists(
+        self,
+        session_id: str,
+        source_message_id: str,
+    ) -> bool:
+        with self._connection() as connection:
+            row = connection.execute(
+                """
+                SELECT 1 FROM group_formation_event
+                WHERE session_id=%s AND source_message_id=%s LIMIT 1
+                """,
+                (session_id, source_message_id),
+            ).fetchone()
+        return row is not None
+
+    @staticmethod
+    def _formation_session_values(session: dict[str, Any]) -> tuple[Any, ...]:
+        return (
+            session["id"], session["tenant_id"], session["platform"],
+            session.get("origin_group_key"), session["requester_id"],
+            _json(session.get("requester_permissions", [])),
+            session.get("source_message_id"), session["status"],
+            session["revision"], session["recommendation_revision"],
+            session["raw_purpose"], _json(session["brief"]),
+            _json(session["current_recommendation"]),
+            session.get("selected_recommendation_id"),
+            _json(session.get("selected_agent_ids", [])),
+            _json(session["last_feedback_patch"])
+            if session.get("last_feedback_patch") else None,
+            session["expires_at"], session["created_at"], session["updated_at"],
+        )
+
+    @staticmethod
+    def _insert_formation_recommendation(
+        connection: Any,
+        item: dict[str, Any],
+    ) -> None:
+        connection.execute(
+            """
+            INSERT INTO group_formation_recommendation (
+                id, session_id, session_revision, recommendation_revision,
+                response_json, created_at
+            ) VALUES (%s, %s, %s, %s, %s, %s)
+            """,
+            (
+                item["id"], item["session_id"], item["session_revision"],
+                item["recommendation_revision"], _json(item["response"]),
+                item["created_at"],
+            ),
+        )
+
+    @staticmethod
+    def _insert_formation_event(
+        connection: Any,
+        item: dict[str, Any],
+    ) -> None:
+        connection.execute(
+            """
+            INSERT INTO group_formation_event (
+                id, session_id, event_type, actor_id, source_message_id,
+                session_revision, payload_json, created_at
+            ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+            """,
+            (
+                item["id"], item["session_id"], item["event_type"],
+                item.get("actor_id"), item.get("source_message_id"),
+                item["session_revision"], _json(item.get("payload", {})),
+                item["created_at"],
+            ),
+        )
+
+    @staticmethod
+    def _formation_session_row(row: dict[str, Any]) -> dict[str, Any]:
+        return {
+            "id": row["id"], "tenant_id": row["tenant_id"],
+            "platform": row["platform"],
+            "origin_group_key": row["origin_group_key"],
+            "requester_id": row["requester_id"],
+            "requester_permissions": _decode(row["requester_permissions_json"], []),
+            "source_message_id": row["source_message_id"],
+            "status": row["status"], "revision": int(row["revision"]),
+            "recommendation_revision": int(row["recommendation_revision"]),
+            "raw_purpose": row["raw_purpose"],
+            "brief": _decode(row["brief_json"], {}),
+            "current_recommendation": _decode(
+                row["current_recommendation_json"], {}
+            ),
+            "selected_recommendation_id": row["selected_recommendation_id"],
+            "selected_agent_ids": _decode(row["selected_agent_ids_json"], []),
+            "last_feedback_patch": _decode(row["last_feedback_patch_json"], None),
+            "expires_at": row["expires_at"], "created_at": row["created_at"],
+            "updated_at": row["updated_at"],
+        }
+
+    @staticmethod
+    def _formation_recommendation_row(row: dict[str, Any]) -> dict[str, Any]:
+        return {
+            "id": row["id"], "session_id": row["session_id"],
+            "session_revision": int(row["session_revision"]),
+            "recommendation_revision": int(row["recommendation_revision"]),
+            "response": _decode(row["response_json"], {}),
+            "created_at": row["created_at"],
+        }
+
+    @staticmethod
+    def _formation_event_row(row: dict[str, Any]) -> dict[str, Any]:
+        return {
+            "id": row["id"], "session_id": row["session_id"],
+            "event_type": row["event_type"], "actor_id": row["actor_id"],
+            "source_message_id": row["source_message_id"],
+            "session_revision": int(row["session_revision"]),
+            "payload": _decode(row["payload_json"], {}),
+            "created_at": row["created_at"],
+        }
+
+    def create_group_provisioning_plan(
+        self,
+        plan: dict[str, Any],
+        event: dict[str, Any],
+    ) -> dict[str, Any]:
+        with self._connection() as connection:
+            existing = connection.execute(
+                """
+                SELECT * FROM group_provisioning_plan
+                WHERE session_id=%s AND idempotency_key=%s
+                """,
+                (plan["session_id"], plan["idempotency_key"]),
+            ).fetchone()
+            if existing:
+                return self._group_provisioning_plan_row(existing)
+            inserted = connection.execute(
+                """
+                INSERT INTO group_provisioning_plan (
+                    id, session_id, tenant_id, platform, requester_id, status,
+                    revision, selected_recommendation_id,
+                    selected_agent_ids_json, display_name, idempotency_key,
+                    source_message_id, approval_required, high_risk,
+                    risk_reasons_json, required_approval_permission,
+                    approved_by, approved_at, adapter_name, adapter_mode,
+                    external_group_id, group_key, steps_json, attempts,
+                    last_error, adapter_payload_json, created_at, updated_at,
+                    completed_at
+                ) VALUES (
+                    %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
+                    %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
+                    %s, %s, %s, %s, %s, %s, %s, %s, %s
+                )
+                ON CONFLICT (session_id, idempotency_key) DO NOTHING
+                RETURNING id
+                """,
+                self._group_provisioning_plan_values(plan),
+            ).fetchone()
+            if inserted is None:
+                existing = connection.execute(
+                    """
+                    SELECT * FROM group_provisioning_plan
+                    WHERE session_id=%s AND idempotency_key=%s
+                    """,
+                    (plan["session_id"], plan["idempotency_key"]),
+                ).fetchone()
+                if existing:
+                    return self._group_provisioning_plan_row(existing)
+                raise RuntimeError("group_provisioning_create_conflict_without_row")
+            self._insert_group_provisioning_event(connection, event)
+        return dict(plan)
+
+    def load_group_provisioning_plan(
+        self,
+        plan_id: str,
+    ) -> dict[str, Any] | None:
+        with self._connection() as connection:
+            row = connection.execute(
+                "SELECT * FROM group_provisioning_plan WHERE id=%s",
+                (plan_id,),
+            ).fetchone()
+        return self._group_provisioning_plan_row(row) if row else None
+
+    def find_group_provisioning_plan(
+        self,
+        *,
+        session_id: str,
+        idempotency_key: str | None = None,
+    ) -> dict[str, Any] | None:
+        with self._connection() as connection:
+            if idempotency_key is not None:
+                row = connection.execute(
+                    """
+                    SELECT * FROM group_provisioning_plan
+                    WHERE session_id=%s AND idempotency_key=%s
+                    """,
+                    (session_id, idempotency_key),
+                ).fetchone()
+            else:
+                row = connection.execute(
+                    """
+                    SELECT * FROM group_provisioning_plan
+                    WHERE session_id=%s ORDER BY created_at DESC LIMIT 1
+                    """,
+                    (session_id,),
+                ).fetchone()
+        return self._group_provisioning_plan_row(row) if row else None
+
+    def update_group_provisioning_plan(
+        self,
+        *,
+        plan: dict[str, Any],
+        expected_revision: int,
+        event: dict[str, Any],
+    ) -> dict[str, Any]:
+        with self._connection() as connection:
+            source_message_id = event.get("source_message_id")
+            if source_message_id:
+                prior_event = connection.execute(
+                    """
+                    SELECT 1 FROM group_provisioning_event
+                    WHERE plan_id=%s AND source_message_id=%s
+                    """,
+                    (plan["id"], source_message_id),
+                ).fetchone()
+                if prior_event:
+                    current = connection.execute(
+                        "SELECT * FROM group_provisioning_plan WHERE id=%s",
+                        (plan["id"],),
+                    ).fetchone()
+                    if current:
+                        return self._group_provisioning_plan_row(current)
+            row = connection.execute(
+                """
+                UPDATE group_provisioning_plan SET
+                    status=%s, revision=%s, approved_by=%s, approved_at=%s,
+                    external_group_id=%s, group_key=%s, steps_json=%s,
+                    attempts=%s, last_error=%s, adapter_payload_json=%s,
+                    updated_at=%s, completed_at=%s
+                WHERE id=%s AND revision=%s
+                RETURNING id
+                """,
+                (
+                    plan["status"], plan["revision"], plan.get("approved_by"),
+                    plan.get("approved_at"), plan.get("external_group_id"),
+                    plan.get("group_key"), _json(plan.get("steps", [])),
+                    plan.get("attempts", 0), plan.get("last_error"),
+                    _json(plan.get("adapter_payload", {})), plan["updated_at"],
+                    plan.get("completed_at"), plan["id"], expected_revision,
+                ),
+            ).fetchone()
+            if row is None:
+                current = connection.execute(
+                    "SELECT revision FROM group_provisioning_plan WHERE id=%s",
+                    (plan["id"],),
+                ).fetchone()
+                if current is None:
+                    raise KeyError(plan["id"])
+                raise ProvisioningRevisionConflictError(
+                    plan["id"], expected_revision, int(current["revision"])
+                )
+            self._insert_group_provisioning_event(connection, event)
+        return dict(plan)
+
+    def list_group_provisioning_events(
+        self,
+        plan_id: str,
+        *,
+        limit: int = 100,
+    ) -> list[dict[str, Any]]:
+        with self._connection() as connection:
+            rows = connection.execute(
+                """
+                SELECT * FROM group_provisioning_event
+                WHERE plan_id=%s ORDER BY created_at ASC LIMIT %s
+                """,
+                (plan_id, limit),
+            ).fetchall()
+        return [self._group_provisioning_event_row(row) for row in rows]
+
+    def group_provisioning_event_exists(
+        self,
+        plan_id: str,
+        source_message_id: str,
+    ) -> bool:
+        with self._connection() as connection:
+            row = connection.execute(
+                """
+                SELECT 1 FROM group_provisioning_event
+                WHERE plan_id=%s AND source_message_id=%s LIMIT 1
+                """,
+                (plan_id, source_message_id),
+            ).fetchone()
+        return row is not None
+
+    @staticmethod
+    def _group_provisioning_plan_values(
+        plan: dict[str, Any],
+    ) -> tuple[Any, ...]:
+        return (
+            plan["id"], plan["session_id"], plan["tenant_id"],
+            plan["platform"], plan["requester_id"], plan["status"],
+            plan["revision"], plan["selected_recommendation_id"],
+            _json(plan.get("selected_agent_ids", [])), plan["display_name"],
+            plan["idempotency_key"], plan.get("source_message_id"),
+            bool(plan.get("approval_required", True)),
+            bool(plan.get("high_risk", False)),
+            _json(plan.get("risk_reasons", [])),
+            plan.get("required_approval_permission"), plan.get("approved_by"),
+            plan.get("approved_at"), plan["adapter_name"],
+            plan["adapter_mode"], plan.get("external_group_id"),
+            plan.get("group_key"), _json(plan.get("steps", [])),
+            plan.get("attempts", 0), plan.get("last_error"),
+            _json(plan.get("adapter_payload", {})), plan["created_at"],
+            plan["updated_at"], plan.get("completed_at"),
+        )
+
+    @staticmethod
+    def _insert_group_provisioning_event(
+        connection: Any,
+        item: dict[str, Any],
+    ) -> None:
+        connection.execute(
+            """
+            INSERT INTO group_provisioning_event (
+                id, plan_id, session_id, event_type, actor_id,
+                source_message_id, plan_revision, payload_json, created_at
+            ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+            """,
+            (
+                item["id"], item["plan_id"], item["session_id"],
+                item["event_type"], item.get("actor_id"),
+                item.get("source_message_id"), item["plan_revision"],
+                _json(item.get("payload", {})), item["created_at"],
+            ),
+        )
+
+    @staticmethod
+    def _group_provisioning_plan_row(row: dict[str, Any]) -> dict[str, Any]:
+        return {
+            "id": row["id"], "session_id": row["session_id"],
+            "tenant_id": row["tenant_id"], "platform": row["platform"],
+            "requester_id": row["requester_id"], "status": row["status"],
+            "revision": int(row["revision"]),
+            "selected_recommendation_id": row["selected_recommendation_id"],
+            "selected_agent_ids": _decode(row["selected_agent_ids_json"], []),
+            "display_name": row["display_name"],
+            "idempotency_key": row["idempotency_key"],
+            "source_message_id": row["source_message_id"],
+            "approval_required": bool(row["approval_required"]),
+            "high_risk": bool(row["high_risk"]),
+            "risk_reasons": _decode(row["risk_reasons_json"], []),
+            "required_approval_permission": row["required_approval_permission"],
+            "approved_by": row["approved_by"],
+            "approved_at": row["approved_at"],
+            "adapter_name": row["adapter_name"],
+            "adapter_mode": row["adapter_mode"],
+            "external_group_id": row["external_group_id"],
+            "group_key": row["group_key"],
+            "steps": _decode(row["steps_json"], []),
+            "attempts": int(row["attempts"]),
+            "last_error": row["last_error"],
+            "adapter_payload": _decode(row["adapter_payload_json"], {}),
+            "created_at": row["created_at"], "updated_at": row["updated_at"],
+            "completed_at": row["completed_at"],
+        }
+
+    @staticmethod
+    def _group_provisioning_event_row(row: dict[str, Any]) -> dict[str, Any]:
+        return {
+            "id": row["id"], "plan_id": row["plan_id"],
+            "session_id": row["session_id"],
+            "event_type": row["event_type"], "actor_id": row["actor_id"],
+            "source_message_id": row["source_message_id"],
+            "plan_revision": int(row["plan_revision"]),
+            "payload": _decode(row["payload_json"], {}),
+            "created_at": row["created_at"],
+        }
 
     def list_outbox(
         self,

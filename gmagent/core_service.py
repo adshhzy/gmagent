@@ -26,8 +26,27 @@ from .integration_schema import (
     TaskExecutionEvent,
 )
 from .integration_store import IntegrationStore
+from .group_formation.provisioning import (
+    GroupProvisioningService,
+    create_default_group_provisioning_service,
+)
+from .group_formation.service import GroupFormationService, create_default_group_formation_service
+from .group_formation.schema import DirectoryAgent, GroupProvisioningPlan
+from .scenarios.group_formation_module import GroupFormationScenarioModule
+from .scenarios.module_runtime import (
+    ScenarioDispatchContext,
+    ScenarioDispatchResult,
+    ScenarioModuleRegistry,
+    SpecialScenarioGateway,
+)
+from .scenarios.status_collection_module import (
+    HTTPScenarioCommandClient,
+    ScenarioCommandClient,
+    StatusCollectionScenarioModule,
+)
+from .scenarios.status_collection_trigger import CompactStatusTriggerInterpreter
 from .runtime_policy import ensure_mock_allowed
-from .schema import ChatMessageIn
+from .schema import ChatMessage, ChatMessageIn
 from .storage import IntegrationStorage
 
 
@@ -151,12 +170,45 @@ class GMAgentCoreService:
         default_group_members: list[dict[str, Any]] | None = None,
         engine_factory: Callable[..., GMAgentEngine] = GMAgentEngine,
         context_provider: ContextProvider | None = None,
+        group_formation_service: GroupFormationService | None = None,
+        group_provisioning_service: GroupProvisioningService | None = None,
+        special_scenario_gateway: SpecialScenarioGateway | None = None,
+        scenario_command_client: ScenarioCommandClient | None = None,
+        scenario_trigger_interpreter: CompactStatusTriggerInterpreter | None = None,
     ) -> None:
         if store is None and db_path is None:
             raise ValueError("db_path or store is required")
         self.store: IntegrationStorage = store or IntegrationStore(db_path or "data/gmagent.db")
         self.engine_factory = engine_factory
         self.context_provider = context_provider or ContextProvider(os.getenv("GM_CONTEXT_ENGINE_URL"))
+        self.group_formation_service = group_formation_service or create_default_group_formation_service(store=self.store)
+        if self.group_formation_service.store is None:
+            self.group_formation_service.store = self.store
+        self.group_provisioning_service = group_provisioning_service or create_default_group_provisioning_service(
+            self.group_formation_service,
+            self.store,
+            group_registrar=self._register_provisioned_group,
+        )
+        if special_scenario_gateway is None:
+            modules = ScenarioModuleRegistry()
+            modules.register(GroupFormationScenarioModule(
+                self.group_formation_service,
+                self.group_provisioning_service,
+            ))
+            command_client = scenario_command_client or HTTPScenarioCommandClient()
+            interpreter = scenario_trigger_interpreter or CompactStatusTriggerInterpreter()
+            for scenario_type in (
+                "meeting.daily_standup",
+                "report.daily_project_status",
+                "report.weekly_project_status",
+            ):
+                modules.register(StatusCollectionScenarioModule(
+                    scenario_type,
+                    command_client,
+                    trigger_interpreter=interpreter,
+                ))
+            special_scenario_gateway = SpecialScenarioGateway(modules)
+        self.special_scenario_gateway = special_scenario_gateway
         self._registry_lock = RLock()
         self._runtimes: dict[str, GroupRuntime] = {}
         self.default_group_key = group_key_for(
@@ -175,6 +227,31 @@ class GMAgentCoreService:
     @property
     def default_engine(self) -> GMAgentEngine:
         return self._runtimes[self.default_group_key].engine
+
+    def _register_provisioned_group(
+        self, plan: GroupProvisioningPlan, agents: list[DirectoryAgent], external_group_id: str,
+    ) -> dict[str, Any]:
+        members = [{
+            "id": plan.requester_id, "displayName": plan.requester_id,
+            "actorType": "human", "roles": ["owner", "decision_maker"],
+            "metadata": {"role": "decision_maker", "decision_authority": True,
+                         "formationSessionId": plan.session_id, "provisioningPlanId": plan.id},
+        }]
+        members.extend({
+            "id": agent.id, "displayName": agent.display_name, "actorType": "agent",
+            "roles": list(agent.roles),
+            "metadata": {"role": agent.roles[0] if agent.roles else "agent",
+                         "directoryVersion": agent.version, "execution": copy.deepcopy(agent.execution),
+                         "formationSessionId": plan.session_id, "provisioningPlanId": plan.id},
+        } for agent in agents)
+        runtime = self.ensure_group(
+            tenant_id=plan.tenant_id, platform=plan.platform, group_id=external_group_id,
+            display_name=plan.display_name, group_members=members,
+            metadata={"managedBy": "gm-agent", "formationSessionId": plan.session_id,
+                      "provisioningPlanId": plan.id, "externalGroupId": external_group_id,
+                      "provisioningAdapter": plan.adapter_name, "provisioningMode": plan.adapter_mode},
+        )
+        return self._public_runtime(runtime)
 
     def ensure_group(
         self,
@@ -355,8 +432,10 @@ class GMAgentCoreService:
             previous_metadata = copy.deepcopy(runtime.metadata)
             try:
                 context, context_meta = await self.context_provider.resolve(runtime, event)
-                analysis = await runtime.engine.ingest_message(
-                    ChatMessageIn(
+                analysis = await self._special_scenario_analysis_async(runtime, event)
+                if analysis is None:
+                    analysis = await runtime.engine.ingest_message(
+                        ChatMessageIn(
                         id=event.message_id,
                         groupId=runtime.group_id,
                         author=event.sender.display_name,
@@ -375,10 +454,10 @@ class GMAgentCoreService:
                             "lifecycleStatus": "active",
                             "sourceEventType": event.event_type,
                         },
-                    ),
-                    force_mock=event.force_mock,
-                    external_context=context,
-                )
+                        ),
+                        force_mock=event.force_mock,
+                        external_context=context,
+                    )
                 runtime.updated_at = _now()
                 runtime.metadata.update({
                     "lastTraceId": event.trace_id,
@@ -417,6 +496,109 @@ class GMAgentCoreService:
                 runtime.context = previous_context
                 runtime.metadata = previous_metadata
                 raise
+
+    def _group_formation_analysis(self, runtime: GroupRuntime, event: IMMessageEvent) -> dict[str, Any] | None:
+        return self._special_scenario_analysis(runtime, event)
+
+    def _special_scenario_analysis(self, runtime: GroupRuntime, event: IMMessageEvent) -> dict[str, Any] | None:
+        result = self.special_scenario_gateway.dispatch(self._scenario_dispatch_context(runtime, event))
+        return None if result is None else self._render_special_scenario_result(runtime, event, result)
+
+    async def _group_formation_analysis_async(self, runtime: GroupRuntime, event: IMMessageEvent) -> dict[str, Any] | None:
+        return await self._special_scenario_analysis_async(runtime, event)
+
+    async def _special_scenario_analysis_async(self, runtime: GroupRuntime, event: IMMessageEvent) -> dict[str, Any] | None:
+        result = await self.special_scenario_gateway.dispatch_async(
+            self._scenario_dispatch_context(runtime, event), force_mock=event.force_mock,
+        )
+        return None if result is None else self._render_special_scenario_result(runtime, event, result)
+
+    async def dispatch_special_scenario(
+        self, event: IMMessageEvent, *, external_context: dict[str, Any] | None = None,
+    ) -> ScenarioDispatchResult | None:
+        """Evaluate the pre-intent gateway without entering the generic engine.
+
+        This is shared by the standalone IM endpoint and the authoritative v2
+        orchestration endpoint. A ``None`` result is the strict fallback signal.
+        """
+        runtime = self.ensure_group(
+            tenant_id=event.tenant_id, platform=event.platform,
+            group_id=event.conversation.id, display_name=event.conversation.name,
+            group_members=[item.model_dump(by_alias=True) for item in event.members],
+            metadata=event.conversation.metadata,
+        )
+        if event.members:
+            runtime.group_members = [_member_to_engine(item.model_dump(by_alias=True)) for item in event.members]
+        if external_context is not None:
+            runtime.context = copy.deepcopy(external_context)
+        return await self.special_scenario_gateway.dispatch_async(
+            self._scenario_dispatch_context(runtime, event), force_mock=event.force_mock,
+        )
+
+    @staticmethod
+    def _scenario_dispatch_context(runtime: GroupRuntime, event: IMMessageEvent) -> ScenarioDispatchContext:
+        permissions = event.sender.metadata.get("permissions")
+        requester_permissions = tuple(str(x) for x in permissions if str(x or "").strip()) if isinstance(permissions, list) else ()
+        members = tuple(x.model_dump(by_alias=True) for x in event.members) if event.members else tuple(copy.deepcopy(runtime.group_members))
+        metadata = copy.deepcopy(event.conversation.metadata or runtime.metadata.get("conversation") or {})
+        origin_group_key = str(
+            metadata.get("originChannelId") or event.conversation.id or runtime.group_key
+        ).strip()
+        return ScenarioDispatchContext(
+            tenant_id=runtime.tenant_id, platform=runtime.platform, origin_group_key=origin_group_key,
+            requester_id=event.sender.id, requester_name=event.sender.display_name,
+            requester_type=event.sender.actor_type, requester_permissions=requester_permissions,
+            requester_roles=tuple(event.sender.roles),
+            decision_authority=bool(event.sender.metadata.get("decisionAuthority") or event.sender.metadata.get("decision_authority")),
+            event_id=event.event_id, message_id=event.message_id, occurred_at=event.timestamp,
+            text=event.content.text, reply_to_message_id=event.content.reply_to_message_id,
+            has_attachments=bool(event.content.attachments), group_members=members,
+            group_metadata=metadata, external_context=copy.deepcopy(runtime.context),
+        )
+
+    @staticmethod
+    def _render_special_scenario_result(runtime: GroupRuntime, event: IMMessageEvent, result: ScenarioDispatchResult) -> dict[str, Any]:
+        message = ChatMessage.model_validate({
+            "id": event.message_id, "groupId": runtime.group_id, "author": event.sender.display_name,
+            "authorId": event.sender.id, "authorType": event.sender.actor_type, "text": event.content.text,
+            "timestamp": event.timestamp, "mentions": event.content.mentions,
+            "replyToMessageId": event.content.reply_to_message_id, "threadId": event.conversation.thread_id,
+            "metadata": {**event.content.metadata, "attachments": event.content.attachments,
+                         "traceId": event.trace_id, **result.message_metadata},
+        })
+        runtime.engine.store.add_message(message)
+        runtime.engine.store.metrics["analyzedMessages"] += 1
+        decision = {
+            "id": f"decision_{result.decision.source}_{event.message_id}", "at": _now(),
+            "message_id": event.message_id, "action": result.decision.action,
+            "external_action": result.decision.external_action, "internal_policy": result.decision.internal_policy,
+            "state_effect": result.decision.state_effect, "should_speak": True,
+            "target_scope": result.decision.target_scope, "message_draft": result.content,
+            "reason": result.decision.reason, "reason_codes": list(result.reason_codes),
+            "confidence": result.confidence, "source": result.decision.source,
+        }
+        runtime.engine.store._push_decision(decision)
+        return {
+            "message": message.model_dump(by_alias=True),
+            "prefilter": {"shouldAnalyze": True, "matchedSignals": [result.matched_signal],
+                          "hardSkip": False, "reason": result.prefilter_reason},
+            "routing": {"route": result.route, "reasonCodes": list(result.reason_codes),
+                        "confidence": result.confidence, "contextBudget": "small", "shouldAnalyze": True},
+            "routing_context": copy.deepcopy(result.routing_context), "analyzed": True,
+            "decision": decision, "specialScenarioOutcome": result.outcome,
+            "specialScenario": result.projection.model_dump(by_alias=True),
+            **copy.deepcopy(result.compatibility_payload), "snapshot": runtime.engine.snapshot(),
+        }
+
+    def list_special_scenario_modules(self) -> list[dict[str, Any]]:
+        return [x.model_dump(by_alias=True) for x in self.special_scenario_gateway.list_modules()]
+
+    def special_scenario_gateway_info(self) -> dict[str, Any]:
+        return self.special_scenario_gateway.stats()
+
+    def special_scenario_instance(self, scenario_type: str, instance_id: str) -> dict[str, Any] | None:
+        projection = self.special_scenario_gateway.project_instance(scenario_type, instance_id)
+        return projection.model_dump(by_alias=True) if projection is not None else None
 
     async def ingest_im_event_batch(
         self,
@@ -1474,6 +1656,13 @@ class GMAgentCoreService:
         }]
         external_action = str(decision.get("external_action") or decision.get("externalAction") or "none")
         message_draft = decision.get("message_draft") or decision.get("messageDraft")
+        provisioning_context = analysis.get("groupProvisioning")
+        formation = analysis.get("groupFormation")
+        formation_context = ({
+            "sessionId": formation.get("id"), "status": formation.get("status"),
+            "revision": formation.get("revision"),
+            "recommendationRevision": formation.get("recommendationRevision"),
+        } if isinstance(formation, dict) else None)
         if (
             not has_goal_interaction
             and bool(decision.get("should_speak") or decision.get("shouldSpeak"))
@@ -1502,6 +1691,13 @@ class GMAgentCoreService:
                     "reason": decision.get("reason"),
                     "reasonCodes": decision.get("reason_codes") or decision.get("reasonCodes") or [],
                     "confidence": decision.get("confidence"),
+                    **(
+                        {"specialScenario": copy.deepcopy(analysis["specialScenario"])}
+                        if isinstance(analysis.get("specialScenario"), dict)
+                        else {}
+                    ),
+                    **({"groupProvisioningPlan": copy.deepcopy(provisioning_context)} if isinstance(provisioning_context, dict) else {}),
+                    **({"groupFormationSession": formation_context} if formation_context is not None else {}),
                 },
             })
         items.extend(goal_outbox)

@@ -88,6 +88,32 @@ def test_http_v2_intent_decision_route_is_reachable(tmp_path):
     assert resp.json()["action"] == "skip"
 
 
+def test_http_special_scenario_receives_top_level_channel_members(tmp_path, monkeypatch):
+    # This assertion is deliberately performed through the public HTTP
+    # contract: callers put the current-channel directory at top-level
+    # `members`, while special-scenario modules read IMMessageEvent.members.
+    seen = []
+
+    async def capture(self, event, *, external_context=None):
+        seen.extend(item.id for item in event.members)
+        return None
+
+    monkeypatch.setattr(GMAgentCoreService, "dispatch_special_scenario", capture)
+    _, client = _make_app(tmp_path)
+    payload = _intent_payload("收到，谢谢！")
+    payload["members"] = [
+        {
+            "id": "channel-agent-1",
+            "displayName": "Channel Agent",
+            "actorType": "agent",
+            "metadata": {"enabled": True},
+        }
+    ]
+    resp = client.post("/api/v2/orchestration/intent-decisions", json=payload)
+    assert resp.status_code == 200, resp.text
+    assert seen == ["channel-agent-1"]
+
+
 def test_http_intent_task(tmp_path):
     _, client = _make_app(tmp_path)
     resp = client.post(

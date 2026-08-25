@@ -41,6 +41,96 @@ class IntegrationStorage(Protocol):
         event_type: str,
         payload: dict[str, Any],
     ) -> str: ...
+    def enqueue_once(
+        self,
+        group_key: str,
+        channel: str,
+        event_type: str,
+        payload: dict[str, Any],
+        *,
+        dedupe_key: str,
+    ) -> str: ...
+    def create_formation_session(
+        self,
+        session: dict[str, Any],
+        recommendation: dict[str, Any],
+        event: dict[str, Any],
+    ) -> dict[str, Any]: ...
+    def load_formation_session(
+        self,
+        session_id: str,
+    ) -> dict[str, Any] | None: ...
+    def find_active_formation_session(
+        self,
+        *,
+        origin_group_key: str,
+        requester_id: str,
+        reply_to_message_id: str | None = None,
+        include_inactive: bool = False,
+    ) -> dict[str, Any] | None: ...
+    def update_formation_session(
+        self,
+        *,
+        session: dict[str, Any],
+        expected_revision: int,
+        event: dict[str, Any],
+        recommendation: dict[str, Any] | None = None,
+    ) -> dict[str, Any]: ...
+    def list_formation_recommendations(
+        self,
+        session_id: str,
+        *,
+        limit: int = 20,
+    ) -> list[dict[str, Any]]: ...
+    def get_formation_recommendation(
+        self,
+        session_id: str,
+        recommendation_revision: int,
+    ) -> dict[str, Any] | None: ...
+    def list_formation_events(
+        self,
+        session_id: str,
+        *,
+        limit: int = 100,
+    ) -> list[dict[str, Any]]: ...
+    def formation_event_exists(
+        self,
+        session_id: str,
+        source_message_id: str,
+    ) -> bool: ...
+    def create_group_provisioning_plan(
+        self,
+        plan: dict[str, Any],
+        event: dict[str, Any],
+    ) -> dict[str, Any]: ...
+    def load_group_provisioning_plan(
+        self,
+        plan_id: str,
+    ) -> dict[str, Any] | None: ...
+    def find_group_provisioning_plan(
+        self,
+        *,
+        session_id: str,
+        idempotency_key: str | None = None,
+    ) -> dict[str, Any] | None: ...
+    def update_group_provisioning_plan(
+        self,
+        *,
+        plan: dict[str, Any],
+        expected_revision: int,
+        event: dict[str, Any],
+    ) -> dict[str, Any]: ...
+    def list_group_provisioning_events(
+        self,
+        plan_id: str,
+        *,
+        limit: int = 100,
+    ) -> list[dict[str, Any]]: ...
+    def group_provisioning_event_exists(
+        self,
+        plan_id: str,
+        source_message_id: str,
+    ) -> bool: ...
     def list_outbox(
         self,
         *,
