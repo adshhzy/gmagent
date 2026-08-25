@@ -7,7 +7,7 @@ because they cannot enter state; nested observations remain fail-closed.
 """
 
 import json
-from typing import Any
+from typing import Any, Callable
 
 from pydantic import ValidationError
 
@@ -39,6 +39,8 @@ def parse_v65_output(raw: str, payload: dict[str, Any]) -> UnifiedIntentBatchV65
 def parse_partial_v65_output(
     raw: str,
     payload: dict[str, Any],
+    *,
+    item_validator: Callable[[dict[str, Any]], None] | None = None,
 ) -> UnifiedIntentBatchV65:
     return _parse_partial_output(
         raw,
@@ -46,6 +48,7 @@ def parse_partial_v65_output(
         schema_version="6.5",
         observation_type=SemanticObservation,
         batch_type=UnifiedIntentBatchV65,
+        item_validator=item_validator,
     )
 
 
@@ -56,6 +59,7 @@ def _parse_partial_output(
     schema_version: str,
     observation_type: Any,
     batch_type: Any,
+    item_validator: Callable[[dict[str, Any]], None] | None = None,
 ) -> Any:
     try:
         text = normalize_json_output(raw)
@@ -105,6 +109,8 @@ def _parse_partial_output(
             else ""
         )
         try:
+            if item_validator is not None and isinstance(raw_item, dict):
+                item_validator(raw_item)
             observation = observation_type.model_validate(raw_item)
             if observation.message_id not in positions:
                 raise ValueError(f"unknown_message_id:{observation.message_id}")

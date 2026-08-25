@@ -5,6 +5,8 @@ from __future__ import annotations
 from copy import deepcopy
 from typing import Any
 
+from .action_collaboration_schema import constrain_uncovered_blocker
+from .action_conflict_schema import constrain_protected_change_conflict
 from .ambiguous_reference_contract import (
     constrain_ambiguity_schema, has_blocking_reference_ambiguity,
 )
@@ -35,12 +37,18 @@ def scoped_action_schema(
         (payload.get("trusted_action_facts") or {}).get("explicit_agent_refs")
         or ()
     )
+    gm_addressed = bool(
+        (payload.get("trusted_action_facts") or {}).get("gm_explicitly_addressed")
+    )
 
     allowed_execution = _execution_actions(schema)
     allowed_interaction = _interaction_actions(schema)
     _constrain_delta_indexes(schema, len(observation.task_deltas))
     if has_runtime_context and not explicit_agent_refs:
         allowed_execution.discard("invoke_agent")
+    if has_runtime_context and not (explicit_agent_refs or gm_addressed):
+        allowed_interaction.discard("request_authorization")
+        allowed_execution.discard("request_approval")
     if explicit_agent_refs:
         schema["properties"]["participation"]["properties"][
             "human_coverage"
@@ -51,12 +59,16 @@ def scoped_action_schema(
     if not observation.task_deltas:
         allowed_execution.difference_update(DURABLE_ACTIONS)
         allowed_interaction.discard("suggest_agent_task")
+    if not any(delta.user_execution_plan for delta in observation.task_deltas):
+        allowed_interaction.discard("propose_execution_plan")
 
     _set_execution_actions(schema, allowed_execution)
     if requires_explicit_agent_service(observation, payload):
         constrain_explicit_agent_service_schema(schema, explicit_agent_refs)
     interaction = schema["properties"]["interaction"]["anyOf"][0]
     interaction["properties"]["action"]["enum"] = sorted(allowed_interaction)
+    constrain_uncovered_blocker(schema, payload)
+    constrain_protected_change_conflict(schema, payload)
     if has_blocking_reference_ambiguity(observation):
         constrain_ambiguity_schema(schema)
     return schema

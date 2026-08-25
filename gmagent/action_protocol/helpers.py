@@ -79,17 +79,18 @@ def actor_owns_work(member: dict[str, Any] | None, work: dict[str, Any] | None) 
         return False
     if member_actor_type(member) != "human":
         return False
-    owner = str(
-        work.get("accountable_owner")
-        or work.get("owner")
-        or work.get("created_by")
-        or ""
-    ).strip().lstrip("@").casefold()
     references = {
         str(item).strip().lstrip("@").casefold()
         for item in member_references(member)
     }
-    return bool(owner and owner in references)
+    owners = {
+        str(work.get(key) or "").strip().lstrip("@").casefold()
+        for key in (
+            "accountable_owner", "owner", "execution_owner", "created_by",
+        )
+        if str(work.get(key) or "").strip()
+    }
+    return bool(owners.intersection(references))
 
 
 def normalized_work_ref(value: Any) -> str | None:

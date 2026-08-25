@@ -151,6 +151,33 @@ class BatchEvaluationTests(unittest.TestCase):
         self.assertEqual(2, reliability["authorization_rejected_operations"])
         self.assertEqual(1, reliability["authorization_competing_operations"])
         self.assertEqual(1, reliability["identity_envelope_violation_count"])
+        self.assertEqual(2, reliability["semantic_structured_calls_observed"])
+        self.assertEqual(0, reliability["action_structured_calls_observed"])
+
+    def test_contract_quality_includes_action_phase_failures(self) -> None:
+        calls = [{
+            "attempts": [
+                {"status": "succeeded"},
+                {
+                    "status": "succeeded",
+                    "semantic_phase": "action_arbiter",
+                },
+            ],
+            "action_arbiter_count": 1,
+            "action_replan_count": 0,
+            "action_revision_error": "StructuredOutputError: invalid",
+        }]
+
+        reliability = _call_reliability(calls)
+
+        self.assertEqual(1, reliability["semantic_structured_calls_observed"])
+        self.assertEqual(2, reliability["action_structured_calls_observed"])
+        self.assertEqual(1, reliability["action_first_pass_valid_calls"])
+        self.assertEqual(1, reliability["action_bounded_valid_calls"])
+        self.assertEqual(0, reliability["action_decision_error_count"])
+        self.assertEqual(1, reliability["action_revision_error_count"])
+        self.assertEqual(3, reliability["structured_calls_observed"])
+        self.assertEqual(2, reliability["bounded_valid_calls"])
 
     def test_atomic_write_retries_transient_windows_sharing_violation(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -450,6 +477,12 @@ class BatchEvaluationTests(unittest.TestCase):
                 "authorization_rejected_operations": 2,
                 "authorization_competing_operations": 1,
                 "identity_envelope_violation_count": 3,
+                "semantic_structured_calls_observed": 8,
+                "action_structured_calls_observed": 2,
+                "action_first_pass_valid_calls": 1,
+                "action_bounded_valid_calls": 2,
+                "action_decision_error_count": 0,
+                "action_revision_error_count": 0,
             },
         }], 1)
 
@@ -459,6 +492,9 @@ class BatchEvaluationTests(unittest.TestCase):
         self.assertEqual(1.0, quality["reducer_replay_consistency"])
         self.assertEqual(0, quality["legacy_postprocessors_executed"])
         self.assertEqual(3, quality["identity_envelope_violation_count"])
+        self.assertEqual(2, quality["action_structured_calls_observed"])
+        self.assertEqual(0.5, quality["action_first_pass_valid_rate"])
+        self.assertEqual(1.0, quality["action_bounded_valid_rate"])
 
     def test_aggregate_exposes_commercial_chat_score_gap(self) -> None:
         base = {

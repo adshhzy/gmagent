@@ -400,15 +400,16 @@
         "renewal_risk_email_draft"
       ],
       "decision": {
-        "should_speak": true,
-        "action": "suggest_agent_task",
-        "external_action": "suggest_agent"
+        "should_speak": false,
+        "action": "create_agent_task",
+        "external_action": "dispatch_agent",
+        "target_scope": "agent_only"
       },
       "agent_action": {
-        "type": "suggest",
+        "type": "dispatch",
         "target_agent": "调研助手",
         "track_key": "competitor_ai_packaging",
-        "human_confirmation_required": true
+        "human_confirmation_required": false
       }
     }
   ],
@@ -429,10 +430,10 @@
         "human_confirmation_required": false
       },
       {
-        "type": "suggest",
+        "type": "dispatch",
         "target_agent": "调研助手",
         "track_key": "competitor_ai_packaging",
-        "human_confirmation_required": true
+        "human_confirmation_required": false
       }
     ]
   },

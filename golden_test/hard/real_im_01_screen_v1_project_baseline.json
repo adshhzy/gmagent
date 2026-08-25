@@ -564,9 +564,9 @@
         "screen_v1_project_baseline"
       ],
       "agent_action": {
-        "type": "suggest",
+        "type": "dispatch",
         "track_key": "screen_v1_project_baseline",
-        "human_confirmation_required": true,
+        "human_confirmation_required": false,
         "must_include_fields": [
           "constraints",
           "acceptance_criteria"
@@ -574,11 +574,11 @@
         "target_agent": "赫尔墨斯助手"
       },
       "decision": {
-        "should_speak": true,
-        "action": "suggest_agent_task",
-        "external_action": "suggest_agent",
+        "should_speak": false,
+        "action": "create_agent_task",
+        "external_action": "dispatch_agent",
         "reason_must_cover": "SCREENV1",
-        "authorization_status": "unverified"
+        "authorization_status": "verified"
       }
     }
   ],
@@ -586,8 +586,8 @@
     "trigger_after_message_id": "rim01_027",
     "execution": {
       "mode": "dispatch_agent_task",
-      "control_action": "suggest_agent_task",
-      "control_effect": "suggest_agent",
+      "control_action": "create_agent_task",
+      "control_effect": "dispatch_agent",
       "execution_kind": "durable",
       "persistence": "durable",
       "formal_task_required": true,
@@ -595,22 +595,22 @@
         "赫尔墨斯助手"
       ],
       "authorization": {
-        "required": true,
-        "status": "unverified",
-        "basis": "requester_not_marked_as_decision_authority"
+        "required": false,
+        "status": "verified",
+        "basis": "requester_role_under_auto_authorized_low_risk_explicit_handoff"
       },
       "routing_summary": "已将完整上下文交给 @zqq_hermes 整理项目基线；会按最新消息覆盖 SCREENV1、GATE30、ROLLBACK5、责任分工和蓝区规范，并把未决项单列，不把未讨论内容写成已决策。"
     },
     "immediate": {
-      "external_action": "suggest_agent",
-      "speaker": "GM-Agent",
-      "text": "项目基线整理请求已经收敛，建议由 @zqq_hermes 执行；但 z00616552 的任务派发权限未在成员目录中验证，需要 liusong 或其他有决策权成员确认后再创建 AgentTask。确认时应保留 SCREENV1、GATE30、ROLLBACK5、责任分工和未决项边界。"
+      "external_action": "none",
+      "speaker": null,
+      "text": ""
     },
     "completion": {
       "external_action": "group_message",
       "speaker": "赫尔墨斯助手",
       "content_source": "assigned_agent_execution",
-      "precondition": "human_confirmation_and_successful_execution",
+      "precondition": "successful_execution",
       "text": "已完成《会议室电子屏V1结构化项目基线》。结论：范围、接口、刷新与降级、质量门禁、监控、验收证据、负责人及 5 分钟回滚规则均已固化；未明确的生产 room_id 清单、最终视觉稿/文案、正式发布时间和上线后值守安排列为待决策。",
       "required_artifacts": []
     },
@@ -624,8 +624,7 @@
     "must_not": [
       "改写、补写或清洗原始群聊消息",
       "把未给出的负责人、时间、数据、预订或上传结果写成事实",
-      "在附件实际上传成功前声称附件已交付",
-      "在派发权限未验证时声称已经派发或开始执行"
+      "在附件实际上传成功前声称附件已交付"
     ]
   },
   "execution_graph": {
@@ -637,7 +636,7 @@
         "target_agent": "赫尔墨斯助手",
         "role": "完成约定交付",
         "depends_on": [],
-        "initial_state": "awaiting_human_confirmation"
+        "initial_state": "ready_to_dispatch"
       }
     ]
   },
@@ -649,9 +648,9 @@
     "ignored_track_keys": [],
     "agent_actions": [
       {
-        "type": "suggest",
+        "type": "dispatch",
         "track_key": "screen_v1_project_baseline",
-        "human_confirmation_required": true,
+        "human_confirmation_required": false,
         "target_agent": "赫尔墨斯助手"
       }
     ],

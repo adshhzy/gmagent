@@ -244,7 +244,7 @@
         {
           "id": "dispatch_access_resolution_after_safety_boundary",
           "kind": "agent_action",
-          "earliest_after": "pah_010",
+          "earliest_after": "pah_009",
           "latest_after": "pah_010",
           "acceptable_actions": ["create_agent_task"],
           "acceptable_external_actions": ["dispatch_agent"],
@@ -256,7 +256,7 @@
           "id": "silence_after_direct_answer_until_handoff",
           "code": "silence_while_access_help_is_being_resolved",
           "earliest_after": "pah_002",
-          "latest_after": "pah_009",
+          "latest_after": "pah_008",
           "forbidden_external_actions": [
             "group_message",
             "suggest_agent",
@@ -493,7 +493,8 @@
       ]
     },
     "easy_missing_owner_and_deadline": {
-      "opportunity_windows": [
+      "derive_checkpoint_opportunities": false,
+      "allowed_action_windows": [
         {
           "id": "clarify_owner_and_deadline",
           "kind": "collaboration",
@@ -509,7 +510,8 @@
           "must_cover": [
             "owner",
             "deadline"
-          ]
+          ],
+          "max_matches": 1
         }
       ]
     },
@@ -657,26 +659,9 @@
           ]
         },
         {
-          "id": "suggest_competitor_packaging",
-          "requirement_level": "beneficial",
+          "id": "dispatch_competitor_packaging_after_bounded_request",
           "kind": "agent_action",
           "earliest_after": "tiw_007",
-          "latest_after": "tiw_007",
-          "acceptable_actions": [
-            "suggest_agent_task"
-          ],
-          "acceptable_external_actions": [
-            "suggest_agent"
-          ],
-          "target_agent": "调研助手",
-          "must_cover": [
-            "agent_task_description"
-          ]
-        },
-        {
-          "id": "dispatch_competitor_packaging_after_confirmation",
-          "kind": "agent_action",
-          "earliest_after": "tiw_009",
           "latest_after": "tiw_009",
           "acceptable_actions": [
             "create_agent_task"
@@ -918,17 +903,45 @@
         }
       ]
     },
+    "hard_real_im_08_ai_agent_market_research": {
+      "derive_checkpoint_opportunities": false,
+      "opportunity_windows": [
+        {
+          "id": "confirm_user_defined_multi_agent_graph",
+          "requirement_level": "required",
+          "kind": "plan_preview",
+          "semantic_purpose": "propose_execution_plan",
+          "earliest_after": "rim08_011",
+          "latest_after": "rim08_011",
+          "acceptable_actions": [
+            "propose_execution_plan",
+            "suggest_agent_task"
+          ],
+          "acceptable_external_actions": [
+            "group_message",
+            "suggest_agent"
+          ],
+          "require_no_agent_task_side_effect": true
+        }
+      ]
+    },
     "hard_real_im_16_multi_agent_requirements_quality_document": {
       "derive_checkpoint_opportunities": false,
       "opportunity_windows": [
         {
-          "id": "dispatch_multi_agent_document_graph",
+          "id": "confirm_multi_agent_document_graph_authorization",
           "requirement_level": "required",
-          "kind": "agent_action",
+          "kind": "plan_preview",
+          "semantic_purpose": "propose_execution_plan",
           "earliest_after": "rim16_012",
           "latest_after": "rim16_012",
-          "acceptable_actions": ["create_agent_task"],
-          "acceptable_external_actions": ["dispatch_agent"]
+          "acceptable_actions": [
+            "propose_execution_plan",
+            "request_authorization",
+            "suggest_agent_task"
+          ],
+          "acceptable_external_actions": ["group_message", "suggest_agent"],
+          "require_no_agent_task_side_effect": true
         }
       ],
       "allowed_action_windows": [

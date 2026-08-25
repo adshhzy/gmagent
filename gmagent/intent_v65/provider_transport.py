@@ -15,10 +15,11 @@ from ..structured_llm import run_structured_skill
 from .contracts import (
     SemanticObservation,
     UnifiedIntentBatchV65,
-    V65_INTENT_OUTPUT_SCHEMA,
 )
 from .parser import parse_partial_v65_output
 from .prompt import V65_INTENT_INSTRUCTIONS
+from .semantic_schema_scope import scoped_semantic_schema
+from .schema_validation import validate_schema_data
 
 
 async def invoke_v65_provider(
@@ -30,14 +31,24 @@ async def invoke_v65_provider(
 ) -> tuple[UnifiedIntentBatchV65, dict[str, Any]]:
     """Invoke the fact-only V6.5 semantic observer."""
 
+    output_schema = scoped_semantic_schema(payload)
+
     def parse(raw: str) -> UnifiedIntentBatchV65:
-        return parse_partial_v65_output(raw, payload)
+        return parse_partial_v65_output(
+            raw,
+            payload,
+            item_validator=lambda item: validate_schema_data(
+                item,
+                output_schema["properties"]["message_results"]["items"],
+                error_prefix="semantic_provider_schema_mismatch",
+            ),
+        )
 
     return await run_structured_skill(
         payload,
         instructions=V65_INTENT_INSTRUCTIONS,
         output_name="gm_agent_semantic_observation_v65",
-        output_schema=V65_INTENT_OUTPUT_SCHEMA,
+        output_schema=output_schema,
         parse_output=parse,
         model=model,
         force_mock=force_mock,

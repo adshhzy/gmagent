@@ -12,7 +12,8 @@ from .action_envelope import ActionDecisionEnvelope, parse_action_envelope_data
 from .action_grounding import action_evidence_ids, validate_action_grounding
 from .action_recovery_context import build_action_recovery_context
 from .action_arbiter_prompt_v65 import ACTION_ARBITER_V65_INSTRUCTIONS
-from .action_schema_scope import scoped_action_schema
+from .action_revision_schema import scoped_revision_schema
+from .schema_validation import validate_schema_data
 
 
 INSTRUCTIONS = ACTION_ARBITER_V65_INSTRUCTIONS + """
@@ -21,9 +22,10 @@ INSTRUCTIONS = ACTION_ARBITER_V65_INSTRUCTIONS + """
 当前 ActionDecision 的部分提案未通过有限系统约束。immutable_observation 与 trusted_action_facts 不可修改。阅读 rejected_verdicts
 的 code/path/message，重新输出完整 ActionDecision；保留仍有价值且已合法的独立提案，不得通过换一个动作名绕过仍成立的约束，也不得
 伪造身份、权限、Agent、任务事实、开始请求或用户执行图。本次是同一 Action Arbiter 的一次有界重试，不是第二决策者。
-若明确执行请求因 AGENT_DISPATCH_REQUIRES_EXECUTION_AUTHORITY、GRAPH_DISPATCH_REQUIRES_APPROVAL 或 STOP_REQUIRES_AUTHORITY
-被拒绝，不要删除用户请求后静默：普通无权派发用 request_authorization；完整多人图缺执行权时，用 propose_execution_plan 展示原图并
-请有权者确认。若因 DUPLICATE_ACTIVE_EXECUTION 被拒绝，保留合法的状态更新但删除重复执行；除非用户明确询问状态，否则保持静默。
+被拒绝的原执行动作已经从本次 Schema 中移除，不得重复或改名绕过。只有当前消息直接要求 GM/Agent 现在执行、且说话人缺少可信权限时，
+才用 request_authorization。若执行是你根据普通确认、需求陈述或边界补充自行推断的，不要制造群内授权噪音；按原语义选择静默、等待人类
+或一次低风险建议。完整 user_defined 多 Agent 图的最终交接缺执行权时，用 propose_execution_plan 原样展示图并请有权者确认。
+若因 DUPLICATE_ACTIVE_EXECUTION 被拒绝，保留合法状态更新并删除重复执行；除非用户明确询问状态，否则保持静默。
 """
 
 
@@ -34,12 +36,18 @@ async def revise_action_decision(
     model: str,
     force_mock: bool,
 ) -> tuple[ActionDecisionEnvelope, dict[str, Any]]:
+    output_schema = scoped_revision_schema(observation, payload)
+
     def parse(raw: str) -> ActionDecisionEnvelope:
         try:
             text = normalize_json_output(raw)
         except (json.JSONDecodeError, ValueError):
             text = repair_common_structured_json_syntax(raw)
-        result = parse_action_envelope_data(json.loads(text))
+        data = json.loads(text)
+        validate_schema_data(
+            data, output_schema, error_prefix="action_provider_schema_mismatch",
+        )
+        result = parse_action_envelope_data(data)
         if result.message_id != observation.message_id:
             raise ValueError("action_revision_message_id_mismatch")
         validate_action_grounding(
@@ -55,7 +63,7 @@ async def revise_action_decision(
         payload,
         instructions=INSTRUCTIONS,
         output_name="gm_agent_action_revision_v65",
-        output_schema=scoped_action_schema(observation, payload),
+        output_schema=output_schema,
         parse_output=parse,
         model=model,
         force_mock=force_mock,

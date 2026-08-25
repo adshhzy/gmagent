@@ -109,8 +109,8 @@ def test_real_im_cases_preserve_source_shape_and_define_ideal_responses() -> Non
         == "dispatch_agent_task"
     )
     assert durable_controls == {
-        "create_agent_task": 10,
-        "suggest_agent_task": 2,
+        "create_agent_task": 11,
+        "suggest_agent_task": 1,
     }
 
     for case in real_im_cases:

@@ -396,8 +396,8 @@ def _multi_case(
         })
     elif variant in {"deadline_conflict", "authority_drift"}:
         first = tasks[0]
-        first_deadline = add("设计-姚", f"{first['title']}我周四下班前能交。", "set_deadline", [first["key"]])
-        second_deadline = add("市场-白", f"{first['title']}我这边需要周五下班前。", "set_deadline", [first["key"]])
+        first_deadline = add("设计-姚", f"{first['title']}我周五下班前能交。", "set_deadline", [first["key"]])
+        second_deadline = add("市场-白", f"{first['title']}我这边需要周四下班前。", "set_deadline", [first["key"]])
         checkpoints.append({
             "after_message_id": second_deadline,
             "track_states": [{"track_key": first["key"], "state": "pending_new_intent"}],

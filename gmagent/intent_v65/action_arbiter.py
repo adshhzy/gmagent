@@ -31,7 +31,12 @@ from .contracts import (
     SemanticObservation,
 )
 from .action_arbiter_prompt_v65 import ACTION_ARBITER_V65_INSTRUCTIONS
+from .action_active_execution_consistency import (
+    validate_active_execution_suggestion,
+)
 from .action_schema_scope import scoped_action_schema
+from .schema_validation import validate_schema_data
+from .action_start_consistency import validate_ready_start_coverage
 
 
 ActionArbiterDecision = ActionDecisionEnvelope
@@ -91,12 +96,18 @@ async def arbitrate_action(
 ) -> tuple[ActionDecisionEnvelope, dict[str, Any]]:
     """Return the one semantic action decision used by the runtime."""
 
+    output_schema = scoped_action_schema(observation, payload)
+
     def parse(raw: str) -> ActionDecisionEnvelope:
         try:
             text = normalize_json_output(raw)
         except (json.JSONDecodeError, ValueError):
             text = repair_common_structured_json_syntax(raw)
-        result = parse_action_envelope_data(json.loads(text))
+        data = json.loads(text)
+        validate_schema_data(
+            data, output_schema, error_prefix="action_provider_schema_mismatch",
+        )
+        result = parse_action_envelope_data(data)
         if result.message_id != observation.message_id:
             raise ValueError("action_arbiter_message_id_mismatch")
         validate_action_grounding(
@@ -108,13 +119,15 @@ async def arbitrate_action(
         )
         validate_explicit_service_coverage(result, observation, payload)
         validate_ambiguity_coverage(result, observation)
+        validate_active_execution_suggestion(result, observation, payload)
+        validate_ready_start_coverage(result, observation, payload)
         return result
 
     result, meta = await run_structured_skill(
         payload,
         instructions=ACTION_ARBITER_V65_INSTRUCTIONS,
         output_name="gm_agent_action_arbiter_v65",
-        output_schema=scoped_action_schema(observation, payload),
+        output_schema=output_schema,
         parse_output=parse,
         model=model,
         force_mock=force_mock,
@@ -124,7 +137,10 @@ async def arbitrate_action(
             getattr(observation, "proposals", ActionProposalSet()),
         ),
         tool_description="Choose one GM participation and action outcome.",
-        retry_limit=1,
+        # Cross-field action invariants carry focused validator feedback.  A
+        # second bounded correction prevents a valid start request from
+        # degrading to the empty safe envelope after two identical mistakes.
+        retry_limit=2,
         retry_structured_output=True,
     )
     meta["intervention_disposition"] = result.intervention_disposition

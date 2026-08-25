@@ -7,6 +7,7 @@ from statistics import median
 from typing import Any
 
 from .evaluation_evidence import agent_task_coverage_text
+from .evaluation_work_coverage import decision_work_coverage_text
 
 
 DEFAULT_WEIGHTS = {
@@ -15,7 +16,7 @@ DEFAULT_WEIGHTS = {
     "proactive_collaboration": 20,
     "turn_diagnostics": 10,
 }
-EVALUATION_SCHEMA_VERSION = "2.9"
+EVALUATION_SCHEMA_VERSION = "2.10"
 
 DEFAULT_INTERVENTION_POLICY = {
     # An outward action must be covered by either a required opportunity or an
@@ -61,7 +62,10 @@ CONCEPT_ALIASES = {
     "dependencies": ["依赖", "前置", "阻塞", "dependencies"],
     "acceptance_criteria": ["验收", "完成标准", "通过标准", "确认可用", "acceptance"],
     "risks": ["风险", "隐患", "异常", "risks"],
-    "which_dashboard": ["哪个看板", "哪份看板", "归属", "激活漏斗", "付费漏斗", "dashboard"],
+    "which_dashboard": [
+        "哪个看板", "哪份看板", "哪个交付物", "哪个工作项", "哪个已有工作",
+        "针对哪个", "归属", "激活漏斗", "付费漏斗", "dashboard",
+    ],
     "deadline_conflict": [
         "截止", "时间冲突", "期限冲突", "最终时间", "周一", "周二", "周三",
         "周四", "周五", "deadline",
@@ -1115,6 +1119,7 @@ def _score_opportunities(
                     str(best.get("reason") or ""),
                     str(best.get("message_draft") or ""),
                     agent_task_coverage_text(related_tasks),
+                    decision_work_coverage_text(best, snapshot),
                 ]
             )
             if best

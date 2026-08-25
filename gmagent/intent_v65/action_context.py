@@ -71,6 +71,9 @@ def trusted_action_facts(context: ValidationContext) -> dict[str, Any]:
     return {
         "actor_has_decision_authority": has_decision_authority(member),
         "actor_owned_work_refs": owned_work_refs,
+        "active_execution_work_refs": list(
+            context.active_execution_work_refs
+        ),
         "explicit_agent_refs": list(context.explicit_agent_refs),
         "gm_explicitly_addressed": reply.gm_explicitly_addressed,
         "explicit_human_refs": list(reply.explicit_human_refs),

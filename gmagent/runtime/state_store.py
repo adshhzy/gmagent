@@ -14,6 +14,7 @@ from typing import Any
 
 from ..domain_contracts.work_lineage import inherit_work_lineage
 from ..schema import ChatMessage
+from .semantic_diagnostics import project_semantic_diagnostics
 
 
 def now_iso() -> str:
@@ -154,6 +155,9 @@ class RuntimeStateStore:
             "initial_invalid_error_counts": copy.deepcopy(
                 meta.get("initial_invalid_error_counts") or {}
             ),
+            "initial_invalid_message_observations": project_semantic_diagnostics(
+                meta.get("initial_invalid_message_observations")
+            ),
             "recovered_message_count": int(
                 meta.get("recovered_message_count") or 0
             ),
@@ -162,6 +166,9 @@ class RuntimeStateStore:
             ),
             "unresolved_error_counts": copy.deepcopy(
                 meta.get("unresolved_error_counts") or {}
+            ),
+            "unresolved_message_observations": project_semantic_diagnostics(
+                meta.get("unresolved_message_observations")
             ),
             "semantic_contract_version": meta.get(
                 "semantic_contract_version"

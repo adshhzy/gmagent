@@ -645,6 +645,30 @@ def aggregate_batch_results(
         int(item.get("bounded_valid_calls") or 0)
         for item in reliability_items
     )
+    semantic_structured_calls_observed = sum(
+        int(item.get("semantic_structured_calls_observed") or 0)
+        for item in reliability_items
+    )
+    action_structured_calls_observed = sum(
+        int(item.get("action_structured_calls_observed") or 0)
+        for item in reliability_items
+    )
+    action_first_pass_valid_calls = sum(
+        int(item.get("action_first_pass_valid_calls") or 0)
+        for item in reliability_items
+    )
+    action_bounded_valid_calls = sum(
+        int(item.get("action_bounded_valid_calls") or 0)
+        for item in reliability_items
+    )
+    action_decision_error_count = sum(
+        int(item.get("action_decision_error_count") or 0)
+        for item in reliability_items
+    )
+    action_revision_error_count = sum(
+        int(item.get("action_revision_error_count") or 0)
+        for item in reliability_items
+    )
     reducer_replays_observed = sum(
         int(item.get("reducer_replays_observed") or 0)
         for item in reliability_items
@@ -769,6 +793,22 @@ def aggregate_batch_results(
                 bounded_valid_calls,
                 structured_calls_observed,
             ),
+            "semantic_structured_calls_observed": (
+                semantic_structured_calls_observed
+            ),
+            "action_structured_calls_observed": action_structured_calls_observed,
+            "action_first_pass_valid_calls": action_first_pass_valid_calls,
+            "action_first_pass_valid_rate": _ratio(
+                action_first_pass_valid_calls,
+                action_structured_calls_observed,
+            ),
+            "action_bounded_valid_calls": action_bounded_valid_calls,
+            "action_bounded_valid_rate": _ratio(
+                action_bounded_valid_calls,
+                action_structured_calls_observed,
+            ),
+            "action_decision_error_count": action_decision_error_count,
+            "action_revision_error_count": action_revision_error_count,
             "reducer_replays_observed": reducer_replays_observed,
             "deterministic_reducer_replays": deterministic_reducer_replays,
             "reducer_replay_consistency": _ratio(
@@ -1022,6 +1062,12 @@ def _contract_quality(calls: list[dict[str, Any]]) -> dict[str, int]:
     authorization_rejected_operations = 0
     authorization_competing_operations = 0
     identity_envelope_violation_count = 0
+    semantic_structured_calls_observed = 0
+    action_structured_calls_observed = 0
+    action_first_pass_valid_calls = 0
+    action_bounded_valid_calls = 0
+    action_decision_error_count = 0
+    action_revision_error_count = 0
 
     for call in calls:
         pipeline_calls = call.get("pipeline_calls") or {}
@@ -1041,6 +1087,7 @@ def _contract_quality(calls: list[dict[str, Any]]) -> dict[str, int]:
             if not attempts:
                 continue
             structured_calls_observed += 1
+            semantic_structured_calls_observed += 1
             first = attempts[0]
             first_valid = bool(
                 first.get("status") == "succeeded"
@@ -1050,6 +1097,46 @@ def _contract_quality(calls: list[dict[str, Any]]) -> dict[str, int]:
                 first_pass_valid_calls += 1
             if any(item.get("status") == "succeeded" for item in attempts):
                 bounded_valid_calls += 1
+
+        action_phases = {
+            "action_arbiter": (
+                int(call.get("action_arbiter_count") or 0),
+                bool(call.get("action_arbiter_error") or call.get("action_decision_error")),
+            ),
+            "action_revision": (
+                int(call.get("action_replan_count") or 0),
+                bool(call.get("action_revision_error")),
+            ),
+        }
+        attempts_by_phase = {
+            phase: [
+                item for item in call.get("attempts") or []
+                if isinstance(item, dict)
+                and item.get("semantic_phase") == phase
+            ]
+            for phase in action_phases
+        }
+        for phase, (successful, failed) in action_phases.items():
+            observed = successful + int(failed)
+            action_structured_calls_observed += observed
+            action_bounded_valid_calls += successful
+            phase_attempts = attempts_by_phase[phase]
+            if successful and phase_attempts:
+                first = phase_attempts[0]
+                if (
+                    first.get("status") == "succeeded"
+                    and not first.get("schema_repairs")
+                ):
+                    action_first_pass_valid_calls += 1
+            elif successful:
+                # Older persisted calls expose successful phase counts but no
+                # per-phase attempt tag. Keep bounded validity exact and do not
+                # guess first-pass validity.
+                pass
+        action_decision_error_count += int(bool(
+            call.get("action_arbiter_error") or call.get("action_decision_error")
+        ))
+        action_revision_error_count += int(bool(call.get("action_revision_error")))
 
         for audit in call.get("postprocessor_audit") or []:
             if not isinstance(audit, dict) or audit.get("skipped") is True:
@@ -1078,10 +1165,20 @@ def _contract_quality(calls: list[dict[str, Any]]) -> dict[str, int]:
             if isinstance(item, dict)
         ])
 
+    structured_calls_observed += action_structured_calls_observed
+    first_pass_valid_calls += action_first_pass_valid_calls
+    bounded_valid_calls += action_bounded_valid_calls
+
     return {
         "structured_calls_observed": structured_calls_observed,
         "first_pass_valid_calls": first_pass_valid_calls,
         "bounded_valid_calls": bounded_valid_calls,
+        "semantic_structured_calls_observed": semantic_structured_calls_observed,
+        "action_structured_calls_observed": action_structured_calls_observed,
+        "action_first_pass_valid_calls": action_first_pass_valid_calls,
+        "action_bounded_valid_calls": action_bounded_valid_calls,
+        "action_decision_error_count": action_decision_error_count,
+        "action_revision_error_count": action_revision_error_count,
         "reducer_replays_observed": reducer_replays_observed,
         "deterministic_reducer_replays": deterministic_reducer_replays,
         "legacy_postprocessors_executed": legacy_postprocessors_executed,

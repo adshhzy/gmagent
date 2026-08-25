@@ -49,6 +49,18 @@ def test_call_record_keeps_initial_validator_rejection_diagnostics() -> None:
         plan,
         {
             "usage": {},
+            "initial_invalid_message_observations": [{
+                "message_id": "m1",
+                "item_index": 0,
+                "category": "message_schema_validation",
+                "error": "deadline: invalid scalar operation",
+                "invalid_observation": {"message_id": "m1", "text": "x" * 1200},
+            }],
+            "unresolved_message_observations": [{
+                "message_id": "m1",
+                "category": "message_schema_validation",
+                "error": "deadline: invalid scalar operation",
+            }],
             "initial_action_plan_validation": initial,
             "intervention_disposition": "no_action",
             "action_decision_count": 1,
@@ -69,3 +81,10 @@ def test_call_record_keeps_initial_validator_rejection_diagnostics() -> None:
     assert call["action_decision_count"] == 1
     assert call["action_arbiter_count"] == 1
     assert call["action_arbiter_meta"] == {"latency_ms": 321}
+    assert call["initial_invalid_message_observations"][0]["message_id"] == "m1"
+    assert len(call["initial_invalid_message_observations"][0][
+        "invalid_observation"
+    ]["text"]) == 1000
+    assert call["unresolved_message_observations"][0]["error"].startswith(
+        "deadline:"
+    )

@@ -37,11 +37,6 @@ def validate_state_authority(
     work = work_index(context.work_items).get(str(resolved_work_ref or ""))
     if (
         proposal.action == "update_task"
-        and str(resolved_work_ref or "").startswith("candidate:")
-    ):
-        return ()
-    if (
-        proposal.action == "update_task"
         and source_delta is not None
         and _is_collaborative_content_update(source_delta)
     ):

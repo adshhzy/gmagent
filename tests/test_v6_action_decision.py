@@ -1630,6 +1630,28 @@ def test_action_context_exposes_trusted_authority_and_owned_work() -> None:
     assert facts["explicit_agent_refs"] == ["报告助手"]
 
 
+def test_execution_owner_is_a_trusted_work_owner() -> None:
+    from test_intent_v6_architecture import _context
+
+    context = _context(
+        author="李四",
+        group_members=(
+            {"id": "human-owner", "name": "李四", "actorType": "human"},
+        ),
+        work_items=({
+            "type": "candidate",
+            "id": "candidate-owned",
+            "title": "周报",
+            "created_by": "王五",
+            "execution_owner": "李四",
+        },),
+    )
+
+    facts = trusted_action_facts(context)
+
+    assert facts["actor_owned_work_refs"] == ["candidate:candidate-owned"]
+
+
 def test_action_context_exposes_only_recent_outward_interventions() -> None:
     compact = compact_recent_interventions([
         {

@@ -51,18 +51,28 @@ flowchart LR
 | `intent_shared/directory_projection.py` | 精确提及永不淘汰，Agent 和人类使用独立预算 |
 | `intent_v65/pipeline.py` | 编排事实观察，不产生动作 |
 | `intent_v65/parser.py` | JSON、Schema、消息覆盖顺序和证据边界校验 |
+| `intent_v65/semantic_schema_scope.py` | 只把当前运行时真实存在的 work ID 暴露给 Provider Schema，禁止模型引用不存在的工作 |
+| `intent_v65/semantic_identity_schema.py` | 从详细工作和只含身份的活跃工作索引统一生成动态 ID 枚举，不从索引臆造任务事实 |
+| `intent_v65/semantic_operation_schema.py` | 约束一个 Delta 的排他标量只能有一个当前值；不解释自然语言、不选择字段值 |
 | `intent_v65/action_arbiter.py` | 唯一参与/交互/执行语义决策，不重复输出状态 |
+| `intent_v65/action_schema_scope.py` | 按真实 Agent、工作 Delta、用户图和可信请求事实裁剪本轮可表达的有限动作空间 |
+| `intent_v65/collaboration_context.py` | 把已链接工作、权限、覆盖和当前排他变更投影为事实，不输出动作建议 |
+| `intent_v65/protected_change_policy.py` | 只根据 Observer 的 typed event/operation 区分进度 ETA 与期限、优先级、责任人变更 |
+| `intent_v65/action_conflict_schema.py` | 无权限的排他事实变更只能进入澄清/协调动作空间；不比较自然语言字面值 |
+| `intent_v65/action_start_consistency.py` | 校验“ready + 明确启动 + 无人覆盖”不能同时输出完全静默；只驳回矛盾并重试，不选择替代动作 |
 | `intent_v65/action_pipeline.py` | 调用 Arbiter、Compiler；协议拒绝时允许同一 Arbiter 一次有界重试 |
+| `intent_v65/action_revision_*.py` | 根据结构化 violation 缩小一次重试的副作用上限，例如执行降为建议或请求授权；保留 Agent/work 选择权在 LLM |
 | `application/execution_state.py` | 从未完成 AgentTask 投影精确 work ID，供防重复执行合同使用 |
 | `action_protocol/` | 校验身份、权限、能力、并发、精确重复执行、风险和图拓扑，不读取原始消息文本 |
 | `runtime/effect_executor.py` | 事务性消费 ActionPlan，生成 ActionOutcome |
+| `runtime/semantic_diagnostics.py` | 对首次无效和最终未恢复的 Observation 保存深度、条数和字符串长度有界的诊断证据 |
 | `runtime/call_observability.py` | 保存四阶段审计、调用时延、token 和结构校验结果 |
 
 ## 4. Prompt 与缓存
 
 ### 4.1 Semantic Observer
 
-静态指令位于 `intent_v65/prompt.py`，当前约 3.2K 字符；严格 Schema 约 8.4K 字符。稳定指令和 Schema 始终位于请求前部，
+静态指令位于 `intent_v65/prompt.py`，当前约 5.6K 字符；基础严格 Schema 约 9.0K 字符。稳定指令和 Schema 始终位于请求前部，
 变化的群消息、召回工作和成员目录放在后部，便于 DeepSeek 等 Provider 的前缀缓存复用。
 
 Observer 明确禁止输出 participation、state、interaction 或 execution。它只回答：
@@ -115,8 +125,18 @@ Observer 的语义字段也不再由跨字段规则互相强绑：`agent_handoff
 系统把未完成 AgentTask 的稳定 work ID 投影为 `active_execution_work_refs`，只对同一精确 lineage 的第二次持久派发给出
 `DUPLICATE_ACTIVE_EXECUTION`。状态更新仍正常写入并刷新既有执行信封。
 
-若 Proposal 被拒绝，系统最多把原 Observation、原 ActionDecision 和 violation 的 `code/path/message` 交还同一 Action Arbiter
-重试一次。规则层不告诉模型应该改成建议、澄清或静默，也不会自行补一个动作。
+若 Proposal 被拒绝或违反跨字段一致性，系统最多进行两次有界结构修复；每次都把原 Observation 和验证错误交还同一 Action Arbiter，
+不会由规则层拼装替代结果。重试 Schema 会删除已经被协议拒绝的同类副作用，并在少数安全边界上收紧上限：直接请求但缺权时只能解释并请求授权；
+自主推断出的单 Agent 派发缺权时只能保留原 Agent 目标并降为一次建议；完整用户图缺权时只能原样预览或请求授权。规则层不生成群消息、
+不更换 Agent、不推断 work，也不把 LLM 的静默直接改成某个动作。
+
+另外存在三类窄的一致性合同，它们都只消费结构化事实并要求同一个 Arbiter 重试：新报告的 `block` 没有 resolver 时，动作空间限于一次
+协调/风险提醒；`ready + explicit_start_request + 无 owner/既有执行` 时，完全无动作的跨字段组合无效；Observer 已明确输出排他事实变更、
+当前发送者又没有决策权或该 work 的责任权时，不能静默覆盖持久状态。它们解决的是不可能/不安全的输出组合，不用关键词理解原始自然语言。
+
+责任权由可信群成员目录与持久 work 共同确定，`accountable_owner`、`owner`、`execution_owner` 和创建者均可构成该 work 的精确责任关系。
+因此执行人报告自己的 ETA 不会因为字面时间不同而被误判成越权冲突；只有 Observer 明确输出 `deadline_change` / `priority_change` / `assign`
+等 typed change event 时才进入排他变更合同。
 
 ## 6. 多消息与多群并发
 
@@ -153,15 +173,24 @@ Observer 的语义字段也不再由跨字段规则互相强绑：`agent_handoff
 
 ## 9. 阶段测评结论
 
-评分统一使用 v2.9。DeepSeek 官方 95 例差异审计证明：V6.5 将首次语义错误从 V6.4 的 42 降至 27、串行恢复从 53 降至 35，
+历史报告评分统一使用 v2.9；2026-08-25 起使用 v2.10。v2.10 在机会覆盖中同时读取动作所引用 work 的结构化交付物、约束和验收字段，
+避免一条简洁 Agent 建议因没有在群消息里机械复述全部需求而被误判；动作窗口、动作类型和目标 Agent 仍必须逐项匹配。
+
+DeepSeek 官方 95 例差异审计证明：V6.5 将首次语义错误从 V6.4 的 42 降至 27、串行恢复从 53 降至 35，
 token/调用从 12,085 降至 10,583；但一次过强的主动参与 Prompt 使 Precision 降至 61.3%，该 Prompt 未进入最终提交。
 最终 turn-taking 边界在 8 个集中失败例上达到 Precision 88.9%、必需机会 Recall 72.7%、8/8 有效且 0 未恢复。
 
-2026-08-25 的泛化改造先建立了最终 V6.5 的 95 例基线：95/95 有效、均分 78.0、Precision 78.05%、必需机会 30/68、0 未恢复；
-随后在 22 个高风险案例上进行了三轮真实 DeepSeek 迭代。R3 共同有效 20 例相对 V6.5 原始基线从 55.3 提升到 69.5，Precision
-从 40% 提升到 80%，必需机会从 6/22 提升到 13/22，非预期介入从 9 降到 4，且 0 非预期派发。ActionDecision 错误从基线
-17 次降到 R3 的 0 次。
+2026-08-25 的泛化改造先建立 V6.5 初始 95 例基线：95/95 有效、均分 78.3、Precision 75.61%、必需机会 32/67、
+10 次非预期介入。随后通过动态 Provider Schema、角色/工作身份约束、排他变更权限合同、活跃执行去重、统一 Delta 投影、
+按 Delta 的启动一致性以及 Action Arbiter 语义校准完成主线收敛；有限层不根据自然语言替 LLM 选择动作。
 
-R3 最后一例因 DeepSeek 官方余额不足失败，另有一例 Observer 结构未恢复；因此尚未完成改造后的 95 例发布复验。V6.4 标签仍是事故
-回退点，本轮只作为候选分支保存。完整运行、配对口径、成本和剩余负向差异见
-[V6.5 泛化性确认与改造报告](../reports/20260825_v65_generalization_iteration_deepseek_official.md)。
+最终 R33 使用 DeepSeek 官方 `deepseek-v4-flash`、关闭思考、禁止 Mock/fallback 完成 95 例：94/95 有效，有效均分 87.7，
+通过率 56.38%，必需协作机会 62/65（95.38%），有益机会 3/7，介入 Precision 95.24%，非预期介入 3 次，
+0 非预期 Agent 派发。结构化首轮/有界有效率为 98.47%/99.14%，唯一未恢复是复杂三工作流案例中模型输出了
+`link_type=task` 但 `link_id=null`；系统正确拒绝了该无效引用，没有放宽身份合同或静默写入错误状态。
+
+R33 相对 V6.4 R17 的同例平均分提升 4.93 分；相对 V6.5 初始基线均分提升 9.4 分、必需机会命中从 32 提升到 62、
+非预期介入从 10 降到 3。相对 R31，均分提升 0.2、通过率提升 2.12 个百分点、必需召回提升 4.61 个百分点，
+代价是 Precision 从 98.33% 降至 95.24%，P50/P95 从 6,736/11,325 ms 增至 8,541/13,080 ms。
+完整运行、配对差异、成本和剩余边界见
+[V6.5 R2 全量评测报告](../reports/20260825_v65_generalization_r2_deepseek_official.md)。

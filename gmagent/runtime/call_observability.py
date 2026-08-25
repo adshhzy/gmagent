@@ -8,6 +8,7 @@ from typing import Any
 from ..action_protocol.contracts import ActionOutcome, ActionPlan
 from ..domain_contracts import ActionDecision, UnifiedMessageObservation
 from ..schema import ChatMessage, IntentResult
+from .semantic_diagnostics import project_semantic_diagnostics
 from .state_store import RuntimeStateStore, new_id, now_iso
 
 
@@ -131,10 +132,16 @@ def record_llm_call(
         "initial_invalid_error_counts": copy.deepcopy(
             meta.get("initial_invalid_error_counts") or {}
         ),
+        "initial_invalid_message_observations": project_semantic_diagnostics(
+            meta.get("initial_invalid_message_observations")
+        ),
         "recovered_message_count": int(meta.get("recovered_message_count") or 0),
         "unresolved_message_count": int(meta.get("unresolved_message_count") or 0),
         "unresolved_error_counts": copy.deepcopy(
             meta.get("unresolved_error_counts") or {}
+        ),
+        "unresolved_message_observations": project_semantic_diagnostics(
+            meta.get("unresolved_message_observations")
         ),
         "ignored_extraneous_message_count": int(
             meta.get("ignored_extraneous_message_count") or 0

@@ -6,10 +6,12 @@ from pathlib import Path
 from jsonschema import Draft202012Validator
 
 from gmagent.action_protocol import ValidationContext, compile_action_plan
+from gmagent.action_protocol.state_compiler import derive_state_proposals
 from gmagent.domain_contracts import (
     ActionDecision,
     ActionProposalSet,
     ExecutionProposal,
+    InteractionProposal,
     ObservedTaskDelta,
     ParticipationAssessment,
     SemanticObservation,
@@ -20,9 +22,18 @@ from gmagent.engine import active_intent_pipeline_version
 from gmagent.intent_shared.directory_projection import project_directory
 from gmagent.intent_v65.contracts import V65_INTENT_OUTPUT_SCHEMA
 from gmagent.intent_v65.action_grounding import validate_action_grounding
+from gmagent.intent_v65.action_active_execution_consistency import (
+    validate_active_execution_suggestion,
+)
+from gmagent.intent_v65.action_context import trusted_action_facts
+from gmagent.intent_v65.action_revision_schema import scoped_revision_schema
 from gmagent.intent_v65.action_schema_scope import scoped_action_schema
+from gmagent.intent_v65.schema_validation import validate_schema_data
+from gmagent.intent_v65.action_start_consistency import validate_ready_start_coverage
 from gmagent.intent_v65.parser import parse_v65_output
-from gmagent.schema import MessageAct
+from gmagent.intent_v65.prompt import V65_INTENT_INSTRUCTIONS
+from gmagent.intent_v65.semantic_schema_scope import scoped_semantic_schema
+from gmagent.schema import MessageAct, UserExecutionPlan, UserPlanSubtask
 from gmagent.task_delta_contract import TaskFieldOperation
 
 
@@ -49,6 +60,13 @@ def test_v65_observation_contract_contains_facts_but_no_actions() -> None:
         "accountable_owner", "execution_owner", "reviewers", "approvers",
         "delivery_recipients",
     }.issubset(role_fields)
+
+
+def test_v65_prompt_keeps_approval_and_start_evidence_independent() -> None:
+    assert "就这样推进：先通知客户" in V65_INTENT_INSTRUCTIONS
+    assert "commitment_evidence 必须包含 explicit_start_request" in (
+        V65_INTENT_INSTRUCTIONS
+    )
 
 
 def test_v65_compiles_explicit_state_and_execution_without_rewriting() -> None:
@@ -95,6 +113,30 @@ def test_v65_projects_state_once_from_delta_when_provider_omits_state() -> None:
     assert decision.proposals.state == ()
 
 
+def test_v65_rejected_candidate_projects_one_terminal_lifecycle_action() -> None:
+    delta = _observation().task_deltas[0].model_copy(update={
+        "event_type": "update",
+        "link_type": "candidate",
+        "link_id": "candidate-unsafe",
+        "work_relation": "same_work",
+        "formation_signal": "task_rejected",
+        "execution_commitment": "cancellation",
+    })
+    observation = _observation().model_copy(update={"task_deltas": (delta,)})
+    context = ValidationContext(
+        message_id="m1", group_id="g1", author="张三",
+        formation_policy="auto_authorized",
+        work_items=({
+            "type": "candidate", "id": "candidate-unsafe",
+            "title": "有风险的独立方案", "status": "pending",
+        },),
+    )
+
+    proposals = derive_state_proposals(observation, context)
+
+    assert [item.action for item in proposals] == ["cancel_task"]
+
+
 def test_v65_action_schema_has_no_duplicate_state_decision_and_bounds_indexes() -> None:
     schema = scoped_action_schema(SemanticObservation(message_id="instant"), {
         "group_directory": [{"id": "a1", "actor_type": "agent"}],
@@ -116,6 +158,613 @@ def test_v65_action_schema_has_no_duplicate_state_decision_and_bounds_indexes() 
         if "dispatch_agent" in item["properties"]["action"]["enum"]
     )
     assert durable["properties"]["instruction"] == {"type": "null"}
+
+
+def test_semantic_schema_only_exposes_runtime_owned_work_ids() -> None:
+    empty = scoped_semantic_schema({"work_items": []})
+    Draft202012Validator.check_schema(empty)
+    observation = empty["properties"]["message_results"]["items"]
+    delta = observation["properties"]["task_deltas"]["items"]["properties"]
+    assert delta["link_type"]["enum"] == ["new_intent"]
+    assert delta["link_id"]["enum"] == [None]
+    assert delta["event_type"]["enum"] == ["create"]
+    assert observation["properties"]["context_links"]["maxItems"] == 0
+
+    scoped = scoped_semantic_schema({"work_items": [
+        {"type": "candidate", "id": "candidate-1"},
+        {"type": "task", "id": "task-1"},
+        {"type": "goal", "id": "goal-1"},
+    ]})
+    Draft202012Validator.check_schema(scoped)
+    observation = scoped["properties"]["message_results"]["items"]
+    delta = observation["properties"]["task_deltas"]["items"]["properties"]
+    assert delta["link_id"]["enum"] == [None, "candidate-1", "task-1"]
+    context_id = observation["properties"]["context_links"]["items"][
+        "properties"
+    ]["link_id"]["enum"]
+    assert context_id == ["goal-1", "candidate-1", "task-1"]
+
+    invalid = _observation().model_dump(mode="json")
+    invalid["task_deltas"][0]["link_type"] = "task"
+    invalid["task_deltas"][0]["link_id"] = "candidate-1"
+    import pytest
+    with pytest.raises(ValueError, match="semantic_provider_schema_mismatch"):
+        validate_schema_data(
+            invalid,
+            scoped["properties"]["message_results"]["items"],
+            error_prefix="semantic_provider_schema_mismatch",
+        )
+
+
+def test_semantic_schema_accepts_identity_from_active_work_index() -> None:
+    scoped = scoped_semantic_schema({
+        "work_items": [{"type": "candidate", "id": "candidate-top"}],
+        "active_work_index": [
+            {"type": "candidate", "id": "candidate-index"},
+            {"type": "task", "id": "task-index"},
+        ],
+    })
+    delta = scoped["properties"]["message_results"]["items"]["properties"][
+        "task_deltas"
+    ]["items"]["properties"]
+
+    assert delta["link_id"]["enum"] == [
+        None, "candidate-top", "candidate-index", "task-index",
+    ]
+
+
+def test_semantic_schema_rejects_two_current_values_for_one_scalar() -> None:
+    schema = scoped_semantic_schema({"work_items": []})
+    observation = _observation().model_dump(mode="json")
+    observation["task_deltas"][0]["field_ops"].append({
+        **observation["task_deltas"][0]["field_ops"][1],
+        "value": "第二份独立交付物",
+        "semantic_key": "deliverable:second",
+    })
+
+    import pytest
+    with pytest.raises(ValueError, match="semantic_provider_schema_mismatch"):
+        validate_schema_data(
+            observation,
+            schema["properties"]["message_results"]["items"],
+            error_prefix="semantic_provider_schema_mismatch",
+        )
+
+
+def test_direct_agent_rejection_revision_requires_authorization_request() -> None:
+    schema = scoped_revision_schema(_observation(), {
+        "group_directory": [{"id": "a1", "actor_type": "agent"}],
+        "trusted_action_facts": {"explicit_agent_refs": ["a1"]},
+        "rejected_verdicts": [{
+            "proposal_kind": "execution",
+            "action": "dispatch_agent",
+            "violations": [{
+                "code": "AGENT_DISPATCH_REQUIRES_EXECUTION_AUTHORITY",
+            }],
+        }],
+    })
+    Draft202012Validator.check_schema(schema)
+    actions = {
+        action
+        for variant in schema["properties"]["execution"]["items"]["anyOf"]
+        for action in variant["properties"]["action"]["enum"]
+    }
+    assert "dispatch_agent" not in actions
+    assert "decompose_task" in actions
+    interactions = schema["properties"]["interaction"]["anyOf"][0][
+        "properties"
+    ]["action"]["enum"]
+    assert interactions == ["request_authorization"]
+    assert schema["properties"]["execution"]["maxItems"] == 0
+    participation = schema["properties"]["participation"]["properties"]
+    assert participation["disposition"]["enum"] == ["act_now"]
+    assert participation["basis"]["enum"] == ["explicit_request"]
+
+
+def test_action_schema_only_offers_authorization_for_direct_agent_or_gm_request() -> None:
+    schema = scoped_action_schema(_observation(), {
+        "group_directory": [{"id": "a1", "actor_type": "agent"}],
+        "trusted_action_facts": {
+            "explicit_agent_refs": [],
+            "gm_explicitly_addressed": False,
+        },
+    })
+    actions = schema["properties"]["interaction"]["anyOf"][0][
+        "properties"
+    ]["action"]["enum"]
+    execution_actions = {
+        action
+        for variant in schema["properties"]["execution"]["items"]["anyOf"]
+        for action in variant["properties"]["action"]["enum"]
+    }
+    assert "request_authorization" not in actions
+    assert "request_approval" not in execution_actions
+    assert "suggest_agent_task" in actions
+    assert "propose_execution_plan" not in actions
+
+
+def test_uncovered_blocker_schema_requires_one_coordination_interaction() -> None:
+    delta = _observation().task_deltas[0].model_copy(update={
+        "event_type": "block", "link_type": "task", "link_id": "task-1",
+        "work_relation": "same_work",
+    })
+    observation = _observation().model_copy(update={"task_deltas": (delta,)})
+    schema = scoped_action_schema(observation, {
+        "group_directory": [{"id": "a1", "actor_type": "agent"}],
+        "trusted_action_facts": {},
+        "semantic_observation": observation.model_dump(mode="json"),
+        "collaboration_context": {"coverage_facts": {
+            "current_message_only_reports_uncovered_block": True,
+            "current_block_has_committed_resolver": False,
+        }},
+        "recent_interventions": [],
+    })
+
+    actions = schema["properties"]["interaction"]["anyOf"][0][
+        "properties"
+    ]["action"]["enum"]
+    assert set(actions) == {"notify_coordination", "risk_reminder"}
+    assert schema["properties"]["execution"]["maxItems"] == 0
+    assert schema["properties"]["participation"]["properties"][
+        "basis"
+    ]["enum"] == ["cross_role_blocker"]
+
+
+def test_unowned_protected_change_requires_visible_conflict_resolution() -> None:
+    delta = _observation().task_deltas[0].model_copy(update={
+        "event_type": "deadline_change", "link_type": "candidate",
+        "link_id": "candidate-1", "work_relation": "same_work",
+        "formation_signal": "task_proposed",
+        "field_ops": [_op("deadline", "supersede", "周四", "deadline")],
+    })
+    observation = _observation().model_copy(update={"task_deltas": (delta,)})
+    payload = {
+        "group_directory": [{"id": "a1", "actor_type": "agent"}],
+        "trusted_action_facts": {
+            "actor_has_decision_authority": False,
+            "actor_owned_work_refs": [],
+        },
+        "semantic_observation": observation.model_dump(mode="json"),
+        "collaboration_context": {
+            "authority_facts": {
+                "actor_has_decision_authority": False,
+                "actor_owned_work_refs": [],
+            },
+            "current_exclusive_changes": [{
+                "delta_index": 0, "work_ref": "candidate:candidate-1",
+                "event_type": "deadline_change", "field": "deadline",
+                "operation": "supersede", "persisted_value": "周五",
+                "proposed_value": "周四",
+            }],
+        },
+        "recent_interventions": [],
+    }
+
+    schema = scoped_action_schema(observation, payload)
+
+    interaction = schema["properties"]["interaction"]["anyOf"][0]
+    assert set(interaction["properties"]["action"]["enum"]) == {
+        "ask_clarification", "notify_coordination",
+    }
+    assert schema["properties"]["execution"]["maxItems"] == 0
+
+
+def test_unowned_deadline_change_with_set_requires_conflict_resolution() -> None:
+    delta = _observation().task_deltas[0].model_copy(update={
+        "event_type": "deadline_change", "link_type": "candidate",
+        "link_id": "candidate-1", "work_relation": "same_work",
+        "formation_signal": "task_proposed",
+        "field_ops": [_op("deadline", "set", "周四", "deadline")],
+    })
+    observation = _observation().model_copy(update={"task_deltas": (delta,)})
+    payload = {
+        "group_directory": [{"id": "a1", "actor_type": "agent"}],
+        "trusted_action_facts": {
+            "actor_has_decision_authority": False,
+            "actor_owned_work_refs": [],
+        },
+        "semantic_observation": observation.model_dump(mode="json"),
+        "collaboration_context": {
+            "authority_facts": {
+                "actor_has_decision_authority": False,
+                "actor_owned_work_refs": [],
+            },
+            "current_exclusive_changes": [{
+                "delta_index": 0, "work_ref": "candidate:candidate-1",
+                "event_type": "deadline_change", "field": "deadline",
+                "operation": "set", "persisted_value": "周五",
+                "proposed_value": "周四",
+            }],
+        },
+        "recent_interventions": [],
+    }
+
+    schema = scoped_action_schema(observation, payload)
+
+    interaction = schema["properties"]["interaction"]["anyOf"][0]
+    assert set(interaction["properties"]["action"]["enum"]) == {
+        "ask_clarification", "notify_coordination",
+    }
+
+
+def test_progress_eta_does_not_become_a_protected_change_conflict() -> None:
+    delta = _observation().task_deltas[0].model_copy(update={
+        "event_type": "update", "link_type": "candidate",
+        "link_id": "candidate-1", "work_relation": "same_work",
+        "formation_signal": "task_proposed",
+        "field_ops": [_op("deadline", "set", "周五下班前", "deadline")],
+    })
+    observation = _observation().model_copy(update={"task_deltas": (delta,)})
+    payload = {
+        "group_directory": [{"id": "a1", "actor_type": "agent"}],
+        "trusted_action_facts": {
+            "actor_has_decision_authority": False,
+            "actor_owned_work_refs": [],
+        },
+        "semantic_observation": observation.model_dump(mode="json"),
+        "collaboration_context": {
+            "authority_facts": {
+                "actor_has_decision_authority": False,
+                "actor_owned_work_refs": [],
+            },
+            "current_exclusive_changes": [{
+                "delta_index": 0, "work_ref": "candidate:candidate-1",
+                "event_type": "update", "field": "deadline",
+                "operation": "set", "persisted_value": "周五18:00",
+                "proposed_value": "周五下班前",
+            }],
+        },
+        "recent_interventions": [],
+    }
+
+    schema = scoped_action_schema(observation, payload)
+
+    assert "execution" not in schema["properties"] or (
+        schema["properties"]["execution"].get("maxItems") != 0
+    )
+    interaction = schema["properties"]["interaction"]["anyOf"][0]
+    assert set(interaction["properties"]["action"]["enum"]) != {
+        "ask_clarification", "notify_coordination",
+    }
+
+
+def test_non_owner_cannot_overwrite_candidate_deadline() -> None:
+    delta = _observation().task_deltas[0].model_copy(update={
+        "event_type": "deadline_change", "link_type": "candidate",
+        "link_id": "candidate-1", "work_relation": "same_work",
+        "formation_signal": "task_proposed",
+        "field_ops": [_op("deadline", "supersede", "周四", "deadline")],
+    })
+    observation = _observation().model_copy(update={"task_deltas": (delta,)})
+    context = ValidationContext(
+        message_id="m1", group_id="g1", author="成员乙",
+        formation_policy="auto_authorized",
+        work_items=({
+            "type": "candidate", "id": "candidate-1", "owner": "成员甲",
+            "deadline": "周五",
+        },),
+        group_members=(
+            {"id": "u1", "name": "成员甲", "actorType": "human"},
+            {"id": "u2", "name": "成员乙", "actorType": "human"},
+        ),
+    )
+
+    plan = compile_action_plan(observation, context, decision=ActionDecision(
+        message_id="m1", proposals=ActionProposalSet(),
+    ))
+
+    assert plan.state_actions == ()
+    assert "WORK_MUTATION_REQUIRES_AUTHORITY" in {
+        violation.code
+        for verdict in plan.verdicts
+        for violation in verdict.violations
+    }
+
+
+def test_rejected_autonomous_dispatch_revision_requires_safe_suggestion() -> None:
+    observation = _observation()
+    schema = scoped_revision_schema(observation, {
+        "group_directory": [{"id": "a1", "actor_type": "agent"}],
+        "trusted_action_facts": {
+            "explicit_agent_refs": [], "gm_explicitly_addressed": False,
+        },
+        "semantic_observation": observation.model_dump(mode="json"),
+        "current_action_decision": _decision().model_dump(mode="json"),
+        "rejected_verdicts": [{
+            "proposal_kind": "execution", "action": "dispatch_agent",
+            "resolved_agent_refs": ["a1"],
+            "violations": [{
+                "code": "AGENT_DISPATCH_REQUIRES_EXECUTION_AUTHORITY",
+            }],
+        }],
+    })
+
+    interaction = schema["properties"]["interaction"]["anyOf"][0]
+    assert interaction["properties"]["action"]["enum"] == [
+        "suggest_agent_task",
+    ]
+    assert interaction["properties"]["target_agent_refs"]["items"][
+        "enum"
+    ] == ["a1"]
+    assert schema["properties"]["execution"]["maxItems"] == 0
+
+
+def test_ready_explicit_start_without_owner_cannot_silently_drop_effect() -> None:
+    delta = _observation().task_deltas[0].model_copy(update={
+        "field_ops": tuple(
+            item for item in _observation().task_deltas[0].field_ops
+            if item.field not in {
+                "owner", "accountable_owner", "execution_owner",
+            }
+        ),
+    })
+    observation = _observation().model_copy(update={"task_deltas": (delta,)})
+    decision = _decision().model_copy(update={
+        "participation": ParticipationAssessment(
+            necessity="none", timing="not_applicable",
+            basis="no_added_value", human_coverage="in_progress",
+            presentation="none", confidence=0.9,
+        ),
+        "proposals": ActionProposalSet(),
+    })
+
+    import pytest
+    with pytest.raises(
+        ValueError,
+        match="action_ready_explicit_start_without_owner_requires_effect",
+    ):
+        validate_ready_start_coverage(decision, observation, {
+            "work_items": [], "recent_interventions": [],
+        })
+
+
+def test_existing_owner_does_not_hide_ready_started_integration() -> None:
+    delta = _observation().task_deltas[0].model_copy(update={
+        "event_type": "update", "link_type": "task", "link_id": "task-1",
+        "work_relation": "same_work",
+    })
+    observation = _observation().model_copy(update={"task_deltas": (delta,)})
+    decision = _decision().model_copy(update={
+        "participation": ParticipationAssessment(
+            necessity="none", timing="not_applicable",
+            basis="no_added_value", human_coverage="none",
+            presentation="none", confidence=0.9,
+        ),
+        "proposals": ActionProposalSet(),
+    })
+
+    import pytest
+    with pytest.raises(
+        ValueError,
+        match="action_ready_explicit_start_without_owner_requires_effect",
+    ):
+        validate_ready_start_coverage(decision, observation, {
+            "work_items": [{
+                "type": "task", "id": "task-1",
+                "execution_owner": "数据同事",
+            }],
+            "recent_interventions": [],
+        })
+
+
+def test_one_execution_cannot_hide_an_uncovered_started_delta() -> None:
+    first = _observation().task_deltas[0].model_copy(update={
+        "field_ops": tuple(
+            item for item in _observation().task_deltas[0].field_ops
+            if item.field not in {
+                "owner", "accountable_owner", "execution_owner",
+            }
+        ),
+    })
+    second = first.model_copy(update={"intent_key": "second-work"})
+    observation = _observation().model_copy(update={
+        "task_deltas": (first, second),
+    })
+    decision = _decision().model_copy(update={
+        "work_readiness": (
+            _decision().work_readiness[0],
+            _decision().work_readiness[0].model_copy(update={
+                "source_delta_index": 1,
+            }),
+        ),
+    })
+
+    import pytest
+    with pytest.raises(
+        ValueError,
+        match="action_ready_explicit_start_without_owner_requires_effect",
+    ):
+        validate_ready_start_coverage(decision, observation, {
+            "work_items": [], "recent_interventions": [],
+        })
+
+
+def test_authorized_ready_start_cannot_degrade_to_coordination_only() -> None:
+    delta = _observation().task_deltas[0].model_copy(update={
+        "field_ops": [
+            item for item in _observation().task_deltas[0].field_ops
+            if item.field not in {
+                "owner", "accountable_owner", "execution_owner",
+            }
+        ],
+    })
+    observation = _observation().model_copy(update={"task_deltas": (delta,)})
+    decision = _decision().model_copy(update={
+        "proposals": ActionProposalSet(interaction=InteractionProposal(
+            action="notify_coordination", timing_basis="blocking_clarification",
+            target_scope="group", source_delta_indexes=(0,),
+            evidence_message_ids=("m1",), reason_code="unowned_integration",
+            message_draft="请确认由谁收口。", confidence=0.9,
+        )),
+    })
+
+    import pytest
+    with pytest.raises(
+        ValueError, match="action_ready_authorized_start_requires_execution",
+    ):
+        validate_ready_start_coverage(decision, observation, {
+            "work_items": [], "recent_interventions": [],
+            "group_directory": [{"id": "a1", "actor_type": "agent"}],
+            "trusted_action_facts": {"actor_has_decision_authority": True},
+        })
+
+
+def test_dynamic_action_schema_is_enforced_locally() -> None:
+    schema = scoped_action_schema(_observation(), {
+        "group_directory": [{"id": "a1", "actor_type": "agent"}],
+        "trusted_action_facts": {
+            "explicit_agent_refs": [],
+            "gm_explicitly_addressed": False,
+        },
+    })
+    data = {
+        "message_id": "m1",
+        "participation": {
+            "disposition": "act_now", "basis": "explicit_request",
+            "human_coverage": "none", "silence_risk": "medium",
+            "interruption_cost": "low",
+            "basis_evidence_message_ids": ["m1"],
+            "basis_summary": "等待授权", "confidence": 0.9,
+        },
+        "work_readiness": [{
+            "source_delta_index": 0, "status": "ready", "gaps": [],
+            "evidence_message_ids": ["m1"], "summary": "边界完整",
+            "confidence": 0.9,
+        }],
+        "interaction": {
+            "action": "request_authorization",
+            "timing_basis": "explicit_user_question",
+            "target_scope": "group", "source_delta_indexes": [0],
+            "target_agent_refs": [], "evidence_message_ids": ["m1"],
+            "reason_code": "authority_required",
+            "message_draft": "请有权者确认。", "confidence": 0.9,
+        },
+        "execution": [],
+    }
+    import pytest
+    with pytest.raises(
+        ValueError, match=r"action_provider_schema_mismatch:interaction.action:",
+    ):
+        validate_schema_data(
+            data, schema, error_prefix="action_provider_schema_mismatch",
+        )
+
+
+def test_rejected_user_graph_revision_requires_visible_safe_confirmation() -> None:
+    plan = UserExecutionPlan(
+        mode="user_defined",
+        subtasks=[UserPlanSubtask(
+            id="research", label="调研", deliverable="研究报告",
+            assigned_agent="a1", assignment_source="explicit_user",
+            assignment_policy="hard",
+        )],
+    )
+    delta = _observation().task_deltas[0].model_copy(update={
+        "user_execution_plan": plan,
+        "execution_commitment": "agent_handoff",
+    })
+    observation = _observation().model_copy(update={"task_deltas": (delta,)})
+    schema = scoped_revision_schema(observation, {
+        "group_directory": [{"id": "a1", "actor_type": "agent"}],
+        "trusted_action_facts": {
+            "explicit_agent_refs": ["a1"],
+            "gm_explicitly_addressed": False,
+        },
+        "rejected_verdicts": [{
+            "proposal_kind": "execution",
+            "action": "dispatch_execution_graph",
+            "violations": [{"code": "GRAPH_DISPATCH_REQUIRES_APPROVAL"}],
+        }],
+    })
+    Draft202012Validator.check_schema(schema)
+    interactions = schema["properties"]["interaction"]["anyOf"]
+    assert {
+        item["properties"]["action"]["enum"][0] for item in interactions
+    } == {"propose_execution_plan", "request_authorization"}
+    propose = next(
+        item for item in interactions
+        if item["properties"]["action"]["enum"] == ["propose_execution_plan"]
+    )
+    assert propose["properties"]["target_agent_refs"]["items"]["enum"] == ["a1"]
+    assert schema["properties"]["execution"]["maxItems"] == 0
+    assert schema["properties"]["participation"]["properties"][
+        "disposition"
+    ]["enum"] == ["act_now"]
+
+
+def test_rejected_user_guided_graph_cannot_switch_to_decomposition() -> None:
+    plan = UserExecutionPlan(
+        mode="user_guided",
+        subtasks=[UserPlanSubtask(
+            id="research", label="调研", deliverable="研究报告",
+            assigned_agent="a1", assignment_source="explicit_user",
+            assignment_policy="hard",
+        )],
+    )
+    delta = _observation().task_deltas[0].model_copy(update={
+        "user_execution_plan": plan,
+        "execution_commitment": "agent_handoff",
+    })
+    observation = _observation().model_copy(update={"task_deltas": (delta,)})
+    schema = scoped_revision_schema(observation, {
+        "group_directory": [{"id": "a1", "actor_type": "agent"}],
+        "trusted_action_facts": {"explicit_agent_refs": ["a1"]},
+        "rejected_verdicts": [{
+            "proposal_kind": "execution",
+            "action": "dispatch_execution_graph",
+            "violations": [{"code": "GRAPH_DISPATCH_REQUIRES_APPROVAL"}],
+        }],
+    })
+
+    assert schema["properties"]["execution"]["maxItems"] == 0
+    interactions = {
+        item["properties"]["action"]["enum"][0]
+        for item in schema["properties"]["interaction"]["anyOf"]
+    }
+    assert interactions == {"propose_execution_plan", "request_authorization"}
+
+
+def test_active_execution_ref_rejects_a_second_agent_suggestion() -> None:
+    delta = _observation().task_deltas[0].model_copy(update={
+        "event_type": "update", "link_type": "task", "link_id": "task-1",
+        "work_relation": "same_work",
+    })
+    observation = _observation().model_copy(update={"task_deltas": (delta,)})
+    decision = _decision().model_copy(update={
+        "proposals": ActionProposalSet(interaction=InteractionProposal(
+            action="suggest_agent_task",
+            timing_basis="mature_unowned_work",
+            target_scope="group",
+            source_delta_indexes=(0,),
+            target_agent_refs=("a1",),
+            evidence_message_ids=("m1",),
+            reason_code="same_work_update",
+            message_draft="建议继续由报告助手处理。",
+            confidence=0.9,
+        )),
+    })
+
+    import pytest
+    with pytest.raises(
+        ValueError,
+        match="action_active_execution_work_cannot_be_suggested_again",
+    ):
+        validate_active_execution_suggestion(decision, observation, {
+            "trusted_action_facts": {
+                "active_execution_work_refs": ["task:task-1"],
+            },
+        })
+
+
+def test_active_execution_refs_are_exposed_as_trusted_runtime_facts() -> None:
+    context = ValidationContext(
+        message_id="m1", group_id="g1", author="张三",
+        active_execution_work_refs=("task:task-1",),
+    )
+
+    assert trusted_action_facts(context)["active_execution_work_refs"] == [
+        "task:task-1",
+    ]
 
 
 def test_directory_budgets_do_not_let_humans_evict_agents() -> None:

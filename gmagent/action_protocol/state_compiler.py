@@ -80,7 +80,7 @@ def derive_state_proposals(
             context,
             observation.context_links,
         )
-        if delta.event_type == "cancel":
+        if delta.event_type == "cancel" or delta.formation_signal == "task_rejected":
             action, reason_code = "cancel_task", "derived_from_cancel"
         elif delta.event_type == "block":
             action, reason_code = "block_task", "derived_from_block"

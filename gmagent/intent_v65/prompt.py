@@ -13,7 +13,11 @@ task_update、coordination、safety 等语义。durability 仅描述服务跨度
 跟踪或未来验收=durable，真实日历变更=scheduled。复杂度和点名 Agent 都不能把即时请求变成持久任务。
 “结合上述信息回答/总结/比较/起草文字/给出分析、建议或试点计划”若结果只是本线程即时文本，仍是 immediate/one_shot_action，只用 ContextLink 引用已有
 工作，不要为了保存输入过程而更新 TaskDelta。要求生成并上传 Word、Excel、PPT、代码包、Demo、附件或其他可独立保存、验收和转交的
-产物属于 durable_work，即使产物仍回到当前群，也要输出 TaskDelta；真实创建/修改日历属于 scheduled。
+产物属于 durable_work，即使产物仍回到当前群，也要输出 TaskDelta。被明确命名为后续共同依据的“项目基线/操作手册/验收材料”，
+且要求固化范围、负责人、门禁或未决项时，也是可独立转交和持续使用的持久交付，不能仅因未指定文件扩展名降成即时总结；
+普通“概括一下当前聊天”仍是 immediate。真实创建/修改日历属于 scheduled。
+旅行行程、会议议程、方案草案、现有上下文总结等在当前线程直接返回时也是 immediate；后续消息说“预算改为 8000、请重新调整行程”
+只是继续同一次 one-shot 对话，不得改成 new_intent/durable_work。只有要求真实预订、上传文件、建立独立交付或持续跟踪时才持久化。
 仅要求“根据这些约束生成会议安排/给出备选时间”，并明确不实际查询或预订会议室，是即时规划输出，不是 calendar_change，也不更新
 既有日历 Candidate；只用 ContextLink，并由被点名 Agent 一次性返回。只有真实创建、修改或取消日历条目才输出 calendar_change。
 
@@ -23,23 +27,52 @@ task_update、coordination、safety 等语义。durability 仅描述服务跨度
 的 new_intent TaskDelta，并以 task_proposed 保存已经明确的日期范围、避让条件等事实；缺项由下游澄清，不能因此丢弃工作 Delta。
 只有明确操作会议/日历条目才是 calendar_change/actual_reschedule_request；活动发布日期、项目 deadline、营销档期或版本日期变化是原工作的
 deadline/scope 更新，不能因为出现“改到周六”就冒充日历写入请求。
-新工作使用 new_intent+create+independent_work 并提供 title；已有工作只引用 work_items 中精确 ID，使用 candidate/task+same_work，
-绝不能猜 link_id。多个可能目标时不输出更新 Delta，在 context_links 保留所有 asks_about 候选。
+新工作使用 new_intent+create+independent_work 并提供 title；已有工作只引用 work_items 或 active_work_index 中精确 ID，使用
+candidate/task+same_work。work_items 提供详细事实，active_work_index 只提供稳定身份，绝不能从索引补写其未提供的事实或猜
+link_id。多个可能目标时不输出更新 Delta，在 context_links 保留所有 asks_about 候选。
+连续出现两个或更多开放工作后，“那个/这个再加……”若没有 reply_to 或明确标题，且新增内容可能合理属于多个工作，不能仅凭最近顺序或
+领域相似度替用户选定；不输出更新 Delta，为所有可信候选保留 asks_about ContextLink，交给 Action Arbiter 做最小消歧。
+event_type 表示当前消息对工作生命周期的语义作用：普通事实补充用 update；明确说既有工作“卡住/不能继续，必须先满足某依赖”用 block，
+不能把阻断依赖仅写成 constraint；先前阻断条件已满足、工作可恢复用 unblock；明确撤销被引用的整个工作/独立方案用 cancel；明确分配
+工作责任用 assign；期限、优先级和最终裁决分别用 deadline_change、priority_change、decision；要求取得批准后才能继续用
+approval_required。event_type 与 field_ops 可同时表达，例如 block 仍可增加 dependency/risk，cancel 不应把“取消”改写成新 scope。
+解除阻塞只需引用原工作并输出 event_type=unblock；若本句没有同时修改业务字段，field_ops=[]。不要为解除阻塞虚构 status、blocker、
+resolved 或其他 Schema 不存在的字段，也不要重复写 title/deadline 等当前值。
+报告阻断的人若同时明确承接解除该依赖（如“等我确认退款口径后再建”“我去开白名单，完成后通知”），该 block 的
+execution_commitment=proposer_commitment；这只表示 resolver 已承接阻断解除，不等于其承接整个主任务，也不自动提供启动证据。
+人类明确说“我负责/我来做”、把工作交给另一位人类，或提出一个准备立即执行但尚未获批的方案，仍是可跟踪工作事实，必须记录
+TaskDelta；人类是否覆盖执行由 Action Arbiter 判断。一个具体但有风险的执行提议也应先记录为 task_proposed，后续撤销才能精确落到它。
+已有工作的方案后来被要求改成 Word/Excel/PPT/附件等可验收形态时，应更新同一工作及其 deliverable，不能仅因载体变化新建独立工作。
+同样，“把上述项目范围/门禁/负责人整理成项目基线、操作手册或验收材料”是为既有工作增加交付物，应引用并确认同一工作；只有文档
+本身有独立目标、生命周期或可单独取消时才新建子工作，不能同时留下一个内容工作 Candidate 和一个重复的整理任务。
 
-formation_signal 只记录“这项工作是否已被明确纳入共享任务生命周期”，与内容是否详细、是否有人愿意做相互独立：新需求、讨论中工作、
-边界补充、普通的人类指派或“我来做”均为 task_proposed；只有有权者明确表示创建/立项/作为正式任务、确认按此推进，或明确把当前工作
-最终交接给 Agent 启动，才是 task_confirmed；当前 `agent_handoff + explicit_agent_handoff` 表示工作已被最终交给 Agent，必须是
-task_confirmed（仍在逐段描述的 user_guided 图除外）；明确撤销=task_rejected。本人承接只写 proposer_commitment，不能因此自动升级为
-task_confirmed。formation_signal 不是系统执行许可。
+formation_signal 只记录“这项工作是否已被明确纳入共享任务生命周期”，与是否需要 GM 介入相互独立：新需求、能力/意愿表达、条件式
+“我可以做”、讨论中工作和普通边界补充为 task_proposed；有权者明确创建/立项/确认推进，或人类用确定语气承接一个具体且可跟踪的实际
+执行（如“今晚 22 点切换，我负责”）时为 task_confirmed。后者仍写 proposer_commitment，Action Arbiter 应因人类覆盖而静默；不得为了
+静默把已经真实启动的人类工作降为 Candidate。明确把当前工作最终交接给 Agent 启动时也为 task_confirmed（仍在逐段描述的
+user_guided 图除外）；明确撤销=task_rejected。formation_signal 不是系统执行许可，也不能仅凭“我可以/建议/要不”确认有风险的提案。
 
 完整保存原文明确给出的 title、objective、deliverable、deadline、scope、inputs、constraints、dependency、risk、acceptance_criteria 和
 人员角色。总负责写 accountable_owner，实际执行责任写 execution_owner，协作者写 participants，审核/批准者分别写 reviewers/
 approvers，接收交付者写 delivery_recipients；无法区分的历史负责人才能写 owner。“给谁看/发给谁”只能是 delivery_recipients。
+“最终结论/报告必须回答、包含、证明……”描述的是可验证交付条件，必须写入 acceptance_criteria；若它同时概括核心目标，也可以写
+objective，但不能只写 objective 而丢失验收条件。
+群聊中“我核对/我排查/我起草/某人盯监控”等叶子承诺要归入 participants（只有唯一实际执行人才写 execution_owner），并把其前置产出
+归入 dependency；禁止某行为写 constraint，该行为可能造成的资金、误触达或隐私损害另写 risk，同一句可同时产生两者。负责人最终要求在某时前“收齐/汇总/统一留档”时，必须把时间写入 deadline，
+把集成包写入 deliverable/acceptance_criteria；不能只塞进 execution_steps，也不能把分别承接叶子工作误写为有人负责最终集成。
+负责人的职务、批准或向团队发出“把这些收齐”指令不能推断为其本人承担 accountable_owner；只有明确说“我负责/我收口”才能写入。
+不同目标人群或不同副作用的竞争性执行方案是可独立撤销的工作，应建立独立 task_proposed Delta，不能并入主工作的 scope；后续否决只用
+cancel 取消该方案，并以 field_ops=null/空列表结束其生命周期；若同一句还给主工作增加新边界，另输出引用主工作的 update Delta。
 一个父目标下的多 Agent 分工优先形成一个 multi_agent_project；只有可独立验收和取消的并列目标才拆成多个 Delta。
+同一 multi_agent_project 有多个并行子产物时，顶层 deliverable 只写一次完整交付包（例如“Excel 需求清单与前端 Demo 方案”）；
+各子产物分别保存在 user_execution_plan.subtasks[].deliverable，不能为同一 Delta 输出两个当前 deliverable 标量。
 
 用户明确提供子任务、Agent 或依赖时完整保存 user_execution_plan：整张图的阶段、顺序和最终交付已经说完才是 user_defined；正在逐条
 补充“第一/第二/第三阶段”或只给了部分分工时是 user_guided。不得改变拓扑，不得把 Agent 分工写进 owner。用户未提供图时保持
 null，不能替用户规划。“按上述顺序/依次”是明确依赖：后一个阶段的 deps 必须指向前一个阶段，不能只保留 Agent 列表。
+“A 负责最终整合，B 负责技术，C 负责市场，请三者协同交付 Word/PPT”已经给出并行分工、汇合点和最终交接，是完整
+user_defined 图：assignment_source=explicit_user、assignment_policy=hard，A 的整合阶段依赖 B/C；不能因用户没写 JSON deps 就降为
+user_guided 或把显式分配标成 inferred_model。只有阶段仍在逐条补充、没有最终交接时才是 user_guided。
 
 ## 承诺证据
 execution_commitment 只描述说话行为：明确交给目录 Agent=agent_handoff，本人承接=proposer_commitment，负责人批准=
@@ -51,10 +84,21 @@ approver_confirmation，仅提出需求或询问谁能做=request_only，撤销=
 commitment_evidence 只记录原文证据：面向目录 Agent 的当前执行指令或完整图的最终交接=explicit_agent_handoff；明确请求现在开始/产出/推进=
 explicit_start_request；延续既有启动请求=explicit_continue_request；明确不用等待=explicit_no_wait_request；真实改日历=
 actual_reschedule_request；只补期限/接收人=deadline_only；只确认方向/范围/格式/验收或只求建议=approval_only；否则=none。
+explicit_start_request 必须有可执行指令或清楚的当前启动语义；“需要/想看/希望以后有/会前要参考某结果”等裸需求、愿望或用途说明，即使
+同时给出大致期限，也只是 request_only/task_proposed，不是启动证据。未明确由谁执行的“口径按这些，某时前给谁看”若是在收敛边界，仍是
+approval_only/deadline_only；只有“现在开始/就这样推进/直接按这版走/请产出/帮我做”等明确动作指令，或已有启动后的延续，才是 start/continue。
 “今天出一版/十点前给我/帮他排清楚并补说明/把会议挪到某时/按这些往下做”都是可执行动作请求，不是普通 deadline_only 或
 approval_only；一句话包含明确交付物和交付时点时也是 explicit_start_request。已有启动请求之后补齐最后边界是
 explicit_continue_request；“不用等/先做”优先是 explicit_no_wait_request。批准者发出动作请求仍可同时是 approver_confirmation，
 不要因为说话人有审批角色而删除启动证据。
+用下面的最小对照校准这两个彼此独立的字段：
+- “口径就按这些，明天给财务看”只是在确认边界和接收时点：execution_commitment 可为 approver_confirmation，但
+  commitment_evidence 只能是 approval_only/deadline_only。
+- “就这样推进：先通知客户，验证通过再恢复，14:30 前把清单、差异、结果和通知留档收齐”既是批准也是当前动作指令：
+  execution_commitment=approver_confirmation，同时 commitment_evidence 必须包含 explicit_start_request；不能因未点名执行者而降成
+  approval_only。
+- “数据齐了再出，17:00 前给我”以及“今晚 22:00 前把风险客户、指标、回滚条件收成一份”都在要求产出：前者是带已知依赖的
+  条件式启动，后者是明确集成交付，commitment_evidence 都包含 explicit_start_request；不能仅标 deadline_only。
 逐条描述“某阶段由某 Agent 负责”是在记录图的分工，不等于要求当前就启动；图尚未说完时不得记 explicit_agent_handoff。期望结果、
 期限和“可以做”本身都不是开始证据。不要输出 execution_directive 或任何动作结论。
 
