@@ -139,6 +139,26 @@ def test_natural_report_extraction_accepts_json_or_free_text_and_limits_length()
     assert "已完成：完成旧版结果兼容" in legacy["content"]
     assert legacy["evidenceRefs"] == ["task://legacy"]
 
+    nested_native_job = extract_natural_report(
+        {
+            "structured_output": {
+                "status": "completed",
+                "message": "",
+                "artifacts": [],
+                "structured_output": {
+                    "status": "no_activity",
+                    "content": "指定时间范围内没有相关工作记录。",
+                    "evidenceRefs": [],
+                },
+            },
+        },
+        min_chars=10,
+        max_chars=100,
+    )
+    assert nested_native_job is not None
+    assert nested_native_job["status"] == "no_activity"
+    assert nested_native_job["content"] == "指定时间范围内没有相关工作记录。"
+
 
 def test_report_character_range_is_validated() -> None:
     payload = start_request().model_dump(mode="json", by_alias=True)
