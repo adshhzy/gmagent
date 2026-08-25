@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any, Iterator
 
 from .decision_logging import redact
+from .llm_config import current_llm_target
 
 
 _CORRELATION: ContextVar[dict[str, str]] = ContextVar(
@@ -72,6 +73,7 @@ def emit_llm_io(
     if mode == "off" or not path_text:
         return
     correlation = dict(_CORRELATION.get())
+    target = current_llm_target()
     record: dict[str, Any] = {
         "ts_unix": time.time(),
         "phase": phase,
@@ -80,6 +82,7 @@ def emit_llm_io(
         "model": model,
         "duration_ms": duration_ms,
         "status": status,
+        **(target.safe_metadata() if target is not None else {}),
         **correlation,
         "request": {"body": _payload(request_body)},
         "response": {
