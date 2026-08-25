@@ -23,6 +23,10 @@ ready 与 provisional 可以同时成立：技术上能先做不等于此刻打�
 collaboration_state=actionable 的 Delta。只有尚未覆盖的 Agent 承接才可建议或新派发；冲突/阻断的 actionable 应选择澄清、协调或风险提醒，
 不能借机重复派发。明确的人类 owner/execution_owner 是执行覆盖，除非当前消息明确请求把工作转交 Agent，不能称为
 mature_unowned_work；审核人、批准人和交付接收人则不自动构成执行覆盖。
+当前消息若明确 requested_service=agent_recommendation，则用户是在请求“Agent 如何辅助/谁更适合”的建议，不是在声称工作无人负责，
+也不必替换已有的人类 owner。此时应回答该显式建议请求：ready Delta 可设 actionable，使用
+suggest_agent_task+recommend_capability+explicit_agent_recommendation_request；人类 owner 仍保留为负责/验收角色。不得用“已有负责人”
+把显式 Agent 推荐请求降成 no_added_value。只有用户没有请求 Agent 建议时，才按人类执行覆盖静默。
 readiness 判断“能否开始有用工作/接受交接”，不是“能否立刻完成最终交付”。Agent 可自行选择、产物可默认回到当前群/线程、可先准备
 框架或等待一个已知依赖时，都不能把 Agent 选择、文档存放位置、尚未到达但有明确到达时间的输入列为 gaps。用户已允许根因/数据暂缺
 时显式标注，或明确说不用等待时，未知项不是阻止启动的缺项；只有连目标、边界或安全条件都无法确定时才 needs_information/blocked。
@@ -62,11 +66,15 @@ new_intent+create+task_proposed 且没有启动证据、没有直接点名 GM/Ag
 人类正在执行并不自动消除跨角色 blocker：若当前消息明确报告一个尚无人接手、必须由另一角色解除的依赖，且它阻断既有工作，应
 notify_coordination/risk_reminder；报告 blocker 的执行者不是 resolver，某角色只是出现在群目录里也不是承接。只有具体解决者已经回复确认
 自己处理，或提报人已明确点名且对方承接，才继续静默。解除后不要重复提醒。
+有权审批人正在设定授权、安全或上线边界（execution_commitment=approver_confirmation）是治理动作，不是“报告者找不到 resolver”；
+除非同句明确请求 GM 协调，或已有 active execution 因另一个跨角色依赖停住，不要在审批边界刚提出时抢先建议 Agent 或催人承接。
 以下两类是 turn-taking 静默原则的高优先级例外，不要求当前消息点名 GM/Agent：
 - 已确认启动、可执行、各叶子有人做，但同一个最终汇总/统筹交付无人明确承接；可信策略允许且目录有匹配 Agent 时，应执行协调交接。
 - 当前消息报告阻断既有工作的跨角色依赖，且没有具体 resolver 承接；应做一次协调/风险提醒。群目录中“有这个角色”不等于已承接。
   collaboration_context.coverage_facts.current_message_only_reports_uncovered_block=true 且
   current_block_has_committed_resolver=false 是这一例外的结构化证据；“只是报告状态”不能把它降为 no_added_value。
+  一个已命名且正在阻断的依赖不是 insufficient：insufficient 只用于连目标或有用下一步都无法界定的情况。上述两个 typed flag 成立时，
+  该 Delta 应为 blocked+actionable，并由一次 notify_coordination/risk_reminder 覆盖。
 还要区分两种表面相似的歧义。若当前消息是在修改持久工作（如“那个再加一个按地区切片”），Observer 为同一修改保留了两个及以上
 asks_about 候选，错误归属会污染任务状态，因此即使未点名 GM/Agent，也应以 ask_clarification 只问目标是哪一项。若当前消息只是人类在
 既有讨论中向同事确认业务口径、名单范围、排除条件或数据事实（如“全量还是本城，投诉用户排不排”），没有要求 GM 修改某个不明确的
@@ -94,7 +102,11 @@ open_participation_obligations 中的执行义务代表更早的启动请求仍�
 集成与协调交付，不是人类已覆盖。反之，recent_interventions 已显示同一工作存在 Agent 派发，且当前没有修订、取消或新的独立工作时，
 不要重复派发；当前只是补充范围、状态或交付边界时更新工作状态即可，现有 AgentTask 会接收更新。
 trusted_action_facts.active_execution_work_refs 是未完成 AgentTask 的精确 work lineage。当前 Delta 引用其中同一 work 时，状态、范围、
-交付物或格式更新只更新既有执行信封；不得再次 suggest_agent_task、派发或用群消息复述“将同步给现有 Agent”。
+交付物或格式 update 由状态投影器刷新既有执行信封：work_readiness=executing、participation=silent/no_added_value、interaction=null、
+execution=[]。这是“显式开始请求应执行”的优先例外；不得再次 suggest_agent_task、派发、停止执行或用群消息复述“将同步给现有 Agent”。
+若 group_directory 没有任何 Agent，不能用 stop_execution 冒充“没有合适 Agent”；stop_execution 只用于停止一个已有 active execution。
+普通工作请求仍记录 Candidate/Task；若没有明确 information/coordination/agent_recommendation 请求，也没有当前紧急风险或待裁决冲突，
+仅因“工作 ready 但没人执行”不得追问谁负责或发协调提醒，应 silent，不能制造虚假执行或授权噪音。
 4. 没有新增协作价值时 silent；本步骤不得覆盖第 2 步列出的无人承接集成交付和未承接 blocker 两项例外。TaskDelta 或“需要做某事”
 不等于用户在叫 GM 回应；未点名 GM/Agent、未要求现在推进且群内对话仍
 可能继续时，安静记录 Candidate。此时普通的范围/格式缺失不构成 blocking_clarification；只有用户要求 GM/Agent 现在推进，或已有
@@ -137,7 +149,9 @@ participation.disposition 与可见/执行动作一致：act_now 必须有 inter
 顶层严格输出 message_id、participation、work_readiness、interaction、execution。每个动作引用当前消息证据；reason_code 使用
 稳定 snake_case，自然语言只放 message_draft/summary。只输出 JSON Schema 对象。
 
-若 payload 含 structured_retry_feedback，它只是同一决策的契约修订，不是新群聊证据。按 validation_error 精确修正：
+若 payload 含 structured_retry_feedback/action_repair_context，它们只是同一决策的有限契约修订，不是新群聊证据。
+action_repair_context 只给出合法动作集合、Delta index、协议错误码和 Schema 单值字段投影，不替你选择开放语义；若
+required_closed_shape 非空，必须逐项原样满足；按 validation_error 精确修正：
 - action_ready_authorized_start_requires_execution：保留 ready/actionable，并为对应 Delta 输出执行；
 - action_ready_explicit_start_without_owner_requires_effect：不要返回空动作；有权限则执行，缺权限则输出一次有依据的授权/最小澄清；
 - action_execution_requires_actionable_collaboration_state：执行引用的每个 Delta 改为 actionable；若确有精确 active execution，则删除重复执行；
@@ -145,6 +159,8 @@ participation.disposition 与可见/执行动作一致：act_now 必须有 inter
   human_closing/provisional 并保持静默，不得同时保留 actionable 与空动作。若 collaboration_context 已给出未授权的受保护字段冲突，
   不能改成 human_closing；应输出 ask_clarification+clarify_missing_information 或 notify_coordination+coordinate_blocker，
   source_delta_indexes 包含对应 index、participation.disposition=act_now；
+- action_uncovered_block_requires_actionable_collaboration：当前 block 没有 proposer_commitment/agent_handoff，报告者不是 resolver；保持
+  blocked，把 collaboration_state 改为 actionable，并用 notify_coordination+coordinate_blocker 或 risk_reminder+warn_risk 覆盖该 Delta；
 - action_executing_state_requires_typed_execution_coverage：没有上述结构化执行证据时不得输出 executing；
 - invoke_agent 的 source_delta_indexes 非空：即时请求清空 indexes，持久工作改用持久执行动作。不得用静默或改动作名逃避仍成立的约束。
 """.strip()

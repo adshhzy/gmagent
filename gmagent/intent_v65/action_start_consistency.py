@@ -2,7 +2,11 @@ from __future__ import annotations
 """Cross-field consistency for explicit starts without execution coverage."""
 from typing import Any
 from ..domain_contracts.commitment_evidence import has_start_request
+from .active_execution_facts import (
+    has_active_agent_execution, has_recent_effect_on_delta,
+)
 from .action_execution_coverage import has_structured_human_executor
+from .action_rejection_facts import has_rejection_code
 
 def validate_ready_start_coverage(
     decision: Any, observation: Any, payload: dict[str, Any],
@@ -31,11 +35,20 @@ def validate_ready_start_coverage(
             continue
         if has_structured_human_executor(index, observation, payload):
             continue
-        if _recent_effect_on_work(delta, payload):
+        if has_active_agent_execution(index, observation, payload):
+            continue
+        if "group_directory" in payload and not any(
+            item.get("actor_type") == "agent"
+            for item in payload.get("group_directory") or []
+        ):
+            continue
+        if has_recent_effect_on_delta(delta, payload):
             continue
         if interaction is not None and (
             not interaction_indexes or index in interaction_indexes
         ):
+            if _is_graph_approval_recovery(interaction, payload):
+                continue
             facts = payload.get("trusted_action_facts") or {}
             directory = payload.get("group_directory") or []
             if facts.get("actor_has_decision_authority") and any(
@@ -50,15 +63,15 @@ def validate_ready_start_coverage(
         )
 
 
-def _recent_effect_on_work(delta: Any, payload: dict[str, Any]) -> bool:
-    refs = {
-        f"intent:{delta.intent_key}",
-        f"{delta.link_type}:{delta.link_id}" if delta.link_id else "",
-    } - {""}
-    return any(
-        refs.intersection(str(ref) for ref in item.get("source_work_refs") or [])
-        for item in payload.get("recent_interventions") or []
+def _is_graph_approval_recovery(
+    interaction: Any, payload: dict[str, Any],
+) -> bool:
+    if interaction.action not in {
+        "propose_execution_plan", "request_authorization",
+    }:
+        return False
+    return has_rejection_code(
+        payload, "GRAPH_DISPATCH_REQUIRES_APPROVAL",
     )
-
 
 __all__ = ["validate_ready_start_coverage"]

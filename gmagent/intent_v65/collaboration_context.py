@@ -25,6 +25,7 @@ def build_collaboration_context(
             {
                 "act_type": item.act_type,
                 "semantic_kind": item.semantic_kind,
+                "requested_service": item.requested_service,
                 "durability": item.durability,
                 "confidence": item.confidence,
             }

@@ -7,6 +7,15 @@ from typing import Any
 
 from .contracts import ACTION_ENVELOPE_SCHEMA, SemanticObservation
 from .execution_obligation import DURABLE_ACTIONS
+from .active_execution_facts import has_active_agent_execution
+from .action_active_update_scope import (
+    constrain_covered_active_update,
+    has_explicit_execution_stop,
+    is_covered_active_update,
+)
+from .action_schema_execution import (
+    execution_actions, execution_variants, set_execution_actions,
+)
 from .action_readiness_schema import constrain_execution_state
 from .explicit_agent_service import (
     constrain_explicit_agent_service_schema,
@@ -37,7 +46,7 @@ def scoped_action_schema(
         (payload.get("trusted_action_facts") or {}).get("gm_explicitly_addressed")
     )
 
-    allowed_execution = _execution_actions(schema)
+    allowed_execution = execution_actions(schema)
     allowed_interaction = _interaction_actions(schema)
     _constrain_delta_indexes(schema, len(observation.task_deltas))
     constrain_execution_state(schema, observation, payload)
@@ -56,14 +65,26 @@ def scoped_action_schema(
     if not observation.task_deltas:
         allowed_execution.difference_update(DURABLE_ACTIONS)
         allowed_interaction.discard("suggest_agent_task")
+    active_refs = (
+        payload.get("trusted_action_facts") or {}
+    ).get("active_execution_work_refs") or []
+    if not active_refs or not has_explicit_execution_stop(observation):
+        allowed_execution.discard("stop_execution")
+    if observation.task_deltas and all(
+        has_active_agent_execution(index, observation, payload)
+        for index in range(len(observation.task_deltas))
+    ):
+        allowed_execution.difference_update(DURABLE_ACTIONS)
     if not any(delta.user_execution_plan for delta in observation.task_deltas):
         allowed_interaction.discard("propose_execution_plan")
 
-    _set_execution_actions(schema, allowed_execution)
+    set_execution_actions(schema, allowed_execution)
     if requires_explicit_agent_service(observation, payload):
         constrain_explicit_agent_service_schema(schema, explicit_agent_refs)
     interaction = schema["properties"]["interaction"]["anyOf"][0]
     interaction["properties"]["action"]["enum"] = sorted(allowed_interaction)
+    if is_covered_active_update(observation, payload):
+        constrain_covered_active_update(schema)
     return schema
 
 
@@ -78,7 +99,7 @@ def _constrain_delta_indexes(schema: dict[str, Any], count: int) -> None:
     ]["source_delta_indexes"]
     execution_indexes = [
         variant["properties"]["source_delta_indexes"]
-        for variant in _execution_variants(schema)
+        for variant in execution_variants(schema)
     ]
     if count == 0:
         readiness["maxItems"] = 0
@@ -89,32 +110,6 @@ def _constrain_delta_indexes(schema: dict[str, Any], count: int) -> None:
     readiness["items"]["properties"]["source_delta_index"]["enum"] = allowed
     for indexes in (interaction_indexes, *execution_indexes):
         indexes["items"]["enum"] = allowed
-
-
-def _execution_actions(schema: dict[str, Any]) -> set[str]:
-    return {
-        action
-        for variant in _execution_variants(schema)
-        for action in variant["properties"]["action"]["enum"]
-    }
-
-
-def _execution_variants(schema: dict[str, Any]) -> list[dict[str, Any]]:
-    items = schema["properties"]["execution"]["items"]
-    return list(items.get("anyOf") or [items])
-
-
-def _set_execution_actions(schema: dict[str, Any], allowed: set[str]) -> None:
-    items = schema["properties"]["execution"]["items"]
-    kept: list[dict[str, Any]] = []
-    for variant in _execution_variants(schema):
-        actions = set(variant["properties"]["action"]["enum"])
-        selected = sorted(actions.intersection(allowed))
-        if not selected:
-            continue
-        variant["properties"]["action"]["enum"] = selected
-        kept.append(variant)
-    items["anyOf"] = kept
 
 
 def _interaction_actions(schema: dict[str, Any]) -> set[str]:

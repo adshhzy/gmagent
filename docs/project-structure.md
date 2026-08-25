@@ -108,6 +108,7 @@ gmagent/
 │  ├─ application/                   V6.5 应用层机械编排组件
 │  │  ├─ message_input.py            IM 输入规范化和外部历史合并
 │  │  ├─ model_config.py             模型选择、环境配置和公开配置视图
+│  │  ├─ execution_state.py          active 与派发前可刷新 AgentTask lineage 投影
 │  │  └─ action_orchestrator.py      类型化观察到 ActionPlan/Effect 的桥接
 │  ├─ domain_contracts/              意图版本无关的跨层领域合同
 │  │  └─ intent_actions.py           SemanticObservation、ActionDecision 与 Proposal 合同
@@ -115,6 +116,7 @@ gmagent/
 │  │  ├─ deterministic_capabilities.py 精确本地问答能力；V6 不导入旧 routing
 │  │  ├─ work_retrieval.py           逐消息召回、召回原因与微批公平有界并集
 │  │  ├─ directory_projection.py     精确成员、Agent、人类分预算目录召回
+│  │  ├─ directory_identity.py       可信目录内 ID/展示名精确同一身份判断
 │  │  └─ context.py                  历史、目录和召回结果的输入视图组装
 │  ├─ intent_v65/                    V6.5 事实观察与单一动作语义权威
 │  │  ├─ contracts.py                V6.5 事实 Schema、动作 Schema 与批信封
@@ -128,9 +130,15 @@ gmagent/
 │  │  ├─ action_envelope.py          ActionDecision Provider 信封
 │  │  ├─ action_arbiter.py           唯一参与/交互/执行语义决策器
 │  │  ├─ action_arbitration_gate.py  仅按 typed Observation 判断是否需要动作 LLM
+│  │  ├─ action_schema_scope.py       按可信运行时事实收窄 Provider 动作空间
+│  │  ├─ action_active_update_scope.py active AgentTask 普通更新/明确取消的有限动作边界
+│  │  ├─ active_execution_facts.py    task/work/intent 精确执行 lineage 事实
 │  │  ├─ action_timing_schema.py     interaction purpose 与 collaboration state 数据合同
 │  │  ├─ action_timing_consistency.py purpose、时机和动作覆盖的一致性校验
 │  │  ├─ action_execution_coverage.py 从可信目录/work lineage 判断人类或 Agent 覆盖
+│  │  ├─ action_blocker_consistency.py 未承接 blocker 的字段一致性校验
+│  │  ├─ action_retry_context.py      同一 Arbiter 的有限错误/合法动作重试上下文
+│  │  ├─ action_retry_schema.py       从动态 Schema 投影重试合法动作与闭合形状
 │  │  ├─ action_decision_validation.py 初次决定/修订共用的唯一验证栈
 │  │  ├─ action_revision_v65.py      同一 Arbiter 的单次协议诊断重试
 │  │  ├─ explicit_agent_service.py   显式单 Agent 请求的有限结构合同
@@ -288,12 +296,12 @@ gmagent/
 2. `intent_shared/cost_router.py` 仅选择 `drop/deterministic/semantic`；日期/星期等精确查询由独立 deterministic capability 完整返回 act 和回复，零 LLM、零旧路由依赖。
 3. `intent_shared/work_retrieval.py` 对微批中的每条消息独立召回，再 round-robin 合并为有界候选；`context.py` 只组装 Minimal Context View 和逐消息 `candidate_work_refs`。
 4. 语义观察 LLM 只得到逐消息 MessageAct、TaskDelta 和 context links，不输出动作。
-5. typed cost gate 对普通事实更新跳过动作 LLM；其余请求由单一 Action Arbiter 输出 participation、逐 Delta readiness/collaboration state 以及 interaction purpose/execution proposals；不存在第二个 veto reviewer 或 Execution Directive Review，也不由 Arbiter 直接写生命周期状态。
+5. typed cost gate 对普通事实更新跳过动作 LLM；其余请求由单一 Action Arbiter 输出 participation、逐 Delta readiness/collaboration state 以及 interaction purpose/execution proposals；MessageAct 的 `requested_service` 只提供“信息/Agent 推荐/即时 Agent/持久执行/工作修改/协调”服务对象证据，不直接选择动作。不存在第二个 veto reviewer 或 Execution Directive Review，也不由 Arbiter 直接写生命周期状态。
 6. 严格 Schema 与 Pydantic 只校验 JSON 结构、字段类型和闭集枚举；JSON 传输恢复不修改业务语义。动作跨字段矛盾进入 Protocol verdict，避免局部错误丢弃整份 Proposal。
 7. 统一 Action 验证栈和 `action_protocol` 用不含原消息文本的受信上下文校验 purpose/action、collaboration timing、身份、权限、能力、消息版本、风险、回复收件人资格、并发和图合法性；它不从原文重判业务介入时机，只驳回模型字段自身矛盾。
-8. Compiler 校验 Action Arbiter 的显式交互和执行提案，并从 TaskDelta 与 readiness 一次性机械投影生命周期状态，生成 `ACCEPT/NEEDS_REVISION/NEEDS_APPROVAL/REJECT/STALE` 的不可变 ActionPlan；协议驳回时只把 violation 原样反馈同一 Arbiter 一次，不用规则表指定替代动作。
+8. Compiler 校验 Action Arbiter 的显式交互和执行提案，并从 TaskDelta 与 readiness 一次性机械投影生命周期状态，生成 `ACCEPT/NEEDS_REVISION/NEEDS_APPROVAL/REJECT/STALE` 的不可变 ActionPlan；协议驳回时只把有限错误码、合法动作空间和 Schema 单值形状反馈同一 Arbiter，不回灌失败自然语言，也不用规则表指定替代动作。
 9. Validator 的任务预演与 V6 Effect Executor 的真实写入共用 `task_delta_projection.py`；Effect Executor 再幂等投影 Candidate/Task/AgentTask 与回复，异常恢复消息前或批前快照。
-10. 返回 Provider token/cache/时延、`semantic_observation`、`action_decision`、`validated_plan`、`effective_outcome`、Arbiter 调用/跳过原因和 prompt budget。
+10. 返回 Provider token/cache/时延、`semantic_observation`、`action_decision`、`validated_plan`、`effective_outcome`、Arbiter 调用/跳过原因、active execution lineage 和 prompt budget。
 
 `GM_AGENT_INTENT_PIPELINE_VERSION=6.5` 是默认值。只有显式设为 `5` 或 `4` 才加载
 `gmagent/legacy/intent_v5/` 中的回滚实现；新旧实现不会在同一消息上双跑。

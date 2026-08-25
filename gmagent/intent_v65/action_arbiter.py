@@ -23,6 +23,7 @@ from .action_envelope import (
 from .action_arbitration_gate import needs_action_arbitration
 from .action_decision_validation import validate_action_decision
 from .action_grounding import action_evidence_ids
+from .action_retry_context import with_action_retry_context
 from .collaboration_context import build_collaboration_context
 from .contracts import (
     ACTION_ENVELOPE_SCHEMA,
@@ -32,6 +33,7 @@ from .contracts import (
 )
 from .action_arbiter_prompt_v65 import ACTION_ARBITER_V65_INSTRUCTIONS
 from .action_schema_scope import scoped_action_schema
+from .action_wire_normalizer import normalize_action_wire_shape
 from .schema_validation import validate_schema_data
 
 
@@ -59,7 +61,7 @@ async def arbitrate_action(
             text = normalize_json_output(raw)
         except (json.JSONDecodeError, ValueError):
             text = repair_common_structured_json_syntax(raw)
-        data = json.loads(text)
+        data = normalize_action_wire_shape(json.loads(text))
         validate_schema_data(
             data, output_schema, error_prefix="action_provider_schema_mismatch",
         )
@@ -93,6 +95,11 @@ async def arbitrate_action(
         # degrading to the empty safe envelope after two identical mistakes.
         retry_limit=2,
         retry_structured_output=True,
+        retry_payload_builder=lambda base, error, attempt: (
+            with_action_retry_context(
+                base, error, attempt, output_schema=output_schema,
+            )
+        ),
     )
     meta["intervention_disposition"] = result.intervention_disposition
     meta["action_decision_contract_version"] = "6.5"

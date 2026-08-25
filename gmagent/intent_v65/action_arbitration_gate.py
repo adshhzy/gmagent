@@ -9,6 +9,8 @@ text or chooses an action.
 
 from typing import Any
 
+from .action_noop_scope import no_action_scope_reason
+
 
 _START_EVIDENCE = {
     "explicit_agent_handoff", "explicit_start_request",
@@ -24,7 +26,10 @@ _ACTION_EVENTS = {
 def action_arbitration_reason(
     observation: Any,
     open_obligations: list[dict[str, Any]] | None = None,
+    action_payload: dict[str, Any] | None = None,
 ) -> str | None:
+    if action_payload and no_action_scope_reason(observation, action_payload):
+        return None
     deltas = observation.task_deltas
     if not deltas and any(
         item.act_type in {"request", "question", "safety_signal"}
@@ -64,8 +69,23 @@ def action_arbitration_reason(
 def needs_action_arbitration(
     observation: Any,
     open_obligations: list[dict[str, Any]] | None = None,
+    action_payload: dict[str, Any] | None = None,
 ) -> bool:
-    return action_arbitration_reason(observation, open_obligations) is not None
+    return action_arbitration_reason(
+        observation, open_obligations, action_payload,
+    ) is not None
 
 
-__all__ = ["action_arbitration_reason", "needs_action_arbitration"]
+def action_arbitration_skip_reason(
+    observation: Any, action_payload: dict[str, Any],
+) -> str:
+    return (
+        no_action_scope_reason(observation, action_payload)
+        or "typed_no_collaboration_trigger"
+    )
+
+
+__all__ = [
+    "action_arbitration_reason", "action_arbitration_skip_reason",
+    "needs_action_arbitration",
+]

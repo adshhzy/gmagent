@@ -11,11 +11,18 @@ V65_INTENT_INSTRUCTIONS = """
 informational_query、realtime_query、business_lookup、diagnostic_request、transformation_request、one_shot_action、durable_work、
 task_update、coordination、safety 等语义。durability 仅描述服务跨度：群内即时结果=immediate，会话内补充=session，独立交付、持续
 跟踪或未来验收=durable，真实日历变更=scheduled。复杂度和点名 Agent 都不能把即时请求变成持久任务。
+requested_service 只记录当前句明确请求的服务对象：一般问答=information；“推荐/建议哪个 Agent 来做”=
+agent_recommendation；点名 Agent 要当前返回结果=agent_execution；要求启动或继续持久工作=work_execution；修改既有工作=
+work_change；请求跨角色协调=coordination；没有明确服务请求=none。它是话语事实，不是 GM 动作结论。同一句既确认任务边界又明确
+“请先给出 Agent 执行建议”时，不得只输出 confirm：必须另保留 request，或至少把显式请求标为
+requested_service=agent_recommendation；已有负责人不能抹掉这个请求。
 “结合上述信息回答/总结/比较/起草文字/给出分析、建议或试点计划”若结果只是本线程即时文本，仍是 immediate/one_shot_action，只用 ContextLink 引用已有
 工作，不要为了保存输入过程而更新 TaskDelta。要求生成并上传 Word、Excel、PPT、代码包、Demo、附件或其他可独立保存、验收和转交的
 产物属于 durable_work，即使产物仍回到当前群，也要输出 TaskDelta。被明确命名为后续共同依据的“项目基线/操作手册/验收材料”，
 且要求固化范围、负责人、门禁或未决项时，也是可独立转交和持续使用的持久交付，不能仅因未指定文件扩展名降成即时总结；
 普通“概括一下当前聊天”仍是 immediate。真实创建/修改日历属于 scheduled。
+当群里先定义了长期助理角色/规则，后来点名该 Agent 执行一次“总结这段未读消息、回答当前问题、比较当前内容”的请求时，
+本句仍是 immediate/one_shot_action、requested_service=agent_execution；历史角色 Candidate 只是上下文，不要为这次即时调用更新 TaskDelta。
 旅行行程、会议议程、方案草案、现有上下文总结等在当前线程直接返回时也是 immediate；后续消息说“预算改为 8000、请重新调整行程”
 只是继续同一次 one-shot 对话，不得改成 new_intent/durable_work。只有要求真实预订、上传文件、建立独立交付或持续跟踪时才持久化。
 仅要求“根据这些约束生成会议安排/给出备选时间”，并明确不实际查询或预订会议室，是即时规划输出，不是 calendar_change，也不更新
@@ -23,6 +30,9 @@ task_update、coordination、safety 等语义。durability 仅描述服务跨度
 
 ## WorkDelta
 只有当前消息提出或修改可跟踪工作时才输出 TaskDelta。闲聊、当前问答、群内即时总结/比较/草稿、状态播报和纯确认不建立持久工作。
+“项目/迁移/发布需要某权限、白名单、凭据或系统输入”已经陈述了一个具名工作的持久依赖：即使没有祈使句，也应为该工作建立或更新
+Candidate，并把依赖写入 field_ops；后续“还没批准/当前无法连接”必须 block 同一工作。不能把这种可持续到后续审批和恢复的事实降成
+session 状态，否则后续 blocker 将失去可引用对象。
 项目语境里的“某个交付还缺 X、想知道 Y、做几家对比再给建议”即使口语上像提问，只要答案要供未来会议、评审或独立产物使用，
 就是新的 durable_work，应建立 Candidate；后续补范围、来源、截止或说“信息够了，先做出来”时要延续同一工作，不能只留 ContextLink 或空结果。
 请求在未来创建/调整/取消真实会议或日历事件属于可跟踪工作，即使参会人、时长、具体时段尚不完整，也要输出 task_kind=calendar_change

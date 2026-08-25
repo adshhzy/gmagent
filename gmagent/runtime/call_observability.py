@@ -159,6 +159,9 @@ def record_llm_call(
         "action_arbiter_meta": copy.deepcopy(meta.get("action_arbiter_meta")),
         "action_arbitration_reason": meta.get("action_arbitration_reason"),
         "action_arbiter_skip_reason": meta.get("action_arbiter_skip_reason"),
+        "active_execution_work_refs": copy.deepcopy(
+            meta.get("active_execution_work_refs") or []
+        ),
         "prompt_budget": copy.deepcopy(meta.get("prompt_budget")),
         "context_view": copy.deepcopy(meta.get("context_view")),
         "action_revision_meta": copy.deepcopy(meta.get("action_revision_meta")),

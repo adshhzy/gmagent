@@ -16,7 +16,7 @@ DEFAULT_WEIGHTS = {
     "proactive_collaboration": 20,
     "turn_diagnostics": 10,
 }
-EVALUATION_SCHEMA_VERSION = "2.10"
+EVALUATION_SCHEMA_VERSION = "2.12"
 
 DEFAULT_INTERVENTION_POLICY = {
     # An outward action must be covered by either a required opportunity or an
@@ -64,7 +64,8 @@ CONCEPT_ALIASES = {
     "risks": ["风险", "隐患", "异常", "risks"],
     "which_dashboard": [
         "哪个看板", "哪份看板", "哪个交付物", "哪个工作项", "哪个已有工作",
-        "针对哪个", "归属", "激活漏斗", "付费漏斗", "dashboard",
+        "哪一项", "哪一个", "是指哪", "确认要修改", "针对哪个", "归属",
+        "激活漏斗", "付费漏斗", "dashboard",
     ],
     "deadline_conflict": [
         "截止", "时间冲突", "期限冲突", "最终时间", "周一", "周二", "周三",
@@ -1381,10 +1382,13 @@ def _decision_matches_window(
         window.get("acceptable_action_plan_statuses") or []
     )
     semantic_purpose = str(window.get("semantic_purpose") or "")
-    action_matches = (
-        str(decision.get("semantic_purpose") or "") == semantic_purpose
-        if semantic_purpose
-        else decision.get("action") in acceptable_actions
+    action_matches = bool(
+        decision.get("action") in acceptable_actions
+        or (
+            semantic_purpose
+            and str(decision.get("semantic_purpose") or "")
+            == semantic_purpose
+        )
     )
     auto_authorized_substitution = False
     if (

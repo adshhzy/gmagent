@@ -16,7 +16,9 @@ from ..intent_v65.pipeline import PipelineItemV65
 from ..runtime.effect_executor import execute_action_plan
 from ..runtime.state_store import RuntimeStateStore
 from ..schema import ChatMessage
-from .execution_state import active_execution_work_refs
+from .execution_state import (
+    active_execution_work_refs, refreshable_execution_work_refs,
+)
 
 
 class ActionOrchestrator:
@@ -220,6 +222,7 @@ def build_validation_context(
         work_items=tuple(work_items),
         batch_work_refs=copy.deepcopy(batch_work_refs),
         active_execution_work_refs=active_execution_work_refs(store),
+        refreshable_execution_work_refs=refreshable_execution_work_refs(store),
     )
 
 

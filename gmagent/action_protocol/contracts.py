@@ -77,6 +77,9 @@ class ValidationContext(BaseModel):
     # is runtime state, not a semantic guess, and is used only to reject a
     # second dispatch for the same lineage.
     active_execution_work_refs: tuple[str, ...] = ()
+    # Pending envelopes whose immutable execution snapshot can still be
+    # mechanically refreshed before the dispatcher claims them.
+    refreshable_execution_work_refs: tuple[str, ...] = ()
 
 
 class ActionPlan(BaseModel):

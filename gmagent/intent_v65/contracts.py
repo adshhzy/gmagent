@@ -155,6 +155,20 @@ def build_v65_output_schema() -> dict[str, Any]:
         "semantic_kind": copy.deepcopy(
             MESSAGE_ACT_SCHEMA["properties"]["semantic_kind"]
         ),
+        "requested_service": {
+            "type": "string",
+            "enum": [
+                "none", "information", "agent_recommendation",
+                "agent_execution", "work_execution", "work_change",
+                "coordination",
+            ],
+            "description": (
+                "Explicit requested service as a speech fact, never an action: "
+                "agent_recommendation asks which Agent could help; "
+                "agent_execution addresses a named Agent for a current result; "
+                "work_execution asks to start/continue durable work."
+            ),
+        },
         "durability": copy.deepcopy(
             MESSAGE_ACT_SCHEMA["properties"]["durability"]
         ),
@@ -199,8 +213,7 @@ def build_v65_output_schema() -> dict[str, Any]:
             "items": observation,
         },
     })
-    # ``task_delta`` contains references inherited from the shared intent
-    # schema. Ark rejects unresolved refs and has shown fragile support for
+    # Ark rejects unresolved refs and has shown fragile support for
     # local definitions under concurrency, so publish a self-contained schema.
     return inline_local_schema_refs(
         schema, copy.deepcopy(delta_root.get("$defs") or {}),

@@ -72,6 +72,15 @@ RequestedEffect = Literal[
     "privileged",
     "destructive",
 ]
+RequestedService = Literal[
+    "none",
+    "information",
+    "agent_recommendation",
+    "agent_execution",
+    "work_execution",
+    "work_change",
+    "coordination",
+]
 
 ModelExecutionAction = Literal["execute_agent", "skip"]
 ModelRequestTarget = Literal["agent", "human_group", "unspecified"]
@@ -421,6 +430,9 @@ class MessageAct(BaseModel):
     goal: str | None = None
     fact_updates: list[MessageFact] = Field(default_factory=list)
     requested_effect: RequestedEffect = "none"
+    # Semantic object of an explicit request. This remains evidence; it never
+    # authorizes or selects an outward action.
+    requested_service: RequestedService = "none"
     durability: GoalDurability = "immediate"
     required_capabilities: list[str] = Field(default_factory=list)
     # V5 may observe a distinct direct Agent target for every speech act in a

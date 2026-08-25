@@ -299,7 +299,9 @@ grp_8db645dd0e1f99cae1af
 
 ### 4.1 直接请求与群组自治的授权边界
 
-V6.5 把事实与动作分开：`semantic_observation` 只含 MessageAct、TaskDelta、ContextLink；`action_decision` 是参与必要性、
+V6.5 把事实与动作分开：`semantic_observation` 只含 MessageAct、TaskDelta、ContextLink；MessageAct 的 `requested_service`
+可为 `none|information|agent_recommendation|agent_execution|work_execution|work_change|coordination`，它只记录用户请求的服务对象，
+不授权也不直接生成动作。`action_decision` 是参与必要性、
 readiness、交互和执行提案的唯一语义权威；生命周期状态由 TaskDelta 与 readiness 一次投影到 `validated_plan`，后者是有限硬约束编译后的唯一执行授权。
 语义观察器输出的 `formation_signal` 只是用户工作声明，不直接决定 Candidate/Task 生命周期，也不授权 Agent 执行。未 @ Agent 的工作请求
 可以由 Compiler 投影出 `form_task`，同时保持 `proposals.execution=[]`；一次性 @Agent 只读请求可有 `invoke_agent`，同时
@@ -1121,6 +1123,7 @@ V6.5 分析对象保留四个不混淆的视图：
 - `action_decision_count`：本消息执行的主动作语义决策次数；
 - `action_decision_meta / action_revision_meta`：主 Arbiter 及其一次有界协议重试的 Provider、模型、时延和 token；不存在独立 silence/veto reviewer；
 - `action_arbitration_reason / action_arbiter_skip_reason`：本条为什么调用或跳过动作 LLM；跳过只发生在 typed cost gate 可证明没有动作语义价值时；
+- `active_execution_work_refs`：本条 Action 阶段实际读取的未完成 AgentTask 精确 work lineage，仅含不透明工作 ID，用于诊断重复派发和状态快照问题；
 - `prompt_budget`：当前阶段的静态指令字符数、动态 payload 字符数，以及工作、最近消息、成员目录和未完成义务数量，用于诊断 token 膨胀；
 - `interventionObligations / intervention_obligations`：尚待后续相关事实复核的参与义务，以及已关闭义务的审计记录；
 - `initial_action_plan_validation` / `initial_action_violation_codes`：第一次硬约束驳回的完整计划和代码；

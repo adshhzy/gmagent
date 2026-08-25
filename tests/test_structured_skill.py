@@ -154,6 +154,52 @@ def test_structured_retry_adds_bounded_validator_feedback_to_dynamic_payload(
     assert meta["retry_count"] == 1
 
 
+def test_structured_retry_can_use_a_skill_specific_payload_builder(
+    monkeypatch,
+) -> None:
+    payloads: list[dict] = []
+
+    async def invalid_once(payload, **kwargs):
+        payloads.append(payload)
+        if len(payloads) == 1:
+            raise StructuredOutputError(
+                "schema validation failed: action_actionable_state_requires_action",
+                category="schema_validation_error",
+                response_meta={},
+                output_text="{}",
+            )
+        return TaskPlanDraft.model_validate({
+            "mode": "single_agent",
+            "rationale": ["corrected"],
+            "subtasks": [{
+                "id": "report", "label": "生成报告", "objective": "生成报告",
+                "deliverable": "报告", "required_capabilities": ["report"],
+                "deps": [], "estimated_complexity": "low",
+            }],
+            "confidence": 1,
+        }), {"usage": {"input_tokens": 1, "output_tokens": 1}}
+
+    def build_retry(base, error, attempt):
+        return {**base, "custom_repair": {
+            "attempt": attempt, "error": str(error),
+        }}
+
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    monkeypatch.setenv("GM_STRUCTURED_SKILL_RETRY_BACKOFF_SECONDS", "0")
+    monkeypatch.setattr(structured_llm, "_call_provider", invalid_once)
+
+    _, meta = asyncio.run(run_structured_skill(
+        _payload(), instructions="test", output_name="custom_retry",
+        output_schema=TASK_PLAN_OUTPUT_SCHEMA,
+        parse_output=parse_task_plan_output, model="gpt-test", retry_limit=1,
+        retry_payload_builder=build_retry,
+    ))
+
+    assert "structured_retry_feedback" not in payloads[1]
+    assert payloads[1]["custom_repair"]["attempt"] == 2
+    assert meta["retry_count"] == 1
+
+
 def test_deepseek_structured_skill_retries_transient_transport_failure(
     monkeypatch,
 ) -> None:

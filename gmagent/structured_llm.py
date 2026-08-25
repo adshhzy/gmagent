@@ -69,6 +69,9 @@ async def run_structured_skill(
     tool_description: str = "Return the executable task decomposition plan.",
     retry_limit: int | None = None,
     retry_structured_output: bool = True,
+    retry_payload_builder: (
+        Callable[[dict[str, Any], BaseException, int], dict[str, Any]] | None
+    ) = None,
 ) -> tuple[T, dict[str, Any]]:
     """Run any strict JSON skill through the existing provider catalog.
 
@@ -169,10 +172,14 @@ async def run_structured_skill(
                     response_meta=exc.response_meta,
                 )
                 raise
-            attempt_payload = with_structured_retry_feedback(
-                payload,
-                exc,
-                next_attempt=attempt + 1,
+            attempt_payload = (
+                retry_payload_builder(payload, exc, attempt + 1)
+                if retry_payload_builder is not None
+                else with_structured_retry_feedback(
+                    payload,
+                    exc,
+                    next_attempt=attempt + 1,
+                )
             )
             await asyncio.sleep(_retry_backoff_seconds(attempt))
         except Exception as exc:

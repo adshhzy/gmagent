@@ -12,7 +12,7 @@ def constrain_execution_state(
 ) -> None:
     """Hide an ungrounded state when no current Delta can be executing."""
 
-    if any(
+    if observation.task_deltas and all(
         has_execution_coverage(index, observation, payload)
         for index in range(len(observation.task_deltas))
     ):

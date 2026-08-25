@@ -167,6 +167,15 @@ class OutcomeFirstEvaluationTest(unittest.TestCase):
             _coverage_score(["权限", "租户"], "检查注册权限和项目/空间配置。"),
         )
 
+    def test_ambiguous_work_coverage_accepts_generic_which_item_wording(self) -> None:
+        self.assertEqual(
+            1.0,
+            _coverage_score(
+                ["which_dashboard"],
+                "你提到的是哪一项？请确认要修改的已有工作。",
+            ),
+        )
+
     def test_silent_dispatch_uses_structured_agent_task_as_coverage(self) -> None:
         text = agent_task_coverage_text([{
             "title": "订单退款对账",
@@ -391,6 +400,31 @@ class OutcomeFirstEvaluationTest(unittest.TestCase):
             "require_no_agent_task_side_effect": True,
             "target_agent": "数据助手",
             "must_cover": ["authorization", "confirmation_actor"],
+        }]
+
+        result = evaluate_case(self.case, snapshot, contract)
+
+        self.assertEqual("satisfied", result["opportunities"][0]["status"])
+
+    def test_acceptable_action_remains_valid_with_semantic_purpose(self) -> None:
+        snapshot = copy.deepcopy(self.snapshot)
+        snapshot["decisions"][0].update({
+            "action": "request_authorization",
+            "semantic_purpose": "request_authorization",
+            "external_action": "group_message",
+            "agent_task_ids": [],
+            "message_draft": "执行图已保留，请有权者确认。",
+        })
+        contract = copy.deepcopy(self.contract)
+        contract["opportunity_windows"] = [{
+            "id": "preview_or_authorize",
+            "earliest_after": "m2", "latest_after": "m2",
+            "semantic_purpose": "propose_execution_plan",
+            "acceptable_actions": [
+                "propose_execution_plan", "request_authorization",
+            ],
+            "acceptable_external_actions": ["group_message"],
+            "require_no_agent_task_side_effect": True,
         }]
 
         result = evaluate_case(self.case, snapshot, contract)

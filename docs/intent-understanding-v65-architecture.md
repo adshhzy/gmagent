@@ -1,9 +1,9 @@
-# GM Agent 意图理解 V6.5 主线与 V6.6 协作时机合同
+# GM Agent 意图理解 V6.5 主线与 V6.7 动作修复合同
 
 ## 1. 版本与回退
 
-V6.5 仍是运行时协议版本，活跃实现位于 `gmagent/intent_v65/`；V6.6 是在不复制新引擎、不改变 wire version 的前提下完成的协作时机、
-可靠性和成本演进。综合历史最佳 V6.5 R33 已在 GitHub 固定为：
+V6.5 仍是运行时协议版本，活跃实现位于 `gmagent/intent_v65/`；V6.6/V6.7 是在不复制新引擎、不改变 wire version 的前提下完成的协作时机、
+动作可靠性和成本演进。综合历史最佳 V6.5 R33 已在 GitHub 固定为：
 
 - 分支：`codex/v65-generalization-r2-20260825`
 - 标签：`baseline/v6.5-r2-20260825`
@@ -64,6 +64,10 @@ flowchart LR
 | `intent_v65/action_arbiter.py` | 唯一参与/交互/执行语义决策，不重复输出状态 |
 | `intent_v65/action_arbitration_gate.py` | 只根据 typed Observation 判断是否值得调用 Arbiter，普通事实更新直接跳过以降低成本 |
 | `intent_v65/action_schema_scope.py` | 按真实 Agent、工作 Delta、用户图和可信请求事实裁剪本轮可表达的有限动作空间 |
+| `intent_v65/action_active_update_scope.py` | 对精确 active lineage 的普通 update 关闭重复派发/停止空间；明确 cancel 才开放 stop，不读取原文 |
+| `intent_v65/active_execution_facts.py` | 统一生成与匹配 task/work/intent 精确执行 lineage，供 Schema 与 Validator 复用 |
+| `application/execution_state.py` | 区分全部 active execution 与派发前仍可机械刷新快照的 refreshable execution |
+| `intent_shared/directory_identity.py` | 只基于可信目录精确判定 Agent ID/展示名是否为同一身份，不做文本模糊匹配 |
 | `intent_v65/collaboration_context.py` | 把已链接工作、权限、覆盖和当前排他变更投影为事实，不输出动作建议 |
 | `intent_v65/action_timing_schema.py` | 定义交互 purpose 与逐 Delta collaboration state 的闭集合同 |
 | `intent_v65/action_timing_consistency.py` | 校验 purpose/action、建议时机、执行时机及 `actionable + 空动作` 等字段自相矛盾 |
@@ -71,6 +75,9 @@ flowchart LR
 | `intent_v65/action_repeat_consistency.py` | 按精确 work lineage 拒绝重复成熟建议，不比较原消息文本 |
 | `intent_v65/action_decision_validation.py` | 初次决定和协议修订共用的唯一 Action 验证栈，防止修订绕过首轮校验 |
 | `intent_v65/action_start_consistency.py` | 校验“ready + 明确启动 + 无人覆盖”不能同时输出完全静默；只驳回矛盾并重试，不选择替代动作 |
+| `intent_v65/action_blocker_consistency.py` | 拒绝“无人承接的 block + 非 actionable”内部矛盾，不替 LLM 选择提醒方式或文案 |
+| `intent_v65/action_retry_context.py` | 将本次错误码、合法 Delta 与合法动作集合反馈同一 Arbiter，不携带原始失败文本语义 |
+| `intent_v65/action_retry_schema.py` | 从已裁剪 Schema 投影合法动作和单值闭合形状，防止重试提示与 Schema 自相矛盾 |
 | `intent_v65/semantic_identity_recovery.py` | 把合法 work identity 作为有界候选反馈给同一 Observer，禁止重试时继续自造 ID |
 | `intent_v65/action_pipeline.py` | 调用 Arbiter、Compiler；协议拒绝时允许同一 Arbiter 一次有界重试 |
 | `intent_v65/action_revision_*.py` | 根据结构化 violation 缩小一次重试的副作用上限，例如执行降为建议或请求授权；保留 Agent/work 选择权在 LLM |
@@ -93,6 +100,10 @@ Observer 明确禁止输出 participation、state、interaction 或 execution。
 - 是否出现可持久跟踪的工作及哪些事实发生变化；
 - 用户表达的是交接、本人承接、批准、普通请求还是撤销；
 - 是否存在明确启动、继续、不等待、真实日历变更、仅期限或仅批准证据。
+
+每个 MessageAct 还显式输出 `requested_service`，只记录用户要求的服务对象：`information`、`agent_recommendation`、
+`agent_execution`、`work_execution`、`work_change` 或 `coordination`。它不是执行许可，也不直接生成动作；作用是让 Arbiter 区分
+“请推荐合适 Agent”“点名 Agent 做一次即时查询”“启动持久工作”和“修改已有工作”，避免把这些语义重新从多个字段拼回去。
 
 角色事实不再压入一个 `owner`：
 
@@ -141,11 +152,20 @@ Observer 的语义字段也不再由跨字段规则互相强绑：`agent_handoff
 同一 work 可能有多个合法阶段，V6.5 不使用文本相似度或“曾经介入过”做粗粒度语义驳回。Arbiter 根据最近介入判断是否重复；此外，
 系统把未完成 AgentTask 的稳定 work ID 投影为 `active_execution_work_refs`，只对同一精确 lineage 的第二次持久派发给出
 `DUPLICATE_ACTIVE_EXECUTION`。状态更新仍正常写入并刷新既有执行信封。
+其中 `refreshable_execution_work_refs` 只包含 dispatcher 尚未 claim、仍能在派发前安全更新快照的 envelope；queued/running 等在途执行
+不会走静默刷新。显式点名的 Agent 与现有执行者不一致时同样保留 Arbiter 调用。Agent ID 与展示名是否同一人只通过可信群目录精确解析。
 
 Provider 输出未通过结构/跨字段合同时，同一 Arbiter 最多进行两次有界结构修复；ActionPlan 协议拒绝后最多再进行一次语义修订。
 每次都把原 Observation 和验证错误交还同一 Action Arbiter，不会由规则层拼装替代结果。重试 Schema 会删除已经被协议拒绝的同类副作用，并在少数安全边界上收紧上限：直接请求但缺权时只能解释并请求授权；
 自主推断出的单 Agent 派发缺权时只能保留原 Agent 目标并降为一次建议；完整用户图缺权时只能原样预览或请求授权。规则层不生成群消息、
 不更换 Agent、不推断 work，也不把 LLM 的静默直接改成某个动作。
+
+V6.7 的重试上下文不再把完整异常文本或失败输出回灌给模型，只给出有限错误码、当前 Delta index、启动证据 index、协议拒绝码以及
+已裁剪 Schema 的合法动作集合。若 Schema 已把交互和执行都闭合为空，它只投影 Schema 中已有的单值字段，避免出现“`maxItems=0`，
+但重试提示仍称 dispatch 合法”的内部合同冲突。该投影不读取自然语言、不选择 Agent、不生成文案，也不把一种开放动作替换成另一种。
+
+精确 active AgentTask 的普通范围、格式或交付物 update 由生命周期投影器刷新既有执行信封；动作层只允许 `executing + silent`，避免重复
+派发或用 `stop_execution` 冒充更新。`stop_execution` 只在 Observer 已输出明确 `cancel` 生命周期事件且存在 active lineage 时开放。
 
 V6.6 删除了 `action_collaboration_schema.py`、`action_conflict_schema.py`、`protected_change_policy.py` 和粗粒度 intervention history 等
 “通过裁剪 Schema 强迫 LLM 发言”的路径。统一验证栈只拒绝模型字段自身不可能同时成立的组合，例如：interaction 与 purpose 不匹配、
@@ -192,8 +212,12 @@ Observation 恢复同样只修合同：非法 work ID、标量字段使用 `add`
 
 ## 9. 阶段测评结论
 
-历史报告评分统一使用 v2.9；2026-08-25 起使用 v2.10。v2.10 在机会覆盖中同时读取动作所引用 work 的结构化交付物、约束和验收字段，
+历史报告评分统一使用 v2.9；2026-08-25 起使用 v2.10，V6.7 起依次使用 v2.11/v2.12。v2.10 在机会覆盖中同时读取动作所引用 work 的结构化交付物、约束和验收字段，
 避免一条简洁 Agent 建议因没有在群消息里机械复述全部需求而被误判；动作窗口、动作类型和目标 Agent 仍必须逐项匹配。
+v2.11 仅补充通用消歧表达（如“哪一项/哪一个/是指哪/确认要修改”）的覆盖别名，修复模型已经同时列出两个候选工作却被评分器记为
+零覆盖的假阴性；不改变黄金消息、机会窗口、允许动作或目标 Agent。V6.5/V6.6 历史运行已通过保存快照离线重评，未重新调用 LLM。
+v2.12 修复 `acceptable_actions` 与 `semantic_purpose` 的组合判定：动作本身命中允许集合即可通过，semantic purpose 仅作为另一条可选命中路径，
+不再错误覆盖合法动作。该修正同样不改黄金输入或模型输出。
 
 DeepSeek 官方 95 例差异审计证明：V6.5 将首次语义错误从 V6.4 的 42 降至 27、串行恢复从 53 降至 35，
 token/调用从 12,085 降至 10,583；但一次过强的主动参与 Prompt 使 Precision 降至 61.3%，该 Prompt 未进入最终提交。
@@ -225,3 +249,15 @@ R33 相对 V6.4 R17 的同例平均分提升 4.93 分；相对 V6.5 初始基线
 10.06 个百分点、必需召回下降 13.29 个百分点。故 V6.6 是可直接回退的“零误介入与成本阶段基线”，不是新的综合历史最佳；综合最佳仍为
 V6.5 R33。完整失败簇和下一阶段计划见
 [V6.6 Full95 评测报告](../reports/20260826_v66_collaboration_timing_full95.md)。
+
+### V6.7 动作合同修复候选
+
+V6.7 把结构失败反馈收敛为有限错误码和动态 Schema affordance，新增 `requested_service`，修复 active AgentTask 重复派发、审批边界抢话、
+单值 interaction 数组传输形状以及评分 v2.12。最终根因集 6 例各 2 次全部有效，必需机会 10/10、Precision 100%、意外介入 0；
+Agent ID/展示名同一性修正后的单例 Action 首轮/有界有效率均为 100%。
+
+DeepSeek 官方最终 95 例在完成 77 例后余额耗尽，后 18 例均返回 HTTP 402，不能作为正式全量基线。77 个有效样本为：均分 88.1、
+有效通过率 61.04%、必需机会 49/50、Precision 100%、意外介入 0；但该子集与历史 95 例不等价。耗尽后又完成了“新增能力不继承旧负责人覆盖”
+及混合 Delta `executing` Schema 收紧，只通过 1704 项本地测试验证，尚待充值后补跑失败 18 例。因此综合历史最佳仍是 V6.5 R33，
+V6.7 当前只作为候选提交，不创建正式 baseline tag。详见
+[V6.7 动作修复阶段报告](../reports/20260826_v67_action_repair_partial95.md)。

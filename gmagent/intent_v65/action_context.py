@@ -74,6 +74,9 @@ def trusted_action_facts(context: ValidationContext) -> dict[str, Any]:
         "active_execution_work_refs": list(
             context.active_execution_work_refs
         ),
+        "refreshable_execution_work_refs": list(
+            context.refreshable_execution_work_refs
+        ),
         "explicit_agent_refs": list(context.explicit_agent_refs),
         "gm_explicitly_addressed": reply.gm_explicitly_addressed,
         "explicit_human_refs": list(reply.explicit_human_refs),

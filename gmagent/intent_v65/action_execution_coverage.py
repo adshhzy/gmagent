@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from .active_execution_facts import execution_refs_for_delta
+
 
 def has_execution_coverage(
     index: int, observation: Any, payload: dict[str, Any],
@@ -15,11 +17,7 @@ def has_execution_coverage(
         return True
     if _executor_values(delta, payload):
         return True
-    refs = {
-        f"work:{delta.intent_key}", f"intent:{delta.intent_key}",
-    }
-    if delta.link_id:
-        refs.add(f"{delta.link_type}:{delta.link_id}")
+    refs = execution_refs_for_delta(delta)
     active = {
         str(item)
         for item in (
@@ -64,10 +62,29 @@ def _executor_values(delta: Any, payload: dict[str, Any]) -> list[str]:
             for item in payload.get("work_items") or []
             if str(item.get("type") or "") == delta.link_type
             and str(item.get("id") or "") == str(delta.link_id)
+            and not _expands_required_capabilities(delta, item)
             for field in ("execution_owner", "owner")
             if str(item.get(field) or "").strip()
         )
     return values
 
 
-__all__ = ["has_execution_coverage", "has_structured_human_executor"]
+def _expands_required_capabilities(
+    delta: Any, work_item: dict[str, Any],
+) -> bool:
+    existing = {
+        str(item).strip().casefold()
+        for item in work_item.get("required_capabilities") or []
+        if str(item or "").strip()
+    }
+    current = {
+        str(item).strip().casefold()
+        for item in delta.required_capabilities
+        if str(item or "").strip()
+    }
+    return bool(existing and current.difference(existing))
+
+
+__all__ = [
+    "has_execution_coverage", "has_structured_human_executor",
+]

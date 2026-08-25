@@ -37,7 +37,11 @@ from gmagent.intent_v65.action_repeat_consistency import (
 from gmagent.intent_v65.action_readiness_consistency import (
     validate_readiness_evidence,
 )
+from gmagent.intent_v65.action_execution_coverage import (
+    has_structured_human_executor,
+)
 from gmagent.intent_v65.action_schema_scope import scoped_action_schema
+from gmagent.intent_v65.action_wire_normalizer import normalize_action_wire_shape
 from gmagent.intent_v65.schema_validation import validate_schema_data
 from gmagent.intent_v65.action_start_consistency import validate_ready_start_coverage
 from gmagent.intent_v65.action_timing_consistency import (
@@ -850,6 +854,98 @@ def test_authorized_ready_start_cannot_degrade_to_coordination_only() -> None:
         })
 
 
+def test_graph_approval_revision_can_emit_visible_plan_confirmation() -> None:
+    delta = _observation().task_deltas[0].model_copy(update={
+        "field_ops": [
+            item for item in _observation().task_deltas[0].field_ops
+            if item.field not in {"owner", "accountable_owner", "execution_owner"}
+        ],
+    })
+    observation = _observation().model_copy(update={"task_deltas": (delta,)})
+    decision = _decision().model_copy(update={
+        "proposals": ActionProposalSet(interaction=InteractionProposal(
+            action="propose_execution_plan", purpose="preview_execution_plan",
+            timing_basis="explicit_agent_handoff_confirmation",
+            target_scope="group", source_delta_indexes=(0,),
+            target_agent_refs=("a1",), evidence_message_ids=("m1",),
+            reason_code="graph_requires_confirmation",
+            message_draft="执行图已就绪，请有权者确认。", confidence=0.9,
+        )),
+    })
+
+    validate_ready_start_coverage(decision, observation, {
+        "work_items": [], "recent_interventions": [],
+        "group_directory": [{"id": "a1", "actor_type": "agent"}],
+        "trusted_action_facts": {"actor_has_decision_authority": True},
+        "rejected_verdicts": [{"violations": [{
+            "code": "GRAPH_DISPATCH_REQUIRES_APPROVAL",
+        }]}],
+    })
+
+
+def test_action_retry_context_exposes_finite_legal_affordances() -> None:
+    from gmagent.intent_v65.action_retry_context import with_action_retry_context
+
+    schema = scoped_action_schema(_observation(), {
+        "group_directory": [{"id": "a1", "actor_type": "agent"}],
+        "trusted_action_facts": {
+            "explicit_agent_refs": [], "gm_explicitly_addressed": True,
+        },
+    })
+    payload = {"semantic_observation": _observation().model_dump(mode="json")}
+    repaired = with_action_retry_context(
+        payload,
+        ValueError("action_actionable_state_requires_action"),
+        2,
+        output_schema=schema,
+    )
+
+    context = repaired["action_repair_context"]
+    assert context["error_code"] == "action_actionable_state_requires_action"
+    assert context["delta_indexes"] == [0]
+    assert context["start_evidence_delta_indexes"] == [0]
+    assert "suggest_agent_task" in context["legal_interaction_actions"]
+    assert "dispatch_agent" in context["legal_execution_actions"]
+    assert "structured_retry_feedback" in repaired
+
+
+def test_action_retry_context_respects_empty_active_update_affordances() -> None:
+    from gmagent.intent_v65.action_retry_context import with_action_retry_context
+
+    delta = _observation().task_deltas[0].model_copy(update={
+        "event_type": "update", "link_type": "task", "link_id": "task-1",
+        "work_relation": "same_work",
+    })
+    observation = _observation().model_copy(update={"task_deltas": (delta,)})
+    payload = {
+        "semantic_observation": observation.model_dump(mode="json"),
+        "group_directory": [{"id": "a1", "actor_type": "agent"}],
+        "trusted_action_facts": {
+            "active_execution_work_refs": ["task:task-1"],
+            "explicit_agent_refs": [], "gm_explicitly_addressed": False,
+        },
+    }
+    schema = scoped_action_schema(observation, payload)
+    repaired = with_action_retry_context(
+        payload,
+        ValueError("action_provider_schema_mismatch:execution expected empty"),
+        2,
+        output_schema=schema,
+    )
+
+    context = repaired["action_repair_context"]
+    assert context["legal_interaction_actions"] == []
+    assert context["legal_execution_actions"] == []
+    assert context["required_closed_shape"] == {
+        "interaction": None,
+        "execution": [],
+        "participation.disposition": "silent",
+        "participation.basis": "no_added_value",
+        "participation.human_coverage": "not_applicable",
+        "work_readiness[].collaboration_state": "executing",
+    }
+
+
 def test_dynamic_action_schema_is_enforced_locally() -> None:
     schema = scoped_action_schema(_observation(), {
         "group_directory": [{"id": "a1", "actor_type": "agent"}],
@@ -891,6 +987,288 @@ def test_dynamic_action_schema_is_enforced_locally() -> None:
         validate_schema_data(
             data, schema, error_prefix="action_provider_schema_mismatch",
         )
+
+
+def test_active_execution_update_hides_duplicate_start_actions() -> None:
+    delta = _observation().task_deltas[0].model_copy(update={
+        "event_type": "update", "link_type": "task", "link_id": "task-1",
+        "work_relation": "same_work",
+    })
+    observation = _observation().model_copy(update={"task_deltas": (delta,)})
+    schema = scoped_action_schema(observation, {
+        "group_directory": [{"id": "a1", "actor_type": "agent"}],
+        "trusted_action_facts": {
+            "active_execution_work_refs": ["task:task-1"],
+            "explicit_agent_refs": [], "gm_explicitly_addressed": False,
+        },
+    })
+    assert schema["properties"]["interaction"] == {"type": "null"}
+    assert schema["properties"]["execution"]["maxItems"] == 0
+    participation = schema["properties"]["participation"]["properties"]
+    assert participation["disposition"]["enum"] == ["silent"]
+    readiness = schema["properties"]["work_readiness"]["items"]["properties"]
+    assert readiness["collaboration_state"]["enum"] == ["executing"]
+
+
+def test_active_execution_update_skips_action_arbiter() -> None:
+    delta = _observation().task_deltas[0].model_copy(update={
+        "event_type": "update", "link_type": "task", "link_id": "task-1",
+        "work_relation": "same_work",
+    })
+    observation = _observation().model_copy(update={"task_deltas": (delta,)})
+    payload = {
+        "group_directory": [{"id": "a1", "actor_type": "agent"}],
+        "trusted_action_facts": {
+            "active_execution_work_refs": ["task:task-1"],
+        },
+    }
+
+    assert action_arbitration_reason(observation) == "formation_decision"
+    assert action_arbitration_reason(observation, action_payload=payload) is None
+
+
+def test_inflight_execution_update_keeps_action_arbiter() -> None:
+    delta = _observation().task_deltas[0].model_copy(update={
+        "event_type": "update", "link_type": "task", "link_id": "task-1",
+        "work_relation": "same_work",
+    })
+    observation = _observation().model_copy(update={"task_deltas": (delta,)})
+    payload = {
+        "trusted_action_facts": {
+            "active_execution_work_refs": ["task:task-1"],
+            "refreshable_execution_work_refs": [],
+        },
+    }
+
+    assert action_arbitration_reason(
+        observation, action_payload=payload,
+    ) == "formation_decision"
+
+
+def test_existing_owner_does_not_cover_new_required_capability() -> None:
+    delta = _observation().task_deltas[0].model_copy(update={
+        "event_type": "update", "link_type": "task", "link_id": "task-1",
+        "work_relation": "same_work",
+        "required_capabilities": ("data_analysis", "release_risk_analysis"),
+        "field_ops": (_op("deliverable", "set", "发布风险汇总", "deliverable"),),
+    })
+    observation = _observation().model_copy(update={"task_deltas": (delta,)})
+    payload = {
+        "group_directory": [{
+            "id": "u1", "name": "数据同事", "actor_type": "human",
+        }, {
+            "id": "a1", "name": "发布风险助手", "actor_type": "agent",
+        }],
+        "work_items": [{
+            "type": "task", "id": "task-1", "execution_owner": "数据同事",
+            "required_capabilities": ["data_analysis"],
+        }],
+    }
+
+    assert has_structured_human_executor(0, observation, payload) is False
+    ready = WorkReadinessAssessment(
+        source_delta_index=0, status="ready", collaboration_state="human_closing",
+        evidence_message_ids=("m1",), summary="旧负责人正在做旧范围", confidence=0.9,
+    )
+    decision = _decision().model_copy(update={
+        "work_readiness": (ready,),
+        "proposals": ActionProposalSet(),
+    })
+    import pytest
+    with pytest.raises(
+        ValueError, match="action_ready_explicit_start_without_owner_requires_effect",
+    ):
+        validate_ready_start_coverage(decision, observation, payload)
+
+
+def test_mixed_execution_coverage_hides_ambiguous_executing_state() -> None:
+    covered = _observation().task_deltas[0].model_copy(update={
+        "event_type": "update", "link_type": "task", "link_id": "task-1",
+        "work_relation": "same_work",
+        "field_ops": (_op("deliverable", "set", "更新交付", "deliverable"),),
+    })
+    uncovered = covered.model_copy(update={
+        "link_id": "task-2", "intent_key": "second_work",
+    })
+    observation = _observation().model_copy(update={
+        "task_deltas": (covered, uncovered),
+    })
+    schema = scoped_action_schema(observation, {
+        "group_directory": [{"id": "a1", "actor_type": "agent"}],
+        "trusted_action_facts": {
+            "active_execution_work_refs": ["task:task-1"],
+        },
+    })
+    states = schema["properties"]["work_readiness"]["items"]["properties"][
+        "collaboration_state"
+    ]["enum"]
+
+    assert "executing" not in states
+
+
+def test_update_for_different_explicit_agent_keeps_action_arbiter() -> None:
+    delta = _observation().task_deltas[0].model_copy(update={
+        "event_type": "update", "link_type": "task", "link_id": "task-1",
+        "work_relation": "same_work",
+    })
+    act = _observation().message_acts[0].model_copy(update={
+        "requested_service": "agent_execution",
+    })
+    observation = _observation().model_copy(update={
+        "message_acts": (act,), "task_deltas": (delta,),
+    })
+    payload = {
+        "trusted_action_facts": {
+            "active_execution_work_refs": ["task:task-1"],
+            "refreshable_execution_work_refs": ["task:task-1"],
+            "explicit_agent_refs": ["新助手"],
+        },
+        "collaboration_context": {
+            "linked_work_facts": [{"execution_owner": "原助手"}],
+        },
+    }
+
+    assert action_arbitration_reason(
+        observation, action_payload=payload,
+    ) == "formation_decision"
+
+
+def test_agent_id_to_display_name_is_not_a_real_assignment_change() -> None:
+    delta = _observation().task_deltas[0].model_copy(update={
+        "event_type": "update", "link_type": "task", "link_id": "task-1",
+        "work_relation": "same_work",
+    })
+    act = _observation().message_acts[0].model_copy(update={
+        "requested_service": "agent_execution",
+    })
+    observation = _observation().model_copy(update={
+        "message_acts": (act,), "task_deltas": (delta,),
+    })
+    payload = {
+        "group_directory": [{
+            "id": "agent-1", "name": "报表助手", "actor_type": "agent",
+        }],
+        "trusted_action_facts": {
+            "active_execution_work_refs": ["task:task-1"],
+            "refreshable_execution_work_refs": ["task:task-1"],
+            "explicit_agent_refs": ["报表助手"],
+        },
+        "collaboration_context": {
+            "linked_work_facts": [{"execution_owner": "报表助手"}],
+            "current_exclusive_changes": [{
+                "field": "execution_owner", "persisted_value": "报表助手",
+                "proposed_value": "agent-1",
+            }],
+        },
+    }
+
+    assert action_arbitration_reason(observation, action_payload=payload) is None
+
+
+def test_pre_execution_approval_boundary_skips_action_arbiter() -> None:
+    delta = _observation().task_deltas[0].model_copy(update={
+        "event_type": "block", "execution_commitment": "approver_confirmation",
+        "formation_signal": "task_proposed", "commitment_evidence": ("approval_only",),
+    })
+    observation = _observation().model_copy(update={"task_deltas": (delta,)})
+    payload = {
+        "trusted_action_facts": {
+            "actor_has_decision_authority": True,
+            "active_execution_work_refs": [],
+        },
+    }
+
+    assert action_arbitration_reason(observation, action_payload=payload) is None
+
+
+def test_active_execution_cancel_keeps_stop_action() -> None:
+    delta = _observation().task_deltas[0].model_copy(update={
+        "event_type": "cancel", "link_type": "task", "link_id": "task-1",
+        "work_relation": "same_work",
+    })
+    observation = _observation().model_copy(update={"task_deltas": (delta,)})
+    schema = scoped_action_schema(observation, {
+        "group_directory": [{"id": "a1", "actor_type": "agent"}],
+        "trusted_action_facts": {
+            "active_execution_work_refs": ["task:task-1"],
+            "explicit_agent_refs": [], "gm_explicitly_addressed": False,
+        },
+    })
+    actions = {
+        action
+        for variant in schema["properties"]["execution"]["items"]["anyOf"]
+        for action in variant["properties"]["action"]["enum"]
+    }
+    assert "stop_execution" in actions
+
+
+def test_explicit_agent_update_reuses_active_execution_envelope() -> None:
+    delta = _observation().task_deltas[0].model_copy(update={
+        "event_type": "update", "link_type": "task", "link_id": "task-1",
+        "work_relation": "same_work",
+    })
+    act = _observation().message_acts[0].model_copy(update={
+        "requested_service": "agent_execution",
+    })
+    observation = _observation().model_copy(update={
+        "message_acts": (act,), "task_deltas": (delta,),
+    })
+    schema = scoped_action_schema(observation, {
+        "group_directory": [{"id": "a1", "actor_type": "agent"}],
+        "trusted_action_facts": {
+            "active_execution_work_refs": ["task:task-1"],
+            "explicit_agent_refs": ["a1"], "gm_explicitly_addressed": False,
+        },
+    })
+
+    assert schema["properties"]["interaction"] == {"type": "null"}
+    assert schema["properties"]["execution"]["maxItems"] == 0
+
+
+def test_action_wire_normalizer_only_unwraps_single_interaction_object() -> None:
+    interaction = {"action": "request_authorization"}
+    normalized = normalize_action_wire_shape({
+        "message_id": "m1", "interaction": [interaction], "execution": [],
+    })
+
+    assert normalized["interaction"] is interaction
+    assert normalize_action_wire_shape({"interaction": []}) == {
+        "interaction": [],
+    }
+    assert normalize_action_wire_shape({
+        "interaction": [interaction, interaction],
+    }) == {"interaction": [interaction, interaction]}
+
+
+def test_only_execution_effect_satisfies_recent_start_coverage() -> None:
+    from gmagent.intent_v65.active_execution_facts import (
+        has_recent_effect_on_delta,
+    )
+
+    delta = _observation().task_deltas[0]
+    work_ref = f"work:{delta.intent_key}"
+    visible_only = {"recent_interventions": [{
+        "action": "group_sync", "external_action": "group_message",
+        "source_work_refs": [work_ref],
+    }]}
+    dispatched = {"recent_interventions": [{
+        "action": "create_agent_task", "external_action": "dispatch_agent",
+        "source_work_refs": [work_ref], "agent_task_ids": ["agent-task-1"],
+    }]}
+
+    assert not has_recent_effect_on_delta(delta, visible_only)
+    assert has_recent_effect_on_delta(delta, dispatched)
+
+
+def test_no_active_execution_hides_stop_action() -> None:
+    schema = scoped_action_schema(_observation(), {
+        "group_directory": [],
+        "trusted_action_facts": {
+            "active_execution_work_refs": [],
+            "explicit_agent_refs": [], "gm_explicitly_addressed": False,
+        },
+    })
+    assert schema["properties"]["execution"]["maxItems"] == 0
 
 
 def test_suggestion_requires_actionable_collaboration_state() -> None:
@@ -937,6 +1315,77 @@ def test_actionable_collaboration_state_cannot_be_silent() -> None:
         ValueError, match="action_actionable_state_requires_action",
     ):
         validate_collaboration_timing(decision, _observation(), {})
+
+
+def test_uncovered_blocker_cannot_claim_human_closing() -> None:
+    from gmagent.intent_v65.action_blocker_consistency import (
+        validate_uncovered_blocker_state,
+    )
+
+    delta = _observation().task_deltas[0].model_copy(update={
+        "event_type": "block", "execution_commitment": "request_only",
+        "commitment_evidence": ("none",),
+    })
+    observation = _observation().model_copy(update={"task_deltas": (delta,)})
+    decision = _decision().model_copy(update={
+        "work_readiness": (
+            _decision().work_readiness[0].model_copy(update={
+                "status": "blocked", "collaboration_state": "human_closing",
+            }),
+        ),
+        "proposals": ActionProposalSet(),
+    })
+
+    import pytest
+    with pytest.raises(
+        ValueError,
+        match="action_uncovered_block_requires_actionable_collaboration",
+    ):
+        validate_uncovered_blocker_state(decision, observation)
+
+
+def test_blocker_with_committed_resolver_may_wait_for_human() -> None:
+    from gmagent.intent_v65.action_blocker_consistency import (
+        validate_uncovered_blocker_state,
+    )
+
+    delta = _observation().task_deltas[0].model_copy(update={
+        "event_type": "block", "execution_commitment": "proposer_commitment",
+        "commitment_evidence": ("none",),
+    })
+    observation = _observation().model_copy(update={"task_deltas": (delta,)})
+    decision = _decision().model_copy(update={
+        "work_readiness": (
+            _decision().work_readiness[0].model_copy(update={
+                "status": "blocked", "collaboration_state": "human_closing",
+            }),
+        ),
+        "proposals": ActionProposalSet(),
+    })
+
+    validate_uncovered_blocker_state(decision, observation)
+
+
+def test_blocker_set_by_approver_may_wait_for_governance() -> None:
+    from gmagent.intent_v65.action_blocker_consistency import (
+        validate_uncovered_blocker_state,
+    )
+
+    delta = _observation().task_deltas[0].model_copy(update={
+        "event_type": "block", "execution_commitment": "approver_confirmation",
+        "commitment_evidence": ("approval_only",),
+    })
+    observation = _observation().model_copy(update={"task_deltas": (delta,)})
+    decision = _decision().model_copy(update={
+        "work_readiness": (
+            _decision().work_readiness[0].model_copy(update={
+                "status": "blocked", "collaboration_state": "human_closing",
+            }),
+        ),
+        "proposals": ActionProposalSet(),
+    })
+
+    validate_uncovered_blocker_state(decision, observation)
 
 
 def test_mature_unowned_suggestion_rejects_structured_human_owner() -> None:

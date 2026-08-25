@@ -50,6 +50,13 @@ async def resolve_action_phase(
     precomputed_decision: ActionDecisionEnvelope | None = None,
 ) -> ActionPhaseResult:
     runtime_facts = trusted_action_facts(context)
+    # Keep the finite execution-lineage input observable.  This is trusted
+    # runtime state (opaque work identifiers only), not model reasoning, and
+    # makes it possible to distinguish a stale state projection from an
+    # Action Arbiter decision failure without logging the full prompt.
+    call_meta["active_execution_work_refs"] = list(
+        runtime_facts.get("active_execution_work_refs") or []
+    )
     used_mock = bool(call_meta.get("used_mock") or call_meta.get("usedMock"))
     deliberation = await deliberate_actions(
         message=message,
