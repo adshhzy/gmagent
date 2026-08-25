@@ -66,6 +66,9 @@ def test_call_record_keeps_initial_validator_rejection_diagnostics() -> None:
             "action_decision_count": 1,
             "action_arbiter_count": 1,
             "action_arbiter_meta": {"latency_ms": 321},
+            "action_arbitration_reason": "formation_decision",
+            "action_arbiter_skip_reason": None,
+            "prompt_budget": {"dynamic_payload_chars": 1234},
         },
         [],
         [],
@@ -81,6 +84,8 @@ def test_call_record_keeps_initial_validator_rejection_diagnostics() -> None:
     assert call["action_decision_count"] == 1
     assert call["action_arbiter_count"] == 1
     assert call["action_arbiter_meta"] == {"latency_ms": 321}
+    assert call["action_arbitration_reason"] == "formation_decision"
+    assert call["prompt_budget"] == {"dynamic_payload_chars": 1234}
     assert call["initial_invalid_message_observations"][0]["message_id"] == "m1"
     assert len(call["initial_invalid_message_observations"][0][
         "invalid_observation"

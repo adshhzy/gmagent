@@ -5,13 +5,9 @@ from __future__ import annotations
 from copy import deepcopy
 from typing import Any
 
-from .action_collaboration_schema import constrain_uncovered_blocker
-from .action_conflict_schema import constrain_protected_change_conflict
-from .ambiguous_reference_contract import (
-    constrain_ambiguity_schema, has_blocking_reference_ambiguity,
-)
 from .contracts import ACTION_ENVELOPE_SCHEMA, SemanticObservation
 from .execution_obligation import DURABLE_ACTIONS
+from .action_readiness_schema import constrain_execution_state
 from .explicit_agent_service import (
     constrain_explicit_agent_service_schema,
     requires_explicit_agent_service,
@@ -44,6 +40,7 @@ def scoped_action_schema(
     allowed_execution = _execution_actions(schema)
     allowed_interaction = _interaction_actions(schema)
     _constrain_delta_indexes(schema, len(observation.task_deltas))
+    constrain_execution_state(schema, observation, payload)
     if has_runtime_context and not explicit_agent_refs:
         allowed_execution.discard("invoke_agent")
     if has_runtime_context and not (explicit_agent_refs or gm_addressed):
@@ -67,10 +64,6 @@ def scoped_action_schema(
         constrain_explicit_agent_service_schema(schema, explicit_agent_refs)
     interaction = schema["properties"]["interaction"]["anyOf"][0]
     interaction["properties"]["action"]["enum"] = sorted(allowed_interaction)
-    constrain_uncovered_blocker(schema, payload)
-    constrain_protected_change_conflict(schema, payload)
-    if has_blocking_reference_ambiguity(observation):
-        constrain_ambiguity_schema(schema)
     return schema
 
 

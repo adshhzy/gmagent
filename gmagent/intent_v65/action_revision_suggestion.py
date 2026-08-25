@@ -32,6 +32,7 @@ def constrain_safe_suggestion(
 ) -> None:
     interaction = deepcopy(schema["properties"]["interaction"]["anyOf"][0])
     interaction["properties"]["action"]["enum"] = ["suggest_agent_task"]
+    interaction["properties"]["purpose"]["enum"] = ["confirm_execution"]
     interaction["properties"]["timing_basis"]["enum"] = [
         "mature_unowned_work",
     ]

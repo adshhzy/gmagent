@@ -38,6 +38,17 @@ InteractionTimingBasis = Literal[
     "explicit_agent_handoff_confirmation",
     "mature_unowned_work",
 ]
+InteractionPurpose = Literal[
+    "unspecified",
+    "answer_request",
+    "clarify_missing_information",
+    "request_authority",
+    "coordinate_blocker",
+    "warn_risk",
+    "recommend_capability",
+    "confirm_execution",
+    "preview_execution_plan",
+]
 StateAction = Literal[
     "record_candidate",
     "form_task",
@@ -261,6 +272,10 @@ class InteractionProposal(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     action: InteractionAction
+    # ``unspecified`` keeps persisted V6.5 envelopes readable. The V6.6
+    # provider schema never exposes it: every new outward interaction states
+    # its semantic purpose explicitly.
+    purpose: InteractionPurpose = "unspecified"
     timing_basis: InteractionTimingBasis = "explicit_user_question"
     target_scope: Literal["group", "private", "agent_only"]
     source_delta_indexes: tuple[int, ...] = ()
@@ -335,6 +350,14 @@ WorkReadinessStatus = Literal[
     "blocked",
     "not_applicable",
 ]
+CollaborationState = Literal[
+    "not_applicable",
+    "insufficient",
+    "provisional",
+    "actionable",
+    "human_closing",
+    "executing",
+]
 
 
 class WorkReadinessAssessment(BaseModel):
@@ -344,6 +367,7 @@ class WorkReadinessAssessment(BaseModel):
 
     source_delta_index: int = Field(ge=0)
     status: WorkReadinessStatus
+    collaboration_state: CollaborationState = "not_applicable"
     gaps: tuple[str, ...] = ()
     evidence_message_ids: tuple[str, ...] = ()
     summary: str = Field(default="", max_length=720)
@@ -512,6 +536,7 @@ __all__ = [
     "EffectLevel",
     "ExecutionDirective",
     "ExecutionProposal",
+    "InteractionPurpose",
     "InteractionProposal",
     "InteractionTimingBasis",
     "ObservedTaskDelta",
@@ -521,5 +546,6 @@ __all__ = [
     "UnifiedMessageObservation",
     "UnifiedMessageObservationV6",
     "WorkReadinessAssessment",
+    "CollaborationState",
     "WorkReadinessStatus",
 ]

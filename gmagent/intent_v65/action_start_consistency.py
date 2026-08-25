@@ -2,6 +2,7 @@ from __future__ import annotations
 """Cross-field consistency for explicit starts without execution coverage."""
 from typing import Any
 from ..domain_contracts.commitment_evidence import has_start_request
+from .action_execution_coverage import has_structured_human_executor
 
 def validate_ready_start_coverage(
     decision: Any, observation: Any, payload: dict[str, Any],
@@ -27,6 +28,8 @@ def validate_ready_start_coverage(
         ):
             continue
         if delta.execution_commitment == "proposer_commitment":
+            continue
+        if has_structured_human_executor(index, observation, payload):
             continue
         if _recent_effect_on_work(delta, payload):
             continue

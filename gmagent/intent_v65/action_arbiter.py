@@ -20,9 +20,9 @@ from .action_envelope import (
     mock_action_envelope,
     parse_action_envelope_data,
 )
-from .ambiguous_reference_contract import validate_ambiguity_coverage
-from .action_grounding import action_evidence_ids, validate_action_grounding
-from .action_request_consistency import validate_explicit_service_coverage
+from .action_arbitration_gate import needs_action_arbitration
+from .action_decision_validation import validate_action_decision
+from .action_grounding import action_evidence_ids
 from .collaboration_context import build_collaboration_context
 from .contracts import (
     ACTION_ENVELOPE_SCHEMA,
@@ -31,12 +31,8 @@ from .contracts import (
     SemanticObservation,
 )
 from .action_arbiter_prompt_v65 import ACTION_ARBITER_V65_INSTRUCTIONS
-from .action_active_execution_consistency import (
-    validate_active_execution_suggestion,
-)
 from .action_schema_scope import scoped_action_schema
 from .schema_validation import validate_schema_data
-from .action_start_consistency import validate_ready_start_coverage
 
 
 ActionArbiterDecision = ActionDecisionEnvelope
@@ -45,46 +41,6 @@ ACTION_ARBITER_SCHEMA: dict[str, Any] = ACTION_ENVELOPE_SCHEMA
 # Action Arbiter instruction set.
 ACTION_ARBITER_INSTRUCTIONS = ACTION_ARBITER_V65_INSTRUCTIONS
 action_arbiter_schema = scoped_action_schema
-def needs_action_arbitration(
-    observation: SemanticObservation,
-    open_obligations: list[dict[str, Any]] | None = None,
-) -> bool:
-    """Select messages with a collaboration decision, without deciding it."""
-
-    if observation.task_deltas:
-        return True
-    if any(
-        item.act_type in {"request", "question", "safety_signal"}
-        or item.semantic_kind in {"coordination", "safety"}
-        for item in observation.message_acts
-    ):
-        return True
-    for delta in observation.task_deltas:
-        if delta.formation_signal in {"task_confirmed", "task_rejected"}:
-            return True
-        if delta.execution_commitment != "none":
-            return True
-        if delta.event_type in {
-            "assign", "cancel", "block", "unblock", "complete", "decision",
-            "deadline_change",
-        }:
-            return True
-        if delta.user_execution_plan is not None:
-            return True
-        if any(op.field in {"risk", "dependency"} for op in delta.field_ops):
-            return True
-    work_refs = {
-        f"intent:{delta.intent_key}" for delta in observation.task_deltas
-    } | {
-        f"{delta.link_type}:{delta.link_id}"
-        for delta in observation.task_deltas
-        if delta.link_type in {"task", "candidate"} and delta.link_id
-    }
-    return any(
-        str(item.get("work_intent_id") or "") in work_refs
-        for item in (open_obligations or [])
-        if item.get("status") == "open"
-    )
 
 
 async def arbitrate_action(
@@ -110,17 +66,12 @@ async def arbitrate_action(
         result = parse_action_envelope_data(data)
         if result.message_id != observation.message_id:
             raise ValueError("action_arbiter_message_id_mismatch")
-        validate_action_grounding(
+        validate_action_decision(
             result,
             observation,
+            payload,
             allowed_evidence_message_ids=action_evidence_ids(payload),
-            recent_interventions=payload.get("recent_interventions") or [],
-            action_payload=payload,
         )
-        validate_explicit_service_coverage(result, observation, payload)
-        validate_ambiguity_coverage(result, observation)
-        validate_active_execution_suggestion(result, observation, payload)
-        validate_ready_start_coverage(result, observation, payload)
         return result
 
     result, meta = await run_structured_skill(
@@ -146,6 +97,23 @@ async def arbitrate_action(
     meta["intervention_disposition"] = result.intervention_disposition
     meta["action_decision_contract_version"] = "6.5"
     meta["action_authority"] = "single_action_arbiter"
+    meta["prompt_budget"] = {
+        "static_instruction_chars": len(ACTION_ARBITER_V65_INSTRUCTIONS),
+        "dynamic_payload_chars": len(json.dumps(
+            payload,
+            ensure_ascii=False,
+            separators=(",", ":"),
+        )),
+        "work_item_count": len(payload.get("work_items") or []),
+        "recent_message_count": len(payload.get("recent_messages") or []),
+        "recent_intervention_count": len(
+            payload.get("recent_interventions") or []
+        ),
+        "group_directory_count": len(payload.get("group_directory") or []),
+        "open_obligation_count": len(
+            payload.get("open_participation_obligations") or []
+        ),
+    }
     return result, meta
 
 

@@ -60,6 +60,7 @@ def merge_revision_meta(
         "model": revision.get("model"),
         "latency_ms": revision.get("latency_ms"),
         "usage": revision_usage,
+        "prompt_budget": copy.deepcopy(revision.get("prompt_budget")),
         "intervention_disposition": revision.get(
             "intervention_disposition"
         ),

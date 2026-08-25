@@ -127,6 +127,11 @@ gmagent/
 │  │  ├─ action_context.py           Arbiter 的受信事实与最小上下文视图
 │  │  ├─ action_envelope.py          ActionDecision Provider 信封
 │  │  ├─ action_arbiter.py           唯一参与/交互/执行语义决策器
+│  │  ├─ action_arbitration_gate.py  仅按 typed Observation 判断是否需要动作 LLM
+│  │  ├─ action_timing_schema.py     interaction purpose 与 collaboration state 数据合同
+│  │  ├─ action_timing_consistency.py purpose、时机和动作覆盖的一致性校验
+│  │  ├─ action_execution_coverage.py 从可信目录/work lineage 判断人类或 Agent 覆盖
+│  │  ├─ action_decision_validation.py 初次决定/修订共用的唯一验证栈
 │  │  ├─ action_revision_v65.py      同一 Arbiter 的单次协议诊断重试
 │  │  ├─ explicit_agent_service.py   显式单 Agent 请求的有限结构合同
 │  │  ├─ ambiguous_reference_contract.py 多候选指代必须澄清的有限合同
@@ -283,12 +288,12 @@ gmagent/
 2. `intent_shared/cost_router.py` 仅选择 `drop/deterministic/semantic`；日期/星期等精确查询由独立 deterministic capability 完整返回 act 和回复，零 LLM、零旧路由依赖。
 3. `intent_shared/work_retrieval.py` 对微批中的每条消息独立召回，再 round-robin 合并为有界候选；`context.py` 只组装 Minimal Context View 和逐消息 `candidate_work_refs`。
 4. 语义观察 LLM 只得到逐消息 MessageAct、TaskDelta 和 context links，不输出动作。
-5. 对存在工作或请求的观察，单一 Action Arbiter 输出 participation、逐 Delta readiness 以及 interaction/execution proposals；不存在第二个 veto reviewer 或 Execution Directive Review，也不由 Arbiter 直接写生命周期状态。
+5. typed cost gate 对普通事实更新跳过动作 LLM；其余请求由单一 Action Arbiter 输出 participation、逐 Delta readiness/collaboration state 以及 interaction purpose/execution proposals；不存在第二个 veto reviewer 或 Execution Directive Review，也不由 Arbiter 直接写生命周期状态。
 6. 严格 Schema 与 Pydantic 只校验 JSON 结构、字段类型和闭集枚举；JSON 传输恢复不修改业务语义。动作跨字段矛盾进入 Protocol verdict，避免局部错误丢弃整份 Proposal。
-7. `action_protocol` 用不含原消息文本的受信上下文校验身份、权限、能力、消息版本、风险、回复收件人资格、并发和图合法性；它不从原文重判业务介入时机，只驳回模型字段自身矛盾（如 `mature_unowned_work + new_intent`）。
+7. 统一 Action 验证栈和 `action_protocol` 用不含原消息文本的受信上下文校验 purpose/action、collaboration timing、身份、权限、能力、消息版本、风险、回复收件人资格、并发和图合法性；它不从原文重判业务介入时机，只驳回模型字段自身矛盾。
 8. Compiler 校验 Action Arbiter 的显式交互和执行提案，并从 TaskDelta 与 readiness 一次性机械投影生命周期状态，生成 `ACCEPT/NEEDS_REVISION/NEEDS_APPROVAL/REJECT/STALE` 的不可变 ActionPlan；协议驳回时只把 violation 原样反馈同一 Arbiter 一次，不用规则表指定替代动作。
 9. Validator 的任务预演与 V6 Effect Executor 的真实写入共用 `task_delta_projection.py`；Effect Executor 再幂等投影 Candidate/Task/AgentTask 与回复，异常恢复消息前或批前快照。
-10. 返回 Provider token/cache/时延、`semantic_observation`、`action_decision`、`validated_plan`、`effective_outcome` 和状态快照。
+10. 返回 Provider token/cache/时延、`semantic_observation`、`action_decision`、`validated_plan`、`effective_outcome`、Arbiter 调用/跳过原因和 prompt budget。
 
 `GM_AGENT_INTENT_PIPELINE_VERSION=6.5` 是默认值。只有显式设为 `5` 或 `4` 才加载
 `gmagent/legacy/intent_v5/` 中的回滚实现；新旧实现不会在同一消息上双跑。

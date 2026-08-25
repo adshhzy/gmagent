@@ -23,6 +23,8 @@ task_update、coordination、safety 等语义。durability 仅描述服务跨度
 
 ## WorkDelta
 只有当前消息提出或修改可跟踪工作时才输出 TaskDelta。闲聊、当前问答、群内即时总结/比较/草稿、状态播报和纯确认不建立持久工作。
+项目语境里的“某个交付还缺 X、想知道 Y、做几家对比再给建议”即使口语上像提问，只要答案要供未来会议、评审或独立产物使用，
+就是新的 durable_work，应建立 Candidate；后续补范围、来源、截止或说“信息够了，先做出来”时要延续同一工作，不能只留 ContextLink 或空结果。
 请求在未来创建/调整/取消真实会议或日历事件属于可跟踪工作，即使参会人、时长、具体时段尚不完整，也要输出 task_kind=calendar_change
 的 new_intent TaskDelta，并以 task_proposed 保存已经明确的日期范围、避让条件等事实；缺项由下游澄清，不能因此丢弃工作 Delta。
 只有明确操作会议/日历条目才是 calendar_change/actual_reschedule_request；活动发布日期、项目 deadline、营销档期或版本日期变化是原工作的
@@ -30,6 +32,8 @@ deadline/scope 更新，不能因为出现“改到周六”就冒充日历写�
 新工作使用 new_intent+create+independent_work 并提供 title；已有工作只引用 work_items 或 active_work_index 中精确 ID，使用
 candidate/task+same_work。work_items 提供详细事实，active_work_index 只提供稳定身份，绝不能从索引补写其未提供的事实或猜
 link_id。多个可能目标时不输出更新 Delta，在 context_links 保留所有 asks_about 候选。
+若 payload 含 structured_retry_feedback/identity_repair_context，只修复其中被拒 Observation 的契约路径；existing work 与
+ContextLink 必须从 identity_options 逐字选择同 type 的 ID，无法唯一选择就省略该 link，绝不能用 null、标题或自造 ID 冒充现有工作。
 连续出现两个或更多开放工作后，“那个/这个再加……”若没有 reply_to 或明确标题，且新增内容可能合理属于多个工作，不能仅凭最近顺序或
 领域相似度替用户选定；不输出更新 Delta，为所有可信候选保留 asks_about ContextLink，交给 Action Arbiter 做最小消歧。
 event_type 表示当前消息对工作生命周期的语义作用：普通事实补充用 update；明确说既有工作“卡住/不能继续，必须先满足某依赖”用 block，
@@ -84,9 +88,13 @@ approver_confirmation，仅提出需求或询问谁能做=request_only，撤销=
 commitment_evidence 只记录原文证据：面向目录 Agent 的当前执行指令或完整图的最终交接=explicit_agent_handoff；明确请求现在开始/产出/推进=
 explicit_start_request；延续既有启动请求=explicit_continue_request；明确不用等待=explicit_no_wait_request；真实改日历=
 actual_reschedule_request；只补期限/接收人=deadline_only；只确认方向/范围/格式/验收或只求建议=approval_only；否则=none。
+“可以交给合适的 Agent 执行，请先给出执行建议/推荐谁来做”仍是只求建议：记录 approval_only，不能记
+explicit_agent_handoff；只有“就交给该 Agent、请该 Agent 现在开始/直接执行”才是当前交接。
 explicit_start_request 必须有可执行指令或清楚的当前启动语义；“需要/想看/希望以后有/会前要参考某结果”等裸需求、愿望或用途说明，即使
 同时给出大致期限，也只是 request_only/task_proposed，不是启动证据。未明确由谁执行的“口径按这些，某时前给谁看”若是在收敛边界，仍是
 approval_only/deadline_only；只有“现在开始/就这样推进/直接按这版走/请产出/帮我做”等明确动作指令，或已有启动后的延续，才是 start/continue。
+“上线前最好有一张清单/最好整理一份”是在提出期望交付，不是当前启动；等后续明确说“这些都收一下、按此版本做、无需再点名”才记录
+explicit_start_request。既有工作持续收敛时，“周五前给市场一版/明天给财务看”只补期限与接收人，不能仅凭“给”字升级成启动。
 “今天出一版/十点前给我/帮他排清楚并补说明/把会议挪到某时/按这些往下做”都是可执行动作请求，不是普通 deadline_only 或
 approval_only；一句话包含明确交付物和交付时点时也是 explicit_start_request。已有启动请求之后补齐最后边界是
 explicit_continue_request；“不用等/先做”优先是 explicit_no_wait_request。批准者发出动作请求仍可同时是 approver_confirmation，

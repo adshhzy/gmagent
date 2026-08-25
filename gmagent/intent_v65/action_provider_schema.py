@@ -5,6 +5,11 @@ from __future__ import annotations
 import copy
 from typing import Any
 
+from .action_timing_schema import (
+    collaboration_state_schema,
+    interaction_purpose_schema,
+)
+
 
 def _strict_object(properties: dict[str, Any]) -> dict[str, Any]:
     return {
@@ -42,6 +47,7 @@ def build_action_proposal_set_schema() -> dict[str, Any]:
             "notify_coordination", "risk_reminder", "suggest_agent_task",
             "propose_execution_plan",
         ]},
+        "purpose": interaction_purpose_schema(),
         "timing_basis": {"type": "string", "enum": [
             "explicit_user_question", "blocking_clarification", "urgent_risk",
             "explicit_agent_recommendation_request",
@@ -131,6 +137,7 @@ def build_action_envelope_schema() -> dict[str, Any]:
                 "ready", "needs_information", "needs_authorization",
                 "human_covered", "blocked", "not_applicable",
             ]},
+            "collaboration_state": collaboration_state_schema(),
             "gaps": _array({"type": "string"}, max_items=8),
             "evidence_message_ids": _array({"type": "string"}),
             "summary": {"type": "string", "maxLength": 720},

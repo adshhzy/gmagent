@@ -1115,11 +1115,13 @@ mode 可能为 `group_message`、`private_message`、`suggest_agent`、`escalate
 V6.5 分析对象保留四个不混淆的视图：
 
 - `semantic_observation`：只读的 MessageAct、TaskDelta、ContextLink 和证据，不含参与或动作结论；
-- `action_decision`：参与必要性、每个 Delta 的 `work_readiness`，以及显式 interaction/execution proposals；生命周期状态只在 `validated_plan` 中由 Compiler 机械投影；
+- `action_decision`：参与必要性、每个 Delta 的 `work_readiness.collaboration_state`，以及带 `purpose` 的显式 interaction/execution proposals；`actionable` 表示当前 GM 动作有新增价值，不等于工作无人执行；生命周期状态只在 `validated_plan` 中由 Compiler 机械投影；
 - `llm_proposal`：`action_decision.proposals` 的兼容快捷视图；
 - `intervention_disposition`：由 Proposal 是否为空机械投影的 `no_action/action_proposed`，仅用于观测；
 - `action_decision_count`：本消息执行的主动作语义决策次数；
 - `action_decision_meta / action_revision_meta`：主 Arbiter 及其一次有界协议重试的 Provider、模型、时延和 token；不存在独立 silence/veto reviewer；
+- `action_arbitration_reason / action_arbiter_skip_reason`：本条为什么调用或跳过动作 LLM；跳过只发生在 typed cost gate 可证明没有动作语义价值时；
+- `prompt_budget`：当前阶段的静态指令字符数、动态 payload 字符数，以及工作、最近消息、成员目录和未完成义务数量，用于诊断 token 膨胀；
 - `interventionObligations / intervention_obligations`：尚待后续相关事实复核的参与义务，以及已关闭义务的审计记录；
 - `initial_action_plan_validation` / `initial_action_violation_codes`：第一次硬约束驳回的完整计划和代码；
 - `final_action_violation_codes`：有界 LLM 复议后的最终驳回代码；

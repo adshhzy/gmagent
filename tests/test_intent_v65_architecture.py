@@ -25,14 +25,31 @@ from gmagent.intent_v65.action_grounding import validate_action_grounding
 from gmagent.intent_v65.action_active_execution_consistency import (
     validate_active_execution_suggestion,
 )
+from gmagent.intent_v65.action_arbitration_gate import (
+    action_arbitration_reason,
+)
 from gmagent.intent_v65.action_context import trusted_action_facts
 from gmagent.intent_v65.action_revision_schema import scoped_revision_schema
+from gmagent.intent_v65.action_revision_v65 import needs_action_revision
+from gmagent.intent_v65.action_repeat_consistency import (
+    validate_repeated_interaction,
+)
+from gmagent.intent_v65.action_readiness_consistency import (
+    validate_readiness_evidence,
+)
 from gmagent.intent_v65.action_schema_scope import scoped_action_schema
 from gmagent.intent_v65.schema_validation import validate_schema_data
 from gmagent.intent_v65.action_start_consistency import validate_ready_start_coverage
+from gmagent.intent_v65.action_timing_consistency import (
+    validate_collaboration_timing,
+)
 from gmagent.intent_v65.parser import parse_v65_output
 from gmagent.intent_v65.prompt import V65_INTENT_INSTRUCTIONS
 from gmagent.intent_v65.semantic_schema_scope import scoped_semantic_schema
+from gmagent.intent_v65.semantic_identity_recovery import (
+    identity_options,
+    recovery_payload,
+)
 from gmagent.schema import MessageAct, UserExecutionPlan, UserPlanSubtask
 from gmagent.task_delta_contract import TaskFieldOperation
 
@@ -67,6 +84,202 @@ def test_v65_prompt_keeps_approval_and_start_evidence_independent() -> None:
     assert "commitment_evidence 必须包含 explicit_start_request" in (
         V65_INTENT_INSTRUCTIONS
     )
+
+
+def test_action_gate_skips_plain_provisional_candidate() -> None:
+    original = _observation()
+    delta = original.task_deltas[0].model_copy(update={
+        "formation_signal": "task_proposed",
+        "commitment_evidence": ("deadline_only",),
+        "execution_commitment": "request_only",
+    })
+    observation = original.model_copy(update={"task_deltas": (delta,)})
+
+    assert action_arbitration_reason(observation) is None
+
+
+def test_action_gate_keeps_confirmed_and_one_shot_work() -> None:
+    assert action_arbitration_reason(_observation()) == "formation_decision"
+    one_shot = SemanticObservation(
+        message_id="m-question",
+        message_acts=(MessageAct(
+            act_type="question",
+            semantic_kind="informational_query",
+            durability="immediate",
+            evidence_message_ids=["m-question"],
+        ),),
+    )
+
+    assert action_arbitration_reason(one_shot) == "one_shot_or_coordination_act"
+
+
+def test_ambiguous_human_question_does_not_force_visible_interaction() -> None:
+    observation = SemanticObservation(
+        message_id="m-question",
+        message_acts=(MessageAct(
+            act_type="question",
+            semantic_kind="informational_query",
+            durability="immediate",
+            evidence_message_ids=["m-question"],
+        ),),
+        context_links=(
+            {
+                "link_type": "task", "link_id": "task-1",
+                "task_title": "活动名单", "relation": "asks_about",
+                "reason_codes": ["scope"], "confidence": 0.7,
+            },
+            {
+                "link_type": "task", "link_id": "task-2",
+                "task_title": "销售复盘", "relation": "asks_about",
+                "reason_codes": ["scope"], "confidence": 0.6,
+            },
+        ),
+    )
+    schema = scoped_action_schema(observation, {
+        "group_directory": [], "trusted_action_facts": {},
+    })
+
+    assert {"object", "null"} == {
+        variant["type"]
+        for variant in schema["properties"]["interaction"]["anyOf"]
+    }
+
+
+def test_action_prompt_distinguishes_ambiguous_mutation_from_human_question() -> None:
+    from gmagent.intent_v65.action_arbiter_prompt_v65 import (
+        ACTION_ARBITER_V65_INSTRUCTIONS,
+    )
+
+    assert "那个再加一个按地区切片" in ACTION_ARBITER_V65_INSTRUCTIONS
+    assert "全量还是本城，投诉用户排不排" in ACTION_ARBITER_V65_INSTRUCTIONS
+    assert "ask_clarification 只问目标是哪一项" in (
+        ACTION_ARBITER_V65_INSTRUCTIONS
+    )
+    assert "执行者覆盖的是产出" in ACTION_ARBITER_V65_INSTRUCTIONS
+    assert "action_ready_authorized_start_requires_execution" in (
+        ACTION_ARBITER_V65_INSTRUCTIONS
+    )
+    assert "invoke_agent 只服务没有 TaskDelta" in (
+        ACTION_ARBITER_V65_INSTRUCTIONS
+    )
+
+
+def test_repeated_mature_work_suggestion_is_rejected_by_lineage() -> None:
+    decision = _decision().model_copy(update={
+        "work_readiness": (
+            _decision().work_readiness[0].model_copy(update={
+                "collaboration_state": "actionable",
+            }),
+        ),
+        "proposals": ActionProposalSet(interaction=InteractionProposal(
+            action="suggest_agent_task",
+            purpose="confirm_execution",
+            timing_basis="mature_unowned_work",
+            target_scope="group",
+            source_delta_indexes=(0,),
+            target_agent_refs=("a1",),
+            evidence_message_ids=("m1",),
+            reason_code="mature_work",
+            message_draft="是否交给报告助手执行？",
+            confidence=0.9,
+        )),
+    })
+    payload = {"recent_interventions": [{
+        "interaction_action": "suggest_agent_task",
+        "source_work_refs": ["work:risk_report"],
+    }]}
+
+    import pytest
+    with pytest.raises(
+        ValueError, match="action_repeated_mature_work_suggestion",
+    ):
+        validate_repeated_interaction(decision, _observation(), payload)
+
+
+def test_executing_collaboration_state_requires_typed_executor() -> None:
+    observation = _observation()
+    observation = observation.model_copy(update={
+        "task_deltas": (
+            observation.task_deltas[0].model_copy(update={
+                "field_ops": tuple(
+                    item for item in observation.task_deltas[0].field_ops
+                    if item.field != "execution_owner"
+                ),
+            }),
+        ),
+    })
+    decision = _decision().model_copy(update={
+        "work_readiness": (
+            _decision().work_readiness[0].model_copy(update={
+                "collaboration_state": "executing",
+            }),
+        ),
+        "proposals": ActionProposalSet(),
+    })
+
+    import pytest
+    with pytest.raises(
+        ValueError,
+        match="action_executing_state_requires_typed_execution_coverage",
+    ):
+        validate_readiness_evidence(decision, observation, {
+            "trusted_action_facts": {
+                "active_execution_work_refs": ["work:another_intent"],
+            },
+        })
+
+
+def test_executing_collaboration_state_accepts_exact_active_lineage() -> None:
+    observation = _observation()
+    observation = observation.model_copy(update={
+        "task_deltas": (
+            observation.task_deltas[0].model_copy(update={
+                "field_ops": tuple(
+                    item for item in observation.task_deltas[0].field_ops
+                    if item.field != "execution_owner"
+                ),
+            }),
+        ),
+    })
+    decision = _decision().model_copy(update={
+        "work_readiness": (
+            _decision().work_readiness[0].model_copy(update={
+                "collaboration_state": "executing",
+            }),
+        ),
+        "proposals": ActionProposalSet(),
+    })
+
+    validate_readiness_evidence(decision, observation, {
+        "trusted_action_facts": {
+            "active_execution_work_refs": ["work:risk_report"],
+        },
+    })
+
+
+def test_action_schema_hides_executing_without_current_work_coverage() -> None:
+    observation = _observation()
+    observation = observation.model_copy(update={
+        "task_deltas": (
+            observation.task_deltas[0].model_copy(update={
+                "field_ops": tuple(
+                    item for item in observation.task_deltas[0].field_ops
+                    if item.field != "execution_owner"
+                ),
+            }),
+        ),
+    })
+    schema = scoped_action_schema(observation, {
+        "group_directory": [{"id": "a1", "actor_type": "agent"}],
+        "trusted_action_facts": {
+            "active_execution_work_refs": ["work:another_intent"],
+        },
+    })
+    states = schema["properties"]["work_readiness"]["items"][
+        "properties"
+    ]["collaboration_state"]["enum"]
+
+    assert "executing" not in states
 
 
 def test_v65_compiles_explicit_state_and_execution_without_rewriting() -> None:
@@ -283,7 +496,7 @@ def test_action_schema_only_offers_authorization_for_direct_agent_or_gm_request(
     assert "propose_execution_plan" not in actions
 
 
-def test_uncovered_blocker_schema_requires_one_coordination_interaction() -> None:
+def test_uncovered_blocker_evidence_does_not_rule_force_interaction() -> None:
     delta = _observation().task_deltas[0].model_copy(update={
         "event_type": "block", "link_type": "task", "link_id": "task-1",
         "work_relation": "same_work",
@@ -303,14 +516,11 @@ def test_uncovered_blocker_schema_requires_one_coordination_interaction() -> Non
     actions = schema["properties"]["interaction"]["anyOf"][0][
         "properties"
     ]["action"]["enum"]
-    assert set(actions) == {"notify_coordination", "risk_reminder"}
-    assert schema["properties"]["execution"]["maxItems"] == 0
-    assert schema["properties"]["participation"]["properties"][
-        "basis"
-    ]["enum"] == ["cross_role_blocker"]
+    assert {"notify_coordination", "risk_reminder"}.issubset(actions)
+    assert schema["properties"]["interaction"]["anyOf"][1]["type"] == "null"
 
 
-def test_unowned_protected_change_requires_visible_conflict_resolution() -> None:
+def test_protected_change_evidence_does_not_rule_force_interaction() -> None:
     delta = _observation().task_deltas[0].model_copy(update={
         "event_type": "deadline_change", "link_type": "candidate",
         "link_id": "candidate-1", "work_relation": "same_work",
@@ -343,13 +553,13 @@ def test_unowned_protected_change_requires_visible_conflict_resolution() -> None
     schema = scoped_action_schema(observation, payload)
 
     interaction = schema["properties"]["interaction"]["anyOf"][0]
-    assert set(interaction["properties"]["action"]["enum"]) == {
-        "ask_clarification", "notify_coordination",
-    }
-    assert schema["properties"]["execution"]["maxItems"] == 0
+    assert {"ask_clarification", "notify_coordination"}.issubset(
+        interaction["properties"]["action"]["enum"]
+    )
+    assert schema["properties"]["interaction"]["anyOf"][1]["type"] == "null"
 
 
-def test_unowned_deadline_change_with_set_requires_conflict_resolution() -> None:
+def test_deadline_change_evidence_does_not_rule_force_interaction() -> None:
     delta = _observation().task_deltas[0].model_copy(update={
         "event_type": "deadline_change", "link_type": "candidate",
         "link_id": "candidate-1", "work_relation": "same_work",
@@ -382,9 +592,10 @@ def test_unowned_deadline_change_with_set_requires_conflict_resolution() -> None
     schema = scoped_action_schema(observation, payload)
 
     interaction = schema["properties"]["interaction"]["anyOf"][0]
-    assert set(interaction["properties"]["action"]["enum"]) == {
-        "ask_clarification", "notify_coordination",
-    }
+    assert {"ask_clarification", "notify_coordination"}.issubset(
+        interaction["properties"]["action"]["enum"]
+    )
+    assert schema["properties"]["interaction"]["anyOf"][1]["type"] == "null"
 
 
 def test_progress_eta_does_not_become_a_protected_change_conflict() -> None:
@@ -518,6 +729,36 @@ def test_ready_explicit_start_without_owner_cannot_silently_drop_effect() -> Non
         })
 
 
+def test_ready_start_assigned_to_known_human_needs_no_gm_effect() -> None:
+    delta = _observation().task_deltas[0]
+    observation = _observation().model_copy(update={
+        "task_deltas": (delta.model_copy(update={
+            "field_ops": [
+                operation.model_copy(update={"value": "SRE-方"})
+                if operation.field == "execution_owner" else operation
+                for operation in delta.field_ops
+            ],
+        }),),
+    })
+    decision = _decision().model_copy(update={
+        "work_readiness": (
+            _decision().work_readiness[0].model_copy(update={
+                "collaboration_state": "executing",
+            }),
+        ),
+        "proposals": ActionProposalSet(),
+    })
+
+    validate_ready_start_coverage(decision, observation, {
+        "work_items": [], "recent_interventions": [],
+        "group_directory": [
+            {"id": "u-sre", "name": "SRE-方", "actor_type": "human"},
+            {"id": "a1", "name": "报告助手", "actor_type": "agent"},
+        ],
+        "trusted_action_facts": {"actor_has_decision_authority": True},
+    })
+
+
 def test_existing_owner_does_not_hide_ready_started_integration() -> None:
     delta = _observation().task_deltas[0].model_copy(update={
         "event_type": "update", "link_type": "task", "link_id": "task-1",
@@ -626,13 +867,15 @@ def test_dynamic_action_schema_is_enforced_locally() -> None:
             "basis_evidence_message_ids": ["m1"],
             "basis_summary": "等待授权", "confidence": 0.9,
         },
-        "work_readiness": [{
-            "source_delta_index": 0, "status": "ready", "gaps": [],
-            "evidence_message_ids": ["m1"], "summary": "边界完整",
+            "work_readiness": [{
+                "source_delta_index": 0, "status": "ready", "gaps": [],
+                "collaboration_state": "actionable",
+                "evidence_message_ids": ["m1"], "summary": "边界完整",
             "confidence": 0.9,
         }],
-        "interaction": {
-            "action": "request_authorization",
+            "interaction": {
+                "action": "request_authorization",
+                "purpose": "request_authority",
             "timing_basis": "explicit_user_question",
             "target_scope": "group", "source_delta_indexes": [0],
             "target_agent_refs": [], "evidence_message_ids": ["m1"],
@@ -648,6 +891,133 @@ def test_dynamic_action_schema_is_enforced_locally() -> None:
         validate_schema_data(
             data, schema, error_prefix="action_provider_schema_mismatch",
         )
+
+
+def test_suggestion_requires_actionable_collaboration_state() -> None:
+    decision = _decision().model_copy(update={
+        "work_readiness": (
+            _decision().work_readiness[0].model_copy(update={
+                "collaboration_state": "provisional",
+            }),
+        ),
+        "proposals": ActionProposalSet(interaction=InteractionProposal(
+            action="suggest_agent_task",
+            purpose="confirm_execution",
+            timing_basis="mature_unowned_work",
+            target_scope="group",
+            source_delta_indexes=(0,),
+            target_agent_refs=("a1",),
+            evidence_message_ids=("m1",),
+            reason_code="wait_for_boundary",
+            message_draft="边界补齐后再确认执行。",
+            confidence=0.9,
+        )),
+    })
+
+    import pytest
+    with pytest.raises(
+        ValueError,
+        match="action_agent_suggestion_requires_actionable_collaboration_state",
+    ):
+        validate_collaboration_timing(decision, _observation(), {})
+
+
+def test_actionable_collaboration_state_cannot_be_silent() -> None:
+    decision = _decision().model_copy(update={
+        "work_readiness": (
+            _decision().work_readiness[0].model_copy(update={
+                "collaboration_state": "actionable",
+            }),
+        ),
+        "proposals": ActionProposalSet(),
+    })
+
+    import pytest
+    with pytest.raises(
+        ValueError, match="action_actionable_state_requires_action",
+    ):
+        validate_collaboration_timing(decision, _observation(), {})
+
+
+def test_mature_unowned_suggestion_rejects_structured_human_owner() -> None:
+    observation = _observation()
+    delta = observation.task_deltas[0]
+    observation = observation.model_copy(update={
+        "task_deltas": (delta.model_copy(update={
+            "field_ops": [
+                operation.model_copy(update={"value": "李四"})
+                if operation.field == "execution_owner" else operation
+                for operation in delta.field_ops
+            ],
+        }),),
+    })
+    decision = _decision().model_copy(update={
+        "work_readiness": (
+            _decision().work_readiness[0].model_copy(update={
+                "collaboration_state": "actionable",
+            }),
+        ),
+        "proposals": ActionProposalSet(interaction=InteractionProposal(
+            action="suggest_agent_task",
+            purpose="confirm_execution",
+            timing_basis="mature_unowned_work",
+            target_scope="group",
+            source_delta_indexes=(0,),
+            target_agent_refs=("a1",),
+            evidence_message_ids=("m1",),
+            reason_code="mature_work",
+            message_draft="是否交给报告助手执行？",
+            confidence=0.9,
+        )),
+    })
+    payload = {
+        "group_directory": [
+            {"id": "a1", "actor_type": "agent", "name": "报告助手"},
+            {"id": "u2", "actor_type": "human", "name": "李四"},
+        ],
+    }
+
+    import pytest
+    with pytest.raises(
+        ValueError,
+        match="action_mature_unowned_suggestion_has_human_executor",
+    ):
+        validate_collaboration_timing(decision, observation, payload)
+
+
+def test_identity_recovery_projects_only_exact_options() -> None:
+    payload = {
+        "messages": [{"message_id": "m1"}, {"message_id": "m2"}],
+        "work_items": [
+            {
+                "type": "task", "id": "task-1", "title": "风险报告",
+                "risks": ["x"],
+            },
+        ],
+        "active_work_index": [
+            {"type": "candidate", "id": "candidate-1", "title": "发布评审"},
+        ],
+        "formation_history": [{"id": "old", "text": "long history"}],
+    }
+    diagnostic = {
+        "error": (
+            "semantic_provider_schema_mismatch:context_links.0.link_id:"
+            "None is not one of ['task-1']"
+        ),
+    }
+
+    options = identity_options(payload)
+    recovered = recovery_payload(payload, payload["messages"][1], diagnostic)
+
+    assert options == [
+        {"type": "task", "id": "task-1", "title": "风险报告"},
+        {"type": "candidate", "id": "candidate-1", "title": "发布评审"},
+    ]
+    assert recovered["messages"] == [{"message_id": "m2"}]
+    assert recovered["work_items"] == options
+    assert recovered["active_work_index"] == []
+    assert recovered["formation_history"] == []
+    assert recovered["identity_repair_context"]["options"] == options
 
 
 def test_rejected_user_graph_revision_requires_visible_safe_confirmation() -> None:
@@ -1092,6 +1462,7 @@ def test_active_exact_work_lineage_rejects_duplicate_dispatch() -> None:
         for verdict in plan.verdicts
         for violation in verdict.violations
     }
+    assert needs_action_revision(plan) is False
 
 
 def _observation() -> SemanticObservation:

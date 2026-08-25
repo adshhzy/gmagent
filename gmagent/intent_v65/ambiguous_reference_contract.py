@@ -1,10 +1,12 @@
 from __future__ import annotations
 
-"""Finite action contract for an upstream-observed ambiguous work identity."""
+"""Typed detection of an upstream-observed ambiguous work identity.
 
-from typing import Any
+Ambiguity is evidence supplied to the Action Arbiter, not an automatic order
+to interrupt the group.  The Arbiter may ask when the user needs GM to choose
+a target, or stay silent while humans are already resolving the reference.
+"""
 
-from .action_envelope import ActionDecisionEnvelope
 from .contracts import SemanticObservation
 
 
@@ -21,38 +23,4 @@ def has_blocking_reference_ambiguity(
     return len(candidates) >= 2
 
 
-def constrain_ambiguity_schema(schema: dict[str, Any]) -> None:
-    """Require the model to author the smallest visible clarification."""
-
-    interaction = schema["properties"]["interaction"]["anyOf"][0]
-    interaction["properties"]["source_delta_indexes"]["maxItems"] = 0
-    interaction["properties"]["target_agent_refs"]["maxItems"] = 0
-    interaction["properties"]["message_draft"] = {
-        "type": "string", "minLength": 1,
-    }
-    schema["properties"]["interaction"] = interaction
-    schema["properties"]["execution"]["maxItems"] = 0
-    participation = schema["properties"]["participation"]["properties"]
-    participation["disposition"]["enum"] = ["act_now"]
-    participation["basis"]["enum"] = ["blocking_ambiguity"]
-    participation["human_coverage"]["enum"] = ["none"]
-
-
-def validate_ambiguity_coverage(
-    decision: ActionDecisionEnvelope,
-    observation: SemanticObservation,
-) -> None:
-    """Reject incoherent omission defensively; never synthesize a reply."""
-
-    if has_blocking_reference_ambiguity(observation) and (
-        decision.proposals.interaction is None
-        or decision.proposals.interaction.action != "ask_clarification"
-    ):
-        raise ValueError("ambiguous_work_identity_requires_clarification")
-
-
-__all__ = [
-    "constrain_ambiguity_schema",
-    "has_blocking_reference_ambiguity",
-    "validate_ambiguity_coverage",
-]
+__all__ = ["has_blocking_reference_ambiguity"]

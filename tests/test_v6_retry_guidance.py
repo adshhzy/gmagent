@@ -34,12 +34,22 @@ from gmagent.intent_v6.retry_guidance import build_contract_retry_feedback
             "删除根层 confidence",
         ),
         (
+            "semantic_provider_schema_mismatch:$:Additional properties are "
+            "not allowed ('reason_codes' was unexpected)",
+            "reason_codes",
+        ),
+        (
             "Value error, candidate/task requires an exact link_id",
             "link_type=new_intent",
         ),
         (
             "Value error, scalar field deliverable must use set or supersede",
             "标量字段",
+        ),
+        (
+            "semantic_provider_schema_mismatch:task_deltas.0.field_ops.1."
+            "operation:'add' is not one of ['set', 'supersede', 'remove']",
+            "不能使用 add",
         ),
         (
             "task_deltas.0.intent_key\n  Field required "

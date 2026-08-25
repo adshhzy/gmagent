@@ -14,6 +14,7 @@ def build_contract_retry_feedback(
     *,
     recovery_attempt: int = 1,
     repeated_error_count: int = 1,
+    identity_options: list[dict[str, str]] | None = None,
 ) -> dict[str, Any]:
     error = str(diagnostic.get("error") or "")
     normalized = error.casefold()
@@ -38,6 +39,19 @@ def build_contract_retry_feedback(
         path = match.group(1)
         add(f"字段 {path} 是必填字段；必须在原位置补齐，不能删除整条 TaskDelta。")
 
+    for match in re.finditer(
+        r"([a-zA-Z_][\w.\d]*field_ops\.\d+\.operation):[^\n]*?"
+        r"is not one of \[([^\]]+)\]",
+        error,
+    ):
+        path, allowed = match.groups()
+        add(
+            f"字段 {path} 只能使用 [{allowed}] 中列出的 operation；"
+            "title/objective/deliverable/owner/accountable_owner/"
+            "execution_owner/deadline/priority 是标量字段，新增或替换当前值只能使用 "
+            "set/supersede，不能使用 add。"
+        )
+
     if "intent_key" in normalized and "field required" in normalized:
         add(
             "每个 task_deltas[] 都必须有 intent_key：使用简短稳定的 snake_case "
@@ -49,6 +63,22 @@ def build_contract_retry_feedback(
         )
 
     error_code = contract_error_code(normalized)
+    if error_code == "observation_root_extra_field":
+        unexpected = re.findall(
+            r"'([a-zA-Z_][\w]*)'", error.split("unexpected", 1)[0]
+        )
+        fields = "、".join(unexpected) or "报错字段"
+        add(
+            f"删除 Observation 根层额外字段 {fields}；根层只允许 message_id、"
+            "message_acts、task_deltas、context_links。不要删除或改写四个合法字段中的语义。"
+        )
+    if error_code == "invalid_field_operation" and not any(
+        "标量字段" in rule for rule in rules
+    ):
+        add(
+            "field_ops.operation 必须使用对应字段 Schema 允许的枚举；标量字段只能使用 "
+            "set/supersede/remove，集合字段才可使用 add。"
+        )
     if error_code == "new_intent_create_missing_title":
         add(
             "new_intent + event_type=create 必须在同一 TaskDelta.field_ops 中包含且只包含一个 "
@@ -113,6 +143,11 @@ def build_contract_retry_feedback(
             "observation 根层只能有 message_id/message_acts/task_deltas/"
             "context_links；删除根层 confidence。confidence 只放在各 MessageAct、"
             "TaskDelta 或 context_link 内。"
+        )
+    if error_code == "invalid_work_identity":
+        add(
+            "existing work 和 context_links 只能逐字复制 identity_options 中同 type 的 ID；"
+            "若当前话语无法唯一指向其中一项，删除该 link，而不是输出 null、标题或自造 ID。"
         )
     if re.search(r"(?m)^message_acts\.\d+\.durability\n", error):
         add(
@@ -187,6 +222,8 @@ def build_contract_retry_feedback(
     rejected = diagnostic.get("invalid_observation")
     if isinstance(rejected, dict):
         feedback["rejected_observation"] = rejected
+    if error_code == "invalid_work_identity" and identity_options:
+        feedback["identity_options"] = identity_options
     return feedback
 
 

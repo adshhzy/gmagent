@@ -8,8 +8,9 @@ from typing import Any
 from ..openai_compatible_chat import normalize_json_output
 from ..structured_llm import run_structured_skill
 from ..structured_output_normalizer import repair_common_structured_json_syntax
+from .action_decision_validation import validate_action_decision
 from .action_envelope import ActionDecisionEnvelope, parse_action_envelope_data
-from .action_grounding import action_evidence_ids, validate_action_grounding
+from .action_grounding import action_evidence_ids
 from .action_recovery_context import build_action_recovery_context
 from .action_arbiter_prompt_v65 import ACTION_ARBITER_V65_INSTRUCTIONS
 from .action_revision_schema import scoped_revision_schema
@@ -50,12 +51,11 @@ async def revise_action_decision(
         result = parse_action_envelope_data(data)
         if result.message_id != observation.message_id:
             raise ValueError("action_revision_message_id_mismatch")
-        validate_action_grounding(
+        validate_action_decision(
             result,
             observation,
+            payload,
             allowed_evidence_message_ids=action_evidence_ids(payload),
-            recent_interventions=payload.get("recent_interventions") or [],
-            action_payload=payload,
         )
         return result
 
@@ -113,6 +113,12 @@ def needs_action_revision(plan: Any) -> bool:
         if verdict.proposal_kind in {"interaction", "state", "execution"}
         and verdict.verdict != "ACCEPT"
     ]
+    if any(
+        item.code == "DUPLICATE_ACTIVE_EXECUTION"
+        for verdict in rejected
+        for item in verdict.violations
+    ):
+        return False
     immutable_codes = {
         "TARGET_AGENT_NOT_FOUND",
         "AUTONOMOUS_EXECUTION_BOUNDARY_INCOMPLETE",

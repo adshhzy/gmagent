@@ -13,6 +13,7 @@ def deterministic_capability_decision(
 ) -> ActionDecisionEnvelope:
     interaction = InteractionProposal(
         action="direct_answer",
+        purpose="answer_request",
         timing_basis="explicit_user_question",
         target_scope="group",
         source_delta_indexes=(),

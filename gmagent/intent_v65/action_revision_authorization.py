@@ -37,6 +37,7 @@ def constrain_authorization_request(schema: dict[str, Any]) -> None:
 
     interaction = deepcopy(schema["properties"]["interaction"]["anyOf"][0])
     interaction["properties"]["action"]["enum"] = ["request_authorization"]
+    interaction["properties"]["purpose"]["enum"] = ["request_authority"]
     interaction["properties"]["source_delta_indexes"]["minItems"] = 1
     interaction["properties"]["target_agent_refs"]["maxItems"] = 0
     interaction["properties"]["message_draft"] = {

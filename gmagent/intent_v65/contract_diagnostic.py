@@ -6,6 +6,25 @@ import re
 
 
 def contract_error_code(normalized_error: str) -> str:
+    if (
+        "semantic_provider_schema_mismatch:$:additional properties are not allowed"
+        in normalized_error
+    ):
+        return "observation_root_extra_field"
+    if (
+        "field_ops" in normalized_error
+        and ".operation" in normalized_error
+        and "is not one of" in normalized_error
+    ):
+        return "invalid_field_operation"
+    if (
+        "link_id" in normalized_error
+        and (
+            "is not one of" in normalized_error
+            or "input should be" in normalized_error
+        )
+    ):
+        return "invalid_work_identity"
     exact = (
         ("new_intent create requires a title field operation", "new_intent_create_missing_title"),
         ("multiple current values for scalar field", "multiple_scalar_current_values"),

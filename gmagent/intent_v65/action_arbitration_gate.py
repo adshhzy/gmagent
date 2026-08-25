@@ -1,0 +1,71 @@
+from __future__ import annotations
+
+"""Typed cost gate for invoking the Action Arbiter.
+
+Semantic facts are already owned by the Observer. This gate only detects
+whether the finite action vocabulary could add value; it never reads message
+text or chooses an action.
+"""
+
+from typing import Any
+
+
+_START_EVIDENCE = {
+    "explicit_agent_handoff", "explicit_start_request",
+    "explicit_continue_request", "explicit_no_wait_request",
+    "actual_reschedule_request",
+}
+_ACTION_EVENTS = {
+    "assign", "cancel", "block", "unblock", "complete", "decision",
+    "deadline_change", "priority_change", "approval_required",
+}
+
+
+def action_arbitration_reason(
+    observation: Any,
+    open_obligations: list[dict[str, Any]] | None = None,
+) -> str | None:
+    deltas = observation.task_deltas
+    if not deltas and any(
+        item.act_type in {"request", "question", "safety_signal"}
+        or item.semantic_kind in {"coordination", "safety"}
+        for item in observation.message_acts
+    ):
+        return "one_shot_or_coordination_act"
+
+    work_refs = {
+        f"intent:{delta.intent_key}" for delta in deltas
+    } | {
+        f"{delta.link_type}:{delta.link_id}"
+        for delta in deltas
+        if delta.link_type in {"task", "candidate"} and delta.link_id
+    }
+    if any(
+        str(item.get("work_intent_id") or "") in work_refs
+        for item in (open_obligations or [])
+        if item.get("status") == "open"
+    ):
+        return "open_participation_obligation"
+
+    for delta in deltas:
+        if delta.formation_signal in {"task_confirmed", "task_rejected"}:
+            return "formation_decision"
+        if _START_EVIDENCE.intersection(delta.commitment_evidence):
+            return "explicit_execution_evidence"
+        if delta.event_type in _ACTION_EVENTS:
+            return "action_relevant_lifecycle_event"
+        if delta.user_execution_plan is not None:
+            return "user_execution_plan"
+        if any(op.field in {"risk", "dependency"} for op in delta.field_ops):
+            return "risk_or_dependency_change"
+    return None
+
+
+def needs_action_arbitration(
+    observation: Any,
+    open_obligations: list[dict[str, Any]] | None = None,
+) -> bool:
+    return action_arbitration_reason(observation, open_obligations) is not None
+
+
+__all__ = ["action_arbitration_reason", "needs_action_arbitration"]

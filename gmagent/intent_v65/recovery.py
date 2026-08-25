@@ -13,6 +13,7 @@ from .retry_guidance import (
     build_contract_retry_feedback,
     diagnostic_fingerprint,
 )
+from .semantic_identity_recovery import identity_options, recovery_payload
 from .transport_recovery import (
     failure_meta,
     invoke_primary,
@@ -77,9 +78,10 @@ async def _run_intent_planner(
         message_id = str(message_payload.get("message_id") or "")
         if message_id in observations:
             continue
-        single_payload = deepcopy(payload)
-        single_payload["messages"] = [deepcopy(message_payload)]
         diagnostic = unresolved.get(message_id)
+        single_payload = recovery_payload(
+            payload, message_payload, diagnostic,
+        )
         repeated_error_count = 1
         previous_fingerprint = (
             diagnostic_fingerprint(diagnostic) if diagnostic else ""
@@ -91,6 +93,7 @@ async def _run_intent_planner(
                     diagnostic,
                     recovery_attempt=1,
                     repeated_error_count=repeated_error_count,
+                    identity_options=identity_options(payload),
                 )
             )
         for recovery_attempt in range(SERIAL_RECOVERY_LIMIT):
@@ -136,12 +139,16 @@ async def _run_intent_planner(
                     "repeated_contract_diagnostic"
                 )
                 break
+            single_payload = recovery_payload(
+                payload, message_payload, diagnostic,
+            )
             single_payload["structured_retry_feedback"] = (
                 build_contract_retry_feedback(
                     message_id,
                     diagnostic,
                     recovery_attempt=recovery_attempt + 2,
                     repeated_error_count=repeated_error_count,
+                    identity_options=identity_options(payload),
                 )
             )
 

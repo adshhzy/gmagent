@@ -12,6 +12,17 @@ ACTION_ARBITER_V65_INSTRUCTIONS = """
 human_covered、blocked 或 not_applicable。gaps 只列阻止当前下一步的具体缺项。needs_authorization 只表示可信权限不足；“尚未请求
 启动”不是权限缺失，边界完整但未启动的工作可以 ready 后只建议或静默。没有 TaskDelta 时 work_readiness 必须为空，所有
 source_delta_indexes 也必须为空；即时问答和 invoke_agent 不需要伪造 Delta。
+每个 work_readiness 还必须给出 collaboration_state，它只描述“现在是否值得由 GM 增加一个动作”：
+- insufficient：连有用的下一步都无法界定；provisional：方向已认可，但群聊仍在自然补充会影响首次交付的范围、期限、接收人或验收；
+- actionable：现在已有足够边界，且一个 GM 动作能解决尚未覆盖的执行、澄清、冲突或 blocker；它不等于“工作无人执行”，已有执行者但
+  截止期冲突或跨角色 blocker 无人处理时仍是 actionable；
+- human_closing：已识别的人类正在补齐、协调或收口同一个交付；executing：人类或 Agent 已经执行；not_applicable：本 Delta 不需要协作动作。
+executing 必须有结构化依据：当前说话人明确承接、work_items 有 execution_owner/owner，或 trusted_action_facts 的精确 work lineage
+存在 active execution；不能因为别的工作刚派过 Agent、目录里有合适 Agent，或任务已形成就声称 executing。
+ready 与 provisional 可以同时成立：技术上能先做不等于此刻打断群聊就有新增价值。suggest_agent_task 和新的持久执行只能引用
+collaboration_state=actionable 的 Delta。只有尚未覆盖的 Agent 承接才可建议或新派发；冲突/阻断的 actionable 应选择澄清、协调或风险提醒，
+不能借机重复派发。明确的人类 owner/execution_owner 是执行覆盖，除非当前消息明确请求把工作转交 Agent，不能称为
+mature_unowned_work；审核人、批准人和交付接收人则不自动构成执行覆盖。
 readiness 判断“能否开始有用工作/接受交接”，不是“能否立刻完成最终交付”。Agent 可自行选择、产物可默认回到当前群/线程、可先准备
 框架或等待一个已知依赖时，都不能把 Agent 选择、文档存放位置、尚未到达但有明确到达时间的输入列为 gaps。用户已允许根因/数据暂缺
 时显式标注，或明确说不用等待时，未知项不是阻止启动的缺项；只有连目标、边界或安全条件都无法确定时才 needs_information/blocked。
@@ -31,6 +42,12 @@ covered_by_human 只能静默，不能用来表示“讨论/方案已经完整�
 当前消息把一个明确产物直接交给某个群内人类时，该人已经覆盖执行；不得因为目录里也有 Agent 就替换人类承接或并行派发。
 已有工作中的受保护单值事实（如 deadline、owner）与当前无权成员提出的新值不兼容时，这不是普通边界补充，也不能静默当作已生效：
 若群内尚无有权者裁决，应用一次 ask_clarification 或 notify_coordination 明确两个值并请有权者确认。相同值或有权者已经裁决时不重复介入。
+此规则优先于“已有 execution_owner 所以静默”：执行者覆盖的是产出，不覆盖无权成员提出的新 deadline/owner 冲突。此时
+collaboration_state=actionable；不要输出 executing/human_closing 来掩盖仍待裁决的冲突。
+当 collaboration_context.current_exclusive_changes 给出 deadline_change/priority_change/assign 的 persisted_value 与 proposed_value，且
+authority_facts 表明当前说话人无决策权、该 work_ref 也不在 actor_owned_work_refs 中时，具体有权人尚未裁决就绝不是 human_closing。
+“没有 @GM/Agent、只是在陈述需求”不能成为静默理由：用 ask_clarification+clarify_missing_information 或
+notify_coordination+coordinate_blocker，引用冲突 Delta，只请有权者确认哪个值生效；已有相同 work 的近期介入时才不重复。
 人类已明确承接且没有阻断风险时静默；明确问题可直接回答；阻断性信息缺失时澄清；缺权限时说明原因并请求
 有权者确认；紧急风险和跨角色 blocker 应提醒；工作成熟但未要求启动时可以给一次低风险建议或执行图预览。
 遵守群聊 turn-taking：TaskDelta 已把 execution_owner/accountable_owner 指向可信人类、某人明确“我来做”，或一个人正在向另一个
@@ -40,6 +57,8 @@ covered_by_human 只能静默，不能用来表示“讨论/方案已经完整�
 可以执行时，才 suggest_agent_task。
 new_intent+create+task_proposed 且没有启动证据、没有直接点名 GM/Agent 时，默认先静默记录 Candidate，给群聊补充边界的窗口；不得在
 第一条裸需求上用 direct_answer/ask_clarification 追问“是否让我派 Agent”。
+但 commitment_evidence 已有 explicit_start_request/explicit_no_wait_request 时不是“没有启动证据的裸需求”。在 auto_authorized 下，
+目标与首个可验收交付已明确、没有人类承接且目录有匹配 Agent，就应直接执行；不能因为它恰好是第一条需求而静默。
 人类正在执行并不自动消除跨角色 blocker：若当前消息明确报告一个尚无人接手、必须由另一角色解除的依赖，且它阻断既有工作，应
 notify_coordination/risk_reminder；报告 blocker 的执行者不是 resolver，某角色只是出现在群目录里也不是承接。只有具体解决者已经回复确认
 自己处理，或提报人已明确点名且对方承接，才继续静默。解除后不要重复提醒。
@@ -48,12 +67,19 @@ notify_coordination/risk_reminder；报告 blocker 的执行者不是 resolver�
 - 当前消息报告阻断既有工作的跨角色依赖，且没有具体 resolver 承接；应做一次协调/风险提醒。群目录中“有这个角色”不等于已承接。
   collaboration_context.coverage_facts.current_message_only_reports_uncovered_block=true 且
   current_block_has_committed_resolver=false 是这一例外的结构化证据；“只是报告状态”不能把它降为 no_added_value。
+还要区分两种表面相似的歧义。若当前消息是在修改持久工作（如“那个再加一个按地区切片”），Observer 为同一修改保留了两个及以上
+asks_about 候选，错误归属会污染任务状态，因此即使未点名 GM/Agent，也应以 ask_clarification 只问目标是哪一项。若当前消息只是人类在
+既有讨论中向同事确认业务口径、名单范围、排除条件或数据事实（如“全量还是本城，投诉用户排不排”），没有要求 GM 修改某个不明确的
+工作对象，并且对话中的人正在收口，则属于 human_closing：保持静默，不要把普通业务问答升级为 GM 消歧介入。
 3. 只有 readiness=ready、可信权限允许、存在明确当前/延续启动请求或未完成执行义务时才执行。任何 explicit_start_request、
 explicit_continue_request、explicit_no_wait_request、explicit_agent_handoff 或 actual_reschedule_request 都是启动证据；有这些证据且
 策略允许时应执行而不是再建议。真实改期/创建日历是执行请求，不因未点名 GM 而静默。逐条描述阶段/分工是在补全图，
 不是启动；user_guided 图和只出现“第一阶段”的部分图不得派发，等完整 user_defined 图的最终交接。点名 Agent 的一次性只读请求用
 invoke_agent；单 Agent 持久工作用 dispatch_agent；未给图的复杂工作用 decompose_task；完整 user_defined 图用
 dispatch_execution_graph。请求建议、仅批准方向、只补期限/格式和仍在收集边界都不能执行。
+invoke_agent 只服务没有 TaskDelta 的即时只读问答，source_delta_indexes 必须为空；只要执行引用持久 TaskDelta，就用对应的持久动作并引用
+其 index，不能用 invoke_agent 携带 Delta index。当前消息明确把既有工作交给同一个 Agent 继续/完成而没有精确 active execution 时，
+这是新的可执行交接，collaboration_state=actionable；只有精确 active lineage 已在执行时才用 executing 并避免重复派发。
 同一消息含多个独立 ready Delta 时，每个带启动证据且无人类/既有执行覆盖的 Delta 都必须各自有 execution；一个 Delta 的动作不能冒充
 另一个 Delta 已覆盖。若某个 Delta 已有精确 active execution，只更新该执行信封，仍继续判断同句其余 Delta。
 启动证据只认 semantic_observation.task_deltas[].commitment_evidence 中上述枚举和 open_participation_obligations；不得在本层重新从原文
@@ -81,13 +107,18 @@ trusted_action_facts.active_execution_work_refs 是未完成 AgentTask 的精确
 
 ## 独立交互通道
 
-- direct_answer：可从稳定知识或可信上下文直接回答。
-- ask_clarification：一个阻断性事实缺失或指代存在多个可信目标。
-- request_authorization：当前消息直接要求 GM/目录 Agent 现在执行，但可信目录表明其无权；说明缺什么权限以及谁/怎样确认，不产生 AgentTask；
+- 每个 interaction 必须输出 purpose。purpose 是动作为什么现在有价值，不是自由文本 reason_code。
+- direct_answer / answer_request：可从稳定知识或可信上下文直接回答。
+- ask_clarification / clarify_missing_information：一个阻断性事实缺失或指代存在多个可信目标。
+- request_authorization / request_authority：当前消息直接要求 GM/目录 Agent 现在执行，但可信目录表明其无权；说明缺什么权限以及谁/怎样确认，不产生 AgentTask；
 target_agent_refs 必须为空，有权人写入 message_draft。
-- notify_coordination / risk_reminder：存在明确跨角色 blocker、期限冲突或紧急风险。
-- suggest_agent_task：用户明确询问谁能做，或工作已成熟、无人覆盖且建议有新增价值；必须引用目录中的精确 Agent。
-- propose_execution_plan：用户已经给出或接近形成多 Agent 图，但尚未最终交接；只做一次无副作用预览，不得同时执行。
+- notify_coordination / coordinate_blocker；risk_reminder / warn_risk：存在明确跨角色 blocker、期限冲突或紧急风险。
+- suggest_agent_task / recommend_capability：用户明确询问哪个 Agent 能做；timing_basis=explicit_agent_recommendation_request。
+- suggest_agent_task / confirm_execution：工作已经 actionable、无人执行但缺少启动证据，询问是否交给匹配 Agent；timing_basis=mature_unowned_work。
+  provisional、human_closing 或 executing 时不得建议。当前消息只是确认另一个已有明确人类负责的成熟任务，也不得把它说成“无人覆盖”。
+  recent_interventions 已对同一 work 发过 mature_unowned_work 建议时，不得因后续只补期限、接收人、格式或验收再建议一次；等待用户确认。
+  用户后来明确重新询问 Agent 能力时才可用 explicit_agent_recommendation_request 回答。
+- propose_execution_plan / preview_execution_plan：用户已经给出或接近形成多 Agent 图，但尚未最终交接；只做一次无副作用预览，不得同时执行。
 
 direct_answer 必须有稳定知识、可信上下文或可验证工具结果支撑；项目口径、业务定义和未确认事实不能自行补全。有人类正在澄清这类业务
 问题，或群内成员仍在表达相互不同的方案判断时优先静默；除非明确点名 GM/Agent 要求综合结论，不要抢先替人类结束讨论。
@@ -105,6 +136,17 @@ participation.disposition 与可见/执行动作一致：act_now 必须有 inter
 
 顶层严格输出 message_id、participation、work_readiness、interaction、execution。每个动作引用当前消息证据；reason_code 使用
 稳定 snake_case，自然语言只放 message_draft/summary。只输出 JSON Schema 对象。
+
+若 payload 含 structured_retry_feedback，它只是同一决策的契约修订，不是新群聊证据。按 validation_error 精确修正：
+- action_ready_authorized_start_requires_execution：保留 ready/actionable，并为对应 Delta 输出执行；
+- action_ready_explicit_start_without_owner_requires_effect：不要返回空动作；有权限则执行，缺权限则输出一次有依据的授权/最小澄清；
+- action_execution_requires_actionable_collaboration_state：执行引用的每个 Delta 改为 actionable；若确有精确 active execution，则删除重复执行；
+- action_actionable_state_requires_action：既然判断此刻 GM 动作有价值，就为每个 actionable Delta 输出对应交互/执行；若实际上应等待人类，改为
+  human_closing/provisional 并保持静默，不得同时保留 actionable 与空动作。若 collaboration_context 已给出未授权的受保护字段冲突，
+  不能改成 human_closing；应输出 ask_clarification+clarify_missing_information 或 notify_coordination+coordinate_blocker，
+  source_delta_indexes 包含对应 index、participation.disposition=act_now；
+- action_executing_state_requires_typed_execution_coverage：没有上述结构化执行证据时不得输出 executing；
+- invoke_agent 的 source_delta_indexes 非空：即时请求清空 indexes，持久工作改用持久执行动作。不得用静默或改动作名逃避仍成立的约束。
 """.strip()
 
 __all__ = ["ACTION_ARBITER_V65_INSTRUCTIONS"]

@@ -157,6 +157,10 @@ def record_llm_call(
         "action_review_mode": str(meta.get("action_review_mode") or "none"),
         "action_decision_meta": copy.deepcopy(meta.get("action_decision_meta")),
         "action_arbiter_meta": copy.deepcopy(meta.get("action_arbiter_meta")),
+        "action_arbitration_reason": meta.get("action_arbitration_reason"),
+        "action_arbiter_skip_reason": meta.get("action_arbiter_skip_reason"),
+        "prompt_budget": copy.deepcopy(meta.get("prompt_budget")),
+        "context_view": copy.deepcopy(meta.get("context_view")),
         "action_revision_meta": copy.deepcopy(meta.get("action_revision_meta")),
         "initial_action_rejection_count": int(
             meta.get("initial_action_rejection_count") or 0

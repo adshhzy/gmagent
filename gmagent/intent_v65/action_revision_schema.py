@@ -105,6 +105,9 @@ def _constrain_graph_confirmation(
     interaction = schema["properties"]["interaction"]["anyOf"][0]
     propose = deepcopy(interaction)
     propose["properties"]["action"]["enum"] = ["propose_execution_plan"]
+    propose["properties"]["purpose"]["enum"] = [
+        "preview_execution_plan",
+    ]
     propose["properties"]["source_delta_indexes"]["minItems"] = 1
     propose["properties"]["target_agent_refs"]["minItems"] = 1
     targets = list(
@@ -117,6 +120,7 @@ def _constrain_graph_confirmation(
 
     authorize = deepcopy(interaction)
     authorize["properties"]["action"]["enum"] = ["request_authorization"]
+    authorize["properties"]["purpose"]["enum"] = ["request_authority"]
     authorize["properties"]["source_delta_indexes"]["minItems"] = 1
     authorize["properties"]["target_agent_refs"]["maxItems"] = 0
     authorize["properties"]["message_draft"] = {"type": "string", "minLength": 1}
