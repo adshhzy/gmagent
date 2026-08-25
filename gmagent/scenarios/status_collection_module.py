@@ -435,6 +435,7 @@ class StatusCollectionScenarioModule:
                     if self.scenario_type == "meeting.daily_standup"
                     else "summary_only"
                 ),
+                "reportTimeoutSeconds": _report_timeout_seconds(),
                 "reportMinChars": 60,
                 "reportMaxChars": 300,
                 "publishSummary": True,
@@ -474,6 +475,7 @@ class StatusCollectionScenarioModule:
                 },
                 **participant_parameters,
                 "presentationMode": "summary_only",
+                "reportTimeoutSeconds": _report_timeout_seconds(),
                 "reportMinChars": 60,
                 "reportMaxChars": 300,
                 "publishSummary": True,
@@ -1053,6 +1055,15 @@ def _parse_clock(text: str) -> str | None:
 
 def _action_label(action: str) -> str:
     return "创建定时" if action == "create_schedule" else "发起"
+
+
+def _report_timeout_seconds() -> int:
+    """Allow slower shared runtimes to extend SOP execution without code changes."""
+    try:
+        configured = int(os.getenv("GM_SCENARIO_REPORT_TIMEOUT_SECONDS", "300"))
+    except ValueError:
+        configured = 300
+    return max(30, min(configured, 86_400))
 
 
 def _error_message(exc: BaseException) -> str:

@@ -344,6 +344,23 @@ def test_explicit_named_project_runs_without_structured_project_catalog(
     assert response["analysis"]["specialScenario"]["status"] == "collecting"
 
 
+def test_status_scenario_timeout_can_be_extended_for_shared_runtime(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    monkeypatch.setenv("GM_SCENARIO_REPORT_TIMEOUT_SECONDS", "600")
+    client = RecordingScenarioClient()
+    core = _core(tmp_path, client)
+    event = _event("extended-timeout", "现在发起电子屏项目晨会")
+    event.conversation.metadata = {"timezone": "Asia/Shanghai"}
+    for member in event.members:
+        member.metadata.pop("projectIds", None)
+
+    asyncio.run(core.ingest_im_event(event))
+
+    assert client.started[0]["parameters"]["reportTimeoutSeconds"] == 600
+
+
 def test_status_candidate_is_kept_out_of_generic_intent_micro_batch() -> None:
     reason = SpecialScenarioBatchPreflight.batch_ineligibility_reason([
         _event("batch-special-1", "现在发起屏幕项目晨会"),
