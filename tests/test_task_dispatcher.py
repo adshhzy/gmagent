@@ -18,6 +18,10 @@ from gmagent.task_dispatcher import (
 from gmagent.task_dispatcher_api import create_task_dispatcher_app
 
 
+def test_default_execution_core_uses_semantic_internal_api() -> None:
+    assert TaskDispatcherConfig().execution_api_base == "http://127.0.0.1:8767"
+
+
 def _sha(graph: dict) -> str:
     return hashlib.sha256(
         json.dumps(

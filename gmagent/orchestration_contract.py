@@ -211,13 +211,26 @@ class IntentPolicyDecision(BaseModel):
     model_config = {"populate_by_name": True}
 
 
+class SpecialScenarioDirective(BaseModel):
+    scenario_type: str = Field(alias="scenarioType")
+    outcome: str
+    message: str
+    session_id: str | None = Field(default=None, alias="sessionId")
+    run_id: str | None = Field(default=None, alias="runId")
+    requires_user_input: bool = Field(default=False, alias="requiresUserInput")
+    terminal: bool = False
+
+    model_config = {"populate_by_name": True}
+
+
 class OrchestrationIntentDecisionResponse(BaseModel):
     """Minimal v2 contract: gmagent decides; semantic-schedule only executes."""
 
     schema_version: Literal["2.0"] = Field(default="2.0", alias="schemaVersion")
     decision_id: str = Field(alias="decisionId")
-    action: Literal["execute_agent", "skip"]
+    action: Literal["execute_agent", "skip", "special_scenario"]
     execution: AgentExecutionDirective | None = None
+    special_scenario: SpecialScenarioDirective | None = Field(default=None, alias="specialScenario")
     safety: dict[str, Any] | None = None
     policy: IntentPolicyDecision
 
@@ -228,6 +241,11 @@ class OrchestrationIntentDecisionResponse(BaseModel):
             raise ValueError("execute_agent requires execution")
         if self.action == "skip" and self.execution is not None:
             raise ValueError("skip must not include execution")
+        if self.action == "special_scenario":
+            if self.execution is not None:
+                raise ValueError("special_scenario must not include execution")
+            if self.special_scenario is None:
+                raise ValueError("special_scenario requires specialScenario")
 
 
 class OrchestrationTaskDecompositionRequest(BaseModel):

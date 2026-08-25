@@ -8,6 +8,14 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response,
 
 from .async_processing import AsyncIMProcessingService
 from .core_service import GMAgentCoreService, OutOfOrderEventError
+from .group_formation.schema import (
+    GroupRecommendationRequest, GroupFormationSessionCreateRequest,
+    GroupFormationFeedbackRequest, GroupProvisioningPlanCreateRequest,
+    GroupProvisioningApprovalRequest,
+)
+from .group_formation.service import FormationAuthorizationError
+from .group_formation.provisioning import ProvisioningAuthorizationError
+from .integration_store import FormationRevisionConflictError, ProvisioningRevisionConflictError
 from .integration_schema import (
     AgentTaskPlanEvent,
     CandidateReviewRequest,
@@ -169,6 +177,99 @@ def create_integration_router(
             "runtimePolicy": public_runtime_policy(),
             "defaultGroupKey": core.default_group_key,
         }
+
+    @router.get("/special-scenarios/modules")
+    async def list_special_scenario_modules() -> dict[str, Any]:
+        return {"schemaVersion": "1.0", "modules": core.list_special_scenario_modules()}
+
+    @router.get("/special-scenarios/gateway")
+    async def get_special_scenario_gateway() -> dict[str, Any]:
+        return core.special_scenario_gateway_info()
+
+    @router.get("/special-scenarios/instances/{instance_id}")
+    async def get_special_scenario_instance(
+        instance_id: str, scenario_type: str = Query(alias="scenarioType"),
+    ) -> dict[str, Any]:
+        try:
+            projection = core.special_scenario_instance(scenario_type, instance_id)
+        except KeyError:
+            raise HTTPException(status_code=404, detail="special_scenario_module_not_found") from None
+        if projection is None:
+            raise HTTPException(status_code=404, detail="special_scenario_instance_not_found")
+        return projection
+
+    @router.get("/group-formations/{session_id}")
+    async def get_group_formation_session(
+        session_id: str, include_history: bool = Query(default=False, alias="includeHistory"),
+    ) -> dict[str, Any]:
+        try:
+            result = core.group_formation_service.get_session(
+                session_id, include_history=include_history,
+            )
+        except KeyError:
+            raise HTTPException(status_code=404, detail="group_formation_session_not_found") from None
+        return result.model_dump(by_alias=True)
+
+    @router.post("/group-formations/recommendations")
+    async def recommend_group_agents(request: GroupRecommendationRequest) -> dict[str, Any]:
+        return (await core.group_formation_service.recommend_async(request)).model_dump(by_alias=True)
+
+    @router.post("/group-formations", status_code=status.HTTP_201_CREATED)
+    async def create_group_formation_session(request: GroupFormationSessionCreateRequest) -> dict[str, Any]:
+        result = await core.group_formation_service.create_session_async(request)
+        if result is None:
+            raise HTTPException(status_code=422, detail="group_formation_not_created")
+        return result.model_dump(by_alias=True)
+
+    @router.post("/group-formations/{session_id}/feedback")
+    async def apply_group_formation_feedback(session_id: str, request: GroupFormationFeedbackRequest) -> dict[str, Any]:
+        try:
+            result = await core.group_formation_service.apply_feedback_async(session_id, request)
+        except FormationAuthorizationError:
+            raise HTTPException(status_code=403, detail="group_formation_requester_mismatch") from None
+        except FormationRevisionConflictError as exc:
+            raise HTTPException(status_code=409, detail={"code": "group_formation_revision_conflict", "expectedRevision": exc.expected, "actualRevision": exc.actual}) from None
+        return result.model_dump(by_alias=True)
+
+    @router.post(
+        "/group-formations/{session_id}/provisioning-plans",
+        status_code=status.HTTP_201_CREATED,
+        dependencies=[Depends(_require_orchestration_token)],
+    )
+    async def create_group_provisioning_plan(session_id: str, request: GroupProvisioningPlanCreateRequest) -> dict[str, Any]:
+        try:
+            return core.group_provisioning_service.create_plan(session_id, request).model_dump(by_alias=True)
+        except (FormationAuthorizationError, ProvisioningAuthorizationError):
+            raise HTTPException(status_code=403, detail="group_provisioning_actor_not_allowed") from None
+
+    @router.post(
+        "/group-provisioning-plans/{plan_id}/approve",
+        dependencies=[Depends(_require_orchestration_token)],
+    )
+    async def approve_group_provisioning_plan(plan_id: str, request: GroupProvisioningApprovalRequest) -> dict[str, Any]:
+        try:
+            return core.group_provisioning_service.approve_plan(plan_id, request).model_dump(by_alias=True)
+        except ProvisioningRevisionConflictError as exc:
+            raise HTTPException(status_code=409, detail={"expectedRevision": exc.expected, "actualRevision": exc.actual}) from None
+
+    @router.get("/group-provisioning-plans/{plan_id}")
+    async def get_group_provisioning_plan(plan_id: str, include_history: bool = Query(default=False, alias="includeHistory")) -> dict[str, Any]:
+        try:
+            return core.group_provisioning_service.get_plan(plan_id, include_history=include_history).model_dump(by_alias=True)
+        except KeyError:
+            raise HTTPException(status_code=404, detail="group_provisioning_plan_not_found") from None
+
+    @router.get("/agent-directory")
+    async def list_agent_directory(
+        tenant_id: str = Query(default="default", alias="tenantId"),
+        platform: str = "generic",
+        requester_id: str = Query(default="anonymous", alias="requesterId"),
+        requester_permissions: list[str] | None = Query(default=None, alias="requesterPermission"),
+    ) -> dict[str, Any]:
+        return core.group_formation_service.directory_summary(
+            tenant_id=tenant_id, platform=platform, requester_id=requester_id,
+            requester_permissions=requester_permissions or [],
+        )
 
     @router.post("/groups")
     async def create_group(request: GroupCreateRequest) -> dict[str, Any]:
@@ -598,6 +699,58 @@ def create_integration_router(
                 detail="orchestration_evaluation_not_configured",
             )
         try:
+            # The orchestration contract carries the authoritative current-channel
+            # membership at request.members.  Special scenarios consume members
+            # from IMMessageEvent, so preserve that boundary when dispatching.
+            # Without this copy, status collection sees an empty channel and group
+            # formation falls back to its static directory even though the caller
+            # supplied real Mattermost agents.
+            scenario_event = request.event.model_copy(
+                update={"members": list(request.members)}
+            )
+            special = await core.dispatch_special_scenario(
+                scenario_event,
+                external_context={
+                    "groupContext": request.group_context,
+                    "recentMessages": request.recent_messages,
+                    "taskStateSummary": request.task_state_summary,
+                },
+            )
+            if special is not None:
+                projection = special.projection
+                attributes = projection.attributes or {}
+                return {
+                    "schemaVersion": "2.0",
+                    "decisionId": f"special_{request.event.message_id}",
+                    "action": "special_scenario",
+                    "execution": None,
+                    "specialScenario": {
+                        "scenarioType": projection.scenario_type,
+                        "outcome": special.outcome,
+                        "message": special.content,
+                        "sessionId": (
+                            projection.instance_id
+                            if projection.module_kind == "interactive"
+                            else None
+                        ),
+                        "runId": (
+                            projection.instance_id
+                            if projection.module_kind == "sop"
+                            else attributes.get("runId")
+                        ),
+                        "requiresUserInput": special.outcome == "needs_clarification",
+                        "terminal": special.outcome == "blocked",
+                    },
+                    "policy": {
+                        "stateAction": "record",
+                        "communicationAction": (
+                            "clarify" if special.outcome == "needs_clarification" else "reply"
+                        ),
+                        "executionAction": "skip",
+                        "reasonCodes": list(special.reason_codes),
+                        "confidence": special.confidence,
+                    },
+                }
             response = await orchestration_evaluation.decide(request)
             return response.model_dump(by_alias=True)
         except ProductionMockDisabledError as exc:

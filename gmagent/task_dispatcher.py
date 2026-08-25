@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import copy
 import hashlib
 import json
 import os
@@ -17,8 +18,22 @@ import httpx
 
 from .agent_task_revision import agent_task_revision
 from .agent_registry import build_agent_catalog
-from .maos_task_graph import build_maos_task_graph, graph_sha256
+from .maos_task_graph import (
+    build_maos_task_graph,
+    graph_sha256,
+    validate_maos_task_graph,
+)
 from .storage import IntegrationStorage
+from .scenarios.reporting import (
+    execution_node_results,
+    extract_natural_report,
+    extract_summary_markdown,
+)
+from .scenarios.execution import (
+    SCENARIO_EXECUTION_CANCEL_EVENT,
+    SCENARIO_EXECUTION_EVENT,
+    SCENARIO_EXECUTION_REVISION_EVENT,
+)
 from .task_dispatch_store import (
     DispatchLeaseConflictError,
     TaskDispatchStore,
@@ -33,6 +48,9 @@ DISPATCH_EVENT_TYPES = [
     "gm.goal-execution.revision-requested",
     "gm.goal-execution.cancel-requested",
     "gm.goal-execution.suspend-requested",
+    SCENARIO_EXECUTION_EVENT,
+    SCENARIO_EXECUTION_REVISION_EVENT,
+    SCENARIO_EXECUTION_CANCEL_EVENT,
 ]
 DISPATCHER_TERMINAL_STATUSES = {
     "blocked",
@@ -63,7 +81,11 @@ def _now() -> str:
 @dataclass(frozen=True)
 class TaskDispatcherConfig:
     gm_api_base: str = "http://127.0.0.1:3030"
-    execution_api_base: str = "http://127.0.0.1:8766"
+    # semantic-schedule's writable internal API is 8767; 8766 is observability.
+    execution_api_base: str = "http://127.0.0.1:8767"
+    scenario_api_base: str = "http://127.0.0.1:3050"
+    scenario_callback_enabled: bool = False
+    scenario_api_bearer_token: str | None = None
     worker_count: int = 2
     intake_limit: int = 20
     lease_seconds: int = 120
@@ -87,8 +109,19 @@ class TaskDispatcherConfig:
             ).rstrip("/"),
             execution_api_base=os.getenv(
                 "GM_EXECUTION_CORE_URL",
-                "http://127.0.0.1:8766",
+                "http://127.0.0.1:8767",
             ).rstrip("/"),
+            scenario_api_base=os.getenv(
+                "GM_SCENARIO_API_BASE",
+                "http://127.0.0.1:3050",
+            ).rstrip("/"),
+            scenario_callback_enabled=_truthy(
+                os.getenv("GM_SCENARIO_EXECUTION_CALLBACK_ENABLED"),
+                True,
+            ),
+            scenario_api_bearer_token=(
+                os.getenv("GM_SCENARIO_API_BEARER_TOKEN") or None
+            ),
             worker_count=max(
                 1,
                 int(os.getenv("GM_TASK_DISPATCHER_WORKERS", "2")),
@@ -225,6 +258,7 @@ class TaskExecutionDispatcher:
             "submissionsCreated": 0,
             "executionPolls": 0,
             "terminalExecutions": 0,
+            "scenarioCallbacks": 0,
             "retries": 0,
             "failures": 0,
         }
@@ -352,15 +386,21 @@ class TaskExecutionDispatcher:
     ) -> None:
         status = str(item["status"])
         if status == "received":
-            if _is_goal_control_dispatch(item):
+            if _is_scenario_control_dispatch(item):
+                await self._process_scenario_control(item, consumer=consumer)
+            elif _is_goal_control_dispatch(item):
                 await self._process_goal_control(item, consumer=consumer)
             elif _is_goal_dispatch(item):
                 await self._prepare_goal_plan(item, consumer=consumer)
+            elif _is_scenario_dispatch(item):
+                await self._prepare_scenario_plan(item, consumer=consumer)
             else:
                 await self._plan(item, consumer=consumer)
         elif status == "plan_ready":
             if _is_goal_dispatch(item):
                 await self._publish_goal_plan(item, consumer=consumer)
+            elif _is_scenario_dispatch(item):
+                await self._publish_scenario_plan(item, consumer=consumer)
             else:
                 await self._publish_plan(item, consumer=consumer)
         elif status == "ready_to_submit":
@@ -384,7 +424,9 @@ class TaskExecutionDispatcher:
     ) -> None:
         payload = item.get("payload") if isinstance(item.get("payload"), dict) else {}
         command = payload.get("command") if isinstance(payload.get("command"), dict) else {}
-        group = payload.get("group") if isinstance(payload.get("group"), dict) else {}
+        group = copy.deepcopy(payload.get("group")) if isinstance(payload.get("group"), dict) else {}
+        group.setdefault("originConversationId", group.get("groupKey"))
+        group.setdefault("sourceMessageId", scenario_run.get("sourceMessageId"))
         goal = payload.get("goal") if isinstance(payload.get("goal"), dict) else {}
         command_type = str(command.get("command_type") or "")
         if command_type not in {
@@ -528,6 +570,191 @@ class TaskExecutionDispatcher:
         )
         self.metrics["plansCreated"] += 1
 
+    async def _prepare_scenario_plan(
+        self,
+        item: dict[str, Any],
+        *,
+        consumer: str,
+    ) -> None:
+        """Validate a deterministic SOP graph without invoking task decomposition."""
+
+        payload = item.get("payload") if isinstance(item.get("payload"), dict) else {}
+        scenario_run = (
+            payload.get("scenarioRun")
+            if isinstance(payload.get("scenarioRun"), dict)
+            else {}
+        )
+        scenario_plan = (
+            payload.get("scenarioPlan")
+            if isinstance(payload.get("scenarioPlan"), dict)
+            else {}
+        )
+        graph = scenario_plan.get("graph")
+        declared_digest = str(
+            scenario_plan.get("graphSha256")
+            or scenario_plan.get("graph_sha256")
+            or ""
+        )
+        if not isinstance(graph, dict) or not declared_digest:
+            raise DispatcherHTTPError(
+                "scenario dispatch requires a precompiled graph and graphSha256",
+                retryable=False,
+            )
+        try:
+            validate_maos_task_graph(graph)
+        except ValueError as exc:
+            raise DispatcherHTTPError(
+                f"scenario execution graph is invalid: {exc}",
+                retryable=False,
+            ) from exc
+        calculated_digest = graph_sha256(graph)
+        if declared_digest != calculated_digest:
+            raise DispatcherHTTPError(
+                "scenario execution graph sha256 mismatch",
+                body={
+                    "declared": declared_digest,
+                    "calculated": calculated_digest,
+                },
+                retryable=False,
+            )
+        metadata = graph.get("metadata") if isinstance(graph.get("metadata"), dict) else {}
+        run_id = str(scenario_run.get("id") or "")
+        if (
+            not run_id
+            or str(metadata.get("scenario_run_id") or "") != run_id
+            or metadata.get("plan_origin") != "sop"
+            or metadata.get("planning_strategy") != "sop_compiled"
+            or metadata.get("topology_policy") != "locked"
+        ):
+            raise DispatcherHTTPError(
+                "scenario execution graph is not a locked SOP projection",
+                retryable=False,
+            )
+        for metadata_key, run_key in (
+            ("sop_id", "sopId"),
+            ("sop_version", "sopVersion"),
+            ("sop_sha256", "sopSha256"),
+        ):
+            if str(metadata.get(metadata_key) or "") != str(
+                scenario_run.get(run_key) or ""
+            ):
+                raise DispatcherHTTPError(
+                    f"scenario graph {metadata_key} does not match run snapshot",
+                    retryable=False,
+                )
+        participant_node_ids = metadata.get("participant_node_ids")
+        if not isinstance(participant_node_ids, dict) or not participant_node_ids:
+            raise DispatcherHTTPError(
+                "scenario execution graph has no participant node mapping",
+                retryable=False,
+            )
+        nodes = {
+            str(node.get("id")): node
+            for node in graph.get("nodes") or []
+            if isinstance(node, dict) and node.get("id")
+        }
+        report_ids = {str(node_id) for node_id in participant_node_ids.values()}
+        if any(
+            node_id not in nodes
+            or (nodes[node_id].get("metadata") or {}).get("scenario_role")
+            != "participant_report"
+            for node_id in report_ids
+        ):
+            raise DispatcherHTTPError(
+                "scenario participant mapping references a non-report node",
+                retryable=False,
+            )
+        synthesis = nodes.get("synthesize")
+        if synthesis is None or set(synthesis.get("deps") or []) != report_ids:
+            raise DispatcherHTTPError(
+                "scenario synthesis node must depend on every participant report",
+                retryable=False,
+            )
+        result = {
+            "_dispatcher_plan_status": "planned",
+            "planning_mode": metadata.get("planning_mode"),
+            "planning_strategy": "sop_compiled",
+            "plan_origin": "sop",
+            "graph": graph,
+            "graph_sha256": declared_digest,
+            "assignments": metadata.get("assignments") or {},
+            "planner_meta": {
+                "provider": "deterministic",
+                "model": None,
+                "llm_called": False,
+                "strategy": "precompiled_sop_projection",
+                "scenario_run_id": run_id,
+                "sop_id": metadata.get("sop_id"),
+                "sop_version": metadata.get("sop_version"),
+                "replaces_execution_id": str(
+                    (
+                        payload.get("control")
+                        if isinstance(payload.get("control"), dict)
+                        else {}
+                    ).get("replacesExecutionId")
+                    or ""
+                ) or None,
+            },
+            "validation": {"status": "passed", "issues": []},
+        }
+        self.dispatch_store.update(
+            str(item["id"]),
+            consumer=consumer,
+            status="plan_ready",
+            plan=result,
+            graph_sha256=declared_digest,
+            idempotency_key=_submission_key(
+                str(item["agent_task_id"]),
+                declared_digest,
+                str(item.get("source_revision") or "scenario-r1"),
+            ),
+            error=None,
+        )
+        self.metrics["plansCreated"] += 1
+
+    async def _process_scenario_control(
+        self,
+        item: dict[str, Any],
+        *,
+        consumer: str,
+    ) -> None:
+        payload = item.get("payload") if isinstance(item.get("payload"), dict) else {}
+        control = payload.get("control") if isinstance(payload.get("control"), dict) else {}
+        action = str(control.get("action") or "")
+        if action != "cancel":
+            raise DispatcherHTTPError(
+                f"unsupported scenario execution control: {action or 'missing'}",
+                retryable=False,
+            )
+        target_execution_id = str(control.get("targetExecutionId") or "").strip()
+        if target_execution_id:
+            await self._request(
+                "POST",
+                (
+                    f"{self.config.execution_api_base}/api/tasks/"
+                    f"{quote(target_execution_id, safe='')}/cancel"
+                ),
+            )
+            self.dispatch_store.supersede_execution(
+                target_execution_id,
+                replacement_dispatch_id=str(item["id"]),
+            )
+        await self._post_task_event(
+            item,
+            execution_id=(target_execution_id or f"cancelled-{item['id']}"),
+            status="cancelled",
+            error=str(control.get("reason") or "scenario cancelled by requester"),
+        )
+        self.dispatch_store.update(
+            str(item["id"]),
+            consumer=consumer,
+            status="cancelled",
+            execution_id=None,
+            execution_status="cancelled",
+            error=None,
+            completed=True,
+        )
+
     async def _process_goal_control(
         self,
         item: dict[str, Any],
@@ -576,6 +803,23 @@ class TaskExecutionDispatcher:
             str(item["id"]),
             consumer=consumer,
             status="ready_to_submit" if auto_submit_allowed else "awaiting_dispatch",
+            error=None,
+        )
+
+    async def _publish_scenario_plan(
+        self,
+        item: dict[str, Any],
+        *,
+        consumer: str,
+    ) -> None:
+        self.dispatch_store.update(
+            str(item["id"]),
+            consumer=consumer,
+            status=(
+                "ready_to_submit"
+                if self._auto_submit_allowed(item)
+                else "awaiting_dispatch"
+            ),
             error=None,
         )
 
@@ -809,6 +1053,13 @@ class TaskExecutionDispatcher:
         if not self.config.auto_submit:
             return False
         payload = item.get("payload") if isinstance(item.get("payload"), dict) else {}
+        if _is_scenario_dispatch(item):
+            policy = (
+                payload.get("dispatchPolicy")
+                if isinstance(payload.get("dispatchPolicy"), dict)
+                else {}
+            )
+            return bool(policy.get("autoSubmit", True))
         group = payload.get("group") if isinstance(payload.get("group"), dict) else {}
         return str(group.get("platform") or "") != "gm-chat-simulator"
 
@@ -820,7 +1071,7 @@ class TaskExecutionDispatcher:
     ) -> None:
         if _is_goal_dispatch(item):
             await self._current_goal(item)
-        else:
+        elif not _is_scenario_dispatch(item):
             current_task = await self._current_agent_task(item)
             current_status = str(current_task.get("status") or "")
             if current_status in {"cancelled", "canceled", "rejected"}:
@@ -866,6 +1117,10 @@ class TaskExecutionDispatcher:
                     f"{quote(replaces_execution_id, safe='')}/cancel"
                 ),
             )
+            self.dispatch_store.supersede_execution(
+                replaces_execution_id,
+                replacement_dispatch_id=str(item["id"]),
+            )
         result = await self._request(
             "POST",
             f"{self.config.execution_api_base}/api/tasks",
@@ -877,10 +1132,13 @@ class TaskExecutionDispatcher:
                     "system": "gmagent",
                     "groupKey": item["group_key"],
                     "agentTaskId": (
-                        None if _is_goal_dispatch(item) else item["agent_task_id"]
+                        None
+                        if _is_goal_dispatch(item) or _is_scenario_dispatch(item)
+                        else item["agent_task_id"]
                     ),
                     "goalId": _goal_id(item),
                     "commandId": _goal_command_id(item),
+                    "scenarioRunId": _scenario_run_id(item),
                     "dispatchId": item["id"],
                     "graphSha256": item.get("graph_sha256"),
                 },
@@ -894,14 +1152,14 @@ class TaskExecutionDispatcher:
                 retryable=False,
             )
         execution_id = str(task_ids[0])
+        queued_result = {"idempotencyKey": idempotency_key}
+        if not _is_scenario_dispatch(item):
+            queued_result["duplicateSubmission"] = bool(result.get("duplicate"))
         await self._post_task_event(
             item,
             execution_id=execution_id,
             status="queued",
-            result={
-                "duplicateSubmission": bool(result.get("duplicate")),
-                "idempotencyKey": idempotency_key,
-            },
+            result=queued_result,
         )
         self.dispatch_store.update(
             str(item["id"]),
@@ -929,7 +1187,7 @@ class TaskExecutionDispatcher:
             )
         if _is_goal_dispatch(item):
             await self._current_goal(item)
-        else:
+        elif not _is_scenario_dispatch(item):
             agent_task = await self._current_agent_task(item)
             if str(agent_task.get("status") or "") in {
                 "cancelled",
@@ -954,15 +1212,46 @@ class TaskExecutionDispatcher:
         progress = _execution_progress(body)
         result = _execution_result(body)
         error = _execution_error(body)
+        node_results = execution_node_results(body)
+        if _is_scenario_dispatch(item):
+            # MAOS exposes incrementally changing node snapshots while a DAG is
+            # running.  Publishing those snapshots with a stable outbox dedupe
+            # key can either leak partial reports or trip enqueue_once when the
+            # same node later has different content.  Project only the terminal
+            # immutable snapshot.
+            if execution_status in {"completed", "failed", "cancelled", "blocked"}:
+                self._project_scenario_outputs(
+                    item,
+                    body=body,
+                    execution_id=execution_id,
+                )
+            # A running snapshot is polled repeatedly. Its occurredAt changes,
+            # while the durable outbox key intentionally does not; re-enqueueing
+            # therefore violates enqueue_once. Scenario state only needs the
+            # lifecycle transition here and the immutable terminal snapshot.
+            if (
+                execution_status != str(item.get("execution_status") or "")
+                or execution_status in {"completed", "failed", "cancelled", "blocked"}
+            ):
+                await self._post_task_event(
+                    item,
+                    execution_id=execution_id,
+                    status=execution_status,
+                    progress=progress,
+                    result=result,
+                    error=error,
+                    node_results=node_results,
+                )
         if execution_status in {"completed", "failed", "cancelled", "blocked"}:
-            await self._post_task_event(
-                item,
-                execution_id=execution_id,
-                status=execution_status,
-                progress=progress,
-                result=result,
-                error=error,
-            )
+            if not _is_scenario_dispatch(item):
+                await self._post_task_event(
+                    item,
+                    execution_id=execution_id,
+                    status=execution_status,
+                    progress=progress,
+                    result=result,
+                    error=error,
+                )
             self.dispatch_store.update(
                 str(item["id"]),
                 consumer=consumer,
@@ -974,7 +1263,10 @@ class TaskExecutionDispatcher:
             self.metrics["terminalExecutions"] += 1
             return
         normalized = "running" if execution_status == "running" else "queued"
-        if normalized != str(item.get("execution_status") or ""):
+        if (
+            not _is_scenario_dispatch(item)
+            and normalized != str(item.get("execution_status") or "")
+        ):
             await self._post_task_event(
                 item,
                 execution_id=execution_id,
@@ -1086,7 +1378,18 @@ class TaskExecutionDispatcher:
         progress: float | None = None,
         result: dict[str, Any] | None = None,
         error: str | None = None,
+        node_results: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
+        if _is_scenario_dispatch(item):
+            return await self._post_scenario_execution_event(
+                item,
+                execution_id=execution_id,
+                status=status,
+                progress=progress,
+                result=result,
+                error=error,
+                node_results=node_results or {},
+            )
         if _is_goal_dispatch(item):
             return await self._request(
                 "POST",
@@ -1133,6 +1436,343 @@ class TaskExecutionDispatcher:
                 },
             },
         )
+
+    async def _post_scenario_execution_event(
+        self,
+        item: dict[str, Any],
+        *,
+        execution_id: str,
+        status: str,
+        progress: float | None,
+        result: dict[str, Any] | None,
+        error: str | None,
+        node_results: dict[str, Any],
+    ) -> dict[str, Any]:
+        payload = item.get("payload") if isinstance(item.get("payload"), dict) else {}
+        scenario_run = (
+            payload.get("scenarioRun")
+            if isinstance(payload.get("scenarioRun"), dict)
+            else {}
+        )
+        group = payload.get("group") if isinstance(payload.get("group"), dict) else {}
+        run_id = _scenario_run_id(item)
+        result_digest = hashlib.sha256(json.dumps(
+            {
+                "nodeResults": node_results,
+                "result": result,
+                "error": error,
+            },
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+            default=str,
+        ).encode("utf-8")).hexdigest()[:16]
+        event_id = (
+            f"{item['id']}:execution:{execution_id}:{status}:{result_digest}"
+        )
+        terminal = status in {"completed", "failed", "cancelled", "blocked"}
+        event_payload = {
+            "schemaVersion": "1.0",
+            "eventId": event_id,
+            "group": group,
+            "scenarioRunId": run_id,
+            "executionId": execution_id,
+            "status": status,
+            "progress": progress,
+            "result": result,
+            "nodeResults": node_results,
+            "error": error if terminal else None,
+            "actor": "task-execution-dispatcher",
+            "occurredAt": _now(),
+            "metadata": {
+                "dispatchId": item["id"],
+                "graphSha256": item.get("graph_sha256"),
+                "sourceRevision": item.get("source_revision"),
+                "replacesExecutionId": str(
+                    (
+                        payload.get("control")
+                        if isinstance(payload.get("control"), dict)
+                        else {}
+                    ).get("replacesExecutionId")
+                    or ""
+                ) or None,
+            },
+        }
+        emitted_ids = [self.integration_store.enqueue_once(
+            str(item["group_key"]),
+            "memory",
+            "gm.scenario.execution.observed",
+            event_payload,
+            dedupe_key=f"scenario-execution-status:{event_id}",
+        )]
+        if status == "queued":
+            graph = (item.get("plan") or {}).get("graph") or {}
+            project = (
+                scenario_run.get("project")
+                if isinstance(scenario_run.get("project"), dict)
+                else {}
+            )
+            project_name = str(project.get("name") or "指定项目")
+            for participant in _scenario_participants(graph):
+                participant_id = str(participant["id"])
+                participant_name = str(participant["name"])
+                acknowledgement = {
+                    "schemaVersion": "1.0",
+                    "group": group,
+                    "mode": "group_message",
+                    "content": (
+                        f"{participant_name}：收到，正在汇总{project_name}在指定时间段内的"
+                        "工作进展。"
+                    ),
+                    "actor": {
+                        "id": participant_id,
+                        "displayName": participant_name,
+                        "actorType": "agent",
+                    },
+                    "synthetic": True,
+                    "source": "execution_status",
+                    "sourceExecutionId": execution_id,
+                    "sourceScenarioRunId": run_id,
+                    "sourceNodeId": participant["node_id"],
+                    "executionStatus": "queued",
+                    "reasonCodes": ["scenario_started", "execution_status_projection"],
+                    "metadata": {
+                        "synthetic": True,
+                        "source": "execution_status",
+                        "dispatchId": item["id"],
+                    },
+                }
+                emitted_ids.append(self.integration_store.enqueue_once(
+                    str(item["group_key"]),
+                    "im",
+                    "gm.collaboration.requested",
+                    acknowledgement,
+                    dedupe_key=(
+                        f"scenario-agent-ack:{run_id}:{execution_id}:"
+                        f"{participant_id}:queued"
+                    ),
+                ))
+        elif terminal:
+            status_text = {
+                "failed": "执行失败",
+                "blocked": "执行受阻",
+                "cancelled": "已取消",
+            }.get(status)
+            if status_text:
+                detail = str(error or "未提供具体原因").strip()
+                terminal_message = {
+                    "schemaVersion": "1.0",
+                    "group": group,
+                    "mode": "group_message",
+                    "content": f"本次{_scenario_title(scenario_run)}{status_text}：{detail}",
+                    "actor": {
+                        "id": "gm-system",
+                        "displayName": "GM",
+                        "actorType": "system",
+                    },
+                    "synthetic": True,
+                    "source": "execution_status",
+                    "sourceExecutionId": execution_id,
+                    "sourceScenarioRunId": run_id,
+                    "executionStatus": status,
+                    "reasonCodes": [
+                        "scenario_terminal_status",
+                        f"scenario_{status}",
+                    ],
+                    "metadata": {
+                        "synthetic": True,
+                        "source": "execution_status",
+                        "dispatchId": item["id"],
+                    },
+                }
+                emitted_ids.append(self.integration_store.enqueue_once(
+                    str(item["group_key"]),
+                    "im",
+                    "gm.collaboration.requested",
+                    terminal_message,
+                    dedupe_key=(
+                        f"scenario-terminal-status:{run_id}:{execution_id}:{status}"
+                    ),
+                ))
+        event_payload["metadata"]["emittedOutboxIds"] = emitted_ids
+        callback_result: dict[str, Any] | None = None
+        if self.config.scenario_callback_enabled and run_id:
+            callback_result = await self._request(
+                "POST",
+                (
+                    f"{self.config.scenario_api_base}/api/v1/scenario-runs/"
+                    f"{quote(str(run_id), safe='')}/execution-events"
+                ),
+                json=event_payload,
+                headers=self._scenario_headers(),
+            )
+            self.metrics["scenarioCallbacks"] += 1
+        return {
+            "duplicate": False,
+            "eventId": event_id,
+            "emittedOutboxIds": emitted_ids,
+            "scenarioCallback": callback_result,
+        }
+
+    def _project_scenario_outputs(
+        self,
+        item: dict[str, Any],
+        *,
+        body: dict[str, Any],
+        execution_id: str,
+    ) -> list[str]:
+        """Project newly completed scenario node outputs into group messages."""
+
+        plan = item.get("plan") if isinstance(item.get("plan"), dict) else {}
+        graph = plan.get("graph") if isinstance(plan.get("graph"), dict) else {}
+        graph_input = graph.get("input") if isinstance(graph.get("input"), dict) else {}
+        parameters = (
+            graph_input.get("parameters")
+            if isinstance(graph_input.get("parameters"), dict)
+            else {}
+        )
+        presentation_mode = str(
+            parameters.get("presentationMode") or "individual_then_summary"
+        )
+        publish_summary = bool(parameters.get("publishSummary", True))
+        approval_mode = str(parameters.get("approvalMode") or "none")
+        if approval_mode != "none":
+            return []
+        min_chars = _bounded_int(
+            parameters.get("reportMinChars"),
+            default=60,
+            low=1,
+            high=2_000,
+        )
+        max_chars = _bounded_int(
+            parameters.get("reportMaxChars"),
+            default=300,
+            low=20,
+            high=2_000,
+        )
+        min_chars = min(min_chars, max_chars)
+        results = execution_node_results(body)
+        if not results:
+            return []
+        payload = item.get("payload") if isinstance(item.get("payload"), dict) else {}
+        group = copy.deepcopy(payload.get("group")) if isinstance(payload.get("group"), dict) else {}
+        scenario_run = payload.get("scenarioRun") if isinstance(payload.get("scenarioRun"), dict) else {}
+        group.setdefault("originConversationId", group.get("groupKey"))
+        group.setdefault("sourceMessageId", scenario_run.get("sourceMessageId"))
+        run_id = _scenario_run_id(item)
+        emitted: list[str] = []
+
+        if presentation_mode == "individual_then_summary":
+            for participant in _scenario_participants(graph):
+                node_id = str(participant["node_id"])
+                if node_id not in results:
+                    continue
+                report = extract_natural_report(
+                    results[node_id],
+                    min_chars=min_chars,
+                    max_chars=max_chars,
+                )
+                if report is None:
+                    continue
+                participant_id = str(participant["id"])
+                participant_name = str(participant["name"])
+                failed = report["status"] == "failed"
+                message_payload = {
+                    "schemaVersion": "1.0",
+                    "group": group,
+                    "mode": "group_message",
+                    "content": (
+                        f"{participant_name} 未能完成本次晨会汇报：{report['content']}"
+                        if failed
+                        else f"{participant_name}：{report['content']}"
+                    ),
+                    "actor": (
+                        {
+                            "id": "gm-system",
+                            "displayName": "GM",
+                            "actorType": "system",
+                        }
+                        if failed
+                        else {
+                            "id": participant_id,
+                            "displayName": participant_name,
+                            "actorType": "agent",
+                        }
+                    ),
+                    "synthetic": failed,
+                    "agentGenerated": not failed,
+                    "projected": True,
+                    "source": "execution_result",
+                    "sourceExecutionId": execution_id,
+                    "sourceScenarioRunId": run_id,
+                    "sourceNodeId": node_id,
+                    "reportStatus": report["status"],
+                    "evidenceRefs": report["evidenceRefs"],
+                    "signals": report["signals"],
+                    "qualityStatus": report["qualityStatus"],
+                    "qualityIssues": report["qualityIssues"],
+                    "metadata": {
+                        "synthetic": failed,
+                        "source": "execution_result",
+                        "dispatchId": item["id"],
+                        "originalChars": report["originalChars"],
+                        "publishedChars": report["publishedChars"],
+                        "contentTruncated": report["contentTruncated"],
+                        "lengthBelowMinimum": report["lengthBelowMinimum"],
+                        "qualityStatus": report["qualityStatus"],
+                        "qualityIssues": report["qualityIssues"],
+                    },
+                }
+                emitted.append(self.integration_store.enqueue_once(
+                    str(item["group_key"]),
+                    "im",
+                    "gm.collaboration.requested",
+                    message_payload,
+                    dedupe_key=(
+                        f"scenario-agent-report:{run_id}:{execution_id}:{node_id}"
+                    ),
+                ))
+
+        if publish_summary and "synthesize" in results:
+            summary = extract_summary_markdown(results["synthesize"])
+            if summary:
+                coordinator = _scenario_synthesis_agent(graph)
+                coordinator_name = coordinator["name"]
+                summary_payload = {
+                    "schemaVersion": "1.0",
+                    "group": group,
+                    "mode": "group_message",
+                    "content": f"{coordinator_name}：\n{summary}",
+                    "actor": {
+                        "id": coordinator["id"],
+                        "displayName": coordinator_name,
+                        "actorType": "agent",
+                    },
+                    "synthetic": False,
+                    "agentGenerated": True,
+                    "projected": True,
+                    "source": "execution_result",
+                    "sourceExecutionId": execution_id,
+                    "sourceScenarioRunId": run_id,
+                    "sourceNodeId": "synthesize",
+                    "reportStatus": "summary",
+                    "metadata": {
+                        "synthetic": False,
+                        "source": "execution_result",
+                        "dispatchId": item["id"],
+                        "presentationMode": presentation_mode,
+                    },
+                }
+                emitted.append(self.integration_store.enqueue_once(
+                    str(item["group_key"]),
+                    "im",
+                    "gm.collaboration.requested",
+                    summary_payload,
+                    dedupe_key=(
+                        f"scenario-summary:{run_id}:{execution_id}:synthesize"
+                    ),
+                ))
+        return emitted
 
     async def _handle_failure(
         self,
@@ -1187,7 +1827,7 @@ class TaskExecutionDispatcher:
                     )
             else:
                 with suppress(Exception):
-                    if _is_goal_dispatch(item):
+                    if _is_goal_dispatch(item) or _is_scenario_dispatch(item):
                         await self._post_task_event(
                             item,
                             execution_id=f"dispatcher-failed-{item['id']}",
@@ -1262,6 +1902,10 @@ class TaskExecutionDispatcher:
             )
         return body
 
+    def _scenario_headers(self) -> dict[str, str]:
+        token = str(self.config.scenario_api_bearer_token or "").strip()
+        return {"Authorization": f"Bearer {token}"} if token else {}
+
     def health(self) -> dict[str, Any]:
         active = sum(1 for task in self._tasks if not task.done())
         return {
@@ -1285,6 +1929,8 @@ class TaskExecutionDispatcher:
                 "validateRemote": self.config.validate_remote,
                 "gmApiBase": self.config.gm_api_base,
                 "executionApiBase": self.config.execution_api_base,
+                "scenarioApiBase": self.config.scenario_api_base,
+                "scenarioCallbackEnabled": self.config.scenario_callback_enabled,
                 "deferPlanningUntilGroupIdle": (
                     self.config.defer_planning_until_group_idle
                 ),
@@ -1297,6 +1943,18 @@ class TaskExecutionDispatcher:
 
 def _is_goal_dispatch(item: dict[str, Any]) -> bool:
     return str(item.get("event_type") or "").startswith("gm.goal-execution.")
+
+
+def _is_scenario_dispatch(item: dict[str, Any]) -> bool:
+    return str(item.get("event_type") or "") in {
+        SCENARIO_EXECUTION_EVENT,
+        SCENARIO_EXECUTION_REVISION_EVENT,
+        SCENARIO_EXECUTION_CANCEL_EVENT,
+    }
+
+
+def _is_scenario_control_dispatch(item: dict[str, Any]) -> bool:
+    return str(item.get("event_type") or "") == SCENARIO_EXECUTION_CANCEL_EVENT
 
 
 def _is_goal_control_dispatch(item: dict[str, Any]) -> bool:
@@ -1318,6 +1976,78 @@ def _goal_command_id(item: dict[str, Any]) -> str:
     payload = item.get("payload") if isinstance(item.get("payload"), dict) else {}
     command = payload.get("command") if isinstance(payload.get("command"), dict) else {}
     return str(command.get("id") or "")
+
+
+def _scenario_run_id(item: dict[str, Any]) -> str | None:
+    if not _is_scenario_dispatch(item):
+        return None
+    payload = item.get("payload") if isinstance(item.get("payload"), dict) else {}
+    run = payload.get("scenarioRun") if isinstance(payload.get("scenarioRun"), dict) else {}
+    return str(run.get("id") or "") or None
+
+
+def _scenario_title(run: dict[str, Any]) -> str:
+    return {
+        "meeting.daily_standup": "晨会",
+        "report.daily_project_status": "项目日报",
+        "report.weekly_project_status": "项目周报",
+    }.get(str(run.get("scenarioType") or ""), "特殊场景任务")
+
+
+def _scenario_participants(graph: dict[str, Any]) -> list[dict[str, str]]:
+    metadata = graph.get("metadata") if isinstance(graph.get("metadata"), dict) else {}
+    mapping = metadata.get("participant_node_ids")
+    if not isinstance(mapping, dict):
+        return []
+    nodes = {
+        str(node.get("id")): node
+        for node in graph.get("nodes") or []
+        if isinstance(node, dict) and node.get("id")
+    }
+    participants: list[dict[str, str]] = []
+    for participant_id, node_id in sorted(mapping.items(), key=lambda item: str(item[0])):
+        node = nodes.get(str(node_id)) or {}
+        node_metadata = (
+            node.get("metadata") if isinstance(node.get("metadata"), dict) else {}
+        )
+        participants.append({
+            "id": str(participant_id),
+            "name": str(
+                node_metadata.get("gmagent_member_name")
+                or node.get("label")
+                or participant_id
+            ),
+            "node_id": str(node_id),
+        })
+    return participants
+
+
+def _scenario_synthesis_agent(graph: dict[str, Any]) -> dict[str, str]:
+    synthesis = next(
+        (
+            node
+            for node in graph.get("nodes") or []
+            if isinstance(node, dict) and node.get("id") == "synthesize"
+        ),
+        {},
+    )
+    metadata = (
+        synthesis.get("metadata")
+        if isinstance(synthesis.get("metadata"), dict)
+        else {}
+    )
+    return {
+        "id": str(metadata.get("gmagent_member_id") or "scenario-coordinator"),
+        "name": str(metadata.get("gmagent_member_name") or "CoordinatorAgent"),
+    }
+
+
+def _bounded_int(value: Any, *, default: int, low: int, high: int) -> int:
+    try:
+        resolved = int(value)
+    except (TypeError, ValueError):
+        resolved = default
+    return max(low, min(resolved, high))
 
 
 def _submission_key(
