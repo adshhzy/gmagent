@@ -229,7 +229,12 @@ def _structured_candidate(payload: Any) -> dict[str, Any] | None:
     if isinstance(payload, dict):
         structured = payload.get("structured_output")
         if isinstance(structured, dict):
-            return structured
+            # Multica's native-job result uses an execution envelope whose own
+            # structured_output may wrap the agent's schema result once more.
+            # Always prefer the innermost meaningful payload, while keeping the
+            # outer envelope compatible with older execution-core responses.
+            nested = _structured_candidate(structured)
+            return nested or structured
         if any(
             key in payload
             for key in ("content", "displayText", "reportStatus", "summaryMarkdown")
