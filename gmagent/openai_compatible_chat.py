@@ -216,6 +216,7 @@ async def call_openai_compatible_structured_skill(
     request_overrides: dict[str, Any] | None = None,
     structured_output_mode: str = "json_schema",
     strict_tool_schema: bool = False,
+    max_output_tokens: int | None = None,
 ) -> tuple[T, dict[str, Any]]:
     """Call an OpenAI-compatible chat endpoint with a caller-owned schema."""
     cache_diagnostics = build_prompt_cache_diagnostics(
@@ -232,6 +233,8 @@ async def call_openai_compatible_structured_skill(
             {"role": "user", "content": serialize_prompt_payload(payload)},
         ],
     }
+    if max_output_tokens is not None:
+        request_body["max_tokens"] = int(max_output_tokens)
     selected_tool_name = tool_name or f"emit_{output_name}"
     if structured_output_mode == "named_tool":
         request_body.update({

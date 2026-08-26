@@ -30,7 +30,7 @@ def validate_action_grounding(
     if assessment.basis == "human_covered":
         raise ValueError("basis must name the underlying covered need")
     if assessment.necessity in {"required", "beneficial"}:
-        if not assessment.basis_evidence_message_ids or not assessment.basis_summary:
+        if not assessment.basis_evidence_message_ids:
             raise ValueError("participation requires explicit basis evidence")
     if allowed_evidence_message_ids is not None:
         unknown = set(assessment.basis_evidence_message_ids).difference(

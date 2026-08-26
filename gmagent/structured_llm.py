@@ -72,6 +72,7 @@ async def run_structured_skill(
     retry_payload_builder: (
         Callable[[dict[str, Any], BaseException, int], dict[str, Any]] | None
     ) = None,
+    max_output_tokens: int | None = None,
 ) -> tuple[T, dict[str, Any]]:
     """Run any strict JSON skill through the existing provider catalog.
 
@@ -114,6 +115,7 @@ async def run_structured_skill(
         else max(0, min(int(retry_limit), 3))
     )
     attempt_payload = payload
+    failed_usage: dict[str, Any] = {}
     for attempt in range(1, effective_retry_limit + 2):
         try:
             result, response_meta = await _call_provider(
@@ -128,12 +130,20 @@ async def run_structured_skill(
                 reasoning_effort=reasoning_effort,
                 timeout_seconds=timeout_seconds,
                 tool_description=tool_description,
+                max_output_tokens=max_output_tokens,
             )
             attempts.append({
                 "attempt": attempt,
                 "status": "succeeded",
                 "response_id": response_meta.get("response_id"),
             })
+            if failed_usage:
+                response_meta = {
+                    **response_meta,
+                    "usage": _combine_usage(
+                        failed_usage, response_meta.get("usage") or {},
+                    ),
+                }
             completed_at_utc = _utc_now_iso()
             return result, {
                 "provider": provider,
@@ -146,9 +156,12 @@ async def run_structured_skill(
                 "attempt_count": attempt,
                 "retry_count": attempt - 1,
                 "attempts": attempts,
+                "max_output_tokens": max_output_tokens,
                 **response_meta,
             }
         except StructuredOutputError as exc:
+            attempt_usage = exc.response_meta.get("usage") or {}
+            failed_usage = _combine_usage(failed_usage, attempt_usage)
             attempts.append({
                 "attempt": attempt,
                 "status": "failed",
@@ -159,6 +172,7 @@ async def run_structured_skill(
                 "output_sha256": exc.output_sha256,
                 "error_position": exc.error_position,
                 "error_context_excerpt": exc.error_context_excerpt,
+                "usage": attempt_usage,
             })
             if not retry_structured_output or attempt > effective_retry_limit:
                 _attach_failure_meta(
@@ -169,7 +183,10 @@ async def run_structured_skill(
                     started_at_utc=started_at_utc,
                     attempt=attempt,
                     attempts=attempts,
-                    response_meta=exc.response_meta,
+                    response_meta={
+                        **exc.response_meta,
+                        "usage": failed_usage,
+                    },
                 )
                 raise
             attempt_payload = (
@@ -223,6 +240,7 @@ async def _call_provider(
     reasoning_effort: str | None,
     timeout_seconds: float | None,
     tool_description: str,
+    max_output_tokens: int | None,
 ) -> tuple[T, dict[str, Any]]:
     if provider not in {
         DEEPSEEK_PROVIDER,
@@ -242,6 +260,7 @@ async def _call_provider(
             output_name=output_name,
             output_schema=output_schema,
             parse_output=parse_output,
+            max_output_tokens=max_output_tokens,
         )
 
     base_url: str
@@ -307,6 +326,7 @@ async def _call_provider(
         request_overrides=request_overrides,
         structured_output_mode=structured_output_mode,
         strict_tool_schema=strict_tool_schema,
+        max_output_tokens=max_output_tokens,
     )
 
 
@@ -337,6 +357,25 @@ def _structured_retry_limit() -> int:
     except ValueError:
         value = 1
     return max(0, min(value, 3))
+
+
+def _combine_usage(
+    left: dict[str, Any],
+    right: dict[str, Any],
+) -> dict[str, Any]:
+    keys = (
+        "input_tokens", "output_tokens", "total_tokens", "cache_read_tokens",
+        "cache_write_tokens", "cache_miss_tokens",
+    )
+    combined = {
+        key: int(left.get(key) or 0) + int(right.get(key) or 0)
+        for key in keys
+    }
+    combined["cache_hit_ratio"] = (
+        round(combined["cache_read_tokens"] / combined["input_tokens"], 6)
+        if combined["input_tokens"] else 0.0
+    )
+    return combined
 
 
 def _retry_backoff_seconds(attempt: int) -> float:

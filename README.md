@@ -8,8 +8,8 @@ It includes:
 
 - rule-based prefiltering for noisy group messages
 - an explicit Intent Skill prompt and strict JSON schema
-- a V6.5 two-stage intent mainline: one LLM call extracts immutable semantic
-  facts, one Action Arbiter decides readiness/interaction/execution when needed, and
+- a V6.5 two-stage intent domain mainline with V6.9 sparse provider wires: one
+  LLM call extracts immutable semantic facts, one Action Arbiter decides readiness/interaction/execution when needed, and
   finite validators project lifecycle state once and compile one immutable plan without
   re-parsing chat text
 - OpenAI Responses API plus DeepSeek official, Alibaba Cloud Bailian, Huawei
@@ -66,6 +66,8 @@ $env:DEEPSEEK_STRUCTURED_OUTPUT_RETRIES="1"
 $env:DEEPSEEK_TEMPERATURE="0"
 $env:GM_AGENT_MODEL="deepseek:deepseek-v4-flash"
 $env:GM_AGENT_INTENT_PIPELINE_VERSION="6.5"
+$env:GM_AGENT_SEMANTIC_WIRE_VERSION="6.9"
+$env:GM_AGENT_ACTION_WIRE_VERSION="6.9"
 $env:GM_AGENT_MODEL_FAILOVER_ENABLED="true"
 # Ordered, optional intent-only fallback chain. Every provider must return the
 # same strict V2 execution decision; credentials stay in provider API-key vars.
@@ -283,6 +285,9 @@ Detailed documentation:
   production-default proposal contract, immutable ActionPlan, finite
   invariants, trusted exact-Agent dispatch authorization, permission downgrade,
   V6 runtime effects, observability, isolation, and rollback.
+- [`docs/intent-understanding-v69-sparse-wire.md`](docs/intent-understanding-v69-sparse-wire.md):
+  sparse Semantic/Action provider contracts, deterministic projection boundary,
+  output budgets, observability, validation evidence, and wire-only rollback.
 - [`docs/intent-understanding-v4-refactor-plan.md`](docs/intent-understanding-v4-refactor-plan.md):
   the current native production path—exact identity, typed mutation
   authorization, canonical reducer, immutable PolicyVerdict, and the native

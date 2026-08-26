@@ -1,0 +1,248 @@
+from __future__ import annotations
+
+import json
+
+from gmagent.intent_v65.action_wire_v69 import (
+    project_sparse_action,
+    scoped_sparse_action_schema,
+)
+from gmagent.intent_v65.action_grounding import validate_action_grounding
+from gmagent.intent_v65.output_budget import (
+    action_output_budget,
+    semantic_output_budget,
+)
+from gmagent.intent_v65.schema_validation import validate_schema_data
+from gmagent.intent_v65.semantic_wire_v69 import (
+    build_sparse_semantic_schema,
+    parse_sparse_semantic_output,
+)
+
+
+def _payload(*message_ids: str, with_work: bool = False) -> dict:
+    work_items = (
+        [{"type": "candidate", "id": "candidate-1", "title": "发布检查"}]
+        if with_work else []
+    )
+    return {
+        "messages": [
+            {"message_id": item, "current_message": {"id": item}}
+            for item in message_ids
+        ],
+        "recent_messages": [],
+        "formation_history": [],
+        "work_items": work_items,
+        "active_work_index": [],
+    }
+
+
+def _wire_observation(message_id: str = "m1") -> dict:
+    return {
+        "message_id": message_id,
+        "message_acts": [{
+            "act_type": "request",
+            "semantic_kind": "durable_work",
+            "requested_service": "work_execution",
+            "durability": "durable",
+        }],
+        "task_deltas": [{
+            "event_type": "create",
+            "link_type": "new_intent",
+            "link_id": None,
+            "parent": None,
+            "task_kind": "general",
+            "required_capabilities": [],
+            "formation_signal": "task_confirmed",
+            "execution_commitment": "approver_confirmation",
+            "commitment_evidence": ["explicit_start_request"],
+            "field_ops": [
+                {
+                    "field": "title", "operation": "set", "value": "整理发布清单",
+                    "semantic_key": "title", "target_fact_ids": [],
+                },
+                {
+                    "field": "constraints",
+                    "operation": "add",
+                    "value": "只使用公开资料",
+                    "semantic_key": "public_sources",
+                    "target_fact_ids": [],
+                },
+            ],
+            "user_execution_plan": None,
+            "prior_evidence_message_ids": [],
+            "confidence": 0.95,
+            "intent_key": "release-checklist",
+        }],
+        "context_links": [],
+    }
+
+
+def test_sparse_semantic_schema_removes_repeated_metadata() -> None:
+    schema = build_sparse_semantic_schema(_payload("m1", "m2"))
+    results = schema["properties"]["message_results"]
+    assert results["minItems"] == results["maxItems"] == 2
+    delta = results["items"]["properties"]["task_deltas"]["items"]
+    assert "operation" not in delta["properties"]
+    assert "work_relation" not in delta["properties"]
+    assert "reason_codes" not in delta["properties"]
+    assert "reason_summary" not in delta["properties"]
+    operation = delta["properties"]["field_ops"]["items"]["properties"]
+    assert "conflict_key" not in operation
+    assert "reason" not in operation
+    assert "evidence_message_ids" not in operation
+    scalar_rule = delta["properties"]["field_ops"]["items"]["allOf"][0]
+    assert "add" not in scalar_rule["then"]["properties"]["operation"]["enum"]
+
+
+def test_sparse_semantic_projection_restores_only_technical_metadata() -> None:
+    payload = _payload("m1")
+    schema = build_sparse_semantic_schema(payload)
+    wire = {"schema_version": "6.9", "message_results": [_wire_observation()]}
+    validate_schema_data(wire, schema, error_prefix="test_sparse_semantic")
+
+    result = parse_sparse_semantic_output(
+        json.dumps(wire, ensure_ascii=False), payload, schema,
+    )
+    observation = result.message_results[0]
+    delta = observation.task_deltas[0]
+    assert delta.operation == "propose_update"
+    assert delta.work_relation == "independent_work"
+    assert delta.evidence_message_ids == ["m1"]
+    assert delta.reason_summary == ""
+    assert delta.field_ops[0].semantic_key == "title"
+    assert delta.field_ops[0].conflict_key == "scalar:title"
+    assert delta.field_ops[0].reason == ""
+    assert delta.field_ops[1].semantic_key == "public_sources"
+    assert observation.message_acts[0].evidence_message_ids == ["m1"]
+
+
+def test_sparse_semantic_projection_preserves_prior_cancellation_evidence() -> None:
+    payload = _payload("m2", with_work=True)
+    item = _wire_observation("m2")
+    item["task_deltas"] = [{
+        **item["task_deltas"][0],
+        "event_type": "cancel",
+        "link_type": "candidate",
+        "link_id": "candidate-1",
+        "formation_signal": "task_rejected",
+        "execution_commitment": "cancellation",
+        "commitment_evidence": ["none"],
+        "field_ops": [],
+        "prior_evidence_message_ids": ["m1"],
+    }]
+    payload["recent_messages"] = [{"id": "m1"}]
+    schema = build_sparse_semantic_schema(payload)
+    wire = {"schema_version": "6.9", "message_results": [item]}
+    result = parse_sparse_semantic_output(
+        json.dumps(wire, ensure_ascii=False), payload, schema,
+    )
+    assert result.message_results[0].task_deltas[0].evidence_message_ids == [
+        "m2", "m1",
+    ]
+
+
+def test_sparse_action_schema_and_projection_remove_audit_mirrors() -> None:
+    payload = _payload("m1")
+    semantic_schema = build_sparse_semantic_schema(payload)
+    semantic = parse_sparse_semantic_output(
+        json.dumps({
+            "schema_version": "6.9",
+            "message_results": [_wire_observation()],
+        }, ensure_ascii=False),
+        payload,
+        semantic_schema,
+    ).message_results[0]
+    action_schema = scoped_sparse_action_schema(semantic, {
+        "group_directory": [{"id": "human-1", "actor_type": "human"}],
+        "trusted_action_facts": {},
+    })
+    participation = action_schema["properties"]["participation"]["properties"]
+    assert set(participation) == {
+        "disposition", "basis", "human_coverage", "silence_risk",
+        "interruption_cost",
+    }
+    readiness = action_schema["properties"]["work_readiness"]["items"][
+        "properties"
+    ]
+    assert "summary" not in readiness
+    assert "evidence_message_ids" not in readiness
+    assert "confidence" not in readiness
+
+    raw = {
+        "participation": {
+            "disposition": "silent",
+            "basis": "no_added_value",
+            "human_coverage": "covered_by_human",
+            "silence_risk": "none",
+            "interruption_cost": "low",
+        },
+        "work_readiness": [{
+            "source_delta_index": 0,
+            "status": "ready",
+            "collaboration_state": "executing",
+            "gaps": [],
+        }],
+        "interaction": None,
+        "execution": [],
+    }
+    validate_schema_data(raw, action_schema, error_prefix="test_sparse_action")
+    decision = project_sparse_action(raw, semantic)
+    assert decision.message_id == "m1"
+    assert decision.participation.necessity == "none"
+    assert decision.participation.presentation == "none"
+    assert decision.participation.basis_summary == ""
+    assert decision.work_readiness[0].evidence_message_ids == ("m1",)
+    assert not decision.proposals.execution
+
+
+def test_sparse_action_does_not_require_generated_prose_summary() -> None:
+    payload = _payload("m1")
+    schema = build_sparse_semantic_schema(payload)
+    observation = parse_sparse_semantic_output(
+        json.dumps({
+            "schema_version": "6.9",
+            "message_results": [_wire_observation()],
+        }, ensure_ascii=False),
+        payload,
+        schema,
+    ).message_results[0]
+    decision = project_sparse_action({
+        "participation": {
+            "disposition": "act_now",
+            "basis": "urgent_risk",
+            "human_coverage": "none",
+            "silence_risk": "high",
+            "interruption_cost": "low",
+        },
+        "work_readiness": [{
+            "source_delta_index": 0,
+            "status": "ready",
+            "collaboration_state": "actionable",
+            "gaps": [],
+        }],
+        "interaction": {
+            "action": "risk_reminder",
+            "purpose": "warn_risk",
+            "timing_basis": "urgent_risk",
+            "target_scope": "group",
+            "source_delta_indexes": [0],
+            "target_agent_refs": [],
+            "message_draft": "请先确认回滚边界。",
+        },
+        "execution": [],
+    }, observation)
+
+    assert decision.participation.basis_summary == ""
+    validate_action_grounding(
+        decision,
+        observation,
+        allowed_evidence_message_ids={"m1"},
+    )
+
+
+def test_sparse_output_budgets_are_bounded_and_configurable(monkeypatch) -> None:
+    assert semantic_output_budget(_payload("m1")) == 3_200
+    assert action_output_budget({"semantic_observation": {"task_deltas": []}}) == 1_536
+    monkeypatch.setenv("GM_AGENT_SEMANTIC_MAX_OUTPUT_TOKENS", "900")
+    monkeypatch.setenv("GM_AGENT_ACTION_MAX_OUTPUT_TOKENS", "700")
+    assert semantic_output_budget(_payload("m1")) == 900
+    assert action_output_budget({}) == 700

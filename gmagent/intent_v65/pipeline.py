@@ -15,7 +15,7 @@ from .contracts import (
     SemanticObservation,
 )
 from .recovery import run_v65_intent_planner
-from .prompt import V65_INTENT_INSTRUCTIONS
+from .prompt import V65_INTENT_INSTRUCTIONS, V69_INTENT_INSTRUCTIONS
 
 
 @dataclass(slots=True)
@@ -111,11 +111,16 @@ class SemanticObservationPipelineV65:
             observations = {
                 item.message_id: item for item in extracted.message_results
             }
+            semantic_instructions = (
+                V69_INTENT_INSTRUCTIONS
+                if provider_meta.get("semantic_wire_version") == "6.9"
+                else V65_INTENT_INSTRUCTIONS
+            )
             shared_meta = {
                 **provider_meta,
                 "context_view": _context_diagnostics(payload),
                 "prompt_budget": {
-                    "static_instruction_chars": len(V65_INTENT_INSTRUCTIONS),
+                    "static_instruction_chars": len(semantic_instructions),
                     "dynamic_payload_chars": len(json.dumps(
                         payload,
                         ensure_ascii=False,
@@ -133,6 +138,9 @@ class SemanticObservationPipelineV65:
                     ),
                     "group_directory_count": len(
                         payload.get("group_directory") or []
+                    ),
+                    "output_token_budget": provider_meta.get(
+                        "output_token_budget"
                     ),
                 },
             }

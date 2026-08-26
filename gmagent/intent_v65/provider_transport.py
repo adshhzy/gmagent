@@ -16,10 +16,7 @@ from .contracts import (
     SemanticObservation,
     UnifiedIntentBatchV65,
 )
-from .parser import parse_partial_v65_output
-from .prompt import V65_INTENT_INSTRUCTIONS
-from .semantic_schema_scope import scoped_semantic_schema
-from .schema_validation import validate_schema_data
+from .semantic_wire_runtime import semantic_wire_runtime
 
 
 async def invoke_v65_provider(
@@ -31,25 +28,14 @@ async def invoke_v65_provider(
 ) -> tuple[UnifiedIntentBatchV65, dict[str, Any]]:
     """Invoke the fact-only V6.5 semantic observer."""
 
-    output_schema = scoped_semantic_schema(payload)
+    wire = semantic_wire_runtime(payload)
 
-    def parse(raw: str) -> UnifiedIntentBatchV65:
-        return parse_partial_v65_output(
-            raw,
-            payload,
-            item_validator=lambda item: validate_schema_data(
-                item,
-                output_schema["properties"]["message_results"]["items"],
-                error_prefix="semantic_provider_schema_mismatch",
-            ),
-        )
-
-    return await run_structured_skill(
+    result, meta = await run_structured_skill(
         payload,
-        instructions=V65_INTENT_INSTRUCTIONS,
-        output_name="gm_agent_semantic_observation_v65",
-        output_schema=output_schema,
-        parse_output=parse,
+        instructions=wire.instructions,
+        output_name=wire.output_name,
+        output_schema=wire.schema,
+        parse_output=wire.parse,
         model=model,
         force_mock=force_mock,
         mock_factory=_mock_v65_result,
@@ -58,7 +44,13 @@ async def invoke_v65_provider(
         ),
         retry_limit=retry_limit,
         retry_structured_output=True,
+        max_output_tokens=wire.max_output_tokens,
     )
+    meta["semantic_wire_version"] = wire.version
+    meta["domain_contract_version"] = "6.5"
+    if wire.max_output_tokens is not None:
+        meta["output_token_budget"] = wire.max_output_tokens
+    return result, meta
 
 
 def transport_retry_limit() -> int:

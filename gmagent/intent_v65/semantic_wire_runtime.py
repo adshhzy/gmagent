@@ -1,0 +1,65 @@
+from __future__ import annotations
+
+"""Select one versioned semantic provider wire without changing the domain."""
+
+from dataclasses import dataclass
+from typing import Any
+
+from .contracts import UnifiedIntentBatchV65
+from .output_budget import semantic_output_budget
+from .parser import parse_partial_v65_output
+from .prompt import V65_INTENT_INSTRUCTIONS, V69_INTENT_INSTRUCTIONS
+from .schema_validation import validate_schema_data
+from .semantic_schema_scope import scoped_semantic_schema
+from .semantic_wire_v69 import (
+    build_sparse_semantic_schema,
+    parse_sparse_semantic_output,
+)
+from .wire_version import semantic_wire_version
+
+
+@dataclass(frozen=True)
+class SemanticWireRuntime:
+    version: str
+    schema: dict[str, Any]
+    instructions: str
+    output_name: str
+    max_output_tokens: int | None
+    payload: dict[str, Any]
+
+    def parse(self, raw: str) -> UnifiedIntentBatchV65:
+        if self.version == "6.9":
+            return parse_sparse_semantic_output(raw, self.payload, self.schema)
+        return parse_partial_v65_output(
+            raw,
+            self.payload,
+            item_validator=lambda item: validate_schema_data(
+                item,
+                self.schema["properties"]["message_results"]["items"],
+                error_prefix="semantic_provider_schema_mismatch",
+            ),
+        )
+
+
+def semantic_wire_runtime(payload: dict[str, Any]) -> SemanticWireRuntime:
+    version = semantic_wire_version()
+    if version == "6.9":
+        return SemanticWireRuntime(
+            version=version,
+            schema=build_sparse_semantic_schema(payload),
+            instructions=V69_INTENT_INSTRUCTIONS,
+            output_name="gm_agent_semantic_observation_v69",
+            max_output_tokens=semantic_output_budget(payload),
+            payload=payload,
+        )
+    return SemanticWireRuntime(
+        version=version,
+        schema=scoped_semantic_schema(payload),
+        instructions=V65_INTENT_INSTRUCTIONS,
+        output_name="gm_agent_semantic_observation_v65",
+        max_output_tokens=None,
+        payload=payload,
+    )
+
+
+__all__ = ["SemanticWireRuntime", "semantic_wire_runtime"]

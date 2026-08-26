@@ -123,11 +123,24 @@ explicit_continue_request；“不用等/先做”优先是 explicit_no_wait_req
 期限和“可以做”本身都不是开始证据。不要输出 execution_directive 或任何动作结论。
 
 ## 证据与批处理
-每个 MessageAct、TaskDelta 和事实操作都必须引用当前 message_id，可附带允许的更早消息但不能引用未来消息。微批每条消息独立输出；
-后一条可引用同批更早消息。同一工作复用稳定 intent_key，同一消息不得重复同一工作 Delta。
+当前消息是每个 MessageAct、TaskDelta 和事实操作的默认必含证据；活动 Schema 若使用 prior_evidence_message_ids，只列允许的更早
+消息，不能重复当前消息或引用未来消息。微批每条消息独立输出；后一条可引用同批更早消息。同一工作复用稳定 intent_key，
+同一消息不得重复同一工作 Delta。
 
-只按 Schema 输出 schema_version=6.5、message_results；每项只含 message_id、message_acts、task_deltas、context_links。禁止输出
-participation、proposals、state_action、interaction、execution、解释或 Markdown。
+只按调用方提供的 Schema 输出其指定 schema_version 和 message_results。禁止输出 participation、proposals、state_action、
+interaction、execution、解释或 Markdown。Schema 未要求的默认值、当前消息证据、冲突键、理由摘要和空诊断字段不得主动补写。
 """.strip()
 
-__all__ = ["V65_INTENT_INSTRUCTIONS"]
+V69_INTENT_INSTRUCTIONS = V65_INTENT_INSTRUCTIONS + """
+
+## V6.9 稀疏传输
+只输出自然语言判断本身。operation=propose_update、work_relation、当前消息证据、标量 semantic_key/conflict_key、空 reason 和
+reason_summary 由传输投影补齐。field_ops 只写 field/operation/value/semantic_key/target_fact_ids：标量 semantic_key 直接使用 field，
+普通写入 target_fact_ids=[]，remove 才用它精确定位旧事实。parent=null 表示 new_intent 的 independent_work 或既有工作的 same_work；只有真正子工作才输出
+parent。prior_evidence_message_ids 只放当前消息之外的必要证据。reason_codes 是存储诊断，不在 V6.9 Wire 输出；cancel 的显式事件
+由投影保留为兼容诊断。不得为了审计而重复原句解释。
+标量字段 title/objective/deliverable/owner/accountable_owner/execution_owner/deadline/priority 禁止使用 add，只能 set、supersede 或
+remove。act_type 必须逐字使用 Schema 枚举；提出建议或方案按其话语功能选择 request 或 inform，不能输出不存在的 propose。
+""".strip()
+
+__all__ = ["V65_INTENT_INSTRUCTIONS", "V69_INTENT_INSTRUCTIONS"]

@@ -144,10 +144,10 @@ invoke_agent 外 instruction=null。Agent 目标只能来自 group_directory。�
 夸大为外部副作用。
 
 participation.disposition 与可见/执行动作一致：act_now 必须有 interaction 或 execution；defer/wait_human/silent 不得携带交互或执行。
-内部 state 可以与 silent 同时存在。basis、human_coverage、silence_risk、interruption_cost、证据、摘要和置信度必须反映真实理由。
+basis 和 human_coverage 必须反映真实理由；silence_risk、interruption_cost、证据、摘要和置信度仅在活动 Schema 明确要求时输出。
 
-顶层严格输出 message_id、participation、work_readiness、interaction、execution。每个动作引用当前消息证据；reason_code 使用
-稳定 snake_case，自然语言只放 message_draft/summary。只输出 JSON Schema 对象。
+顶层只输出活动 Schema 要求的 participation、work_readiness、interaction、execution，以及 Schema 明确要求的其他字段。
+当前消息是默认动作证据；不得主动重复 evidence、reason_code、summary、confidence、proposal_id 或 message_id。只输出 JSON Schema 对象。
 
 若 payload 含 structured_retry_feedback/action_repair_context，它们只是同一决策的有限契约修订，不是新群聊证据。
 action_repair_context 只给出合法动作集合、Delta index、协议错误码和 Schema 单值字段投影，不替你选择开放语义；若
@@ -165,4 +165,13 @@ required_closed_shape 非空，必须逐项原样满足；按 validation_error �
 - invoke_agent 的 source_delta_indexes 非空：即时请求清空 indexes，持久工作改用持久执行动作。不得用静默或改动作名逃避仍成立的约束。
 """.strip()
 
-__all__ = ["ACTION_ARBITER_V65_INSTRUCTIONS"]
+ACTION_ARBITER_V69_INSTRUCTIONS = ACTION_ARBITER_V65_INSTRUCTIONS + """
+
+## V6.9 稀疏传输
+participation 只输出 disposition、basis、human_coverage、silence_risk、interruption_cost；后两个短枚举必须显式完成沉默损失与打扰
+成本权衡，不能由 disposition 倒推。work_readiness 只输出 source_delta_index、status、collaboration_state、gaps。
+interaction 保留实际动作语义与 message_draft；execution 保留实际效果语义。当前 message_id、证据、proposal_id、稳定 reason_code、
+摘要、置信度以及 participation 的展示镜像由确定性传输投影补齐。不得用省略字段规避 readiness 或动作判断。
+""".strip()
+
+__all__ = ["ACTION_ARBITER_V65_INSTRUCTIONS", "ACTION_ARBITER_V69_INSTRUCTIONS"]

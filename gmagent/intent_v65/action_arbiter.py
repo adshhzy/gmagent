@@ -32,9 +32,13 @@ from .contracts import (
     SemanticObservation,
 )
 from .action_arbiter_prompt_v65 import ACTION_ARBITER_V65_INSTRUCTIONS
+from .action_arbiter_prompt_v65 import ACTION_ARBITER_V69_INSTRUCTIONS
 from .action_schema_scope import scoped_action_schema
+from .action_wire_v69 import project_sparse_action, scoped_sparse_action_schema
 from .action_wire_normalizer import normalize_action_wire_shape
+from .output_budget import action_output_budget
 from .schema_validation import validate_schema_data
+from .wire_version import action_wire_version
 
 
 ActionArbiterDecision = ActionDecisionEnvelope
@@ -54,7 +58,16 @@ async def arbitrate_action(
 ) -> tuple[ActionDecisionEnvelope, dict[str, Any]]:
     """Return the one semantic action decision used by the runtime."""
 
-    output_schema = scoped_action_schema(observation, payload)
+    wire_version = action_wire_version()
+    output_schema = (
+        scoped_sparse_action_schema(observation, payload)
+        if wire_version == "6.9"
+        else scoped_action_schema(observation, payload)
+    )
+    instructions = (
+        ACTION_ARBITER_V69_INSTRUCTIONS
+        if wire_version == "6.9" else ACTION_ARBITER_V65_INSTRUCTIONS
+    )
 
     def parse(raw: str) -> ActionDecisionEnvelope:
         try:
@@ -65,7 +78,11 @@ async def arbitrate_action(
         validate_schema_data(
             data, output_schema, error_prefix="action_provider_schema_mismatch",
         )
-        result = parse_action_envelope_data(data)
+        result = (
+            project_sparse_action(data, observation)
+            if wire_version == "6.9"
+            else parse_action_envelope_data(data)
+        )
         if result.message_id != observation.message_id:
             raise ValueError("action_arbiter_message_id_mismatch")
         validate_action_decision(
@@ -78,8 +95,11 @@ async def arbitrate_action(
 
     result, meta = await run_structured_skill(
         payload,
-        instructions=ACTION_ARBITER_V65_INSTRUCTIONS,
-        output_name="gm_agent_action_arbiter_v65",
+        instructions=instructions,
+        output_name=(
+            "gm_agent_action_arbiter_v69"
+            if wire_version == "6.9" else "gm_agent_action_arbiter_v65"
+        ),
         output_schema=output_schema,
         parse_output=parse,
         model=model,
@@ -100,12 +120,17 @@ async def arbitrate_action(
                 base, error, attempt, output_schema=output_schema,
             )
         ),
+        max_output_tokens=(
+            action_output_budget(payload) if wire_version == "6.9" else None
+        ),
     )
     meta["intervention_disposition"] = result.intervention_disposition
     meta["action_decision_contract_version"] = "6.5"
+    meta["action_wire_version"] = wire_version
+    meta["domain_contract_version"] = "6.5"
     meta["action_authority"] = "single_action_arbiter"
     meta["prompt_budget"] = {
-        "static_instruction_chars": len(ACTION_ARBITER_V65_INSTRUCTIONS),
+        "static_instruction_chars": len(instructions),
         "dynamic_payload_chars": len(json.dumps(
             payload,
             ensure_ascii=False,
@@ -119,6 +144,9 @@ async def arbitrate_action(
         "group_directory_count": len(payload.get("group_directory") or []),
         "open_obligation_count": len(
             payload.get("open_participation_obligations") or []
+        ),
+        "output_token_budget": (
+            action_output_budget(payload) if wire_version == "6.9" else None
         ),
     }
     return result, meta

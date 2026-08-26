@@ -200,6 +200,54 @@ def test_structured_retry_can_use_a_skill_specific_payload_builder(
     assert meta["retry_count"] == 1
 
 
+def test_structured_retry_usage_includes_rejected_provider_output(
+    monkeypatch,
+) -> None:
+    calls = 0
+
+    async def invalid_once(payload, **kwargs):
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            raise StructuredOutputError(
+                "invalid first response",
+                category="schema_validation_error",
+                response_meta={
+                    "usage": {
+                        "input_tokens": 100,
+                        "output_tokens": 40,
+                        "total_tokens": 140,
+                        "cache_read_tokens": 60,
+                    }
+                },
+                output_text="{}",
+            )
+        return mock_task_plan(payload), {
+            "usage": {
+                "input_tokens": 120,
+                "output_tokens": 30,
+                "total_tokens": 150,
+                "cache_read_tokens": 80,
+            }
+        }
+
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    monkeypatch.setenv("GM_STRUCTURED_SKILL_RETRY_BACKOFF_SECONDS", "0")
+    monkeypatch.setattr(structured_llm, "_call_provider", invalid_once)
+
+    _, meta = asyncio.run(run_structured_skill(
+        _payload(), instructions="test", output_name="usage_retry",
+        output_schema=TASK_PLAN_OUTPUT_SCHEMA,
+        parse_output=parse_task_plan_output, model="gpt-test", retry_limit=1,
+    ))
+
+    assert meta["usage"]["input_tokens"] == 220
+    assert meta["usage"]["output_tokens"] == 70
+    assert meta["usage"]["total_tokens"] == 290
+    assert meta["usage"]["cache_read_tokens"] == 140
+    assert meta["attempts"][0]["usage"]["output_tokens"] == 40
+
+
 def test_deepseek_structured_skill_retries_transient_transport_failure(
     monkeypatch,
 ) -> None:

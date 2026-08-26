@@ -17,6 +17,10 @@ from .contracts import (
     SemanticObservation,
     UnifiedIntentBatchV65,
 )
+from .observation_evidence import (
+    expected_message_ids,
+    validate_observation_evidence,
+)
 
 
 def parse_v65_output(raw: str, payload: dict[str, Any]) -> UnifiedIntentBatchV65:
@@ -97,7 +101,7 @@ def _parse_partial_output(
             raw,
         )
 
-    expected_ids = _expected_message_ids(payload)
+    expected_ids = expected_message_ids(payload)
     positions = {message_id: index for index, message_id in enumerate(expected_ids)}
     valid: list[Any] = []
     invalid: list[dict[str, Any]] = []
@@ -116,12 +120,7 @@ def _parse_partial_output(
                 raise ValueError(f"unknown_message_id:{observation.message_id}")
             if observation.message_id in seen:
                 raise ValueError(f"duplicate_message_id:{observation.message_id}")
-            _validate_observation_evidence(
-                payload,
-                observation,
-                current_position=positions[observation.message_id],
-                positions=positions,
-            )
+            validate_observation_evidence(payload, observation)
         except (ValidationError, ValueError) as exc:
             invalid.append({
                 "message_id": message_id,
@@ -147,66 +146,12 @@ def validate_v65_result(
     payload: dict[str, Any],
     result: Any,
 ) -> None:
-    expected = _expected_message_ids(payload)
+    expected = expected_message_ids(payload)
     actual = [item.message_id for item in result.message_results]
     if actual != expected:
         raise ValueError(
             f"v65_message_coverage_or_order_mismatch:{expected!r}!={actual!r}"
         )
-
-
-def _validate_observation_evidence(
-    payload: dict[str, Any],
-    observation: SemanticObservation,
-    *,
-    current_position: int,
-    positions: dict[str, int],
-) -> None:
-    historical = {
-        str(item.get("id") or "")
-        for item in [
-            *(payload.get("recent_messages") or []),
-            *(payload.get("formation_history") or []),
-        ]
-        if isinstance(item, dict)
-    }
-    allowed_evidence = {
-        *historical,
-        *[
-            message_id
-            for message_id, position in positions.items()
-            if position <= current_position
-        ],
-    }
-    proposals = getattr(observation, "proposals", None)
-    interaction = getattr(proposals, "interaction", None)
-    execution = getattr(proposals, "execution", ())
-    evidence_sets = [
-        *[item.evidence_message_ids for item in observation.message_acts],
-        *[item.evidence_message_ids for item in observation.task_deltas],
-        *(
-            [interaction.evidence_message_ids]
-            if interaction is not None
-            else []
-        ),
-        *[item.evidence_message_ids for item in execution],
-    ]
-    for evidence in evidence_sets:
-        if observation.message_id not in evidence:
-            raise ValueError(
-                f"current_message_missing_from_evidence:{observation.message_id}"
-            )
-        unknown = set(evidence).difference(allowed_evidence)
-        if unknown:
-            raise ValueError("unknown_or_future_evidence:" + ",".join(sorted(unknown)))
-
-
-def _expected_message_ids(payload: dict[str, Any]) -> list[str]:
-    return [
-        str(item.get("message_id") or "")
-        for item in payload.get("messages") or []
-        if isinstance(item, dict)
-    ]
 
 
 def _schema_error(message: str, raw: str) -> StructuredOutputError:

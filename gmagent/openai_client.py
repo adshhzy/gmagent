@@ -256,6 +256,7 @@ async def call_openai_structured_skill(
     output_name: str,
     output_schema: dict[str, Any],
     parse_output: Callable[[str], T],
+    max_output_tokens: int | None = None,
 ) -> tuple[T, dict[str, Any]]:
     """Call OpenAI Responses with a caller-supplied strict structured contract."""
     cache_diagnostics = build_prompt_cache_diagnostics(
@@ -290,6 +291,8 @@ async def call_openai_structured_skill(
             }
         },
     }
+    if max_output_tokens is not None:
+        request_body["max_output_tokens"] = int(max_output_tokens)
 
     started = time.perf_counter()
     try:

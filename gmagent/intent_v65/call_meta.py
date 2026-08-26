@@ -61,6 +61,11 @@ def merge_revision_meta(
         "latency_ms": revision.get("latency_ms"),
         "usage": revision_usage,
         "prompt_budget": copy.deepcopy(revision.get("prompt_budget")),
+        "wire_version": (
+            revision.get("action_wire_version")
+            or revision.get("semantic_wire_version")
+        ),
+        "max_output_tokens": revision.get("max_output_tokens"),
         "intervention_disposition": revision.get(
             "intervention_disposition"
         ),
