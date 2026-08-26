@@ -1,9 +1,10 @@
-# GM Agent 意图理解 V6.5 主线与 V6.7 动作修复合同
+# GM Agent 意图理解 V6.5 主线、V6.7 基线与 V6.8 商用语义候选
 
 ## 1. 版本与回退
 
 V6.5 仍是运行时协议版本，活跃实现位于 `gmagent/intent_v65/`；V6.6/V6.7 是在不复制新引擎、不改变 wire version 的前提下完成的协作时机、
-动作可靠性和成本演进。综合历史最佳 V6.5 R33 已在 GitHub 固定为：
+动作可靠性和成本演进；V6.8 继续改进工作事实检索与独立生命周期边界。当前默认回退基线仍是 V6.7，V6.8 尚未因本轮
+Full95 自动取代它。
 
 - 分支：`codex/v65-generalization-r2-20260825`
 - 标签：`baseline/v6.5-r2-20260825`
@@ -55,8 +56,11 @@ flowchart LR
 | `intent_shared/cost_router.py` | 选择 drop、确定性能力或 LLM 语义观察成本档位 |
 | `intent_shared/work_ranking.py` | 只做召回排序，输出 exact-id/title、reply/thread lineage、lexical overlap 原因 |
 | `intent_shared/work_retrieval.py` | 为微批逐消息公平选择工作上下文，不建立语义链接 |
+| `intent_shared/work_projection.py` | 组装工作身份视图；不再以创建时兼容事件覆盖当前权威状态 |
+| `intent_shared/work_fact_view.py` | 独立投影当前 facts、typed roles 和有界完整用户执行图，不判断自然语言归属 |
 | `intent_shared/directory_projection.py` | 精确提及永不淘汰，Agent 和人类使用独立预算 |
 | `intent_v65/pipeline.py` | 编排事实观察，不产生动作 |
+| `intent_v65/work_boundary_prompt.py` | 可缓存的工作身份最小对照：按能否独立承接/审核/阻塞/撤销区分主工作与旁支方案 |
 | `intent_v65/parser.py` | JSON、Schema、消息覆盖顺序和证据边界校验 |
 | `intent_v65/semantic_schema_scope.py` | 只把当前运行时真实存在的 work ID 暴露给 Provider Schema，禁止模型引用不存在的工作 |
 | `intent_v65/semantic_identity_schema.py` | 从详细工作和只含身份的活跃工作索引统一生成动态 ID 枚举，不从索引臆造任务事实 |
@@ -91,7 +95,7 @@ flowchart LR
 
 ### 4.1 Semantic Observer
 
-静态指令位于 `intent_v65/prompt.py`，当前约 7.7K 字符；稳定指令和 Schema 始终位于请求前部，
+静态指令由 `intent_v65/prompt.py` 与 `intent_v65/work_boundary_prompt.py` 组成，当前约 9.1K 字符；稳定指令和 Schema 始终位于请求前部，
 变化的群消息、召回工作和成员目录放在后部，便于 DeepSeek 等 Provider 的前缀缓存复用。
 
 Observer 明确禁止输出 participation、state、interaction 或 execution。它只回答：
@@ -224,6 +228,9 @@ v2.11 仅补充通用消歧表达（如“哪一项/哪一个/是指哪/确认�
 零覆盖的假阴性；不改变黄金消息、机会窗口、允许动作或目标 Agent。V6.5/V6.6 历史运行已通过保存快照离线重评，未重新调用 LLM。
 v2.12 修复 `acceptable_actions` 与 `semantic_purpose` 的组合判定：动作本身命中允许集合即可通过，semantic purpose 仅作为另一条可选命中路径，
 不再错误覆盖合法动作。该修正同样不改黄金输入或模型输出。
+v2.13 只修复一种状态评分矛盾：黄金明确要求无需确认立即派发 Agent 时，运行时为派发把 pending Candidate 原子提升成 Task，仍视为
+兼容结果；仅建议且需要人工确认的工作不会获得该兼容。供应商接入真实群聊同时补齐安全负责人的决策权元数据，使“否决未授权生产上线”
+可以通过正式权限合同执行，而不是绕过权限校验。
 
 DeepSeek 官方 95 例差异审计证明：V6.5 将首次语义错误从 V6.4 的 42 降至 27、串行恢复从 53 降至 35，
 token/调用从 12,085 降至 10,583；但一次过强的主动参与 Prompt 使 Precision 降至 61.3%，该 Prompt 未进入最终提交。
@@ -267,3 +274,17 @@ V6.7 把结构失败反馈收敛为有限错误码和动态 Schema affordance，
 相对 V6.6，必需召回 +11.94 个百分点且均分 +1.5，代价是从零误介入变为 2 次非预期介入。因此 V6.7 成为新的综合默认基线，
 V6.6 继续保留为零误介入对照。详见
 [V6.7 动作修复 Full95 报告](../reports/20260826_v67_action_repair_full95.md)。
+
+### V6.8 商用语义候选
+
+V6.8 修复了一个权威上下文错误：Candidate 的后续 Delta 已写入顶层当前状态，但旧检索视图优先读取创建时
+`event.task_description`，使 Observer 看不到已累计角色、依赖、风险与约束。新 `work_fact_view.py` 始终以顶层 canonical projection
+覆盖兼容事件，并在独立模块中保留 typed roles 和多 Agent 子任务的 objective/deliverable/deps。Prompt 只增加一个可缓存、约 630 字的
+生命周期边界对照；Action、Compiler 和 Effect 层没有新增自然语言规则，也没有后处理改写 LLM 的工作归属或 cancel/block 决定。
+
+提交 `d7f9f6f` 使用 DeepSeek 官方 `deepseek-v4-flash`、关闭思考、禁止 Mock/fallback 完成评分 v2.13 Full95：95/95 有效、均分
+87.8、通过率 56.84%、必需机会 67/67、Precision 100%、非预期介入 0。生产模拟从 V6.7 的 77.0 提升到 79.8，但真实剧本集
+从 84.9 降到 83.1，非诊断总体从 82.2 降到 82.0，最终状态低于 0.85 的案例仍为 41；因此商用结果未形成全局净提升。
+总 token 从 9,589,845 增至 10,259,418（+6.98%），P50/P95 从 4,616/10,535 ms 增至 4,770/10,780 ms，初始无效消息
+从 34 增至 61。故 V6.8 保留为“生产长群聊分轨/零误介入候选”，不建立默认 baseline tag；V6.7 仍是综合回退基线。详见
+[V6.8 商用语义 Full95 报告](../reports/20260826_v68_commercial_outcome_full95.md)。

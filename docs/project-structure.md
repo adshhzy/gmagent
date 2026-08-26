@@ -115,12 +115,15 @@ gmagent/
 │  ├─ intent_shared/                 版本中性的成本路由与 Minimal Context View
 │  │  ├─ deterministic_capabilities.py 精确本地问答能力；V6 不导入旧 routing
 │  │  ├─ work_retrieval.py           逐消息召回、召回原因与微批公平有界并集
+│  │  ├─ work_projection.py          工作身份、阶段和证据的有界视图
+│  │  ├─ work_fact_view.py           canonical facts、typed roles 与执行图上下文投影
 │  │  ├─ directory_projection.py     精确成员、Agent、人类分预算目录召回
 │  │  ├─ directory_identity.py       可信目录内 ID/展示名精确同一身份判断
 │  │  └─ context.py                  历史、目录和召回结果的输入视图组装
 │  ├─ intent_v65/                    V6.5 事实观察与单一动作语义权威
 │  │  ├─ contracts.py                V6.5 事实 Schema、动作 Schema 与批信封
 │  │  ├─ prompt.py                   只提取 MessageAct/TaskDelta 的稳定 Prompt
+│  │  ├─ work_boundary_prompt.py     主工作/可独立撤销旁支的紧凑语义边界
 │  │  ├─ provider_transport.py       单次 Provider 调用
 │  │  ├─ parser.py                   JSON、Schema 和 evidence 校验
 │  │  ├─ recovery.py                 逐消息有界恢复及调用元数据聚合
