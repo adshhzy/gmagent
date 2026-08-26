@@ -117,6 +117,100 @@ def test_action_gate_keeps_confirmed_and_one_shot_work() -> None:
     assert action_arbitration_reason(one_shot) == "one_shot_or_coordination_act"
 
 
+def test_action_gate_skips_confirmed_work_already_covered_by_human() -> None:
+    original = _observation()
+    delta = original.task_deltas[0].model_copy(update={
+        "event_type": "unblock",
+        "commitment_evidence": ("approval_only",),
+        "field_ops": tuple(
+            item.model_copy(update={"value": "张三"})
+            if item.field == "execution_owner" else item
+            for item in original.task_deltas[0].field_ops
+        ),
+    })
+    observation = original.model_copy(update={"task_deltas": (delta,)})
+    payload = {
+        "group_directory": [{"id": "u1", "name": "张三", "actor_type": "human"}],
+        "collaboration_context": {"current_exclusive_changes": []},
+    }
+
+    assert action_arbitration_reason(observation, action_payload=payload) is None
+
+
+def test_action_gate_keeps_explicit_agent_service_despite_human_owner() -> None:
+    original = _observation()
+    act = original.message_acts[0].model_copy(update={
+        "requested_service": "agent_recommendation",
+    })
+    observation = original.model_copy(update={"message_acts": (act,)})
+    payload = {
+        "group_directory": [{"id": "u1", "name": "张三", "actor_type": "human"}],
+        "collaboration_context": {"current_exclusive_changes": []},
+    }
+
+    assert action_arbitration_reason(
+        observation, action_payload=payload,
+    ) == "formation_decision"
+
+
+def test_action_gate_skips_human_only_state_formation() -> None:
+    payload = {
+        "group_directory": [{"id": "u1", "name": "张三", "actor_type": "human"}],
+        "trusted_action_facts": {
+            "gm_explicitly_addressed": False,
+            "active_execution_work_refs": [],
+            "actor_has_decision_authority": True,
+        },
+        "collaboration_context": {
+            "current_exclusive_changes": [{"field": "scope"}],
+            "coverage_facts": {},
+        },
+        "open_participation_obligations": [],
+    }
+
+    assert action_arbitration_reason(
+        _observation(), action_payload=payload,
+    ) is None
+
+
+def test_action_gate_keeps_untrusted_human_only_exclusive_change() -> None:
+    payload = {
+        "group_directory": [{"id": "u1", "name": "张三", "actor_type": "human"}],
+        "trusted_action_facts": {
+            "gm_explicitly_addressed": False,
+            "active_execution_work_refs": [],
+            "actor_has_decision_authority": False,
+        },
+        "collaboration_context": {
+            "current_exclusive_changes": [{"field": "deadline"}],
+            "coverage_facts": {},
+        },
+        "open_participation_obligations": [],
+    }
+
+    assert action_arbitration_reason(
+        _observation(), action_payload=payload,
+    ) == "formation_decision"
+
+
+def test_action_gate_keeps_gm_addressed_human_only_request() -> None:
+    payload = {
+        "group_directory": [{"id": "u1", "name": "张三", "actor_type": "human"}],
+        "trusted_action_facts": {
+            "gm_explicitly_addressed": True,
+            "active_execution_work_refs": [],
+        },
+        "collaboration_context": {
+            "current_exclusive_changes": [], "coverage_facts": {},
+        },
+        "open_participation_obligations": [],
+    }
+
+    assert action_arbitration_reason(
+        _observation(), action_payload=payload,
+    ) == "formation_decision"
+
+
 def test_ambiguous_human_question_does_not_force_visible_interaction() -> None:
     observation = SemanticObservation(
         message_id="m-question",
@@ -261,7 +355,7 @@ def test_executing_collaboration_state_accepts_exact_active_lineage() -> None:
     })
 
 
-def test_action_schema_hides_executing_without_current_work_coverage() -> None:
+def test_action_schema_keeps_executing_for_per_delta_semantic_validation() -> None:
     observation = _observation()
     observation = observation.model_copy(update={
         "task_deltas": (
@@ -283,7 +377,7 @@ def test_action_schema_hides_executing_without_current_work_coverage() -> None:
         "properties"
     ]["collaboration_state"]["enum"]
 
-    assert "executing" not in states
+    assert "executing" in states
 
 
 def test_v65_compiles_explicit_state_and_execution_without_rewriting() -> None:
@@ -904,6 +998,7 @@ def test_action_retry_context_exposes_finite_legal_affordances() -> None:
     assert context["error_code"] == "action_actionable_state_requires_action"
     assert context["delta_indexes"] == [0]
     assert context["start_evidence_delta_indexes"] == [0]
+    assert context["executing_allowed_delta_indexes"] == [0]
     assert "suggest_agent_task" in context["legal_interaction_actions"]
     assert "dispatch_agent" in context["legal_execution_actions"]
     assert "structured_retry_feedback" in repaired
@@ -934,6 +1029,7 @@ def test_action_retry_context_respects_empty_active_update_affordances() -> None
     )
 
     context = repaired["action_repair_context"]
+    assert context["executing_allowed_delta_indexes"] == [0]
     assert context["legal_interaction_actions"] == []
     assert context["legal_execution_actions"] == []
     assert context["required_closed_shape"] == {
@@ -1081,7 +1177,7 @@ def test_existing_owner_does_not_cover_new_required_capability() -> None:
         validate_ready_start_coverage(decision, observation, payload)
 
 
-def test_mixed_execution_coverage_hides_ambiguous_executing_state() -> None:
+def test_mixed_execution_coverage_keeps_per_delta_executing_state() -> None:
     covered = _observation().task_deltas[0].model_copy(update={
         "event_type": "update", "link_type": "task", "link_id": "task-1",
         "work_relation": "same_work",
@@ -1103,7 +1199,7 @@ def test_mixed_execution_coverage_hides_ambiguous_executing_state() -> None:
         "collaboration_state"
     ]["enum"]
 
-    assert "executing" not in states
+    assert "executing" in states
 
 
 def test_update_for_different_explicit_agent_keeps_action_arbiter() -> None:

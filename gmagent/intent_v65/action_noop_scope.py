@@ -6,6 +6,8 @@ from typing import Any
 
 from .action_active_update_scope import is_covered_active_update
 from .active_execution_facts import has_active_agent_execution
+from .action_human_coverage_scope import is_human_covered_update
+from .action_no_agent_scope import is_human_only_state_update
 
 
 def no_action_scope_reason(
@@ -15,6 +17,10 @@ def no_action_scope_reason(
         return "covered_active_update"
     if _is_pre_execution_governance_boundary(observation, payload):
         return "covered_pre_execution_governance_boundary"
+    if is_human_covered_update(observation, payload):
+        return "covered_human_execution"
+    if is_human_only_state_update(observation, payload):
+        return "human_only_state_update"
     return None
 
 

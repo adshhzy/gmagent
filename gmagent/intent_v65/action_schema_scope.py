@@ -16,7 +16,6 @@ from .action_active_update_scope import (
 from .action_schema_execution import (
     execution_actions, execution_variants, set_execution_actions,
 )
-from .action_readiness_schema import constrain_execution_state
 from .explicit_agent_service import (
     constrain_explicit_agent_service_schema,
     requires_explicit_agent_service,
@@ -49,7 +48,6 @@ def scoped_action_schema(
     allowed_execution = execution_actions(schema)
     allowed_interaction = _interaction_actions(schema)
     _constrain_delta_indexes(schema, len(observation.task_deltas))
-    constrain_execution_state(schema, observation, payload)
     if has_runtime_context and not explicit_agent_refs:
         allowed_execution.discard("invoke_agent")
     if has_runtime_context and not (explicit_agent_refs or gm_addressed):

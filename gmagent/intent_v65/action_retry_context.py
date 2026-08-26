@@ -11,11 +11,13 @@ import re
 from typing import Any
 
 from ..structured_retry import with_structured_retry_feedback
+from .action_execution_coverage import has_execution_coverage
 from .action_retry_schema import (
     legal_execution_actions,
     legal_interaction_actions,
     required_closed_shape,
 )
+from .contracts import SemanticObservation
 
 
 _ACTION_ERROR_CODES = (
@@ -48,6 +50,7 @@ def with_action_retry_context(
         or {}
     )
     deltas = observation.get("task_deltas") or []
+    typed_observation = SemanticObservation.model_validate(observation)
     legal_interactions = legal_interaction_actions(output_schema)
     legal_executions = legal_execution_actions(output_schema)
     updated["action_repair_context"] = {
@@ -57,6 +60,10 @@ def with_action_retry_context(
             index
             for index, delta in enumerate(deltas)
             if _has_start_evidence(delta)
+        ],
+        "executing_allowed_delta_indexes": [
+            index for index in range(len(deltas))
+            if has_execution_coverage(index, typed_observation, payload)
         ],
         "legal_interaction_actions": legal_interactions,
         "legal_execution_actions": legal_executions,
@@ -74,6 +81,7 @@ def with_action_retry_context(
             "Re-issue the same semantic decision using only these legal "
             "affordances. Every actionable delta needs one covering action; "
             "otherwise give it a truthful non-actionable collaboration_state. "
+            "Use executing only for executing_allowed_delta_indexes. "
             "This protocol context is not conversation evidence and does not "
             "choose the replacement action."
         ),
