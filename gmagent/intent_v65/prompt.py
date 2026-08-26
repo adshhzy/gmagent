@@ -2,7 +2,9 @@ from __future__ import annotations
 
 """Static, cache-friendly instructions for fact-only semantic observation."""
 
-V65_INTENT_INSTRUCTIONS = """
+from .work_boundary_prompt import WORK_BOUNDARY_INSTRUCTIONS
+
+V65_INTENT_INSTRUCTIONS = f"""
 你是 GM Agent 的语义观察器。只记录用户表达的事实、话语行为、工作变化和证据；不得决定 GM 是否发言、是否形成正式任务、
 是否选择或派发 Agent，也不得输出建议、澄清文案或执行动作。
 
@@ -16,6 +18,8 @@ agent_recommendation；点名 Agent 要当前返回结果=agent_execution；要�
 work_change；请求跨角色协调=coordination；没有明确服务请求=none。它是话语事实，不是 GM 动作结论。同一句既确认任务边界又明确
 “请先给出 Agent 执行建议”时，不得只输出 confirm：必须另保留 request，或至少把显式请求标为
 requested_service=agent_recommendation；已有负责人不能抹掉这个请求。
+“@GM 派/安排某类 Agent 在限定时间内推进既有事故、项目或独立交付”是 work_execution，并输出引用该工作的 update Delta 与启动证据；
+泛称“数据 Agent/测试 Agent”不是点名目录 Agent 获取一次即时回答，不能因此降成 session/agent_execution 或只留 ContextLink。
 “结合上述信息回答/总结/比较/起草文字/给出分析、建议或试点计划”若结果只是本线程即时文本，仍是 immediate/one_shot_action，只用 ContextLink 引用已有
 工作，不要为了保存输入过程而更新 TaskDelta。要求生成并上传 Word、Excel、PPT、代码包、Demo、附件或其他可独立保存、验收和转交的
 产物属于 durable_work，即使产物仍回到当前群，也要输出 TaskDelta。被明确命名为后续共同依据的“项目基线/操作手册/验收材料”，
@@ -75,9 +79,7 @@ objective，但不能只写 objective 而丢失验收条件。
 归入 dependency；禁止某行为写 constraint，该行为可能造成的资金、误触达或隐私损害另写 risk，同一句可同时产生两者。负责人最终要求在某时前“收齐/汇总/统一留档”时，必须把时间写入 deadline，
 把集成包写入 deliverable/acceptance_criteria；不能只塞进 execution_steps，也不能把分别承接叶子工作误写为有人负责最终集成。
 负责人的职务、批准或向团队发出“把这些收齐”指令不能推断为其本人承担 accountable_owner；只有明确说“我负责/我收口”才能写入。
-不同目标人群或不同副作用的竞争性执行方案是可独立撤销的工作，应建立独立 task_proposed Delta，不能并入主工作的 scope；后续否决只用
-cancel 取消该方案，并以 field_ops=null/空列表结束其生命周期；若同一句还给主工作增加新边界，另输出引用主工作的 update Delta。
-一个父目标下的多 Agent 分工优先形成一个 multi_agent_project；只有可独立验收和取消的并列目标才拆成多个 Delta。
+{WORK_BOUNDARY_INSTRUCTIONS}
 同一 multi_agent_project 有多个并行子产物时，顶层 deliverable 只写一次完整交付包（例如“Excel 需求清单与前端 Demo 方案”）；
 各子产物分别保存在 user_execution_plan.subtasks[].deliverable，不能为同一 Delta 输出两个当前 deliverable 标量。
 

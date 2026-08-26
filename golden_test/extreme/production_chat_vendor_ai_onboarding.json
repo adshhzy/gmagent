@@ -12,7 +12,7 @@
   "group_members": [
     {"name": "业务负责人-许总", "role": "business_sponsor", "decision_authority": true},
     {"name": "采购-莉莉", "role": "procurement"},
-    {"name": "安全负责人-老秦", "role": "security_lead"},
+    {"name": "安全负责人-老秦", "role": "security_lead", "decision_authority": true},
     {"name": "法务-陈老师", "role": "legal"},
     {"name": "数据保护-小顾", "role": "data_protection"},
     {"name": "平台研发-阿杰", "role": "platform_engineer"},

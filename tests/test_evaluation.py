@@ -20,6 +20,51 @@ from gmagent.presets import load_evaluation_contract, load_preset
 
 
 class OutcomeFirstEvaluationTest(unittest.TestCase):
+    def test_dispatched_pending_track_accepts_runtime_task_promotion(self) -> None:
+        case = {
+            "tracks": [{
+                "track_key": "research",
+                "canonical_title": "竞品调研",
+                "expected_final_state": "pending_new_intent",
+                "final_task": {"evidence_message_ids": ["m1"]},
+            }],
+            "final_expectation": {"agent_actions": [{
+                "type": "dispatch", "track_key": "research",
+                "human_confirmation_required": False,
+            }]},
+        }
+        snapshot = {"tasks": [{
+            "id": "task-1", "title": "竞品调研", "status": "active",
+            "evidence_message_ids": ["m1"],
+        }], "candidates": []}
+
+        result = _score_final_outcome(case, snapshot)
+
+        self.assertEqual([], result["unmatched_expected"])
+        self.assertEqual([], result["unmatched_actual"])
+
+    def test_suggested_pending_track_does_not_accept_task_promotion(self) -> None:
+        case = {
+            "tracks": [{
+                "track_key": "research",
+                "canonical_title": "竞品调研",
+                "expected_final_state": "pending_new_intent",
+                "final_task": {"evidence_message_ids": ["m1"]},
+            }],
+            "final_expectation": {"agent_actions": [{
+                "type": "suggest", "track_key": "research",
+                "human_confirmation_required": True,
+            }]},
+        }
+        snapshot = {"tasks": [{
+            "id": "task-1", "title": "竞品调研", "status": "active",
+            "evidence_message_ids": ["m1"],
+        }], "candidates": []}
+
+        result = _score_final_outcome(case, snapshot)
+
+        self.assertEqual(["research"], result["unmatched_expected"])
+
     def test_expected_child_track_is_matchable_but_unlisted_child_is_auxiliary(self) -> None:
         parent = {
             "id": "candidate-parent",

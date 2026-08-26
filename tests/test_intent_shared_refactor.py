@@ -234,7 +234,11 @@ def test_retrieved_work_keeps_bounded_user_execution_topology() -> None:
             "user_execution_plan": {
                 "mode": "user_defined", "preserve_topology": True,
                 "subtasks": [
-                    {"id": "phase1", "label": "需求", "assigned_agent": "需求助手", "deps": []},
+                    {
+                        "id": "phase1", "label": "需求",
+                        "objective": "梳理范围", "deliverable": "需求清单",
+                        "assigned_agent": "需求助手", "deps": [],
+                    },
                     {"id": "phase2", "label": "设计", "assigned_agent": "架构助手", "deps": ["phase1"]},
                 ],
             },
@@ -245,6 +249,32 @@ def test_retrieved_work_keeps_bounded_user_execution_topology() -> None:
     plan = payload["work_items"][0]["user_execution_plan"]
     assert [item["id"] for item in plan["subtasks"]] == ["phase1", "phase2"]
     assert plan["subtasks"][1]["deps"] == ["phase1"]
+    assert plan["subtasks"][0]["objective"] == "梳理范围"
+    assert plan["subtasks"][0]["deliverable"] == "需求清单"
+
+
+def test_retrieved_candidate_prefers_canonical_delta_projection_over_creation_event() -> None:
+    payload = build_semantic_payload(
+        messages=[_message("m3", "继续收口", 3)], recent_messages=[], tasks={},
+        candidates=[{
+            "id": "candidate-1", "title": "客户通知", "status": "pending",
+            "execution_owner": "客服-周", "participants": ["数据-何"],
+            "constraints": ["不得承诺赔偿"],
+            "dependencies": ["等待影响名单"],
+            "event": {"task_description": {"title": "旧标题"}},
+        }],
+        goals=[], group_members=[],
+    )
+
+    work = payload["work_items"][0]
+    facts = {item["field"]: item["value"] for item in work["facts"]}
+    assert work["title"] == "客户通知"
+    assert facts["title"] == "客户通知"
+    assert facts["constraints"] == "不得承诺赔偿"
+    assert facts["dependency"] == "等待影响名单"
+    assert work["roles"] == {
+        "execution_owner": "客服-周", "participants": ["数据-何"],
+    }
 
 
 def test_context_and_retrieval_responsibilities_remain_bounded() -> None:
@@ -256,6 +286,7 @@ def test_context_and_retrieval_responsibilities_remain_bounded() -> None:
         "work_retrieval.py": 160,
         "work_ranking.py": 170,
         "work_projection.py": 130,
+        "work_fact_view.py": 120,
     }
     directory = root / "gmagent" / "intent_shared"
     oversized = {

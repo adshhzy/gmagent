@@ -90,6 +90,17 @@ def test_v65_prompt_keeps_approval_and_start_evidence_independent() -> None:
     )
 
 
+def test_v65_prompt_defines_independently_cancellable_work_boundary() -> None:
+    assert "能否被单独承接、审核、阻塞或撤销" in V65_INTENT_INSTRUCTIONS
+    assert "事故处置/客户说明" in V65_INTENT_INSTRUCTIONS
+    assert "必须单独建 child_work/independent_work" in V65_INTENT_INSTRUCTIONS
+    assert "只有同一方案仍准备在依赖满足后恢复，才 block" in (
+        V65_INTENT_INSTRUCTIONS
+    )
+    assert "泛称“数据 Agent/测试 Agent”" in V65_INTENT_INSTRUCTIONS
+    assert "一句中的互斥方案也分开" in V65_INTENT_INSTRUCTIONS
+
+
 def test_action_gate_skips_plain_provisional_candidate() -> None:
     original = _observation()
     delta = original.task_deltas[0].model_copy(update={

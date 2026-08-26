@@ -16,7 +16,7 @@ DEFAULT_WEIGHTS = {
     "proactive_collaboration": 20,
     "turn_diagnostics": 10,
 }
-EVALUATION_SCHEMA_VERSION = "2.12"
+EVALUATION_SCHEMA_VERSION = "2.13"
 
 DEFAULT_INTERVENTION_POLICY = {
     # An outward action must be covered by either a required opportunity or an
@@ -425,7 +425,9 @@ def _derive_silence_windows(case: dict[str, Any]) -> list[dict[str, Any]]:
 def _score_final_outcome(case: dict[str, Any], snapshot: dict[str, Any]) -> dict[str, Any]:
     expected_tracks = case.get("tracks") or []
     actual_entities = _actual_final_entities(snapshot)
-    matches, unmatched_expected, unmatched_actual = _match_tracks(expected_tracks, actual_entities)
+    matches, unmatched_expected, unmatched_actual = _match_tracks(
+        expected_tracks, actual_entities, case=case,
+    )
 
     expected_count = len(expected_tracks)
     matched_count = len(matches)
@@ -699,11 +701,19 @@ def resolve_formal_task_for_track(
 def _match_tracks(
     expected_tracks: list[dict[str, Any]],
     actual_entities: list[dict[str, Any]],
+    *,
+    case: dict[str, Any] | None = None,
 ) -> tuple[list[tuple[dict[str, Any], dict[str, Any], float]], list[dict[str, Any]], list[dict[str, Any]]]:
     candidates: list[tuple[float, int, int]] = []
     for expected_index, expected in enumerate(expected_tracks):
         for actual_index, actual in enumerate(actual_entities):
-            if not _states_compatible(expected.get("expected_final_state"), actual.get("final_state")):
+            if not _states_compatible(
+                expected.get("expected_final_state"),
+                actual.get("final_state"),
+                execution_promoted=_expects_immediate_dispatch(
+                    case or {}, str(expected.get("track_key") or ""),
+                ),
+            ):
                 continue
             score = _track_similarity(expected, actual)
             if score >= 0.25:
@@ -725,7 +735,12 @@ def _match_tracks(
     )
 
 
-def _states_compatible(expected: str | None, actual: str | None) -> bool:
+def _states_compatible(
+    expected: str | None,
+    actual: str | None,
+    *,
+    execution_promoted: bool = False,
+) -> bool:
     if expected == actual:
         return True
     pending = {
@@ -737,7 +752,21 @@ def _states_compatible(expected: str | None, actual: str | None) -> bool:
         "collecting",
         "pending",
     }
-    return expected in pending and actual in pending
+    return (
+        expected in pending
+        and (actual in pending or (execution_promoted and actual == "merged_into_task"))
+    )
+
+
+def _expects_immediate_dispatch(case: dict[str, Any], track_key: str) -> bool:
+    expectation = case.get("final_expectation") or {}
+    return any(
+        str(item.get("track_key") or "") == track_key
+        and str(item.get("type") or "") in {"dispatch", "dispatch_plan"}
+        and item.get("human_confirmation_required") is not True
+        for item in expectation.get("agent_actions") or []
+        if isinstance(item, dict)
+    )
 
 
 def _track_similarity(expected: dict[str, Any], actual: dict[str, Any]) -> float:

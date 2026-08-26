@@ -82,9 +82,10 @@ def build_v65_output_schema() -> dict[str, Any]:
         ),
     }
     task_delta["items"]["properties"]["event_type"]["description"] = (
-        "Lifecycle event, never normalized after model output. new_intent uses "
-        "create for new work; candidate/task uses update or an explicit "
-        "block/unblock/cancel/complete/decision event."
+        "Lifecycle event, never normalized. new_intent uses create; existing "
+        "work uses update/block/unblock/cancel/complete/decision. block means "
+        "the same plan will resume after a dependency; a concrete plan "
+        "rejected, replaced, forbidden, or marked obsolete uses cancel."
     )
     task_delta["items"]["properties"]["formation_signal"]["description"] = (
         "task_confirmed only when the current author explicitly requests, "
@@ -159,14 +160,13 @@ def build_v65_output_schema() -> dict[str, Any]:
             "type": "string",
             "enum": [
                 "none", "information", "agent_recommendation",
-                "agent_execution", "work_execution", "work_change",
-                "coordination",
+                "agent_execution", "work_execution", "work_change", "coordination",
             ],
             "description": (
                 "Explicit requested service as a speech fact, never an action: "
                 "agent_recommendation asks which Agent could help; "
                 "agent_execution addresses a named Agent for a current result; "
-                "work_execution asks to start/continue durable work."
+                "work_execution asks GM/a capability-role Agent to start or continue durable work, including a timed incident step."
             ),
         },
         "durability": copy.deepcopy(

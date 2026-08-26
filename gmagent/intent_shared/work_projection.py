@@ -4,6 +4,13 @@ from __future__ import annotations
 
 from typing import Any, Iterable
 
+from .work_fact_view import (
+    canonical_work_description,
+    compact_execution_plan,
+    compact_work_facts,
+    compact_work_roles,
+)
+
 
 def work_view(
     kind: str,
@@ -11,38 +18,7 @@ def work_view(
     *,
     max_fact_items: int,
 ) -> dict[str, Any]:
-    event = record.get("event") if isinstance(record.get("event"), dict) else {}
-    description = (
-        event.get("task_description")
-        if isinstance(event.get("task_description"), dict)
-        else record
-    )
-    facts: list[dict[str, Any]] = []
-    for field in ("title", "objective", "deliverable", "owner", "deadline", "priority"):
-        value = description.get(field)
-        if value not in (None, "", [], {}):
-            facts.append({"field": field, "value": value})
-    collections = [
-        (field, list(description.get(runtime_field) or []))
-        for field, runtime_field in (
-            ("constraints", "constraints"),
-            ("dependency", "dependencies"),
-            ("risk", "risks"),
-            ("acceptance_criteria", "acceptance_criteria"),
-            ("scope", "scope"),
-            ("inputs", "inputs"),
-            ("execution_steps", "execution_steps"),
-            ("participants", "participants"),
-        )
-    ]
-    depth = 0
-    while len(facts) < max_fact_items and any(
-        depth < len(values) for _, values in collections
-    ):
-        for field, values in collections:
-            if depth < len(values) and len(facts) < max_fact_items:
-                facts.append({"field": field, "value": str(values[depth])[:320]})
-        depth += 1
+    description = canonical_work_description(record)
     view = {
         "type": kind,
         "id": str(record.get("id")),
@@ -51,7 +27,7 @@ def work_view(
         "status": str(record.get("status") or "open"),
         "revision": int(record.get("revision") or 0),
         "title": work_title(record)[:180],
-        "facts": facts[:max_fact_items],
+        "facts": compact_work_facts(description, max_fact_items),
         "unresolved_fields": list(
             record.get("missing_fields")
             or record.get("formation_missing_fields")
@@ -60,23 +36,12 @@ def work_view(
         "has_conflict": bool(record.get("has_unresolved_conflicts")),
         "evidence_message_ids": sorted(evidence_ids(record))[-12:],
     }
-    plan = description.get("user_execution_plan") or record.get(
-        "user_execution_plan"
-    )
-    if isinstance(plan, dict) and isinstance(plan.get("subtasks"), list):
-        view["user_execution_plan"] = {
-            "mode": plan.get("mode"),
-            "preserve_topology": bool(plan.get("preserve_topology")),
-            "subtasks": [
-                {
-                    key: item.get(key)
-                    for key in ("id", "label", "assigned_agent", "deps")
-                    if item.get(key) not in (None, "", [])
-                }
-                for item in plan["subtasks"][:8]
-                if isinstance(item, dict)
-            ],
-        }
+    roles = compact_work_roles(description)
+    if roles:
+        view["roles"] = roles
+    plan = compact_execution_plan(description)
+    if plan is not None:
+        view["user_execution_plan"] = plan
     return view
 
 
