@@ -160,9 +160,15 @@ Provider 输出未通过结构/跨字段合同时，同一 Arbiter 最多进行�
 自主推断出的单 Agent 派发缺权时只能保留原 Agent 目标并降为一次建议；完整用户图缺权时只能原样预览或请求授权。规则层不生成群消息、
 不更换 Agent、不推断 work，也不把 LLM 的静默直接改成某个动作。
 
-V6.7 的重试上下文不再把完整异常文本或失败输出回灌给模型，只给出有限错误码、当前 Delta index、启动证据 index、协议拒绝码以及
-已裁剪 Schema 的合法动作集合。若 Schema 已把交互和执行都闭合为空，它只投影 Schema 中已有的单值字段，避免出现“`maxItems=0`，
-但重试提示仍称 dispatch 合法”的内部合同冲突。该投影不读取自然语言、不选择 Agent、不生成文案，也不把一种开放动作替换成另一种。
+V6.7 的重试上下文不再把完整异常文本或失败输出回灌给模型，只给出有限错误码、当前 Delta index、启动证据 index、允许
+`executing` 的 typed coverage index、协议拒绝码以及已裁剪 Schema 的合法动作集合。若 Schema 已把交互和执行都闭合为空，它只投影
+Schema 中已有的单值字段，避免出现“`maxItems=0`，但重试提示仍称 dispatch 合法”的内部合同冲突。该投影不读取自然语言、不选择
+Agent、不生成文案，也不把一种开放动作替换成另一种。混合 Delta 的 `collaboration_state` 保持开放枚举；系统已删除对整个数组统一
+隐藏 `executing` 的过时 Schema 模块，改由逐 Delta typed coverage 验证和有界修订处理。
+
+Action 调用成本门还会识别两类可证明的零新增价值：每个 Delta 均有可信人类执行覆盖且没有新协作请求；或目录明确为纯人类群，
+当前只是未点名 GM 的状态更新，且不存在开放义务、活动执行、权限冲突或无人承接 blocker。两者都只跳过 Action Arbiter 并保留
+Observation 的状态提交，不读取原文、不生成动作。有权者对排他字段的裁决可直接提交；无权者提出冲突值仍进入 Arbiter。
 
 精确 active AgentTask 的普通范围、格式或交付物 update 由生命周期投影器刷新既有执行信封；动作层只允许 `executing + silent`，避免重复
 派发或用 `stop_execution` 冒充更新。`stop_execution` 只在 Observer 已输出明确 `cancel` 生命周期事件且存在 active lineage 时开放。
@@ -250,14 +256,14 @@ R33 相对 V6.4 R17 的同例平均分提升 4.93 分；相对 V6.5 初始基线
 V6.5 R33。完整失败簇和下一阶段计划见
 [V6.6 Full95 评测报告](../reports/20260826_v66_collaboration_timing_full95.md)。
 
-### V6.7 动作合同修复候选
+### V6.7 动作合同修复综合基线
 
 V6.7 把结构失败反馈收敛为有限错误码和动态 Schema affordance，新增 `requested_service`，修复 active AgentTask 重复派发、审批边界抢话、
-单值 interaction 数组传输形状以及评分 v2.12。最终根因集 6 例各 2 次全部有效，必需机会 10/10、Precision 100%、意外介入 0；
-Agent ID/展示名同一性修正后的单例 Action 首轮/有界有效率均为 100%。
+单值 interaction 数组传输形状、混合 Delta 状态表达和评分 v2.12。最终提交 `3e6d426` 使用 DeepSeek 官方 `deepseek-v4-flash`、
+关闭思考、禁止 Mock/fallback 完成 95/95：均分 87.5、通过率 56.84%、必需机会 67/67、Precision 97.01%、非预期介入 2、
+非预期 Agent 派发 0；Action 首轮/有界有效率 94.14%/99.38%，最终 Action/revision 错误各 1。
 
-DeepSeek 官方最终 95 例在完成 77 例后余额耗尽，后 18 例均返回 HTTP 402，不能作为正式全量基线。77 个有效样本为：均分 88.1、
-有效通过率 61.04%、必需机会 49/50、Precision 100%、意外介入 0；但该子集与历史 95 例不等价。耗尽后又完成了“新增能力不继承旧负责人覆盖”
-及混合 Delta `executing` Schema 收紧，只通过 1704 项本地测试验证，尚待充值后补跑失败 18 例。因此综合历史最佳仍是 V6.5 R33，
-V6.7 当前只作为候选提交，不创建正式 baseline tag。详见
-[V6.7 动作修复阶段报告](../reports/20260826_v67_action_repair_partial95.md)。
+相对 V6.5 R33，V6.7 必需召回 +3.08、Precision +1.77 个百分点，总 token -14.04%，P50/P95 -45.95%/-19.46%；
+相对 V6.6，必需召回 +11.94 个百分点且均分 +1.5，代价是从零误介入变为 2 次非预期介入。因此 V6.7 成为新的综合默认基线，
+V6.6 继续保留为零误介入对照。详见
+[V6.7 动作修复 Full95 报告](../reports/20260826_v67_action_repair_full95.md)。
