@@ -188,7 +188,14 @@ ACTION_ARBITER_V693_INSTRUCTIONS = ACTION_ARBITER_V69_INSTRUCTIONS + """
 d/b/h/s/c/r；work readiness i/s/c/g；interaction a/p/t/s/d/g/m；execution a/d/g/l/i。禁止同时输出长键或自造缩写。
 """.strip()
 
+ACTION_ARBITER_V694_INSTRUCTIONS = ACTION_ARBITER_V69_INSTRUCTIONS + """
+
+## V6.9.4 结构化审计传输
+字段名、枚举值、required 集合和动作语义与 V6.9 完全相同。basis_summary 固定输出 null；审计摘要由 basis、human_coverage、
+silence_risk 和 interruption_cost 确定性生成。先完成静默损失、打扰成本和动作判断，再写结构字段；不得因不输出自由文本理由而改变是否介入。
+""".strip()
+
 __all__ = [
     "ACTION_ARBITER_V65_INSTRUCTIONS", "ACTION_ARBITER_V69_INSTRUCTIONS",
-    "ACTION_ARBITER_V693_INSTRUCTIONS",
+    "ACTION_ARBITER_V693_INSTRUCTIONS", "ACTION_ARBITER_V694_INSTRUCTIONS",
 ]

@@ -48,6 +48,8 @@ def test_split_orchestrators_remain_bounded() -> None:
         ROOT / "gmagent" / "intent_v65" / "semantic_wire_runtime.py": 90,
         ROOT / "gmagent" / "intent_v65" / "compact_wire_schema.py": 80,
         ROOT / "gmagent" / "intent_v65" / "semantic_wire_codec_v693.py": 170,
+        ROOT / "gmagent" / "intent_v65" / "wire_json.py": 45,
+        ROOT / "gmagent" / "intent_v65" / "action_audit_wire_v694.py": 45,
         ROOT / "gmagent" / "intent_v65" / "semantic_work_ref_v693.py": 120,
         ROOT / "gmagent" / "intent_v65" / "action_wire_codec_v693.py": 100,
         ROOT / "gmagent" / "intent_v65" / "semantic_wire_v69.py": 150,

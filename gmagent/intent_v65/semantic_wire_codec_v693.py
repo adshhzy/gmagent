@@ -8,14 +8,13 @@ from typing import Any
 
 from .compact_wire_schema import decode_object_keys, rename_object_keys
 from .contracts import UnifiedIntentBatchV65
-from ..openai_compatible_chat import StructuredOutputError, normalize_json_output
-from ..structured_output_normalizer import repair_common_structured_json_syntax
 from .semantic_wire_v69 import parse_sparse_semantic_output
 from .semantic_work_ref_v693 import (
     combine_work_reference_fields,
     expand_context_work_reference,
     expand_delta_work_reference,
 )
+from .wire_json import load_wire_json
 
 
 ROOT_KEYS = {"message_results": "r"}
@@ -76,22 +75,9 @@ def parse_compact_semantic_output(
     payload: dict[str, Any],
     domain_schema: dict[str, Any],
 ) -> UnifiedIntentBatchV65:
-    try:
-        text = normalize_json_output(raw)
-    except (json.JSONDecodeError, ValueError):
-        text = repair_common_structured_json_syntax(
-            raw, repair_missing_property_separators=True,
-        )
-    try:
-        data = json.loads(text)
-    except json.JSONDecodeError as exc:
-        raise StructuredOutputError(
-            f"invalid V6.9.3 JSON: {exc}",
-            category="invalid_json",
-            response_meta={},
-            output_text=raw,
-            error_position=exc.pos,
-        ) from exc
+    data = load_wire_json(
+        raw, version="V6.9.3", repair_missing_property_separators=True,
+    )
     expanded = decode_compact_semantic_output(data)
     return parse_sparse_semantic_output(
         json.dumps(expanded, ensure_ascii=False, separators=(",", ":")),

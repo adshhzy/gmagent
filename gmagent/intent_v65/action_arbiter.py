@@ -28,6 +28,10 @@ from .contracts import (
 from .action_arbiter_prompt_v65 import ACTION_ARBITER_V65_INSTRUCTIONS
 from .action_arbiter_prompt_v65 import ACTION_ARBITER_V69_INSTRUCTIONS
 from .action_arbiter_prompt_v65 import ACTION_ARBITER_V693_INSTRUCTIONS
+from .action_arbiter_prompt_v65 import ACTION_ARBITER_V694_INSTRUCTIONS
+from .action_audit_wire_v694 import (
+    audit_sparse_action_schema, materialize_action_audit,
+)
 from .action_schema_scope import scoped_action_schema
 from .action_wire_v69 import project_sparse_action, scoped_sparse_action_schema
 from .action_wire_codec_v693 import (
@@ -58,16 +62,19 @@ async def arbitrate_action(
     """Return the one semantic action decision used by the runtime."""
 
     wire_version = action_wire_version()
-    sparse_wire = wire_version in {"6.9", "6.9.3"}
+    sparse_wire = wire_version in {"6.9", "6.9.3", "6.9.4"}
     domain_output_schema = (
         scoped_sparse_action_schema(observation, payload)
         if sparse_wire else scoped_action_schema(observation, payload)
     )
-    output_schema = (
-        compact_action_schema(domain_output_schema)
-        if wire_version == "6.9.3" else domain_output_schema
-    )
+    if wire_version == "6.9.3":
+        output_schema = compact_action_schema(domain_output_schema)
+    elif wire_version == "6.9.4":
+        output_schema = audit_sparse_action_schema(domain_output_schema)
+    else:
+        output_schema = domain_output_schema
     instructions = {
+        "6.9.4": ACTION_ARBITER_V694_INSTRUCTIONS,
         "6.9.3": ACTION_ARBITER_V693_INSTRUCTIONS,
         "6.9": ACTION_ARBITER_V69_INSTRUCTIONS,
     }.get(wire_version, ACTION_ARBITER_V65_INSTRUCTIONS)
@@ -84,6 +91,8 @@ async def arbitrate_action(
         data = json.loads(text)
         if wire_version == "6.9.3":
             data = decode_compact_action_output(data)
+        elif wire_version == "6.9.4":
+            data = materialize_action_audit(data)
         data = normalize_action_wire_shape(
             data,
             task_delta_count=len(observation.task_deltas),
@@ -111,13 +120,11 @@ async def arbitrate_action(
     result, meta = await run_structured_skill(
         provider_payload,
         instructions=instructions,
-        output_name=(
-            "gm_agent_action_arbiter_v693"
-            if wire_version == "6.9.3" else (
-                "gm_agent_action_arbiter_v69"
-                if wire_version == "6.9" else "gm_agent_action_arbiter_v65"
-            )
-        ),
+        output_name={
+            "6.9.4": "gm_agent_action_arbiter_v694",
+            "6.9.3": "gm_agent_action_arbiter_v693",
+            "6.9": "gm_agent_action_arbiter_v69",
+        }.get(wire_version, "gm_agent_action_arbiter_v65"),
         output_schema=output_schema,
         parse_output=parse,
         model=model,
