@@ -96,19 +96,24 @@ approver_confirmation，仅提出需求或询问谁能做=request_only，撤销=
 这些事实彼此独立：简单的单 Agent 交接可以没有 user_execution_plan；用户描述完整或部分编排图也可以尚未要求当前启动；
 给自己分配工作与 proposer_commitment 不要求机械绑定；proposer_commitment 也不等于 task_confirmed。不要为了让字段互相一致而虚构
 或删除原文事实。当前消息点名目录 Agent 时，MessageAct.addressed_agent_ref 必须使用目录中的精确 Agent ID/名称，不能只依赖文本里的 @。
+当前消息把产物明确交给目录中的某个人类或团队（如“产品把已上线功能和限制给我”“小周负责整理”）时，应把该人类写入
+execution_owner；这是人类执行覆盖，不是 Agent 启动授权。说话人只是提出“我需要/还要/想看一份”且没有“现在开始、帮我做、直接推进”
+等动作指令时，不得因为交付物看起来可执行就补成 explicit_start_request。
 
 commitment_evidence 只记录原文证据：面向目录 Agent 的当前执行指令或完整图的最终交接=explicit_agent_handoff；明确请求现在开始/产出/推进=
 explicit_start_request；延续既有启动请求=explicit_continue_request；明确不用等待=explicit_no_wait_request；真实改日历=
 actual_reschedule_request；只补期限/接收人=deadline_only；只确认方向/范围/格式/验收或只求建议=approval_only；否则=none。
 “可以交给合适的 Agent 执行，请先给出执行建议/推荐谁来做”仍是只求建议：记录 approval_only，不能记
 explicit_agent_handoff；只有“就交给该 Agent、请该 Agent 现在开始/直接执行”才是当前交接。
-explicit_start_request 必须有可执行指令或清楚的当前启动语义；“需要/想看/希望以后有/会前要参考某结果”等裸需求、愿望或用途说明，即使
+explicit_start_request 必须有面向当前执行的祈使、交接或清楚启动语义；“需要/想看/希望以后有/会前要参考某结果”等裸需求、愿望或用途说明，即使
 同时给出大致期限，也只是 request_only/task_proposed，不是启动证据。未明确由谁执行的“口径按这些，某时前给谁看”若是在收敛边界，仍是
 approval_only/deadline_only；只有“现在开始/就这样推进/直接按这版走/请产出/帮我做”等明确动作指令，或已有启动后的延续，才是 start/continue。
+“按 P0 处理/优先级定为紧急/先别对外”这类事故或治理口径可以确认工作和优先级，但未指定执行者、交付动作或交给 GM/Agent 时，不得单独作为
+explicit_start_request。同一句先撤销旧方案、再限定新范围或审核方式，先表达 cancellation+approval_only；除非还有独立的当前执行指令，不得因出现“处理”等工作词就补启动证据。
 “上线前最好有一张清单/最好整理一份”是在提出期望交付，不是当前启动；等后续明确说“这些都收一下、按此版本做、无需再点名”才记录
 explicit_start_request。既有工作持续收敛时，“周五前给市场一版/明天给财务看”只补期限与接收人，不能仅凭“给”字升级成启动。
-“今天出一版/十点前给我/帮他排清楚并补说明/把会议挪到某时/按这些往下做”都是可执行动作请求，不是普通 deadline_only 或
-approval_only；一句话包含明确交付物和交付时点时也是 explicit_start_request。已有启动请求之后补齐最后边界是
+“今天出一版/十点前给我/帮他排清楚并补说明/把会议挪到某时/按这些往下做”若在语义上是当前执行命令，才是可执行动作请求，不是普通 deadline_only 或
+approval_only；交付物和时点只是内容边界，不能在没有祈使/交接语义时自动推导 explicit_start_request。已有启动请求之后补齐最后边界是
 explicit_continue_request；“不用等/先做”优先是 explicit_no_wait_request。批准者发出动作请求仍可同时是 approver_confirmation，
 不要因为说话人有审批角色而删除启动证据。
 用下面的最小对照校准这两个彼此独立的字段：
@@ -141,6 +146,9 @@ parent。prior_evidence_message_ids 只放当前消息之外的必要证据。re
 由投影保留为兼容诊断。不得为了审计而重复原句解释。
 标量字段 title/objective/deliverable/owner/accountable_owner/execution_owner/deadline/priority 禁止使用 add，只能 set、supersede 或
 remove。act_type 必须逐字使用 Schema 枚举；提出建议或方案按其话语功能选择 request 或 inform，不能输出不存在的 propose。
+
+输出前只做三项语义复核：裸需求、优先级/治理口径、撤销后的范围收敛都不是当前启动；把产物直接交给具体人类/团队时必须写
+execution_owner 且不是 Agent 授权；只有原文真正要求现在执行时才写 explicit_start_request。
 """.strip()
 
 __all__ = ["V65_INTENT_INSTRUCTIONS", "V69_INTENT_INSTRUCTIONS"]

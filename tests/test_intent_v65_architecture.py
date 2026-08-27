@@ -128,6 +128,27 @@ def test_action_gate_keeps_confirmed_and_one_shot_work() -> None:
     assert action_arbitration_reason(one_shot) == "one_shot_or_coordination_act"
 
 
+def test_action_gate_keeps_incomplete_scheduled_service_request() -> None:
+    original = _observation()
+    delta = original.task_deltas[0].model_copy(update={
+        "formation_signal": "task_proposed",
+        "commitment_evidence": ("approval_only",),
+        "execution_commitment": "request_only",
+    })
+    observation = original.model_copy(update={
+        "message_acts": (MessageAct(
+            act_type="request",
+            semantic_kind="scheduled_action",
+            requested_service="work_execution",
+            durability="scheduled",
+            evidence_message_ids=[original.message_id],
+        ),),
+        "task_deltas": (delta,),
+    })
+
+    assert action_arbitration_reason(observation) == "scheduled_service_request"
+
+
 def test_action_gate_skips_confirmed_work_already_covered_by_human() -> None:
     original = _observation()
     delta = original.task_deltas[0].model_copy(update={
@@ -1332,7 +1353,7 @@ def test_explicit_agent_update_reuses_active_execution_envelope() -> None:
     assert schema["properties"]["execution"]["maxItems"] == 0
 
 
-def test_action_wire_normalizer_only_unwraps_single_interaction_object() -> None:
+def test_action_wire_normalizer_repairs_only_unambiguous_containers() -> None:
     interaction = {"action": "request_authorization"}
     normalized = normalize_action_wire_shape({
         "message_id": "m1", "interaction": [interaction], "execution": [],
@@ -1345,6 +1366,17 @@ def test_action_wire_normalizer_only_unwraps_single_interaction_object() -> None
     assert normalize_action_wire_shape({
         "interaction": [interaction, interaction],
     }) == {"interaction": [interaction, interaction]}
+    assert normalize_action_wire_shape({
+        "participation": '{"disposition":"silent"}',
+        "work_readiness": [{"source_delta_index": 0}],
+    }, task_delta_count=0) == {
+        "participation": {"disposition": "silent"},
+        "work_readiness": [],
+    }
+    assert normalize_action_wire_shape({
+        "participation": "not-json",
+        "work_readiness": [{"source_delta_index": 0}],
+    }, task_delta_count=1)["work_readiness"] == [{"source_delta_index": 0}]
 
 
 def test_only_execution_effect_satisfies_recent_start_coverage() -> None:

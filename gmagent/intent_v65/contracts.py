@@ -120,7 +120,10 @@ def build_v65_output_schema() -> dict[str, Any]:
             "Speech evidence only, never an execution decision. An explicit "
             "Agent handoff is a current imperative/final graph handoff, not a "
             "phase assignment while the graph is still being described. "
-            "Desired outputs, deadlines and approvals are non-start evidence."
+            "explicit_start_request requires a present execution imperative "
+            "or handoff. A bare need, desired output/deadline, incident priority "
+            "classification, human assignment, cancellation or scope approval "
+            "is non-start evidence unless a separate imperative is explicit."
         ),
     }
     operation_item = copy.deepcopy(

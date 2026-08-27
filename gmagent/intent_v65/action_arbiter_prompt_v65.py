@@ -19,6 +19,8 @@ source_delta_indexes 也必须为空；即时问答和 invoke_agent 不需要伪
 - human_closing：已识别的人类正在补齐、协调或收口同一个交付；executing：人类或 Agent 已经执行；not_applicable：本 Delta 不需要协作动作。
 executing 必须有结构化依据：当前说话人明确承接、work_items 有 execution_owner/owner，或 trusted_action_facts 的精确 work lineage
 存在 active execution；不能因为别的工作刚派过 Agent、目录里有合适 Agent，或任务已形成就声称 executing。
+collaboration_context.execution_coverage_by_delta 是上述覆盖的闭集事实：只有 structured_human_executor_present、proposer_committed 或
+active_agent_execution 为 true 才能据此声称相应人类/Agent 已承接；普通参与、审核、批准、提供输入和讨论收口都不是执行覆盖。
 ready 与 provisional 可以同时成立：技术上能先做不等于此刻打断群聊就有新增价值。suggest_agent_task 和新的持久执行只能引用
 collaboration_state=actionable 的 Delta。只有尚未覆盖的 Agent 承接才可建议或新派发；冲突/阻断的 actionable 应选择澄清、协调或风险提醒，
 不能借机重复派发。明确的人类 owner/execution_owner 是执行覆盖，除非当前消息明确请求把工作转交 Agent，不能称为
@@ -144,7 +146,8 @@ invoke_agent 外 instruction=null。Agent 目标只能来自 group_directory。�
 夸大为外部副作用。
 
 participation.disposition 与可见/执行动作一致：act_now 必须有 interaction 或 execution；defer/wait_human/silent 不得携带交互或执行。
-basis 和 human_coverage 必须反映真实理由；silence_risk、interruption_cost、证据、摘要和置信度仅在活动 Schema 明确要求时输出。
+basis 和 human_coverage 必须反映真实理由；basis_summary 若在活动 Schema 中出现，只用一句不超过 180 字的话先写明“尚缺什么协作价值”
+或“哪一个人/执行实例已覆盖”，再据此输出动作。silence_risk、interruption_cost、证据和置信度仅在活动 Schema 明确要求时输出。
 
 顶层只输出活动 Schema 要求的 participation、work_readiness、interaction、execution，以及 Schema 明确要求的其他字段。
 当前消息是默认动作证据；不得主动重复 evidence、reason_code、summary、confidence、proposal_id 或 message_id。只输出 JSON Schema 对象。
@@ -168,10 +171,14 @@ required_closed_shape 非空，必须逐项原样满足；按 validation_error �
 ACTION_ARBITER_V69_INSTRUCTIONS = ACTION_ARBITER_V65_INSTRUCTIONS + """
 
 ## V6.9 稀疏传输
-participation 只输出 disposition、basis、human_coverage、silence_risk、interruption_cost；后两个短枚举必须显式完成沉默损失与打扰
-成本权衡，不能由 disposition 倒推。work_readiness 只输出 source_delta_index、status、collaboration_state、gaps。
+participation 只输出 disposition、basis、human_coverage、silence_risk、interruption_cost、basis_summary；后两个短枚举必须显式完成沉默损失与打扰
+成本权衡，不能由 disposition 倒推。basis_summary 只保留一句决策依据，不复述消息。work_readiness 只输出 source_delta_index、status、collaboration_state、gaps。
 interaction 保留实际动作语义与 message_draft；execution 保留实际效果语义。当前 message_id、证据、proposal_id、稳定 reason_code、
 摘要、置信度以及 participation 的展示镜像由确定性传输投影补齐。不得用省略字段规避 readiness 或动作判断。
+
+最后依据类型事实复核动作：没有启动证据的首次故障陈述、裸需求或范围收敛，即使紧急或可执行也不得 dispatch；结构化 execution_owner 或
+proposer_committed 为 true 时不得用 Agent 替换人类执行。反之，一个更早已提出的 Candidate 在当前 update 后首次达到边界完整、无人承接且无启动证据时，应输出一次
+suggest_agent_task，不得直接派发。MessageAct 明确是 scheduled_action+work_execution 时则是当前排期服务请求；即使未点名 GM/Agent，缺具体时段、时长或参会人也应只问最小缺项，不得当作首条裸需求静默。
 """.strip()
 
 __all__ = ["ACTION_ARBITER_V65_INSTRUCTIONS", "ACTION_ARBITER_V69_INSTRUCTIONS"]

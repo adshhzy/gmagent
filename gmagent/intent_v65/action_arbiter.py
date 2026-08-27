@@ -8,13 +8,6 @@ from typing import Any
 from ..openai_compatible_chat import normalize_json_output
 from ..structured_llm import run_structured_skill
 from ..structured_output_normalizer import repair_common_structured_json_syntax
-from .action_context import (
-    compact_group_directory,
-    compact_recent_interventions,
-    compact_recent_messages,
-    compact_work_items,
-    semantic_observation_payload,
-)
 from .action_envelope import (
     ActionDecisionEnvelope,
     mock_action_envelope,
@@ -23,8 +16,9 @@ from .action_envelope import (
 from .action_arbitration_gate import needs_action_arbitration
 from .action_decision_validation import validate_action_decision
 from .action_grounding import action_evidence_ids
+from .action_provider_payload_v691 import compact_action_provider_payload
+from .action_payload_builder import build_action_arbiter_payload
 from .action_retry_context import with_action_retry_context
-from .collaboration_context import build_collaboration_context
 from .contracts import (
     ACTION_ENVELOPE_SCHEMA,
     ActionProposalSet,
@@ -68,13 +62,20 @@ async def arbitrate_action(
         ACTION_ARBITER_V69_INSTRUCTIONS
         if wire_version == "6.9" else ACTION_ARBITER_V65_INSTRUCTIONS
     )
+    provider_payload = (
+        compact_action_provider_payload(payload)
+        if wire_version == "6.9" else payload
+    )
 
     def parse(raw: str) -> ActionDecisionEnvelope:
         try:
             text = normalize_json_output(raw)
         except (json.JSONDecodeError, ValueError):
             text = repair_common_structured_json_syntax(raw)
-        data = normalize_action_wire_shape(json.loads(text))
+        data = normalize_action_wire_shape(
+            json.loads(text),
+            task_delta_count=len(observation.task_deltas),
+        )
         validate_schema_data(
             data, output_schema, error_prefix="action_provider_schema_mismatch",
         )
@@ -94,7 +95,7 @@ async def arbitrate_action(
         return result
 
     result, meta = await run_structured_skill(
-        payload,
+        provider_payload,
         instructions=instructions,
         output_name=(
             "gm_agent_action_arbiter_v69"
@@ -115,9 +116,13 @@ async def arbitrate_action(
         # degrading to the empty safe envelope after two identical mistakes.
         retry_limit=2,
         retry_structured_output=True,
-        retry_payload_builder=lambda base, error, attempt: (
-            with_action_retry_context(
-                base, error, attempt, output_schema=output_schema,
+        retry_payload_builder=lambda _base, error, attempt: (
+            compact_action_provider_payload(with_action_retry_context(
+                payload, error, attempt, output_schema=output_schema,
+            ))
+            if wire_version == "6.9"
+            else with_action_retry_context(
+                payload, error, attempt, output_schema=output_schema,
             )
         ),
         max_output_tokens=(
@@ -132,7 +137,7 @@ async def arbitrate_action(
     meta["prompt_budget"] = {
         "static_instruction_chars": len(instructions),
         "dynamic_payload_chars": len(json.dumps(
-            payload,
+            provider_payload,
             ensure_ascii=False,
             separators=(",", ":"),
         )),
@@ -150,52 +155,6 @@ async def arbitrate_action(
         ),
     }
     return result, meta
-
-
-def build_action_arbiter_payload(
-    message: Any,
-    observation: SemanticObservation,
-    recent_messages: list[dict[str, Any]],
-    group_members: list[dict[str, Any]],
-    work_items: list[dict[str, Any]],
-    formation_policy: str,
-    trusted_runtime_facts: dict[str, Any] | None = None,
-    recent_interventions: list[dict[str, Any]] | None = None,
-    open_obligations: list[dict[str, Any]] | None = None,
-) -> dict[str, Any]:
-    return {
-        "current_message": message.model_dump(by_alias=True),
-        "recent_messages": compact_recent_messages(recent_messages),
-        "recent_interventions": compact_recent_interventions(
-            recent_interventions or []
-        ),
-        "open_participation_obligations": [
-            {
-                key: item.get(key)
-                for key in (
-                    "id", "kind", "work_intent_id", "topic",
-                    "acceptable_actions", "evidence_message_ids",
-                )
-                if item.get(key) not in (None, "", [], {})
-            }
-            for item in (open_obligations or [])[-6:]
-            if item.get("status") == "open"
-        ],
-        "group_directory": compact_group_directory(
-            group_members,
-            current_actor_refs=tuple(filter(None, (
-                getattr(message, "author", None),
-                getattr(message, "author_id", None),
-            ))),
-        ),
-        "work_items": compact_work_items(work_items, observation),
-        "policy_context": {"formation_policy": formation_policy},
-        "trusted_action_facts": trusted_runtime_facts or {},
-        "collaboration_context": build_collaboration_context(
-            observation, work_items, trusted_runtime_facts or {},
-        ),
-        "semantic_observation": semantic_observation_payload(observation),
-    }
 
 
 __all__ = [

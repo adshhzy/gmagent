@@ -7,6 +7,9 @@ from gmagent.intent_v65.action_wire_v69 import (
     scoped_sparse_action_schema,
 )
 from gmagent.intent_v65.action_grounding import validate_action_grounding
+from gmagent.intent_v65.action_provider_payload_v691 import (
+    compact_action_provider_payload,
+)
 from gmagent.intent_v65.output_budget import (
     action_output_budget,
     semantic_output_budget,
@@ -158,8 +161,9 @@ def test_sparse_action_schema_and_projection_remove_audit_mirrors() -> None:
     participation = action_schema["properties"]["participation"]["properties"]
     assert set(participation) == {
         "disposition", "basis", "human_coverage", "silence_risk",
-        "interruption_cost",
+        "interruption_cost", "basis_summary",
     }
+    assert participation["basis_summary"]["maxLength"] == 180
     readiness = action_schema["properties"]["work_readiness"]["items"][
         "properties"
     ]
@@ -174,6 +178,7 @@ def test_sparse_action_schema_and_projection_remove_audit_mirrors() -> None:
             "human_coverage": "covered_by_human",
             "silence_risk": "none",
             "interruption_cost": "low",
+            "basis_summary": "已有明确的人类执行者。",
         },
         "work_readiness": [{
             "source_delta_index": 0,
@@ -189,12 +194,12 @@ def test_sparse_action_schema_and_projection_remove_audit_mirrors() -> None:
     assert decision.message_id == "m1"
     assert decision.participation.necessity == "none"
     assert decision.participation.presentation == "none"
-    assert decision.participation.basis_summary == ""
+    assert decision.participation.basis_summary == "已有明确的人类执行者。"
     assert decision.work_readiness[0].evidence_message_ids == ("m1",)
     assert not decision.proposals.execution
 
 
-def test_sparse_action_does_not_require_generated_prose_summary() -> None:
+def test_sparse_action_preserves_one_bounded_decision_basis() -> None:
     payload = _payload("m1")
     schema = build_sparse_semantic_schema(payload)
     observation = parse_sparse_semantic_output(
@@ -212,6 +217,7 @@ def test_sparse_action_does_not_require_generated_prose_summary() -> None:
             "human_coverage": "none",
             "silence_risk": "high",
             "interruption_cost": "low",
+            "basis_summary": "风险尚无人处理，需要立即提醒回滚边界。",
         },
         "work_readiness": [{
             "source_delta_index": 0,
@@ -231,12 +237,78 @@ def test_sparse_action_does_not_require_generated_prose_summary() -> None:
         "execution": [],
     }, observation)
 
-    assert decision.participation.basis_summary == ""
+    assert decision.participation.basis_summary == (
+        "风险尚无人处理，需要立即提醒回滚边界。"
+    )
     validate_action_grounding(
         decision,
         observation,
         allowed_evidence_message_ids={"m1"},
     )
+
+
+def test_v691_action_payload_is_cache_ordered_and_removes_mirrors() -> None:
+    payload = {
+        "current_message": {
+            "id": "m1", "text": "请处理", "revision": 7,
+        },
+        "group_directory": [{"id": "agent-1", "actor_type": "agent"}],
+        "policy_context": {"formation_policy": "auto_authorized"},
+        "trusted_action_facts": {"actor_has_decision_authority": True},
+        "work_items": [{"type": "task", "id": "t1", "title": "检查"}],
+        "collaboration_context": {
+            "message_signals": [{"act_type": "request"}],
+            "work_milestones": [{"delta_index": 0}],
+            "linked_work_facts": [{"id": "t1"}],
+            "authority_facts": {"actor_has_decision_authority": True},
+            "coverage_facts": {"linked_execution_owner_present": False},
+            "execution_coverage_by_delta": [{
+                "delta_index": 0,
+                "structured_execution_coverage": False,
+            }],
+            "current_exclusive_changes": [],
+        },
+        "semantic_observation": {
+            "message_id": "m1",
+            "message_acts": [{
+                "act_type": "request", "semantic_kind": "durable_work",
+                "requested_service": "work_execution", "durability": "durable",
+                "confidence": 0.9, "evidence_message_ids": ["m1"],
+            }],
+            "task_deltas": [{
+                "event_type": "create", "operation": "propose_update",
+                "link_type": "new_intent", "link_id": None,
+                "work_relation": "independent_work", "task_kind": "general",
+                "required_capabilities": [], "formation_signal": "task_proposed",
+                "execution_commitment": "request_only",
+                "commitment_evidence": ["none"], "user_execution_plan": None,
+                "intent_key": "check", "evidence_message_ids": ["m1"],
+                "reason_codes": [], "reason_summary": "",
+                "field_ops": [{
+                    "field": "title", "operation": "set", "value": "检查",
+                    "semantic_key": "title", "conflict_key": "scalar:title",
+                    "target_fact_ids": [], "evidence_message_ids": ["m1"],
+                    "reason": "",
+                }],
+            }],
+            "context_links": [],
+        },
+        "recent_messages": [],
+        "recent_interventions": [],
+        "open_participation_obligations": [],
+    }
+    compact = compact_action_provider_payload(payload)
+    assert list(compact)[:2] == ["policy_context", "group_directory"]
+    assert list(compact)[-1] == "current_message"
+    assert "revision" not in compact["current_message"]
+    context = compact["collaboration_context"]
+    assert "message_signals" not in context
+    assert "linked_work_facts" not in context
+    assert "execution_coverage_by_delta" in context
+    delta = compact["semantic_observation"]["task_deltas"][0]
+    assert "operation" not in delta
+    assert "reason_summary" not in delta
+    assert "semantic_key" not in delta["field_ops"][0]
 
 
 def test_sparse_output_budgets_are_bounded_and_configurable(monkeypatch) -> None:

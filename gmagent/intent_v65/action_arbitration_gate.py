@@ -38,6 +38,14 @@ def action_arbitration_reason(
     ):
         return "one_shot_or_coordination_act"
 
+    if any(
+        item.act_type in {"request", "question"}
+        and item.semantic_kind == "scheduled_action"
+        and item.requested_service == "work_execution"
+        for item in observation.message_acts
+    ):
+        return "scheduled_service_request"
+
     work_refs = {
         f"intent:{delta.intent_key}" for delta in deltas
     } | {

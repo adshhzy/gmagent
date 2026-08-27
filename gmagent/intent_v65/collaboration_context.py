@@ -10,6 +10,11 @@ TaskDelta payload, leaving the LLM responsible for whether and how to act.
 from typing import Any
 
 from ..domain_contracts.commitment_evidence import commitment_evidence
+from .action_execution_coverage import (
+    has_execution_coverage,
+    has_structured_human_executor,
+)
+from .active_execution_facts import execution_refs_for_delta
 from .contracts import SemanticObservation
 from .exclusive_change_facts import project_exclusive_changes
 
@@ -18,8 +23,18 @@ def build_collaboration_context(
     observation: SemanticObservation,
     work_items: list[dict[str, Any]],
     trusted_runtime_facts: dict[str, Any],
+    group_directory: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     linked = _linked_work_items(observation, work_items)
+    coverage_payload = {
+        "work_items": work_items,
+        "group_directory": group_directory or [],
+        "trusted_action_facts": trusted_runtime_facts,
+    }
+    active_refs = {
+        str(item)
+        for item in trusted_runtime_facts.get("active_execution_work_refs") or []
+    }
     return {
         "message_signals": [
             {
@@ -76,6 +91,26 @@ def build_collaboration_context(
                 for delta in observation.task_deltas
             ),
         },
+        "execution_coverage_by_delta": [
+            {
+                "delta_index": index,
+                "structured_execution_coverage": has_execution_coverage(
+                    index, observation, coverage_payload,
+                ),
+                "structured_human_executor_present": (
+                    has_structured_human_executor(
+                        index, observation, coverage_payload,
+                    )
+                ),
+                "proposer_committed": (
+                    delta.execution_commitment == "proposer_commitment"
+                ),
+                "active_agent_execution": bool(
+                    execution_refs_for_delta(delta).intersection(active_refs)
+                ),
+            }
+            for index, delta in enumerate(observation.task_deltas)
+        ],
         "current_exclusive_changes": project_exclusive_changes(
             observation, work_items,
         ),

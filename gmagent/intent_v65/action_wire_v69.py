@@ -12,7 +12,7 @@ from .contracts import SemanticObservation
 
 _PARTICIPATION_FIELDS = {
     "disposition", "basis", "human_coverage", "silence_risk",
-    "interruption_cost",
+    "interruption_cost", "basis_summary",
 }
 _READINESS_FIELDS = {
     "source_delta_index", "status", "collaboration_state", "gaps",
@@ -37,6 +37,9 @@ def scoped_sparse_action_schema(
     properties = schema["properties"]
     properties.pop("message_id", None)
     _retain(properties["participation"], _PARTICIPATION_FIELDS)
+    properties["participation"]["properties"]["basis_summary"][
+        "maxLength"
+    ] = 180
     _retain(properties["work_readiness"]["items"], _READINESS_FIELDS)
     interaction = properties["interaction"]
     if "anyOf" in interaction:
@@ -62,7 +65,7 @@ def project_sparse_action(
     participation = dict(raw.get("participation") or {})
     participation.update({
         "basis_evidence_message_ids": [message_id],
-        "basis_summary": "",
+        "basis_summary": str(participation.get("basis_summary") or ""),
         "confidence": 1.0,
     })
     readiness = [
