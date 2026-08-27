@@ -14,7 +14,7 @@ def semantic_output_budget(payload: dict[str, Any]) -> int:
     # Sparse single-message responses normally remain below 1k tokens.  Keep
     # enough headroom for multi-delta user-defined graphs without permitting a
     # malformed response to narrate indefinitely.
-    return min(12_000, 2_048 + 1_152 * count)
+    return min(9_600, 1_536 + 768 * count)
 
 
 def action_output_budget(payload: dict[str, Any]) -> int:
@@ -24,7 +24,7 @@ def action_output_budget(payload: dict[str, Any]) -> int:
     delta_count = len(
         (payload.get("semantic_observation") or {}).get("task_deltas") or []
     )
-    return min(3_200, 1_024 + 512 * max(1, delta_count))
+    return min(2_400, 1_024 + 384 * max(1, delta_count))
 
 
 def _configured(name: str) -> int | None:

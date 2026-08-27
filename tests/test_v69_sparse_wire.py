@@ -19,6 +19,9 @@ from gmagent.intent_v65.semantic_wire_v69 import (
     build_sparse_semantic_schema,
     parse_sparse_semantic_output,
 )
+from gmagent.intent_v65.semantic_provider_payload_v692 import (
+    compact_semantic_provider_payload,
+)
 
 
 def _payload(*message_ids: str, with_work: bool = False) -> dict:
@@ -38,9 +41,9 @@ def _payload(*message_ids: str, with_work: bool = False) -> dict:
     }
 
 
-def _wire_observation(message_id: str = "m1") -> dict:
+def _wire_observation(message_index: int = 0) -> dict:
     return {
-        "message_id": message_id,
+        "message_index": message_index,
         "message_acts": [{
             "act_type": "request",
             "semantic_kind": "durable_work",
@@ -60,14 +63,11 @@ def _wire_observation(message_id: str = "m1") -> dict:
             "field_ops": [
                 {
                     "field": "title", "operation": "set", "value": "整理发布清单",
-                    "semantic_key": "title", "target_fact_ids": [],
                 },
                 {
                     "field": "constraints",
                     "operation": "add",
                     "value": "只使用公开资料",
-                    "semantic_key": "public_sources",
-                    "target_fact_ids": [],
                 },
             ],
             "user_execution_plan": None,
@@ -92,6 +92,13 @@ def test_sparse_semantic_schema_removes_repeated_metadata() -> None:
     assert "conflict_key" not in operation
     assert "reason" not in operation
     assert "evidence_message_ids" not in operation
+    assert "schema_version" not in schema["properties"]
+    assert "message_id" not in results["items"]["properties"]
+    assert set(results["items"]["required"]) == set(
+        results["items"]["properties"]
+    )
+    assert "semantic_key" not in operation
+    assert "target_fact_ids" not in operation
     scalar_rule = delta["properties"]["field_ops"]["items"]["allOf"][0]
     assert "add" not in scalar_rule["then"]["properties"]["operation"]["enum"]
 
@@ -99,7 +106,7 @@ def test_sparse_semantic_schema_removes_repeated_metadata() -> None:
 def test_sparse_semantic_projection_restores_only_technical_metadata() -> None:
     payload = _payload("m1")
     schema = build_sparse_semantic_schema(payload)
-    wire = {"schema_version": "6.9", "message_results": [_wire_observation()]}
+    wire = {"message_results": [_wire_observation()]}
     validate_schema_data(wire, schema, error_prefix="test_sparse_semantic")
 
     result = parse_sparse_semantic_output(
@@ -114,13 +121,13 @@ def test_sparse_semantic_projection_restores_only_technical_metadata() -> None:
     assert delta.field_ops[0].semantic_key == "title"
     assert delta.field_ops[0].conflict_key == "scalar:title"
     assert delta.field_ops[0].reason == ""
-    assert delta.field_ops[1].semantic_key == "public_sources"
+    assert delta.field_ops[1].semantic_key == "constraints"
     assert observation.message_acts[0].evidence_message_ids == ["m1"]
 
 
 def test_sparse_semantic_projection_preserves_prior_cancellation_evidence() -> None:
     payload = _payload("m2", with_work=True)
-    item = _wire_observation("m2")
+    item = _wire_observation()
     item["task_deltas"] = [{
         **item["task_deltas"][0],
         "event_type": "cancel",
@@ -134,7 +141,7 @@ def test_sparse_semantic_projection_preserves_prior_cancellation_evidence() -> N
     }]
     payload["recent_messages"] = [{"id": "m1"}]
     schema = build_sparse_semantic_schema(payload)
-    wire = {"schema_version": "6.9", "message_results": [item]}
+    wire = {"message_results": [item]}
     result = parse_sparse_semantic_output(
         json.dumps(wire, ensure_ascii=False), payload, schema,
     )
@@ -148,7 +155,6 @@ def test_sparse_action_schema_and_projection_remove_audit_mirrors() -> None:
     semantic_schema = build_sparse_semantic_schema(payload)
     semantic = parse_sparse_semantic_output(
         json.dumps({
-            "schema_version": "6.9",
             "message_results": [_wire_observation()],
         }, ensure_ascii=False),
         payload,
@@ -204,7 +210,6 @@ def test_sparse_action_preserves_one_bounded_decision_basis() -> None:
     schema = build_sparse_semantic_schema(payload)
     observation = parse_sparse_semantic_output(
         json.dumps({
-            "schema_version": "6.9",
             "message_results": [_wire_observation()],
         }, ensure_ascii=False),
         payload,
@@ -311,9 +316,58 @@ def test_v691_action_payload_is_cache_ordered_and_removes_mirrors() -> None:
     assert "semantic_key" not in delta["field_ops"][0]
 
 
+def test_v692_semantic_payload_is_cache_ordered_and_deduplicated() -> None:
+    payload = {
+        "skill": "technical-only",
+        "contract_version": "6.5",
+        "context_limits": {"max_work_items": 3},
+        "policy_context": {"formation_policy": "auto_authorized"},
+        "external_facts": {"timezone": "Asia/Shanghai"},
+        "group_directory": [{"id": "agent-1", "name": "报告助手"}],
+        "work_items": [{"type": "candidate", "id": "c1", "title": "报告"}],
+        "active_work_index": [
+            {"type": "candidate", "id": "c1", "title": "报告"},
+            {"type": "task", "id": "t2", "title": "发布"},
+        ],
+        "recent_messages": [{"id": "old", "text": "前文"}],
+        "formation_history": [],
+        "messages": [{
+            "message_id": "long-message-id",
+            "current_message": {
+                "id": "long-message-id", "author": "小周", "text": "请整理",
+                "mentions": [], "thread_id": None,
+            },
+            "candidate_work_refs": ["candidate:c1", "task:t2"],
+            "matched_work_refs": ["candidate:c1"],
+            "candidate_work_matches": [{
+                "work_ref": "candidate:c1", "reasons": ["exact_title"],
+            }],
+        }],
+        "structured_retry_feedback": {"failure_category": "invalid_json"},
+    }
+
+    compact = compact_semantic_provider_payload(payload)
+
+    assert list(compact)[:3] == [
+        "policy_context", "external_facts", "group_directory",
+    ]
+    assert list(compact)[-1] == "structured_retry_feedback"
+    assert "skill" not in compact and "context_limits" not in compact
+    assert compact["active_work_index"] == [
+        {"type": "task", "id": "t2", "title": "发布"},
+    ]
+    message = compact["messages"][0]
+    assert message["message_index"] == 0
+    assert message["current_message"]["id"] == "long-message-id"
+    assert message["work_candidates"] == [
+        {"ref": "candidate:c1", "matched": True, "match_reasons": ["exact_title"]},
+        {"ref": "task:t2"},
+    ]
+
+
 def test_sparse_output_budgets_are_bounded_and_configurable(monkeypatch) -> None:
-    assert semantic_output_budget(_payload("m1")) == 3_200
-    assert action_output_budget({"semantic_observation": {"task_deltas": []}}) == 1_536
+    assert semantic_output_budget(_payload("m1")) == 2_304
+    assert action_output_budget({"semantic_observation": {"task_deltas": []}}) == 1_408
     monkeypatch.setenv("GM_AGENT_SEMANTIC_MAX_OUTPUT_TOKENS", "900")
     monkeypatch.setenv("GM_AGENT_ACTION_MAX_OUTPUT_TOKENS", "700")
     assert semantic_output_budget(_payload("m1")) == 900

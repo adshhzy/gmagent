@@ -121,10 +121,16 @@ class SemanticObservationPipelineV65:
                 "context_view": _context_diagnostics(payload),
                 "prompt_budget": {
                     "static_instruction_chars": len(semantic_instructions),
-                    "dynamic_payload_chars": len(json.dumps(
-                        payload,
-                        ensure_ascii=False,
-                        separators=(",", ":"),
+                    "dynamic_payload_chars": int(
+                        provider_meta.get("provider_payload_chars")
+                        or len(json.dumps(
+                            payload,
+                            ensure_ascii=False,
+                            separators=(",", ":"),
+                        ))
+                    ),
+                    "internal_payload_chars": len(json.dumps(
+                        payload, ensure_ascii=False, separators=(",", ":"),
                     )),
                     "work_item_count": len(payload.get("work_items") or []),
                     "recent_message_count": len(

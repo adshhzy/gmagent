@@ -44,8 +44,8 @@ def parse_sparse_semantic_output(
             output_text=raw,
             error_position=exc.pos,
         ) from exc
-    if not isinstance(data, dict) or data.get("schema_version") != "6.9":
-        raise _schema_error("expected schema_version 6.9", raw)
+    if not isinstance(data, dict):
+        raise _schema_error("expected object", raw)
     raw_items = data.get("message_results")
     if not isinstance(raw_items, list):
         raise _schema_error("message_results must be an array", raw)
@@ -54,12 +54,15 @@ def parse_sparse_semantic_output(
     expected = _expected_message_ids(payload)
     valid: list[SemanticObservation] = []
     invalid: list[dict[str, Any]] = []
-    seen: set[str] = set()
+    seen: set[int] = set()
     for index, source_item in enumerate(raw_items):
-        message_id = (
-            str(source_item.get("message_id") or "")
-            if isinstance(source_item, dict) else ""
+        message_index = (
+            source_item.get("message_index")
+            if isinstance(source_item, dict) else None
         )
+        message_id = ""
+        if isinstance(message_index, int) and 0 <= message_index < len(expected):
+            message_id = expected[message_index]
         raw_item = source_item
         try:
             if not isinstance(raw_item, dict):
@@ -70,10 +73,10 @@ def parse_sparse_semantic_output(
                 item_schema,
                 error_prefix="semantic_v69_provider_schema_mismatch",
             )
-            if message_id not in expected:
-                raise ValueError(f"unknown_message_id:{message_id}")
-            if message_id in seen:
-                raise ValueError(f"duplicate_message_id:{message_id}")
+            if not isinstance(message_index, int) or not 0 <= message_index < len(expected):
+                raise ValueError(f"unknown_message_index:{message_index}")
+            if message_index in seen:
+                raise ValueError(f"duplicate_message_index:{message_index}")
             observation = project_sparse_observation(raw_item, payload)
             validate_observation_evidence(payload, observation)
         except (ValidationError, ValueError) as exc:
@@ -85,7 +88,7 @@ def parse_sparse_semantic_output(
                 "invalid_observation": raw_item,
             })
             continue
-        seen.add(message_id)
+        seen.add(message_index)
         valid.append(observation)
     return UnifiedIntentBatchV65(
         message_results=valid,

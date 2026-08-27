@@ -286,6 +286,8 @@ def test_action_prompt_distinguishes_ambiguous_mutation_from_human_question() ->
         ACTION_ARBITER_V65_INSTRUCTIONS
     )
     assert "执行者覆盖的是产出" in ACTION_ARBITER_V65_INSTRUCTIONS
+    assert "error_code" in ACTION_ARBITER_V65_INSTRUCTIONS
+    assert "required_closed_shape" in ACTION_ARBITER_V65_INSTRUCTIONS
     assert "action_ready_authorized_start_requires_execution" in (
         ACTION_ARBITER_V65_INSTRUCTIONS
     )
@@ -1365,14 +1367,16 @@ def test_action_wire_normalizer_repairs_only_unambiguous_containers() -> None:
     }
     assert normalize_action_wire_shape({
         "interaction": [interaction, interaction],
-    }) == {"interaction": [interaction, interaction]}
+    }) == {
+        "interaction": [interaction, interaction],
+    }
     assert normalize_action_wire_shape({
         "participation": '{"disposition":"silent"}',
         "work_readiness": [{"source_delta_index": 0}],
-    }, task_delta_count=0) == {
-        "participation": {"disposition": "silent"},
-        "work_readiness": [],
-    }
+        }, task_delta_count=0) == {
+            "participation": {"disposition": "silent"},
+            "work_readiness": [],
+        }
     assert normalize_action_wire_shape({
         "participation": "not-json",
         "work_readiness": [{"source_delta_index": 0}],

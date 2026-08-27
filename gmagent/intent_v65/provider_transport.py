@@ -6,6 +6,7 @@ This module owns one physical structured-model invocation and mock fixtures.
 It does not coordinate per-message recovery or interpret validation failures.
 """
 
+import json
 import os
 from copy import deepcopy
 from typing import Any
@@ -31,7 +32,7 @@ async def invoke_v65_provider(
     wire = semantic_wire_runtime(payload)
 
     result, meta = await run_structured_skill(
-        payload,
+        wire.provider_payload,
         instructions=wire.instructions,
         output_name=wire.output_name,
         output_schema=wire.schema,
@@ -50,6 +51,9 @@ async def invoke_v65_provider(
     meta["domain_contract_version"] = "6.5"
     if wire.max_output_tokens is not None:
         meta["output_token_budget"] = wire.max_output_tokens
+    meta["provider_payload_chars"] = len(json.dumps(
+        wire.provider_payload, ensure_ascii=False, separators=(",", ":"),
+    ))
     return result, meta
 
 

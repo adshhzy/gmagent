@@ -8,7 +8,8 @@ from typing import Any
 from .contracts import UnifiedIntentBatchV65
 from .output_budget import semantic_output_budget
 from .parser import parse_partial_v65_output
-from .prompt import V65_INTENT_INSTRUCTIONS, V69_INTENT_INSTRUCTIONS
+from .prompt import semantic_instructions
+from .semantic_provider_payload_v692 import compact_semantic_provider_payload
 from .schema_validation import validate_schema_data
 from .semantic_schema_scope import scoped_semantic_schema
 from .semantic_wire_v69 import (
@@ -26,6 +27,7 @@ class SemanticWireRuntime:
     output_name: str
     max_output_tokens: int | None
     payload: dict[str, Any]
+    provider_payload: dict[str, Any]
 
     def parse(self, raw: str) -> UnifiedIntentBatchV65:
         if self.version == "6.9":
@@ -47,18 +49,20 @@ def semantic_wire_runtime(payload: dict[str, Any]) -> SemanticWireRuntime:
         return SemanticWireRuntime(
             version=version,
             schema=build_sparse_semantic_schema(payload),
-            instructions=V69_INTENT_INSTRUCTIONS,
-            output_name="gm_agent_semantic_observation_v69",
+            instructions=semantic_instructions(version, payload),
+            output_name="gm_agent_semantic_observation_v692",
             max_output_tokens=semantic_output_budget(payload),
             payload=payload,
+            provider_payload=compact_semantic_provider_payload(payload),
         )
     return SemanticWireRuntime(
         version=version,
         schema=scoped_semantic_schema(payload),
-        instructions=V65_INTENT_INSTRUCTIONS,
+        instructions=semantic_instructions(version, payload),
         output_name="gm_agent_semantic_observation_v65",
         max_output_tokens=None,
         payload=payload,
+        provider_payload=payload,
     )
 
 

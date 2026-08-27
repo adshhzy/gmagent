@@ -48,7 +48,7 @@ def build_sparse_semantic_schema(payload: dict[str, Any]) -> dict[str, Any]:
         "link_type": copy.deepcopy(rich_delta["properties"]["parent_link_type"]),
         "link_id": {"type": "string", "minLength": 1},
     })
-    delta = object_schema({
+    delta_properties = {
         "event_type": copy.deepcopy(rich_delta["properties"]["event_type"]),
         "link_type": copy.deepcopy(rich_delta["properties"]["link_type"]),
         "link_id": copy.deepcopy(rich_delta["properties"]["link_id"]),
@@ -63,16 +63,19 @@ def build_sparse_semantic_schema(payload: dict[str, Any]) -> dict[str, Any]:
         "prior_evidence_message_ids": array_schema({"type": "string"}, max_items=12),
         "confidence": copy.deepcopy(rich_delta["properties"]["confidence"]),
         "intent_key": copy.deepcopy(rich_delta["properties"]["intent_key"]),
-    })
+    }
+    delta = object_schema(delta_properties)
     sparse_observation = object_schema({
-        "message_id": {"type": "string", "minLength": 1},
+        "message_index": {
+            "type": "integer", "minimum": 0,
+            "maximum": max(0, len(payload.get("messages") or []) - 1),
+        },
         "message_acts": array_schema(_message_act_schema(observation), max_items=6),
         "task_deltas": array_schema(delta, max_items=6),
         "context_links": array_schema(_context_link_schema(observation), max_items=12),
     })
     message_count = max(1, min(len(payload.get("messages") or []), 12))
     schema = object_schema({
-        "schema_version": {"type": "string", "enum": ["6.9"]},
         "message_results": {
             "type": "array",
             "minItems": message_count,
@@ -92,8 +95,6 @@ def _field_operation_schema() -> dict[str, Any]:
         "field": {"type": "string", "enum": [*_SCALAR_FIELDS, *_COLLECTION_FIELDS]},
         "operation": {"type": "string", "enum": ["add", "set", "supersede", "remove"]},
         "value": {"type": ["string", "null"]},
-        "semantic_key": {"type": "string"},
-        "target_fact_ids": array_schema({"type": "string"}, max_items=12),
     })
     result["allOf"] = [{
         "if": {"properties": {"field": {"enum": _SCALAR_FIELDS}}, "required": ["field"]},

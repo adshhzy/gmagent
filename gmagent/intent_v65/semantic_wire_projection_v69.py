@@ -13,7 +13,7 @@ def project_sparse_observation(
     raw: dict[str, Any],
     payload: dict[str, Any],
 ) -> SemanticObservation:
-    message_id = str(raw["message_id"])
+    message_id = _message_id(payload, int(raw["message_index"]))
     acts = tuple(
         MessageAct.model_validate({
             **item,
@@ -22,7 +22,10 @@ def project_sparse_observation(
         })
         for item in raw.get("message_acts") or []
     )
-    deltas = tuple(_project_delta(item, message_id) for item in raw.get("task_deltas") or [])
+    deltas = tuple(
+        _project_delta(item, message_id, payload)
+        for item in raw.get("task_deltas") or []
+    )
     titles = _work_titles(payload)
     links = tuple(
         IntentContextLink.model_validate({
@@ -43,7 +46,11 @@ def project_sparse_observation(
     )
 
 
-def _project_delta(raw: dict[str, Any], message_id: str) -> ObservedTaskDelta:
+def _project_delta(
+    raw: dict[str, Any],
+    message_id: str,
+    payload: dict[str, Any],
+) -> ObservedTaskDelta:
     parent = raw.get("parent")
     evidence = list(dict.fromkeys([
         message_id,
@@ -54,9 +61,9 @@ def _project_delta(raw: dict[str, Any], message_id: str) -> ObservedTaskDelta:
             "field": item["field"],
             "operation": item["operation"],
             "value": item.get("value"),
-            "semantic_key": item.get("semantic_key") or item["field"],
+            "semantic_key": item["field"],
             "conflict_key": None,
-            "target_fact_ids": item.get("target_fact_ids") or [],
+            "target_fact_ids": [],
             "evidence_message_ids": evidence,
             "reason": "",
         })
@@ -99,6 +106,19 @@ def _work_titles(payload: dict[str, Any]) -> dict[tuple[str, str], str]:
         key = (str(item.get("type") or ""), str(item.get("id") or ""))
         values.setdefault(key, str(item.get("title") or ""))
     return values
+
+
+def _message_id(payload: dict[str, Any], index: int) -> str:
+    messages = payload.get("messages") or []
+    if index < 0 or index >= len(messages):
+        raise ValueError(f"unknown_message_index:{index}")
+    value = messages[index]
+    if not isinstance(value, dict):
+        raise ValueError(f"invalid_message_index:{index}")
+    message_id = str(value.get("message_id") or "")
+    if not message_id:
+        raise ValueError(f"missing_message_id_for_index:{index}")
+    return message_id
 
 
 __all__ = ["project_sparse_observation"]

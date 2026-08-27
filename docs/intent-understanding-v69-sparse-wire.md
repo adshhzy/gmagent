@@ -57,6 +57,7 @@ Action Wire 保留：
 | `semantic_wire_schema_v69.py` | 构造动态、身份受限的稀疏 Semantic Schema |
 | `semantic_wire_v69.py` | JSON 解析、逐消息验证和局部失败隔离 |
 | `semantic_wire_projection_v69.py` | 将稀疏结果无损映射到 V6.5 领域合同 |
+| `semantic_provider_payload_v692.py` | 生成稳定前缀优先、去重的 V6.9.2 Semantic Provider 输入视图 |
 | `action_wire_v69.py` | 复用既有动作能力裁剪，再生成稀疏 Action Schema 与投影 |
 | `action_payload_builder.py` | 构造供内部校验与回退使用的完整 Action 上下文 |
 | `action_provider_payload_v691.py` | 为 Provider 生成稳定前缀优先、去重的 V6.9.1 Action 输入视图 |
@@ -114,3 +115,23 @@ DeepSeek 官方 `deepseek-v4-flash` 的同例 A/B 中，V6.9 与 rich wire 得�
 V6.9.1 的 DeepSeek 官方 Full95 为 87.0 分，必需协作 64/67，介入精度 93.85%，Action 有界结构化
 成功率 99.41%。Token 加权缓存命中率为 85.10%，相对 V6.9 Full95 的 82.91% 提升 2.20 个百分点，
 缓存未命中 Token 下降 12.77%。详见 `reports/20260827_v691_collaboration_cache.md`。
+
+## V6.9.2 Semantic 输入与输出瘦身
+
+V6.9.2 将 V6.9.1 已在 Action 阶段验证过的“内部完整合同 / Provider 精简视图”边界扩展到 Semantic：
+
+- 进程内完整 payload 继续供身份 Scope、Schema、Validator 和领域投影使用；发给模型的 JSON 才做稳定排序、空值清理和工作索引去重。
+- Provider 输入按照策略与外部事实、群成员、工作项、历史、当前微批、重试反馈排列；重试信息固定在末尾，避免破坏正常请求的缓存前缀。
+- Wire 用 `message_index` 代替长消息 ID，并由投影器从权威输入恢复真实 ID；顶层不再要求模型重复 `schema_version`。
+- `field_ops` 只传 `field / operation / value`；`semantic_key=field`、空 `target_fact_ids`、当前消息 evidence 和技术冲突键由确定性投影恢复。
+- V6.5 rich 与 V6.9 sparse 共用语义政策，但拥有独立输出协议；契约修订提示只在真实重试时追加。
+- Semantic/Action 默认输出上限分别收紧为 `1536 + 768 × 消息数`（上限 9600）与
+  `1024 + 384 × max(1, Delta 数)`（上限 2400）。
+
+DeepSeek 的 strict tool Schema 要求对象的 `required` 必须覆盖全部 `properties`。因此 V6.9.2 没有通过
+“把空数组字段改成 optional”继续压缩，否则 Provider 会直接返回 HTTP 400；可靠性优先于极限省 Token。
+
+最终 Full95 实测相对 V6.9.1：输入 Token -2.67%，输出 Token -10.96%，缓存未命中 Token -20.49%，
+P50/P95 -10.35%/-11.28%；95/95 有效，Action 有界成功率 99.44%。但平均分 86.8、必需机会 64/67、
+介入精度 90.91%，未通过 V6.9.1 的主动协作发布门禁，故当前定位为实验候选，不替代 V6.9.1 阶段基线。
+详见 `reports/20260827_v692_semantic_sparse_wire.md`。

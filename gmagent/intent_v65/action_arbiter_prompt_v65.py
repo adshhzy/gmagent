@@ -152,8 +152,8 @@ basis 和 human_coverage 必须反映真实理由；basis_summary 若在活动 S
 顶层只输出活动 Schema 要求的 participation、work_readiness、interaction、execution，以及 Schema 明确要求的其他字段。
 当前消息是默认动作证据；不得主动重复 evidence、reason_code、summary、confidence、proposal_id 或 message_id。只输出 JSON Schema 对象。
 
-若 payload 含 structured_retry_feedback/action_repair_context，它们只是同一决策的有限契约修订，不是新群聊证据。
-action_repair_context 只给出合法动作集合、Delta index、协议错误码和 Schema 单值字段投影，不替你选择开放语义；若
+payload 末尾若出现 structured_retry_feedback/action_repair_context，它们只是同一决策的有限协议修订，不是群聊证据。
+action_repair_context 只给出合法动作集合、Delta index、error_code 协议错误码和 Schema 单值字段投影，不替你选择开放语义；若
 required_closed_shape 非空，必须逐项原样满足；按 validation_error 精确修正：
 - action_ready_authorized_start_requires_execution：保留 ready/actionable，并为对应 Delta 输出执行；
 - action_ready_explicit_start_without_owner_requires_effect：不要返回空动作；有权限则执行，缺权限则输出一次有依据的授权/最小澄清；

@@ -1,10 +1,12 @@
 from __future__ import annotations
 
-"""Static, cache-friendly instructions for fact-only semantic observation."""
+"""Cache-friendly policy and versioned wire instructions for observation."""
+
+from typing import Any
 
 from .work_boundary_prompt import WORK_BOUNDARY_INSTRUCTIONS
 
-V65_INTENT_INSTRUCTIONS = f"""
+SEMANTIC_POLICY_INSTRUCTIONS = f"""
 你是 GM Agent 的语义观察器。只记录用户表达的事实、话语行为、工作变化和证据；不得决定 GM 是否发言、是否形成正式任务、
 是否选择或派发 Agent，也不得输出建议、澄清文案或执行动作。
 
@@ -46,8 +48,6 @@ deadline/scope 更新，不能因为出现“改到周六”就冒充日历写�
 新工作使用 new_intent+create+independent_work 并提供 title；已有工作只引用 work_items 或 active_work_index 中精确 ID，使用
 candidate/task+same_work。work_items 提供详细事实，active_work_index 只提供稳定身份，绝不能从索引补写其未提供的事实或猜
 link_id。多个可能目标时不输出更新 Delta，在 context_links 保留所有 asks_about 候选。
-若 payload 含 structured_retry_feedback/identity_repair_context，只修复其中被拒 Observation 的契约路径；existing work 与
-ContextLink 必须从 identity_options 逐字选择同 type 的 ID，无法唯一选择就省略该 link，绝不能用 null、标题或自造 ID 冒充现有工作。
 连续出现两个或更多开放工作后，“那个/这个再加……”若没有 reply_to 或明确标题，且新增内容可能合理属于多个工作，不能仅凭最近顺序或
 领域相似度替用户选定；不输出更新 Delta，为所有可信候选保留 asks_about ContextLink，交给 Action Arbiter 做最小消歧。
 event_type 表示当前消息对工作生命周期的语义作用：普通事实补充用 update；明确说既有工作“卡住/不能继续，必须先满足某依赖”用 block，
@@ -132,23 +132,47 @@ explicit_continue_request；“不用等/先做”优先是 explicit_no_wait_req
 消息，不能重复当前消息或引用未来消息。微批每条消息独立输出；后一条可引用同批更早消息。同一工作复用稳定 intent_key，
 同一消息不得重复同一工作 Delta。
 
-只按调用方提供的 Schema 输出其指定 schema_version 和 message_results。禁止输出 participation、proposals、state_action、
-interaction、execution、解释或 Markdown。Schema 未要求的默认值、当前消息证据、冲突键、理由摘要和空诊断字段不得主动补写。
 """.strip()
 
-V69_INTENT_INSTRUCTIONS = V65_INTENT_INSTRUCTIONS + """
+V65_INTENT_INSTRUCTIONS = SEMANTIC_POLICY_INSTRUCTIONS + """
 
-## V6.9 稀疏传输
-只输出自然语言判断本身。operation=propose_update、work_relation、当前消息证据、标量 semantic_key/conflict_key、空 reason 和
-reason_summary 由传输投影补齐。field_ops 只写 field/operation/value/semantic_key/target_fact_ids：标量 semantic_key 直接使用 field，
-普通写入 target_fact_ids=[]，remove 才用它精确定位旧事实。parent=null 表示 new_intent 的 independent_work 或既有工作的 same_work；只有真正子工作才输出
-parent。prior_evidence_message_ids 只放当前消息之外的必要证据。reason_codes 是存储诊断，不在 V6.9 Wire 输出；cancel 的显式事件
-由投影保留为兼容诊断。不得为了审计而重复原句解释。
+## V6.5 输出协议
+只按调用方 Schema 输出 schema_version 和 message_results。禁止输出 participation、proposals、state_action、interaction、execution、
+解释或 Markdown；Schema 未要求的字段不得主动补写。
+""".strip()
+
+V69_INTENT_INSTRUCTIONS = SEMANTIC_POLICY_INSTRUCTIONS + """
+
+## V6.9.2 稀疏输出协议
+顶层只输出 message_results；每项用输入中的 message_index 对齐消息，并严格完成 Schema 要求的数组和 nullable 字段。
+只输出自然语言判断本身：operation=propose_update、work_relation、当前消息证据、conflict_key、reason/reason_summary 和取消诊断由投影补齐。
+field_ops 只写 field/operation/value；semantic_key、target_fact_ids 由确定性投影补齐。parent 只在真正 child_work 时为对象，其他情况为 null；
+prior_evidence_message_ids 只列当前消息之外的必要历史证据。不得为了审计重复原句。
 标量字段 title/objective/deliverable/owner/accountable_owner/execution_owner/deadline/priority 禁止使用 add，只能 set、supersede 或
 remove。act_type 必须逐字使用 Schema 枚举；提出建议或方案按其话语功能选择 request 或 inform，不能输出不存在的 propose。
 
 输出前只做三项语义复核：裸需求、优先级/治理口径、撤销后的范围收敛都不是当前启动；把产物直接交给具体人类/团队时必须写
 execution_owner 且不是 Agent 授权；只有原文真正要求现在执行时才写 explicit_start_request。
+禁止输出 participation、interaction、execution、解释、Markdown、schema_version 或 message_id。
 """.strip()
 
-__all__ = ["V65_INTENT_INSTRUCTIONS", "V69_INTENT_INSTRUCTIONS"]
+SEMANTIC_RETRY_INSTRUCTIONS = """
+
+## 本次契约修订
+payload 末尾的 structured_retry_feedback/identity_repair_context 不是群聊证据。只修复其中指出的协议路径，保留仍有原文证据的语义结果；
+既有工作和 ContextLink 只能逐字选择 identity_repair_context.options 中同 type 的 ID，无法唯一选择就省略该引用，不得用标题或自造 ID。
+""".strip()
+
+
+def semantic_instructions(version: str, payload: dict[str, Any]) -> str:
+    base = V69_INTENT_INSTRUCTIONS if version == "6.9" else V65_INTENT_INSTRUCTIONS
+    if payload.get("structured_retry_feedback") or payload.get("identity_repair_context"):
+        return f"{base}\n\n{SEMANTIC_RETRY_INSTRUCTIONS}"
+    return base
+
+
+__all__ = [
+    "SEMANTIC_POLICY_INSTRUCTIONS", "SEMANTIC_RETRY_INSTRUCTIONS",
+    "V65_INTENT_INSTRUCTIONS", "V69_INTENT_INSTRUCTIONS",
+    "semantic_instructions",
+]
