@@ -181,4 +181,14 @@ proposer_committed 为 true 时不得用 Agent 替换人类执行。反之，一
 suggest_agent_task，不得直接派发。MessageAct 明确是 scheduled_action+work_execution 时则是当前排期服务请求；即使未点名 GM/Agent，缺具体时段、时长或参会人也应只问最小缺项，不得当作首条裸需求静默。
 """.strip()
 
-__all__ = ["ACTION_ARBITER_V65_INSTRUCTIONS", "ACTION_ARBITER_V69_INSTRUCTIONS"]
+ACTION_ARBITER_V693_INSTRUCTIONS = ACTION_ARBITER_V69_INSTRUCTIONS + """
+
+## V6.9.3 无损短键传输
+输出值、枚举和动作语义与 V6.9 完全相同，只把 JSON 键写成活动 Schema 的短键：顶层 p/w/i/e；participation
+d/b/h/s/c/r；work readiness i/s/c/g；interaction a/p/t/s/d/g/m；execution a/d/g/l/i。禁止同时输出长键或自造缩写。
+""".strip()
+
+__all__ = [
+    "ACTION_ARBITER_V65_INSTRUCTIONS", "ACTION_ARBITER_V69_INSTRUCTIONS",
+    "ACTION_ARBITER_V693_INSTRUCTIONS",
+]

@@ -27,8 +27,13 @@ from .contracts import (
 )
 from .action_arbiter_prompt_v65 import ACTION_ARBITER_V65_INSTRUCTIONS
 from .action_arbiter_prompt_v65 import ACTION_ARBITER_V69_INSTRUCTIONS
+from .action_arbiter_prompt_v65 import ACTION_ARBITER_V693_INSTRUCTIONS
 from .action_schema_scope import scoped_action_schema
 from .action_wire_v69 import project_sparse_action, scoped_sparse_action_schema
+from .action_wire_codec_v693 import (
+    compact_action_schema,
+    decode_compact_action_output,
+)
 from .action_wire_normalizer import normalize_action_wire_shape
 from .output_budget import action_output_budget
 from .schema_validation import validate_schema_data
@@ -53,18 +58,22 @@ async def arbitrate_action(
     """Return the one semantic action decision used by the runtime."""
 
     wire_version = action_wire_version()
-    output_schema = (
+    sparse_wire = wire_version in {"6.9", "6.9.3"}
+    domain_output_schema = (
         scoped_sparse_action_schema(observation, payload)
-        if wire_version == "6.9"
-        else scoped_action_schema(observation, payload)
+        if sparse_wire else scoped_action_schema(observation, payload)
     )
-    instructions = (
-        ACTION_ARBITER_V69_INSTRUCTIONS
-        if wire_version == "6.9" else ACTION_ARBITER_V65_INSTRUCTIONS
+    output_schema = (
+        compact_action_schema(domain_output_schema)
+        if wire_version == "6.9.3" else domain_output_schema
     )
+    instructions = {
+        "6.9.3": ACTION_ARBITER_V693_INSTRUCTIONS,
+        "6.9": ACTION_ARBITER_V69_INSTRUCTIONS,
+    }.get(wire_version, ACTION_ARBITER_V65_INSTRUCTIONS)
     provider_payload = (
         compact_action_provider_payload(payload)
-        if wire_version == "6.9" else payload
+        if sparse_wire else payload
     )
 
     def parse(raw: str) -> ActionDecisionEnvelope:
@@ -72,16 +81,21 @@ async def arbitrate_action(
             text = normalize_json_output(raw)
         except (json.JSONDecodeError, ValueError):
             text = repair_common_structured_json_syntax(raw)
+        data = json.loads(text)
+        if wire_version == "6.9.3":
+            data = decode_compact_action_output(data)
         data = normalize_action_wire_shape(
-            json.loads(text),
+            data,
             task_delta_count=len(observation.task_deltas),
         )
         validate_schema_data(
-            data, output_schema, error_prefix="action_provider_schema_mismatch",
+            data,
+            domain_output_schema,
+            error_prefix="action_provider_schema_mismatch",
         )
         result = (
             project_sparse_action(data, observation)
-            if wire_version == "6.9"
+            if sparse_wire
             else parse_action_envelope_data(data)
         )
         if result.message_id != observation.message_id:
@@ -98,8 +112,11 @@ async def arbitrate_action(
         provider_payload,
         instructions=instructions,
         output_name=(
-            "gm_agent_action_arbiter_v69"
-            if wire_version == "6.9" else "gm_agent_action_arbiter_v65"
+            "gm_agent_action_arbiter_v693"
+            if wire_version == "6.9.3" else (
+                "gm_agent_action_arbiter_v69"
+                if wire_version == "6.9" else "gm_agent_action_arbiter_v65"
+            )
         ),
         output_schema=output_schema,
         parse_output=parse,
@@ -118,15 +135,15 @@ async def arbitrate_action(
         retry_structured_output=True,
         retry_payload_builder=lambda _base, error, attempt: (
             compact_action_provider_payload(with_action_retry_context(
-                payload, error, attempt, output_schema=output_schema,
+                payload, error, attempt, output_schema=domain_output_schema,
             ))
-            if wire_version == "6.9"
+            if sparse_wire
             else with_action_retry_context(
                 payload, error, attempt, output_schema=output_schema,
             )
         ),
         max_output_tokens=(
-            action_output_budget(payload) if wire_version == "6.9" else None
+            action_output_budget(payload) if sparse_wire else None
         ),
     )
     meta["intervention_disposition"] = result.intervention_disposition
@@ -151,7 +168,7 @@ async def arbitrate_action(
             payload.get("open_participation_obligations") or []
         ),
         "output_token_budget": (
-            action_output_budget(payload) if wire_version == "6.9" else None
+            action_output_budget(payload) if sparse_wire else None
         ),
     }
     return result, meta

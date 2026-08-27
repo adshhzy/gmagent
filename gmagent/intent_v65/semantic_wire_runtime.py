@@ -13,8 +13,10 @@ from .semantic_provider_payload_v692 import compact_semantic_provider_payload
 from .schema_validation import validate_schema_data
 from .semantic_schema_scope import scoped_semantic_schema
 from .semantic_wire_v69 import (
-    build_sparse_semantic_schema,
-    parse_sparse_semantic_output,
+    build_sparse_semantic_schema, parse_sparse_semantic_output,
+)
+from .semantic_wire_codec_v693 import (
+    compact_semantic_schema, parse_compact_semantic_output,
 )
 from .wire_version import semantic_wire_version
 
@@ -28,8 +30,15 @@ class SemanticWireRuntime:
     max_output_tokens: int | None
     payload: dict[str, Any]
     provider_payload: dict[str, Any]
+    domain_schema: dict[str, Any] | None = None
 
     def parse(self, raw: str) -> UnifiedIntentBatchV65:
+        if self.version == "6.9.3":
+            return parse_compact_semantic_output(
+                raw,
+                self.payload,
+                self.domain_schema or {},
+            )
         if self.version == "6.9":
             return parse_sparse_semantic_output(raw, self.payload, self.schema)
         return parse_partial_v65_output(
@@ -45,6 +54,18 @@ class SemanticWireRuntime:
 
 def semantic_wire_runtime(payload: dict[str, Any]) -> SemanticWireRuntime:
     version = semantic_wire_version()
+    if version == "6.9.3":
+        domain_schema = build_sparse_semantic_schema(payload)
+        return SemanticWireRuntime(
+            version=version,
+            schema=compact_semantic_schema(domain_schema),
+            instructions=semantic_instructions(version, payload),
+            output_name="gm_agent_semantic_observation_v693",
+            max_output_tokens=semantic_output_budget(payload),
+            payload=payload,
+            provider_payload=compact_semantic_provider_payload(payload),
+            domain_schema=domain_schema,
+        )
     if version == "6.9":
         return SemanticWireRuntime(
             version=version,

@@ -156,6 +156,15 @@ execution_owner 且不是 Agent 授权；只有原文真正要求现在执行时
 禁止输出 participation、interaction、execution、解释、Markdown、schema_version 或 message_id。
 """.strip()
 
+V693_INTENT_INSTRUCTIONS = V69_INTENT_INSTRUCTIONS + """
+
+## V6.9.3 无损短键传输
+输出值、枚举和领域语义与 V6.9.2 完全相同，只把 JSON 键写成活动 Schema 的短键：顶层 r；消息项 i/a/d/l；
+MessageAct t/k/s/u；TaskDelta ev/w/p/k/c/f/x/q/o/g/r/n/y；parent lt/id；field operation f/o/v；ContextLink w/r/n。
+其中 w 是 Schema 枚举中的原子工作引用：new 表示新意图，其他值是不可拆分的 type:id；禁止分别猜测工作类型和 ID。
+同一个短键在不同对象内含义不同，以 Schema 所在对象为准。user_execution_plan 内部仍使用其原领域键。禁止同时输出长键或自造缩写。
+""".strip()
+
 SEMANTIC_RETRY_INSTRUCTIONS = """
 
 ## 本次契约修订
@@ -165,7 +174,12 @@ payload 末尾的 structured_retry_feedback/identity_repair_context 不是群聊
 
 
 def semantic_instructions(version: str, payload: dict[str, Any]) -> str:
-    base = V69_INTENT_INSTRUCTIONS if version == "6.9" else V65_INTENT_INSTRUCTIONS
+    if version == "6.9.3":
+        base = V693_INTENT_INSTRUCTIONS
+    elif version == "6.9":
+        base = V69_INTENT_INSTRUCTIONS
+    else:
+        base = V65_INTENT_INSTRUCTIONS
     if payload.get("structured_retry_feedback") or payload.get("identity_repair_context"):
         return f"{base}\n\n{SEMANTIC_RETRY_INSTRUCTIONS}"
     return base
@@ -174,5 +188,6 @@ def semantic_instructions(version: str, payload: dict[str, Any]) -> str:
 __all__ = [
     "SEMANTIC_POLICY_INSTRUCTIONS", "SEMANTIC_RETRY_INSTRUCTIONS",
     "V65_INTENT_INSTRUCTIONS", "V69_INTENT_INSTRUCTIONS",
+    "V693_INTENT_INSTRUCTIONS",
     "semantic_instructions",
 ]

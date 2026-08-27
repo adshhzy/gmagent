@@ -135,3 +135,35 @@ DeepSeek 的 strict tool Schema 要求对象的 `required` 必须覆盖全部 `p
 P50/P95 -10.35%/-11.28%；95/95 有效，Action 有界成功率 99.44%。但平均分 86.8、必需机会 64/67、
 介入精度 90.91%，未通过 V6.9.1 的主动协作发布门禁，故当前定位为实验候选，不替代 V6.9.1 阶段基线。
 详见 `reports/20260827_v692_semantic_sparse_wire.md`。
+
+## V6.9.3 短键实验与发布结论
+
+V6.9.3 试验了 Provider Wire 的短键别名，并保持 V6.5 领域模型、数据库/API 合同和确定性校验不变。
+新增模块均被限制在传输边界：`compact_wire_schema.py` 只改 Schema 键，
+`semantic_wire_codec_v693.py` / `action_wire_codec_v693.py` 只做无损编解码，
+`semantic_work_ref_v693.py` 把 `link_type + link_id` 合成原子 `work_ref`，防止类型与 ID 交叉组合。
+
+DeepSeek 官方 Full95 揭示了关键边界：确定性 Codec 虽然无损，但 LLM 并不把字段名当作纯序列化噪声。
+全单字母 Semantic+Action Wire 造成动作行为和身份选择退化；恢复可读 Action、引入原子 work_ref 后，
+输出 Token 相对 V6.9.2 下降 14.36%、P50 下降 6.29%，但 95 例只有 92 个有效模型运行，
+必需机会命中从 64/67 降为 55/64，介入精度从 90.91% 降为 88.33%，P95 上升 12.37%。
+13 例 `post_dispatch_lifecycle` 仍为 119/140（85.0%），说明主要退化位于上游 Semantic 事实理解，
+不是持久执行生命周期投影。
+
+因此 V6.9.3 未通过发布门禁，默认值继续为：
+
+```dotenv
+GM_AGENT_SEMANTIC_WIRE_VERSION=6.9
+GM_AGENT_ACTION_WIRE_VERSION=6.9
+```
+
+仅在实验环境显式开启 Semantic 短键；Action 短键需另行显式开启：
+
+```dotenv
+GM_AGENT_SEMANTIC_WIRE_VERSION=6.9.3
+GM_AGENT_ACTION_WIRE_VERSION=6.9.3
+```
+
+下一轮不再全面缩短语义字段名，而应保留 `event_type/work_ref/formation_signal/commitment_evidence`
+等可读决策骨架，只压缩可机械恢复的值、重复 ID 和确定性静默结果。完整数据与失败分析见
+`reports/20260827_v693_compact_wire_experiment.md`。
