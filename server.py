@@ -19,6 +19,7 @@ from gmagent.async_processing import AsyncIMProcessingService
 from gmagent.batch_evaluation import BatchEvaluationManager
 from gmagent.core_service import GMAgentCoreService
 from gmagent.decision_logging import emit_decision, new_request_id
+from gmagent.service_logging import emit as emit_run, start as start_logging
 from gmagent.evaluation import evaluate_case, resolve_pending_candidate_for_track
 from gmagent.group_profiles import list_group_profiles, load_group_profile
 from gmagent.integration_schema import GroupProfileActivationRequest
@@ -166,6 +167,21 @@ app = FastAPI(
     version="0.1.0",
     lifespan=app_lifespan,
 )
+
+start_logging()
+
+@app.middleware("http")
+async def access_log(request: Request, call_next: Any) -> Any:
+    if request.url.path in {"/healthz", "/readyz"}:
+        return await call_next(request)
+    import time
+    started = time.perf_counter(); response = None
+    try:
+        response = await call_next(request)
+        return response
+    finally:
+        client = request.client; server = request.scope.get("server") or ("", 0)
+        emit_run("access", "request completed", component="http_server", method=request.method, path=request.url.path, status_code=getattr(response,"status_code",500), duration_ms=int((time.perf_counter()-started)*1000), client_address=getattr(client,"host",""), client_port=getattr(client,"port",0), server_address=server[0], server_port=server[1])
 
 
 @app.exception_handler(RequestValidationError)

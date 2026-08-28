@@ -12,6 +12,7 @@ from typing import Any, Iterator
 
 from .decision_logging import redact
 from .llm_config import current_llm_target
+from .service_logging import observe_llm
 
 
 _CORRELATION: ContextVar[dict[str, str]] = ContextVar(
@@ -68,6 +69,7 @@ def emit_llm_io(
 ) -> None:
     """Best-effort LLM IO capture; observability must never break inference."""
 
+    observe_llm(int(duration_ms), str(status).startswith("2"), provider, model)
     mode = os.getenv("GM_AGENT_LLM_IO_MODE", "metadata").strip().lower()
     path_text = os.getenv("GM_AGENT_LLM_IO_LOG", "").strip()
     if mode == "off" or not path_text:
