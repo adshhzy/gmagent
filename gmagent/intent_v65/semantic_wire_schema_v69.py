@@ -4,11 +4,16 @@ from __future__ import annotations
 
 import copy
 from typing import Any
-
 from .contracts import V65_INTENT_OUTPUT_SCHEMA
 from .provider_schema import inline_local_schema_refs
-from .semantic_identity_schema import runtime_work_ids, typed_id_constraint
-
+from .semantic_candidate_scope import provider_work_ids
+from .semantic_context_link_schema import context_link_schema, scope_context_links
+from .semantic_identity_schema import typed_id_constraint
+from .semantic_scenario_scope import (
+    execution_followup_applicable, execution_followup_schema,
+)
+from .semantic_session_schema import constrain_session_refinement_observation
+from .semantic_session_link_schema import constrain_linked_session_execution
 
 _SCALAR_FIELDS = [
     "title", "objective", "deliverable", "owner", "accountable_owner",
@@ -19,7 +24,6 @@ _COLLECTION_FIELDS = [
     "scope", "inputs", "execution_steps", "acceptance_criteria",
     "constraints", "dependency", "risk",
 ]
-
 
 def object_schema(
     properties: dict[str, Any],
@@ -58,6 +62,17 @@ def build_sparse_semantic_schema(payload: dict[str, Any]) -> dict[str, Any]:
         "formation_signal": copy.deepcopy(rich_delta["properties"]["formation_signal"]),
         "execution_commitment": copy.deepcopy(rich_delta["properties"]["execution_commitment"]),
         "commitment_evidence": copy.deepcopy(rich_delta["properties"]["commitment_evidence"]),
+        "delivery_coverage": {
+            "type": "string",
+            "enum": [
+                "not_applicable", "uncovered", "partially_covered",
+                "integration_uncovered", "fully_covered",
+            ],
+            "description": (
+                "Coverage of this Delta's exact next deliverable. Leaf owners "
+                "without an owner for final integration are integration_uncovered."
+            ),
+        },
         "field_ops": array_schema(_field_operation_schema(), max_items=24),
         "user_execution_plan": copy.deepcopy(rich_delta["properties"]["user_execution_plan"]),
         "prior_evidence_message_ids": array_schema({"type": "string"}, max_items=12),
@@ -65,15 +80,22 @@ def build_sparse_semantic_schema(payload: dict[str, Any]) -> dict[str, Any]:
         "intent_key": copy.deepcopy(rich_delta["properties"]["intent_key"]),
     }
     delta = object_schema(delta_properties)
-    sparse_observation = object_schema({
+    observation_properties = {
         "message_index": {
             "type": "integer", "minimum": 0,
             "maximum": max(0, len(payload.get("messages") or []) - 1),
         },
         "message_acts": array_schema(_message_act_schema(observation), max_items=6),
         "task_deltas": array_schema(delta, max_items=6),
-        "context_links": array_schema(_context_link_schema(observation), max_items=12),
-    })
+        "context_links": array_schema(context_link_schema(
+            observation["properties"]["context_links"]["items"]
+        ), max_items=12),
+    }
+    if execution_followup_applicable(payload):
+        observation_properties["execution_followup"] = execution_followup_schema()
+    sparse_observation = object_schema(observation_properties)
+    constrain_session_refinement_observation(sparse_observation, payload)
+    constrain_linked_session_execution(sparse_observation)
     message_count = max(1, min(len(payload.get("messages") or []), 12))
     schema = object_schema({
         "message_results": {
@@ -106,20 +128,16 @@ def _field_operation_schema() -> dict[str, Any]:
 def _message_act_schema(observation: dict[str, Any]) -> dict[str, Any]:
     rich_act = observation["properties"]["message_acts"]["items"]
     keys = ("act_type", "semantic_kind", "requested_service", "durability")
-    return object_schema({key: copy.deepcopy(rich_act["properties"][key]) for key in keys})
-
-
-def _context_link_schema(observation: dict[str, Any]) -> dict[str, Any]:
-    rich_link = observation["properties"]["context_links"]["items"]
-    keys = ("link_type", "link_id", "relation", "confidence")
-    return object_schema({key: copy.deepcopy(rich_link["properties"][key]) for key in keys})
+    return object_schema({
+        key: copy.deepcopy(rich_act["properties"][key]) for key in keys
+    })
 
 
 def _scope_sparse_identity(schema: dict[str, Any], payload: dict[str, Any]) -> None:
     observation = schema["properties"]["message_results"]["items"]
     delta = observation["properties"]["task_deltas"]["items"]
     links = observation["properties"]["context_links"]
-    work_ids = runtime_work_ids(payload)
+    work_ids = provider_work_ids(payload)
     existing_ids = [*work_ids["candidate"], *work_ids["task"]]
     properties = delta["properties"]
     if not existing_ids:
@@ -138,15 +156,7 @@ def _scope_sparse_identity(schema: dict[str, Any], payload: dict[str, Any]) -> N
             *([typed_id_constraint("candidate", work_ids["candidate"])] if work_ids["candidate"] else []),
             *([typed_id_constraint("task", work_ids["task"])] if work_ids["task"] else []),
         ]
-    all_ids = [*work_ids["goal"], *work_ids["candidate"], *work_ids["task"]]
-    if not all_ids:
-        links["maxItems"] = 0
-        return
-    link_item = links["items"]
-    available = [kind for kind in ("goal", "candidate", "task") if work_ids[kind]]
-    link_item["properties"]["link_type"]["enum"] = available
-    link_item["properties"]["link_id"]["enum"] = all_ids
-    link_item["allOf"] = [typed_id_constraint(kind, work_ids[kind]) for kind in available]
+    scope_context_links(links, payload, work_ids)
 
 
 __all__ = ["array_schema", "build_sparse_semantic_schema", "object_schema"]

@@ -2,8 +2,9 @@ from __future__ import annotations
 
 """Finite revision affordance for a directly requested unauthorized effect."""
 
-from copy import deepcopy
 from typing import Any
+
+from .action_schema_access import copy_interaction_variant
 
 
 def requires_authorization_request(payload: dict[str, Any]) -> bool:
@@ -35,7 +36,9 @@ def requires_authorization_request(payload: dict[str, Any]) -> bool:
 def constrain_authorization_request(schema: dict[str, Any]) -> None:
     """Require an explanation, while leaving its natural language to the LLM."""
 
-    interaction = deepcopy(schema["properties"]["interaction"]["anyOf"][0])
+    interaction = copy_interaction_variant(schema)
+    if interaction is None:
+        return
     interaction["properties"]["action"]["enum"] = ["request_authorization"]
     interaction["properties"]["purpose"]["enum"] = ["request_authority"]
     interaction["properties"]["source_delta_indexes"]["minItems"] = 1

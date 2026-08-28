@@ -99,7 +99,8 @@ def test_real_im_cases_preserve_source_shape_and_define_ideal_responses() -> Non
     )
     assert execution_modes == {
         "execute_agent_query": 7,
-        "dispatch_agent_task": 12,
+        "dispatch_agent_task": 11,
+        "plan_preview": 1,
     }
 
     durable_controls = Counter(
@@ -109,7 +110,7 @@ def test_real_im_cases_preserve_source_shape_and_define_ideal_responses() -> Non
         == "dispatch_agent_task"
     )
     assert durable_controls == {
-        "create_agent_task": 11,
+        "create_agent_task": 10,
         "suggest_agent_task": 1,
     }
 
@@ -151,6 +152,15 @@ def test_real_im_cases_preserve_source_shape_and_define_ideal_responses() -> Non
             assert action["type"] == "execute_agent_query"
             assert action["persistence"] == "ephemeral"
             assert action["formal_task_required"] is False
+        elif mode == "plan_preview":
+            assert case["tracks"]
+            assert case["final_expectation"]["formal_task_keys"]
+            assert case["final_expectation"]["agent_actions"] == []
+            assert execution["control_action"] == "propose_execution_plan"
+            assert execution["authorization"]["status"] == "requires_confirmation"
+            assert ideal["immediate"]["external_action"] == "group_message"
+            assert ideal["immediate"]["text"]
+            assert "completion" not in ideal
         else:
             assert case["tracks"]
             assert case["final_expectation"]["formal_task_keys"]

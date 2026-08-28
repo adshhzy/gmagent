@@ -1132,6 +1132,17 @@ def test_realtime_query_cannot_be_answered_from_model_memory() -> None:
     with pytest.raises(ValueError, match="requires_live_tool_or_agent"):
         validate_action_grounding(decision, observation)
 
+    lifecycle = observation.model_copy(update={
+        "execution_followup": "status_query",
+    })
+    validate_action_grounding(decision, lifecycle, action_payload={
+        "trusted_action_facts": {
+            "execution_envelopes": [{
+                "agent_task_id": "agt-1", "status": "running",
+            }],
+        },
+    })
+
 
 def test_permission_only_delta_cannot_be_dispatched() -> None:
     from test_intent_v6_architecture import _observation

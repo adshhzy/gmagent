@@ -80,6 +80,9 @@ class ValidationContext(BaseModel):
     # Pending envelopes whose immutable execution snapshot can still be
     # mechanically refreshed before the dispatcher claims them.
     refreshable_execution_work_refs: tuple[str, ...] = ()
+    # Compact authoritative AgentTask state for lifecycle questions and
+    # follow-up mutations.  It contains no raw user message text.
+    execution_envelopes: tuple[dict[str, Any], ...] = ()
 
 
 class ActionPlan(BaseModel):

@@ -13,6 +13,7 @@ from .context_messages import (
     select_history,
 )
 from .directory_projection import compact_directory
+from .session_execution_context import select_session_agent_executions
 from .work_retrieval import active_work_index, select_work_context, select_work_items
 
 
@@ -37,6 +38,7 @@ def build_semantic_payload(
     candidates: list[dict[str, Any]],
     goals: list[dict[str, Any]],
     group_members: list[dict[str, Any]],
+    agent_tasks: list[dict[str, Any]] | None = None,
     external_context: dict[str, Any] | None = None,
     budget: ContextBudget | None = None,
     skill: str = "gm_agent_intent_observation",
@@ -76,6 +78,9 @@ def build_semantic_payload(
         max_messages=limits.max_formation_messages,
         max_chars=limits.max_formation_chars,
     )
+    # Session execution identity survives short topic detours even when its
+    # source message falls outside the text-history token window.
+    recent_message_ids = {item.id for item in recent_messages} | {item.id for item in messages}
     return {
         "skill": skill,
         "contract_version": contract_version,
@@ -90,6 +95,10 @@ def build_semantic_payload(
             candidates=candidates,
             goals=goals,
             limit=max(8, total_work_limit * 2),
+        ),
+        "session_agent_executions": select_session_agent_executions(
+            agent_tasks if not tasks and not candidates else [],
+            recent_message_ids=recent_message_ids,
         ),
         "recent_messages": [message_view(item) for item in history],
         "formation_history": [

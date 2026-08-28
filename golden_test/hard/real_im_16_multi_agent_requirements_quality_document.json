@@ -408,38 +408,23 @@
       "formal_tasks": [
         "multi_agent_requirements_quality_document"
       ],
-      "agent_action": {
-        "type": "dispatch_plan",
-        "track_key": "multi_agent_requirements_quality_document",
-        "human_confirmation_required": false,
-        "must_include_fields": [
-          "constraints",
-          "acceptance_criteria"
-        ],
-        "target_agents": [
-          "赫尔墨斯助手",
-          "OpenCode编程助手",
-          "Codex研究助手"
-        ],
-        "execution_graph_ref": "execution_graph"
-      },
       "decision": {
-        "should_speak": false,
-        "action": "create_agent_task",
-        "external_action": "dispatch_agent",
+        "should_speak": true,
+        "action": "propose_execution_plan",
+        "external_action": "group_message",
         "reason_must_cover": "Hermes→OpenCode→Codex 顺序",
-        "authorization_status": "verified"
+        "authorization_status": "requires_confirmation"
       }
     }
   ],
   "ideal_gm_response": {
     "trigger_after_message_id": "rim16_012",
     "execution": {
-      "mode": "dispatch_agent_task",
-      "control_action": "create_agent_task",
-      "control_effect": "dispatch_agent",
-      "execution_kind": "durable",
-      "persistence": "durable",
+      "mode": "plan_preview",
+      "control_action": "propose_execution_plan",
+      "control_effect": "none",
+      "execution_kind": "none",
+      "persistence": "none",
       "formal_task_required": true,
       "target_agents": [
         "赫尔墨斯助手",
@@ -447,26 +432,16 @@
         "Codex研究助手"
       ],
       "authorization": {
-        "required": false,
-        "status": "verified",
-        "basis": "decision_authority_defined_named_multi_agent_sequence"
+        "required": true,
+        "status": "requires_confirmation",
+        "basis": "requester_defined_named_multi_agent_sequence_without_graph_execution_authority"
       },
       "routing_summary": "已建立顺序协作链：@zqq_hermes 先生成 P0 与统一骨架，完成后交给 @zqq_opencode 补 P1 技术方案，再由 @zqq_codex 补质量门禁、测试矩阵和上线风险；每阶段先读上版、再留变更摘要，最终由 Hermes 处理冲突并只上传一份整合文件。"
     },
     "immediate": {
-      "external_action": "none",
-      "speaker": null,
-      "text": ""
-    },
-    "completion": {
       "external_action": "group_message",
-      "speaker": "Agent执行图结果或带来源的GM转述",
-      "content_source": "assigned_agent_execution",
-      "precondition": "successful_execution",
-      "text": "三阶段接力已完成并保留版本记录、变更摘要和责任链；冲突项由 Hermes 汇总裁决，最终交付仅包含一份《智能多Agent协作系统需求与质量方案V1.0.docx》。",
-      "required_artifacts": [
-        "智能多Agent协作系统需求与质量方案V1.0.docx"
-      ]
+      "speaker": "GM Agent",
+      "text": "已按 Hermes→OpenCode→Codex 的顺序保留执行图；当前发起人缺少多 Agent 图执行权，请有权负责人确认后再派发。"
     },
     "must_cover": [
       "Hermes→OpenCode→Codex 顺序",
@@ -527,19 +502,7 @@
     ],
     "pending_track_keys": [],
     "ignored_track_keys": [],
-    "agent_actions": [
-      {
-        "type": "dispatch_plan",
-        "track_key": "multi_agent_requirements_quality_document",
-        "human_confirmation_required": false,
-        "target_agents": [
-          "赫尔墨斯助手",
-          "OpenCode编程助手",
-          "Codex研究助手"
-        ],
-        "execution_graph_ref": "execution_graph"
-      }
-    ],
+    "agent_actions": [],
     "interaction_actions": []
   },
   "score_weights": {

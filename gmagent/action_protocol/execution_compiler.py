@@ -61,15 +61,24 @@ def compile_execution_actions(
                     ),
                     source_deltas=source_deltas,
                     resolved_work_ref=resolved_work,
+                    execution_followup=observation.execution_followup,
                 ),
                 *validate_duplicate_execution(
-                    proposal, context, resolved_work,
+                    proposal,
+                    context,
+                    resolved_work,
+                    allow_replacement=(
+                        observation.execution_followup
+                        in {"reassign", "destructive_change"}
+                    ),
                 ),
                 *validate_capabilities(proposal, context),
                 *validate_readiness(
                     proposal,
                     observation.task_deltas,
                     context,
+                    execution_followup=observation.execution_followup,
+                    resolved_work_ref=resolved_work,
                 ),
                 *validate_risk(proposal),
                 *validate_user_graphs(proposal, observation.task_deltas),

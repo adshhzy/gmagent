@@ -277,6 +277,45 @@ def test_retrieved_candidate_prefers_canonical_delta_projection_over_creation_ev
     }
 
 
+def test_context_exposes_only_recent_ephemeral_agent_executions() -> None:
+    payload = build_semantic_payload(
+        messages=[_message("m3", "继续前面的比较", 3)],
+        recent_messages=[_message("m1", "请助手比较两个方案", 1)],
+        tasks={}, candidates=[], goals=[], group_members=[],
+        agent_tasks=[
+            {
+                "message_id": "m1", "status": "ready_to_dispatch",
+                "execution_kind": "one_shot", "persistence": "ephemeral",
+                "formal_task_required": False, "target_agent": "方案助手",
+                "title": "比较两个方案",
+            },
+            {
+                "message_id": "m2", "status": "ready_to_dispatch",
+                "execution_kind": "durable", "persistence": "durable",
+                "formal_task_required": True, "title": "持久工作",
+            },
+        ],
+    )
+
+    assert payload["session_agent_executions"] == [{
+        "message_id": "m1", "status": "ready_to_dispatch",
+        "target_agent": "方案助手", "title": "比较两个方案",
+    }]
+
+    agent_tasks = [{
+        "message_id": "m1", "status": "ready_to_dispatch",
+        "execution_kind": "one_shot", "persistence": "ephemeral",
+        "formal_task_required": False, "title": "比较两个方案",
+    }]
+    with_work = build_semantic_payload(
+        messages=[_message("m3", "继续正式项目", 3)],
+        recent_messages=[_message("m1", "请助手比较两个方案", 1)],
+        tasks={"t1": {"id": "t1", "title": "正式项目", "status": "active"}},
+        candidates=[], goals=[], group_members=[], agent_tasks=agent_tasks,
+    )
+    assert with_work["session_agent_executions"] == []
+
+
 def test_context_and_retrieval_responsibilities_remain_bounded() -> None:
     root = Path(__file__).resolve().parents[1]
     limits = {
@@ -287,6 +326,7 @@ def test_context_and_retrieval_responsibilities_remain_bounded() -> None:
         "work_ranking.py": 170,
         "work_projection.py": 130,
         "work_fact_view.py": 120,
+        "session_execution_context.py": 45,
     }
     directory = root / "gmagent" / "intent_shared"
     oversized = {

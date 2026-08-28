@@ -40,6 +40,7 @@ def project_sparse_observation(
     )
     return SemanticObservation(
         message_id=message_id,
+        execution_followup=raw.get("execution_followup") or "none",
         message_acts=acts,
         task_deltas=deltas,
         context_links=links,
@@ -87,6 +88,7 @@ def _project_delta(
         "formation_signal": raw["formation_signal"],
         "execution_commitment": raw["execution_commitment"],
         "commitment_evidence": raw.get("commitment_evidence") or [],
+        "delivery_coverage": raw.get("delivery_coverage") or "not_applicable",
         "field_ops": operations,
         "user_execution_plan": raw.get("user_execution_plan"),
         "evidence_message_ids": evidence,
@@ -105,6 +107,9 @@ def _work_titles(payload: dict[str, Any]) -> dict[tuple[str, str], str]:
             continue
         key = (str(item.get("type") or ""), str(item.get("id") or ""))
         values.setdefault(key, str(item.get("title") or ""))
+    for item in payload.get("session_agent_executions") or []:
+        if isinstance(item, dict) and item.get("message_id"):
+            values[("session_execution", str(item["message_id"]))] = str(item.get("title") or "")
     return values
 
 

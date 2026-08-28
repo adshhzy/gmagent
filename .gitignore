@@ -11,4 +11,6 @@ __pycache__/
 *.pyc
 .pytest_cache/
 evaluation_runs/
+evaluation_runs*/
+.codex_tmp/
 node_modules/

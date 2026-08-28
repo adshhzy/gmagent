@@ -12,6 +12,7 @@ from ..schema import ChatMessage
 from ..task_delta_projection import project_task_delta
 from ..task_readiness import score_task_readiness
 from .agent_task_revision import reconcile_agent_task_revisions
+from .agent_task_lifecycle import cancel_linked_agent_tasks
 from .state_store import RuntimeStateStore, _TASK_FIELDS, _task_record, now_iso
 
 
@@ -160,6 +161,13 @@ def _project_one(
     )
     if action == "cancel_task":
         record["status"] = "ignored" if kind == "candidate" else "cancelled"
+        cancel_linked_agent_tasks(
+            store.agent_tasks,
+            source_kind=kind,
+            source_id=ref_id,
+            message_id=message.id,
+            updated_at=now_iso(),
+        )
     elif action == "block_task":
         record["status"] = "blocked"
     elif action == "complete_task":

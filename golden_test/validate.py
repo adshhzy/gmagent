@@ -127,6 +127,7 @@ REQUIRED_TASK_FIELDS = {
 }
 CONTRACT_PATH = ROOT / "evaluation_contracts.json"
 MANIFEST_PATH = ROOT / "manifest.json"
+POST_DISPATCH_ROOT = ROOT / "post_dispatch_lifecycle"
 INTERVENTION_SEMANTIC_PURPOSES = {
     "request_authorization",
     "propose_execution_plan",
@@ -365,7 +366,15 @@ def validate_case(path: Path) -> list[str]:
     message_ids = [message.get("id") for message in data["messages"]]
     if not all(message_ids) or len(message_ids) != len(set(message_ids)):
         errors.append(f"{path}: message IDs must be non-empty and unique")
+    seeded_message_ids = {
+        message.get("id")
+        for message in (
+            (data.get("initial_runtime_state") or {}).get("messages") or []
+        )
+        if isinstance(message, dict) and message.get("id")
+    }
     message_set = set(message_ids)
+    evidence_message_set = message_set | seeded_message_ids
 
     for track in data["tracks"]:
         if not track.get("canonical_title"):
@@ -382,7 +391,10 @@ def validate_case(path: Path) -> list[str]:
                 f"{path}: track {track.get('track_key')} is missing task fields: "
                 f"{sorted(missing_task_fields)}"
             )
-        unknown_evidence = set(final_task.get("evidence_message_ids", [])) - message_set
+        unknown_evidence = (
+            set(final_task.get("evidence_message_ids", []))
+            - evidence_message_set
+        )
         if unknown_evidence:
             errors.append(
                 f"{path}: track {track.get('track_key')} references unknown evidence messages: "
@@ -589,6 +601,97 @@ def validate_case(path: Path) -> list[str]:
         errors.append(f"{path}: score weights must total 100, got {sum(weights.values())}")
 
     return errors
+
+
+def validate_post_dispatch_subset() -> tuple[list[Path], list[str]]:
+    """Validate the opt-in post-dispatch suite without changing the core 95."""
+
+    errors: list[str] = []
+    paths = sorted(
+        path
+        for level in LEVELS
+        for path in (POST_DISPATCH_ROOT / level).glob("*.json")
+    )
+    manifest_path = POST_DISPATCH_ROOT / "manifest.json"
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (FileNotFoundError, json.JSONDecodeError) as exc:
+        return paths, [f"{manifest_path}: invalid or missing manifest: {exc}"]
+
+    declared_files = set(manifest.get("case_files") or [])
+    actual_files = {
+        str(path.relative_to(POST_DISPATCH_ROOT)).replace("\\", "/")
+        for path in paths
+    }
+    if declared_files != actual_files:
+        errors.append(
+            f"{manifest_path}: case_files differs from files; "
+            f"missing={sorted(actual_files - declared_files)}, "
+            f"extra={sorted(declared_files - actual_files)}"
+        )
+    if int(manifest.get("case_count") or 0) != len(paths):
+        errors.append(
+            f"{manifest_path}: case_count={manifest.get('case_count')} "
+            f"does not match {len(paths)} files"
+        )
+
+    difficulty_counts: Counter[str] = Counter()
+    case_ids: set[str] = set()
+    for path in paths:
+        errors.extend(validate_case(path))
+        data = json.loads(path.read_text(encoding="utf-8"))
+        case_id = str(data.get("id") or "")
+        difficulty_counts[str(data.get("difficulty") or "")] += 1
+        if case_id in case_ids:
+            errors.append(f"{path}: duplicate post-dispatch case id {case_id!r}")
+        case_ids.add(case_id)
+        if data.get("benchmark_scope") != "post_dispatch_lifecycle":
+            errors.append(
+                f"{path}: benchmark_scope must be post_dispatch_lifecycle"
+            )
+        if data.get("default_in_full_suite") is not False:
+            errors.append(f"{path}: adjunct case must opt out of default full suite")
+        if not data.get("initial_runtime_state"):
+            errors.append(f"{path}: initial_runtime_state is required")
+        if not data.get("lifecycle_expectation"):
+            errors.append(f"{path}: lifecycle_expectation is required")
+        message_set = {
+            str(item.get("id") or "") for item in data.get("messages") or []
+        }
+        for event in data.get("runtime_events") or []:
+            if str(event.get("before_message_id") or "") not in message_set:
+                errors.append(
+                    f"{path}: runtime event references unknown before_message_id "
+                    f"{event.get('before_message_id')!r}"
+                )
+
+    expected_counts = {
+        level: difficulty_counts.get(level, 0) for level in LEVELS
+    }
+    if (manifest.get("difficulty_counts") or {}) != expected_counts:
+        errors.append(f"{manifest_path}: difficulty_counts does not match cases")
+    if set(manifest.get("case_ids") or []) != case_ids:
+        errors.append(f"{manifest_path}: case_ids does not match cases")
+    cohorts_path = ROOT / "cohorts.json"
+    try:
+        cohorts = json.loads(cohorts_path.read_text(encoding="utf-8"))
+        cohort_ids = set(
+            (
+                (cohorts.get("cohorts") or {}).get(
+                    "post_dispatch_lifecycle",
+                    {},
+                )
+            ).get("case_ids")
+            or []
+        )
+    except (FileNotFoundError, json.JSONDecodeError) as exc:
+        errors.append(f"{cohorts_path}: invalid cohort manifest: {exc}")
+    else:
+        if cohort_ids != case_ids:
+            errors.append(
+                f"{cohorts_path}: post_dispatch_lifecycle IDs do not match cases"
+            )
+    return paths, errors
 
 
 def validate_contracts(cases: list[Path]) -> list[str]:
@@ -967,6 +1070,8 @@ def main() -> int:
     errors.extend(validate_contracts(cases))
     errors.extend(validate_manifest(cases))
     errors.extend(validate_held_out_isolation(cases))
+    post_dispatch_cases, post_dispatch_errors = validate_post_dispatch_subset()
+    errors.extend(post_dispatch_errors)
 
     if errors:
         print("Golden set validation failed:")
@@ -974,7 +1079,10 @@ def main() -> int:
         return 1
 
     by_level = {level: len(list((ROOT / level).glob("*.json"))) for level in LEVELS}
-    print(f"Golden set valid: {len(cases)} cases ({by_level})")
+    print(
+        f"Golden set valid: {len(cases)} core cases ({by_level}); "
+        f"{len(post_dispatch_cases)} post-dispatch lifecycle cases"
+    )
     return 0
 
 

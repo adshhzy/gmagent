@@ -13,6 +13,7 @@ from .action_context import (
 )
 from .collaboration_context import build_collaboration_context
 from .contracts import SemanticObservation
+from .execution_envelope_scope import scoped_runtime_facts
 
 
 def build_action_arbiter_payload(
@@ -26,6 +27,9 @@ def build_action_arbiter_payload(
     recent_interventions: list[dict[str, Any]] | None = None,
     open_obligations: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
+    runtime_facts = scoped_runtime_facts(
+        observation, trusted_runtime_facts or {},
+    )
     directory = compact_group_directory(
         group_members,
         current_actor_refs=tuple(filter(None, (
@@ -45,9 +49,9 @@ def build_action_arbiter_payload(
         "group_directory": directory,
         "work_items": compact_work_items(work_items, observation),
         "policy_context": {"formation_policy": formation_policy},
-        "trusted_action_facts": trusted_runtime_facts or {},
+        "trusted_action_facts": runtime_facts,
         "collaboration_context": build_collaboration_context(
-            observation, work_items, trusted_runtime_facts or {}, directory,
+            observation, work_items, runtime_facts, directory,
         ),
         "semantic_observation": semantic_observation_payload(observation),
     }

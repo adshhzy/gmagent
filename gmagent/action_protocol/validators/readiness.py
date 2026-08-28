@@ -15,8 +15,21 @@ def validate_readiness(
     proposal: ExecutionProposal,
     deltas: list[ObservedTaskDelta],
     context: ValidationContext,
+    *,
+    execution_followup: str = "none",
+    resolved_work_ref: str | None = None,
 ) -> tuple[Violation, ...]:
     if proposal.action in {"invoke_agent", "request_approval", "stop_execution"}:
+        return ()
+    if (
+        proposal.action == "dispatch_agent"
+        and execution_followup == "retry"
+        and _envelope_allows(context, resolved_work_ref, "retry")
+    ):
+        # A retry resumes an exact, previously accepted execution contract.
+        # Its immutable failed envelope is stronger readiness evidence than
+        # re-scoring the old task as if it were a brand-new request.  Identity,
+        # authority, capability and risk remain independently validated.
         return ()
     source = [
         deltas[index]
@@ -140,6 +153,20 @@ def validate_readiness(
         message="动作提案引用的任务尚不满足对应执行合同。",
         details={"items": failures},
     ),)
+
+
+def _envelope_allows(
+    context: ValidationContext,
+    work_ref: str | None,
+    operation: str,
+) -> bool:
+    if not work_ref:
+        return False
+    return any(
+        work_ref in set(envelope.get("source_work_refs") or ())
+        and operation in set(envelope.get("available_operations") or ())
+        for envelope in context.execution_envelopes
+    )
 
 
 def _autonomous_boundary_missing(

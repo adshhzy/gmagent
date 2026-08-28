@@ -14,6 +14,7 @@ from .action_revision_suggestion import (
     requires_safe_suggestion,
 )
 from .action_schema_scope import scoped_action_schema
+from .action_schema_access import copy_interaction_variant
 from .contracts import SemanticObservation
 
 
@@ -102,7 +103,9 @@ def _constrain_graph_confirmation(
     schema: dict[str, Any],
     payload: dict[str, Any],
 ) -> None:
-    interaction = schema["properties"]["interaction"]["anyOf"][0]
+    interaction = copy_interaction_variant(schema)
+    if interaction is None:
+        return
     propose = deepcopy(interaction)
     propose["properties"]["action"]["enum"] = ["propose_execution_plan"]
     propose["properties"]["purpose"]["enum"] = [

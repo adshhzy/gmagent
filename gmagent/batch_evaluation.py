@@ -15,6 +15,11 @@ from typing import Any
 
 from .engine import GMAgentEngine
 from .evaluation_identity import EvaluationIdentityMap
+from .evaluation_runtime import (
+    apply_evaluation_runtime_events,
+    evaluation_fixture_identifiers,
+    seed_evaluation_runtime,
+)
 from .evaluation import (
     EVALUATION_SCHEMA_VERSION,
     evaluate_case,
@@ -89,6 +94,10 @@ class BatchEvaluationManager:
             for item in available
             if item.get("difficulty") in normalized_difficulties
             and (not selected_ids or item.get("id") in selected_ids)
+            and (
+                bool(selected_ids)
+                or item.get("default_in_full_suite", True) is not False
+            )
         ]
         if not selected:
             raise ValueError("no_golden_cases_selected")
@@ -110,6 +119,7 @@ class BatchEvaluationManager:
                 "difficulty": case.get("difficulty"),
                 "dataset_split": case.get("dataset_split"),
                 "scenario_style": resolve_scenario_style(case),
+                "benchmark_scope": case.get("benchmark_scope") or "core",
                 "realism_dimensions": case.get("realism_dimensions") or [],
                 "generated": bool(case.get("generated_by")),
                 "tags": case.get("tags") or [],
@@ -303,6 +313,7 @@ class BatchEvaluationManager:
             "difficulty": case.get("difficulty"),
             "dataset_split": case.get("dataset_split") or "regression",
             "scenario_style": resolve_scenario_style(case),
+            "benchmark_scope": case.get("benchmark_scope") or "core",
             "repeat_index": repeat_index,
             "run_number": run_number,
             "message_index": 0,
@@ -311,15 +322,35 @@ class BatchEvaluationManager:
         job["current"] = progress
         self._persist_job(job)
 
-        identity = EvaluationIdentityMap.for_case(case_id, messages)
+        identity = EvaluationIdentityMap.for_case(
+            case_id,
+            messages,
+            opaque_ids=evaluation_fixture_identifiers(case),
+        )
         engine = self.engine_factory(group_members=case.get("group_members") or [])
         engine.set_model(str(job["model"]))
+        seed_evaluation_runtime(
+            engine,
+            identity.runtime_value(case.get("initial_runtime_state") or {}),
+            group_members=case.get("group_members") or [],
+        )
+        runtime_events = identity.runtime_value(case.get("runtime_events") or [])
         human_actions: list[dict[str, Any]] = []
         case_error: str | None = None
         try:
             for message_index, message in enumerate(messages, start=1):
                 if str(job["id"]) in self._cancel_requested:
                     raise _BatchCancelled
+                apply_evaluation_runtime_events(
+                    engine,
+                    runtime_events,
+                    before_message_id=str(
+                        identity.to_runtime.get(
+                            str(message.get("id") or ""),
+                            str(message.get("id") or ""),
+                        )
+                    ),
+                )
                 await engine.ingest_message(
                     identity.runtime_message(message),
                     force_mock=bool(job.get("force_mock")),
@@ -600,6 +631,38 @@ def aggregate_batch_results(
         ),
         "by_external_action": intervention_by_external_action,
     }
+    lifecycle_results = [
+        item.get("sections", {})
+        .get("final_outcome", {})
+        .get("post_dispatch_lifecycle", {})
+        for item in valid_model_runs
+    ]
+    lifecycle_results = [
+        item for item in lifecycle_results if item.get("applicable")
+    ]
+    lifecycle_checks = sum(
+        int(item.get("total_checks") or 0) for item in lifecycle_results
+    )
+    lifecycle_passed_checks = sum(
+        int(item.get("passed_checks") or 0) for item in lifecycle_results
+    )
+    post_dispatch_lifecycle = {
+        "runs": len(lifecycle_results),
+        "average_ratio": round(
+            sum(float(item.get("ratio") or 0) for item in lifecycle_results)
+            / len(lifecycle_results),
+            4,
+        ) if lifecycle_results else 0,
+        "perfect_runs": sum(
+            float(item.get("ratio") or 0) >= 1.0 for item in lifecycle_results
+        ),
+        "passed_checks": lifecycle_passed_checks,
+        "total_checks": lifecycle_checks,
+        "check_pass_rate": _ratio(
+            lifecycle_passed_checks,
+            lifecycle_checks,
+        ),
+    }
 
     reliability_items = [item.get("reliability") or {} for item in results]
     llm_calls = sum(int(item.get("llm_calls") or 0) for item in reliability_items)
@@ -781,6 +844,7 @@ def aggregate_batch_results(
         },
         "sections": sections,
         "intervention_analysis": intervention_analysis,
+        "post_dispatch_lifecycle": post_dispatch_lifecycle,
         "contract_quality": {
             "structured_calls_observed": structured_calls_observed,
             "first_pass_valid_calls": first_pass_valid_calls,

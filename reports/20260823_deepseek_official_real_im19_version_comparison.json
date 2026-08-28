@@ -1,0 +1,86 @@
+{
+  "report_date": "2026-08-23",
+  "model": "deepseek:deepseek-v4-flash",
+  "reasoning_disabled": true,
+  "mock_disabled": true,
+  "evaluation_schema_version": "2.7",
+  "golden_suite_hash": "sha256:a327ea491db3790e3b14303c2f1c982127755156bab0e19a2c33f5fc94f5d4c0",
+  "slice": {
+    "id": "real_im_19",
+    "case_count": 19,
+    "repeats": 1,
+    "execution_modes": {
+      "direct_answer": 4,
+      "execute_agent_query": 3,
+      "dispatch_agent_task": 12
+    }
+  },
+  "versions": {
+    "historical_recovered": {
+      "commit": "6c44723",
+      "run_id": "20260822T173444Z_e2a4079b",
+      "valid_runs": 18,
+      "raw_average_score": 67.8,
+      "valid_average_score": 69.9,
+      "passed_runs": 1,
+      "precision": 0.6471,
+      "recall": 0.5556,
+      "f1": 0.5978,
+      "unexpected_interventions": 6,
+      "provider_requests": 428,
+      "tokens_per_call": 10293.2,
+      "latency_p50_ms": 4612,
+      "latency_p95_ms": 8912
+    },
+    "v62_baseline": {
+      "commit": "982f281",
+      "run_id": "20260822T175213Z_11abeda4",
+      "valid_runs": 19,
+      "raw_average_score": 68.4,
+      "valid_average_score": 68.4,
+      "passed_runs": 1,
+      "precision": 0.5263,
+      "recall": 0.5263,
+      "f1": 0.5263,
+      "unexpected_interventions": 9,
+      "provider_requests": 402,
+      "tokens_per_call": 10280.3,
+      "latency_p50_ms": 3724,
+      "latency_p95_ms": 10097
+    },
+    "v63_candidate": {
+      "commit": "215eca3",
+      "run_id": "20260822T173444Z_7926db2c",
+      "valid_runs": 18,
+      "raw_average_score": 73.7,
+      "valid_average_score": 75.4,
+      "passed_runs": 1,
+      "precision": 0.75,
+      "recall": 0.6111,
+      "f1": 0.6735,
+      "unexpected_interventions": 4,
+      "provider_requests": 399,
+      "tokens_per_call": 10239.8,
+      "latency_p50_ms": 3993,
+      "latency_p95_ms": 8699
+    }
+  },
+  "v63_vs_v62": {
+    "valid_average_score_delta": 7.0,
+    "paired_valid_average_delta": 5.53,
+    "paired_valid_median_delta": 0.0,
+    "paired_valid_trimmed_mean_delta": 1.35,
+    "paired_valid_improved": 7,
+    "paired_valid_tied": 4,
+    "paired_valid_regressed": 7,
+    "precision_delta_points": 22.37,
+    "recall_delta_points": 8.48,
+    "f1_delta_points": 14.72,
+    "unexpected_intervention_delta": -5
+  },
+  "release_assessment": {
+    "retain_change": true,
+    "promote_to_production": false,
+    "reason": "Targeted semantic recovery is effective without adding post-processing rules, but direct-answer recall is zero, non-durable interactions still create persistent work, pass rate is 1/19, and one semantic schema failure remained unresolved."
+  }
+}

@@ -20,7 +20,7 @@ from .wire_json import load_wire_json
 ROOT_KEYS = {"message_results": "r"}
 RESULT_KEYS = {
     "message_index": "i", "message_acts": "a",
-    "task_deltas": "d", "context_links": "l",
+    "execution_followup": "e", "task_deltas": "d", "context_links": "l",
 }
 ACT_KEYS = {
     "act_type": "t", "semantic_kind": "k",
@@ -30,7 +30,7 @@ DELTA_KEYS = {
     "event_type": "ev", "work_ref": "w",
     "parent": "p", "task_kind": "k", "required_capabilities": "c",
     "formation_signal": "f", "execution_commitment": "x",
-    "commitment_evidence": "q", "field_ops": "o",
+    "commitment_evidence": "q", "delivery_coverage": "h", "field_ops": "o",
     "user_execution_plan": "g", "prior_evidence_message_ids": "r",
     "confidence": "n", "intent_key": "y",
 }

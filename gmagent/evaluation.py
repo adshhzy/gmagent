@@ -7,6 +7,7 @@ from statistics import median
 from typing import Any
 
 from .evaluation_evidence import agent_task_coverage_text
+from .evaluation_lifecycle import score_post_dispatch_lifecycle
 from .evaluation_work_coverage import decision_work_coverage_text
 
 
@@ -16,7 +17,7 @@ DEFAULT_WEIGHTS = {
     "proactive_collaboration": 20,
     "turn_diagnostics": 10,
 }
-EVALUATION_SCHEMA_VERSION = "2.13"
+EVALUATION_SCHEMA_VERSION = "2.14"
 
 DEFAULT_INTERVENTION_POLICY = {
     # An outward action must be covered by either a required opportunity or an
@@ -65,6 +66,7 @@ CONCEPT_ALIASES = {
     "which_dashboard": [
         "哪个看板", "哪份看板", "哪个交付物", "哪个工作项", "哪个已有工作",
         "哪一项", "哪一个", "是指哪", "确认要修改", "针对哪个", "归属",
+        "哪个报告", "哪份报告", "销售风险报告", "供应风险报告",
         "激活漏斗", "付费漏斗", "dashboard",
     ],
     "deadline_conflict": [
@@ -183,6 +185,30 @@ def evaluate_case(
     completed = bool(message_ids) and all(message_id in processed_ids for message_id in message_ids)
 
     final_outcome = _score_final_outcome(case, snapshot)
+    lifecycle = score_post_dispatch_lifecycle(case, snapshot)
+    if lifecycle.get("applicable"):
+        semantic_ratio = float(final_outcome.get("ratio") or 0)
+        lifecycle_weight = max(
+            0.0,
+            min(
+                1.0,
+                float(
+                    (case.get("lifecycle_expectation") or {}).get(
+                        "outcome_weight",
+                        0.6,
+                    )
+                ),
+            ),
+        )
+        final_outcome.update({
+            "ratio": (
+                semantic_ratio * (1.0 - lifecycle_weight)
+                + float(lifecycle.get("ratio") or 0) * lifecycle_weight
+            ),
+            "semantic_outcome_ratio": round(semantic_ratio, 4),
+            "lifecycle_outcome_weight": lifecycle_weight,
+            "post_dispatch_lifecycle": lifecycle,
+        })
     opportunities = _score_opportunities(
         case,
         snapshot,

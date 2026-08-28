@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import json
 
+import pytest
+
 from gmagent.intent_v65.action_wire_v69 import (
     project_sparse_action,
     scoped_sparse_action_schema,
@@ -22,6 +24,7 @@ from gmagent.intent_v65.semantic_wire_v69 import (
 from gmagent.intent_v65.semantic_provider_payload_v692 import (
     compact_semantic_provider_payload,
 )
+from gmagent.intent_v65.semantic_wire_projection_v69 import project_sparse_observation
 
 
 def _payload(*message_ids: str, with_work: bool = False) -> dict:
@@ -60,6 +63,7 @@ def _wire_observation(message_index: int = 0) -> dict:
             "formation_signal": "task_confirmed",
             "execution_commitment": "approver_confirmation",
             "commitment_evidence": ["explicit_start_request"],
+            "delivery_coverage": "uncovered",
             "field_ops": [
                 {
                     "field": "title", "operation": "set", "value": "整理发布清单",
@@ -94,6 +98,7 @@ def test_sparse_semantic_schema_removes_repeated_metadata() -> None:
     assert "evidence_message_ids" not in operation
     assert "schema_version" not in schema["properties"]
     assert "message_id" not in results["items"]["properties"]
+    assert "execution_followup" not in results["items"]["properties"]
     assert set(results["items"]["required"]) == set(
         results["items"]["properties"]
     )
@@ -101,8 +106,6 @@ def test_sparse_semantic_schema_removes_repeated_metadata() -> None:
     assert "target_fact_ids" not in operation
     scalar_rule = delta["properties"]["field_ops"]["items"]["allOf"][0]
     assert "add" not in scalar_rule["then"]["properties"]["operation"]["enum"]
-
-
 def test_sparse_semantic_projection_restores_only_technical_metadata() -> None:
     payload = _payload("m1")
     schema = build_sparse_semantic_schema(payload)
@@ -114,6 +117,8 @@ def test_sparse_semantic_projection_restores_only_technical_metadata() -> None:
     )
     observation = result.message_results[0]
     delta = observation.task_deltas[0]
+    assert observation.execution_followup == "none"
+    assert delta.delivery_coverage == "uncovered"
     assert delta.operation == "propose_update"
     assert delta.work_relation == "independent_work"
     assert delta.evidence_message_ids == ["m1"]
@@ -123,6 +128,69 @@ def test_sparse_semantic_projection_restores_only_technical_metadata() -> None:
     assert delta.field_ops[0].reason == ""
     assert delta.field_ops[1].semantic_key == "constraints"
     assert observation.message_acts[0].evidence_message_ids == ["m1"]
+
+
+def test_unlinked_session_refinement_cannot_create_durable_state() -> None:
+    payload = _payload("m1")
+    payload["session_agent_executions"] = [{
+        "message_id": "old", "status": "ready_to_dispatch",
+        "title": "比较两个方案",
+    }]
+    schema = build_sparse_semantic_schema(payload)
+    item = _wire_observation()
+    item["message_acts"][0].update({
+        "semantic_kind": "task_update", "requested_service": "work_change",
+        "durability": "session",
+    })
+
+    with pytest.raises(ValueError, match="is expected to be empty"):
+        validate_schema_data(
+            {"message_results": [item]}, schema,
+            error_prefix="session_refinement_must_remain_ephemeral",
+        )
+
+
+def test_session_execution_is_a_typed_context_link_not_a_work_identity() -> None:
+    payload = _payload("m2")
+    payload["session_agent_executions"] = [{
+        "message_id": "m1", "status": "ready_to_dispatch",
+        "title": "比较两个方案",
+    }]
+    schema = build_sparse_semantic_schema(payload)
+    item = _wire_observation()
+    item["task_deltas"] = []
+    item["context_links"] = [{
+        "link_type": "session_execution", "link_id": "m1",
+        "relation": "references", "confidence": 1.0,
+    }]
+
+    validate_schema_data(
+        {"message_results": [item]}, schema, error_prefix="session_link",
+    )
+    observation = project_sparse_observation(item, payload)
+    assert observation.context_links[0].link_type == "session_execution"
+    assert observation.context_links[0].task_title == "比较两个方案"
+
+
+def test_agent_execution_linked_to_session_cannot_create_new_work() -> None:
+    payload = _payload("m2")
+    payload["session_agent_executions"] = [{"message_id": "m1", "title": "比较"}]
+    schema = build_sparse_semantic_schema(payload)
+    item = _wire_observation()
+    item["message_acts"][0].update({
+        "semantic_kind": "one_shot_action", "requested_service": "agent_execution",
+        "durability": "session",
+    })
+    item["context_links"] = [{
+        "link_type": "session_execution", "link_id": "m1",
+        "relation": "references", "confidence": 1.0,
+    }]
+
+    with pytest.raises(ValueError, match="is expected to be empty"):
+        validate_schema_data(
+            {"message_results": [item]}, schema,
+            error_prefix="linked_agent_execution_must_remain_ephemeral",
+        )
 
 
 def test_sparse_semantic_projection_preserves_prior_cancellation_evidence() -> None:
@@ -329,6 +397,10 @@ def test_v692_semantic_payload_is_cache_ordered_and_deduplicated() -> None:
             {"type": "candidate", "id": "c1", "title": "报告"},
             {"type": "task", "id": "t2", "title": "发布"},
         ],
+        "session_agent_executions": [{
+            "message_id": "old", "status": "ready_to_dispatch",
+            "target_agent": "报告助手", "title": "整理报告",
+        }],
         "recent_messages": [{"id": "old", "text": "前文"}],
         "formation_history": [],
         "messages": [{
@@ -356,6 +428,7 @@ def test_v692_semantic_payload_is_cache_ordered_and_deduplicated() -> None:
     assert compact["active_work_index"] == [
         {"type": "task", "id": "t2", "title": "发布"},
     ]
+    assert compact["session_agent_executions"][0]["message_id"] == "old"
     message = compact["messages"][0]
     assert message["message_index"] == 0
     assert message["current_message"]["id"] == "long-message-id"
@@ -363,6 +436,18 @@ def test_v692_semantic_payload_is_cache_ordered_and_deduplicated() -> None:
         {"ref": "candidate:c1", "matched": True, "match_reasons": ["exact_title"]},
         {"ref": "task:t2"},
     ]
+
+
+def test_v692_semantic_payload_hides_unrecalled_active_identities() -> None:
+    payload = _payload("m1")
+    payload["active_work_index"] = [
+        {"type": "task", "id": "unrelated", "title": "其他工作"},
+    ]
+    payload["messages"][0]["candidate_work_refs"] = []
+
+    compact = compact_semantic_provider_payload(payload)
+
+    assert "active_work_index" not in compact
 
 
 def test_sparse_output_budgets_are_bounded_and_configurable(monkeypatch) -> None:

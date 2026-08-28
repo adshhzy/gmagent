@@ -8,11 +8,14 @@ from .action_active_update_scope import is_covered_active_update
 from .active_execution_facts import has_active_agent_execution
 from .action_human_coverage_scope import is_human_covered_update
 from .action_no_agent_scope import is_human_only_state_update
+from .action_semantic_coverage_scope import is_semantically_human_covered
 
 
 def no_action_scope_reason(
     observation: Any, payload: dict[str, Any],
 ) -> str | None:
+    if is_semantically_human_covered(observation, payload):
+        return "semantic_human_delivery_covered"
     if is_covered_active_update(observation, payload):
         return "covered_active_update"
     if _is_pre_execution_governance_boundary(observation, payload):

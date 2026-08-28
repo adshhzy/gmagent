@@ -47,6 +47,7 @@ class SemanticObservationPipelineV65:
         model: str,
         force_mock: bool,
         formation_policy: str,
+        agent_tasks: list[dict[str, Any]] | None = None,
         external_context: dict[str, Any] | None = None,
     ) -> PipelineBatchV65:
         prefilters = [prefilter_message(message) for message in messages]
@@ -82,6 +83,7 @@ class SemanticObservationPipelineV65:
                 candidates=candidates,
                 goals=goals,
                 group_members=group_members,
+                agent_tasks=agent_tasks,
                 external_context=external_context,
                 budget=(
                     ContextBudget()

@@ -41,6 +41,7 @@ def compact_action_provider_payload(payload: dict[str, Any]) -> dict[str, Any]:
 def _compact_observation(value: dict[str, Any]) -> dict[str, Any]:
     return {
         "message_id": value.get("message_id"),
+        "execution_followup": value.get("execution_followup"),
         "message_acts": [
             _select(item, (
                 "act_type", "semantic_kind", "requested_service", "durability",
@@ -65,7 +66,7 @@ def _compact_delta(index: int, item: dict[str, Any]) -> dict[str, Any]:
         "event_type", "link_type", "link_id", "parent_link_type",
         "parent_link_id", "task_kind", "required_capabilities",
         "formation_signal", "execution_commitment", "commitment_evidence",
-        "user_execution_plan", "intent_key",
+        "delivery_coverage", "user_execution_plan", "intent_key",
     ))
     result["delta_index"] = index
     result["field_ops"] = [

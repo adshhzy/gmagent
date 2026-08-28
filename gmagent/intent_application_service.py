@@ -147,6 +147,7 @@ class GMAgentEngineV65:
                 model=self.selected_model,
                 force_mock=force_mock,
                 formation_policy=self.task_formation_policy,
+                agent_tasks=self.store.agent_tasks,
                 external_context=external_context,
             )
         except Exception as exc:
@@ -196,6 +197,7 @@ class GMAgentEngineV65:
             model=self.selected_model,
             force_mock=force_mock,
             formation_policy=self.task_formation_policy,
+            agent_tasks=self.store.agent_tasks,
             external_context=external_context,
         )
         stable_batch_id = batch_id or f"batch_{uuid.uuid4().hex}"

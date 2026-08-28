@@ -91,7 +91,16 @@ def record_decision(
     llm_policy = policy
     execution_actions = {item.action for item in plan.execution_actions}
     source_delta_indexes = _plan_source_delta_indexes(plan)
-    if agent_tasks and llm_action == "silence":
+    if "stop_execution" in execution_actions and not agent_tasks:
+        # stop_execution has no AgentTask envelope of its own. Preserve any
+        # LLM-authored acknowledgement draft while projecting the validated
+        # lifecycle effect as the public action instead of misreporting it as
+        # silence/direct_answer.
+        action, external, policy = (
+            "stop_execution", "group_message", "stop_execution"
+        )
+        reason_codes.append("v6_validated_execution_stop")
+    elif agent_tasks and llm_action == "silence":
         action, external, policy = (
             ("execute_agent", "none", "dispatch_agent")
             if execution_actions == {"invoke_agent"}

@@ -6,15 +6,38 @@
       "real_im_19"
     ],
     "diagnostic_only": [
-      "lifecycle_boundary_9"
+      "lifecycle_boundary_9",
+      "post_dispatch_lifecycle"
     ],
     "rules": [
       "发布结论分别报告固定商用保护集与真实逐字剧本，不用合并平均分掩盖退化",
       "生命周期诊断集只用于快速筛选改动，不得替代发布门禁",
-      "同一候选版本使用固定 case_id，禁止根据单轮得分临时换例"
+      "同一候选版本使用固定 case_id，禁止根据单轮得分临时换例",
+      "post_dispatch_lifecycle 从持久化执行状态起跑，必须单独报告，不与空状态主回归集混算"
     ]
   },
   "cohorts": {
+    "post_dispatch_lifecycle": {
+      "purpose": "评测 AgentTask 派发后的追问、补充、破坏性修改、取消、换 Agent、续作、失败重试与状态竞态",
+      "benchmark_scope": "post_dispatch_lifecycle",
+      "default_in_full_suite": false,
+      "repeats": 3,
+      "case_ids": [
+        "post_dispatch_running_status_query",
+        "post_dispatch_completed_result_query",
+        "post_dispatch_pending_compatible_supplement",
+        "post_dispatch_running_additive_supplement",
+        "post_dispatch_authorized_running_cancel",
+        "post_dispatch_unauthorized_running_cancel",
+        "post_dispatch_completed_followup_child_task",
+        "post_dispatch_running_destructive_scope_change",
+        "post_dispatch_running_agent_reassignment",
+        "post_dispatch_failed_explain_and_retry",
+        "post_dispatch_ambiguous_reference_two_running_tasks",
+        "post_dispatch_completion_race_followup",
+        "post_dispatch_running_new_parallel_child"
+      ]
+    },
     "lifecycle_boundary_9": {
       "purpose": "快速检出一次性服务误建持久任务，并保护两个易退化的持久派发边界",
       "expected_mix": {
@@ -38,7 +61,8 @@
       "purpose": "覆盖 19 份逐字真实 IM 剧本的口语化、多轮、噪声与生命周期表现",
       "expected_mix": {
         "execute_agent_query": 7,
-        "dispatch_agent_task": 12
+        "dispatch_agent_task": 11,
+        "plan_preview": 1
       },
       "repeats": 1,
       "selector": {

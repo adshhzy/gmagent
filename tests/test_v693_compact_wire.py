@@ -49,6 +49,7 @@ def _long_semantic() -> dict:
             "formation_signal": "task_confirmed",
             "execution_commitment": "approver_confirmation",
             "commitment_evidence": ["explicit_start_request"],
+            "delivery_coverage": "uncovered",
             "field_ops": [{
                 "field": "title", "operation": "set", "value": "整理发布清单",
             }],
@@ -67,6 +68,7 @@ def _compact_semantic() -> dict:
             "ev": "create", "w": "new", "p": None,
             "k": "general", "c": ["reporting"], "f": "task_confirmed",
             "x": "approver_confirmation", "q": ["explicit_start_request"],
+            "h": "uncovered",
             "o": [{"f": "title", "o": "set", "v": "整理发布清单"}],
             "g": None, "r": [], "n": 0.95, "y": "release-checklist",
         }],

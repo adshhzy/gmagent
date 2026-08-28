@@ -2,8 +2,9 @@ from __future__ import annotations
 
 """Safe single-Agent downgrade for a rejected autonomous dispatch."""
 
-from copy import deepcopy
 from typing import Any
+
+from .action_schema_access import copy_interaction_variant
 
 
 def requires_safe_suggestion(payload: dict[str, Any]) -> bool:
@@ -30,7 +31,9 @@ def requires_safe_suggestion(payload: dict[str, Any]) -> bool:
 def constrain_safe_suggestion(
     schema: dict[str, Any], payload: dict[str, Any],
 ) -> None:
-    interaction = deepcopy(schema["properties"]["interaction"]["anyOf"][0])
+    interaction = copy_interaction_variant(schema)
+    if interaction is None:
+        return
     interaction["properties"]["action"]["enum"] = ["suggest_agent_task"]
     interaction["properties"]["purpose"]["enum"] = ["confirm_execution"]
     interaction["properties"]["timing_basis"]["enum"] = [

@@ -25,15 +25,25 @@ class EvaluationIdentityMap:
         cls,
         case_id: str,
         messages: list[dict[str, Any]],
+        *,
+        opaque_ids: list[str] | None = None,
     ) -> "EvaluationIdentityMap":
         group_id = f"eval-g-{_digest(case_id, 'group')}"
-        to_runtime = {
+        to_runtime: dict[str, str] = {
             str(message.get("id")): (
                 f"eval-m-{index:03d}-{_digest(case_id, str(message.get('id')))}"
             )
             for index, message in enumerate(messages, start=1)
             if str(message.get("id") or "").strip()
         }
+        for index, value in enumerate(opaque_ids or [], start=1):
+            normalized = str(value or "").strip()
+            if not normalized or normalized in to_runtime:
+                continue
+            to_runtime[normalized] = (
+                f"eval-x-{index:03d}-{_digest(case_id, normalized)}"
+            )
+        to_runtime[case_id] = group_id
         return cls(
             group_id=group_id,
             to_runtime=to_runtime,
@@ -47,6 +57,17 @@ class EvaluationIdentityMap:
         value = _map_exact(message, self.to_runtime)
         value["groupId"] = self.group_id
         return value
+
+    def runtime_value(self, value: Any) -> Any:
+        """Map golden message identities inside an arbitrary fixture value.
+
+        Post-dispatch golden cases seed a production-shaped runtime snapshot
+        before the follow-up messages are ingested.  Evidence links in that
+        snapshot must use the same opaque IDs as normal golden messages; they
+        must not leak human-readable case labels into semantic inference.
+        """
+
+        return _map_exact(value, self.to_runtime)
 
     def restore_snapshot(self, snapshot: dict[str, Any]) -> dict[str, Any]:
         return _map_exact(snapshot, self.to_golden)

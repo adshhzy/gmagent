@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from .semantic_scenario_scope import execution_followup_applicable
 from .work_boundary_prompt import WORK_BOUNDARY_INSTRUCTIONS
 
 SEMANTIC_POLICY_INSTRUCTIONS = f"""
@@ -117,8 +118,8 @@ approval_only；交付物和时点只是内容边界，不能在没有祈使/交
 explicit_continue_request；“不用等/先做”优先是 explicit_no_wait_request。批准者发出动作请求仍可同时是 approver_confirmation，
 不要因为说话人有审批角色而删除启动证据。
 用下面的最小对照校准这两个彼此独立的字段：
-- “口径就按这些，明天给财务看”只是在确认边界和接收时点：execution_commitment 可为 approver_confirmation，但
-  commitment_evidence 只能是 approval_only/deadline_only。
+- “输出格式就按这个表头，明天给财务看”若只确认一个局部格式和接收时点：execution_commitment 可为 approver_confirmation，
+  commitment_evidence 只能是 approval_only/deadline_only，formation_signal 仍可为 task_proposed。
 - “就这样推进：先通知客户，验证通过再恢复，14:30 前把清单、差异、结果和通知留档收齐”既是批准也是当前动作指令：
   execution_commitment=approver_confirmation，同时 commitment_evidence 必须包含 explicit_start_request；不能因未点名执行者而降成
   approval_only。
@@ -131,6 +132,9 @@ explicit_continue_request；“不用等/先做”优先是 explicit_no_wait_req
 当前消息是每个 MessageAct、TaskDelta 和事实操作的默认必含证据；活动 Schema 若使用 prior_evidence_message_ids，只列允许的更早
 消息，不能重复当前消息或引用未来消息。微批每条消息独立输出；后一条可引用同批更早消息。同一工作复用稳定 intent_key，
 同一消息不得重复同一工作 Delta。
+同一句若说“既有 A 继续；另外/同时新做 B”，除非 A 的字段真的改变，不得给 A 添加空 update，也不得把 B 的标题、步骤、执行者或约束
+复制进 A 的 field_ops。B 必须是独立 new_intent Delta。B 若带当前开始/交接证据，formation_signal=task_confirmed；不能一边记录
+explicit_start_request，一边把同一新工作留成 task_proposed。
 
 """.strip()
 
@@ -148,21 +152,58 @@ V69_INTENT_INSTRUCTIONS = SEMANTIC_POLICY_INSTRUCTIONS + """
 只输出自然语言判断本身：operation=propose_update、work_relation、当前消息证据、conflict_key、reason/reason_summary 和取消诊断由投影补齐。
 field_ops 只写 field/operation/value；semantic_key、target_fact_ids 由确定性投影补齐。parent 只在真正 child_work 时为对象，其他情况为 null；
 prior_evidence_message_ids 只列当前消息之外的必要历史证据。不得为了审计重复原句。
+
+每个 TaskDelta 的 delivery_coverage 只描述该 Delta 代表的“下一项实际交付”是否已被人类明确承接：没有承接为 uncovered；只有部分子项
+有人做为 partially_covered；各叶子有人做但最终汇总、统筹或统一交付无人明确负责为 integration_uncovered；只有具体人明确承担同一个
+最终交付或下一步才是 fully_covered。审核、批准、接收、提供输入和负责人职务本身不算执行承接；没有 TaskDelta 时不虚构覆盖。
+
 标量字段 title/objective/deliverable/owner/accountable_owner/execution_owner/deadline/priority 禁止使用 add，只能 set、supersede 或
 remove。act_type 必须逐字使用 Schema 枚举；提出建议或方案按其话语功能选择 request 或 inform，不能输出不存在的 propose。
 
+work_candidates 是每条消息的召回候选，不是已判定归属。先根据当前语义、对话延续和候选事实选择一个主工作，再写字段；最近创建或排列
+最靠前不能代替语义匹配。同一事实默认只进入一个工作，只有原文明确同时改变多个工作时才输出多个既有工作 Delta；不得为了保险把同一
+field_ops 复制到多个候选。若当前句另起一项工作，选择 new_intent，不要借用语义较弱的最近候选。
+
 输出前只做三项语义复核：裸需求、优先级/治理口径、撤销后的范围收敛都不是当前启动；把产物直接交给具体人类/团队时必须写
 execution_owner 且不是 Agent 授权；只有原文真正要求现在执行时才写 explicit_start_request。
+在连续需求讨论中，有权者只确认某一项范围、格式或验收标准仍只是局部 approval_only，现有 Candidate 不能因此提前转成正式任务。
+但“按这个完整口径定”“就这么办”“这些都收一下”“数据齐了再出”或对完整方案作最终交接，表示整项工作已正式纳入待执行生命周期：
+formation_signal=task_confirmed，即使当前还受依赖约束、没有要求 GM 立即启动。此时 commitment_evidence 仍忠实记录 approval_only、
+deadline_only 或 explicit_agent_handoff；不得为了区分“确认任务”和“现在执行”而把已正式收口的工作降回 task_proposed。
+判断“局部”还是“整体”要看当前消息是否收住最终集成交付：例如“可以，就这三场；每场三条洞察”只确认研究范围，若后续仍在补受众、
+格式和交付包，保持 task_proposed；“把三场来源、洞察、文章和销售版都收齐，直接按这个推进”才是整体确认并带启动证据。
+“@某目录 Agent，请把上述范围、门禁和负责人整理成项目基线/报告”是对既有工作的当前 Agent 交接：必须记录 agent_handoff、
+explicit_agent_handoff 和 task_confirmed，不能因它是 update 而继续保留 Candidate。
 禁止输出 participation、interaction、execution、解释、Markdown、schema_version 或 message_id。
 """.strip()
 
 V693_INTENT_INSTRUCTIONS = V69_INTENT_INSTRUCTIONS + """
 
 ## V6.9.3 无损短键传输
-输出值、枚举和领域语义与 V6.9.2 完全相同，只把 JSON 键写成活动 Schema 的短键：顶层 r；消息项 i/a/d/l；
+输出值、枚举和领域语义与 V6.9.2 完全相同，只把 JSON 键写成活动 Schema 的短键：顶层 r；消息项 i/e/a/d/l；
 MessageAct t/k/s/u；TaskDelta ev/w/p/k/c/f/x/q/o/g/r/n/y；parent lt/id；field operation f/o/v；ContextLink w/r/n。
 其中 w 是 Schema 枚举中的原子工作引用：new 表示新意图，其他值是不可拆分的 type:id；禁止分别猜测工作类型和 ID。
 同一个短键在不同对象内含义不同，以 Schema 所在对象为准。user_execution_plan 内部仍使用其原领域键。禁止同时输出长键或自造缩写。
+""".strip()
+
+SEMANTIC_EXECUTION_FOLLOWUP_INSTRUCTIONS = """
+## 执行后续观察
+execution_followup 描述当前消息与既有 Agent 执行的关系：进度/status_query、完成结果/result_query、失败原因/failure_query、重试/retry、
+取消/cancel、换 Agent/reassign、兼容补充/compatible_update、使运行中成果失效的替换/destructive_change、完成后续作/followup_work；
+无关时为 none。它只是语义分类，不决定执行许可。同句“旧执行继续，另做 B”时用它表达旧执行关系，不给旧工作添加空 Delta。
+用户要求修改运行中成果但“那个/这份”同时可能指向多个执行时，仍标 compatible_update，并保留所有可能的 ContextLink；不要猜选一个工作，
+Action Arbiter 会据此请求最小澄清。
+“停下当前这轮，按新范围重新规划/重做”是停止旧执行并立即重新规划：使用 destructive_change，且新 revision 保留
+explicit_start_request，不能丢掉第二个祈使动作。
+有权者先说明自己已解除依赖、随后命令既有 Agent 重试时，当前执行承诺是 approver_confirmation；不能因其亲自解除依赖而把对 Agent
+重试的授权降成 proposer_commitment。
+""".strip()
+
+SEMANTIC_SESSION_EXECUTION_INSTRUCTIONS = """
+## 一次性 Agent 会话延续
+session_agent_executions 是仍在当前会话范围内的一次性 Agent 服务。为同一结果补充条件、要求继续，或在插入闲聊后说“回到/继续前面”，
+仍是 session/agent_execution；用 link_type=session_execution 和原样 message_id 引用，不建立 Candidate，也不得伪装成 goal/candidate/task。
+只有用户另行要求独立交付、持续跟踪或真实操作才转为持久工作。
 """.strip()
 
 SEMANTIC_RETRY_INSTRUCTIONS = """
@@ -174,10 +215,17 @@ payload 末尾的 structured_retry_feedback/identity_repair_context 不是群聊
 
 
 def semantic_instructions(version: str, payload: dict[str, Any]) -> str:
-    if version == "6.9.3":
-        base = V693_INTENT_INSTRUCTIONS
-    elif version == "6.9":
-        base = V69_INTENT_INSTRUCTIONS
+    if version in {"6.9", "6.9.3"}:
+        parts = [V69_INTENT_INSTRUCTIONS]
+        if execution_followup_applicable(payload):
+            parts.append(SEMANTIC_EXECUTION_FOLLOWUP_INSTRUCTIONS)
+        if payload.get("session_agent_executions"):
+            parts.append(SEMANTIC_SESSION_EXECUTION_INSTRUCTIONS)
+        if version == "6.9.3":
+            parts.append(V693_INTENT_INSTRUCTIONS.removeprefix(
+                V69_INTENT_INSTRUCTIONS
+            ).strip())
+        base = "\n\n".join(part for part in parts if part)
     else:
         base = V65_INTENT_INSTRUCTIONS
     if payload.get("structured_retry_feedback") or payload.get("identity_repair_context"):
@@ -186,6 +234,8 @@ def semantic_instructions(version: str, payload: dict[str, Any]) -> str:
 
 
 __all__ = [
+    "SEMANTIC_EXECUTION_FOLLOWUP_INSTRUCTIONS",
+    "SEMANTIC_SESSION_EXECUTION_INSTRUCTIONS",
     "SEMANTIC_POLICY_INSTRUCTIONS", "SEMANTIC_RETRY_INSTRUCTIONS",
     "V65_INTENT_INSTRUCTIONS", "V69_INTENT_INSTRUCTIONS",
     "V693_INTENT_INSTRUCTIONS",

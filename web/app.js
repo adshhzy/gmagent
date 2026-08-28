@@ -23,6 +23,7 @@ const state = {
   batchJob: null,
   batchRefreshing: false,
   goldenCaseCount: 0,
+  goldenCases: [],
   taskGraphJobs: [],
   taskGraphJob: null,
   taskGraphRefreshing: false,
@@ -80,6 +81,7 @@ const els = {
   batchEvaluationStatus: document.querySelector("#batchEvaluationStatus"),
   batchEvaluationBody: document.querySelector("#batchEvaluationBody"),
   batchModelSelect: document.querySelector("#batchModelSelect"),
+  batchSuiteSelect: document.querySelector("#batchSuiteSelect"),
   batchRepeats: document.querySelector("#batchRepeats"),
   batchHistorySelect: document.querySelector("#batchHistorySelect"),
   startBatchEvaluationBtn: document.querySelector("#startBatchEvaluationBtn"),
@@ -242,17 +244,31 @@ els.startBatchEvaluationBtn.addEventListener("click", async () => {
     .map((input) => input.value);
   if (!model || !difficulties.length) return;
   const repeats = Math.max(1, Math.min(5, Number(els.batchRepeats.value || 1)));
+  const suite = els.batchSuiteSelect.value || "core";
+  const caseIds = suite === "post_dispatch_lifecycle"
+    ? state.goldenCases
+      .filter((item) => item.benchmark_scope === "post_dispatch_lifecycle")
+      .map((item) => item.id)
+    : [];
   els.startBatchEvaluationBtn.disabled = true;
   try {
     state.batchJob = await postJson("/api/evaluation/batch", {
       model,
       difficulties,
-      repeats
+      repeats,
+      caseIds
     });
     await loadBatchEvaluationJobs(state.batchJob.id);
   } finally {
     renderBatchEvaluation();
   }
+});
+
+els.batchSuiteSelect.addEventListener("change", () => {
+  els.batchRepeats.value = els.batchSuiteSelect.value === "post_dispatch_lifecycle"
+    ? "3"
+    : "1";
+  renderBatchEvaluation();
 });
 
 els.cancelBatchEvaluationBtn.addEventListener("click", async () => {
@@ -987,6 +1003,7 @@ async function loadBatchEvaluationJobs(preferredJobId = "") {
     fetchJson("/api/presets?source=golden")
   ]);
   state.goldenCaseCount = (goldenPayload.presets || []).length;
+  state.goldenCases = goldenPayload.presets || [];
   state.batchJobs = payload.jobs || [];
   const currentId = preferredJobId || state.batchJob?.id || state.batchJobs[0]?.id || "";
   els.batchHistorySelect.innerHTML = state.batchJobs.length
@@ -1031,6 +1048,7 @@ function renderBatchEvaluation() {
   els.startBatchEvaluationBtn.disabled = anyActive;
   els.cancelBatchEvaluationBtn.disabled = !currentActive;
   els.batchModelSelect.disabled = anyActive;
+  els.batchSuiteSelect.disabled = anyActive;
   els.batchRepeats.disabled = anyActive;
   document.querySelectorAll('input[name="batchDifficulty"]').forEach((input) => {
     input.disabled = anyActive;
@@ -1038,8 +1056,13 @@ function renderBatchEvaluation() {
 
   if (!job) {
     els.batchEvaluationStatus.textContent = "未运行";
-    const caseCount = state.goldenCaseCount ? ` ${state.goldenCaseCount} 个` : "";
-    els.batchEvaluationBody.innerHTML = `<div class="evaluation-score-empty">选择模型后可一键并发运行全部${caseCount}黄金样本。</div>`;
+    const selectedScope = els.batchSuiteSelect.value || "core";
+    const caseCount = state.goldenCases.filter((item) => (
+      selectedScope === "post_dispatch_lifecycle"
+        ? item.benchmark_scope === "post_dispatch_lifecycle"
+        : item.default_in_full_suite !== false
+    )).length;
+    els.batchEvaluationBody.innerHTML = `<div class="evaluation-score-empty">选择模型和范围后可并发运行 ${caseCount || "对应"} 个黄金样本。</div>`;
     return;
   }
 
@@ -1107,6 +1130,7 @@ function renderBatchEvaluation() {
     `;
   }).join("");
   const commercial = summary.commercial_readiness || {};
+  const lifecycle = summary.post_dispatch_lifecycle || {};
   const commercialGap = commercial.diagnostic_to_commercial_score_gap;
   const sectionLabels = {
     final_outcome: "最终任务结果",
@@ -1183,6 +1207,7 @@ function renderBatchEvaluation() {
       ${batchSummaryMetric("纯模型均分", formatScore(validModelAverage))}
       ${batchSummaryMetric("通过率", percent(summary.pass_rate || 0))}
       ${batchSummaryMetric("商用对话均分", formatScore(commercial.average_score))}
+      ${Number(lifecycle.runs || 0) ? batchSummaryMetric("派发后状态命中", percent(lifecycle.check_pass_rate || 0), Number(lifecycle.check_pass_rate || 0) < 0.85 ? "warning" : "") : ""}
       ${batchSummaryMetric("诊断/商用分差", commercialGap === null || commercialGap === undefined ? "待统计" : formatScore(commercialGap), Number(commercialGap || 0) > 8 ? "warning" : "")}
       ${batchSummaryMetric("有效运行", `${validModelRuns}/${summary.scored_runs || caseResults.length}`)}
       ${batchSummaryMetric("运行成功", `${summary.successful_runs ?? summary.scored_runs ?? 0}/${summary.terminal_runs ?? summary.completed_runs ?? 0}`)}

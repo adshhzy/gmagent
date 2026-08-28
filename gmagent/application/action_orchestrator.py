@@ -19,6 +19,7 @@ from ..schema import ChatMessage
 from .execution_state import (
     active_execution_work_refs, refreshable_execution_work_refs,
 )
+from .execution_envelope import execution_envelopes
 
 
 class ActionOrchestrator:
@@ -223,6 +224,7 @@ def build_validation_context(
         batch_work_refs=copy.deepcopy(batch_work_refs),
         active_execution_work_refs=active_execution_work_refs(store),
         refreshable_execution_work_refs=refreshable_execution_work_refs(store),
+        execution_envelopes=execution_envelopes(store),
     )
 
 

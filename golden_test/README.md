@@ -7,6 +7,12 @@ This directory contains held-out golden cases for evaluating two GM Agent capabi
 
 The files are grouped by difficulty and are intended for regression evaluation, not prompt fine-tuning. Keep them isolated from any model-training corpus so the scores remain meaningful.
 
+The historical default suite remains exactly 95 cases. An additional opt-in
+`post_dispatch_lifecycle` subset contains 13 stateful cases and is not included
+when a batch job is started without explicit `case_ids`. This preserves Full95
+score comparability while making the previously unmeasured execution follow-up
+boundary independently runnable.
+
 The suite currently contains 95 cases: 23 easy, 28 medium, 25 hard, and 19
 extreme. Cases are also assigned to `regression`, `dev`, or `held_out` through
 `dataset_split`.
@@ -55,16 +61,19 @@ completion reply, required artifacts, semantic coverage, and forbidden claims.
 They are explicitly labelled `authorship=production_transcript`, not
 `synthetic_composite`.
 
-The real-IM cases use two execution modes instead of treating every explicit
+The real-IM cases use three execution modes instead of treating every explicit
 Agent request as a durable dispatch:
 
 - `execute_agent_query` (7 cases): a named Agent performs an ephemeral,
   read-only one-shot query and returns the result without a formal Task;
-- `dispatch_agent_task` (12 cases): durable work or file delivery is represented
-  by a formal Task and AgentTask plan. Only five of these have a verified
+- `dispatch_agent_task` (11 cases): durable work or file delivery is represented
+  by a formal Task and AgentTask plan. Only four of these have a verified
   decision-authority author at the trigger turn; the other seven expect an
   Agent suggestion and human confirmation, not a false claim that dispatch has
-  already occurred.
+  already occurred;
+- `plan_preview` (1 case): a requester supplied a complete multi-Agent graph,
+  but lacks graph-execution authority, so GM preserves and previews the graph
+  while asking an authorized member to confirm; it creates no AgentTask.
 
 The 19 source transcripts do not ask GM itself for an inline answer. Direct
 answer coverage therefore remains in the broader golden suite rather than
@@ -75,7 +84,8 @@ Multi-Agent durable cases also carry a dependency-gated `execution_graph`.
 ## Reproducible evaluation cohorts
 
 [`cohorts.json`](cohorts.json) fixes the case IDs and role of each evaluation
-slice. `lifecycle_boundary_9` is a repeated diagnostic screen only. Release
+slice. `lifecycle_boundary_9` and `post_dispatch_lifecycle` are repeated
+diagnostic screens only. Release
 decisions must report both `commercial_fixed_27` and `real_im_19` separately;
 their averages must not be merged, and cases must not be swapped after seeing a
 model run. This protects historical comparability while keeping all 19
@@ -130,6 +140,9 @@ golden_test/
   medium/     Two-task interleaving, missing fields, and blockers.
   hard/       Three-task interleaving, authority and consensus drift, reopening.
   extreme/    Four-track context, ambiguous references, cancellation/dependency conflicts.
+  post_dispatch_lifecycle/
+    manifest.json
+    easy|medium|hard|extreme/  Opt-in stateful follow-ups after AgentTask dispatch.
 ```
 
 Every case has the same JSON contract:
@@ -139,6 +152,38 @@ Every case has the same JSON contract:
 - `checkpoints`: state that must be true immediately after a particular message. These identify *when* a track is created, committed, reopened, or should trigger a collaboration action.
 - `final_expectation`: expected final formal tasks, unresolved/ignored tracks, and Agent suggestions or dispatches.
 - `score_weights`: suggested weighting for an automated scorer.
+
+### Post-dispatch lifecycle fixture contract
+
+The adjunct subset adds three evaluation-only fields:
+
+- `initial_runtime_state`: a production-shaped `RuntimeStateStore` snapshot
+  containing the Task, AgentTask and prior evidence that exist before the first
+  scored message;
+- `runtime_events`: optional Task/AgentTask status patches applied immediately
+  before a named message, used to reproduce completion/failure races;
+- `lifecycle_expectation`: exact assertions for status, execution status,
+  revision deltas, record-count deltas, required fields and duplicate-active-
+  AgentTask limits.
+
+The fixture injector lives only in the evaluation runner. It does not add
+fixture-aware behavior to the intent engine. The evaluator combines semantic
+outcome quality with these durable-state assertions (60% lifecycle weight for
+this subset). Current coverage includes progress/result queries, compatible
+and destructive changes, authorized and unauthorized cancellation, Agent
+reassignment, completed-result follow-up work, failure explanation/retry,
+ambiguous references, completion races and parallel child work.
+
+Regenerate and validate the adjunct subset with:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\generate_post_dispatch_lifecycle_golden.py
+.\.venv\Scripts\python.exe golden_test\validate.py
+```
+
+Select all 13 IDs through the `post_dispatch_lifecycle` cohort (recommended
+repeats: 3). A normal unfiltered batch evaluation continues to select only the
+95 historical core cases.
 
 ## Evaluation semantics
 

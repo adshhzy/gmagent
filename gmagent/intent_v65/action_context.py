@@ -33,6 +33,7 @@ def semantic_observation_payload(
 ) -> dict[str, Any]:
     return {
         "message_id": observation.message_id,
+        "execution_followup": observation.execution_followup,
         "message_acts": [
             item.model_dump(mode="json") for item in observation.message_acts
         ],
@@ -77,6 +78,9 @@ def trusted_action_facts(context: ValidationContext) -> dict[str, Any]:
         "refreshable_execution_work_refs": list(
             context.refreshable_execution_work_refs
         ),
+        "execution_envelopes": [
+            dict(item) for item in context.execution_envelopes
+        ],
         "explicit_agent_refs": list(context.explicit_agent_refs),
         "gm_explicitly_addressed": reply.gm_explicitly_addressed,
         "explicit_human_refs": list(reply.explicit_human_refs),

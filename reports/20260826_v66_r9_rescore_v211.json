@@ -1,0 +1,47 @@
+{
+  "generated_at": "2026-08-25T20:03:27.532810Z",
+  "evaluation_schema_version": "2.11",
+  "llm_calls_performed": 0,
+  "cache_metrics_definition": {
+    "cache_hit_ratio": "sum(cache_read_tokens) / sum(cache_observable_input_tokens)",
+    "cache_request_hit_rate": "cache_hit_calls / cache_metrics_observed_calls",
+    "cache_telemetry_coverage": "cache_metrics_observed_calls / llm_calls",
+    "missing_telemetry_policy": "unobservable calls are excluded from hit ratios and retained in telemetry coverage; missing telemetry is not treated as zero hit"
+  },
+  "jobs_considered": 1,
+  "jobs_rescored": 1,
+  "jobs_skipped": 0,
+  "saved_snapshots_rescored": 95,
+  "jobs": [
+    {
+      "source_job_id": "20260825T160748Z_1909db47",
+      "model": "deepseek:deepseek-v4-flash",
+      "outcome": "rescored",
+      "source_status": "completed",
+      "evaluation_schema_version": "2.11",
+      "golden_suite_hash": "sha256:9788e3f93e744cf5fb5e21973c0a4a96e82cd5e52f350348584319ce71577ece",
+      "rescored_runs": 95,
+      "scored_runs": 95,
+      "runtime_failed_runs": 0,
+      "old_average_score": 85.69,
+      "new_average_score": 85.97,
+      "average_score_delta": 0.28,
+      "old_passed_runs": 44,
+      "new_passed_runs": 48,
+      "passed_runs_delta": 4,
+      "llm_calls_performed": 0,
+      "cache": {
+        "input_tokens": 9209567,
+        "cache_read_tokens": 7652096,
+        "cache_write_tokens": 0,
+        "cache_miss_tokens": 1557471,
+        "cache_metrics_observed_calls": 781,
+        "cache_hit_calls": 781,
+        "cache_hit_ratio": 0.830886,
+        "cache_request_hit_rate": 1.0,
+        "cache_telemetry_coverage": 0.998721
+      },
+      "skipped_runs": []
+    }
+  ]
+}

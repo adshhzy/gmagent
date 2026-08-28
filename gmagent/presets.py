@@ -12,6 +12,7 @@ from .evaluation import build_evaluation_contract
 ROOT = Path(__file__).resolve().parent.parent
 PRESET_DIR = ROOT / "presets"
 GOLDEN_TEST_DIR = ROOT / "golden_test"
+GOLDEN_ADJUNCT_DIRS = ("post_dispatch_lifecycle",)
 EVALUATION_CONTRACTS_PATH = GOLDEN_TEST_DIR / "evaluation_contracts.json"
 PRESET_ID_PATTERN = re.compile(r"^[a-zA-Z0-9_-]+$")
 SCENARIO_SOURCES = {"regular", "golden"}
@@ -382,11 +383,18 @@ def _normalize_source(source: str | None) -> str:
 def _scenario_paths(source: str) -> list[Path]:
     if source == "regular":
         return sorted(PRESET_DIR.glob("*.json"))
-    return sorted(
+    core = [
         path
         for level in ("easy", "medium", "hard", "extreme")
         for path in (GOLDEN_TEST_DIR / level).glob("*.json")
-    )
+    ]
+    adjunct = [
+        path
+        for suite in GOLDEN_ADJUNCT_DIRS
+        for level in ("easy", "medium", "hard", "extreme")
+        for path in (GOLDEN_TEST_DIR / suite / level).glob("*.json")
+    ]
+    return sorted([*core, *adjunct])
 
 
 def _scenario_summary(path: Path, source: str) -> dict[str, Any]:
@@ -405,6 +413,10 @@ def _scenario_summary(path: Path, source: str) -> dict[str, Any]:
         summary["dataset_split"] = preset.get("dataset_split") or "regression"
         summary["scenario_style"] = resolve_scenario_style(preset)
         summary["realism_dimensions"] = preset.get("realism_dimensions") or []
+        summary["benchmark_scope"] = preset.get("benchmark_scope") or "core"
+        summary["default_in_full_suite"] = bool(
+            preset.get("default_in_full_suite", True)
+        )
     return summary
 
 

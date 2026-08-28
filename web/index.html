@@ -109,6 +109,13 @@
             <span>测评模型</span>
             <select id="batchModelSelect" aria-label="选择批量测评模型"></select>
           </label>
+          <label>
+            <span>测试范围</span>
+            <select id="batchSuiteSelect" aria-label="选择黄金测评范围">
+              <option value="core">现行 Full95（默认）</option>
+              <option value="post_dispatch_lifecycle">派发后生命周期（13 例）</option>
+            </select>
+          </label>
           <fieldset>
             <legend>难度</legend>
             <label><input type="checkbox" name="batchDifficulty" value="easy" checked>容易</label>

@@ -5,6 +5,13 @@ from ..contracts import Violation
 
 
 def validate_risk(proposal: ExecutionProposal) -> tuple[Violation, ...]:
+    # stop_execution is authorized independently against the trusted actor
+    # directory and a typed cancellation commitment.  Requiring a second
+    # approval proposal here made an already-authorized cancellation
+    # impossible to execute and converted it into a misleading confirmation
+    # loop.  Other privileged/destructive effects keep the approval boundary.
+    if proposal.action == "stop_execution":
+        return ()
     if proposal.effect_level not in {"privileged", "destructive"}:
         return ()
     if proposal.action == "request_approval":

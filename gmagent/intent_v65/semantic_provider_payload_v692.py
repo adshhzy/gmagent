@@ -14,6 +14,12 @@ from typing import Any
 def compact_semantic_provider_payload(payload: dict[str, Any]) -> dict[str, Any]:
     """Return a stable-prefix, non-empty provider view."""
 
+    recalled = {
+        str(reference)
+        for message in payload.get("messages") or []
+        if isinstance(message, dict)
+        for reference in message.get("candidate_work_refs") or []
+    }
     selected = {
         (str(item.get("type") or ""), str(item.get("id") or ""))
         for item in payload.get("work_items") or []
@@ -23,6 +29,7 @@ def compact_semantic_provider_payload(payload: dict[str, Any]) -> dict[str, Any]
         item
         for item in payload.get("active_work_index") or []
         if isinstance(item, dict)
+        and f"{item.get('type')}:{item.get('id')}" in recalled
         and (str(item.get("type") or ""), str(item.get("id") or ""))
         not in selected
     ]
@@ -32,6 +39,7 @@ def compact_semantic_provider_payload(payload: dict[str, Any]) -> dict[str, Any]
     _put(result, "group_directory", payload.get("group_directory"))
     _put(result, "work_items", payload.get("work_items"))
     _put(result, "active_work_index", active_index)
+    _put(result, "session_agent_executions", payload.get("session_agent_executions"))
     _put(result, "recent_messages", payload.get("recent_messages"))
     _put(result, "formation_history", payload.get("formation_history"))
     _put(result, "identity_repair_context", payload.get("identity_repair_context"))

@@ -1,15 +1,11 @@
 from __future__ import annotations
 
-"""Typed cost gate for invoking the Action Arbiter.
-
-Semantic facts are already owned by the Observer. This gate only detects
-whether the finite action vocabulary could add value; it never reads message
-text or chooses an action.
-"""
+"""Typed cost gate for invoking the Action Arbiter; never reads message text."""
 
 from typing import Any
 
 from .action_noop_scope import no_action_scope_reason
+from .action_ambiguous_execution_scope import has_ambiguous_active_execution_reference
 
 
 _START_EVIDENCE = {
@@ -21,6 +17,10 @@ _ACTION_EVENTS = {
     "assign", "cancel", "block", "unblock", "complete", "decision",
     "deadline_change", "priority_change", "approval_required",
 }
+_ACTIONABLE_EXECUTION_FOLLOWUPS = {
+    "status_query", "result_query", "failure_query", "retry", "cancel",
+    "reassign", "destructive_change", "followup_work",
+}
 
 
 def action_arbitration_reason(
@@ -28,6 +28,10 @@ def action_arbitration_reason(
     open_obligations: list[dict[str, Any]] | None = None,
     action_payload: dict[str, Any] | None = None,
 ) -> str | None:
+    if observation.execution_followup in _ACTIONABLE_EXECUTION_FOLLOWUPS:
+        return f"execution_followup:{observation.execution_followup}"
+    if action_payload and has_ambiguous_active_execution_reference(observation, action_payload):
+        return "ambiguous_active_execution_reference"
     if action_payload and no_action_scope_reason(observation, action_payload):
         return None
     deltas = observation.task_deltas
@@ -93,7 +97,4 @@ def action_arbitration_skip_reason(
     )
 
 
-__all__ = [
-    "action_arbitration_reason", "action_arbitration_skip_reason",
-    "needs_action_arbitration",
-]
+__all__ = ["action_arbitration_reason", "action_arbitration_skip_reason", "needs_action_arbitration"]

@@ -54,6 +54,7 @@ def build_collaboration_context(
                 "formation_signal": delta.formation_signal,
                 "execution_commitment": delta.execution_commitment,
                 "commitment_evidence": sorted(commitment_evidence(delta)),
+                "delivery_coverage": delta.delivery_coverage,
                 "link_type": delta.link_type,
                 "link_id": delta.link_id,
                 "changed_fields": list(dict.fromkeys(
@@ -108,6 +109,7 @@ def build_collaboration_context(
                 "active_agent_execution": bool(
                     execution_refs_for_delta(delta).intersection(active_refs)
                 ),
+                "semantic_delivery_coverage": delta.delivery_coverage,
             }
             for index, delta in enumerate(observation.task_deltas)
         ],

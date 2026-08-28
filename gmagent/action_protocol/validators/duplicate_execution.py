@@ -15,9 +15,12 @@ def validate_duplicate_execution(
     proposal: ExecutionProposal,
     context: ValidationContext,
     resolved_work_ref: str | None,
+    *,
+    allow_replacement: bool = False,
 ) -> tuple[Violation, ...]:
     if (
-        proposal.action not in _DURABLE_EXECUTION_ACTIONS
+        allow_replacement
+        or proposal.action not in _DURABLE_EXECUTION_ACTIONS
         or not resolved_work_ref
         or resolved_work_ref not in context.active_execution_work_refs
     ):

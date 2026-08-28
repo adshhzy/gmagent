@@ -5,7 +5,6 @@ from __future__ import annotations
 from .action_envelope import ActionDecisionEnvelope
 from .contracts import SemanticObservation
 
-
 def validate_answer_grounding(
     decision: ActionDecisionEnvelope,
     observation: SemanticObservation,
@@ -18,7 +17,13 @@ def validate_answer_grounding(
         act.semantic_kind == "realtime_query"
         for act in observation.message_acts
     ):
-        raise ValueError("realtime_query_requires_live_tool_or_agent")
+        trusted = (payload or {}).get("trusted_action_facts") or {}
+        envelopes = trusted.get("execution_envelopes") or []
+        lifecycle_query = observation.execution_followup in {
+            "status_query", "result_query", "failure_query",
+        }
+        if not (lifecycle_query and envelopes):
+            raise ValueError("realtime_query_requires_live_tool_or_agent")
     trusted = (payload or {}).get("trusted_action_facts") or {}
     if (
         trusted.get("explicit_agent_refs")

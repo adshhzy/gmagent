@@ -122,6 +122,25 @@ CommitmentEvidenceKind = Literal[
     "deadline_only",
     "approval_only",
 ]
+DeliveryCoverage = Literal[
+    "not_applicable",
+    "uncovered",
+    "partially_covered",
+    "integration_uncovered",
+    "fully_covered",
+]
+ExecutionFollowupIntent = Literal[
+    "none",
+    "status_query",
+    "result_query",
+    "failure_query",
+    "retry",
+    "cancel",
+    "reassign",
+    "compatible_update",
+    "destructive_change",
+    "followup_work",
+]
 
 
 _PROCEED_NOW_TRIGGERS = {
@@ -167,6 +186,10 @@ class ObservedTaskDelta(TaskDelta):
     # V6.5 semantic evidence. It records only what the speaker expressed;
     # the Action Arbiter owns the resulting state, interaction and execution.
     commitment_evidence: tuple[CommitmentEvidenceKind, ...] = ()
+    # Semantic coverage of the exact next deliverable represented by this
+    # Delta.  It is an observation, not permission to act.  In particular,
+    # leaf owners do not cover an unowned integration deliverable.
+    delivery_coverage: DeliveryCoverage = "not_applicable"
     # Retained only for V6.4 snapshots and compatibility callers. These
     # fields are absent from the V6.5 provider contract.
     execution_triggers: tuple[ExecutionTrigger, ...] = ()
@@ -259,12 +282,24 @@ class ObservedTaskDelta(TaskDelta):
             raise ValueError(
                 "actual_reschedule requires a bounded calendar scope"
             )
+        if (
+            self.link_type == "new_intent"
+            and self.event_type == "create"
+            and set(self.commitment_evidence).intersection({
+                "explicit_agent_handoff", "explicit_start_request",
+                "explicit_continue_request", "explicit_no_wait_request",
+            })
+            and self.formation_signal != "task_confirmed"
+        ):
+            raise ValueError(
+                "new work with an explicit current start must be task_confirmed"
+            )
         return self
 
     def to_task_delta(self) -> TaskDelta:
         return TaskDelta.model_validate(self.model_dump(exclude={
             "intent_key", "commitment_evidence", "execution_triggers",
-            "execution_trigger", "execution_directive",
+            "execution_trigger", "execution_directive", "delivery_coverage",
         }))
 
 
@@ -383,6 +418,7 @@ class SemanticObservation(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     message_id: str
+    execution_followup: ExecutionFollowupIntent = "none"
     message_acts: tuple[MessageAct, ...] = ()
     task_deltas: tuple[ObservedTaskDelta, ...] = ()
     context_links: tuple[IntentContextLink, ...] = ()
@@ -418,6 +454,7 @@ class UnifiedMessageObservation(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     message_id: str
+    execution_followup: ExecutionFollowupIntent = "none"
     message_acts: list[MessageAct] = Field(default_factory=list)
     task_deltas: list[ObservedTaskDelta] = Field(default_factory=list)
     context_links: list[IntentContextLink] = Field(default_factory=list)

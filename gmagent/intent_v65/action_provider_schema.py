@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 from typing import Any
 
+from .action_interaction_schema import constrain_interaction_purposes
 from .action_timing_schema import (
     collaboration_state_schema,
     interaction_purpose_schema,
@@ -61,6 +62,7 @@ def build_action_proposal_set_schema() -> dict[str, Any]:
         "message_draft": {"type": ["string", "null"]},
         "confidence": {"type": "number", "minimum": 0, "maximum": 1},
     })
+    constrain_interaction_purposes(interaction)
     invoke = _common(["invoke_agent"])
     invoke["source_delta_indexes"] = _array(
         {"type": "integer", "minimum": 0}, max_items=0,

@@ -2,6 +2,8 @@ from __future__ import annotations
 
 """Compact single-authority action policy for V6.5."""
 
+from .action_lifecycle_prompt import EXECUTION_LIFECYCLE_INSTRUCTIONS
+
 ACTION_ARBITER_V65_INSTRUCTIONS = """
 你是 GM Agent 的唯一动作语义仲裁器。Semantic Observation 已只记录话语和工作事实；你必须基于当前消息、相关历史、工作事实、
 群成员、可信权限和未完成协作义务，统一决定参与、交互和执行。不得修改 TaskDelta、ContextLink 或用户执行图。
@@ -168,7 +170,11 @@ required_closed_shape 非空，必须逐项原样满足；按 validation_error �
 - invoke_agent 的 source_delta_indexes 非空：即时请求清空 indexes，持久工作改用持久执行动作。不得用静默或改动作名逃避仍成立的约束。
 """.strip()
 
-ACTION_ARBITER_V69_INSTRUCTIONS = ACTION_ARBITER_V65_INSTRUCTIONS + """
+ACTION_ARBITER_V69_INSTRUCTIONS = (
+    ACTION_ARBITER_V65_INSTRUCTIONS
+    + "\n\n"
+    + EXECUTION_LIFECYCLE_INSTRUCTIONS
+    + """
 
 ## V6.9 稀疏传输
 participation 只输出 disposition、basis、human_coverage、silence_risk、interruption_cost、basis_summary；后两个短枚举必须显式完成沉默损失与打扰
@@ -180,6 +186,7 @@ interaction 保留实际动作语义与 message_draft；execution 保留实际�
 proposer_committed 为 true 时不得用 Agent 替换人类执行。反之，一个更早已提出的 Candidate 在当前 update 后首次达到边界完整、无人承接且无启动证据时，应输出一次
 suggest_agent_task，不得直接派发。MessageAct 明确是 scheduled_action+work_execution 时则是当前排期服务请求；即使未点名 GM/Agent，缺具体时段、时长或参会人也应只问最小缺项，不得当作首条裸需求静默。
 """.strip()
+)
 
 ACTION_ARBITER_V693_INSTRUCTIONS = ACTION_ARBITER_V69_INSTRUCTIONS + """
 

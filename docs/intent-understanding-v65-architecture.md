@@ -109,6 +109,11 @@ Observer 明确禁止输出 participation、state、interaction 或 execution。
 `agent_execution`、`work_execution`、`work_change` 或 `coordination`。它不是执行许可，也不直接生成动作；作用是让 Arbiter 区分
 “请推荐合适 Agent”“点名 Agent 做一次即时查询”“启动持久工作”和“修改已有工作”，避免把这些语义重新从多个字段拼回去。
 
+V6.9.6 为被闲聊打断的一次性 Agent 服务增加了有界 `session_agent_executions` 上下文和
+`link_type=session_execution`。它使用原始执行消息 ID 建立只读关联，不冒充 goal/candidate/task，也不会进入状态合并。
+该上下文只在当前没有持久 Task/Candidate 时提供，相关 Prompt 与 Schema 也按场景动态注入，避免把项目中的独立交付误吸收到旧的一次性会话。
+同样，执行后 `execution_followup` 字段只在存在可信正式执行上下文时进入 Provider Schema，普通消息不承担无关字段和指令。
+
 角色事实不再压入一个 `owner`：
 
 - `accountable_owner`：最终负责；

@@ -212,6 +212,8 @@ gmagent/
 │  ├─ group_profiles.py               模拟器群设定加载与成员完整性校验
 │  ├─ evaluation.py                  单样本结果优先评分
 │  ├─ batch_evaluation.py            批量测评调度、持久化和汇总
+│  ├─ evaluation_runtime.py           派发后黄金子集的初始状态/执行事件注入（仅评测）
+│  ├─ evaluation_lifecycle.py         独立核对派发后状态、revision、重派发和重复执行（仅评分）
 │  ├─ historical_rescoring.py         意图历史报告免重跑重评分
 │  ├─ task_graph_evaluation.py        任务图语义评分
 │  ├─ task_graph_batch_evaluation.py  任务图黄金集批量运行
@@ -297,10 +299,10 @@ gmagent/
 
 1. 将 `ChatMessageIn` 规范化为 `ChatMessage`，补齐消息 ID 和时间。
 2. `intent_shared/cost_router.py` 仅选择 `drop/deterministic/semantic`；日期/星期等精确查询由独立 deterministic capability 完整返回 act 和回复，零 LLM、零旧路由依赖。
-3. `intent_shared/work_retrieval.py` 对微批中的每条消息独立召回，再 round-robin 合并为有界候选；`context.py` 只组装 Minimal Context View 和逐消息 `candidate_work_refs`。
+3. `intent_shared/work_retrieval.py` 对微批中的每条消息独立召回，再 round-robin 合并为有界候选；`context.py` 只组装 Minimal Context View 和逐消息 `candidate_work_refs`。当群内不存在任何持久 Task/Candidate 时，最多附带 3 个近期一次性 Agent 会话身份；文本历史窗口与会话身份窗口相互独立，短暂插话不会丢失一次性服务上下文。
 4. 语义观察 LLM 只得到逐消息 MessageAct、TaskDelta 和 context links，不输出动作。
 5. typed cost gate 对普通事实更新跳过动作 LLM；其余请求由单一 Action Arbiter 输出 participation、逐 Delta readiness/collaboration state 以及 interaction purpose/execution proposals；MessageAct 的 `requested_service` 只提供“信息/Agent 推荐/即时 Agent/持久执行/工作修改/协调”服务对象证据，不直接选择动作。不存在第二个 veto reviewer 或 Execution Directive Review，也不由 Arbiter 直接写生命周期状态。
-6. 严格 Schema 与 Pydantic 只校验 JSON 结构、字段类型和闭集枚举；JSON 传输恢复不修改业务语义。动作跨字段矛盾进入 Protocol verdict，避免局部错误丢弃整份 Proposal。
+6. 严格 Schema 与 Pydantic 只校验 JSON 结构、字段类型和闭集枚举；JSON 传输恢复不修改业务语义。`session_execution` ContextLink 只引用一次性 Agent 服务，不参与 Candidate/Task 状态合并；只有精确引用该会话的 Agent 调用才被限制为无持久 Delta。动作跨字段矛盾进入 Protocol verdict，避免局部错误丢弃整份 Proposal。
 7. 统一 Action 验证栈和 `action_protocol` 用不含原消息文本的受信上下文校验 purpose/action、collaboration timing、身份、权限、能力、消息版本、风险、回复收件人资格、并发和图合法性；它不从原文重判业务介入时机，只驳回模型字段自身矛盾。
 8. Compiler 校验 Action Arbiter 的显式交互和执行提案，并从 TaskDelta 与 readiness 一次性机械投影生命周期状态，生成 `ACCEPT/NEEDS_REVISION/NEEDS_APPROVAL/REJECT/STALE` 的不可变 ActionPlan；协议驳回时只把有限错误码、合法动作空间和 Schema 单值形状反馈同一 Arbiter，不回灌失败自然语言，也不用规则表指定替代动作。
 9. Validator 的任务预演与 V6 Effect Executor 的真实写入共用 `task_delta_projection.py`；Effect Executor 再幂等投影 Candidate/Task/AgentTask 与回复，异常恢复消息前或批前快照。

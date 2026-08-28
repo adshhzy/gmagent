@@ -205,7 +205,8 @@
     "execution_modes": {
       "direct_answer": 0,
       "execute_agent_query": 7,
-      "dispatch_agent_task": 12
+      "dispatch_agent_task": 11,
+      "plan_preview": 1
     },
     "source_files": [
       "剧本01_会议室电子屏V1需求与规范沉淀.txt",

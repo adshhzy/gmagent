@@ -308,6 +308,9 @@ readiness、交互和执行提案的唯一语义权威；生命周期状态由 T
 `task_deltas=[]`。最终行为由 `GM_AGENT_TASK_FORMATION_POLICY`、可信成员权限、工作所有权、精确 Agent 身份、
 任务可运行性、风险和能力覆盖共同决定：
 
+ContextLink 的 `link_type` 可为 `goal|candidate|task|session_execution`。其中 `session_execution` 的 `link_id`
+是近期一次性 Agent 服务的源消息 ID，仅用于恢复会话上下文；它不是持久工作身份，不能被 State Compiler 创建、更新或取消。
+
 - `manual`：只记录任务/候选状态；
 - `assisted`：生成 Agent 建议并等待确认；
 - `auto_authorized`：只允许动作 LLM 已明确提出，且有权、低风险、无冲突、可运行的执行 Proposal 建立 AgentTask；
@@ -1466,6 +1469,11 @@ groupKey=grp_...
 
 非法 source 返回 400 `invalid_preset_source`。
 
+黄金目录项额外返回 `benchmark_scope` 和 `default_in_full_suite`。现行
+Full95 为 `benchmark_scope=core`；13 个 `post_dispatch_lifecycle` 附加案例
+可被 `caseIds` 显式选择，但 `default_in_full_suite=false`，不会污染历史
+Full95 对比口径。
+
 ### 12.8 GET `/api/preset-messages`
 
 查询参数：
@@ -1534,7 +1542,11 @@ groupKey=grp_...
 ```
 
 - repeats 为 1 到 5。
-- caseIds 为空表示运行选定难度的全部样本。
+- caseIds 为空表示运行选定难度中 `default_in_full_suite=true` 的全部样本，
+  当前即现行 Full95。
+- 运行派发后生命周期子集时，从 `/api/presets?source=golden` 选择
+  `benchmark_scope=post_dispatch_lifecycle` 的 13 个 ID 传入 `caseIds`；WebUI
+  已提供同名范围选项，推荐 `repeats=3`。
 - 每个样本使用独立 Engine，不影响 WebUI 当前群。
 
 job 状态包括 `queued`、`running`、`cancelling`、`cancelled`、`completed`、`failed`。
@@ -1546,6 +1558,9 @@ job 状态包括 `queued`、`running`、`cancelling`、`cancelled`、`completed`
 ### 13.4 GET `/api/evaluation/batch/{job_id}`
 
 返回实时进度、逐例结果、聚合分数、token、延迟、重试、失败和 Mock fallback。
+派发后子集还在 `summary.post_dispatch_lifecycle` 返回状态检查命中率、满分
+运行数及通过/总检查数；逐例明细位于
+`sections.final_outcome.post_dispatch_lifecycle`。
 
 ### 13.5 POST `/api/evaluation/batch/{job_id}/cancel`
 

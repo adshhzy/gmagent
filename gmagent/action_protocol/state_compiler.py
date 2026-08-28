@@ -80,6 +80,17 @@ def derive_state_proposals(
             context,
             observation.context_links,
         )
+        if (
+            resolved_ref
+            and delta.event_type == "update"
+            and not delta.field_ops
+            and delta.user_execution_plan is None
+        ):
+            # A typed "continue/status" relation can be needed as an Action
+            # source without mutating the durable task. Incrementing its
+            # revision would suspend the exact active AgentTask even though no
+            # work field changed.
+            continue
         if delta.event_type == "cancel" or delta.formation_signal == "task_rejected":
             action, reason_code = "cancel_task", "derived_from_cancel"
         elif delta.event_type == "block":

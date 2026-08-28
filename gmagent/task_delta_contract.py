@@ -509,7 +509,7 @@ class IntentContextLink(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    link_type: Literal["goal", "candidate", "task"]
+    link_type: Literal["goal", "candidate", "task", "session_execution"]
     link_id: str | None
     task_title: str
     relation: ContextLinkRelation = "references"

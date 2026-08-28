@@ -770,7 +770,7 @@ class CollaborationIntent(BaseModel):
 
 
 class ContextLink(BaseModel):
-    link_type: Literal["goal", "candidate", "task"]
+    link_type: Literal["goal", "candidate", "task", "session_execution"]
     link_id: str
     task_title: str
     relation: ContextLinkRelation = "references"

@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0",
+  "title": "GM Agent post-dispatch lifecycle adjunct golden subset",
+  "benchmark_scope": "post_dispatch_lifecycle",
+  "default_in_full_suite": false,
+  "case_count": 13,
+  "difficulty_counts": {
+    "easy": 3,
+    "medium": 4,
+    "hard": 3,
+    "extreme": 3
+  },
+  "case_ids": [
+    "post_dispatch_running_status_query",
+    "post_dispatch_completed_result_query",
+    "post_dispatch_pending_compatible_supplement",
+    "post_dispatch_running_additive_supplement",
+    "post_dispatch_authorized_running_cancel",
+    "post_dispatch_unauthorized_running_cancel",
+    "post_dispatch_completed_followup_child_task",
+    "post_dispatch_running_destructive_scope_change",
+    "post_dispatch_running_agent_reassignment",
+    "post_dispatch_failed_explain_and_retry",
+    "post_dispatch_ambiguous_reference_two_running_tasks",
+    "post_dispatch_completion_race_followup",
+    "post_dispatch_running_new_parallel_child"
+  ],
+  "case_files": [
+    "easy/post_dispatch_running_status_query.json",
+    "easy/post_dispatch_completed_result_query.json",
+    "easy/post_dispatch_pending_compatible_supplement.json",
+    "medium/post_dispatch_running_additive_supplement.json",
+    "medium/post_dispatch_authorized_running_cancel.json",
+    "medium/post_dispatch_unauthorized_running_cancel.json",
+    "medium/post_dispatch_completed_followup_child_task.json",
+    "hard/post_dispatch_running_destructive_scope_change.json",
+    "hard/post_dispatch_running_agent_reassignment.json",
+    "hard/post_dispatch_failed_explain_and_retry.json",
+    "extreme/post_dispatch_ambiguous_reference_two_running_tasks.json",
+    "extreme/post_dispatch_completion_race_followup.json",
+    "extreme/post_dispatch_running_new_parallel_child.json"
+  ],
+  "selection": {
+    "cohort": "post_dispatch_lifecycle",
+    "repeats": 3,
+    "purpose": "评测 AgentTask 派发后的追问、补充、修改、取消、换 Agent、失败重试与竞态处理"
+  }
+}

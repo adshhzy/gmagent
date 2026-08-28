@@ -26,6 +26,7 @@ def validate_execution_authority(
     source_commitments: tuple[str, ...],
     source_deltas: tuple[ObservedTaskDelta, ...],
     resolved_work_ref: str | None,
+    execution_followup: str = "none",
 ) -> tuple[Violation, ...]:
     member = actor_member(context.group_members, context.author)
     authority = has_decision_authority(member)
@@ -65,7 +66,15 @@ def validate_execution_authority(
     if proposal.action == "request_approval":
         return ()
     if proposal.action == "stop_execution":
-        if authority and "cancellation" in source_commitments:
+        lifecycle_stop = bool(
+            execution_followup == "destructive_change"
+            and _envelope_allows(
+                context, resolved_work_ref, "destructive_change",
+            )
+        )
+        if authority and (
+            "cancellation" in source_commitments or lifecycle_stop
+        ):
             return ()
         return (_approval("STOP_REQUIRES_AUTHORITY"),)
     if proposal.action == "decompose_task":
@@ -161,6 +170,13 @@ def validate_execution_authority(
         and resolved_targets
         and resolved_targets.issubset(explicitly_addressed)
     )
+    authorized_retry = bool(
+        execution_followup == "retry"
+        and authority
+        and _envelope_allows(context, resolved_work_ref, "retry")
+        and source_deltas
+        and all(has_start_request(delta) for delta in source_deltas)
+    )
     autonomous = bool(
         set(source_commitments).intersection({
             "request_only", "agent_handoff", "approver_confirmation",
@@ -174,9 +190,23 @@ def validate_execution_authority(
         and source_deltas
         and all(has_start_request(delta) for delta in source_deltas)
     )
-    if explicit_handoff or approved or autonomous:
+    if explicit_handoff or approved or autonomous or authorized_retry:
         return ()
     return (_approval("AGENT_DISPATCH_REQUIRES_EXECUTION_AUTHORITY"),)
+
+
+def _envelope_allows(
+    context: ValidationContext,
+    work_ref: str | None,
+    operation: str,
+) -> bool:
+    if not work_ref:
+        return False
+    return any(
+        work_ref in set(envelope.get("source_work_refs") or ())
+        and operation in set(envelope.get("available_operations") or ())
+        for envelope in context.execution_envelopes
+    )
 
 
 def _approval(code: str) -> Violation:

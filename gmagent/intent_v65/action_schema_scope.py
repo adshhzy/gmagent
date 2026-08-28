@@ -13,6 +13,7 @@ from .action_active_update_scope import (
     has_explicit_execution_stop,
     is_covered_active_update,
 )
+from .action_mixed_active_scope import constrain_mixed_active_updates
 from .action_schema_execution import (
     execution_actions, execution_variants, set_execution_actions,
 )
@@ -20,6 +21,8 @@ from .explicit_agent_service import (
     constrain_explicit_agent_service_schema,
     requires_explicit_agent_service,
 )
+from .action_lifecycle_schema import constrain_execution_followup
+from .action_lifecycle_interaction_scope import constrain_authorized_lifecycle_interaction
 
 def scoped_action_schema(
     observation: SemanticObservation,
@@ -66,11 +69,19 @@ def scoped_action_schema(
     active_refs = (
         payload.get("trusted_action_facts") or {}
     ).get("active_execution_work_refs") or []
-    if not active_refs or not has_explicit_execution_stop(observation):
+    if not active_refs or not (
+        has_explicit_execution_stop(observation)
+        or observation.execution_followup in {"cancel", "destructive_change"}
+    ):
         allowed_execution.discard("stop_execution")
-    if observation.task_deltas and all(
-        has_active_agent_execution(index, observation, payload)
-        for index in range(len(observation.task_deltas))
+    if (
+        observation.execution_followup
+        not in {"cancel", "reassign", "destructive_change"}
+        and observation.task_deltas
+        and all(
+            has_active_agent_execution(index, observation, payload)
+            for index in range(len(observation.task_deltas))
+        )
     ):
         allowed_execution.difference_update(DURABLE_ACTIONS)
     if not any(delta.user_execution_plan for delta in observation.task_deltas):
@@ -81,6 +92,9 @@ def scoped_action_schema(
         constrain_explicit_agent_service_schema(schema, explicit_agent_refs)
     interaction = schema["properties"]["interaction"]["anyOf"][0]
     interaction["properties"]["action"]["enum"] = sorted(allowed_interaction)
+    constrain_execution_followup(schema, observation)
+    constrain_authorized_lifecycle_interaction(schema, observation, payload)
+    constrain_mixed_active_updates(schema, observation, payload)
     if is_covered_active_update(observation, payload):
         constrain_covered_active_update(schema)
     return schema
