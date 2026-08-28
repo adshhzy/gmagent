@@ -158,7 +158,7 @@ http://localhost:3030/chat-simulator
   supplies `groupKey`; it does not acknowledge or consume production delivery
   records.
 - The preset dropdown loads scenario files from `presets/*.json`.
-- The `普通预�?/ 测评集` switch selects either the existing demos or the 12 held-out
+- The `普通预设 / 测评集` switch selects either the existing demos or the 12 held-out
   golden cases in `golden_test/{easy,medium,hard,extreme}`.
 - Loading a golden case clears runtime state and applies its group-member roles,
   including its decision-authority labels.
