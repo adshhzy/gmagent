@@ -16,6 +16,7 @@ from .integration_store import (
     _now,
     _outbox_command_supersessions,
 )
+from .service_logging import observe_middleware
 
 try:
     import psycopg
@@ -25,6 +26,19 @@ except ImportError:  # pragma: no cover - exercised by configuration validation
     psycopg = None
     ConnectionPool = None
     dict_row = None
+
+class _ObservedConnection:
+    def __init__(self, inner: Any) -> None: self._inner = inner
+    def __getattr__(self, name: str) -> Any:
+        value = getattr(self._inner, name)
+        if name != "execute": return value
+        def observed(*args: Any, **kwargs: Any) -> Any:
+            started = __import__("time").perf_counter()
+            try: result = value(*args, **kwargs)
+            except Exception:
+                observe_middleware("postgres_request_summary", "postgres_client", int((__import__("time").perf_counter()-started)*1000), False); raise
+            observe_middleware("postgres_request_summary", "postgres_client", int((__import__("time").perf_counter()-started)*1000), True); return result
+        return observed
 
 
 class PostgresIntegrationStore:
@@ -60,7 +74,7 @@ class PostgresIntegrationStore:
     @contextmanager
     def _connection(self) -> Iterator[Any]:
         with self._pool.connection() as connection:
-            yield connection
+            yield _ObservedConnection(connection)
 
     def close(self) -> None:
         self._pool.close()

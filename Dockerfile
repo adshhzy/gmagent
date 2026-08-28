@@ -84,16 +84,17 @@ ENV PATH=/opt/venv/bin:/opt/python/bin:$PATH \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
-WORKDIR /app
-COPY . .
+WORKDIR /opt/ai/gmagent
+COPY . ./app
 
-RUN sed -i 's/\r$//' /app/runtime/run.sh /app/runtime/start.sh /app/runtime/stop.sh \
-    && chmod 0755 /app/runtime/run.sh /app/runtime/start.sh /app/runtime/stop.sh \
-    && mkdir -p /var/run /var/log/gmagent
+RUN sed -i 's/\r$//' /opt/ai/gmagent/app/runtime/run.sh /opt/ai/gmagent/app/runtime/start.sh /opt/ai/gmagent/app/runtime/stop.sh \
+    && chmod 0755 /opt/ai/gmagent/app/runtime/run.sh /opt/ai/gmagent/app/runtime/start.sh /opt/ai/gmagent/app/runtime/stop.sh \
+    && mkdir -p /var/run /opt/ai/gmagent/logs /opt/ai/gmagent/conf /opt/ai/gmagent/bin \
+    && cp /opt/ai/gmagent/app/runtime/*.sh /opt/ai/gmagent/bin/
 
 EXPOSE 3030 3040
 
 HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=5 \
   CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3030/healthz', timeout=3)" || exit 1
 
-CMD ["/app/runtime/run.sh"]
+CMD ["/opt/ai/gmagent/bin/run.sh"]
