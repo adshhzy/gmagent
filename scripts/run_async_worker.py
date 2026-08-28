@@ -30,10 +30,7 @@ def _load_dotenv() -> None:
 
 
 async def _run(workers: int) -> None:
-    store = create_integration_store(
-        database_url=os.getenv("GM_AGENT_DATABASE_URL"),
-        sqlite_path=os.getenv("GM_AGENT_DB_PATH", str(ROOT / "data" / "gmagent.db")),
-    )
+    store = create_integration_store()
     core = GMAgentCoreService(store=store)
     service = AsyncIMProcessingService(
         core,

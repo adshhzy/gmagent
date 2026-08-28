@@ -48,7 +48,9 @@ generation 去重；新建/修订会编译和提交执行图，取消/暂停优�
 
 ```dotenv
 GM_AGENT_ENVIRONMENT=production
-GM_AGENT_DATABASE_URL=postgresql://gmagent:<password>@postgres:5432/gmagent
+SQL_SERVER=postgres:5432
+SQL_PASSWD=<password>
+SQL_SSLMODE=disable
 GM_AGENT_API_BASE=http://gm-agent-api:3030
 GM_EXECUTION_CORE_URL=http://execution-api:8766
 GM_TASK_DISPATCHER_WORKERS=2
@@ -100,5 +102,5 @@ worker。监控 `received/plan_ready/ready_to_submit` 最老记录的等待时�
 HTTP P95、LLM 429、重试率和 Execution Core 提交延迟后再扩容。
 
 API、Intent Worker 和 Dispatcher 的 PostgreSQL 连接池总和不能超过数据库
-连接上限。多个 Dispatcher 共享同一个 `GM_AGENT_DATABASE_URL`，不要让不同
+连接上限。多个 Dispatcher 共享同一套 `SQL_SERVER` / `SQL_PASSWD`，不要让不同
 环境共用数据库。

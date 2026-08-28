@@ -45,13 +45,7 @@ def _headers() -> dict[str, str]:
 
 
 async def _run(args: argparse.Namespace) -> int:
-    store = create_integration_store(
-        database_url=os.getenv("GM_AGENT_DATABASE_URL"),
-        sqlite_path=os.getenv(
-            "GM_AGENT_DB_PATH",
-            str(ROOT / "data" / "gmagent.db"),
-        ),
-    )
+    store = create_integration_store()
     transport = HTTPWebhookTransport(
         args.webhook_url,
         bearer_token=os.getenv("GM_IM_RELAY_BEARER_TOKEN"),

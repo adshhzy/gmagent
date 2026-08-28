@@ -14,10 +14,10 @@ services:
     image: postgres:16-alpine
     environment:
       POSTGRES_DB: gmagent
-      POSTGRES_USER: gmagent
+      POSTGRES_USER: cellmem
       POSTGRES_PASSWORD: gmagent-local
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U gmagent -d gmagent"]
+      test: ["CMD-SHELL", "pg_isready -U cellmem -d gmagent"]
       interval: 5s
       timeout: 3s
       retries: 20
@@ -56,7 +56,9 @@ services:
         required: false
     environment: &gmagent-environment
       GM_AGENT_ENVIRONMENT: production
-      GM_AGENT_DATABASE_URL: postgresql://gmagent:gmagent-local@postgres:5432/gmagent
+      SQL_SERVER: postgres:5432
+      SQL_PASSWD: gmagent-local
+      SQL_SSLMODE: disable
       GMAGENT_REDIS_URL: redis://redis:6379/0
       GM_AGENT_ASYNC_PROCESSING_ENABLED: "true"
       GM_AGENT_EMBEDDED_WORKERS: "0"

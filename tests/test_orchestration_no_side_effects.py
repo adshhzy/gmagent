@@ -10,16 +10,16 @@ from fastapi.testclient import TestClient
 
 from gmagent.api import create_integration_router
 from gmagent.core_service import GMAgentCoreService
+from gmagent.integration_store import IntegrationStore
 from gmagent.orchestration_decomposition_service import OrchestrationDecompositionService
 from gmagent.orchestration_evaluation_service import OrchestrationEvaluationService
-from gmagent.storage import create_integration_store
 
 # Disable runtime policy restrictions so mock is allowed in tests.
 os.environ.setdefault("GM_AGENT_ENVIRONMENT", "development")
 
 
 def _make_app(tmp_path: Path) -> tuple[FastAPI, TestClient]:
-    store = create_integration_store(sqlite_path=str(tmp_path / "state.db"))
+    store = IntegrationStore(str(tmp_path / "state.db"))
     core = GMAgentCoreService(store=store, default_group_members=[])
     app = FastAPI()
     app.include_router(
@@ -137,7 +137,7 @@ def test_http_no_outbox_written(tmp_path):
         json=_intent_payload("@bot1 建个文档", mentions=["bot-1"]),
     )
     # The persistent store attached to the app must have zero outbox rows.
-    store = create_integration_store(sqlite_path=str(tmp_path / "state.db"))
+    store = IntegrationStore(str(tmp_path / "state.db"))
     assert len(store.list_outbox()) == 0
 
 

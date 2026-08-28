@@ -36,7 +36,9 @@ outbox ID 去重，并在重复请求时返回第一次的 `deliveryId`。
 
 ```dotenv
 GM_AGENT_ENVIRONMENT=production
-GM_AGENT_DATABASE_URL=postgresql://user:password@db-host:5432/gmagent
+SQL_SERVER=db-host:5432
+SQL_PASSWD=password
+SQL_SSLMODE=require
 GM_IM_RELAY_WEBHOOK_URL=https://im-adapter.example.com/v1/gm/outbound
 GM_IM_RELAY_BEARER_TOKEN=replace-with-service-token
 ```

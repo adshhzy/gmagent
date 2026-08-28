@@ -275,10 +275,15 @@ DASHSCOPE_API_KEY=
 MODELARTS_API_KEY=
 
 # PostgreSQL 是生产真相源
-GM_AGENT_DATABASE_URL=postgresql://gmagent:<password>@postgres-host:5432/gmagent
+SQL_SERVER=postgres-host:5432
+SQL_PASSWD=<password>
+# user=cellmem database=gmagent (fixed)
+SQL_SSLMODE=require
 GM_AGENT_AUTO_CREATE_SCHEMA=true
-GM_AGENT_DB_POOL_MIN_SIZE=1
-GM_AGENT_DB_POOL_MAX_SIZE=10
+# Optional pool overrides (defaults: min=1 max=10 timeout=10s)
+# GM_AGENT_DB_POOL_MIN_SIZE=1
+# GM_AGENT_DB_POOL_MAX_SIZE=10
+# GM_AGENT_DB_CONNECT_TIMEOUT_SECONDS=10
 GM_AGENT_DB_CONNECT_TIMEOUT_SECONDS=10
 
 # API 不内嵌 Worker
@@ -508,8 +513,9 @@ GM_EXECUTION_CORE_URL=http://127.0.0.1:8765
 
 ```dotenv
 GM_AGENT_ENVIRONMENT=development
-GM_AGENT_DATABASE_URL=
-GM_AGENT_DB_PATH=data/gmagent.db
+SQL_SERVER=127.0.0.1:5432
+SQL_PASSWD=change-me
+SQL_SSLMODE=disable
 GM_AGENT_ASYNC_PROCESSING_ENABLED=true
 GM_AGENT_EMBEDDED_WORKERS=4
 GM_AGENT_MOCK_LLM=0
@@ -1216,7 +1222,7 @@ GM_AGENT_FALLBACK_TO_MOCK=0
 
 - 独立 Intent Worker 是否运行；
 - API 和 Worker 是否连接同一个 PostgreSQL；
-- Worker 的 `GM_AGENT_DATABASE_URL` 是否一致；
+- Worker 的 `SQL_SERVER` / `SQL_PASSWD` 是否一致；
 - job lease 是否反复过期；
 - Provider 是否 429/超时；
 - 同群是否有长任务占用 group lock。

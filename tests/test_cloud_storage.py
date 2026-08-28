@@ -1,10 +1,7 @@
 from __future__ import annotations
 
-from pathlib import Path
-
 import pytest
 
-from gmagent.integration_store import IntegrationStore
 from gmagent.maos_task_graph import graph_sha256
 from gmagent.storage import create_integration_store
 from gmagent.task_plan_store import TaskPlanStore
@@ -47,16 +44,6 @@ def test_task_graph_can_be_written_to_s3_compatible_storage() -> None:
     assert client.objects[0]["Metadata"]["sha256"] == digest
 
 
-def test_storage_factory_defaults_to_sqlite(tmp_path: Path) -> None:
-    store = create_integration_store(database_url="", sqlite_path=tmp_path / "gm.db")
-    assert isinstance(store, IntegrationStore)
-    assert store.overview()["persistence"] == {
-        "backend": "sqlite",
-        "enabled": True,
-        "sharedAcrossReplicas": False,
-    }
-
-
-def test_storage_factory_rejects_unsupported_cloud_database_url() -> None:
+def test_storage_factory_rejects_unsupported_database_url() -> None:
     with pytest.raises(ValueError, match="postgresql"):
         create_integration_store(database_url="mysql://db/gmagent")

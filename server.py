@@ -80,10 +80,16 @@ DEFAULT_GROUP_MEMBERS = [
     {"name": "Dave", "role": "project_manager"},
 ]
 
-integration_store = create_integration_store(
-    database_url=os.getenv("GM_AGENT_DATABASE_URL"),
-    sqlite_path=os.getenv("GM_AGENT_DB_PATH", str(ROOT / "data" / "gmagent.db")),
-)
+# Production / CCE: SQL_SERVER + SQL_PASSWD → PostgreSQL (user=cellmem, db=gmagent).
+# Tests may set GM_AGENT_TEST_STORE_PATH to a local SQLite file so `import server`
+# works without a live Postgres.
+_test_store_path = (os.getenv("GM_AGENT_TEST_STORE_PATH") or "").strip()
+if _test_store_path:
+    from gmagent.integration_store import IntegrationStore
+
+    integration_store = IntegrationStore(_test_store_path)
+else:
+    integration_store = create_integration_store()
 conversation_route_store = None
 _conversation_redis_url = normalize_redis_url(os.getenv("GMAGENT_REDIS_URL", ""))
 if _conversation_redis_url:

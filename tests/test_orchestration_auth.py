@@ -8,9 +8,9 @@ from fastapi.testclient import TestClient
 
 from gmagent.api import create_integration_router
 from gmagent.core_service import GMAgentCoreService
+from gmagent.integration_store import IntegrationStore
 from gmagent.orchestration_decomposition_service import OrchestrationDecompositionService
 from gmagent.orchestration_evaluation_service import OrchestrationEvaluationService
-from gmagent.storage import create_integration_store
 
 os.environ.setdefault("GM_AGENT_ENVIRONMENT", "development")
 
@@ -23,7 +23,7 @@ def _make_app(
 ) -> TestClient:
     os.environ["GM_AGENT_ORCHESTRATION_TOKEN"] = token
     os.environ["GM_AGENT_ENVIRONMENT"] = environment
-    store = create_integration_store(sqlite_path=str(tmp_path / "state.db"))
+    store = IntegrationStore(str(tmp_path / "state.db"))
     core = GMAgentCoreService(store=store, default_group_members=[])
     app = FastAPI()
     app.include_router(

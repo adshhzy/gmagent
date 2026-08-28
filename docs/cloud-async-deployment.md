@@ -154,7 +154,9 @@ $env:GM_AGENT_EMBEDDED_WORKERS="4"
 生产式双进程模式：
 
 ```powershell
-$env:GM_AGENT_DATABASE_URL="postgresql://user:password@db-host:5432/gmagent"
+$env:SQL_SERVER="db-host:5432"
+$env:SQL_PASSWD="password"
+$env:SQL_SSLMODE="require"
 $env:GM_AGENT_EMBEDDED_WORKERS="0"
 .\.venv\Scripts\python.exe -m uvicorn server:app --host 0.0.0.0 --port 3030
 ```
@@ -162,7 +164,9 @@ $env:GM_AGENT_EMBEDDED_WORKERS="0"
 另一个进程：
 
 ```powershell
-$env:GM_AGENT_DATABASE_URL="postgresql://user:password@db-host:5432/gmagent"
+$env:SQL_SERVER="db-host:5432"
+$env:SQL_PASSWD="password"
+$env:SQL_SSLMODE="require"
 .\.venv\Scripts\python.exe scripts\run_async_worker.py --workers 4
 ```
 
@@ -194,7 +198,7 @@ docker compose -f docker-compose.cloud.yml --profile task-dispatcher up -d --bui
 | 环境变量 | 默认值 | 说明 |
 | --- | ---: | --- |
 | `GM_AGENT_ENVIRONMENT` | `development` | 生产必须设为 `production`；禁止任何 Mock 执行或 Mock 降级 |
-| `GM_AGENT_DATABASE_URL` | 空 | PostgreSQL DSN；为空时使用 SQLite |
+| `SQL_SERVER` / `SQL_PASSWD` | — | 必配；用户固定 `cellmem`，库固定 `gmagent` |
 | `GM_AGENT_DB_POOL_MIN_SIZE` | `1` | 每进程最小连接数 |
 | `GM_AGENT_DB_POOL_MAX_SIZE` | `10` | 每进程最大连接数 |
 | `GM_AGENT_ASYNC_PROCESSING_ENABLED` | `true` | 是否启用异步事件入口 |
