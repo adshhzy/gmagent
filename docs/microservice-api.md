@@ -268,7 +268,7 @@ GET /api/v1/outbox?channel=im&status=&limit=500&groupKey=grp_...
 
 ## 7. 部署约束
 
-SQLite 适合单实例开发。多副本部署设置 `GM_AGENT_DATABASE_URL` 使用 PostgreSQL，并让 API 返回
+运行时仅支持 PostgreSQL（`SQL_SERVER` + `SQL_PASSWD`，用户 `cellmem` / 库 `gmagent`）。部署后让 API 返回
 异步 receipt、独立 worker 通过数据库租约处理。实现使用 `FOR UPDATE SKIP LOCKED`、group advisory
 lock、消息版本投影和提交前 stale guard：同群串行、跨群并行，撤回/编辑期间的旧 LLM 结果不能落库。
 生产部署和容器示例见 [云化存储与异步处理](cloud-async-deployment.md)。外部消费者仍须按 outbox ID

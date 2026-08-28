@@ -367,8 +367,9 @@ Candidate/Task 与消息复杂度，在 `drop/observe/deterministic/message_act/
 
 ## 10. 持久化结构
 
-开发模式的 `IntegrationStore` 使用 SQLite，默认路径 `data/gmagent.db`。设置
-`GM_AGENT_DATABASE_URL` 后使用共享 PostgreSQL，保存群状态、消息版本、durable inbox、job lease、
+开发模式单测仍可直接构造 `IntegrationStore`（SQLite）。运行时入口只走 PostgreSQL：
+配置 `SQL_SERVER` + `SQL_PASSWD`（固定用户 `cellmem`、库 `gmagent`，对应
+`CREATE DATABASE gmagent OWNER = cellmem`），保存群状态、消息版本、durable inbox、job lease、
 幂等结果和 transactional outbox。执行图还可通过 `GM_TASK_GRAPH_S3_BUCKET` 写入 S3 兼容对象存储。
 
 ### 10.1 `group_state`
@@ -464,8 +465,8 @@ Engine，并分别持久化到 `evaluation_runs/{jobId}` 与 `evaluation_runs/ta
 | `GM_AGENT_ENVIRONMENT` | `development` | `production/prod` 时强制禁用 Mock 执行和 Mock 降级 |
 | `GM_AGENT_HOST` | `127.0.0.1` | 监听地址 |
 | `GM_AGENT_PORT` | `3030` | 监听端口 |
-| `GM_AGENT_DB_PATH` | `data/gmagent.db` | 单实例 SQLite 路径 |
-| `GM_AGENT_DATABASE_URL` | 空 | 多副本 PostgreSQL DSN |
+| `SQL_SERVER` | — | PostgreSQL host 或 host:port（必配） |
+| `SQL_PASSWD` | — | PostgreSQL 密码（必配；用户固定 `cellmem`，库固定 `gmagent`） |
 | `GM_AGENT_EMBEDDED_WORKERS` | `4` | API 内 worker 数；生产独立 worker 时设为 `0` |
 | `GM_AGENT_DEBOUNCE_MS` | `1000` | 非撤回消息的短暂缓冲 |
 | `GM_AGENT_INTENT_BATCHING_ENABLED` | `true` | 是否启用同群语义微批 |

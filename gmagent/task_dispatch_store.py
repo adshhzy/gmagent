@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any, Iterator
 
 from .agent_task_revision import agent_task_revision
+from .dbconfig import resolve_database_url
 
 try:
     from psycopg_pool import ConnectionPool
@@ -41,7 +42,11 @@ class DispatchLeaseConflictError(RuntimeError):
 
 
 class TaskDispatchStore:
-    """Backend-neutral durable dispatch state facade."""
+    """Durable dispatch state. Production uses PostgreSQL only.
+
+    ``sqlite_path`` remains available for unit tests that construct a local
+    file-backed store; runtime entrypoints never pass it.
+    """
 
     def __init__(
         self,
@@ -49,20 +54,12 @@ class TaskDispatchStore:
         database_url: str | None = None,
         sqlite_path: str | Path | None = None,
     ) -> None:
-        configured_url = (
-            database_url
-            if database_url is not None
-            else os.getenv("GM_AGENT_DATABASE_URL", "")
-        ).strip()
-        if configured_url:
-            self._backend: Any = _PostgresBackend(configured_url)
-        else:
-            path = (
-                sqlite_path
-                or os.getenv("GM_AGENT_DB_PATH")
-                or "data/gmagent.db"
-            )
-            self._backend = _SqliteBackend(path)
+        if sqlite_path is not None:
+            self._backend: Any = _SqliteBackend(sqlite_path)
+            return
+        self._backend = _PostgresBackend(
+            resolve_database_url(database_url=database_url)
+        )
 
     def close(self) -> None:
         self._backend.close()

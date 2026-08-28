@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-import os
 from contextlib import asynccontextmanager
-from pathlib import Path
 from typing import Any, AsyncIterator
 
 from fastapi import FastAPI, HTTPException, Query
@@ -24,23 +22,10 @@ def create_task_dispatcher_app(
     dispatch_store: TaskDispatchStore | None = None,
     config: TaskDispatcherConfig | None = None,
 ) -> FastAPI:
-    root = Path(__file__).resolve().parents[1]
     owns_integration_store = integration_store is None
     owns_dispatch_store = dispatch_store is None
-    resolved_integration_store = integration_store or create_integration_store(
-        database_url=os.getenv("GM_AGENT_DATABASE_URL"),
-        sqlite_path=os.getenv(
-            "GM_AGENT_DB_PATH",
-            str(root / "data" / "gmagent.db"),
-        ),
-    )
-    resolved_dispatch_store = dispatch_store or TaskDispatchStore(
-        database_url=os.getenv("GM_AGENT_DATABASE_URL"),
-        sqlite_path=os.getenv(
-            "GM_AGENT_DB_PATH",
-            str(root / "data" / "gmagent.db"),
-        ),
-    )
+    resolved_integration_store = integration_store or create_integration_store()
+    resolved_dispatch_store = dispatch_store or TaskDispatchStore()
     dispatcher = TaskExecutionDispatcher(
         integration_store=resolved_integration_store,
         dispatch_store=resolved_dispatch_store,

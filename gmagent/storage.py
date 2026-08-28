@@ -1,14 +1,13 @@
 from __future__ import annotations
 
-import os
-from pathlib import Path
 from typing import Any, Protocol
 
-from .integration_store import IntegrationStore
+from .dbconfig import auto_create_schema_enabled, resolve_database_url
+from .postgres_store import PostgresIntegrationStore
 
 
 class IntegrationStorage(Protocol):
-    """Storage contract shared by local and horizontally-scaled deployments."""
+    """Storage contract for horizontally-scaled PostgreSQL deployments."""
 
     shared_across_replicas: bool
 
@@ -181,35 +180,16 @@ class IntegrationStorage(Protocol):
 def create_integration_store(
     *,
     database_url: str | None = None,
-    sqlite_path: str | Path | None = None,
 ) -> IntegrationStorage:
-    configured_url = (
-        database_url
-        if database_url is not None
-        else os.getenv("GM_AGENT_DATABASE_URL", "")
-    ).strip()
-    if configured_url:
-        if not configured_url.startswith(("postgresql://", "postgres://")):
-            raise ValueError(
-                "GM_AGENT_DATABASE_URL must use postgresql:// or postgres://"
-            )
-        from .postgres_store import PostgresIntegrationStore
+    """Create the shared PostgreSQL integration store.
 
-        auto_create = os.getenv("GM_AGENT_AUTO_CREATE_SCHEMA", "true").lower() not in {
-            "0",
-            "false",
-            "no",
-        }
-        return PostgresIntegrationStore(
-            configured_url,
-            auto_create=auto_create,
-        )
-    configured_path = (
-        sqlite_path
-        or os.getenv("GM_AGENT_DB_PATH")
-        or "data/gmagent.db"
+    Requires ``SQL_SERVER`` + ``SQL_PASSWD`` (user ``cellmem``, database
+    ``gmagent``), or an explicit ``database_url`` for tests.
+    """
+    return PostgresIntegrationStore(
+        resolve_database_url(database_url=database_url),
+        auto_create=auto_create_schema_enabled(),
     )
-    return IntegrationStore(configured_path)
 
 
 __all__ = ["IntegrationStorage", "create_integration_store"]
