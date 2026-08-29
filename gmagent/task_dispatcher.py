@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 import socket
+import time
 from contextlib import suppress
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -24,6 +25,7 @@ from .task_dispatch_store import (
     TaskDispatchStore,
 )
 from .task_decomposition_schema import AgentAssignment, PlanSubtask, TaskPlanDraft
+from .service_logging import request as log_request
 
 
 DISPATCH_EVENT_TYPES = [
@@ -1234,12 +1236,22 @@ class TaskExecutionDispatcher:
     ) -> dict[str, Any]:
         if self._client is None:
             raise RuntimeError("dispatcher HTTP client is not started")
+        target = (
+            "gmagent"
+            if url.startswith(self.config.gm_api_base)
+            else "execution-core"
+        )
+        started = time.perf_counter()
+        status_code = 502
         try:
             response = await self._client.request(method, url, **kwargs)
+            status_code = response.status_code
         except httpx.HTTPError as exc:
+            log_request(target, method, url, status_code, int((time.perf_counter() - started) * 1000), error=type(exc).__name__)
             raise DispatcherHTTPError(
                 f"{method} {url} failed: {type(exc).__name__}: {exc}",
             ) from exc
+        log_request(target, method, url, status_code, int((time.perf_counter() - started) * 1000))
         try:
             body = response.json()
         except ValueError:

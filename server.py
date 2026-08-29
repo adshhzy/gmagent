@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import time
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from pathlib import Path
@@ -19,7 +20,7 @@ from gmagent.async_processing import AsyncIMProcessingService
 from gmagent.batch_evaluation import BatchEvaluationManager
 from gmagent.core_service import GMAgentCoreService
 from gmagent.decision_logging import emit_decision, new_request_id
-from gmagent.service_logging import emit as emit_run, start as start_logging
+from gmagent.service_logging import emit as emit_run, request as log_request, start as start_logging
 from gmagent.evaluation import evaluate_case, resolve_pending_candidate_for_track
 from gmagent.group_profiles import list_group_profiles, load_group_profile
 from gmagent.integration_schema import GroupProfileActivationRequest
@@ -174,7 +175,6 @@ start_logging()
 async def access_log(request: Request, call_next: Any) -> Any:
     if request.url.path in {"/healthz", "/readyz"}:
         return await call_next(request)
-    import time
     started = time.perf_counter(); response = None
     try:
         response = await call_next(request)
@@ -393,21 +393,26 @@ async def task_dispatches(
     params: dict[str, Any] = {"limit": max(1, min(limit, 500))}
     if groupKey:
         params["groupKey"] = groupKey
+    started = time.perf_counter()
+    status_code = 502
     try:
         async with httpx.AsyncClient(timeout=3.0) as client:
             response = await client.get(
                 f"{base_url}/api/v1/dispatches",
                 params=params,
             )
+            status_code = response.status_code
             response.raise_for_status()
             payload = response.json()
     except (httpx.HTTPError, ValueError) as exc:
+        log_request("gm-task-dispatcher", "GET", f"{base_url}/api/v1/dispatches", status_code, int((time.perf_counter() - started) * 1000), error=type(exc).__name__)
         return {
             "available": False,
             "service": base_url,
             "items": [],
             "error": str(exc),
         }
+    log_request("gm-task-dispatcher", "GET", f"{base_url}/api/v1/dispatches", status_code, int((time.perf_counter() - started) * 1000))
     items = payload.get("items") if isinstance(payload, dict) else []
     return {
         "available": True,

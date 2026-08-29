@@ -1,36 +1,198 @@
-"""Shared fixed-path logging for GM Agent."""
+"""Fixed-path logging and minute summaries for GM Agent."""
+
 from __future__ import annotations
-import json, logging, threading, time
+
+import json
+import logging
+import threading
+import time
 from collections import defaultdict
 from logging.handlers import WatchedFileHandler
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
-LOG_DIR=Path('/opt/ai/gmagent/logs'); SERVICE='gmagent'; _lock=threading.Lock(); _values=defaultdict(int); _durations=[]; _started=time.monotonic(); _middleware={}
+
+LOG_DIR = Path("/opt/ai/gmagent/logs")
+SERVICE = "gmagent"
+
+_lock = threading.Lock()
+_llm_values: dict[str, Any] = defaultdict(int)
+_llm_durations: list[int] = []
+_llm_started = time.monotonic()
+_middleware: dict[tuple[str, str], tuple[dict[str, int], list[int], float]] = {}
+
+
 def configure() -> None:
-    LOG_DIR.mkdir(parents=True, exist_ok=True); root=logging.getLogger()
-    if not any(getattr(h,'_gm_error',False) for h in root.handlers):
-        h=WatchedFileHandler(LOG_DIR/'error.log',encoding='utf-8'); h._gm_error=True; h.setFormatter(logging.Formatter('%(asctime)s %(levelname)s %(name)s: %(message)s')); root.addHandler(h); root.setLevel(logging.INFO)
-def emit(typ:str,message:str,**fields:Any)->None:
-    LOG_DIR.mkdir(parents=True,exist_ok=True); row={'timestamp':time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()),'service':SERVICE,'log_topic':SERVICE,'log_kind':'run','log_schema':'ai.log.v1','level':'INFO','type':typ,'message':message,**fields}
-    with (LOG_DIR/'run.log').open('a',encoding='utf-8') as f:f.write(json.dumps(row,ensure_ascii=False,separators=(',',':'))+'\n')
-def observe_llm(duration_ms:int,success:bool,provider:str,model:str)->None:
+    """Route ordinary Python diagnostics to the local raw error log."""
+    LOG_DIR.mkdir(parents=True, exist_ok=True)
+    root = logging.getLogger()
+    if any(getattr(handler, "_gm_error", False) for handler in root.handlers):
+        return
+    handler = WatchedFileHandler(LOG_DIR / "error.log", encoding="utf-8")
+    handler._gm_error = True  # type: ignore[attr-defined]
+    handler.setFormatter(
+        logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s")
+    )
+    root.addHandler(handler)
+    root.setLevel(logging.INFO)
+
+
+def emit(typ: str, message: str, **fields: Any) -> None:
+    """Write reportable JSON and keep readable traffic context locally."""
+    LOG_DIR.mkdir(parents=True, exist_ok=True)
+    row = {
+        "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "service": SERVICE,
+        "log_topic": SERVICE,
+        "log_kind": "run",
+        "log_schema": "ai.log.v1",
+        "level": "INFO",
+        "type": typ,
+        "message": message,
+        **fields,
+    }
+    with _lock, (LOG_DIR / "run.log").open("a", encoding="utf-8") as output:
+        output.write(json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\n")
+
+    if typ in {"access", "request"}:
+        details = " ".join(f"{key}={value}" for key, value in fields.items())
+        with (LOG_DIR / "error.log").open("a", encoding="utf-8") as output:
+            output.write(f"{row['timestamp']} INFO {SERVICE}: {message} {details}\n")
+
+
+def request(
+    target: str,
+    method: str,
+    url: str,
+    status_code: int,
+    duration_ms: int,
+    **fields: Any,
+) -> None:
+    """Record one outbound request without retaining request payloads."""
+    parsed = urlsplit(url)
+    server_port = parsed.port or (
+        443 if parsed.scheme == "https" else 80 if parsed.scheme == "http" else 0
+    )
+    emit(
+        "request",
+        "upstream request completed",
+        component="http_client",
+        target=target,
+        method=method,
+        url=url,
+        status_code=status_code,
+        duration_ms=int(duration_ms),
+        client_address="",
+        client_port=0,
+        server_address=parsed.hostname or "",
+        server_port=server_port,
+        **fields,
+    )
+
+
+def observe_llm(
+    duration_ms: int,
+    success: bool,
+    provider: str,
+    model: str,
+    input_tokens: int = 0,
+    output_tokens: int = 0,
+) -> None:
+    """Accumulate safe LLM metadata for the one-minute event."""
     with _lock:
-        _values['request_total']+=1;_values['success_total' if success else 'failed_total']+=1;_values['5ms' if duration_ms<=5 else '20ms' if duration_ms<=20 else '100ms' if duration_ms<=100 else 'over_100ms']+=1;_durations.append(duration_ms);_values['provider']=provider;_values['model']=model
-def observe_middleware(action:str,component:str,duration_ms:int,success:bool)->None:
+        _llm_values["request_total"] += 1
+        _llm_values["success_total" if success else "failed_total"] += 1
+        bucket = (
+            "5ms"
+            if duration_ms <= 5
+            else "20ms"
+            if duration_ms <= 20
+            else "100ms"
+            if duration_ms <= 100
+            else "over_100ms"
+        )
+        _llm_values[bucket] += 1
+        _llm_values["provider"] = provider
+        _llm_values["model"] = model
+        _llm_values["input_tokens"] += max(0, int(input_tokens))
+        _llm_values["output_tokens"] += max(0, int(output_tokens))
+        _llm_durations.append(duration_ms)
+
+
+def observe_middleware(
+    action: str, component: str, duration_ms: int, success: bool
+) -> None:
+    """Accumulate one Redis or PostgreSQL round trip."""
     with _lock:
-        values,durations,started=_middleware.setdefault((action,component),(defaultdict(int),[],time.monotonic()))
-        values['request_total']+=1; values['success_total' if success else 'failed_total']+=1; values['5ms' if duration_ms<=5 else '20ms' if duration_ms<=20 else '100ms' if duration_ms<=100 else 'over_100ms']+=1; durations.append(duration_ms)
-def _flush()->None:
-    global _values,_durations,_started
+        values, durations, _ = _middleware.setdefault(
+            (action, component), (defaultdict(int), [], time.monotonic())
+        )
+        values["request_total"] += 1
+        values["success_total" if success else "failed_total"] += 1
+        bucket = (
+            "5ms"
+            if duration_ms <= 5
+            else "20ms"
+            if duration_ms <= 20
+            else "100ms"
+            if duration_ms <= 100
+            else "over_100ms"
+        )
+        values[bucket] += 1
+        durations.append(duration_ms)
+
+
+def _flush() -> None:
+    """Flush every non-empty summary independently once per minute."""
+    global _llm_values, _llm_durations, _llm_started
     with _lock:
-        if not _durations:return
-        emit('event','llm_client minute summary',action='llm_request_summary',component='llm_client',window_seconds=max(1,int(time.monotonic()-_started)),duration_ms_avg=int(sum(_durations)/len(_durations)),duration_ms_max=max(_durations),**_values);_values=defaultdict(int);_durations=[];_started=time.monotonic()
-        for (action,component),(values,durations,started) in list(_middleware.items()):
-            if durations: emit('event',component+' minute summary',action=action,component=component,window_seconds=max(1,int(time.monotonic()-started)),duration_ms_avg=int(sum(durations)/len(durations)),duration_ms_max=max(durations),**values)
-            _middleware[(action,component)]=(defaultdict(int),[],time.monotonic())
-def start()->None:
+        llm_values, llm_durations, llm_started = (
+            _llm_values,
+            _llm_durations,
+            _llm_started,
+        )
+        _llm_values = defaultdict(int)
+        _llm_durations = []
+        _llm_started = time.monotonic()
+
+        middleware = []
+        for (action, component), (values, durations, started) in _middleware.items():
+            if durations:
+                middleware.append((action, component, values, durations, started))
+            _middleware[(action, component)] = (defaultdict(int), [], time.monotonic())
+
+    if llm_durations:
+        emit(
+            "event",
+            "llm_client minute summary",
+            action="llm_request_summary",
+            component="llm_client",
+            window_seconds=max(1, int(time.monotonic() - llm_started)),
+            duration_ms_avg=int(sum(llm_durations) / len(llm_durations)),
+            duration_ms_max=max(llm_durations),
+            **llm_values,
+        )
+    for action, component, values, durations, started in middleware:
+        emit(
+            "event",
+            f"{component} minute summary",
+            action=action,
+            component=component,
+            window_seconds=max(1, int(time.monotonic() - started)),
+            duration_ms_avg=int(sum(durations) / len(durations)),
+            duration_ms_max=max(durations),
+            **values,
+        )
+
+
+def start() -> None:
+    """Start the service-local minute flush worker."""
     configure()
-    def run():
-        while True: time.sleep(60);_flush()
-    threading.Thread(target=run,name='log-minute-summary',daemon=True).start()
+
+    def run() -> None:
+        while True:
+            time.sleep(60)
+            _flush()
+
+    threading.Thread(target=run, name="log-minute-summary", daemon=True).start()
