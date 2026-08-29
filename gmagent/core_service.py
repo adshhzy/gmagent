@@ -13,6 +13,8 @@ from typing import Any, Callable
 
 import httpx
 
+from .service_logging import request as log_request
+
 from .agent_task_revision import agent_task_revision
 from .engine import GMAgentEngine
 from .integration_schema import (
@@ -109,14 +111,19 @@ class ContextProvider:
             },
             "limits": {"recentMessages": 50, "longTermMemories": 20},
         }
+        started = __import__("time").perf_counter()
+        status_code = 502
         try:
             async with httpx.AsyncClient(timeout=self.timeout_seconds) as client:
                 response = await client.post(f"{self.base_url}/v1/context/query", json=payload)
+                status_code = response.status_code
                 response.raise_for_status()
+            log_request("context-service", "POST", f"{self.base_url}/v1/context/query", status_code, int((__import__("time").perf_counter() - started) * 1000))
             bundle = ContextBundle.model_validate(response.json()).model_dump(by_alias=True)
             runtime.context = bundle
             return bundle, {"source": "remote", "remoteConfigured": True}
         except (httpx.HTTPError, ValueError) as exc:
+            log_request("context-service", "POST", f"{self.base_url}/v1/context/query", status_code, int((__import__("time").perf_counter() - started) * 1000), error=type(exc).__name__)
             return cached, {
                 "source": "cached-fallback",
                 "remoteConfigured": True,

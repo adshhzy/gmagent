@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import time
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
@@ -12,6 +13,7 @@ import httpx
 
 from .integration_store import OutboxLeaseConflictError
 from .storage import IntegrationStorage
+from .service_logging import request as log_request
 
 
 LOGGER = logging.getLogger("gmagent.outbox_relay")
@@ -90,17 +92,22 @@ class HTTPWebhookTransport:
                 "leaseUntil": item.get("leaseUntil"),
             },
         }
+        started = time.perf_counter()
+        status_code = 502
         try:
             response = await self._client.post(
                 self.url,
                 json=envelope,
                 headers=headers,
             )
+            status_code = response.status_code
         except httpx.HTTPError as exc:
+            log_request("outbox-callback", "POST", self.url, status_code, int((time.perf_counter() - started) * 1000), error=type(exc).__name__)
             raise DeliveryError(
                 f"{type(exc).__name__}: {exc}",
                 retryable=True,
             ) from exc
+        log_request("outbox-callback", "POST", self.url, status_code, int((time.perf_counter() - started) * 1000))
         if 200 <= response.status_code < 300:
             payload = _response_json(response)
             return DeliveryResult(

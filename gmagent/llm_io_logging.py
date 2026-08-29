@@ -55,6 +55,18 @@ def _payload(value: Any) -> Any:
     return _metadata(cleaned)
 
 
+def _usage_tokens(response_body: dict[str, Any] | None) -> tuple[int, int]:
+    usage = (response_body or {}).get("usage") if isinstance(response_body, dict) else None
+    if not isinstance(usage, dict):
+        return 0, 0
+    input_tokens = usage.get("input_tokens", usage.get("prompt_tokens", 0))
+    output_tokens = usage.get("output_tokens", usage.get("completion_tokens", 0))
+    try:
+        return max(0, int(input_tokens or 0)), max(0, int(output_tokens or 0))
+    except (TypeError, ValueError):
+        return 0, 0
+
+
 def emit_llm_io(
     *,
     phase: str,
@@ -69,7 +81,15 @@ def emit_llm_io(
 ) -> None:
     """Best-effort LLM IO capture; observability must never break inference."""
 
-    observe_llm(int(duration_ms), str(status).startswith("2"), provider, model)
+    input_tokens, output_tokens = _usage_tokens(response_body)
+    observe_llm(
+        int(duration_ms),
+        str(status).startswith("2"),
+        provider,
+        model,
+        input_tokens,
+        output_tokens,
+    )
     mode = os.getenv("GM_AGENT_LLM_IO_MODE", "metadata").strip().lower()
     path_text = os.getenv("GM_AGENT_LLM_IO_LOG", "").strip()
     if mode == "off" or not path_text:

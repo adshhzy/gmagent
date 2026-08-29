@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field
 
 from .integration_schema import ActorRef
 from .agent_addressing import resolve_agent_addressing
+from .service_logging import observe_middleware
 
 
 def normalize_redis_url(value: str) -> str:
@@ -166,6 +167,39 @@ class RedisConversationRouteStore:
         self.running_ttl_seconds = running_ttl_seconds
         self.event_ttl_seconds = event_ttl_seconds
 
+    async def _call(self, operation: str, awaitable: Any) -> Any:
+        """Time one Redis round trip without retaining keys or payloads."""
+        started = time.perf_counter()
+        try:
+            result = await awaitable
+        except Exception:
+            observe_middleware(
+                "redis_request_summary",
+                "redis_client",
+                int((time.perf_counter() - started) * 1000),
+                False,
+            )
+            raise
+        observe_middleware(
+            "redis_request_summary",
+            "redis_client",
+            int((time.perf_counter() - started) * 1000),
+            True,
+        )
+        return result
+
+    async def _scan_keys(self, pattern: str, count: int) -> Any:
+        cursor = 0
+        while True:
+            cursor, keys = await self._call(
+                "SCAN",
+                self.client.scan(cursor=cursor, match=pattern, count=count),
+            )
+            for key in keys:
+                yield key
+            if cursor == 0:
+                return
+
     def _last_key(self, tenant_id: str, channel_id: str) -> str:
         return f"{self.prefix}last-event:{tenant_id}:{channel_id}"
 
@@ -177,33 +211,33 @@ class RedisConversationRouteStore:
             return
         if event.sender_type == "agent":
             pattern = self._lease_key(event.tenant_id, event.channel_id, "*")
-            async for lease_key in self.client.scan_iter(match=pattern, count=32):
-                lease = _json_object(await self.client.get(lease_key))
+            async for lease_key in self._scan_keys(pattern, count=32):
+                lease = _json_object(await self._call("GET", self.client.get(lease_key)))
                 if lease.get("target_bot_id") != event.sender_id:
                     continue
                 lease["state"] = "delivered"
                 lease["terminal_post_id"] = event.message_id
                 lease["anchor_message_id"] = event.message_id
-                await self.client.set(
+                await self._call("SET", self.client.set(
                     lease_key,
                     json.dumps(lease, ensure_ascii=False),
                     ex=self.delivered_ttl_seconds,
-                )
+                ))
         payload = json.dumps({
             "message_id": event.message_id,
             "sequence": event.sequence,
             "sender_id": event.sender_id,
             "sender_type": event.sender_type,
         }, ensure_ascii=False)
-        await self.client.set(
+        await self._call("SET", self.client.set(
             self._last_key(event.tenant_id, event.channel_id),
             payload,
             ex=self.event_ttl_seconds,
-        )
+        ))
 
     async def activate(self, request: RouteActivationRequest) -> bool:
         activation_key = f"{self.prefix}activation:{request.request_id}"
-        accepted = await self.client.set(activation_key, "1", ex=86400, nx=True)
+        accepted = await self._call("SET", self.client.set(activation_key, "1", ex=86400, nx=True))
         if not accepted:
             return False
         ttl = self.running_ttl_seconds if request.state == "running" else self.delivered_ttl_seconds
@@ -229,7 +263,7 @@ class RedisConversationRouteStore:
                 json.dumps(last, ensure_ascii=False),
                 ex=self.event_ttl_seconds,
             )
-            await pipe.execute()
+            await self._call("PIPELINE_EXEC", pipe.execute())
         return True
 
     async def consume(
@@ -248,11 +282,11 @@ class RedisConversationRouteStore:
             for _ in range(8):
                 async with self.client.pipeline(transaction=True) as pipe:
                     try:
-                        await pipe.watch(lease_key, last_key)
-                        raw_lease = await pipe.get(lease_key)
-                        raw_previous = await pipe.get(last_key)
+                        await self._call("WATCH", pipe.watch(lease_key, last_key))
+                        raw_lease = await self._call("GET", pipe.get(lease_key))
+                        raw_previous = await self._call("GET", pipe.get(last_key))
                         if not raw_lease and effective_tenant != "default":
-                            await pipe.unwatch()
+                            await self._call("UNWATCH", pipe.unwatch())
                             break
                         lease = _json_object(raw_lease)
                         previous = _json_object(raw_previous)
@@ -265,14 +299,14 @@ class RedisConversationRouteStore:
                         pipe.set(last_key, current, ex=self.event_ttl_seconds)
                         if raw_lease:
                             pipe.delete(lease_key)
-                        await pipe.execute()
+                        await self._call("PIPELINE_EXEC", pipe.execute())
                         return lease if matched else None
                     except WatchError:
                         continue
         return None
 
     async def close(self) -> None:
-        await self.client.aclose()
+        await self._call("CLOSE", self.client.aclose())
 
 
 def _normalized(value: str) -> str:
