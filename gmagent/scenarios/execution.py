@@ -143,6 +143,11 @@ def compile_scenario_execution_plan(run: ScenarioRun) -> ScenarioPlan:
             "minimum_success_ratio": run.minimum_success_ratio,
         },
     }
+    # Present standups as an ordered round-robin. Besides matching the visible
+    # meeting semantics, this avoids flooding one shared runtime with every
+    # participant request at once.
+    for index, node in enumerate(report_nodes):
+        node["deps"] = [] if index == 0 else [report_ids[index - 1]]
     nodes = [*report_nodes, synthesis_node]
     graph = {
         "id": f"scenario-{run.id}-r{run.revision}",
@@ -150,6 +155,10 @@ def compile_scenario_execution_plan(run: ScenarioRun) -> ScenarioPlan:
         "graph_type": "dag",
         "input": {
             **dict(run.plan.graph.get("input") or {}),
+            "tenant_id": run.tenant_id,
+            "group_key": run.group_key,
+            "source_message_id": run.source_message_id,
+            "requester_user_id": run.requester.id,
             "scenario_plan_id": run.plan.id,
             "scenario_plan_sha256": run.plan.graph_sha256,
             "report_deadline": run.report_deadline.isoformat(),
@@ -159,15 +168,12 @@ def compile_scenario_execution_plan(run: ScenarioRun) -> ScenarioPlan:
                 "minimum_success_ratio": run.minimum_success_ratio,
             },
         },
-        "start": report_ids[0] if len(report_ids) == 1 else report_ids,
+        "start": report_ids[0],
         "default_join": "all",
         "max_total_visits": len(nodes),
         "execution_policy": {
-            "mode": "parallel" if len(report_nodes) > 1 else "serial",
-            "max_concurrent_nodes": min(
-                _max_concurrent_nodes(),
-                max(1, len(report_nodes)),
-            ),
+            "mode": "serial",
+            "max_concurrent_nodes": 1,
         },
         "metadata": {
             "producer": "gmagent.scenarios.execution",
@@ -195,13 +201,27 @@ def compile_scenario_execution_plan(run: ScenarioRun) -> ScenarioPlan:
         },
         "nodes": nodes,
         "edges": [
-            {
-                "from": report_id,
-                "to": "synthesize",
-                "kind": "dependency",
-                "label": f"{report_id} 输出进入晨会汇总",
-            }
-            for report_id in report_ids
+            *[
+                {
+                    "from": report_ids[index - 1],
+                    "to": report_ids[index],
+                    "kind": "dependency",
+                    "label": (
+                        f"{report_ids[index - 1]} 完成后由 "
+                        f"{report_ids[index]} 汇报"
+                    ),
+                }
+                for index in range(1, len(report_ids))
+            ],
+            *[
+                {
+                    "from": report_id,
+                    "to": "synthesize",
+                    "kind": "dependency",
+                    "label": f"{report_id} 输出进入晨会汇总",
+                }
+                for report_id in report_ids
+            ],
         ],
     }
     validate_maos_task_graph(graph)

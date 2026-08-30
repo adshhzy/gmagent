@@ -91,7 +91,8 @@ def natural_report_prompt(
         "不存在的类别不要机械罗列。\n"
         f"正常汇报的 content 控制在 {min_chars}～{max_chars} 个中文字符，硬上限为 "
         f"{max_chars} 个字符。没有相关工作时用一句简短自然语言说明。\n"
-        "只汇报你自己的事实，不要推测其他成员，不要编造任务、数据、结论或证据。\n"
+        "请以当前汇报角色分析授权共享频道中的项目事实；消息不要求由 Agent 自己发送。"
+        "不要推测未提供的成员工作，不要编造任务、数据、结论或证据。\n"
         "返回轻量 JSON：status、content、evidenceRefs，可选 signals 和 error。"
         "status 只能是 reported、no_activity、failed；群里只展示 content，不展示 JSON 外壳。"
     )

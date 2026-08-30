@@ -235,11 +235,12 @@ def build_report_prompt(
     project = parameters["project"]
     window = parameters["timeWindow"]
     return (
-        f"你正在执行固定 SOP“{scenario_title}”，只需汇报你自己的事实性工作记录。\n"
+        f"你正在执行固定 SOP“{scenario_title}”，请以你的角色分析并汇报项目事实。\n"
         f"汇报身份：{participant.display_name}（{participant.member_id}）\n"
         f"项目：{project['name']}（{project['id']}）\n"
         f"时间范围：{window['start']} 至 {window['end']}，时区 {window['timezone']}。\n"
-        "只使用你有权访问的任务、执行记录和项目资料；不要推测其他成员的工作。\n"
+        "只使用发起人与该 Agent 共同所在频道中授权提供的消息、任务、执行记录和项目资料；"
+        "消息不要求由 Agent 自己发送，但不得推测未提供的事实。\n"
         "没有活动时必须返回 noActivity=true，不能编造进展。\n"
         "严格按 response_schema 返回，并为关键事实提供 evidenceRefs。"
     )
