@@ -40,34 +40,6 @@ def requires_explicit_agent_service(
     )
 
 
-def constrain_explicit_agent_service_schema(
-    schema: dict[str, Any],
-    explicit_agent_refs: tuple[str, ...],
-) -> None:
-    """Make every provider-valid execution satisfy the one-shot contract."""
-
-    execution = schema["properties"]["execution"]
-    execution["minItems"] = 1
-    variants = execution["items"].get("anyOf") or [execution["items"]]
-    invoke = next(
-        item for item in variants
-        if "invoke_agent" in item["properties"]["action"]["enum"]
-    )
-    execution["items"] = invoke
-    properties = invoke["properties"]
-    properties["action"]["enum"] = ["invoke_agent"]
-    properties["source_delta_indexes"] = {
-        "type": "array", "maxItems": 0,
-        "items": {"type": "integer", "minimum": 0},
-    }
-    properties["target_agent_refs"] = {
-        "type": "array", "minItems": 1, "maxItems": 12,
-        "items": {"type": "string", "enum": list(explicit_agent_refs)},
-    }
-    properties["effect_level"]["enum"] = ["read_only"]
-    properties["instruction"] = {"type": "string", "minLength": 1}
-
-
 def validate_explicit_service_coverage(
     decision: ActionDecisionEnvelope,
     observation: SemanticObservation,
@@ -82,7 +54,6 @@ def validate_explicit_service_coverage(
 
 
 __all__ = [
-    "constrain_explicit_agent_service_schema",
     "requires_explicit_agent_service",
     "validate_explicit_service_coverage",
 ]

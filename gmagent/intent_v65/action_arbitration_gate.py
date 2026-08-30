@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from typing import Any
 
-from .action_noop_scope import no_action_scope_reason
 from .action_ambiguous_execution_scope import has_ambiguous_active_execution_reference
 
 
@@ -32,8 +31,6 @@ def action_arbitration_reason(
         return f"execution_followup:{observation.execution_followup}"
     if action_payload and has_ambiguous_active_execution_reference(observation, action_payload):
         return "ambiguous_active_execution_reference"
-    if action_payload and no_action_scope_reason(observation, action_payload):
-        return None
     deltas = observation.task_deltas
     if not deltas and any(
         item.act_type in {"request", "question", "safety_signal"}
@@ -91,10 +88,8 @@ def needs_action_arbitration(
 def action_arbitration_skip_reason(
     observation: Any, action_payload: dict[str, Any],
 ) -> str:
-    return (
-        no_action_scope_reason(observation, action_payload)
-        or "typed_no_collaboration_trigger"
-    )
+    del observation, action_payload
+    return "typed_no_collaboration_trigger"
 
 
 __all__ = ["action_arbitration_reason", "action_arbitration_skip_reason", "needs_action_arbitration"]

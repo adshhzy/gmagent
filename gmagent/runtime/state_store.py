@@ -52,6 +52,8 @@ class RuntimeStateStore:
         self.canonical_work_projections: dict[str, dict[str, Any]] = {}
         self.attempted_task_contract_work_refs: set[str] = set()
         self.compiled_task_contract_work_refs: set[str] = set()
+        self.attempted_task_contract_boundaries: set[str] = set()
+        self.compiled_task_contract_boundaries: set[str] = set()
         self.consumed_action_plan_keys: set[str] = set()
         self.metrics = {
             "totalMessages": 0,
@@ -238,6 +240,12 @@ class RuntimeStateStore:
             "attemptedTaskContractWorkRefs": sorted(
                 self.attempted_task_contract_work_refs
             ),
+            "compiledTaskContractBoundaries": sorted(
+                self.compiled_task_contract_boundaries
+            ),
+            "attemptedTaskContractBoundaries": sorted(
+                self.attempted_task_contract_boundaries
+            ),
             "consumedActionPlanKeys": sorted(self.consumed_action_plan_keys),
             "workStreams": streams,
             "work_streams": streams,
@@ -285,6 +293,16 @@ class RuntimeStateStore:
             data.get("attemptedTaskContractWorkRefs")
             or data.get("attempted_task_contract_work_refs")
             or self.compiled_task_contract_work_refs
+        )
+        self.compiled_task_contract_boundaries = set(
+            data.get("compiledTaskContractBoundaries")
+            or data.get("compiled_task_contract_boundaries")
+            or []
+        )
+        self.attempted_task_contract_boundaries = set(
+            data.get("attemptedTaskContractBoundaries")
+            or data.get("attempted_task_contract_boundaries")
+            or self.compiled_task_contract_boundaries
         )
         self.consumed_action_plan_keys = set(
             data.get("consumedActionPlanKeys") or []

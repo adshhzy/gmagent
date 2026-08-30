@@ -8,8 +8,8 @@ It includes:
 
 - rule-based prefiltering for noisy group messages
 - an explicit Intent Skill prompt and strict JSON schema
-- a V6.5 two-stage intent domain mainline with V6.9 sparse provider wires and
-  V6.10 typed task-contract enrichment: one LLM call extracts immutable semantic
+- a V6.5 two-stage intent domain mainline with the V6.11 typed provider wire and
+  bounded formation-stage task-contract enrichment: one LLM call extracts immutable semantic
   facts, one Action Arbiter decides readiness/interaction/execution when needed,
   an optional post-authority compiler consolidates grounded task facts, and finite
   validators project lifecycle state once without re-parsing chat text

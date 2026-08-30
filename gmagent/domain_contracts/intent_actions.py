@@ -91,6 +91,10 @@ ParticipationBasis = Literal[
 HumanCoverage = Literal[
     "none", "in_progress", "covered_by_human", "resolved", "not_applicable",
 ]
+ParticipationWindow = Literal[
+    "not_yet", "now", "already_satisfied", "expired", "not_applicable",
+]
+ActionNovelty = Literal["new", "duplicate", "not_applicable"]
 ParticipationPresentation = Literal[
     "group_message", "quiet_suggestion", "internal_execution", "none",
 ]
@@ -167,6 +171,8 @@ class ParticipationAssessment(BaseModel):
     timing: ParticipationTiming = "not_applicable"
     basis: ParticipationBasis = "no_added_value"
     human_coverage: HumanCoverage = "not_applicable"
+    participation_window: ParticipationWindow = "not_applicable"
+    action_novelty: ActionNovelty = "not_applicable"
     presentation: ParticipationPresentation = "none"
     preferred_actions: tuple[ParticipationAction, ...] = ()
     work_delta_indexes: tuple[int, ...] = ()

@@ -19,7 +19,7 @@ from ..runtime.state_store import RuntimeStateStore
 from ..schema import ChatMessage
 from .execution_state import active_execution_work_refs, refreshable_execution_work_refs
 from .execution_envelope import execution_envelopes
-from .task_contract_enrichment import enrich_task_contract_at_formation, remember_compiled_contract_effect, remember_contract_attempt
+from .task_contract_enrichment import enrich_task_contract_at_boundary, remember_compiled_contract_effect, remember_contract_attempt
 
 
 class ActionOrchestrator:
@@ -81,7 +81,7 @@ class ActionOrchestrator:
         )
         observation = action_phase.observation
         decision = action_phase.decision
-        enrichment = await enrich_task_contract_at_formation(
+        enrichment = await enrich_task_contract_at_boundary(
             message=item.message,
             observation=observation,
             meta=item.meta,
@@ -89,7 +89,7 @@ class ActionOrchestrator:
             recent_messages=self.store.get_recent_messages(24),
             work_items=work_items,
             group_members=group_members,
-            attempted_work_refs=self.store.attempted_task_contract_work_refs,
+            attempted_boundaries=self.store.attempted_task_contract_boundaries,
             action_plan=action_phase.plan,
             model=model,
         )

@@ -110,7 +110,7 @@ def _execution_actions(schema: dict) -> set[str]:
     }
 
 
-def test_semantic_human_coverage_skips_action_but_integration_gap_does_not() -> None:
+def test_semantic_human_coverage_is_decided_by_action_arbiter() -> None:
     facts = {
         "trusted_action_facts": {
             "gm_explicitly_addressed": False, "explicit_agent_refs": [],
@@ -119,7 +119,7 @@ def test_semantic_human_coverage_skips_action_but_integration_gap_does_not() -> 
     }
     assert action_arbitration_reason(
         _observation(coverage="fully_covered"), action_payload=facts,
-    ) is None
+    ) == "formation_decision"
     assert action_arbitration_reason(
         _observation(coverage="integration_uncovered"), action_payload=facts,
     ) == "formation_decision"
@@ -149,7 +149,7 @@ def test_execution_followup_keeps_queries_and_replacement_in_typed_action_lane()
     reassign = _observation(followup="reassign")
     reassign_schema = scoped_action_schema(reassign, running)
     assert "dispatch_agent" in _execution_actions(reassign_schema)
-    assert reassign_schema["properties"]["interaction"] == {"type": "null"}
+    assert "anyOf" in reassign_schema["properties"]["interaction"]
     destructive = _observation(followup="destructive_change")
     assert _execution_actions(scoped_action_schema(destructive, running)) == {
         "decompose_task", "stop_execution",
@@ -255,9 +255,12 @@ def test_explicit_agent_service_sparse_schema_is_json_serializable() -> None:
     schema = scoped_sparse_action_schema(observation, payload)
     encoded = json.loads(json.dumps(schema))
 
-    assert encoded["properties"]["execution"]["items"]["properties"][
-        "action"
-    ]["enum"] == ["invoke_agent"]
+    variants = encoded["properties"]["execution"]["items"]["anyOf"]
+    assert [
+        action
+        for variant in variants
+        for action in variant["properties"]["action"]["enum"]
+    ] == ["invoke_agent"]
 
 
 def test_compatible_update_does_not_erase_an_independent_child_execution() -> None:
@@ -305,9 +308,8 @@ def test_empty_existing_update_is_an_action_source_not_a_state_revision() -> Non
     readiness = scoped_action_schema(observation, payload)["properties"][
         "work_readiness"
     ]["items"]
-    assert readiness["allOf"][0]["then"]["properties"][
-        "collaboration_state"
-    ]["enum"] == ["executing"]
+    assert "allOf" not in readiness
+    assert "executing" in readiness["properties"]["collaboration_state"]["enum"]
 
 
 def test_execution_envelope_exposes_only_bounded_authoritative_runtime_facts() -> None:

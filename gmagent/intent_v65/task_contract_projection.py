@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-"""Mechanical projection of compiler facts into canonical TaskDelta ops."""
+"""Mechanical projection of compiler-authored incremental fact operations."""
 
 from collections import OrderedDict
 
@@ -21,8 +21,7 @@ def apply_compiled_contracts(
 ) -> SemanticObservation:
     contracts = {item.delta_index: item for item in compilation.contracts}
     deltas = tuple(
-        _apply_contract(delta, contracts[index])
-        if index in contracts else delta
+        _apply_patch(delta, contracts[index]) if index in contracts else delta
         for index, delta in enumerate(observation.task_deltas)
     )
     return SemanticObservation.model_validate({
@@ -31,54 +30,38 @@ def apply_compiled_contracts(
     })
 
 
-def _apply_contract(
+def _apply_patch(
     delta: ObservedTaskDelta,
     contract: CompiledTaskContract,
 ) -> ObservedTaskDelta:
     operations: OrderedDict[tuple[str, str], TaskFieldOperation] = OrderedDict()
     for operation in delta.field_ops:
-        _merge_operation(operations, operation)
-
-    for fact in contract.requirement_facts:
-        for facet in fact.facets:
-            _merge_operation(operations, _operation(
-                facet,
-                "set" if facet in _SCALAR_FIELDS else "add",
-                fact.value,
-                fact.evidence_message_ids,
-            ))
-    # Consolidated core facts are authoritative over any atomic fact that the
-    # provider also classified into a scalar facet.
-    for field in ("title", "objective", "deliverable", "deadline", "priority"):
-        fact = getattr(contract, field)
-        if fact is not None:
-            _merge_operation(operations, _operation(
-                field, "set", fact.value, fact.evidence_message_ids,
-            ))
-    for field in ("accountable_owner", "execution_owner"):
-        role = getattr(contract, field)
-        if role is not None:
-            _merge_operation(operations, _operation(
-                field, "set", role.member_ref, role.evidence_message_ids,
-            ))
-    for fact in contract.role_facts:
-        for role in fact.roles:
-            _merge_operation(operations, _operation(
-                role,
-                "set" if role in _SCALAR_FIELDS else "add",
-                fact.member_ref,
-                fact.evidence_message_ids,
-            ))
-
+        _merge(operations, operation)
+    for item in contract.scalar_sets:
+        _merge(operations, _operation(
+            item.field, "set", item.value, item.evidence_message_ids,
+        ))
+    for item in contract.scalar_removals:
+        _merge(operations, _operation(
+            item.field, "remove", None, item.evidence_message_ids,
+            target_fact_ids=item.target_fact_ids,
+        ))
+    for item in contract.collection_additions:
+        _merge(operations, _operation(
+            item.field, "add", item.value, item.evidence_message_ids,
+        ))
+    for item in contract.collection_removals:
+        _merge(operations, _operation(
+            item.field, "remove", None, item.evidence_message_ids,
+            target_fact_ids=item.target_fact_ids,
+        ))
     evidence = list(delta.evidence_message_ids)
     for operation in operations.values():
         for message_id in operation.evidence_message_ids:
             if message_id not in evidence:
                 evidence.append(message_id)
     data = delta.model_dump(mode="json")
-    data["field_ops"] = [
-        item.model_dump(mode="json") for item in operations.values()
-    ]
+    data["field_ops"] = [item.model_dump(mode="json") for item in operations.values()]
     data["evidence_message_ids"] = evidence
     return ObservedTaskDelta.model_validate(data)
 
@@ -86,8 +69,10 @@ def _apply_contract(
 def _operation(
     field: str,
     operation: str,
-    value: str,
+    value: str | None,
     evidence_message_ids: tuple[str, ...],
+    *,
+    target_fact_ids: tuple[str, ...] = (),
 ) -> TaskFieldOperation:
     return TaskFieldOperation.model_validate({
         "field": field,
@@ -95,28 +80,24 @@ def _operation(
         "value": value,
         "semantic_key": field,
         "conflict_key": None,
-        "target_fact_ids": [],
+        "target_fact_ids": list(target_fact_ids),
         "evidence_message_ids": list(evidence_message_ids),
-        "reason": "task_contract_compiler",
+        "reason": "task_contract_compiler_v611",
     })
 
 
-def _merge_operation(
+def _merge(
     operations: OrderedDict[tuple[str, str], TaskFieldOperation],
     incoming: TaskFieldOperation,
 ) -> None:
-    key = (
-        incoming.field,
-        "__scalar__" if incoming.field in _SCALAR_FIELDS else str(incoming.value),
+    identity = (
+        "__scalar__" if incoming.field in _SCALAR_FIELDS
+        else str(incoming.value) if incoming.operation != "remove"
+        else "remove:" + ",".join(incoming.target_fact_ids)
     )
+    key = (incoming.field, identity)
     existing = operations.get(key)
-    if existing is None:
-        operations[key] = incoming
-        return
-    if incoming.field in _SCALAR_FIELDS:
-        # Compiler facts are appended after Observer facts and therefore own
-        # the consolidated scalar contract. This is an LLM-authored semantic
-        # result, not a local text interpretation.
+    if existing is None or incoming.field in _SCALAR_FIELDS:
         operations[key] = incoming
         return
     evidence = list(existing.evidence_message_ids)

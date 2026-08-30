@@ -23,7 +23,8 @@ def materialize_action_audit(value: Any) -> Any:
     if isinstance(participation, dict) and participation.get("basis_summary") is None:
         participation["basis_summary"] = ";".join(
             str(participation.get(key) or "none") for key in (
-                "basis", "human_coverage", "silence_risk", "interruption_cost",
+                "basis", "human_coverage", "participation_window",
+                "action_novelty", "silence_risk", "interruption_cost",
             )
         )
     return value

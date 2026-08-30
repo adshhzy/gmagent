@@ -11,9 +11,9 @@ import os
 
 
 def semantic_wire_version() -> str:
-    # V6.9.3 compact aliases remain opt-in after their Full95 behavior gate
-    # failed. Production stays on the proven readable sparse wire.
-    return _wire_version("GM_AGENT_SEMANTIC_WIRE_VERSION", "6.9", allow_v694=False)
+    # V6.11 makes the ephemeral/durable boundary structural on the provider
+    # wire while projecting into the unchanged V6.5 domain contract.
+    return _wire_version("GM_AGENT_SEMANTIC_WIRE_VERSION", "6.11", allow_v694=False)
 
 
 def action_wire_version() -> str:
@@ -30,6 +30,8 @@ def _wire_version(name: str, default: str, *, allow_v694: bool) -> str:
         return "6.9"
     if raw in {"6.9.3", "v6.9.3", "compact"}:
         return "6.9.3"
+    if raw in {"6.11", "v6.11", "typed", "typed-boundary"}:
+        return "6.11"
     if allow_v694 and raw in {"6.9.4", "v6.9.4", "audit", "audit-summary"}:
         return "6.9.4"
     return default

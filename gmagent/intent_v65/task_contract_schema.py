@@ -1,74 +1,56 @@
 from __future__ import annotations
 
-"""Typed output for the V6.10 task-contract compiler.
-
-The compiler describes grounded work facts.  It has no lifecycle, interaction,
-authorization or execution fields, so it cannot compete with Action Arbiter.
-"""
+"""Typed incremental output for the V6.11 task-contract compiler."""
 
 from typing import Any, Literal, get_args
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field
 
 
-PriorityValue = Literal["low", "normal", "high", "urgent"]
-FactFacet = Literal[
-    "title", "objective", "deliverable", "deadline",
+ScalarFacet = Literal[
+    "title", "objective", "deliverable", "accountable_owner",
+    "execution_owner", "deadline", "priority",
+]
+CollectionFacet = Literal[
     "scope", "inputs", "execution_steps", "acceptance_criteria",
-    "constraints", "dependency", "risk",
-    "participants", "reviewers", "approvers", "delivery_recipients",
+    "constraints", "dependency", "risk", "participants", "reviewers",
+    "approvers", "delivery_recipients",
 ]
-RoleFacet = Literal[
-    "participants", "reviewers", "approvers", "delivery_recipients",
+ContractBoundary = Literal[
+    "create", "confirm", "material_update", "cancel", "reopen",
+    "final_handoff",
 ]
 
 
-class ContractTextFact(BaseModel):
+class ContractScalarSet(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
+    field: ScalarFacet
     value: str = Field(min_length=1, max_length=720)
     evidence_message_ids: tuple[str, ...] = Field(min_length=1, max_length=12)
 
 
-class ContractPriorityFact(BaseModel):
+class ContractScalarRemoval(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    value: PriorityValue
+    field: ScalarFacet
+    target_fact_ids: tuple[str, ...] = Field(min_length=1, max_length=8)
     evidence_message_ids: tuple[str, ...] = Field(min_length=1, max_length=12)
 
 
-class ContractRequirementFact(BaseModel):
+class ContractCollectionAddition(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
+    field: CollectionFacet
     value: str = Field(min_length=1, max_length=720)
-    facets: tuple[FactFacet, ...] = Field(min_length=1, max_length=4)
     evidence_message_ids: tuple[str, ...] = Field(min_length=1, max_length=12)
 
-    @model_validator(mode="after")
-    def unique_facets(self) -> "ContractRequirementFact":
-        if len(self.facets) != len(set(self.facets)):
-            raise ValueError("contract fact facets must be unique")
-        return self
 
-
-class ContractRoleFact(BaseModel):
+class ContractCollectionRemoval(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    member_ref: str = Field(min_length=1, max_length=160)
-    roles: tuple[RoleFacet, ...] = Field(min_length=1, max_length=3)
-    evidence_message_ids: tuple[str, ...] = Field(min_length=1, max_length=12)
-
-    @model_validator(mode="after")
-    def unique_roles(self) -> "ContractRoleFact":
-        if len(self.roles) != len(set(self.roles)):
-            raise ValueError("contract role facets must be unique")
-        return self
-
-
-class ContractScalarRole(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True)
-
-    member_ref: str = Field(min_length=1, max_length=160)
+    field: CollectionFacet
+    target_fact_ids: tuple[str, ...] = Field(min_length=1, max_length=8)
     evidence_message_ids: tuple[str, ...] = Field(min_length=1, max_length=12)
 
 
@@ -76,17 +58,15 @@ class CompiledTaskContract(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     delta_index: int = Field(ge=0)
-    title: ContractTextFact | None = None
-    objective: ContractTextFact | None = None
-    deliverable: ContractTextFact | None = None
-    deadline: ContractTextFact | None = None
-    priority: ContractPriorityFact | None = None
-    requirement_facts: tuple[ContractRequirementFact, ...] = Field(
-        max_length=40,
+    boundary: ContractBoundary
+    scalar_sets: tuple[ContractScalarSet, ...] = Field(max_length=16)
+    scalar_removals: tuple[ContractScalarRemoval, ...] = Field(max_length=8)
+    collection_additions: tuple[ContractCollectionAddition, ...] = Field(
+        max_length=48,
     )
-    accountable_owner: ContractScalarRole | None = None
-    execution_owner: ContractScalarRole | None = None
-    role_facts: tuple[ContractRoleFact, ...] = Field(max_length=20)
+    collection_removals: tuple[ContractCollectionRemoval, ...] = Field(
+        max_length=24,
+    )
 
 
 class TaskContractCompilation(BaseModel):
@@ -98,102 +78,90 @@ class TaskContractCompilation(BaseModel):
 def task_contract_output_schema(
     *,
     delta_indexes: list[int],
+    boundaries: dict[int, str],
     evidence_ids: list[str],
     member_refs: list[str],
+    fact_ids: list[str],
 ) -> dict[str, Any]:
-    """Build a provider-portable strict schema with bounded identities."""
+    """Build a strict patch schema; illegal operation shapes are absent."""
 
     def obj(properties: dict[str, Any]) -> dict[str, Any]:
         return {
-            "type": "object",
-            "additionalProperties": False,
-            "required": list(properties),
-            "properties": properties,
+            "type": "object", "additionalProperties": False,
+            "required": list(properties), "properties": properties,
         }
 
-    def array(item: dict[str, Any], maximum: int) -> dict[str, Any]:
-        return {"type": "array", "maxItems": maximum, "items": item}
+    def array(item: dict[str, Any], maximum: int, *, minimum: int = 0) -> dict[str, Any]:
+        return {
+            "type": "array", "minItems": minimum,
+            "maxItems": maximum, "items": item,
+        }
 
-    evidence = {
-        "type": "array",
-        "minItems": 1,
-        "maxItems": 12,
-        "uniqueItems": True,
-        "items": {"type": "string", "enum": evidence_ids},
-    }
-    text_value = {"type": "string", "minLength": 1, "maxLength": 720}
-    text_fact = obj({
-        "value": text_value,
-        "evidence_message_ids": evidence,
-    })
-    priority_fact = obj({
-        "value": {"type": "string", "enum": list(get_args(PriorityValue))},
-        "evidence_message_ids": evidence,
-    })
-    optional_text_fact = {"anyOf": [text_fact, {"type": "null"}]}
-    optional_priority_fact = {"anyOf": [priority_fact, {"type": "null"}]}
-    requirement = obj({
-        "value": {"type": "string", "minLength": 1, "maxLength": 720},
-        "facets": {
-            "type": "array",
-            "minItems": 1,
-            "maxItems": 4,
-            "uniqueItems": True,
-            "items": {"type": "string", "enum": list(get_args(FactFacet))},
-        },
-        "evidence_message_ids": evidence,
-    })
-    role = obj({
-        "member_ref": {
-            "type": "string",
-            "enum": member_refs or ["__no_group_member__"],
-        },
-        "roles": {
-            "type": "array",
-            "minItems": 1,
-            "maxItems": 3,
-            "uniqueItems": True,
-            "items": {"type": "string", "enum": list(get_args(RoleFacet))},
-        },
-        "evidence_message_ids": evidence,
-    })
-    scalar_role = obj({
-        "member_ref": {
-            "type": "string",
-            "enum": member_refs or ["__no_group_member__"],
-        },
-        "evidence_message_ids": evidence,
-    })
-    optional_scalar_role = (
-        {"anyOf": [scalar_role, {"type": "null"}]}
-        if member_refs else {"type": "null"}
+    evidence = array(
+        {"type": "string", "enum": evidence_ids}, 12, minimum=1,
     )
-    contract = obj({
-        "delta_index": {"type": "integer", "enum": delta_indexes},
-        "title": optional_text_fact,
-        "objective": optional_text_fact,
-        "deliverable": optional_text_fact,
-        "deadline": optional_text_fact,
-        "priority": optional_priority_fact,
-        "requirement_facts": array(requirement, 40),
-        "accountable_owner": optional_scalar_role,
-        "execution_owner": optional_scalar_role,
-        "role_facts": array(role, 20) if member_refs else {
-            "type": "array", "maxItems": 0, "items": role,
-        },
+    evidence["uniqueItems"] = True
+    target_ids = array(
+        {"type": "string", "enum": fact_ids or ["__no_fact__"]},
+        8, minimum=1,
+    )
+    target_ids["uniqueItems"] = True
+    scalar_values = list(get_args(ScalarFacet))
+    collection_values = list(get_args(CollectionFacet))
+    human_scalars = {"accountable_owner", "execution_owner"}
+    human_collections = {
+        "participants", "reviewers", "approvers", "delivery_recipients",
+    }
+    def addition(fields: list[str], values: dict[str, Any]) -> dict[str, Any]:
+        return obj({
+            "field": {"type": "string", "enum": fields},
+            "value": values, "evidence_message_ids": evidence,
+        })
+
+    text_value = {"type": "string", "minLength": 1, "maxLength": 720}
+    member_value = {"type": "string", "enum": member_refs}
+    scalar_variants = [addition(
+        sorted(set(scalar_values) - human_scalars), text_value,
+    )]
+    collection_variants = [addition(
+        sorted(set(collection_values) - human_collections), text_value,
+    )]
+    if member_refs:
+        scalar_variants.append(addition(sorted(human_scalars), member_value))
+        collection_variants.append(addition(
+            sorted(human_collections), member_value,
+        ))
+    scalar_set = {"anyOf": scalar_variants}
+    collection_addition = {"anyOf": collection_variants}
+    removal = lambda fields: obj({
+        "field": {"type": "string", "enum": fields},
+        "target_fact_ids": target_ids,
+        "evidence_message_ids": evidence,
     })
+    contracts = []
+    for index in delta_indexes:
+        contract = obj({
+            "delta_index": {"type": "integer", "const": index},
+            "boundary": {"type": "string", "const": boundaries[index]},
+            "scalar_sets": array(scalar_set, 16),
+            "scalar_removals": array(removal(scalar_values), 8),
+            "collection_additions": array(collection_addition, 48),
+            "collection_removals": array(removal(collection_values), 24),
+        })
+        contracts.append(contract)
+    contract_item = (
+        contracts[0] if len(contracts) == 1 else {"anyOf": contracts}
+    )
     return obj({
         "contracts": {
-            "type": "array",
-            "minItems": len(delta_indexes),
-            "maxItems": len(delta_indexes),
-            "items": contract,
+            "type": "array", "minItems": len(delta_indexes),
+            "maxItems": len(delta_indexes), "items": contract_item,
         },
     })
 
 
 __all__ = [
-    "CompiledTaskContract", "ContractPriorityFact", "ContractRequirementFact",
-    "ContractRoleFact", "ContractScalarRole", "ContractTextFact",
+    "CompiledTaskContract", "ContractCollectionAddition",
+    "ContractCollectionRemoval", "ContractScalarRemoval", "ContractScalarSet",
     "TaskContractCompilation", "task_contract_output_schema",
 ]

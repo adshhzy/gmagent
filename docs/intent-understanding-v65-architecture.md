@@ -60,6 +60,8 @@ flowchart LR
 | `intent_shared/work_fact_view.py` | 独立投影当前 facts、typed roles 和有界完整用户执行图，不判断自然语言归属 |
 | `intent_shared/directory_projection.py` | 精确提及永不淘汰，Agent 和人类使用独立预算 |
 | `intent_v65/pipeline.py` | 编排事实观察，不产生动作 |
+| `intent_v65/semantic_wire_v611.py` | 用互斥的即时事件、新工作事件、既有工作事件表达语义；非法工作身份/生命周期组合在 Provider 结构中不可表示 |
+| `intent_v65/semantic_wire_context_v611.py` | 统一 `candidate/task/session_execution` 的枚举化 `work_ref`，再机械投影领域 ContextLink |
 | `intent_v65/work_boundary_prompt.py` | 可缓存的工作身份最小对照：按能否独立承接/审核/阻塞/撤销区分主工作与旁支方案 |
 | `intent_v65/parser.py` | JSON、Schema、消息覆盖顺序和证据边界校验 |
 | `intent_v65/semantic_schema_scope.py` | 只把当前运行时真实存在的 work ID 暴露给 Provider Schema，禁止模型引用不存在的工作 |
@@ -68,7 +70,7 @@ flowchart LR
 | `intent_v65/action_arbiter.py` | 唯一参与/交互/执行语义决策，不重复输出状态 |
 | `intent_v65/action_arbitration_gate.py` | 只根据 typed Observation 判断是否值得调用 Arbiter，普通事实更新直接跳过以降低成本 |
 | `intent_v65/action_schema_scope.py` | 按真实 Agent、工作 Delta、用户图和可信请求事实裁剪本轮可表达的有限动作空间 |
-| `intent_v65/action_active_update_scope.py` | 对精确 active lineage 的普通 update 关闭重复派发/停止空间；明确 cancel 才开放 stop，不读取原文 |
+| `intent_v65/action_active_update_scope.py` | 只投影 typed cancel 事实；active lineage 的重复副作用由统一 Schema scope 关闭 |
 | `intent_v65/active_execution_facts.py` | 统一生成与匹配 task/work/intent 精确执行 lineage，供 Schema 与 Validator 复用 |
 | `application/execution_state.py` | 区分全部 active execution 与派发前仍可机械刷新快照的 refreshable execution |
 | `intent_shared/directory_identity.py` | 只基于可信目录精确判定 Agent ID/展示名是否为同一身份，不做文本模糊匹配 |
@@ -78,12 +80,14 @@ flowchart LR
 | `intent_v65/action_execution_coverage.py` | 从成员目录、工作 owner 与 active lineage 投影执行覆盖，不把未知名字猜成人类 |
 | `intent_v65/action_repeat_consistency.py` | 按精确 work lineage 拒绝重复成熟建议，不比较原消息文本 |
 | `intent_v65/action_decision_validation.py` | 初次决定和协议修订共用的唯一 Action 验证栈，防止修订绕过首轮校验 |
+| `intent_v65/participation_window_schema.py` | 定义参与机会窗口与动作新颖性的闭集 Provider 字段 |
 | `intent_v65/action_start_consistency.py` | 校验“ready + 明确启动 + 无人覆盖”不能同时输出完全静默；只驳回矛盾并重试，不选择替代动作 |
 | `intent_v65/action_blocker_consistency.py` | 拒绝“无人承接的 block + 非 actionable”内部矛盾，不替 LLM 选择提醒方式或文案 |
 | `intent_v65/action_retry_context.py` | 将本次错误码、合法 Delta 与合法动作集合反馈同一 Arbiter，不携带原始失败文本语义 |
 | `intent_v65/action_retry_schema.py` | 从已裁剪 Schema 投影合法动作和单值闭合形状，防止重试提示与 Schema 自相矛盾 |
 | `intent_v65/semantic_identity_recovery.py` | 把合法 work identity 作为有界候选反馈给同一 Observer，禁止重试时继续自造 ID |
 | `intent_v65/action_pipeline.py` | 调用 Arbiter、Compiler；协议拒绝时允许同一 Arbiter 一次有界重试 |
+| `intent_v65/task_contract_boundary.py` | 从 typed Delta 投影消息级合同边界键，提供同消息幂等与跨消息增量编译 |
 | `intent_v65/action_revision_*.py` | 根据结构化 violation 缩小一次重试的副作用上限，例如执行降为建议或请求授权；保留 Agent/work 选择权在 LLM |
 | `application/execution_state.py` | 从未完成 AgentTask 投影精确 work ID，供防重复执行合同使用 |
 | `action_protocol/` | 校验身份、权限、能力、并发、精确重复执行、风险和图拓扑，不读取原始消息文本 |
@@ -104,6 +108,12 @@ Observer 明确禁止输出 participation、state、interaction 或 execution。
 - 是否出现可持久跟踪的工作及哪些事实发生变化；
 - 用户表达的是交接、本人承接、批准、普通请求还是撤销；
 - 是否存在明确启动、继续、不等待、真实日历变更、仅期限或仅批准证据。
+
+V6.11 Provider wire 不再让 `message_acts` 与 `task_deltas` 两个独立数组自行对齐，而是使用三个互斥事件容器：即时事件在结构上不能携带
+Delta；新工作固定投影为 `new_intent/create`；既有工作必须从动态枚举选择完整 `work_ref`，且不能输出 `create`。ContextLink 复用同一个
+完整 `work_ref`，消除了“事件用 `candidate:ID`、链接用裸 ID”的双重身份表达。不可用的 existing/context 通道直接从当次 Schema 省略，
+不使用伪 ID 哨兵。任务事实统一进入一个 `fact_ops`，由标量/集合两个判别分支约束合法字段与操作组合。投影器只还原现有领域 DTO，
+不猜测、清洗或改写语义。
 
 每个 MessageAct 还显式输出 `requested_service`，只记录用户要求的服务对象：`information`、`agent_recommendation`、
 `agent_execution`、`work_execution`、`work_change` 或 `coordination`。它不是执行许可，也不直接生成动作；作用是让 Arbiter 区分
@@ -138,6 +148,10 @@ V6.6 要求每个可见交互显式给出 `purpose`，把“推荐能力”“�
 跨角色 blocker 时也可 actionable；建议/新派发还必须额外满足无人类/活跃 Agent 覆盖。`human_closing` 只表示已识别人类正在解决同一
 协作缺口，不能用来掩盖仍无人裁决的冲突。
 
+V6.11 进一步让 Arbiter 输出 `participation_window` 与 `action_novelty`：只有窗口为 `now` 且动作是 `new` 才能携带交互/执行；已有等价
+对外回复、建议或执行效果满足的机会使用 `already_satisfied + duplicate` 并静默。内部 Candidate/Task 创建和字段更新不算已满足。有限层只拒绝这些字段自相矛盾的组合，不根据原文把静默改成动作，也不替
+模型选择提醒、建议或派发。
+
 `record_candidate/form_task/update/block/resolve/cancel/complete` 不再由 LLM 重复输出。Compiler 只依据已经确认的
 `TaskDelta.operation + formation_signal` 做一次确定性状态投影；readiness 是动作诊断，不是第二个状态权威。这个投影不读取原始自然语言，也不改写
 Arbiter 的参与、交互或执行判断。
@@ -147,25 +161,26 @@ Arbiter 的参与、交互或执行判断。
 - `request_authorization`：用户明确要求执行但无权时，说明缺少的权限和确认方式，不产生 AgentTask；
 - `propose_execution_plan`：多 Agent 图接近完成但尚未最终交接时只做无副作用预览。
 
-### 4.3 V6.10 Task Contract Compiler
+### 4.3 V6.11 Bounded Task Contract Compiler
 
-V6.10 在 Action Arbiter 已经决定参与、交互、执行与权限边界之后，增加一个可选的任务合同编译器。它只在工作达到正式形成边界时运行，
-把分散在历史消息和已有工作中的事实合并到同一个 `TaskDelta`，不参与“是否发言、是否介入、是否派发、选择哪个 Agent”的判断。
+V6.11 在 Action Arbiter 已经决定参与、交互、执行与权限边界之后运行可选任务合同编译器。它只在 `create/confirm/final_handoff` 三类
+形成边界消费当前 Delta，不在每次候选事实补充、block/cancel 或普通 update 上重复调用。相同 work + boundary 的调用由账本幂等跳过；
+这既允许初建与最终交接各编译一次，也避免增量消息把完整标题或交付合同覆盖成某个叶子事实。它不参与“是否发言、是否介入、是否派发、
+选择哪个 Agent”的判断。
 
-Provider 输出使用结构上互斥的类型化字段：`title`、`objective`、`deliverable`、`deadline`、`priority` 分别只有一个可空槽位，
-其中 `priority` 只能是 `low/normal/high/urgent`；原子需求通过 `requirement_facts.facets` 同时投影到范围、约束、依赖、风险、验收等视图。
-`accountable_owner` 和 `execution_owner` 是两个独立单值角色，参与者、审核人、批准人和接收方才使用集合角色。Schema 本身禁止核心字段重复，
-不再依赖失败后的自然语言修补或后处理覆盖。
+Provider 输出是增量类型化操作：标量 set/remove 与集合 add/remove 使用不同数组；人员字段和业务文本字段又使用不同 `anyOf` 对象，人员值只能
+来自本轮受信目录枚举。删除必须引用 current work 中真实 fact id。多 Delta 使用供应商支持的 typed `anyOf`，本地再校验索引顺序精确覆盖；
+不再依赖 `if/then`、布尔 `items` 或失败后的自然语言清洗。
 
 编译器遵守四条边界：
 
 - 只引用输入中真实存在的消息证据和受信成员目录；
 - 不输出 lifecycle、interaction、execution、authorization 或 Agent 选择；
 - 失败时 fail-open，保留原始 Observation 和 Action Arbiter 决策，不丢弃当前消息；
-- 同一 work lineage 记录 attempted/compiled ledger，效果写入后把临时 intent 引用关联到持久 Task/Candidate，避免重复编译。
+- 同时记录 work-lineage ledger 和 typed-boundary ledger；前者关联临时 intent 与持久 Task/Candidate，后者抑制同一工作同一形成边界重放。
 
 本轮曾验证“单证据新意图跳过编译”的成本门，但 Full95 只把调用从 160 次降到 153 次（4.4%），不足以抵偿分支复杂度，最终实现已删除该门。
-是否编译只由结构化形成信号、事件类型和 lineage ledger 决定，不读取自然语言关键词。
+是否编译只由结构化形成信号、启动证据和 typed-boundary ledger 决定，不读取自然语言关键词。
 
 评测 Schema v2.15 同时保留严格黄金通过与商用结果门。严格门用于发现字段级回归；商用门要求完整对话、总分、最终结果、轨迹 F1、
 安全与介入精度达到最低阈值，避免把“没有逐字复现黄金字段”误报为商用失败。两套结果独立计算，不能互相覆盖。
@@ -198,9 +213,8 @@ Schema 中已有的单值字段，避免出现“`maxItems=0`，但重试提示�
 Agent、不生成文案，也不把一种开放动作替换成另一种。混合 Delta 的 `collaboration_state` 保持开放枚举；系统已删除对整个数组统一
 隐藏 `executing` 的过时 Schema 模块，改由逐 Delta typed coverage 验证和有界修订处理。
 
-Action 调用成本门还会识别两类可证明的零新增价值：每个 Delta 均有可信人类执行覆盖且没有新协作请求；或目录明确为纯人类群，
-当前只是未点名 GM 的状态更新，且不存在开放义务、活动执行、权限冲突或无人承接 blocker。两者都只跳过 Action Arbiter 并保留
-Observation 的状态提交，不读取原文、不生成动作。有权者对排他字段的裁决可直接提交；无权者提出冲突值仍进入 Arbiter。
+Action 调用成本门只保留 typed collaboration trigger；“人类已覆盖、纯人类群、普通 active update”等具有自然语言边界的判断不再由多个
+Schema scope/skip 函数提前替 Arbiter 决策。是否已经满足以及动作是否重复由 Arbiter 的 participation window 统一表达，有限层只校验合同。
 
 精确 active AgentTask 的普通范围、格式或交付物 update 由生命周期投影器刷新既有执行信封；动作层只允许 `executing + silent`，避免重复
 派发或用 `stop_execution` 冒充更新。`stop_execution` 只在 Observer 已输出明确 `cancel` 生命周期事件且存在 active lineage 时开放。

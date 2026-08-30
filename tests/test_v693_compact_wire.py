@@ -76,10 +76,11 @@ def _compact_semantic() -> dict:
     }]}
 
 
-def test_v693_is_opt_in_and_v692_remains_the_safe_default(monkeypatch) -> None:
+def test_v693_is_opt_in_and_v611_is_the_typed_default(monkeypatch) -> None:
     monkeypatch.delenv("GM_AGENT_SEMANTIC_WIRE_VERSION", raising=False)
     monkeypatch.delenv("GM_AGENT_ACTION_WIRE_VERSION", raising=False)
-    assert semantic_wire_version() == action_wire_version() == "6.9"
+    assert semantic_wire_version() == "6.11"
+    assert action_wire_version() == "6.9"
     monkeypatch.setenv("GM_AGENT_SEMANTIC_WIRE_VERSION", "6.9.3")
     assert semantic_wire_version() == "6.9.3"
     monkeypatch.setenv("GM_AGENT_SEMANTIC_WIRE_VERSION", "6.9.2")
@@ -161,9 +162,11 @@ def test_compact_action_schema_and_projection_are_lossless() -> None:
     schema = compact_action_schema(domain_schema)
     long_action = {
         "participation": {
-            "disposition": "silent", "basis": "no_added_value",
-            "human_coverage": "none", "silence_risk": "none",
-            "interruption_cost": "low", "basis_summary": "已有明确执行者。",
+                "disposition": "silent", "basis": "no_added_value",
+                "human_coverage": "none", "silence_risk": "none",
+                "participation_window": "already_satisfied",
+                "action_novelty": "duplicate",
+                "interruption_cost": "low", "basis_summary": "已有明确执行者。",
         },
         "work_readiness": [{
             "source_delta_index": 0, "status": "ready",
@@ -172,7 +175,7 @@ def test_compact_action_schema_and_projection_are_lossless() -> None:
         "interaction": None, "execution": [],
     }
     compact_action = {
-        "p": {"d": "silent", "b": "no_added_value", "h": "none", "s": "none", "c": "low", "r": "已有明确执行者。"},
+            "p": {"d": "silent", "b": "no_added_value", "h": "none", "w": "already_satisfied", "n": "duplicate", "s": "none", "c": "low", "r": "已有明确执行者。"},
         "w": [{"i": 0, "s": "ready", "c": "executing", "g": []}],
         "i": None, "e": [],
     }

@@ -177,7 +177,11 @@ ACTION_ARBITER_V69_INSTRUCTIONS = (
     + """
 
 ## V6.9 稀疏传输
-participation 只输出 disposition、basis、human_coverage、silence_risk、interruption_cost、basis_summary；后两个短枚举必须显式完成沉默损失与打扰
+participation 只输出 disposition、basis、human_coverage、participation_window、action_novelty、silence_risk、interruption_cost、basis_summary；
+participation_window=now 只用于本次确有交互/执行；人类仍在自然收口用 not_yet；等价提醒或派发已发生用 already_satisfied；义务已失效用 expired。
+already_satisfied 只能由 payload 中已经发生的等价对外回复、建议或执行效果证明；Candidate/Task 已创建、字段已更新、边界已确认或存在
+ActionPlan 都只是内部状态，绝不表示建议、回复或 Agent 派发已经发生。当前消息首次要求启动且没有等价 outward effect 时必须重新判断 now。
+有动作时 action_novelty=new；等价近期动作已覆盖时为 duplicate 并静默；其余无动作场景为 not_applicable。后两个成本枚举必须显式完成沉默损失与打扰
 成本权衡，不能由 disposition 倒推。basis_summary 只保留一句决策依据，不复述消息。work_readiness 只输出 source_delta_index、status、collaboration_state、gaps。
 interaction 保留实际动作语义与 message_draft；execution 保留实际效果语义。当前 message_id、证据、proposal_id、稳定 reason_code、
 摘要、置信度以及 participation 的展示镜像由确定性传输投影补齐。不得用省略字段规避 readiness 或动作判断。

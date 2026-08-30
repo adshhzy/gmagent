@@ -21,6 +21,23 @@ def validate_action_decision_coherence(
         *((interaction.action,) if interaction is not None else ()),
         *(item.action for item in proposals.execution),
     }
+    typed_window = (
+        assessment.participation_window != "not_applicable"
+        or assessment.action_novelty != "not_applicable"
+    )
+    if typed_window and actions and assessment.participation_window != "now":
+        raise ValueError("proposed actions require the current participation window")
+    if typed_window and actions and assessment.action_novelty != "new":
+        raise ValueError("proposed actions must add new collaboration value")
+    if typed_window and not actions and assessment.participation_window == "now":
+        raise ValueError("current participation window requires an action")
+    if assessment.action_novelty == "duplicate" and actions:
+        raise ValueError("duplicate collaboration action cannot be emitted")
+    if assessment.participation_window == "already_satisfied" and (
+        assessment.action_novelty != "duplicate"
+        or assessment.necessity != "none"
+    ):
+        raise ValueError("satisfied participation must be a silent duplicate")
     if actions:
         if assessment.human_coverage in {"covered_by_human", "resolved"}:
             raise ValueError("human-covered need cannot act now")

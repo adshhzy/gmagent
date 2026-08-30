@@ -14,6 +14,7 @@ ROOT_KEYS = {
 }
 PARTICIPATION_KEYS = {
     "disposition": "d", "basis": "b", "human_coverage": "h",
+    "participation_window": "w", "action_novelty": "n",
     "silence_risk": "s", "interruption_cost": "c", "basis_summary": "r",
 }
 READINESS_KEYS = {

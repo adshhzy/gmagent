@@ -186,6 +186,45 @@ MessageAct t/k/s/u；TaskDelta ev/w/p/k/c/f/x/q/o/g/r/n/y；parent lt/id；field
 同一个短键在不同对象内含义不同，以 Schema 所在对象为准。user_execution_plan 内部仍使用其原领域键。禁止同时输出长键或自造缩写。
 """.strip()
 
+V611_INTENT_INSTRUCTIONS = SEMANTIC_POLICY_INSTRUCTIONS + """
+
+## V6.11 类型化工作边界协议
+顶层只输出 message_results，并用 message_index 对齐输入消息。每条消息把语义事件放入三个互斥的容器：
+- ephemeral_events：当前群内即可完成的问答、查询、总结、比较、草稿、一次性 Agent 调用、闲聊和会话内修订；它在结构上不能携带 TaskDelta。
+- new_work_events：新的独立持久交付或真实日历操作；每项固定投影为 new_intent/create。parent_work_ref 只有真正子工作才引用现有工作，否则为 null。
+- existing_work_events：对候选/任务的修改、确认、阻塞、取消、恢复、分配或继续执行；work_ref 必须从当前消息的 work_candidates 精确选择。
+
+不要为了“保险”同时把同一语义写入 ephemeral_events 和工作事件。即时服务不因内容复杂、点名 Agent、引用项目或包含多步骤而变成持久工作；
+持久工作也不因未点名 Agent 而降成即时服务。无法唯一确定既有工作时不猜 work_ref，不输出 existing_work_events，只用 context_links 保留
+所有可信候选。当前消息同时包含即时问题和独立持久任务时，可以分别输出两个事件。
+context_links 也只使用 Schema 给出的完整 work_ref（如 candidate:ID），不要再把类型和裸 ID 分开表达。
+
+商用群聊边界校准：
+- 仅声明群级/组织级写作格式、发布规范、安全规则或默认约束，而尚未出现一个可单独承接、阻塞、验收或撤销的具体工作时，作为 session
+  上下文保留，不得把“规范/规则”本身新建成工作；后来出现具体项目或交付时，再把仍适用的规范作为该工作的历史约束证据。
+- 持续故障、客户异常、待恢复事项或未来要收口的交付，即使第一句只是陈述现象、没有祈使句，也应建立 task_proposed 的新工作；
+  后续范围、证据、限制、风险和期限都应更新同一工作，不能因每句话单独看起来像 inform 而丢失轨迹。
+- 一位成员承接某个排查、素材或验证叶子，只表示 proposer_commitment 和部分人类覆盖；若当前 Delta 表示的是更大的集成交付，不能因此
+  把整项工作提前改为 task_confirmed。只有该成员明确承接同一个最终交付，或有权者对整体边界作最终确认，才确认整项工作。
+- “按刚才边界开始/直接推进/把这些收齐”是整体交接；若工作尚未正式确认则确认它，并如实保留 start/continue 证据。已有状态记录、
+  Candidate/Task 创建或字段更新不等于 Agent 已被建议、派发或已对群回复。
+- 当前消息直接 @ 受信目录 Agent 并请求产出时，不能只输出 context_links：当前群内回答/比较/总结使用 ephemeral request +
+  agent_execution；附件、项目基线、持续排查或其他独立交付使用 new/existing work event + work_execution，并记录 agent_handoff、
+  explicit_agent_handoff 和 task_confirmed。context_links 只补充它引用哪个历史工作，不能代替本次请求事件。
+- 已有明确 start/handoff 的工作在后一条消息补齐最后期限、范围、隐私或验收边界时，若语义仍是让该工作按完整边界继续，记录
+  explicit_continue_request；不能只写 deadline_only/approval_only 后让已成立的执行授权消失。
+- 有权者只确认局部范围、格式、风险口径或一个叶子方案时仍是 task_proposed；确认最终集成交付和执行边界时才是 task_confirmed。
+
+工作事件中的 act 只记录该项工作的当前话语事实，delta 只记录工作事实。new_work_events 不输出 event_type；existing_work_events 必须输出
+非 create 的 event_type。act_type 只能逐字使用 Schema 枚举；提出建议或方案应按话语功能使用 request 或 inform，不能输出 propose。
+所有事实操作只进入一个 fact_ops 数组。title/objective/deliverable/owner/accountable_owner/execution_owner/deadline/priority 使用标量变体，
+只能 set/supersede/remove；其余字段使用集合变体，可 add/set/supersede/remove。不得为同一事实跨变体重复输出。当前消息证据、
+operation、work_relation、semantic_key 和冲突诊断由机械投影补齐。prior_evidence_message_ids 只列必要的更早消息。
+
+输出前只复核三件事：是否真有独立交付/持续跟踪/未来验收；是新工作还是已有工作的变化；同一事实是否只归入了一个工作。
+禁止输出 participation、interaction、execution、解释或 Markdown。
+""".strip()
+
 SEMANTIC_EXECUTION_FOLLOWUP_INSTRUCTIONS = """
 ## 执行后续观察
 execution_followup 描述当前消息与既有 Agent 执行的关系：进度/status_query、完成结果/result_query、失败原因/failure_query、重试/retry、
@@ -215,8 +254,12 @@ payload 末尾的 structured_retry_feedback/identity_repair_context 不是群聊
 
 
 def semantic_instructions(version: str, payload: dict[str, Any]) -> str:
-    if version in {"6.9", "6.9.3"}:
-        parts = [V69_INTENT_INSTRUCTIONS]
+    if version in {"6.9", "6.9.3", "6.11"}:
+        parts = [
+            V611_INTENT_INSTRUCTIONS
+            if version == "6.11"
+            else V69_INTENT_INSTRUCTIONS
+        ]
         if execution_followup_applicable(payload):
             parts.append(SEMANTIC_EXECUTION_FOLLOWUP_INSTRUCTIONS)
         if payload.get("session_agent_executions"):
@@ -238,6 +281,6 @@ __all__ = [
     "SEMANTIC_SESSION_EXECUTION_INSTRUCTIONS",
     "SEMANTIC_POLICY_INSTRUCTIONS", "SEMANTIC_RETRY_INSTRUCTIONS",
     "V65_INTENT_INSTRUCTIONS", "V69_INTENT_INSTRUCTIONS",
-    "V693_INTENT_INSTRUCTIONS",
+    "V693_INTENT_INSTRUCTIONS", "V611_INTENT_INSTRUCTIONS",
     "semantic_instructions",
 ]

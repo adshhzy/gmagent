@@ -10,6 +10,7 @@ from .action_timing_schema import (
     collaboration_state_schema,
     interaction_purpose_schema,
 )
+from .participation_window_schema import participation_window_fields
 
 
 def _strict_object(properties: dict[str, Any]) -> dict[str, Any]:
@@ -115,6 +116,7 @@ PARTICIPATION_ASSESSMENT_SCHEMA = _strict_object({
             "does not mean that discussion or planning is merely complete."
         ),
     },
+    **participation_window_fields(),
     "silence_risk": {"type": "string", "enum": [
         "high", "medium", "low", "none",
     ]},
@@ -148,8 +150,6 @@ def build_action_envelope_schema() -> dict[str, Any]:
         "interaction": copy.deepcopy(proposals["interaction"]),
         "execution": copy.deepcopy(proposals["execution"]),
     })
-
-
 ACTION_ENVELOPE_SCHEMA = build_action_envelope_schema()
 
 

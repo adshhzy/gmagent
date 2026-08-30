@@ -12,7 +12,8 @@ from .contracts import SemanticObservation
 
 _PARTICIPATION_FIELDS = {
     "disposition", "basis", "human_coverage", "silence_risk",
-    "interruption_cost", "basis_summary",
+    "participation_window", "action_novelty", "interruption_cost",
+    "basis_summary",
 }
 _READINESS_FIELDS = {
     "source_delta_index", "status", "collaboration_state", "gaps",

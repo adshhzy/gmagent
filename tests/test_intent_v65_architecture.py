@@ -149,7 +149,7 @@ def test_action_gate_keeps_incomplete_scheduled_service_request() -> None:
     assert action_arbitration_reason(observation) == "scheduled_service_request"
 
 
-def test_action_gate_skips_confirmed_work_already_covered_by_human() -> None:
+def test_action_gate_lets_arbiter_audit_confirmed_human_coverage() -> None:
     original = _observation()
     delta = original.task_deltas[0].model_copy(update={
         "event_type": "unblock",
@@ -166,7 +166,9 @@ def test_action_gate_skips_confirmed_work_already_covered_by_human() -> None:
         "collaboration_context": {"current_exclusive_changes": []},
     }
 
-    assert action_arbitration_reason(observation, action_payload=payload) is None
+    assert action_arbitration_reason(
+        observation, action_payload=payload,
+    ) == "formation_decision"
 
 
 def test_action_gate_keeps_explicit_agent_service_despite_human_owner() -> None:
@@ -185,7 +187,7 @@ def test_action_gate_keeps_explicit_agent_service_despite_human_owner() -> None:
     ) == "formation_decision"
 
 
-def test_action_gate_skips_human_only_state_formation() -> None:
+def test_action_gate_lets_arbiter_audit_human_only_state_formation() -> None:
     payload = {
         "group_directory": [{"id": "u1", "name": "张三", "actor_type": "human"}],
         "trusted_action_facts": {
@@ -202,7 +204,7 @@ def test_action_gate_skips_human_only_state_formation() -> None:
 
     assert action_arbitration_reason(
         _observation(), action_payload=payload,
-    ) is None
+    ) == "formation_decision"
 
 
 def test_action_gate_keeps_untrusted_human_only_exclusive_change() -> None:
@@ -1064,16 +1066,9 @@ def test_action_retry_context_respects_empty_active_update_affordances() -> None
 
     context = repaired["action_repair_context"]
     assert context["executing_allowed_delta_indexes"] == [0]
-    assert context["legal_interaction_actions"] == []
+    assert "direct_answer" in context["legal_interaction_actions"]
     assert context["legal_execution_actions"] == []
-    assert context["required_closed_shape"] == {
-        "interaction": None,
-        "execution": [],
-        "participation.disposition": "silent",
-        "participation.basis": "no_added_value",
-        "participation.human_coverage": "not_applicable",
-        "work_readiness[].collaboration_state": "executing",
-    }
+    assert context["required_closed_shape"] is None
 
 
 def test_dynamic_action_schema_is_enforced_locally() -> None:
@@ -1089,6 +1084,7 @@ def test_dynamic_action_schema_is_enforced_locally() -> None:
         "participation": {
             "disposition": "act_now", "basis": "explicit_request",
             "human_coverage": "none", "silence_risk": "medium",
+            "participation_window": "now", "action_novelty": "new",
             "interruption_cost": "low",
             "basis_evidence_message_ids": ["m1"],
             "basis_summary": "等待授权", "confidence": 0.9,
@@ -1119,7 +1115,7 @@ def test_dynamic_action_schema_is_enforced_locally() -> None:
         )
 
 
-def test_active_execution_update_hides_duplicate_start_actions() -> None:
+def test_active_execution_update_hides_duplicate_execution_but_not_semantics() -> None:
     delta = _observation().task_deltas[0].model_copy(update={
         "event_type": "update", "link_type": "task", "link_id": "task-1",
         "work_relation": "same_work",
@@ -1132,15 +1128,13 @@ def test_active_execution_update_hides_duplicate_start_actions() -> None:
             "explicit_agent_refs": [], "gm_explicitly_addressed": False,
         },
     })
-    assert schema["properties"]["interaction"] == {"type": "null"}
+    assert "anyOf" in schema["properties"]["interaction"]
     assert schema["properties"]["execution"]["maxItems"] == 0
-    participation = schema["properties"]["participation"]["properties"]
-    assert participation["disposition"]["enum"] == ["silent"]
     readiness = schema["properties"]["work_readiness"]["items"]["properties"]
-    assert readiness["collaboration_state"]["enum"] == ["executing"]
+    assert "executing" in readiness["collaboration_state"]["enum"]
 
 
-def test_active_execution_update_skips_action_arbiter() -> None:
+def test_active_execution_update_is_audited_by_action_arbiter() -> None:
     delta = _observation().task_deltas[0].model_copy(update={
         "event_type": "update", "link_type": "task", "link_id": "task-1",
         "work_relation": "same_work",
@@ -1154,7 +1148,9 @@ def test_active_execution_update_skips_action_arbiter() -> None:
     }
 
     assert action_arbitration_reason(observation) == "formation_decision"
-    assert action_arbitration_reason(observation, action_payload=payload) is None
+    assert action_arbitration_reason(
+        observation, action_payload=payload,
+    ) == "formation_decision"
 
 
 def test_inflight_execution_update_keeps_action_arbiter() -> None:
@@ -1292,10 +1288,12 @@ def test_agent_id_to_display_name_is_not_a_real_assignment_change() -> None:
         },
     }
 
-    assert action_arbitration_reason(observation, action_payload=payload) is None
+    assert action_arbitration_reason(
+        observation, action_payload=payload,
+    ) == "formation_decision"
 
 
-def test_pre_execution_approval_boundary_skips_action_arbiter() -> None:
+def test_pre_execution_approval_boundary_is_audited_by_action_arbiter() -> None:
     delta = _observation().task_deltas[0].model_copy(update={
         "event_type": "block", "execution_commitment": "approver_confirmation",
         "formation_signal": "task_proposed", "commitment_evidence": ("approval_only",),
@@ -1308,7 +1306,9 @@ def test_pre_execution_approval_boundary_skips_action_arbiter() -> None:
         },
     }
 
-    assert action_arbitration_reason(observation, action_payload=payload) is None
+    assert action_arbitration_reason(
+        observation, action_payload=payload,
+    ) == "action_relevant_lifecycle_event"
 
 
 def test_active_execution_cancel_keeps_stop_action() -> None:
@@ -1351,8 +1351,9 @@ def test_explicit_agent_update_reuses_active_execution_envelope() -> None:
         },
     })
 
-    assert schema["properties"]["interaction"] == {"type": "null"}
-    assert schema["properties"]["execution"]["maxItems"] == 0
+    assert "anyOf" in schema["properties"]["interaction"]
+    from gmagent.intent_v65.action_schema_execution import execution_actions
+    assert execution_actions(schema) == {"request_approval"}
 
 
 def test_action_wire_normalizer_repairs_only_unambiguous_containers() -> None:

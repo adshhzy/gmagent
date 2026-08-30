@@ -1,48 +1,11 @@
 from __future__ import annotations
 
-"""Bounded inputs and wake-up gate for V6.10 contract compilation."""
+"""Bounded evidence and canonical state for V6.11 contract patches."""
 
 from copy import deepcopy
 from typing import Any
 
 from ..domain_contracts import SemanticObservation
-
-
-_FORMATION_EVIDENCE = {
-    "explicit_agent_handoff", "explicit_start_request",
-    "explicit_continue_request", "explicit_no_wait_request",
-    "actual_reschedule_request",
-}
-_COMPILABLE_EVENTS = {
-    "create", "update", "assign", "deadline_change", "priority_change",
-    "decision", "approval_required",
-}
-
-
-def contract_compilation_indexes(
-    observation: SemanticObservation,
-    *,
-    attempted_work_refs: set[str] | frozenset[str] | None = None,
-) -> list[int]:
-    attempted = attempted_work_refs or set()
-    return [
-        index
-        for index, delta in enumerate(observation.task_deltas)
-        if delta.event_type in _COMPILABLE_EVENTS
-        and contract_compilation_work_ref(delta) not in attempted
-        and (
-            delta.formation_signal == "task_confirmed"
-            or bool(_FORMATION_EVIDENCE.intersection(delta.commitment_evidence))
-        )
-    ]
-
-def contract_compilation_work_ref(delta: Any) -> str:
-    """Stable bookkeeping key; it never interprets natural-language text."""
-    if delta.link_id:
-        return f"{delta.link_type}:{delta.link_id}"
-    if delta.intent_key:
-        return f"intent:{delta.intent_key}"
-    return f"anonymous:{delta.task_kind}"
 
 
 def build_task_contract_payload(
@@ -53,7 +16,8 @@ def build_task_contract_payload(
     recent_messages: list[dict[str, Any]],
     work_items: list[dict[str, Any]],
     group_members: list[dict[str, Any]],
-) -> tuple[dict[str, Any], list[str], list[str]]:
+    boundaries: dict[int, str],
+) -> tuple[dict[str, Any], list[str], list[str], list[str]]:
     target_ids = {
         str(observation.task_deltas[index].link_id or "")
         for index in delta_indexes
@@ -79,6 +43,12 @@ def build_task_contract_payload(
         )
         if str(value or "").strip()
     ))
+    fact_ids = list(dict.fromkeys(
+        str(fact.get("id") or "")
+        for item in selected_work
+        for fact in item.get("field_items") or []
+        if isinstance(fact, dict) and fact.get("id")
+    ))
     return ({
         "message": {
             "id": str(getattr(message, "id", "")),
@@ -94,6 +64,7 @@ def build_task_contract_payload(
                     "intent_key": observation.task_deltas[index].intent_key,
                 },
                 "task_kind": observation.task_deltas[index].task_kind,
+                "contract_boundary": boundaries[index],
                 "field_ops": [
                     item.model_dump(mode="json")
                     for item in observation.task_deltas[index].field_ops
@@ -107,7 +78,7 @@ def build_task_contract_payload(
         "current_work": selected_work,
         "evidence_messages": messages,
         "human_directory": human_directory,
-    }, evidence_ids, member_refs)
+    }, evidence_ids, member_refs, fact_ids)
 
 
 def _bounded_messages(
@@ -144,6 +115,7 @@ def _compact_work(item: dict[str, Any]) -> dict[str, Any]:
         "approvers", "delivery_recipients", "deadline", "priority", "scope",
         "inputs", "execution_steps", "acceptance_criteria", "constraints",
         "dependencies", "risks", "evidence_message_ids",
+        "field_items",
     )
     return {
         key: deepcopy(item[key])
@@ -171,6 +143,4 @@ def _actor_type(item: dict[str, Any]) -> str:
 
 __all__ = [
     "build_task_contract_payload",
-    "contract_compilation_indexes",
-    "contract_compilation_work_ref",
 ]

@@ -125,6 +125,10 @@ gmagent/
 │  │  ├─ prompt.py                   只提取 MessageAct/TaskDelta 的稳定 Prompt
 │  │  ├─ work_boundary_prompt.py     主工作/可独立撤销旁支的紧凑语义边界
 │  │  ├─ provider_transport.py       单次 Provider 调用
+│  │  ├─ semantic_wire_v611.py       即时/新工作/既有工作互斥的类型化 Provider wire
+│  │  ├─ semantic_wire_context_v611.py 统一枚举 work_ref 与 ContextLink 机械投影
+│  │  ├─ semantic_wire_operations_v611.py 单一 fact_ops 的标量/集合判别联合
+│  │  ├─ semantic_wire_specs.py      版本化 wire 的 Schema/解析规格注册
 │  │  ├─ parser.py                   JSON、Schema 和 evidence 校验
 │  │  ├─ recovery.py                 逐消息有界恢复及调用元数据聚合
 │  │  ├─ retry_guidance.py           ValidationError 路径到合同定向重试指引
@@ -134,6 +138,7 @@ gmagent/
 │  │  ├─ action_arbiter.py           唯一参与/交互/执行语义决策器
 │  │  ├─ action_arbitration_gate.py  仅按 typed Observation 判断是否需要动作 LLM
 │  │  ├─ action_schema_scope.py       按可信运行时事实收窄 Provider 动作空间
+│  │  ├─ participation_window_schema.py 参与窗口与动作新颖性的闭集 Schema
 │  │  ├─ action_active_update_scope.py active AgentTask 普通更新/明确取消的有限动作边界
 │  │  ├─ active_execution_facts.py    task/work/intent 精确执行 lineage 事实
 │  │  ├─ action_timing_schema.py     interaction purpose 与 collaboration state 数据合同
@@ -147,6 +152,7 @@ gmagent/
 │  │  ├─ explicit_agent_service.py   显式单 Agent 请求的有限结构合同
 │  │  ├─ ambiguous_reference_contract.py 多候选指代必须澄清的有限合同
 │  │  ├─ call_meta.py                多阶段调用 token/时延观测机械聚合
+│  │  ├─ task_contract_boundary.py    create/confirm/final_handoff 合同边界与幂等键
 │  │  └─ action_pipeline.py          ActionDecision、ActionPlan 编译与有界重试
 │  ├─ intent_v6/__init__.py          迁移期旧 import namespace，不含实现
 │  ├─ action_protocol/               有限不变量和不可变 ActionPlan Compiler
@@ -304,7 +310,7 @@ gmagent/
 5. typed cost gate 对普通事实更新跳过动作 LLM；其余请求由单一 Action Arbiter 输出 participation、逐 Delta readiness/collaboration state 以及 interaction purpose/execution proposals；MessageAct 的 `requested_service` 只提供“信息/Agent 推荐/即时 Agent/持久执行/工作修改/协调”服务对象证据，不直接选择动作。不存在第二个 veto reviewer 或 Execution Directive Review，也不由 Arbiter 直接写生命周期状态。
 6. 严格 Schema 与 Pydantic 只校验 JSON 结构、字段类型和闭集枚举；JSON 传输恢复不修改业务语义。`session_execution` ContextLink 只引用一次性 Agent 服务，不参与 Candidate/Task 状态合并；只有精确引用该会话的 Agent 调用才被限制为无持久 Delta。动作跨字段矛盾进入 Protocol verdict，避免局部错误丢弃整份 Proposal。
 7. 统一 Action 验证栈和 `action_protocol` 用不含原消息文本的受信上下文校验 purpose/action、collaboration timing、身份、权限、能力、消息版本、风险、回复收件人资格、并发和图合法性；它不从原文重判业务介入时机，只驳回模型字段自身矛盾。
-8. V6.10 Task Contract Compiler 只在 Action Arbiter 已完成动作与权限判断、且工作达到形成边界后运行；它用独立类型化 Schema 合并标题、目标、交付物、期限、优先级、需求事实和人类责任角色，不选择动作或 Agent。失败时保留原 Observation，lineage ledger 防止重复编译。
+8. V6.11 Task Contract Compiler 在 Action Arbiter 之后只按 create/confirm/final_handoff 形成边界运行；标量、集合、人员引用和删除分别使用类型化操作，不选择动作或 Agent。失败时保留原 Observation；typed-boundary ledger 抑制同一 work+boundary 重放，lineage ledger 负责持久身份关联。
 9. ActionPlan Compiler 校验 Action Arbiter 的显式交互和执行提案，并从 TaskDelta 与 readiness 一次性机械投影生命周期状态，生成 `ACCEPT/NEEDS_REVISION/NEEDS_APPROVAL/REJECT/STALE` 的不可变 ActionPlan；协议驳回时只把有限错误码、合法动作空间和 Schema 单值形状反馈同一 Arbiter，不回灌失败自然语言，也不用规则表指定替代动作。
 10. Validator 的任务预演与 V6 Effect Executor 的真实写入共用 `task_delta_projection.py`；Effect Executor 再幂等投影 Candidate/Task/AgentTask 与回复，异常恢复消息前或批前快照。
 11. 返回 Provider token/cache/时延、`semantic_observation`、`action_decision`、任务合同编译结果、`validated_plan`、`effective_outcome`、Arbiter 调用/跳过原因、active execution lineage 和 prompt budget。
@@ -327,7 +333,8 @@ V6 的 `RuntimeStateStore` 是单群状态容器。它维护：
 - `goal_attempts/goal_diagnoses/goal_inquiries`：执行尝试、机器可读阻塞诊断和只读追问记录。
 - `processing_batches`：异步微批 ID、消息位置、分析模式和串行回退原因。
 - `metrics`：分析、跳过、候选、提交、自动成任务等计数。
-- `attempted_task_contract_work_refs/compiled_task_contract_work_refs`：V6.10 合同编译的 work-lineage 幂等账本。
+- `attempted_task_contract_work_refs/compiled_task_contract_work_refs`：合同编译的 work-lineage 身份关联账本。
+- `attempted_task_contract_boundaries/compiled_task_contract_boundaries`：V6.11 work + typed formation boundary 幂等账本。
 
 V6 语义观察 LLM 只输出 MessageAct/TaskDelta/context links；单一 Action Arbiter 再按需提出最终交互/执行动作，但不能授权或执行。Candidate/Task 生命周期只由 TaskDelta 的有限映射编译，有限校验器不会重读原文。动作被硬约束驳回时，最多触发一次只允许修改 proposals 的 LLM 协议复议；
 Effect Executor 只消费接受后的不可变 ActionPlan。旧 `TaskStateStore` 只存在于隔离回滚目录。

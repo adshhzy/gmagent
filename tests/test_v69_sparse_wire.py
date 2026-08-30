@@ -235,7 +235,8 @@ def test_sparse_action_schema_and_projection_remove_audit_mirrors() -> None:
     participation = action_schema["properties"]["participation"]["properties"]
     assert set(participation) == {
         "disposition", "basis", "human_coverage", "silence_risk",
-        "interruption_cost", "basis_summary",
+        "participation_window", "action_novelty", "interruption_cost",
+        "basis_summary",
     }
     assert participation["basis_summary"]["maxLength"] == 180
     readiness = action_schema["properties"]["work_readiness"]["items"][
@@ -250,6 +251,8 @@ def test_sparse_action_schema_and_projection_remove_audit_mirrors() -> None:
             "disposition": "silent",
             "basis": "no_added_value",
             "human_coverage": "covered_by_human",
+            "participation_window": "already_satisfied",
+            "action_novelty": "duplicate",
             "silence_risk": "none",
             "interruption_cost": "low",
             "basis_summary": "已有明确的人类执行者。",
@@ -288,6 +291,8 @@ def test_sparse_action_preserves_one_bounded_decision_basis() -> None:
             "disposition": "act_now",
             "basis": "urgent_risk",
             "human_coverage": "none",
+            "participation_window": "now",
+            "action_novelty": "new",
             "silence_risk": "high",
             "interruption_cost": "low",
             "basis_summary": "风险尚无人处理，需要立即提醒回滚边界。",

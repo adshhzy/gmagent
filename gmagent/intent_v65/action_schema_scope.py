@@ -8,21 +8,12 @@ from typing import Any
 from .contracts import ACTION_ENVELOPE_SCHEMA, SemanticObservation
 from .execution_obligation import DURABLE_ACTIONS
 from .active_execution_facts import has_active_agent_execution
-from .action_active_update_scope import (
-    constrain_covered_active_update,
-    has_explicit_execution_stop,
-    is_covered_active_update,
-)
-from .action_mixed_active_scope import constrain_mixed_active_updates
+from .action_active_update_scope import has_explicit_execution_stop
 from .action_schema_execution import (
     execution_actions, execution_variants, set_execution_actions,
 )
-from .explicit_agent_service import (
-    constrain_explicit_agent_service_schema,
-    requires_explicit_agent_service,
-)
 from .action_lifecycle_schema import constrain_execution_followup
-from .action_lifecycle_interaction_scope import constrain_authorized_lifecycle_interaction
+from .explicit_agent_service import requires_explicit_agent_service
 
 def scoped_action_schema(
     observation: SemanticObservation,
@@ -66,6 +57,16 @@ def scoped_action_schema(
     if not observation.task_deltas:
         allowed_execution.difference_update(DURABLE_ACTIONS)
         allowed_interaction.discard("suggest_agent_task")
+    else:
+        # invoke_agent is the structurally separate one-shot lane. Durable
+        # deltas use durable effects or no action; they cannot be smuggled into
+        # an ephemeral Agent invocation.
+        allowed_execution.discard("invoke_agent")
+    if requires_explicit_agent_service(observation, payload):
+        # This is a typed one-shot capability lane, not a semantic guess.  A
+        # request_approval proposal cannot satisfy its existing coverage
+        # contract and would only force a redundant revision call.
+        allowed_execution.intersection_update({"invoke_agent"})
     active_refs = (
         payload.get("trusted_action_facts") or {}
     ).get("active_execution_work_refs") or []
@@ -88,15 +89,9 @@ def scoped_action_schema(
         allowed_interaction.discard("propose_execution_plan")
 
     set_execution_actions(schema, allowed_execution)
-    if requires_explicit_agent_service(observation, payload):
-        constrain_explicit_agent_service_schema(schema, explicit_agent_refs)
     interaction = schema["properties"]["interaction"]["anyOf"][0]
     interaction["properties"]["action"]["enum"] = sorted(allowed_interaction)
     constrain_execution_followup(schema, observation)
-    constrain_authorized_lifecycle_interaction(schema, observation, payload)
-    constrain_mixed_active_updates(schema, observation, payload)
-    if is_covered_active_update(observation, payload):
-        constrain_covered_active_update(schema)
     return schema
 
 

@@ -9,6 +9,9 @@ from gmagent.intent_v65.semantic_wire_projection_v69 import (
 )
 from gmagent.intent_v65.task_contract_context import (
     build_task_contract_payload,
+)
+from gmagent.intent_v65.task_contract_boundary import (
+    contract_boundary_key,
     contract_compilation_indexes,
 )
 from gmagent.intent_v65.task_contract_projection import (
@@ -69,33 +72,49 @@ def _observation(*, confirmed: bool = True):
 
 
 def test_contract_compiler_only_wakes_on_durable_formation() -> None:
-    assert contract_compilation_indexes(_observation()) == [0]
-    assert contract_compilation_indexes(_observation(confirmed=False)) == []
-
-
-def test_contract_compiler_does_not_recompile_existing_work_lineage() -> None:
     assert contract_compilation_indexes(
-        _observation(),
-        attempted_work_refs={"candidate:candidate-1"},
+        _observation(), message_id="m1",
+    ) == [0]
+    assert contract_compilation_indexes(
+        _observation(confirmed=False), message_id="m1",
     ) == []
 
 
-def test_contract_compiler_accepts_new_lineage_named_as_update() -> None:
+def test_contract_compiler_does_not_repeat_the_same_message_boundary() -> None:
+    observation = _observation()
     assert contract_compilation_indexes(
-        _observation(),
-        attempted_work_refs={"candidate:candidate-other"},
-    ) == [0]
+        observation,
+        message_id="m1",
+        attempted_boundaries={
+            contract_boundary_key(observation.task_deltas[0], "m1")
+        },
+    ) == []
+
+
+def test_contract_compiler_does_not_repeat_same_boundary_on_new_message() -> None:
+    observation = _observation()
+    assert contract_compilation_indexes(
+        observation,
+        message_id="m2",
+        attempted_boundaries={
+            contract_boundary_key(observation.task_deltas[0], "m1")
+        },
+    ) == []
 
 
 def test_compilation_ledger_links_intent_to_persisted_task_identity() -> None:
     store = SimpleNamespace(
         attempted_task_contract_work_refs=set(),
         compiled_task_contract_work_refs=set(),
+        attempted_task_contract_boundaries=set(),
+        compiled_task_contract_boundaries=set(),
     )
     result = ContractEnrichmentResult(
         _observation(),
         attempted_work_refs=("intent:essay",),
         compiled_work_refs=("intent:essay",),
+        attempted_boundaries=("intent:essay:m1:create:essay",),
+        compiled_boundaries=("intent:essay:m1:create:essay",),
     )
 
     remember_contract_attempt(store, result)
@@ -111,37 +130,49 @@ def test_compilation_ledger_links_intent_to_persisted_task_identity() -> None:
     assert store.compiled_task_contract_work_refs.issubset(
         store.attempted_task_contract_work_refs
     )
+    assert store.compiled_task_contract_boundaries == {
+        "intent:essay:m1:create:essay"
+    }
 
 
 def test_provider_schema_reuses_typed_fact_facet_contract() -> None:
     schema = task_contract_output_schema(
-        delta_indexes=[0], evidence_ids=["m0"], member_refs=[],
+        delta_indexes=[0], boundaries={0: "create"},
+        evidence_ids=["m0"], member_refs=["owner"], fact_ids=[],
     )
-    facets = schema["properties"]["contracts"]["items"]["properties"][
-        "requirement_facts"
-    ]["items"]["properties"]["facets"]["items"]["enum"]
-    contract_properties = schema["properties"]["contracts"]["items"][
-        "properties"
-    ]
-    priority_fact = contract_properties["priority"]["anyOf"][0]
-
-    assert "deliverable" in facets
-    assert "acceptance_criteria" in facets
-    assert "delivery_recipients" in facets
-    assert "priority" not in facets
+    contract_properties = schema["properties"]["contracts"]["items"]["properties"]
+    scalar_fields = {
+        field
+        for variant in contract_properties["scalar_sets"]["items"]["anyOf"]
+        for field in variant["properties"]["field"]["enum"]
+    }
+    collection_fields = {
+        field
+        for variant in contract_properties["collection_additions"]["items"]["anyOf"]
+        for field in variant["properties"]["field"]["enum"]
+    }
+    assert "deliverable" in scalar_fields
+    assert "acceptance_criteria" in collection_fields
+    assert "delivery_recipients" in collection_fields
+    assert "priority" not in collection_fields
+    assert contract_properties["boundary"]["const"] == "create"
     assert "confidence" not in contract_properties
-    assert priority_fact["properties"]["value"]["enum"] == [
-        "low", "normal", "high", "urgent",
-    ]
-    for field in ("title", "objective", "deliverable", "deadline", "priority"):
-        assert field in contract_properties
-        assert field in schema["properties"]["contracts"]["items"]["required"]
-    assert "core_facts" not in contract_properties
-    assert "accountable_owner" in contract_properties
-    assert "execution_owner" in contract_properties
-    assert "accountable_owner" in schema["properties"]["contracts"][
-        "items"
-    ]["required"]
+
+
+def test_multi_delta_contract_schema_uses_provider_compatible_typed_variants() -> None:
+    schema = task_contract_output_schema(
+        delta_indexes=[0, 1],
+        boundaries={0: "create", 1: "material_update"},
+        evidence_ids=["m1"], member_refs=[], fact_ids=[],
+    )
+    items = schema["properties"]["contracts"]["items"]
+    assert "anyOf" in items
+    assert [
+        variant["properties"]["delta_index"]["const"]
+        for variant in items["anyOf"]
+    ] == [0, 1]
+    assert all(isinstance(variant, dict) and variant.get("type") == "object"
+               for variant in items["anyOf"])
 
 
 def test_typed_contract_rejects_free_text_priority() -> None:
@@ -149,12 +180,11 @@ def test_typed_contract_rejects_free_text_priority() -> None:
         TaskContractCompilation.model_validate({
             "contracts": [{
                 "delta_index": 0,
-                "priority": {
-                    "value": "最高优先级",
-                    "evidence_message_ids": ["m0"],
-                },
-                "requirement_facts": [],
-                "role_facts": [],
+                "boundary": "unknown",
+                "scalar_sets": [],
+                "scalar_removals": [],
+                "collection_additions": [],
+                "collection_removals": [],
             }],
         })
 
@@ -164,37 +194,22 @@ def test_compiled_atomic_fact_can_project_to_multiple_task_views() -> None:
     compilation = TaskContractCompilation.model_validate({
         "contracts": [{
             "delta_index": 0,
-            "title": {
-                "value": "手机需求与测试资产",
-                "evidence_message_ids": ["m0", "m1"],
-            },
-            "deliverable": {
-                "value": "需求文档与测试交付包",
-                "evidence_message_ids": ["m0"],
-            },
-            "requirement_facts": [{
-                "value": "失败用例关联问题单和修复版本",
-                "facets": ["constraints", "dependency", "acceptance_criteria"],
-                "evidence_message_ids": ["m0"],
-            }, {
-                "value": "原子交付附件",
-                "facets": ["deliverable"],
-                "evidence_message_ids": ["m0"],
-            }, {
-                "value": "产品负责人",
-                "facets": ["delivery_recipients"],
-                "evidence_message_ids": ["m0"],
-            }],
-            "accountable_owner": {
-                "member_ref": "产品负责人",
-                "evidence_message_ids": ["m0"],
-            },
-            "execution_owner": None,
-            "role_facts": [{
-                "member_ref": "测试负责人",
-                "roles": ["participants", "reviewers"],
-                "evidence_message_ids": ["m0"],
-            }],
+            "boundary": "final_handoff",
+            "scalar_sets": [
+                {"field": "title", "value": "手机需求与测试资产", "evidence_message_ids": ["m0", "m1"]},
+                {"field": "deliverable", "value": "需求文档与测试交付包", "evidence_message_ids": ["m0"]},
+                {"field": "accountable_owner", "value": "产品负责人", "evidence_message_ids": ["m0"]},
+            ],
+            "scalar_removals": [],
+            "collection_additions": [
+                {"field": field, "value": "失败用例关联问题单和修复版本", "evidence_message_ids": ["m0"]}
+                for field in ("constraints", "dependency", "acceptance_criteria")
+            ] + [
+                {"field": "delivery_recipients", "value": "产品负责人", "evidence_message_ids": ["m0"]},
+                {"field": "participants", "value": "测试负责人", "evidence_message_ids": ["m0"]},
+                {"field": "reviewers", "value": "测试负责人", "evidence_message_ids": ["m0"]},
+            ],
+            "collection_removals": [],
         }],
     })
 
@@ -215,7 +230,7 @@ def test_compiled_atomic_fact_can_project_to_multiple_task_views() -> None:
 
 
 def test_compiler_context_keeps_humans_and_excludes_agent_role_inference() -> None:
-    payload, evidence_ids, member_refs = build_task_contract_payload(
+    payload, evidence_ids, member_refs, fact_ids = build_task_contract_payload(
         message=SimpleNamespace(id="m1", author="owner", text="请按这版推进"),
         observation=_observation(),
         delta_indexes=[0],
@@ -225,11 +240,13 @@ def test_compiler_context_keeps_humans_and_excludes_agent_role_inference() -> No
         work_items=[{
             "type": "candidate", "id": "candidate-1", "title": "需求整理",
             "evidence_message_ids": ["m0"],
+            "field_items": [{"id": "fact-1", "field": "scope", "value": "旧范围"}],
         }],
         group_members=[
             {"id": "tester", "name": "测试负责人", "actorType": "human"},
             {"id": "agent-1", "displayName": "文档助手", "actorType": "agent"},
         ],
+        boundaries={0: "final_handoff"},
     )
 
     assert evidence_ids == ["m0", "m1"]
@@ -237,3 +254,5 @@ def test_compiler_context_keeps_humans_and_excludes_agent_role_inference() -> No
     assert "测试负责人" in member_refs
     assert "agent-1" not in member_refs
     assert payload["current_work"][0]["id"] == "candidate-1"
+    assert payload["target_deltas"][0]["contract_boundary"] == "final_handoff"
+    assert fact_ids == ["fact-1"]
