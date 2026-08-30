@@ -81,6 +81,10 @@ def natural_report_prompt(
     base = "\n".join(retained_lines).strip()
     return (
         f"{base}\n"
+        "Use only the requester/Agent shared-conversation evidence supplied in "
+        ".agent_context/im_context.json at "
+        "scenario_context.cross_channel_context. Never access or infer other "
+        "conversations. If no authorized evidence is present, state that explicitly.\n"
         "这是持久化执行图中的固定汇报节点。不要拆解、转派或创建新任务。\n"
         "请生成可以直接发送到项目群的自然语言工作汇报；可以使用一段话或 3～5 个短条目。\n"
         "优先说明已完成、当前进展、下一步，以及实际存在的阻塞、风险或待决策事项；"

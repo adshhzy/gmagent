@@ -83,6 +83,16 @@ def compile_scenario_execution_plan(run: ScenarioRun) -> ScenarioPlan:
                 "report_contract_version": REPORT_ENVELOPE_VERSION,
                 "report_min_chars": run.parameters.report_min_chars,
                 "report_max_chars": run.parameters.report_max_chars,
+                "requester_user_id": run.requester.id,
+                "context_policy": {
+                    "retrieval_scope": "shared_requester_agent_channels",
+                    "query_class": "conversation_discovery",
+                    "source_scope": "channel",
+                    "include_origin_channel": False,
+                    "fallback_hours": 24,
+                    "max_source_channels": 5,
+                    "max_messages_per_channel": 10,
+                },
             },
         })
 
