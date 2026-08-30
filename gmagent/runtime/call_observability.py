@@ -52,6 +52,8 @@ def record_llm_call(
         "message_id": message.id,
         "provider": meta.get("provider"),
         "model": meta.get("model"),
+        "thinking_mode": meta.get("thinking_mode"),
+        "reasoning_effort": meta.get("reasoning_effort"),
         "latency_ms": meta.get("latency_ms"),
         "usage": usage,
         "input_tokens": int(usage.get("input_tokens") or 0),
@@ -165,6 +167,21 @@ def record_llm_call(
         "prompt_budget": copy.deepcopy(meta.get("prompt_budget")),
         "context_view": copy.deepcopy(meta.get("context_view")),
         "action_revision_meta": copy.deepcopy(meta.get("action_revision_meta")),
+        "task_contract_compiler_applied": bool(
+            meta.get("task_contract_compiler_applied")
+        ),
+        "task_contract_compiler_skip_reason": meta.get(
+            "task_contract_compiler_skip_reason"
+        ),
+        "task_contract_compiler_error": meta.get(
+            "task_contract_compiler_error"
+        ),
+        "task_contract_compiler_meta": copy.deepcopy(
+            meta.get("task_contract_compiler_meta")
+        ),
+        "task_contract_compilation": copy.deepcopy(
+            meta.get("task_contract_compilation")
+        ),
         "initial_action_rejection_count": int(
             meta.get("initial_action_rejection_count") or 0
         ),

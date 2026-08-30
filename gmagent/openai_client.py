@@ -259,12 +259,15 @@ async def call_openai_structured_skill(
     max_output_tokens: int | None = None,
 ) -> tuple[T, dict[str, Any]]:
     """Call OpenAI Responses with a caller-supplied strict structured contract."""
+    transport_schema, schema_relaxations = _openai_transport_schema(
+        output_schema,
+    )
     cache_diagnostics = build_prompt_cache_diagnostics(
         payload,
         model=model,
         instructions=instructions,
         output_name=output_name,
-        output_schema=output_schema,
+        output_schema=transport_schema,
     )
     request_body = {
         "model": model,
@@ -286,7 +289,7 @@ async def call_openai_structured_skill(
             "format": {
                 "type": "json_schema",
                 "name": output_name,
-                "schema": output_schema,
+                "schema": transport_schema,
                 "strict": True,
             }
         },
@@ -338,9 +341,48 @@ async def call_openai_structured_skill(
     return parsed, {
         "response_id": body.get("id"),
         "usage": _normalize_usage(body.get("usage")),
+        "transport_schema_relaxations": schema_relaxations,
         **cache_diagnostics,
         "prompt_cache_key_sent": True,
     }
+
+
+def _openai_transport_schema(
+    schema: dict[str, Any],
+) -> tuple[dict[str, Any], list[str]]:
+    """Adapt the domain schema to OpenAI's supported transport subset.
+
+    OpenAI strict Structured Outputs rejects conditionals and a few validation
+    keywords such as ``uniqueItems``.  The domain parser still validates the
+    returned value against the complete caller-owned schema.  This adapter
+    therefore widens transport syntax only; it never changes or repairs model
+    semantics.
+    """
+
+    removed: list[str] = []
+
+    def visit(value: Any, path: str) -> Any:
+        if isinstance(value, list):
+            return [visit(item, f"{path}[]") for item in value]
+        if not isinstance(value, dict):
+            return value
+        result: dict[str, Any] = {}
+        for key, item in value.items():
+            child_path = f"{path}.{key}" if path else key
+            if key == "oneOf":
+                # OpenAI Structured Outputs supports anyOf but rejects oneOf.
+                # These provider variants are already identity-disjoint, while
+                # the complete domain schema remains the local authority.
+                removed.append(f"{child_path}->anyOf")
+                result["anyOf"] = visit(item, f"{path}.anyOf")
+                continue
+            if key in {"allOf", "if", "then", "else", "uniqueItems"}:
+                removed.append(child_path)
+                continue
+            result[key] = visit(item, child_path)
+        return result
+
+    return visit(schema, "$"), removed
 
 
 def _extract_output_text(body: dict[str, Any]) -> str:

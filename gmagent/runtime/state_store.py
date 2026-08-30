@@ -50,6 +50,8 @@ class RuntimeStateStore:
         self.goal_inquiries: list[dict[str, Any]] = []
         self.intervention_obligations: list[dict[str, Any]] = []
         self.canonical_work_projections: dict[str, dict[str, Any]] = {}
+        self.attempted_task_contract_work_refs: set[str] = set()
+        self.compiled_task_contract_work_refs: set[str] = set()
         self.consumed_action_plan_keys: set[str] = set()
         self.metrics = {
             "totalMessages": 0,
@@ -230,6 +232,12 @@ class RuntimeStateStore:
             "canonical_work_projections": copy.deepcopy(
                 self.canonical_work_projections
             ),
+            "compiledTaskContractWorkRefs": sorted(
+                self.compiled_task_contract_work_refs
+            ),
+            "attemptedTaskContractWorkRefs": sorted(
+                self.attempted_task_contract_work_refs
+            ),
             "consumedActionPlanKeys": sorted(self.consumed_action_plan_keys),
             "workStreams": streams,
             "work_streams": streams,
@@ -267,6 +275,16 @@ class RuntimeStateStore:
             data.get("canonicalWorkProjections")
             or data.get("canonical_work_projections")
             or {}
+        )
+        self.compiled_task_contract_work_refs = set(
+            data.get("compiledTaskContractWorkRefs")
+            or data.get("compiled_task_contract_work_refs")
+            or []
+        )
+        self.attempted_task_contract_work_refs = set(
+            data.get("attemptedTaskContractWorkRefs")
+            or data.get("attempted_task_contract_work_refs")
+            or self.compiled_task_contract_work_refs
         )
         self.consumed_action_plan_keys = set(
             data.get("consumedActionPlanKeys") or []

@@ -6,31 +6,26 @@ import copy
 from collections.abc import Callable
 from typing import Any
 
-from ..action_protocol import ValidationContext
+from ..action_protocol import ValidationContext, compile_action_plan
 from ..action_protocol.reply_eligibility import derive_reply_eligibility_facts
 from ..group_member_policy import explicitly_addressed_agents
 from ..intent_v65.action_pipeline import resolve_action_phase
 from ..intent_v65.capability_action import deterministic_capability_decision
+from ..intent_v65.deferred_effects import deferred_effect_actions
 from ..intent_v65.participation_lifecycle import apply_participation_lifecycle
 from ..intent_v65.pipeline import PipelineItemV65
 from ..runtime.effect_executor import execute_action_plan
 from ..runtime.state_store import RuntimeStateStore
 from ..schema import ChatMessage
-from .execution_state import (
-    active_execution_work_refs, refreshable_execution_work_refs,
-)
+from .execution_state import active_execution_work_refs, refreshable_execution_work_refs
 from .execution_envelope import execution_envelopes
+from .task_contract_enrichment import enrich_task_contract_at_formation, remember_compiled_contract_effect, remember_contract_attempt
 
 
 class ActionOrchestrator:
     """Bridge typed observations to immutable plans and mechanical effects."""
-
-    def __init__(
-        self,
-        *,
-        store: RuntimeStateStore,
-        snapshot: Callable[[], dict[str, Any]],
-    ) -> None:
+    def __init__(self, *, store: RuntimeStateStore,
+                 snapshot: Callable[[], dict[str, Any]]) -> None:
         self.store = store
         self.snapshot = snapshot
 
@@ -86,8 +81,23 @@ class ActionOrchestrator:
         )
         observation = action_phase.observation
         decision = action_phase.decision
+        enrichment = await enrich_task_contract_at_formation(
+            message=item.message,
+            observation=observation,
+            meta=item.meta,
+            needs_provider=item.route.needs_provider,
+            recent_messages=self.store.get_recent_messages(24),
+            work_items=work_items,
+            group_members=group_members,
+            attempted_work_refs=self.store.attempted_task_contract_work_refs,
+            action_plan=action_phase.plan,
+            model=model,
+        )
+        observation = enrichment.observation
+        remember_contract_attempt(self.store, enrichment)
         item.observation = observation
-        plan = action_phase.plan
+        plan = compile_action_plan(observation, context, decision=decision)
+        deferred_actions = deferred_effect_actions(plan, observation, decision)
         compatibility = observation.to_compatibility_intent_result()
         item.meta.update({
             "semantic_contract_version": "6.5",
@@ -113,13 +123,14 @@ class ActionOrchestrator:
             item.meta,
             decision=decision,
         )
+        remember_compiled_contract_effect(self.store, enrichment, merge_result.get("merge_actions") or [])
         lifecycle = apply_participation_lifecycle(
             self.store,
             item.message,
             observation,
             plan,
             merge_result.get("merge_actions") or [],
-            unmet_actions=action_phase.deferred_actions,
+            unmet_actions=deferred_actions,
             decision=decision,
         )
         merge_result["participationLifecycle"] = lifecycle

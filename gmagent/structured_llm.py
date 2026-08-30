@@ -13,6 +13,7 @@ from .bailian_client import DEFAULT_BAILIAN_BASE_URL
 from .deepseek_client import (
     DEFAULT_DEEPSEEK_BASE_URL,
     _strict_inference_base_url,
+    _thinking_max_output_tokens,
     deepseek_request_overrides,
 )
 from .model_catalog import (
@@ -273,9 +274,18 @@ async def _call_provider(
             os.getenv("DEEPSEEK_BASE_URL", DEFAULT_DEEPSEEK_BASE_URL)
         )
         provider_label = "DeepSeek"
-        request_overrides = deepseek_request_overrides()
-        structured_output_mode = "named_tool"
+        request_overrides = deepseek_request_overrides(reasoning_effort)
+        structured_output_mode = (
+            "named_tool_auto"
+            if request_overrides["thinking"]["type"] == "enabled"
+            else "named_tool"
+        )
         strict_tool_schema = True
+        if request_overrides["thinking"]["type"] == "enabled":
+            max_output_tokens = max(
+                int(max_output_tokens or 0),
+                _thinking_max_output_tokens(),
+            )
         default_timeout = float(os.getenv("DEEPSEEK_TIMEOUT_SECONDS", "90"))
     elif provider == MODELARTS_PROVIDER:
         base_url = os.getenv("MODELARTS_BASE_URL", DEFAULT_MODELARTS_BASE_URL)
@@ -310,7 +320,7 @@ async def _call_provider(
 
     if provider == MODELARTS_PROVIDER:
         await _wait_for_modelarts_rate_slot()
-    return await call_openai_compatible_structured_skill(
+    result, meta = await call_openai_compatible_structured_skill(
         payload,
         api_key=api_key,
         base_url=base_url,
@@ -328,6 +338,10 @@ async def _call_provider(
         strict_tool_schema=strict_tool_schema,
         max_output_tokens=max_output_tokens,
     )
+    if provider == DEEPSEEK_PROVIDER:
+        meta["thinking_mode"] = request_overrides["thinking"]["type"]
+        meta["reasoning_effort"] = request_overrides.get("reasoning_effort")
+    return result, meta
 
 
 def _api_key(provider: str) -> str | None:

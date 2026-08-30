@@ -8,10 +8,11 @@ It includes:
 
 - rule-based prefiltering for noisy group messages
 - an explicit Intent Skill prompt and strict JSON schema
-- a V6.5 two-stage intent domain mainline with V6.9 sparse provider wires: one
-  LLM call extracts immutable semantic facts, one Action Arbiter decides readiness/interaction/execution when needed, and
-  finite validators project lifecycle state once and compile one immutable plan without
-  re-parsing chat text
+- a V6.5 two-stage intent domain mainline with V6.9 sparse provider wires and
+  V6.10 typed task-contract enrichment: one LLM call extracts immutable semantic
+  facts, one Action Arbiter decides readiness/interaction/execution when needed,
+  an optional post-authority compiler consolidates grounded task facts, and finite
+  validators project lifecycle state once without re-parsing chat text
 - OpenAI Responses API plus DeepSeek official, Alibaba Cloud Bailian, Huawei
   Cloud ModelArts, and Volcengine Ark adapters, defaulting to official
   `deepseek-v4-flash`
@@ -224,6 +225,17 @@ default and use the common named-tool parser. Set
 `VOLCENGINE_ARK_SEND_THINKING_DISABLED=false` only when the selected model does
 not support that field. Configure the API key only in `.env` or a secret
 manager.
+
+DeepSeek official intent and structured calls also default to explicit
+non-thinking mode. For a controlled experiment, set
+`DEEPSEEK_THINKING_MODE=enabled` and
+`DEEPSEEK_REASONING_EFFORT=low|high|max`. Thinking consumes the same completion
+budget as the final tool result, so enabled calls reserve
+`DEEPSEEK_THINKING_MAX_OUTPUT_TOKENS=8192` by default (valid range 4096–32768).
+Leave the mode unset or set it to `disabled` in the normal low-latency path.
+The effective mode, effort and budget are recorded in provider call metadata.
+See the [2026-08-29 thinking-mode experiment](evaluation_reports/thinking_mode/DEEPSEEK_V4_FLASH_THINKING_EXPERIMENT_20260829.md)
+before enabling it in a latency-sensitive service.
 
 ## API
 

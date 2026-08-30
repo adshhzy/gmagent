@@ -66,6 +66,8 @@ def merge_revision_meta(
             or revision.get("semantic_wire_version")
         ),
         "max_output_tokens": revision.get("max_output_tokens"),
+        "thinking_mode": revision.get("thinking_mode"),
+        "reasoning_effort": revision.get("reasoning_effort"),
         "intervention_disposition": revision.get(
             "intervention_disposition"
         ),

@@ -565,6 +565,72 @@ def test_deepseek_structured_decisions_default_to_zero_temperature(
     assert deepseek_client.deepseek_request_overrides()["temperature"] == 0.25
 
 
+def test_deepseek_thinking_mode_is_explicit_and_typed(monkeypatch) -> None:
+    monkeypatch.setenv("DEEPSEEK_THINKING_MODE", "enabled")
+    monkeypatch.setenv("DEEPSEEK_REASONING_EFFORT", "high")
+
+    assert deepseek_client.deepseek_request_overrides() == {
+        "thinking": {"type": "enabled"},
+        "reasoning_effort": "high",
+    }
+    assert deepseek_client.deepseek_request_overrides("max")[
+        "reasoning_effort"
+    ] == "max"
+
+    monkeypatch.setenv("DEEPSEEK_THINKING_MODE", "sometimes")
+    with pytest.raises(ValueError, match="enabled or disabled"):
+        deepseek_client.deepseek_request_overrides()
+
+
+def test_deepseek_thinking_budget_is_bounded(monkeypatch) -> None:
+    monkeypatch.setenv("DEEPSEEK_THINKING_MAX_OUTPUT_TOKENS", "12288")
+    assert deepseek_client._thinking_max_output_tokens() == 12288
+
+    monkeypatch.setenv("DEEPSEEK_THINKING_MAX_OUTPUT_TOKENS", "2048")
+    with pytest.raises(ValueError, match="between 4096 and 32768"):
+        deepseek_client._thinking_max_output_tokens()
+
+
+def test_openai_transport_schema_removes_conditionals_without_mutation() -> None:
+    source = {
+        "type": "object",
+        "properties": {
+            "value": {
+                "type": "string",
+                "allOf": [{
+                    "if": {"const": "a"},
+                    "then": {"maxLength": 1},
+                }],
+            },
+        },
+    }
+
+    transport, removed = openai_client._openai_transport_schema(source)
+
+    assert "allOf" in source["properties"]["value"]
+    assert "allOf" not in transport["properties"]["value"]
+    assert removed == ["$.properties.value.allOf"]
+
+    one_of, conversions = openai_client._openai_transport_schema({
+        "oneOf": [{"type": "string"}, {"type": "null"}],
+    })
+    assert "oneOf" not in one_of
+    assert one_of["anyOf"] == [{"type": "string"}, {"type": "null"}]
+    assert conversions == ["$.oneOf->anyOf"]
+
+    unique_items_source = {
+        "type": "array",
+        "items": {"type": "string"},
+        "uniqueItems": True,
+    }
+    unique_items, relaxations = openai_client._openai_transport_schema(
+        unique_items_source,
+    )
+    assert "uniqueItems" in unique_items_source
+    assert "uniqueItems" not in unique_items
+    assert relaxations == ["$.uniqueItems"]
+
+
 def test_openai_retries_transient_errors_before_success(monkeypatch) -> None:
     attempts = 0
 

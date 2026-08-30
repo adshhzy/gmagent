@@ -212,6 +212,10 @@ class OutcomeFirstEvaluationTest(unittest.TestCase):
             _coverage_score(["权限", "租户"], "检查注册权限和项目/空间配置。"),
         )
 
+    def test_unspecified_deadline_matches_null_projection(self) -> None:
+        self.assertEqual(1.0, _deadline_similarity("未指定", None))
+        self.assertEqual(1.0, _deadline_similarity("unspecified", ""))
+
     def test_ambiguous_work_coverage_accepts_generic_which_item_wording(self) -> None:
         self.assertEqual(
             1.0,
@@ -967,6 +971,19 @@ class OutcomeFirstEvaluationTest(unittest.TestCase):
         self.assertFalse(result["case_pass"])
         self.assertIn("final_outcome_below_0_85", result["failure_reasons"])
         self.assertIn("total_score_below_75", result["failure_reasons"])
+
+    def test_commercial_pass_is_reported_separately_from_strict_fidelity(self) -> None:
+        snapshot = copy.deepcopy(self.snapshot)
+        snapshot["tasks"][0]["constraints"] = []
+        snapshot["tasks"][0]["dependencies"] = []
+        snapshot["tasks"][0]["risks"] = []
+
+        result = evaluate_case(self.case, snapshot, self.contract)
+
+        self.assertFalse(result["case_pass"])
+        self.assertTrue(result["commercial_case_pass"])
+        self.assertIn("final_outcome_below_0_85", result["failure_reasons"])
+        self.assertEqual([], result["commercial_failure_reasons"])
 
     def test_action_without_required_content_is_only_partial(self) -> None:
         snapshot = copy.deepcopy(self.snapshot)

@@ -29,7 +29,6 @@ async def run_deepseek_intent_skill(
     reasoning_effort: str | None = None,
     timeout_seconds: float | None = None,
 ) -> tuple[IntentResult, dict[str, Any]]:
-    del reasoning_effort  # Structured extraction runs in non-thinking mode.
     started_at = time.perf_counter()
     api_key = os.getenv("DEEPSEEK_API_KEY")
     mock_reason = resolve_mock_reason(
@@ -54,6 +53,15 @@ async def run_deepseek_intent_skill(
     response_ids: list[str] = []
     attempt_payload = payload
     retry_limit = _structured_output_retry_limit()
+    request_overrides = deepseek_request_overrides(reasoning_effort)
+    thinking_mode = request_overrides["thinking"]["type"]
+    effective_reasoning_effort = request_overrides.get("reasoning_effort")
+    structured_output_mode = (
+        "named_tool_auto" if thinking_mode == "enabled" else "named_tool"
+    )
+    thinking_max_output_tokens = (
+        _thinking_max_output_tokens() if thinking_mode == "enabled" else None
+    )
     try:
         for attempt in range(1, retry_limit + 2):
             try:
@@ -67,9 +75,10 @@ async def run_deepseek_intent_skill(
                     provider_label="DeepSeek",
                     timeout_seconds=timeout_seconds
                     or float(os.getenv("DEEPSEEK_TIMEOUT_SECONDS", "90")),
-                    request_overrides=deepseek_request_overrides(),
-                    structured_output_mode="named_tool",
+                    request_overrides=request_overrides,
+                    structured_output_mode=structured_output_mode,
                     strict_tool_schema=True,
+                    max_output_tokens=thinking_max_output_tokens,
                 )
                 _append_response_usage(attempt_usages, response_meta)
                 _append_response_id(response_ids, response_meta)
@@ -79,6 +88,11 @@ async def run_deepseek_intent_skill(
                 response_meta["retry_count"] = attempt - 1
                 response_meta["attempts"] = attempt_history
                 response_meta["response_ids"] = response_ids
+                response_meta["thinking_mode"] = thinking_mode
+                response_meta["reasoning_effort"] = effective_reasoning_effort
+                response_meta["thinking_max_output_tokens"] = (
+                    thinking_max_output_tokens
+                )
                 if attempt > 1:
                     repairs = list(response_meta.get("schema_repairs") or [])
                     repairs.append("structured_output_retry_succeeded")
@@ -126,6 +140,9 @@ async def run_deepseek_intent_skill(
             attempt_usages=attempt_usages,
             response_ids=response_ids,
         )
+        failure_meta["thinking_mode"] = thinking_mode
+        failure_meta["reasoning_effort"] = effective_reasoning_effort
+        failure_meta["thinking_max_output_tokens"] = thinking_max_output_tokens
         try:
             setattr(exc, "planner_meta", failure_meta)
         except Exception:  # pragma: no cover - exotic immutable exceptions
@@ -151,8 +168,10 @@ def _strict_inference_base_url(base_url: str) -> str:
     return normalized if normalized.endswith("/beta") else f"{normalized}/beta"
 
 
-def deepseek_request_overrides() -> dict[str, Any]:
-    """Keep structured decisions deterministic while thinking stays disabled."""
+def deepseek_request_overrides(
+    reasoning_effort: str | None = None,
+) -> dict[str, Any]:
+    """Build an explicit, auditable DeepSeek thinking-mode request."""
 
     try:
         temperature = float(os.getenv("DEEPSEEK_TEMPERATURE", "0"))
@@ -160,10 +179,25 @@ def deepseek_request_overrides() -> dict[str, Any]:
         raise ValueError("DEEPSEEK_TEMPERATURE must be numeric") from exc
     if not 0 <= temperature <= 2:
         raise ValueError("DEEPSEEK_TEMPERATURE must be between 0 and 2")
-    return {
-        "temperature": temperature,
-        "thinking": {"type": "disabled"},
-    }
+    mode = os.getenv("DEEPSEEK_THINKING_MODE", "disabled").strip().casefold()
+    if mode not in {"enabled", "disabled"}:
+        raise ValueError(
+            "DEEPSEEK_THINKING_MODE must be enabled or disabled"
+        )
+    overrides: dict[str, Any] = {"thinking": {"type": mode}}
+    if mode == "enabled":
+        effort = str(
+            reasoning_effort
+            or os.getenv("DEEPSEEK_REASONING_EFFORT", "high")
+        ).strip().casefold()
+        if effort not in {"low", "high", "max"}:
+            raise ValueError(
+                "DEEPSEEK_REASONING_EFFORT must be low, high, or max"
+            )
+        overrides["reasoning_effort"] = effort
+    else:
+        overrides["temperature"] = temperature
+    return overrides
 
 
 def _structured_output_retry_limit() -> int:
@@ -172,6 +206,22 @@ def _structured_output_retry_limit() -> int:
     except ValueError:
         value = 2
     return max(0, min(value, 3))
+
+
+def _thinking_max_output_tokens() -> int:
+    """Reserve room for both hidden reasoning and the structured answer."""
+
+    try:
+        value = int(os.getenv("DEEPSEEK_THINKING_MAX_OUTPUT_TOKENS", "8192"))
+    except ValueError as exc:
+        raise ValueError(
+            "DEEPSEEK_THINKING_MAX_OUTPUT_TOKENS must be an integer"
+        ) from exc
+    if not 4096 <= value <= 32768:
+        raise ValueError(
+            "DEEPSEEK_THINKING_MAX_OUTPUT_TOKENS must be between 4096 and 32768"
+        )
+    return value
 
 
 def _is_transient_provider_error(exc: BaseException) -> bool:
@@ -217,6 +267,12 @@ def _failure_meta(
         "response_id": response_meta.get("response_id"),
         "response_ids": response_ids,
         "finish_reason": response_meta.get("finish_reason"),
+        "structured_output_mode": response_meta.get("structured_output_mode"),
+        "thinking_mode": response_meta.get("thinking_mode"),
+        "reasoning_effort": response_meta.get("reasoning_effort"),
+        "reasoning_content_length": response_meta.get("reasoning_content_length"),
+        "assistant_content_length": response_meta.get("assistant_content_length"),
+        "tool_call_count": response_meta.get("tool_call_count"),
         "attempt_count": max(1, len(attempt_history)),
         "retry_count": max(0, len(attempt_history) - 1),
         "attempts": attempt_history,
@@ -298,20 +354,29 @@ def _successful_attempt(attempt: int, response_meta: dict[str, Any]) -> dict[str
         "status": "succeeded",
         "response_id": response_meta.get("response_id"),
         "finish_reason": response_meta.get("finish_reason"),
+        "structured_output_mode": response_meta.get("structured_output_mode"),
+        "reasoning_content_length": response_meta.get("reasoning_content_length"),
+        "assistant_content_length": response_meta.get("assistant_content_length"),
+        "tool_call_count": response_meta.get("tool_call_count"),
         "usage": response_meta.get("usage") or _empty_usage(),
         "schema_repairs": response_meta.get("schema_repairs") or [],
     }
 
 
 def _failed_attempt(attempt: int, exc: StructuredOutputError) -> dict[str, Any]:
+    response_meta = exc.response_meta
     return {
         "attempt": attempt,
         "status": "failed",
         "failure_category": exc.category,
         "error": str(exc),
-        "response_id": exc.response_meta.get("response_id"),
-        "finish_reason": exc.response_meta.get("finish_reason"),
-        "usage": exc.response_meta.get("usage") or _empty_usage(),
+        "response_id": response_meta.get("response_id"),
+        "finish_reason": response_meta.get("finish_reason"),
+        "structured_output_mode": response_meta.get("structured_output_mode"),
+        "reasoning_content_length": response_meta.get("reasoning_content_length"),
+        "assistant_content_length": response_meta.get("assistant_content_length"),
+        "tool_call_count": response_meta.get("tool_call_count"),
+        "usage": response_meta.get("usage") or _empty_usage(),
         "error_context_excerpt": exc.error_context_excerpt,
         "output_length": exc.output_length,
         "output_sha256": exc.output_sha256,

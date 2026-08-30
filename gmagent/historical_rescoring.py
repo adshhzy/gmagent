@@ -293,6 +293,9 @@ def _build_rescored_case_summary(
     source_score = float(source.get("total_score") or 0)
     total_score = float(evaluation.get("total_score") or 0)
     quality_case_pass = bool(evaluation.get("case_pass")) and not runtime_failed
+    commercial_quality_case_pass = bool(
+        evaluation.get("commercial_case_pass")
+    ) and not runtime_failed
 
     return {
         "run_id": source.get("run_id"),
@@ -312,8 +315,16 @@ def _build_rescored_case_summary(
         "score_delta": round(total_score - source_score, 1),
         "case_pass": quality_case_pass and model_run_valid,
         "quality_case_pass": quality_case_pass,
+        "strict_gold_pass": quality_case_pass and model_run_valid,
+        "commercial_case_pass": (
+            commercial_quality_case_pass and model_run_valid
+        ),
+        "commercial_quality_case_pass": commercial_quality_case_pass,
         "model_run_valid": model_run_valid,
         "failure_reasons": failure_reasons,
+        "commercial_failure_reasons": list(
+            evaluation.get("commercial_failure_reasons") or []
+        ),
         "score_status": evaluation.get("score_status"),
         "sections": evaluation.get("sections") or {},
         "violations": evaluation.get("violations") or [],

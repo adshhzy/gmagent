@@ -1,0 +1,131 @@
+{
+  "disabled": {
+    "calls": 21,
+    "successes": 18,
+    "structured_success_rate": 0.8571,
+    "successful_mean_score": 0.6036,
+    "latency_ms": {
+      "mean": 8896.2,
+      "p50": 7049.8,
+      "p90": 18725.8,
+      "max": 19655.1
+    },
+    "tokens": {
+      "input": 77511,
+      "output": 32077,
+      "total": 109588,
+      "mean_input": 3691.0,
+      "mean_output": 1527.5,
+      "mean_total": 5218.5
+    }
+  },
+  "enabled_high": {
+    "calls": 21,
+    "successes": 11,
+    "structured_success_rate": 0.5238,
+    "successful_mean_score": 0.6413,
+    "latency_ms": {
+      "mean": 81055.2,
+      "p50": 63438.1,
+      "p90": 124257.8,
+      "max": 136020.5
+    },
+    "tokens": {
+      "input": 101038,
+      "output": 227664,
+      "total": 328702,
+      "mean_input": 4811.3,
+      "mean_output": 10841.1,
+      "mean_total": 15652.5
+    }
+  },
+  "paired_successes": {
+    "pairs": 11,
+    "disabled_mean_score": 0.6635,
+    "enabled_mean_score": 0.6413,
+    "mean_delta": -0.0221,
+    "approximate_95pct_ci": [
+      -0.0508,
+      0.0065
+    ],
+    "wins": 4,
+    "ties": 0,
+    "losses": 7,
+    "field_comparison": {
+      "acceptance_criteria": {
+        "n": 20,
+        "disabled": 0.3256,
+        "enabled": 0.2637,
+        "delta": -0.0618
+      },
+      "constraints": {
+        "n": 20,
+        "disabled": 0.3065,
+        "enabled": 0.2001,
+        "delta": -0.1065
+      },
+      "deadline": {
+        "n": 20,
+        "disabled": 0.8878,
+        "enabled": 0.8692,
+        "delta": -0.0186
+      },
+      "dependencies": {
+        "n": 20,
+        "disabled": 0.5014,
+        "enabled": 0.2896,
+        "delta": -0.2118
+      },
+      "evidence_message_ids": {
+        "n": 21,
+        "disabled": 0.9175,
+        "enabled": 0.9419,
+        "delta": 0.0243
+      },
+      "owner": {
+        "n": 20,
+        "disabled": 0.3639,
+        "enabled": 0.4638,
+        "delta": 0.1
+      },
+      "participants": {
+        "n": 20,
+        "disabled": 0.7398,
+        "enabled": 0.8169,
+        "delta": 0.0772
+      },
+      "risks": {
+        "n": 20,
+        "disabled": 0.299,
+        "enabled": 0.3413,
+        "delta": 0.0422
+      },
+      "title": {
+        "n": 21,
+        "disabled": 0.736,
+        "enabled": 0.6667,
+        "delta": -0.0693
+      }
+    }
+  },
+  "failure_counts": {
+    "disabled": {
+      "extreme_ambiguous_reference_resolution": 0,
+      "extreme_four_track_incident_and_planning": 0,
+      "extreme_production_chat_release_cancellation": 0,
+      "hard_production_chat_refund_recovery_and_notice": 3,
+      "hard_production_chat_retracted_customer_notice": 0,
+      "medium_deadline_conflict_with_authority": 0,
+      "medium_interleaved_release_and_pricing": 0
+    },
+    "enabled_high": {
+      "extreme_ambiguous_reference_resolution": 0,
+      "extreme_four_track_incident_and_planning": 2,
+      "extreme_production_chat_release_cancellation": 2,
+      "hard_production_chat_refund_recovery_and_notice": 3,
+      "hard_production_chat_retracted_customer_notice": 3,
+      "medium_deadline_conflict_with_authority": 0,
+      "medium_interleaved_release_and_pricing": 0
+    }
+  }
+}

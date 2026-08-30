@@ -151,6 +151,7 @@ async def call_openai_compatible_intent_skill(
     request_overrides: dict[str, Any] | None = None,
     structured_output_mode: str = "json_schema",
     strict_tool_schema: bool = False,
+    max_output_tokens: int | None = None,
 ) -> tuple[IntentResult, dict[str, Any]]:
     schema_repairs: list[str] = []
     transport_canonicalizations: list[str] = []
@@ -190,6 +191,7 @@ async def call_openai_compatible_intent_skill(
         request_overrides=request_overrides,
         structured_output_mode=structured_output_mode,
         strict_tool_schema=strict_tool_schema,
+        max_output_tokens=max_output_tokens,
     )
     return result, {
         **response_meta,
@@ -236,7 +238,7 @@ async def call_openai_compatible_structured_skill(
     if max_output_tokens is not None:
         request_body["max_tokens"] = int(max_output_tokens)
     selected_tool_name = tool_name or f"emit_{output_name}"
-    if structured_output_mode == "named_tool":
+    if structured_output_mode in {"named_tool", "named_tool_auto"}:
         request_body.update({
             "tools": [{
                 "type": "function",
@@ -247,12 +249,15 @@ async def call_openai_compatible_structured_skill(
                     **({"strict": True} if strict_tool_schema else {}),
                 },
             }],
-            # ModelArts V2 currently requires the OpenAI-compatible nested shape.
-            "tool_choice": {
+        })
+        if structured_output_mode == "named_tool":
+            # ModelArts V2 and DeepSeek non-thinking mode support the explicit
+            # OpenAI-compatible nested shape. DeepSeek thinking mode only
+            # accepts automatic tool selection.
+            request_body["tool_choice"] = {
                 "type": "function",
                 "function": {"name": selected_tool_name},
-            },
-        })
+            }
     elif structured_output_mode == "json_schema":
         request_body["response_format"] = {
             "type": "json_schema",
@@ -309,23 +314,47 @@ async def call_openai_compatible_structured_skill(
         )
 
     body = response.json()
-    output_text = (
-        extract_tool_call_arguments(body, selected_tool_name)
-        if structured_output_mode == "named_tool"
-        else extract_chat_output_text(body)
+    choices = body.get("choices") or []
+    message = (
+        choices[0].get("message") or {}
+        if choices and isinstance(choices[0], dict)
+        else {}
     )
-    if not output_text:
-        expected = "named tool arguments" if structured_output_mode == "named_tool" else "assistant JSON"
-        raise RuntimeError(f"{provider_label} response did not contain {expected}")
     response_meta = {
         "response_id": body.get("id"),
         "usage": _normalize_usage(body.get("usage")),
         "finish_reason": _finish_reason(body),
         "structured_output_mode": structured_output_mode,
         "strict_tool_schema": strict_tool_schema,
+        "reasoning_content_length": len(str(
+            message.get("reasoning_content") or ""
+        )),
+        "assistant_content_length": len(str(message.get("content") or "")),
+        "tool_call_count": len(message.get("tool_calls") or []),
         **cache_diagnostics,
         "prompt_cache_key_sent": False,
     }
+    output_text = (
+        extract_tool_call_arguments(body, selected_tool_name)
+        if structured_output_mode in {"named_tool", "named_tool_auto"}
+        else extract_chat_output_text(body)
+    )
+    if not output_text and structured_output_mode == "named_tool_auto":
+        output_text = extract_chat_output_text(body)
+    if not output_text:
+        expected = (
+            "named tool arguments or assistant JSON"
+            if structured_output_mode == "named_tool_auto"
+            else "named tool arguments"
+            if structured_output_mode == "named_tool"
+            else "assistant JSON"
+        )
+        raise StructuredOutputError(
+            f"{provider_label} response did not contain {expected}",
+            category="missing_structured_output",
+            response_meta=response_meta,
+            output_text=str(message.get("content") or ""),
+        )
     try:
         result = parse_output(output_text)
     except json.JSONDecodeError as exc:

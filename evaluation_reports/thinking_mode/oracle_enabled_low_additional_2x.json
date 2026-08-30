@@ -1,0 +1,2668 @@
+{
+  "experiment": "deepseek_thinking_oracle_task_extraction",
+  "created_at": "2026-08-29T11:55:41.063104+00:00",
+  "model": "deepseek:deepseek-v4-flash",
+  "thinking_mode": "enabled",
+  "reasoning_effort": "low",
+  "cases": [
+    "extreme_production_chat_release_cancellation",
+    "extreme_ambiguous_reference_resolution",
+    "medium_interleaved_release_and_pricing",
+    "medium_deadline_conflict_with_authority",
+    "extreme_four_track_incident_and_planning",
+    "hard_production_chat_retracted_customer_notice",
+    "hard_production_chat_refund_recovery_and_notice"
+  ],
+  "repeats": 2,
+  "oracle_contract": {
+    "track_boundary": "golden evidence_message_ids",
+    "golden_field_values_exposed": false,
+    "purpose": "isolate field extraction from track discovery and action arbitration"
+  },
+  "summary": {
+    "calls": 14,
+    "successful_calls": 14,
+    "structured_success_rate": 1.0,
+    "mean_track_score": 0.5957,
+    "field_ratios": {
+      "acceptance_criteria": 0.2577,
+      "constraints": 0.2944,
+      "deadline": 0.7505,
+      "dependencies": 0.3387,
+      "evidence_message_ids": 0.9596,
+      "owner": 0.3262,
+      "participants": 0.7876,
+      "risks": 0.2548,
+      "title": 0.5085
+    },
+    "latency_ms": {
+      "mean": 31946.4,
+      "p50": 33434.1,
+      "p90": 45038.2,
+      "max": 51238.9,
+      "successful_mean": 31946.4
+    },
+    "tokens": {
+      "input": 46344,
+      "output": 67044,
+      "total": 113388,
+      "mean_input_per_call": 3310.3,
+      "mean_output_per_call": 4788.9
+    }
+  },
+  "runs": [
+    {
+      "case_id": "extreme_production_chat_release_cancellation",
+      "repeat": 1,
+      "status": "succeeded",
+      "latency_ms": 38364.6,
+      "input_tokens": 3306,
+      "output_tokens": 5885,
+      "thinking_mode": "enabled",
+      "reasoning_effort": "low",
+      "attempt_count": 1,
+      "reasoning_content_length": 13332,
+      "assistant_content_length": 0,
+      "tool_call_count": 1,
+      "tracks": [
+        {
+          "track_key": "release_risk_watchlist",
+          "score": 0.475,
+          "field_details": [
+            {
+              "field": "title",
+              "ratio": 0.18
+            },
+            {
+              "field": "owner",
+              "ratio": 0.277
+            },
+            {
+              "field": "deadline",
+              "ratio": 0.164
+            },
+            {
+              "field": "participants",
+              "ratio": 0.857
+            },
+            {
+              "field": "constraints",
+              "ratio": 0.325
+            },
+            {
+              "field": "dependencies",
+              "ratio": 0.028
+            },
+            {
+              "field": "risks",
+              "ratio": 0.0
+            },
+            {
+              "field": "acceptance_criteria",
+              "ratio": 0.431
+            },
+            {
+              "field": "evidence_message_ids",
+              "ratio": 0.933
+            }
+          ],
+          "diagnostics": {
+            "core_field_ratio": 0.482,
+            "requirement_coverage_ratio": 0.462,
+            "ontology_ratio": 0.196
+          },
+          "actual": {
+            "title": "今晚发布风险管控：不全量、10%灰度观察并准备决策报告",
+            "data": {
+              "objective": "今晚不全量发布，保留10%灰度继续观察；回归支付与登录；取消全量通知、作废旧公告，并为受影响客户准备名单与解释口径。",
+              "deliverable": "今晚十点前汇总风险客户、灰度指标与回滚条件的报告，供明早九点决定是否继续。",
+              "deadline": "今晚十点前",
+              "accountable_owner": "发布负责人-林姐",
+              "scope": [
+                "今晚不全量，保留10%灰度继续观察。",
+                "支付和登录都要回归。",
+                "全量通知取消，旧稿标作废，不再沿用旧公告。",
+                "真受影响的客户点对点解释，避免吓到无关客户。",
+                "登录偶发失败，20次中2次，支付正常，非每台都复现，需继续观察。"
+              ],
+              "constraints": [
+                "今晚不全量，保留10%灰度继续观察。",
+                "全量通知取消，旧稿标作废，不再沿用旧公告。"
+              ],
+              "acceptance_criteria": [
+                "支付和登录都要回归。",
+                "今晚十点前将风险客户、灰度指标、回滚条件收成一份，明早九点据此决定是否继续。"
+              ],
+              "inputs": [
+                "需要一份可能受影响的客户名单和解释口径。"
+              ],
+              "dependencies": [
+                "失败率可按租户和版本拆分，约半小时完成；当前总盘子看不出问题。"
+              ],
+              "execution_steps": [
+                "失败率可按租户和版本拆分，约半小时完成；当前总盘子看不出问题。"
+              ],
+              "risks": [
+                "失败率可按租户和版本拆分，约半小时完成；当前总盘子看不出问题。",
+                "登录偶发失败，20次中2次，支付正常，非每台都复现，需继续观察。"
+              ],
+              "participants": [
+                "测试-小北",
+                "数据-小莫",
+                "客户成功-糖糖"
+              ],
+              "delivery_recipients": [
+                "客户成功-糖糖"
+              ],
+              "approvers": [
+                "发布负责人-林姐"
+              ],
+              "evidence_message_ids": [
+                "prc_011",
+                "prc_004",
+                "prc_007",
+                "prc_008",
+                "prc_010",
+                "prc_006",
+                "prc_003"
+              ]
+            }
+          }
+        },
+        {
+          "track_key": "cancelled_broadcast_notice",
+          "score": 0.6425,
+          "field_details": [
+            {
+              "field": "title",
+              "ratio": 0.45
+            },
+            {
+              "field": "evidence_message_ids",
+              "ratio": 1.0
+            }
+          ],
+          "diagnostics": {
+            "core_field_ratio": 0.643,
+            "requirement_coverage_ratio": 1.0,
+            "ontology_ratio": 1.0
+          },
+          "actual": {
+            "title": "全量发布通知取消与客户解释准备",
+            "data": {
+              "objective": "取消八点半全量通知，作废旧稿，准备可能受影响的客户名单和解释口径。",
+              "deliverable": "可能受影响的客户名单和解释口径。",
+              "execution_owner": "客户成功-糖糖",
+              "scope": [
+                "原定八点半的全量发布通知暂缓，先不发送。"
+              ],
+              "execution_steps": [
+                "原定八点半的全量发布通知暂缓，先不发送。",
+                "旧稿标作废，并准备一份可能受影响的客户名单和解释口径。"
+              ],
+              "participants": [
+                "客户成功-糖糖"
+              ],
+              "evidence_message_ids": [
+                "prc_005",
+                "prc_008"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "extreme_ambiguous_reference_resolution",
+      "repeat": 1,
+      "status": "succeeded",
+      "latency_ms": 27488.4,
+      "input_tokens": 2849,
+      "output_tokens": 4060,
+      "thinking_mode": "enabled",
+      "reasoning_effort": "low",
+      "attempt_count": 1,
+      "reasoning_content_length": 10460,
+      "assistant_content_length": 0,
+      "tool_call_count": 1,
+      "tracks": [
+        {
+          "track_key": "activation_funnel_dashboard",
+          "score": 0.7514,
+          "field_details": [
+            {
+              "field": "title",
+              "ratio": 0.787
+            },
+            {
+              "field": "owner",
+              "ratio": 1.0
+            },
+            {
+              "field": "deadline",
+              "ratio": 0.95
+            },
+            {
+              "field": "participants",
+              "ratio": 0.8
+            },
+            {
+              "field": "constraints",
+              "ratio": 0.1
+            },
+            {
+              "field": "dependencies",
+              "ratio": 0.806
+            },
+            {
+              "field": "risks",
+              "ratio": 0.0
+            },
+            {
+              "field": "acceptance_criteria",
+              "ratio": 0.0
+            },
+            {
+              "field": "evidence_message_ids",
+              "ratio": 1.0
+            }
+          ],
+          "diagnostics": {
+            "core_field_ratio": 0.907,
+            "requirement_coverage_ratio": 0.462,
+            "ontology_ratio": 0.226
+          },
+          "actual": {
+            "title": "新用户激活漏斗",
+            "data": {
+              "objective": "构建新用户激活漏斗，展示注册、首个关键动作和次日留存，按投放渠道切片展示。",
+              "deliverable": "新用户激活漏斗看板（展示注册、首个关键动作、次日留存，按投放渠道切片，地区切片仅加在此看板）",
+              "deadline": "周四中午前",
+              "execution_owner": "分析-袁",
+              "scope": [
+                "新建新用户激活漏斗，展示注册、首个关键动作和次日留存，按投放渠道切片展示。",
+                "地区切片只加在激活漏斗；付费漏斗按支付方式切，两个看板不要混。"
+              ],
+              "acceptance_criteria": [
+                "新建新用户激活漏斗，展示注册、首个关键动作和次日留存，按投放渠道切片展示。"
+              ],
+              "dependencies": [
+                "运营-周下午提供渠道映射作为激活漏斗的输入。"
+              ],
+              "inputs": [
+                "运营-周下午提供渠道映射作为激活漏斗的输入。"
+              ],
+              "constraints": [
+                "地区切片只加在激活漏斗；付费漏斗按支付方式切，两个看板不要混。"
+              ],
+              "participants": [
+                "增长-杨",
+                "分析-袁",
+                "运营-周"
+              ],
+              "evidence_message_ids": [
+                "arr_001",
+                "arr_007",
+                "arr_006",
+                "arr_003"
+              ]
+            }
+          }
+        },
+        {
+          "track_key": "payment_funnel_dashboard",
+          "score": 0.6467,
+          "field_details": [
+            {
+              "field": "title",
+              "ratio": 0.771
+            },
+            {
+              "field": "owner",
+              "ratio": 0.0
+            },
+            {
+              "field": "deadline",
+              "ratio": 0.857
+            },
+            {
+              "field": "participants",
+              "ratio": 1.0
+            },
+            {
+              "field": "constraints",
+              "ratio": 0.383
+            },
+            {
+              "field": "dependencies",
+              "ratio": 0.045
+            },
+            {
+              "field": "risks",
+              "ratio": 0.0
+            },
+            {
+              "field": "acceptance_criteria",
+              "ratio": 0.417
+            },
+            {
+              "field": "evidence_message_ids",
+              "ratio": 1.0
+            }
+          ],
+          "diagnostics": {
+            "core_field_ratio": 0.726,
+            "requirement_coverage_ratio": 0.5,
+            "ontology_ratio": 0.211
+          },
+          "actual": {
+            "title": "付费转化漏斗",
+            "data": {
+              "objective": "构建付费转化漏斗，覆盖下单、支付页、支付成功和退款节点，按支付方式切片展示。",
+              "deliverable": "付费转化漏斗看板（节点：下单、支付页、支付成功、退款，按支付方式切片，退款按发起退款时间计）",
+              "deadline": "周五下班前",
+              "scope": [
+                "新建付费转化漏斗，节点为下单、支付页、支付成功和退款，按支付方式切片展示。",
+                "付费漏斗按支付方式切，不加入地区切片，两个看板不要混。"
+              ],
+              "acceptance_criteria": [
+                "新建付费转化漏斗，节点为下单、支付页、支付成功和退款，按支付方式切片展示。",
+                "退款口径由支付-赵当天确认，退款有延迟需提示。"
+              ],
+              "constraints": [
+                "退款口径由支付-赵当天确认，退款有延迟需提示。",
+                "付费漏斗按支付方式切，不加入地区切片，两个看板不要混。",
+                "退款按发起退款时间计算，最终字段和截止已确认，付费漏斗建成正式任务。"
+              ],
+              "risks": [
+                "退款口径由支付-赵当天确认，退款有延迟需提示。"
+              ],
+              "participants": [
+                "支付-赵",
+                "增长-杨"
+              ],
+              "evidence_message_ids": [
+                "arr_002",
+                "arr_009",
+                "arr_004",
+                "arr_006"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "medium_interleaved_release_and_pricing",
+      "repeat": 1,
+      "status": "succeeded",
+      "latency_ms": 19732.8,
+      "input_tokens": 2627,
+      "output_tokens": 3143,
+      "thinking_mode": "enabled",
+      "reasoning_effort": "low",
+      "attempt_count": 1,
+      "reasoning_content_length": 6698,
+      "assistant_content_length": 0,
+      "tool_call_count": 1,
+      "tracks": [
+        {
+          "track_key": "release_smoke_report",
+          "score": 0.7893,
+          "field_details": [
+            {
+              "field": "title",
+              "ratio": 0.836
+            },
+            {
+              "field": "owner",
+              "ratio": 1.0
+            },
+            {
+              "field": "deadline",
+              "ratio": 1.0
+            },
+            {
+              "field": "participants",
+              "ratio": 0.8
+            },
+            {
+              "field": "constraints",
+              "ratio": 0.045
+            },
+            {
+              "field": "dependencies",
+              "ratio": 0.795
+            },
+            {
+              "field": "risks",
+              "ratio": 0.795
+            },
+            {
+              "field": "acceptance_criteria",
+              "ratio": 0.342
+            },
+            {
+              "field": "evidence_message_ids",
+              "ratio": 1.0
+            }
+          ],
+          "diagnostics": {
+            "core_field_ratio": 0.927,
+            "requirement_coverage_ratio": 0.533,
+            "ontology_ratio": 0.495
+          },
+          "actual": {
+            "title": "会员灰度 smoke 验收报告",
+            "data": {
+              "objective": "完成会员灰度环境 smoke 验收，覆盖支付、权益发放和回滚 dry-run，产出验收报告并交付 PM-安",
+              "deliverable": "会员灰度 smoke 验收报告（支付成功率≥99.5%、无 P0/P1），今天 18:00 前交 PM-安",
+              "deadline": "今天 18:00",
+              "execution_owner": "QA-楚",
+              "title": "会员灰度需要产出 smoke 验收报告，由 QA-楚负责",
+              "scope": [
+                "验收报告需覆盖支付、权益发放和回滚 dry-run"
+              ],
+              "acceptance_criteria": [
+                "验收报告需覆盖支付、权益发放和回滚 dry-run",
+                "验收报告需今天 18:00 前交付 PM-安",
+                "支付成功率至少 99.5%，且不能有 P0/P1 缺陷"
+              ],
+              "dependencies": [
+                "灰度环境由 Dev-柏在 11:00 前提供给 QA-楚"
+              ],
+              "inputs": [
+                "灰度环境由 Dev-柏在 11:00 前提供给 QA-楚"
+              ],
+              "risks": [
+                "权益补偿队列是唯一需要盯的风险"
+              ],
+              "delivery_recipients": [
+                "验收报告需今天 18:00 前交付 PM-安",
+                "PM-安"
+              ],
+              "constraints": [
+                "支付成功率至少 99.5%，且不能有 P0/P1 缺陷"
+              ],
+              "participants": [
+                "QA-楚",
+                "Dev-柏"
+              ],
+              "evidence_message_ids": [
+                "irp_001",
+                "irp_004",
+                "irp_003"
+              ]
+            }
+          }
+        },
+        {
+          "track_key": "pricing_positioning_brief",
+          "score": 0.6517,
+          "field_details": [
+            {
+              "field": "title",
+              "ratio": 1.0
+            },
+            {
+              "field": "owner",
+              "ratio": 0.0
+            },
+            {
+              "field": "deadline",
+              "ratio": 1.0
+            },
+            {
+              "field": "participants",
+              "ratio": 0.667
+            },
+            {
+              "field": "constraints",
+              "ratio": 0.55
+            },
+            {
+              "field": "dependencies",
+              "ratio": 0.75
+            },
+            {
+              "field": "risks",
+              "ratio": 0.75
+            },
+            {
+              "field": "acceptance_criteria",
+              "ratio": 0.475
+            },
+            {
+              "field": "evidence_message_ids",
+              "ratio": 1.0
+            }
+          ],
+          "diagnostics": {
+            "core_field_ratio": 0.733,
+            "requirement_coverage_ratio": 0.5,
+            "ontology_ratio": 0.631
+          },
+          "actual": {
+            "title": "协作产品竞品定价定位简报",
+            "data": {
+              "objective": "准备明天的协作产品竞品定价定位，基于公开定价页输出一页对比表和两条定位建议",
+              "deliverable": "竞品简报：一页对比表 + 两条定位建议，明天 10:00 前交付",
+              "deadline": "明天 10:00",
+              "title": "准备明天的协作产品竞品定价定位",
+              "scope": [
+                "准备明天的协作产品竞品定价定位",
+                "需查看公开定价页，AI add-on 和最小 seat 数不能遗漏"
+              ],
+              "constraints": [
+                "需查看公开定价页，AI add-on 和最小 seat 数不能遗漏"
+              ],
+              "inputs": [
+                "需查看公开定价页，AI add-on 和最小 seat 数不能遗漏"
+              ],
+              "acceptance_criteria": [
+                "竞品简报需输出一页对比表和两条定位建议",
+                "简报需明天 10:00 前交付"
+              ],
+              "participants": [
+                "策略-丁"
+              ],
+              "evidence_message_ids": [
+                "irp_002",
+                "irp_005"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "medium_deadline_conflict_with_authority",
+      "repeat": 1,
+      "status": "succeeded",
+      "latency_ms": 17340.3,
+      "input_tokens": 2463,
+      "output_tokens": 2675,
+      "thinking_mode": "enabled",
+      "reasoning_effort": "low",
+      "attempt_count": 1,
+      "reasoning_content_length": 6130,
+      "assistant_content_length": 0,
+      "tool_call_count": 1,
+      "tracks": [
+        {
+          "track_key": "summer_campaign_assets",
+          "score": 0.6811,
+          "field_details": [
+            {
+              "field": "title",
+              "ratio": 0.476
+            },
+            {
+              "field": "owner",
+              "ratio": 1.0
+            },
+            {
+              "field": "deadline",
+              "ratio": 1.0
+            },
+            {
+              "field": "participants",
+              "ratio": 0.75
+            },
+            {
+              "field": "constraints",
+              "ratio": 0.031
+            },
+            {
+              "field": "dependencies",
+              "ratio": 0.406
+            },
+            {
+              "field": "risks",
+              "ratio": 0.031
+            },
+            {
+              "field": "acceptance_criteria",
+              "ratio": 0.359
+            },
+            {
+              "field": "evidence_message_ids",
+              "ratio": 0.667
+            }
+          ],
+          "diagnostics": {
+            "core_field_ratio": 0.779,
+            "requirement_coverage_ratio": 0.5,
+            "ontology_ratio": 0.207
+          },
+          "actual": {
+            "title": "夏季活动落地页主视觉、三封邮件与 UTM 链接交付",
+            "data": {
+              "objective": "为夏季活动交付落地页主视觉、三封邮件和 UTM 链接，并在内部 review 与链接验收完成、法务确认优惠文案前不外发",
+              "deliverable": "落地页主视觉、三封邮件、UTM 链接",
+              "deadline": "周三 15:00",
+              "execution_owner": "设计-莫",
+              "title": "夏季活动需要落地页主视觉、三封邮件和 UTM 链接",
+              "scope": [
+                "夏季活动需要落地页主视觉、三封邮件和 UTM 链接"
+              ],
+              "execution_steps": [
+                "设计莫主做落地页主视觉、三封邮件和 UTM 链接",
+                "销售宁帮忙验证 UTM 链接",
+                "先完成内部 review 和链接验收后再外发"
+              ],
+              "participants": [
+                "设计莫主做落地页主视觉、三封邮件和 UTM 链接",
+                "销售宁帮忙验证 UTM 链接",
+                "设计-莫",
+                "市场-罗",
+                "销售-宁"
+              ],
+              "dependencies": [
+                "若文案当天定稿，设计可于周二上午交付",
+                "客户预热在周三，周二上午交付太赶，交付最好在周三 15:00 前完成",
+                "法务确认优惠文案前不要外发"
+              ],
+              "acceptance_criteria": [
+                "若文案当天定稿，设计可于周二上午交付",
+                "客户预热在周三，周二上午交付太赶，交付最好在周三 15:00 前完成",
+                "先完成内部 review 和链接验收后再外发"
+              ],
+              "risks": [
+                "客户预热在周三，周二上午交付太赶，交付最好在周三 15:00 前完成"
+              ],
+              "constraints": [
+                "法务确认优惠文案前不要外发",
+                "先完成内部 review 和链接验收后再外发"
+              ],
+              "approvers": [
+                "负责人-潘"
+              ],
+              "evidence_message_ids": [
+                "dca_001",
+                "dca_004",
+                "dca_003",
+                "dca_002"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "extreme_four_track_incident_and_planning",
+      "repeat": 1,
+      "status": "succeeded",
+      "latency_ms": 34045.8,
+      "input_tokens": 3359,
+      "output_tokens": 5558,
+      "thinking_mode": "enabled",
+      "reasoning_effort": "low",
+      "attempt_count": 1,
+      "reasoning_content_length": 10917,
+      "assistant_content_length": 0,
+      "tool_call_count": 1,
+      "tracks": [
+        {
+          "track_key": "checkout_500_incident",
+          "score": 0.507,
+          "field_details": [
+            {
+              "field": "title",
+              "ratio": 0.382
+            },
+            {
+              "field": "owner",
+              "ratio": 0.0
+            },
+            {
+              "field": "deadline",
+              "ratio": 1.0
+            },
+            {
+              "field": "participants",
+              "ratio": 0.8
+            },
+            {
+              "field": "constraints",
+              "ratio": 0.1
+            },
+            {
+              "field": "dependencies",
+              "ratio": 0.0
+            },
+            {
+              "field": "risks",
+              "ratio": 0.0
+            },
+            {
+              "field": "acceptance_criteria",
+              "ratio": 0.0
+            },
+            {
+              "field": "evidence_message_ids",
+              "ratio": 1.0
+            }
+          ],
+          "diagnostics": {
+            "core_field_ratio": 0.636,
+            "requirement_coverage_ratio": 0.267,
+            "ontology_ratio": 0.025
+          },
+          "actual": {
+            "title": "结账接口 500 事故影响范围与根因数据收集",
+            "data": {
+              "objective": "在 15 分钟内提供事故影响范围、开始时间和最近 deploy，供工程据此决定回滚还是修复",
+              "deliverable": "按 region、app version、payment method 统计的错误与受影响订单数，并对照最近 deploy 的影响范围数据",
+              "deadline": "15 分钟内",
+              "priority": "urgent",
+              "scope": [
+                "结账接口 500 突增，多个企业客户下单失败，按 P0 处理",
+                "需要按 region、app version、payment method 查看错误和受影响订单数，并对照最近 deploy"
+              ],
+              "risks": [
+                "结账接口 500 突增，多个企业客户下单失败，按 P0 处理"
+              ],
+              "acceptance_criteria": [
+                "需要按 region、app version、payment method 查看错误和受影响订单数，并对照最近 deploy",
+                "15 分钟内提供影响范围、开始时间和最近 deploy，工程据此决定回滚还是修复"
+              ],
+              "execution_steps": [
+                "15 分钟内提供影响范围、开始时间和最近 deploy，工程据此决定回滚还是修复"
+              ],
+              "participants": [
+                "支持-田",
+                "工程-邵",
+                "值班-冉"
+              ],
+              "evidence_message_ids": [
+                "fip_006",
+                "fip_003",
+                "fip_001"
+              ]
+            }
+          }
+        },
+        {
+          "track_key": "enterprise_customer_incident_note",
+          "score": 0.5894,
+          "field_details": [
+            {
+              "field": "title",
+              "ratio": 0.465
+            },
+            {
+              "field": "owner",
+              "ratio": 1.0
+            },
+            {
+              "field": "deadline",
+              "ratio": 0.8
+            },
+            {
+              "field": "participants",
+              "ratio": 0.5
+            },
+            {
+              "field": "constraints",
+              "ratio": 0.391
+            },
+            {
+              "field": "dependencies",
+              "ratio": 0.0
+            },
+            {
+              "field": "risks",
+              "ratio": 0.0
+            },
+            {
+              "field": "acceptance_criteria",
+              "ratio": 0.0
+            },
+            {
+              "field": "evidence_message_ids",
+              "ratio": 1.0
+            }
+          ],
+          "diagnostics": {
+            "core_field_ratio": 0.753,
+            "requirement_coverage_ratio": 0.286,
+            "ontology_ratio": 0.098
+          },
+          "actual": {
+            "title": "企业客户事故说明与临时替代支付方式说明",
+            "data": {
+              "objective": "编写面向企业客户的已知事实说明和临时替代支付方式说明，发出前须经法务审批",
+              "deliverable": "客户说明（可含受影响企业名单）及临时替代支付方式说明",
+              "deadline": "今天 16:30 前先交法务审批",
+              "execution_owner": "客户成功-汪",
+              "scope": [
+                "客户说明须包含已知事实说明和临时替代支付方式，但不能承诺赔偿"
+              ],
+              "constraints": [
+                "客户说明须包含已知事实说明和临时替代支付方式，但不能承诺赔偿",
+                "客户说明发出前必须经法务审批，根因未确认时不能写成确定原因"
+              ],
+              "approvers": [
+                "客户说明发出前必须经法务审批，根因未确认时不能写成确定原因",
+                "法务-叶"
+              ],
+              "dependencies": [
+                "客户说明发出前必须经法务审批，根因未确认时不能写成确定原因"
+              ],
+              "execution_steps": [
+                "客户说明由客户成功撰写，可补充受影响企业名单，今天 16:30 先给法务过"
+              ],
+              "acceptance_criteria": [
+                "客户说明由客户成功撰写，可补充受影响企业名单，今天 16:30 先给法务过"
+              ],
+              "participants": [
+                "客户成功-汪"
+              ],
+              "evidence_message_ids": [
+                "fip_004",
+                "fip_007",
+                "fip_009"
+              ]
+            }
+          }
+        },
+        {
+          "track_key": "release_note_draft",
+          "score": 0.5991,
+          "field_details": [
+            {
+              "field": "title",
+              "ratio": 0.54
+            },
+            {
+              "field": "owner",
+              "ratio": 0.0
+            },
+            {
+              "field": "deadline",
+              "ratio": 0.8
+            },
+            {
+              "field": "participants",
+              "ratio": 0.8
+            },
+            {
+              "field": "constraints",
+              "ratio": 0.643
+            },
+            {
+              "field": "dependencies",
+              "ratio": 0.0
+            },
+            {
+              "field": "risks",
+              "ratio": 0.0
+            },
+            {
+              "field": "acceptance_criteria",
+              "ratio": 0.071
+            },
+            {
+              "field": "evidence_message_ids",
+              "ratio": 1.0
+            }
+          ],
+          "diagnostics": {
+            "core_field_ratio": 0.628,
+            "requirement_coverage_ratio": 0.545,
+            "ontology_ratio": 0.179
+          },
+          "actual": {
+            "title": "本周发布说明（中英文各一版）",
+            "data": {
+              "objective": "生成本周发布说明，包含已上线功能和已知限制，中英文各一版，明天 11 点前先有草稿",
+              "deliverable": "本周发布说明中英文各一版",
+              "deadline": "明天 11:00 前先有草稿",
+              "scope": [
+                "本周发布说明需由产品提供已上线功能和已知限制内容，中英文各一版"
+              ],
+              "participants": [
+                "本周发布说明需由产品提供已上线功能和已知限制内容，中英文各一版",
+                "市场-谢",
+                "产品-夏"
+              ],
+              "constraints": [
+                "发布说明明天 11 点前先有草稿；事故未关闭前相关内容只能写已知限制，不能写已修复"
+              ],
+              "acceptance_criteria": [
+                "发布说明明天 11 点前先有草稿；事故未关闭前相关内容只能写已知限制，不能写已修复"
+              ],
+              "delivery_recipients": [
+                "市场-谢"
+              ],
+              "evidence_message_ids": [
+                "fip_002",
+                "fip_008"
+              ]
+            }
+          }
+        },
+        {
+          "track_key": "competitor_checkout_benchmark",
+          "score": 0.5908,
+          "field_details": [
+            {
+              "field": "title",
+              "ratio": 0.491
+            },
+            {
+              "field": "owner",
+              "ratio": 0.0
+            },
+            {
+              "field": "deadline",
+              "ratio": 0.857
+            },
+            {
+              "field": "participants",
+              "ratio": 1.0
+            },
+            {
+              "field": "constraints",
+              "ratio": 0.071
+            },
+            {
+              "field": "dependencies",
+              "ratio": 0.75
+            },
+            {
+              "field": "risks",
+              "ratio": 0.75
+            },
+            {
+              "field": "acceptance_criteria",
+              "ratio": 0.071
+            },
+            {
+              "field": "evidence_message_ids",
+              "ratio": 1.0
+            }
+          ],
+          "diagnostics": {
+            "core_field_ratio": 0.67,
+            "requirement_coverage_ratio": 0.444,
+            "ontology_ratio": 0.411
+          },
+          "actual": {
+            "title": "五家竞品结账容错能力调研",
+            "data": {
+              "objective": "调研五家竞品结账是否支持失败重试和替代支付，产出对比表和容错建议",
+              "deliverable": "竞品调研结果一张表和三条容错建议",
+              "deadline": "周五 17:00 前",
+              "scope": [
+                "调研五家竞品结账是否支持失败重试和替代支付，使用公开流程截图即可",
+                "周五 17 点前交付一张表和三条容错建议"
+              ],
+              "acceptance_criteria": [
+                "调研五家竞品结账是否支持失败重试和替代支付，使用公开流程截图即可"
+              ],
+              "participants": [
+                "产品-夏"
+              ],
+              "evidence_message_ids": [
+                "fip_005",
+                "fip_010"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "hard_production_chat_retracted_customer_notice",
+      "repeat": 1,
+      "status": "succeeded",
+      "latency_ms": 39290.7,
+      "input_tokens": 3166,
+      "output_tokens": 5148,
+      "thinking_mode": "enabled",
+      "reasoning_effort": "low",
+      "attempt_count": 1,
+      "reasoning_content_length": 12643,
+      "assistant_content_length": 0,
+      "tool_call_count": 1,
+      "tracks": [
+        {
+          "track_key": "affected_user_recovery_pack",
+          "score": 0.3228,
+          "field_details": [
+            {
+              "field": "title",
+              "ratio": 0.15
+            },
+            {
+              "field": "owner",
+              "ratio": 0.138
+            },
+            {
+              "field": "deadline",
+              "ratio": 0.0
+            },
+            {
+              "field": "participants",
+              "ratio": 0.857
+            },
+            {
+              "field": "constraints",
+              "ratio": 0.239
+            },
+            {
+              "field": "dependencies",
+              "ratio": 0.0
+            },
+            {
+              "field": "risks",
+              "ratio": 0.0
+            },
+            {
+              "field": "acceptance_criteria",
+              "ratio": 0.328
+            },
+            {
+              "field": "evidence_message_ids",
+              "ratio": 0.923
+            }
+          ],
+          "diagnostics": {
+            "core_field_ratio": 0.414,
+            "requirement_coverage_ratio": 0.154,
+            "ontology_ratio": 0.142
+          },
+          "actual": {
+            "title": "重复扣券处理方案收口（去重名单/原因/分层处理/客服话术）",
+            "data": {
+              "objective": "把去重名单、重复扣券原因、分层处理方式和客服话术收成一份文档，确认链路关闭后按此版本执行。",
+              "deliverable": "一份包含去重名单、原因、分层处理方式、客服话术的合并文档（四点前完成）。",
+              "deadline": "四点前",
+              "accountable_owner": "客服负责人-安姐",
+              "scope": [
+                "早上又来三单说券被扣了两次，已登记到表里。",
+                "本次像重试把消费接口打了两遍，凌晨版本已关闭重试。",
+                "上周'投诉的都补一张'是另一活动，不套用本次；未确认重复扣券的人先不要承诺补偿。",
+                "删除旧的全量补偿通知模板并作废；只对名单里确认重复扣券的人处理，客服话术先在群里过一眼。"
+              ],
+              "risks": [
+                "早上又来三单说券被扣了两次，已登记到表里。",
+                "上周'投诉的都补一张'是另一活动，不套用本次；未确认重复扣券的人先不要承诺补偿。"
+              ],
+              "dependencies": [
+                "本次像重试把消费接口打了两遍，凌晨版本已关闭重试。",
+                "数据中午能拉出用户ID、扣了几次、是否已退回，必须去重，否则会补两遍。"
+              ],
+              "constraints": [
+                "数据中午能拉出用户ID、扣了几次、是否已退回，必须去重，否则会补两遍。",
+                "上周'投诉的都补一张'是另一活动，不套用本次；未确认重复扣券的人先不要承诺补偿。",
+                "删除旧的全量补偿通知模板并作废；只对名单里确认重复扣券的人处理，客服话术先在群里过一眼。"
+              ],
+              "acceptance_criteria": [
+                "数据中午能拉出用户ID、扣了几次、是否已退回，必须去重，否则会补两遍。",
+                "删除旧的全量补偿通知模板并作废；只对名单里确认重复扣券的人处理，客服话术先在群里过一眼。",
+                "四点前把去重名单、原因、分层处理方式、客服话术收成一份文档，确认链路关闭后按此版本执行。"
+              ],
+              "participants": [
+                "数据-大齐",
+                "研发-阿凯",
+                "客服-小周"
+              ],
+              "reviewers": [
+                "客服负责人-安姐"
+              ],
+              "approvers": [
+                "客服负责人-安姐"
+              ],
+              "evidence_message_ids": [
+                "prn_010",
+                "prn_004",
+                "prn_005",
+                "prn_008",
+                "prn_001",
+                "prn_003"
+              ]
+            }
+          }
+        },
+        {
+          "track_key": "cancelled_full_compensation_notice",
+          "score": 0.7957,
+          "field_details": [
+            {
+              "field": "title",
+              "ratio": 0.686
+            },
+            {
+              "field": "evidence_message_ids",
+              "ratio": 1.0
+            }
+          ],
+          "diagnostics": {
+            "core_field_ratio": 0.796,
+            "requirement_coverage_ratio": 1.0,
+            "ontology_ratio": 1.0
+          },
+          "actual": {
+            "title": "作废旧全量补偿通知模板",
+            "data": {
+              "objective": "删除并作废旧的全量补偿通知模板，不再向未确认名单发送全量补偿。",
+              "deliverable": "删除小周草稿箱中已复制的全量补偿通知，旧模板作废不再使用。",
+              "accountable_owner": "客服负责人-安姐",
+              "execution_owner": "客服-小周",
+              "scope": [
+                "运营询问是否按上周'投诉的都补一张'发放补偿。",
+                "小周已把全量补偿通知复制到草稿，尚未发送，询问是否删除。"
+              ],
+              "constraints": [
+                "删除并作废旧模板，本次只对名单里确认重复扣券的人处理。"
+              ],
+              "participants": [
+                "客服-小周",
+                "运营-圆圆"
+              ],
+              "approvers": [
+                "客服负责人-安姐"
+              ],
+              "evidence_message_ids": [
+                "prn_006",
+                "prn_008",
+                "prn_002"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "hard_production_chat_refund_recovery_and_notice",
+      "repeat": 1,
+      "status": "succeeded",
+      "latency_ms": 43258.2,
+      "input_tokens": 3917,
+      "output_tokens": 5621,
+      "thinking_mode": "enabled",
+      "reasoning_effort": "low",
+      "attempt_count": 1,
+      "reasoning_content_length": 13794,
+      "assistant_content_length": 0,
+      "tool_call_count": 1,
+      "tracks": [
+        {
+          "track_key": "delayed_refund_recovery",
+          "score": 0.4981,
+          "field_details": [
+            {
+              "field": "title",
+              "ratio": 0.218
+            },
+            {
+              "field": "owner",
+              "ratio": 0.0
+            },
+            {
+              "field": "deadline",
+              "ratio": 0.8
+            },
+            {
+              "field": "participants",
+              "ratio": 1.0
+            },
+            {
+              "field": "constraints",
+              "ratio": 0.201
+            },
+            {
+              "field": "dependencies",
+              "ratio": 0.018
+            },
+            {
+              "field": "risks",
+              "ratio": 0.0
+            },
+            {
+              "field": "acceptance_criteria",
+              "ratio": 0.554
+            },
+            {
+              "field": "evidence_message_ids",
+              "ratio": 0.963
+            }
+          ],
+          "diagnostics": {
+            "core_field_ratio": 0.596,
+            "requirement_coverage_ratio": 0.316,
+            "ontology_ratio": 0.193
+          },
+          "actual": {
+            "title": "退款成功但渠道未到账问题的核对与恢复处理",
+            "data": {
+              "objective": "核对九点四十后退款成功但渠道无回执的受影响单据，确定恢复批次并完成恢复，向受影响客户定向通知，14:30 前收齐清单、账务差异、恢复结果和通知留档。",
+              "deliverable": "脱敏受影响订单清单、财务账务差异核对结果、三单恢复批次结果、经法务审核的定向客户通知及全部留档",
+              "deadline": "14:30 前收齐清单、账务差异、恢复结果和通知留档；一点半前先向客户更新进展",
+              "accountable_owner": "运营负责人-晴姐",
+              "scope": [
+                "处理范围限定为九点四十以后申请、订单已完成、页面显示退款成功但渠道无回执的单据；名单确定后再定恢复方式。",
+                "数据按状态重算后确认受影响共 31 单，另有 16 单订单未完成不在本次范围，粗算的 47 单不能对外使用。",
+                "31 单中 28 单为渠道回执延迟，3 单渠道根本未收到，需做恢复批次。",
+                "不执行二十元优惠券补偿，旧模板作废，仅通知确认受影响的用户；不对所有退款用户群发，避免与未受影响客户口径混淆。"
+              ],
+              "dependencies": [
+                "处理范围限定为九点四十以后申请、订单已完成、页面显示退款成功但渠道无回执的单据；名单确定后再定恢复方式。",
+                "不得手工重复退款，必须先核对幂等键，确认不会重复扣款或重复退款后再真正提交。",
+                "通知合规：不承诺到账时间，写预计和下次更新时间；定向发送前需经法务审核，不带内部渠道名称，不把 31 单写成全部失败。",
+                "三单恢复前先做 dry-run，dry-run 通过后再真正提交恢复批次。"
+              ],
+              "inputs": [
+                "数据按状态重算后确认受影响共 31 单，另有 16 单订单未完成不在本次范围，粗算的 47 单不能对外使用。",
+                "31 单中 28 单为渠道回执延迟，3 单渠道根本未收到，需做恢复批次。",
+                "名单合规：不在群里贴手机号和姓名，用脱敏订单号；脱敏清单放入受限目录。"
+              ],
+              "acceptance_criteria": [
+                "数据按状态重算后确认受影响共 31 单，另有 16 单订单未完成不在本次范围，粗算的 47 单不能对外使用。",
+                "三单恢复前先做 dry-run，dry-run 通过后再真正提交恢复批次。",
+                "14:30 前收齐受影响清单、账务差异、恢复结果和通知留档。"
+              ],
+              "constraints": [
+                "不得手工重复退款，必须先核对幂等键，确认不会重复扣款或重复退款后再真正提交。",
+                "财务核订单、退款单和渠道流水三份数据，只读查询，不做补账。",
+                "名单合规：不在群里贴手机号和姓名，用脱敏订单号；脱敏清单放入受限目录。",
+                "通知合规：不承诺到账时间，写预计和下次更新时间；定向发送前需经法务审核，不带内部渠道名称，不把 31 单写成全部失败。",
+                "不执行二十元优惠券补偿，旧模板作废，仅通知确认受影响的用户；不对所有退款用户群发，避免与未受影响客户口径混淆。"
+              ],
+              "execution_steps": [
+                "不得手工重复退款，必须先核对幂等键，确认不会重复扣款或重复退款后再真正提交。",
+                "财务核订单、退款单和渠道流水三份数据，只读查询，不做补账。",
+                "一点半前先向受影响客户更新进展，定向文案按正在核对、下次更新时间编写。",
+                "三单恢复前先做 dry-run，dry-run 通过后再真正提交恢复批次。"
+              ],
+              "reviewers": [
+                "通知合规：不承诺到账时间，写预计和下次更新时间；定向发送前需经法务审核，不带内部渠道名称，不把 31 单写成全部失败。",
+                "法务-陈老师"
+              ],
+              "delivery_recipients": [
+                "一点半前先向受影响客户更新进展，定向文案按正在核对、下次更新时间编写。"
+              ],
+              "participants": [
+                "运营负责人-晴姐",
+                "客服-小北",
+                "支付研发-阿森",
+                "数据-老陆",
+                "财务-文文",
+                "法务-陈老师"
+              ],
+              "evidence_message_ids": [
+                "rrn_006",
+                "rrn_016",
+                "rrn_011",
+                "rrn_012",
+                "rrn_015",
+                "rrn_014",
+                "rrn_002",
+                "rrn_009",
+                "rrn_004",
+                "rrn_003",
+                "rrn_013",
+                "rrn_005",
+                "rrn_010",
+                "rrn_008"
+              ]
+            }
+          }
+        },
+        {
+          "track_key": "blanket_coupon_notice",
+          "score": 0.6253,
+          "field_details": [
+            {
+              "field": "title",
+              "ratio": 0.424
+            },
+            {
+              "field": "evidence_message_ids",
+              "ratio": 1.0
+            }
+          ],
+          "diagnostics": {
+            "core_field_ratio": 0.625,
+            "requirement_coverage_ratio": 1.0,
+            "ontology_ratio": 1.0
+          },
+          "actual": {
+            "title": "退款用户二十元优惠券补偿方案（决定不执行）",
+            "data": {
+              "objective": "评估是否对退款用户套用旧模板群发二十元优惠券，最终决定不执行该方案并作废旧模板。",
+              "scope": [
+                "运营实习生建议直接套用上周模板，给所有退款用户发放二十元优惠券并可即时群发。",
+                "决定不执行二十元优惠券方案，旧模板作废，本次只通知确认受影响的用户。"
+              ],
+              "execution_steps": [
+                "运营实习生建议直接套用上周模板，给所有退款用户发放二十元优惠券并可即时群发。"
+              ],
+              "constraints": [
+                "决定不执行二十元优惠券方案，旧模板作废，本次只通知确认受影响的用户。"
+              ],
+              "deliverable": "决定不执行二十元优惠券方案，旧模板作废，本次只通知确认受影响的用户。",
+              "acceptance_criteria": [
+                "决定不执行二十元优惠券方案，旧模板作废，本次只通知确认受影响的用户。"
+              ],
+              "participants": [
+                "运营实习生-果果"
+              ],
+              "evidence_message_ids": [
+                "rrn_007",
+                "rrn_009"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "extreme_production_chat_release_cancellation",
+      "repeat": 2,
+      "status": "succeeded",
+      "latency_ms": 24152.3,
+      "input_tokens": 3306,
+      "output_tokens": 3339,
+      "thinking_mode": "enabled",
+      "reasoning_effort": "low",
+      "attempt_count": 1,
+      "reasoning_content_length": 7064,
+      "assistant_content_length": 0,
+      "tool_call_count": 1,
+      "tracks": [
+        {
+          "track_key": "release_risk_watchlist",
+          "score": 0.4827,
+          "field_details": [
+            {
+              "field": "title",
+              "ratio": 0.132
+            },
+            {
+              "field": "owner",
+              "ratio": 0.277
+            },
+            {
+              "field": "deadline",
+              "ratio": 0.064
+            },
+            {
+              "field": "participants",
+              "ratio": 0.857
+            },
+            {
+              "field": "constraints",
+              "ratio": 0.743
+            },
+            {
+              "field": "dependencies",
+              "ratio": 0.028
+            },
+            {
+              "field": "risks",
+              "ratio": 0.528
+            },
+            {
+              "field": "acceptance_criteria",
+              "ratio": 0.431
+            },
+            {
+              "field": "evidence_message_ids",
+              "ratio": 0.933
+            }
+          ],
+          "diagnostics": {
+            "core_field_ratio": 0.453,
+            "requirement_coverage_ratio": 0.538,
+            "ontology_ratio": 0.432
+          },
+          "actual": {
+            "title": "今晚发布调整：取消全量，10% 灰度继续观察，支付与登录回归",
+            "data": {
+              "objective": "今晚不做全量，10% 灰度保留继续观察；对支付和登录进行回归；明早九点据汇总结果决定是否继续全量。",
+              "deliverable": "今晚十点前把风险客户、灰度指标、回滚条件收成一份文档，供明早九点决定是否继续。",
+              "deadline": "今晚十点前收齐风险客户、灰度指标、回滚条件成文档",
+              "accountable_owner": "发布负责人-林姐",
+              "scope": [
+                "九点全量先按暂停算，10% 灰度保留，不全撤。",
+                "今晚不全量，10% 继续观察。",
+                "支付和登录都要回归。",
+                "真受影响的客户点对点解释，别把没事的人吓到。"
+              ],
+              "constraints": [
+                "九点全量先按暂停算，10% 灰度保留，不全撤。",
+                "全量通知取消，别再沿用旧公告。",
+                "真受影响的客户点对点解释，别把没事的人吓到。"
+              ],
+              "acceptance_criteria": [
+                "支付和登录都要回归。",
+                "今晚十点前收集风险客户、灰度指标、回滚条件成一份；明早九点据此决定是否继续。"
+              ],
+              "risks": [
+                "登录偶发 401（20 次里 2 次，支付正常，不是每台都复现）。"
+              ],
+              "dependencies": [
+                "把失败率按租户和版本拆分分析（半小时左右），因为总盘子看不出问题。",
+                "准备一份可能受影响的客户名单和解释口径。"
+              ],
+              "inputs": [
+                "把失败率按租户和版本拆分分析（半小时左右），因为总盘子看不出问题。"
+              ],
+              "execution_steps": [
+                "把失败率按租户和版本拆分分析（半小时左右），因为总盘子看不出问题。"
+              ],
+              "approvers": [
+                "发布负责人-林姐"
+              ],
+              "participants": [
+                "测试-小北",
+                "数据-小莫",
+                "客户成功-糖糖"
+              ],
+              "evidence_message_ids": [
+                "prc_004",
+                "prc_010",
+                "prc_011",
+                "prc_007",
+                "prc_003",
+                "prc_006",
+                "prc_008"
+              ]
+            }
+          }
+        },
+        {
+          "track_key": "cancelled_broadcast_notice",
+          "score": 0.5627,
+          "field_details": [
+            {
+              "field": "title",
+              "ratio": 0.327
+            },
+            {
+              "field": "evidence_message_ids",
+              "ratio": 1.0
+            }
+          ],
+          "diagnostics": {
+            "core_field_ratio": 0.563,
+            "requirement_coverage_ratio": 1.0,
+            "ontology_ratio": 1.0
+          },
+          "actual": {
+            "title": "取消今晚全量发布通知，准备受影响客户名单与解释口径",
+            "data": {
+              "objective": "今晚八点半的全量发布通知先不发，旧稿标作废，改为准备一份可能受影响的客户名单和解释口径。",
+              "deliverable": "一份可能受影响的客户名单和解释口径。",
+              "scope": [
+                "原本准备八点半发全量通知，先不发。"
+              ],
+              "constraints": [
+                "原本准备八点半发全量通知，先不发。"
+              ],
+              "acceptance_criteria": [
+                "旧稿标作废，提供一份可能受影响的客户名单和解释口径。"
+              ],
+              "participants": [
+                "客户成功-糖糖"
+              ],
+              "evidence_message_ids": [
+                "prc_005",
+                "prc_008"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "extreme_ambiguous_reference_resolution",
+      "repeat": 2,
+      "status": "succeeded",
+      "latency_ms": 51238.9,
+      "input_tokens": 5819,
+      "output_tokens": 7779,
+      "thinking_mode": "enabled",
+      "reasoning_effort": "low",
+      "attempt_count": 2,
+      "reasoning_content_length": 9280,
+      "assistant_content_length": 0,
+      "tool_call_count": 1,
+      "tracks": [
+        {
+          "track_key": "activation_funnel_dashboard",
+          "score": 0.607,
+          "field_details": [
+            {
+              "field": "title",
+              "ratio": 0.787
+            },
+            {
+              "field": "owner",
+              "ratio": 0.0
+            },
+            {
+              "field": "deadline",
+              "ratio": 0.95
+            },
+            {
+              "field": "participants",
+              "ratio": 0.8
+            },
+            {
+              "field": "constraints",
+              "ratio": 0.475
+            },
+            {
+              "field": "dependencies",
+              "ratio": 0.806
+            },
+            {
+              "field": "risks",
+              "ratio": 0.0
+            },
+            {
+              "field": "acceptance_criteria",
+              "ratio": 0.0
+            },
+            {
+              "field": "evidence_message_ids",
+              "ratio": 0.889
+            }
+          ],
+          "diagnostics": {
+            "core_field_ratio": 0.685,
+            "requirement_coverage_ratio": 0.462,
+            "ontology_ratio": 0.32
+          },
+          "actual": {
+            "title": "新用户激活漏斗",
+            "data": {
+              "objective": "创建新用户激活漏斗看板，展示注册、首个关键动作和次日留存，按投放渠道切片，并增加按地区切片",
+              "deliverable": "新用户激活漏斗看板，字段和时间已确认并建成正式任务",
+              "deadline": "周四中午前",
+              "accountable_owner": "增长-杨",
+              "scope": [
+                "激活漏斗展示注册、首个关键动作和次日留存",
+                "激活漏斗按投放渠道切片，并增加按地区切片"
+              ],
+              "constraints": [
+                "激活漏斗按投放渠道切片，并增加按地区切片",
+                "激活漏斗与付费漏斗两个看板不要混"
+              ],
+              "dependencies": [
+                "渠道映射由运营-周下午提供"
+              ],
+              "inputs": [
+                "渠道映射由运营-周下午提供"
+              ],
+              "participants": [
+                "增长-杨",
+                "分析-袁",
+                "运营-周"
+              ],
+              "evidence_message_ids": [
+                "arr_001",
+                "arr_005",
+                "arr_006",
+                "arr_007",
+                "arr_003"
+              ]
+            }
+          }
+        },
+        {
+          "track_key": "payment_funnel_dashboard",
+          "score": 0.4923,
+          "field_details": [
+            {
+              "field": "title",
+              "ratio": 0.771
+            },
+            {
+              "field": "owner",
+              "ratio": 0.0
+            },
+            {
+              "field": "deadline",
+              "ratio": 0.857
+            },
+            {
+              "field": "participants",
+              "ratio": 0.5
+            },
+            {
+              "field": "constraints",
+              "ratio": 0.4
+            },
+            {
+              "field": "dependencies",
+              "ratio": 0.0
+            },
+            {
+              "field": "risks",
+              "ratio": 0.0
+            },
+            {
+              "field": "acceptance_criteria",
+              "ratio": 0.0
+            },
+            {
+              "field": "evidence_message_ids",
+              "ratio": 0.889
+            }
+          ],
+          "diagnostics": {
+            "core_field_ratio": 0.603,
+            "requirement_coverage_ratio": 0.286,
+            "ontology_ratio": 0.1
+          },
+          "actual": {
+            "title": "付费转化漏斗",
+            "data": {
+              "objective": "创建付费转化漏斗看板，节点为下单、支付页、支付成功和退款，按支付方式切片",
+              "deliverable": "付费转化漏斗看板，退款口径、最终字段和截止时间均已确认",
+              "deadline": "周五下班前",
+              "accountable_owner": "支付-赵",
+              "scope": [
+                "付费转化漏斗节点为下单、支付页、支付成功和退款",
+                "付费漏斗按支付方式切片，暂不加地区切片"
+              ],
+              "constraints": [
+                "付费漏斗按支付方式切片，暂不加地区切片",
+                "退款按发起退款时间计算，存在退款延迟时需要提示",
+                "激活漏斗与付费漏斗两个看板不要混"
+              ],
+              "acceptance_criteria": [
+                "退款按发起退款时间计算，存在退款延迟时需要提示"
+              ],
+              "participants": [
+                "支付-赵",
+                "分析-袁"
+              ],
+              "evidence_message_ids": [
+                "arr_002",
+                "arr_009",
+                "arr_006",
+                "arr_008",
+                "arr_004"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "medium_interleaved_release_and_pricing",
+      "repeat": 2,
+      "status": "succeeded",
+      "latency_ms": 25489.6,
+      "input_tokens": 2627,
+      "output_tokens": 3864,
+      "thinking_mode": "enabled",
+      "reasoning_effort": "low",
+      "attempt_count": 1,
+      "reasoning_content_length": 9070,
+      "assistant_content_length": 0,
+      "tool_call_count": 1,
+      "tracks": [
+        {
+          "track_key": "release_smoke_report",
+          "score": 0.8285,
+          "field_details": [
+            {
+              "field": "title",
+              "ratio": 0.836
+            },
+            {
+              "field": "owner",
+              "ratio": 1.0
+            },
+            {
+              "field": "deadline",
+              "ratio": 0.8
+            },
+            {
+              "field": "participants",
+              "ratio": 0.667
+            },
+            {
+              "field": "constraints",
+              "ratio": 0.056
+            },
+            {
+              "field": "dependencies",
+              "ratio": 0.806
+            },
+            {
+              "field": "risks",
+              "ratio": 0.806
+            },
+            {
+              "field": "acceptance_criteria",
+              "ratio": 0.6
+            },
+            {
+              "field": "evidence_message_ids",
+              "ratio": 1.0
+            }
+          ],
+          "diagnostics": {
+            "core_field_ratio": 0.86,
+            "requirement_coverage_ratio": 0.769,
+            "ontology_ratio": 0.567
+          },
+          "actual": {
+            "title": "会员灰度 smoke 验收报告",
+            "data": {
+              "objective": "输出会员灰度 smoke 验收报告，覆盖支付、权益发放和回滚 dry-run，支付成功率至少 99.5% 且无 P0/P1",
+              "deliverable": "smoke 验收报告（覆盖支付、权益发放和回滚 dry-run）",
+              "deadline": "今天 18:00 前交付验收报告",
+              "execution_owner": "QA-楚",
+              "title": "会员灰度需输出 smoke 验收报告，覆盖支付、权益发放和回滚 dry-run 三个范围",
+              "scope": [
+                "会员灰度需输出 smoke 验收报告，覆盖支付、权益发放和回滚 dry-run 三个范围"
+              ],
+              "acceptance_criteria": [
+                "支付成功率至少 99.5%，且不能有 P0/P1"
+              ],
+              "constraints": [
+                "支付成功率至少 99.5%，且不能有 P0/P1"
+              ],
+              "delivery_recipients": [
+                "验收报告需在今天 18:00 前交付给 PM",
+                "PM-安"
+              ],
+              "dependencies": [
+                "灰度环境由 Dev 在 11 点前提供"
+              ],
+              "inputs": [
+                "灰度环境由 Dev 在 11 点前提供"
+              ],
+              "participants": [
+                "灰度环境由 Dev 在 11 点前提供",
+                "QA-楚",
+                "Dev-柏"
+              ],
+              "risks": [
+                "权益补偿队列是唯一需要盯的风险"
+              ],
+              "reviewers": [
+                "PM-安"
+              ],
+              "evidence_message_ids": [
+                "irp_001",
+                "irp_004",
+                "irp_003"
+              ]
+            }
+          }
+        },
+        {
+          "track_key": "pricing_positioning_brief",
+          "score": 0.5748,
+          "field_details": [
+            {
+              "field": "title",
+              "ratio": 1.0
+            },
+            {
+              "field": "owner",
+              "ratio": 0.0
+            },
+            {
+              "field": "deadline",
+              "ratio": 0.857
+            },
+            {
+              "field": "participants",
+              "ratio": 0.667
+            },
+            {
+              "field": "constraints",
+              "ratio": 0.55
+            },
+            {
+              "field": "dependencies",
+              "ratio": 0.75
+            },
+            {
+              "field": "risks",
+              "ratio": 0.75
+            },
+            {
+              "field": "acceptance_criteria",
+              "ratio": 0.55
+            },
+            {
+              "field": "evidence_message_ids",
+              "ratio": 1.0
+            }
+          ],
+          "diagnostics": {
+            "core_field_ratio": 0.705,
+            "requirement_coverage_ratio": 0.333,
+            "ontology_ratio": 0.65
+          },
+          "actual": {
+            "title": "协作产品竞品定价定位简报",
+            "data": {
+              "objective": "准备明天的协作产品竞品定价定位，输出竞品简报",
+              "deliverable": "竞品简报（一页对比表 + 两条定位建议）",
+              "deadline": "明天 10 点前",
+              "execution_owner": "策略-丁",
+              "title": "准备明天的协作产品竞品定价定位简报",
+              "scope": [
+                "准备明天的协作产品竞品定价定位简报",
+                "先看公开定价页，AI add-on 和最小 seat 数都不能漏"
+              ],
+              "execution_steps": [
+                "先看公开定价页，AI add-on 和最小 seat 数都不能漏"
+              ],
+              "inputs": [
+                "先看公开定价页，AI add-on 和最小 seat 数都不能漏"
+              ],
+              "constraints": [
+                "先看公开定价页，AI add-on 和最小 seat 数都不能漏"
+              ],
+              "acceptance_criteria": [
+                "简报需在明天 10 点前交付，包含一页对比表和两条定位建议"
+              ],
+              "participants": [
+                "策略-丁"
+              ],
+              "evidence_message_ids": [
+                "irp_002",
+                "irp_005"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "medium_deadline_conflict_with_authority",
+      "repeat": 2,
+      "status": "succeeded",
+      "latency_ms": 11580.4,
+      "input_tokens": 2463,
+      "output_tokens": 1815,
+      "thinking_mode": "enabled",
+      "reasoning_effort": "low",
+      "attempt_count": 1,
+      "reasoning_content_length": 3666,
+      "assistant_content_length": 0,
+      "tool_call_count": 1,
+      "tracks": [
+        {
+          "track_key": "summer_campaign_assets",
+          "score": 0.7354,
+          "field_details": [
+            {
+              "field": "title",
+              "ratio": 0.476
+            },
+            {
+              "field": "owner",
+              "ratio": 1.0
+            },
+            {
+              "field": "deadline",
+              "ratio": 1.0
+            },
+            {
+              "field": "participants",
+              "ratio": 0.857
+            },
+            {
+              "field": "constraints",
+              "ratio": 0.056
+            },
+            {
+              "field": "dependencies",
+              "ratio": 0.806
+            },
+            {
+              "field": "risks",
+              "ratio": 0.056
+            },
+            {
+              "field": "acceptance_criteria",
+              "ratio": 0.55
+            },
+            {
+              "field": "evidence_message_ids",
+              "ratio": 0.667
+            }
+          ],
+          "diagnostics": {
+            "core_field_ratio": 0.8,
+            "requirement_coverage_ratio": 0.615,
+            "ontology_ratio": 0.367
+          },
+          "actual": {
+            "title": "夏季活动落地页主视觉、三封邮件与 UTM 链接交付",
+            "data": {
+              "objective": "按周三 15:00 前完成夏季活动落地页主视觉、三封邮件和 UTM 链接，并在法务确认优惠文案前不外发、先完成内部 review 与链接验收",
+              "deliverable": "落地页主视觉、三封邮件、UTM 链接",
+              "deadline": "周三 15:00",
+              "execution_owner": "设计-莫",
+              "scope": [
+                "夏季活动需要落地页主视觉、三封邮件和 UTM 链接"
+              ],
+              "execution_steps": [
+                "落地页主视觉、三封邮件和 UTM 链接由设计-莫主做，销售-宁协助验证链接"
+              ],
+              "participants": [
+                "落地页主视觉、三封邮件和 UTM 链接由设计-莫主做，销售-宁协助验证链接",
+                "设计-莫",
+                "销售-宁",
+                "市场-罗"
+              ],
+              "constraints": [
+                "法务确认优惠文案前不得外发",
+                "需先完成内部 review 和链接验收"
+              ],
+              "dependencies": [
+                "法务确认优惠文案前不得外发"
+              ],
+              "acceptance_criteria": [
+                "需先完成内部 review 和链接验收"
+              ],
+              "evidence_message_ids": [
+                "dca_001",
+                "dca_003",
+                "dca_004",
+                "dca_002"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "extreme_four_track_incident_and_planning",
+      "repeat": 2,
+      "status": "succeeded",
+      "latency_ms": 33434.1,
+      "input_tokens": 3359,
+      "output_tokens": 5691,
+      "thinking_mode": "enabled",
+      "reasoning_effort": "low",
+      "attempt_count": 1,
+      "reasoning_content_length": 11777,
+      "assistant_content_length": 0,
+      "tool_call_count": 1,
+      "tracks": [
+        {
+          "track_key": "checkout_500_incident",
+          "score": 0.602,
+          "field_details": [
+            {
+              "field": "title",
+              "ratio": 0.485
+            },
+            {
+              "field": "owner",
+              "ratio": 0.0
+            },
+            {
+              "field": "deadline",
+              "ratio": 1.0
+            },
+            {
+              "field": "participants",
+              "ratio": 0.8
+            },
+            {
+              "field": "constraints",
+              "ratio": 0.091
+            },
+            {
+              "field": "dependencies",
+              "ratio": 0.0
+            },
+            {
+              "field": "risks",
+              "ratio": 0.045
+            },
+            {
+              "field": "acceptance_criteria",
+              "ratio": 0.045
+            },
+            {
+              "field": "evidence_message_ids",
+              "ratio": 1.0
+            }
+          ],
+          "diagnostics": {
+            "core_field_ratio": 0.657,
+            "requirement_coverage_ratio": 0.5,
+            "ontology_ratio": 0.045
+          },
+          "actual": {
+            "title": "P0 结账接口 500 影响排查",
+            "data": {
+              "objective": "排查结账接口 500 突增故障，给出影响范围、开始时间并对照最近 deploy，供工程决定回滚还是修复",
+              "deliverable": "按 region、app version、payment method 的错误与受影响订单数，并对照最近 deploy 的影响范围报告",
+              "deadline": "15 分钟内",
+              "priority": "urgent",
+              "accountable_owner": "值班-冉",
+              "scope": [
+                "结账接口 500 突增，多个企业客户下单失败，按 P0 处理"
+              ],
+              "risks": [
+                "结账接口 500 突增，多个企业客户下单失败，按 P0 处理"
+              ],
+              "acceptance_criteria": [
+                "需按 region、app version、payment method 统计错误和受影响订单数",
+                "需对照最近 deploy，用于判断回滚还是修复"
+              ],
+              "inputs": [
+                "需对照最近 deploy，用于判断回滚还是修复"
+              ],
+              "dependencies": [
+                "需对照最近 deploy，用于判断回滚还是修复",
+                "工程据此决定回滚还是修"
+              ],
+              "participants": [
+                "值班-冉",
+                "工程-邵",
+                "支持-田"
+              ],
+              "evidence_message_ids": [
+                "fip_001",
+                "fip_003",
+                "fip_006"
+              ]
+            }
+          }
+        },
+        {
+          "track_key": "enterprise_customer_incident_note",
+          "score": 0.6306,
+          "field_details": [
+            {
+              "field": "title",
+              "ratio": 0.497
+            },
+            {
+              "field": "owner",
+              "ratio": 1.0
+            },
+            {
+              "field": "deadline",
+              "ratio": 0.8
+            },
+            {
+              "field": "participants",
+              "ratio": 0.4
+            },
+            {
+              "field": "constraints",
+              "ratio": 0.295
+            },
+            {
+              "field": "dependencies",
+              "ratio": 0.056
+            },
+            {
+              "field": "risks",
+              "ratio": 0.806
+            },
+            {
+              "field": "acceptance_criteria",
+              "ratio": 0.0
+            },
+            {
+              "field": "evidence_message_ids",
+              "ratio": 1.0
+            }
+          ],
+          "diagnostics": {
+            "core_field_ratio": 0.739,
+            "requirement_coverage_ratio": 0.429,
+            "ontology_ratio": 0.289
+          },
+          "actual": {
+            "title": "企业客户故障说明与临时替代支付说明",
+            "data": {
+              "objective": "向企业客户提供已知事实说明与临时替代支付方式，且不承诺赔偿",
+              "deliverable": "客户说明（含受影响企业名单）及临时替代支付方式",
+              "deadline": "今天 16:30 前先给法务审批",
+              "accountable_owner": "客户成功-汪",
+              "execution_owner": "客户成功-汪",
+              "scope": [
+                "企业客户需要一段已知事实说明和临时替代支付方式，但不能承诺赔偿"
+              ],
+              "constraints": [
+                "企业客户需要一段已知事实说明和临时替代支付方式，但不能承诺赔偿",
+                "客户说明发出前必须经法务审批",
+                "根因未确认时不能写成确定原因"
+              ],
+              "approvers": [
+                "客户说明发出前必须经法务审批",
+                "今天 16:30 先给法务过",
+                "法务-叶"
+              ],
+              "risks": [
+                "根因未确认时不能写成确定原因"
+              ],
+              "execution_steps": [
+                "客户说明由客户成功撰写，并支持补受影响企业名单"
+              ],
+              "participants": [
+                "客户说明由客户成功撰写，并支持补受影响企业名单",
+                "客户成功-汪"
+              ],
+              "evidence_message_ids": [
+                "fip_004",
+                "fip_009",
+                "fip_007"
+              ]
+            }
+          }
+        },
+        {
+          "track_key": "release_note_draft",
+          "score": 0.5942,
+          "field_details": [
+            {
+              "field": "title",
+              "ratio": 0.635
+            },
+            {
+              "field": "owner",
+              "ratio": 0.0
+            },
+            {
+              "field": "deadline",
+              "ratio": 0.8
+            },
+            {
+              "field": "participants",
+              "ratio": 0.667
+            },
+            {
+              "field": "constraints",
+              "ratio": 0.643
+            },
+            {
+              "field": "dependencies",
+              "ratio": 0.0
+            },
+            {
+              "field": "risks",
+              "ratio": 0.0
+            },
+            {
+              "field": "acceptance_criteria",
+              "ratio": 0.071
+            },
+            {
+              "field": "evidence_message_ids",
+              "ratio": 1.0
+            }
+          ],
+          "diagnostics": {
+            "core_field_ratio": 0.62,
+            "requirement_coverage_ratio": 0.545,
+            "ontology_ratio": 0.179
+          },
+          "actual": {
+            "title": "本周发布说明（中英文）",
+            "data": {
+              "objective": "输出本周已上线功能与已知限制的中英文发布说明",
+              "deliverable": "中英文各一版发布说明（含已上线功能与已知限制）",
+              "deadline": "明天 11 点前先出草稿",
+              "scope": [
+                "本周发布说明需中英文各一版，含已上线功能和已知限制"
+              ],
+              "constraints": [
+                "事故未关闭前相关内容只能写已知限制，不能写已修复"
+              ],
+              "risks": [
+                "事故未关闭前相关内容只能写已知限制，不能写已修复"
+              ],
+              "delivery_recipients": [
+                "市场-谢"
+              ],
+              "participants": [
+                "产品-夏"
+              ],
+              "evidence_message_ids": [
+                "fip_002",
+                "fip_008"
+              ]
+            }
+          }
+        },
+        {
+          "track_key": "competitor_checkout_benchmark",
+          "score": 0.5972,
+          "field_details": [
+            {
+              "field": "title",
+              "ratio": 0.54
+            },
+            {
+              "field": "owner",
+              "ratio": 0.0
+            },
+            {
+              "field": "deadline",
+              "ratio": 0.857
+            },
+            {
+              "field": "participants",
+              "ratio": 1.0
+            },
+            {
+              "field": "constraints",
+              "ratio": 0.071
+            },
+            {
+              "field": "dependencies",
+              "ratio": 0.75
+            },
+            {
+              "field": "risks",
+              "ratio": 0.75
+            },
+            {
+              "field": "acceptance_criteria",
+              "ratio": 0.571
+            },
+            {
+              "field": "evidence_message_ids",
+              "ratio": 1.0
+            }
+          ],
+          "diagnostics": {
+            "core_field_ratio": 0.679,
+            "requirement_coverage_ratio": 0.444,
+            "ontology_ratio": 0.536
+          },
+          "actual": {
+            "title": "竞品结账容错能力调研",
+            "data": {
+              "objective": "调研五家竞品结账是否支持失败重试与替代支付",
+              "deliverable": "一张表及三条容错建议",
+              "deadline": "周五 17 点前",
+              "accountable_owner": "产品-夏",
+              "scope": [
+                "调研五家竞品结账是否支持失败重试和替代支付，公开流程截图即可"
+              ],
+              "inputs": [
+                "调研五家竞品结账是否支持失败重试和替代支付，公开流程截图即可"
+              ],
+              "acceptance_criteria": [
+                "周五 17 点前交付一张表和三条容错建议，范围与交付已定"
+              ],
+              "participants": [
+                "产品-夏"
+              ],
+              "evidence_message_ids": [
+                "fip_005",
+                "fip_010"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "hard_production_chat_retracted_customer_notice",
+      "repeat": 2,
+      "status": "succeeded",
+      "latency_ms": 36795.1,
+      "input_tokens": 3166,
+      "output_tokens": 5272,
+      "thinking_mode": "enabled",
+      "reasoning_effort": "low",
+      "attempt_count": 1,
+      "reasoning_content_length": 11982,
+      "assistant_content_length": 0,
+      "tool_call_count": 1,
+      "tracks": [
+        {
+          "track_key": "affected_user_recovery_pack",
+          "score": 0.403,
+          "field_details": [
+            {
+              "field": "title",
+              "ratio": 0.146
+            },
+            {
+              "field": "owner",
+              "ratio": 0.138
+            },
+            {
+              "field": "deadline",
+              "ratio": 0.0
+            },
+            {
+              "field": "participants",
+              "ratio": 0.857
+            },
+            {
+              "field": "constraints",
+              "ratio": 0.45
+            },
+            {
+              "field": "dependencies",
+              "ratio": 0.528
+            },
+            {
+              "field": "risks",
+              "ratio": 0.028
+            },
+            {
+              "field": "acceptance_criteria",
+              "ratio": 0.028
+            },
+            {
+              "field": "evidence_message_ids",
+              "ratio": 0.923
+            }
+          ],
+          "diagnostics": {
+            "core_field_ratio": 0.413,
+            "requirement_coverage_ratio": 0.385,
+            "ontology_ratio": 0.258
+          },
+          "actual": {
+            "title": "重复扣券问题：去重名单、原因、分层处理与客服话术汇总方案",
+            "data": {
+              "objective": "在四点前把确认重复扣券的去重名单、原因、分层处理方式和客服话术汇总成一份，作为确认重试链路关闭后的执行版本",
+              "deliverable": "一份包含去重名单、重复扣券原因、分层处理方案和客服话术的汇总文档",
+              "deadline": "四点前",
+              "accountable_owner": "客服负责人-安姐",
+              "title": "把去重名单、原因、怎么分层处理和客服怎么说收成一份",
+              "scope": [
+                "有新增三单反馈券被扣了两次，已把人记入表里",
+                "重复扣券原因是重试把消费接口打了两遍，凌晨版本已关闭重试",
+                "数据需拉取用户ID、扣了几次、是否已经退回，且必须去重以防重复补偿",
+                "名单需对确认重复扣券的用户去重，只处理确认重复扣券的人，未确认的人不承诺补偿",
+                "上周'投诉的都补一张'是另一个活动，不套用于本次补偿"
+              ],
+              "inputs": [
+                "数据需拉取用户ID、扣了几次、是否已经退回，且必须去重以防重复补偿"
+              ],
+              "constraints": [
+                "数据需拉取用户ID、扣了几次、是否已经退回，且必须去重以防重复补偿",
+                "名单需对确认重复扣券的用户去重，只处理确认重复扣券的人，未确认的人不承诺补偿",
+                "上周'投诉的都补一张'是另一个活动，不套用于本次补偿",
+                "删除并作废全量补偿通知旧模板"
+              ],
+              "acceptance_criteria": [
+                "名单需对确认重复扣券的用户去重，只处理确认重复扣券的人，未确认的人不承诺补偿",
+                "客服话术先在群里过一眼后再定稿",
+                "确认重试链路关闭后，直接按此汇总版执行"
+              ],
+              "reviewers": [
+                "客服话术先在群里过一眼后再定稿"
+              ],
+              "dependencies": [
+                "确认重试链路关闭后，直接按此汇总版执行"
+              ],
+              "approvers": [
+                "客服负责人-安姐"
+              ],
+              "participants": [
+                "数据-大齐",
+                "研发-阿凯",
+                "客服-小周"
+              ],
+              "evidence_message_ids": [
+                "prn_010",
+                "prn_001",
+                "prn_003",
+                "prn_004",
+                "prn_005",
+                "prn_008"
+              ]
+            }
+          }
+        },
+        {
+          "track_key": "cancelled_full_compensation_notice",
+          "score": 0.6007,
+          "field_details": [
+            {
+              "field": "title",
+              "ratio": 0.386
+            },
+            {
+              "field": "evidence_message_ids",
+              "ratio": 1.0
+            }
+          ],
+          "diagnostics": {
+            "core_field_ratio": 0.601,
+            "requirement_coverage_ratio": 1.0,
+            "ontology_ratio": 1.0
+          },
+          "actual": {
+            "title": "作废旧全量补偿模板并确认本次补偿范围",
+            "data": {
+              "objective": "确定本次补偿策略：作废旧全量补偿通知模板，仅对名单中确认重复扣券的人处理",
+              "deliverable": "删除全量补偿通知旧模板并作废，确认本次只对确认重复扣券名单处理",
+              "accountable_owner": "客服负责人-安姐",
+              "constraints": [
+                "上周'投诉的都补一张'是另一个活动，本次补偿不照此执行",
+                "删除并作废已复制到草稿的全量补偿通知旧模板",
+                "本次只对名单中确认重复扣券的人处理，不作全量补偿"
+              ],
+              "scope": [
+                "上周'投诉的都补一张'是另一个活动，本次补偿不照此执行",
+                "本次只对名单中确认重复扣券的人处理，不作全量补偿"
+              ],
+              "reviewers": [
+                "客服话术先在群里过一眼后再定稿"
+              ],
+              "acceptance_criteria": [
+                "客服话术先在群里过一眼后再定稿"
+              ],
+              "approvers": [
+                "客服负责人-安姐"
+              ],
+              "participants": [
+                "客服-小周",
+                "运营-圆圆"
+              ],
+              "evidence_message_ids": [
+                "prn_008",
+                "prn_002",
+                "prn_006"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "hard_production_chat_refund_recovery_and_notice",
+      "repeat": 2,
+      "status": "succeeded",
+      "latency_ms": 45038.2,
+      "input_tokens": 3917,
+      "output_tokens": 7194,
+      "thinking_mode": "enabled",
+      "reasoning_effort": "low",
+      "attempt_count": 1,
+      "reasoning_content_length": 17566,
+      "assistant_content_length": 0,
+      "tool_call_count": 1,
+      "tracks": [
+        {
+          "track_key": "delayed_refund_recovery",
+          "score": 0.4557,
+          "field_details": [
+            {
+              "field": "title",
+              "ratio": 0.09
+            },
+            {
+              "field": "owner",
+              "ratio": 0.0
+            },
+            {
+              "field": "deadline",
+              "ratio": 0.8
+            },
+            {
+              "field": "participants",
+              "ratio": 1.0
+            },
+            {
+              "field": "constraints",
+              "ratio": 0.156
+            },
+            {
+              "field": "dependencies",
+              "ratio": 0.0
+            },
+            {
+              "field": "risks",
+              "ratio": 0.02
+            },
+            {
+              "field": "acceptance_criteria",
+              "ratio": 0.29
+            },
+            {
+              "field": "evidence_message_ids",
+              "ratio": 1.0
+            }
+          ],
+          "diagnostics": {
+            "core_field_ratio": 0.578,
+            "requirement_coverage_ratio": 0.229,
+            "ontology_ratio": 0.116
+          },
+          "actual": {
+            "title": "处理九点四十后页面显示退款成功但银行卡未到账的退款批次",
+            "data": {
+              "objective": "核对九点四十后申请的已完成订单退款未到账问题，先更新客户进展，三单 dry-run 通过后再恢复，14:30 前收齐清单、账务差异、恢复结果和通知留档",
+              "deliverable": "脱敏清单、账务差异、恢复结果和通知留档",
+              "deadline": "14:30",
+              "accountable_owner": "运营负责人-晴姐",
+              "execution_owner": "支付研发-阿森",
+              "scope": [
+                "一批用户页面写退款成功但银行卡还没到账，九点四十以后开始变多",
+                "粗看 47 单但混有订单未完成的，需按状态重算，先别用 47 对外说",
+                "范围按九点四十以后申请、订单已完成、页面显示成功但渠道没回执，名单出来再定恢复",
+                "重算后为 31 单，另外 16 单订单状态未完成，不在本次范围",
+                "31 单中 28 单是渠道回执延迟，3 单渠道根本没收到，需要恢复批次"
+              ],
+              "constraints": [
+                "先别手工再退，需查幂等键，避免重复打款比晚到账更麻烦",
+                "粗看 47 单但混有订单未完成的，需按状态重算，先别用 47 对外说",
+                "核订单、退款单和渠道流水三份，只读查，不做补账",
+                "先别全发通知，两位未受影响客户在问活动券，会串口径",
+                "名单不贴手机号和姓名，用脱敏订单号；通知不承诺到账时间，写预计和下次更新时间",
+                "脱敏清单放受限目录",
+                "通知定向发送前需法务审核，不带内部渠道名称，也不把 31 单写成全部失败"
+              ],
+              "execution_steps": [
+                "核订单、退款单和渠道流水三份，只读查，不做补账",
+                "31 单中 28 单是渠道回执延迟，3 单渠道根本没收到，需要恢复批次",
+                "三单幂等键都在，能做 dry-run；确认不会重复扣或重复退之后再真正提交",
+                "一点半先更客户，三单 dry-run 通过再恢复，14:30 前把清单、账务差异、恢复结果和通知留档收齐"
+              ],
+              "dependencies": [
+                "三单幂等键都在，能做 dry-run；确认不会重复扣或重复退之后再真正提交"
+              ],
+              "acceptance_criteria": [
+                "三单幂等键都在，能做 dry-run；确认不会重复扣或重复退之后再真正提交",
+                "客户一点半前要听到进展，按‘正在核对、下次更新时间’写定向版本",
+                "一点半先更客户，三单 dry-run 通过再恢复，14:30 前把清单、账务差异、恢复结果和通知留档收齐"
+              ],
+              "reviewers": [
+                "通知定向发送前需法务审核，不带内部渠道名称，也不把 31 单写成全部失败",
+                "法务-陈老师"
+              ],
+              "participants": [
+                "运营负责人-晴姐",
+                "客服-小北",
+                "支付研发-阿森",
+                "数据-老陆",
+                "财务-文文",
+                "法务-陈老师"
+              ],
+              "approvers": [
+                "运营负责人-晴姐"
+              ],
+              "delivery_recipients": [
+                "运营负责人-晴姐"
+              ],
+              "evidence_message_ids": [
+                "rrn_002",
+                "rrn_006",
+                "rrn_016",
+                "rrn_011",
+                "rrn_013",
+                "rrn_003",
+                "rrn_004",
+                "rrn_005",
+                "rrn_008",
+                "rrn_010",
+                "rrn_012",
+                "rrn_014",
+                "rrn_015"
+              ]
+            }
+          }
+        },
+        {
+          "track_key": "blanket_coupon_notice",
+          "score": 0.5387,
+          "field_details": [
+            {
+              "field": "title",
+              "ratio": 0.29
+            },
+            {
+              "field": "evidence_message_ids",
+              "ratio": 1.0
+            }
+          ],
+          "diagnostics": {
+            "core_field_ratio": 0.539,
+            "requirement_coverage_ratio": 1.0,
+            "ontology_ratio": 1.0
+          },
+          "actual": {
+            "title": "不发放二十元券、废弃旧模板（明确不做）",
+            "data": {
+              "objective": "本次不向退款用户群发二十元券，旧模板作废，仅通知确认受影响的人",
+              "accountable_owner": "运营负责人-晴姐",
+              "scope": [
+                "有人提议直接套上周模板给所有退款用户发二十元券并可立即群发",
+                "这次只通知确认受影响的人"
+              ],
+              "constraints": [
+                "二十元券不要做，旧模板作废"
+              ],
+              "participants": [
+                "运营实习生-果果"
+              ],
+              "approvers": [
+                "运营负责人-晴姐"
+              ],
+              "evidence_message_ids": [
+                "rrn_007",
+                "rrn_009"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

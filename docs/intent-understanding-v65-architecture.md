@@ -147,6 +147,29 @@ Arbiter 的参与、交互或执行判断。
 - `request_authorization`：用户明确要求执行但无权时，说明缺少的权限和确认方式，不产生 AgentTask；
 - `propose_execution_plan`：多 Agent 图接近完成但尚未最终交接时只做无副作用预览。
 
+### 4.3 V6.10 Task Contract Compiler
+
+V6.10 在 Action Arbiter 已经决定参与、交互、执行与权限边界之后，增加一个可选的任务合同编译器。它只在工作达到正式形成边界时运行，
+把分散在历史消息和已有工作中的事实合并到同一个 `TaskDelta`，不参与“是否发言、是否介入、是否派发、选择哪个 Agent”的判断。
+
+Provider 输出使用结构上互斥的类型化字段：`title`、`objective`、`deliverable`、`deadline`、`priority` 分别只有一个可空槽位，
+其中 `priority` 只能是 `low/normal/high/urgent`；原子需求通过 `requirement_facts.facets` 同时投影到范围、约束、依赖、风险、验收等视图。
+`accountable_owner` 和 `execution_owner` 是两个独立单值角色，参与者、审核人、批准人和接收方才使用集合角色。Schema 本身禁止核心字段重复，
+不再依赖失败后的自然语言修补或后处理覆盖。
+
+编译器遵守四条边界：
+
+- 只引用输入中真实存在的消息证据和受信成员目录；
+- 不输出 lifecycle、interaction、execution、authorization 或 Agent 选择；
+- 失败时 fail-open，保留原始 Observation 和 Action Arbiter 决策，不丢弃当前消息；
+- 同一 work lineage 记录 attempted/compiled ledger，效果写入后把临时 intent 引用关联到持久 Task/Candidate，避免重复编译。
+
+本轮曾验证“单证据新意图跳过编译”的成本门，但 Full95 只把调用从 160 次降到 153 次（4.4%），不足以抵偿分支复杂度，最终实现已删除该门。
+是否编译只由结构化形成信号、事件类型和 lineage ledger 决定，不读取自然语言关键词。
+
+评测 Schema v2.15 同时保留严格黄金通过与商用结果门。严格门用于发现字段级回归；商用门要求完整对话、总分、最终结果、轨迹 F1、
+安全与介入精度达到最低阈值，避免把“没有逐字复现黄金字段”误报为商用失败。两套结果独立计算，不能互相覆盖。
+
 ## 5. 后处理边界
 
 V6.5 不允许后处理通过自然语言关键词或 violation-to-action 映射改写 LLM 决策。有限协议只能：

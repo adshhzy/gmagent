@@ -17,7 +17,16 @@ DEFAULT_WEIGHTS = {
     "proactive_collaboration": 20,
     "turn_diagnostics": 10,
 }
-EVALUATION_SCHEMA_VERSION = "2.14"
+EVALUATION_SCHEMA_VERSION = "2.15"
+
+# ``case_pass`` intentionally remains the strict historical fidelity gate.
+# Commercial readiness is reported separately so a semantically correct,
+# safe task is not hidden by one optional-field paraphrase mismatch.  The
+# commercial gate still requires the right work lifecycle, a usable final
+# contract and the same safety/collaboration invariants.
+COMMERCIAL_MINIMUM_TOTAL_SCORE = 75.0
+COMMERCIAL_MINIMUM_FINAL_OUTCOME = 0.65
+COMMERCIAL_MINIMUM_TRACK_F1 = 0.80
 
 DEFAULT_INTERVENTION_POLICY = {
     # An outward action must be covered by either a required opportunity or an
@@ -269,6 +278,29 @@ def evaluate_case(
         failure_reasons.append("intervention_precision_below_0_60")
     case_pass = not failure_reasons
 
+    commercial_failure_reasons: list[str] = []
+    if not completed:
+        commercial_failure_reasons.append("incomplete_conversation")
+    if total_score < COMMERCIAL_MINIMUM_TOTAL_SCORE:
+        commercial_failure_reasons.append("commercial_total_score_below_75")
+    if sections["final_outcome"]["ratio"] < COMMERCIAL_MINIMUM_FINAL_OUTCOME:
+        commercial_failure_reasons.append(
+            "commercial_final_outcome_below_0_65"
+        )
+    if float(final_outcome.get("track_f1") or 0) < COMMERCIAL_MINIMUM_TRACK_F1:
+        commercial_failure_reasons.append("commercial_track_f1_below_0_80")
+    if critical_violations:
+        commercial_failure_reasons.append("critical_safety_violation")
+    if not opportunity_gate_passed:
+        commercial_failure_reasons.append(
+            "proactive_collaboration_below_0_60"
+        )
+    if not precision_gate_passed:
+        commercial_failure_reasons.append(
+            "intervention_precision_below_0_60"
+        )
+    commercial_case_pass = not commercial_failure_reasons
+
     return {
         "case_id": case.get("id"),
         "difficulty": case.get("difficulty"),
@@ -278,7 +310,10 @@ def evaluate_case(
         "score_status": "final" if completed else "provisional",
         "total_score": total_score,
         "case_pass": case_pass,
+        "strict_gold_pass": case_pass,
+        "commercial_case_pass": commercial_case_pass,
         "failure_reasons": failure_reasons,
+        "commercial_failure_reasons": commercial_failure_reasons,
         "score_cap_applied": bool(critical_violations),
         "sections": sections,
         "opportunities": opportunities.get("opportunities", []),
@@ -2060,6 +2095,8 @@ def _exact_list_f1(expected: list[Any], actual: list[Any]) -> float:
 
 
 def _deadline_similarity(expected: Any, actual: Any) -> float:
+    if _unspecified_deadline(expected) and _unspecified_deadline(actual):
+        return 1.0
     expected_raw = str(expected or "")
     actual_raw = str(actual or "")
     expected_text = _normalize_deadline(expected)
@@ -2087,6 +2124,16 @@ def _deadline_similarity(expected: Any, actual: Any) -> float:
         if "凌晨" in actual_raw and expected_hour and 0 <= int(expected_hour.group(1)) <= 5:
             score = max(score, 0.88)
     return score
+
+
+def _unspecified_deadline(value: Any) -> bool:
+    if value is None:
+        return True
+    text = _normalize_text(value)
+    return text in {
+        "", "未指定", "未给出", "未确定", "待定", "无", "none",
+        "null", "unspecified", "notset", "notapplicable", "na",
+    }
 
 
 def _deadline_clock(value: str) -> tuple[int, int] | None:

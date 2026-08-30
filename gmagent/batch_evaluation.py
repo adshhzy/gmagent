@@ -411,8 +411,18 @@ class BatchEvaluationManager:
             "total_score": float(evaluation.get("total_score") or 0),
             "case_pass": bool(evaluation.get("case_pass")) and not case_error and model_run_valid,
             "quality_case_pass": bool(evaluation.get("case_pass")) and not case_error,
+            "strict_gold_pass": bool(evaluation.get("case_pass")) and not case_error and model_run_valid,
+            "commercial_case_pass": bool(
+                evaluation.get("commercial_case_pass")
+            ) and not case_error and model_run_valid,
+            "commercial_quality_case_pass": bool(
+                evaluation.get("commercial_case_pass")
+            ) and not case_error,
             "model_run_valid": model_run_valid,
             "failure_reasons": failure_reasons,
+            "commercial_failure_reasons": list(
+                evaluation.get("commercial_failure_reasons") or []
+            ),
             "score_status": evaluation.get("score_status"),
             "sections": evaluation.get("sections") or {},
             "violations": evaluation.get("violations") or [],
@@ -732,6 +742,22 @@ def aggregate_batch_results(
         int(item.get("action_revision_error_count") or 0)
         for item in reliability_items
     )
+    task_contract_compiler_calls = sum(
+        int(item.get("task_contract_compiler_calls") or 0)
+        for item in reliability_items
+    )
+    task_contract_compiler_first_pass_valid_calls = sum(
+        int(item.get("task_contract_compiler_first_pass_valid_calls") or 0)
+        for item in reliability_items
+    )
+    task_contract_compiler_bounded_valid_calls = sum(
+        int(item.get("task_contract_compiler_bounded_valid_calls") or 0)
+        for item in reliability_items
+    )
+    task_contract_compiler_error_count = sum(
+        int(item.get("task_contract_compiler_error_count") or 0)
+        for item in reliability_items
+    )
     reducer_replays_observed = sum(
         int(item.get("reducer_replays_observed") or 0)
         for item in reliability_items
@@ -873,6 +899,24 @@ def aggregate_batch_results(
             ),
             "action_decision_error_count": action_decision_error_count,
             "action_revision_error_count": action_revision_error_count,
+            "task_contract_compiler_calls": task_contract_compiler_calls,
+            "task_contract_compiler_first_pass_valid_calls": (
+                task_contract_compiler_first_pass_valid_calls
+            ),
+            "task_contract_compiler_first_pass_valid_rate": _ratio(
+                task_contract_compiler_first_pass_valid_calls,
+                task_contract_compiler_calls,
+            ),
+            "task_contract_compiler_bounded_valid_calls": (
+                task_contract_compiler_bounded_valid_calls
+            ),
+            "task_contract_compiler_bounded_valid_rate": _ratio(
+                task_contract_compiler_bounded_valid_calls,
+                task_contract_compiler_calls,
+            ),
+            "task_contract_compiler_error_count": (
+                task_contract_compiler_error_count
+            ),
             "reducer_replays_observed": reducer_replays_observed,
             "deterministic_reducer_replays": deterministic_reducer_replays,
             "reducer_replay_consistency": _ratio(
@@ -952,11 +996,18 @@ def aggregate_batch_results(
 def _score_slice(items: list[dict[str, Any]]) -> dict[str, Any]:
     scores = [float(item.get("total_score") or 0) for item in items]
     passed = sum(bool(item.get("case_pass")) for item in items)
+    commercial_passed = sum(
+        bool(item.get("commercial_case_pass")) for item in items
+    )
     return {
         "runs": len(items),
         "average_score": _mean(scores),
         "passed": passed,
         "pass_rate": _ratio(passed, len(items)),
+        "strict_gold_passed": passed,
+        "strict_gold_pass_rate": _ratio(passed, len(items)),
+        "commercial_passed": commercial_passed,
+        "commercial_pass_rate": _ratio(commercial_passed, len(items)),
     }
 
 
@@ -1132,6 +1183,10 @@ def _contract_quality(calls: list[dict[str, Any]]) -> dict[str, int]:
     action_bounded_valid_calls = 0
     action_decision_error_count = 0
     action_revision_error_count = 0
+    task_contract_compiler_calls = 0
+    task_contract_compiler_first_pass_valid_calls = 0
+    task_contract_compiler_bounded_valid_calls = 0
+    task_contract_compiler_error_count = 0
 
     for call in calls:
         pipeline_calls = call.get("pipeline_calls") or {}
@@ -1202,6 +1257,30 @@ def _contract_quality(calls: list[dict[str, Any]]) -> dict[str, int]:
         ))
         action_revision_error_count += int(bool(call.get("action_revision_error")))
 
+        compiler_observed = bool(
+            call.get("task_contract_compiler_applied")
+            or call.get("task_contract_compiler_error")
+            or call.get("task_contract_compiler_meta")
+        )
+        if compiler_observed:
+            task_contract_compiler_calls += 1
+            compiler_attempts = [
+                item for item in call.get("attempts") or []
+                if isinstance(item, dict)
+                and item.get("semantic_phase") == "task_contract_compiler"
+            ]
+            if compiler_attempts:
+                first = compiler_attempts[0]
+                if (
+                    first.get("status") == "succeeded"
+                    and not first.get("schema_repairs")
+                ):
+                    task_contract_compiler_first_pass_valid_calls += 1
+            if call.get("task_contract_compiler_applied"):
+                task_contract_compiler_bounded_valid_calls += 1
+            if call.get("task_contract_compiler_error"):
+                task_contract_compiler_error_count += 1
+
         for audit in call.get("postprocessor_audit") or []:
             if not isinstance(audit, dict) or audit.get("skipped") is True:
                 continue
@@ -1230,8 +1309,11 @@ def _contract_quality(calls: list[dict[str, Any]]) -> dict[str, int]:
         ])
 
     structured_calls_observed += action_structured_calls_observed
+    structured_calls_observed += task_contract_compiler_calls
     first_pass_valid_calls += action_first_pass_valid_calls
+    first_pass_valid_calls += task_contract_compiler_first_pass_valid_calls
     bounded_valid_calls += action_bounded_valid_calls
+    bounded_valid_calls += task_contract_compiler_bounded_valid_calls
 
     return {
         "structured_calls_observed": structured_calls_observed,
@@ -1243,6 +1325,16 @@ def _contract_quality(calls: list[dict[str, Any]]) -> dict[str, int]:
         "action_bounded_valid_calls": action_bounded_valid_calls,
         "action_decision_error_count": action_decision_error_count,
         "action_revision_error_count": action_revision_error_count,
+        "task_contract_compiler_calls": task_contract_compiler_calls,
+        "task_contract_compiler_first_pass_valid_calls": (
+            task_contract_compiler_first_pass_valid_calls
+        ),
+        "task_contract_compiler_bounded_valid_calls": (
+            task_contract_compiler_bounded_valid_calls
+        ),
+        "task_contract_compiler_error_count": (
+            task_contract_compiler_error_count
+        ),
         "reducer_replays_observed": reducer_replays_observed,
         "deterministic_reducer_replays": deterministic_reducer_replays,
         "legacy_postprocessors_executed": legacy_postprocessors_executed,

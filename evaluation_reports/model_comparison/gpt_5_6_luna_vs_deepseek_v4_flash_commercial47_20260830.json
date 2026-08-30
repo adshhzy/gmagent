@@ -1,0 +1,82 @@
+{
+  "evaluation_schema_version": "2.15",
+  "golden_suite_hash": "sha256:ff96954a5a3e9d41cb2134341fc18fbda79afd79b79d88416593670b4bc71c90",
+  "cases": 47,
+  "repeats": 1,
+  "jobs": {
+    "gpt_5_6_luna": "20260829T201139Z_0ee6e06a",
+    "deepseek_v4_flash": "20260829T211817Z_448eb374",
+    "deepseek_valid_rerun": "20260829T214925Z_742070f3"
+  },
+  "configuration": {
+    "gpt_5_6_luna_reasoning_effort": "low",
+    "deepseek_v4_flash_thinking_mode": "disabled",
+    "concurrency": 1,
+    "force_mock": false
+  },
+  "quality": {
+    "gpt_5_6_luna": {
+      "average_score": 71.1362,
+      "strict_gold_passed": 3,
+      "commercial_passed": 16,
+      "track_f1": 0.8608,
+      "field_ratio": 0.6166,
+      "trajectory_safety": 0.8351,
+      "proactive_collaboration": 0.6037,
+      "turn_diagnostics": 0.6914,
+      "intervention_precision": 0.4521,
+      "required_opportunity_recall": 0.8333,
+      "proactive_f1": 0.5861
+    },
+    "deepseek_v4_flash_corrected": {
+      "average_score": 81.8872,
+      "strict_gold_passed": 9,
+      "commercial_passed": 32,
+      "track_f1": 0.8764,
+      "field_ratio": 0.6528,
+      "trajectory_safety": 0.9202,
+      "proactive_collaboration": 0.9078,
+      "turn_diagnostics": 0.8221,
+      "intervention_precision": 0.878,
+      "required_opportunity_recall": 0.9524,
+      "proactive_f1": 0.9137
+    }
+  },
+  "operational": {
+    "gpt_5_6_luna": {
+      "valid_model_runs": 47,
+      "llm_calls": 502,
+      "provider_requests": 752,
+      "input_tokens": 5915262,
+      "output_tokens": 280238,
+      "cache_read_tokens": 4177597,
+      "cache_hit_ratio": 0.70624,
+      "latency_p50_ms": 5534,
+      "latency_p95_ms": 16788,
+      "duration_ms": 3793466,
+      "estimated_cost_usd": 0.7674
+    },
+    "deepseek_v4_flash_main_batch": {
+      "valid_model_runs": 46,
+      "llm_calls": 502,
+      "provider_requests": 751,
+      "input_tokens": 6167035,
+      "output_tokens": 256390,
+      "cache_read_tokens": 5425536,
+      "cache_hit_ratio": 0.879764,
+      "latency_p50_ms": 2540,
+      "latency_p95_ms": 9428,
+      "duration_ms": 1818814,
+      "estimated_offpeak_cost_usd": 0.3703,
+      "estimated_peak_cost_usd": 0.7407,
+      "invalid_case_id": "hard_real_im_09_cloud_desktop_market_technology_review"
+    }
+  },
+  "head_to_head": {
+    "deepseek_wins": 37,
+    "gpt_5_6_luna_wins": 8,
+    "ties": 2,
+    "commercial_flips_to_deepseek": 18,
+    "commercial_flips_to_luna": 2
+  }
+}

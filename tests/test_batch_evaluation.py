@@ -179,6 +179,31 @@ class BatchEvaluationTests(unittest.TestCase):
         self.assertEqual(3, reliability["structured_calls_observed"])
         self.assertEqual(2, reliability["bounded_valid_calls"])
 
+    def test_contract_quality_counts_task_contract_compiler_phase(self) -> None:
+        calls = [{
+            "attempts": [
+                {"status": "succeeded"},
+                {
+                    "status": "succeeded",
+                    "semantic_phase": "task_contract_compiler",
+                },
+            ],
+            "task_contract_compiler_applied": True,
+            "task_contract_compiler_meta": {"latency_ms": 12},
+        }]
+
+        reliability = _call_reliability(calls)
+
+        self.assertEqual(1, reliability["task_contract_compiler_calls"])
+        self.assertEqual(
+            1, reliability["task_contract_compiler_first_pass_valid_calls"]
+        )
+        self.assertEqual(
+            1, reliability["task_contract_compiler_bounded_valid_calls"]
+        )
+        self.assertEqual(0, reliability["task_contract_compiler_error_count"])
+        self.assertEqual(2, reliability["structured_calls_observed"])
+
     def test_atomic_write_retries_transient_windows_sharing_violation(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory) / "job.json"
