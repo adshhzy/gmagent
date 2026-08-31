@@ -172,7 +172,10 @@ def test_provider_schema_reuses_typed_fact_facet_contract() -> None:
     canonical = contract_properties["canonical"]["properties"]
     assert canonical["deliverable"]["anyOf"][0]["type"] == "object"
     assert canonical["participants"]["items"]["properties"]["value"]["enum"] == ["owner"]
-    assert "acceptance_criteria" in canonical
+    for field in (
+        "constraints", "dependencies", "risks", "acceptance_criteria",
+    ):
+        assert canonical[field]["items"]["properties"]["value"]["type"] == "string"
     assert "priority" not in canonical
     assert contract_properties["boundary"]["const"] == "create"
     assert "confidence" not in contract_properties
@@ -220,8 +223,14 @@ def test_canonical_contract_projects_grounded_high_value_facts() -> None:
                 participants=[{"value": "测试负责人", "evidence_message_ids": ["m0"]}],
                 constraints=[{"value": "失败用例关联问题单和修复版本", "evidence_message_ids": ["m0"]}],
                 dependencies=[{"value": "失败用例关联问题单和修复版本", "evidence_message_ids": ["m0"]}],
-                risks=[{"value": "附件可能丢失", "evidence_message_ids": ["m1"]}],
-                acceptance_criteria=[{"value": "失败用例关联问题单和修复版本", "evidence_message_ids": ["m0"]}],
+                risks=[{
+                    "value": "附件可能丢失",
+                    "evidence_message_ids": ["m1"],
+                }],
+                acceptance_criteria=[{
+                    "value": "失败用例关联问题单和修复版本",
+                    "evidence_message_ids": ["m0"],
+                }],
             ),
             "scalar_removals": [],
             "collection_removals": [],
@@ -241,6 +250,66 @@ def test_canonical_contract_projects_grounded_high_value_facts() -> None:
     assert ("deliverable", "需求文档与测试交付包") in operations
     assert ("accountable_owner", "产品负责人") in operations
     assert set(projected.task_deltas[0].evidence_message_ids) == {"m0", "m1"}
+
+
+def test_canonical_scalar_replacement_is_not_erased_by_old_fact_removal() -> None:
+    observation = _observation()
+    compilation = TaskContractCompilation.model_validate({
+        "contracts": [{
+            "delta_index": 0,
+            "boundary": "material_update",
+            "canonical": _canonical(
+                deadline={"value": "本周五前", "evidence_message_ids": ["m1"]},
+            ),
+            "scalar_removals": [{
+                "field": "deadline",
+                "target_fact_ids": ["deadline-old"],
+                "evidence_message_ids": ["m1"],
+            }],
+            "collection_removals": [],
+        }],
+    })
+
+    projected = apply_compiled_contracts(observation, compilation)
+    deadline_ops = [
+        item for item in projected.task_deltas[0].field_ops
+        if item.field == "deadline"
+    ]
+
+    assert len(deadline_ops) == 1
+    assert deadline_ops[0].operation == "set"
+    assert deadline_ops[0].value == "本周五前"
+
+
+def test_collection_withdrawal_precedes_canonical_replacement_fact() -> None:
+    observation = _observation()
+    compilation = TaskContractCompilation.model_validate({
+        "contracts": [{
+            "delta_index": 0,
+            "boundary": "material_update",
+            "canonical": _canonical(
+                dependencies=[{
+                    "value": "改为等待最新审批结果",
+                    "evidence_message_ids": ["m1"],
+                }],
+            ),
+            "scalar_removals": [],
+            "collection_removals": [{
+                "field": "dependency",
+                "target_fact_ids": ["dependency-old"],
+                "evidence_message_ids": ["m1"],
+            }],
+        }],
+    })
+
+    projected = apply_compiled_contracts(observation, compilation)
+    relevant = [
+        item for item in projected.task_deltas[0].field_ops
+        if item.field == "dependency"
+    ]
+
+    assert [item.operation for item in relevant] == ["remove", "add"]
+    assert relevant[1].value == "改为等待最新审批结果"
 
 
 def test_compiler_context_keeps_humans_and_excludes_agent_role_inference() -> None:

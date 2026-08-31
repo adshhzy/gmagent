@@ -392,7 +392,16 @@ class BatchEvaluationTests(unittest.TestCase):
             "failure_reasons": ["model_fallback_used"],
             "duration_ms": 500,
             "sections": {
-                "final_outcome": {"ratio": 0.9, "points": 45, "weight": 50},
+                "final_outcome": {
+                    "ratio": 0.9, "points": 45, "weight": 50,
+                    "field_quality": {
+                        "core_field_ratio": 0.9123,
+                        "fact_precision_ratio": 0.8234,
+                        "fact_recall_ratio": 0.7345,
+                        "fact_f1_ratio": 0.7764,
+                        "facet_assignment_ratio": 0.6654,
+                    },
+                },
             },
             "reliability": {
                 "llm_calls": 4,
@@ -456,6 +465,12 @@ class BatchEvaluationTests(unittest.TestCase):
             summary["error_category_counts"]["structured_output_invalid_json"],
         )
         self.assertEqual(1, summary["operational"]["case_runtime_errors"])
+        self.assertEqual(
+            0.8234,
+            summary["sections"]["final_outcome"]["field_quality"][
+                "fact_precision_ratio"
+            ],
+        )
 
     def test_reliability_excludes_missing_latency_and_counts_physical_requests(self) -> None:
         reliability = _call_reliability([

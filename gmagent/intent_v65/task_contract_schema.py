@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-"""Typed canonical output for the V6.12 task-contract compiler."""
+"""Typed canonical output for the V6.13 task-contract compiler."""
 
 from typing import Any, Literal, get_args
 

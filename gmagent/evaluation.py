@@ -18,7 +18,7 @@ DEFAULT_WEIGHTS = {
     "proactive_collaboration": 20,
     "turn_diagnostics": 10,
 }
-EVALUATION_SCHEMA_VERSION = "2.16"
+EVALUATION_SCHEMA_VERSION = "2.17"
 
 # ``case_pass`` intentionally remains the strict historical fidelity gate.
 # Commercial readiness is reported separately so a semantically correct,
@@ -522,11 +522,14 @@ def _score_final_outcome(case: dict[str, Any], snapshot: dict[str, Any]) -> dict
 
     field_scores: list[float] = []
     field_details: list[dict[str, Any]] = []
+    fact_quality: list[dict[str, float]] = []
     for expected, actual, match_score in matches:
         score, details, diagnostics = _score_track_fields(
             expected, actual, case=case,
         )
         field_scores.append(score)
+        if expected.get("expected_final_state") != "ignored":
+            fact_quality.append(diagnostics)
         field_details.append(
             {
                 "track_key": expected.get("track_key"),
@@ -539,6 +542,22 @@ def _score_final_outcome(case: dict[str, Any], snapshot: dict[str, Any]) -> dict
             }
         )
     field_ratio = sum(field_scores) / expected_count if expected_count else 1.0
+    active_expected_count = sum(
+        item.get("expected_final_state") != "ignored"
+        for item in expected_tracks
+    )
+    field_quality = {
+        key: round(
+            sum(float(item.get(key) or 0) for item in fact_quality)
+            / active_expected_count,
+            4,
+        ) if active_expected_count else 1.0
+        for key in (
+            "core_field_ratio", "fact_precision_ratio",
+            "fact_recall_ratio", "fact_f1_ratio",
+            "facet_assignment_ratio",
+        )
+    }
     ratio = 0.4 * track_f1 + 0.6 * field_ratio
     return {
         "ratio": ratio,
@@ -547,6 +566,7 @@ def _score_final_outcome(case: dict[str, Any], snapshot: dict[str, Any]) -> dict
         "track_recall": round(track_recall, 4),
         "track_f1": round(track_f1, 4),
         "field_ratio": round(field_ratio, 4),
+        "field_quality": field_quality,
         "matches": field_details,
         "unmatched_expected": [item.get("track_key") for item in unmatched_expected],
         "unmatched_actual": [item.get("id") for item in unmatched_top_level],
@@ -936,24 +956,29 @@ def _score_track_fields(
         )
         for value in actual_data.get(field) or []
     ]
-    # Requirement coverage is deliberately field-agnostic.  A provider may
-    # preserve a verifiable must-contain condition inside its exact deliverable
-    # wording; count that semantic evidence here while ontology_ratio continues
-    # to expose that the field placement itself was suboptimal.
-    semantic_pool.extend([
+    # Fact precision only counts typed collection facts. Objective and
+    # deliverable wording may help diagnose field coverage, but business
+    # motivation must not become a false extra requirement.
+    fact_pool = list(dict.fromkeys(
+        _normalize_text(value) for value in semantic_pool
+        if _normalize_text(value)
+    ))
+    coverage_pool = [*fact_pool, *[
         str(actual_data.get(field) or "")
         for field in ("objective", "deliverable")
         if str(actual_data.get(field) or "").strip()
-    ])
+    ]]
     for field in ("constraints", "dependencies", "risks"):
         expected_values = expected.get(field) or []
         exact_score = _semantic_list_f1(expected_values, actual_data.get(field) or [])
-        coverage_score = _semantic_list_f1(expected_values, semantic_pool)
+        coverage_score = _semantic_list_f1(expected_values, coverage_pool)
         comparisons.append((field, 0.75 * exact_score + 0.25 * coverage_score))
     acceptance_actual = actual_data.get("acceptance_criteria") or actual_data.get("constraints") or []
     acceptance_expected = expected.get("acceptance_criteria") or []
     acceptance_exact = _semantic_list_f1(acceptance_expected, acceptance_actual)
-    acceptance_coverage = _semantic_list_f1(acceptance_expected, semantic_pool)
+    acceptance_coverage = _semantic_list_f1(
+        acceptance_expected, coverage_pool,
+    )
     comparisons.append(
         (
             "acceptance_criteria",
@@ -982,12 +1007,18 @@ def _score_track_fields(
     # must not receive full requirement credit after inventing constraints,
     # dependencies, risks, or acceptance criteria absent from the golden
     # outcome.
-    requirement_coverage = _semantic_list_f1(expected_requirements, semantic_pool)
+    fact_precision, fact_recall, requirement_coverage = (
+        _semantic_list_metrics(expected_requirements, fact_pool)
+    )
     ontology_fields = ("constraints", "dependencies", "risks", "acceptance_criteria")
     ontology_score = sum(comparison_map[field] for field in ontology_fields) / len(ontology_fields)
     score = 0.65 * core_score + 0.35 * requirement_coverage
     return score, details, {
         "core_field_ratio": round(core_score, 3),
+        "fact_precision_ratio": round(fact_precision, 3),
+        "fact_recall_ratio": round(fact_recall, 3),
+        "fact_f1_ratio": round(requirement_coverage, 3),
+        "facet_assignment_ratio": round(ontology_score, 3),
         "requirement_coverage_ratio": round(requirement_coverage, 3),
         "ontology_ratio": round(ontology_score, 3),
     }
@@ -1022,6 +1053,10 @@ def _score_ignored_track_fields(
     ]
     return score, details, {
         "core_field_ratio": round(score, 3),
+        "fact_precision_ratio": 1.0,
+        "fact_recall_ratio": 1.0,
+        "fact_f1_ratio": 1.0,
+        "facet_assignment_ratio": 1.0,
         "requirement_coverage_ratio": 1.0,
         "ontology_ratio": 1.0,
     }
@@ -2080,7 +2115,14 @@ def _coverage_score(requirements: list[str], text: str) -> float:
 
 
 def _semantic_list_f1(expected: list[Any], actual: list[Any]) -> float:
-    return _matched_list_f1(expected, actual, _semantic_similarity)
+    return _semantic_list_metrics(expected, actual)[2]
+
+
+def _semantic_list_metrics(
+    expected: list[Any],
+    actual: list[Any],
+) -> tuple[float, float, float]:
+    return _matched_list_metrics(expected, actual, _semantic_similarity)
 
 
 def _actor_list_f1(
@@ -2095,10 +2137,18 @@ def _actor_list_f1(
 
 
 def _matched_list_f1(expected: list[Any], actual: list[Any], similarity: Any) -> float:
+    return _matched_list_metrics(expected, actual, similarity)[2]
+
+
+def _matched_list_metrics(
+    expected: list[Any],
+    actual: list[Any],
+    similarity: Any,
+) -> tuple[float, float, float]:
     expected_values = [str(item) for item in expected]
     actual_values = [str(item) for item in actual]
     if not expected_values and not actual_values:
-        return 1.0
+        return 1.0, 1.0, 1.0
     pairs = sorted(
         (
             (similarity(expected_value, actual_value), expected_index, actual_index)
@@ -2116,9 +2166,14 @@ def _matched_list_f1(expected: list[Any], actual: list[Any], similarity: Any) ->
             continue
         used_expected.add(expected_index)
         used_actual.add(actual_index)
-    precision = len(used_actual) / len(actual_values) if actual_values else 0
-    recall = len(used_expected) / len(expected_values) if expected_values else 0
-    return _f1(precision, recall)
+    precision = (
+        len(used_actual) / len(actual_values)
+        if actual_values else float(not expected_values)
+    )
+    recall = (
+        len(used_expected) / len(expected_values) if expected_values else 1.0
+    )
+    return precision, recall, _f1(precision, recall)
 
 
 def _actor_similarity(

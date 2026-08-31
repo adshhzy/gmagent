@@ -81,7 +81,7 @@ async def compile_task_contracts(
     result, meta = await run_structured_skill(
         payload,
         instructions=TASK_CONTRACT_COMPILER_INSTRUCTIONS,
-        output_name="gm_agent_task_contract_v612",
+        output_name="gm_agent_task_contract_v613",
         output_schema=schema,
         parse_output=parse,
         model=model,
@@ -105,7 +105,7 @@ async def compile_task_contracts(
         retry_structured_output=True,
         max_output_tokens=2600,
     )
-    meta["task_contract_compiler_version"] = "6.12"
+    meta["task_contract_compiler_version"] = "6.13"
     meta["task_contract_delta_count"] = len(delta_indexes)
     meta["prompt_budget"] = {
         "static_instruction_chars": len(TASK_CONTRACT_COMPILER_INSTRUCTIONS),

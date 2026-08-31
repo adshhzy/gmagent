@@ -560,6 +560,21 @@ def aggregate_batch_results(
             "average_points": _mean([float(value.get("points") or 0) for value in values]),
             "weight": values[0].get("weight") if values else 0,
         }
+    final_outcomes = [
+        item.get("sections", {}).get("final_outcome", {})
+        for item in scored
+    ]
+    quality_keys = (
+        "core_field_ratio", "fact_precision_ratio", "fact_recall_ratio",
+        "fact_f1_ratio", "facet_assignment_ratio",
+    )
+    sections["final_outcome"]["field_quality"] = {
+        key: _mean_ratio([
+            float((item.get("field_quality") or {}).get(key) or 0)
+            for item in final_outcomes
+        ])
+        for key in quality_keys
+    }
 
     intervention_sections = [
         item.get("sections", {}).get("proactive_collaboration", {})
@@ -1514,6 +1529,10 @@ def _runtime_error_category(error: str) -> str:
 
 def _mean(values: list[float]) -> float:
     return round(sum(values) / len(values), 1) if values else 0
+
+
+def _mean_ratio(values: list[float]) -> float:
+    return round(sum(values) / len(values), 4) if values else 0
 
 
 def _ratio(numerator: int, denominator: int) -> float:

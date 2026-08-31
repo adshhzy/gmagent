@@ -627,7 +627,13 @@ class OutcomeFirstEvaluationTest(unittest.TestCase):
         )
 
         self.assertGreaterEqual(diagnostics["requirement_coverage_ratio"], 0.9)
+        self.assertGreaterEqual(diagnostics["fact_recall_ratio"], 0.8)
+        self.assertGreaterEqual(diagnostics["fact_precision_ratio"], 0.9)
         self.assertLess(diagnostics["ontology_ratio"], 0.5)
+        self.assertEqual(
+            diagnostics["ontology_ratio"],
+            diagnostics["facet_assignment_ratio"],
+        )
         self.assertGreaterEqual(score, 0.85)
 
     def test_ignored_track_does_not_require_obsolete_task_fields(self) -> None:
@@ -689,7 +695,51 @@ class OutcomeFirstEvaluationTest(unittest.TestCase):
         )
 
         self.assertEqual(0.0, diagnostics["requirement_coverage_ratio"])
+        self.assertEqual(0.0, diagnostics["fact_precision_ratio"])
+        self.assertEqual(1.0, diagnostics["fact_recall_ratio"])
         self.assertLess(score, 0.8)
+
+    def test_one_atomic_fact_in_multiple_facets_counts_once_for_precision(self) -> None:
+        expected = copy.deepcopy(self.case["tracks"][0])
+        fact = "失败用例必须关联问题单和修复版本"
+        expected["final_task"]["constraints"] = [fact]
+        expected["final_task"]["dependencies"] = []
+        expected["final_task"]["risks"] = []
+        expected["final_task"]["acceptance_criteria"] = []
+        actual = copy.deepcopy(self.snapshot["tasks"][0])
+        actual["constraints"] = [fact]
+        actual["dependencies"] = [fact]
+        actual["risks"] = []
+        actual["acceptance_criteria"] = [fact]
+
+        _score, _details, diagnostics = _score_track_fields(
+            expected,
+            {"title": actual["title"], "data": actual},
+        )
+
+        self.assertEqual(1.0, diagnostics["fact_precision_ratio"])
+        self.assertEqual(1.0, diagnostics["fact_recall_ratio"])
+        self.assertLess(diagnostics["facet_assignment_ratio"], 1.0)
+
+    def test_objective_is_not_penalized_as_an_extra_requirement(self) -> None:
+        expected = copy.deepcopy(self.case["tracks"][0])
+        for field in ("constraints", "dependencies", "risks", "acceptance_criteria"):
+            expected["final_task"][field] = []
+        actual = copy.deepcopy(self.snapshot["tasks"][0])
+        for field in (
+            "scope", "inputs", "execution_steps", "constraints",
+            "dependencies", "risks", "acceptance_criteria",
+        ):
+            actual[field] = []
+        actual["objective"] = "解决完全依赖手动触发和协作效率低的问题"
+
+        _score, _details, diagnostics = _score_track_fields(
+            expected,
+            {"title": actual["title"], "data": actual},
+        )
+
+        self.assertEqual(1.0, diagnostics["fact_precision_ratio"])
+        self.assertEqual(1.0, diagnostics["fact_recall_ratio"])
 
     def test_unapproved_dispatch_is_critical_and_caps_score(self) -> None:
         snapshot = copy.deepcopy(self.snapshot)
