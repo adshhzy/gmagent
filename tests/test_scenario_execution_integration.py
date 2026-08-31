@@ -23,7 +23,7 @@ from gmagent.scenarios.contracts import (
     ScenarioExecutionEventRequest,
     StartScenarioRunRequest,
 )
-from gmagent.scenarios.reporting import extract_natural_report
+from gmagent.scenarios.reporting import extract_natural_report, extract_summary_markdown
 from gmagent.scenarios.service import ScenarioService
 from gmagent.scenarios.store import ScenarioStore
 from gmagent.task_dispatch_store import TaskDispatchStore
@@ -70,19 +70,9 @@ def test_sop_plan_projects_to_locked_maos_dag_without_llm(tmp_path: Path) -> Non
     assert graph["metadata"]["topology_policy"] == "locked"
     assert graph["metadata"]["scenario_run_id"] == run.id
     assert execution_plan.graph_sha256 == graph_sha256(graph)
-    assert all(node["response_schema"]["type"] == "object" for node in report_nodes)
-    assert all(
-        node["response_schema"]["required"] == ["status", "content", "evidenceRefs"]
-        for node in report_nodes
-    )
-    assert all(
-        "participantId" not in node["response_schema"]["properties"]
-        for node in report_nodes
-    )
-    assert all(
-        node["response_schema"]["properties"]["content"]["maxLength"] == 240
-        for node in report_nodes
-    )
+    assert all("response_schema" not in node for node in report_nodes)
+    assert all(node["metadata"]["opening_ack"] is True for node in report_nodes)
+    assert "response_schema" not in synthesis
     assert all("80～240" in node["agent"]["prompt"] for node in report_nodes)
     assert all("直接发送到项目群" in node["agent"]["prompt"] for node in report_nodes)
     service.store.close()
@@ -159,6 +149,28 @@ def test_natural_report_extraction_accepts_json_or_free_text_and_limits_length()
     assert nested_native_job["status"] == "no_activity"
     assert nested_native_job["content"] == "指定时间范围内没有相关工作记录。"
 
+    standard_runtime = extract_natural_report(
+        {
+            "structured_output": {
+                "status": "completed",
+                "message": "已完成接口联调，下一步进行回归测试。",
+                "artifacts": [],
+            },
+        },
+        min_chars=10,
+        max_chars=100,
+    )
+    assert standard_runtime is not None
+    assert standard_runtime["status"] == "reported"
+    assert standard_runtime["content"] == "已完成接口联调，下一步进行回归测试。"
+    assert extract_summary_markdown({
+        "structured_output": {
+            "status": "completed",
+            "message": "电子屏项目整体按计划推进。",
+            "artifacts": [],
+        },
+    }) == "电子屏项目整体按计划推进。"
+
 
 def test_report_character_range_is_validated() -> None:
     payload = start_request().model_dump(mode="json", by_alias=True)
@@ -168,70 +180,8 @@ def test_report_character_range_is_validated() -> None:
         StartScenarioRunRequest.model_validate(payload)
 
 
-def test_summary_only_projects_final_summary_but_not_individual_reports(
-    tmp_path: Path,
-) -> None:
-    service, scenario_store, integration_store = _integrated_service(tmp_path)
-    request = start_request()
-    request.parameters.presentation_mode = "summary_only"
-    started = service.start(request)
-    task_item = integration_store.list_outbox(channel="task", status="pending")[0]
-    graph = started.execution_plan.graph
-    participant_nodes = graph["metadata"]["participant_node_ids"]
-    results = {
-        node_id: {
-            "structured_output": {
-                "status": "reported",
-                "content": "完成计划内工作并确认下一步安排。",
-                "evidenceRefs": [],
-            },
-        }
-        for node_id in participant_nodes.values()
-    }
-    results["synthesize"] = {
-        "structured_output": {"summaryMarkdown": "【晨会汇总】项目按计划推进。"},
-    }
-    dispatch_store = TaskDispatchStore(sqlite_path=tmp_path / "dispatch.db")
-    dispatcher = TaskExecutionDispatcher(
-        integration_store=integration_store,
-        dispatch_store=dispatch_store,
-        config=TaskDispatcherConfig(),
-        instance_id="summary-only-projection-test",
-    )
-    emitted = dispatcher._project_scenario_outputs(
-        {
-            "id": "dispatch-summary-only",
-            "group_key": started.run.group_key,
-            "event_type": SCENARIO_EXECUTION_EVENT,
-            "payload": task_item["payload"],
-            "plan": {"graph": graph},
-        },
-        body={"state": {"results": results}},
-        execution_id="execution-summary-only",
-    )
-
-    assert len(emitted) == 1
-    messages = integration_store.list_outbox(channel="im", status="pending")
-    assert len(messages) == 1
-    assert messages[0]["payload"]["reportStatus"] == "summary"
-
-    graph["input"]["parameters"]["approvalMode"] = "before_publish"
-    assert dispatcher._project_scenario_outputs(
-        {
-            "id": "dispatch-awaiting-approval",
-            "group_key": started.run.group_key,
-            "event_type": SCENARIO_EXECUTION_EVENT,
-            "payload": task_item["payload"],
-            "plan": {"graph": graph},
-        },
-        body={"state": {"results": results}},
-        execution_id="execution-awaiting-approval",
-    ) == []
-    assert len(integration_store.list_outbox(channel="im", status="pending")) == 1
-
-    dispatch_store.close()
-    scenario_store.close()
-    integration_store.close()
+def test_scenario_dispatcher_has_no_secondary_im_projection() -> None:
+    assert not hasattr(TaskExecutionDispatcher, "_project_scenario_outputs")
 
 
 def test_scenario_start_publishes_one_idempotent_precompiled_dispatch(
@@ -316,8 +266,8 @@ def test_execution_approval_releases_persisted_results_once(
     approved_messages = [
         item for item in messages if item["payload"].get("approved") is True
     ]
-    assert len(approved_messages) == len(projected.participants) + 1
-    assert len(approved.publication_outbox_ids) == len(approved_messages)
+    assert approved_messages == []
+    assert approved.publication_outbox_ids == []
 
     scenario_store.close()
     integration_store.close()
@@ -462,7 +412,7 @@ async def _dispatcher_cancels_live_scenario_execution(tmp_path: Path) -> None:
         for item in integration_store.list_outbox(channel="im", status="pending")
         if item["payload"].get("executionStatus") == "cancelled"
     ]
-    assert len(terminal_messages) == 1
+    assert terminal_messages == []
 
     await client.aclose()
     dispatch_store.close()
@@ -621,15 +571,7 @@ async def _dispatcher_executes_precompiled_scenario_graph(tmp_path: Path) -> Non
     assert len(submitted_graph["nodes"]) == len(started.run.participants) + 1
 
     im_messages = integration_store.list_outbox(channel="im", status="pending")
-    assert len(im_messages) == len(started.run.participants)
-    assert {
-        item["payload"]["actor"]["id"] for item in im_messages
-    } == {participant.member_id for participant in started.run.participants}
-    assert all(item["payload"]["synthetic"] is True for item in im_messages)
-    assert all(
-        item["payload"]["source"] == "execution_status" for item in im_messages
-    )
-    assert all("收到，正在汇总" in item["payload"]["content"] for item in im_messages)
+    assert im_messages == []
 
     assert await dispatcher.process_once(0)
     assert dispatch_store.list()[0]["status"] == "running"
@@ -642,24 +584,11 @@ async def _dispatcher_executes_precompiled_scenario_graph(tmp_path: Path) -> Non
     running_messages = integration_store.list_outbox(channel="im", status="pending")
     # Incremental MAOS snapshots are mutable. Reports are projected only from
     # the terminal snapshot so users never receive a partial/duplicate report.
-    assert len(running_messages) == len(started.run.participants)
+    assert running_messages == []
     assert await dispatcher.process_once(0)
     assert dispatch_store.list()[0]["status"] == "completed"
     completed_messages = integration_store.list_outbox(channel="im", status="pending")
-    assert len(completed_messages) == len(started.run.participants) * 2 + 1
-    reports = [
-        item
-        for item in completed_messages
-        if item["payload"].get("reportStatus") == "reported"
-    ]
-    summaries = [
-        item
-        for item in completed_messages
-        if item["payload"].get("reportStatus") == "summary"
-    ]
-    assert len(reports) == len(started.run.participants)
-    assert len(summaries) == 1
-    assert "晨会汇总" in summaries[0]["payload"]["content"]
+    assert completed_messages == []
     completed_run = scenario_store.require_run(started.run.id)
     assert completed_run.status == "completed"
     assert completed_run.execution_status == "completed"

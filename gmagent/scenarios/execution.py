@@ -15,7 +15,6 @@ from .contracts import ScenarioPlan, ScenarioRun
 from .reporting import (
     REPORT_ENVELOPE_VERSION,
     natural_report_prompt,
-    natural_report_response_schema,
 )
 
 
@@ -70,16 +69,13 @@ def compile_scenario_execution_plan(run: ScenarioRun) -> ScenarioPlan:
             "max_attempts": 1,
             "timeout_seconds": float(run.parameters.report_timeout_seconds),
             "agent": agent,
-            "response_schema": natural_report_response_schema(
-                min_chars=run.parameters.report_min_chars,
-                max_chars=run.parameters.report_max_chars,
-            ),
             "metadata": {
                 "gmagent_member_id": participant.member_id,
                 "gmagent_member_name": participant.display_name,
                 "scenario_run_id": run.id,
                 "scenario_role": "participant_report",
-                "result_policy": "natural_language_envelope",
+                "result_policy": "standard_agent_message",
+                "opening_ack": True,
                 "report_contract_version": REPORT_ENVELOPE_VERSION,
                 "report_min_chars": run.parameters.report_min_chars,
                 "report_max_chars": run.parameters.report_max_chars,
@@ -120,21 +116,6 @@ def compile_scenario_execution_plan(run: ScenarioRun) -> ScenarioPlan:
         "max_attempts": 1,
         "timeout_seconds": _synthesis_timeout_seconds(coordinator.execution),
         "agent": _graph_agent(coordinator.execution, prompt=synthesis_prompt),
-        "response_schema": {
-            "type": "object",
-            "additionalProperties": False,
-            "required": ["summaryMarkdown", "successfulParticipants", "totalParticipants"],
-            "properties": {
-                "summaryMarkdown": {"type": "string", "minLength": 1},
-                "successfulParticipants": {"type": "integer", "minimum": 0},
-                "totalParticipants": {"type": "integer", "minimum": 1},
-                "completionMode": {"type": "string", "enum": ["full", "partial"]},
-                "followupSuggestions": {
-                    "type": "array",
-                    "items": {"type": "string"},
-                },
-            },
-        },
         "metadata": {
             "gmagent_member_id": coordinator.member_id,
             "gmagent_member_name": coordinator.display_name,
@@ -319,91 +300,8 @@ class ScenarioExecutionBridge:
         )
 
     def publish_approved(self, run: ScenarioRun) -> list[str]:
-        """Release persisted execution results after a human approval decision."""
-
-        group = {
-            "tenantId": run.tenant_id,
-            "groupKey": run.group_key,
-        }
-        emitted: list[str] = []
-        if run.parameters.presentation_mode == "individual_then_summary":
-            for participant in run.participants:
-                report = participant.report if isinstance(participant.report, dict) else {}
-                content = str(report.get("content") or "").strip()
-                if not content or participant.status not in {"reported", "no_activity"}:
-                    continue
-                emitted.append(self.integration_store.enqueue_once(
-                    run.group_key,
-                    "im",
-                    "gm.collaboration.requested",
-                    {
-                        "schemaVersion": "1.0",
-                        "group": group,
-                        "mode": "group_message",
-                        "content": f"{participant.display_name}：{content}",
-                        "actor": {
-                            "id": participant.member_id,
-                            "displayName": participant.display_name,
-                            "actorType": "agent",
-                        },
-                        "synthetic": False,
-                        "agentGenerated": True,
-                        "projected": True,
-                        "approved": True,
-                        "source": "approved_execution_result",
-                        "sourceExecutionId": run.execution_id,
-                        "sourceScenarioRunId": run.id,
-                        "reportStatus": participant.status,
-                        "evidenceRefs": report.get("evidenceRefs") or [],
-                        "signals": report.get("signals") or {},
-                        "metadata": {
-                            "approvedBy": run.approved_by,
-                            "approvalReason": run.approval_reason,
-                        },
-                    },
-                    dedupe_key=(
-                        f"scenario-approved-report:{run.id}:"
-                        f"{run.execution_id}:{participant.member_id}"
-                    ),
-                ))
-        if run.parameters.publish_summary and run.summary_markdown:
-            coordinator = next(
-                participant
-                for participant in run.participants
-                if participant.member_id == run.coordinator_agent_id
-            )
-            emitted.append(self.integration_store.enqueue_once(
-                run.group_key,
-                "im",
-                "gm.collaboration.requested",
-                {
-                    "schemaVersion": "1.0",
-                    "group": group,
-                    "mode": "group_message",
-                    "content": run.summary_markdown,
-                    "actor": {
-                        "id": coordinator.member_id,
-                        "displayName": coordinator.display_name,
-                        "actorType": "agent",
-                    },
-                    "synthetic": False,
-                    "agentGenerated": True,
-                    "projected": True,
-                    "approved": True,
-                    "source": "approved_execution_result",
-                    "sourceExecutionId": run.execution_id,
-                    "sourceScenarioRunId": run.id,
-                    "reportStatus": "summary",
-                    "metadata": {
-                        "approvedBy": run.approved_by,
-                        "approvalReason": run.approval_reason,
-                    },
-                },
-                dedupe_key=(
-                    f"scenario-approved-summary:{run.id}:{run.execution_id}"
-                ),
-            ))
-        return emitted
+        """Complete approval without creating a second IM delivery path."""
+        return []
 
     @classmethod
     def _execution_payload(
@@ -463,11 +361,12 @@ def _graph_agent(execution: dict[str, Any], *, prompt: str) -> dict[str, Any]:
 def _synthesis_execution_prompt(prompt: str, *, minimum_success_ratio: float) -> str:
     return (
         f"{prompt}\n"
-        "读取所有上游参与者的 status/content 结果信封；failed 只能列为失败，不能补写内容。\n"
-        "content 是成员可直接发布的自然语言汇报，应保持成员归属和原意。\n"
+        "读取所有上游参与者的标准任务结果；使用各结果的 message 自然语言正文，"
+        "failed 只能列为失败，不能补写内容。\n"
+        "汇总应保持成员归属和原意，不要在正文前加当前 Agent 的名字和冒号。\n"
         f"成功比例不得低于 {minimum_success_ratio:.4f}；不足时明确标记无法形成有效晨会汇总。\n"
-        "返回 JSON：summaryMarkdown、successfulParticipants、totalParticipants、"
-        "completionMode、followupSuggestions。"
+        "遵循运行时统一输出契约；其中 message 字段只放可直接发送到群里的自然语言晨会汇总，"
+        "不要在 message 中嵌套 JSON 或第二层结果协议。"
     )
 
 

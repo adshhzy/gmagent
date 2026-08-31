@@ -89,12 +89,12 @@ def natural_report_prompt(
         "请生成可以直接发送到项目群的自然语言工作汇报；可以使用一段话或 3～5 个短条目。\n"
         "优先说明已完成、当前进展、下一步，以及实际存在的阻塞、风险或待决策事项；"
         "不存在的类别不要机械罗列。\n"
-        f"正常汇报的 content 控制在 {min_chars}～{max_chars} 个中文字符，硬上限为 "
+        f"正常汇报正文控制在 {min_chars}～{max_chars} 个中文字符，硬上限为 "
         f"{max_chars} 个字符。没有相关工作时用一句简短自然语言说明。\n"
-        "请以当前汇报角色分析授权共享频道中的项目事实；消息不要求由 Agent 自己发送。"
+        "请以当前汇报角色分析授权共享频道中的项目事实。"
         "不要推测未提供的成员工作，不要编造任务、数据、结论或证据。\n"
-        "返回轻量 JSON：status、content、evidenceRefs，可选 signals 和 error。"
-        "status 只能是 reported、no_activity、failed；群里只展示 content，不展示 JSON 外壳。"
+        "遵循运行时统一输出契约；其中 message 字段只放自然语言汇报正文，"
+        "不要在 message 中嵌套 JSON、status/content/evidenceRefs 等第二层协议。"
     )
 
 
@@ -153,6 +153,7 @@ def extract_natural_report(
     )
     content = str(
         candidate.get("content")
+        or candidate.get("message")
         or candidate.get("displayText")
         or candidate.get("summary")
         or _legacy_report_content(legacy_report)
@@ -223,6 +224,7 @@ def extract_summary_markdown(payload: Any, *, max_chars: int = 4_000) -> str | N
             candidate.get("summaryMarkdown")
             or candidate.get("summary_markdown")
             or candidate.get("content")
+            or candidate.get("message")
         )
         if isinstance(value, str) and value.strip():
             return _truncate_text(value.strip(), max_chars)

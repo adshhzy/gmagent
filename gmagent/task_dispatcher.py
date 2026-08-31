@@ -25,11 +25,7 @@ from .maos_task_graph import (
     validate_maos_task_graph,
 )
 from .storage import IntegrationStorage
-from .scenarios.reporting import (
-    execution_node_results,
-    extract_natural_report,
-    extract_summary_markdown,
-)
+from .scenarios.reporting import execution_node_results
 from .scenarios.execution import (
     SCENARIO_EXECUTION_CANCEL_EVENT,
     SCENARIO_EXECUTION_EVENT,
@@ -1216,17 +1212,6 @@ class TaskExecutionDispatcher:
         error = _execution_error(body)
         node_results = execution_node_results(body)
         if _is_scenario_dispatch(item):
-            # MAOS exposes incrementally changing node snapshots while a DAG is
-            # running.  Publishing those snapshots with a stable outbox dedupe
-            # key can either leak partial reports or trip enqueue_once when the
-            # same node later has different content.  Project only the terminal
-            # immutable snapshot.
-            if execution_status in {"completed", "failed", "cancelled", "blocked"}:
-                self._project_scenario_outputs(
-                    item,
-                    body=body,
-                    execution_id=execution_id,
-                )
             # A running snapshot is polled repeatedly. Its occurredAt changes,
             # while the durable outbox key intentionally does not; re-enqueueing
             # therefore violates enqueue_once. Scenario state only needs the
@@ -1451,11 +1436,6 @@ class TaskExecutionDispatcher:
         node_results: dict[str, Any],
     ) -> dict[str, Any]:
         payload = item.get("payload") if isinstance(item.get("payload"), dict) else {}
-        scenario_run = (
-            payload.get("scenarioRun")
-            if isinstance(payload.get("scenarioRun"), dict)
-            else {}
-        )
         group = payload.get("group") if isinstance(payload.get("group"), dict) else {}
         run_id = _scenario_run_id(item)
         result_digest = hashlib.sha256(json.dumps(
@@ -1472,7 +1452,6 @@ class TaskExecutionDispatcher:
         event_id = (
             f"{item['id']}:execution:{execution_id}:{status}:{result_digest}"
         )
-        terminal = status in {"completed", "failed", "cancelled", "blocked"}
         event_payload = {
             "schemaVersion": "1.0",
             "eventId": event_id,
@@ -1483,7 +1462,7 @@ class TaskExecutionDispatcher:
             "progress": progress,
             "result": result,
             "nodeResults": node_results,
-            "error": error if terminal else None,
+            "error": error if status in {"completed", "failed", "cancelled", "blocked"} else None,
             "actor": "task-execution-dispatcher",
             "occurredAt": _now(),
             "metadata": {
@@ -1507,95 +1486,9 @@ class TaskExecutionDispatcher:
             event_payload,
             dedupe_key=f"scenario-execution-status:{event_id}",
         )]
-        if status == "queued":
-            graph = (item.get("plan") or {}).get("graph") or {}
-            project = (
-                scenario_run.get("project")
-                if isinstance(scenario_run.get("project"), dict)
-                else {}
-            )
-            project_name = str(project.get("name") or "指定项目")
-            for participant in _scenario_participants(graph):
-                participant_id = str(participant["id"])
-                participant_name = str(participant["name"])
-                acknowledgement = {
-                    "schemaVersion": "1.0",
-                    "group": group,
-                    "mode": "group_message",
-                    "content": (
-                        f"{participant_name}：收到，正在汇总{project_name}在指定时间段内的"
-                        "工作进展。"
-                    ),
-                    "actor": {
-                        "id": participant_id,
-                        "displayName": participant_name,
-                        "actorType": "agent",
-                    },
-                    "synthetic": True,
-                    "source": "execution_status",
-                    "sourceExecutionId": execution_id,
-                    "sourceScenarioRunId": run_id,
-                    "sourceNodeId": participant["node_id"],
-                    "executionStatus": "queued",
-                    "reasonCodes": ["scenario_started", "execution_status_projection"],
-                    "metadata": {
-                        "synthetic": True,
-                        "source": "execution_status",
-                        "dispatchId": item["id"],
-                    },
-                }
-                emitted_ids.append(self.integration_store.enqueue_once(
-                    str(item["group_key"]),
-                    "im",
-                    "gm.collaboration.requested",
-                    acknowledgement,
-                    dedupe_key=(
-                        f"scenario-agent-ack:{run_id}:{execution_id}:"
-                        f"{participant_id}:queued"
-                    ),
-                ))
-        elif terminal:
-            status_text = {
-                "failed": "执行失败",
-                "blocked": "执行受阻",
-                "cancelled": "已取消",
-            }.get(status)
-            if status_text:
-                detail = str(error or "未提供具体原因").strip()
-                terminal_message = {
-                    "schemaVersion": "1.0",
-                    "group": group,
-                    "mode": "group_message",
-                    "content": f"本次{_scenario_title(scenario_run)}{status_text}：{detail}",
-                    "actor": {
-                        "id": "gm-system",
-                        "displayName": "GM",
-                        "actorType": "system",
-                    },
-                    "synthetic": True,
-                    "source": "execution_status",
-                    "sourceExecutionId": execution_id,
-                    "sourceScenarioRunId": run_id,
-                    "executionStatus": status,
-                    "reasonCodes": [
-                        "scenario_terminal_status",
-                        f"scenario_{status}",
-                    ],
-                    "metadata": {
-                        "synthetic": True,
-                        "source": "execution_status",
-                        "dispatchId": item["id"],
-                    },
-                }
-                emitted_ids.append(self.integration_store.enqueue_once(
-                    str(item["group_key"]),
-                    "im",
-                    "gm.collaboration.requested",
-                    terminal_message,
-                    dedupe_key=(
-                        f"scenario-terminal-status:{run_id}:{execution_id}:{status}"
-                    ),
-                ))
+        # User-visible acknowledgements, reports, summaries and terminal
+        # failures are owned by the normal Agent/Governance delivery path.
+        # GM retains only durable lifecycle projection and callbacks here.
         event_payload["metadata"]["emittedOutboxIds"] = emitted_ids
         callback_result: dict[str, Any] | None = None
         if self.config.scenario_callback_enabled and run_id:
@@ -1615,166 +1508,6 @@ class TaskExecutionDispatcher:
             "emittedOutboxIds": emitted_ids,
             "scenarioCallback": callback_result,
         }
-
-    def _project_scenario_outputs(
-        self,
-        item: dict[str, Any],
-        *,
-        body: dict[str, Any],
-        execution_id: str,
-    ) -> list[str]:
-        """Project newly completed scenario node outputs into group messages."""
-
-        plan = item.get("plan") if isinstance(item.get("plan"), dict) else {}
-        graph = plan.get("graph") if isinstance(plan.get("graph"), dict) else {}
-        graph_input = graph.get("input") if isinstance(graph.get("input"), dict) else {}
-        parameters = (
-            graph_input.get("parameters")
-            if isinstance(graph_input.get("parameters"), dict)
-            else {}
-        )
-        presentation_mode = str(
-            parameters.get("presentationMode") or "individual_then_summary"
-        )
-        publish_summary = bool(parameters.get("publishSummary", True))
-        approval_mode = str(parameters.get("approvalMode") or "none")
-        if approval_mode != "none":
-            return []
-        min_chars = _bounded_int(
-            parameters.get("reportMinChars"),
-            default=60,
-            low=1,
-            high=2_000,
-        )
-        max_chars = _bounded_int(
-            parameters.get("reportMaxChars"),
-            default=300,
-            low=20,
-            high=2_000,
-        )
-        min_chars = min(min_chars, max_chars)
-        results = execution_node_results(body)
-        if not results:
-            return []
-        payload = item.get("payload") if isinstance(item.get("payload"), dict) else {}
-        group = copy.deepcopy(payload.get("group")) if isinstance(payload.get("group"), dict) else {}
-        scenario_run = payload.get("scenarioRun") if isinstance(payload.get("scenarioRun"), dict) else {}
-        group.setdefault("originConversationId", group.get("groupKey"))
-        group.setdefault("sourceMessageId", scenario_run.get("sourceMessageId"))
-        run_id = _scenario_run_id(item)
-        emitted: list[str] = []
-
-        if presentation_mode == "individual_then_summary":
-            for participant in _scenario_participants(graph):
-                node_id = str(participant["node_id"])
-                if node_id not in results:
-                    continue
-                report = extract_natural_report(
-                    results[node_id],
-                    min_chars=min_chars,
-                    max_chars=max_chars,
-                )
-                if report is None:
-                    continue
-                participant_id = str(participant["id"])
-                participant_name = str(participant["name"])
-                failed = report["status"] == "failed"
-                message_payload = {
-                    "schemaVersion": "1.0",
-                    "group": group,
-                    "mode": "group_message",
-                    "content": (
-                        f"{participant_name} 未能完成本次晨会汇报：{report['content']}"
-                        if failed
-                        else f"{participant_name}：{report['content']}"
-                    ),
-                    "actor": (
-                        {
-                            "id": "gm-system",
-                            "displayName": "GM",
-                            "actorType": "system",
-                        }
-                        if failed
-                        else {
-                            "id": participant_id,
-                            "displayName": participant_name,
-                            "actorType": "agent",
-                        }
-                    ),
-                    "synthetic": failed,
-                    "agentGenerated": not failed,
-                    "projected": True,
-                    "source": "execution_result",
-                    "sourceExecutionId": execution_id,
-                    "sourceScenarioRunId": run_id,
-                    "sourceNodeId": node_id,
-                    "reportStatus": report["status"],
-                    "evidenceRefs": report["evidenceRefs"],
-                    "signals": report["signals"],
-                    "qualityStatus": report["qualityStatus"],
-                    "qualityIssues": report["qualityIssues"],
-                    "metadata": {
-                        "synthetic": failed,
-                        "source": "execution_result",
-                        "dispatchId": item["id"],
-                        "originalChars": report["originalChars"],
-                        "publishedChars": report["publishedChars"],
-                        "contentTruncated": report["contentTruncated"],
-                        "lengthBelowMinimum": report["lengthBelowMinimum"],
-                        "qualityStatus": report["qualityStatus"],
-                        "qualityIssues": report["qualityIssues"],
-                    },
-                }
-                emitted.append(self.integration_store.enqueue_once(
-                    str(item["group_key"]),
-                    "im",
-                    "gm.collaboration.requested",
-                    message_payload,
-                    dedupe_key=(
-                        f"scenario-agent-report:{run_id}:{execution_id}:{node_id}"
-                    ),
-                ))
-
-        if publish_summary and "synthesize" in results:
-            summary = extract_summary_markdown(results["synthesize"])
-            if summary:
-                coordinator = _scenario_synthesis_agent(graph)
-                coordinator_name = coordinator["name"]
-                summary_payload = {
-                    "schemaVersion": "1.0",
-                    "group": group,
-                    "mode": "group_message",
-                    "content": f"{coordinator_name}：\n{summary}",
-                    "actor": {
-                        "id": coordinator["id"],
-                        "displayName": coordinator_name,
-                        "actorType": "agent",
-                    },
-                    "synthetic": False,
-                    "agentGenerated": True,
-                    "projected": True,
-                    "source": "execution_result",
-                    "sourceExecutionId": execution_id,
-                    "sourceScenarioRunId": run_id,
-                    "sourceNodeId": "synthesize",
-                    "reportStatus": "summary",
-                    "metadata": {
-                        "synthetic": False,
-                        "source": "execution_result",
-                        "dispatchId": item["id"],
-                        "presentationMode": presentation_mode,
-                    },
-                }
-                emitted.append(self.integration_store.enqueue_once(
-                    str(item["group_key"]),
-                    "im",
-                    "gm.collaboration.requested",
-                    summary_payload,
-                    dedupe_key=(
-                        f"scenario-summary:{run_id}:{execution_id}:synthesize"
-                    ),
-                ))
-        return emitted
 
     async def _handle_failure(
         self,
