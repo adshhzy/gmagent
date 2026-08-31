@@ -52,7 +52,6 @@ def remember_compiled_contract_effect(
     store.compiled_task_contract_boundaries.update(result.compiled_boundaries)
     store.attempted_task_contract_boundaries.update(result.compiled_boundaries)
 
-
 async def enrich_task_contract_at_boundary(
     *,
     message: Any,
@@ -99,30 +98,31 @@ async def enrich_task_contract_at_boundary(
         index: contract_boundary(observation.task_deltas[index])
         for index in indexes
     }
-
     try:
-        payload, evidence_ids, member_refs, fact_ids = build_task_contract_payload(
+        contract_context = build_task_contract_payload(
             message=message,
             observation=observation,
             delta_indexes=indexes,
-            recent_messages=recent_messages,
+            message_history=recent_messages,
             work_items=work_items,
             group_members=group_members,
             boundaries=boundaries,
         )
         compilation, compiler_meta = await compile_task_contracts(
-            payload,
+            contract_context.payload,
             delta_indexes=indexes,
-            evidence_ids=evidence_ids,
-            member_refs=member_refs,
+            evidence_ids=list(contract_context.evidence_ids),
+            member_refs=list(contract_context.human_refs),
+            execution_refs=list(contract_context.execution_refs),
             boundaries=boundaries,
-            fact_ids=fact_ids,
+            fact_ids=list(contract_context.fact_ids),
             model=model,
             force_mock=bool(meta.get("used_mock") or meta.get("usedMock")),
         )
         enriched = apply_compiled_contracts(observation, compilation)
         meta["task_contract_compilation"] = compilation.model_dump(mode="json")
         meta["task_contract_compiler_applied"] = True
+        meta["task_contract_evidence_count"] = len(contract_context.evidence_ids)
         merge_revision_meta(
             meta,
             compiler_meta,

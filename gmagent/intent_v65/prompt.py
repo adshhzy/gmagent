@@ -89,7 +89,8 @@ objective，但不能只写 objective 而丢失验收条件。
 null，不能替用户规划。“按上述顺序/依次”是明确依赖：后一个阶段的 deps 必须指向前一个阶段，不能只保留 Agent 列表。
 “A 负责最终整合，B 负责技术，C 负责市场，请三者协同交付 Word/PPT”已经给出并行分工、汇合点和最终交接，是完整
 user_defined 图：assignment_source=explicit_user、assignment_policy=hard，A 的整合阶段依赖 B/C；不能因用户没写 JSON deps 就降为
-user_guided 或把显式分配标成 inferred_model。只有阶段仍在逐条补充、没有最终交接时才是 user_guided。
+user_guided 或把显式分配标成 inferred_model。若用户只指定 B/C 的叶子分工并要求“最后合并”，却没有指定谁负责合并，拓扑虽明确但执行分配仍不完整，
+必须使用 user_guided，让后续规划器补齐 merge Agent；不能虚构显式分配，也不能输出没有 assigned_agent 的 user_defined merge。只有所有节点分配与最终交接均明确时才是 user_defined。
 
 ## 承诺证据
 execution_commitment 只描述说话行为：明确交给目录 Agent=agent_handoff，本人承接=proposer_commitment，负责人批准=

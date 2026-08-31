@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-"""LLM-backed incremental task-contract compilation."""
+"""LLM-backed evidence-driven task-contract compilation."""
 
 import json
 from typing import Any
@@ -10,29 +10,33 @@ from ..structured_llm import run_structured_skill
 from ..structured_output_normalizer import repair_common_structured_json_syntax
 from .schema_validation import validate_schema_data
 from .task_contract_schema import (
-    CompiledTaskContract, TaskContractCompilation, task_contract_output_schema,
+    CanonicalTaskContract, CompiledTaskContract, TaskContractCompilation,
+    task_contract_output_schema,
 )
 
 
 TASK_CONTRACT_COMPILER_INSTRUCTIONS = """
-你是 GM Agent 的增量任务合同编译器。语义观察器已经决定工作身份、生命周期和 contract_boundary；你只把证据转换成类型化事实操作。
+你是 GM Agent 的任务合同编译器。语义观察器已经决定工作身份、生命周期和 contract_boundary；你只在形成边界把完整证据链编译成类型化事实操作。
 
 边界：
 - 不决定 GM 是否发言、是否派发、选择哪个 Agent、是否授权，也不修改 delta_index、boundary、工作身份或生命周期。
-- 只使用 evidence_messages、current_work 和 target_deltas 中已有事实；每项操作必须引用真实 evidence_message_ids。
-- current_work 是已持久化合同。不要重复没有变化的事实；create 边界则完整编译现有证据中的合同。
-- scalar_sets 设置或替换单值事实；collection_additions 新增原子事实。只有证据明确撤销旧事实且 current_work 给出其 fact id 时才删除。
+- 只使用 evidence_messages、current_contracts 和 target_deltas 中已有事实；每项操作必须引用真实 evidence_message_ids。
+- evidence_messages.relation=lineage/current 是已建立的直接证据；formation_context 是尚未投影到工作但可能属于同一目标的群聊上下文。你必须按语义判断其是否属于 target_deltas/current_contracts：属于同一目标的早期需求、规范、范围、风险和验收可写入合同并引用原消息；交错出现的其他工作、闲聊不得写入。
+- current_contracts 是形成前的已持久化合同，observed_fact_ops 是本轮 Observer 已提取的最小事实。canonical 必须输出形成后完整的高价值合同快照，不是只输出本条消息的增量；没有证据的单值写 null，集合写空数组。
+- canonical 中每个非空值必须引用直接支持它的 evidence_message_ids。只有证据明确撤销旧事实且 current_contracts.fact_index 给出其 fact id 时才输出 removal。
 - 不得补充用户未给出的时间、人员、结果、数据或承诺。没有明确截止时间时不输出 deadline；“以后、尽快、上线前”不是具体日期。
 - priority 只在原文明示等级或紧急程度时输出 low/normal/high/urgent。
 
 事实分类：
 - scope=做或不做的业务范围；constraints=必须遵守的边界；dependency=开始或完成所依赖的条件；risk=潜在损害或失败条件；acceptance_criteria=如何验证完成。
 - 同一原子事实可分别写入多个集合字段，例如“失败用例必须关联问题单和修复版本”可同时属于 constraints、dependency、acceptance_criteria。
-- 保留数字、格式、排除项、来源、质量门槛、附件类型和最终集成交付；不要为填满字段虚构事实。
-- accountable_owner/execution_owner 只来自明确的人类承诺或分配。participants/reviewers/approvers/delivery_recipients 使用 human_directory 的精确 member_ref。
-- 纯闲聊者、旁观者和仅作最终批准的人不能自动成为 participants；目录 Agent 不能被写入人类角色。
+- title/objective/deliverable 保留产物名称、版本、格式、对象和独特目的；不要改写成宽泛主题。
+- 保留数字、格式、排除项、来源、质量门槛、附件类型、阶段顺序和最终集成交付；明确担忧或失败模式写入 risk，明确前置输入或阶段顺序写入 dependency。
+- accountable_owner 只使用 human_directory 的精确 member_ref；execution_owner 使用 execution_directory，可为明确承接执行的人或 Agent。
+- participants 是对范围、素材、实现、验证或交付作出明确贡献的人；reviewers/approvers/delivery_recipients 仍只使用 human_directory。纯闲聊者、旁观者和仅作最终批准的人不能自动成为 participants，目录 Agent 不能写入这些人类角色。
 
-输出前复核当前边界新增、替换或撤销的交付物、范围、依赖、风险、验收证据和责任角色是否覆盖；删除操作必须引用精确 fact id。
+canonical 中 title、deliverable、责任角色、deadline、participants、constraints、dependencies、risks、acceptance_criteria 是一次完整清单。已有事实和证据中新事实要合并；已撤销内容不得保留。不要把执行步骤只留在原字段：明确阶段顺序也写入 dependencies，明确失败模式也写入 risks，明确完成标准也写入 acceptance_criteria。
+输出前逐条扫描全部 evidence_messages，先筛出与目标同一工作的证据，再复核标题、交付物、责任、期限、每位明确贡献者、每项约束、依赖、风险和验收标准是否进入 canonical；删除操作必须引用精确 fact id。
 只输出 Schema 要求的 JSON，不输出解释或动作建议。
 """.strip()
 
@@ -43,6 +47,7 @@ async def compile_task_contracts(
     delta_indexes: list[int],
     evidence_ids: list[str],
     member_refs: list[str],
+    execution_refs: list[str],
     boundaries: dict[int, str],
     fact_ids: list[str],
     model: str,
@@ -53,6 +58,7 @@ async def compile_task_contracts(
         boundaries=boundaries,
         evidence_ids=evidence_ids,
         member_refs=member_refs,
+        execution_refs=execution_refs,
         fact_ids=fact_ids,
     )
 
@@ -75,7 +81,7 @@ async def compile_task_contracts(
     result, meta = await run_structured_skill(
         payload,
         instructions=TASK_CONTRACT_COMPILER_INSTRUCTIONS,
-        output_name="gm_agent_task_contract_v611",
+        output_name="gm_agent_task_contract_v612",
         output_schema=schema,
         parse_output=parse,
         model=model,
@@ -84,8 +90,13 @@ async def compile_task_contracts(
             CompiledTaskContract(
                 delta_index=index,
                 boundary=boundaries[index],
-                scalar_sets=(), scalar_removals=(),
-                collection_additions=(), collection_removals=(),
+                canonical=CanonicalTaskContract(
+                    title=None, deliverable=None, accountable_owner=None,
+                    execution_owner=None, deadline=None, participants=(),
+                    constraints=(), dependencies=(), risks=(),
+                    acceptance_criteria=(),
+                ),
+                scalar_removals=(), collection_removals=(),
             )
             for index in delta_indexes
         )),
@@ -94,7 +105,7 @@ async def compile_task_contracts(
         retry_structured_output=True,
         max_output_tokens=2600,
     )
-    meta["task_contract_compiler_version"] = "6.11"
+    meta["task_contract_compiler_version"] = "6.12"
     meta["task_contract_delta_count"] = len(delta_indexes)
     meta["prompt_budget"] = {
         "static_instruction_chars": len(TASK_CONTRACT_COMPILER_INSTRUCTIONS),

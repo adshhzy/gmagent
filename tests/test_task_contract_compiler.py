@@ -28,6 +28,22 @@ from gmagent.application.task_contract_enrichment import (
 )
 
 
+def _canonical(**overrides):
+    return {
+        "title": None,
+        "deliverable": None,
+        "accountable_owner": None,
+        "execution_owner": None,
+        "deadline": None,
+        "participants": [],
+        "constraints": [],
+        "dependencies": [],
+        "risks": [],
+        "acceptance_criteria": [],
+        **overrides,
+    }
+
+
 def _observation(*, confirmed: bool = True):
     return project_sparse_observation({
         "message_index": 0,
@@ -78,6 +94,18 @@ def test_contract_compiler_only_wakes_on_durable_formation() -> None:
     assert contract_compilation_indexes(
         _observation(confirmed=False), message_id="m1",
     ) == []
+
+
+def test_partial_agent_handoff_does_not_consume_final_contract_boundary() -> None:
+    observation = _observation(confirmed=False)
+    raw = observation.model_dump(mode="json")
+    raw["task_deltas"][0]["execution_commitment"] = "agent_handoff"
+    raw["task_deltas"][0]["commitment_evidence"] = [
+        "explicit_agent_handoff"
+    ]
+    partial = type(observation).model_validate(raw)
+
+    assert contract_compilation_indexes(partial, message_id="m1") == []
 
 
 def test_contract_compiler_does_not_repeat_the_same_message_boundary() -> None:
@@ -141,20 +169,11 @@ def test_provider_schema_reuses_typed_fact_facet_contract() -> None:
         evidence_ids=["m0"], member_refs=["owner"], fact_ids=[],
     )
     contract_properties = schema["properties"]["contracts"]["items"]["properties"]
-    scalar_fields = {
-        field
-        for variant in contract_properties["scalar_sets"]["items"]["anyOf"]
-        for field in variant["properties"]["field"]["enum"]
-    }
-    collection_fields = {
-        field
-        for variant in contract_properties["collection_additions"]["items"]["anyOf"]
-        for field in variant["properties"]["field"]["enum"]
-    }
-    assert "deliverable" in scalar_fields
-    assert "acceptance_criteria" in collection_fields
-    assert "delivery_recipients" in collection_fields
-    assert "priority" not in collection_fields
+    canonical = contract_properties["canonical"]["properties"]
+    assert canonical["deliverable"]["anyOf"][0]["type"] == "object"
+    assert canonical["participants"]["items"]["properties"]["value"]["enum"] == ["owner"]
+    assert "acceptance_criteria" in canonical
+    assert "priority" not in canonical
     assert contract_properties["boundary"]["const"] == "create"
     assert "confidence" not in contract_properties
 
@@ -181,34 +200,30 @@ def test_typed_contract_rejects_free_text_priority() -> None:
             "contracts": [{
                 "delta_index": 0,
                 "boundary": "unknown",
-                "scalar_sets": [],
+                "canonical": _canonical(),
                 "scalar_removals": [],
-                "collection_additions": [],
                 "collection_removals": [],
             }],
         })
 
 
-def test_compiled_atomic_fact_can_project_to_multiple_task_views() -> None:
+def test_canonical_contract_projects_grounded_high_value_facts() -> None:
     observation = _observation()
     compilation = TaskContractCompilation.model_validate({
         "contracts": [{
             "delta_index": 0,
             "boundary": "final_handoff",
-            "scalar_sets": [
-                {"field": "title", "value": "手机需求与测试资产", "evidence_message_ids": ["m0", "m1"]},
-                {"field": "deliverable", "value": "需求文档与测试交付包", "evidence_message_ids": ["m0"]},
-                {"field": "accountable_owner", "value": "产品负责人", "evidence_message_ids": ["m0"]},
-            ],
+            "canonical": _canonical(
+                title={"value": "手机需求与测试资产", "evidence_message_ids": ["m0", "m1"]},
+                deliverable={"value": "需求文档与测试交付包", "evidence_message_ids": ["m0"]},
+                accountable_owner={"value": "产品负责人", "evidence_message_ids": ["m0"]},
+                participants=[{"value": "测试负责人", "evidence_message_ids": ["m0"]}],
+                constraints=[{"value": "失败用例关联问题单和修复版本", "evidence_message_ids": ["m0"]}],
+                dependencies=[{"value": "失败用例关联问题单和修复版本", "evidence_message_ids": ["m0"]}],
+                risks=[{"value": "附件可能丢失", "evidence_message_ids": ["m1"]}],
+                acceptance_criteria=[{"value": "失败用例关联问题单和修复版本", "evidence_message_ids": ["m0"]}],
+            ),
             "scalar_removals": [],
-            "collection_additions": [
-                {"field": field, "value": "失败用例关联问题单和修复版本", "evidence_message_ids": ["m0"]}
-                for field in ("constraints", "dependency", "acceptance_criteria")
-            ] + [
-                {"field": "delivery_recipients", "value": "产品负责人", "evidence_message_ids": ["m0"]},
-                {"field": "participants", "value": "测试负责人", "evidence_message_ids": ["m0"]},
-                {"field": "reviewers", "value": "测试负责人", "evidence_message_ids": ["m0"]},
-            ],
             "collection_removals": [],
         }],
     })
@@ -221,16 +236,15 @@ def test_compiled_atomic_fact_can_project_to_multiple_task_views() -> None:
     for field in ("constraints", "dependency", "acceptance_criteria"):
         assert (field, "失败用例关联问题单和修复版本") in operations
     assert ("participants", "测试负责人") in operations
-    assert ("reviewers", "测试负责人") in operations
+    assert ("risk", "附件可能丢失") in operations
     assert ("title", "手机需求与测试资产") in operations
     assert ("deliverable", "需求文档与测试交付包") in operations
-    assert ("delivery_recipients", "产品负责人") in operations
     assert ("accountable_owner", "产品负责人") in operations
     assert set(projected.task_deltas[0].evidence_message_ids) == {"m0", "m1"}
 
 
 def test_compiler_context_keeps_humans_and_excludes_agent_role_inference() -> None:
-    payload, evidence_ids, member_refs, fact_ids = build_task_contract_payload(
+    context = build_task_contract_payload(
         message=SimpleNamespace(id="m1", author="owner", text="请按这版推进"),
         observation=_observation(),
         delta_indexes=[0],
@@ -249,10 +263,41 @@ def test_compiler_context_keeps_humans_and_excludes_agent_role_inference() -> No
         boundaries={0: "final_handoff"},
     )
 
-    assert evidence_ids == ["m0", "m1"]
-    assert "tester" in member_refs
-    assert "测试负责人" in member_refs
-    assert "agent-1" not in member_refs
-    assert payload["current_work"][0]["id"] == "candidate-1"
-    assert payload["target_deltas"][0]["contract_boundary"] == "final_handoff"
-    assert fact_ids == ["fact-1"]
+    assert context.evidence_ids == ("m0", "m1")
+    assert "tester" in context.human_refs
+    assert "测试负责人" in context.human_refs
+    assert "agent-1" not in context.human_refs
+    assert "agent-1" in context.execution_refs
+    assert context.payload["current_contracts"][0]["work_ref"] == (
+        "candidate:candidate-1"
+    )
+    assert context.payload["target_deltas"][0]["contract_boundary"] == (
+        "final_handoff"
+    )
+    assert context.fact_ids == ("fact-1",)
+
+
+def test_final_contract_context_keeps_full_formation_history_and_old_lineage() -> None:
+    history = [
+        {"id": f"m{index}", "author": "member", "text": f"消息 {index}"}
+        for index in range(40)
+    ]
+    context = build_task_contract_payload(
+        message=SimpleNamespace(id="m39", author="owner", text="现在开始"),
+        observation=_observation(),
+        delta_indexes=[0],
+        message_history=history,
+        work_items=[{
+            "type": "candidate", "id": "candidate-1", "title": "需求整理",
+            "evidence_message_ids": ["m1", "m4", "m39"],
+            "field_items": [],
+        }],
+        group_members=[],
+        boundaries={0: "final_handoff"},
+    )
+
+    assert "m1" in context.evidence_ids
+    assert "m4" in context.evidence_ids
+    assert "m39" in context.evidence_ids
+    assert "m20" in context.evidence_ids
+    assert len(context.evidence_ids) == 40

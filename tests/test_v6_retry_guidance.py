@@ -101,6 +101,14 @@ from gmagent.intent_v6.retry_guidance import build_contract_retry_feedback
             "Value error, existing work target requires one exact non-empty link_id",
             "candidate/task:null",
         ),
+        (
+            "Value error, work with an explicit current start must be task_confirmed",
+            "formation_signal 必须是 task_confirmed",
+        ),
+        (
+            "Value error, user_defined subtask merge must assign an Agent",
+            "mode 改为 user_guided",
+        ),
     ],
 )
 def test_retry_guidance_targets_contract_path(error: str, expected: str) -> None:

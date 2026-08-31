@@ -207,7 +207,9 @@ def _delta_body_schema(rich: dict[str, Any]) -> dict[str, Any]:
         },
         "fact_ops": _array(fact_operation_schema(_object), max_items=30),
         "user_execution_plan": copy.deepcopy(properties["user_execution_plan"]),
-        "prior_evidence_message_ids": _array({"type": "string"}, max_items=12),
+        # Long commercial discussions can legitimately establish a work item
+        # across more than twelve turns before the explicit handoff arrives.
+        "prior_evidence_message_ids": _array({"type": "string"}, max_items=48),
         "confidence": copy.deepcopy(properties["confidence"]),
         "intent_key": copy.deepcopy(properties["intent_key"]),
     })

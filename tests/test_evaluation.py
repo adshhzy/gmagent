@@ -650,6 +650,29 @@ class OutcomeFirstEvaluationTest(unittest.TestCase):
         )
         self.assertEqual(1.0, diagnostics["requirement_coverage_ratio"])
 
+    def test_actor_directory_aliases_score_as_the_same_owner(self) -> None:
+        expected = copy.deepcopy(self.case["tracks"][0])
+        expected["final_task"]["owner"] = "赫尔墨斯助手"
+        actual = copy.deepcopy(self.snapshot["tasks"][0])
+        actual["execution_owner"] = "zqq_hermes"
+        actual["owner"] = None
+        case = {
+            "group_members": [{
+                "id": "zqq_hermes",
+                "displayName": "赫尔墨斯助手",
+                "actorType": "agent",
+            }],
+        }
+
+        _score, details, _diagnostics = _score_track_fields(
+            expected,
+            {"title": actual["title"], "data": actual},
+            case=case,
+        )
+
+        owner = next(item for item in details if item["field"] == "owner")
+        self.assertEqual(1.0, owner["ratio"])
+
     def test_invented_requirements_reduce_final_field_score(self) -> None:
         expected = copy.deepcopy(self.case["tracks"][0])
         for field in ("constraints", "dependencies", "risks", "acceptance_criteria"):

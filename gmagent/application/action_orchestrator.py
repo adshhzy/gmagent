@@ -86,7 +86,7 @@ class ActionOrchestrator:
             observation=observation,
             meta=item.meta,
             needs_provider=item.route.needs_provider,
-            recent_messages=self.store.get_recent_messages(24),
+            recent_messages=self.store.get_recent_messages(500),
             work_items=work_items,
             group_members=group_members,
             attempted_boundaries=self.store.attempted_task_contract_boundaries,

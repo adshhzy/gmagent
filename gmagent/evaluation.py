@@ -7,6 +7,7 @@ from statistics import median
 from typing import Any
 
 from .evaluation_evidence import agent_task_coverage_text
+from .evaluation_actor_identity import actors_equivalent
 from .evaluation_lifecycle import score_post_dispatch_lifecycle
 from .evaluation_work_coverage import decision_work_coverage_text
 
@@ -17,7 +18,7 @@ DEFAULT_WEIGHTS = {
     "proactive_collaboration": 20,
     "turn_diagnostics": 10,
 }
-EVALUATION_SCHEMA_VERSION = "2.15"
+EVALUATION_SCHEMA_VERSION = "2.16"
 
 # ``case_pass`` intentionally remains the strict historical fidelity gate.
 # Commercial readiness is reported separately so a semantically correct,
@@ -522,7 +523,9 @@ def _score_final_outcome(case: dict[str, Any], snapshot: dict[str, Any]) -> dict
     field_scores: list[float] = []
     field_details: list[dict[str, Any]] = []
     for expected, actual, match_score in matches:
-        score, details, diagnostics = _score_track_fields(expected, actual)
+        score, details, diagnostics = _score_track_fields(
+            expected, actual, case=case,
+        )
         field_scores.append(score)
         field_details.append(
             {
@@ -776,7 +779,7 @@ def _match_tracks(
                 ),
             ):
                 continue
-            score = _track_similarity(expected, actual)
+            score = _track_similarity(expected, actual, case=case)
             if score >= 0.25:
                 candidates.append((score, expected_index, actual_index))
     candidates.sort(reverse=True)
@@ -830,7 +833,12 @@ def _expects_immediate_dispatch(case: dict[str, Any], track_key: str) -> bool:
     )
 
 
-def _track_similarity(expected: dict[str, Any], actual: dict[str, Any]) -> float:
+def _track_similarity(
+    expected: dict[str, Any],
+    actual: dict[str, Any],
+    *,
+    case: dict[str, Any] | None = None,
+) -> float:
     expected_task = expected.get("final_task") or {}
     actual_data = actual.get("data") or actual
     title_score = _semantic_similarity(
@@ -843,9 +851,12 @@ def _track_similarity(expected: dict[str, Any], actual: dict[str, Any]) -> float
         len(expected_evidence & actual_evidence) / len(actual_evidence) if actual_evidence else 0,
         len(expected_evidence & actual_evidence) / len(expected_evidence) if expected_evidence else 0,
     )
-    owner_score = _semantic_similarity(
+    owner_score = _actor_similarity(
         str(expected_task.get("owner") or ""),
-        _best_responsibility_reference(expected_task.get("owner"), actual_data),
+        _best_responsibility_reference(
+            expected_task.get("owner"), actual_data, case=case,
+        ),
+        case,
     )
     return 0.45 * title_score + 0.45 * evidence_score + 0.1 * owner_score
 
@@ -853,6 +864,8 @@ def _track_similarity(expected: dict[str, Any], actual: dict[str, Any]) -> float
 def _best_responsibility_reference(
     expected_owner: Any,
     actual_data: dict[str, Any],
+    *,
+    case: dict[str, Any] | None = None,
 ) -> str:
     """Select the matching typed responsibility role for legacy goldens.
 
@@ -872,13 +885,15 @@ def _best_responsibility_reference(
         return ""
     return max(
         references,
-        key=lambda value: _semantic_similarity(expected, value),
+        key=lambda value: _actor_similarity(expected, value, case),
     )
 
 
 def _score_track_fields(
     expected_track: dict[str, Any],
     actual: dict[str, Any],
+    *,
+    case: dict[str, Any] | None = None,
 ) -> tuple[float, list[dict[str, Any]], dict[str, float]]:
     expected = expected_track.get("final_task") or {}
     actual_data = actual.get("data") or actual
@@ -895,16 +910,23 @@ def _score_track_fields(
         ),
         (
             "owner",
-            _semantic_similarity(
+            _actor_similarity(
                 str(expected.get("owner") or ""),
-                _best_responsibility_reference(expected.get("owner"), actual_data),
+                _best_responsibility_reference(
+                    expected.get("owner"), actual_data, case=case,
+                ),
+                case,
             ),
         ),
         ("deadline", _deadline_similarity(expected.get("deadline"), actual_data.get("deadline"))),
     ]
     comparisons.append((
         "participants",
-        _semantic_list_f1(expected.get("participants") or [], actual_data.get("participants") or []),
+        _actor_list_f1(
+            expected.get("participants") or [],
+            actual_data.get("participants") or [],
+            case,
+        ),
     ))
     semantic_pool = [
         value
@@ -2058,13 +2080,28 @@ def _coverage_score(requirements: list[str], text: str) -> float:
 
 
 def _semantic_list_f1(expected: list[Any], actual: list[Any]) -> float:
+    return _matched_list_f1(expected, actual, _semantic_similarity)
+
+
+def _actor_list_f1(
+    expected: list[Any],
+    actual: list[Any],
+    case: dict[str, Any] | None,
+) -> float:
+    return _matched_list_f1(
+        expected, actual,
+        lambda left, right: _actor_similarity(left, right, case),
+    )
+
+
+def _matched_list_f1(expected: list[Any], actual: list[Any], similarity: Any) -> float:
     expected_values = [str(item) for item in expected]
     actual_values = [str(item) for item in actual]
     if not expected_values and not actual_values:
         return 1.0
     pairs = sorted(
         (
-            (_semantic_similarity(expected_value, actual_value), expected_index, actual_index)
+            (similarity(expected_value, actual_value), expected_index, actual_index)
             for expected_index, expected_value in enumerate(expected_values)
             for actual_index, actual_value in enumerate(actual_values)
         ),
@@ -2082,6 +2119,16 @@ def _semantic_list_f1(expected: list[Any], actual: list[Any]) -> float:
     precision = len(used_actual) / len(actual_values) if actual_values else 0
     recall = len(used_expected) / len(expected_values) if expected_values else 0
     return _f1(precision, recall)
+
+
+def _actor_similarity(
+    left: Any,
+    right: Any,
+    case: dict[str, Any] | None,
+) -> float:
+    if actors_equivalent(left, right, (case or {}).get("group_members") or []):
+        return 1.0
+    return _semantic_similarity(str(left or ""), str(right or ""))
 
 
 def _exact_list_f1(expected: list[Any], actual: list[Any]) -> float:

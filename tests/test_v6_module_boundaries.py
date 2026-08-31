@@ -114,6 +114,7 @@ def test_split_orchestrators_remain_bounded() -> None:
         ROOT / "gmagent" / "intent_v65" / "task_contract_compiler.py": 125,
         ROOT / "gmagent" / "intent_v65" / "task_contract_boundary.py": 90,
         ROOT / "gmagent" / "intent_v65" / "task_contract_context.py": 190,
+        ROOT / "gmagent" / "intent_v65" / "task_contract_evidence.py": 170,
         ROOT / "gmagent" / "intent_v65" / "task_contract_projection.py": 140,
         ROOT / "gmagent" / "intent_v65" / "task_contract_schema.py": 215,
         ROOT / "gmagent" / "intent_v65" / "retry_guidance.py": 260,

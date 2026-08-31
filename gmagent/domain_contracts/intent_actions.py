@@ -289,8 +289,14 @@ class ObservedTaskDelta(TaskDelta):
                 "actual_reschedule requires a bounded calendar scope"
             )
         if (
-            self.link_type == "new_intent"
-            and self.event_type == "create"
+            (
+                self.link_type == "new_intent"
+                or (
+                    self.link_type == "candidate"
+                    and self.delivery_coverage == "fully_covered"
+                )
+            )
+            and self.event_type != "cancel"
             and set(self.commitment_evidence).intersection({
                 "explicit_agent_handoff", "explicit_start_request",
                 "explicit_continue_request", "explicit_no_wait_request",
@@ -298,7 +304,7 @@ class ObservedTaskDelta(TaskDelta):
             and self.formation_signal != "task_confirmed"
         ):
             raise ValueError(
-                "new work with an explicit current start must be task_confirmed"
+                "work with an explicit current start must be task_confirmed"
             )
         return self
 

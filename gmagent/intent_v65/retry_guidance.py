@@ -183,11 +183,23 @@ def build_contract_retry_feedback(
             "work_relation=same_work，parent_link_type/parent_link_id=null。child_work"
             "只用于 new_intent+create 的独立新子工作，不能让同一 ID 同时充当自身父项。"
         )
+    if "work with an explicit current start must be task_confirmed" in normalized:
+        add(
+            "explicit_agent_handoff/start/continue/no_wait 表示当前工作已明确启动："
+            "new_intent 或 candidate 的 formation_signal 必须是 task_confirmed。"
+            "若原文其实没有当前启动语义，则保留 task_proposed 并删除错误的 start/handoff 证据。"
+        )
     if "references unknown dependencies" in normalized:
         add(
             "user_execution_plan 中每个 deps ID 必须同时出现在本次 subtasks。更新既有用户图时，"
             "从 work_items.user_execution_plan 复制被依赖的既有节点并加入当前新增节点，保留原"
             " assigned_agent/deps；不得删除用户明确依赖来规避校验。"
+        )
+    if "user_defined subtask merge must assign an agent" in normalized:
+        add(
+            "user_defined 图要求每个执行节点（包括 merge）都有 assigned_agent。若用户只明确"
+            "叶子 Agent 分工而未指定最终合并者，保留已知 subtasks/deps 并把 mode 改为 "
+            "user_guided；不得虚构 merge Agent，也不得反复输出无 assigned_agent 的 user_defined。"
         )
     if "extra inputs are not permitted" in normalized and any(
         value in normalized

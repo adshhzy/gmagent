@@ -37,19 +37,32 @@ def _apply_patch(
     operations: OrderedDict[tuple[str, str], TaskFieldOperation] = OrderedDict()
     for operation in delta.field_ops:
         _merge(operations, operation)
-    for item in contract.scalar_sets:
+    for field in (
+        "title", "deliverable", "accountable_owner", "execution_owner",
+        "deadline",
+    ):
+        item = getattr(contract.canonical, field)
+        if item is None:
+            continue
         _merge(operations, _operation(
-            item.field, "set", item.value, item.evidence_message_ids,
+            field, "set", item.value, item.evidence_message_ids,
         ))
     for item in contract.scalar_removals:
         _merge(operations, _operation(
             item.field, "remove", None, item.evidence_message_ids,
             target_fact_ids=item.target_fact_ids,
         ))
-    for item in contract.collection_additions:
-        _merge(operations, _operation(
-            item.field, "add", item.value, item.evidence_message_ids,
-        ))
+    for source, target in (
+        ("participants", "participants"),
+        ("constraints", "constraints"),
+        ("dependencies", "dependency"),
+        ("risks", "risk"),
+        ("acceptance_criteria", "acceptance_criteria"),
+    ):
+        for item in getattr(contract.canonical, source):
+            _merge(operations, _operation(
+                target, "add", item.value, item.evidence_message_ids,
+            ))
     for item in contract.collection_removals:
         _merge(operations, _operation(
             item.field, "remove", None, item.evidence_message_ids,
@@ -82,7 +95,7 @@ def _operation(
         "conflict_key": None,
         "target_fact_ids": list(target_fact_ids),
         "evidence_message_ids": list(evidence_message_ids),
-        "reason": "task_contract_compiler_v611",
+        "reason": "task_contract_compiler_v612",
     })
 
 

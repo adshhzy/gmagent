@@ -30,7 +30,12 @@ def contract_compilation_indexes(
 
 
 def contract_boundary(delta: Any) -> str:
-    if set(delta.commitment_evidence).intersection(_FINAL_HANDOFF_EVIDENCE):
+    if (
+        delta.formation_signal == "task_confirmed"
+        and set(delta.commitment_evidence).intersection(
+            _FINAL_HANDOFF_EVIDENCE
+        )
+    ):
         return "final_handoff"
     if delta.formation_signal == "task_confirmed":
         return "confirm"

@@ -198,3 +198,11 @@ def test_fact_operations_use_two_typed_variants_in_one_channel() -> None:
     assert "deliverable" in scalar_fields
     assert "deliverable" not in collection_fields
     assert scalar_fields.isdisjoint(collection_fields)
+
+
+def test_new_work_can_reference_long_formation_history() -> None:
+    schema = build_typed_semantic_schema(_payload("m1"))
+    delta = (schema["properties"]["message_results"]["items"]
+             ["properties"]["new_work_events"]["items"]
+             ["properties"]["delta"])
+    assert delta["properties"]["prior_evidence_message_ids"]["maxItems"] == 48
