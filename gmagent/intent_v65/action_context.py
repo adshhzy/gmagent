@@ -42,13 +42,17 @@ def semantic_observation_payload(
                 mode="json",
                 exclude={
                     "execution_triggers", "execution_trigger",
-                    "execution_directive",
+                    "execution_directive", "task_fact_authority",
                 },
             )
             for item in observation.task_deltas
         ],
         "context_links": [
             item.model_dump(mode="json") for item in observation.context_links
+        ],
+        "native_task_contracts": [
+            item.model_dump(mode="json")
+            for item in observation.native_task_contracts
         ],
     }
 
@@ -104,6 +108,7 @@ def compact_work_items(
         "acceptance_criteria", "has_unresolved_conflicts", "conflicts",
         "created_by", "source_candidate_id", "evidence_message_ids",
         "work_intent_id", "canonical_work_id",
+        "native_contract",
     )
     refs = {
         (delta.link_type, str(delta.link_id))

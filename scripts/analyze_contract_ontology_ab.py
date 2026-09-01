@@ -38,7 +38,10 @@ def _case_index(root: Path) -> dict[str, dict[str, Any]]:
 
 def _task_map(run: dict[str, Any]) -> dict[str, dict[str, Any]]:
     snapshot = run.get("snapshot") or {}
-    items = [*(snapshot.get("tasks") or []), *(snapshot.get("candidates") or [])]
+    items = [
+        *[dict(item, __work_type="task") for item in snapshot.get("tasks") or []],
+        *[dict(item, __work_type="candidate") for item in snapshot.get("candidates") or []],
+    ]
     return {str(item.get("id")): item for item in items if item.get("id")}
 
 
@@ -109,6 +112,50 @@ def _native_v2_fact_view(
         if similarity >= 0.35 and (best is None or candidate[:2] >= best[:2]):
             best = candidate
     return _v2_gold_fact_view(best[2] if best else {})
+
+
+def _native_v7_fact_view(
+    run: dict[str, Any],
+    actual_id: str | None,
+    actual_task: dict[str, Any],
+) -> dict[str, list[str]] | None:
+    """Read the authoritative persisted V7 state by exact work identity."""
+
+    if actual_id is None:
+        return None
+    snapshot = run.get("snapshot") or {}
+    states = (
+        snapshot.get("native_task_contracts")
+        or snapshot.get("nativeTaskContracts")
+        or {}
+    )
+    aliases = (
+        snapshot.get("native_task_contract_aliases")
+        or snapshot.get("nativeTaskContractAliases")
+        or {}
+    )
+    work_ref = f"{actual_task.get('__work_type')}:{actual_id}"
+    seen: set[str] = set()
+    while work_ref in aliases and work_ref not in seen:
+        seen.add(work_ref)
+        work_ref = str(aliases[work_ref])
+    state = states.get(work_ref)
+    if not isinstance(state, dict):
+        return None
+    result = {"requirements": [], "prerequisites": [], "risks": []}
+    for stored in state.get("facts") or []:
+        if not isinstance(stored, dict) or not stored.get("active"):
+            continue
+        fact = stored.get("fact") or {}
+        kind = str(fact.get("kind") or "")
+        value = fact.get("value")
+        if kind == "requirement" and value:
+            result["requirements"].append(str(value))
+        elif kind == "prerequisite" and value:
+            result["prerequisites"].append(str(value))
+        elif kind == "risk" and value:
+            result["risks"].append(str(value))
+    return result
 
 
 def _cross_facet_overlap(task: dict[str, Any]) -> tuple[int, int]:
@@ -210,6 +257,7 @@ def analyze(
         for name in dimensions
     }
     native_contract_tracks = 0
+    native_contract_versions: dict[str, int] = {}
     exact_duplicates = 0
     semantic_overlaps = 0
     task_count = 0
@@ -262,8 +310,19 @@ def analyze(
                     supported_dimensions[name]["p"].append(precision)
                     supported_dimensions[name]["r"].append(recall)
                     supported_dimensions[name]["f1"].append(f1)
-            if native_contracts and track_key is not None:
-                native = _native_v2_fact_view(native_contracts, actual_task)
+            native_v7 = _native_v7_fact_view(run, actual_id, actual_task)
+            native = (
+                native_v7
+                if native_v7 is not None
+                else _native_v2_fact_view(native_contracts, actual_task)
+                if native_contracts and track_key is not None
+                else None
+            )
+            if native is not None and track_key is not None:
+                version = "7" if native_v7 is not None else "2"
+                native_contract_versions[version] = (
+                    native_contract_versions.get(version, 0) + 1
+                )
                 if any(native.values()):
                     native_contract_tracks += 1
                 for name in dimensions:
@@ -336,7 +395,7 @@ def analyze(
             "macro_fact_f1": _mean(supported_flat_f1),
             "interpretation": "excludes facets where expected and actual are both empty",
         },
-        "native_v2_contract": ({
+        "native_contract": ({
             name: {
                 **{metric: _mean(values) for metric, values in scores.items()},
                 **native_fact_counts[name],
@@ -345,8 +404,9 @@ def analyze(
         } | {
             "macro_fact_f1": _mean(native_flat_f1),
             "mapped_tracks": native_contract_tracks,
-            "interpretation": "latest native V2 canonical snapshot before legacy projection",
-        }) if native_contracts or native_contract_tracks else None,
+            "versions": native_contract_versions,
+            "interpretation": "authoritative native V7 state, falling back to V2 snapshots for historical runs",
+        }) if native_contract_versions or native_contract_tracks else None,
         "cross_facet": {
             "matched_tasks": task_count,
             "exact_duplicate_pairs": exact_duplicates,

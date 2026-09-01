@@ -212,6 +212,10 @@ context_links 也只使用 Schema 给出的完整 work_ref（如 candidate:ID）
 - 当前消息直接 @ 受信目录 Agent 并请求产出时，不能只输出 context_links：当前群内回答/比较/总结使用 ephemeral request +
   agent_execution；附件、项目基线、持续排查或其他独立交付使用 new/existing work event + work_execution，并记录 agent_handoff、
   explicit_agent_handoff 和 task_confirmed。context_links 只补充它引用哪个历史工作，不能代替本次请求事件。
+- 若此前已有同一故障/项目 Candidate，最后一句要求 Agent 把该工作的原因、过程、结果、证据整理/归档成问题单、闭环摘要、报告或附件，
+  这是原工作的最终收口交付：必须对该 candidate 输出 existing_work_event，更新 deliverable 并确认/交接同一工作。不能一边 context_links
+  引用原 Candidate，一边仅因首次出现 Excel/Word/摘要格式而创建重复 new_work_event。只有文档具有独立目标、可单独取消且不承担原工作
+  闭环时才是新工作。
 - 已有明确 start/handoff 的工作在后一条消息补齐最后期限、范围、隐私或验收边界时，若语义仍是让该工作按完整边界继续，记录
   explicit_continue_request；不能只写 deadline_only/approval_only 后让已成立的执行授权消失。
 - 有权者只确认局部范围、格式、风险口径或一个叶子方案时仍是 task_proposed；确认最终集成交付和执行边界时才是 task_confirmed。

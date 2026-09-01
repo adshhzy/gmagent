@@ -8,6 +8,7 @@ from scripts.analyze_contract_ontology_ab import (
     _fact_view,
     _native_v2_contracts,
     _native_v2_fact_view,
+    _native_v7_fact_view,
     _v2_gold_fact_view,
     _v2_gold_index,
 )
@@ -147,3 +148,45 @@ def test_native_v2_view_uses_latest_matching_canonical_snapshot() -> None:
 
     assert view["requirements"] == ["最终要求"]
     assert view["prerequisites"] == ["法务确认"]
+
+
+def test_native_v7_view_uses_exact_persisted_work_identity() -> None:
+    run = {
+        "snapshot": {
+            "native_task_contracts": {
+                "task:t1": {
+                    "facts": [
+                        {
+                            "active": True,
+                            "fact": {
+                                "kind": "requirement",
+                                "value": "报告标注来源",
+                            },
+                        },
+                        {
+                            "active": True,
+                            "fact": {
+                                "kind": "prerequisite",
+                                "value": "取得法务批准",
+                            },
+                        },
+                        {
+                            "active": False,
+                            "fact": {
+                                "kind": "risk",
+                                "value": "旧风险",
+                            },
+                        },
+                    ],
+                }
+            }
+        }
+    }
+    view = _native_v7_fact_view(
+        run, "t1", {"__work_type": "task", "title": "报告"},
+    )
+    assert view == {
+        "requirements": ["报告标注来源"],
+        "prerequisites": ["取得法务批准"],
+        "risks": [],
+    }

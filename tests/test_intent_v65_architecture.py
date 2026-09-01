@@ -1763,7 +1763,7 @@ def test_v65_source_is_physically_separate_from_retired_v64(monkeypatch) -> None
     assert not (root / "intent_v65" / "action_idempotency.py").exists()
     assert not (root / "intent_v65" / "execution_idempotency.py").exists()
     monkeypatch.delenv("GM_AGENT_INTENT_PIPELINE_VERSION", raising=False)
-    assert active_intent_pipeline_version() == "6.5"
+    assert active_intent_pipeline_version() == "7.0"
 
 
 def test_v65_observer_facts_do_not_require_cross_field_semantic_coupling() -> None:

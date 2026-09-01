@@ -299,10 +299,10 @@ grp_8db645dd0e1f99cae1af
 
 ### 4.1 直接请求与群组自治的授权边界
 
-V6.5 把事实与动作分开：`semantic_observation` 只含 MessageAct、TaskDelta、ContextLink；MessageAct 的 `requested_service`
+V7 把任务事实、话语观察与动作分开：`semantic_observation` 含 MessageAct、工作身份/边界、ContextLink 和模型直出的 `native_task_contracts`；MessageAct 的 `requested_service`
 可为 `none|information|agent_recommendation|agent_execution|work_execution|work_change|coordination`，它只记录用户请求的服务对象，
 不授权也不直接生成动作。`action_decision` 是参与必要性、
-readiness、交互和执行提案的唯一语义权威；生命周期状态由 TaskDelta 与 readiness 一次投影到 `validated_plan`，后者是有限硬约束编译后的唯一执行授权。
+readiness、交互和执行提案的唯一语义权威，但不能覆盖原生任务合同；生命周期状态由 TaskDelta 与 readiness 一次投影到 `validated_plan`，后者是有限硬约束编译后的唯一执行授权。
 语义观察器输出的 `formation_signal` 只是用户工作声明，不直接决定 Candidate/Task 生命周期，也不授权 Agent 执行。未 @ Agent 的工作请求
 可以由 Compiler 投影出 `form_task`，同时保持 `proposals.execution=[]`；一次性 @Agent 只读请求可有 `invoke_agent`，同时
 `task_deltas=[]`。最终行为由 `GM_AGENT_TASK_FORMATION_POLICY`、可信成员权限、工作所有权、精确 Agent 身份、
@@ -408,6 +408,10 @@ ContextLink 的 `link_type` 可为 `goal|candidate|task|session_execution`。其
   "goal_tracks": [],
   "actionPlans": [],
   "action_plans": [],
+  "nativeTaskContracts": {},
+  "native_task_contracts": {},
+  "nativeTaskContractAliases": {},
+  "native_task_contract_aliases": {},
   "goalAttempts": [],
   "goal_attempts": [],
   "goalDiagnoses": [],
@@ -1117,9 +1121,11 @@ mode 可能为 `group_message`、`private_message`、`suggest_agent`、`escalate
 
 即使消息被 prefilter 跳过也会产生。记忆引擎按 outbox.id 去重。
 
-V6.5 分析对象保留四个不混淆的视图：
+V7 分析对象保留互不混淆的视图：
 
-- `semantic_observation`：只读的 MessageAct、TaskDelta、ContextLink 和证据，不含参与或动作结论；
+- `semantic_observation`：只读的 MessageAct、工作身份/边界、ContextLink、证据和 `native_task_contracts`，不含参与或动作结论；
+- `task_contract_compilation`：Provider 用唯一 `scalar_facts` 槽位和 `facts/supersede_facts/remove_facts` 直出，响应中的领域视图统一为原生 facts；`task_contract_state_authority=llm_native_v7`、`semantic_postprocess_mutation_count=0` 表示没有语义后修复；
+- `native_task_contract_commit`：ActionPlan effect 接受后实际绑定到 candidate/task 的 work ref、alias 和持久化结果；
 - `action_decision`：参与必要性、每个 Delta 的 `work_readiness.collaboration_state`，以及带 `purpose` 的显式 interaction/execution proposals；`actionable` 表示当前 GM 动作有新增价值，不等于工作无人执行；生命周期状态只在 `validated_plan` 中由 Compiler 机械投影；
 - `llm_proposal`：`action_decision.proposals` 的兼容快捷视图；
 - `intervention_disposition`：由 Proposal 是否为空机械投影的 `no_action/action_proposed`，仅用于观测；

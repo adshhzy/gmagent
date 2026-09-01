@@ -2,7 +2,7 @@ from __future__ import annotations
 
 """Stable engine entry point.
 
-V6.5 is the production default. The former V4/V5 implementation lives under
+V7 is the production default. The former V4/V5 implementation lives under
 ``gmagent.legacy.intent_v5`` and is loaded only when an explicit rollback
 version is selected.  This file contains no legacy decision logic.
 """
@@ -14,6 +14,7 @@ from types import ModuleType
 from typing import Any
 
 from .intent_application_service import GMAgentEngineV65
+from .intent_v7.application_service import GMAgentEngineV7
 
 GMAgentEngineV6 = GMAgentEngineV65
 
@@ -32,21 +33,26 @@ def _load_legacy() -> ModuleType:
 
 
 def active_intent_pipeline_version() -> str:
-    value = os.getenv("GM_AGENT_INTENT_PIPELINE_VERSION", "6.5").strip().lower()
+    value = os.getenv("GM_AGENT_INTENT_PIPELINE_VERSION", "7").strip().lower()
     if value in {"4", "v4"}:
         return "4"
     if value in {"5", "v5", "legacy"}:
         return "5"
-    return "6.5"
+    if value in {"6", "6.5", "v6", "v6.5"}:
+        return "6.5"
+    return "7.0"
 
 
 class GMAgentEngine:
     """Instantiate the selected engine without sharing implementation code."""
 
     def __new__(cls, *args: Any, **kwargs: Any) -> Any:
+        version = active_intent_pipeline_version()
         implementation = (
-            GMAgentEngineV65
-            if active_intent_pipeline_version() == "6.5"
+            GMAgentEngineV7
+            if version == "7.0"
+            else GMAgentEngineV65
+            if version == "6.5"
             else _load_legacy().GMAgentEngine
         )
         return implementation(*args, **kwargs)
@@ -75,6 +81,7 @@ class _EngineFacadeModule(ModuleType):
         "GMAgentEngine",
         "GMAgentEngineV6",
         "GMAgentEngineV65",
+        "GMAgentEngineV7",
         "LegacyGMAgentEngine",
         "active_intent_pipeline_version",
     }
@@ -105,6 +112,7 @@ sys.modules[__name__].__class__ = _EngineFacadeModule
 __all__ = [
     "GMAgentEngine",
     "GMAgentEngineV65",
+    "GMAgentEngineV7",
     "GMAgentEngineV6",
     "LegacyGMAgentEngine",
     "active_intent_pipeline_version",

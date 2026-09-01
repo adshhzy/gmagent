@@ -185,6 +185,15 @@ def record_llm_call(
         "task_contract_ontology_version": str(
             meta.get("task_contract_ontology_version") or "1"
         ),
+        "task_contract_state_authority": meta.get(
+            "task_contract_state_authority"
+        ),
+        "semantic_postprocess_mutation_count": int(
+            meta.get("semantic_postprocess_mutation_count") or 0
+        ),
+        "legacy_contract_fallback_used": bool(
+            meta.get("legacy_contract_fallback_used")
+        ),
         "initial_action_rejection_count": int(
             meta.get("initial_action_rejection_count") or 0
         ),

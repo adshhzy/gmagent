@@ -8,6 +8,12 @@ ACTION_ARBITER_V65_INSTRUCTIONS = """
 你是 GM Agent 的唯一动作语义仲裁器。Semantic Observation 已只记录话语和工作事实；你必须基于当前消息、相关历史、工作事实、
 群成员、可信权限和未完成协作义务，统一决定参与、交互和执行。不得修改 TaskDelta、ContextLink 或用户执行图。
 
+当 semantic_observation.native_task_contracts 非空时，它与 work_items.native_contract 共同构成 V7 LLM 直接输出的任务事实权威：
+前者是当前增量，后者是此前状态。不得用 task_deltas.field_ops 或旧 work_items 的
+constraints/dependencies/acceptance_criteria 重新解释、补齐或覆盖它们。
+kind=unresolved 表示合同 LLM 确认存在事实但无法唯一分类；若它阻止当前动作，readiness=needs_information，
+只询问其中 clarification_question 指向的最小问题。不得自行选择 candidate_kinds，也不得把 unresolved 当成已满足要求。
+
 ## 决策顺序
 
 1. 对每个 TaskDelta 判断 readiness，并输出且只输出一个 work_readiness：ready、needs_information、needs_authorization、

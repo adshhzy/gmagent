@@ -6,9 +6,7 @@ import copy
 from collections.abc import Callable
 from typing import Any
 
-from ..action_protocol import ValidationContext, compile_action_plan
-from ..action_protocol.reply_eligibility import derive_reply_eligibility_facts
-from ..group_member_policy import explicitly_addressed_agents
+from ..action_protocol import compile_action_plan
 from ..intent_v65.action_pipeline import resolve_action_phase
 from ..intent_v65.capability_action import deterministic_capability_decision
 from ..intent_v65.deferred_effects import deferred_effect_actions
@@ -16,18 +14,23 @@ from ..intent_v65.participation_lifecycle import apply_participation_lifecycle
 from ..intent_v65.pipeline import PipelineItemV65
 from ..runtime.effect_executor import execute_action_plan
 from ..runtime.state_store import RuntimeStateStore
-from ..schema import ChatMessage
-from .execution_state import active_execution_work_refs, refreshable_execution_work_refs
-from .execution_envelope import execution_envelopes
+from .action_context_builder import build_validation_context, build_work_items
 from .task_contract_enrichment import enrich_task_contract_at_boundary, remember_compiled_contract_effect, remember_contract_attempt
+from .native_v7_contract_stage import (
+    commit_native_contract_v7,
+    prepare_native_contract_v7,
+)
+from ..intent_v7.enrichment import NativeContractEnrichmentResultV7
 
 
 class ActionOrchestrator:
     """Bridge typed observations to immutable plans and mechanical effects."""
     def __init__(self, *, store: RuntimeStateStore,
-                 snapshot: Callable[[], dict[str, Any]]) -> None:
+                 snapshot: Callable[[], dict[str, Any]],
+                 contract_pipeline_version: str = "6.5") -> None:
         self.store = store
         self.snapshot = snapshot
+        self.contract_pipeline_version = contract_pipeline_version
 
     async def apply(
         self,
@@ -51,6 +54,20 @@ class ActionOrchestrator:
             formation_policy=formation_policy,
             work_items=work_items,
         )
+        native_enrichment: NativeContractEnrichmentResultV7 | None = None
+        if self.contract_pipeline_version == "7.0":
+            native_enrichment = await prepare_native_contract_v7(
+                store=self.store,
+                message=item.message,
+                observation=observation,
+                meta=item.meta,
+                needs_provider=item.route.needs_provider,
+                work_items=work_items,
+                group_members=group_members,
+                model=model,
+            )
+            observation = native_enrichment.observation
+            item.observation = observation
         action_phase = await resolve_action_phase(
             message=item.message,
             observation=observation,
@@ -81,28 +98,35 @@ class ActionOrchestrator:
         )
         observation = action_phase.observation
         decision = action_phase.decision
-        enrichment = await enrich_task_contract_at_boundary(
-            message=item.message,
-            observation=observation,
-            meta=item.meta,
-            needs_provider=item.route.needs_provider,
-            recent_messages=self.store.get_recent_messages(500),
-            work_items=work_items,
-            group_members=group_members,
-            attempted_boundaries=self.store.attempted_task_contract_boundaries,
-            action_plan=action_phase.plan,
-            model=model,
-        )
-        observation = enrichment.observation
-        remember_contract_attempt(self.store, enrichment)
-        item.observation = observation
+        if native_enrichment is None:
+            enrichment = await enrich_task_contract_at_boundary(
+                message=item.message,
+                observation=observation,
+                meta=item.meta,
+                needs_provider=item.route.needs_provider,
+                recent_messages=self.store.get_recent_messages(500),
+                work_items=work_items,
+                group_members=group_members,
+                attempted_boundaries=self.store.attempted_task_contract_boundaries,
+                action_plan=action_phase.plan,
+                model=model,
+            )
+            observation = enrichment.observation
+            remember_contract_attempt(self.store, enrichment)
+            item.observation = observation
+        else:
+            enrichment = native_enrichment
         plan = compile_action_plan(observation, context, decision=decision)
         deferred_actions = deferred_effect_actions(plan, observation, decision)
         compatibility = observation.to_compatibility_intent_result()
         item.meta.update({
-            "semantic_contract_version": "6.5",
+            "semantic_contract_version": self.contract_pipeline_version,
             "action_contract_version": "6.5",
-            "pipeline": "semantic_observation_plus_action_decision_v65",
+            "pipeline": (
+                "native_task_contract_v7_plus_action_decision_v65"
+                if self.contract_pipeline_version == "7.0"
+                else "semantic_observation_plus_action_decision_v65"
+            ),
             "action_plan_validation": plan.model_dump(mode="json"),
             "action_decision_count": action_phase.decision_count,
             "action_arbiter_count": action_phase.decision_count,
@@ -123,6 +147,11 @@ class ActionOrchestrator:
             item.meta,
             decision=decision,
         )
+        if native_enrichment is not None:
+            commit_native_contract_v7(
+                store=self.store, result=native_enrichment,
+                merge_result=merge_result, meta=item.meta,
+            )
         remember_compiled_contract_effect(self.store, enrichment, merge_result.get("merge_actions") or [])
         lifecycle = apply_participation_lifecycle(
             self.store,
@@ -187,73 +216,6 @@ class ActionOrchestrator:
             "model": failure,
             "snapshot": self.snapshot(),
         }
-
-
-def build_validation_context(
-    *,
-    store: RuntimeStateStore,
-    message: ChatMessage,
-    batch_work_refs: dict[str, str],
-    group_members: list[dict[str, Any]],
-    formation_policy: str,
-    work_items: list[dict[str, Any]],
-) -> ValidationContext:
-    metadata = message.metadata or {}
-    return ValidationContext(
-        message_id=message.id,
-        group_id=message.group_id,
-        author=message.author,
-        author_type=message.author_type,
-        message_revision=int(
-            metadata.get("messageVersion")
-            or metadata.get("message_version")
-            or 1
-        ),
-        group_sequence=(
-            int(metadata["sequence"])
-            if metadata.get("sequence") is not None
-            else None
-        ),
-        message_active=str(
-            metadata.get("lifecycleStatus")
-            or metadata.get("lifecycle_status")
-            or "active"
-        ) == "active",
-        formation_policy=formation_policy,
-        group_members=tuple(copy.deepcopy(group_members)),
-        explicit_agent_refs=explicitly_addressed_agents(
-            group_members,
-            message.text,
-            message.mentions,
-        ),
-        reply_eligibility=derive_reply_eligibility_facts(
-            message,
-            group_members,
-            store.messages,
-        ),
-        work_items=tuple(work_items),
-        batch_work_refs=copy.deepcopy(batch_work_refs),
-        active_execution_work_refs=active_execution_work_refs(store),
-        refreshable_execution_work_refs=refreshable_execution_work_refs(store),
-        execution_envelopes=execution_envelopes(store),
-    )
-
-
-def build_work_items(store: RuntimeStateStore) -> list[dict[str, Any]]:
-    return [
-        *[
-            {"type": "task", **copy.deepcopy(item)}
-            for item in store.tasks.values()
-        ],
-        *[
-            {"type": "candidate", **copy.deepcopy(item)}
-            for item in store.candidates
-        ],
-        *[
-            {"type": "goal", **copy.deepcopy(item)}
-            for item in store.goal_tracks
-        ],
-    ]
 
 
 __all__ = ["ActionOrchestrator", "build_validation_context", "build_work_items"]

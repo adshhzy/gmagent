@@ -8,11 +8,10 @@ It includes:
 
 - rule-based prefiltering for noisy group messages
 - an explicit Intent Skill prompt and strict JSON schema
-- a V6.5 two-stage intent domain mainline with the V6.11 typed provider wire and
-  bounded formation-stage task-contract enrichment: one LLM call extracts immutable semantic
-  facts, one Action Arbiter decides readiness/interaction/execution when needed,
-  an optional post-authority compiler consolidates grounded task facts, and finite
-  validators project lifecycle state once without re-parsing chat text
+- a V7 intent mainline: Semantic Observer identifies message/work boundaries,
+  a native typed contract LLM directly emits evidence-grounded task facts before
+  Action Arbiter, a deterministic reducer applies only explicit operations, and
+  finite validators execute the Arbiter proposal without reinterpreting chat text
 - OpenAI Responses API plus DeepSeek official, Alibaba Cloud Bailian, Huawei
   Cloud ModelArts, and Volcengine Ark adapters, defaulting to official
   `deepseek-v4-flash`
@@ -66,7 +65,7 @@ $env:DEEPSEEK_BASE_URL="https://api.deepseek.com"
 $env:DEEPSEEK_STRUCTURED_OUTPUT_RETRIES="1"
 $env:DEEPSEEK_TEMPERATURE="0"
 $env:GM_AGENT_MODEL="deepseek:deepseek-v4-flash"
-$env:GM_AGENT_INTENT_PIPELINE_VERSION="6.5"
+$env:GM_AGENT_INTENT_PIPELINE_VERSION="7"
 $env:GM_AGENT_SEMANTIC_WIRE_VERSION="6.9"
 $env:GM_AGENT_ACTION_WIRE_VERSION="6.9"
 $env:GM_AGENT_MODEL_FAILOVER_ENABLED="true"

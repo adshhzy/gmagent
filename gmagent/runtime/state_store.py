@@ -50,6 +50,10 @@ class RuntimeStateStore:
         self.goal_inquiries: list[dict[str, Any]] = []
         self.intervention_obligations: list[dict[str, Any]] = []
         self.canonical_work_projections: dict[str, dict[str, Any]] = {}
+        # V7 task semantics live here as their own source of truth. Legacy
+        # Candidate/Task fields are a one-way materialized view only.
+        self.native_task_contracts: dict[str, dict[str, Any]] = {}
+        self.native_task_contract_aliases: dict[str, str] = {}
         self.attempted_task_contract_work_refs: set[str] = set()
         self.compiled_task_contract_work_refs: set[str] = set()
         self.attempted_task_contract_boundaries: set[str] = set()
@@ -234,6 +238,14 @@ class RuntimeStateStore:
             "canonical_work_projections": copy.deepcopy(
                 self.canonical_work_projections
             ),
+            "nativeTaskContracts": copy.deepcopy(self.native_task_contracts),
+            "native_task_contracts": copy.deepcopy(self.native_task_contracts),
+            "nativeTaskContractAliases": copy.deepcopy(
+                self.native_task_contract_aliases
+            ),
+            "native_task_contract_aliases": copy.deepcopy(
+                self.native_task_contract_aliases
+            ),
             "compiledTaskContractWorkRefs": sorted(
                 self.compiled_task_contract_work_refs
             ),
@@ -282,6 +294,16 @@ class RuntimeStateStore:
         self.canonical_work_projections = dict(
             data.get("canonicalWorkProjections")
             or data.get("canonical_work_projections")
+            or {}
+        )
+        self.native_task_contracts = dict(
+            data.get("nativeTaskContracts")
+            or data.get("native_task_contracts")
+            or {}
+        )
+        self.native_task_contract_aliases = dict(
+            data.get("nativeTaskContractAliases")
+            or data.get("native_task_contract_aliases")
             or {}
         )
         self.compiled_task_contract_work_refs = set(
@@ -348,6 +370,14 @@ class RuntimeStateStore:
             "updated_at": now_iso(),
         })
         self.tasks[task["id"]] = task
+        source_ref = f"candidate:{candidate_id}"
+        target_ref = f"task:{task['id']}"
+        native_state = self.native_task_contracts.get(source_ref)
+        if native_state is not None:
+            projected = copy.deepcopy(native_state)
+            projected["work_ref"] = target_ref
+            self.native_task_contracts[target_ref] = projected
+            self.native_task_contract_aliases[source_ref] = target_ref
         candidate.update({
             "status": "merged",
             "target_task_id": task["id"],

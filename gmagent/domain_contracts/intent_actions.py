@@ -20,6 +20,7 @@ from ..task_delta_contract import (
     TaskDelta,
     intent_delta_to_legacy,
 )
+from .task_contract_v7_operations import NativeTaskContractDelta
 
 InteractionAction = Literal[
     "direct_answer",
@@ -201,6 +202,7 @@ class ObservedTaskDelta(TaskDelta):
     execution_triggers: tuple[ExecutionTrigger, ...] = ()
     execution_trigger: ExecutionTrigger = "none"
     execution_directive: ExecutionDirective = "none"
+    task_fact_authority: Literal["observer", "native_v7"] = "observer"
 
     @model_validator(mode="before")
     @classmethod
@@ -265,6 +267,8 @@ class ObservedTaskDelta(TaskDelta):
                 "existing work target requires one exact non-empty link_id"
             )
         if (
+            self.task_fact_authority != "native_v7"
+            and
             self.link_type == "new_intent"
             and self.event_type == "create"
             and not any(
@@ -276,6 +280,8 @@ class ObservedTaskDelta(TaskDelta):
         ):
             raise ValueError("new_intent create requires a title field operation")
         if (
+            self.task_fact_authority != "native_v7"
+            and
             self.task_kind == "calendar_change"
             and self.execution_trigger == "actual_reschedule"
             and not any(
@@ -312,6 +318,7 @@ class ObservedTaskDelta(TaskDelta):
         return TaskDelta.model_validate(self.model_dump(exclude={
             "intent_key", "commitment_evidence", "execution_triggers",
             "execution_trigger", "execution_directive", "delivery_coverage",
+            "task_fact_authority",
         }))
 
 
@@ -434,6 +441,10 @@ class SemanticObservation(BaseModel):
     message_acts: tuple[MessageAct, ...] = ()
     task_deltas: tuple[ObservedTaskDelta, ...] = ()
     context_links: tuple[IntentContextLink, ...] = ()
+    # V7 contract facts are emitted by their own LLM authority after work
+    # identity observation and before action arbitration. They are not derived
+    # from, or merged with, legacy TaskFieldOperation collections.
+    native_task_contracts: tuple[NativeTaskContractDelta, ...] = ()
 
     @property
     def event_intent_keys(self) -> list[str]:

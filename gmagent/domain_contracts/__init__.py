@@ -21,6 +21,10 @@ from .intent_actions import (
     WorkReadinessStatus,
 )
 from .work_lineage import canonical_work_ref, inherit_work_lineage
+from .task_contract_v7_operations import (
+    NativeTaskContractCompilation,
+    NativeTaskContractDelta,
+)
 
 __all__ = [
     "ActionDecision",
@@ -41,6 +45,8 @@ __all__ = [
     "UnifiedMessageObservationV6",
     "WorkReadinessAssessment",
     "WorkReadinessStatus",
+    "NativeTaskContractCompilation",
+    "NativeTaskContractDelta",
     "canonical_work_ref",
     "inherit_work_lineage",
 ]
