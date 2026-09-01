@@ -1125,6 +1125,8 @@ V7 分析对象保留互不混淆的视图：
 
 - `semantic_observation`：只读的 MessageAct、工作身份/边界、ContextLink、证据和 `native_task_contracts`，不含参与或动作结论；
 - `task_contract_compilation`：Provider 用唯一 `scalar_facts` 槽位和 `facts/supersede_facts/remove_facts` 直出，响应中的领域视图统一为原生 facts；`task_contract_state_authority=llm_native_v7`、`semantic_postprocess_mutation_count=0` 表示没有语义后修复；
+- `native_contract_trigger` / `native_contract_trigger_policy`：V7.1 契约调用选择明细；`task_contract_compiler_skip_reason=control_signal_without_contract_fact_change` 表示纯控制信号被确定性跳过，`coalesced_into_later_batch_update` 表示同工作中间更新由该批后续消息统一解释；
+- 批量接口返回 `contract_batch_schedule`，其中包含策略、延迟 Delta 数和受影响消息数；快照的 `intentPipelineRelease` 标识当前 V7 运行发布号；
 - `native_task_contract_commit`：ActionPlan effect 接受后实际绑定到 candidate/task 的 work ref、alias 和持久化结果；
 - `action_decision`：参与必要性、每个 Delta 的 `work_readiness.collaboration_state`，以及带 `purpose` 的显式 interaction/execution proposals；`actionable` 表示当前 GM 动作有新增价值，不等于工作无人执行；生命周期状态只在 `validated_plan` 中由 Compiler 机械投影；
 - `llm_proposal`：`action_decision.proposals` 的兼容快捷视图；

@@ -77,6 +77,7 @@ async def compile_native_task_contracts_v7(
     )
     meta.update({
         "task_contract_compiler_version": "7.0",
+        "task_contract_runtime_release": "7.1",
         "task_contract_ontology_version": "7",
         "task_contract_state_authority": "llm_native_v7",
         "semantic_postprocess_mutation_count": 0,

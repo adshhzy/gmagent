@@ -1,0 +1,22 @@
+{
+  "case_id": "hard_real_im_08_ai_agent_market_research",
+  "batch_size": 11,
+  "schedule": {
+    "strategy": "typed_same_work_tail_coalescing_v7.1",
+    "deferred_delta_count": 0,
+    "affected_item_count": 0
+  },
+  "score": 85.7,
+  "commercial_pass": true,
+  "strict_pass": false,
+  "llm_call_records": 11,
+  "compiler_applied_records": 5,
+  "compiler_skip_reasons": {},
+  "provider_requests": 33,
+  "input_tokens": 274544,
+  "output_tokens": 15059,
+  "intervention_ratio": 1.0,
+  "intervention_precision": 1.0,
+  "final_outcome_ratio": 0.8203,
+  "field_ratio": 0.7004
+}

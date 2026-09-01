@@ -36,6 +36,12 @@ async def prepare_native_contract_v7(
         native_states=store.native_task_contracts,
         native_aliases=store.native_task_contract_aliases,
         model=model,
+        deferred_delta_indexes={
+            int(value)
+            for value in meta.get(
+                "native_contract_deferred_delta_indexes", []
+            )
+        },
     )
     remember_contract_attempt(store, result)
     return result

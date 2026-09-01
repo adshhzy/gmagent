@@ -19,6 +19,7 @@ from gmagent.intent_v65.semantic_wire_projection_v69 import (
 from gmagent.intent_v7.legacy_view import (
     attach_native_contract_and_legacy_view,
 )
+from gmagent.intent_v7.batch_schedule import schedule_native_contract_batch
 from gmagent.intent_v7.enrichment import (
     enrich_native_task_contract_v7,
     persist_native_contract_effect_v7,
@@ -32,6 +33,7 @@ from gmagent.intent_v7.reducer import (
     reduce_native_contract,
     verify_native_reducer_replay,
 )
+from gmagent.intent_v7.trigger import select_native_contract_updates
 from gmagent.runtime.state_store import RuntimeStateStore
 
 
@@ -101,6 +103,43 @@ def _observation():
     }, {
         "messages": [{"message_id": "m1"}],
         "work_items": [],
+    })
+
+
+def _existing_update_observation(
+    message_id: str,
+    *,
+    with_fields: bool = True,
+    requested_service: str = "none",
+    confirmed: bool = False,
+):
+    base = _observation()
+    delta = base.task_deltas[0]
+    operations = (
+        [delta.field_ops[0].model_copy(update={
+            "value": f"更新-{message_id}",
+            "evidence_message_ids": [message_id],
+        })]
+        if with_fields else []
+    )
+    commitment = ("explicit_start_request",) if confirmed else ("none",)
+    updated_delta = delta.model_copy(update={
+        "event_type": "update",
+        "link_type": "candidate",
+        "link_id": "c1",
+        "work_relation": "same_work",
+        "formation_signal": "task_confirmed" if confirmed else "task_proposed",
+        "commitment_evidence": commitment,
+        "field_ops": operations,
+    })
+    acts = tuple(
+        act.model_copy(update={"requested_service": requested_service})
+        for act in base.message_acts
+    )
+    return base.model_copy(update={
+        "message_id": message_id,
+        "message_acts": acts,
+        "task_deltas": (updated_delta,),
     })
 
 
@@ -282,6 +321,126 @@ def test_runtime_store_round_trips_native_state_and_aliases() -> None:
     restored.restore(store.snapshot())
     assert restored.native_task_contracts == store.native_task_contracts
     assert restored.native_task_contract_aliases == store.native_task_contract_aliases
+
+
+def test_v71_trigger_skips_control_only_update_when_native_state_exists() -> None:
+    observation = _existing_update_observation(
+        "m-confirm", with_fields=False, confirmed=True,
+    )
+    state = NativeTaskContractState(work_ref="candidate:c1")
+    selection = select_native_contract_updates(
+        observation,
+        message_id="m-confirm",
+        attempted_boundaries=set(),
+        native_states={"candidate:c1": state.model_dump(mode="json")},
+        native_aliases={},
+    )
+    assert selection.compile_indexes == ()
+    assert selection.control_only_indexes == (0,)
+
+
+def test_v71_trigger_bootstraps_migrated_work_at_action_boundary() -> None:
+    observation = _existing_update_observation(
+        "m-confirm", with_fields=False, confirmed=True,
+    )
+    selection = select_native_contract_updates(
+        observation,
+        message_id="m-confirm",
+        attempted_boundaries=set(),
+        native_states={},
+        native_aliases={},
+    )
+    assert selection.compile_indexes == (0,)
+    assert selection.control_only_indexes == ()
+
+
+def test_v71_batch_schedule_coalesces_only_safe_same_work_updates() -> None:
+    def item(message_id: str, service: str = "work_change") -> SimpleNamespace:
+        return SimpleNamespace(
+            observation=_existing_update_observation(
+                message_id, requested_service=service,
+            ),
+            route=SimpleNamespace(needs_provider=True),
+            meta={},
+        )
+
+    first, second, last = item("m1"), item("m2"), item("m3")
+    schedule = schedule_native_contract_batch([first, second, last])
+    assert schedule == {
+        "strategy": "typed_same_work_tail_coalescing_v7.1",
+        "deferred_delta_count": 2,
+        "affected_item_count": 2,
+    }
+    assert first.meta["native_contract_deferred_delta_indexes"] == [0]
+    assert second.meta["native_contract_deferred_delta_indexes"] == [0]
+    assert "native_contract_deferred_delta_indexes" not in last.meta
+
+    question, tail = item("q1", "information"), item("q2")
+    schedule = schedule_native_contract_batch([question, tail])
+    assert schedule["deferred_delta_count"] == 0
+    assert "native_contract_deferred_delta_indexes" not in question.meta
+
+    def repeated_create(
+        service: str,
+        *,
+        confirmed: bool = False,
+    ) -> SimpleNamespace:
+        observation = _observation()
+        acts = tuple(
+            act.model_copy(update={"requested_service": service})
+            for act in observation.message_acts
+        )
+        delta = observation.task_deltas[0].model_copy(update={
+            "formation_signal": (
+                "task_confirmed" if confirmed else "task_proposed"
+            ),
+            "commitment_evidence": (
+                ("explicit_start_request",) if confirmed else ("none",)
+            ),
+        })
+        return SimpleNamespace(
+            observation=observation.model_copy(update={
+                "message_acts": acts, "task_deltas": (delta,),
+            }),
+            route=SimpleNamespace(needs_provider=True),
+            meta={},
+        )
+
+    first = repeated_create("work_execution")
+    middle = repeated_create("work_change")
+    final = repeated_create("work_execution", confirmed=True)
+    schedule = schedule_native_contract_batch([first, middle, final])
+    assert schedule["deferred_delta_count"] == 1
+    assert middle.meta["native_contract_deferred_delta_indexes"] == [0]
+    assert "native_contract_deferred_delta_indexes" not in first.meta
+
+
+def test_v71_deferred_delta_cannot_leak_observer_facts() -> None:
+    meta: dict = {}
+    observation = _existing_update_observation("m1")
+    state = NativeTaskContractState(work_ref="candidate:c1")
+    result = asyncio.run(enrich_native_task_contract_v7(
+        message=SimpleNamespace(id="m1", author="张三", text="补充一个要求"),
+        observation=observation,
+        meta=meta,
+        needs_provider=True,
+        recent_messages=[{
+            "id": "m1", "author": "张三", "text": "补充一个要求",
+        }],
+        work_items=[],
+        group_members=[],
+        attempted_boundaries=set(),
+        native_states={"candidate:c1": state.model_dump(mode="json")},
+        native_aliases={},
+        model="unused",
+        deferred_delta_indexes={0},
+    ))
+    delta = result.observation.task_deltas[0]
+    assert delta.field_ops == []
+    assert delta.task_fact_authority == "native_v7"
+    assert meta["task_contract_compiler_skip_reason"] == (
+        "coalesced_into_later_batch_update"
+    )
 
 
 def test_v7_enrichment_persists_only_native_llm_output(monkeypatch) -> None:

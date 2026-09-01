@@ -40,7 +40,7 @@ def build_native_contract_context_v7(
         for index in delta_indexes
     }
     current_states = {
-        index: _resolve_state(
+        index: resolve_native_contract_state(
             source_work_refs[index], native_states, native_aliases,
         )
         for index in delta_indexes
@@ -123,7 +123,7 @@ def build_native_contract_context_v7(
     )
 
 
-def _resolve_state(
+def resolve_native_contract_state(
     work_ref: str,
     native_states: dict[str, dict[str, Any]],
     aliases: dict[str, str],
@@ -174,4 +174,7 @@ def _compact_member(item: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-__all__ = ["NativeContractContextV7", "build_native_contract_context_v7"]
+__all__ = [
+    "NativeContractContextV7", "build_native_contract_context_v7",
+    "resolve_native_contract_state",
+]

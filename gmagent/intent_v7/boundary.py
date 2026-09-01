@@ -32,4 +32,15 @@ def native_contract_work_ref(delta: Any) -> str:
     return f"anonymous:{delta.task_kind}"
 
 
-__all__ = ["native_contract_boundary", "native_contract_work_ref"]
+def native_contract_boundary_key(
+    work_ref: str,
+    boundary: str,
+    message_id: str,
+) -> str:
+    return f"v7:{work_ref}:{boundary}:{message_id}"
+
+
+__all__ = [
+    "native_contract_boundary", "native_contract_boundary_key",
+    "native_contract_work_ref",
+]

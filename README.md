@@ -8,10 +8,12 @@ It includes:
 
 - rule-based prefiltering for noisy group messages
 - an explicit Intent Skill prompt and strict JSON schema
-- a V7 intent mainline: Semantic Observer identifies message/work boundaries,
-  a native typed contract LLM directly emits evidence-grounded task facts before
-  Action Arbiter, a deterministic reducer applies only explicit operations, and
-  finite validators execute the Arbiter proposal without reinterpreting chat text
+- a V7.1 intent mainline: Semantic Observer identifies message/work boundaries,
+  a typed trigger removes control-only calls and safely coalesces stable
+  same-work micro-batch updates, a native contract LLM directly emits
+  evidence-grounded task facts before Action Arbiter, a deterministic reducer
+  applies only explicit operations, and finite validators execute the Arbiter
+  proposal without reinterpreting chat text
 - OpenAI Responses API plus DeepSeek official, Alibaba Cloud Bailian, Huawei
   Cloud ModelArts, and Volcengine Ark adapters, defaulting to official
   `deepseek-v4-flash`

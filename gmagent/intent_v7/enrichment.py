@@ -7,7 +7,11 @@ from typing import Any
 
 from ..domain_contracts import SemanticObservation
 from ..llm_call_meta import merge_llm_phase_meta
-from .boundary import native_contract_boundary, native_contract_work_ref
+from .boundary import (
+    native_contract_boundary,
+    native_contract_boundary_key,
+    native_contract_work_ref,
+)
 from .compiler import compile_native_task_contracts_v7
 from .context import build_native_contract_context_v7
 from .legacy_view import (
@@ -15,6 +19,7 @@ from .legacy_view import (
     strip_legacy_task_facts,
 )
 from .reducer import NativeTaskContractState, reduce_native_contract
+from .trigger import select_native_contract_updates, trigger_skip_reason
 
 
 @dataclass(frozen=True)
@@ -41,18 +46,36 @@ async def enrich_native_task_contract_v7(
     native_states: dict[str, dict[str, Any]],
     native_aliases: dict[str, str],
     model: str,
+    deferred_delta_indexes: set[int] | None = None,
 ) -> NativeContractEnrichmentResultV7:
-    indexes = _compilation_indexes_v7(
+    selection = select_native_contract_updates(
         observation,
         message_id=str(getattr(message, "id", "")),
         attempted_boundaries=attempted_boundaries,
+        native_states=native_states,
+        native_aliases=native_aliases,
+        deferred_indexes=deferred_delta_indexes,
+    )
+    indexes = list(selection.compile_indexes)
+    meta["native_contract_trigger"] = selection.to_meta()
+    meta["native_contract_trigger_policy"] = "typed_material_change_v7.1"
+    meta["task_contract_runtime_release"] = "7.1"
+    skipped_indexes = [
+        index for index in range(len(observation.task_deltas))
+        if index not in selection.compile_indexes
+    ]
+    authoritative_observation = strip_legacy_task_facts(
+        observation, skipped_indexes,
     )
     if not needs_provider or not indexes:
         meta["task_contract_compiler_applied"] = False
-        meta["task_contract_compiler_skip_reason"] = (
-            "no_native_v7_task_contract_delta"
+        meta["task_contract_compiler_skip_reason"] = trigger_skip_reason(
+            selection,
         )
-        return NativeContractEnrichmentResultV7(observation)
+        meta["task_contract_compiler_deferred_delta_count"] = len(
+            selection.deferred_indexes
+        )
+        return NativeContractEnrichmentResultV7(authoritative_observation)
 
     boundaries = {
         index: native_contract_boundary(observation.task_deltas[index])
@@ -63,7 +86,7 @@ async def enrich_native_task_contract_v7(
         for index in indexes
     }
     boundary_keys = tuple(
-        _boundary_key(
+        native_contract_boundary_key(
             source_work_refs[index], boundaries[index],
             str(getattr(message, "id", "")),
         )
@@ -73,7 +96,7 @@ async def enrich_native_task_contract_v7(
     try:
         context = build_native_contract_context_v7(
             message=message,
-            observation=observation,
+            observation=authoritative_observation,
             delta_indexes=indexes,
             boundaries=boundaries,
             message_history=recent_messages,
@@ -103,7 +126,7 @@ async def enrich_native_task_contract_v7(
             for contract in compilation.contracts
         }
         enriched = attach_native_contract_and_legacy_view(
-            observation,
+            authoritative_observation,
             contracts=list(compilation.contracts),
             before_states=before_states,
             after_states=after_states,
@@ -141,7 +164,7 @@ async def enrich_native_task_contract_v7(
             "legacy_contract_fallback_used": False,
         })
         return NativeContractEnrichmentResultV7(
-            strip_legacy_task_facts(observation, indexes),
+            strip_legacy_task_facts(authoritative_observation, indexes),
             attempted_work_refs=work_refs,
             attempted_boundaries=boundary_keys,
             source_work_refs=source_work_refs,
@@ -177,33 +200,6 @@ def persist_native_contract_effect_v7(
         "semantic_postprocess_mutation_count": 0,
     }
     return commit
-
-
-def _compilation_indexes_v7(
-    observation: SemanticObservation,
-    *,
-    message_id: str,
-    attempted_boundaries: set[str],
-) -> list[int]:
-    result: list[int] = []
-    for index, delta in enumerate(observation.task_deltas):
-        boundary = native_contract_boundary(delta)
-        material = bool(
-            delta.field_ops
-            or delta.event_type == "create"
-            or delta.formation_signal == "task_confirmed"
-            or delta.commitment_evidence
-        )
-        key = _boundary_key(
-            native_contract_work_ref(delta), boundary, message_id,
-        )
-        if material and key not in attempted_boundaries:
-            result.append(index)
-    return result
-
-
-def _boundary_key(work_ref: str, boundary: str, message_id: str) -> str:
-    return f"v7:{work_ref}:{boundary}:{message_id}"
 
 
 def _merge_action(

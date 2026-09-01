@@ -19,7 +19,9 @@ V7 解决 V6.14 中“LLM 先输出旧字段，V2 再叠加解释，最后由投
 flowchart LR
     M[IM message/micro-batch] --> R[Cost Router + Context Retrieval]
     R --> S[Semantic Observer LLM]
-    S -->|message acts, work identity, boundaries| C[Native Contract LLM]
+    S -->|message acts, work identity, boundaries| T[Typed trigger + batch schedule]
+    T -->|material fact change| C[Native Contract LLM]
+    T -->|control-only or safe intermediate update| A
     C -->|typed fact operations| V[Reference + schema validation]
     V --> D[Pure deterministic reducer preview]
     D --> A[Action Arbiter LLM]
@@ -31,6 +33,8 @@ flowchart LR
 ```
 
 顺序上的关键变化是 Native Contract 位于 Action Arbiter 前。Arbiter 因而能看到事实完整性和 `unresolved`，再决定静默、回答、澄清、建议或执行。人类对即时反馈更敏感的场景仍可由 cost gate 跳过无必要阶段；持久任务则必须先形成可靠合同。
+
+V7.1 在该顺序内增加纯类型化触发门控。已有原生状态时，只有 lifecycle/confirm 信号而没有 `field_ops` 的消息不再调用合同 LLM；没有 V7 状态的迁移任务仍在确认/交接边界完成一次引导编译。微批中，同一稳定 work ref 下、尚未进入正式 Task 生命周期、没有问答或启动信号的中间规格更新，可以延迟到该批最后一条相关消息统一解释。最后一次调用读取批内全部原始消息，语义仍由 LLM 决定；调度器不读取消息文本，也不修改事实类型。
 
 ## 3. 原生事实协议
 
@@ -82,6 +86,8 @@ Prompt 使用“权限边界 + 原子事实定义 + 最小对比 + 分类检查 
 - 保留原始消息与身份观察，等待重试或后续澄清，不把未验证事实提交为正式合同。
 
 关键观测字段包括 `task_contract_state_authority=llm_native_v7`、`semantic_postprocess_mutation_count=0`、`legacy_contract_fallback_used=false`、reducer replay hash、token/cache 和分阶段时延。
+
+V7.1 额外记录 `native_contract_trigger`、`native_contract_trigger_policy`、`task_contract_compiler_deferred_delta_count`、批返回的 `contract_batch_schedule` 以及 `intentPipelineRelease=7.1`。这样可以区分没有任务事实、纯控制信号、重复边界和批内延迟，不再把“没调用合同 LLM”误判成异常。
 
 ## 7. 版本与回退
 

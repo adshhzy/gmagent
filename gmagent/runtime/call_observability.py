@@ -173,6 +173,18 @@ def record_llm_call(
         "task_contract_compiler_skip_reason": meta.get(
             "task_contract_compiler_skip_reason"
         ),
+        "task_contract_compiler_deferred_delta_count": int(
+            meta.get("task_contract_compiler_deferred_delta_count") or 0
+        ),
+        "native_contract_trigger": copy.deepcopy(
+            meta.get("native_contract_trigger")
+        ),
+        "native_contract_trigger_policy": meta.get(
+            "native_contract_trigger_policy"
+        ),
+        "task_contract_runtime_release": meta.get(
+            "task_contract_runtime_release"
+        ),
         "task_contract_compiler_error": meta.get(
             "task_contract_compiler_error"
         ),

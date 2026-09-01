@@ -200,6 +200,7 @@ class GMAgentEngineV65:
             agent_tasks=self.store.agent_tasks,
             external_context=external_context,
         )
+        batch_schedule = self.prepare_projected_batch(batch.items)
         stable_batch_id = batch_id or f"batch_{uuid.uuid4().hex}"
         projected: list[dict[str, Any]] = []
         batch_work_refs: dict[str, str] = {}
@@ -248,6 +249,8 @@ class GMAgentEngineV65:
             "analysisMode": "micro_batch_v65",
             "batchSize": len(messages),
             "model": batch.shared_meta,
+            "contractBatchSchedule": batch_schedule,
+            "contract_batch_schedule": batch_schedule,
             "items": projected,
             "snapshot": self.snapshot(),
         }
@@ -293,6 +296,16 @@ class GMAgentEngineV65:
 
     def finalize_projected_batch(self, _items: list[dict[str, Any]]) -> None:
         return None
+
+    def prepare_projected_batch(
+        self,
+        _items: list[PipelineItemV65],
+    ) -> dict[str, Any]:
+        return {
+            "strategy": "none",
+            "deferred_delta_count": 0,
+            "affected_item_count": 0,
+        }
 
 # Import compatibility only; both names instantiate the V6.5 implementation.
 GMAgentEngineV6 = GMAgentEngineV65

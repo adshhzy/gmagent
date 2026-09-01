@@ -1,0 +1,189 @@
+[
+  {
+    "message_id": "eval-m-001-f7659f6a82c6",
+    "acts": [
+      "work_execution"
+    ],
+    "deltas": [
+      {
+        "intent_key": "global-ai-agent-market-research",
+        "link_type": "new_intent",
+        "link_id": null,
+        "event_type": "create",
+        "work_relation": "independent_work",
+        "formation_signal": "task_proposed",
+        "commitment_evidence": [
+          "none"
+        ],
+        "field_count": 4
+      }
+    ],
+    "context_links": []
+  },
+  {
+    "message_id": "eval-m-002-c47e7f80d320",
+    "acts": [
+      "work_execution"
+    ],
+    "deltas": [
+      {
+        "intent_key": "global-ai-agent-market-research",
+        "link_type": "new_intent",
+        "link_id": null,
+        "event_type": "create",
+        "work_relation": "independent_work",
+        "formation_signal": "task_proposed",
+        "commitment_evidence": [
+          "none"
+        ],
+        "field_count": 2
+      }
+    ],
+    "context_links": []
+  },
+  {
+    "message_id": "eval-m-003-5522f87a71ce",
+    "acts": [],
+    "deltas": [],
+    "context_links": []
+  },
+  {
+    "message_id": "eval-m-004-8947298d2f38",
+    "acts": [
+      "work_change"
+    ],
+    "deltas": [
+      {
+        "intent_key": "global-ai-agent-market-research",
+        "link_type": "new_intent",
+        "link_id": null,
+        "event_type": "create",
+        "work_relation": "independent_work",
+        "formation_signal": "task_proposed",
+        "commitment_evidence": [
+          "none"
+        ],
+        "field_count": 2
+      }
+    ],
+    "context_links": []
+  },
+  {
+    "message_id": "eval-m-005-5ca6f839d0ea",
+    "acts": [
+      "work_change"
+    ],
+    "deltas": [
+      {
+        "intent_key": "global-ai-agent-market-research",
+        "link_type": "new_intent",
+        "link_id": null,
+        "event_type": "create",
+        "work_relation": "independent_work",
+        "formation_signal": "task_proposed",
+        "commitment_evidence": [
+          "none"
+        ],
+        "field_count": 2
+      }
+    ],
+    "context_links": []
+  },
+  {
+    "message_id": "eval-m-006-1fe63a7c137f",
+    "acts": [
+      "work_change"
+    ],
+    "deltas": [
+      {
+        "intent_key": "global-ai-agent-market-research",
+        "link_type": "new_intent",
+        "link_id": null,
+        "event_type": "create",
+        "work_relation": "independent_work",
+        "formation_signal": "task_proposed",
+        "commitment_evidence": [
+          "none"
+        ],
+        "field_count": 2
+      }
+    ],
+    "context_links": []
+  },
+  {
+    "message_id": "eval-m-007-c2a4f2125b9b",
+    "acts": [
+      "work_change"
+    ],
+    "deltas": [
+      {
+        "intent_key": "global-ai-agent-market-research",
+        "link_type": "new_intent",
+        "link_id": null,
+        "event_type": "create",
+        "work_relation": "independent_work",
+        "formation_signal": "task_proposed",
+        "commitment_evidence": [
+          "none"
+        ],
+        "field_count": 2
+      }
+    ],
+    "context_links": []
+  },
+  {
+    "message_id": "eval-m-008-80ee35955f73",
+    "acts": [],
+    "deltas": [],
+    "context_links": []
+  },
+  {
+    "message_id": "eval-m-009-eaa553393c7e",
+    "acts": [],
+    "deltas": [],
+    "context_links": []
+  },
+  {
+    "message_id": "eval-m-010-d8ff4592f3e5",
+    "acts": [
+      "work_change"
+    ],
+    "deltas": [
+      {
+        "intent_key": "global-ai-agent-market-research",
+        "link_type": "new_intent",
+        "link_id": null,
+        "event_type": "create",
+        "work_relation": "independent_work",
+        "formation_signal": "task_proposed",
+        "commitment_evidence": [
+          "none"
+        ],
+        "field_count": 2
+      }
+    ],
+    "context_links": []
+  },
+  {
+    "message_id": "eval-m-011-2db7980e0073",
+    "acts": [
+      "work_execution"
+    ],
+    "deltas": [
+      {
+        "intent_key": "global-ai-agent-market-research",
+        "link_type": "new_intent",
+        "link_id": null,
+        "event_type": "create",
+        "work_relation": "independent_work",
+        "formation_signal": "task_confirmed",
+        "commitment_evidence": [
+          "explicit_agent_handoff",
+          "explicit_start_request"
+        ],
+        "field_count": 5
+      }
+    ],
+    "context_links": []
+  }
+]
