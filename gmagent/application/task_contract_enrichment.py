@@ -7,7 +7,6 @@ from typing import Any
 
 from ..domain_contracts import SemanticObservation
 from ..intent_v65.call_meta import merge_revision_meta
-from ..intent_v65.task_contract_compiler import compile_task_contracts
 from ..intent_v65.task_contract_context import build_task_contract_payload
 from ..intent_v65.task_contract_boundary import (
     contract_boundary,
@@ -15,7 +14,12 @@ from ..intent_v65.task_contract_boundary import (
     contract_compilation_indexes,
     contract_compilation_work_ref,
 )
-from ..intent_v65.task_contract_projection import apply_compiled_contracts
+from ..intent_v65.task_contract_reconciliation import apply_runtime_task_contract
+from ..intent_v65.task_contract_runtime import compile_runtime_task_contract
+from .task_contract_tracking import (
+    remember_compiled_contract_effect,
+    remember_contract_attempt,
+)
 
 
 @dataclass(frozen=True)
@@ -26,31 +30,6 @@ class ContractEnrichmentResult:
     attempted_boundaries: tuple[str, ...] = ()
     compiled_boundaries: tuple[str, ...] = ()
 
-
-def remember_contract_attempt(store: Any, result: ContractEnrichmentResult) -> None:
-    store.attempted_task_contract_work_refs.update(result.attempted_work_refs)
-    store.attempted_task_contract_boundaries.update(result.attempted_boundaries)
-
-
-def remember_compiled_contract_effect(
-    store: Any,
-    result: ContractEnrichmentResult,
-    merge_actions: list[dict[str, Any]],
-) -> None:
-    if not result.compiled_work_refs or not merge_actions:
-        return
-    projected = set(result.compiled_work_refs)
-    for item in merge_actions:
-        mode = str(item.get("mode") or "")
-        keys = (("task_id", "target_task_id") if mode == "task"
-                else ("candidate_id", "target_candidate_id"))
-        for key in keys:
-            if item.get(key):
-                projected.add(f"{mode}:{item[key]}")
-    store.compiled_task_contract_work_refs.update(projected)
-    store.attempted_task_contract_work_refs.update(projected)
-    store.compiled_task_contract_boundaries.update(result.compiled_boundaries)
-    store.attempted_task_contract_boundaries.update(result.compiled_boundaries)
 
 async def enrich_task_contract_at_boundary(
     *,
@@ -108,7 +87,7 @@ async def enrich_task_contract_at_boundary(
             group_members=group_members,
             boundaries=boundaries,
         )
-        compilation, compiler_meta = await compile_task_contracts(
+        runtime_compilation = await compile_runtime_task_contract(
             contract_context.payload,
             delta_indexes=indexes,
             evidence_ids=list(contract_context.evidence_ids),
@@ -119,13 +98,21 @@ async def enrich_task_contract_at_boundary(
             model=model,
             force_mock=bool(meta.get("used_mock") or meta.get("usedMock")),
         )
-        enriched = apply_compiled_contracts(observation, compilation)
-        meta["task_contract_compilation"] = compilation.model_dump(mode="json")
+        enriched = apply_runtime_task_contract(
+            observation,
+            runtime_compilation,
+            contract_context.payload,
+            indexes,
+        )
+        meta["task_contract_compilation"] = runtime_compilation.observed
+        meta["task_contract_ontology_version"] = (
+            runtime_compilation.ontology_version
+        )
         meta["task_contract_compiler_applied"] = True
         meta["task_contract_evidence_count"] = len(contract_context.evidence_ids)
         merge_revision_meta(
             meta,
-            compiler_meta,
+            runtime_compilation.meta,
             phase="task_contract_compiler",
         )
         return ContractEnrichmentResult(
@@ -144,7 +131,5 @@ async def enrich_task_contract_at_boundary(
             attempted_work_refs=work_refs,
             attempted_boundaries=boundary_keys,
         )
-
-
 __all__ = ["ContractEnrichmentResult", "enrich_task_contract_at_boundary",
            "remember_compiled_contract_effect", "remember_contract_attempt"]

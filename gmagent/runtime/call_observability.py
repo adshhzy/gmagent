@@ -182,6 +182,9 @@ def record_llm_call(
         "task_contract_compilation": copy.deepcopy(
             meta.get("task_contract_compilation")
         ),
+        "task_contract_ontology_version": str(
+            meta.get("task_contract_ontology_version") or "1"
+        ),
         "initial_action_rejection_count": int(
             meta.get("initial_action_rejection_count") or 0
         ),

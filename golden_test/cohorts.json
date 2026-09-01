@@ -17,6 +17,34 @@
     ]
   },
   "cohorts": {
+    "contract_ontology_v2_shadow_15": {
+      "purpose": "V6.14 正交任务合同影子门禁；覆盖口语化、真实 IM、并行任务、前置门禁、风险与完成要求",
+      "benchmark_scope": "core",
+      "repeats": 2,
+      "scoring_view": {
+        "requirements": "constraints 与 acceptance_criteria 的语义去重并集",
+        "prerequisites": "dependencies",
+        "risks": "risks",
+        "timing": "诊断项，不进入主事实 F1"
+      },
+      "case_ids": [
+        "easy_explicit_release_checklist",
+        "easy_implicit_research_agent_suggestion",
+        "easy_missing_owner_and_deadline",
+        "easy_production_chat_single_schedule_task",
+        "easy_real_im_07_login_bug_closure",
+        "medium_deadline_conflict_with_authority",
+        "medium_interleaved_release_and_pricing",
+        "medium_real_im_06_entry_phone_requirements_and_tests",
+        "medium_real_im_14_playwright_table_collector",
+        "hard_production_chat_payment_recovery",
+        "hard_reopen_merged_task_change",
+        "hard_real_im_04_collaborative_whiteboard_v1",
+        "hard_real_im_08_ai_agent_market_research",
+        "hard_real_im_16_multi_agent_requirements_quality_document",
+        "extreme_ambiguous_reference_resolution"
+      ]
+    },
     "post_dispatch_lifecycle": {
       "purpose": "评测 AgentTask 派发后的追问、补充、破坏性修改、取消、换 Agent、续作、失败重试与状态竞态",
       "benchmark_scope": "post_dispatch_lifecycle",

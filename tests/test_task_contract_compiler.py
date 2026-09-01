@@ -26,6 +26,9 @@ from gmagent.application.task_contract_enrichment import (
     remember_compiled_contract_effect,
     remember_contract_attempt,
 )
+from gmagent.intent_v65.task_contract_reconciliation import (
+    reclassified_contract_values,
+)
 
 
 def _canonical(**overrides):
@@ -310,6 +313,81 @@ def test_collection_withdrawal_precedes_canonical_replacement_fact() -> None:
 
     assert [item.operation for item in relevant] == ["remove", "add"]
     assert relevant[1].value == "改为等待最新审批结果"
+
+
+def test_v2_snapshot_retires_prior_contract_values_before_projection() -> None:
+    observation = _observation()
+    compilation = TaskContractCompilation.model_validate({
+        "contracts": [{
+            "delta_index": 0,
+            "boundary": "final_handoff",
+            "canonical": _canonical(
+                acceptance_criteria=[{
+                    "value": "区域价格不同就注明",
+                    "evidence_message_ids": ["m1"],
+                }],
+            ),
+            "scalar_removals": [],
+            "collection_removals": [],
+        }],
+    })
+
+    projected = apply_compiled_contracts(
+        observation,
+        compilation,
+        retire_contract_values={0: {
+            "constraints": ["区域价格不同就注明", "只用官网公开页"],
+            "dependencies": [],
+            "risks": [],
+            "acceptance_criteria": [],
+        }},
+        operation_reason="task_contract_compiler_v614",
+    )
+    operations = [
+        item for item in projected.task_deltas[0].field_ops
+        if item.field in {"constraints", "acceptance_criteria"}
+    ]
+
+    assert [(item.field, item.operation, item.value) for item in operations] == [
+        ("constraints", "remove", "区域价格不同就注明"),
+        ("constraints", "remove", "只用官网公开页"),
+        ("acceptance_criteria", "add", "区域价格不同就注明"),
+    ]
+    assert {item.reason for item in operations} == {
+        "task_contract_compiler_v614",
+    }
+
+
+def test_v2_reconciliation_retires_only_exact_cross_field_reclassification() -> None:
+    observation = _observation()
+    compilation = TaskContractCompilation.model_validate({
+        "contracts": [{
+            "delta_index": 0,
+            "boundary": "final_handoff",
+            "canonical": _canonical(acceptance_criteria=[{
+                "value": "区域价格不同就注明",
+                "evidence_message_ids": ["m1"],
+            }]),
+            "scalar_removals": [],
+            "collection_removals": [],
+        }],
+    })
+    payload = {"current_contracts": [{
+        "work_ref": "candidate:candidate-1",
+        "values": {
+            "constraints": ["区域价格不同就注明", "只用官网公开页"],
+            "dependencies": [],
+            "risks": [],
+            "acceptance_criteria": [],
+        },
+    }]}
+
+    retire = reclassified_contract_values(
+        payload, observation, [0], compilation,
+    )
+
+    assert retire[0]["constraints"] == ["区域价格不同就注明"]
+    assert "只用官网公开页" not in retire[0]["constraints"]
 
 
 def test_compiler_context_keeps_humans_and_excludes_agent_role_inference() -> None:
