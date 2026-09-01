@@ -44,9 +44,11 @@ const KIND_LABEL = {
 };
 
 class StateMapRenderer {
-  constructor(container, onSelect) {
+  constructor(container, onSelect, layoutMode = "branches") {
     this.container = container;
     this.onSelect = onSelect;
+    this.layoutMode = layoutMode;
+    this.payload = null;
     this.graph = null;
     this.topology = "";
     this.nodeIndex = new Map();
@@ -55,18 +57,31 @@ class StateMapRenderer {
   }
 
   async render(payload) {
+    this.payload = payload;
     this.nodeIndex = new Map((payload.nodes || []).map((node) => [node.id, node]));
     if (!window.GMAgentG6?.Graph) {
       this.renderFallback(payload);
       return;
     }
-    const nodes = payload.nodes.map(toG6Node);
-    const layoutEdges = payload.layoutEdges.map((edge) => toG6Edge(edge, true));
-    const relationEdges = payload.relationEdges.map((edge) => toG6Edge(edge, false));
+    const visibleRecords = this.layoutMode === "orbit"
+      ? payload.nodes.filter((node) => node.kind !== "lane")
+      : payload.nodes;
+    const visibleIds = new Set(visibleRecords.map((node) => node.id));
+    const nodes = visibleRecords.map((node) => toG6Node(node, this.layoutMode));
+    const rawLayoutEdges = this.layoutMode === "orbit"
+      ? orbitLayoutEdges(payload, visibleRecords)
+      : payload.layoutEdges;
+    const layoutEdges = rawLayoutEdges
+      .filter((edge) => visibleIds.has(edge.source) && visibleIds.has(edge.target))
+      .map((edge) => toG6Edge(edge, true, this.layoutMode));
+    const relationEdges = payload.relationEdges
+      .filter((edge) => visibleIds.has(edge.source) && visibleIds.has(edge.target))
+      .map((edge) => toG6Edge(edge, false));
     const topology = [
       ...nodes.map((node) => node.id),
       ...layoutEdges.map((edge) => edge.id),
       ...relationEdges.map((edge) => edge.id),
+      `layout:${this.layoutMode}`,
     ].sort().join("|");
     const isFirstRender = !this.graph;
     if (!this.graph) this.createGraph(nodes, layoutEdges);
@@ -94,18 +109,30 @@ class StateMapRenderer {
       width: Math.max(320, this.container.clientWidth),
       height: Math.max(320, this.container.clientHeight),
       data: { nodes, edges },
-      layout: {
-        type: "mindmap",
-        direction: "H",
-        getWidth: (datum) => datum.data.width,
-        getHeight: (datum) => datum.data.height,
-        getHGap: () => 68,
-        getVGap: () => 20,
-        // G6 wraps graph data in a hierarchy node before asking which side a
-        // root child belongs to. Keep the fallback for compatibility with
-        // layout adapters that pass the original datum directly.
-        getSide: (datum) => datum.data?.data?.side || datum.data?.side || "right",
-      },
+      layout: this.layoutMode === "orbit"
+        ? {
+          type: "concentric",
+          preventOverlap: true,
+          nodeSize: (datum) => [datum.data?.width || 300, datum.data?.height || 90],
+          nodeSpacing: 24,
+          sortBy: (datum) => orbitTier(datum.data?.original?.kind),
+          maxLevelDiff: 0.5,
+          equidistant: true,
+          startAngle: -Math.PI / 2,
+          clockwise: true,
+        }
+        : {
+          type: "mindmap",
+          direction: "H",
+          getWidth: (datum) => datum.data.width,
+          getHeight: (datum) => datum.data.height,
+          getHGap: () => 68,
+          getVGap: () => 20,
+          // G6 wraps graph data in a hierarchy node before asking which side a
+          // root child belongs to. Keep the fallback for compatibility with
+          // layout adapters that pass the original datum directly.
+          getSide: (datum) => datum.data?.data?.side || datum.data?.side || "right",
+        },
       behaviors: ["drag-canvas", "zoom-canvas", "click-select", "hover-activate"],
       node: {
         animation: { enter: "fade", update: "translate", exit: "fade" },
@@ -159,6 +186,21 @@ class StateMapRenderer {
     } catch { /* canvas may be temporarily hidden during a view switch */ }
   }
 
+  async setLayoutMode(layoutMode) {
+    if (!["branches", "orbit"].includes(layoutMode) || layoutMode === this.layoutMode) return;
+    this.layoutMode = layoutMode;
+    const payload = this.payload;
+    this.topology = "";
+    if (this.graph) {
+      this.graph.destroy();
+      this.graph = null;
+    }
+    if (payload) {
+      await this.render(payload);
+      await this.fit();
+    }
+  }
+
   resize() {
     if (!this.graph || !this.container.clientWidth || !this.container.clientHeight) return;
     this.graph.resize(this.container.clientWidth, this.container.clientHeight);
@@ -175,12 +217,13 @@ class StateMapRenderer {
   }
 }
 
-function toG6Node(node) {
+function toG6Node(node, layoutMode = "branches") {
   const style = STATUS_STYLE[node.canonicalStatus] || STATUS_STYLE.observing;
   const root = node.kind === "group";
   const lane = node.kind === "lane";
-  const width = root ? 258 : lane ? 158 : node.kind === "message" ? 278 : 300;
-  const height = root ? 76 : lane ? 38 : node.subtitle ? 106 : 76;
+  const orbitEvidence = layoutMode === "orbit" && node.kind === "message";
+  const width = root ? 258 : lane ? 158 : orbitEvidence ? 46 : node.kind === "message" ? 278 : 300;
+  const height = root ? 76 : lane ? 38 : orbitEvidence ? 46 : node.subtitle ? 106 : 76;
   const status = STATUS_LABEL[node.canonicalStatus] || node.sourceStatus;
   const changeCount = Number(node.data?.changeCount || 0);
   const owner = String(node.data?.targetAgent || node.data?.owner || "").trim();
@@ -189,14 +232,16 @@ function toG6Node(node) {
   if (changeCount) statusParts.push(`${changeCount} 条动态`);
   const statusLine = statusParts.join("  ·  ");
   const progress = String(node.subtitle || "").trim();
-  const label = root
+  const label = orbitEvidence
+    ? personInitial(node.data?.author || node.subtitle || "原话")
+    : root
     ? `✦ ${node.label}`
     : lane
       ? node.label
     : `${node.label}\n${statusLine}${progress ? `\n${progress}` : ""}`;
   return {
     id: node.id,
-    type: "rect",
+    type: orbitEvidence ? "circle" : "rect",
     data: {
       original: node,
       width,
@@ -205,28 +250,47 @@ function toG6Node(node) {
     },
     style: {
       size: [width, height],
-      radius: root ? 24 : lane ? 19 : 20,
-      fill: root ? "#28263d" : lane ? "rgba(255,255,255,0)" : style.fill,
-      stroke: root ? "#8178ff" : lane ? "rgba(121,113,180,.18)" : style.stroke,
-      lineWidth: root ? 1.4 : lane ? 1 : 1.15,
+      radius: root ? 24 : lane ? 19 : orbitEvidence ? 23 : 20,
+      fill: root ? "#28263d" : lane ? "rgba(255,255,255,0)" : orbitEvidence ? "rgba(249,248,255,.96)" : style.fill,
+      stroke: root ? "#8178ff" : lane ? "rgba(121,113,180,.18)" : orbitEvidence ? "#aaa3dc" : style.stroke,
+      lineWidth: root ? 1.4 : lane ? 1 : orbitEvidence ? 1.4 : 1.15,
       lineDash: lane ? [3, 5] : undefined,
       labelText: label,
       labelPlacement: "center",
-      labelFill: root ? "#ffffff" : lane ? "#77738f" : style.text,
-      labelFontSize: root ? 14 : lane ? 11 : 12,
+      labelFill: root ? "#ffffff" : lane ? "#77738f" : orbitEvidence ? "#5b54a9" : style.text,
+      labelFontSize: root ? 14 : lane ? 11 : orbitEvidence ? 9 : 12,
       labelFontWeight: root ? 700 : lane ? 600 : 600,
       labelWordWrap: true,
-      labelMaxWidth: width - 34,
-      labelMaxLines: 4,
+      labelMaxWidth: orbitEvidence ? 38 : width - 34,
+      labelMaxLines: orbitEvidence ? 1 : 4,
       cursor: "pointer",
-      shadowColor: root ? "rgba(73,63,175,.26)" : lane ? "rgba(0,0,0,0)" : style.glow,
-      shadowBlur: root ? 24 : lane ? 0 : 18,
-      shadowOffsetY: root ? 7 : 5,
+      shadowColor: root ? "rgba(73,63,175,.26)" : lane ? "rgba(0,0,0,0)" : orbitEvidence ? "rgba(94,82,188,.18)" : style.glow,
+      shadowBlur: root ? 24 : lane ? 0 : orbitEvidence ? 12 : 18,
+      shadowOffsetY: root ? 7 : orbitEvidence ? 3 : 5,
     },
   };
 }
 
-function toG6Edge(edge, layout) {
+function orbitTier(kind) {
+  if (kind === "group") return 2;
+  if (kind === "message") return 0;
+  return 1;
+}
+
+function orbitLayoutEdges(payload, nodes) {
+  const rootId = payload.rootId || nodes.find((node) => node.kind === "group")?.id;
+  if (!rootId) return [];
+  return nodes
+    .filter((node) => !["group", "message", "lane"].includes(node.kind))
+    .map((node) => ({
+      id: `orbit-layout:${rootId}:${node.id}`,
+      source: rootId,
+      target: node.id,
+      kind: "contains",
+    }));
+}
+
+function toG6Edge(edge, layout, layoutMode = "branches") {
   const relationColor = {
     evolves_to: "#0f9f70",
     executes_as: "#7c4dff",
@@ -240,7 +304,7 @@ function toG6Edge(edge, layout) {
     id: edge.id,
     source: edge.source,
     target: edge.target,
-    type: layout ? "cubic-horizontal" : "quadratic",
+    type: layout ? (layoutMode === "orbit" ? "quadratic" : "cubic-horizontal") : "quadratic",
     data: { kind: edge.kind, layout },
     style: {
       stroke: layout ? "#c2bde5" : relationColor,
@@ -258,12 +322,14 @@ export function createStateMapPanel({ getGroupKey, showToast }) {
     filterTabs: document.querySelector("#filterTabs"),
     graphControls: document.querySelector("#graphControls"),
     graphScopeTabs: document.querySelector("#graphScopeTabs"),
+    graphLayoutSelect: document.querySelector("#graphLayoutSelect"),
     includeEvidence: document.querySelector("#includeEvidence"),
     fitGraphBtn: document.querySelector("#fitGraphBtn"),
     taskSearch: document.querySelector(".task-search"),
     taskContent: document.querySelector("#taskContent"),
     graphContent: document.querySelector("#graphContent"),
     canvas: document.querySelector("#stateMapCanvas"),
+    stage: document.querySelector("#stateMapStage"),
     loading: document.querySelector("#stateMapLoading"),
     detail: document.querySelector("#stateMapDetail"),
     avatars: document.querySelector("#stateMapAvatars"),
@@ -272,12 +338,14 @@ export function createStateMapPanel({ getGroupKey, showToast }) {
   if (!elements.canvas) return { refresh: async () => {}, reset: () => {} };
   const query = new URLSearchParams(window.location.search);
   const requestedScope = query.get("scope");
+  const requestedLayout = query.get("layout");
   const panelState = {
     view: query.get("view") === "map" ? "map" : "list",
     scope: ["active", "attention", "all"].includes(requestedScope)
       ? requestedScope
       : "active",
     includeEvidence: query.get("includeEvidence") === "true",
+    layoutMode: requestedLayout === "orbit" ? "orbit" : "branches",
     etag: "",
     payload: null,
     selectedNodeId: "",
@@ -287,7 +355,7 @@ export function createStateMapPanel({ getGroupKey, showToast }) {
   const renderer = new StateMapRenderer(elements.canvas, (node) => {
     panelState.selectedNodeId = node.id;
     renderDetail(node);
-  });
+  }, panelState.layoutMode);
 
   elements.viewTabs.addEventListener("click", (event) => {
     const button = event.target.closest("button[data-view]");
@@ -302,15 +370,32 @@ export function createStateMapPanel({ getGroupKey, showToast }) {
     if (!button || button.dataset.graphScope === panelState.scope) return;
     panelState.scope = button.dataset.graphScope;
     renderScopeTabs();
-    updateGraphQuery(panelState.scope, panelState.includeEvidence);
+    updateGraphQuery(panelState.scope, panelState.includeEvidence, panelState.layoutMode);
     invalidateAndRefresh();
   });
   elements.includeEvidence.addEventListener("change", () => {
     panelState.includeEvidence = elements.includeEvidence.checked;
-    updateGraphQuery(panelState.scope, panelState.includeEvidence);
+    elements.stage.dataset.evidence = String(panelState.includeEvidence);
+    updateGraphQuery(panelState.scope, panelState.includeEvidence, panelState.layoutMode);
     invalidateAndRefresh();
   });
   elements.includeEvidence.checked = panelState.includeEvidence;
+  elements.graphLayoutSelect.value = panelState.layoutMode;
+  elements.stage.dataset.layout = panelState.layoutMode;
+  elements.stage.dataset.evidence = String(panelState.includeEvidence);
+  elements.graphLayoutSelect.addEventListener("change", async () => {
+    const nextLayout = elements.graphLayoutSelect.value === "orbit" ? "orbit" : "branches";
+    if (nextLayout === panelState.layoutMode) return;
+    panelState.layoutMode = nextLayout;
+    elements.stage.dataset.layout = nextLayout;
+    updateGraphQuery(panelState.scope, panelState.includeEvidence, panelState.layoutMode);
+    elements.graphLayoutSelect.disabled = true;
+    try {
+      await renderer.setLayoutMode(nextLayout);
+    } finally {
+      elements.graphLayoutSelect.disabled = false;
+    }
+  });
 
   function invalidateAndRefresh() {
     panelState.etag = "";
@@ -416,7 +501,7 @@ export function createStateMapPanel({ getGroupKey, showToast }) {
       const colors = palettes[index % palettes.length];
       return `<i class="presence-avatar" aria-label="${escapeHtml(owner)}" style="--presence-a:${colors[0]};--presence-b:${colors[1]}">${escapeHtml(personInitial(owner))}</i>`;
     }).join("");
-    const visible = payload?.summary?.visible ?? workNodes.length;
+    const visible = workNodes.length;
     const active = payload?.summary?.running ?? 0;
     const changes = workNodes.reduce((total, node) => total + Number(node.data?.changeCount || 0), 0);
     elements.pulseSummary.textContent = payload
@@ -432,7 +517,12 @@ export function createStateMapPanel({ getGroupKey, showToast }) {
 
   function renderDetail(node) {
     const data = node.data || {};
-    const owner = data.targetAgent || data.owner || "群聊协作";
+    const isMessage = node.kind === "message";
+    const owner = data.author || data.targetAgent || data.owner || "群聊协作";
+    const title = isMessage ? `原始对话 · ${owner}` : node.label;
+    const objective = isMessage
+      ? data.text || node.label
+      : node.subtitle || data.objective || data.deliverable || "当前节点没有额外说明";
     const badges = (node.badges || []).map((badge) => `
       <span class="status-badge ${escapeHtml(badge.tone || "")}">${escapeHtml(badge.label)} ${escapeHtml(displayBadgeValue(badge))}</span>
     `).join("");
@@ -445,16 +535,16 @@ export function createStateMapPanel({ getGroupKey, showToast }) {
             <span class="status-badge ${statusTone(node.canonicalStatus)}">${escapeHtml(STATUS_LABEL[node.canonicalStatus] || node.sourceStatus)}</span>
             ${badges}
           </div>
-          <h2 class="detail-title">${escapeHtml(node.label)}</h2>
-          <p class="detail-objective">${escapeHtml(node.subtitle || data.objective || data.deliverable || "当前节点没有额外说明")}</p>
+          <h2 class="detail-title">${escapeHtml(title)}</h2>
+          <p class="detail-objective">${escapeHtml(objective)}</p>
         </div>
       </div>
       <div class="detail-grid">
         ${detailField("当前阶段", STATUS_LABEL[node.canonicalStatus] || node.sourceStatus || "—")}
-        ${detailField("轨迹负责人", owner)}
+        ${detailField(isMessage ? "发言人" : "轨迹负责人", owner)}
         ${detailField("计划节点", formatDeadline(data.deadline))}
         ${detailField("信息完整度", data.readinessScore == null ? "持续补全" : `${data.readinessScore}%`)}
-        ${detailField("最近同步", formatTime(data.updatedAt))}
+        ${detailField(isMessage ? "发送时间" : "最近同步", formatTime(data.timestamp || data.updatedAt))}
         ${detailField("状态脉冲", `${Number(data.changeCount || node.revision || 0)} 次`)}
         ${node.kind === "action_plan" ? detailField("来源消息", data.sourceMessageId || "—") : ""}
         ${node.kind === "action_plan" ? detailField("有效执行", String(data.commandCount ?? 0)) : ""}
@@ -485,12 +575,15 @@ export function createStateMapPanel({ getGroupKey, showToast }) {
   function renderEmptyDetail(payload) {
     const diagnostics = payload?.diagnostics || {};
     const collapsedPlans = diagnostics.collapsedActionPlanCount || 0;
+    const workstreamCount = (payload?.nodes || []).filter(
+      (node) => !["group", "lane", "message", "action_plan"].includes(node.kind),
+    ).length;
     elements.detail.innerHTML = `
       <div class="detail-empty">
         <span class="empty-orbit">✦</span>
         <strong>${payload ? "选择一条意图轨迹" : "等待群聊态势同步"}</strong>
         <p>${payload
-          ? `此刻有 ${payload.summary?.visible ?? 0} 条工作轨迹浮现；${collapsedPlans} 条后台动作已安静收纳，需要时仍可溯源。`
+          ? `此刻有 ${workstreamCount} 条工作轨迹浮现；${collapsedPlans} 条后台动作已安静收纳，需要时仍可溯源。`
           : "选择群组并打开意图星图后，这里会呈现每条轨迹的来龙去脉。"}</p>
       </div>
     `;
@@ -506,12 +599,14 @@ function updateViewQuery(view) {
   window.history.replaceState({}, "", url);
 }
 
-function updateGraphQuery(scope, includeEvidence) {
+function updateGraphQuery(scope, includeEvidence, layoutMode) {
   const url = new URL(window.location.href);
   if (scope && scope !== "active") url.searchParams.set("scope", scope);
   else url.searchParams.delete("scope");
   if (includeEvidence) url.searchParams.set("includeEvidence", "true");
   else url.searchParams.delete("includeEvidence");
+  if (layoutMode === "orbit") url.searchParams.set("layout", "orbit");
+  else url.searchParams.delete("layout");
   window.history.replaceState({}, "", url);
 }
 

@@ -95,6 +95,10 @@ button { cursor: pointer; }
 .task-search { width: 230px; flex: none; padding: 0 9px; }
 .task-search input { height: 32px; }
 .graph-controls { display: flex; min-width: 0; align-items: center; gap: 7px; }
+.graph-layout-picker { display: flex; height: 32px; align-items: center; gap: 6px; border: 1px solid rgba(73,70,112,.1); border-radius: 11px; padding: 0 5px 0 9px; color: var(--text-3); background: rgba(247,246,252,.82); font-size: 9px; font-weight: 800; white-space: nowrap; }
+.graph-layout-picker select { height: 24px; border: 0; border-radius: 7px; padding: 0 22px 0 7px; color: #524cba; outline: 0; background: rgba(99,91,255,.09); font: 800 10px/1 inherit; cursor: pointer; }
+.graph-layout-picker select:focus-visible { box-shadow: 0 0 0 2px rgba(99,91,255,.22); }
+.graph-layout-picker select:disabled { cursor: progress; opacity: .6; }
 .evidence-toggle { display: flex; align-items: center; gap: 5px; color: var(--text-2); font-size: 10px; white-space: nowrap; }
 .button.compact { min-height: 30px; padding: 0 9px; font-size: 10px; }
 .task-content { display: grid; min-height: 0; flex: 1; grid-template-columns: minmax(380px, .92fr) minmax(380px, 1.08fr); }
@@ -327,6 +331,20 @@ body.map-active .workspace-header p { color: #85869a; }
 .state-map-ambient i:nth-child(1) { top: 12%; left: 10%; width: 140px; height: 140px; background: rgba(112,100,255,.18); }
 .state-map-ambient i:nth-child(2) { top: 28%; right: 7%; width: 190px; height: 190px; background: rgba(70,213,193,.15); animation-delay: -5s; }
 .state-map-ambient i:nth-child(3) { bottom: -6%; left: 48%; width: 230px; height: 230px; background: rgba(171,112,255,.13); animation-delay: -9s; }
+.state-map-orbits { position: absolute; z-index: 0; inset: 50% auto auto 50%; display: none; width: min(72vw, 860px); aspect-ratio: 1; border: 1px solid rgba(103,94,255,.09); border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+.state-map-stage[data-layout="orbit"] .state-map-orbits { display: block; }
+.state-map-orbits::before,
+.state-map-orbits::after,
+.state-map-orbits i { position: absolute; border: 1px solid rgba(103,94,255,.1); border-radius: 50%; content: ""; }
+.state-map-orbits::before { inset: 12%; }
+.state-map-orbits::after { inset: 31%; border-color: rgba(38,193,164,.12); }
+.state-map-orbits i:first-child { inset: -1px; border-style: dashed; animation: orbit-halo-turn 34s linear infinite; }
+.state-map-orbits i:nth-child(2) { inset: 21%; border-style: dashed; border-color: rgba(38,193,164,.1); animation: orbit-halo-turn 25s linear infinite reverse; }
+.state-map-orbits span { position: absolute; top: 11.5%; left: 49%; width: 6px; height: 6px; border-radius: 50%; background: #7167ff; box-shadow: 0 0 0 5px rgba(113,103,255,.08), 0 0 18px rgba(113,103,255,.42); }
+.orbit-layer-label { position: absolute; left: 50%; z-index: 1; border: 1px solid rgba(255,255,255,.82); border-radius: 999px; padding: 4px 8px; transform: translateX(-50%); color: #716b91; background: rgba(255,255,255,.66); box-shadow: 0 5px 18px rgba(69,60,123,.07); font-size: 8px; font-weight: 800; letter-spacing: .06em; white-space: nowrap; backdrop-filter: blur(10px); }
+.orbit-layer-label.aggregate { top: 29%; color: #277763; }
+.orbit-layer-label.evidence { top: 3%; display: none; color: #625baa; }
+.state-map-stage[data-layout="orbit"][data-evidence="true"] .orbit-layer-label.evidence { display: block; }
 .state-map-canvas { position: relative; z-index: 1; }
 
 .state-map-presence {
@@ -399,6 +417,9 @@ body.map-active .workspace-header p { color: #85869a; }
 .legend-dot.planning { color: rgba(105,89,244,.15); background: #6959f4; }
 .legend-dot.blocked { color: rgba(230,79,99,.15); background: #e64f63; }
 .legend-dot.completed { color: rgba(15,169,130,.15); background: #0fa982; }
+.legend-evidence { display: none !important; }
+.state-map-stage[data-evidence="true"] .legend-evidence { display: inline-flex !important; }
+.legend-message { display: grid; width: 15px; height: 15px; place-items: center; border: 1px solid #aaa3dc; border-radius: 50%; color: #625baa; background: rgba(249,248,255,.96); font-size: 7px; font-style: normal; font-weight: 800; }
 .legend-line { width: 18px; border-top: 1px solid #9994c7; }
 
 .state-map-detail {
@@ -496,12 +517,14 @@ body.map-active .workspace-header p { color: #85869a; }
 @keyframes ambient-float { to { transform: translate3d(24px, -20px, 0) scale(1.08); } }
 @keyframes map-shimmer { to { background-position: -120% 0; } }
 @keyframes orbit-turn { to { transform: rotate(360deg); } }
+@keyframes orbit-halo-turn { to { transform: rotate(360deg); } }
 
 @media (prefers-reduced-motion: reduce) {
   .state-map-stage::after,
   .state-map-ambient i,
   .presence-live i,
   .loading-orbit { animation: none; }
+  .state-map-orbits i { animation: none; }
   .group-item { transition: none; }
 }
 

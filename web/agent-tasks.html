@@ -6,7 +6,7 @@
     <meta name="color-scheme" content="light">
     <meta name="theme-color" content="#f5f4ff">
     <title>群聊意图空间 · GM Agent</title>
-    <link rel="stylesheet" href="/agent-tasks.css?v=20260820-8">
+    <link rel="stylesheet" href="/agent-tasks.css?v=20260822-10">
   </head>
   <body>
     <main class="task-center-shell">
@@ -75,6 +75,13 @@
                   <button type="button" data-graph-scope="attention">需回应</button>
                   <button type="button" data-graph-scope="all">全景</button>
                 </div>
+                <label class="graph-layout-picker">
+                  <span>布局</span>
+                  <select id="graphLayoutSelect" aria-label="意图星图布局">
+                    <option value="branches">分叉列表</option>
+                    <option value="orbit">环状轨道</option>
+                  </select>
+                </label>
                 <label class="evidence-toggle"><input id="includeEvidence" type="checkbox"> 原话脉络</label>
                 <button id="fitGraphBtn" class="button compact" type="button">回到全景</button>
               </div>
@@ -96,8 +103,13 @@
             </aside>
           </div>
           <div id="graphContent" class="graph-content hidden">
-            <section class="state-map-stage" aria-label="群聊意图星图">
+            <section id="stateMapStage" class="state-map-stage" data-layout="branches" data-evidence="false" aria-label="群聊意图星图">
               <div class="state-map-ambient" aria-hidden="true"><i></i><i></i><i></i></div>
+              <div class="state-map-orbits" aria-hidden="true">
+                <i></i><i></i><span></span>
+                <b class="orbit-layer-label aggregate">内环 · 聚合意图</b>
+                <b class="orbit-layer-label evidence">外环 · 原始对话证据</b>
+              </div>
               <div id="stateMapCanvas" class="state-map-canvas"></div>
               <div id="stateMapLoading" class="state-map-loading">
                 <span class="loading-orbit" aria-hidden="true"><i></i></span>
@@ -114,6 +126,7 @@
                 <span><i class="legend-dot planning"></i>推进</span>
                 <span><i class="legend-dot blocked"></i>卡点</span>
                 <span><i class="legend-dot completed"></i>收束</span>
+                <span class="legend-evidence"><i class="legend-message">原</i>原话证据</span>
                 <span><i class="legend-line relation"></i>意图关联</span>
               </div>
             </section>
@@ -130,6 +143,6 @@
     </main>
     <div id="toastRegion" class="toast-region" aria-live="polite"></div>
     <script src="/vendor/g6.bundle.js?v=5.1.1"></script>
-    <script src="/agent-tasks.js?v=20260820-8" type="module"></script>
+    <script src="/agent-tasks.js?v=20260822-10" type="module"></script>
   </body>
 </html>

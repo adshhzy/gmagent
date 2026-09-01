@@ -1,4 +1,4 @@
-import { createStateMapPanel } from "./state-map-panel.js?v=20260820-8";
+import { createStateMapPanel } from "./state-map-panel.js?v=20260822-10";
 
 const state = {
   groups: [],
