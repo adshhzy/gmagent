@@ -15,6 +15,11 @@ from gmagent.evaluation import _semantic_list_metrics, _semantic_similarity
 
 
 FACT_FIELDS = ("constraints", "dependencies", "risks", "acceptance_criteria")
+V2_FACT_FIELDS = {
+    "requirements": "statement",
+    "prerequisites": "condition",
+    "risks": "scenario",
+}
 
 
 def _case_index(root: Path) -> dict[str, dict[str, Any]]:
@@ -56,6 +61,56 @@ def _fact_view(task: dict[str, Any]) -> dict[str, list[str]]:
     }
 
 
+def _v2_gold_index(payload: dict[str, Any]) -> dict[str, dict[str, dict[str, Any]]]:
+    """Index independently reviewed V2 truth without projecting legacy fields."""
+    return {
+        str(case["case_id"]): {
+            str(track["track_key"]): track
+            for track in case.get("tracks") or []
+        }
+        for case in payload.get("cases") or []
+    }
+
+
+def _v2_gold_fact_view(track: dict[str, Any]) -> dict[str, list[str]]:
+    return {
+        facet: [
+            str(item[value_key])
+            for item in track.get(facet) or []
+        ]
+        for facet, value_key in V2_FACT_FIELDS.items()
+    }
+
+
+def _native_v2_contracts(run: dict[str, Any]) -> list[dict[str, Any]]:
+    contracts: list[dict[str, Any]] = []
+    for call in (run.get("snapshot") or {}).get("llm_calls") or []:
+        if str(call.get("task_contract_ontology_version")) != "2":
+            continue
+        compilation = call.get("task_contract_compilation") or {}
+        contracts.extend(
+            item.get("canonical") or {}
+            for item in compilation.get("contracts") or []
+        )
+    return contracts
+
+
+def _native_v2_fact_view(
+    contracts: list[dict[str, Any]],
+    actual_task: dict[str, Any],
+) -> dict[str, list[str]]:
+    """Select the latest native canonical snapshot for one final work item."""
+    actual_title = str(actual_task.get("title") or "")
+    best: tuple[float, int, dict[str, Any]] | None = None
+    for index, canonical in enumerate(contracts):
+        title = str(((canonical.get("title") or {}).get("value")) or "")
+        similarity = _semantic_similarity(actual_title, title)
+        candidate = (similarity, index, canonical)
+        if similarity >= 0.35 and (best is None or candidate[:2] >= best[:2]):
+            best = candidate
+    return _v2_gold_fact_view(best[2] if best else {})
+
+
 def _cross_facet_overlap(task: dict[str, Any]) -> tuple[int, int]:
     exact = 0
     semantic = 0
@@ -73,11 +128,64 @@ def _mean(values: list[float]) -> float:
     return round(statistics.fmean(values), 4) if values else 0.0
 
 
+def _track_pairs(
+    summary: dict[str, Any],
+    expected_tracks: dict[str, dict[str, Any]],
+    actual_tasks: dict[str, dict[str, Any]],
+) -> list[tuple[str | None, str | None]]:
+    """Preserve scorer matches, then pair remaining tracks by their titles."""
+    final_outcome = (summary.get("sections") or {}).get("final_outcome") or {}
+    matches = final_outcome.get("matches") or []
+    result = [
+        (str(match.get("track_key")), str(match.get("actual_id")))
+        for match in matches
+        if match.get("track_key") and match.get("actual_id")
+    ]
+    used_expected = {item[0] for item in result}
+    used_actual = {item[1] for item in result}
+    remaining_expected = [key for key in expected_tracks if key not in used_expected]
+    scored_unmatched_actual = [
+        str(key) for key in final_outcome.get("unmatched_actual") or []
+    ]
+    remaining_actual = [
+        key
+        for key in scored_unmatched_actual
+        if key in actual_tasks and key not in used_actual
+    ]
+
+    candidates = sorted(
+        [
+            (
+            _semantic_similarity(
+                str(expected_tracks[track_key].get("canonical_title") or track_key),
+                str(actual_tasks[actual_id].get("title") or actual_id),
+            ),
+            track_key,
+            actual_id,
+            )
+            for track_key in remaining_expected
+            for actual_id in remaining_actual
+        ],
+        reverse=True,
+    )
+    for similarity, track_key, actual_id in candidates:
+        if similarity < 0.35 or track_key in used_expected or actual_id in used_actual:
+            continue
+        result.append((track_key, actual_id))
+        used_expected.add(track_key)
+        used_actual.add(actual_id)
+
+    result.extend((key, None) for key in expected_tracks if key not in used_expected)
+    result.extend((None, key) for key in remaining_actual if key not in used_actual)
+    return result
+
+
 def analyze(
     job_dir: Path,
     cases: dict[str, dict[str, Any]],
     *,
     case_ids: set[str] | None = None,
+    v2_gold: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     runs = [
         json.loads(path.read_text(encoding="utf-8-sig"))
@@ -87,6 +195,21 @@ def analyze(
     dimensions = {name: {"p": [], "r": [], "f1": []} for name in (
         "requirements", "prerequisites", "risks",
     )}
+    supported_dimensions = {name: {"p": [], "r": [], "f1": []} for name in (
+        "requirements", "prerequisites", "risks",
+    )}
+    native_dimensions = {name: {"p": [], "r": [], "f1": []} for name in (
+        "requirements", "prerequisites", "risks",
+    )}
+    fact_counts = {
+        name: {"expected": 0, "actual": 0, "supported_tracks": 0}
+        for name in dimensions
+    }
+    native_fact_counts = {
+        name: {"expected": 0, "actual": 0, "supported_tracks": 0}
+        for name in dimensions
+    }
+    native_contract_tracks = 0
     exact_duplicates = 0
     semantic_overlaps = 0
     task_count = 0
@@ -97,6 +220,7 @@ def analyze(
     standard_scores: list[float] = []
     strict_passes = commercial_passes = valid_runs = 0
     per_run: list[dict[str, Any]] = []
+    v2_tracks = _v2_gold_index(v2_gold or {})
 
     for run in runs:
         summary = run.get("summary") or {}
@@ -108,15 +232,22 @@ def analyze(
         commercial_passes += int(bool(summary.get("commercial_case_pass")))
         case_id = str(summary.get("case_id") or "")
         expected_tracks = {
-            str(track.get("track_key")): track.get("final_task") or {}
+            str(track.get("track_key")): track
             for track in (cases.get(case_id) or {}).get("tracks") or []
         }
         actual_tasks = _task_map(run)
+        native_contracts = _native_v2_contracts(run)
         run_f1: list[float] = []
-        matches = (((summary.get("sections") or {}).get("final_outcome") or {}).get("matches") or [])
-        for match in matches:
-            expected = _fact_view(expected_tracks.get(str(match.get("track_key")), {}))
-            actual_task = actual_tasks.get(str(match.get("actual_id")), {})
+        for track_key, actual_id in _track_pairs(summary, expected_tracks, actual_tasks):
+            if v2_gold is not None:
+                expected = _v2_gold_fact_view(
+                    (v2_tracks.get(case_id) or {}).get(str(track_key), {})
+                )
+            else:
+                expected = _fact_view(
+                    (expected_tracks.get(str(track_key)) or {}).get("final_task") or {}
+                )
+            actual_task = actual_tasks.get(str(actual_id), {})
             actual = _fact_view(actual_task)
             for name in dimensions:
                 precision, recall, f1 = _semantic_list_metrics(expected[name], actual[name])
@@ -124,10 +255,33 @@ def analyze(
                 dimensions[name]["r"].append(recall)
                 dimensions[name]["f1"].append(f1)
                 run_f1.append(f1)
-            exact, semantic = _cross_facet_overlap(actual_task)
-            exact_duplicates += exact
-            semantic_overlaps += semantic
-            task_count += 1
+                fact_counts[name]["expected"] += len(expected[name])
+                fact_counts[name]["actual"] += len(actual[name])
+                if expected[name] or actual[name]:
+                    fact_counts[name]["supported_tracks"] += 1
+                    supported_dimensions[name]["p"].append(precision)
+                    supported_dimensions[name]["r"].append(recall)
+                    supported_dimensions[name]["f1"].append(f1)
+            if native_contracts and track_key is not None:
+                native = _native_v2_fact_view(native_contracts, actual_task)
+                if any(native.values()):
+                    native_contract_tracks += 1
+                for name in dimensions:
+                    precision, recall, f1 = _semantic_list_metrics(
+                        expected[name], native[name]
+                    )
+                    native_fact_counts[name]["expected"] += len(expected[name])
+                    native_fact_counts[name]["actual"] += len(native[name])
+                    if expected[name] or native[name]:
+                        native_fact_counts[name]["supported_tracks"] += 1
+                        native_dimensions[name]["p"].append(precision)
+                        native_dimensions[name]["r"].append(recall)
+                        native_dimensions[name]["f1"].append(f1)
+            if actual_id is not None:
+                exact, semantic = _cross_facet_overlap(actual_task)
+                exact_duplicates += exact
+                semantic_overlaps += semantic
+                task_count += 1
 
         for call in (run.get("snapshot") or {}).get("llm_calls") or []:
             contract_meta = call.get("task_contract_compiler_meta") or {}
@@ -146,8 +300,19 @@ def analyze(
         })
 
     flat_f1 = [score for item in dimensions.values() for score in item["f1"]]
+    supported_flat_f1 = [
+        score for item in supported_dimensions.values() for score in item["f1"]
+    ]
+    native_flat_f1 = [
+        score for item in native_dimensions.values() for score in item["f1"]
+    ]
     return {
         "job_dir": str(job_dir),
+        "gold_source": (
+            "independent_v2_contract"
+            if v2_gold is not None
+            else "legacy_projected_view"
+        ),
         "valid_runs": valid_runs,
         "standard": {
             "average_score": _mean(standard_scores),
@@ -157,7 +322,31 @@ def analyze(
         "orthogonal_contract": {
             name: {metric: _mean(values) for metric, values in scores.items()}
             for name, scores in dimensions.items()
-        } | {"macro_fact_f1": _mean(flat_f1)},
+        } | {
+            "macro_fact_f1": _mean(flat_f1),
+            "interpretation": "includes empty-empty agreement",
+        },
+        "supported_orthogonal_contract": {
+            name: {
+                **{metric: _mean(values) for metric, values in scores.items()},
+                **fact_counts[name],
+            }
+            for name, scores in supported_dimensions.items()
+        } | {
+            "macro_fact_f1": _mean(supported_flat_f1),
+            "interpretation": "excludes facets where expected and actual are both empty",
+        },
+        "native_v2_contract": ({
+            name: {
+                **{metric: _mean(values) for metric, values in scores.items()},
+                **native_fact_counts[name],
+            }
+            for name, scores in native_dimensions.items()
+        } | {
+            "macro_fact_f1": _mean(native_flat_f1),
+            "mapped_tracks": native_contract_tracks,
+            "interpretation": "latest native V2 canonical snapshot before legacy projection",
+        }) if native_contracts or native_contract_tracks else None,
         "cross_facet": {
             "matched_tasks": task_count,
             "exact_duplicate_pairs": exact_duplicates,
@@ -179,6 +368,11 @@ def main() -> None:
     parser.add_argument("job_dirs", nargs="+", type=Path)
     parser.add_argument("--golden-root", type=Path, default=Path("golden_test"))
     parser.add_argument("--cohort")
+    parser.add_argument(
+        "--v2-gold",
+        type=Path,
+        help="independently reviewed V2 contract truth",
+    )
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     cases = _case_index(args.golden_root)
@@ -188,8 +382,14 @@ def main() -> None:
             (args.golden_root / "cohorts.json").read_text(encoding="utf-8-sig")
         )["cohorts"]
         case_ids = set(cohorts[args.cohort]["case_ids"])
+    v2_gold = (
+        json.loads(args.v2_gold.read_text(encoding="utf-8-sig"))
+        if args.v2_gold
+        else None
+    )
     reports = [
-        analyze(path, cases, case_ids=case_ids) for path in args.job_dirs
+        analyze(path, cases, case_ids=case_ids, v2_gold=v2_gold)
+        for path in args.job_dirs
     ]
     payload = {"schema_version": "1.0", "reports": reports}
     text = json.dumps(payload, ensure_ascii=False, indent=2)

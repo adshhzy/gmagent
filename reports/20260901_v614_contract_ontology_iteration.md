@@ -1,5 +1,7 @@
 # V6.14 正交任务合同迭代报告
 
+> 后续独立 V2 黄金审校与双轮真实测评已经完成。本文的 legacy 投影诊断不再作为 V2 发布真值；请以 `reports/20260901_v614_independent_contract_gold_report.md` 为准。
+
 日期：2026-09-01  
 模型：DeepSeek 官方 `deepseek-v4-flash`，关闭思考  
 最终代码分支：`codex/v614-orthogonal-contract-20260901`

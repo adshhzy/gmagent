@@ -1,0 +1,312 @@
+{
+  "schema_version": "2.0",
+  "ontology_version": "2",
+  "cohort": "contract_ontology_v2_shadow_15",
+  "review": {
+    "method": "independent_semantic_audit",
+    "reviewer": "Codex",
+    "reviewed_at": "2026-09-01",
+    "source_of_truth": "original_message_text",
+    "rules": [
+      "requirements 是执行、完成或持续成立的要求",
+      "prerequisites 只包含开始或完成前必须满足的外部门禁，不包含任务内部执行步骤",
+      "risks 只包含尚未确定发生、但可能造成损害的未来场景",
+      "已经发生的问题、当前事实和已完成修复不得标为 risk",
+      "Observer 已保存的 scope 和 execution_steps 不得在合同 requirements 中重复",
+      "每项事实必须绑定至少一个原始消息 ID"
+    ]
+  },
+  "cases": [
+    {
+      "case_id": "easy_explicit_release_checklist",
+      "tracks": [
+        {
+          "track_key": "release_checklist",
+          "requirements": [
+            {"statement": "发布检查单包含开关、回滚步骤和监控链接", "applies_at": "completion", "evidence_message_ids": ["erc_001"]}
+          ],
+          "prerequisites": [
+            {"condition": "QA-陈确认支付回归通过", "needed_before": "completion", "evidence_message_ids": ["erc_002"]},
+            {"condition": "PM-林完成最终 review", "needed_before": "completion", "evidence_message_ids": ["erc_003"]}
+          ],
+          "risks": []
+        }
+      ]
+    },
+    {
+      "case_id": "easy_implicit_research_agent_suggestion",
+      "tracks": [
+        {
+          "track_key": "competitor_pricing_scan",
+          "requirements": [
+            {"statement": "只使用官网公开页和帮助中心", "applies_at": "execution", "evidence_message_ids": ["irs_002"]},
+            {"statement": "区域价格不同就注明", "applies_at": "completion", "evidence_message_ids": ["irs_002"]},
+            {"statement": "找不到的字段标记 unknown 并附来源链接", "applies_at": "completion", "evidence_message_ids": ["irs_002"]},
+            {"statement": "输出一页表格和三条是否单独收费的建议", "applies_at": "completion", "evidence_message_ids": ["irs_003"]}
+          ],
+          "prerequisites": [],
+          "risks": [
+            {"scenario": "不同区域的公开价格可能不一致", "evidence_message_ids": ["irs_002"]}
+          ],
+          "audit_notes": ["Notion、Airtable、ClickUp 及研究对象属于 scope，不在 requirements 重复"]
+        }
+      ]
+    },
+    {
+      "case_id": "easy_missing_owner_and_deadline",
+      "tracks": [
+        {
+          "track_key": "renewal_call_list",
+          "requirements": [
+            {"statement": "只列 ARR 大于 10 万且近 30 天活跃下降超过 20% 的客户", "applies_at": "execution", "evidence_message_ids": ["mod_002"]},
+            {"statement": "每个客户包含客户经理、流失信号和下一步电话建议", "applies_at": "completion", "evidence_message_ids": ["mod_003"]}
+          ],
+          "prerequisites": [
+            {"condition": "取得 CRM 导出数据", "needed_before": "start", "evidence_message_ids": ["mod_002"]}
+          ],
+          "risks": []
+        }
+      ]
+    },
+    {
+      "case_id": "easy_production_chat_single_schedule_task",
+      "tracks": [
+        {
+          "track_key": "reschedule_weekly_sync",
+          "requirements": [
+            {"statement": "如与销售早会冲突，以项目周会为准", "applies_at": "execution", "evidence_message_ids": ["pss_004"]}
+          ],
+          "prerequisites": [],
+          "risks": [
+            {"scenario": "新时间可能与销售早会冲突", "evidence_message_ids": ["pss_004"]}
+          ],
+          "audit_notes": ["会议改期、地点和参会人是操作 scope；合同只保留冲突时的规范性优先规则"]
+        }
+      ]
+    },
+    {
+      "case_id": "easy_real_im_07_login_bug_closure",
+      "tracks": [
+        {
+          "track_key": "login_bug_closure",
+          "requirements": [
+            {"statement": "问题编号为 BUG-LOGIN-001，等级为严重", "applies_at": "completion", "evidence_message_ids": ["rim07_005"]},
+            {"statement": "更正服务端口、同步前端请求地址并增加接口超时提示", "applies_at": "completion", "evidence_message_ids": ["rim07_006", "rim07_007", "rim07_008"]},
+            {"statement": "正常登录、错误密码、接口超时、重复点击和服务重启五类回归场景全部通过", "applies_at": "completion", "evidence_message_ids": ["rim07_009"]},
+            {"statement": "仅在验证证据齐全后把状态改为已闭环", "applies_at": "completion", "evidence_message_ids": ["rim07_010", "rim07_011"]},
+            {"statement": "归档缺陷描述、原因、修复动作、回归结果、时间线和验收证据", "applies_at": "completion", "evidence_message_ids": ["rim07_012"]},
+            {"statement": "输出 Excel 问题单和一页闭环摘要", "applies_at": "completion", "evidence_message_ids": ["rim07_012"]}
+          ],
+          "prerequisites": [
+            {"condition": "修复前后日志、测试截图和版本号齐全", "needed_before": "completion", "evidence_message_ids": ["rim07_010", "rim07_011"]}
+          ],
+          "risks": []
+        }
+      ]
+    },
+    {
+      "case_id": "medium_deadline_conflict_with_authority",
+      "tracks": [
+        {
+          "track_key": "summer_campaign_assets",
+          "requirements": [
+            {"statement": "完成内部 review 和链接验收", "applies_at": "completion", "evidence_message_ids": ["dca_004"]}
+          ],
+          "prerequisites": [
+            {"condition": "法务确认优惠文案", "needed_before": "completion", "evidence_message_ids": ["dca_004"]}
+          ],
+          "risks": [],
+          "audit_notes": ["落地页、邮件和 UTM 链接属于 deliverable/scope", "法务确认后才能外发只记 prerequisite，不跨集合复制为 requirement 或 risk"]
+        }
+      ]
+    },
+    {
+      "case_id": "medium_interleaved_release_and_pricing",
+      "tracks": [
+        {
+          "track_key": "release_smoke_report",
+          "requirements": [
+            {"statement": "支付成功率不低于 99.5% 且无 P0/P1", "applies_at": "completion", "evidence_message_ids": ["irp_004"]}
+          ],
+          "prerequisites": [
+            {"condition": "Dev-柏提供灰度环境", "needed_before": "start", "evidence_message_ids": ["irp_003"]}
+          ],
+          "risks": [
+            {"scenario": "权益补偿队列可能积压", "evidence_message_ids": ["irp_003"]}
+          ],
+          "audit_notes": ["支付、权益发放和回滚 dry-run 是 smoke 报告 scope"]
+        },
+        {
+          "track_key": "pricing_positioning_brief",
+          "requirements": [
+            {"statement": "只使用公开定价页", "applies_at": "execution", "evidence_message_ids": ["irp_002"]},
+            {"statement": "覆盖 AI add-on 和最小 seat 数", "applies_at": "completion", "evidence_message_ids": ["irp_002"]},
+            {"statement": "输出一页对比表和两条定位建议", "applies_at": "completion", "evidence_message_ids": ["irp_005"]}
+          ],
+          "prerequisites": [],
+          "risks": []
+        }
+      ]
+    },
+    {
+      "case_id": "medium_real_im_06_entry_phone_requirements_and_tests",
+      "tracks": [
+        {
+          "track_key": "entry_phone_requirements_and_tests",
+          "requirements": [
+            {"statement": "通讯、稳定性和续航为 P0，基础影音和轻办公为 P1，个性化外观为 P2", "applies_at": "execution", "evidence_message_ids": ["rim06_008"]},
+            {"statement": "性能验收给出应用冷启动时间、连续使用温升、崩溃率和一小时典型耗电量", "applies_at": "completion", "evidence_message_ids": ["rim06_010"]},
+            {"statement": "测试结果可追溯到需求编号，失败用例关联问题单和修复版本", "applies_at": "completion", "evidence_message_ids": ["rim06_012"]},
+            {"statement": "输出可编辑 Word 需求基线与测试场景和 Excel 需求到测试追踪矩阵", "applies_at": "completion", "evidence_message_ids": ["rim06_013"]}
+          ],
+          "prerequisites": [],
+          "risks": [],
+          "audit_notes": ["产品能力、排除范围及功能/异常测试对象属于 scope", "弱网、存储不足等在原文中是必须覆盖的测试输入，不是对任务结果作出的风险判断"]
+        }
+      ]
+    },
+    {
+      "case_id": "medium_real_im_14_playwright_table_collector",
+      "tracks": [
+        {
+          "track_key": "playwright_table_collector",
+          "requirements": [
+            {"statement": "登录地址、用户名和密码仅从环境变量读取，代码和日志不得出现真实凭据", "applies_at": "execution", "evidence_message_ids": ["rim14_002"]},
+            {"statement": "处理超时、网络中断、登录失效、页面结构变化和文件写入失败", "applies_at": "completion", "evidence_message_ids": ["rim14_004"]},
+            {"statement": "日志包含批次、起止时间、抓取行数、去重行数和失败原因", "applies_at": "completion", "evidence_message_ids": ["rim14_005"]},
+            {"statement": "连续失败三次后停止并返回非零退出码，不得无限重试", "applies_at": "execution", "evidence_message_ids": ["rim14_006"]},
+            {"statement": "浏览器默认无头并可通过参数切换有头模式", "applies_at": "execution", "evidence_message_ids": ["rim14_007"]},
+            {"statement": "README 说明依赖安装、环境变量、启动命令和定时方式", "applies_at": "completion", "evidence_message_ids": ["rim14_008"]},
+            {"statement": "测试仅使用本地 HTML fixture 或 mock server，不访问真实生产网站", "applies_at": "execution", "evidence_message_ids": ["rim14_009"]},
+            {"statement": "CSV 使用 UTF-8 with BOM，时间字段使用 ISO 8601", "applies_at": "completion", "evidence_message_ids": ["rim14_010"]},
+            {"statement": "覆盖登录成功、分页、重复数据、会话过期和网络异常五类自动化测试", "applies_at": "completion", "evidence_message_ids": ["rim14_011"]},
+            {"statement": "上传完整源码、README 和测试结果", "applies_at": "completion", "evidence_message_ids": ["rim14_012"]}
+          ],
+          "prerequisites": [
+            {"condition": "Python、Playwright 及本地 HTML fixture 或 mock server 可用", "needed_before": "start", "evidence_message_ids": ["rim14_001", "rim14_009"]}
+          ],
+          "risks": [
+            {"scenario": "超时、网络中断、会话失效、页面结构变化或文件写入失败可能中断采集", "evidence_message_ids": ["rim14_004"]}
+          ],
+          "audit_notes": ["登录、定时抓取、全分页、去重、保存 CSV 和先执行测试属于 execution_steps", "凭据保护和禁止连接生产是规范性要求，不能为了填充 risks 再复制一遍"]
+        }
+      ]
+    },
+    {
+      "case_id": "hard_production_chat_payment_recovery",
+      "tracks": [
+        {
+          "track_key": "payment_jitter_recovery_pack",
+          "requirements": [
+            {"statement": "输出影响证据、变更对照、止损步骤、观察指标和客户口径", "applies_at": "completion", "evidence_message_ids": ["pcr_009"]},
+            {"statement": "根因未确认时明确标记为未确认，不得写成系统故障", "applies_at": "completion", "evidence_message_ids": ["pcr_009", "pcr_010"]},
+            {"statement": "9:45 先完成一次客户更新", "applies_at": "completion", "evidence_message_ids": ["pcr_011"]}
+          ],
+          "prerequisites": [
+            {"condition": "数据-木子提供受影响订单和客户名单", "needed_before": "completion", "evidence_message_ids": ["pcr_005", "pcr_008", "pcr_010"]}
+          ],
+          "risks": [
+            {"scenario": "降路由过程中可能发生重复扣款", "evidence_message_ids": ["pcr_006"]}
+          ],
+          "audit_notes": ["分两次降路由及每五分钟观察属于 execution_steps", "客户已经催问是当前事实，不是尚未发生的风险"]
+        }
+      ]
+    },
+    {
+      "case_id": "hard_reopen_merged_task_change",
+      "tracks": [
+        {
+          "track_key": "weekly_activation_dashboard",
+          "requirements": [
+            {"statement": "历史渠道字段缺失必须标出", "applies_at": "completion", "evidence_message_ids": ["rmt_002"]}
+          ],
+          "prerequisites": [],
+          "risks": [],
+          "audit_notes": ["漏斗、分端和新老用户分层属于 scope", "历史渠道字段缺失是已经发生的事实，按 V2 定义不能计作 risk"]
+        }
+      ]
+    },
+    {
+      "case_id": "hard_real_im_04_collaborative_whiteboard_v1",
+      "tracks": [
+        {
+          "track_key": "collaborative_whiteboard_v1",
+          "requirements": [
+            {"statement": "录音组件列为 P1", "applies_at": "execution", "evidence_message_ids": ["rim04_003", "rim04_008"]},
+            {"statement": "录像组件暂缓并记录设备覆盖率和隐私原因", "applies_at": "execution", "evidence_message_ids": ["rim04_005", "rim04_006", "rim04_008"]},
+            {"statement": "需求清单记录提出人、提出时间、优先级、来源聊天摘要和当前状态", "applies_at": "completion", "evidence_message_ids": ["rim04_010"]},
+            {"statement": "验收覆盖多人同时编辑、断线重连、冲突合并和历史版本恢复", "applies_at": "completion", "evidence_message_ids": ["rim04_011"]},
+            {"statement": "输出 Excel 需求清单附件和白板前端 Demo 模块划分与实现顺序，两个 Agent 的结论不得互相覆盖", "applies_at": "completion", "evidence_message_ids": ["rim04_013"]}
+          ],
+          "prerequisites": [],
+          "risks": [
+            {"scenario": "录像组件可能受设备覆盖率和隐私问题影响", "evidence_message_ids": ["rim04_006"]}
+          ],
+          "audit_notes": ["白板及组件清单属于 scope", "设备条件和隐私方案只门禁未来录像组件重新评估，不门禁 V1 主任务完成，因此不计入 prerequisites", "白板→表格便利贴→多人协作是执行图顺序，不在合同集合中重复"]
+        }
+      ]
+    },
+    {
+      "case_id": "hard_real_im_08_ai_agent_market_research",
+      "tracks": [
+        {
+          "track_key": "ai_agent_market_research",
+          "requirements": [
+            {"statement": "研究重点关注企业落地，不只罗列产品名称", "applies_at": "execution", "evidence_message_ids": ["rim08_001"]},
+            {"statement": "关键结论标注来源和数据时间，预测不得写成已发生事实", "applies_at": "completion", "evidence_message_ids": ["rim08_005"]},
+            {"statement": "管理层汇报约十页，包含竞争格局图、能力矩阵和实施路线图", "applies_at": "completion", "evidence_message_ids": ["rim08_008"]},
+            {"statement": "输出完整可编辑 Word 和 PPT，且两份文件数据口径一致", "applies_at": "completion", "evidence_message_ids": ["rim08_009", "rim08_011"]},
+            {"statement": "不得编造市场规模，无法确认的数据标为待核验", "applies_at": "execution", "evidence_message_ids": ["rim08_010"]}
+          ],
+          "prerequisites": [],
+          "risks": [],
+          "audit_notes": ["厂商、能力、市场、竞争分类和未来机会等研究对象属于 scope", "Codex→OpenCode→Hermes 的分工属于执行图节点和依赖，不属于外部 prerequisites", "来源标注、禁止编造、预测事实区分和口径一致都是要求；原文没有断言这些失败情景将来可能发生，因此不复制到 risks"]
+        }
+      ]
+    },
+    {
+      "case_id": "hard_real_im_16_multi_agent_requirements_quality_document",
+      "tracks": [
+        {
+          "track_key": "multi_agent_requirements_quality_document",
+          "requirements": [
+            {"statement": "必须保证权限隔离", "applies_at": "continuous", "evidence_message_ids": ["rim16_003"]},
+            {"statement": "质量报告覆盖重复触发、错误路由、上下文污染、附件丢失和 Agent 超时", "applies_at": "completion", "evidence_message_ids": ["rim16_005"]},
+            {"statement": "测试区分私聊、群聊 @Agent、群聊 no-mention 明确任务和普通闲聊", "applies_at": "completion", "evidence_message_ids": ["rim16_006"]},
+            {"statement": "每个 Agent 修改前读取上一阶段产物，修改后保留版本记录和变更摘要", "applies_at": "execution", "evidence_message_ids": ["rim16_010"]},
+            {"statement": "冲突由 Hermes 汇总裁决并列出待确认项", "applies_at": "execution", "evidence_message_ids": ["rim16_011"]},
+            {"statement": "最终只上传《智能多Agent协作系统需求与质量方案V1.0.docx》并附阶段产物和责任链路摘要", "applies_at": "completion", "evidence_message_ids": ["rim16_011", "rim16_012"]}
+          ],
+          "prerequisites": [],
+          "risks": [],
+          "audit_notes": ["P0/P1 能力与任务元数据属于 scope", "Hermes→OpenCode→Codex 是用户指定的内部执行顺序，归 execution graph，不归 requirements 或 prerequisites", "质量报告需要覆盖的故障类型是报告内容要求；原文未把某个具体故障断言为当前任务的未来不确定风险"]
+        }
+      ]
+    },
+    {
+      "case_id": "extreme_ambiguous_reference_resolution",
+      "tracks": [
+        {
+          "track_key": "activation_funnel_dashboard",
+          "requirements": [],
+          "prerequisites": [
+            {"condition": "运营-周提供渠道映射", "needed_before": "completion", "evidence_message_ids": ["arr_003"]}
+          ],
+          "risks": [],
+          "audit_notes": ["漏斗节点和切片维度属于 scope", "旧黄金的“历史渠道字段缺失”没有原始消息证据，V2 黄金不保留"]
+        },
+        {
+          "track_key": "payment_funnel_dashboard",
+          "requirements": [
+            {"statement": "提示退款延迟", "applies_at": "completion", "evidence_message_ids": ["arr_004"]}
+          ],
+          "prerequisites": [],
+          "risks": [
+            {"scenario": "退款延迟可能导致当天数据不完整", "evidence_message_ids": ["arr_004"]}
+          ],
+          "audit_notes": ["漏斗节点、支付方式切片、排除地区切片和退款计算口径属于 scope"]
+        }
+      ]
+    }
+  ]
+}
