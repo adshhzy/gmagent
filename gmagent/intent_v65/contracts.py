@@ -5,8 +5,6 @@ from __future__ import annotations
 import copy
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
-
 from ..domain_contracts import (
     ActionDecision,
     ActionProposalSet,
@@ -20,6 +18,7 @@ from ..domain_contracts import (
     StateProposal,
     WorkReadinessAssessment,
 )
+from ..intent_shared.semantic_contracts import UnifiedSemanticBatch
 from ..intent_shared.message_act_contract import MESSAGE_ACT_SCHEMA
 from ..task_delta_contract import INTENT_DELTA_OUTPUT_SCHEMA
 from .action_provider_schema import (
@@ -30,17 +29,7 @@ from .action_provider_schema import (
 from .provider_schema import inline_local_schema_refs
 
 
-class UnifiedIntentBatchV65(BaseModel):
-    """V6.5 provider result containing facts and no action proposals."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    schema_version: Literal["6.5"] = "6.5"
-    message_results: list[SemanticObservation]
-    invalid_message_results: list[dict[str, Any]] = Field(
-        default_factory=list,
-        exclude=True,
-    )
+UnifiedIntentBatchV65 = UnifiedSemanticBatch
 
 def _strict_object(properties: dict[str, Any]) -> dict[str, Any]:
     return {

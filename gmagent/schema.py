@@ -34,6 +34,7 @@ MessageActType = Literal[
     "acknowledge",
     "social",
     "safety_signal",
+    "decision",
 ]
 
 GoalSemanticKind = Literal[

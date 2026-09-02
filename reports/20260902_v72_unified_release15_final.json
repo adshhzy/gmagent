@@ -1,0 +1,178 @@
+{
+  "schema_version": "1.0",
+  "reports": [
+    {
+      "job_dir": "evaluation_runs_v72_unified_release15_final\\20260902T072110Z_7cc3dd61",
+      "gold_source": "independent_v2_contract",
+      "valid_runs": 14,
+      "standard": {
+        "average_score": 74.5357,
+        "strict_pass_rate": 0.0,
+        "commercial_pass_rate": 0.5
+      },
+      "orthogonal_contract": {
+        "requirements": {
+          "p": 0.4833,
+          "r": 0.5354,
+          "f1": 0.4656
+        },
+        "prerequisites": {
+          "p": 0.724,
+          "r": 0.9062,
+          "f1": 0.7375
+        },
+        "risks": {
+          "p": 0.875,
+          "r": 0.875,
+          "f1": 0.875
+        },
+        "macro_fact_f1": 0.6927,
+        "interpretation": "includes empty-empty agreement"
+      },
+      "supported_orthogonal_contract": {
+        "requirements": {
+          "p": 0.4489,
+          "r": 0.5044,
+          "f1": 0.4299,
+          "expected": 44,
+          "actual": 50,
+          "supported_tracks": 15
+        },
+        "prerequisites": {
+          "p": 0.5093,
+          "r": 0.8333,
+          "f1": 0.5333,
+          "expected": 8,
+          "actual": 13,
+          "supported_tracks": 9
+        },
+        "risks": {
+          "p": 0.6667,
+          "r": 0.6667,
+          "f1": 0.6667,
+          "expected": 6,
+          "actual": 4,
+          "supported_tracks": 6
+        },
+        "macro_fact_f1": 0.5083,
+        "interpretation": "excludes facets where expected and actual are both empty"
+      },
+      "native_contract": {
+        "requirements": {
+          "p": 0.4489,
+          "r": 0.5044,
+          "f1": 0.4299,
+          "expected": 44,
+          "actual": 50,
+          "supported_tracks": 15
+        },
+        "prerequisites": {
+          "p": 0.3426,
+          "r": 0.7222,
+          "f1": 0.3852,
+          "expected": 8,
+          "actual": 13,
+          "supported_tracks": 9
+        },
+        "risks": {
+          "p": 0.6667,
+          "r": 0.6667,
+          "f1": 0.6667,
+          "expected": 6,
+          "actual": 4,
+          "supported_tracks": 6
+        },
+        "macro_fact_f1": 0.4639,
+        "mapped_tracks": 15,
+        "versions": {
+          "7": 16
+        },
+        "interpretation": "authoritative native V7 state, falling back to V2 snapshots for historical runs"
+      },
+      "cross_facet": {
+        "matched_tasks": 16,
+        "exact_duplicate_pairs": 0,
+        "semantic_overlap_pairs_at_0_5": 1,
+        "semantic_overlap_pairs_per_task": 0.0625
+      },
+      "contract_compiler": {
+        "calls_by_ontology_version": {},
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "latency_p50_ms": 0.0
+      },
+      "runs": [
+        {
+          "run_id": "easy_explicit_release_checklist__r1",
+          "score": 81.5,
+          "orthogonal_fact_f1": 0.4667
+        },
+        {
+          "run_id": "easy_implicit_research_agent_suggestion__r1",
+          "score": 55.5,
+          "orthogonal_fact_f1": 0.619
+        },
+        {
+          "run_id": "easy_missing_owner_and_deadline__r1",
+          "score": 85.3,
+          "orthogonal_fact_f1": 0.8
+        },
+        {
+          "run_id": "easy_production_chat_single_schedule_task__r1",
+          "score": 78.1,
+          "orthogonal_fact_f1": 0.6667
+        },
+        {
+          "run_id": "easy_real_im_07_login_bug_closure__r1",
+          "score": 78.4,
+          "orthogonal_fact_f1": 0.7619
+        },
+        {
+          "run_id": "extreme_ambiguous_reference_resolution__r1",
+          "score": 65.7,
+          "orthogonal_fact_f1": 0.6667
+        },
+        {
+          "run_id": "hard_production_chat_payment_recovery__r1",
+          "score": 76.5,
+          "orthogonal_fact_f1": 0.8333
+        },
+        {
+          "run_id": "hard_real_im_04_collaborative_whiteboard_v1__r1",
+          "score": 82.7,
+          "orthogonal_fact_f1": 0.8148
+        },
+        {
+          "run_id": "hard_real_im_08_ai_agent_market_research__r1",
+          "score": 61.6,
+          "orthogonal_fact_f1": 0.8889
+        },
+        {
+          "run_id": "hard_real_im_16_multi_agent_requirements_quality_document__r1",
+          "score": 82.2,
+          "orthogonal_fact_f1": 0.7778
+        },
+        {
+          "run_id": "hard_reopen_merged_task_change__r1",
+          "score": 63.6,
+          "orthogonal_fact_f1": 0.6667
+        },
+        {
+          "run_id": "medium_deadline_conflict_with_authority__r1",
+          "score": 87.2,
+          "orthogonal_fact_f1": 0.4667
+        },
+        {
+          "run_id": "medium_interleaved_release_and_pricing__r1",
+          "score": 62.8,
+          "orthogonal_fact_f1": 0.5833
+        },
+        {
+          "run_id": "medium_real_im_06_entry_phone_requirements_and_tests__r1",
+          "score": 82.4,
+          "orthogonal_fact_f1": 0.8205
+        }
+      ]
+    }
+  ]
+}

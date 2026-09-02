@@ -17,7 +17,9 @@ FactKind = ConcreteFactKind | Literal["unresolved"]
 RequirementTiming = Literal["execution", "completion", "continuous"]
 PrerequisiteTiming = Literal["start", "completion"]
 ScopeMode = Literal["include", "exclude"]
-PriorityValue = Literal["low", "normal", "high", "urgent"]
+# Native facts preserve the user's priority vocabulary (for example P0 or
+# "严重") instead of forcing a lossy semantic normalization into four labels.
+PriorityValue = str
 
 
 class _Fact(BaseModel):
@@ -58,7 +60,7 @@ class DeadlineFact(_Fact):
 
 class PriorityFact(_Fact):
     kind: Literal["priority"]
-    value: PriorityValue
+    value: PriorityValue = Field(min_length=1, max_length=80)
 
 
 class ParticipantFact(_Fact):

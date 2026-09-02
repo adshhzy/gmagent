@@ -11,7 +11,7 @@ from ..intent_v65.action_pipeline import resolve_action_phase
 from ..intent_v65.capability_action import deterministic_capability_decision
 from ..intent_v65.deferred_effects import deferred_effect_actions
 from ..intent_v65.participation_lifecycle import apply_participation_lifecycle
-from ..intent_v65.pipeline import PipelineItemV65
+from ..intent_shared.pipeline_contracts import SemanticPipelineItem
 from ..runtime.effect_executor import execute_action_plan
 from ..runtime.state_store import RuntimeStateStore
 from .action_context_builder import build_validation_context, build_work_items
@@ -21,6 +21,7 @@ from .native_v7_contract_stage import (
     prepare_native_contract_v7,
 )
 from ..intent_v7.enrichment import NativeContractEnrichmentResultV7
+from ..intent_v7.embedded_contract import materialize_embedded_native_contracts
 
 
 class ActionOrchestrator:
@@ -34,7 +35,7 @@ class ActionOrchestrator:
 
     async def apply(
         self,
-        item: PipelineItemV65,
+        item: SemanticPipelineItem,
         *,
         batch_work_refs: dict[str, str],
         group_members: list[dict[str, Any]],
@@ -55,17 +56,27 @@ class ActionOrchestrator:
             work_items=work_items,
         )
         native_enrichment: NativeContractEnrichmentResultV7 | None = None
-        if self.contract_pipeline_version == "7.0":
-            native_enrichment = await prepare_native_contract_v7(
-                store=self.store,
-                message=item.message,
-                observation=observation,
-                meta=item.meta,
-                needs_provider=item.route.needs_provider,
-                work_items=work_items,
-                group_members=group_members,
-                model=model,
-            )
+        if self.contract_pipeline_version in {"7.0", "7.2"}:
+            if self.contract_pipeline_version == "7.2":
+                native_enrichment = materialize_embedded_native_contracts(
+                    message=item.message,
+                    observation=observation,
+                    meta=item.meta,
+                    native_states=self.store.native_task_contracts,
+                    native_aliases=self.store.native_task_contract_aliases,
+                )
+                remember_contract_attempt(self.store, native_enrichment)
+            else:
+                native_enrichment = await prepare_native_contract_v7(
+                    store=self.store,
+                    message=item.message,
+                    observation=observation,
+                    meta=item.meta,
+                    needs_provider=item.route.needs_provider,
+                    work_items=work_items,
+                    group_members=group_members,
+                    model=model,
+                )
             observation = native_enrichment.observation
             item.observation = observation
         action_phase = await resolve_action_phase(
@@ -123,7 +134,9 @@ class ActionOrchestrator:
             "semantic_contract_version": self.contract_pipeline_version,
             "action_contract_version": "6.5",
             "pipeline": (
-                "native_task_contract_v7_plus_action_decision_v65"
+                "unified_native_observer_v72_plus_action_decision_v65"
+                if self.contract_pipeline_version == "7.2"
+                else "native_task_contract_v7_plus_action_decision_v65"
                 if self.contract_pipeline_version == "7.0"
                 else "semantic_observation_plus_action_decision_v65"
             ),
@@ -186,7 +199,9 @@ class ActionOrchestrator:
             "snapshot": self.snapshot(),
         }
 
-    def _apply_without_observation(self, item: PipelineItemV65) -> dict[str, Any]:
+    def _apply_without_observation(
+        self, item: SemanticPipelineItem,
+    ) -> dict[str, Any]:
         if item.route.mode == "drop":
             decision = self.store.record_skipped(item.message, item.prefilter)
             return {

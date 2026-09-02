@@ -151,6 +151,12 @@ def _legacy_value(item: StoredNativeFact) -> tuple[str, str] | None:
     }
     if kind == "unresolved":
         return None
+    if kind == "priority" and fact_text(fact) not in {
+        "low", "normal", "high", "urgent",
+    }:
+        # The legacy record cannot represent source-native priorities such as
+        # P0 without a lossy semantic conversion. Native V7 remains authoritative.
+        return None
     if kind == "requirement":
         field = (
             "acceptance_criteria"

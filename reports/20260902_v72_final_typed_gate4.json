@@ -1,0 +1,118 @@
+{
+  "schema_version": "1.0",
+  "reports": [
+    {
+      "job_dir": "evaluation_runs_v72_final_typed_gate4\\20260902T082105Z_54dd7ad0",
+      "gold_source": "independent_v2_contract",
+      "valid_runs": 2,
+      "standard": {
+        "average_score": 82.5,
+        "strict_pass_rate": 0.0,
+        "commercial_pass_rate": 0.5
+      },
+      "orthogonal_contract": {
+        "requirements": {
+          "p": 0.6667,
+          "r": 0.3889,
+          "f1": 0.4286
+        },
+        "prerequisites": {
+          "p": 0.0,
+          "r": 0.3333,
+          "f1": 0.0
+        },
+        "risks": {
+          "p": 0.6667,
+          "r": 0.6667,
+          "f1": 0.6667
+        },
+        "macro_fact_f1": 0.3651,
+        "interpretation": "includes empty-empty agreement"
+      },
+      "supported_orthogonal_contract": {
+        "requirements": {
+          "p": 0.5,
+          "r": 0.0833,
+          "f1": 0.1429,
+          "expected": 7,
+          "actual": 2,
+          "supported_tracks": 2
+        },
+        "prerequisites": {
+          "p": 0.0,
+          "r": 0.3333,
+          "f1": 0.0,
+          "expected": 2,
+          "actual": 1,
+          "supported_tracks": 3
+        },
+        "risks": {
+          "p": 0.0,
+          "r": 0.0,
+          "f1": 0.0,
+          "expected": 1,
+          "actual": 1,
+          "supported_tracks": 1
+        },
+        "macro_fact_f1": 0.0476,
+        "interpretation": "excludes facets where expected and actual are both empty"
+      },
+      "native_contract": {
+        "requirements": {
+          "p": 0.5,
+          "r": 0.0833,
+          "f1": 0.1429,
+          "expected": 7,
+          "actual": 2,
+          "supported_tracks": 2
+        },
+        "prerequisites": {
+          "p": 0.0,
+          "r": 0.3333,
+          "f1": 0.0,
+          "expected": 2,
+          "actual": 1,
+          "supported_tracks": 3
+        },
+        "risks": {
+          "p": 0.0,
+          "r": 0.0,
+          "f1": 0.0,
+          "expected": 1,
+          "actual": 1,
+          "supported_tracks": 1
+        },
+        "macro_fact_f1": 0.0476,
+        "mapped_tracks": 2,
+        "versions": {
+          "7": 3
+        },
+        "interpretation": "authoritative native V7 state, falling back to V2 snapshots for historical runs"
+      },
+      "cross_facet": {
+        "matched_tasks": 3,
+        "exact_duplicate_pairs": 0,
+        "semantic_overlap_pairs_at_0_5": 0,
+        "semantic_overlap_pairs_per_task": 0.0
+      },
+      "contract_compiler": {
+        "calls_by_ontology_version": {},
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "latency_p50_ms": 0.0
+      },
+      "runs": [
+        {
+          "run_id": "easy_real_im_07_login_bug_closure__r1",
+          "score": 78.2,
+          "orthogonal_fact_f1": 0.4286
+        },
+        {
+          "run_id": "extreme_ambiguous_reference_resolution__r1",
+          "score": 86.8,
+          "orthogonal_fact_f1": 0.3333
+        }
+      ]
+    }
+  ]
+}

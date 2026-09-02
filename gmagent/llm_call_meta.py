@@ -6,6 +6,48 @@ import copy
 from typing import Any
 
 
+def combine_llm_call_meta(metas: list[dict[str, Any]]) -> dict[str, Any]:
+    """Combine physical calls without assigning any semantic meaning."""
+
+    if not metas:
+        return {}
+    combined = copy.deepcopy(metas[0])
+    usage_keys = (
+        "input_tokens", "output_tokens", "total_tokens",
+        "cache_read_tokens", "cache_write_tokens", "cache_miss_tokens",
+    )
+    usage = {key: 0 for key in usage_keys}
+    attempts: list[dict[str, Any]] = []
+    for call_index, meta in enumerate(metas):
+        for key in usage_keys:
+            usage[key] += int((meta.get("usage") or {}).get(key) or 0)
+        for source in meta.get("attempts") or []:
+            if not isinstance(source, dict):
+                continue
+            item = copy.deepcopy(source)
+            item["attempt"] = len(attempts) + 1
+            item["call_index"] = call_index
+            if meta.get("serial_fallback_for_message_id"):
+                item["serial_fallback_for_message_id"] = meta[
+                    "serial_fallback_for_message_id"
+                ]
+            attempts.append(item)
+    usage["cache_hit_ratio"] = (
+        round(usage["cache_read_tokens"] / usage["input_tokens"], 6)
+        if usage["input_tokens"] else 0.0
+    )
+    combined.update({
+        "latency_ms": sum(int(item.get("latency_ms") or 0) for item in metas),
+        "attempts": attempts,
+        "attempt_count": len(attempts),
+        "retry_count": sum(int(item.get("retry_count") or 0) for item in metas),
+        "usage": usage,
+        "completed_at": metas[-1].get("completed_at"),
+        "response_id": metas[-1].get("response_id"),
+    })
+    return combined
+
+
 def merge_llm_phase_meta(
     target: dict[str, Any],
     phase_meta: dict[str, Any],
@@ -61,4 +103,4 @@ def merge_llm_phase_meta(
     }
 
 
-__all__ = ["merge_llm_phase_meta"]
+__all__ = ["combine_llm_call_meta", "merge_llm_phase_meta"]

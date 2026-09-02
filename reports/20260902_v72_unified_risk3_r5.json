@@ -1,0 +1,123 @@
+{
+  "schema_version": "1.0",
+  "reports": [
+    {
+      "job_dir": "evaluation_runs_v72_unified_risk3_r5\\20260902T064319Z_1232722f",
+      "gold_source": "independent_v2_contract",
+      "valid_runs": 3,
+      "standard": {
+        "average_score": 78.6,
+        "strict_pass_rate": 0.0,
+        "commercial_pass_rate": 0.6667
+      },
+      "orthogonal_contract": {
+        "requirements": {
+          "p": 0.7273,
+          "r": 0.85,
+          "f1": 0.724
+        },
+        "prerequisites": {
+          "p": 0.75,
+          "r": 1.0,
+          "f1": 0.75
+        },
+        "risks": {
+          "p": 0.5,
+          "r": 0.5,
+          "f1": 0.5
+        },
+        "macro_fact_f1": 0.658,
+        "interpretation": "includes empty-empty agreement"
+      },
+      "supported_orthogonal_contract": {
+        "requirements": {
+          "p": 0.6364,
+          "r": 0.8,
+          "f1": 0.6319,
+          "expected": 15,
+          "actual": 26,
+          "supported_tracks": 3
+        },
+        "prerequisites": {
+          "p": 0.6667,
+          "r": 1.0,
+          "f1": 0.6667,
+          "expected": 2,
+          "actual": 3,
+          "supported_tracks": 3
+        },
+        "risks": {
+          "p": 0.3333,
+          "r": 0.3333,
+          "f1": 0.3333,
+          "expected": 3,
+          "actual": 1,
+          "supported_tracks": 3
+        },
+        "macro_fact_f1": 0.544,
+        "interpretation": "excludes facets where expected and actual are both empty"
+      },
+      "native_contract": {
+        "requirements": {
+          "p": 0.6364,
+          "r": 0.8,
+          "f1": 0.6319,
+          "expected": 15,
+          "actual": 26,
+          "supported_tracks": 3
+        },
+        "prerequisites": {
+          "p": 0.5,
+          "r": 1.0,
+          "f1": 0.5556,
+          "expected": 2,
+          "actual": 4,
+          "supported_tracks": 3
+        },
+        "risks": {
+          "p": 0.3333,
+          "r": 0.3333,
+          "f1": 0.3333,
+          "expected": 3,
+          "actual": 1,
+          "supported_tracks": 3
+        },
+        "macro_fact_f1": 0.5069,
+        "mapped_tracks": 4,
+        "versions": {
+          "7": 4
+        },
+        "interpretation": "authoritative native V7 state, falling back to V2 snapshots for historical runs"
+      },
+      "cross_facet": {
+        "matched_tasks": 4,
+        "exact_duplicate_pairs": 0,
+        "semantic_overlap_pairs_at_0_5": 1,
+        "semantic_overlap_pairs_per_task": 0.25
+      },
+      "contract_compiler": {
+        "calls_by_ontology_version": {},
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "latency_p50_ms": 0.0
+      },
+      "runs": [
+        {
+          "run_id": "easy_implicit_research_agent_suggestion__r1",
+          "score": 84.0,
+          "orthogonal_fact_f1": 0.5556
+        },
+        {
+          "run_id": "extreme_ambiguous_reference_resolution__r1",
+          "score": 64.7,
+          "orthogonal_fact_f1": 0.6111
+        },
+        {
+          "run_id": "medium_real_im_14_playwright_table_collector__r1",
+          "score": 87.1,
+          "orthogonal_fact_f1": 0.8542
+        }
+      ]
+    }
+  ]
+}

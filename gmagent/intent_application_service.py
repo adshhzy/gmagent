@@ -149,6 +149,8 @@ class GMAgentEngineV65:
                 formation_policy=self.task_formation_policy,
                 agent_tasks=self.store.agent_tasks,
                 external_context=external_context,
+                native_states=self.store.native_task_contracts,
+                native_aliases=self.store.native_task_contract_aliases,
             )
         except Exception as exc:
             self.store.add_message(message)
@@ -199,6 +201,8 @@ class GMAgentEngineV65:
             formation_policy=self.task_formation_policy,
             agent_tasks=self.store.agent_tasks,
             external_context=external_context,
+            native_states=self.store.native_task_contracts,
+            native_aliases=self.store.native_task_contract_aliases,
         )
         batch_schedule = self.prepare_projected_batch(batch.items)
         stable_batch_id = batch_id or f"batch_{uuid.uuid4().hex}"
