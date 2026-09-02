@@ -1,11 +1,13 @@
 from __future__ import annotations
 
-"""Mechanical projection from the compact V7.2 provider contract."""
+"""Mechanical projection from V7.3 named provider channels."""
 
 from typing import Any
 
 from ..domain_contracts.task_contract_v7_operations import NativeTaskContractDelta
-from .unified_facets import facet_payload
+from .unified_fact_channels import (
+    COLLECTION_FIELDS_V73, FIELD_KIND_V73, SCALAR_FIELDS_V73,
+)
 
 
 def project_native_contract(
@@ -13,52 +15,48 @@ def project_native_contract(
     *,
     delta_index: int,
     boundary: str,
-    scalar_evidence_message_ids: tuple[str, ...],
+    event_evidence_message_ids: tuple[str, ...],
 ) -> NativeTaskContractDelta:
-    scalar_payload = {
-        key: getattr(body, key)
-        for key in (
-            "title", "objective", "accountable_owner", "execution_owner",
-            "deadline", "priority",
-        )
-        if getattr(body, key) is not None
-    }
-    facts = [
-        {
-            "kind": kind,
-            "value": value,
-            "evidence_message_ids": list(scalar_evidence_message_ids),
-        }
-        for kind, value in scalar_payload.items()
-    ]
-    facts.extend(fact_payload(item) for item in body.facts)
-    facts.extend(facet_payload("requirement", item) for item in body.requirements)
-    facts.extend(facet_payload("prerequisite", item) for item in body.prerequisites)
-    facts.extend(facet_payload("risk", item) for item in body.risks)
+    evidence = list(dict.fromkeys(event_evidence_message_ids))
+    facts: list[dict[str, Any]] = []
+    for field in SCALAR_FIELDS_V73:
+        value = getattr(body, field)
+        if value is not None:
+            facts.append({
+                "kind": FIELD_KIND_V73[field], "value": value,
+                "evidence_message_ids": evidence,
+            })
+    for field in COLLECTION_FIELDS_V73:
+        for item in getattr(body, field):
+            facts.append({
+                "kind": FIELD_KIND_V73[field],
+                **item.model_dump(mode="json", exclude_none=False),
+                "evidence_message_ids": evidence,
+            })
+    for item in body.unresolved_facts:
+        facts.append({
+            "kind": "unresolved",
+            "value": item.value,
+            "candidate_kinds": [
+                FIELD_KIND_V73[field] for field in item.candidate_fields
+            ],
+            "clarification_question": item.clarification_question,
+            "evidence_message_ids": evidence,
+        })
     return NativeTaskContractDelta.model_validate({
         "delta_index": delta_index,
         "boundary": boundary,
         "facts": facts,
-        "supersede_facts": [
-            {
-                "operation": "supersede",
-                "target_fact_id": item.target_fact_id,
-                "fact": fact_payload(item.fact),
-            }
-            for item in body.supersede_facts
-        ],
+        "supersede_facts": [],
         "remove_facts": [
-            {"operation": "remove", **item.model_dump(mode="json")}
-            for item in body.remove_facts
+            {
+                "operation": "remove",
+                "target_fact_id": fact_id,
+                "evidence_message_ids": evidence,
+            }
+            for fact_id in body.remove_fact_ids
         ],
     })
-
-
-def fact_payload(fact: Any) -> dict[str, Any]:
-    value = fact.model_dump(mode="json")
-    if value.get("kind") == "unresolved":
-        value["clarification_question"] = value.pop("clarifying_question")
-    return value
 
 
 __all__ = ["project_native_contract"]

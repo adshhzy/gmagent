@@ -1,40 +1,55 @@
 from __future__ import annotations
 
-"""Provider-native orthogonal fact facets for V7.2."""
+"""Flat, mutually exclusive provider fact channels for V7.3."""
 
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from .unified_fact_channels import NativeContractFieldV73
 
-class UnifiedRequirementV72(BaseModel):
+
+class _ProviderFact(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
+
+class UnifiedValueFactV73(_ProviderFact):
+    value: str = Field(min_length=1, max_length=720)
+
+class UnifiedPersonFactV73(_ProviderFact):
+    value: str = Field(min_length=1, max_length=160)
+
+class UnifiedScopeFactV73(_ProviderFact):
+    value: str = Field(min_length=1, max_length=720)
+    mode: Literal["include", "exclude"]
+
+class UnifiedExecutionStepV73(_ProviderFact):
+    value: str = Field(min_length=1, max_length=720)
+    order: int | None = Field(default=None, ge=1, le=100)
+
+class UnifiedRequirementV73(_ProviderFact):
     value: str = Field(min_length=1, max_length=720)
     applies_at: Literal["execution", "completion", "continuous"]
-    evidence_message_ids: tuple[str, ...] = Field(min_length=1, max_length=12)
 
-
-class UnifiedPrerequisiteV72(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True)
-
+class UnifiedPrerequisiteV73(_ProviderFact):
     value: str = Field(min_length=1, max_length=720)
     needed_before: Literal["start", "completion"]
-    evidence_message_ids: tuple[str, ...] = Field(min_length=1, max_length=12)
 
-
-class UnifiedRiskV72(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True)
-
+class UnifiedRiskV73(_ProviderFact):
     value: str = Field(min_length=1, max_length=720)
-    evidence_message_ids: tuple[str, ...] = Field(min_length=1, max_length=12)
 
 
-def facet_payload(kind: str, item: BaseModel) -> dict:
-    return {"kind": kind, **item.model_dump(mode="json")}
+class UnifiedUnresolvedFactV73(_ProviderFact):
+    value: str = Field(min_length=1, max_length=720)
+    candidate_fields: tuple[NativeContractFieldV73, ...] = Field(
+        min_length=2, max_length=4,
+    )
+    clarification_question: str = Field(min_length=1, max_length=360)
 
 
 __all__ = [
-    "UnifiedPrerequisiteV72", "UnifiedRequirementV72", "UnifiedRiskV72",
-    "facet_payload",
+    "NativeContractFieldV73", "UnifiedExecutionStepV73",
+    "UnifiedPersonFactV73", "UnifiedPrerequisiteV73",
+    "UnifiedRequirementV73", "UnifiedRiskV73", "UnifiedScopeFactV73",
+    "UnifiedUnresolvedFactV73", "UnifiedValueFactV73",
 ]

@@ -56,8 +56,8 @@ class ActionOrchestrator:
             work_items=work_items,
         )
         native_enrichment: NativeContractEnrichmentResultV7 | None = None
-        if self.contract_pipeline_version in {"7.0", "7.2"}:
-            if self.contract_pipeline_version == "7.2":
+        if self.contract_pipeline_version in {"7.0", "7.3"}:
+            if self.contract_pipeline_version == "7.3":
                 native_enrichment = materialize_embedded_native_contracts(
                     message=item.message,
                     observation=observation,
@@ -134,8 +134,8 @@ class ActionOrchestrator:
             "semantic_contract_version": self.contract_pipeline_version,
             "action_contract_version": "6.5",
             "pipeline": (
-                "unified_native_observer_v72_plus_action_decision_v65"
-                if self.contract_pipeline_version == "7.2"
+                "unified_native_observer_v73_plus_action_decision_v65"
+                if self.contract_pipeline_version == "7.3"
                 else "native_task_contract_v7_plus_action_decision_v65"
                 if self.contract_pipeline_version == "7.0"
                 else "semantic_observation_plus_action_decision_v65"

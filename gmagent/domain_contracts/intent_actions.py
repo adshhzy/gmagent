@@ -146,6 +146,12 @@ ExecutionFollowupIntent = Literal[
     "destructive_change",
     "followup_work",
 ]
+ReferenceResolution = Literal[
+    "not_applicable", "unique", "ambiguous", "unresolved",
+]
+HumanFollowupState = Literal[
+    "none", "promised", "in_progress", "waiting", "abandoned",
+]
 
 
 _PROCEED_NOW_TRIGGERS = {
@@ -438,6 +444,11 @@ class SemanticObservation(BaseModel):
 
     message_id: str
     execution_followup: ExecutionFollowupIntent = "none"
+    # These are language observations, not action recommendations.  They make
+    # reference ambiguity and explicit human follow-through visible to the
+    # Action Arbiter without a rule layer re-reading message text.
+    reference_resolution: ReferenceResolution = "not_applicable"
+    human_followup_state: HumanFollowupState = "none"
     message_acts: tuple[MessageAct, ...] = ()
     task_deltas: tuple[ObservedTaskDelta, ...] = ()
     context_links: tuple[IntentContextLink, ...] = ()
@@ -478,6 +489,8 @@ class UnifiedMessageObservation(BaseModel):
 
     message_id: str
     execution_followup: ExecutionFollowupIntent = "none"
+    reference_resolution: ReferenceResolution = "not_applicable"
+    human_followup_state: HumanFollowupState = "none"
     message_acts: list[MessageAct] = Field(default_factory=list)
     task_deltas: list[ObservedTaskDelta] = Field(default_factory=list)
     context_links: list[IntentContextLink] = Field(default_factory=list)

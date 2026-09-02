@@ -1,16 +1,16 @@
 from __future__ import annotations
 
-"""Provider schema for one V7.2 identity-and-native-fact observation."""
+"""Provider schema for one V7.3 identity-and-native-fact observation."""
 
 import copy
 from typing import Any
 
 from ..intent_shared.message_act_contract import MESSAGE_ACT_SCHEMA
 from ..task_delta_contract import INTENT_DELTA_OUTPUT_SCHEMA
-from .unified_contract import UnifiedNativeContractBodyV72
-from .unified_commitment import LifecycleCommitmentV72
+from .unified_contract import UnifiedNativeContractBodyV73
+from .unified_commitment import LifecycleCommitmentV73
 from .unified_context import directory_refs, native_fact_index, visible_evidence_ids
-from .unified_schema_scope import scope_directory_values, scope_fact_evidence
+from .unified_schema_scope import scope_directory_values
 
 
 def build_unified_native_schema(payload: dict[str, Any]) -> dict[str, Any]:
@@ -26,7 +26,7 @@ def build_unified_native_schema(payload: dict[str, Any]) -> dict[str, Any]:
         "type": "string", "enum": ["durable", "scheduled"],
     }
 
-    contract_root = UnifiedNativeContractBodyV72.model_json_schema()
+    contract_root = UnifiedNativeContractBodyV73.model_json_schema()
     definitions = {
         **copy.deepcopy(rich.get("$defs") or {}),
         **copy.deepcopy(contract_root.get("$defs") or {}),
@@ -35,19 +35,16 @@ def build_unified_native_schema(payload: dict[str, Any]) -> dict[str, Any]:
         key: copy.deepcopy(value)
         for key, value in contract_root.items() if key != "$defs"
     }
-    definitions["UnifiedNativeContractBodyV72"] = contract
+    definitions["UnifiedNativeContractBodyV73"] = contract
     contract["required"] = ["risks", "prerequisites", "requirements"]
     fact_ids, _ = native_fact_index(payload)
     if not fact_ids:
-        contract["properties"]["supersede_facts"]["maxItems"] = 0
-        contract["properties"]["remove_facts"]["maxItems"] = 0
+        contract["properties"]["remove_fact_ids"]["maxItems"] = 0
     else:
-        for name in ("UnifiedSupersedeFactV72", "UnifiedRemoveFactV72"):
-            definitions[name]["properties"]["target_fact_id"]["enum"] = sorted(
-                fact_ids
-            )
+        contract["properties"]["remove_fact_ids"]["items"] = {
+            "type": "string", "enum": sorted(fact_ids),
+        }
     evidence_ids = visible_evidence_ids(payload)
-    scope_fact_evidence(definitions, evidence_ids)
     scope_directory_values(definitions, directory_refs(payload))
 
     body = _delta_body_schema(delta)
@@ -56,7 +53,7 @@ def build_unified_native_schema(payload: dict[str, Any]) -> dict[str, Any]:
         "enum": sorted(evidence_ids) or ["__no_evidence__"],
     }
     body["properties"]["native_contract"] = {
-        "$ref": "#/$defs/UnifiedNativeContractBodyV72",
+        "$ref": "#/$defs/UnifiedNativeContractBodyV73",
     }
     body["required"].append("native_contract")
     exact_refs = _work_refs(payload)
@@ -95,6 +92,14 @@ def build_unified_native_schema(payload: dict[str, Any]) -> dict[str, Any]:
         },
         "ephemeral_events": _array(_object({"act": ephemeral_act}), 6),
         "new_work_events": _array(new_event, 6),
+        "reference_resolution": {
+            "type": "string",
+            "enum": ["not_applicable", "unique", "ambiguous", "unresolved"],
+        },
+        "human_followup_state": {
+            "type": "string",
+            "enum": ["none", "promised", "in_progress", "waiting", "abandoned"],
+        },
     }
     if exact_refs:
         observation_properties["existing_work_events"] = _array(
@@ -157,7 +162,7 @@ def _delta_body_schema(rich: dict[str, Any]) -> dict[str, Any]:
         "required_capabilities": copy.deepcopy(properties["required_capabilities"]),
         "lifecycle_commitment": {
             "type": "string",
-            "enum": list(LifecycleCommitmentV72.__args__),
+            "enum": list(LifecycleCommitmentV73.__args__),
         },
         "delivery_coverage": {
             "type": "string",

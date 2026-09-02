@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-"""Strict per-message fallback for the unified V7.2 observation call."""
+"""Strict per-message fallback for the unified V7.3 observation call."""
 
 from copy import deepcopy
 from typing import Any
@@ -106,8 +106,8 @@ async def run_unified_native_observer(
         else len(combined.get("attempts") or metas)
     )
     combined.update({
-        "semantic_contract_version": "7.2",
-        "pipeline": "unified_native_observer_v72",
+        "semantic_contract_version": "7.3",
+        "pipeline": "unified_native_observer_v73",
         "semantic_source": "native_observation",
         "unified_provider_call_count": actual_calls,
         "provider_call_count": actual_calls,

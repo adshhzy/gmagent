@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-"""Single physical V7.2 native semantic observation call."""
+"""Single physical V7.3 native semantic observation call."""
 
 import json
 from typing import Any
@@ -28,7 +28,7 @@ async def invoke_unified_native_provider(
     result, meta = await run_structured_skill(
         provider_payload,
         instructions=unified_native_instructions(payload),
-        output_name="gm_agent_unified_native_observer_v72",
+        output_name="gm_agent_unified_native_observer_v73",
         output_schema=schema,
         parse_output=lambda raw: parse_unified_native_output(
             raw, payload, schema,
@@ -45,8 +45,8 @@ async def invoke_unified_native_provider(
         max_output_tokens=max_output_tokens,
     )
     meta.update({
-        "semantic_wire_version": "7.2",
-        "domain_contract_version": "7.2",
+        "semantic_wire_version": "7.3",
+        "domain_contract_version": "7.3",
         "task_contract_ontology_version": "7",
         "task_contract_state_authority": "llm_native_v7",
         "native_semantic_observer_applied": True,

@@ -27,6 +27,12 @@ def action_arbitration_reason(
     open_obligations: list[dict[str, Any]] | None = None,
     action_payload: dict[str, Any] | None = None,
 ) -> str | None:
+    reference_resolution = getattr(
+        observation, "reference_resolution", "not_applicable")
+    if reference_resolution in {"ambiguous", "unresolved"}:
+        return f"reference_resolution:{reference_resolution}"
+    if getattr(observation, "human_followup_state", "none") == "abandoned":
+        return "human_followup_abandoned"
     if observation.execution_followup in _ACTIONABLE_EXECUTION_FOLLOWUPS:
         return f"execution_followup:{observation.execution_followup}"
     if action_payload and has_ambiguous_active_execution_reference(observation, action_payload):
@@ -38,7 +44,6 @@ def action_arbitration_reason(
         for item in observation.message_acts
     ):
         return "one_shot_or_coordination_act"
-
     if any(
         item.act_type in {"request", "question"}
         and item.semantic_kind == "scheduled_action"

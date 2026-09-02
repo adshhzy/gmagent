@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-"""V7.2 binding: one native semantic call before action arbitration."""
+"""V7.3 binding: one native semantic call before action arbitration."""
 
 from typing import Any
 
@@ -10,9 +10,9 @@ from .unified_prompt import unified_native_instructions
 from .unified_recovery import run_unified_native_observer
 
 
-class UnifiedNativeObservationPipelineV72(SemanticObservationPipeline):
-    contract_version = "7.2"
-    pipeline_name = "unified_native_observer_v72"
+class UnifiedNativeObservationPipelineV73(SemanticObservationPipeline):
+    contract_version = "7.3"
+    pipeline_name = "unified_native_observer_v73"
 
     def prepare_provider_payload(
         self,
@@ -41,7 +41,7 @@ class UnifiedNativeObservationPipelineV72(SemanticObservationPipeline):
         return unified_native_instructions(payload)
 
     def analysis_mode(self, count: int) -> str:
-        return "micro_batch_v72" if count > 1 else "single_v72"
+        return "micro_batch_v73" if count > 1 else "single_v73"
 
 
-__all__ = ["UnifiedNativeObservationPipelineV72"]
+__all__ = ["UnifiedNativeObservationPipelineV73"]

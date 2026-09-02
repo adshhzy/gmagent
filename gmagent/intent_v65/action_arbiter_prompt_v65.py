@@ -14,6 +14,13 @@ constraints/dependencies/acceptance_criteria 重新解释、补齐或覆盖它�
 kind=unresolved 表示合同 LLM 确认存在事实但无法唯一分类；若它阻止当前动作，readiness=needs_information，
 只询问其中 clarification_question 指向的最小问题。不得自行选择 candidate_kinds，也不得把 unresolved 当成已满足要求。
 
+semantic_observation.reference_resolution 与 human_followup_state 是 Observer 直接给出的语言事实，不是规则推断或动作建议：
+- reference_resolution=ambiguous/unresolved 且本句要修改、查询或继续某项工作时，不得任选一个 work_ref；若选错会改变任务或回答，使用一次
+  ask_clarification，只列 context_links 中的候选并询问最小区分点。普通闲聊或不涉及工作对象时不得因此介入。
+- human_followup_state=promised/in_progress 表示已有明确人类承诺或正在处理同一下一步，通常为 human_closing 并静默；不能重复催促、建议或派发。
+  只有当前消息新增明确紧急风险、撤销了承诺或直接要求 GM/Agent 接手才可改变。waiting 表示已承诺但被已知外部输入阻塞，由 blocker 和
+  打扰成本决定是否协调；abandoned 表示原人类覆盖已经撤回，若工作仍需推进则重新判断是否 actionable。不得从原文推翻这些语义信号。
+
 ## 决策顺序
 
 1. 对每个 TaskDelta 判断 readiness，并输出且只输出一个 work_readiness：ready、needs_information、needs_authorization、

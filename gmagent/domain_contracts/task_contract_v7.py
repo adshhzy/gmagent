@@ -25,7 +25,10 @@ PriorityValue = str
 class _Fact(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    evidence_message_ids: tuple[str, ...] = Field(min_length=1, max_length=12)
+    # Provider wire contracts keep direct evidence bounded. Persisted facts
+    # may legitimately accumulate a longer immutable lineage across a long
+    # conversation, so the domain contract must not reject the 13th message.
+    evidence_message_ids: tuple[str, ...] = Field(min_length=1)
 
 
 class TitleFact(_Fact):

@@ -8,10 +8,11 @@ from jsonschema import Draft202012Validator
 from gmagent.intent_v7.embedded_contract import (
     materialize_embedded_native_contracts,
 )
-from gmagent.intent_v7.unified_contract import UnifiedNativeContractBodyV72
+from gmagent.intent_v7.unified_contract import UnifiedNativeContractBodyV73
 from gmagent.intent_v7.unified_projection import parse_unified_native_output
 from gmagent.intent_v7.unified_schema import build_unified_native_schema
 from gmagent.intent_v7.unified_transport import normalize_empty_channels
+from gmagent.intent_v65.action_arbitration_gate import action_arbitration_reason
 
 
 def _payload() -> dict:
@@ -33,18 +34,16 @@ def _payload() -> dict:
 
 def _new_work_output(*, include_title: bool = True) -> dict:
     contract = {
-        "facts": [{
-            "kind": "deliverable", "value": "发布报告",
-            "evidence_message_ids": ["m1"],
-        }],
+        "deliverables": [{"value": "发布报告"}],
         "requirements": [], "prerequisites": [], "risks": [],
-        "supersede_facts": [], "remove_facts": [],
     }
     if include_title:
         contract["title"] = "发布报告"
     return {"message_results": [{
         "message_index": 0,
         "ephemeral_events": [],
+        "reference_resolution": "not_applicable",
+        "human_followup_state": "none",
         "new_work_events": [{
             "act": {
                 "act_type": "request",
@@ -68,7 +67,7 @@ def _new_work_output(*, include_title: bool = True) -> dict:
     }]}
 
 
-def test_v72_schema_combines_identity_and_native_facts_without_field_ops() -> None:
+def test_v73_schema_uses_mutually_exclusive_named_fact_channels() -> None:
     schema = build_unified_native_schema(_payload())
     Draft202012Validator.check_schema(schema)
     encoded = json.dumps(schema, ensure_ascii=False)
@@ -77,25 +76,23 @@ def test_v72_schema_combines_identity_and_native_facts_without_field_ops() -> No
         "properties"
     ]["new_work_events"]["items"]
     assert "native_contract" in event["properties"]["delta"]["properties"]
-    contract = schema["$defs"]["UnifiedNativeContractBodyV72"]
-    assert "scalar_facts" not in contract["properties"]
+    contract = schema["$defs"]["UnifiedNativeContractBodyV73"]
+    assert "facts" not in contract["properties"]
+    assert "supersede_facts" not in contract["properties"]
     assert "execution_owner" in contract["properties"]
-    fact_variants = schema["$defs"]["UnifiedNativeContractBodyV72"][
-        "properties"
-    ]["facts"]["items"]["oneOf"]
-    fact_kinds = {
-        variant["$ref"].rsplit("/", 1)[-1] for variant in fact_variants
-    }
-    assert not {
-        "ExecutionOwnerFact", "RequirementFact", "PrerequisiteFact", "RiskFact",
-    }.intersection(fact_kinds)
+    assert set((
+        "deliverables", "participants", "reviewers", "approvers",
+        "delivery_recipients", "scopes", "inputs", "execution_steps",
+        "requirements", "prerequisites", "risks", "unresolved_facts",
+        "remove_fact_ids",
+    )).issubset(contract["properties"])
     prior = event["properties"]["delta"]["properties"][
         "prior_evidence_message_ids"
     ]
     assert prior["items"]["enum"] == ["m1"]
 
 
-def test_v72_schema_allows_recalled_native_fact_evidence_lineage() -> None:
+def test_v73_schema_allows_recalled_native_fact_evidence_lineage() -> None:
     payload = _payload()
     payload["current_native_contracts"] = [{
         "work_ref": "candidate:c1",
@@ -114,7 +111,7 @@ def test_v72_schema_allows_recalled_native_fact_evidence_lineage() -> None:
     assert allowed == ["m1", "old-m1"]
 
 
-def test_v72_parser_emits_native_fact_authority_in_one_result() -> None:
+def test_v73_parser_emits_native_fact_authority_in_one_result() -> None:
     payload = _payload()
     schema = build_unified_native_schema(payload)
     result = parse_unified_native_output(
@@ -129,12 +126,14 @@ def test_v72_parser_emits_native_fact_authority_in_one_result() -> None:
     assert observation.task_deltas[0].commitment_evidence == (
         "explicit_start_request",
     )
+    assert observation.reference_resolution == "not_applicable"
+    assert observation.human_followup_state == "none"
     assert [
         fact.kind for fact in observation.native_task_contracts[0].facts
     ] == ["title", "deliverable"]
 
 
-def test_v72_parser_rejects_new_work_without_native_title() -> None:
+def test_v73_parser_rejects_new_work_without_native_title() -> None:
     payload = _payload()
     schema = build_unified_native_schema(payload)
     result = parse_unified_native_output(
@@ -143,12 +142,12 @@ def test_v72_parser_rejects_new_work_without_native_title() -> None:
         schema,
     )
     assert result.message_results == []
-    assert "v72_create_requires_native_title" in str(
+    assert "v73_create_requires_native_title" in str(
         result.invalid_message_results[0]["error"]
     )
 
 
-def test_v72_lifecycle_commitment_projects_without_illegal_combinations() -> None:
+def test_v73_lifecycle_commitment_projects_without_illegal_combinations() -> None:
     payload = _payload()
     schema = build_unified_native_schema(payload)
     output = deepcopy(_new_work_output())
@@ -163,7 +162,7 @@ def test_v72_lifecycle_commitment_projects_without_illegal_combinations() -> Non
     )
 
 
-def test_v72_embedded_contract_materializes_without_second_llm() -> None:
+def test_v73_embedded_contract_materializes_without_second_llm() -> None:
     payload = _payload()
     schema = build_unified_native_schema(payload)
     observation = parse_unified_native_output(
@@ -183,19 +182,19 @@ def test_v72_embedded_contract_materializes_without_second_llm() -> None:
     assert meta["semantic_postprocess_mutation_count"] == 0
 
 
-def test_v72_parser_repairs_only_transport_punctuation() -> None:
+def test_v73_parser_repairs_only_transport_punctuation() -> None:
     payload = _payload()
     schema = build_unified_native_schema(payload)
     raw = json.dumps(_new_work_output(), ensure_ascii=False, separators=(",", ":"))
     malformed = raw.replace(
-        '],"supersede_facts"', '] "supersede_facts"', 1,
+        '],"prerequisites"', '] "prerequisites"', 1,
     )
     result = parse_unified_native_output(malformed, payload, schema)
     assert len(result.message_results) == 1
     assert result.transport_repairs == ["repaired_transport_json_punctuation"]
 
 
-def test_v72_parser_defaults_only_absent_empty_output_channels() -> None:
+def test_v73_parser_defaults_only_absent_empty_output_channels() -> None:
     payload = _payload()
     payload["work_items"] = [{
         "type": "candidate", "id": "c1", "title": "发布报告",
@@ -206,6 +205,8 @@ def test_v72_parser_defaults_only_absent_empty_output_channels() -> None:
     output = {"message_results": [{
         "message_index": 0,
         "new_work_events": [],
+        "reference_resolution": "unique",
+        "human_followup_state": "none",
         "existing_work_events": [{
             "act": {
                 "act_type": "refine", "semantic_kind": "task_update",
@@ -223,9 +224,7 @@ def test_v72_parser_defaults_only_absent_empty_output_channels() -> None:
                 "confidence": 0.9,
                 "intent_key": "release_report",
                 "native_contract": {
-                    "facts": [],
                     "requirements": [], "prerequisites": [], "risks": [],
-                    "supersede_facts": [], "remove_facts": [],
                 },
             },
         }],
@@ -240,40 +239,26 @@ def test_v72_parser_defaults_only_absent_empty_output_channels() -> None:
     }
 
 
-def test_v72_compact_change_contract_projects_mechanical_domain_operations() -> None:
-    body = UnifiedNativeContractBodyV72.model_validate({
+def test_v73_compact_change_contract_projects_mechanical_domain_operations() -> None:
+    body = UnifiedNativeContractBodyV73.model_validate({
         "priority": "P0",
-        "facts": [{
-            "kind": "unresolved", "value": "发布门禁",
-            "candidate_kinds": ["requirement", "prerequisite"],
-            "clarifying_question": "这是执行规范还是发布前置门禁？",
-            "evidence_message_ids": ["m2"],
+        "unresolved_facts": [{
+            "value": "发布门禁",
+            "candidate_fields": ["requirements", "prerequisites"],
+            "clarification_question": "这是执行规范还是发布前置门禁？",
         }],
         "requirements": [{
             "value": "报告必须附来源链接", "applies_at": "completion",
-            "evidence_message_ids": ["m2"],
         }],
         "prerequisites": [{
             "value": "取得法务批准", "needed_before": "completion",
-            "evidence_message_ids": ["m2"],
         }],
-        "risks": [{
-            "value": "区域价格可能变化", "evidence_message_ids": ["m2"],
-        }],
-        "supersede_facts": [{
-            "target_fact_id": "fact-1",
-            "fact": {
-                "kind": "requirement", "value": "报告须覆盖全部区域",
-                "applies_at": "completion", "evidence_message_ids": ["m2"],
-            },
-        }],
-        "remove_facts": [{
-            "target_fact_id": "fact-2", "evidence_message_ids": ["m2"],
-        }],
+        "risks": [{"value": "区域价格可能变化"}],
+        "remove_fact_ids": ["fact-2"],
     })
     projected = body.to_domain(
         delta_index=0, boundary="material_update",
-        scalar_evidence_message_ids=("m2",),
+        event_evidence_message_ids=("m2",),
     )
     unresolved = next(fact for fact in projected.facts if fact.kind == "unresolved")
     assert unresolved.clarification_question == (
@@ -283,11 +268,11 @@ def test_v72_compact_change_contract_projects_mechanical_domain_operations() -> 
     assert {fact.kind for fact in projected.facts} >= {
         "requirement", "prerequisite", "risk",
     }
-    assert projected.supersede_facts[0].operation == "supersede"
+    assert projected.supersede_facts == ()
     assert projected.remove_facts[0].operation == "remove"
 
 
-def test_v72_transport_lifts_only_misnested_context_link_channel() -> None:
+def test_v73_transport_lifts_only_misnested_context_link_channel() -> None:
     repairs: list[str] = []
     source = {
         "message_index": 0,
@@ -312,3 +297,61 @@ def test_v72_transport_lifts_only_misnested_context_link_channel() -> None:
     assert "context_links" not in normalized["new_work_events"][0]
     assert normalized["context_links"][0]["work_ref"] == "candidate:c1"
     assert repairs == ["lifted_output_channel:0:context_links"]
+
+
+def test_v73_event_evidence_lineage_is_not_limited_to_twelve_messages() -> None:
+    body = UnifiedNativeContractBodyV73.model_validate({
+        "title": "长对话交付",
+        "requirements": [], "prerequisites": [], "risks": [],
+    })
+    evidence = tuple(f"m{index}" for index in range(13))
+    projected = body.to_domain(
+        delta_index=0,
+        boundary="create",
+        event_evidence_message_ids=evidence,
+    )
+    assert projected.facts[0].evidence_message_ids == evidence
+
+
+def test_v73_ambiguous_reference_signal_wakes_action_arbiter() -> None:
+    payload = _payload()
+    payload["work_items"] = [
+        {"type": "candidate", "id": "c1", "title": "看板一"},
+        {"type": "candidate", "id": "c2", "title": "看板二"},
+    ]
+    payload["active_work_index"] = list(payload["work_items"])
+    payload["messages"][0]["candidate_work_refs"] = [
+        "candidate:c1", "candidate:c2",
+    ]
+    schema = build_unified_native_schema(payload)
+    output = {
+        "message_results": [{
+            "message_index": 0,
+            "ephemeral_events": [],
+            "new_work_events": [],
+            "existing_work_events": [],
+            "context_links": [
+                {"work_ref": "candidate:c1", "relation": "references", "confidence": 0.5},
+                {"work_ref": "candidate:c2", "relation": "references", "confidence": 0.5},
+            ],
+            "reference_resolution": "ambiguous",
+            "human_followup_state": "none",
+        }],
+    }
+    observation = parse_unified_native_output(
+        json.dumps(output, ensure_ascii=False), payload, schema,
+    ).message_results[0]
+    assert action_arbitration_reason(observation) == (
+        "reference_resolution:ambiguous"
+    )
+
+
+def test_v73_human_followup_signal_is_preserved_for_action_authority() -> None:
+    output = _new_work_output()
+    output["message_results"][0]["human_followup_state"] = "promised"
+    payload = _payload()
+    schema = build_unified_native_schema(payload)
+    observation = parse_unified_native_output(
+        json.dumps(output, ensure_ascii=False), payload, schema,
+    ).message_results[0]
+    assert observation.human_followup_state == "promised"

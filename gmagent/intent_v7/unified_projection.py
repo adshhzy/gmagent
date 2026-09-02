@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-"""Validate and project one V7.2 provider result into native domain facts."""
+"""Validate and project one V7.3 provider result into native domain facts."""
 
 from typing import Any
 
@@ -22,7 +22,7 @@ from .unified_event_projection import (
     split_optional_ref,
     split_required_ref,
 )
-from .unified_contract import UnifiedNativeContractBodyV72
+from .unified_contract import UnifiedNativeContractBodyV73
 from .unified_context import directory_refs, native_fact_index, visible_evidence_ids
 from .unified_transport import decode_unified_json, normalize_empty_channels
 from .validation import validate_native_contract_references
@@ -133,6 +133,8 @@ def _project_item(
     return SemanticObservation(
         message_id=message_id,
         execution_followup=source.get("execution_followup") or "none",
+        reference_resolution=source["reference_resolution"],
+        human_followup_state=source["human_followup_state"],
         message_acts=tuple(acts),
         task_deltas=tuple(deltas),
         context_links=links,
@@ -143,11 +145,11 @@ def _project_item(
 def _project_contract(
     raw: dict[str, Any], delta_index: int, delta: ObservedTaskDelta,
 ):
-    provider = UnifiedNativeContractBodyV72.model_validate(raw)
+    provider = UnifiedNativeContractBodyV73.model_validate(raw)
     return provider.to_domain(
         delta_index=delta_index,
         boundary=native_contract_boundary(delta),
-        scalar_evidence_message_ids=tuple(delta.evidence_message_ids),
+        event_evidence_message_ids=tuple(delta.evidence_message_ids),
     )
 
 
@@ -162,7 +164,7 @@ def _validate_contract_ownership(
             fact.kind == "title" for fact in contract.facts
         ):
             raise ValueError(
-                f"v72_create_requires_native_title:{contract.delta_index}"
+                f"v73_create_requires_native_title:{contract.delta_index}"
             )
         work_ref = native_contract_work_ref(delta)
         allowed = {
@@ -183,14 +185,14 @@ def _validate_contract_ownership(
         unknown = targets - allowed
         if unknown:
             raise ValueError(
-                "v72_cross_work_or_unknown_fact_target:"
+                "v73_cross_work_or_unknown_fact_target:"
                 + ",".join(sorted(unknown))
             )
 
 
 def _structured_error(message: str, raw: str) -> StructuredOutputError:
     return StructuredOutputError(
-        f"invalid V7.2 schema: {message}",
+        f"invalid V7.3 schema: {message}",
         category="schema_validation_failed",
         response_meta={},
         output_text=raw,

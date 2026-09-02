@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-"""Mechanical projection of V7.2 work identities and message acts."""
+"""Mechanical projection of V7.3 work identities and message acts."""
 
 from typing import Any
 

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-"""Deterministically materialize V7.2 facts already emitted by the observer."""
+"""Deterministically materialize V7.3 facts already emitted by the observer."""
 
 from typing import Any
 
@@ -27,7 +27,7 @@ def materialize_embedded_native_contracts(
     contracts = list(observation.native_task_contracts)
     if len(contracts) != len(observation.task_deltas):
         raise ValueError(
-            "v72_native_contract_delta_coverage_mismatch:"
+            "v73_native_contract_delta_coverage_mismatch:"
             f"{len(contracts)}!={len(observation.task_deltas)}"
         )
     before_states = {}
@@ -38,10 +38,10 @@ def materialize_embedded_native_contracts(
         observation.task_deltas, contracts, strict=True,
     )):
         if contract.delta_index != index:
-            raise ValueError(f"v72_native_contract_index_mismatch:{index}")
+            raise ValueError(f"v73_native_contract_index_mismatch:{index}")
         boundary = native_contract_boundary(delta)
         if contract.boundary != boundary:
-            raise ValueError(f"v72_native_contract_boundary_mismatch:{index}")
+            raise ValueError(f"v73_native_contract_boundary_mismatch:{index}")
         work_ref = native_contract_work_ref(delta)
         source_refs[index] = work_ref
         before = resolve_native_contract_state(
@@ -61,7 +61,7 @@ def materialize_embedded_native_contracts(
         after_states=after_states,
     )
     meta.update({
-        "task_contract_runtime_release": "7.2",
+        "task_contract_runtime_release": "7.3",
         "task_contract_ontology_version": "7",
         "task_contract_state_authority": "llm_native_v7",
         "task_contract_compiler_applied": False,

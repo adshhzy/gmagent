@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-"""Single-choice V7.2 lifecycle commitment emitted by the provider."""
+"""Single-choice V7.3 lifecycle commitment emitted by the provider."""
 
 from typing import Literal, TypeAlias
 
 
-LifecycleCommitmentV72: TypeAlias = Literal[
+LifecycleCommitmentV73: TypeAlias = Literal[
     "material_update_only",
     "task_approval_only",
     "deadline_update_only",
@@ -54,7 +54,7 @@ _PROJECTION = {
 }
 
 
-def project_lifecycle_commitment(value: LifecycleCommitmentV72) -> dict:
+def project_lifecycle_commitment(value: LifecycleCommitmentV73) -> dict:
     formation, commitment, evidence = _PROJECTION[value]
     return {
         "formation_signal": formation,
@@ -63,4 +63,4 @@ def project_lifecycle_commitment(value: LifecycleCommitmentV72) -> dict:
     }
 
 
-__all__ = ["LifecycleCommitmentV72", "project_lifecycle_commitment"]
+__all__ = ["LifecycleCommitmentV73", "project_lifecycle_commitment"]

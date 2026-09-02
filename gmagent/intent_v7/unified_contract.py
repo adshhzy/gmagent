@@ -1,62 +1,24 @@
 from __future__ import annotations
 
-"""Compact provider contract for V7.2 scalar facts within one work event."""
-
-from typing import Annotated, Literal, TypeAlias
+"""V7.3 provider contract with one structural home per fact family."""
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from ..domain_contracts.task_contract_v7 import (
-    ApproverFact,
-    DeliverableFact,
-    DeliveryRecipientFact,
-    ExecutionStepFact,
-    InputFact,
-    NativeTaskFact,
-    ParticipantFact,
-    ReviewerFact,
-    ScopeFact,
-)
 from .unified_facets import (
-    UnifiedPrerequisiteV72,
-    UnifiedRequirementV72,
-    UnifiedRiskV72,
+    UnifiedExecutionStepV73,
+    UnifiedPersonFactV73,
+    UnifiedPrerequisiteV73,
+    UnifiedRequirementV73,
+    UnifiedRiskV73,
+    UnifiedScopeFactV73,
+    UnifiedUnresolvedFactV73,
+    UnifiedValueFactV73,
 )
 
 
-class UnifiedUnresolvedFactV72(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True)
+class UnifiedNativeContractBodyV73(BaseModel):
+    """Sparse provider delta; field names mechanically define domain kinds."""
 
-    kind: Literal["unresolved"]
-    value: str = Field(min_length=1, max_length=720)
-    candidate_kinds: tuple[str, ...] = Field(min_length=2, max_length=4)
-    clarifying_question: str = Field(min_length=1, max_length=360)
-    evidence_message_ids: tuple[str, ...] = Field(min_length=1, max_length=12)
-
-
-UnifiedCollectionTaskFact: TypeAlias = Annotated[
-    DeliverableFact | ParticipantFact | ReviewerFact | ApproverFact
-    | DeliveryRecipientFact | ScopeFact | InputFact | ExecutionStepFact
-    | UnifiedUnresolvedFactV72,
-    Field(discriminator="kind"),
-]
-
-
-class UnifiedSupersedeFactV72(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True)
-
-    target_fact_id: str = Field(min_length=1, max_length=160)
-    fact: NativeTaskFact
-
-
-class UnifiedRemoveFactV72(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True)
-
-    target_fact_id: str = Field(min_length=1, max_length=160)
-    evidence_message_ids: tuple[str, ...] = Field(min_length=1, max_length=12)
-
-
-class UnifiedNativeContractBodyV72(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     title: str | None = Field(default=None, min_length=1, max_length=240)
@@ -69,41 +31,52 @@ class UnifiedNativeContractBodyV72(BaseModel):
     )
     deadline: str | None = Field(default=None, min_length=1, max_length=240)
     priority: str | None = Field(default=None, min_length=1, max_length=80)
-    facts: tuple[UnifiedCollectionTaskFact, ...] = Field(default=(), max_length=64)
-    risks: tuple[UnifiedRiskV72, ...] = Field(
-        default=(), max_length=24,
-        description=(
-            "Not-yet-realized uncertain failures or harmful scenarios that "
-            "the task must monitor, test, handle, retry, or mitigate."
-        ),
+
+    deliverables: tuple[UnifiedValueFactV73, ...] = Field(
+        default=(), max_length=12,
     )
-    prerequisites: tuple[UnifiedPrerequisiteV72, ...] = Field(
-        default=(), max_length=24,
-        description=(
-            "External data, environment, access, evidence, upstream result, "
-            "or approval required before start or completion."
-        ),
+    participants: tuple[UnifiedPersonFactV73, ...] = Field(
+        default=(), max_length=16,
     )
-    requirements: tuple[UnifiedRequirementV72, ...] = Field(
+    reviewers: tuple[UnifiedPersonFactV73, ...] = Field(
+        default=(), max_length=12,
+    )
+    approvers: tuple[UnifiedPersonFactV73, ...] = Field(
+        default=(), max_length=12,
+    )
+    delivery_recipients: tuple[UnifiedPersonFactV73, ...] = Field(
+        default=(), max_length=12,
+    )
+    scopes: tuple[UnifiedScopeFactV73, ...] = Field(default=(), max_length=24)
+    inputs: tuple[UnifiedValueFactV73, ...] = Field(default=(), max_length=24)
+    execution_steps: tuple[UnifiedExecutionStepV73, ...] = Field(
         default=(), max_length=32,
-        description=(
-            "Normative execution, completion, or continuous requirements; "
-            "never external gates or uncertain harmful events."
-        ),
     )
-    supersede_facts: tuple[UnifiedSupersedeFactV72, ...] = Field(
+    requirements: tuple[UnifiedRequirementV73, ...] = Field(
+        default=(), max_length=32,
+        description="Normative execution, completion, or continuous rules.",
+    )
+    prerequisites: tuple[UnifiedPrerequisiteV73, ...] = Field(
         default=(), max_length=24,
+        description="External gates required before start or completion.",
     )
-    remove_facts: tuple[UnifiedRemoveFactV72, ...] = Field(
+    risks: tuple[UnifiedRiskV73, ...] = Field(
         default=(), max_length=24,
+        description="Uncertain future failures or harmful scenarios.",
     )
+    unresolved_facts: tuple[UnifiedUnresolvedFactV73, ...] = Field(
+        default=(), max_length=8,
+    )
+    # Replace a collection fact with remove + a new value in its named
+    # channel. This keeps a second polymorphic fact union out of the wire.
+    remove_fact_ids: tuple[str, ...] = Field(default=(), max_length=24)
 
     def to_domain(
         self,
         *,
         delta_index: int,
         boundary: str,
-        scalar_evidence_message_ids: tuple[str, ...],
+        event_evidence_message_ids: tuple[str, ...],
     ):
         from .unified_contract_projection import project_native_contract
 
@@ -111,10 +84,8 @@ class UnifiedNativeContractBodyV72(BaseModel):
             self,
             delta_index=delta_index,
             boundary=boundary,
-            scalar_evidence_message_ids=scalar_evidence_message_ids,
+            event_evidence_message_ids=event_evidence_message_ids,
         )
 
 
-__all__ = [
-    "UnifiedNativeContractBodyV72", "UnifiedUnresolvedFactV72",
-]
+__all__ = ["UnifiedNativeContractBodyV73"]

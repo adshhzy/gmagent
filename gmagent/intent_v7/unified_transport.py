@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-"""Transport-only decoding/defaults for V7.2 provider output."""
+"""Transport-only decoding/defaults for V7.3 provider output."""
 
 import json
 from copy import deepcopy
@@ -23,13 +23,13 @@ def decode_unified_json(raw: str) -> tuple[dict[str, Any], list[str]]:
         data = json.loads(text)
     except (json.JSONDecodeError, ValueError) as exc:
         raise StructuredOutputError(
-            f"invalid V7.2 JSON: {exc}",
+            f"invalid V7.3 JSON: {exc}",
             category="invalid_json", response_meta={}, output_text=raw,
             error_position=getattr(exc, "pos", None),
         ) from exc
     if not isinstance(data, dict) or not isinstance(data.get("message_results"), list):
         raise StructuredOutputError(
-            "invalid V7.2 schema: message_results must be an array",
+            "invalid V7.3 schema: message_results must be an array",
             category="schema_validation_failed", response_meta={},
             output_text=raw,
         )
@@ -59,22 +59,6 @@ def normalize_empty_channels(
     if "execution_followup" in properties and "execution_followup" not in result:
         result["execution_followup"] = "none"
         repairs.append(f"defaulted_control_default:{item_index}:execution_followup")
-    for event_key in ("new_work_events", "existing_work_events"):
-        for event_index, event in enumerate(result.get(event_key) or []):
-            delta = event.get("delta") if isinstance(event, dict) else None
-            contract = delta.get("native_contract") if isinstance(delta, dict) else None
-            if not isinstance(contract, dict):
-                continue
-            for key in (
-                "facts", "requirements", "prerequisites", "risks",
-                "supersede_facts", "remove_facts",
-            ):
-                if key not in contract:
-                    contract[key] = []
-                    repairs.append(
-                        f"defaulted_contract_channel:{item_index}:{event_key}:"
-                        f"{event_index}:{key}"
-                    )
     return result
 
 

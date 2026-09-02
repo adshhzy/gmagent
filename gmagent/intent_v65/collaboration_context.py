@@ -36,6 +36,10 @@ def build_collaboration_context(
         for item in trusted_runtime_facts.get("active_execution_work_refs") or []
     }
     return {
+        "semantic_coordination_signals": {
+            "reference_resolution": observation.reference_resolution,
+            "human_followup_state": observation.human_followup_state,
+        },
         "message_signals": [
             {
                 "act_type": item.act_type,

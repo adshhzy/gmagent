@@ -38,7 +38,7 @@ class RemoveFactOperation(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
     operation: Literal["remove"]
     target_fact_id: str = Field(min_length=1, max_length=160)
-    evidence_message_ids: tuple[str, ...] = Field(min_length=1, max_length=12)
+    evidence_message_ids: tuple[str, ...] = Field(min_length=1)
 
 
 NativeFactOperation: TypeAlias = Annotated[

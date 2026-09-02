@@ -34,6 +34,8 @@ def semantic_observation_payload(
     return {
         "message_id": observation.message_id,
         "execution_followup": observation.execution_followup,
+        "reference_resolution": observation.reference_resolution,
+        "human_followup_state": observation.human_followup_state,
         "message_acts": [
             item.model_dump(mode="json") for item in observation.message_acts
         ],

@@ -42,6 +42,8 @@ def _compact_observation(value: dict[str, Any]) -> dict[str, Any]:
     return {
         "message_id": value.get("message_id"),
         "execution_followup": value.get("execution_followup"),
+        "reference_resolution": value.get("reference_resolution"),
+        "human_followup_state": value.get("human_followup_state"),
         "message_acts": [
             _select(item, (
                 "act_type", "semantic_kind", "requested_service", "durability",
@@ -82,7 +84,8 @@ def _compact_collaboration_context(value: dict[str, Any]) -> dict[str, Any]:
     return {
         key: deepcopy(value.get(key))
         for key in (
-            "coverage_facts", "execution_coverage_by_delta",
+            "semantic_coordination_signals", "coverage_facts",
+            "execution_coverage_by_delta",
             "current_exclusive_changes",
         )
         if value.get(key) not in (None, [], {})
