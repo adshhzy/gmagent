@@ -100,9 +100,20 @@ def build_unified_native_schema(payload: dict[str, Any]) -> dict[str, Any]:
             "type": "string",
             "enum": ["none", "promised", "in_progress", "waiting", "abandoned"],
         },
-        "ephemeral_events": _array(_object({"act": ephemeral_act}), 6),
-        "new_work_events": _array(new_event, 6),
     }
+    if _execution_followup_applicable(payload):
+        observation_properties["execution_followup"] = {
+            "type": "string",
+            "enum": [
+                "none", "status_query", "result_query", "failure_query",
+                "retry", "cancel", "reassign", "compatible_update",
+                "destructive_change", "followup_work",
+            ],
+        }
+    observation_properties["ephemeral_events"] = _array(
+        _object({"act": ephemeral_act}), 6,
+    )
+    observation_properties["new_work_events"] = _array(new_event, 6)
     if exact_refs:
         observation_properties["existing_work_events"] = _array(
             existing_event, 6,
@@ -113,15 +124,6 @@ def build_unified_native_schema(payload: dict[str, Any]) -> dict[str, Any]:
             "relation": copy.deepcopy(relation["relation"]),
             "confidence": copy.deepcopy(relation["confidence"]),
         }), 12)
-    if _execution_followup_applicable(payload):
-        observation_properties["execution_followup"] = {
-            "type": "string",
-            "enum": [
-                "none", "status_query", "result_query", "failure_query",
-                "retry", "cancel", "reassign", "compatible_update",
-                "destructive_change", "followup_work",
-            ],
-        }
     count = max(1, min(len(payload.get("messages") or []), 12))
     return {
         "type": "object",

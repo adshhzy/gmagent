@@ -51,7 +51,7 @@ delivery_coverage：无人承接=uncovered；只承接部分子交付=partially_
 - 单值字符串：title、objective、accountable_owner、execution_owner、deadline、priority。新工作必须有简短 title；priority 保留用户原词。
 - deliverables：字符串数组，表示独立产物、版本、格式或结果对象。
 - participants、reviewers、approvers、delivery_recipients：人员引用字符串数组；值必须逐字选择 group_directory。
-- scopes：被研究、实现、测试、记录或排除的对象，使用 mode=include/exclude。
+- scopes：对象数组；fact 是被研究、实现、测试、记录或排除的对象，使用 mode=include/exclude。
 - inputs：字符串数组，表示证据中已提供、可以直接消费的材料或数据。
 - execution_steps：对象数组；action 是任务内部动作，明确顺序才填写 order，否则为 null。
 - requirements：对象数组，fact 是执行方法、完成标准或持续规范，使用 applies_at=execution/completion/continuous。
@@ -61,7 +61,7 @@ delivery_coverage：无人承接=uncovered；只承接部分子交付=partially_
 - remove_fact_ids：只有本句明确撤销或替换 current_native_contracts 中的集合事实时，填写已有 ID。替换时同时在正确命名通道加入新事实。单值变化直接写新值。
 
 复杂通道的字段名必须严格如下，不得把 fact 写成 value/text，也不得把历史 fact_id 复制进事实对象：
-`{"execution_steps":[{"action":"收集数据","order":1}],"requirements":[{"fact":"附来源链接","applies_at":"completion"}],"prerequisites":[{"fact":"取得法务批准","needed_before":"completion"}],"risks":[{"fact":"接口再次超时可能重复扣款"}]}`
+`{"scopes":[{"fact":"登录跳转功能","mode":"include"}],"execution_steps":[{"action":"收集数据","order":1}],"requirements":[{"fact":"附来源链接","applies_at":"completion"}],"prerequisites":[{"fact":"取得法务批准","needed_before":"completion"}],"risks":[{"fact":"接口再次超时可能重复扣款"}]}`
 只有事实分类本身确有歧义时才输出：`{"classification_ambiguities":[{"fact":"通过后才能发布","candidate_channels":["requirements","prerequisites"],"clarification_question":"这是完成规范还是发布门禁？"}]}`
 
 accountable_owner 是对最终结果负责者；execution_owner 是唯一承担整项工作的执行者。多个 Agent 分别做子交付时放入 participants，并把职责写进 execution_steps，不得伪造多个整项 execution_owner。
@@ -82,7 +82,7 @@ accountable_owner 是对最终结果负责者；execution_owner 是唯一承担�
 
 当前消息是 MessageAct、工作 Delta 和本轮合同事实的默认直接证据。prior_evidence_message_ids 只列输入中可见、同一工作且理解本轮变化确实需要的更早消息；不含当前、未来、重试反馈，也不要复制完整历史。事实证据由系统统一继承工作事件证据，Provider 不重复输出。
 
-同一句“已有 A 继续；另外做 B”可以有两个工作事件；同一 message_results 对同一 work_ref 最多一个 existing_work_event，必须合并同一工作增量。不得把 B 的事实复制进 A。context_links 只在 message_results 顶层。execution_followup 只记录已有 Agent 执行的状态、结果、失败、重试、取消、换 Agent 或修改关系，不决定执行许可。
+同一句“已有 A 继续；另外做 B”可以有两个工作事件；同一 message_results 对同一 work_ref 最多一个 existing_work_event，必须合并同一工作增量。不得把 B 的事实复制进 A。context_links 和 execution_followup 都只在 message_results 顶层，绝不放入工作事件。execution_followup 只记录已有 Agent 执行的状态、结果、失败、重试、取消、换 Agent 或修改关系，不决定执行许可。
 
 输出前检查：即时还是持久？新工作还是精确已有工作？引用是否唯一？生命周期与合同是否属于同一工作？每条事实是否只出现在一个命名通道？人类承诺是否有明确原话？是否误把动作建议写入事实？
 

@@ -14,7 +14,7 @@ class _ProviderFact(BaseModel):
 
 
 class UnifiedScopeFactV73(_ProviderFact):
-    value: str = Field(min_length=1, max_length=720)
+    fact: str = Field(min_length=1, max_length=720)
     mode: Literal["include", "exclude"]
 
 class UnifiedExecutionStepV73(_ProviderFact):

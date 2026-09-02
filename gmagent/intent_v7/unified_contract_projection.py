@@ -34,7 +34,7 @@ def project_native_contract(
             )
             if field == "execution_steps":
                 payload["value"] = payload.pop("action")
-            elif field in {"requirements", "prerequisites", "risks"}:
+            elif field in {"scopes", "requirements", "prerequisites", "risks"}:
                 payload["value"] = payload.pop("fact")
             facts.append({
                 "kind": FIELD_KIND_V73[field],

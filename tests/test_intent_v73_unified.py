@@ -111,6 +111,16 @@ def test_v73_schema_allows_recalled_native_fact_evidence_lineage() -> None:
     assert allowed == ["m1", "old-m1"]
 
 
+def test_v73_schema_places_message_controls_before_event_channels() -> None:
+    payload = _payload()
+    payload["work_items"] = [{"type": "task", "id": "t1", "title": "任务"}]
+    properties = build_unified_native_schema(payload)["properties"][
+        "message_results"
+    ]["items"]["properties"]
+    keys = list(properties)
+    assert keys.index("execution_followup") < keys.index("new_work_events")
+
+
 def test_v73_parser_emits_native_fact_authority_in_one_result() -> None:
     payload = _payload()
     schema = build_unified_native_schema(payload)
@@ -242,6 +252,7 @@ def test_v73_parser_defaults_only_absent_empty_output_channels() -> None:
 def test_v73_compact_change_contract_projects_mechanical_domain_operations() -> None:
     body = UnifiedNativeContractBodyV73.model_validate({
         "priority": "P0",
+        "scopes": [{"fact": "登录跳转功能", "mode": "include"}],
         "classification_ambiguities": [{
             "fact": "发布门禁",
             "candidate_channels": ["requirements", "prerequisites"],
@@ -267,7 +278,7 @@ def test_v73_compact_change_contract_projects_mechanical_domain_operations() -> 
     )
     assert next(fact.value for fact in projected.facts if fact.kind == "priority") == "P0"
     assert {fact.kind for fact in projected.facts} >= {
-        "requirement", "prerequisite", "risk", "execution_step",
+        "scope", "requirement", "prerequisite", "risk", "execution_step",
     }
     step = next(fact for fact in projected.facts if fact.kind == "execution_step")
     assert step.value == "先收集公开来源"
@@ -310,12 +321,14 @@ def test_v73_transport_lifts_uniquely_misnested_control_channels() -> None:
         "new_work_events": [{
             "reference_resolution": "not_applicable",
             "human_followup_state": "promised",
+            "execution_followup": "compatible_update",
         }],
     }
     normalized = normalize_empty_channels(
         source,
         {"properties": {
             "reference_resolution": {}, "human_followup_state": {},
+            "execution_followup": {},
             "ephemeral_events": {}, "new_work_events": {},
         }},
         repairs,
@@ -323,11 +336,14 @@ def test_v73_transport_lifts_uniquely_misnested_control_channels() -> None:
     )
     assert normalized["reference_resolution"] == "not_applicable"
     assert normalized["human_followup_state"] == "promised"
+    assert normalized["execution_followup"] == "compatible_update"
     assert "reference_resolution" not in normalized["new_work_events"][0]
     assert "human_followup_state" not in normalized["new_work_events"][0]
+    assert "execution_followup" not in normalized["new_work_events"][0]
     assert set(repairs) == {
         "lifted_output_channel:0:reference_resolution",
         "lifted_output_channel:0:human_followup_state",
+        "lifted_output_channel:0:execution_followup",
         "defaulted_empty_channel:0:ephemeral_events",
     }
 

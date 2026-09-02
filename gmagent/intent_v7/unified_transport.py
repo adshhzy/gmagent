@@ -68,6 +68,7 @@ def _lift_event_output_channels(
     lifted: list[Any] = []
     nested_controls: dict[str, list[Any]] = {
         "reference_resolution": [], "human_followup_state": [],
+        "execution_followup": [],
     }
     for event_key in ("new_work_events", "existing_work_events"):
         for event in result.get(event_key) or []:
