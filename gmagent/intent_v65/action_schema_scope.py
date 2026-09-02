@@ -13,6 +13,7 @@ from .action_schema_execution import (
     execution_actions, execution_variants, set_execution_actions,
 )
 from .action_lifecycle_schema import constrain_execution_followup
+from .action_suggestion_scope import constrain_agent_suggestion
 from .explicit_agent_service import requires_explicit_agent_service
 
 def scoped_action_schema(
@@ -62,6 +63,7 @@ def scoped_action_schema(
         # deltas use durable effects or no action; they cannot be smuggled into
         # an ephemeral Agent invocation.
         allowed_execution.discard("invoke_agent")
+    constrain_agent_suggestion(allowed_interaction, observation)
     if requires_explicit_agent_service(observation, payload):
         # This is a typed one-shot capability lane, not a semantic guess.  A
         # request_approval proposal cannot satisfy its existing coverage
@@ -125,6 +127,4 @@ def _interaction_actions(schema: dict[str, Any]) -> set[str]:
             "action"
         ]["enum"]
     )
-
-
 __all__ = ["scoped_action_schema"]

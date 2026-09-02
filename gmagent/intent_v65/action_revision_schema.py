@@ -6,14 +6,13 @@ from copy import deepcopy
 from typing import Any
 
 from .action_revision_authorization import (
-    constrain_authorization_request,
-    requires_authorization_request,
+    constrain_authorization_request, requires_authorization_request,
 )
 from .action_revision_suggestion import (
-    constrain_safe_suggestion,
-    requires_safe_suggestion,
+    constrain_safe_suggestion, requires_safe_suggestion,
 )
 from .action_schema_scope import scoped_action_schema
+from .action_suggestion_scope import supports_interaction_action
 from .action_schema_access import copy_interaction_variant
 from .contracts import SemanticObservation
 
@@ -45,7 +44,9 @@ def scoped_revision_schema(
         _constrain_graph_confirmation(schema, payload)
     elif requires_authorization_request(payload):
         constrain_authorization_request(schema)
-    elif requires_safe_suggestion(payload):
+    elif requires_safe_suggestion(payload) and supports_interaction_action(
+        schema, "suggest_agent_task",
+    ):
         constrain_safe_suggestion(schema, payload)
     return schema
 

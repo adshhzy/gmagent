@@ -363,6 +363,33 @@ def test_executing_collaboration_state_requires_typed_executor() -> None:
         })
 
 
+def test_uncovered_integration_is_not_covered_by_historical_human_owner() -> None:
+    from gmagent.intent_v65.action_execution_coverage import (
+        has_structured_human_executor,
+    )
+
+    original = _observation()
+    delta = original.task_deltas[0].model_copy(update={
+        "event_type": "update",
+        "link_type": "candidate",
+        "link_id": "candidate-1",
+        "work_relation": "same_work",
+        "delivery_coverage": "integration_uncovered",
+        "field_ops": (),
+    })
+    observation = original.model_copy(update={"task_deltas": (delta,)})
+    payload = {
+        "group_directory": [{
+            "id": "u1", "name": "张三", "actor_type": "human",
+        }],
+        "work_items": [{
+            "type": "candidate", "id": "candidate-1", "owner": "张三",
+        }],
+    }
+
+    assert not has_structured_human_executor(0, observation, payload)
+
+
 def test_executing_collaboration_state_accepts_exact_active_lineage() -> None:
     observation = _observation()
     observation = observation.model_copy(update={
@@ -630,6 +657,65 @@ def test_action_schema_only_offers_authorization_for_direct_agent_or_gm_request(
     assert "propose_execution_plan" not in actions
 
 
+def test_v7_action_schema_hides_autonomous_suggestion_during_human_integration() -> None:
+    original = _observation()
+    delta = original.task_deltas[0].model_copy(update={
+        "task_fact_authority": "native_v7",
+        "delivery_coverage": "integration_uncovered",
+    })
+    observation = original.model_copy(update={"task_deltas": (delta,)})
+
+    actions = scoped_action_schema(observation, {
+        "group_directory": [{"id": "a1", "actor_type": "agent"}],
+        "trusted_action_facts": {},
+    })["properties"]["interaction"]["anyOf"][0]["properties"][
+        "action"
+    ]["enum"]
+
+    assert "suggest_agent_task" not in actions
+
+
+def test_v7_action_schema_offers_autonomous_suggestion_for_uncovered_work() -> None:
+    original = _observation()
+    delta = original.task_deltas[0].model_copy(update={
+        "task_fact_authority": "native_v7",
+        "delivery_coverage": "uncovered",
+    })
+    observation = original.model_copy(update={"task_deltas": (delta,)})
+
+    actions = scoped_action_schema(observation, {
+        "group_directory": [{"id": "a1", "actor_type": "agent"}],
+        "trusted_action_facts": {},
+    })["properties"]["interaction"]["anyOf"][0]["properties"][
+        "action"
+    ]["enum"]
+
+    assert "suggest_agent_task" in actions
+
+
+def test_v7_action_schema_keeps_explicit_agent_recommendation() -> None:
+    original = _observation()
+    delta = original.task_deltas[0].model_copy(update={
+        "task_fact_authority": "native_v7",
+        "delivery_coverage": "integration_uncovered",
+    })
+    act = original.message_acts[0].model_copy(update={
+        "requested_service": "agent_recommendation",
+    })
+    observation = original.model_copy(update={
+        "message_acts": (act,), "task_deltas": (delta,),
+    })
+
+    actions = scoped_action_schema(observation, {
+        "group_directory": [{"id": "a1", "actor_type": "agent"}],
+        "trusted_action_facts": {},
+    })["properties"]["interaction"]["anyOf"][0]["properties"][
+        "action"
+    ]["enum"]
+
+    assert "suggest_agent_task" in actions
+
+
 def test_uncovered_blocker_evidence_does_not_rule_force_interaction() -> None:
     delta = _observation().task_deltas[0].model_copy(update={
         "event_type": "block", "link_type": "task", "link_id": "task-1",
@@ -832,6 +918,53 @@ def test_rejected_autonomous_dispatch_revision_requires_safe_suggestion() -> Non
         "enum"
     ] == ["a1"]
     assert schema["properties"]["execution"]["maxItems"] == 0
+
+
+def test_v7_revision_cannot_reintroduce_forbidden_agent_suggestion() -> None:
+    original = _observation()
+    delta = original.task_deltas[0].model_copy(update={
+        "task_fact_authority": "native_v7",
+        "delivery_coverage": "integration_uncovered",
+    })
+    observation = original.model_copy(update={"task_deltas": (delta,)})
+    decision = _decision().model_copy(update={
+        "proposals": ActionProposalSet(execution=(ExecutionProposal(
+            proposal_id="rejected-dispatch",
+            action="dispatch_agent",
+            source_delta_indexes=(0,),
+            target_agent_refs=("a1",),
+            effect_level="internal_reversible",
+            evidence_message_ids=("m1",),
+            reason_code="premature_dispatch",
+            confidence=0.9,
+        ),)),
+    })
+    schema = scoped_revision_schema(observation, {
+        "group_directory": [{"id": "a1", "actor_type": "agent"}],
+        "trusted_action_facts": {
+            "explicit_agent_refs": [], "gm_explicitly_addressed": False,
+        },
+        "semantic_observation": observation.model_dump(mode="json"),
+        "current_action_decision": decision.model_dump(mode="json"),
+        "rejected_verdicts": [{
+            "proposal_kind": "execution", "action": "dispatch_agent",
+            "resolved_agent_refs": ["a1"],
+            "violations": [{
+                "code": "AGENT_DISPATCH_REQUIRES_EXECUTION_AUTHORITY",
+            }],
+        }],
+    })
+
+    actions = schema["properties"]["interaction"]["anyOf"][0][
+        "properties"
+    ]["action"]["enum"]
+    execution_actions = {
+        action
+        for variant in schema["properties"]["execution"]["items"]["anyOf"]
+        for action in variant["properties"]["action"]["enum"]
+    }
+    assert "suggest_agent_task" not in actions
+    assert "dispatch_agent" not in execution_actions
 
 
 def test_ready_explicit_start_without_owner_cannot_silently_drop_effect() -> None:
