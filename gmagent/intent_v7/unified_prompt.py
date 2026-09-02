@@ -54,11 +54,15 @@ delivery_coverage：无人承接=uncovered；只承接部分子交付=partially_
 - scopes：被研究、实现、测试、记录或排除的对象，使用 mode=include/exclude。
 - inputs：字符串数组，表示证据中已提供、可以直接消费的材料或数据。
 - execution_steps：对象数组；action 是任务内部动作，明确顺序才填写 order，否则为 null。
-- requirements：执行方法、完成标准或持续规范，使用 applies_at=execution/completion/continuous。
-- prerequisites：开始或完成前必须取得的外部数据、环境、权限、上游结果、验证证据或审批门禁，使用 needed_before=start/completion。
-- risks：尚未发生、具有不确定性且可能造成损害的情景。
-- unresolved_facts：证据中确有事实但无法在至少两个 candidate_fields 间唯一归类；提供一个最小 clarification_question，不得用于普通缺失信息。
+- requirements：对象数组，fact 是执行方法、完成标准或持续规范，使用 applies_at=execution/completion/continuous。
+- prerequisites：对象数组，fact 是开始或完成前必须取得的外部数据、环境、权限、上游结果、验证证据或审批门禁，使用 needed_before=start/completion。
+- risks：对象数组，fact 是尚未发生、具有不确定性且可能造成损害的情景。
+- classification_ambiguities：仅当证据中已有一个事实，却无法在至少两个 candidate_channels 间唯一归类时使用；不得用于“缺负责人/期限/答案”等普通信息缺失。
 - remove_fact_ids：只有本句明确撤销或替换 current_native_contracts 中的集合事实时，填写已有 ID。替换时同时在正确命名通道加入新事实。单值变化直接写新值。
+
+复杂通道的字段名必须严格如下，不得把 fact 写成 value/text，也不得把历史 fact_id 复制进事实对象：
+`{"execution_steps":[{"action":"收集数据","order":1}],"requirements":[{"fact":"附来源链接","applies_at":"completion"}],"prerequisites":[{"fact":"取得法务批准","needed_before":"completion"}],"risks":[{"fact":"接口再次超时可能重复扣款"}]}`
+只有事实分类本身确有歧义时才输出：`{"classification_ambiguities":[{"fact":"通过后才能发布","candidate_channels":["requirements","prerequisites"],"clarification_question":"这是完成规范还是发布门禁？"}]}`
 
 accountable_owner 是对最终结果负责者；execution_owner 是唯一承担整项工作的执行者。多个 Agent 分别做子交付时放入 participants，并把职责写进 execution_steps，不得伪造多个整项 execution_owner。
 

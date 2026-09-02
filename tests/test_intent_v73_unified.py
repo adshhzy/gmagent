@@ -83,7 +83,7 @@ def test_v73_schema_uses_mutually_exclusive_named_fact_channels() -> None:
     assert set((
         "deliverables", "participants", "reviewers", "approvers",
         "delivery_recipients", "scopes", "inputs", "execution_steps",
-        "requirements", "prerequisites", "risks", "unresolved_facts",
+        "requirements", "prerequisites", "risks", "classification_ambiguities",
         "remove_fact_ids",
     )).issubset(contract["properties"])
     prior = event["properties"]["delta"]["properties"][
@@ -242,19 +242,19 @@ def test_v73_parser_defaults_only_absent_empty_output_channels() -> None:
 def test_v73_compact_change_contract_projects_mechanical_domain_operations() -> None:
     body = UnifiedNativeContractBodyV73.model_validate({
         "priority": "P0",
-        "unresolved_facts": [{
-            "value": "发布门禁",
-            "candidate_fields": ["requirements", "prerequisites"],
+        "classification_ambiguities": [{
+            "fact": "发布门禁",
+            "candidate_channels": ["requirements", "prerequisites"],
             "clarification_question": "这是执行规范还是发布前置门禁？",
         }],
         "requirements": [{
-            "value": "报告必须附来源链接", "applies_at": "completion",
+            "fact": "报告必须附来源链接", "applies_at": "completion",
         }],
         "execution_steps": [{"order": 1, "action": "先收集公开来源"}],
         "prerequisites": [{
-            "value": "取得法务批准", "needed_before": "completion",
+            "fact": "取得法务批准", "needed_before": "completion",
         }],
-        "risks": [{"value": "区域价格可能变化"}],
+        "risks": [{"fact": "区域价格可能变化"}],
         "remove_fact_ids": ["fact-2"],
     })
     projected = body.to_domain(

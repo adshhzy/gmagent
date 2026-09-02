@@ -22,20 +22,20 @@ class UnifiedExecutionStepV73(_ProviderFact):
     order: int | None = Field(default=None, ge=1, le=100)
 
 class UnifiedRequirementV73(_ProviderFact):
-    value: str = Field(min_length=1, max_length=720)
+    fact: str = Field(min_length=1, max_length=720)
     applies_at: Literal["execution", "completion", "continuous"]
 
 class UnifiedPrerequisiteV73(_ProviderFact):
-    value: str = Field(min_length=1, max_length=720)
+    fact: str = Field(min_length=1, max_length=720)
     needed_before: Literal["start", "completion"]
 
 class UnifiedRiskV73(_ProviderFact):
-    value: str = Field(min_length=1, max_length=720)
+    fact: str = Field(min_length=1, max_length=720)
 
 
 class UnifiedUnresolvedFactV73(_ProviderFact):
-    value: str = Field(min_length=1, max_length=720)
-    candidate_fields: tuple[NativeContractFieldV73, ...] = Field(
+    fact: str = Field(min_length=1, max_length=720)
+    candidate_channels: tuple[NativeContractFieldV73, ...] = Field(
         min_length=2, max_length=4,
     )
     clarification_question: str = Field(min_length=1, max_length=360)

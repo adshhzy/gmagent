@@ -9,7 +9,6 @@ from .unified_fact_channels import (
     COLLECTION_FIELDS_V73, FIELD_KIND_V73, SCALAR_FIELDS_V73,
 )
 
-
 def project_native_contract(
     body: Any,
     *,
@@ -35,17 +34,19 @@ def project_native_contract(
             )
             if field == "execution_steps":
                 payload["value"] = payload.pop("action")
+            elif field in {"requirements", "prerequisites", "risks"}:
+                payload["value"] = payload.pop("fact")
             facts.append({
                 "kind": FIELD_KIND_V73[field],
                 **payload,
                 "evidence_message_ids": evidence,
             })
-    for item in body.unresolved_facts:
+    for item in body.classification_ambiguities:
         facts.append({
             "kind": "unresolved",
-            "value": item.value,
+            "value": item.fact,
             "candidate_kinds": [
-                FIELD_KIND_V73[field] for field in item.candidate_fields
+                FIELD_KIND_V73[field] for field in item.candidate_channels
             ],
             "clarification_question": item.clarification_question,
             "evidence_message_ids": evidence,

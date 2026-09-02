@@ -52,7 +52,7 @@ class UnifiedNativeContractBodyV73(BaseModel):
         default=(), max_length=24,
         description="Uncertain future failures or harmful scenarios.",
     )
-    unresolved_facts: tuple[UnifiedUnresolvedFactV73, ...] = Field(
+    classification_ambiguities: tuple[UnifiedUnresolvedFactV73, ...] = Field(
         default=(), max_length=8,
     )
     # Replace a collection fact with remove + a new value in its named
