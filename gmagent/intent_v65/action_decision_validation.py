@@ -7,7 +7,6 @@ from typing import Any
 from .action_active_execution_consistency import (
     validate_active_execution_suggestion,
 )
-from .action_blocker_consistency import validate_uncovered_blocker_state
 from .action_grounding import validate_action_grounding
 from .action_readiness_consistency import validate_readiness_evidence
 from .action_repeat_consistency import validate_repeated_interaction
@@ -34,7 +33,6 @@ def validate_action_decision(
     validate_readiness_evidence(decision, observation, payload)
     validate_active_execution_suggestion(decision, observation, payload)
     validate_repeated_interaction(decision, observation, payload)
-    validate_uncovered_blocker_state(decision, observation)
     validate_collaboration_timing(decision, observation, payload)
     validate_ready_start_coverage(decision, observation, payload)
 

@@ -47,13 +47,13 @@ delivery_coverage：无人承接=uncovered；只承接部分子交付=partially_
 
 每个 new/existing 工作事件必须包含 native_contract，只表达本轮新增或改变的事实。current_native_contracts 是唯一可信历史；未变化的事实不要复述。禁止输出旧 constraints、dependency、acceptance_criteria、field_ops，也不得在 message_results 顶层另建合同。
 
-每种事实只有一个结构位置，绝不输出 kind、fact_id、operation、reason 或事实级 evidence_message_ids：
+每种事实只有一个结构位置；没有该类新增事实时省略对应通道，不必输出空数组。绝不输出 kind、fact_id、operation、reason 或事实级 evidence_message_ids：
 - 单值字符串：title、objective、accountable_owner、execution_owner、deadline、priority。新工作必须有简短 title；priority 保留用户原词。
-- deliverables：独立产物、版本、格式或结果对象。
-- participants、reviewers、approvers、delivery_recipients：贡献、审核、批准和交付接收角色；value 必须逐字选择 group_directory 中的引用。
+- deliverables：字符串数组，表示独立产物、版本、格式或结果对象。
+- participants、reviewers、approvers、delivery_recipients：人员引用字符串数组；值必须逐字选择 group_directory。
 - scopes：被研究、实现、测试、记录或排除的对象，使用 mode=include/exclude。
-- inputs：证据中已提供、可以直接消费的材料或数据。
-- execution_steps：任务内部动作；明确顺序才填写 order，否则为 null。
+- inputs：字符串数组，表示证据中已提供、可以直接消费的材料或数据。
+- execution_steps：对象数组；action 是任务内部动作，明确顺序才填写 order，否则为 null。
 - requirements：执行方法、完成标准或持续规范，使用 applies_at=execution/completion/continuous。
 - prerequisites：开始或完成前必须取得的外部数据、环境、权限、上游结果、验证证据或审批门禁，使用 needed_before=start/completion。
 - risks：尚未发生、具有不确定性且可能造成损害的情景。

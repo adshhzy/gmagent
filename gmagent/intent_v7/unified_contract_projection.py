@@ -28,9 +28,16 @@ def project_native_contract(
             })
     for field in COLLECTION_FIELDS_V73:
         for item in getattr(body, field):
+            payload = (
+                {"value": item}
+                if isinstance(item, str)
+                else item.model_dump(mode="json", exclude_none=False)
+            )
+            if field == "execution_steps":
+                payload["value"] = payload.pop("action")
             facts.append({
                 "kind": FIELD_KIND_V73[field],
-                **item.model_dump(mode="json", exclude_none=False),
+                **payload,
                 "evidence_message_ids": evidence,
             })
     for item in body.unresolved_facts:

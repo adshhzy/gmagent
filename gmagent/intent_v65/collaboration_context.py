@@ -89,12 +89,6 @@ def build_collaboration_context(
                 and delta.execution_commitment == "proposer_commitment"
                 for delta in observation.task_deltas
             ),
-            "current_message_only_reports_uncovered_block": any(
-                delta.event_type == "block"
-                and delta.execution_commitment
-                not in {"proposer_commitment", "agent_handoff"}
-                for delta in observation.task_deltas
-            ),
         },
         "execution_coverage_by_delta": [
             {

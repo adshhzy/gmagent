@@ -92,7 +92,6 @@ def test_split_orchestrators_remain_bounded() -> None:
         ROOT / "gmagent" / "intent_v65" / "action_retry_context.py": 110,
         ROOT / "gmagent" / "intent_v65" / "action_retry_schema.py": 80,
         ROOT / "gmagent" / "intent_v65" / "action_wire_normalizer.py": 55,
-        ROOT / "gmagent" / "intent_v65" / "action_blocker_consistency.py": 35,
         ROOT / "gmagent" / "intent_v65" / "action_rejection_facts.py": 25,
         ROOT / "gmagent" / "intent_v65" / "action_start_consistency.py": 85,
         ROOT / "gmagent" / "intent_v65" / "action_timing_consistency.py": 140,

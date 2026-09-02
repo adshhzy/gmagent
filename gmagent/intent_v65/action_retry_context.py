@@ -29,7 +29,6 @@ _ACTION_ERROR_CODES = (
     "action_interaction_purpose_mismatch",
     "action_agent_suggestion_requires_actionable_collaboration_state",
     "action_mature_unowned_suggestion_has_human_executor",
-    "action_uncovered_block_requires_actionable_collaboration",
     "needed participation without action must defer",
 )
 

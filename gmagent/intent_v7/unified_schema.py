@@ -36,7 +36,9 @@ def build_unified_native_schema(payload: dict[str, Any]) -> dict[str, Any]:
         for key, value in contract_root.items() if key != "$defs"
     }
     definitions["UnifiedNativeContractBodyV73"] = contract
-    contract["required"] = ["risks", "prerequisites", "requirements"]
+    # Sparse absence is exactly an empty channel; forcing every empty array
+    # caused valid DeepSeek observations to fail and increased output tokens.
+    contract["required"] = []
     fact_ids, _ = native_fact_index(payload)
     if not fact_ids:
         contract["properties"]["remove_fact_ids"]["maxItems"] = 0
@@ -90,8 +92,6 @@ def build_unified_native_schema(payload: dict[str, Any]) -> dict[str, Any]:
             "type": "integer", "minimum": 0,
             "maximum": max(0, len(payload.get("messages") or []) - 1),
         },
-        "ephemeral_events": _array(_object({"act": ephemeral_act}), 6),
-        "new_work_events": _array(new_event, 6),
         "reference_resolution": {
             "type": "string",
             "enum": ["not_applicable", "unique", "ambiguous", "unresolved"],
@@ -100,6 +100,8 @@ def build_unified_native_schema(payload: dict[str, Any]) -> dict[str, Any]:
             "type": "string",
             "enum": ["none", "promised", "in_progress", "waiting", "abandoned"],
         },
+        "ephemeral_events": _array(_object({"act": ephemeral_act}), 6),
+        "new_work_events": _array(new_event, 6),
     }
     if exact_refs:
         observation_properties["existing_work_events"] = _array(

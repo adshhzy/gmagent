@@ -80,18 +80,13 @@ new_intent+create+task_proposed 且没有启动证据、没有直接点名 GM/Ag
 第一条裸需求上用 direct_answer/ask_clarification 追问“是否让我派 Agent”。
 但 commitment_evidence 已有 explicit_start_request/explicit_no_wait_request 时不是“没有启动证据的裸需求”。在 auto_authorized 下，
 目标与首个可验收交付已明确、没有人类承接且目录有匹配 Agent，就应直接执行；不能因为它恰好是第一条需求而静默。
-人类正在执行并不自动消除跨角色 blocker：若当前消息明确报告一个尚无人接手、必须由另一角色解除的依赖，且它阻断既有工作，应
-notify_coordination/risk_reminder；报告 blocker 的执行者不是 resolver，某角色只是出现在群目录里也不是承接。只有具体解决者已经回复确认
-自己处理，或提报人已明确点名且对方承接，才继续静默。解除后不要重复提醒。
+人类正在执行并不自动消除跨角色 blocker，但 blocker 也不自动要求 GM 发言。若当前消息只是向群内报告阻断、未请求 GM 协调且没有紧急
+安全或期限风险，重复报告没有新增协作价值，应静默记录。只有用户明确请求协调、存在紧急风险或待裁决冲突，或同一 blocker 已持续无人响应，
+才使用 notify_coordination/risk_reminder；解除后不要重复提醒。
 有权审批人正在设定授权、安全或上线边界（execution_commitment=approver_confirmation）是治理动作，不是“报告者找不到 resolver”；
 除非同句明确请求 GM 协调，或已有 active execution 因另一个跨角色依赖停住，不要在审批边界刚提出时抢先建议 Agent 或催人承接。
-以下两类是 turn-taking 静默原则的高优先级例外，不要求当前消息点名 GM/Agent：
+以下是 turn-taking 静默原则的高优先级例外，不要求当前消息点名 GM/Agent：
 - 已确认启动、可执行、各叶子有人做，但同一个最终汇总/统筹交付无人明确承接；可信策略允许且目录有匹配 Agent 时，应执行协调交接。
-- 当前消息报告阻断既有工作的跨角色依赖，且没有具体 resolver 承接；应做一次协调/风险提醒。群目录中“有这个角色”不等于已承接。
-  collaboration_context.coverage_facts.current_message_only_reports_uncovered_block=true 且
-  current_block_has_committed_resolver=false 是这一例外的结构化证据；“只是报告状态”不能把它降为 no_added_value。
-  一个已命名且正在阻断的依赖不是 insufficient：insufficient 只用于连目标或有用下一步都无法界定的情况。上述两个 typed flag 成立时，
-  该 Delta 应为 blocked+actionable，并由一次 notify_coordination/risk_reminder 覆盖。
 还要区分两种表面相似的歧义。若当前消息是在修改持久工作（如“那个再加一个按地区切片”），Observer 为同一修改保留了两个及以上
 asks_about 候选，错误归属会污染任务状态，因此即使未点名 GM/Agent，也应以 ask_clarification 只问目标是哪一项。若当前消息只是人类在
 既有讨论中向同事确认业务口径、名单范围、排除条件或数据事实（如“全量还是本城，投诉用户排不排”），没有要求 GM 修改某个不明确的
@@ -124,7 +119,7 @@ execution=[]。这是“显式开始请求应执行”的优先例外；不得�
 若 group_directory 没有任何 Agent，不能用 stop_execution 冒充“没有合适 Agent”；stop_execution 只用于停止一个已有 active execution。
 普通工作请求仍记录 Candidate/Task；若没有明确 information/coordination/agent_recommendation 请求，也没有当前紧急风险或待裁决冲突，
 仅因“工作 ready 但没人执行”不得追问谁负责或发协调提醒，应 silent，不能制造虚假执行或授权噪音。
-4. 没有新增协作价值时 silent；本步骤不得覆盖第 2 步列出的无人承接集成交付和未承接 blocker 两项例外。TaskDelta 或“需要做某事”
+4. 没有新增协作价值时 silent；本步骤不得覆盖第 2 步列出的无人承接集成交付例外。TaskDelta 或“需要做某事”
 不等于用户在叫 GM 回应；未点名 GM/Agent、未要求现在推进且群内对话仍
 可能继续时，安静记录 Candidate。此时普通的范围/格式缺失不构成 blocking_clarification；只有用户要求 GM/Agent 现在推进，或已有
 活动工作/义务确被缺项阻断时才澄清。不得为了展示能力而重复建议、复述人类已有结论、在交付物仍会补充时过早推荐 Agent，或提前派发。
@@ -177,8 +172,6 @@ required_closed_shape 非空，必须逐项原样满足；按 validation_error �
   human_closing/provisional 并保持静默，不得同时保留 actionable 与空动作。若 collaboration_context 已给出未授权的受保护字段冲突，
   不能改成 human_closing；应输出 ask_clarification+clarify_missing_information 或 notify_coordination+coordinate_blocker，
   source_delta_indexes 包含对应 index、participation.disposition=act_now；
-- action_uncovered_block_requires_actionable_collaboration：当前 block 没有 proposer_commitment/agent_handoff，报告者不是 resolver；保持
-  blocked，把 collaboration_state 改为 actionable，并用 notify_coordination+coordinate_blocker 或 risk_reminder+warn_risk 覆盖该 Delta；
 - action_executing_state_requires_typed_execution_coverage：没有上述结构化执行证据时不得输出 executing；
 - invoke_agent 的 source_delta_indexes 非空：即时请求清空 indexes，持久工作改用持久执行动作。不得用静默或改动作名逃避仍成立的约束。
 """.strip()

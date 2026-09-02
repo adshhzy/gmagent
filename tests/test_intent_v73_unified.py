@@ -34,7 +34,7 @@ def _payload() -> dict:
 
 def _new_work_output(*, include_title: bool = True) -> dict:
     contract = {
-        "deliverables": [{"value": "发布报告"}],
+        "deliverables": ["发布报告"],
         "requirements": [], "prerequisites": [], "risks": [],
     }
     if include_title:
@@ -250,6 +250,7 @@ def test_v73_compact_change_contract_projects_mechanical_domain_operations() -> 
         "requirements": [{
             "value": "报告必须附来源链接", "applies_at": "completion",
         }],
+        "execution_steps": [{"order": 1, "action": "先收集公开来源"}],
         "prerequisites": [{
             "value": "取得法务批准", "needed_before": "completion",
         }],
@@ -266,8 +267,11 @@ def test_v73_compact_change_contract_projects_mechanical_domain_operations() -> 
     )
     assert next(fact.value for fact in projected.facts if fact.kind == "priority") == "P0"
     assert {fact.kind for fact in projected.facts} >= {
-        "requirement", "prerequisite", "risk",
+        "requirement", "prerequisite", "risk", "execution_step",
     }
+    step = next(fact for fact in projected.facts if fact.kind == "execution_step")
+    assert step.value == "先收集公开来源"
+    assert step.order == 1
     assert projected.supersede_facts == ()
     assert projected.remove_facts[0].operation == "remove"
 
@@ -297,6 +301,60 @@ def test_v73_transport_lifts_only_misnested_context_link_channel() -> None:
     assert "context_links" not in normalized["new_work_events"][0]
     assert normalized["context_links"][0]["work_ref"] == "candidate:c1"
     assert repairs == ["lifted_output_channel:0:context_links"]
+
+
+def test_v73_transport_lifts_uniquely_misnested_control_channels() -> None:
+    repairs: list[str] = []
+    source = {
+        "message_index": 0,
+        "new_work_events": [{
+            "reference_resolution": "not_applicable",
+            "human_followup_state": "promised",
+        }],
+    }
+    normalized = normalize_empty_channels(
+        source,
+        {"properties": {
+            "reference_resolution": {}, "human_followup_state": {},
+            "ephemeral_events": {}, "new_work_events": {},
+        }},
+        repairs,
+        0,
+    )
+    assert normalized["reference_resolution"] == "not_applicable"
+    assert normalized["human_followup_state"] == "promised"
+    assert "reference_resolution" not in normalized["new_work_events"][0]
+    assert "human_followup_state" not in normalized["new_work_events"][0]
+    assert set(repairs) == {
+        "lifted_output_channel:0:reference_resolution",
+        "lifted_output_channel:0:human_followup_state",
+        "defaulted_empty_channel:0:ephemeral_events",
+    }
+
+
+def test_v73_transport_does_not_choose_between_conflicting_control_signals() -> None:
+    repairs: list[str] = []
+    source = {
+        "message_index": 0,
+        "new_work_events": [
+            {"reference_resolution": "unique"},
+            {"reference_resolution": "ambiguous"},
+        ],
+    }
+    normalized = normalize_empty_channels(
+        source,
+        {"properties": {
+            "reference_resolution": {}, "ephemeral_events": {},
+            "new_work_events": {},
+        }},
+        repairs,
+        0,
+    )
+    assert "reference_resolution" not in normalized
+    assert all(
+        "reference_resolution" in event
+        for event in normalized["new_work_events"]
+    )
 
 
 def test_v73_event_evidence_lineage_is_not_limited_to_twelve_messages() -> None:

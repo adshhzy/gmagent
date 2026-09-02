@@ -45,7 +45,7 @@ def normalize_empty_channels(
     """Default only schema-declared empty transport containers, never facts."""
     result = deepcopy(source)
     properties = item_schema.get("properties") or {}
-    _lift_event_context_links(result, repairs, item_index)
+    _lift_event_output_channels(result, repairs, item_index)
     for key in (
         "ephemeral_events", "new_work_events", "existing_work_events",
         "context_links",
@@ -62,10 +62,13 @@ def normalize_empty_channels(
     return result
 
 
-def _lift_event_context_links(
+def _lift_event_output_channels(
     result: dict[str, Any], repairs: list[str], item_index: int,
 ) -> None:
     lifted: list[Any] = []
+    nested_controls: dict[str, list[Any]] = {
+        "reference_resolution": [], "human_followup_state": [],
+    }
     for event_key in ("new_work_events", "existing_work_events"):
         for event in result.get(event_key) or []:
             if not isinstance(event, dict):
@@ -73,9 +76,23 @@ def _lift_event_context_links(
             nested = event.pop("context_links", None)
             if isinstance(nested, list):
                 lifted.extend(nested)
+            for key in nested_controls:
+                if key in event:
+                    nested_controls[key].append(event[key])
     if lifted:
         result.setdefault("context_links", []).extend(lifted)
         repairs.append(f"lifted_output_channel:{item_index}:context_links")
+    for key, values in nested_controls.items():
+        distinct = list(dict.fromkeys(values))
+        top_matches = key in result and distinct == [result[key]]
+        if len(distinct) == 1 and (key not in result or top_matches):
+            result.setdefault(key, distinct[0])
+            for event_key in ("new_work_events", "existing_work_events"):
+                for event in result.get(event_key) or []:
+                    if isinstance(event, dict):
+                        event.pop(key, None)
+            operation = "removed_duplicate_channel" if top_matches else "lifted_output_channel"
+            repairs.append(f"{operation}:{item_index}:{key}")
 
 
 __all__ = ["decode_unified_json", "normalize_empty_channels"]

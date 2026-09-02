@@ -6,13 +6,11 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from .unified_facets import (
     UnifiedExecutionStepV73,
-    UnifiedPersonFactV73,
     UnifiedPrerequisiteV73,
     UnifiedRequirementV73,
     UnifiedRiskV73,
     UnifiedScopeFactV73,
     UnifiedUnresolvedFactV73,
-    UnifiedValueFactV73,
 )
 
 
@@ -32,23 +30,13 @@ class UnifiedNativeContractBodyV73(BaseModel):
     deadline: str | None = Field(default=None, min_length=1, max_length=240)
     priority: str | None = Field(default=None, min_length=1, max_length=80)
 
-    deliverables: tuple[UnifiedValueFactV73, ...] = Field(
-        default=(), max_length=12,
-    )
-    participants: tuple[UnifiedPersonFactV73, ...] = Field(
-        default=(), max_length=16,
-    )
-    reviewers: tuple[UnifiedPersonFactV73, ...] = Field(
-        default=(), max_length=12,
-    )
-    approvers: tuple[UnifiedPersonFactV73, ...] = Field(
-        default=(), max_length=12,
-    )
-    delivery_recipients: tuple[UnifiedPersonFactV73, ...] = Field(
-        default=(), max_length=12,
-    )
+    deliverables: tuple[str, ...] = Field(default=(), max_length=12)
+    participants: tuple[str, ...] = Field(default=(), max_length=16)
+    reviewers: tuple[str, ...] = Field(default=(), max_length=12)
+    approvers: tuple[str, ...] = Field(default=(), max_length=12)
+    delivery_recipients: tuple[str, ...] = Field(default=(), max_length=12)
     scopes: tuple[UnifiedScopeFactV73, ...] = Field(default=(), max_length=24)
-    inputs: tuple[UnifiedValueFactV73, ...] = Field(default=(), max_length=24)
+    inputs: tuple[str, ...] = Field(default=(), max_length=24)
     execution_steps: tuple[UnifiedExecutionStepV73, ...] = Field(
         default=(), max_length=32,
     )
