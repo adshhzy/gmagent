@@ -86,7 +86,7 @@ new_intent+create+task_proposed 且没有启动证据、没有直接点名 GM/Ag
 有权审批人正在设定授权、安全或上线边界（execution_commitment=approver_confirmation）是治理动作，不是“报告者找不到 resolver”；
 除非同句明确请求 GM 协调，或已有 active execution 因另一个跨角色依赖停住，不要在审批边界刚提出时抢先建议 Agent 或催人承接。
 以下是 turn-taking 静默原则的高优先级例外，不要求当前消息点名 GM/Agent：
-- Observer 已给出 explicit_start_request、explicit_continue_request、explicit_no_wait_request 或仍有效的执行义务，工作可执行、各叶子有人做，但
+- 当前 Delta 已给出 explicit_start_request、explicit_continue_request 或 explicit_no_wait_request，工作可执行、各叶子有人做，但
   同一个最终汇总/统筹交付无人明确承接；可信策略允许且目录有匹配 Agent 时，应执行协调交接。commitment_evidence 只有 approval_only、
   deadline_only 或两者时，即使 delivery_coverage=integration_uncovered，也仍是人类收口窗口；不得仅凭成熟度或期限
   提前 suggest_agent_task，等待明确启动、直接协调请求或人类讨论自然结束。
@@ -170,6 +170,8 @@ action_repair_context 只给出合法动作集合、Delta index、error_code 协
 required_closed_shape 非空，必须逐项原样满足；按 validation_error 精确修正：
 - action_ready_authorized_start_requires_execution：保留 ready/actionable，并为对应 Delta 输出执行；
 - action_ready_explicit_start_without_owner_requires_effect：不要返回空动作；有权限则执行，缺权限则输出一次有依据的授权/最小澄清；
+- AGENT_DISPATCH_REQUIRES_EXECUTION_AUTHORITY：若当前 Delta 只有 approval_only/deadline_only、当前消息未直接请求 GM/Agent 执行，说明它仍在
+  人类收口窗口；删除被拒的执行并静默，不得把内部拒绝降级成 suggest_agent_task 或 request_authorization。只有当前直接请求 Agent 执行时才请求授权。
 - action_execution_requires_actionable_collaboration_state：执行引用的每个 Delta 改为 actionable；若确有精确 active execution，则删除重复执行；
 - action_actionable_state_requires_action：既然判断此刻 GM 动作有价值，就为每个 actionable Delta 输出对应交互/执行；若实际上应等待人类，改为
   human_closing/provisional 并保持静默，不得同时保留 actionable 与空动作。若 collaboration_context 已给出未授权的受保护字段冲突，

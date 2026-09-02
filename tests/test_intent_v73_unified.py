@@ -314,6 +314,29 @@ def test_v73_transport_lifts_only_misnested_context_link_channel() -> None:
     assert repairs == ["lifted_output_channel:0:context_links"]
 
 
+def test_v73_transport_removes_null_new_work_parent_from_existing_event() -> None:
+    repairs: list[str] = []
+    source = {
+        "message_index": 0,
+        "new_work_events": [],
+        "existing_work_events": [{"parent_work_ref": None}],
+    }
+    normalized = normalize_empty_channels(
+        source,
+        {"properties": {
+            "ephemeral_events": {}, "new_work_events": {},
+            "existing_work_events": {},
+        }},
+        repairs,
+        0,
+    )
+    assert "parent_work_ref" not in normalized["existing_work_events"][0]
+    assert repairs == [
+        "removed_null_inapplicable_field:0:parent_work_ref",
+        "defaulted_empty_channel:0:ephemeral_events",
+    ]
+
+
 def test_v73_transport_lifts_uniquely_misnested_control_channels() -> None:
     repairs: list[str] = []
     source = {

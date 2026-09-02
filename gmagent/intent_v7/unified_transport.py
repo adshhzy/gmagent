@@ -74,6 +74,11 @@ def _lift_event_output_channels(
         for event in result.get(event_key) or []:
             if not isinstance(event, dict):
                 continue
+            if event_key == "existing_work_events" and event.get("parent_work_ref", ...) is None:
+                event.pop("parent_work_ref")
+                repairs.append(
+                    f"removed_null_inapplicable_field:{item_index}:parent_work_ref"
+                )
             nested = event.pop("context_links", None)
             if isinstance(nested, list):
                 lifted.extend(nested)
