@@ -41,7 +41,7 @@ lifecycle_commitment 是当前句唯一承诺信号：
 
 用户逐段描述多 Agent 图时，各阶段分工仍是 material_update_only；只有完整拓扑、最终汇合和分配已经给完，并明确交给 Agent 开始时才是 explicit_agent_handoff。user_execution_plan 对完整用户图用 user_defined；仍在补充或缺最终整合者用 user_guided；没有用户图为 null。不得替用户改拓扑。
 
-delivery_coverage：无人承接=uncovered；只承接部分子交付=partially_covered；叶子都有负责人但最终整合无人负责=integration_uncovered；有人明确承担同一最终交付=fully_covered。
+delivery_coverage：无人承接=uncovered；只承接部分子交付=partially_covered；叶子都有负责人但最终整合无人负责=integration_uncovered；有人明确承担同一最终交付=fully_covered。多人分别“跑名单、写口径、做回退”只覆盖叶子；负责人随后说“按这些往下做/某时先更新”，若仍没人明确承接收齐并交付完整包，必须是 integration_uncovered，不能因人类正在工作或有人负责其中一项而写 fully_covered。交付接收人、审核人和批准人也不是最终执行 owner。
 
 ## 3. V7.3 命名任务合同
 
