@@ -108,8 +108,9 @@ invoke_agent 只服务没有 TaskDelta 的即时只读问答，source_delta_inde
 启动证据只认 semantic_observation.task_deltas[].commitment_evidence 中上述枚举和 open_participation_obligations；不得在本层重新从原文
 推断一个未被 Observer 记录的启动请求。task_confirmed、approver_confirmation、deadline_only 或工作已经 ready 均不单独等于启动；
 边界成熟、无人覆盖但没有启动证据时，最多输出一次 suggest_agent_task/propose_execution_plan，不得 dispatch/decompose。
-若可信有权者已把 Candidate 确认为 task_confirmed，readiness=ready、没有人类 execution/accountable owner、目录有精确匹配 Agent，
-但 commitment_evidence 只有 approval_only/deadline_only，则一次 suggest_agent_task 正是新增协作价值；不要把它误作执行，也不要静默丢掉。
+若可信有权者已把 Candidate 确认为 task_confirmed，readiness=ready、delivery_coverage=uncovered、没有人类 execution/accountable owner、
+目录有精确匹配 Agent，但 commitment_evidence 只有 approval_only/deadline_only，则一次 suggest_agent_task 正是新增协作价值；不要把它误作执行，
+也不要静默丢掉。delivery_coverage=partially_covered 或 integration_uncovered 表示人类协作仍在进行，不能套用此建议规则；等待明确启动或协调请求。
 例如有权者确认“先给三篇提纲看看效果”，随后补齐官方来源、期限、接收人和链接验收，但没有人承接产出时，应建议匹配 Agent 一次；
 不能把批准试做和补交付边界误作 human_covered 或 no_added_value。
 open_participation_obligations 中的执行义务代表更早的启动请求仍有效；当前消息补齐最后期限、安全范围或交付边界后，应继续执行，不能
@@ -142,12 +143,14 @@ target_agent_refs 必须为空，有权人写入 message_draft。
 - notify_coordination / coordinate_blocker；risk_reminder / warn_risk：存在明确跨角色 blocker、期限冲突或紧急风险。
 - suggest_agent_task / recommend_capability：用户明确询问哪个 Agent 能做；timing_basis=explicit_agent_recommendation_request。
 - suggest_agent_task / confirm_execution：工作已经 actionable、无人执行但缺少启动证据，询问是否交给匹配 Agent；timing_basis=mature_unowned_work。
-  provisional、human_closing 或 executing 时不得建议。当前消息只是确认另一个已有明确人类负责的成熟任务，也不得把它说成“无人覆盖”。
+  仅适用于 delivery_coverage=uncovered；provisional、human_closing、partially_covered、integration_uncovered 或 executing 时不得建议。当前消息只是
+  确认另一个已有明确人类负责的成熟任务，也不得把它说成“无人覆盖”。
   recent_interventions 已对同一 work 发过 mature_unowned_work 建议时，不得因后续只补期限、接收人、格式或验收再建议一次；等待用户确认。
   用户后来明确重新询问 Agent 能力时才可用 explicit_agent_recommendation_request 回答。
 - propose_execution_plan / preview_execution_plan：用户已经给出或接近形成多 Agent 图，但尚未最终交接；只做一次无副作用预览，不得同时执行。
 
-direct_answer 必须有稳定知识、可信上下文或可验证工具结果支撑；项目口径、业务定义和未确认事实不能自行补全。有人类正在澄清这类业务
+direct_answer 必须在 message_draft 中给出用户请求的实际答案；不得只说“将调用 Agent/稍后回复”。需要外部核实且当前没有结果时，只有
+ephemeral agent_execution 才可 invoke_agent；持久调研工作按 TaskDelta 决策。项目口径、业务定义和未确认事实不能自行补全。有人类正在澄清这类业务
 问题，或群内成员仍在表达相互不同的方案判断时优先静默；除非明确点名 GM/Agent 要求综合结论，不要抢先替人类结束讨论。
 
 ## 状态与执行约束

@@ -17,7 +17,7 @@ UNIFIED_NATIVE_OBSERVER_INSTRUCTIONS = """
 - new_work_events：新的独立持久交付、持续跟踪事项或真实日历操作；固定表示 new_intent/create。
 - existing_work_events：对已有 Candidate/Task 的补充、修改、确认、阻塞、恢复、取消、分配或继续；work_ref 只能从输入候选精确选择。
 
-durability：即时群内结果=immediate；会话内规则或一次性服务延续=session；独立交付、持续跟踪或未来验收=durable；真实日历写入=scheduled。任务复杂、步骤多、引用项目或点名 Agent 都不能单独把即时回答变成持久任务；要求上传文件、形成后续基线或持续跟踪才是持久工作。
+durability：即时群内结果=immediate；会话内规则或一次性服务延续=session；独立交付、持续跟踪或未来验收=durable；真实日历写入=scheduled。任务复杂、步骤多、引用项目或点名 Agent 都不能单独把即时回答变成持久任务。需要跨消息补齐来源、范围、格式或截止时间，或明确供未来会议/评审使用的调研产物，即使首句口语化为“想看/帮看看”且未点名 Agent，也是持久工作；只有当前回复能直接给出最终结果、无需后续交付或跟踪的查询才是即时。
 
 requested_service：普通问答=information；询问哪个 Agent 能做=agent_recommendation；点名 Agent 要即时结果=agent_execution；要求启动/继续持久工作=work_execution；修改已有工作=work_change；跨角色协调=coordination；没有请求=none。它只是话语事实，不是动作。
 
