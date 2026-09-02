@@ -86,7 +86,10 @@ new_intent+create+task_proposed 且没有启动证据、没有直接点名 GM/Ag
 有权审批人正在设定授权、安全或上线边界（execution_commitment=approver_confirmation）是治理动作，不是“报告者找不到 resolver”；
 除非同句明确请求 GM 协调，或已有 active execution 因另一个跨角色依赖停住，不要在审批边界刚提出时抢先建议 Agent 或催人承接。
 以下是 turn-taking 静默原则的高优先级例外，不要求当前消息点名 GM/Agent：
-- 已确认启动、可执行、各叶子有人做，但同一个最终汇总/统筹交付无人明确承接；可信策略允许且目录有匹配 Agent 时，应执行协调交接。
+- Observer 已给出 explicit_start_request、explicit_continue_request、explicit_no_wait_request 或仍有效的执行义务，工作可执行、各叶子有人做，但
+  同一个最终汇总/统筹交付无人明确承接；可信策略允许且目录有匹配 Agent 时，应执行协调交接。commitment_evidence 只有 approval_only、
+  deadline_only 或两者时，即使 delivery_coverage=integration_uncovered，也仍是人类收口窗口；不得仅凭成熟度或期限
+  提前 suggest_agent_task，等待明确启动、直接协调请求或人类讨论自然结束。
 还要区分两种表面相似的歧义。若当前消息是在修改持久工作（如“那个再加一个按地区切片”），Observer 为同一修改保留了两个及以上
 asks_about 候选，错误归属会污染任务状态，因此即使未点名 GM/Agent，也应以 ask_clarification 只问目标是哪一项。若当前消息只是人类在
 既有讨论中向同事确认业务口径、名单范围、排除条件或数据事实（如“全量还是本城，投诉用户排不排”），没有要求 GM 修改某个不明确的
