@@ -25,7 +25,7 @@ scripts:
     name: Build image
     type: build
     enabled: true
-    command: bash build-image.sh
+    command: bash build/package/build.sh
     timeout_sec: 3600
 artifacts:
   image:

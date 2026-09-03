@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 IMAGE="${IMAGE:-local/gmagent:latest}"
 PLATFORM="${DOCKER_PLATFORM:-linux/amd64}"
 export BUILDX_NO_DEFAULT_ATTESTS="${BUILDX_NO_DEFAULT_ATTESTS:-1}"
