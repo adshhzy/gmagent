@@ -681,8 +681,8 @@ def _authorize_explicit_agent_mention(
 ) -> _ExplicitMentionAuthorization:
     """Validate caller-supplied explicit mentions against channel-local members.
 
-    The authenticated semantic-schedule caller resolves real Mattermost
-    mentions. GM Agent still treats those hints as a trust boundary and refuses
+    The authenticated semantic-schedule caller resolves real IM mentions.
+    GM Agent still treats those hints as a trust boundary and refuses
     malformed or non-executable targets instead of re-parsing ``@name`` text.
     """
 

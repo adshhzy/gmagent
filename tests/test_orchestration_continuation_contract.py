@@ -8,7 +8,7 @@ def test_intent_contract_accepts_provider_owned_task_state():
             "eventId": "event-1",
             "eventType": "message.created",
             "tenantId": "tenant-1",
-            "platform": "mattermost",
+            "platform": "im",
             "conversation": {"id": "channel-1", "conversationType": "group"},
             "messageId": "message-2",
             "sender": {"id": "alice", "displayName": "Alice", "actorType": "human"},
