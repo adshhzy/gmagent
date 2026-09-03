@@ -87,10 +87,10 @@ ENV PATH=/opt/venv/bin:/opt/python/bin:$PATH \
 WORKDIR /opt/ai/gmagent
 COPY . ./app
 
-RUN sed -i 's/\r$//' /opt/ai/gmagent/app/runtime/run.sh /opt/ai/gmagent/app/runtime/start.sh /opt/ai/gmagent/app/runtime/stop.sh \
-    && chmod 0755 /opt/ai/gmagent/app/runtime/run.sh /opt/ai/gmagent/app/runtime/start.sh /opt/ai/gmagent/app/runtime/stop.sh \
+RUN sed -i 's/\r$//' /opt/ai/gmagent/app/scripts/runtime/run.sh /opt/ai/gmagent/app/scripts/runtime/start.sh /opt/ai/gmagent/app/scripts/runtime/stop.sh \
+    && chmod 0755 /opt/ai/gmagent/app/scripts/runtime/run.sh /opt/ai/gmagent/app/scripts/runtime/start.sh /opt/ai/gmagent/app/scripts/runtime/stop.sh \
     && mkdir -p /var/run /opt/ai/gmagent/logs /opt/ai/gmagent/conf /opt/ai/gmagent/bin \
-    && cp /opt/ai/gmagent/app/runtime/*.sh /opt/ai/gmagent/bin/
+    && cp /opt/ai/gmagent/app/scripts/runtime/*.sh /opt/ai/gmagent/bin/
 
 EXPOSE 3030 3040
 

@@ -1,0 +1,36 @@
+version: 1
+service:
+  id: gmagent
+  name: gmagent
+  language: python
+  image: gmagent
+scripts:
+  - id: ut
+    name: GM Agent orchestration UT
+    type: test
+    test_type: ut
+    enabled: true
+    command: bash scripts/ci/ut.sh
+    timeout_sec: 1800
+    report:
+      format: junit
+      path: .cid/output/reports/ut/pytest.xml
+  - id: dt
+    name: DT
+    type: test
+    test_type: dt
+    enabled: false
+    reason: External service integration tests are excluded from phase one.
+  - id: build
+    name: Build image
+    type: build
+    enabled: true
+    command: bash build-image.sh
+    timeout_sec: 3600
+artifacts:
+  image:
+    enabled: true
+    delivery: swr
+    archive: true
+  package:
+    enabled: false
