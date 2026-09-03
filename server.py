@@ -181,7 +181,7 @@ async def access_log(request: Request, call_next: Any) -> Any:
         return response
     finally:
         client = request.client; server = request.scope.get("server") or ("", 0)
-        emit_run("access", "request completed", component="http_server", method=request.method, path=request.url.path, status_code=getattr(response,"status_code",500), duration_ms=int((time.perf_counter()-started)*1000), client_address=getattr(client,"host",""), client_port=getattr(client,"port",0), server_address=server[0], server_port=server[1])
+        emit_run("access", "request completed", component="http_server", method=request.method, path=request.url.path, status_code=getattr(response,"status_code",500), duration=int((time.perf_counter()-started)*1000), client_address=getattr(client,"host",""), client_port=getattr(client,"port",0), server_address=server[0], server_port=server[1])
 
 
 @app.exception_handler(RequestValidationError)

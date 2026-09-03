@@ -27,3 +27,5 @@ def test_middleware_summary_flushes_without_llm(monkeypatch) -> None:
     assert typ == "event"
     assert fields["action"] == "postgres_request_summary"
     assert fields["request_total"] == 1
+    assert fields["duration_avg"] == 7
+    assert fields["duration_max"] == 7
