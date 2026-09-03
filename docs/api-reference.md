@@ -1124,9 +1124,10 @@ mode 可能为 `group_message`、`private_message`、`suggest_agent`、`escalate
 V7 分析对象保留互不混淆的视图：
 
 - `semantic_observation`：只读的 MessageAct、工作身份/边界、ContextLink、证据和 `native_task_contracts`，不含参与或动作结论；
-- `task_contract_compilation`：Provider 用唯一 `scalar_facts` 槽位和 `facts/supersede_facts/remove_facts` 直出，响应中的领域视图统一为原生 facts；`task_contract_state_authority=llm_native_v7`、`semantic_postprocess_mutation_count=0` 表示没有语义后修复；
-- `native_contract_trigger` / `native_contract_trigger_policy`：V7.1 契约调用选择明细；`task_contract_compiler_skip_reason=control_signal_without_contract_fact_change` 表示纯控制信号被确定性跳过，`coalesced_into_later_batch_update` 表示同工作中间更新由该批后续消息统一解释；
-- 批量接口返回 `contract_batch_schedule`，其中包含策略、延迟 Delta 数和受影响消息数；快照的 `intentPipelineRelease` 标识当前 V7 运行发布号；
+- `semantic_observation.native_task_contracts`：V7.3 Provider 在统一观察调用中通过命名字段输出原生合同；标量、角色、交付物、范围、步骤、要求、前置条件、风险和分类歧义均有独立通道，领域层只机械映射 `fact/action` 到 `value`；
+- `task_contract_state_authority=llm_native_v7`、`semantic_postprocess_mutation_count=0`、`legacy_contract_fallback_used=false`：表示原生合同是事实权威，后端没有语义后修复或旧合同回退；
+- `task_contract_compiler_applied=false`、`task_contract_compiler_calls=0`：V7.3 的预期值，表示事实理解已并入 Native Observer，而不是跳过事实理解；`native_contract_trigger*` 与独立 `task_contract_compilation` 仅是 V7.1/历史快照兼容字段；
+- 批量接口的 `contract_batch_schedule.strategy=unified_native_observer_v73` 表示统一观察；`serial_fallback_count`、`initial_invalid_message_count`、`recovered_message_count`、`unresolved_message_count` 用于观察逐消息恢复。快照的 `intentPipelineRelease` 应为 `7.3`；
 - `native_task_contract_commit`：ActionPlan effect 接受后实际绑定到 candidate/task 的 work ref、alias 和持久化结果；
 - `action_decision`：参与必要性、每个 Delta 的 `work_readiness.collaboration_state`，以及带 `purpose` 的显式 interaction/execution proposals；`actionable` 表示当前 GM 动作有新增价值，不等于工作无人执行；生命周期状态只在 `validated_plan` 中由 Compiler 机械投影；
 - `llm_proposal`：`action_decision.proposals` 的兼容快捷视图；
@@ -1142,7 +1143,7 @@ V7 分析对象保留互不混淆的视图：
 - `validated_plan`：身份、权限、能力、并发、风险和 DAG 硬约束编译后的不可变计划；
 - `effective_outcome`：实际写入的 Candidate/Task、AgentTask 和对外消息效果。
 
-完整架构和 Prompt 边界见 [意图理解 V6.5 架构](intent-understanding-v65-architecture.md)。
+当前 V7.3 完整架构和 Prompt 边界见 [意图理解 V7 架构](intent-understanding-v7-architecture.md)；V6.5 文档仅用于回退路径。
 
 旧客户端仍可读取 `decision.action`，但该字段是 `effective_outcome_compatibility` 投影；`decision.llm_action` 才表示原始交互 Proposal，`llm_proposal_unchanged=true` 表示后端没有改写模型提案。
 

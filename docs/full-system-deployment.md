@@ -347,14 +347,15 @@ GM_OUTBOX_RELAY_CONCURRENCY=8
 GM_OUTBOX_MAX_ATTEMPTS=5
 ```
 
-`GM_AGENT_INTENT_PIPELINE_VERSION=7` 使用 Semantic Observer → Native Contract Compiler/Reducer →
-Action Arbiter → finite validation → immutable ActionPlan → ActionOutcome 主线。V6.14 可用 `6.5`
+`GM_AGENT_INTENT_PIPELINE_VERSION=7` 使用 V7.3 Native Semantic Observer → native reducer preview →
+Action Arbiter → typed affordance scope/finite validation → immutable ActionPlan → ActionOutcome 主线。Native Observer
+已同时输出工作身份、生命周期和命名事实通道，不再调用独立 Contract Compiler。V6.14 可用 `6.5`
 就地回退，V4/V5 位于 `gmagent/legacy/intent_v5/`。只有事故回滚时才临时切换，修改后必须同时重启 API
 与所有 Intent Worker，不能让同一集群副本使用不同版本。完整边界见
 [意图理解 V7 架构](intent-understanding-v7-architecture.md)。
 
-V7 合同编译只允许一次 JSON/Schema 有界重试，且不执行语义修复或回退旧字段；动作被有限协议拒绝时，同一 Action Arbiter 最多进行一次
-受限重试；重试不能修改 TaskDelta。批量评测和生产观测必须同时查看逻辑 `llm_calls` 与物理
+V7.3 统一观察对批内失败消息只允许严格串行 JSON/Schema 有界重试，且不执行语义修复或回退旧字段；动作被有限协议拒绝时，同一 Action Arbiter 最多进行一次
+受 scoped schema 限制的重试；重试不能修改 TaskDelta，也不能重新暴露上游已禁止的动作。批量评测和生产观测必须同时查看逻辑 `llm_calls` 与物理
 `provider_requests`；后者才是供应商计费、限流和真实调用放大的依据。
 
 ### 6.2 Provider 配置原则

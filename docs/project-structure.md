@@ -306,8 +306,8 @@ gmagent/
 1. 将 `ChatMessageIn` 规范化为 `ChatMessage`，补齐消息 ID 和时间。
 2. `intent_shared/cost_router.py` 仅选择 `drop/deterministic/semantic`；日期/星期等精确查询由独立 deterministic capability 完整返回 act 和回复，零 LLM、零旧路由依赖。
 3. `intent_shared/work_retrieval.py` 对微批中的每条消息独立召回，再 round-robin 合并为有界候选；`context.py` 只组装 Minimal Context View 和逐消息 `candidate_work_refs`。当群内不存在任何持久 Task/Candidate 时，最多附带 3 个近期一次性 Agent 会话身份；文本历史窗口与会话身份窗口相互独立，短暂插话不会丢失一次性服务上下文。
-4. Semantic Observer LLM 只输出逐消息 MessageAct、工作身份/边界和 context links；其旧 `field_ops` 只是观察信号，不再拥有任务事实写入权。
-5. V7.1 类型化触发器先排除已有原生状态上的纯 lifecycle/confirm 空调用；微批只对身份稳定、尚未进入正式 Task、没有问答/启动信号的同工作中间更新做尾部归并。随后 Native Contract Compiler 在 Action Arbiter 前读取全部相关原始证据和唯一的 `current_native_contracts`，直接输出 `scalar_facts/facts/supersede_facts/remove_facts`。单值使用唯一同名槽位、集合使用 discriminated union，可信 boundary 由上游机械注入；不读取 V1/V2 状态，也没有语义重分类后处理。
+4. V7.3 Native Semantic Observer LLM 在同一份逐消息结果中输出 MessageAct、工作身份/边界、`reference_resolution`、`human_followup_state` 和 `native_task_contracts`；不存在第二个 Contract Compiler，也不存在旧 Delta 与原生合同两个事实权威。
+5. Provider 合同使用命名事实通道：唯一标量使用 `title/objective/accountable_owner/execution_owner/deadline/priority`，集合使用 `deliverables/participants/reviewers/approvers/delivery_recipients/inputs`，类型化内容使用 `scopes/execution_steps/requirements/prerequisites/risks/classification_ambiguities`。旧事实通过 `remove_fact_ids` 精确退役；传输层只修复无歧义 JSON 形状，不改变分类或生命周期。批返回中只有失败消息进入严格串行 LLM 恢复。
 6. 纯 reducer 只执行模型给出的显式类型化操作，生成 Arbiter 可见的预演状态；旧 Planner/UI 需要的 `field_ops` 只能由原生状态单向投影，不能反馈到 V7。
 7. typed cost gate 对普通事实更新跳过动作 LLM；其余请求由单一 Action Arbiter 输出 participation、逐 Delta readiness/collaboration state 以及 interaction purpose/execution proposals。Arbiter 以 V7 合同为事实权威，不能从旧字段覆盖事实或替 `unresolved` 选择类别。
 8. 严格 Schema 与 Pydantic 只校验 JSON 结构、字段类型和闭集枚举；JSON 传输恢复不修改业务语义。`session_execution` ContextLink 只引用一次性 Agent 服务，不参与 Candidate/Task 状态合并；只有精确引用该会话的 Agent 调用才被限制为无持久 Delta。动作跨字段矛盾进入 Protocol verdict，避免局部错误丢弃整份 Proposal。
@@ -337,7 +337,7 @@ V7 的 `RuntimeStateStore` 是单群状态容器。它维护：
 - `native_task_contract_aliases`：Observer intent ref 到持久 work ref 的单向身份绑定。
 - `attempted_task_contract_boundaries/compiled_task_contract_boundaries`：V6 回退路径的合同边界账本。
 
-V7 Semantic Observer 只输出 MessageAct、工作身份/边界和 context links；Native Contract LLM 直接输出任务事实，单一 Action Arbiter 再按需提出最终交互/执行动作，但不能授权或执行。Candidate/Task 生命周期只由有限映射编译，Validator 不会重读原文。动作被硬约束驳回时，最多触发一次只允许修改 proposals 的 LLM 协议复议；
+V7.3 Native Semantic Observer 一次输出 MessageAct、工作身份/边界、context links 和原生任务事实；单一 Action Arbiter 再按需提出最终交互/执行动作，但不能授权或执行。Candidate/Task 生命周期只由有限映射编译，Validator 不会重读原文。动作被硬约束驳回时，最多触发一次只允许修改 proposals 且不能重新引入上游禁用动作的 LLM 协议复议；
 Effect Executor 只消费接受后的不可变 ActionPlan。旧 `TaskStateStore` 只存在于隔离回滚目录。
 
 ## 6. 核心领域对象

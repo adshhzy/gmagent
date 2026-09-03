@@ -8,11 +8,12 @@ It includes:
 
 - rule-based prefiltering for noisy group messages
 - an explicit Intent Skill prompt and strict JSON schema
-- a V7.2 architecture candidate: one native Semantic Observer jointly emits
-  message/work identity and evidence-grounded task facts before Action Arbiter;
-  deterministic reducers apply only explicit operations and finite validators
-  execute the Arbiter proposal without reinterpreting chat text. V7.1 remains
-  the promoted behavioral rollback baseline until V7.2 passes reliability gates
+- a V7.3 architecture candidate: one native Semantic Observer emits message
+  acts, work identity, lifecycle signals, and evidence-grounded facts through
+  named typed channels before Action Arbiter; reducers apply only explicit
+  operations and finite validators execute the Arbiter proposal without
+  reinterpreting chat text. V7.1 remains the behavioral rollback baseline
+  until V7.3 exceeds its full behavior and contract-quality gates
 - OpenAI Responses API plus DeepSeek official, Alibaba Cloud Bailian, Huawei
   Cloud ModelArts, and Volcengine Ark adapters, defaulting to official
   `deepseek-v4-flash`
