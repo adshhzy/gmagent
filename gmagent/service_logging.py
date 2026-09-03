@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import threading
 import time
 from collections import defaultdict
@@ -15,12 +16,23 @@ from urllib.parse import urlsplit
 
 LOG_DIR = Path("/opt/ai/gmagent/logs")
 SERVICE = "gmagent"
+_UUID_SEGMENT = re.compile(r"(?i)(?<=/)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?=/|$)")
+_ULID_SEGMENT = re.compile(r"(?i)(?<=/)[0-9a-hjkmnp-tv-z]{26}(?=/|$)")
+_NUMERIC_SEGMENT = re.compile(r"(?<=/)\d+(?=/|$)")
 
 _lock = threading.Lock()
 _llm_values: dict[str, Any] = defaultdict(int)
 _llm_durations: list[int] = []
 _llm_started = time.monotonic()
 _middleware: dict[tuple[str, str], tuple[dict[str, int], list[int], float]] = {}
+
+
+def route_template(path: object) -> str:
+    """Return a stable API aggregation key while retaining the raw path."""
+    value = str(path or "").split("?", 1)[0] or "/"
+    value = _UUID_SEGMENT.sub("{id}", value)
+    value = _ULID_SEGMENT.sub("{id}", value)
+    return _NUMERIC_SEGMENT.sub("{id}", value)
 
 
 def configure() -> None:
@@ -41,11 +53,12 @@ def configure() -> None:
 def emit(typ: str, message: str, **fields: Any) -> None:
     """Write reportable JSON and keep readable traffic context locally."""
     LOG_DIR.mkdir(parents=True, exist_ok=True)
+    if typ in {"access", "request"}:
+        fields.setdefault("route", route_template(fields.get("path") or urlsplit(str(fields.get("url") or "")).path))
+    fields = {key: value for key, value in fields.items() if key not in {"service", "log_kind"}}
     row = {
         "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "service": SERVICE,
         "log_topic": SERVICE,
-        "log_kind": "run",
         "log_schema": "ai.log.v1",
         "level": "INFO",
         "type": typ,
@@ -66,7 +79,7 @@ def request(
     method: str,
     url: str,
     status_code: int,
-    duration_ms: int,
+    duration: int,
     **fields: Any,
 ) -> None:
     """Record one outbound request without retaining request payloads."""
@@ -82,7 +95,7 @@ def request(
         method=method,
         url=url,
         status_code=status_code,
-        duration_ms=int(duration_ms),
+        duration=int(duration),
         client_address="",
         client_port=0,
         server_address=parsed.hostname or "",
@@ -169,8 +182,8 @@ def _flush() -> None:
             action="llm_request_summary",
             component="llm_client",
             window_seconds=max(1, int(time.monotonic() - llm_started)),
-            duration_ms_avg=int(sum(llm_durations) / len(llm_durations)),
-            duration_ms_max=max(llm_durations),
+            duration_avg=int(sum(llm_durations) / len(llm_durations)),
+            duration_max=max(llm_durations),
             **llm_values,
         )
     for action, component, values, durations, started in middleware:
@@ -180,8 +193,8 @@ def _flush() -> None:
             action=action,
             component=component,
             window_seconds=max(1, int(time.monotonic() - started)),
-            duration_ms_avg=int(sum(durations) / len(durations)),
-            duration_ms_max=max(durations),
+            duration_avg=int(sum(durations) / len(durations)),
+            duration_max=max(durations),
             **values,
         )
 
