@@ -1,6 +1,6 @@
 @echo off
 setlocal EnableExtensions
-cd /d "%~dp0"
+cd /d "%~dp0\..\.."
 if not defined CCE_GIT_HASH (
   for /f "delims=" %%H in ('git rev-parse --short HEAD') do set "CCE_GIT_HASH=%%H"
 )
@@ -10,5 +10,5 @@ echo [deploy] CCE_BUILD_TS=%CCE_BUILD_TS% CCE_GIT_HASH=%CCE_GIT_HASH%
 set "WSLENV=CCE_GIT_HASH:CCE_BUILD_TS:CCE_SKIP_EXPORT:SKIP_IMAGE_ARCHIVE:EXPORT_ARCHIVE:DOCKER_PLATFORM:%WSLENV%"
 for /f "usebackq delims=" %%I in (`wsl.exe -u root wslpath -a "%CD%"`) do set "WSL_DIR=%%I"
 if not defined WSL_DIR exit /b 1
-wsl.exe -u root -- bash -lc "cd '%WSL_DIR%' && bash ./deploy.sh"
+wsl.exe -u root -- bash -lc "cd '%WSL_DIR%' && bash ./build/deploy/deploy.sh"
 exit /b %ERRORLEVEL%
