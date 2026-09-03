@@ -7,6 +7,7 @@ Repository layout:
 - Business source and existing product directories remain in their original locations.
 - `scripts/ci/ut.sh` and `scripts/ci/dt.sh` are the stable test entry points.
 - `scripts/runtime/` contains runtime start/stop helpers.
+- Remaining utility scripts stay at `scripts/` rather than `scripts/tools/`.
 - `build/package/` contains packaging and dependency-cache tools.
 - `build/deploy/` contains deployment templates and image assembly assets.
 - `.cid/output/` is generated output and is ignored except for its placeholder.
