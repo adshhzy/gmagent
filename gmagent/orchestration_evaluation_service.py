@@ -16,6 +16,11 @@ from .conversation_routing import (
 )
 from .agent_addressing import resolve_agent_addressing
 from .decision_logging import emit_decision, intent_correlation
+from .direct_reply import (
+    delivery_policy_for_execution,
+    select_direct_reply,
+    single_final_policy,
+)
 from .engine import GMAgentEngine
 from .integration_schema import IMMessageEvent
 from .llm_io_logging import bind_llm_correlation
@@ -558,6 +563,58 @@ class OrchestrationEvaluationService:
         """Return the minimal authoritative execution contract used by semantic-schedule."""
 
         correlation = intent_correlation(request)
+        explicit_authorization = _authorize_explicit_agent_mention(request)
+        named_agent_resolution = _resolve_named_agent_vocative(request)
+        target_agent_ids = (
+            explicit_authorization.agent_ids
+            or named_agent_resolution.agent_ids
+        )
+        routing_source = (
+            "explicit_agent_mention"
+            if explicit_authorization.granted
+            else "named_agent"
+            if named_agent_resolution.matched
+            else "direct_conversation"
+            if request.routing_hints.direct_conversation
+            else "none"
+        )
+        direct_selection = None
+        if request.routing_hints.direct_reply_enabled and (
+            explicit_authorization.granted
+            or named_agent_resolution.matched
+            or request.routing_hints.direct_conversation
+            or request.routing_hints.group_intent_recognition_policy == 1
+        ):
+            direct_selection = select_direct_reply(
+                request,
+                target_agent_ids=target_agent_ids,
+                routing_source=routing_source,
+            )
+        if direct_selection is not None:
+            policy = IntentPolicyDecision(
+                state_action="none",
+                communication_action="reply",
+                execution_action="skip",
+                reason_codes=["deterministic_direct_reply"],
+                confidence=1.0,
+            )
+            response = OrchestrationIntentDecisionResponse(
+                decision_id=correlation["request_id"],
+                action="direct_reply",
+                direct_reply=direct_selection.reply,
+                delivery_policy=single_final_policy(),
+                reply_owner_agent_id=direct_selection.owner_agent_id,
+                policy=policy,
+            )
+            emit_decision(
+                "gmagent.intent.final_decision",
+                stage="final_decision",
+                correlation=correlation,
+                basis={"routing_source": routing_source},
+                result=response.model_dump(by_alias=True),
+            )
+            return response
+
         analysis = await self._analyze(
             request,
             request_id=correlation["request_id"],
@@ -586,6 +643,7 @@ class OrchestrationEvaluationService:
             decision_id=correlation["request_id"],
             action=action,
             execution=execution,
+            delivery_policy=delivery_policy_for_execution(analysis.execution_kind),
             safety=analysis.safety,
             policy=analysis.policy,
         )

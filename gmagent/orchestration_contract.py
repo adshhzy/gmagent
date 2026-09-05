@@ -28,6 +28,8 @@ class RoutingHints(BaseModel):
         default=0,
         alias="groupIntentRecognitionPolicy",
     )
+    direct_reply_enabled: bool = Field(default=True, alias="directReplyEnabled")
+    direct_conversation: bool = Field(default=False, alias="directConversation")
     message_sequence: int | None = Field(default=None, alias="messageSequence")
     top_level: bool = Field(default=True, alias="topLevel")
 
@@ -58,6 +60,28 @@ class OrchestrationIntentEvaluationRequest(BaseModel):
 
 
 ExecutionKind = Literal["none", "query", "one_shot", "durable", "scheduled", "task_update"]
+
+
+class DirectReply(BaseModel):
+    """A deterministic answer that must be published without creating a task."""
+
+    kind: Literal["greeting", "identity", "arithmetic", "date", "weekday", "time"]
+    text: str
+    answer_source: Literal["deterministic"] = Field(default="deterministic", alias="answerSource")
+    language: Literal["zh", "en"]
+    as_of: str | None = Field(default=None, alias="asOf")
+
+    model_config = {"populate_by_name": True}
+
+
+class DeliveryPolicy(BaseModel):
+    """Controls whether Schedule publishes an opening Ack before execution."""
+
+    mode: Literal["single_final", "ack_then_final"] = "ack_then_final"
+    opening_ack: bool = Field(default=True, alias="openingAck")
+    progress_visible: bool = Field(default=True, alias="progressVisible")
+
+    model_config = {"populate_by_name": True}
 
 
 class ContextPolicy(BaseModel):
@@ -226,8 +250,11 @@ class OrchestrationIntentDecisionResponse(BaseModel):
 
     schema_version: Literal["2.0"] = Field(default="2.0", alias="schemaVersion")
     decision_id: str = Field(alias="decisionId")
-    action: Literal["execute_agent", "skip"]
+    action: Literal["direct_reply", "execute_agent", "skip"]
     execution: AgentExecutionDirective | None = None
+    direct_reply: DirectReply | None = Field(default=None, alias="directReply")
+    delivery_policy: DeliveryPolicy = Field(default_factory=DeliveryPolicy, alias="deliveryPolicy")
+    reply_owner_agent_id: str | None = Field(default=None, alias="replyOwnerAgentId")
     safety: dict[str, Any] | None = None
     policy: IntentPolicyDecision
 
@@ -238,6 +265,17 @@ class OrchestrationIntentDecisionResponse(BaseModel):
             raise ValueError("execute_agent requires execution")
         if self.action == "skip" and self.execution is not None:
             raise ValueError("skip must not include execution")
+        if self.action == "direct_reply":
+            if self.execution is not None:
+                raise ValueError("direct_reply must not include execution")
+            if self.direct_reply is None:
+                raise ValueError("direct_reply requires directReply")
+            if not (self.reply_owner_agent_id or "").strip():
+                raise ValueError("direct_reply requires replyOwnerAgentId")
+            if self.delivery_policy.mode != "single_final":
+                raise ValueError("direct_reply requires single_final deliveryPolicy")
+        elif self.direct_reply is not None:
+            raise ValueError("directReply is only valid for direct_reply")
 
 
 class OrchestrationTaskDecompositionRequest(BaseModel):

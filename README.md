@@ -150,6 +150,21 @@ The independent IM-style single-group simulator is available at:
 http://localhost:3030/chat-simulator
 ```
 
+## Orchestration direct-reply contract
+
+`POST /api/v2/orchestration/intent-decisions` is the single ingress decision
+for both direct replies and Agent execution. When ownership is unambiguous and
+the request is a context-free greeting, identity question, arithmetic
+expression, date, weekday, or time query, GM Agent returns
+`action=direct_reply`, `replyOwnerAgentId`, a deterministic `directReply`, and
+`deliveryPolicy.mode=single_final` without calling an LLM. A natural-language
+Agent name is a hard routing constraint.
+
+Queries that need an external fact source, including weather, return
+`action=execute_agent` with a silent `single_final` delivery policy. Complex
+work returns `action=execute_agent` with `ack_then_final`. Context references,
+replies, threads, and attachments are never answered by the deterministic path.
+
 ## Web UI Testing
 
 - The independent IM-style simulator is available at `/chat-simulator`. It can
