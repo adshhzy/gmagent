@@ -90,9 +90,9 @@ INTENT_SKILL_INSTRUCTIONS = """
 5. Agent 执行裁决（唯一语义授权）
 - execution_decision 是下游是否创建 Agent 执行任务的唯一模型语义授权。task_events 只表示任务状态增量，
   gm_agent_decision 只表示 GM 的沟通/协作动作；二者都不能隐式代替 execution_decision。
-- 当前消息明确要求系统或 Agent 回答、查询、分析、生成/修改/获取文件、执行动作或继续处理上一产物时，
-  action=execute_agent。根据工作量填写 kind：即时问答=query；一次性动作=one_shot；需要文件、工具、
-  多步骤或较长执行=durable；定时任务=scheduled；修改已有关联任务或产物=task_update。
+- 要求回答/查询/分析/生成/执行时 action=execute_agent。kind：即时=query；单次=one_shot；
+  文件/工具/多步/长时=durable；定时=scheduled；任务变更=task_update。调研、趋势/行业/市场/竞品分析、
+  多来源/带引用回答即使 informational_query 也必须 durable。
 - 当前消息只是群成员之间的闲聊、生活问答、事实/规范/约束/状态陈述、对其他人提问，且没有明确要求
   系统或 Agent 执行时，action=skip、kind=none。不得因为出现“报告、测试、上线、文件”等工作词，
   或因为 task_events 非空，就自动升级为 Agent 执行。

@@ -763,6 +763,43 @@ async def test_private_identity_question_direct_replies_from_single_conversation
     assert response.reply_owner_agent_id == "agent-1"
     assert response.direct_reply is not None
     assert response.direct_reply.kind == "identity"
+    assert response.direct_reply.text == (
+        "我是Test Agent，一个 AI Agent。有什么可以帮你？"
+    )
+    assert "群里" not in response.direct_reply.text
+
+
+@pytest.mark.asyncio
+async def test_private_identity_question_uses_public_agents_identity():
+    service = OrchestrationEvaluationService(force_mock=True)
+    response = await service.decide(
+        _request(
+            "你是谁",
+            no_mention=False,
+            direct_conversation=True,
+            members=[{
+                "id": "assistant-bot",
+                "displayName": "项目助手",
+                "actorType": "agent",
+                "metadata": {
+                    "publicIdentity": {
+                        "type": "ai_agent",
+                        "platform": "Agents",
+                        "description": "企业项目协作助手",
+                        "capabilities": ["项目分析", "文档处理"],
+                    }
+                },
+            }],
+        )
+    )
+
+    assert response.action == "direct_reply"
+    assert response.reply_owner_agent_id == "assistant-bot"
+    assert response.direct_reply is not None
+    assert response.direct_reply.text == (
+        "我是项目助手，一个由 Agents 平台提供的 AI Agent，企业项目协作助手。"
+    )
+    assert "群里" not in response.direct_reply.text
 
 
 @pytest.mark.asyncio
@@ -853,6 +890,86 @@ def test_query_execution_suppresses_opening_ack_without_becoming_direct_reply():
     assert policy.mode == "single_final"
     assert policy.opening_ack is False
     assert policy.progress_visible is False
+
+
+def test_authorized_nomention_research_is_promoted_to_durable_execution():
+    request = _request("帮忙调研一下AI发展趋势", no_mention=True)
+    policy, kind = _policy(
+        request,
+        intent={
+            "message_acts": [{
+                "act_type": "request",
+                "semantic_kind": "informational_query",
+                "required_capabilities": [],
+            }],
+        },
+        model_execution=_model_execution("execute_agent", kind="query"),
+    )
+
+    assert policy.execution_action == "execute"
+    assert kind == "durable"
+    assert "research_workload_promoted_to_durable" in policy.reason_codes
+    delivery = delivery_policy_for_execution(kind)
+    assert delivery.mode == "ack_then_final"
+    assert delivery.opening_ack is True
+    assert delivery.progress_visible is True
+
+
+def test_research_hardening_never_authorizes_group_conversation():
+    request = _request("我们昨天调研过AI发展趋势", no_mention=True)
+    policy, kind = _policy(
+        request,
+        intent={
+            "message_acts": [{
+                "act_type": "inform",
+                "semantic_kind": "informational_query",
+                "required_capabilities": ["research"],
+            }],
+        },
+        model_execution=_model_execution("skip", kind="none"),
+    )
+
+    assert policy.execution_action == "skip"
+    assert kind == "none"
+    assert "research_workload_promoted_to_durable" not in policy.reason_codes
+
+
+def test_simple_realtime_query_remains_single_final_execution():
+    request = _request("帮忙查一下北京天气", no_mention=True)
+    policy, kind = _policy(
+        request,
+        intent={
+            "message_acts": [{
+                "act_type": "request",
+                "semantic_kind": "realtime_query",
+                "required_capabilities": ["weather"],
+            }],
+        },
+        model_execution=_model_execution("execute_agent", kind="query"),
+    )
+
+    assert policy.execution_action == "execute"
+    assert kind == "query"
+    assert delivery_policy_for_execution(kind).opening_ack is False
+
+
+def test_explicit_no_research_request_remains_single_final_execution():
+    request = _request("不要调研，直接简单介绍一下AI", no_mention=True)
+    policy, kind = _policy(
+        request,
+        intent={
+            "message_acts": [{
+                "act_type": "request",
+                "semantic_kind": "informational_query",
+                "required_capabilities": [],
+            }],
+        },
+        model_execution=_model_execution("execute_agent", kind="query"),
+    )
+
+    assert policy.execution_action == "execute"
+    assert kind == "query"
+    assert "research_workload_promoted_to_durable" not in policy.reason_codes
 
 
 def test_recent_message_author_type_is_preserved():

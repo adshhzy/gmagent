@@ -126,7 +126,7 @@ def select_direct_reply(
         return _selection(owner_id, "greeting", answer, language)
 
     if addressed and _IDENTITY_RE.fullmatch(text):
-        answer = _identity_answer(owner.display_name, owner.roles, owner.metadata, language)
+        answer = _identity_answer(owner.display_name, owner.metadata, language)
         return _selection(owner_id, "identity", answer, language)
 
     arithmetic = _arithmetic_answer(text, language)
@@ -204,21 +204,78 @@ def _strip_addressing(text: str, owner_name: str) -> str:
 
 def _identity_answer(
     display_name: str,
-    roles: list[str],
     metadata: dict,
     language: str,
 ) -> str:
-    description = str(metadata.get("description") or "").strip()
-    if description:
-        return (
-            f"我是{display_name}，{description}"
-            if language == "zh"
-            else f"I'm {display_name}. {description}"
+    identity = metadata.get("publicIdentity") or metadata.get("public_identity") or {}
+    if not isinstance(identity, dict):
+        identity = {}
+    platform = _single_line(identity.get("platform"))
+    description = _single_line(
+        identity.get("description") or metadata.get("description")
+    )
+    capabilities = _public_capabilities(identity.get("capabilities"))
+    if not capabilities:
+        capabilities = _public_capabilities(
+            metadata.get("capabilities"),
+            allow_plain_strings=False,
         )
-    role = next((str(value).strip() for value in roles if str(value).strip()), "")
+
     if language == "zh":
-        return f"我是{display_name}，群里的{role or '智能助手'}。"
-    return f"I'm {display_name}, an {role or 'AI assistant'} in this conversation."
+        identity_text = (
+            f"一个由 {platform} 平台提供的 AI Agent"
+            if platform
+            else "一个 AI Agent"
+        )
+        if description:
+            return f"我是{display_name}，{identity_text}，{description.rstrip('。')}。"
+        if capabilities:
+            return (
+                f"我是{display_name}，{identity_text}，"
+                f"主要擅长{'、'.join(capabilities[:3])}。"
+            )
+        return f"我是{display_name}，{identity_text}。有什么可以帮你？"
+
+    identity_text = (
+        f"an AI Agent provided through {platform}"
+        if platform
+        else "an AI Agent"
+    )
+    if description:
+        return f"I'm {display_name}, {identity_text}. {description.rstrip('.')}."
+    if capabilities:
+        return (
+            f"I'm {display_name}, {identity_text}. "
+            f"I specialize in {', '.join(capabilities[:3])}."
+        )
+    return f"I'm {display_name}, {identity_text}. How can I help?"
+
+
+def _single_line(value: object) -> str:
+    return " ".join(str(value or "").split())[:160]
+
+
+def _public_capabilities(
+    value: object,
+    *,
+    allow_plain_strings: bool = True,
+) -> list[str]:
+    if not isinstance(value, list):
+        return []
+    capabilities: list[str] = []
+    for item in value:
+        if isinstance(item, dict):
+            label = _single_line(item.get("name") or item.get("displayName"))
+        elif allow_plain_strings:
+            label = _single_line(item)
+        else:
+            label = ""
+        if not label or label in capabilities:
+            continue
+        capabilities.append(label)
+        if len(capabilities) == 3:
+            break
+    return capabilities
 
 
 def _arithmetic_answer(text: str, language: str) -> str | None:
