@@ -4,10 +4,15 @@ import pytest
 from pydantic import ValidationError
 
 from gmagent.engine import GMAgentEngine
-from gmagent.direct_reply import delivery_policy_for_execution
-from gmagent.orchestration_contract import OrchestrationIntentEvaluationRequest
+from gmagent.direct_reply import delivery_policy_for_execution, select_model_direct_reply
+from gmagent.orchestration_contract import (
+    ContextPolicy,
+    IntentPolicyDecision,
+    OrchestrationIntentEvaluationRequest,
+)
 from gmagent.orchestration_evaluation_service import (
     OrchestrationEvaluationService,
+    _IntentAnalysis,
     _decide_execution_policy,
     _preload_recent_messages,
     _primary_task,
@@ -625,7 +630,7 @@ async def test_v2_contract_exposes_single_policy_decision():
     assert response.action == "execute_agent"
     assert response.policy.execution_action == "execute"
     assert response.execution is not None
-    assert response.model_dump(by_alias=True)["schemaVersion"] == "2.0"
+    assert response.model_dump(by_alias=True)["schemaVersion"] == "2.1"
 
 
 def test_named_agent_vocative_resolves_unique_channel_member():
@@ -890,6 +895,205 @@ def test_query_execution_suppresses_opening_ack_without_becoming_direct_reply():
     assert policy.mode == "single_final"
     assert policy.opening_ack is False
     assert policy.progress_visible is False
+
+
+def test_model_can_fill_rule_gap_with_one_general_direct_reply():
+    selection = select_model_direct_reply(
+        _request(
+            "@Test Agent 请简短解释 TCP 三次握手",
+            mention_route="single",
+            mentioned_agent_ids=["agent-1"],
+            addressing_mode="agent",
+            no_mention=False,
+        ),
+        target_agent_ids=("agent-1",),
+        routing_source="explicit_agent_mention",
+        model_execution_decision={
+            "action": "direct_reply",
+            "request_target": "agent",
+            "addressing_basis": "explicit_agent_mention",
+            "confidence": 0.97,
+            "direct_reply_candidate": {
+                "kind": "general_qa",
+                "text": "TCP 三次握手用于确认双方收发能力并同步初始序列号。",
+                "language": "zh",
+                "requires_external_data": False,
+                "requires_context": False,
+                "confidence": 0.96,
+            },
+        },
+    )
+
+    assert selection is not None
+    assert selection.owner_agent_id == "agent-1"
+    assert selection.reply.decision_source == "model"
+    assert selection.reply.answer_source == "model"
+    assert selection.reply.kind == "general_qa"
+
+
+def test_model_arithmetic_reply_recomputes_natural_language_expression():
+    selection = select_model_direct_reply(
+        _request(
+            "Agent, calculate 43 * 17 and reply in one English sentence. "
+            "MODEL_DIRECT_1788751808575",
+        ),
+        target_agent_ids=(),
+        routing_source="none",
+        model_execution_decision={
+            "action": "direct_reply",
+            "request_target": "agent",
+            "addressing_basis": "agent_vocative",
+            "confidence": 0.98,
+            "direct_reply_candidate": {
+                "kind": "arithmetic",
+                # Deliberately wrong: arithmetic output must be recomputed
+                # from the user's expression, never trusted from model text.
+                "text": "The result is 700.",
+                "language": "en",
+                "requires_external_data": False,
+                "requires_context": False,
+                "confidence": 0.99,
+            },
+        },
+    )
+
+    assert selection is not None
+    assert selection.reply.text == "The result is 731."
+    assert selection.reply.answer_source == "deterministic"
+
+
+def test_model_classified_identity_uses_trusted_agent_identity():
+    selection = select_model_direct_reply(
+        _request(
+            "能简单介绍一下自己不",
+            no_mention=False,
+            direct_conversation=True,
+            members=[{
+                "id": "assistant-bot",
+                "displayName": "Project Assistant",
+                "actorType": "agent",
+                "metadata": {"publicIdentity": {"platform": "Agents"}},
+            }],
+        ),
+        target_agent_ids=("assistant-bot",),
+        routing_source="direct_conversation",
+        model_execution_decision={
+            "action": "direct_reply",
+            "request_target": "agent",
+            "addressing_basis": "explicit_assistant_request",
+            "confidence": 0.98,
+            "direct_reply_candidate": {
+                "kind": "identity",
+                "text": "我是群里的机器人。",
+                "language": "zh",
+                "requires_external_data": False,
+                "requires_context": False,
+                "confidence": 0.98,
+            },
+        },
+    )
+
+    assert selection is not None
+    assert selection.reply.answer_source == "deterministic"
+    assert selection.reply.text.startswith("我是Project Assistant，一个由 Agents 平台提供的 AI Agent")
+    assert "群里" not in selection.reply.text
+
+
+@pytest.mark.parametrize(
+    ("candidate_overrides", "message"),
+    [
+        ({"requires_external_data": True}, "今天北京天气怎么样"),
+        ({"requires_context": True}, "总结上面的文件"),
+        ({"confidence": 0.50}, "解释 TCP 三次握手"),
+        ({}, "帮忙调研一下 AI 发展趋势"),
+    ],
+)
+def test_model_direct_reply_rejects_tool_context_and_low_confidence(
+    candidate_overrides,
+    message,
+):
+    candidate = {
+        "kind": "general_qa",
+        "text": "不能直接发布的候选答案。",
+        "language": "zh",
+        "requires_external_data": False,
+        "requires_context": False,
+        "confidence": 0.98,
+        **candidate_overrides,
+    }
+    selection = select_model_direct_reply(
+        _request(message, no_mention=True),
+        target_agent_ids=(),
+        routing_source="none",
+        model_execution_decision={
+            "action": "direct_reply",
+            "request_target": "agent",
+            "addressing_basis": "explicit_assistant_request",
+            "confidence": 0.98,
+            "direct_reply_candidate": candidate,
+        },
+    )
+
+    assert selection is None
+
+
+@pytest.mark.asyncio
+async def test_decide_maps_model_candidate_to_terminal_direct_reply(monkeypatch):
+    service = OrchestrationEvaluationService(force_mock=True)
+
+    async def fake_analyze(*_args, **_kwargs):
+        return _IntentAnalysis(
+            execution_kind="query",
+            primary_task={"title": "explain TCP"},
+            primary_task_event=None,
+            safety=None,
+            context_policy=ContextPolicy(mode="current_message_only"),
+            policy=IntentPolicyDecision(
+                stateAction="none",
+                communicationAction="silence",
+                executionAction="execute",
+                reasonCodes=["model_direct_reply_fallback"],
+                confidence=0.97,
+            ),
+            diagnostics={
+                "model_execution_decision": {
+                    "action": "direct_reply",
+                    "request_target": "agent",
+                    "addressing_basis": "explicit_agent_mention",
+                    "kind": "none",
+                    "confidence": 0.97,
+                    "direct_reply_candidate": {
+                        "kind": "general_qa",
+                        "text": "TCP 三次握手用于确认双方收发能力并同步初始序列号。",
+                        "language": "zh",
+                        "requires_external_data": False,
+                        "requires_context": False,
+                        "confidence": 0.96,
+                    },
+                }
+            },
+            target_agent_ids=("agent-1",),
+            routing_source="explicit_agent_mention",
+        )
+
+    monkeypatch.setattr(service, "_analyze", fake_analyze)
+    response = await service.decide(
+        _request(
+            "@Test Agent 请简短解释 TCP 三次握手",
+            mention_route="single",
+            mentioned_agent_ids=["agent-1"],
+            addressing_mode="agent",
+            no_mention=False,
+        )
+    )
+
+    assert response.action == "direct_reply"
+    assert response.execution is None
+    assert response.reply_owner_agent_id == "agent-1"
+    assert response.direct_reply is not None
+    assert response.direct_reply.decision_source == "model"
+    assert response.delivery_policy.mode == "single_final"
+    assert response.delivery_policy.opening_ack is False
 
 
 def test_authorized_nomention_research_is_promoted_to_durable_execution():

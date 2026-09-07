@@ -35,7 +35,8 @@ from .structured_llm import run_structured_skill
 MESSAGE_ACT_SKILL_NAME = "gm_agent_group_chat_message_act_skill"
 MESSAGE_ACT_INSTRUCTIONS = """
 你是多人 IM 群聊的轻量语义动作解释器。为每条新消息提取独立 MessageAct，并给出唯一的
-execution_decision；不创建正式任务、不回答问题。只输出符合 JSON Schema 的 JSON。
+execution_decision；不创建正式任务。只有 action=direct_reply 时才在 direct_reply_candidate 中给出
+一条完整最终答案，其他 action 不回答问题。只输出符合 JSON Schema 的 JSON。
 
 规则：
 - 先填写 primary_act_analysis，再填写 message_acts 和 execution_decision。先找当前消息要求的核心谓语和
@@ -112,6 +113,13 @@ execution_decision；不创建正式任务、不回答问题。只输出符合 J
   explicit_agent_mention/agent_vocative/explicit_assistant_request/active_agent_followup 之一。
 - execute_agent 必须填写非 none kind；文件、工具、多步骤、历史产物通常 durable/task_update，孤立问答
   为 query/one_shot。存在指代、thread/reply、附件、群聊总结或历史产物时 context_mode=full_context。
+- direct_reply 只用于明确面向 Agent、无需工具/文件/附件/历史/实时数据/副作用、可在 500 字内完整回答的
+  问候、身份、简单算术、日期时间和静态常识问答。此时 kind=none、request_target=agent，并填写
+  direct_reply_candidate。天气、新闻、业务数据、调研、分析、比较、检索、翻译、总结、跨群记忆、文件与
+  图片生成必须 execute_agent。普通 no-mention 群聊闲谈仍然 skip，不能因答案很短就 direct_reply。
+- direct_reply_candidate.kind=identity/greeting/date/weekday/time/arithmetic 时 text 只作为草案，后端会用可信
+  Agent 身份、事件时间或安全计算器生成最终答案；general_qa 的 text 必须是可直接发布的完整简短答案。
+  requires_external_data 或 requires_context 为 true 时禁止 direct_reply。非 direct_reply 时 candidate 必须为 null。
 - 非工作性的饮食、休闲、个人拼单/拼车等人际协调仍是 social；即使包含时间、价格、位置、问句或
   “有没有人/谁一起”等表达，也不得创建 coordination Goal。会议安排、工作交付、事故责任和业务缺口才是
   可跟踪的 coordination。若一条消息同时含社交和工作目标，分别提取，不能让社交部分覆盖工作目标。
@@ -487,7 +495,12 @@ def validate_message_act_result(
                 raise ValueError(
                     f"execute_request_requires_immediate_execution:{item.message_id}"
                 )
-            if decision.action != "execute_agent":
+            # A direct reply is also an immediate execution of the user's
+            # request; it merely terminates inside GM Agent instead of
+            # dispatching a downstream Agent task.  Keep rejecting skip (and
+            # other non-execution outcomes), but do not make the legacy
+            # primary-act invariant contradict the direct-reply contract.
+            if decision.action not in {"execute_agent", "direct_reply"}:
                 raise ValueError(
                     f"primary_act_execution_decision_conflict:{item.message_id}"
                 )

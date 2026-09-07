@@ -160,10 +160,19 @@ expression, date, weekday, or time query, GM Agent returns
 `deliveryPolicy.mode=single_final` without calling an LLM. A natural-language
 Agent name is a hard routing constraint.
 
+If those phrase rules do not match, the existing single intent-model call may
+also return `action=direct_reply` for a short static answer that needs no tool,
+file, external fact source, conversation context, or side effect. The model
+proposal still passes deterministic ownership, confidence, length, context,
+and safety gates. Identity and clock answers are rendered from trusted runtime
+data; only an eligible `general_qa` uses model-authored text. A rejected model
+proposal falls back to silent `single_final` Agent execution instead of being
+dropped.
+
 Queries that need an external fact source, including weather, return
 `action=execute_agent` with a silent `single_final` delivery policy. Complex
 work returns `action=execute_agent` with `ack_then_final`. Context references,
-replies, threads, and attachments are never answered by the deterministic path.
+replies, threads, and attachments are never answered by either direct path.
 
 ## Web UI Testing
 

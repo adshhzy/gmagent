@@ -86,7 +86,9 @@ class IntentSkillPromptContractTest(unittest.TestCase):
         self.assertIn("formation_signal", event_schema["required"])
         self.assertNotIn("task_ref_id", event_schema["properties"])
         compact_schema = json.dumps(INTENT_OUTPUT_SCHEMA, ensure_ascii=False, separators=(",", ":"))
-        self.assertLess(len(compact_schema), 9000)
+        # The first-class direct-reply candidate adds bounded answer and safety
+        # metadata to the otherwise unchanged strict intent schema.
+        self.assertLess(len(compact_schema), 9800)
         self.assertIn("$defs", INTENT_OUTPUT_SCHEMA)
         self.assertIn("context_links", INTENT_OUTPUT_SCHEMA["properties"])
         self.assertIn("context_links", INTENT_SKILL_INSTRUCTIONS)
@@ -96,7 +98,7 @@ class IntentSkillPromptContractTest(unittest.TestCase):
         execution_schema = INTENT_OUTPUT_SCHEMA["properties"]["execution_decision"]
         self.assertIn("execution_decision", INTENT_OUTPUT_SCHEMA["required"])
         self.assertEqual(
-            ["execute_agent", "skip"],
+            ["direct_reply", "execute_agent", "skip"],
             execution_schema["properties"]["action"]["enum"],
         )
         self.assertIn("request_target", execution_schema["required"])
@@ -299,8 +301,10 @@ class IntentSkillPromptContractTest(unittest.TestCase):
         self.assertEqual(["title", "deliverable"], event.affected_fields)
 
     def test_prompt_is_compact_enough_for_high_frequency_calls(self) -> None:
-        self.assertLess(len(INTENT_SKILL_INSTRUCTIONS), 6500)
-        self.assertLess(len(INTENT_SKILL_INSTRUCTIONS.splitlines()), 115)
+        # The semantic fallback adds a small, explicit direct-reply contract;
+        # keep the whole high-frequency prompt bounded after that addition.
+        self.assertLess(len(INTENT_SKILL_INSTRUCTIONS), 7000)
+        self.assertLess(len(INTENT_SKILL_INSTRUCTIONS.splitlines()), 125)
 
 
 if __name__ == "__main__":

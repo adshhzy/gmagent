@@ -73,7 +73,7 @@ RequestedEffect = Literal[
     "destructive",
 ]
 
-ModelExecutionAction = Literal["execute_agent", "skip"]
+ModelExecutionAction = Literal["direct_reply", "execute_agent", "skip"]
 ModelRequestTarget = Literal["agent", "human_group", "unspecified"]
 ModelAddressingBasis = Literal[
     "explicit_agent_mention",
@@ -714,6 +714,27 @@ class GmAgentDecision(BaseModel):
         return self
 
 
+class ModelDirectReplyCandidate(BaseModel):
+    """A model-proposed answer that still has to pass deterministic gates."""
+
+    kind: Literal[
+        "greeting",
+        "identity",
+        "arithmetic",
+        "date",
+        "weekday",
+        "time",
+        "general_qa",
+    ]
+    text: str = Field(default="", max_length=500)
+    language: Literal["zh", "en"]
+    requires_external_data: bool = False
+    requires_context: bool = False
+    confidence: float = Field(default=0, ge=0, le=1)
+
+    model_config = {"extra": "forbid"}
+
+
 class ModelExecutionDecision(BaseModel):
     """The model's sole semantic decision for downstream Agent execution.
 
@@ -730,6 +751,7 @@ class ModelExecutionDecision(BaseModel):
     context_mode: ModelContextMode = "current_message_only"
     retrieval_scope: Literal["current_scope", "cross_channel"] = "current_scope"
     retrieval_query: str = ""
+    direct_reply_candidate: ModelDirectReplyCandidate | None = None
     reason_codes: list[str] = Field(default_factory=list)
     reason: str = ""
     confidence: float = Field(default=0, ge=0, le=1)
@@ -738,6 +760,22 @@ class ModelExecutionDecision(BaseModel):
 
     @model_validator(mode="after")
     def enforce_action_shape(self) -> "ModelExecutionDecision":
+        if self.action == "direct_reply":
+            if self.kind != "none":
+                raise ValueError("direct_reply requires execution kind none")
+            if self.request_target != "agent":
+                raise ValueError("direct_reply requires request_target agent")
+            if self.addressing_basis not in {
+                "explicit_agent_mention",
+                "agent_vocative",
+                "explicit_assistant_request",
+                "active_agent_followup",
+            }:
+                raise ValueError(
+                    "direct_reply requires concrete evidence that the request targets an Agent"
+                )
+            if self.direct_reply_candidate is None:
+                raise ValueError("direct_reply requires direct_reply_candidate")
         if self.action == "execute_agent" and self.kind == "none":
             raise ValueError("execute_agent requires a non-none execution kind")
         if self.action == "execute_agent" and self.request_target != "agent":
@@ -753,6 +791,8 @@ class ModelExecutionDecision(BaseModel):
             )
         if self.action == "skip" and self.kind != "none":
             raise ValueError("skip requires execution kind none")
+        if self.action != "direct_reply" and self.direct_reply_candidate is not None:
+            raise ValueError("direct_reply_candidate is only valid for direct_reply")
         if self.addressing_basis == "group_human_question" and (
             self.action != "skip" or self.request_target != "human_group"
         ):
@@ -1336,6 +1376,32 @@ MODEL_EXECUTION_DECISION_SCHEMA_V2 = _strict_object(
             "enum": ["current_scope", "cross_channel"],
         },
         "retrieval_query": {"type": "string"},
+        "direct_reply_candidate": {
+            "anyOf": [
+                {"type": "null"},
+                _strict_object(
+                    {
+                        "kind": {
+                            "type": "string",
+                            "enum": [
+                                "greeting",
+                                "identity",
+                                "arithmetic",
+                                "date",
+                                "weekday",
+                                "time",
+                                "general_qa",
+                            ],
+                        },
+                        "text": {"type": "string", "maxLength": 500},
+                        "language": {"type": "string", "enum": ["zh", "en"]},
+                        "requires_external_data": {"type": "boolean"},
+                        "requires_context": {"type": "boolean"},
+                        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+                    }
+                ),
+            ]
+        },
         "reason_codes": {"type": "array", "items": {"type": "string"}},
         "reason": {"type": "string"},
         "confidence": {"type": "number", "minimum": 0, "maximum": 1},

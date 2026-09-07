@@ -63,11 +63,14 @@ ExecutionKind = Literal["none", "query", "one_shot", "durable", "scheduled", "ta
 
 
 class DirectReply(BaseModel):
-    """A deterministic answer that must be published without creating a task."""
+    """A complete answer that must be published without creating a task."""
 
-    kind: Literal["greeting", "identity", "arithmetic", "date", "weekday", "time"]
+    kind: Literal[
+        "greeting", "identity", "arithmetic", "date", "weekday", "time", "general_qa"
+    ]
     text: str
-    answer_source: Literal["deterministic"] = Field(default="deterministic", alias="answerSource")
+    decision_source: Literal["rule", "model"] = Field(default="rule", alias="decisionSource")
+    answer_source: Literal["deterministic", "model"] = Field(default="deterministic", alias="answerSource")
     language: Literal["zh", "en"]
     as_of: str | None = Field(default=None, alias="asOf")
 
@@ -248,7 +251,7 @@ class IntentPolicyDecision(BaseModel):
 class OrchestrationIntentDecisionResponse(BaseModel):
     """Minimal v2 contract: gmagent decides; semantic-schedule only executes."""
 
-    schema_version: Literal["2.0"] = Field(default="2.0", alias="schemaVersion")
+    schema_version: Literal["2.1"] = Field(default="2.1", alias="schemaVersion")
     decision_id: str = Field(alias="decisionId")
     action: Literal["direct_reply", "execute_agent", "skip"]
     execution: AgentExecutionDirective | None = None

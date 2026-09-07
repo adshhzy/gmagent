@@ -21,6 +21,13 @@ _CONTEXT_REFERENCE_RE = re.compile(
     r"(上面|之前|刚才|前文|这个文件|该文件|above|previous|earlier|that file)",
     re.IGNORECASE,
 )
+_NON_DIRECT_REPLY_RE = re.compile(
+    r"(天气|气温|预报|新闻|资讯|行情|业务数据|调研|研究|分析|比较|对比|检索|搜索|查询群|"
+    r"总结|翻译|跨群|记忆|文件|文档|附件|图片|画图|生成图|报告|趋势|市场|竞品|"
+    r"weather|forecast|news|research|investigate|analy[sz]e|compare|search|retrieve|"
+    r"summari[sz]e|translate|cross[- ]group|memory|file|document|attachment|image|report|trend|market)",
+    re.IGNORECASE,
+)
 _GREETING_RE = re.compile(
     r"^(你好|您好|嗨|哈喽|hello|hi|hey)(呀|啊|哦|！|!|。|\.)*$",
     re.IGNORECASE,
@@ -34,6 +41,11 @@ _ARITHMETIC_HINT_RE = re.compile(
     r"(?P<expr>[0-9\s\.\+\-\*\/\(\)%]+)"
     r"(?:等于多少|是多少|的结果|等于|=|\?|？|please|\s)*$",
     re.IGNORECASE,
+)
+_ARITHMETIC_EXPRESSION_RE = re.compile(
+    r"(?<![\w.])"
+    r"(?P<expr>-?\d+(?:\.\d+)?(?:\s*[+\-*/%]\s*-?\d+(?:\.\d+)?)+)"
+    r"(?![\w.])"
 )
 _WEEKDAY_RE = re.compile(
     r"(今天|今日).*(周几|星期几)|(?:what\s+day|day\s+of\s+the\s+week)",
@@ -65,6 +77,10 @@ _UNARY_OPERATORS: dict[type[ast.unaryop], Callable[[float], float]] = {
 class DirectReplySelection:
     reply: DirectReply
     owner_agent_id: str
+
+
+_MODEL_DIRECT_REPLY_MIN_CONFIDENCE = 0.90
+_MODEL_NOMENTION_DIRECT_REPLY_MIN_CONFIDENCE = 0.95
 
 
 def single_final_policy() -> DeliveryPolicy:
@@ -162,6 +178,139 @@ def select_direct_reply(
         )
         return _selection(owner_id, "time", answer, language, now.isoformat())
     return None
+
+
+def select_model_direct_reply(
+    request: OrchestrationIntentEvaluationRequest,
+    *,
+    target_agent_ids: tuple[str, ...],
+    routing_source: str,
+    model_execution_decision: dict,
+    safety: dict | None = None,
+) -> DirectReplySelection | None:
+    """Validate a model-proposed direct answer through deterministic boundaries.
+
+    The model is allowed to fill gaps in the phrase rules, but it never owns
+    routing, identity facts, time facts, arithmetic execution, or eligibility.
+    A rejected candidate falls back to the normal single-final Agent path.
+    """
+
+    if str(model_execution_decision.get("action") or "") != "direct_reply":
+        return None
+    if safety and str(safety.get("action") or "") in {"escalate", "reject"}:
+        return None
+    if str(model_execution_decision.get("request_target") or "") != "agent":
+        return None
+    if str(model_execution_decision.get("addressing_basis") or "") not in {
+        "explicit_agent_mention",
+        "agent_vocative",
+        "explicit_assistant_request",
+        "active_agent_followup",
+    }:
+        return None
+
+    event = request.event
+    if (
+        event.content.attachments
+        or event.content.reply_to_message_id
+        or event.conversation.thread_id
+        or _CONTEXT_REFERENCE_RE.search(event.content.text)
+        or _NON_DIRECT_REPLY_RE.search(event.content.text)
+    ):
+        return None
+
+    candidate = model_execution_decision.get("direct_reply_candidate")
+    if not isinstance(candidate, dict):
+        return None
+    if candidate.get("requires_external_data") or candidate.get("requires_context"):
+        return None
+    try:
+        confidence = min(
+            float(model_execution_decision.get("confidence") or 0.0),
+            float(candidate.get("confidence") or 0.0),
+        )
+    except (TypeError, ValueError):
+        return None
+    threshold = (
+        _MODEL_NOMENTION_DIRECT_REPLY_MIN_CONFIDENCE
+        if routing_source == "none"
+        else _MODEL_DIRECT_REPLY_MIN_CONFIDENCE
+    )
+    if confidence < threshold:
+        return None
+
+    owner_id = _select_owner(request, target_agent_ids)
+    if not owner_id:
+        return None
+    owner = next((member for member in request.members if member.id == owner_id), None)
+    if owner is None:
+        return None
+
+    text = _strip_addressing(event.content.text, owner.display_name)
+    language = "zh" if _HAN_RE.search(text) else "en"
+    kind = str(candidate.get("kind") or "")
+    answer_source = "deterministic"
+    as_of: str | None = None
+    if kind == "greeting":
+        answer = (
+            f"你好，我是{owner.display_name}。有什么可以帮你？"
+            if language == "zh"
+            else f"Hello, I'm {owner.display_name}. How can I help?"
+        )
+    elif kind == "identity":
+        answer = _identity_answer(owner.display_name, owner.metadata, language)
+    elif kind == "arithmetic":
+        # Natural wording is the model fallback's purpose, but arithmetic
+        # execution remains deterministic. Extract one unambiguous expression
+        # from the user request and ignore the model's proposed numeric text.
+        answer = _arithmetic_answer_from_request(text, language)
+        if answer is None:
+            return None
+    elif kind == "weekday":
+        try:
+            now = _event_local_time(event.timestamp)
+        except ValueError:
+            return None
+        weekdays = ["星期一", "星期二", "星期三", "星期四", "星期五", "星期六", "星期日"]
+        answer = f"今天是{weekdays[now.weekday()]}。" if language == "zh" else f"Today is {now.strftime('%A')}."
+        as_of = now.isoformat()
+    elif kind == "date":
+        try:
+            now = _event_local_time(event.timestamp)
+        except ValueError:
+            return None
+        answer = f"今天是{now.year}年{now.month}月{now.day}日。" if language == "zh" else f"Today is {now.strftime('%B')} {now.day}, {now.year}."
+        as_of = now.isoformat()
+    elif kind == "time":
+        try:
+            now = _event_local_time(event.timestamp)
+        except ValueError:
+            return None
+        answer = f"现在是{now.hour:02d}:{now.minute:02d}。" if language == "zh" else f"It is {now.strftime('%H:%M')}."
+        as_of = now.isoformat()
+    elif kind == "general_qa":
+        answer = " ".join(str(candidate.get("text") or "").split()).strip()
+        if not answer or len(answer) > 500:
+            return None
+        if language == "zh" and not _HAN_RE.search(answer):
+            return None
+        if language == "en" and _HAN_RE.search(answer):
+            return None
+        answer_source = "model"
+    else:
+        return None
+
+    return DirectReplySelection(
+        reply=DirectReply(
+            kind=kind,
+            text=answer,
+            decision_source="model",
+            answer_source=answer_source,
+            language=language,
+            as_of=as_of,
+        ),
+        owner_agent_id=owner_id,
+    )
 
 
 def _select_owner(
@@ -291,6 +440,18 @@ def _arithmetic_answer(text: str, language: str) -> str | None:
         return None
     rendered = str(int(value)) if float(value).is_integer() else f"{value:.10g}"
     return f"结果是 {rendered}。" if language == "zh" else f"The result is {rendered}."
+
+
+def _arithmetic_answer_from_request(text: str, language: str) -> str | None:
+    normalized = text.replace("×", "*").replace("÷", "/")
+    expressions = {
+        match.group("expr").strip()
+        for match in _ARITHMETIC_EXPRESSION_RE.finditer(normalized)
+        if match.group("expr").strip()
+    }
+    if len(expressions) != 1:
+        return None
+    return _arithmetic_answer(next(iter(expressions)), language)
 
 
 def _evaluate_arithmetic(node: ast.AST) -> float:

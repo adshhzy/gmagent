@@ -84,7 +84,7 @@ def test_http_v2_intent_decision_route_is_reachable(tmp_path):
         json=_intent_payload("收到，谢谢！"),
     )
     assert resp.status_code == 200, resp.text
-    assert resp.json()["schemaVersion"] == "2.0"
+    assert resp.json()["schemaVersion"] == "2.1"
     assert resp.json()["action"] == "skip"
 
 

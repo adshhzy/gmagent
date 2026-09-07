@@ -14,7 +14,11 @@ from gmagent.message_act_skill import (
     run_message_act_skill,
     validate_message_act_result,
 )
-from gmagent.schema import MessageAct, ModelExecutionDecision
+from gmagent.schema import (
+    MessageAct,
+    ModelDirectReplyCandidate,
+    ModelExecutionDecision,
+)
 
 
 def _payload(text: str = "结果是公众号成交率更高") -> dict:
@@ -430,6 +434,54 @@ def test_primary_execute_request_accepts_consistent_execute_agent_decision() -> 
 
     validate_message_act_result(
         _payload("给出推荐前先区分短期试点和长期核心服务，不要只给一个绝对答案。"),
+        result,
+    )
+
+
+def test_primary_execute_request_accepts_terminal_direct_reply_decision() -> None:
+    result = MessageActBatchResult(
+        schema_version="1.0",
+        message_results=[MessageActItem(
+            message_id="m-current",
+            sequence=3,
+            primary_act_analysis=PrimaryActAnalysis(
+                primary_act="execute_request",
+                predicate="calculate",
+                object="43 times 17",
+                immediate_execution=True,
+                evidence_spans=["calculate 43 times 17"],
+            ),
+            message_acts=[MessageAct(
+                act_type="request",
+                semantic_kind="informational_query",
+                operation="open",
+                link_type="new_goal",
+                goal_key="calculate_43_times_17",
+                goal="Calculate 43 times 17.",
+                requested_effect="read_only",
+                evidence_message_ids=["m-current"],
+                confidence=0.99,
+            )],
+            execution_decision=ModelExecutionDecision(
+                action="direct_reply",
+                request_target="agent",
+                addressing_basis="explicit_assistant_request",
+                kind="none",
+                confidence=0.99,
+                direct_reply_candidate=ModelDirectReplyCandidate(
+                    kind="arithmetic",
+                    text="The result is 731.",
+                    language="en",
+                    requires_external_data=False,
+                    requires_context=False,
+                    confidence=0.99,
+                ),
+            ),
+        )],
+    )
+
+    validate_message_act_result(
+        _payload("Agent, calculate 43 times 17."),
         result,
     )
 

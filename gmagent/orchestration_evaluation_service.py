@@ -19,6 +19,7 @@ from .decision_logging import emit_decision, intent_correlation
 from .direct_reply import (
     delivery_policy_for_execution,
     select_direct_reply,
+    select_model_direct_reply,
     single_final_policy,
 )
 from .engine import GMAgentEngine
@@ -641,6 +642,52 @@ class OrchestrationEvaluationService:
             request_id=correlation["request_id"],
             endpoint="/api/v2/orchestration/intent-decisions",
         )
+        model_execution_decision = analysis.diagnostics.get("model_execution_decision")
+        model_direct_selection = None
+        if (
+            request.routing_hints.direct_reply_enabled
+            and isinstance(model_execution_decision, dict)
+        ):
+            model_direct_selection = select_model_direct_reply(
+                request,
+                target_agent_ids=analysis.target_agent_ids,
+                routing_source=analysis.routing_source,
+                model_execution_decision=model_execution_decision,
+                safety=analysis.safety,
+            )
+        if model_direct_selection is not None:
+            confidence = min(
+                float(model_execution_decision.get("confidence") or 0.0),
+                float(
+                    (model_execution_decision.get("direct_reply_candidate") or {}).get(
+                        "confidence"
+                    )
+                    or 0.0
+                ),
+            )
+            policy = IntentPolicyDecision(
+                state_action="none",
+                communication_action="reply",
+                execution_action="skip",
+                reason_codes=["model_direct_reply"],
+                confidence=confidence,
+            )
+            response = OrchestrationIntentDecisionResponse(
+                decision_id=correlation["request_id"],
+                action="direct_reply",
+                direct_reply=model_direct_selection.reply,
+                delivery_policy=single_final_policy(),
+                reply_owner_agent_id=model_direct_selection.owner_agent_id,
+                policy=policy,
+            )
+            emit_decision(
+                "gmagent.intent.final_decision",
+                stage="final_decision",
+                correlation=correlation,
+                basis={"routing_source": analysis.routing_source, "decision_source": "model"},
+                result=response.model_dump(by_alias=True),
+            )
+            return response
         execution = None
         action = "skip"
         if analysis.policy.execution_action == "execute":
@@ -1134,6 +1181,13 @@ def _decide_execution_policy(
         execution_action = "skip"
         reason_codes = ["prefilter_hard_skip"]
         confidence = 1.0
+    elif model_action == "direct_reply":
+        # The caller will attempt the strictly gated model direct-reply path.
+        # If any gate rejects it, execute a silent single-final query instead
+        # of dropping an explicitly Agent-addressed request.
+        execution_action = "execute"
+        reason_codes = model_reason_codes or ["model_direct_reply_fallback"]
+        confidence = model_confidence
     elif model_action == "execute_agent":
         execution_action = "execute"
         reason_codes = model_reason_codes or ["model_execute_agent"]
