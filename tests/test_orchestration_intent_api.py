@@ -4,6 +4,7 @@ import pytest
 from pydantic import ValidationError
 
 from gmagent.engine import GMAgentEngine
+from gmagent.direct_reply import delivery_policy_for_execution
 from gmagent.orchestration_contract import OrchestrationIntentEvaluationRequest
 from gmagent.orchestration_evaluation_service import (
     OrchestrationEvaluationService,
@@ -26,6 +27,9 @@ def _request(
     no_mention: bool = True,
     continuation: dict | None = None,
     members: list[dict] | None = None,
+    timestamp: str = "2026-09-05T02:30:00Z",
+    direct_reply_enabled: bool = True,
+    direct_conversation: bool = False,
 ) -> OrchestrationIntentEvaluationRequest:
     return OrchestrationIntentEvaluationRequest(
         event={
@@ -34,6 +38,7 @@ def _request(
             "messageId": "post-1",
             "sender": {"id": "alice", "displayName": "Alice", "actorType": "human"},
             "content": {"text": text, "mentions": mentioned_agent_ids or []},
+            "timestamp": timestamp,
         },
         members=members or [
             {
@@ -49,6 +54,8 @@ def _request(
             "mentionedHumanIds": mentioned_human_ids or [],
             "addressingMode": addressing_mode,
             "groupIntentRecognitionPolicy": 1 if no_mention else 0,
+            "directReplyEnabled": direct_reply_enabled,
+            "directConversation": direct_conversation,
         },
         continuation_candidate=continuation,
     )
@@ -717,11 +724,252 @@ async def test_v2_contract_returns_named_agent_target_id():
         )
     )
 
-    assert response.action == "execute_agent"
-    assert response.execution is not None
-    assert response.execution.target_agent_ids == ["quality-bot-id"]
-    assert response.execution.routing_source == "named_agent"
-    assert response.execution.resolved_agent_alias == "质量agent"
+    assert response.action == "direct_reply"
+    assert response.execution is None
+    assert response.reply_owner_agent_id == "quality-bot-id"
+    assert response.direct_reply is not None
+    assert response.direct_reply.kind == "time"
+
+
+@pytest.mark.asyncio
+async def test_explicit_greeting_returns_one_deterministic_direct_reply():
+    service = OrchestrationEvaluationService(force_mock=True)
+    response = await service.decide(
+        _request(
+            "@Test Agent 你好",
+            mention_route="single",
+            mentioned_agent_ids=["agent-1"],
+            addressing_mode="agent",
+            no_mention=False,
+        )
+    )
+
+    assert response.action == "direct_reply"
+    assert response.execution is None
+    assert response.reply_owner_agent_id == "agent-1"
+    assert response.direct_reply is not None
+    assert response.direct_reply.kind == "greeting"
+    assert response.delivery_policy.opening_ack is False
+
+
+@pytest.mark.asyncio
+async def test_private_identity_question_direct_replies_from_single_conversation_agent():
+    service = OrchestrationEvaluationService(force_mock=True)
+    response = await service.decide(
+        _request("你是谁", no_mention=False, direct_conversation=True)
+    )
+
+    assert response.action == "direct_reply"
+    assert response.reply_owner_agent_id == "agent-1"
+    assert response.direct_reply is not None
+    assert response.direct_reply.kind == "identity"
+    assert response.direct_reply.text == (
+        "我是Test Agent，一个 AI Agent。有什么可以帮你？"
+    )
+    assert "群里" not in response.direct_reply.text
+
+
+@pytest.mark.asyncio
+async def test_private_identity_question_uses_public_agents_identity():
+    service = OrchestrationEvaluationService(force_mock=True)
+    response = await service.decide(
+        _request(
+            "你是谁",
+            no_mention=False,
+            direct_conversation=True,
+            members=[{
+                "id": "assistant-bot",
+                "displayName": "项目助手",
+                "actorType": "agent",
+                "metadata": {
+                    "publicIdentity": {
+                        "type": "ai_agent",
+                        "platform": "Agents",
+                        "description": "企业项目协作助手",
+                        "capabilities": ["项目分析", "文档处理"],
+                    }
+                },
+            }],
+        )
+    )
+
+    assert response.action == "direct_reply"
+    assert response.reply_owner_agent_id == "assistant-bot"
+    assert response.direct_reply is not None
+    assert response.direct_reply.text == (
+        "我是项目助手，一个由 Agents 平台提供的 AI Agent，企业项目协作助手。"
+    )
+    assert "群里" not in response.direct_reply.text
+
+
+@pytest.mark.asyncio
+async def test_named_agent_weekday_preserves_hard_reply_owner():
+    service = OrchestrationEvaluationService(force_mock=True)
+    response = await service.decide(
+        _request(
+            "质量agent，今天星期几？",
+            no_mention=False,
+            members=[{
+                "id": "quality-bot-id",
+                "displayName": "质量agent",
+                "actorType": "agent",
+                "metadata": {"enabled": True},
+            }],
+            timestamp="2026-09-05T02:30:00Z",
+        )
+    )
+
+    assert response.action == "direct_reply"
+    assert response.reply_owner_agent_id == "quality-bot-id"
+    assert response.direct_reply is not None
+    assert response.direct_reply.kind == "weekday"
+    assert response.direct_reply.text == "今天是星期六。"
+
+
+@pytest.mark.asyncio
+async def test_named_agent_greeting_without_separator_is_direct_addressing():
+    service = OrchestrationEvaluationService(force_mock=True)
+    response = await service.decide(
+        _request(
+            "小艺你好",
+            no_mention=False,
+            members=[{
+                "id": "art-bot-id",
+                "displayName": "小艺",
+                "actorType": "agent",
+                "metadata": {"enabled": True},
+            }],
+        )
+    )
+
+    assert response.action == "direct_reply"
+    assert response.reply_owner_agent_id == "art-bot-id"
+    assert response.direct_reply is not None
+    assert response.direct_reply.kind == "greeting"
+
+
+@pytest.mark.asyncio
+async def test_nomention_arithmetic_uses_single_agent_without_creating_task():
+    service = OrchestrationEvaluationService(force_mock=True)
+    response = await service.decide(_request("计算 21 * 2", no_mention=True))
+
+    assert response.action == "direct_reply"
+    assert response.reply_owner_agent_id == "agent-1"
+    assert response.direct_reply is not None
+    assert response.direct_reply.text == "结果是 42。"
+
+
+@pytest.mark.asyncio
+async def test_bare_nomention_greeting_is_not_direct_replied():
+    service = OrchestrationEvaluationService(force_mock=True)
+    response = await service.decide(_request("你好", no_mention=True))
+
+    assert response.action != "direct_reply"
+
+
+@pytest.mark.asyncio
+async def test_direct_reply_hint_disables_deterministic_fast_path():
+    service = OrchestrationEvaluationService(force_mock=True)
+    response = await service.decide(
+        _request(
+            "@Test Agent 你好",
+            mention_route="single",
+            mentioned_agent_ids=["agent-1"],
+            addressing_mode="agent",
+            no_mention=False,
+            direct_reply_enabled=False,
+        )
+    )
+
+    assert response.action != "direct_reply"
+
+
+def test_query_execution_suppresses_opening_ack_without_becoming_direct_reply():
+    policy = delivery_policy_for_execution("query")
+
+    assert policy.mode == "single_final"
+    assert policy.opening_ack is False
+    assert policy.progress_visible is False
+
+
+def test_authorized_nomention_research_is_promoted_to_durable_execution():
+    request = _request("帮忙调研一下AI发展趋势", no_mention=True)
+    policy, kind = _policy(
+        request,
+        intent={
+            "message_acts": [{
+                "act_type": "request",
+                "semantic_kind": "informational_query",
+                "required_capabilities": [],
+            }],
+        },
+        model_execution=_model_execution("execute_agent", kind="query"),
+    )
+
+    assert policy.execution_action == "execute"
+    assert kind == "durable"
+    assert "research_workload_promoted_to_durable" in policy.reason_codes
+    delivery = delivery_policy_for_execution(kind)
+    assert delivery.mode == "ack_then_final"
+    assert delivery.opening_ack is True
+    assert delivery.progress_visible is True
+
+
+def test_research_hardening_never_authorizes_group_conversation():
+    request = _request("我们昨天调研过AI发展趋势", no_mention=True)
+    policy, kind = _policy(
+        request,
+        intent={
+            "message_acts": [{
+                "act_type": "inform",
+                "semantic_kind": "informational_query",
+                "required_capabilities": ["research"],
+            }],
+        },
+        model_execution=_model_execution("skip", kind="none"),
+    )
+
+    assert policy.execution_action == "skip"
+    assert kind == "none"
+    assert "research_workload_promoted_to_durable" not in policy.reason_codes
+
+
+def test_simple_realtime_query_remains_single_final_execution():
+    request = _request("帮忙查一下北京天气", no_mention=True)
+    policy, kind = _policy(
+        request,
+        intent={
+            "message_acts": [{
+                "act_type": "request",
+                "semantic_kind": "realtime_query",
+                "required_capabilities": ["weather"],
+            }],
+        },
+        model_execution=_model_execution("execute_agent", kind="query"),
+    )
+
+    assert policy.execution_action == "execute"
+    assert kind == "query"
+    assert delivery_policy_for_execution(kind).opening_ack is False
+
+
+def test_explicit_no_research_request_remains_single_final_execution():
+    request = _request("不要调研，直接简单介绍一下AI", no_mention=True)
+    policy, kind = _policy(
+        request,
+        intent={
+            "message_acts": [{
+                "act_type": "request",
+                "semantic_kind": "informational_query",
+                "required_capabilities": [],
+            }],
+        },
+        model_execution=_model_execution("execute_agent", kind="query"),
+    )
+
+    assert policy.execution_action == "execute"
+    assert kind == "query"
+    assert "research_workload_promoted_to_durable" not in policy.reason_codes
 
 
 def test_recent_message_author_type_is_preserved():

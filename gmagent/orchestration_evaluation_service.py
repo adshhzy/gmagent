@@ -16,6 +16,11 @@ from .conversation_routing import (
 )
 from .agent_addressing import resolve_agent_addressing
 from .decision_logging import emit_decision, intent_correlation
+from .direct_reply import (
+    delivery_policy_for_execution,
+    select_direct_reply,
+    single_final_policy,
+)
 from .engine import GMAgentEngine
 from .integration_schema import IMMessageEvent
 from .llm_io_logging import bind_llm_correlation
@@ -47,6 +52,27 @@ TIME_WINDOW_CONTINUATION_ENABLED = False
 
 # semantic-schedule 当前没有直接回答通道，query 类统一派 Agent 执行。
 _QUERY_EXECUTION_KIND: ExecutionKind = "query"
+
+_RESEARCH_WORKLOAD_RE = re.compile(
+    r"(?:调研|研究(?!生|院|所)|调查|深度分析|系统分析|综合分析|趋势分析|"
+    r"行业分析|市场分析|竞品分析|前景分析|多(?:个|方)?来源|公开资料|"
+    r"资料(?:搜集|收集|检索)|带(?:上)?引用|引用来源|"
+    r"\b(?:research|investigat(?:e|ion)|in-depth analysis|systematic analysis|"
+    r"trend analysis|industry analysis|market analysis|competitive analysis|"
+    r"multiple sources|literature review)\b)",
+    re.IGNORECASE,
+)
+_RESEARCH_CAPABILITY_RE = re.compile(
+    r"(?:调研|研究|调查|深度分析|市场分析|行业分析|竞品分析|"
+    r"(?:^|[_\-\s])(?:research|investigation|deep_analysis|market_analysis|"
+    r"industry_analysis|competitive_analysis)(?:$|[_\-\s]))",
+    re.IGNORECASE,
+)
+_NO_RESEARCH_WORKLOAD_RE = re.compile(
+    r"(?:不要|无需|不用|别|禁止)(?:做|进行)?(?:深入|系统)?(?:调研|研究|调查|分析)|"
+    r"\b(?:do not|don't|without|no need to)\s+(?:research|investigate|analy[sz]e)\b",
+    re.IGNORECASE,
+)
 
 
 @dataclass(frozen=True)
@@ -558,6 +584,58 @@ class OrchestrationEvaluationService:
         """Return the minimal authoritative execution contract used by semantic-schedule."""
 
         correlation = intent_correlation(request)
+        explicit_authorization = _authorize_explicit_agent_mention(request)
+        named_agent_resolution = _resolve_named_agent_vocative(request)
+        target_agent_ids = (
+            explicit_authorization.agent_ids
+            or named_agent_resolution.agent_ids
+        )
+        routing_source = (
+            "explicit_agent_mention"
+            if explicit_authorization.granted
+            else "named_agent"
+            if named_agent_resolution.matched
+            else "direct_conversation"
+            if request.routing_hints.direct_conversation
+            else "none"
+        )
+        direct_selection = None
+        if request.routing_hints.direct_reply_enabled and (
+            explicit_authorization.granted
+            or named_agent_resolution.matched
+            or request.routing_hints.direct_conversation
+            or request.routing_hints.group_intent_recognition_policy == 1
+        ):
+            direct_selection = select_direct_reply(
+                request,
+                target_agent_ids=target_agent_ids,
+                routing_source=routing_source,
+            )
+        if direct_selection is not None:
+            policy = IntentPolicyDecision(
+                state_action="none",
+                communication_action="reply",
+                execution_action="skip",
+                reason_codes=["deterministic_direct_reply"],
+                confidence=1.0,
+            )
+            response = OrchestrationIntentDecisionResponse(
+                decision_id=correlation["request_id"],
+                action="direct_reply",
+                direct_reply=direct_selection.reply,
+                delivery_policy=single_final_policy(),
+                reply_owner_agent_id=direct_selection.owner_agent_id,
+                policy=policy,
+            )
+            emit_decision(
+                "gmagent.intent.final_decision",
+                stage="final_decision",
+                correlation=correlation,
+                basis={"routing_source": routing_source},
+                result=response.model_dump(by_alias=True),
+            )
+            return response
+
         analysis = await self._analyze(
             request,
             request_id=correlation["request_id"],
@@ -586,6 +664,7 @@ class OrchestrationEvaluationService:
             decision_id=correlation["request_id"],
             action=action,
             execution=execution,
+            delivery_policy=delivery_policy_for_execution(analysis.execution_kind),
             safety=analysis.safety,
             policy=analysis.policy,
         )
@@ -1084,6 +1163,14 @@ def _decide_execution_policy(
         )
     else:
         kind = "none"
+    kind, kind_reason = _harden_research_execution_kind(
+        request=request,
+        execution_action=execution_action,
+        kind=kind,
+        message_acts=message_acts,
+    )
+    if kind_reason:
+        reason_codes = list(dict.fromkeys([*reason_codes, kind_reason]))
     return IntentPolicyDecision(
         state_action=_state_action(task_events),
         communication_action=_communication_action(gm_decision),
@@ -1131,6 +1218,60 @@ def _execution_kind(
     if "one_shot_action" in kinds:
         return "one_shot"
     return "durable" if agent_mentioned else _QUERY_EXECUTION_KIND
+
+
+def _harden_research_execution_kind(
+    *,
+    request: OrchestrationIntentEvaluationRequest,
+    execution_action: str,
+    kind: ExecutionKind,
+    message_acts: list[dict[str, Any]],
+) -> tuple[ExecutionKind, str | None]:
+    """Promote authorized, long-running research without granting execution.
+
+    ``semantic_kind`` describes what the user wants, so public-information
+    research may correctly remain ``informational_query``. ``execution.kind``
+    describes the amount of work and drives the delivery UX. The model can
+    occasionally collapse both quick facts and multi-source research to
+    ``query``; this guard only upgrades an already-authorized execution and
+    never turns group conversation into an Agent task.
+    """
+
+    if execution_action != "execute" or kind not in {"query", "one_shot"}:
+        return kind, None
+
+    semantic_kinds = {
+        str(act.get("semantic_kind") or act.get("semanticKind") or "").strip()
+        for act in message_acts
+    }
+    capability_values: list[str] = []
+    for act in message_acts:
+        raw = act.get("required_capabilities") or act.get("requiredCapabilities") or []
+        if isinstance(raw, list):
+            capability_values.extend(str(value) for value in raw)
+
+    text = str(request.event.content.text or "")
+    no_research_request = bool(_NO_RESEARCH_WORKLOAD_RE.search(text))
+    research_request = not no_research_request and bool(_RESEARCH_WORKLOAD_RE.search(text))
+    research_semantic_kind = bool(semantic_kinds.intersection({
+        "informational_query",
+        "realtime_query",
+        "business_lookup",
+        "transformation_request",
+        "one_shot_action",
+        "durable_work",
+    }))
+    research_capability = (
+        not no_research_request
+        and research_semantic_kind
+        and any(
+            _RESEARCH_CAPABILITY_RE.search(value)
+            for value in capability_values
+        )
+    )
+    if not research_request and not research_capability:
+        return kind, None
+    return "durable", "research_workload_promoted_to_durable"
 
 
 _CONTEXT_REFERENCE_MARKERS = (
