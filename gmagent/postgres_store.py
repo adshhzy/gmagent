@@ -12,6 +12,8 @@ from .integration_store import (
     FormationRevisionConflictError,
     OutboxLeaseConflictError,
     ProvisioningRevisionConflictError,
+    ProvisioningJobStorageMixin,
+    ParticipantDraftStorageMixin,
     StaleProcessingJobError,
     _decode,
     _json,
@@ -30,7 +32,7 @@ except ImportError:  # pragma: no cover - exercised by configuration validation
     dict_row = None
 
 
-class PostgresIntegrationStore:
+class PostgresIntegrationStore(ParticipantDraftStorageMixin, ProvisioningJobStorageMixin):
     """Shared PostgreSQL state, inbox, durable job queue, and transactional outbox."""
 
     shared_across_replicas = True
@@ -59,6 +61,7 @@ class PostgresIntegrationStore:
         )
         if auto_create:
             self._initialize()
+            self._initialize_provisioning_jobs()
 
     @contextmanager
     def _connection(self) -> Iterator[Any]:
@@ -1014,16 +1017,65 @@ class PostgresIntegrationStore:
         session_id: str,
         *,
         limit: int = 100,
+        recent: bool = False,
     ) -> list[dict[str, Any]]:
+        order = "DESC" if recent else "ASC"
         with self._connection() as connection:
             rows = connection.execute(
-                """
+                f"""
                 SELECT * FROM group_formation_event
-                WHERE session_id=%s ORDER BY created_at ASC LIMIT %s
+                WHERE session_id=%s ORDER BY created_at {order} LIMIT %s
                 """,
                 (session_id, limit),
             ).fetchall()
+        if recent:
+            rows = list(reversed(rows))
         return [self._formation_event_row(row) for row in rows]
+
+    def load_formation_event(
+        self, session_id: str, source_message_id: str,
+    ) -> dict[str, Any] | None:
+        with self._connection() as connection:
+            row = connection.execute(
+                "SELECT * FROM group_formation_event WHERE session_id=%s AND source_message_id=%s",
+                (session_id, source_message_id),
+            ).fetchone()
+        return self._formation_event_row(row) if row else None
+
+    def append_formation_dialogue_event(
+        self, *, session_id: str, expected_revision: int, actor_id: str,
+        source_message_id: str | None, payload: dict[str, Any],
+    ) -> dict[str, Any]:
+        """Persist a read-only reply atomically without advancing the session."""
+        with self._connection() as connection:
+            session = connection.execute(
+                "SELECT requester_id, revision FROM group_formation_session WHERE id=%s FOR UPDATE",
+                (session_id,),
+            ).fetchone()
+            if session is None:
+                raise KeyError(session_id)
+            if session["requester_id"] != actor_id:
+                raise PermissionError("group_formation_requester_mismatch")
+            if source_message_id:
+                existing = connection.execute(
+                    "SELECT event_type, payload_json FROM group_formation_event "
+                    "WHERE session_id=%s AND source_message_id=%s",
+                    (session_id, source_message_id),
+                ).fetchone()
+                if existing:
+                    if existing["event_type"] != "dialogue_response":
+                        raise ValueError("group_formation_source_message_already_used")
+                    return _decode(existing["payload_json"], {})
+            actual_revision = int(session["revision"])
+            if actual_revision != expected_revision:
+                raise FormationRevisionConflictError(session_id, expected_revision, actual_revision)
+            self._insert_formation_event(connection, {
+                "id": f"gfe_{uuid.uuid4().hex}",
+                "session_id": session_id, "event_type": "dialogue_response",
+                "actor_id": actor_id, "source_message_id": source_message_id,
+                "session_revision": actual_revision, "payload": payload, "created_at": _now(),
+            })
+        return dict(payload)
 
     def formation_event_exists(
         self,
@@ -1233,8 +1285,19 @@ class PostgresIntegrationStore:
         plan: dict[str, Any],
         expected_revision: int,
         event: dict[str, Any],
+        execution_lease: dict[str, Any] | None = None,
+        enqueue_job: bool = False,
     ) -> dict[str, Any]:
         with self._connection() as connection:
+            # Serialize duplicate message checks with the plan mutation. All
+            # checkpoint/admission transactions lock plan before job, avoiding
+            # an inverse lock order when admission follows its successful CAS.
+            connection.execute(
+                "SELECT id FROM group_provisioning_plan WHERE id=%s FOR UPDATE",
+                (plan["id"],),
+            ).fetchone()
+            if execution_lease is not None:
+                self._require_provisioning_lease(connection, plan["id"], execution_lease)
             source_message_id = event.get("source_message_id")
             if source_message_id:
                 prior_event = connection.execute(
@@ -1280,6 +1343,9 @@ class PostgresIntegrationStore:
                 raise ProvisioningRevisionConflictError(
                     plan["id"], expected_revision, int(current["revision"])
                 )
+            # Keep duplicate requests entirely read-only for the durable queue.
+            if enqueue_job:
+                self._enqueue_provisioning_job(connection, plan["id"])
             self._insert_group_provisioning_event(connection, event)
         return dict(plan)
 
@@ -2546,6 +2612,69 @@ class PostgresIntegrationStore:
         if not row:
             raise KeyError(receipt_id)
         return self._receipt_row(row)
+
+    def list_processing_receipts(
+        self,
+        group_key: str,
+        *,
+        statuses: tuple[str, ...] = ("queued", "processing"),
+        scenario_type: str | None = None,
+        limit: int = 50,
+    ) -> list[dict[str, Any]]:
+        normalized_statuses = tuple(
+            item for item in statuses
+            if item in {
+                "queued", "processing", "completed", "failed",
+                "superseded", "cancelled",
+            }
+        )
+        if not normalized_statuses:
+            return []
+        fetch_limit = max(1, min(limit, 200)) * (4 if scenario_type else 1)
+        with self._connection() as connection:
+            rows = connection.execute(
+                """
+                SELECT e.*, j.id AS job_id, j.attempts, j.result_json,
+                       j.last_error, j.lease_owner, j.available_at,
+                       j.started_at, j.completed_at, j.lease_until,
+                       j.batch_id, j.analysis_mode, j.batch_size,
+                       j.batch_index, j.fallback_reason,
+                       j.batch_failure_meta_json, j.cohort_id,
+                       j.coalesce_deadline
+                FROM message_event e JOIN processing_job j
+                  ON j.receipt_id=e.receipt_id
+                WHERE e.group_key=%s AND j.status = ANY(%s)
+                ORDER BY e.created_at DESC
+                LIMIT %s
+                """,
+                (group_key, list(normalized_statuses), fetch_limit),
+            ).fetchall()
+        selected: list[dict[str, Any]] = []
+        for row in rows:
+            if scenario_type:
+                payload = _decode(row["payload_json"], {})
+                dispatch = (
+                    payload.get("metadata", {}).get("specialScenarioDispatch")
+                    if isinstance(payload, dict)
+                    else None
+                )
+                if not isinstance(dispatch, dict) or (
+                    dispatch.get("scenarioType") != scenario_type
+                ):
+                    continue
+            receipt = self._receipt_row(row)
+            payload = _decode(row["payload_json"], {})
+            if isinstance(payload, dict):
+                receipt["request"] = {
+                    "messageId": payload.get("messageId"),
+                    "sender": payload.get("sender"),
+                    "content": payload.get("content"),
+                    "timestamp": payload.get("timestamp"),
+                }
+            selected.append(receipt)
+            if len(selected) >= limit:
+                break
+        return selected
 
     def list_processing_batches(self, group_key: str) -> list[dict[str, Any]]:
         """Return one durable audit record per claimed multi-message batch."""

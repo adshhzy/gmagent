@@ -22,7 +22,8 @@ def test_independent_chat_simulator_page_and_assets_are_served() -> None:
     assert 'id="runModeSelect"' in page.text
     assert 'id="replyContext"' in page.text
     assert 'id="clearReplyContextBtn"' in page.text
-    assert 'src="/chat-simulator.js?v=20260820-1"' in page.text
+    assert 'src="/chat-simulator.js?v=20260911-agent-target"' in page.text
+    assert 'href="/chat-simulator.css?v=20260911-member-editor"' in page.text
     assert page.headers["cache-control"] == "no-store, max-age=0"
     assert 'id="agentTaskCenterHeaderLink"' in page.text
     assert 'id="agentTaskCenterRailLink"' in page.text
@@ -46,13 +47,18 @@ def test_independent_chat_simulator_page_and_assets_are_served() -> None:
     assert "postScriptMessageWithRetry" in script.text
     assert "runPresetAsAsyncQueue" in script.text
     assert '"/api/v1/im/events"' in script.text
-    assert "shouldEnqueueFormationMessage" in script.text
+    assert "/api/v1/special-scenarios/group-formation/events?fallbackToCore=true" in script.text
+    assert "/api/v1/special-scenarios/group-formation/receipts?groupKey=" in script.text
+    assert "/stream" in script.text
+    assert "restoreServerFormationReceipts" in script.text
+    assert "isLikelyFormationMessage" in script.text
     assert "buildManualAsyncEventPayload" in script.text
     assert "registerPendingFormationReceipt" in script.text
     assert "monitorFormationReceipt" in script.text
     assert "restorePendingFormationReceipts" in script.text
     assert "FORMATION_RECEIPT_STORAGE_KEY" in script.text
-    assert "建群请求已受理，Agent 推荐正在后台生成" in script.text
+    assert "建群请求已受理，正在后台整理成员方案" in script.text
+    assert "participantDraftCardHtml" in script.text
     assert "完成后会自动更新方案卡片" in script.text
     assert "restoreLoadedPresetFromRuntime" in script.text
     assert "findCommittedScriptMessage" in script.text

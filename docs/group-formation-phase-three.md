@@ -4,15 +4,18 @@
 > `GroupProvisioningAdapter`；完整装配、API 安全和验收见
 > [主干 IM 独立集成指南](group-formation-standalone-im-integration.md)。
 
-第三阶段把第二阶段已选择的 Agent 方案转换成一份可审批、可审计、可重试的 `GroupProvisioningPlan`，审批通过后通过平台适配器建群、邀请 Agent、发送欢迎语，并把外部群登记为 GM Agent 的独立运行时群组。
+第三阶段把第二阶段已选择的 Agent 方案转换成一份需确认、可审批、可审计、可重试的
+`GroupProvisioningPlan`。发起人确认真实建群副作用后，普通计划可立即执行；高风险计划经特权审批后，
+通过平台适配器建群、邀请 Agent、发送欢迎语，并把外部群登记为 GM Agent 的独立运行时群组。
 
 默认实现使用确定性的内存 Mock 适配器，不会调用真实 IM 平台。真实建群必须显式注入实现 `GroupProvisioningAdapter` 的企业平台适配器；服务不会在缺少适配器时静默伪装成外部建群成功。
 
 ## 能力边界
 
 - 输入只能来自状态为 `selected` 的第二阶段组队会话，Agent 集合以服务端保存的选择为准，客户端不能在建群请求中替换成员。
-- 所有计划都经过 `approved` 审计状态；普通计划在用户明确“确认建群”时由发起人完成审批审计并立即
-  执行，不额外停留等待。高风险计划要求 `group_formation.approve_high_risk` 权限并停在审批状态。
+- 所有计划都经过 `approved` 审计状态，但普通风险只要求发起人确认真实副作用，不增加特权审批环节。
+  `confirmationRequired=true, approvalMode=requester` 表示可由发起人确认并立即执行；高风险计划使用
+  `approvalMode=privileged`，要求 `group_formation.approve_high_risk` 权限并停在审批状态。
 - 机密/受限数据、需要联网的 Agent、带 `privileged` 或 `destructive` 工具副作用的 Agent 会触发高风险审批。
 - `expectedRevision` 提供乐观并发控制，`idempotencyKey` 和 `sourceMessageId` 分别提供业务级和消息级幂等。
 - 执行步骤、错误、补偿结果和每次状态变更均持久化为审计事件。
@@ -25,7 +28,7 @@
 flowchart LR
     A["组队会话 selected"] --> B["生成 ProvisioningPlan"]
     B --> C{"风险策略"}
-    C -->|"普通"| D["发起人审批"]
+    C -->|"普通"| D["发起人确认"]
     C -->|"高风险"| E["特权审批人审批"]
     D --> F["执行 Saga"]
     E --> F
@@ -162,9 +165,12 @@ GET /api/v1/group-provisioning-plans/{planId}?includeHistory=true
 用户：确认建群
 ```
 
-普通计划会在同一次交互中创建、审批并执行，回复中包含外部群 ID、内部 `groupKey` 和计划号。高风险计划只生成 `pending_approval` 计划，并提示所需权限；特权审批通过 API 或可信的审批工作流执行。
+普通计划会在同一次交互中创建、记录发起人确认并执行，回复中包含外部群 ID、内部 `groupKey` 和计划号。
+高风险计划只生成 `pending_approval` 计划，并提示所需权限；特权审批通过 API 或可信的审批工作流执行。
 
-识别的确认短语包括“确认建群”“确认并建群”“开始建群”“创建这个群”“就按这个建群”“按这个方案建群”和“确认创建”。没有已选方案时只返回澄清，不产生计划或外部副作用。
+高置信常用表达先由确定性规则识别；更口语化的“按第二套直接建群”“这套认可，请落实”由专用结构化
+LLM 判断是否为确认、是否同时选择某个方案。LLM 输出仍需通过会话版本、方案 ID、发起人身份和状态校验。
+没有可识别选择时只返回澄清；没有已选方案或同句完成“选择并确认”时的合法方案时，不产生外部副作用。
 
 ### 群聊模拟器演示
 
@@ -174,9 +180,16 @@ GET /api/v1/group-provisioning-plans/{planId}?includeHistory=true
 帮我拉个 Agent 群分析退款上涨原因并写报告
 ```
 
-模拟器会在 GM 回复下渲染结构化组队卡片，展示候选 Agent、能力覆盖率、成本、约束和方案分数。可以直接点击方案，也可以使用“更多方案”“更多 Agent”“换一批”“最多 2 个”“不要联网”“成本优先”或“自定义调整”继续自然语言反馈。选择完成后点击“确认建群”，页面会展示审批/风险状态、执行步骤和补偿结果；成功后点击“进入新群”即可切换到新建的独立 Runtime Group，并看到发起人和入群 Agent。
+模拟器会先即时显示“已受理”，再由服务端 receipt 通过 SSE 异步回填结构化组队卡片，展示候选 Agent、
+能力覆盖率、成本、约束和方案分数；SSE 断线可退回 receipt 查询，刷新后可从服务端 receipt 列表恢复。
+可以直接点击方案，也可以使用“更多方案”“更多 Agent”“换一批”“最多 2 个”“不要联网”“成本优先”
+或任意自然语言继续反馈。选择完成后点击或自然语言表达“确认建群”，页面会展示确认/审批模式、风险状态、
+执行步骤和补偿结果；成功后点击“进入新群”即可切换到新建的独立 Runtime Group，并看到发起人和入群 Agent。
 
 高风险计划会停在审批卡片。将发言人切换为具有 `group_formation.approve_high_risk` 权限的成员后，可在开发模拟器中点击“审批并创建”。生产部署仍要求服务端认证网关注入身份与权限，并受 `GM_AGENT_ORCHESTRATION_TOKEN` 保护。
+
+生成计划和真正执行 Saga 前都会重新读取权威 Agent Directory，校验状态、容量、租户、平台、权限、数据
+等级、区域和工具副作用。推荐后已失效的 Agent 不会因为旧快照而被拉入真实群。
 
 memory 与 IM outbox 会携带精简上下文：
 
@@ -234,7 +247,7 @@ GM_GROUP_PROVISIONING_MODE=mock
 
 计划更新使用 `WHERE revision = expectedRevision` 的 CAS；投影和审计事件在同一数据库事务内提交。`session_id + idempotency_key` 保证业务创建幂等，`plan_id + source_message_id` 保证消息重放幂等。
 
-当前执行器是进程内同步 Saga。生产平台适配器如果存在较高延迟，应在下一阶段把 `approved` 计划投递到持久任务队列，并增加执行租约、超时恢复和卡在 `provisioning` 状态的巡检；计划和适配器契约可以保持不变。
+同步 Saga 保留兼容。第四阶段已增加独立持久任务队列、`GroupProvisioningWorker`、执行租约、步骤恢复和外部结果核对；慢速平台及 WebUI 使用 `/enqueue` 或 `executeAsync=true`，执行完成后异步回填卡片。详见[第四阶段说明](group-formation-phase-four.md)。
 
 ## 关键代码与验证
 

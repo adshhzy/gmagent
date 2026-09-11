@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "1.0",
+  "provenance": "synthetic",
+  "observedAt": "2026-09-08T10:10:00+08:00",
+  "inactivityTimeoutSeconds": 1800,
+  "events": [
+    {"eventId": "example-1", "sessionId": "example-session", "occurredAt": "2026-09-08T10:00:00+08:00", "type": "session_started"},
+    {"eventId": "example-2", "sessionId": "example-session", "occurredAt": "2026-09-08T10:00:00.100+08:00", "type": "request_accepted"},
+    {"eventId": "example-3", "sessionId": "example-session", "occurredAt": "2026-09-08T10:00:03+08:00", "type": "recommendation_presented", "recommendationRevision": 1},
+    {"eventId": "example-4", "sessionId": "example-session", "occurredAt": "2026-09-08T10:00:10+08:00", "type": "recommendation_selected", "recommendationRevision": 1, "rank": 1},
+    {"eventId": "example-5", "sessionId": "example-session", "occurredAt": "2026-09-08T10:00:12+08:00", "type": "creation_confirmed"},
+    {"eventId": "example-6", "sessionId": "example-session", "occurredAt": "2026-09-08T10:00:14+08:00", "type": "group_created"},
+    {"eventId": "example-7", "sessionId": "example-session", "occurredAt": "2026-09-08T10:00:15+08:00", "type": "invitation_progress", "invitedCount": 2, "expectedCount": 2},
+    {"eventId": "example-8", "sessionId": "example-session", "occurredAt": "2026-09-08T10:05:00+08:00", "type": "task_outcome", "taskSuccess": true},
+    {"eventId": "example-9", "sessionId": "example-session", "occurredAt": "2026-09-08T10:05:10+08:00", "type": "satisfaction_recorded", "rating": 4},
+    {"eventId": "example-10", "sessionId": "example-session", "occurredAt": "2026-09-08T10:05:11+08:00", "type": "cost_recorded", "amount": 0.02, "currency": "CNY"}
+  ]
+}

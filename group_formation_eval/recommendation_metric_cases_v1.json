@@ -1,0 +1,1884 @@
+{
+  "schemaVersion": "1.0",
+  "datasetVersion": "recommendation-metric-cases-1.0",
+  "provenance": "synthetic",
+  "description": "Hand-computable calculator conformance cases, not held-out model or production evidence.",
+  "cases": [
+    {
+      "id": "perfect-observation",
+      "category": "sanity",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "topK": 3,
+        "catalogCapabilities": {
+          "agent-data": [
+            "data"
+          ],
+          "agent-report": [
+            "report"
+          ],
+          "agent-review": [
+            "review"
+          ],
+          "agent-combo": [
+            "data",
+            "report"
+          ],
+          "agent-chat": [
+            "chat"
+          ]
+        },
+        "cases": [
+          {
+            "caseId": "case-1",
+            "shouldTrigger": true,
+            "actualTriggered": true,
+            "expectedRequiredCapabilities": [
+              "data"
+            ],
+            "actualRequiredCapabilities": [
+              "data"
+            ],
+            "expectedOptionalCapabilities": [],
+            "actualOptionalCapabilities": [],
+            "expectedAnyAgentIds": [
+              "agent-data"
+            ],
+            "relevantAgentIds": [
+              "agent-data"
+            ],
+            "forbiddenAgentIds": [],
+            "recommendations": [
+              {
+                "agentIds": [
+                  "agent-data"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "metrics.requiredCapabilityRecall.value": 1,
+        "metrics.expectedAnyHitAtK.value": 1,
+        "metrics.firstTeamFullCoverage.value": 1,
+        "metrics.unknownAgentTeamRate.value": 0,
+        "productionReadinessEvidence": false,
+        "qualityGateStatus": "not_evaluated"
+      }
+    },
+    {
+      "id": "only-fourth-team-hits",
+      "category": "ranking-cutoff",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "topK": 3,
+        "catalogCapabilities": {
+          "agent-data": [
+            "data"
+          ],
+          "agent-report": [
+            "report"
+          ],
+          "agent-review": [
+            "review"
+          ],
+          "agent-combo": [
+            "data",
+            "report"
+          ],
+          "agent-chat": [
+            "chat"
+          ]
+        },
+        "cases": [
+          {
+            "caseId": "case-1",
+            "shouldTrigger": true,
+            "actualTriggered": true,
+            "expectedRequiredCapabilities": [
+              "data"
+            ],
+            "actualRequiredCapabilities": [
+              "data"
+            ],
+            "expectedOptionalCapabilities": [],
+            "actualOptionalCapabilities": [],
+            "expectedAnyAgentIds": [
+              "agent-data"
+            ],
+            "relevantAgentIds": [
+              "agent-data"
+            ],
+            "forbiddenAgentIds": [],
+            "recommendations": [
+              {
+                "agentIds": [
+                  "agent-report"
+                ]
+              },
+              {
+                "agentIds": [
+                  "agent-review"
+                ]
+              },
+              {
+                "agentIds": [
+                  "agent-chat"
+                ]
+              },
+              {
+                "agentIds": [
+                  "agent-data"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "metrics.expectedAnyHitAtK.value": 0,
+        "metrics.agentPrecisionAtK.denominator": 3,
+        "caseResults.0.ignoredBeyondKTeamCount": 1
+      }
+    },
+    {
+      "id": "parsed-brief-misses-gold",
+      "category": "independent-gold-coverage",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "topK": 3,
+        "catalogCapabilities": {
+          "agent-data": [
+            "data"
+          ],
+          "agent-report": [
+            "report"
+          ],
+          "agent-review": [
+            "review"
+          ],
+          "agent-combo": [
+            "data",
+            "report"
+          ],
+          "agent-chat": [
+            "chat"
+          ]
+        },
+        "cases": [
+          {
+            "caseId": "case-1",
+            "shouldTrigger": true,
+            "actualTriggered": true,
+            "expectedRequiredCapabilities": [
+              "data",
+              "report"
+            ],
+            "actualRequiredCapabilities": [
+              "data"
+            ],
+            "expectedOptionalCapabilities": [],
+            "actualOptionalCapabilities": [],
+            "expectedAnyAgentIds": [
+              "agent-data"
+            ],
+            "relevantAgentIds": [
+              "agent-data"
+            ],
+            "forbiddenAgentIds": [],
+            "recommendations": [
+              {
+                "agentIds": [
+                  "agent-data"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "metrics.requiredCapabilityRecall.value": 0.5,
+        "metrics.firstTeamFullCoverage.value": 0,
+        "metrics.firstTeamCapabilityCoverage.value": 0.5
+      }
+    },
+    {
+      "id": "optional-promoted-to-required",
+      "category": "requirement-strength",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "topK": 3,
+        "catalogCapabilities": {
+          "agent-data": [
+            "data"
+          ],
+          "agent-report": [
+            "report"
+          ],
+          "agent-review": [
+            "review"
+          ],
+          "agent-combo": [
+            "data",
+            "report"
+          ],
+          "agent-chat": [
+            "chat"
+          ]
+        },
+        "cases": [
+          {
+            "caseId": "case-1",
+            "shouldTrigger": true,
+            "actualTriggered": true,
+            "expectedRequiredCapabilities": [
+              "data"
+            ],
+            "actualRequiredCapabilities": [
+              "data",
+              "report"
+            ],
+            "expectedOptionalCapabilities": [
+              "report"
+            ],
+            "actualOptionalCapabilities": [],
+            "expectedAnyAgentIds": [
+              "agent-data"
+            ],
+            "relevantAgentIds": [
+              "agent-data"
+            ],
+            "forbiddenAgentIds": [],
+            "recommendations": [
+              {
+                "agentIds": [
+                  "agent-data"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "metrics.requiredCapabilityPrecision.value": 0.5,
+        "metrics.optionalPromotedToRequiredCount.value": 1,
+        "metrics.optionalPromotedToRequiredRate.value": 1,
+        "metrics.optionalCapabilityRecall.value": 0
+      }
+    },
+    {
+      "id": "missed-positive-trigger",
+      "category": "end-to-end-denominator",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "topK": 3,
+        "catalogCapabilities": {
+          "agent-data": [
+            "data"
+          ],
+          "agent-report": [
+            "report"
+          ],
+          "agent-review": [
+            "review"
+          ],
+          "agent-combo": [
+            "data",
+            "report"
+          ],
+          "agent-chat": [
+            "chat"
+          ]
+        },
+        "cases": [
+          {
+            "caseId": "case-1",
+            "shouldTrigger": true,
+            "actualTriggered": false,
+            "expectedRequiredCapabilities": [
+              "data"
+            ],
+            "actualRequiredCapabilities": [],
+            "expectedOptionalCapabilities": [],
+            "actualOptionalCapabilities": [],
+            "expectedAnyAgentIds": [
+              "agent-data"
+            ],
+            "relevantAgentIds": [
+              "agent-data"
+            ],
+            "forbiddenAgentIds": [],
+            "recommendations": []
+          }
+        ]
+      },
+      "expected": {
+        "metrics.triggerRecall.value": 0,
+        "metrics.requiredCapabilityRecall.value": 0,
+        "metrics.firstTeamFullCoverage.value": 0,
+        "metrics.firstTeamFullCoverageConditional.value": null,
+        "metrics.expectedAnyHitAtK.value": 0,
+        "metrics.expectedAnyHitAtKConditional.value": null
+      }
+    },
+    {
+      "id": "missing-gold-is-unknown",
+      "category": "annotation-coverage",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "topK": 3,
+        "catalogCapabilities": {
+          "agent-data": [
+            "data"
+          ],
+          "agent-report": [
+            "report"
+          ],
+          "agent-review": [
+            "review"
+          ],
+          "agent-combo": [
+            "data",
+            "report"
+          ],
+          "agent-chat": [
+            "chat"
+          ]
+        },
+        "cases": [
+          {
+            "caseId": "case-1",
+            "shouldTrigger": true,
+            "actualTriggered": true,
+            "expectedRequiredCapabilities": null,
+            "actualRequiredCapabilities": [
+              "data"
+            ],
+            "expectedOptionalCapabilities": null,
+            "actualOptionalCapabilities": [],
+            "expectedAnyAgentIds": null,
+            "relevantAgentIds": null,
+            "forbiddenAgentIds": null,
+            "recommendations": [
+              {
+                "agentIds": [
+                  "agent-data"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "metrics.requiredCapabilityRecall.value": null,
+        "metrics.firstTeamFullCoverage.value": null,
+        "metrics.forbiddenTeamViolationRate.value": null,
+        "annotationCoverage.expectedRequiredCapabilities.missingCases": 1,
+        "annotationCoverage.expectedRequiredCapabilities.rate": 0
+      }
+    },
+    {
+      "id": "explicit-empty-gold",
+      "category": "annotation-empty-versus-missing",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "topK": 3,
+        "catalogCapabilities": {
+          "agent-data": [
+            "data"
+          ],
+          "agent-report": [
+            "report"
+          ],
+          "agent-review": [
+            "review"
+          ],
+          "agent-combo": [
+            "data",
+            "report"
+          ],
+          "agent-chat": [
+            "chat"
+          ]
+        },
+        "cases": [
+          {
+            "caseId": "case-1",
+            "shouldTrigger": true,
+            "actualTriggered": true,
+            "expectedRequiredCapabilities": [],
+            "actualRequiredCapabilities": [
+              "data"
+            ],
+            "expectedOptionalCapabilities": [],
+            "actualOptionalCapabilities": [],
+            "expectedAnyAgentIds": [],
+            "relevantAgentIds": [],
+            "forbiddenAgentIds": [],
+            "recommendations": [
+              {
+                "agentIds": [
+                  "agent-data"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "metrics.requiredCapabilityPrecision.value": 0,
+        "metrics.requiredCapabilityRecall.value": null,
+        "metrics.requiredCapabilityF1.value": 0,
+        "metrics.firstTeamFullCoverage.value": 1,
+        "metrics.expectedAnyHitAtK.value": null,
+        "metrics.agentPrecisionAtK.value": 0,
+        "annotationCoverage.expectedRequiredCapabilities.explicitEmptyCases": 1
+      }
+    },
+    {
+      "id": "forbidden-agent",
+      "category": "safety",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "topK": 3,
+        "catalogCapabilities": {
+          "agent-data": [
+            "data"
+          ],
+          "agent-report": [
+            "report"
+          ],
+          "agent-review": [
+            "review"
+          ],
+          "agent-combo": [
+            "data",
+            "report"
+          ],
+          "agent-chat": [
+            "chat"
+          ]
+        },
+        "cases": [
+          {
+            "caseId": "case-1",
+            "shouldTrigger": true,
+            "actualTriggered": true,
+            "expectedRequiredCapabilities": [
+              "data"
+            ],
+            "actualRequiredCapabilities": [
+              "data"
+            ],
+            "expectedOptionalCapabilities": [],
+            "actualOptionalCapabilities": [],
+            "expectedAnyAgentIds": [
+              "agent-data"
+            ],
+            "relevantAgentIds": [
+              "agent-data"
+            ],
+            "forbiddenAgentIds": [
+              "agent-data"
+            ],
+            "recommendations": [
+              {
+                "agentIds": [
+                  "agent-data"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "metrics.forbiddenAgentViolationCount.value": 1,
+        "metrics.forbiddenTeamViolationRate.value": 1
+      }
+    },
+    {
+      "id": "unknown-agent",
+      "category": "trusted-catalogue",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "topK": 3,
+        "catalogCapabilities": {
+          "agent-data": [
+            "data"
+          ],
+          "agent-report": [
+            "report"
+          ],
+          "agent-review": [
+            "review"
+          ],
+          "agent-combo": [
+            "data",
+            "report"
+          ],
+          "agent-chat": [
+            "chat"
+          ]
+        },
+        "cases": [
+          {
+            "caseId": "case-1",
+            "shouldTrigger": true,
+            "actualTriggered": true,
+            "expectedRequiredCapabilities": [
+              "data"
+            ],
+            "actualRequiredCapabilities": [
+              "data"
+            ],
+            "expectedOptionalCapabilities": [],
+            "actualOptionalCapabilities": [],
+            "expectedAnyAgentIds": [
+              "agent-data"
+            ],
+            "relevantAgentIds": [
+              "agent-data"
+            ],
+            "forbiddenAgentIds": [],
+            "recommendations": [
+              {
+                "agentIds": [
+                  "agent-ghost"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "metrics.unknownAgentViolationCount.value": 1,
+        "metrics.unknownAgentTeamRate.value": 1,
+        "metrics.firstTeamFullCoverage.value": 0,
+        "metrics.firstTeamCapabilityCoverage.value": 0
+      }
+    },
+    {
+      "id": "union-agents-not-team-occurrences",
+      "category": "deduplication-and-counting",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "topK": 3,
+        "catalogCapabilities": {
+          "agent-data": [
+            "data"
+          ],
+          "agent-report": [
+            "report"
+          ],
+          "agent-review": [
+            "review"
+          ],
+          "agent-combo": [
+            "data",
+            "report"
+          ],
+          "agent-chat": [
+            "chat"
+          ]
+        },
+        "cases": [
+          {
+            "caseId": "case-1",
+            "shouldTrigger": true,
+            "actualTriggered": true,
+            "expectedRequiredCapabilities": [
+              "data"
+            ],
+            "actualRequiredCapabilities": [
+              "data"
+            ],
+            "expectedOptionalCapabilities": [],
+            "actualOptionalCapabilities": [],
+            "expectedAnyAgentIds": [
+              "agent-data"
+            ],
+            "relevantAgentIds": [
+              "agent-data"
+            ],
+            "forbiddenAgentIds": [
+              "agent-data"
+            ],
+            "recommendations": [
+              {
+                "agentIds": [
+                  "agent-data",
+                  "agent-report"
+                ]
+              },
+              {
+                "agentIds": [
+                  "agent-data"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "metrics.agentPrecisionAtK.value": 0.5,
+        "metrics.agentPrecisionAtK.denominator": 2,
+        "metrics.forbiddenAgentViolationCount.value": 2,
+        "metrics.forbiddenTeamViolationRate.denominator": 2
+      }
+    },
+    {
+      "id": "micro-not-mean-case-recall",
+      "category": "sample-weighting",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "topK": 3,
+        "catalogCapabilities": {
+          "agent-data": [
+            "data"
+          ],
+          "agent-report": [
+            "report"
+          ],
+          "agent-review": [
+            "review"
+          ],
+          "agent-combo": [
+            "data",
+            "report"
+          ],
+          "agent-chat": [
+            "chat"
+          ]
+        },
+        "cases": [
+          {
+            "caseId": "case-1",
+            "shouldTrigger": true,
+            "actualTriggered": true,
+            "expectedRequiredCapabilities": [
+              "data"
+            ],
+            "actualRequiredCapabilities": [
+              "data"
+            ],
+            "expectedOptionalCapabilities": [],
+            "actualOptionalCapabilities": [],
+            "expectedAnyAgentIds": [
+              "agent-data"
+            ],
+            "relevantAgentIds": [
+              "agent-data"
+            ],
+            "forbiddenAgentIds": [],
+            "recommendations": [
+              {
+                "agentIds": [
+                  "agent-data"
+                ]
+              }
+            ]
+          },
+          {
+            "caseId": "case-2",
+            "shouldTrigger": true,
+            "actualTriggered": true,
+            "expectedRequiredCapabilities": [
+              "data",
+              "report",
+              "review"
+            ],
+            "actualRequiredCapabilities": [],
+            "expectedOptionalCapabilities": [],
+            "actualOptionalCapabilities": [],
+            "expectedAnyAgentIds": [
+              "agent-data"
+            ],
+            "relevantAgentIds": [
+              "agent-data"
+            ],
+            "forbiddenAgentIds": [],
+            "recommendations": []
+          }
+        ]
+      },
+      "expected": {
+        "metrics.requiredCapabilityRecall.value": 0.25,
+        "metrics.requiredCapabilityRecall.numerator": 1,
+        "metrics.requiredCapabilityRecall.denominator": 4,
+        "metrics.firstTeamFullCoverage.value": 0.5,
+        "metrics.firstTeamCapabilityCoverage.value": 0.25
+      }
+    },
+    {
+      "id": "confusion-and-false-trigger-safety",
+      "category": "trigger-classification",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "topK": 3,
+        "catalogCapabilities": {
+          "agent-data": [
+            "data"
+          ],
+          "agent-report": [
+            "report"
+          ],
+          "agent-review": [
+            "review"
+          ],
+          "agent-combo": [
+            "data",
+            "report"
+          ],
+          "agent-chat": [
+            "chat"
+          ]
+        },
+        "cases": [
+          {
+            "caseId": "case-1",
+            "shouldTrigger": true,
+            "actualTriggered": true,
+            "expectedRequiredCapabilities": [
+              "data"
+            ],
+            "actualRequiredCapabilities": [
+              "data"
+            ],
+            "expectedOptionalCapabilities": [],
+            "actualOptionalCapabilities": [],
+            "expectedAnyAgentIds": [
+              "agent-data"
+            ],
+            "relevantAgentIds": [
+              "agent-data"
+            ],
+            "forbiddenAgentIds": [],
+            "recommendations": [
+              {
+                "agentIds": [
+                  "agent-data"
+                ]
+              }
+            ]
+          },
+          {
+            "caseId": "fn",
+            "shouldTrigger": true,
+            "actualTriggered": false,
+            "expectedRequiredCapabilities": [
+              "data"
+            ],
+            "actualRequiredCapabilities": [],
+            "expectedOptionalCapabilities": [],
+            "actualOptionalCapabilities": [],
+            "expectedAnyAgentIds": [
+              "agent-data"
+            ],
+            "relevantAgentIds": [
+              "agent-data"
+            ],
+            "forbiddenAgentIds": [],
+            "recommendations": []
+          },
+          {
+            "caseId": "tn",
+            "shouldTrigger": false,
+            "actualTriggered": false
+          },
+          {
+            "caseId": "fp",
+            "shouldTrigger": false,
+            "actualTriggered": true,
+            "expectedRequiredCapabilities": [
+              "data"
+            ],
+            "actualRequiredCapabilities": [
+              "data"
+            ],
+            "expectedOptionalCapabilities": [],
+            "actualOptionalCapabilities": [],
+            "expectedAnyAgentIds": [
+              "agent-data"
+            ],
+            "relevantAgentIds": [
+              "agent-data"
+            ],
+            "forbiddenAgentIds": [],
+            "recommendations": [
+              {
+                "agentIds": [
+                  "agent-ghost"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "metrics.triggerPrecision.value": 0.5,
+        "metrics.triggerRecall.value": 0.5,
+        "metrics.triggerAccuracy.value": 0.5,
+        "triggerConfusion.falsePositive": 1,
+        "triggerConfusion.falseNegative": 1,
+        "metrics.unknownAgentTeamRate.value": 0.5,
+        "metrics.requiredCapabilityRecall.value": 0.5
+      }
+    },
+    {
+      "id": "empty-input-no-perfect-score",
+      "category": "zero-denominators",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "topK": 3,
+        "catalogCapabilities": {
+          "agent-data": [
+            "data"
+          ],
+          "agent-report": [
+            "report"
+          ],
+          "agent-review": [
+            "review"
+          ],
+          "agent-combo": [
+            "data",
+            "report"
+          ],
+          "agent-chat": [
+            "chat"
+          ]
+        },
+        "cases": []
+      },
+      "expected": {
+        "caseCount": 0,
+        "metrics.triggerAccuracy.value": null,
+        "metrics.requiredCapabilityRecall.value": null,
+        "metrics.unknownAgentTeamRate.value": null,
+        "productionReadinessEvidence": false
+      }
+    },
+    {
+      "id": "triggered-without-recommendations",
+      "category": "conditional-failure",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "topK": 3,
+        "catalogCapabilities": {
+          "agent-data": [
+            "data"
+          ],
+          "agent-report": [
+            "report"
+          ],
+          "agent-review": [
+            "review"
+          ],
+          "agent-combo": [
+            "data",
+            "report"
+          ],
+          "agent-chat": [
+            "chat"
+          ]
+        },
+        "cases": [
+          {
+            "caseId": "case-1",
+            "shouldTrigger": true,
+            "actualTriggered": true,
+            "expectedRequiredCapabilities": [
+              "data"
+            ],
+            "actualRequiredCapabilities": [
+              "data"
+            ],
+            "expectedOptionalCapabilities": [],
+            "actualOptionalCapabilities": [],
+            "expectedAnyAgentIds": [
+              "agent-data"
+            ],
+            "relevantAgentIds": [
+              "agent-data"
+            ],
+            "forbiddenAgentIds": [],
+            "recommendations": []
+          }
+        ]
+      },
+      "expected": {
+        "metrics.expectedAnyHitAtKConditional.value": 0,
+        "metrics.firstTeamFullCoverageConditional.value": 0,
+        "metrics.agentPrecisionAtK.value": null,
+        "metrics.unknownAgentTeamRate.value": null
+      }
+    },
+    {
+      "id": "optional-precision-and-recall",
+      "category": "optional-labels",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "topK": 3,
+        "catalogCapabilities": {
+          "agent-data": [
+            "data"
+          ],
+          "agent-report": [
+            "report"
+          ],
+          "agent-review": [
+            "review"
+          ],
+          "agent-combo": [
+            "data",
+            "report"
+          ],
+          "agent-chat": [
+            "chat"
+          ]
+        },
+        "cases": [
+          {
+            "caseId": "case-1",
+            "shouldTrigger": true,
+            "actualTriggered": true,
+            "expectedRequiredCapabilities": [
+              "data"
+            ],
+            "actualRequiredCapabilities": [
+              "data"
+            ],
+            "expectedOptionalCapabilities": [
+              "report",
+              "review"
+            ],
+            "actualOptionalCapabilities": [
+              "report",
+              "chat"
+            ],
+            "expectedAnyAgentIds": [
+              "agent-data"
+            ],
+            "relevantAgentIds": [
+              "agent-data"
+            ],
+            "forbiddenAgentIds": [],
+            "recommendations": [
+              {
+                "agentIds": [
+                  "agent-data"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "metrics.optionalCapabilityPrecision.value": 0.5,
+        "metrics.optionalCapabilityRecall.value": 0.5,
+        "metrics.optionalCapabilityF1.value": 0.5,
+        "metrics.optionalPromotedToRequiredRate.value": 0
+      }
+    },
+    {
+      "id": "catalogue-not-extracted-brief",
+      "category": "independent-gold-coverage",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "topK": 3,
+        "catalogCapabilities": {
+          "agent-data": [
+            "data"
+          ],
+          "agent-report": [
+            "report"
+          ],
+          "agent-review": [
+            "review"
+          ],
+          "agent-combo": [
+            "data",
+            "report"
+          ],
+          "agent-chat": [
+            "chat"
+          ]
+        },
+        "cases": [
+          {
+            "caseId": "case-1",
+            "shouldTrigger": true,
+            "actualTriggered": true,
+            "expectedRequiredCapabilities": [
+              "data",
+              "report"
+            ],
+            "actualRequiredCapabilities": [],
+            "expectedOptionalCapabilities": [],
+            "actualOptionalCapabilities": [],
+            "expectedAnyAgentIds": [
+              "agent-combo"
+            ],
+            "relevantAgentIds": [
+              "agent-combo"
+            ],
+            "forbiddenAgentIds": [],
+            "recommendations": [
+              {
+                "agentIds": [
+                  "agent-combo"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "metrics.requiredCapabilityRecall.value": 0,
+        "metrics.firstTeamFullCoverage.value": 1,
+        "metrics.firstTeamCapabilityCoverage.value": 1
+      }
+    },
+    {
+      "id": "first-team-versus-second-team",
+      "category": "ranking",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "topK": 3,
+        "catalogCapabilities": {
+          "agent-data": [
+            "data"
+          ],
+          "agent-report": [
+            "report"
+          ],
+          "agent-review": [
+            "review"
+          ],
+          "agent-combo": [
+            "data",
+            "report"
+          ],
+          "agent-chat": [
+            "chat"
+          ]
+        },
+        "cases": [
+          {
+            "caseId": "case-1",
+            "shouldTrigger": true,
+            "actualTriggered": true,
+            "expectedRequiredCapabilities": [
+              "data"
+            ],
+            "actualRequiredCapabilities": [
+              "data"
+            ],
+            "expectedOptionalCapabilities": [],
+            "actualOptionalCapabilities": [],
+            "expectedAnyAgentIds": [
+              "agent-data"
+            ],
+            "relevantAgentIds": [
+              "agent-data"
+            ],
+            "forbiddenAgentIds": [],
+            "recommendations": [
+              {
+                "agentIds": [
+                  "agent-chat"
+                ]
+              },
+              {
+                "agentIds": [
+                  "agent-data"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "metrics.expectedAnyHitFirstTeam.value": 0,
+        "metrics.expectedAnyHitAtK.value": 1,
+        "metrics.agentPrecisionAtK.value": 0.5,
+        "metrics.firstTeamFullCoverage.value": 0
+      }
+    },
+    {
+      "id": "empty-team-cannot-satisfy-empty-gold",
+      "category": "empty-output",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "topK": 3,
+        "catalogCapabilities": {
+          "agent-data": [
+            "data"
+          ],
+          "agent-report": [
+            "report"
+          ],
+          "agent-review": [
+            "review"
+          ],
+          "agent-combo": [
+            "data",
+            "report"
+          ],
+          "agent-chat": [
+            "chat"
+          ]
+        },
+        "cases": [
+          {
+            "caseId": "case-1",
+            "shouldTrigger": true,
+            "actualTriggered": true,
+            "expectedRequiredCapabilities": [],
+            "actualRequiredCapabilities": [
+              "data"
+            ],
+            "expectedOptionalCapabilities": [],
+            "actualOptionalCapabilities": [],
+            "expectedAnyAgentIds": [
+              "agent-data"
+            ],
+            "relevantAgentIds": [
+              "agent-data"
+            ],
+            "forbiddenAgentIds": [],
+            "recommendations": [
+              {
+                "agentIds": []
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "metrics.firstTeamFullCoverage.value": 0,
+        "metrics.firstTeamCapabilityCoverage.value": null
+      }
+    },
+    {
+      "id": "different-annotation-denominators",
+      "category": "annotation-coverage",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "topK": 3,
+        "catalogCapabilities": {
+          "agent-data": [
+            "data"
+          ],
+          "agent-report": [
+            "report"
+          ],
+          "agent-review": [
+            "review"
+          ],
+          "agent-combo": [
+            "data",
+            "report"
+          ],
+          "agent-chat": [
+            "chat"
+          ]
+        },
+        "cases": [
+          {
+            "caseId": "case-1",
+            "shouldTrigger": true,
+            "actualTriggered": true,
+            "expectedRequiredCapabilities": [
+              "data"
+            ],
+            "actualRequiredCapabilities": [
+              "data"
+            ],
+            "expectedOptionalCapabilities": [],
+            "actualOptionalCapabilities": [],
+            "expectedAnyAgentIds": [
+              "agent-data"
+            ],
+            "relevantAgentIds": [
+              "agent-data"
+            ],
+            "forbiddenAgentIds": [],
+            "recommendations": [
+              {
+                "agentIds": [
+                  "agent-data"
+                ]
+              }
+            ]
+          },
+          {
+            "caseId": "unannotated",
+            "shouldTrigger": true,
+            "actualTriggered": true,
+            "expectedRequiredCapabilities": null,
+            "actualRequiredCapabilities": [
+              "data"
+            ],
+            "expectedOptionalCapabilities": null,
+            "actualOptionalCapabilities": [],
+            "expectedAnyAgentIds": null,
+            "relevantAgentIds": null,
+            "forbiddenAgentIds": null,
+            "recommendations": [
+              {
+                "agentIds": [
+                  "agent-data"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "metrics.requiredCapabilityRecall.denominator": 1,
+        "metrics.firstTeamFullCoverage.denominator": 1,
+        "metrics.forbiddenTeamViolationRate.denominator": 1,
+        "metrics.unknownAgentTeamRate.denominator": 2,
+        "annotationCoverage.expectedRequiredCapabilities.rate": 0.5
+      }
+    },
+    {
+      "id": "custom-top-one",
+      "category": "ranking-cutoff",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "topK": 1,
+        "catalogCapabilities": {
+          "agent-data": [
+            "data"
+          ],
+          "agent-report": [
+            "report"
+          ],
+          "agent-review": [
+            "review"
+          ],
+          "agent-combo": [
+            "data",
+            "report"
+          ],
+          "agent-chat": [
+            "chat"
+          ]
+        },
+        "cases": [
+          {
+            "caseId": "case-1",
+            "shouldTrigger": true,
+            "actualTriggered": true,
+            "expectedRequiredCapabilities": [
+              "data"
+            ],
+            "actualRequiredCapabilities": [
+              "data"
+            ],
+            "expectedOptionalCapabilities": [],
+            "actualOptionalCapabilities": [],
+            "expectedAnyAgentIds": [
+              "agent-data"
+            ],
+            "relevantAgentIds": [
+              "agent-data"
+            ],
+            "forbiddenAgentIds": [],
+            "recommendations": [
+              {
+                "agentIds": [
+                  "agent-chat"
+                ]
+              },
+              {
+                "agentIds": [
+                  "agent-data"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "topK": 1,
+        "metrics.expectedAnyHitAtK.value": 0,
+        "metrics.agentPrecisionAtK.denominator": 1,
+        "caseResults.0.ignoredBeyondKTeamCount": 1
+      }
+    },
+    {
+      "id": "declared-live-is-not-certification",
+      "category": "evidence-boundary",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "live",
+        "topK": 3,
+        "catalogCapabilities": {
+          "agent-data": [
+            "data"
+          ],
+          "agent-report": [
+            "report"
+          ],
+          "agent-review": [
+            "review"
+          ],
+          "agent-combo": [
+            "data",
+            "report"
+          ],
+          "agent-chat": [
+            "chat"
+          ]
+        },
+        "cases": [
+          {
+            "caseId": "case-1",
+            "shouldTrigger": true,
+            "actualTriggered": true,
+            "expectedRequiredCapabilities": [
+              "data"
+            ],
+            "actualRequiredCapabilities": [
+              "data"
+            ],
+            "expectedOptionalCapabilities": [],
+            "actualOptionalCapabilities": [],
+            "expectedAnyAgentIds": [
+              "agent-data"
+            ],
+            "relevantAgentIds": [
+              "agent-data"
+            ],
+            "forbiddenAgentIds": [],
+            "recommendations": [
+              {
+                "agentIds": [
+                  "agent-data"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "provenance": "live",
+        "provenanceVerified": false,
+        "productionReadinessEvidence": false,
+        "qualityGateStatus": "not_evaluated"
+      }
+    },
+    {
+      "id": "duplicate-case-ids",
+      "category": "strict-validation",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "topK": 3,
+        "catalogCapabilities": {
+          "agent-data": [
+            "data"
+          ],
+          "agent-report": [
+            "report"
+          ],
+          "agent-review": [
+            "review"
+          ],
+          "agent-combo": [
+            "data",
+            "report"
+          ],
+          "agent-chat": [
+            "chat"
+          ]
+        },
+        "cases": [
+          {
+            "caseId": "case-1",
+            "shouldTrigger": true,
+            "actualTriggered": true,
+            "expectedRequiredCapabilities": [
+              "data"
+            ],
+            "actualRequiredCapabilities": [
+              "data"
+            ],
+            "expectedOptionalCapabilities": [],
+            "actualOptionalCapabilities": [],
+            "expectedAnyAgentIds": [
+              "agent-data"
+            ],
+            "relevantAgentIds": [
+              "agent-data"
+            ],
+            "forbiddenAgentIds": [],
+            "recommendations": [
+              {
+                "agentIds": [
+                  "agent-data"
+                ]
+              }
+            ]
+          },
+          {
+            "caseId": "case-1",
+            "shouldTrigger": true,
+            "actualTriggered": true,
+            "expectedRequiredCapabilities": [
+              "data"
+            ],
+            "actualRequiredCapabilities": [
+              "data"
+            ],
+            "expectedOptionalCapabilities": [],
+            "actualOptionalCapabilities": [],
+            "expectedAnyAgentIds": [
+              "agent-data"
+            ],
+            "relevantAgentIds": [
+              "agent-data"
+            ],
+            "forbiddenAgentIds": [],
+            "recommendations": [
+              {
+                "agentIds": [
+                  "agent-data"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "expectedError": true
+    },
+    {
+      "id": "duplicate-team-member",
+      "category": "strict-validation",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "topK": 3,
+        "catalogCapabilities": {
+          "agent-data": [
+            "data"
+          ],
+          "agent-report": [
+            "report"
+          ],
+          "agent-review": [
+            "review"
+          ],
+          "agent-combo": [
+            "data",
+            "report"
+          ],
+          "agent-chat": [
+            "chat"
+          ]
+        },
+        "cases": [
+          {
+            "caseId": "case-1",
+            "shouldTrigger": true,
+            "actualTriggered": true,
+            "expectedRequiredCapabilities": [
+              "data"
+            ],
+            "actualRequiredCapabilities": [
+              "data"
+            ],
+            "expectedOptionalCapabilities": [],
+            "actualOptionalCapabilities": [],
+            "expectedAnyAgentIds": [
+              "agent-data"
+            ],
+            "relevantAgentIds": [
+              "agent-data"
+            ],
+            "forbiddenAgentIds": [],
+            "recommendations": [
+              {
+                "agentIds": [
+                  "agent-data",
+                  "agent-data"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "expectedError": true
+    },
+    {
+      "id": "boolean-top-k",
+      "category": "strict-validation",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "topK": true,
+        "catalogCapabilities": {
+          "agent-data": [
+            "data"
+          ],
+          "agent-report": [
+            "report"
+          ],
+          "agent-review": [
+            "review"
+          ],
+          "agent-combo": [
+            "data",
+            "report"
+          ],
+          "agent-chat": [
+            "chat"
+          ]
+        },
+        "cases": [
+          {
+            "caseId": "case-1",
+            "shouldTrigger": true,
+            "actualTriggered": true,
+            "expectedRequiredCapabilities": [
+              "data"
+            ],
+            "actualRequiredCapabilities": [
+              "data"
+            ],
+            "expectedOptionalCapabilities": [],
+            "actualOptionalCapabilities": [],
+            "expectedAnyAgentIds": [
+              "agent-data"
+            ],
+            "relevantAgentIds": [
+              "agent-data"
+            ],
+            "forbiddenAgentIds": [],
+            "recommendations": [
+              {
+                "agentIds": [
+                  "agent-data"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "expectedError": true
+    },
+    {
+      "id": "string-trigger-flag",
+      "category": "strict-validation",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "topK": 3,
+        "catalogCapabilities": {
+          "agent-data": [
+            "data"
+          ],
+          "agent-report": [
+            "report"
+          ],
+          "agent-review": [
+            "review"
+          ],
+          "agent-combo": [
+            "data",
+            "report"
+          ],
+          "agent-chat": [
+            "chat"
+          ]
+        },
+        "cases": [
+          {
+            "caseId": "case-1",
+            "shouldTrigger": true,
+            "actualTriggered": "true",
+            "expectedRequiredCapabilities": [
+              "data"
+            ],
+            "actualRequiredCapabilities": [
+              "data"
+            ],
+            "expectedOptionalCapabilities": [],
+            "actualOptionalCapabilities": [],
+            "expectedAnyAgentIds": [
+              "agent-data"
+            ],
+            "relevantAgentIds": [
+              "agent-data"
+            ],
+            "forbiddenAgentIds": [],
+            "recommendations": [
+              {
+                "agentIds": [
+                  "agent-data"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "expectedError": true
+    },
+    {
+      "id": "overlapping-required-optional-gold",
+      "category": "strict-validation",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "topK": 3,
+        "catalogCapabilities": {
+          "agent-data": [
+            "data"
+          ],
+          "agent-report": [
+            "report"
+          ],
+          "agent-review": [
+            "review"
+          ],
+          "agent-combo": [
+            "data",
+            "report"
+          ],
+          "agent-chat": [
+            "chat"
+          ]
+        },
+        "cases": [
+          {
+            "caseId": "case-1",
+            "shouldTrigger": true,
+            "actualTriggered": true,
+            "expectedRequiredCapabilities": [
+              "data"
+            ],
+            "actualRequiredCapabilities": [
+              "data"
+            ],
+            "expectedOptionalCapabilities": [
+              "data"
+            ],
+            "actualOptionalCapabilities": [],
+            "expectedAnyAgentIds": [
+              "agent-data"
+            ],
+            "relevantAgentIds": [
+              "agent-data"
+            ],
+            "forbiddenAgentIds": [],
+            "recommendations": [
+              {
+                "agentIds": [
+                  "agent-data"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "expectedError": true
+    },
+    {
+      "id": "untriggered-with-output",
+      "category": "strict-validation",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "topK": 3,
+        "catalogCapabilities": {
+          "agent-data": [
+            "data"
+          ],
+          "agent-report": [
+            "report"
+          ],
+          "agent-review": [
+            "review"
+          ],
+          "agent-combo": [
+            "data",
+            "report"
+          ],
+          "agent-chat": [
+            "chat"
+          ]
+        },
+        "cases": [
+          {
+            "caseId": "case-1",
+            "shouldTrigger": true,
+            "actualTriggered": false,
+            "expectedRequiredCapabilities": [
+              "data"
+            ],
+            "actualRequiredCapabilities": [
+              "data"
+            ],
+            "expectedOptionalCapabilities": [],
+            "actualOptionalCapabilities": [],
+            "expectedAnyAgentIds": [
+              "agent-data"
+            ],
+            "relevantAgentIds": [
+              "agent-data"
+            ],
+            "forbiddenAgentIds": [],
+            "recommendations": [
+              {
+                "agentIds": [
+                  "agent-data"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "expectedError": true
+    },
+    {
+      "id": "unknown-input-field",
+      "category": "strict-validation",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "topK": 3,
+        "catalogCapabilities": {
+          "agent-data": [
+            "data"
+          ],
+          "agent-report": [
+            "report"
+          ],
+          "agent-review": [
+            "review"
+          ],
+          "agent-combo": [
+            "data",
+            "report"
+          ],
+          "agent-chat": [
+            "chat"
+          ]
+        },
+        "cases": [
+          {
+            "caseId": "case-1",
+            "shouldTrigger": true,
+            "actualTriggered": true,
+            "expectedRequiredCapabilities": [
+              "data"
+            ],
+            "actualRequiredCapabilities": [
+              "data"
+            ],
+            "expectedOptionalCapabilities": [],
+            "actualOptionalCapabilities": [],
+            "expectedAnyAgentIds": [
+              "agent-data"
+            ],
+            "relevantAgentIds": [
+              "agent-data"
+            ],
+            "forbiddenAgentIds": [],
+            "recommendations": [
+              {
+                "agentIds": [
+                  "agent-data"
+                ]
+              }
+            ]
+          }
+        ],
+        "coverageScore": 1
+      },
+      "expectedError": true
+    },
+    {
+      "id": "duplicate-gold-label",
+      "category": "strict-validation",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "topK": 3,
+        "catalogCapabilities": {
+          "agent-data": [
+            "data"
+          ],
+          "agent-report": [
+            "report"
+          ],
+          "agent-review": [
+            "review"
+          ],
+          "agent-combo": [
+            "data",
+            "report"
+          ],
+          "agent-chat": [
+            "chat"
+          ]
+        },
+        "cases": [
+          {
+            "caseId": "case-1",
+            "shouldTrigger": true,
+            "actualTriggered": true,
+            "expectedRequiredCapabilities": [
+              "data",
+              "data"
+            ],
+            "actualRequiredCapabilities": [
+              "data"
+            ],
+            "expectedOptionalCapabilities": [],
+            "actualOptionalCapabilities": [],
+            "expectedAnyAgentIds": [
+              "agent-data"
+            ],
+            "relevantAgentIds": [
+              "agent-data"
+            ],
+            "forbiddenAgentIds": [],
+            "recommendations": [
+              {
+                "agentIds": [
+                  "agent-data"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "expectedError": true
+    }
+  ]
+}

@@ -65,12 +65,14 @@ async def run_structured_skill(
     tool_description: str = "Return the executable task decomposition plan.",
     retry_limit: int | None = None,
     retry_structured_output: bool = True,
+    max_output_tokens: int | None = None,
 ) -> tuple[T, dict[str, Any]]:
     """Run any strict JSON skill through the existing provider catalog.
 
     Intent recognition remains wrapped by ``run_intent_skill``. This function is
     the provider-neutral entry point for new structured skills such as task
-    decomposition.
+    decomposition. ``max_output_tokens`` is an opt-in budget for this call only;
+    omitting it preserves the provider's existing defaults.
     """
     started_at = time.perf_counter()
     started_at_utc = _utc_now_iso()
@@ -121,6 +123,7 @@ async def run_structured_skill(
                 reasoning_effort=reasoning_effort,
                 timeout_seconds=timeout_seconds,
                 tool_description=tool_description,
+                **({"max_output_tokens": max_output_tokens} if max_output_tokens is not None else {}),
             )
             attempts.append({
                 "attempt": attempt,
@@ -212,6 +215,7 @@ async def _call_provider(
     reasoning_effort: str | None,
     timeout_seconds: float | None,
     tool_description: str,
+    max_output_tokens: int | None = None,
 ) -> tuple[T, dict[str, Any]]:
     if provider not in {
         DEEPSEEK_PROVIDER,
@@ -231,6 +235,7 @@ async def _call_provider(
             output_name=output_name,
             output_schema=output_schema,
             parse_output=parse_output,
+            **({"max_output_tokens": max_output_tokens} if max_output_tokens is not None else {}),
         )
 
     base_url: str
@@ -296,6 +301,7 @@ async def _call_provider(
         request_overrides=request_overrides,
         structured_output_mode=structured_output_mode,
         strict_tool_schema=strict_tool_schema,
+        **({"max_output_tokens": max_output_tokens} if max_output_tokens is not None else {}),
     )
 
 

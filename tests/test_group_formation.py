@@ -12,8 +12,12 @@ from fastapi.testclient import TestClient
 from gmagent.api import create_integration_router
 from gmagent.core_service import GMAgentCoreService
 from gmagent.group_formation.directory import JsonAgentDirectory
-from gmagent.group_formation.evaluation import evaluate_group_formation_cases
+from gmagent.group_formation.evaluation import (
+    evaluate_group_formation_cases,
+    evaluate_group_formation_cases_async,
+)
 from gmagent.group_formation.intent import detect_group_formation_intent
+from gmagent.group_formation.llm_interpreter import GroupFormationLLMInterpreter
 from gmagent.group_formation.schema import GroupRecommendationRequest
 from gmagent.group_formation.service import GroupFormationService
 from gmagent.async_processing import AsyncIMProcessingService
@@ -97,6 +101,34 @@ def test_group_formation_evaluation_quality_gates_and_direct_script() -> None:
     assert completed.returncode == 0, completed.stderr
 
 
+def test_group_formation_llm_evaluation_exercises_semantic_path() -> None:
+    cases = json.loads(
+        (ROOT / "group_formation_eval" / "cases.json").read_text(
+            encoding="utf-8"
+        )
+    )["cases"]
+    service = GroupFormationService(
+        JsonAgentDirectory(ROOT / "agent_directory" / "agents.json"),
+        language_interpreter=GroupFormationLLMInterpreter(
+            enabled=True,
+            model="deepseek:deepseek-v4-flash",
+        ),
+    )
+
+    result = asyncio.run(evaluate_group_formation_cases_async(
+        service,
+        cases,
+        force_mock=True,
+    ))
+
+    assert result["schemaVersion"] == "1.2"
+    assert result["evaluationMode"] == "structured_llm"
+    assert result["metrics"]["structuredLLMCoverage"] == 1
+    assert result["metrics"]["llmFallbackRate"] == 0
+    assert result["metrics"]["dominatedRecommendations"] == 0
+    assert result["passed"] is True
+
+
 def test_recommendation_covers_required_capabilities_and_is_read_only() -> None:
     response = _service().recommend(GroupRecommendationRequest(
         tenantId="tenant-a",
@@ -120,6 +152,55 @@ def test_recommendation_covers_required_capabilities_and_is_read_only() -> None:
         for team in response.recommendations
         for agent in team.agents
     )
+
+
+def test_default_recommendations_remove_dominated_and_padding_teams() -> None:
+    service = _service()
+    cases = [
+        (
+            "帮我拉一个 Agent 群，分析退款上涨原因并给出改进方案",
+            None,
+        ),
+        (
+            "拉个 Agent 群分析客服投诉和售后工单，给出优化建议",
+            {"agent-support"},
+        ),
+        (
+            "建一个 Agent 团队，设计活动海报并撰写宣传文案",
+            {"agent-design", "agent-writer"},
+        ),
+    ]
+
+    for purpose, exact_team in cases:
+        response = service.recommend(GroupRecommendationRequest(
+            tenantId="tenant-a",
+            platform="test-im",
+            purpose=purpose,
+            requesterId="alice",
+        ))
+        assert response.recommendations
+        if exact_team is not None:
+            assert all(
+                {agent.agent_id for agent in team.agents} == exact_team
+                for team in response.recommendations
+            )
+        for candidate in response.recommendations:
+            for other in response.recommendations:
+                if candidate.id == other.id:
+                    continue
+                coverage_contains = (
+                    set(other.covered_required_capabilities)
+                    >= set(candidate.covered_required_capabilities)
+                    and set(other.covered_optional_capabilities)
+                    >= set(candidate.covered_optional_capabilities)
+                )
+                dominates = (
+                    coverage_contains
+                    and other.score >= candidate.score
+                    and other.estimated_cost <= candidate.estimated_cost
+                    and len(other.agents) <= len(candidate.agents)
+                )
+                assert not dominates
 
 
 def test_hard_filters_apply_network_budget_and_permission_constraints() -> None:

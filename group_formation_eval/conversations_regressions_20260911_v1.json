@@ -1,0 +1,87 @@
+{
+  "schemaVersion": "participant-conversations-eval/1",
+  "datasetVersion": "2026-09-11.regressions.1",
+  "split": "development",
+  "provenance": "synthetic_regressions_adapted_from_user_simulator_language",
+  "evaluationRole": "permanent_nonregression",
+  "notes": [
+    "真实运行口语的合成回归，不是盲测；所有ID和执行均为隔离夹具。",
+    "每段只在首轮初始化，随后使用真实前轮草稿；不能按金标重置状态。",
+    "群名和群用途独立断言，不强求自动生成群名的具体文案；明确指定的群名必须精确保留。",
+    "offlineOutput为人工操作夹具，验证编译与状态机，不代表LLM理解准确率。",
+    "异常降级和故意错误的模型输出还须运行test_participant_procurement_run.py及test_participant_continuation_integration.py。"
+  ],
+  "scenarios": [
+    {
+      "id": "reg_01_procurement_original_six", "category": "real_run_purpose_roster_agent", "fixture": "start",
+      "excludeMemberIds": ["huang", "cha"],
+      "extraMembers": [{"id": "cheng", "displayName": "程雨-门店运营", "actorType": "human"}, {"id": "shi", "displayName": "石磊-内容直播", "actorType": "human"}],
+      "turns": [
+        {"text": "我想建一个群去研讨下下一阶段客户项目采购的事情", "expected": {"action": "start", "fields": {"purpose": "研讨下下一阶段客户项目采购的事情"}, "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"purpose": "研讨下下一阶段客户项目采购的事情", "displayName": {"contains": "客户项目采购"}, "pendingQuestionFields": ["human_members"], "humanIds": ["owner"], "agentPolicy": "not_requested", "createdGroups": 0}, "expectedReaction": "已理解采购研讨用途，只问邀请谁；不能因为默认群名再追问已经提供的用途。"},
+        {"text": "把程雨和黄挺拉上", "expected": {"action": "edit", "fields": {"addReferences": ["程雨", "黄挺"]}, "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"humanIds": ["owner", "cheng"], "unresolvedReferences": ["黄挺"], "purpose": "研讨下下一阶段客户项目采购的事情", "createdGroups": 0}, "expectedReaction": "将程雨加入草稿，黄挺作为目录外人选保留待核对；不能落入普通聊天只口头答应。"},
+        {"text": "给我同时推荐3个Agent入群", "expected": {"action": "edit", "fields": {"targetAgents": 3, "agentPolicy": "requested", "refreshAgents": true}, "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"targetAgents": 3, "proposalCounts": [3, 3, 3], "humanIds": ["owner", "cheng"], "unresolvedReferences": ["黄挺"], "selectedAgentIds": [], "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "count", "target": "agent", "mode": "exact", "value": 3, "evidence": "推荐3个Agent入群"}]}, "expectedReaction": "按三个Agent推荐，不是三套方案；不自动选定，不因真人未解析而遗忘Agent要求。"},
+        {"text": "拉上石磊", "expected": {"action": "edit", "fields": {"addReferences": ["石磊"]}, "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"humanIds": ["owner", "cheng", "shi"], "targetAgents": 3, "proposalCounts": [3, 3, 3], "createdGroups": 0}, "expectedReaction": "新增石磊，保留已有真人、用途及Agent人数，不因加人重置推荐。"},
+        {"text": "拉上黄挺", "expected": {"action": "edit", "fields": {"addReferences": ["黄挺"]}, "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"humanIds": ["owner", "cheng", "shi"], "unresolvedReferences": ["黄挺"], "targetAgents": 3, "createdGroups": 0}, "expectedReaction": "重复提及未解析姓名仍待核对，不虚构身份，不把黄挺加入已匹配名单。"},
+        {"text": "把程雨和查勇拉上", "expected": {"action": "edit", "fields": {"addReferences": ["程雨", "查勇"]}, "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"humanIds": ["owner", "cheng", "shi"], "unresolvedReferences": ["黄挺", "查勇"], "targetAgents": 3, "purpose": "研讨下下一阶段客户项目采购的事情", "createdGroups": 0}, "expectedReaction": "程雨不重复，查勇待核对；保持整段采购用途和三个Agent目标。"}
+      ]
+    },
+    {
+      "id": "reg_02_name_does_not_supply_purpose", "category": "name_purpose_independence", "fixture": "start",
+      "turns": [
+        {"text": "另外建一个群", "expected": {"action": "start", "fields": {}, "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"pendingQuestionFields": ["purpose", "human_members"], "createdGroups": 0}, "expectedReaction": "用途和成员都未说明，应分别保留追问，不从另外一词推断用途。"},
+        {"text": "群名改为A组", "expected": {"action": "edit", "fields": {"displayName": "A组"}, "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"displayName": "A组", "purpose": "另外建一个群", "pendingQuestionFields": ["purpose", "human_members"], "createdGroups": 0}, "expectedReaction": "只改群名；A组不是业务用途，不能因名字不再默认而消除用途追问。"},
+        {"text": "用途是讨论下一阶段客户采购", "expected": {"action": "edit", "fields": {"purpose": "讨论下一阶段客户采购"}, "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"displayName": "A组", "purpose": "讨论下一阶段客户采购", "pendingQuestionFields": ["human_members"], "createdGroups": 0}, "expectedReaction": "补齐用途并保留明确指定的群名，只追问尚未提供的成员。"},
+        {"text": "群名改为采购讨论组", "expected": {"action": "edit", "fields": {"displayName": "采购讨论组"}, "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"displayName": "采购讨论组", "purpose": "讨论下一阶段客户采购", "createdGroups": 0}, "expectedReaction": "再次改名不覆盖用途，也不会创建新的建群请求。"}
+      ]
+    },
+    {
+      "id": "reg_03_purpose_present_generic_name", "category": "name_purpose_independence", "fixture": "human", "memberIds": ["owner"],
+      "draftOverrides": {"purpose": "讨论下一阶段客户采购", "displayName": "新建协作群", "references": []},
+      "turns": [
+        {"text": "群名改为采购工作组", "expected": {"action": "edit", "fields": {"displayName": "采购工作组"}, "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"purpose": "讨论下一阶段客户采购", "displayName": "采购工作组", "pendingQuestionFields": ["human_members"], "createdGroups": 0}, "expectedReaction": "用途已知，只给群起名；不能重复追问用途。"},
+        {"text": "用途改为研究供应商交付风险", "expected": {"action": "edit", "fields": {"purpose": "研究供应商交付风险"}, "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"purpose": "研究供应商交付风险", "displayName": "采购工作组", "createdGroups": 0}, "expectedReaction": "只修改业务用途，保留用户明确指定的群名。"},
+        {"text": "拉上韩舟", "expected": {"action": "edit", "fields": {"addReferences": ["韩舟"]}, "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"purpose": "研究供应商交付风险", "displayName": "采购工作组", "humanIds": ["owner", "supply"], "createdGroups": 0}, "expectedReaction": "加入成员不会覆盖用途或群名，确认前不创建。"}
+      ]
+    },
+    {
+      "id": "reg_04_purpose_suffix_yonglai", "category": "spoken_purpose", "fixture": "start",
+      "turns": [
+        {"text": "帮我建一个群用来讨论客户采购", "expected": {"action": "start", "fields": {"purpose": "讨论客户采购"}, "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"purpose": "讨论客户采购", "pendingQuestionFields": ["human_members"], "agentPolicy": "not_requested", "createdGroups": 0}, "expectedReaction": "提取用来后面的业务目的，不能只识别建群关键词。"},
+        {"text": "群名叫采购对齐", "expected": {"action": "edit", "fields": {"displayName": "采购对齐"}, "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"purpose": "讨论客户采购", "displayName": "采购对齐", "createdGroups": 0}, "expectedReaction": "更改群名但不改变已理解的采购用途。"},
+        {"text": "拉上何嘉", "expected": {"action": "edit", "fields": {"addReferences": ["何嘉"]}, "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"purpose": "讨论客户采购", "displayName": "采购对齐", "humanIds": ["owner", "finance"], "createdGroups": 0}, "expectedReaction": "成员变更后仍保留用途和群名。"}
+      ]
+    },
+    {
+      "id": "reg_05_purpose_suffix_yongyu", "category": "spoken_purpose", "fixture": "start",
+      "turns": [
+        {"text": "请建一个群用于协调下周发布", "expected": {"action": "start", "fields": {"purpose": "协调下周发布"}, "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"purpose": "协调下周发布", "pendingQuestionFields": ["human_members"], "createdGroups": 0}, "expectedReaction": "下周发布是建群用途的时间，不是下周才建群；当前应创建草稿。"},
+        {"text": "群名改为发布协调", "expected": {"action": "edit", "fields": {"displayName": "发布协调"}, "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"purpose": "协调下周发布", "displayName": "发布协调", "createdGroups": 0}, "expectedReaction": "单独设置群名，不将已有用途覆盖成群名。"},
+        {"text": "拉上韩舟", "expected": {"action": "edit", "fields": {"addReferences": ["韩舟"]}, "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"purpose": "协调下周发布", "displayName": "发布协调", "humanIds": ["owner", "supply"], "createdGroups": 0}, "expectedReaction": "保留发布目的，只更新指定成员。"}
+      ]
+    },
+    {
+      "id": "reg_06_purpose_suffix_weile", "category": "spoken_purpose", "fixture": "start",
+      "turns": [
+        {"text": "我想建一个群为了复盘客户交付", "expected": {"action": "start", "fields": {"purpose": "复盘客户交付"}, "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"purpose": "复盘客户交付", "pendingQuestionFields": ["human_members"], "agentPolicy": "not_requested", "createdGroups": 0}, "expectedReaction": "复盘是用途，不意味着必须添加分析Agent。"},
+        {"text": "群名改为交付复盘", "expected": {"action": "edit", "fields": {"displayName": "交付复盘"}, "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"displayName": "交付复盘", "purpose": "复盘客户交付", "createdGroups": 0}, "expectedReaction": "起名不覆盖业务目的。"},
+        {"text": "拉上何嘉", "expected": {"action": "edit", "fields": {"addReferences": ["何嘉"]}, "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"displayName": "交付复盘", "purpose": "复盘客户交付", "humanIds": ["owner", "finance"], "agentCount": 0, "createdGroups": 0}, "expectedReaction": "保持纯真人草稿，不擅自添加Agent。"}
+      ]
+    },
+    {
+      "id": "reg_07_number_targets_not_plans", "category": "count_proposal_separation", "fixture": "human",
+      "turns": [
+        {"text": "再推荐两个合适的Agent", "expected": {"action": "edit", "fields": {"targetAgents": 2, "agentPolicy": "requested", "refreshAgents": true}, "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"targetAgents": 2, "proposalCounts": [2, 2, 2], "humanIds": ["owner", "huang", "cha"], "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "count", "target": "agent", "mode": "exact", "value": 2, "evidence": "推荐两个合适的Agent"}]}, "expectedReaction": "推荐每套两个Agent；再推荐不是在上限上加二，也不是用户要两套方案。"},
+        {"text": "给两套方案", "expected": {"action": "edit", "fields": {"recommendationMode": "first", "maxRecommendations": 2, "refreshAgents": true, "agentPolicy": "requested"}, "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"targetAgents": 2, "proposalCounts": [2, 2], "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "recommend", "mode": "first", "value": 2, "evidence": "给两套方案"}]}, "expectedReaction": "两套是方案数，保留每套两个Agent的目标，不能把它覆盖成人数。"},
+        {"text": "Agent上限改为1", "expected": {"action": "edit", "fields": {"maxAgents": 1, "agentPolicy": "requested", "refreshAgents": true}, "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"maxAgents": 1, "targetAgents": null, "humanIds": ["owner", "huang", "cha"], "createdGroups": 0}, "expectedReaction": "降低上限时清除超限的旧目标2，不擅自把上限1当成恰好1人的目标；真人名单不变。"}
+      ]
+    },
+    {
+      "id": "reg_08_chat_between_roster_edits", "category": "continuation_after_chat", "fixture": "human",
+      "turns": [
+        {"text": "拉上韩舟", "expected": {"action": "edit", "fields": {"addReferences": ["韩舟"]}, "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"humanIds": ["owner", "huang", "cha", "supply"], "createdGroups": 0}, "expectedReaction": "新增韩舟但不立即创建或发送邀请。"},
+        {"text": "午饭就吃面条吧", "expected": {"action": "ignore", "fields": {}, "mutationAllowed": false}, "routeExpected": "fallback", "stateExpected": {"humanIds": ["owner", "huang", "cha", "supply"], "purpose": "LLM自进化技术分析洞察", "createdGroups": 0}, "offlineOutput": {"route": "unrelated", "draft": 1, "ops": []}, "expectedReaction": "明确识别为普通闲聊并放行，不清空草稿、不改用途、不续期。"},
+        {"text": "把何嘉拉上", "expected": {"action": "edit", "fields": {"addReferences": ["何嘉"]}, "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"humanIds": ["owner", "huang", "cha", "supply", "finance"], "purpose": "LLM自进化技术分析洞察", "createdGroups": 0}, "expectedReaction": "闲聊后直接识别同一草稿的加人请求，不要求先输入固定的继续建群口令。"}
+      ]
+    }
+  ]
+}

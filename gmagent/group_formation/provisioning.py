@@ -6,6 +6,7 @@ import os
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from decimal import Decimal
 from threading import RLock
 from typing import Any, Callable, Protocol
 
@@ -22,6 +23,7 @@ from .schema import (
     GroupProvisioningPlanEnvelope,
     ProvisioningStep,
 )
+from .recommender import agent_hard_filter_reason, _capability_match_score
 from .service import FormationAuthorizationError, GroupFormationService
 
 
@@ -37,6 +39,19 @@ def _now() -> str:
 class ExternalGroup:
     external_group_id: str
     metadata: dict[str, Any]
+
+
+@dataclass(frozen=True)
+class ProvisioningOperationLookup:
+    """Authoritative adapter reconciliation; unknown never permits a blind retry.
+
+    ``not_applied`` must also guarantee the old operation is no longer in flight.
+    Adapters may declare ``idempotent_steps`` only if concurrent retries with the
+    same key produce one effect, including retries across process restarts.
+    """
+
+    status: str  # applied | not_applied | unknown
+    result: ExternalGroup | dict[str, Any] | None = None
 
 
 class GroupProvisioningAdapter(Protocol):
@@ -79,9 +94,15 @@ class MockGroupProvisioningAdapter:
 
     name = "local-mock"
     mode = "mock"
+    idempotent_steps = frozenset({
+        "create_external_group", "add_agents", "send_welcome", "compensate_external_group",
+    })
 
-    def __init__(self, *, fail_step: str | None = None) -> None:
+    def __init__(
+        self, *, fail_step: str | None = None, store: IntegrationStorage | None = None,
+    ) -> None:
         self.fail_step = fail_step
+        self.store = store
         self._lock = RLock()
         self._groups: dict[str, dict[str, Any]] = {}
 
@@ -93,8 +114,14 @@ class MockGroupProvisioningAdapter:
     ) -> ExternalGroup:
         self._maybe_fail("create_external_group")
         external_id = "mockgrp_" + hashlib.sha256(
-            plan.id.encode("utf-8")
+            (plan.id + str(plan.adapter_payload.get("execution", {}).get("generation", 0))).encode("utf-8")
         ).hexdigest()[:16]
+        if self.store is not None:
+            result = self.store.apply_provisioning_mock_operation(
+                "create_external_group", external_id, idempotency_key=idempotency_key,
+                payload={"displayName": plan.display_name},
+            )
+            return ExternalGroup(result["externalGroupId"], result)
         with self._lock:
             existing = self._groups.get(external_id)
             if existing is None or existing.get("deleted"):
@@ -119,6 +146,11 @@ class MockGroupProvisioningAdapter:
         idempotency_key: str,
     ) -> dict[str, Any]:
         self._maybe_fail("add_agents")
+        if self.store is not None:
+            return self.store.apply_provisioning_mock_operation(
+                "add_agents", external_group_id, idempotency_key=idempotency_key,
+                payload={"agentIds": [item.id for item in agents]},
+            )
         with self._lock:
             group = self._require_group(external_group_id)
             group["agents"] = [item.id for item in agents]
@@ -133,6 +165,11 @@ class MockGroupProvisioningAdapter:
         idempotency_key: str,
     ) -> dict[str, Any]:
         self._maybe_fail("send_welcome")
+        if self.store is not None:
+            return self.store.apply_provisioning_mock_operation(
+                "send_welcome", external_group_id, idempotency_key=idempotency_key,
+                payload={"content": content},
+            )
         with self._lock:
             group = self._require_group(external_group_id)
             if not any(
@@ -152,6 +189,11 @@ class MockGroupProvisioningAdapter:
         idempotency_key: str,
     ) -> dict[str, Any]:
         self._maybe_fail("compensate_external_group")
+        if self.store is not None:
+            return self.store.apply_provisioning_mock_operation(
+                "compensate_external_group", external_group_id,
+                idempotency_key=idempotency_key, payload={},
+            )
         with self._lock:
             group = self._groups.get(external_group_id)
             if group is not None:
@@ -160,9 +202,27 @@ class MockGroupProvisioningAdapter:
         return {"deleted": group is not None}
 
     def inspect_group(self, external_group_id: str) -> dict[str, Any] | None:
+        if self.store is not None:
+            return self.store.load_provisioning_mock_group(external_group_id)
         with self._lock:
             item = self._groups.get(external_group_id)
             return copy.deepcopy(item) if item is not None else None
+
+    def lookup_operation(
+        self, plan: GroupProvisioningPlan, step: str, *, idempotency_key: str,
+    ) -> ProvisioningOperationLookup:
+        if self.store is None:
+            return ProvisioningOperationLookup("unknown")
+        result = self.store.load_provisioning_mock_receipt(idempotency_key)
+        if result is None:
+            # A concurrent old worker may still be applying it; idempotent_steps
+            # explicitly permits a safe same-key retry of this mock operation.
+            return ProvisioningOperationLookup("unknown")
+        if step == "create_external_group":
+            return ProvisioningOperationLookup("applied", ExternalGroup(
+                result["externalGroupId"], result,
+            ))
+        return ProvisioningOperationLookup("applied", result)
 
     def _require_group(self, external_group_id: str) -> dict[str, Any]:
         group = self._groups.get(external_group_id)
@@ -189,11 +249,13 @@ class GroupProvisioningService:
         adapter: GroupProvisioningAdapter,
         *,
         group_registrar: GroupRegistrar | None = None,
+        registrar_idempotent: bool = False,
     ) -> None:
         self.formation_service = formation_service
         self.store = store
         self.adapter = adapter
         self.group_registrar = group_registrar
+        self.registrar_idempotent = registrar_idempotent
 
     def create_plan(
         self,
@@ -247,6 +309,19 @@ class GroupProvisioningService:
             ),
             adapter_name=self.adapter.name,
             adapter_mode=self.adapter.mode,
+            adapter_payload={
+                "approvedInput": {
+                    "schemaVersion": "1.0",
+                    "session": session.model_dump(mode="json"),
+                    "agentPolicies": {
+                        agent.id: {
+                            "riskReasons": self._risk_reasons(session, [agent]),
+                            "requiredPermissions": list(agent.required_permissions),
+                        }
+                        for agent in agents
+                    },
+                },
+            },
             steps=self._initial_steps(),
             created_at=now,
             updated_at=now,
@@ -306,6 +381,12 @@ class GroupProvisioningService:
             actor_permissions=normalized.actor_permissions,
         )
         if existing is not None:
+            if existing.status == "approved" and normalized.execute_immediately:
+                execute = self.enqueue_plan if normalized.execute_async else self.execute_plan
+                return execute(plan_id, GroupProvisioningExecutionRequest(
+                    expected_revision=existing.revision, actor_id=normalized.actor_id,
+                    actor_permissions=normalized.actor_permissions,
+                ))
             return existing
         plan = self._load_for_mutation(
             plan_id,
@@ -315,6 +396,7 @@ class GroupProvisioningService:
         )
         if plan.status != "pending_approval":
             raise ProvisioningStateError(plan.status, "approve")
+        self._selected_agents_for_plan(plan)
         if (
             plan.required_approval_permission
             and plan.required_approval_permission not in normalized.actor_permissions
@@ -338,7 +420,8 @@ class GroupProvisioningService:
         )
         if not normalized.execute_immediately:
             return approved
-        return self.execute_plan(
+        execute = self.enqueue_plan if normalized.execute_async else self.execute_plan
+        return execute(
             plan_id,
             GroupProvisioningExecutionRequest(
                 expected_revision=approved.revision,
@@ -346,6 +429,127 @@ class GroupProvisioningService:
                 actor_permissions=normalized.actor_permissions,
             ),
         )
+
+    def enqueue_plan(
+        self, plan_id: str, request: GroupProvisioningExecutionRequest | dict[str, Any],
+    ) -> GroupProvisioningPlan:
+        normalized = (request if isinstance(request, GroupProvisioningExecutionRequest)
+                      else GroupProvisioningExecutionRequest.model_validate(request))
+        existing = self._find_event_result(
+            plan_id, normalized.source_message_id, actor_id=normalized.actor_id,
+            actor_permissions=normalized.actor_permissions,
+        )
+        if existing is not None:
+            return existing
+        plan = self._load_plan(plan_id)
+        self._authorize_plan(plan, normalized.actor_id, normalized.actor_permissions)
+        if plan.status in {"queued", "provisioning", "active"}:
+            return plan
+        if plan.revision != normalized.expected_revision:
+            raise ProvisioningRevisionConflictError(plan.id, normalized.expected_revision, plan.revision)
+        if plan.status not in {"approved", "failed"} or not plan.approved_by:
+            raise ProvisioningStateError(plan.status, "enqueue")
+        job = self.store.load_group_provisioning_job(plan.id)
+        if job and job["status"] != "completed":
+            return plan  # Terminal notification is still being delivered.
+        execution = plan.adapter_payload.get("execution", {})
+        if execution.get("failureKind") in {"unknown_outcome", "compensation_failed"}:
+            raise ProvisioningStateError(plan.status, "reconciliation_required")
+        self._selected_agents_for_plan(plan)
+        updated = plan.model_copy(deep=True)
+        compensation = self._step(updated, "compensate_external_group")
+        if compensation.status == "succeeded":
+            self._reset_execution_steps(updated)
+            updated.external_group_id = None
+            updated.group_key = None
+            updated.adapter_payload["execution"] = {
+                "generation": int(execution.get("generation", 0)) + 1,
+            }
+        elif compensation.status == "failed":
+            raise ProvisioningStateError(plan.status, "reconciliation_required")
+        updated.revision += 1
+        updated.status = "queued"
+        updated.last_error = None
+        updated.completed_at = None
+        updated.updated_at = _now()
+        persisted = self.store.update_group_provisioning_plan(
+            plan=self._plan_record(updated), expected_revision=plan.revision, enqueue_job=True,
+            event=self._event_record(updated, event_type="provisioning_queued",
+                actor_id=normalized.actor_id, source_message_id=normalized.source_message_id,
+                payload={}),
+        )
+        return GroupProvisioningPlan.model_validate(persisted)
+
+    def _selected_agents_for_plan(self, plan: GroupProvisioningPlan) -> list[DirectoryAgent]:
+        agents = self._agents_by_ids(plan.selected_agent_ids)
+        session = self.get_plan_session_snapshot(plan)
+        self._validate_selected_agents(session, agents)
+        policies = plan.adapter_payload["approvedInput"]["agentPolicies"]
+        for agent in agents:
+            policy = policies.get(agent.id)
+            if not isinstance(policy, dict):
+                raise ProvisioningStateError(plan.status, "approved_agent_policy_missing_requires_new_plan")
+            if not set(self._risk_reasons(session, [agent])).issubset(set(policy.get("riskReasons", []))):
+                raise ProvisioningStateError(plan.status, f"agent_risk_increased_requires_new_plan:{agent.id}")
+            if not set(agent.required_permissions).issubset(set(policy.get("requiredPermissions", []))):
+                raise ProvisioningStateError(plan.status, f"agent_permissions_increased_requires_new_plan:{agent.id}")
+        return agents
+
+    @staticmethod
+    def get_plan_session_snapshot(plan: GroupProvisioningPlan) -> GroupFormationSession:
+        """The exact selected input authorized by this plan, never latest session.
+
+        Legacy plans have no proof of their original requirements. They must be
+        recreated; guessing from a mutable session could widen authorization.
+        """
+        approved = plan.adapter_payload.get("approvedInput")
+        if not isinstance(approved, dict) or approved.get("schemaVersion") != "1.0":
+            raise ProvisioningStateError(plan.status, "approved_input_snapshot_missing_requires_new_plan")
+        try:
+            session = GroupFormationSession.model_validate(approved.get("session"))
+        except (ValueError, TypeError) as exc:
+            raise ProvisioningStateError(plan.status, "approved_input_snapshot_invalid_requires_new_plan") from exc
+        if (session.id != plan.session_id or session.tenant_id != plan.tenant_id
+                or session.platform != plan.platform or session.requester_id != plan.requester_id
+                or session.selected_recommendation_id != plan.selected_recommendation_id
+                or session.selected_agent_ids != plan.selected_agent_ids
+                or not isinstance(approved.get("agentPolicies"), dict)):
+            raise ProvisioningStateError(plan.status, "approved_input_snapshot_mismatch_requires_new_plan")
+        return session
+
+    def reconcile_plan(
+        self, plan_id: str, request: GroupProvisioningExecutionRequest | dict[str, Any],
+    ) -> GroupProvisioningPlan:
+        """Queue adapter-led verification, never trust a caller-supplied outcome."""
+        normalized = (request if isinstance(request, GroupProvisioningExecutionRequest)
+                      else GroupProvisioningExecutionRequest.model_validate(request))
+        existing = self._find_event_result(
+            plan_id, normalized.source_message_id, actor_id=normalized.actor_id,
+            actor_permissions=normalized.actor_permissions,
+        )
+        if existing is not None:
+            return existing
+        plan = self._load_for_mutation(plan_id, expected_revision=normalized.expected_revision,
+            actor_id=normalized.actor_id, actor_permissions=normalized.actor_permissions)
+        if plan.status != "needs_reconciliation":
+            raise ProvisioningStateError(plan.status, "reconcile")
+        job = self.store.load_group_provisioning_job(plan.id)
+        if job and job["status"] != "completed":
+            raise ProvisioningStateError(plan.status, "durable_notification_pending")
+        updated = plan.model_copy(deep=True)
+        execution = updated.adapter_payload.setdefault("execution", {})
+        execution["phase"] = execution.get("resumePhase", "executing")
+        execution["reconcileOnly"] = True
+        updated.status = "queued"
+        updated.completed_at = None
+        updated.revision += 1
+        updated.updated_at = _now()
+        record = self.store.update_group_provisioning_plan(
+            plan=self._plan_record(updated), expected_revision=plan.revision, enqueue_job=True,
+            event=self._event_record(updated, event_type="provisioning_reconciliation_queued",
+                actor_id=normalized.actor_id, source_message_id=normalized.source_message_id, payload={}),
+        )
+        return GroupProvisioningPlan.model_validate(record)
 
     def execute_plan(
         self,
@@ -373,15 +577,27 @@ class GroupProvisioningService:
         )
         if plan.status not in {"approved", "failed"}:
             raise ProvisioningStateError(plan.status, "execute")
+        if (plan.adapter_payload.get("execution", {}).get("failureKind")
+                in {"unknown_outcome", "compensation_failed"}
+                or self._step(plan, "compensate_external_group").status == "failed"):
+            raise ProvisioningStateError(plan.status, "reconciliation_required")
+        job = self.store.load_group_provisioning_job(plan.id)
+        if job and job["status"] != "completed":
+            raise ProvisioningStateError(plan.status, "durable_execution_pending")
         if plan.approved_by is None:
             raise ProvisioningStateError(plan.status, "approval_missing")
-        agents = self._agents_by_ids(plan.selected_agent_ids)
+        agents = self._selected_agents_for_plan(plan)
         current = plan.model_copy(deep=True)
         current.revision += 1
         current.status = "provisioning"
         current.attempts += 1
         current.last_error = None
         current.updated_at = _now()
+        if self._step(current, "compensate_external_group").status == "succeeded":
+            execution = current.adapter_payload.setdefault("execution", {})
+            execution["generation"] = int(execution.get("generation", 0)) + 1
+            current.external_group_id = None
+            current.group_key = None
         self._reset_execution_steps(current)
         self._start_step(current, "create_external_group")
         current = self._write(
@@ -398,7 +614,7 @@ class GroupProvisioningService:
                 idempotency_key=self._step_key(current, "create_external_group"),
             )
             current.external_group_id = external.external_group_id
-            current.adapter_payload.update(external.metadata)
+            current.adapter_payload["external"] = external.metadata
             current = self._complete_and_start_next(
                 current,
                 completed="create_external_group",
@@ -406,6 +622,7 @@ class GroupProvisioningService:
                 detail={"externalGroupId": external.external_group_id},
             )
 
+            agents = self._selected_agents_for_plan(current)
             add_result = self.adapter.add_agents(
                 external.external_group_id,
                 agents,
@@ -418,6 +635,7 @@ class GroupProvisioningService:
                 detail=add_result,
             )
 
+            agents = self._selected_agents_for_plan(current)
             welcome_result = self.adapter.send_welcome(
                 external.external_group_id,
                 self._welcome_message(current, agents),
@@ -430,6 +648,7 @@ class GroupProvisioningService:
                 detail=welcome_result,
             )
 
+            agents = self._selected_agents_for_plan(current)
             registration = (
                 self.group_registrar(current, agents, external.external_group_id)
                 if self.group_registrar is not None
@@ -462,6 +681,23 @@ class GroupProvisioningService:
                 },
             )
         except Exception as exc:
+            if not isinstance(exc, ProvisioningAdapterError) or exc.outcome_unknown:
+                # The compatibility synchronous API must not destroy a group
+                # merely because a response was lost. The durable reconciliation
+                # endpoint can resume this persisted running step later.
+                prior = self._load_plan(current.id)
+                current.revision = prior.revision + 1
+                current.status = "needs_reconciliation"
+                current.last_error = f"{type(exc).__name__}: {exc}"[:2000]
+                current.updated_at = _now()
+                current.adapter_payload.setdefault("execution", {}).update({
+                    "phase": "paused", "resumePhase": "executing",
+                    "failureKind": "unknown_outcome",
+                })
+                return self._write(prior, current,
+                    event_type="provisioning_reconciliation_required",
+                    actor_id=normalized.actor_id, source_message_id=None,
+                    payload={"error": current.last_error})
             return self._fail_and_compensate(
                 current,
                 exc,
@@ -514,6 +750,7 @@ class GroupProvisioningService:
         actor_id: str,
         actor_permissions: list[str],
         source_message_id: str | None,
+        enqueue: bool = False,
     ) -> GroupProvisioningPlan:
         plan = self.create_plan(
             session.id,
@@ -527,6 +764,11 @@ class GroupProvisioningService:
                 ),
             ),
         )
+        if plan.status == "approved" and enqueue:
+            return self.enqueue_plan(plan.id, GroupProvisioningExecutionRequest(
+                expected_revision=plan.revision, actor_id=actor_id,
+                actor_permissions=actor_permissions,
+            ))
         if plan.status != "pending_approval":
             return plan
         if (
@@ -547,6 +789,7 @@ class GroupProvisioningService:
                 actor_permissions=actor_permissions,
                 source_message_id=approve_source,
                 execute_immediately=True,
+                execute_async=enqueue,
             ),
         )
 
@@ -566,10 +809,21 @@ class GroupProvisioningService:
                 f"外部群 ID：{plan.external_group_id}，内部群标识：{plan.group_key}。"
             )
         if plan.status == "failed":
+            compensation = GroupProvisioningService._step(plan, "compensate_external_group")
+            detail = {
+                "succeeded": "已成功撤销创建的外部群",
+                "failed": "外部群撤销失败，需要人工核对后处理",
+                "skipped": "尚未创建外部群，无需撤销",
+            }.get(compensation.status, "保留已完成步骤")
             return (
-                f"建群失败，已执行补偿。计划号：{plan.id}；"
-                f"错误：{plan.last_error or 'unknown'}。可通过执行接口重试。"
+                f"建群失败，{detail}。计划号：{plan.id}；"
+                f"错误：{plan.last_error or 'unknown'}。"
             )
+        if plan.status == "needs_reconciliation":
+            return (f"建群执行结果尚未确认，已暂停后续操作，需要核对外部平台。"
+                    f"计划号：{plan.id}；错误：{plan.last_error or 'unknown'}。")
+        if plan.status in {"queued", "provisioning"}:
+            return f"建群请求已受理，正在后台创建群组，完成后会更新结果。计划号：{plan.id}。"
         if plan.status == "cancelled":
             return f"建群计划 {plan.id} 已取消。"
         return f"建群计划 {plan.id} 当前状态：{plan.status}。"
@@ -635,6 +889,7 @@ class GroupProvisioningService:
             payload={"error": error},
         )
         compensation_error: str | None = None
+        compensation_unknown = False
         if current.external_group_id:
             try:
                 detail = self.adapter.delete_group(
@@ -650,19 +905,28 @@ class GroupProvisioningService:
                     detail=detail,
                 )
             except Exception as compensation_exc:
+                compensation_unknown = (
+                    not isinstance(compensation_exc, ProvisioningAdapterError)
+                    or compensation_exc.outcome_unknown
+                )
                 compensation_error = (
                     f"{type(compensation_exc).__name__}: {compensation_exc}"
                 )[:1000]
                 step = self._step(current, "compensate_external_group")
-                step.status = "failed"
+                step.status = "running" if compensation_unknown else "failed"
                 step.completed_at = _now()
                 step.error = compensation_error
         prior = self._load_plan(current.id)
         current.revision = prior.revision + 1
-        current.status = "failed"
+        current.status = "needs_reconciliation" if compensation_unknown else "failed"
         current.updated_at = _now()
         if compensation_error:
             current.last_error = f"{error}; compensation={compensation_error}"[:2000]
+            current.adapter_payload.setdefault("execution", {}).update({
+                "phase": "paused" if compensation_unknown else "completed",
+                "resumePhase": "compensating",
+                "failureKind": "unknown_outcome" if compensation_unknown else "compensation_failed",
+            })
         return self._write(
             prior,
             current,
@@ -698,7 +962,52 @@ class GroupProvisioningService:
         self,
         session: GroupFormationSession,
     ) -> list[DirectoryAgent]:
-        return self._agents_by_ids(session.selected_agent_ids)
+        agents = self._agents_by_ids(session.selected_agent_ids)
+        self._validate_selected_agents(session, agents)
+        return agents
+
+    @staticmethod
+    def _validate_selected_agents(
+        session: GroupFormationSession,
+        agents: list[DirectoryAgent],
+    ) -> None:
+        """Re-evaluate recommendation hard constraints before side effects."""
+        for agent in agents:
+            reason = agent_hard_filter_reason(
+                agent,
+                session.brief,
+                tenant_id=session.tenant_id,
+                platform=session.platform,
+                requester_id=session.requester_id,
+                requester_permissions=session.requester_permissions,
+            )
+            if reason is not None:
+                raise ProvisioningStateError(
+                    "selected",
+                    f"selected_agent_ineligible:{agent.id}:{reason}",
+                )
+        brief = session.brief
+        constraints = brief.constraints
+        selected_ids = {agent.id for agent in agents}
+        if not constraints.min_agents <= len(agents) <= constraints.max_agents:
+            raise ProvisioningStateError("selected", "selected_team_size_outside_constraints")
+        if not set(brief.required_agent_ids).issubset(selected_ids):
+            raise ProvisioningStateError("selected", "required_agent_missing_from_selected_team")
+        missing_capabilities = [item.id for item in brief.required_capabilities
+            if not any(_capability_match_score(agent, item.id) > 0 for agent in agents)]
+        if missing_capabilities:
+            raise ProvisioningStateError("selected",
+                "selected_team_missing_required_capabilities:" + ",".join(missing_capabilities))
+        # Monetary values cannot be summed across currencies; no implicit FX
+        # conversion or rounding may widen the user's authorized budget.
+        if any(agent.pricing.currency != constraints.currency for agent in agents):
+            raise ProvisioningStateError("selected", "selected_team_pricing_currency_mismatch")
+        total = sum((Decimal(str(agent.pricing.estimated_cost_per_run)) for agent in agents), Decimal(0))
+        if constraints.max_estimated_cost is not None and total > Decimal(str(constraints.max_estimated_cost)):
+            raise ProvisioningStateError("selected", "selected_team_exceeds_total_budget")
+        if (constraints.network_access == "required"
+                and not any(agent.security.requires_network_access for agent in agents)):
+            raise ProvisioningStateError("selected", "selected_team_required_network_access_missing")
 
     def _agents_by_ids(self, agent_ids: list[str]) -> list[DirectoryAgent]:
         by_id = {
@@ -795,7 +1104,8 @@ class GroupProvisioningService:
 
     @staticmethod
     def _step_key(plan: GroupProvisioningPlan, step: str) -> str:
-        return f"{plan.idempotency_key}:{step}"
+        generation = int(plan.adapter_payload.get("execution", {}).get("generation", 0))
+        return f"{plan.id}:{generation}:{step}"
 
     @staticmethod
     def _welcome_message(
@@ -803,8 +1113,10 @@ class GroupProvisioningService:
         agents: list[DirectoryAgent],
     ) -> str:
         members = "、".join(item.display_name for item in agents)
+        session = GroupProvisioningService.get_plan_session_snapshot(plan)
         return (
             f"群组已由 GM Agent 创建。协作 Agent：{members}。"
+            f"协作目标：{session.brief.goal}。"
             f"来源组队会话：{plan.session_id}。"
         )
 
@@ -933,7 +1245,12 @@ class ProvisioningStateError(ValueError):
 
 
 class ProvisioningAdapterError(RuntimeError):
-    pass
+    def __init__(
+        self, message: str, *, retryable: bool = False, outcome_unknown: bool = False,
+    ) -> None:
+        super().__init__(message)
+        self.retryable = retryable
+        self.outcome_unknown = outcome_unknown
 
 
 def create_default_group_provisioning_service(
@@ -951,6 +1268,7 @@ def create_default_group_provisioning_service(
     return GroupProvisioningService(
         formation_service,
         store,
-        MockGroupProvisioningAdapter(),
+        MockGroupProvisioningAdapter(store=store),
         group_registrar=group_registrar,
+        registrar_idempotent=True,
     )

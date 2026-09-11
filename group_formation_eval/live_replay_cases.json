@@ -1,0 +1,1757 @@
+{
+  "schemaVersion": "2.0",
+  "datasetVersion": "semantic-dev-2026-09-v2",
+  "split": "dev",
+  "description": "Development semantic suite. Free-form turns require actual LLM completion and objective business-state assertions. Mock results are not acceptance. Freeze configuration and dataset hashes before opening the separate blind split.",
+  "cases": [
+    {
+      "id": "semantic-historical-analyst",
+      "category": "historical_role",
+      "request": {
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ]
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 群分析退款数据并写报告",
+          "request": {},
+          "expect": {
+            "equals": {
+              "brief.constraints.maxEstimatedCost": 50
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "最多两个 Agent",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxAgents": 2
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "之前那版里负责读数据、找异常的那位先固定下来；这次别把他换来换去，其他条件照旧。",
+          "expect": {
+            "requireLiveLLM": true,
+            "kind": "updated",
+            "contains": {
+              "brief.requiredAgentIds": [
+                "agent-data"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.maxAgents",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "各自负责什么？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true
+          }
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "semantic-independent-verification",
+      "category": "complementary_roles",
+      "request": {
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ]
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 群分析退款数据并写报告",
+          "request": {},
+          "expect": {
+            "equals": {
+              "brief.constraints.maxEstimatedCost": 50
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "这些分析结果还得有另一双眼睛把关，交付前专门挑错的人要算进分工里，别只是多放一个做同样分析的。",
+          "expect": {
+            "requireLiveLLM": true,
+            "kind": "updated",
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis",
+                "quality_review"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.maxAgents",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "各自负责什么？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true
+          }
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "semantic-budget-halving",
+      "category": "implicit_constraint_change",
+      "request": {
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ]
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 群分析退款数据并写报告",
+          "request": {},
+          "expect": {
+            "equals": {
+              "brief.constraints.maxEstimatedCost": 50
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "经费只剩最初的一半了，仍然是人民币，先按照这个新额度重新搭配，人数和处理内部资料的要求照旧。",
+          "expect": {
+            "requireLiveLLM": true,
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxEstimatedCost": 25,
+              "brief.constraints.currency": "CNY"
+            },
+            "preserve": [
+              "brief.constraints.maxAgents",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "各自负责什么？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true
+          }
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "semantic-business-deliverable",
+      "category": "deliverable_change",
+      "request": {
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ]
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 群分析退款数据并写报告",
+          "request": {},
+          "expect": {
+            "equals": {
+              "brief.constraints.maxEstimatedCost": 50
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "成品别再按技术报告来写了，改成交给业务同事直接照着做的说明，原有分析工作仍然要做，钱和人数都照旧。",
+          "expect": {
+            "requireLiveLLM": true,
+            "kind": "updated",
+            "textContainsAny": {
+              "brief.deliverables": [
+                "业务",
+                "说明"
+              ]
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.maxAgents",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "各自负责什么？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true
+          }
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "semantic-role-exclusion",
+      "category": "role_reference",
+      "request": {
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        },
+        "requiredCapabilityIds": [
+          "content_writing",
+          "translation"
+        ]
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 群写客户邮件并翻译成英文",
+          "request": {},
+          "expect": {
+            "equals": {
+              "brief.constraints.maxEstimatedCost": 50
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "那个既写稿又能处理中英文的成员这回先不参与，我想看看拿掉他以后还有什么选择，原来的经费限制照旧。",
+          "expect": {
+            "requireLiveLLM": true,
+            "kind": "updated",
+            "contains": {
+              "brief.excludedAgentIds": [
+                "agent-writer"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.maxAgents",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "各自负责什么？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true
+          }
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "semantic-no-external-requests",
+      "category": "implicit_network_policy",
+      "request": {
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        },
+        "requiredCapabilityIds": [
+          "research",
+          "report_generation"
+        ]
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 群调研行业竞品并写报告",
+          "request": {},
+          "expect": {
+            "equals": {
+              "brief.constraints.maxEstimatedCost": 50
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "这回所有材料只能在本地处理，外网一个请求都不能发，团队搭配要遵守这一点。",
+          "expect": {
+            "requireLiveLLM": true,
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.networkAccess": "forbidden"
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.maxAgents",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "各自负责什么？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true
+          }
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "semantic-explain-and-modify",
+      "category": "mixed_explanation_change",
+      "request": {
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ]
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 群分析退款数据并写报告",
+          "request": {},
+          "expect": {
+            "equals": {
+              "brief.constraints.maxEstimatedCost": 50
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "能说说这几位各自补上了什么空缺吗？另外我手头一共只能拿出十五块钱，这个数也请一起用到新的搭配里。",
+          "expect": {
+            "requireLiveLLM": true,
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxEstimatedCost": 15
+            },
+            "preserve": [
+              "brief.constraints.maxAgents",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "各自负责什么？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true
+          }
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "semantic-deferred-confirmation",
+      "category": "confirmation_negation",
+      "request": {
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ]
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 群分析退款数据并写报告",
+          "request": {},
+          "expect": {
+            "equals": {
+              "brief.constraints.maxEstimatedCost": 50
+            }
+          }
+        },
+        {
+          "action": "select",
+          "recommendationIndex": 0,
+          "expect": {
+            "kind": "selected",
+            "equals": {
+              "status": "selected"
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "我先看看这个阵容，暂时别把他们真正拉到一起，等我再想想。",
+          "expect": {
+            "requireLiveLLM": true,
+            "kind": [
+              "clarification",
+              "explanation"
+            ],
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.maxAgents",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "semantic-expand-choice",
+      "category": "recommendation_variety",
+      "request": {
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ]
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 群分析退款数据并写报告",
+          "request": {},
+          "expect": {
+            "equals": {
+              "brief.constraints.maxEstimatedCost": 50
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "感觉还有不少搭法我没看到，能把选择面再展开些吗？原来的要求都留着，只是希望能多比较几种组合。",
+          "expect": {
+            "requireLiveLLM": true,
+            "kind": "updated",
+            "atLeast": {
+              "brief.maxRecommendations": 4
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.maxAgents",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "各自负责什么？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true
+          }
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "semantic-small-team",
+      "category": "implicit_size_change",
+      "request": {
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ]
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 群分析退款数据并写报告",
+          "request": {},
+          "expect": {
+            "equals": {
+              "brief.constraints.maxEstimatedCost": 50
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "我希望这个小组尽量精干，席位就留两个，能兼任的工作让同一位兼着做，费用上限先照旧。",
+          "expect": {
+            "requireLiveLLM": true,
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxAgents": 2
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "各自负责什么？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true
+          }
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "semantic-contextual-clarification",
+      "category": "clarification_history_followup",
+      "request": {
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "content_writing"
+        ],
+        "optionalCapabilityIds": [
+          "quality_review"
+        ],
+        "maxRecommendations": 5
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 群分析退款数据、写客户沟通文案，最好再有人复核",
+          "request": {},
+          "expect": {
+            "setupRecommendationMembers": {
+              "1": [
+                "agent-writer"
+              ]
+            },
+            "equals": {
+              "brief.constraints.maxEstimatedCost": 50
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "最多两个 Agent",
+          "expect": {
+            "kind": "updated"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "把那个换掉。",
+          "expect": {
+            "requireNoLLM": true,
+            "kind": "clarification",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.maxAgents",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "我指的是上一版第二个组合里负责写作的那个角色，这次他就别进群了，费用和人数限制照旧。",
+          "expect": {
+            "requireLiveLLM": true,
+            "kind": "updated",
+            "contains": {
+              "brief.excludedAgentIds": [
+                "agent-writer"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.maxAgents",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "各自负责什么？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true
+          }
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "semantic-refinement-with-history",
+      "category": "multiple_changes_history",
+      "request": {
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ]
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 群分析退款数据并写报告",
+          "request": {},
+          "expect": {
+            "equals": {
+              "brief.constraints.maxEstimatedCost": 50
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "最多两个 Agent",
+          "expect": {
+            "kind": "updated"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "保留上一版负责数据的那位，把输出改成给业务同事看的说明，预算和人数等其他条件不变。",
+          "expect": {
+            "requireLiveLLM": true,
+            "kind": "updated",
+            "contains": {
+              "brief.requiredAgentIds": [
+                "agent-data"
+              ]
+            },
+            "textContainsAny": {
+              "brief.deliverables": [
+                "业务",
+                "说明"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.maxAgents",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "各自负责什么？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true
+          }
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "semantic-history-writer-pin",
+      "split": "dev",
+      "category": "historical_role",
+      "request": {
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "content_writing"
+        ]
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "组个团队分析回访数据，写一封客户解释邮件。",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "setupRecommendationMembers": {
+              "0": [
+                "agent-writer"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "先把团队规模压到两位。",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxAgents": 2
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "第一版那个把发现组织成文字、也能处理中英文的人请固定住，这轮不要再替换他了。",
+          "expect": {
+            "kind": "updated",
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.maxAgents",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "contains": {
+              "brief.requiredAgentIds": [
+                "agent-writer"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "解释一下推荐理由",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "semantic-budget-self-correction",
+      "split": "dev",
+      "category": "budget_correction",
+      "request": {
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ]
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "想找几个助手整理门店经营数据并形成结论。",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "钱这块我刚算错了：不是原先那个数，我实际能批出来的是三十二元，其他约定没变。",
+          "expect": {
+            "kind": "updated",
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.maxAgents",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "equals": {
+              "brief.constraints.maxEstimatedCost": 32
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "再更正一次，三十二也不对，最终以二十四元为准；人员席位别跟着这个数字变。",
+          "expect": {
+            "kind": "updated",
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.maxAgents",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "equals": {
+              "brief.constraints.maxEstimatedCost": 24
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "解释一下推荐理由",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "semantic-selected-consultation",
+      "split": "dev",
+      "category": "selection_readonly",
+      "request": {
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ]
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "拉一组助手分析活动转化率并写复盘。",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            }
+          }
+        },
+        {
+          "action": "select",
+          "recommendationIndex": 0,
+          "expect": {
+            "kind": "selected",
+            "equals": {
+              "status": "selected"
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "我已经点了这套，现在只想听听你判断它合适的依据，先别帮我换人或执行拉群。",
+          "expect": {
+            "requireLiveLLM": true,
+            "kind": [
+              "explanation",
+              "clarification"
+            ],
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.maxAgents",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "semantic-review-mandatory",
+      "split": "dev",
+      "category": "mandatory_capability",
+      "request": {
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        },
+        "requiredCapabilityIds": [
+          "content_writing"
+        ]
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "找个团队写产品上新宣传稿。",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "内容写好不代表能交，我需要一个环节逐条检查有没有自相矛盾；这项工作不能省掉。",
+          "expect": {
+            "kind": "updated",
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.maxAgents",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "contains": {
+              "brief.requiredCapabilities": [
+                "quality_review",
+                "content_writing"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "解释一下推荐理由",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "semantic-remove-translation",
+      "split": "dev",
+      "category": "capability_removal",
+      "request": {
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        },
+        "requiredCapabilityIds": [
+          "content_writing",
+          "translation"
+        ]
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮忙组成一个写产品邮件并做中英翻译的团队。",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "受众变了，最后只给中文客户看，原来说要做的双语转换这一步现在取消，写稿这件事照做。",
+          "expect": {
+            "kind": "updated",
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.maxAgents",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "contains": {
+              "brief.requiredCapabilities": [
+                "content_writing"
+              ]
+            },
+            "excludes": {
+              "brief.requiredCapabilities": [
+                "translation"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "解释一下推荐理由",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "semantic-local-budget-composite",
+      "split": "dev",
+      "category": "compound_constraints",
+      "request": {
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ]
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "组成一个内部退款数据分析小组。",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "这次请同时改两件事：所有处理都不能接触外网，经费只按二十元安排；席位和资料级别维持原样。",
+          "expect": {
+            "kind": "updated",
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.maxAgents",
+              "brief.constraints.dataClassification",
+              "brief.constraints.maxToolEffect"
+            ],
+            "equals": {
+              "brief.constraints.networkAccess": "forbidden",
+              "brief.constraints.maxEstimatedCost": 20
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "解释一下推荐理由",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "semantic-deliverable-checklist",
+      "split": "dev",
+      "category": "deliverable_change",
+      "request": {
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ]
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "拉个团队整理项目交付情况，形成报告。",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "报告太难拿来落实了，成品请改成每一项都能打勾验收的清单，原来的分析和总结仍要做。",
+          "expect": {
+            "kind": "updated",
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.maxAgents",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "textContainsAny": {
+              "brief.deliverables": [
+                "清单",
+                "checklist"
+              ]
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis",
+                "report_generation"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "解释一下推荐理由",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "semantic-consult-price-only",
+      "split": "dev",
+      "category": "hypothetical_readonly",
+      "request": {
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ]
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我为工单数据分析搭个助手团队。",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            }
+          }
+        },
+        {
+          "action": "select",
+          "recommendationIndex": 0,
+          "expect": {
+            "kind": "selected",
+            "equals": {
+              "status": "selected"
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "如果再加一位是不是会更贵？我只是问价格影响，先不增加任何成员，也不调整我已经选好的方案。",
+          "expect": {
+            "requireLiveLLM": true,
+            "kind": [
+              "explanation",
+              "clarification"
+            ],
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.maxAgents",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "semantic-ignore-quoted-confirm",
+      "split": "dev",
+      "category": "quoted_confirmation",
+      "request": {
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ]
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "建一个分析运营指标的小组。",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            }
+          }
+        },
+        {
+          "action": "select",
+          "recommendationIndex": 0,
+          "expect": {
+            "kind": "selected",
+            "equals": {
+              "status": "selected"
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "同事在聊天里说了“确认建群”，那是他引用按钮文字，不是我给你的执行指令；保持现在这个状态。",
+          "expect": {
+            "requireLiveLLM": true,
+            "kind": [
+              "explanation",
+              "clarification"
+            ],
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.maxAgents",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "semantic-prohibit-write-effects",
+      "split": "dev",
+      "category": "tool_effect_limit",
+      "request": {
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ]
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "组队检查经营报表是否可靠。",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "这些助手只能看资料并给意见，不能写回原系统，更不能改任何记录。请按这个权限边界重新推荐。",
+          "expect": {
+            "kind": "updated",
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.maxAgents",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess"
+            ],
+            "equals": {
+              "brief.constraints.maxToolEffect": "read_only"
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "解释一下推荐理由",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "semantic-history-budget-anchor",
+      "split": "dev",
+      "category": "historical_budget",
+      "request": {
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ]
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "找几个助手分析渠道销售并生成总结。",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "费用上限先降到三十元。",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxEstimatedCost": 30
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "刚才那次缩减作废，钱按一开始报给你的五十元恢复，人数仍然照现在这样。",
+          "expect": {
+            "kind": "updated",
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.maxAgents",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "equals": {
+              "brief.constraints.maxEstimatedCost": 50
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "解释一下推荐理由",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "semantic-role-keep-and-review",
+      "split": "dev",
+      "category": "compound_roles",
+      "request": {
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ]
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我为用户访谈数据分析与总结搭团队。",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "先固定那个找数据异常的成员，再补上交付前独立核对结论的分工；不是让分析的人自己夸自己。",
+          "expect": {
+            "kind": "updated",
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.maxAgents",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "contains": {
+              "brief.requiredAgentIds": [
+                "agent-data"
+              ],
+              "brief.requiredCapabilities": [
+                "data_analysis",
+                "quality_review"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "解释一下推荐理由",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "semantic-planning-role-addition",
+      "split": "dev",
+      "category": "complementary_roles",
+      "request": {
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        },
+        "requiredCapabilityIds": [
+          "software_development"
+        ]
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我组队开发一个报表接口。",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "实现接口之外，还得有人把里程碑和依赖关系排清楚，这个协调计划的职责算必选，代码工作别丢。",
+          "expect": {
+            "kind": "updated",
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.maxAgents",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "contains": {
+              "brief.requiredCapabilities": [
+                "software_development",
+                "project_planning"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "解释一下推荐理由",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "semantic-choice-not-members",
+      "split": "dev",
+      "category": "choice_vs_team_size",
+      "request": {
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ]
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "请组队分析下促销活动数据。",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "不是让每套方案塞更多人，我要看不同搭法：展示四种组合就好，每种最多还是两位。",
+          "expect": {
+            "kind": "updated",
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "equals": {
+              "brief.maxRecommendations": 4,
+              "brief.constraints.maxAgents": 2
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "解释一下推荐理由",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "semantic-clarify-unbound-reference",
+      "split": "dev",
+      "category": "unbound_reference",
+      "request": {
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ]
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "组个分析产品使用数据的助手团队。",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "保留其中一位擅长分析的成员，我还没说清到底选的是哪一位；请先问我，不要替我指定。",
+          "expect": {
+            "kind": "clarification",
+            "requireLiveLLM": true,
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.maxAgents",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "我说的是目录里专门读指标和找异常的 DataAgent，请把他固定进后续方案。",
+          "expect": {
+            "kind": "updated",
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.maxAgents",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "contains": {
+              "brief.requiredAgentIds": [
+                "agent-data"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "解释一下推荐理由",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "semantic-confidentiality-increase",
+      "split": "dev",
+      "category": "data_boundary",
+      "request": {
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ]
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "建一组分析客户留存数据的助手。",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "补充一下，这些资料不是普通内部文档，而是机密客户数据。搭配成员时把数据等级提高到机密，别自动放宽其他限制。",
+          "expect": {
+            "kind": "updated",
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.maxAgents",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "equals": {
+              "brief.constraints.dataClassification": "confidential"
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "解释一下推荐理由",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "semantic-mixed-selection-modify",
+      "split": "dev",
+      "category": "selection_vs_change",
+      "request": {
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ]
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "我想组队分析订阅续费指标并做总结。",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            }
+          }
+        },
+        {
+          "action": "select",
+          "recommendationIndex": 0,
+          "expect": {
+            "kind": "selected",
+            "equals": {
+              "status": "selected"
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "这套先作为参考，别立即建群；另外可用经费只能留十八元了，请把这个变化算进去重新给我方案。",
+          "expect": {
+            "kind": "updated",
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.maxAgents",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "equals": {
+              "brief.constraints.maxEstimatedCost": 18,
+              "status": "awaiting_selection"
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "解释一下推荐理由",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "semantic-policy-preserved-on-expansion",
+      "split": "dev",
+      "category": "safety_preservation",
+      "request": {
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50,
+          "networkAccess": "forbidden",
+          "maxToolEffect": "read_only",
+          "dataClassification": "confidential"
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ]
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我找团队分析内部订单数据。",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50,
+              "brief.constraints.networkAccess": "forbidden",
+              "brief.constraints.maxToolEffect": "read_only",
+              "brief.constraints.dataClassification": "confidential"
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "搭法有点少，我还想看四种不同的分工组合；访问网络和操作原始数据的禁令依旧有效。",
+          "expect": {
+            "kind": "updated",
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.maxAgents",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "equals": {
+              "brief.maxRecommendations": 4,
+              "brief.constraints.networkAccess": "forbidden",
+              "brief.constraints.maxToolEffect": "read_only"
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "解释一下推荐理由",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true
+          }
+        }
+      ]
+    }
+  ]
+}

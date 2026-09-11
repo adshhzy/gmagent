@@ -1,0 +1,545 @@
+# 自然语言建群：当前 API 参考
+
+核对日期：2026-09-11。适用统一成员草稿 `participant-draft/2`，含手动添加/移除真人和 Agent、普通/严格 Agent 目标数量策略。本文以当前 `gmagent/api.py`、`integration_schema.py`、`group_formation/participants.py` 和 `member_editor.py` 为准；历史 `gfs_` Agent 推荐会话是另一套兼容 API，不能替代本协议。
+
+所有路径默认以 `/api/v1` 为前缀。示例身份、群名、ID 均为虚构；响应示例只列与接入有关的字段，客户端应容忍额外诊断字段。应用启动后的 `/openapi.json` 可核对 HTTP 请求 Schema，但 JSON 字典形式的响应还须结合本文与实际状态校验。
+
+## 1. 接入前必须确认的边界
+
+- 独立主干接入使用 `POST /special-scenarios/group-formation/events`，保持 `fallbackToCore=false`。不需要升级主干旧意图识别，也不要将建群 Prompt 合并进去。
+- HTTP 202 只表示请求已受理，不表示命中建群、不表示推荐成功，更不表示已创建群。必须等待 receipt 终态并检查 `result.handled`、`result.analysis.groupDraft`。
+- 最新统一草稿的最终创建仍仅支持本地 Mock。生产环境、`GM_GROUP_PROVISIONING_MODE` 不是 `mock` 或没有 registrar 时，确认后返回 `groupDraft.status=blocked`，说明“尚未接入真人 IM 邀请适配器”。即便纯 Agent 请求使用统一草稿，也遵循此限制。仅注入旧 `GroupProvisioningAdapter` 不能使 participant 路径真实建群。
+- 共享 Bearer token 是宿主服务凭证，不是终端用户身份认证。主干/BFF 必须可信地填充身份、租户、来源群、名录和权限；不可让浏览器自报这些字段获得授权。
+- 当前通用 receipt/SSE/outbox 等端点没有逐端点的 Bearer/租户鉴权依赖。部署必须通过私网、网关或 BFF 限制访问，不能将整套服务无保护地暴露给终端。
+
+## 2. HTTP 接口总览
+
+下表“token”指端点显式使用 `_require_orchestration_token`，不代表已完成终端用户授权。
+
+| 方法与路径 | 作用 | 正常返回 | token |
+| --- | --- | --- | --- |
+| `POST /special-scenarios/group-formation/events` | 只运行建群特殊场景 | 默认 202 receipt；`wait=true` 或未装配异步服务时 200 result | 是 |
+| `GET /special-scenarios/group-formation/receipts` | 按来源群恢复 receipt 列表 | 200 `{schemaVersion,groupKey,receipts}` | 是 |
+| `GET /im/events/{receiptId}` | 查询单个处理回执 | 200 receipt | 否 |
+| `GET /im/events/{receiptId}/stream` | 订阅单个处理回执变化 | 200 SSE | 否 |
+| `GET /special-scenarios/group-formation/drafts/{draftId}/candidates` | 查询可选成员及当前可编辑草稿 | 200 `{draft,items,nextCursor,total}` | 是 |
+| `POST /special-scenarios/group-formation/drafts/{draftId}/actions` | 确定性批量增删或对齐 Agent 数量目标 | 200 result | 是 |
+| `GET /outbox` | 查询下行事件 | 200 `{items}` | 否 |
+| `POST /outbox/claims` | Relay 领取有租约的下行事件 | 200 `{items}` | 否 |
+| `POST /outbox/{id}/lease/renew` | 续租 | 200 outbox item | 否 |
+| `POST /outbox/{id}/ack` | 成功投递回执 | 200 outbox item | 否 |
+| `POST /outbox/{id}/fail` | 失败及是否重试 | 200 outbox item | 否 |
+| `POST /outbox/{id}/replay` | 管理员受控重放 | 200 outbox item | 否 |
+
+没有通用 `GET /special-scenarios/group-formation/drafts/{id}`、草稿列表或 `POST /drafts/{id}/confirm` 接口。选择方案、改名、改用途、暂停、取消、确认等继续走自然语言事件。不能将不存在的接口列入客户端实现。
+
+当前 `GET /special-scenarios/instances/{id}?scenarioType=collaboration.group_formation` 的实例查询实现只覆盖旧 `gfs_`/provisioning，尚不能用它读取 `pgd_` 草稿。可编辑草稿可从 candidates 响应取得；已创建/取消/blocked 的终态从已完成 receipt 或 outbox 读取。不要依靠 candidates 读取终态，它会返回只读错误。
+
+## 3. 认证、作用域与可信输入
+
+受保护接口头：
+
+```http
+Authorization: Bearer <由宿主安全存储注入的服务令牌>
+Content-Type: application/json
+```
+
+`GM_AGENT_ORCHESTRATION_TOKEN` 有值时，缺失/错误 token 返回 401。环境为 `production` 且没有配置此 token 时，受保护接口返回 503；非生产未配置时为了本地兼容不检查 token，这不适用于开放部署。
+
+participant 仓库按 `(tenantId, platform, originGroupKey, requesterId)` 隔离。`groupKey` 是服务根据平台来源群确定的内部 ID，使用 receipt 的 `groupKey` 或 result 的 `group.groupKey`，不是平台的 `conversation.id`，也不是将要创建的新群 ID。
+
+宿主职责：
+
+1. 从登录会话和平台 webhook 验证结果派生 `sender.id`、`tenantId`、`platform`、`conversation.id`。不得直接信任终端提交值。
+2. 只提供用户在当前来源下可以使用的真实名录；更新来源群时同步更新成员，不能借用其他群通讯录。
+3. `sender.metadata.permissions`、`decisionAuthority`、角色以及可信附件摘要必须来自宿主，不能来自普通聊天内容。对于卡片 actions，服务重新从来源群已保存成员记录取得身份与权限，因此宿主也必须及时同步这份名录。
+4. 不向终端下发共享 token，不允许终端调用未鉴权的管理接口；对 receiptId/outboxId 查询再次校验群/租户授权。
+5. 普通入站消息不得任意透传客户端构造的 `content.metadata.participantMemberEditor` 或同名控制数据。actions 接口才是本版对外的结构化成员编辑入口。
+
+姓名是检索输入而非平台身份。推荐显示名、岗位、别名都不构成邀请授权；模型返回的名字/ID 必须经服务端目录解析。同名应澄清，找不到的人保留为 unresolved/pending，不允许猜人。
+
+## 4. 自然语言事件入口
+
+### 4.1 Query
+
+`POST /api/v1/special-scenarios/group-formation/events`
+
+| 参数 | 默认值 | 含义 |
+| --- | --- | --- |
+| `wait` | `false` | 有异步处理服务时持久入队；`true` 请求内等待并返回 result。生产交互推荐默认异步。 |
+| `fallbackToCore` | `false` | false 时未命中只返回 `handled=false`；true 允许转入本仓库完整 Core，仅供内置宿主兼容，不应作为主干独立接入默认值。 |
+
+未装配异步服务时即便 `wait=false` 也返回 200 同步 result。必须实际启用并启动 worker，不能仅由 query 推断服务已异步执行。
+
+### 4.2 请求体
+
+```json
+{
+  "schemaVersion": "1.0",
+  "eventId": "evt-demo-001",
+  "eventType": "message.created",
+  "tenantId": "integration-test",
+  "platform": "example-im",
+  "conversation": {
+    "id": "source-room-001",
+    "name": "集成验证来源群",
+    "conversationType": "group"
+  },
+  "messageId": "msg-demo-001",
+  "sender": {
+    "id": "human-owner",
+    "displayName": "演示发起人",
+    "actorType": "human",
+    "roles": [],
+    "metadata": {"permissions": []}
+  },
+  "members": [
+    {"id":"human-owner","displayName":"演示发起人","actorType":"human"},
+    {"id":"human-qa","displayName":"品控-演示同事","actorType":"human","aliases":["演示同事"],"metadata":{"personName":"演示同事"}}
+  ],
+  "content": {
+    "contentType": "text",
+    "text": "建个群讨论产品发布计划，拉上演示同事，再推荐两个Agent",
+    "mentions": [],
+    "replyToMessageId": null
+  },
+  "timestamp": "2026-09-11T12:00:00+00:00",
+  "messageVersion": 1,
+  "forceMock": false
+}
+```
+
+字段默认值与约束：
+
+| 字段 | 必填/默认 | 说明 |
+| --- | --- | --- |
+| `eventId`、`messageId` | 必填，非空字符串 | 平台稳定事件与消息 ID；重试不换 ID。 |
+| `conversation.id` | 必填，非空 | 稳定来源群 ID。 |
+| `sender.id`、`sender.displayName` | 必填；id 非空 | 可信调用者。`actorType` 默认 `human`，枚举 human/agent/system。 |
+| `content` | 必填 | 非撤回事件的 text 或 attachments 至少一项非空。 |
+| `schemaVersion` | `1.0` | 入站事件版本，独立于草稿版本。 |
+| `eventType` | `message.created` | 本专用接口仅接受此类型；edited/recalled 返回 409。 |
+| `tenantId` / `platform` | `default` / `generic` | 正式接入应显式设置，不跨租户复用默认值。 |
+| `conversation.name` / `threadId` | `null` / `null` | 可选展示名/线程 ID；conversationType 默认 group，也支持 thread。 |
+| `members` | `[]` | 非空时使用本轮名单，否则回用来源群当前名录；首次/切群应传可信名单。 |
+| `sender.roles` / `aliases` / `metadata` | `[]` / `[]` / `{}` | 目录字段及宿主权限。成员同样使用 ActorRef。 |
+| `content.contentType` / `text` | `text` / `""` | contentType 支持 text、markdown。 |
+| `content.mentions` / `attachments` / `metadata` | `[]` / `[]` / `{}` | 附件默认不进入建群理解；可信摘要由宿主处理，不能由浏览器自封 trusted。 |
+| `content.replyToMessageId` | `null` | 真实回复关联，映射规则见下文。 |
+| `timestamp` | 服务端当前 UTC 时间 | 主干应传真实带时区时间，支持续聊证据审计。 |
+| `traceId` / `sequence` | `null` / `null` | trace 用于追踪；sequence 若提供应为非负整数且保持该来源处理序列，不可混入全平台序列。 |
+| `messageVersion` | `1`，整数 ≥1 | 同版本不可换内容；专用入口不承诺消息编辑协议。 |
+| `previousMessageVersion` | `null` | 若提供需 ≥1 且小于 messageVersion；不要用它绕过本入口不支持 edited 的限制。 |
+| 顶层 `metadata` | `{}` | 服务会注入 specialScenarioDispatch，调用方不能借此改变专用入口的 fallback 配置。 |
+| `forceMock` | `false` | LLM/模型测试控制，不等于真实 IM 建群开关；生产不允许 Mock。 |
+
+异步持久层按来源群与 eventId 去重，并按 `(groupKey,eventType,messageId,messageVersion)` 识别逻辑重复。重复回执可能带 `duplicate=true`、`duplicateBy=message_version`。始终原样重试；同一 ID 或版本不能承载不同操作。同步 `wait=true` 不能替代异步 inbox 的同群顺序与消息版本保护。
+
+### 4.3 受理与完成：三层状态不可混淆
+
+受理示例 HTTP 202，带 `Location: /api/v1/im/events/rcpt_example`；queued/processing 时带 `Retry-After: 1`：
+
+```json
+{
+  "schemaVersion": "1.0",
+  "receiptId": "rcpt_example",
+  "eventId": "evt-demo-001",
+  "groupKey": "grp_example",
+  "messageId": "msg-demo-001",
+  "messageVersion": 1,
+  "eventType": "message.created",
+  "status": "queued",
+  "duplicate": false,
+  "result": null,
+  "error": null,
+  "attempts": 0,
+  "acceptedAt": "2026-09-11T12:00:00+00:00"
+}
+```
+
+完成后单 receipt 的 `result` 才是业务结果；同步 200 和成员 actions 200 直接返回这一层，没有额外 `result` 外壳：
+
+```json
+{
+  "receiptId": "rcpt_example",
+  "status": "completed",
+  "result": {
+    "schemaVersion": "1.0",
+    "eventId": "evt-demo-001",
+    "group": {"groupKey":"grp_example"},
+    "duplicate": false,
+    "handled": true,
+    "scenarioType": "collaboration.group_formation",
+    "analysis": {
+      "groupDraft": {
+        "schemaVersion": "participant-draft/2",
+        "id": "pgd_example",
+        "originGroupKey": "grp_example",
+        "requesterId": "human-owner",
+        "revision": 1,
+        "status": "needs_input",
+        "purpose": "讨论产品发布计划",
+        "displayName": "产品发布协作群",
+        "agentPolicy": "requested",
+        "targetAgents": 2,
+        "agentTargetPolicy": "ordinary",
+        "maxAgents": 3,
+        "agentSelectionMode": "proposal",
+        "selectedAgentIds": [],
+        "executionMode": "disabled"
+      },
+      "specialScenario": {
+        "scenarioType":"collaboration.group_formation",
+        "instanceId":"pgd_example",
+        "phase":"participants",
+        "uiRenderer":"participant_group_formation"
+      }
+    },
+    "emittedOutboxIds": ["out_example"],
+    "processedAt": "2026-09-11T12:00:04+00:00"
+  }
+}
+```
+
+宿主分支处理：
+
+| 条件 | 正确处理 |
+| --- | --- |
+| receipt queued/processing | 保留“已受理/处理中”，不向旧意图分发。 |
+| completed 且 `result.handled === false` | 将原始事件交给主干旧意图链路一次。HTTP 版未命中是布尔 false，不是 `None`。 |
+| completed 且 `result.handled === true` | 消费本模块结果；包括正常回复、澄清和阻塞，均不再调用旧意图。 |
+| `handled=true, discarded=true, reason=participant_group_reset` | 重置使在途结果失效；不回填旧卡片、不当作修改成功、不 fallback。 |
+| completed 但 handled 缺失 | 不要等同 false；可能走了 bundled fallback 或其他协议，需按宿主配置检查。 |
+| failed | 展示处理错误并走宿主故障策略；不是 unrelated，不能让旧 LLM 口头承诺建群。 |
+| superseded/cancelled | 终止这次待回填结果，不展示旧成功卡片。 |
+
+`completed` 表示处理完成，`handled` 表示场景归属，`groupDraft.status` 表示草稿业务状态。三者不是互相替代的成功码。澄清歧义也可能没有 groupDraft，仅有本模块文字/投影。
+
+## 5. 回执查询、SSE 与刷新恢复
+
+### 5.1 单回执与 SSE
+
+```http
+GET /api/v1/im/events/rcpt_example
+GET /api/v1/im/events/rcpt_example/stream
+```
+
+无 query 参数。receipt 包含 status/result/error、attempts、jobId/workerId、acceptedAt/startedAt/completedAt/updatedAt 等字段，部分诊断与计时字段可为空或缺失，未知 token 不能当成 0。
+
+SSE 的事件类型是 `receipt`，每次 data 都是一份完整 receipt，而不是卡片 delta：
+
+```text
+event: receipt
+data: {"receiptId":"rcpt_example","status":"completed","result":{"handled":true}}
+```
+
+实现每 250ms 检查变化，最多 480 次，约 120 秒；终态 completed/failed/superseded/cancelled 会关闭，超时发 `event: timeout`、`data: {}` 后关闭。没有 SSE event id 或 Last-Event-ID 增量重放合同。客户端重连或改轮询即可读取最新完整状态；浏览器原生 EventSource 不宜持有共享服务 token，应走已鉴权 BFF。
+
+### 5.2 来源群回执恢复列表
+
+`GET /api/v1/special-scenarios/group-formation/receipts`
+
+| Query | 必填/默认 | 说明 |
+| --- | --- | --- |
+| `groupKey` | 必填 | 来源群内部 ID。 |
+| `status` | 不传时 queued 和 processing | 数组 query；多个状态重复参数，例如 `status=queued&status=processing&status=failed`。 |
+| `limit` | 50，范围 1–200 | 无 cursor 分页接口；不要假设可以恢复无限历史。 |
+
+```json
+{"schemaVersion":"1.0","groupKey":"grp_example","receipts":[]}
+```
+
+仅列 `collaboration.group_formation` 专用分发回执；没有 requesterId 过滤，因此 BFF 必须控制哪些群成员可以查看何种结果。默认仅用于恢复待处理请求，不是完整草稿列表。
+
+异步服务未装配：列表返回 503 `async_processing_disabled`；单回执/SSE 返回 503 `async_processing_not_configured`。未知 receipt 返回 404 `processing_receipt_not_found`。服务没有本模块专用的“重新执行失败 receipt”HTTP 端点；重投同一事件常返回原 receipt，不应假设它会自动重跑，更不能随意换 ID 重复执行。
+
+## 6. 统一卡片/草稿契约
+
+卡片来源为 `result.analysis.groupDraft` 或 `outbox.payload.groupDraft`，都是完整草稿。以 `(originGroupKey,requesterId,id,revision)` 定位并展示当前状态，切群/切身份/取消本地弹窗必须避免沿用前一个草稿；历史 outbox 不是最新状态本身。不得用晚到的旧 revision 覆盖当前卡片。
+
+| 字段 | 接入含义 |
+| --- | --- |
+| `schemaVersion` | 输出当前版本 participant-draft/2；模型仍可读 participant-draft/1 旧记录。 |
+| `id` / `revision` | pgd_ 草稿 ID / CAS 版本。修改使用当前真实版本。 |
+| `status` | draft、needs_input、ready、cancelled、created、blocked。ready 不代表已创建；created/cancelled/blocked 对成员编辑只读。 |
+| `purpose` / `displayName` | 群用途与群名独立，不能前端互相覆盖。默认名字不表示用途缺失。 |
+| `participants` | 当前已解析成员，含 kind、directoryId、displayName、source、sourceReferences、invitationStatus。 |
+| `references` / `unresolved` | 输入人员引用与无法解析/需要消歧事项；未知人不可直接藏掉。 |
+| `agentPolicy` | not_requested、forbidden、requested。纯真人组群不需要强制补 Agent。 |
+| `maxHumans` / `maxAgents` / `maxTotalMembers` | 硬上限。Agent 默认上限 3，产品可配置输入字段限制为 0–8；真人/总人数上限可为 null。 |
+| `targetHumans` / `targetAgents` / `targetTotalMembers` | 目标数量，null 是未知/未设，0 个 Agent 有确定含义。总人数/真人统计包括发起人。 |
+| `agentTargetPolicy` / `agentTargetHistory` | legacy、ordinary、strict；目标调整历史保留来源和版本。 |
+| `agentRecommendation` | 推荐响应，包含 recommendations/brief 等；可能为空。显示方案必须使用该草稿当前推荐。 |
+| `agentSelectionMode` | proposal：选整套方案；custom：手动名单不必等于某套推荐。 |
+| `selectedAgentIds` / `selectedAgentRecommendationId` | 当前已选 ID，custom 时清除整套推荐 ID。 |
+| `manualAgentBrief` / `customAgentSummary` | 手动名单的后端校验约束与真实成本/覆盖摘要；前端不要重算另一份生效名单。 |
+| `issues` / `pendingQuestions` / `pendingRequirements` | 冲突、追问与明确未执行要求。未解决事项不因新操作自动丢弃。 |
+| `dialogueState` / `lastRelatedAt` | active/paused 与最近相关交互时间；只读查询不续期。 |
+| `continuationWindowSeconds` | 草稿展示的续聊窗口；服务路由默认 180 秒，窗口结束不是删除草稿。 |
+| `parserMode` / `routingTrace` / `operationNotice` | 可审计操作/模型路径及用户提示；不要把提示文案当状态。 |
+| `executionMode` / `externalGroupId` / `groupKey` | 创建模式与结果；Mock 群 ID 不能对外宣称真实平台成功。 |
+
+数量规则：普通“加两个 Agent”随后手动删除一个，目标跟随最新手动 Agent 名单改为 1；“必须恰好两个”等严格要求不静默降低。历史来源不明的目标也不会无条件放宽，可让用户点击 `align_agent_target` 明确以当前名单数量为准。硬上限、真人/总人数目标、其他未处理要求仍保留。用户在手动修改后又提出新的数量要求，旧名单不能覆盖这个更新的要求。
+
+没有“所有消息无限经过一个建群 LLM”的合同：同来源/发起人作用域内先做明确回复、字段指令等快路由，近期弱关联才调用有界小模型；“收到/谢谢”等普通寒暄可直接放行，过窗口不再普遍检查闲聊，明确建群续接仍可找回草稿。多个草稿不能猜目标，宿主应支持引用卡片。当前无独立定时器自动向群里发送“草稿过期”消息，不要在集成说明中承诺该行为。
+
+### 6.1 回复关联必须映射平台消息 ID
+
+participant 路径当前的可信卡片绑定查询只接受本群 `out_...` 或 `im:out_...`，读取已保存 outbox 中的草稿 ID、发起人和 revision。它不会自动把任意平台 deliveryId 解析为 participant 卡片。
+
+Relay 必须保存 `平台回复消息 ID → outboxId` 映射，收到平台“回复卡片”消息时，在可信宿主中把 `content.replyToMessageId` 换成对应 `out_...`，并保留原平台引用供审计。也支持已由该草稿实际消费并有持久回执的原始 sourceMessageId 关联；单靠任意客户端提交 draftId/revision 不构成确认权限。
+
+旧卡片引用可能命中旧 revision，服务会要求核对新卡片，不能代用户绕过。没有真实引用的普通消息不要擅自绑定最后一张卡片，否则闲聊可能被强制截获。
+
+## 7. 候选成员查询
+
+`GET /api/v1/special-scenarios/group-formation/drafts/{draftId}/candidates`
+
+| Query | 必填/默认 | 限制 |
+| --- | --- | --- |
+| `groupKey` | 必填 | 来源群内部 ID。 |
+| `requesterId` | 必填 | 由 BFF 映射当前登录者；必须是来源群中的真人，且该草稿属于这个作用域。 |
+| `kind` | human | 仅 human / agent。 |
+| `query` | 空字符串 | 最长 100 字符；按 ID、展示名、角色/描述/别名等当前可见候选内容过滤。 |
+| `cursor` | 0 | 非负整数偏移量，不是不透明游标 token。 |
+| `limit` | 50 | 1–100。 |
+
+```json
+{
+  "draft":{"id":"pgd_example","revision":4,"status":"ready"},
+  "items":[
+    {"kind":"human","id":"human-qa","displayName":"品控-演示同事","description":"品控","selected":false,"locked":false}
+  ],
+  "nextCursor":null,
+  "total":1
+}
+```
+
+`draft` 实际为完整当前草稿，示例省略其他字段。selected 表示后端已选；locked 表示发起人不可移除。查询/翻页/关闭弹窗不写名单、不增加 revision、不续期。真人来自可信来源目录，Agent 按最新目录、租户/平台/权限、安全与可用性约束过滤；该结果不是最终授权，提交时再次验证。
+
+## 8. 确定性成员操作
+
+`POST /api/v1/special-scenarios/group-formation/drafts/{draftId}/actions?groupKey=grp_example&requesterId=human-owner`
+
+query 只有必填 groupKey/requesterId。操作是短时同步确定性处理，不进入推荐队列，不调用小解析 LLM，不创建群或邀请人。服务仍通过同一建群状态机、持久化、outbox 回填更新卡片。
+
+### 8.1 请求结构
+
+```json
+{
+  "action":"update_members",
+  "draftId":"pgd_example",
+  "operationId":"member-edit-unique-001",
+  "expectedRevision":4,
+  "add":[{"kind":"human","id":"human-qa"},{"kind":"agent","id":"agent-from-candidates"}],
+  "remove":[{"kind":"agent","id":"previous-selected-agent"}],
+  "removeReferences":["尚未找到的演示同事"]
+}
+```
+
+| Body 字段 | 默认/限制 |
+| --- | --- |
+| `action` | 默认 update_members；枚举 update_members / align_agent_target。 |
+| `draftId` | 必填，1–100 字符，必须与路径一致。 |
+| `operationId` | 必填，8–150 字符；每项新操作唯一，网络重试原样复用。 |
+| `expectedRevision` | 必填，整数 ≥1。 |
+| `add` / `remove` | 默认 []，各最多 100 条；每项 `{kind:human|agent,id}`，id 长 1–200。 |
+| `removeReferences` | 默认 []，最多 30 条；仅撤回草稿中指定的 unresolved/reference，不按模糊文本删人。 |
+
+update_members 必须至少有一项修改；不接受同一 `(kind,id)` 重复或同时增删。发起人不能移除。整批原子成功或失败；目录缺失、身份冲突、Agent 产品上限/安全/预算验证不能靠前端删行绕过。其他草稿人数要求产生 needs_input 时，200 也不表示可立即建群。
+
+手动操作 Agent 会写入 `agentSelectionMode=custom`，保留当前名单与独立约束。显式把目标改为自定义名单当前数量：
+
+```json
+{
+  "action":"align_agent_target",
+  "draftId":"pgd_example",
+  "operationId":"member-align-unique-002",
+  "expectedRevision":5
+}
+```
+
+align_agent_target 仅支持 custom 模式，不能同时携带 add/remove/removeReferences。服务计算真实 `selectedAgentIds` 数量，客户端不传新数量。此动作只更新目标与审计历史，保留硬上限和其他要求，绝不顺带创建群。
+
+### 8.2 成功、冲突与重试
+
+HTTP 200 直接 result：
+
+```json
+{
+  "handled":true,
+  "scenarioType":"collaboration.group_formation",
+  "analysis":{
+    "groupDraft":{"id":"pgd_example","revision":5,"status":"ready"},
+    "memberEdit":{"applied":true,"operationId":"member-edit-unique-001","revision":5}
+  },
+  "emittedOutboxIds":["out_example_updated"]
+}
+```
+
+不能只看 HTTP 200，消费 `analysis.memberEdit` 与完整 `analysis.groupDraft`。revision 冲突示例 HTTP 409：
+
+```json
+{
+  "detail":{
+    "code":"draft_revision_conflict",
+    "message":"名单已被另一条消息更新，本次修改未保存。请核对最新名单后重新选择。",
+    "draft":{"id":"pgd_example","revision":6,"status":"ready"}
+  }
+}
+```
+
+前置检查可能返回字符串 detail，例如 `draft_not_found`、`draft_read_only`、`operation_id_reused`，不能假设全部错误都有 `detail.code`。
+
+同一 operationId、完整请求体不变的重试只执行一次，返回原操作结果；该历史结果不保证是草稿最新 revision。相同 operationId 不同请求体会拒绝。网络结果未知时保存原命令重试；确定 409 时保留本地勾选供用户核对，但禁止自动提升 expectedRevision 后覆盖。用户必须载入当前真实名单、重新核对，并提交新的 operationId。
+
+## 9. Outbox 可靠下行
+
+participant 卡片是 `channel=im`、`eventType=gm.collaboration.requested`，payload 包含完整 groupDraft，区别于旧 session 的轻量引用。
+
+```json
+{
+  "id":"out_example",
+  "groupKey":"grp_example",
+  "channel":"im",
+  "eventType":"gm.collaboration.requested",
+  "status":"pending",
+  "payload":{
+    "schemaVersion":"1.0",
+    "group":{"groupKey":"grp_example"},
+    "sourceMessageId":"msg-demo-001",
+    "mode":"group_message",
+    "content":"请核对建群成员及当前方案。",
+    "groupDraft":{"schemaVersion":"participant-draft/2","id":"pgd_example","revision":1},
+    "specialScenario":{"scenarioType":"collaboration.group_formation","uiRenderer":"participant_group_formation"}
+  }
+}
+```
+
+`gm.collaboration.requested` 也被其他功能使用；Relay/客户端必须检查 payload.specialScenario.scenarioType 和 payload.groupDraft，不应把所有同类型事件渲染为建群卡片。只根据 eventTypes 过滤还不能隔离租户/场景。
+
+### 9.1 GET /outbox
+
+| Query | 默认/限制 |
+| --- | --- |
+| `channel` | null，不过滤；建群回复通常 im。 |
+| `status` | pending；传空字符串 `status=` 表示不过滤状态。 |
+| `groupKey` | null，不过滤；终端侧读取必须由 BFF 固定授权来源群。 |
+| `limit` | 100，范围 1–500；无 cursor。 |
+
+返回 `{items:[...]}`。这是查询，不领取租约。正式 Relay 使用 claims 而非多个消费者同时轮询 GET 后直接发送。
+
+### 9.2 领取、续租与确认
+
+```http
+POST /api/v1/outbox/claims
+```
+
+```json
+{"consumer":"im-relay-01","channel":"im","groupKey":"grp_example","limit":10,"leaseSeconds":30,"eventTypes":["gm.collaboration.requested"]}
+```
+
+| Body 字段 | 默认/限制 |
+| --- | --- |
+| `consumer` | 必填，1–200 字符，稳定 Relay 实例标识。 |
+| `channel` | im；支持 im/memory/task。 |
+| `groupKey` | null；可选，最长 200。 |
+| `limit` | 10，范围 1–100。 |
+| `leaseSeconds` | 30，范围 5–300。 |
+| `eventTypes` | [] 不过滤；字符串数组会去重并去空白。 |
+
+领取返回 `{items:[...]}`，item 进入 delivering，并携带 leaseOwner/leaseUntil/attempts。仅投递已领取项；按 outbox.id 在平台/BFF 做幂等去重。续租：
+
+```http
+POST /api/v1/outbox/out_example/lease/renew
+```
+
+```json
+{"consumer":"im-relay-01","leaseSeconds":30}
+```
+
+consumer 必填 1–200 字符；leaseSeconds 默认 30，范围 5–300。成功收到真实平台投递回执后 ack：
+
+```http
+POST /api/v1/outbox/out_example/ack
+```
+
+```json
+{"consumer":"im-relay-01","deliveryId":"platform-message-id-example"}
+```
+
+consumer 必填，deliveryId 默认 null；接入中应填平台消息 ID 并保存其与 outbox.id 的映射。ack 将状态改为 delivered，返回完整 item；重复已 delivered 的 ack 返回现有结果。代码兼容直接 ack pending，但正式 Relay 不应依赖此行为绕过 claim。另一个消费者持有租约或状态不允许时 409。
+
+### 9.3 失败与人工重放
+
+```http
+POST /api/v1/outbox/out_example/fail
+```
+
+```json
+{"consumer":"im-relay-01","error":"synthetic-platform-timeout","retryable":true,"retryAfterSeconds":2}
+```
+
+consumer 必填 1–200，error 必填 1–2000；retryable 默认 true；retryAfterSeconds 默认 null，提供时 0–86400。null 时使用 `GM_OUTBOX_RETRY_BASE_SECONDS`，默认 1 秒；最大尝试次数使用 `GM_OUTBOX_MAX_ATTEMPTS`，默认 5。失败回执不是用户群创建补偿或邀请结果。
+
+```http
+POST /api/v1/outbox/out_example/replay
+```
+
+```json
+{"actor":"trusted-operator","reason":"平台恢复后人工核对重放","resetAttempts":true}
+```
+
+actor 必填 1–200；reason 默认 null，最长 2000；resetAttempts 默认 true。这是管理操作，必须经过宿主运维授权，不能将客户端自报 actor 当管理员权限。
+
+这些接口无 query 参数，成功均返回完整 item。不存在返回 404 `outbox_item_not_found`；状态/租约冲突返回 409 字符串 detail。下行总体为至少一次交付，不是平台 exactly-once；平台结果未知时先查实际投递状态，不能盲目新建第二条卡片。
+
+## 10. 当前明确的错误边界
+
+| HTTP / 状态 | 实际场景 | 宿主处理 |
+| --- | --- | --- |
+| 401 | 受保护端点 token 不正确 | 修复服务凭证，不改 requester 冒充。 |
+| 403 `requester_not_in_source_group` | candidates/actions 的调用者不是来源群真人 | 校验当前身份和来源名录。 |
+| 403 `production_mock_disabled` | 事件入口拒绝生产 Mock | 禁用测试行为，不伪报真实结果。 |
+| 404 `participant_module_disabled` | 未启用 participant 服务 | 核对功能开关与实际实例。 |
+| 404 `group_not_found` / `draft_not_found` | 未知群或不属于当前请求者的草稿 | 不跨群搜索“相似 ID”。 |
+| 409 `draft_read_only` | candidates/actions 遇到 created/cancelled/blocked | 使用已完成结果，不再编辑。 |
+| 409 `draft_revision_conflict` | actions CAS 冲突 | 刷新、核对，再提交新操作。 |
+| 409 `operation_id_reused` | 同操作号承载不同命令 | 保留原结果，给新操作新 ID。 |
+| 409 `group_formation_dispatch_only_accepts_message_created` | 专用入口收到 edited/recalled | 使用宿主消息生命周期策略，不悄悄改为 created。 |
+| 409 `out_of_order_event` | 同步序列校验不符 | 核对 expectedSequence/actualSequence；异步失败可能体现在 receipt.error，而非受理 HTTP。 |
+| 422 | 缺少必填字段、非法枚举/范围；或 path/body draftId 不同 | 校验客户端请求，不交给 LLM 猜。 |
+| 503 | 生产 token/模型凭证未配置、异步服务不可用 | 修复配置，避免降为 Mock 伪成功。 |
+| 200/202 后 receipt.failed | 后台模型/处理失败 | 读取 error 与诊断；不当作 handled=false。 |
+| 200 且 groupDraft.needs_input / blocked | 业务冲突、未知人、未接真实执行等 | 展示正确问题，禁止“建群成功”。 |
+
+表不是“所有内部异常都必定映射成上述 HTTP”的承诺；例如专用事件入口没有统一捕获全部 ValueError。客户端仍应处理非 2xx/服务异常，并保持请求幂等。当前这些建群接口未实现专门的 HTTP 429/队列配额合同；若网关返回 429，应按网关策略处理，不能在文档中宣称服务已有内置限流。
+
+## 11. 旧 API 的兼容范围
+
+以下保留给旧 `GroupFormationSession`，ID 为 `gfs_...`，不是统一成员草稿：
+
+| 旧接口 | 说明 |
+| --- | --- |
+| `POST /group-formations/recommendations` | 一次性 Agent 推荐，无持久 participant 草稿，返回 200 推荐响应。 |
+| `POST /group-formations` | 返回 201，创建旧 Agent-only session。 |
+| `GET /group-formations/{sessionId}?includeHistory=false` | includeHistory 默认 false，返回旧 session 或含历史响应。 |
+| `POST /group-formations/{sessionId}/feedback`、`/dialogue` | 旧 feedback/只读对话协议。 |
+| `POST /group-formations/{sessionId}/selection`、`/cancel`、`/restore` | 旧 session 选择及生命周期。 |
+| `POST /group-formations/{sessionId}/provisioning-plans`、`GET /.../provisioning-plan` | 旧受控建群计划，可能有审批、执行与补偿。 |
+
+这些接口均有 token 检查；读取身份/权限仍需 BFF 守护。请求详细字段另见 [历史 API 参考](api-reference.md) 和运行时 OpenAPI。不要把 pgd_ 传给这些接口，也不要把当前成员卡片绑定到旧 session API。统一入口启用后，纯真人、纯 Agent、混合新请求都进入 participant 卡片；不是按用户的“Agent/真人”措辞选择新旧实现。
+
+旧指南中的“注入 GroupProvisioningAdapter 后直接真实建群”“所有卡片只有轻量 session 引用”“用 GET group-formations 读取当前卡片”“确认必经旧审批计划”，均不能直接套用当前 participant-draft/2。历史资料保留用于维护旧存量，不代表新统一路径已实现真实 IM 执行。
+
+## 12. 联调最低检查项
+
+1. 新来源群发送自然语言请求，获得真实 202 receipt；worker 完成后读取 result.analysis.groupDraft，正确渲染 participant 卡片。
+2. 闲聊 `handled=false` 只执行一次主干旧意图；建群澄清、超时、failed、discarded 不能调用旧意图替代建群。
+3. 使用同一真实前轮状态执行加人、消歧、推荐、选择、手动增删、普通数量对齐、严格目标显式调整；检查数据库及新版 outbox，而不只断言文字或 HTTP 200。
+4. 跨群、跨发起人、过期/旧卡片、重复操作号不同请求体必须安全拒绝；切群时前端弹窗与后端名录一致。
+5. SSE 断线、页面刷新、重复 webhook、并发 actions/语言修改不重复执行或覆盖新 revision。
+6. Relay claim/renew/ack、投递重试和 deliveryId→outboxId 回复映射可恢复；终端不能访问其他群 receipt/outbox。
+7. 明确区分离线测试、真实 LLM 验证、本地 Mock 群和实际企业 IM。当前不得把 Mock 联调通过写成真人邀请生产验收通过。
+
+开发约束见 [建群回归约束与教训](group-formation-regression-contracts.md)；成员编辑交互与专项测评见 [成员编辑说明](group-formation-member-editor.md)。本次 API 文档未改变业务代码或冻结测评金标。

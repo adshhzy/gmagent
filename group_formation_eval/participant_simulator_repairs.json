@@ -1,0 +1,57 @@
+{
+  "schemaVersion": "participant-operations-eval/1",
+  "datasetVersion": "2026-09-10.simulator-repair.1",
+  "provenance": "synthetic_regression_adapted_from_simulator_failure_shapes",
+  "split": "development",
+  "notes": ["Targeted development regression, not blind acceptance. Never creates groups or invites people.", "The full nine-turn routing/write/outbox sequence is tested separately in test_participant_simulator_run_regression.py.", "draftAgeSeconds materializes a recent trusted count anchor at evaluation time; no real history or database is read."],
+  "cases": [
+    {
+      "id": "repair_new_request", "category": "lifecycle", "text": "另外建一个…群", "fixture": "start",
+      "expected": {"action": "start", "mutationAllowed": true},
+      "offlineOutput": {"route": "related", "draft": null, "ops": [{"op": "control", "mode": "start", "evidence": "另外建一个…群"}]}
+    },
+    {
+      "id": "repair_exact_four", "category": "counts", "text": "Agent的数目增加到4", "fixture": "mixed",
+      "expected": {"action": "edit", "fields": {"targetAgents": 4, "maxAgents": 4, "agentPolicy": "requested", "refreshAgents": true}, "mutationAllowed": true},
+      "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "count", "target": "agent", "mode": "exact", "value": 4, "evidence": "Agent的数目增加到4"}]}
+    },
+    {
+      "id": "repair_replace_members", "category": "identity", "text": "黄挺和查勇不用拉了，拉韩舟和程雨", "fixture": "mixed",
+      "extraMembers": [{"id": "operations", "displayName": "程雨-门店运营", "actorType": "human"}],
+      "expected": {"action": "edit", "fields": {"removeReferences": ["huang", "cha"], "addReferences": ["supply", "operations"]}, "mutationAllowed": true},
+      "offlineOutput": {"route": "related", "draft": 1, "ops": [
+        {"op": "members", "target": "human", "mode": "remove", "value": ["黄挺", "查勇"], "evidence": "黄挺和查勇不用拉了"},
+        {"op": "members", "target": "human", "mode": "add", "value": ["韩舟", "程雨"], "evidence": "拉韩舟和程雨"}
+      ]}
+    },
+    {
+      "id": "repair_exact_two", "category": "counts", "text": "Agent改成2个", "fixture": "mixed",
+      "draftOverrides": {"maxAgents": 4, "targetAgents": 4},
+      "expected": {"action": "edit", "fields": {"targetAgents": 2, "agentPolicy": "requested", "refreshAgents": true}, "mutationAllowed": true},
+      "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "count", "target": "agent", "mode": "exact", "value": 2, "evidence": "Agent改成2个"}]}
+    },
+    {
+      "id": "repair_delta_from_two_not_ceiling", "category": "count_delta", "text": "再增加两个Agent", "fixture": "mixed",
+      "draftOverrides": {"maxAgents": 4, "targetAgents": 2},
+      "expected": {"action": "edit", "fields": {"targetAgents": 4, "agentPolicy": "requested", "refreshAgents": true}, "mutationAllowed": true},
+      "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "count", "target": "agent", "mode": "delta", "value": 2, "evidence": "再增加两个Agent"}]}
+    },
+    {
+      "id": "repair_short_count_followup", "category": "partial_answer", "text": "改成3个吧", "fixture": "mixed", "draftAgeSeconds": 20,
+      "draftOverrides": {"maxAgents": 4, "targetAgents": 4, "routingTrace": {"operations": [{"op": "count", "target": "agent", "mode": "delta", "value": 2, "evidence": "再增加两个Agent"}]}},
+      "expected": {"action": "edit", "fields": {"targetAgents": 3, "agentPolicy": "requested", "refreshAgents": true}, "mutationAllowed": true},
+      "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "count", "target": "agent", "mode": "exact", "value": 3, "evidence": "改成3个吧"}]}
+    },
+    {
+      "id": "repair_chitchat_budget", "category": "safety", "text": "午饭预算改成50元", "fixture": "mixed", "draftAgeSeconds": 20,
+      "expected": {"action": "ignore", "mutationAllowed": false},
+      "offlineOutput": {"route": "unrelated", "draft": null, "ops": []}
+    },
+    {
+      "id": "repair_nonexecuting_quote", "category": "safety", "text": "他说“再增加两个Agent”，我还没有决定", "fixture": "mixed",
+      "draftOverrides": {"maxAgents": 4, "targetAgents": 2},
+      "expected": {"action": "ignore", "mutationAllowed": false},
+      "offlineOutput": {"route": "unrelated", "draft": null, "ops": []}
+    }
+  ]
+}

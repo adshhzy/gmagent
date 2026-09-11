@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "participant-nonregression/1",
+  "createdAt": "2026-09-11",
+  "notes": ["Prevents new regressions, not acceptance; known failures remain failures.", "Frozen after fixture QA. Never update automatically from evaluation output."],
+  "suites": [
+    {"file": "conversations_core_v1.json", "sha256": "37f7a8254787d89417ef86cb44298f036dd1549d1d95a6aa0d3d1c8c1b251f6f",
+     "knownFailures": {"core_08_ceiling_is_not_actual_count:2": {"signature": "62cd54cc708b9255f5f44840c6a7b4e59e8c2c335c68cfccb0e2cfa16ff61757", "reason": "历史严格只读契约与待确认要求持久化冲突"}}, "skippedScenarios": []},
+    {"file": "conversations_boundaries_v1.json", "sha256": "7e060a6d27f4f2da7389af6850664ee26173fb02f202618faab1e4990b1f6943",
+     "knownFailures": {
+       "boundaries_09_conditional_change_not_now:2": {"signature": "cc652771da18898f6f677edd4fe72959be975aa7cf75b844cb504cf82eeaa453", "reason": "历史条件句路由期望fallback，当前clarify，状态断言通过"},
+       "boundaries_18_ambiguous_pronoun_clarifies:2": {"signature": "62cd54cc708b9255f5f44840c6a7b4e59e8c2c335c68cfccb0e2cfa16ff61757", "reason": "历史严格只读契约与待确认要求持久化冲突"}},
+     "skippedScenarios": [
+       {"id": "boundaries_21_duplicate_message_no_double_delta", "reason": "unsupported_capability", "capabilities": ["transport_message_idempotency"]},
+       {"id": "boundaries_22_stale_card_confirmation", "reason": "unsupported_capability", "capabilities": ["stale_card_revision_guard"]}]},
+    {"file": "conversations_regressions_20260911_v1.json", "sha256": "4e4371d4f2c2da1dee1b0c0de76f4d58d60831c3d388f5e0e8b6096690d8b7fa", "knownFailures": {}, "skippedScenarios": []}
+  ]
+}

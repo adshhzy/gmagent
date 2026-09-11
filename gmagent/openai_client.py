@@ -11,6 +11,7 @@ import httpx
 
 from .intent_skill import INTENT_SKILL_INSTRUCTIONS, TASK_DELTA_SKILL_INSTRUCTIONS
 from .llm_io_logging import emit_llm_io
+from .latency_probe import benchmark_max_output_tokens
 from .mock_skill import mock_intent_skill
 from .prompt_cache import (
     build_prompt_cache_diagnostics,
@@ -256,6 +257,7 @@ async def call_openai_structured_skill(
     output_name: str,
     output_schema: dict[str, Any],
     parse_output: Callable[[str], T],
+    max_output_tokens: int | None = None,
 ) -> tuple[T, dict[str, Any]]:
     """Call OpenAI Responses with a caller-supplied strict structured contract."""
     cache_diagnostics = build_prompt_cache_diagnostics(
@@ -290,6 +292,10 @@ async def call_openai_structured_skill(
             }
         },
     }
+    if max_output_tokens is not None:
+        request_body["max_output_tokens"] = _bounded_output_tokens(
+            max_output_tokens, benchmark_max_output_tokens()
+        )
 
     started = time.perf_counter()
     try:
@@ -323,6 +329,42 @@ async def call_openai_structured_skill(
 
     body = response.json()
     output_text = _extract_output_text(body)
+    response_meta = {
+        "response_id": body.get("id"),
+        "usage": _normalize_usage(body.get("usage")),
+        **cache_diagnostics,
+        "prompt_cache_key_sent": True,
+        **({"max_output_tokens": request_body["max_output_tokens"]}
+           if "max_output_tokens" in request_body else {}),
+    }
+    incomplete_details = body.get("incomplete_details")
+    incomplete_reason = (
+        incomplete_details.get("reason")
+        if isinstance(incomplete_details, dict) else None
+    )
+    if body.get("status") == "incomplete" or incomplete_reason == "max_output_tokens":
+        # Imported at call time to preserve the existing client import graph.
+        from .openai_compatible_chat import StructuredOutputError
+
+        truncated = incomplete_reason == "max_output_tokens"
+        response_meta.update({
+            "response_status": body.get("status"),
+            "incomplete_reason": incomplete_reason,
+            "output_truncated": truncated,
+        })
+        error = "OpenAI structured output was incomplete; partial output was not parsed"
+        emit_llm_io(
+            phase=f"gmagent.{output_name}", provider="openai", model=model,
+            request_body=request_body, response_body=body,
+            duration_ms=int((time.perf_counter() - started) * 1000),
+            status=response.status_code, error=error,
+        )
+        raise StructuredOutputError(
+            error,
+            category="output_truncated" if truncated else "output_incomplete",
+            response_meta=response_meta,
+            output_text=output_text,
+        )
     if not output_text:
         raise RuntimeError("OpenAI response did not contain output text")
     parsed = parse_output(output_text)
@@ -332,12 +374,18 @@ async def call_openai_structured_skill(
         parsed_output=(parsed.model_dump() if hasattr(parsed, "model_dump") else parsed),
         duration_ms=int((time.perf_counter() - started) * 1000), status=response.status_code,
     )
-    return parsed, {
-        "response_id": body.get("id"),
-        "usage": _normalize_usage(body.get("usage")),
-        **cache_diagnostics,
-        "prompt_cache_key_sent": True,
-    }
+    return parsed, response_meta
+
+
+def _bounded_output_tokens(requested: int, *other_limits: Any) -> int:
+    """Validate an opt-in per-call budget and honor tighter existing limits."""
+    if isinstance(requested, bool) or not isinstance(requested, int) or requested < 1:
+        raise ValueError("max_output_tokens must be a positive integer")
+    valid_limits = [
+        value for value in other_limits
+        if isinstance(value, int) and not isinstance(value, bool) and value > 0
+    ]
+    return min(requested, *valid_limits) if valid_limits else requested
 
 
 def _extract_output_text(body: dict[str, Any]) -> str:

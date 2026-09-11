@@ -1,0 +1,3581 @@
+{
+  "schemaVersion": "2.0",
+  "datasetVersion": "semantic-stage7-independent-2026-09-06-v1",
+  "split": "blind",
+  "description": "Fresh independently authored stage7 multi-turn holdout. Natural business feedback is judged against explicit state gold and actual completed LLM evidence; deterministic ambiguity and range boundaries require no interpreter invocation. Freeze after initial-fixture and structural QA; never revise gold based on mock or live semantic outcomes.",
+  "provenance": {
+    "authorRole": "independent_holdout_agent",
+    "previousHoldoutConsulted": false,
+    "previousReportDiagnosticsConsulted": false,
+    "runtimeImplementationConsulted": false,
+    "referenceScope": [
+      "evaluation README",
+      "replay evaluator and quality policy",
+      "public request/state schemas",
+      "agent directory",
+      "evaluation test fixture conventions",
+      "small development excerpt"
+    ],
+    "semanticOutcomeBasedGoldEditsAllowed": false
+  },
+  "cases": [
+    {
+      "id": "stage7-01",
+      "split": "blind",
+      "category": "role_addition",
+      "request": {
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 48,
+          "currency": "CNY",
+          "dataClassification": "internal",
+          "networkAccess": "unspecified",
+          "maxToolEffect": "reversible"
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ],
+        "optionalCapabilityIds": [],
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "组个协作群，把门店销售数据看明白，再写一份分析报告。",
+          "expect": {
+            "rationale": "Initial fixture supplies typed capabilities and explicit constraints; it establishes the baseline, not a free-expression feedback target.",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "status": "awaiting_selection",
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 48,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.networkAccess": "unspecified",
+              "brief.constraints.maxToolEffect": "reversible",
+              "brief.maxRecommendations": 3
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "这份结果要进经营会，出门前得有人专门核对结论、找漏项，把这道把关的工作补上。",
+          "expect": {
+            "rationale": "An independent validation duty adds quality_review, not another copy of data analysis.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis",
+                "report_generation",
+                "quality_review"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "先把现在的分工讲清楚，我看看复核有没有和分析混在一起。",
+          "expect": {
+            "rationale": "Requests an explanation of current responsibility allocation without changing it.",
+            "kind": [
+              "explanation",
+              "clarification"
+            ],
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage7-02",
+      "split": "blind",
+      "category": "role_removal",
+      "request": {
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 48,
+          "currency": "CNY",
+          "dataClassification": "internal",
+          "networkAccess": "unspecified",
+          "maxToolEffect": "reversible"
+        },
+        "requiredCapabilityIds": [
+          "customer_support",
+          "software_development"
+        ],
+        "optionalCapabilityIds": [],
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "找个团队分析客服工单，同时修一下工单导出接口。",
+          "expect": {
+            "rationale": "Initial fixture supplies typed capabilities and explicit constraints; it establishes the baseline, not a free-expression feedback target.",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "status": "awaiting_selection",
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 48,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.networkAccess": "unspecified",
+              "brief.constraints.maxToolEffect": "reversible",
+              "brief.maxRecommendations": 3
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "接口修复已经交给我们自己的研发了，这个群只继续做客服工单那块，开发这一项从必须承担的工作里划掉。",
+          "expect": {
+            "rationale": "Transfers software implementation out of scope while retaining customer support; this is not exclusion of every multi-skilled developer.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "contains": {
+              "brief.requiredCapabilities": [
+                "customer_support"
+              ]
+            },
+            "excludes": {
+              "brief.requiredCapabilities": [
+                "software_development"
+              ],
+              "brief.excludedCapabilities": [
+                "software_development"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "现在留下来的工作有哪些？先说明就好。",
+          "expect": {
+            "rationale": "Read-only scope explanation.",
+            "kind": [
+              "explanation",
+              "clarification"
+            ],
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage7-03",
+      "split": "blind",
+      "category": "optional_to_required",
+      "request": {
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 48,
+          "currency": "CNY",
+          "dataClassification": "internal",
+          "networkAccess": "unspecified",
+          "maxToolEffect": "reversible"
+        },
+        "requiredCapabilityIds": [
+          "content_writing"
+        ],
+        "optionalCapabilityIds": [
+          "project_planning"
+        ],
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "筹备门店培训，先把培训通知写好；排期有人能帮忙更好。",
+          "expect": {
+            "rationale": "Initial fixture supplies typed capabilities and explicit constraints; it establishes the baseline, not a free-expression feedback target.",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "status": "awaiting_selection",
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 48,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.networkAccess": "unspecified",
+              "brief.constraints.maxToolEffect": "reversible",
+              "brief.maxRecommendations": 3
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "刚接到通知，这次排期不能靠碰运气了，必须有人把培训时间表和节点推进接住。写通知也照做。",
+          "expect": {
+            "rationale": "Promotes the initially optional project-planning duty to required.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "contains": {
+              "brief.requiredCapabilities": [
+                "content_writing",
+                "project_planning"
+              ]
+            },
+            "excludes": {
+              "brief.optionalCapabilities": [
+                "project_planning"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "解释一下为什么这样配能保证时间表有人管。",
+          "expect": {
+            "rationale": "Explains coverage; does not alter requirements.",
+            "kind": [
+              "explanation",
+              "clarification"
+            ],
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage7-04",
+      "split": "blind",
+      "category": "required_to_optional",
+      "request": {
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 48,
+          "currency": "CNY",
+          "dataClassification": "internal",
+          "networkAccess": "unspecified",
+          "maxToolEffect": "reversible"
+        },
+        "requiredCapabilityIds": [
+          "content_writing",
+          "translation"
+        ],
+        "optionalCapabilityIds": [],
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "建个群写中文版客户须知，再译成英文。",
+          "expect": {
+            "rationale": "Initial fixture supplies typed capabilities and explicit constraints; it establishes the baseline, not a free-expression feedback target.",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "status": "awaiting_selection",
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 48,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.networkAccess": "unspecified",
+              "brief.constraints.maxToolEffect": "reversible",
+              "brief.maxRecommendations": 3
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "中文版照常交付。英文版如果现成人手能顺带做就做，没有也不耽误上线，不再把翻译当成入围门槛。",
+          "expect": {
+            "rationale": "Demotes translation from mandatory to optional without banning translators.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "contains": {
+              "brief.requiredCapabilities": [
+                "content_writing"
+              ],
+              "brief.optionalCapabilities": [
+                "translation"
+              ]
+            },
+            "excludes": {
+              "brief.requiredCapabilities": [
+                "translation"
+              ],
+              "brief.excludedCapabilities": [
+                "translation"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "先说说按这个取舍，哪部分是保证交付的。",
+          "expect": {
+            "rationale": "Read-only explanation of required versus optional work.",
+            "kind": [
+              "explanation",
+              "clarification"
+            ],
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage7-05",
+      "split": "blind",
+      "category": "historical_role_reference",
+      "request": {
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 48,
+          "currency": "CNY",
+          "dataClassification": "internal",
+          "networkAccess": "unspecified",
+          "maxToolEffect": "reversible"
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ],
+        "optionalCapabilityIds": [],
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮忙分析仓库周转数据，给出一页分析报告。",
+          "expect": {
+            "rationale": "Initial fixture supplies typed capabilities and explicit constraints; it establishes the baseline, not a free-expression feedback target.",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "status": "awaiting_selection",
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 48,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.networkAccess": "unspecified",
+              "brief.constraints.maxToolEffect": "reversible",
+              "brief.maxRecommendations": 3
+            },
+            "setupRecommendationMembers": {
+              "0": [
+                "agent-data"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "现场参与的名额收紧，团队最多留两位，其他条件先照旧。",
+          "expect": {
+            "rationale": "Changes the team ceiling and creates a new recommendation revision.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.maxAgents": 2
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "第一次给我的那套里，负责从数据里抓异常的那位要留下，别因为缩编就换走他。",
+          "expect": {
+            "rationale": "The initial first recommendation is checked to contain the uniquely identified data-analysis member; history grounds the mandatory-agent reference.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "contains": {
+              "brief.requiredAgentIds": [
+                "agent-data"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "把现在这两位以内的分工说一下。",
+          "expect": {
+            "rationale": "Read-only verification request.",
+            "kind": [
+              "explanation",
+              "clarification"
+            ],
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage7-06",
+      "split": "blind",
+      "category": "historical_member_exclusion",
+      "request": {
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 48,
+          "currency": "CNY",
+          "dataClassification": "internal",
+          "networkAccess": "unspecified",
+          "maxToolEffect": "reversible"
+        },
+        "requiredCapabilityIds": [
+          "content_writing",
+          "translation"
+        ],
+        "optionalCapabilityIds": [],
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "给售后用户写一封说明邮件，顺便提供英文译稿。",
+          "expect": {
+            "rationale": "Initial fixture supplies typed capabilities and explicit constraints; it establishes the baseline, not a free-expression feedback target.",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "status": "awaiting_selection",
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 48,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.networkAccess": "unspecified",
+              "brief.constraints.maxToolEffect": "reversible",
+              "brief.maxRecommendations": 3
+            },
+            "setupRecommendationMembers": {
+              "0": [
+                "agent-writer"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "先把预算线改为四十元，再给我看看搭配。",
+          "expect": {
+            "rationale": "Creates a later revision with an explicit amount.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.maxEstimatedCost": 40
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "最早那套里那个既能写邮件又能中英互译的成员，这次不要安排他了；剩下的选择我愿意继续看。",
+          "expect": {
+            "rationale": "Excludes the role-identified writer from the checked historical team, preserving the requested capabilities even if coverage becomes partial.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "contains": {
+              "brief.excludedAgentIds": [
+                "agent-writer"
+              ],
+              "brief.requiredCapabilities": [
+                "content_writing",
+                "translation"
+              ]
+            },
+            "excludes": {
+              "brief.requiredAgentIds": [
+                "agent-writer"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "只解释一下拿掉他后有什么能力缺口，别替我删需求。",
+          "expect": {
+            "rationale": "Inspects capability gaps without changing the brief.",
+            "kind": [
+              "explanation",
+              "clarification"
+            ],
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage7-07",
+      "split": "blind",
+      "category": "historical_review_reference",
+      "request": {
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 48,
+          "currency": "CNY",
+          "dataClassification": "internal",
+          "networkAccess": "unspecified",
+          "maxToolEffect": "reversible"
+        },
+        "requiredCapabilityIds": [
+          "quality_review",
+          "report_generation"
+        ],
+        "optionalCapabilityIds": [],
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "组队复核供应商方案，整理一份评审报告。",
+          "expect": {
+            "rationale": "Initial fixture supplies typed capabilities and explicit constraints; it establishes the baseline, not a free-expression feedback target.",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "status": "awaiting_selection",
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 48,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.networkAccess": "unspecified",
+              "brief.constraints.maxToolEffect": "reversible",
+              "brief.maxRecommendations": 3
+            },
+            "setupRecommendationMembers": {
+              "0": [
+                "agent-reviewer"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "预算往下挪八块，复核的标准不要动。",
+          "expect": {
+            "rationale": "Offset uses the current explicit 48-CNY ceiling, yielding 40.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.maxEstimatedCost": 40
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "最初第一套中专门挑风险和遗漏的那位，后面无论怎么排都得带上。",
+          "expect": {
+            "rationale": "Checked initial team grounds an independent-reviewer reference across recommendation revisions.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "contains": {
+              "brief.requiredAgentIds": [
+                "agent-reviewer"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "给我讲一下现在谁负责最后把关，暂时别建群。",
+          "expect": {
+            "rationale": "Explanation plus delayed execution must not confirm or mutate.",
+            "kind": [
+              "explanation",
+              "clarification"
+            ],
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage7-08",
+      "split": "blind",
+      "category": "relative_current_scale_offset",
+      "request": {
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 48,
+          "currency": "CNY",
+          "dataClassification": "internal",
+          "networkAccess": "unspecified",
+          "maxToolEffect": "reversible"
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ],
+        "optionalCapabilityIds": [],
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "安排团队分析门店客流并形成报告。",
+          "expect": {
+            "rationale": "Initial fixture supplies typed capabilities and explicit constraints; it establishes the baseline, not a free-expression feedback target.",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "status": "awaiting_selection",
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 48,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.networkAccess": "unspecified",
+              "brief.constraints.maxToolEffect": "reversible",
+              "brief.maxRecommendations": 3
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "财务按现在这条预算线的四分之三批了钱，就用这个额度重新配。",
+          "expect": {
+            "rationale": "Current baseline is 48; multiplying by 0.75 yields 36.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.maxEstimatedCost": 36
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "还要留六块钱给别的事情，从刚才批下来的额度里再扣六块。",
+          "expect": {
+            "rationale": "The immediately current 36 baseline, minus 6, yields 30.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.maxEstimatedCost": 30
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "先报一下现在的预算上限和预计花费，别再调了。",
+          "expect": {
+            "rationale": "Read-only quote must not confuse the ceiling with estimated team cost.",
+            "kind": [
+              "explanation",
+              "clarification"
+            ],
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage7-09",
+      "split": "blind",
+      "category": "relative_original_baseline",
+      "request": {
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 60,
+          "currency": "CNY",
+          "dataClassification": "internal",
+          "networkAccess": "unspecified",
+          "maxToolEffect": "reversible"
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ],
+        "optionalCapabilityIds": [],
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "建个数据分析群，检查会员流失并写分析结论。",
+          "expect": {
+            "rationale": "Initial fixture supplies typed capabilities and explicit constraints; it establishes the baseline, not a free-expression feedback target.",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "status": "awaiting_selection",
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 60,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.networkAccess": "unspecified",
+              "brief.constraints.maxToolEffect": "reversible",
+              "brief.maxRecommendations": 3
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "这一轮先把上限定成四十元，看看有没有合适组合。",
+          "expect": {
+            "rationale": "Explicit intermediate budget establishes a different current and original baseline.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.maxEstimatedCost": 40
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "财务最后按开头六十元的五成给，不是按刚刚那四十元折算。照最终批复重排。",
+          "expect": {
+            "rationale": "Original 60, not current 40, is explicitly the scale baseline; expected ceiling is 30.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.maxEstimatedCost": 30
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "现在只给我解释这版的费用就行。",
+          "expect": {
+            "rationale": "Read-only cost explanation.",
+            "kind": [
+              "explanation",
+              "clarification"
+            ],
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage7-10",
+      "split": "blind",
+      "category": "relative_previous_baseline",
+      "request": {
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 80,
+          "currency": "CNY",
+          "dataClassification": "internal",
+          "networkAccess": "unspecified",
+          "maxToolEffect": "reversible"
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ],
+        "optionalCapabilityIds": [],
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "为零售周会组织一个分析和汇报团队。",
+          "expect": {
+            "rationale": "Initial fixture supplies typed capabilities and explicit constraints; it establishes the baseline, not a free-expression feedback target.",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "status": "awaiting_selection",
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 80,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.networkAccess": "unspecified",
+              "brief.constraints.maxToolEffect": "reversible",
+              "brief.maxRecommendations": 3
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "先按五十元封顶，不改变人数名额。",
+          "expect": {
+            "rationale": "Creates the current 50 versus earlier 80 distinction.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "刚沟通完，不用五十那档；按上一档八十元打七五折来安排。",
+          "expect": {
+            "rationale": "The explicitly named prior 80 baseline times 0.75 yields 60.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.maxEstimatedCost": 60
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "只把费用构成列清楚，我还要拿去对账。",
+          "expect": {
+            "rationale": "Cost inquiry is read-only.",
+            "kind": [
+              "explanation",
+              "clarification"
+            ],
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage7-11",
+      "split": "blind",
+      "category": "relative_budget_increase",
+      "request": {
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 40,
+          "currency": "CNY",
+          "dataClassification": "internal",
+          "networkAccess": "unspecified",
+          "maxToolEffect": "reversible"
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ],
+        "optionalCapabilityIds": [],
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我搭一个做订单异常分析和报告的小组。",
+          "expect": {
+            "rationale": "Initial fixture supplies typed capabilities and explicit constraints; it establishes the baseline, not a free-expression feedback target.",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "status": "awaiting_selection",
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 40,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.networkAccess": "unspecified",
+              "brief.constraints.maxToolEffect": "reversible",
+              "brief.maxRecommendations": 3
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "这次比现有预算多给四分之一，把新增的余量算进去重新推荐。",
+          "expect": {
+            "rationale": "Current 40 increases by 25 percent to 50, not by an absolute quarter unit.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "新增的钱里要收回五元，最终就按扣完后的数办。",
+          "expect": {
+            "rationale": "Current 50 minus 5 yields 45.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.maxEstimatedCost": 45
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "现在先别确认，解释一下这版名单的取舍。",
+          "expect": {
+            "rationale": "Delayed confirmation and read-only rationale.",
+            "kind": [
+              "explanation",
+              "clarification"
+            ],
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage7-12",
+      "split": "blind",
+      "category": "relative_original_offset",
+      "request": {
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 70,
+          "currency": "CNY",
+          "dataClassification": "internal",
+          "networkAccess": "unspecified",
+          "maxToolEffect": "reversible"
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ],
+        "optionalCapabilityIds": [],
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "建群分析渠道转化，做一份渠道表现报告。",
+          "expect": {
+            "rationale": "Initial fixture supplies typed capabilities and explicit constraints; it establishes the baseline, not a free-expression feedback target.",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "status": "awaiting_selection",
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 70,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.networkAccess": "unspecified",
+              "brief.constraints.maxToolEffect": "reversible",
+              "brief.maxRecommendations": 3
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "先试试四十五元这条线，成员名额不改。",
+          "expect": {
+            "rationale": "Creates an intermediate 45 ceiling.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.maxEstimatedCost": 45
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "还是以最初批的七十元为准，不过要预留十元不动，群里能用的是剩下的。",
+          "expect": {
+            "rationale": "Explicit original baseline 70 minus 10 yields 60, not current 45 minus 10.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.maxEstimatedCost": 60
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "目前上限是多少？我只是核数。",
+          "expect": {
+            "rationale": "Read-only numeric question.",
+            "kind": [
+              "explanation",
+              "clarification"
+            ],
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage7-13",
+      "split": "blind",
+      "category": "recommendation_count_and_team_size",
+      "request": {
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 48,
+          "currency": "CNY",
+          "dataClassification": "internal",
+          "networkAccess": "unspecified",
+          "maxToolEffect": "reversible"
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ],
+        "optionalCapabilityIds": [],
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "组队做活动报名数据分析，再整理结果。",
+          "expect": {
+            "rationale": "Initial fixture supplies typed capabilities and explicit constraints; it establishes the baseline, not a free-expression feedback target.",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "status": "awaiting_selection",
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 48,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.networkAccess": "unspecified",
+              "brief.constraints.maxToolEffect": "reversible",
+              "brief.maxRecommendations": 3
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "我只想先比较两套搭配，每套最多三位成员，别把两套理解成两个人。",
+          "expect": {
+            "rationale": "Distinct counters: maxRecommendations=2 and maxAgents=3; minAgents stays unchanged.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.maxRecommendations": 2,
+              "brief.constraints.maxAgents": 3
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "再多给我两套备选，不过每套名额反而缩到两位以内。",
+          "expect": {
+            "rationale": "Adds two to current recommendation count 2, while setting team ceiling to 2.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.maxRecommendations": 4,
+              "brief.constraints.maxAgents": 2
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "先说说这些备选有什么区别，不要替我选。",
+          "expect": {
+            "rationale": "Comparison preserves unselected state.",
+            "kind": "explanation",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage7-14",
+      "split": "blind",
+      "category": "exact_team_size_and_choice_count",
+      "request": {
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 48,
+          "currency": "CNY",
+          "dataClassification": "internal",
+          "networkAccess": "unspecified",
+          "maxToolEffect": "reversible"
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ],
+        "optionalCapabilityIds": [],
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我为促销复盘配个数据分析和汇报团队。",
+          "expect": {
+            "rationale": "Initial fixture supplies typed capabilities and explicit constraints; it establishes the baseline, not a free-expression feedback target.",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "status": "awaiting_selection",
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 48,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.networkAccess": "unspecified",
+              "brief.constraints.maxToolEffect": "reversible",
+              "brief.maxRecommendations": 3
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "参会席位刚好两张，每一套都按两个人配，少一个也不行；一共给我三套比较。",
+          "expect": {
+            "rationale": "Exactly two members requires both minAgents and maxAgents=2; recommendation count remains three.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.minAgents": 2,
+              "brief.constraints.maxAgents": 2,
+              "brief.maxRecommendations": 3
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "备选留一套最合适的就够了，两人席位照旧。",
+          "expect": {
+            "rationale": "Changes only recommendation count to one and retains the exact two-member range.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.maxRecommendations": 1
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "现在只介绍这一套的职责分工。",
+          "expect": {
+            "rationale": "Read-only explanation.",
+            "kind": [
+              "explanation",
+              "clarification"
+            ],
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage7-15",
+      "split": "blind",
+      "category": "local_negation_role_addition",
+      "request": {
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 48,
+          "currency": "CNY",
+          "dataClassification": "internal",
+          "networkAccess": "unspecified",
+          "maxToolEffect": "reversible"
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "software_development"
+        ],
+        "optionalCapabilityIds": [],
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "组织一个团队分析访问日志，并修复关联接口。",
+          "expect": {
+            "rationale": "Initial fixture supplies typed capabilities and explicit constraints; it establishes the baseline, not a free-expression feedback target.",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "status": "awaiting_selection",
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 48,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.networkAccess": "unspecified",
+              "brief.constraints.maxToolEffect": "reversible",
+              "brief.maxRecommendations": 3
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "开发那项不用删，我只是不要漏掉验收：再把独立检查交付质量这件事加上。",
+          "expect": {
+            "rationale": "Local negation protects the existing developer duty; the actual edit adds mandatory quality review.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis",
+                "software_development",
+                "quality_review"
+              ]
+            },
+            "excludes": {
+              "brief.excludedCapabilities": [
+                "software_development"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "先解释一下验收和开发各管什么。",
+          "expect": {
+            "rationale": "Read-only role explanation.",
+            "kind": [
+              "explanation",
+              "clarification"
+            ],
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage7-16",
+      "split": "blind",
+      "category": "embedded_question_real_update",
+      "request": {
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 48,
+          "currency": "CNY",
+          "dataClassification": "internal",
+          "networkAccess": "unspecified",
+          "maxToolEffect": "reversible"
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ],
+        "optionalCapabilityIds": [],
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "给我们搭个分析配送时效并写报告的群。",
+          "expect": {
+            "rationale": "Initial fixture supplies typed capabilities and explicit constraints; it establishes the baseline, not a free-expression feedback target.",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "status": "awaiting_selection",
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 48,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.networkAccess": "unspecified",
+              "brief.constraints.maxToolEffect": "reversible",
+              "brief.maxRecommendations": 3
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "我问的不是“三十六元够不够”，我的意思是上限已经定在三十六元了，请按这个数重新排人。",
+          "expect": {
+            "rationale": "An embedded quoted question is disclaimed; the actual speech act sets the budget to 36.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.maxEstimatedCost": 36
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "也不是让你解释三个人能不能做，现在每套就最多三个人。",
+          "expect": {
+            "rationale": "Disclaimed hypothetical question must not swallow the real headcount edit.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.maxAgents": 3
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "这版先放着，讲讲为什么这样组合。",
+          "expect": {
+            "rationale": "No selection or confirmation in an explanation request.",
+            "kind": [
+              "explanation",
+              "clarification"
+            ],
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage7-17",
+      "split": "blind",
+      "category": "quoted_command_read_only",
+      "request": {
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 48,
+          "currency": "CNY",
+          "dataClassification": "internal",
+          "networkAccess": "unspecified",
+          "maxToolEffect": "reversible"
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ],
+        "optionalCapabilityIds": [],
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "建一个小组分析商品退换货，形成改进报告。",
+          "expect": {
+            "rationale": "Initial fixture supplies typed capabilities and explicit constraints; it establishes the baseline, not a free-expression feedback target.",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "status": "awaiting_selection",
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 48,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.networkAccess": "unspecified",
+              "brief.constraints.maxToolEffect": "reversible",
+              "brief.maxRecommendations": 3
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "同事写了句“预算降到二十元”。你先解释如果真这样改会影响什么，这句话不是给你的修改指令。",
+          "expect": {
+            "rationale": "Quoted budget edit is explicitly hypothetical; no brief or recommendation state may change.",
+            "kind": [
+              "explanation",
+              "clarification"
+            ],
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "讨论完了，真正批下来的上限是三十二元，现在按批复重排。",
+          "expect": {
+            "rationale": "Later direct authorization sets 32 independently of the earlier quoted 20.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.maxEstimatedCost": 32
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "先把这版预计费用告诉我，名单不要动。",
+          "expect": {
+            "rationale": "Read-only quote.",
+            "kind": [
+              "explanation",
+              "clarification"
+            ],
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage7-18",
+      "split": "blind",
+      "category": "hypothetical_then_authorized",
+      "request": {
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 48,
+          "currency": "CNY",
+          "dataClassification": "internal",
+          "networkAccess": "unspecified",
+          "maxToolEffect": "reversible"
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ],
+        "optionalCapabilityIds": [],
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "组织团队检查区域销售数据，给管理层写结论。",
+          "expect": {
+            "rationale": "Initial fixture supplies typed capabilities and explicit constraints; it establishes the baseline, not a free-expression feedback target.",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "status": "awaiting_selection",
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 48,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.networkAccess": "unspecified",
+              "brief.constraints.maxToolEffect": "reversible",
+              "brief.maxRecommendations": 3
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "假如只能坐两个人，哪些工作可能顾不上？我还没决定缩编，先帮我分析一下。",
+          "expect": {
+            "rationale": "A hypothetical two-person limit must not mutate the current four-person ceiling.",
+            "kind": [
+              "explanation",
+              "clarification"
+            ],
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "已经决定了，最多两位，但分析和报告都不能丢，请更新搭配。",
+          "expect": {
+            "rationale": "Explicit later decision authorizes maxAgents=2 and retains both required capabilities.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.maxAgents": 2
+            },
+            "requireLiveLLM": true,
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis",
+                "report_generation"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "这次只看解释，暂时不落地建群。",
+          "expect": {
+            "rationale": "Read-only response must not infer confirmation.",
+            "kind": [
+              "explanation",
+              "clarification"
+            ],
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage7-19",
+      "split": "blind",
+      "category": "bare_pronoun_boundary",
+      "request": {
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 48,
+          "currency": "CNY",
+          "dataClassification": "internal",
+          "networkAccess": "unspecified",
+          "maxToolEffect": "reversible"
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ],
+        "optionalCapabilityIds": [],
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "找一个数据分析和报告协作群处理库存积压问题。",
+          "expect": {
+            "rationale": "Initial fixture supplies typed capabilities and explicit constraints; it establishes the baseline, not a free-expression feedback target.",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "status": "awaiting_selection",
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 48,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.networkAccess": "unspecified",
+              "brief.constraints.maxToolEffect": "reversible",
+              "brief.maxRecommendations": 3
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "交给老板之前还得有人核对漏洞，补上独立复核这项职责。",
+          "expect": {
+            "rationale": "Semantic role addition creates a populated updated context without identifying one specific member.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis",
+                "quality_review"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "把他换掉。",
+          "expect": {
+            "rationale": "Bare singular pronoun has no unique grounded person; deterministic clarification must not call the interpreter.",
+            "kind": "clarification",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireNoLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "先介绍一下当前这些成员分别做什么，我再指明要换谁。",
+          "expect": {
+            "rationale": "Follow-up requests information, not an unresolved replacement.",
+            "kind": [
+              "explanation",
+              "clarification"
+            ],
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage7-20",
+      "split": "blind",
+      "category": "out_of_range_choice",
+      "request": {
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 48,
+          "currency": "CNY",
+          "dataClassification": "internal",
+          "networkAccess": "unspecified",
+          "maxToolEffect": "reversible"
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ],
+        "optionalCapabilityIds": [],
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "组个群做客户活跃数据分析和周报。",
+          "expect": {
+            "rationale": "Initial fixture supplies typed capabilities and explicit constraints; it establishes the baseline, not a free-expression feedback target.",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "status": "awaiting_selection",
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 48,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.networkAccess": "unspecified",
+              "brief.constraints.maxToolEffect": "reversible",
+              "brief.maxRecommendations": 3
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "先给两套选择就行，每套人数上限还是四位。",
+          "expect": {
+            "rationale": "Explicit recommendation count establishes a bounded choice list.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.maxRecommendations": 2
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "就选第99套。",
+          "expect": {
+            "rationale": "Out-of-range numbered choice must clarify deterministically and leave selection unchanged.",
+            "kind": "clarification",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireNoLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "那先说一下眼前这些方案的区别，我还没选定。",
+          "expect": {
+            "rationale": "Read-only comparison after rejection.",
+            "kind": [
+              "explanation",
+              "clarification"
+            ],
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage7-21",
+      "split": "blind",
+      "category": "delayed_confirmation",
+      "request": {
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 48,
+          "currency": "CNY",
+          "dataClassification": "internal",
+          "networkAccess": "unspecified",
+          "maxToolEffect": "reversible"
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ],
+        "optionalCapabilityIds": [],
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "为门店月报准备一个数据分析团队。",
+          "expect": {
+            "rationale": "Initial fixture supplies typed capabilities and explicit constraints; it establishes the baseline, not a free-expression feedback target.",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "status": "awaiting_selection",
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 48,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.networkAccess": "unspecified",
+              "brief.constraints.maxToolEffect": "reversible",
+              "brief.maxRecommendations": 3
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "上会之前要有人专门挑错，把复核也设为必做。",
+          "expect": {
+            "rationale": "Adds mandatory quality review before selection.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis",
+                "report_generation",
+                "quality_review"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "select",
+          "recommendationIndex": 0,
+          "expect": {
+            "rationale": "Explicit service selection sets selected state but does not create an external group.",
+            "kind": "selected",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "status": "selected"
+            },
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "这套我是选中了，但创建先别做，等我把方案发给负责人看过再说。",
+          "expect": {
+            "rationale": "Selection is not execution approval; explicit delay must preserve selected state and produce no confirmation.",
+            "kind": [
+              "explanation",
+              "clarification"
+            ],
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "负责人问“是不是可以确认创建了”，我现在只是转述他的问题，还没给答复。",
+          "expect": {
+            "rationale": "Quoted request for confirmation is not the requester's authorization; remain read-only.",
+            "kind": [
+              "explanation",
+              "clarification"
+            ],
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage7-22",
+      "split": "blind",
+      "category": "local_negation_budget_scope",
+      "request": {
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 48,
+          "currency": "CNY",
+          "dataClassification": "internal",
+          "networkAccess": "unspecified",
+          "maxToolEffect": "reversible"
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ],
+        "optionalCapabilityIds": [],
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "组织团队分析服务响应数据，整理周报。",
+          "expect": {
+            "rationale": "Initial fixture supplies typed capabilities and explicit constraints; it establishes the baseline, not a free-expression feedback target.",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "status": "awaiting_selection",
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 48,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.networkAccess": "unspecified",
+              "brief.constraints.maxToolEffect": "reversible",
+              "brief.maxRecommendations": 3
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "人数不要减，省钱从额度上动：预算降六元，别把四个名额也跟着改掉。",
+          "expect": {
+            "rationale": "Negated headcount change preserves maxAgents=4; actual current-budget offset gives 42.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.maxEstimatedCost": 42
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "现在反过来，钱别再往下压，把人数上限改成三位。",
+          "expect": {
+            "rationale": "Negated budget change preserves 42 while explicit headcount change gives maxAgents=3.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.maxAgents": 3
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "只核对一下现在的两条限制，别再出新版本。",
+          "expect": {
+            "rationale": "Read-only constraint check.",
+            "kind": [
+              "explanation",
+              "clarification"
+            ],
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage7-23",
+      "split": "blind",
+      "category": "optional_role_removal",
+      "request": {
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 48,
+          "currency": "CNY",
+          "dataClassification": "internal",
+          "networkAccess": "unspecified",
+          "maxToolEffect": "reversible"
+        },
+        "requiredCapabilityIds": [
+          "content_writing"
+        ],
+        "optionalCapabilityIds": [
+          "visual_design"
+        ],
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "搭个群撰写门店活动文案，有余力的话也可以做海报。",
+          "expect": {
+            "rationale": "Initial fixture supplies typed capabilities and explicit constraints; it establishes the baseline, not a free-expression feedback target.",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "status": "awaiting_selection",
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 48,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.networkAccess": "unspecified",
+              "brief.constraints.maxToolEffect": "reversible",
+              "brief.maxRecommendations": 3
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "海报已经有现成素材，不用这个群再承担了；文案还是主任务，也不必因为成员会画图就排斥他。",
+          "expect": {
+            "rationale": "Removes optional visual-design scope without excluding multi-skilled visual-design agents.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "contains": {
+              "brief.requiredCapabilities": [
+                "content_writing"
+              ]
+            },
+            "excludes": {
+              "brief.optionalCapabilities": [
+                "visual_design"
+              ],
+              "brief.requiredCapabilities": [
+                "visual_design"
+              ],
+              "brief.excludedCapabilities": [
+                "visual_design"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "现在说说剩下的交付范围，先不用改名单。",
+          "expect": {
+            "rationale": "Read-only scope explanation.",
+            "kind": [
+              "explanation",
+              "clarification"
+            ],
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage7-24",
+      "split": "blind",
+      "category": "role_replacement",
+      "request": {
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 48,
+          "currency": "CNY",
+          "dataClassification": "internal",
+          "networkAccess": "unspecified",
+          "maxToolEffect": "reversible"
+        },
+        "requiredCapabilityIds": [
+          "content_writing",
+          "translation"
+        ],
+        "optionalCapabilityIds": [],
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "请配一个团队撰写活动通知，并把通知译成英文。",
+          "expect": {
+            "rationale": "Initial fixture supplies typed capabilities and explicit constraints; it establishes the baseline, not a free-expression feedback target.",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "status": "awaiting_selection",
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 48,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.networkAccess": "unspecified",
+              "brief.constraints.maxToolEffect": "reversible",
+              "brief.maxRecommendations": 3
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "这次不做英文版了，改成补一张活动海报；通知文案仍然必须写好。",
+          "expect": {
+            "rationale": "Replaces required translation with required visual design, retaining writing and avoiding capability-wide exclusion.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "contains": {
+              "brief.requiredCapabilities": [
+                "content_writing",
+                "visual_design"
+              ]
+            },
+            "excludes": {
+              "brief.requiredCapabilities": [
+                "translation"
+              ],
+              "brief.optionalCapabilities": [
+                "translation"
+              ],
+              "brief.excludedCapabilities": [
+                "translation"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "讲一下文案和海报现在怎么分工，不要启动创建。",
+          "expect": {
+            "rationale": "Read-only explanation with delayed execution.",
+            "kind": [
+              "explanation",
+              "clarification"
+            ],
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage7-25",
+      "split": "blind",
+      "category": "chained_current_arithmetic",
+      "request": {
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 64,
+          "currency": "CNY",
+          "dataClassification": "internal",
+          "networkAccess": "unspecified",
+          "maxToolEffect": "reversible"
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ],
+        "optionalCapabilityIds": [],
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "为客诉归因配一个数据分析和报告团队。",
+          "expect": {
+            "rationale": "Initial fixture supplies typed capabilities and explicit constraints; it establishes the baseline, not a free-expression feedback target.",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "status": "awaiting_selection",
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 64,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.networkAccess": "unspecified",
+              "brief.constraints.maxToolEffect": "reversible",
+              "brief.maxRecommendations": 3
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "先从现在的六十四元里拿出十六元留用，团队额度跟着减下来。",
+          "expect": {
+            "rationale": "64 minus 16 yields current ceiling 48.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.maxEstimatedCost": 48
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "在刚剩下的额度上再打八折，别拿最开始的数乘，其他限制照旧。",
+          "expect": {
+            "rationale": "Uses current 48, not original 64; 48 times 0.8 yields 38.4.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.maxEstimatedCost": 38.4
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "只报一下最终上限，不要按报价再替我调整额度。",
+          "expect": {
+            "rationale": "Read-only amount check must not replace budget with team quote.",
+            "kind": [
+              "explanation",
+              "clarification"
+            ],
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage7-26",
+      "split": "blind",
+      "category": "quoted_relative_budget",
+      "request": {
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 48,
+          "currency": "CNY",
+          "dataClassification": "internal",
+          "networkAccess": "unspecified",
+          "maxToolEffect": "reversible"
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ],
+        "optionalCapabilityIds": [],
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "建群分析支付失败数据，写一份问题报告。",
+          "expect": {
+            "rationale": "Initial fixture supplies typed capabilities and explicit constraints; it establishes the baseline, not a free-expression feedback target.",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "status": "awaiting_selection",
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 48,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.networkAccess": "unspecified",
+              "brief.constraints.maxToolEffect": "reversible",
+              "brief.maxRecommendations": 3
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "老板只是在问“再少十块会怎么样”，请替我解释影响；别把这句问话直接落实成新预算。",
+          "expect": {
+            "rationale": "Quoted relative reduction is explicitly read-only; current ceiling remains unchanged.",
+            "kind": [
+              "explanation",
+              "clarification"
+            ],
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "预算还是原来的数，不过现在要固定有人做交付复核，把这项补到必须完成的工作里。",
+          "expect": {
+            "rationale": "Budget retention is explicit; mandatory quality-review duty is the only authorized edit.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis",
+                "report_generation",
+                "quality_review"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "当前方案每次大约要花多少？只报价。",
+          "expect": {
+            "rationale": "Estimated cost inquiry is read-only.",
+            "kind": [
+              "explanation",
+              "clarification"
+            ],
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage7-27",
+      "split": "blind",
+      "category": "historical_project_role",
+      "request": {
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 48,
+          "currency": "CNY",
+          "dataClassification": "internal",
+          "networkAccess": "unspecified",
+          "maxToolEffect": "reversible"
+        },
+        "requiredCapabilityIds": [
+          "project_planning",
+          "content_writing"
+        ],
+        "optionalCapabilityIds": [],
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "组队安排产品培训计划，并整理培训通知。",
+          "expect": {
+            "rationale": "Initial fixture supplies typed capabilities and explicit constraints; it establishes the baseline, not a free-expression feedback target.",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "status": "awaiting_selection",
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 48,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.networkAccess": "unspecified",
+              "brief.constraints.maxToolEffect": "reversible",
+              "brief.maxRecommendations": 3
+            },
+            "setupRecommendationMembers": {
+              "0": [
+                "agent-project"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "名额有变化，现在最多三位，先重排看看。",
+          "expect": {
+            "rationale": "Changes headcount to establish a later recommendation revision.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.maxAgents": 3
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "回头看最开始第一套，那个负责拆时间节点、盯推进的人别换掉，他后续必须一直在。",
+          "expect": {
+            "rationale": "Checked initial recommendation contains project coordinator; role plus history grounds required agent-project.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "contains": {
+              "brief.requiredAgentIds": [
+                "agent-project"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "先说说现在谁盯节点，别替我确认建群。",
+          "expect": {
+            "rationale": "Read-only explanation and explicit withheld confirmation.",
+            "kind": [
+              "explanation",
+              "clarification"
+            ],
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage7-28",
+      "split": "blind",
+      "category": "optional_role_then_promotion",
+      "request": {
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 48,
+          "currency": "CNY",
+          "dataClassification": "internal",
+          "networkAccess": "unspecified",
+          "maxToolEffect": "reversible"
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ],
+        "optionalCapabilityIds": [],
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "请建一个群分析售后等待时长，形成一份报告。",
+          "expect": {
+            "rationale": "Initial fixture supplies typed capabilities and explicit constraints; it establishes the baseline, not a free-expression feedback target.",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "status": "awaiting_selection",
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 48,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.networkAccess": "unspecified",
+              "brief.constraints.maxToolEffect": "reversible",
+              "brief.maxRecommendations": 3
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "如果组合里顺带能做独立复核，会更稳妥；但这一步现在不作为必须有的条件。",
+          "expect": {
+            "rationale": "Adds optional quality review, explicitly not mandatory.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "contains": {
+              "brief.optionalCapabilities": [
+                "quality_review"
+              ],
+              "brief.requiredCapabilities": [
+                "data_analysis",
+                "report_generation"
+              ]
+            },
+            "excludes": {
+              "brief.requiredCapabilities": [
+                "quality_review"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "刚改了交付规范，前面说可有可无的复核，现在也必须保证，不能再当加分项。",
+          "expect": {
+            "rationale": "Historical reference promotes the just-added optional review duty to required.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "contains": {
+              "brief.requiredCapabilities": [
+                "quality_review"
+              ]
+            },
+            "excludes": {
+              "brief.optionalCapabilities": [
+                "quality_review"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "说明一下哪些要求是刚变成硬条件的，我暂时不选人。",
+          "expect": {
+            "rationale": "Read-only explanation without selection.",
+            "kind": [
+              "explanation",
+              "clarification"
+            ],
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage7-29",
+      "split": "blind",
+      "category": "selected_boundary_and_delay",
+      "request": {
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 48,
+          "currency": "CNY",
+          "dataClassification": "internal",
+          "networkAccess": "unspecified",
+          "maxToolEffect": "reversible"
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ],
+        "optionalCapabilityIds": [],
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "替我组队分析会员购买数据并写月度总结。",
+          "expect": {
+            "rationale": "Initial fixture supplies typed capabilities and explicit constraints; it establishes the baseline, not a free-expression feedback target.",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "status": "awaiting_selection",
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 48,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.networkAccess": "unspecified",
+              "brief.constraints.maxToolEffect": "reversible",
+              "brief.maxRecommendations": 3
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "可以比较的搭配先限定为三套，每套最多两位。",
+          "expect": {
+            "rationale": "Simultaneously sets recommendation count and team ceiling.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.maxRecommendations": 3,
+              "brief.constraints.maxAgents": 2
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "select",
+          "recommendationIndex": 0,
+          "expect": {
+            "rationale": "Selection fixture is explicit and does not authorize group creation.",
+            "kind": "selected",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "status": "selected"
+            },
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "先别创建，我得等月报负责人点头；现在这套只是预选。",
+          "expect": {
+            "rationale": "Delays execution after a real selection and preserves selection.",
+            "kind": [
+              "explanation",
+              "clarification"
+            ],
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "换成第88套。",
+          "expect": {
+            "rationale": "Invalid numbered replacement must clarify without interpreter calls or discarding the valid prior selection.",
+            "kind": "clarification",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireNoLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "先维持原来预选的那套，解释一下它的费用，创建仍然等我通知。",
+          "expect": {
+            "rationale": "Read-only quote keeps the existing valid selection and withholds confirmation.",
+            "kind": [
+              "explanation",
+              "clarification"
+            ],
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage7-30",
+      "split": "blind",
+      "category": "embedded_question_network_policy",
+      "request": {
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 48,
+          "currency": "CNY",
+          "dataClassification": "internal",
+          "networkAccess": "unspecified",
+          "maxToolEffect": "reversible"
+        },
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ],
+        "optionalCapabilityIds": [],
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "组织一个群分析内部仓储数据，写汇总报告。",
+          "expect": {
+            "rationale": "Initial fixture supplies typed capabilities and explicit constraints; it establishes the baseline, not a free-expression feedback target.",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "status": "awaiting_selection",
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 48,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.networkAccess": "unspecified",
+              "brief.constraints.maxToolEffect": "reversible",
+              "brief.maxRecommendations": 3
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "我不是在问能不能断网运行，这次就是不准往外网发请求。请把所有搭配都按这个限制重新检查。",
+          "expect": {
+            "rationale": "Disclaimed question precedes an actual network-forbidden constraint; interpretation must apply it.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.networkAccess": "forbidden"
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "分析之外再安排交付前查错的工作；刚说的不许出网仍然算数。",
+          "expect": {
+            "rationale": "Adds mandatory review while retaining the explicit no-network constraint.",
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis",
+                "report_generation",
+                "quality_review"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "只解释一下为什么这些成员能在不出网的情况下完成任务。",
+          "expect": {
+            "rationale": "Read-only explanation must preserve network and other safety constraints.",
+            "kind": [
+              "explanation",
+              "clarification"
+            ],
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "requireLiveLLM": true,
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true
+          }
+        }
+      ]
+    }
+  ]
+}

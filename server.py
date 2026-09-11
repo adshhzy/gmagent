@@ -20,6 +20,8 @@ from gmagent.batch_evaluation import BatchEvaluationManager
 from gmagent.core_service import GMAgentCoreService
 from gmagent.decision_logging import emit_decision, new_request_id
 from gmagent.evaluation import evaluate_case, resolve_pending_candidate_for_track
+from gmagent.group_formation.notifications import GroupProvisioningOutboxNotifier
+from gmagent.group_formation.provisioning_worker import GroupProvisioningWorker
 from gmagent.group_profiles import list_group_profiles, load_group_profile
 from gmagent.integration_schema import GroupProfileActivationRequest
 from gmagent.openai_compatible_chat import StructuredOutputError
@@ -55,7 +57,7 @@ WEB_ROOT = ROOT / "web"
 
 
 def _load_dotenv() -> None:
-    env_path = ROOT / ".env"
+    env_path = Path(os.getenv("GM_AGENT_ENV_FILE") or ROOT / ".env").resolve()
     if not env_path.exists():
         return
     for raw_line in env_path.read_text(encoding="utf-8-sig").splitlines():
@@ -86,6 +88,23 @@ integration_store = create_integration_store(
 core = GMAgentCoreService(
     store=integration_store,
     default_group_members=DEFAULT_GROUP_MEMBERS,
+    background_group_provisioning=os.getenv(
+        "GM_GROUP_PROVISIONING_ASYNC_ENABLED", "true",
+    ).lower() not in {"0", "false", "no"},
+)
+provisioning_worker = (
+    GroupProvisioningWorker(
+        core.group_provisioning_service,
+        poll_interval_seconds=float(os.getenv("GM_GROUP_PROVISIONING_POLL_SECONDS", "0.5")),
+        lease_seconds=float(os.getenv("GM_GROUP_PROVISIONING_LEASE_SECONDS", "30")),
+        max_attempts=int(os.getenv("GM_GROUP_PROVISIONING_MAX_ATTEMPTS", "3")),
+        step_timeout_seconds=float(os.getenv("GM_GROUP_PROVISIONING_STEP_TIMEOUT_SECONDS", "30")),
+        notification_timeout_seconds=float(os.getenv("GM_GROUP_PROVISIONING_NOTIFICATION_TIMEOUT_SECONDS", "10")),
+        on_plan_update=GroupProvisioningOutboxNotifier(core.group_provisioning_service),
+    )
+    if os.getenv("GM_GROUP_PROVISIONING_ASYNC_ENABLED", "true").lower()
+    not in {"0", "false", "no"}
+    else None
 )
 async_processing_enabled = os.getenv(
     "GM_AGENT_ASYNC_PROCESSING_ENABLED",
@@ -123,13 +142,17 @@ async_processing = (
 
 @asynccontextmanager
 async def app_lifespan(_app: FastAPI) -> AsyncIterator[None]:
-    if async_processing is not None:
-        await async_processing.start()
     try:
+        if provisioning_worker is not None:
+            await provisioning_worker.start()
+        if async_processing is not None:
+            await async_processing.start()
         yield
     finally:
         if async_processing is not None:
             await async_processing.stop()
+        if provisioning_worker is not None:
+            await provisioning_worker.stop()
 
 
 app = FastAPI(

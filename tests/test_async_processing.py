@@ -5,6 +5,7 @@ import copy
 import tempfile
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 from fastapi import FastAPI
@@ -556,6 +557,89 @@ def test_group_formation_receipt_backfills_recommendation_card(
     assert replies[-1]["payload"]["groupFormationSession"]["sessionId"] == (
         analysis["groupFormation"]["id"]
     )
+
+
+def test_standalone_group_formation_endpoint_has_durable_miss_and_recovery(
+    async_components,
+) -> None:
+    core, service = async_components
+    app = FastAPI()
+    app.include_router(create_integration_router(core, processing_service=service))
+    event = _event(
+        "evt-standalone-formation",
+        "msg-standalone-formation",
+        text="帮我建一个 Agent 群分析退款原因并写报告",
+    )
+
+    with TestClient(app) as client:
+        accepted = client.post(
+            "/api/v1/special-scenarios/group-formation/events",
+            json=event.model_dump(by_alias=True),
+        )
+        assert accepted.status_code == 202
+        receipt_id = accepted.json()["receiptId"]
+
+        pending = client.get(
+            "/api/v1/special-scenarios/group-formation/receipts",
+            params={"groupKey": accepted.json()["groupKey"]},
+        )
+        assert pending.status_code == 200
+        assert [item["receiptId"] for item in pending.json()["receipts"]] == [
+            receipt_id
+        ]
+        assert pending.json()["receipts"][0]["request"]["content"]["text"] == (
+            event.content.text
+        )
+
+        assert asyncio.run(service.process_once("worker-standalone")) is True
+        completed = client.get(f"/api/v1/im/events/{receipt_id}").json()
+        with client.stream(
+            "GET",
+            f"/api/v1/im/events/{receipt_id}/stream",
+        ) as streamed:
+            stream_body = "".join(streamed.iter_text())
+
+    assert completed["status"] == "completed"
+    assert completed["result"]["handled"] is True
+    assert completed["result"]["scenarioType"] == (
+        "collaboration.group_formation"
+    )
+    assert "event: receipt" in stream_body
+    assert '"status":"completed"' in stream_body
+
+
+def test_standalone_group_formation_endpoint_never_falls_back_by_default(
+    async_components,
+) -> None:
+    core, service = async_components
+    runtime = core.ensure_group(
+        tenant_id="tenant-a",
+        platform="test-im",
+        group_id="group-async",
+    )
+    app = FastAPI()
+    app.include_router(create_integration_router(core, processing_service=service))
+
+    with patch.object(
+        runtime.engine,
+        "ingest_message",
+        wraps=runtime.engine.ingest_message,
+    ) as intent_ingest, TestClient(app) as client:
+        accepted = client.post(
+            "/api/v1/special-scenarios/group-formation/events",
+            json=_event(
+                "evt-standalone-ordinary",
+                "msg-standalone-ordinary",
+                text="今天是星期几？",
+            ).model_dump(by_alias=True),
+        )
+        assert asyncio.run(service.process_once("worker-standalone-miss")) is True
+        completed = client.get(
+            f"/api/v1/im/events/{accepted.json()['receiptId']}"
+        ).json()
+
+    assert completed["result"]["handled"] is False
+    assert intent_ingest.await_count == 0
 
 
 def test_simulator_group_can_be_deleted_with_queued_jobs(async_components) -> None:

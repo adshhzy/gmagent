@@ -35,9 +35,12 @@ from .integration_schema import (
     IMMessageEvent,
     TaskExecutionEvent,
 )
-from .integration_store import IntegrationStore
+from .integration_store import IntegrationStore, StaleProcessingJobError
 from .runtime_policy import ensure_mock_allowed
-from .scenarios.group_formation_module import GroupFormationScenarioModule
+from .scenarios.group_formation_module import (
+    GROUP_FORMATION_SCENARIO_TYPE,
+    GroupFormationScenarioModule,
+)
 from .scenarios.module_runtime import (
     ScenarioDispatchContext,
     ScenarioDispatchResult,
@@ -78,6 +81,7 @@ def group_key_for(tenant_id: str, platform: str, group_id: str) -> str:
 def _member_to_engine(member: dict[str, Any]) -> dict[str, Any]:
     metadata = member.get("metadata") if isinstance(member.get("metadata"), dict) else {}
     roles = member.get("roles") if isinstance(member.get("roles"), list) else []
+    aliases = member.get("aliases") if isinstance(member.get("aliases"), list) else []
     role = str(metadata.get("role") or member.get("role") or (roles[0] if roles else "member"))
     return {
         "id": str(member.get("id") or member.get("user_id") or member.get("name") or ""),
@@ -85,6 +89,7 @@ def _member_to_engine(member: dict[str, Any]) -> dict[str, Any]:
         "actor_type": str(member.get("actorType") or member.get("actor_type") or "human"),
         "role": role,
         "roles": roles,
+        "aliases": aliases,
         "decision_authority": bool(
             metadata.get("decision_authority")
             or member.get("decision_authority")
@@ -171,6 +176,7 @@ class GMAgentCoreService:
         context_provider: ContextProvider | None = None,
         group_formation_service: GroupFormationService | None = None,
         group_provisioning_service: GroupProvisioningService | None = None,
+        background_group_provisioning: bool = False,
         special_scenario_gateway: SpecialScenarioGateway | None = None,
         scenario_command_client: ScenarioCommandClient | None = None,
         scenario_trigger_interpreter: CompactStatusTriggerInterpreter | None = None,
@@ -198,12 +204,23 @@ class GMAgentCoreService:
                 group_registrar=self._register_provisioned_group,
             )
         )
+        self.participant_formation_service = None
+        if os.getenv("GM_PARTICIPANT_FORMATION_ENABLED", "false").lower() in {"true", "1", "yes"}:
+            from .group_formation.participants import ParticipantFormationService
+            from .group_formation.participant_agents import ParticipantAgentResolver
+            self.participant_formation_service = ParticipantFormationService(
+                self.store, registrar=self._register_participant_group,
+                agent_resolver=ParticipantAgentResolver(self.group_formation_service),
+                source_text_lookup=self._participant_source_text,
+            )
         if special_scenario_gateway is None:
             scenario_modules = ScenarioModuleRegistry()
             scenario_modules.register(
                 GroupFormationScenarioModule(
                     self.group_formation_service,
                     self.group_provisioning_service,
+                    background_provisioning=background_group_provisioning,
+                    participant_service=self.participant_formation_service,
                 )
             )
             command_client = scenario_command_client or HTTPScenarioCommandClient()
@@ -242,12 +259,46 @@ class GMAgentCoreService:
     def default_engine(self) -> GMAgentEngine:
         return self._runtimes[self.default_group_key].engine
 
+    def _participant_source_text(self, context, message_id):
+        runtime = self.get_runtime(context.origin_group_key)
+        if (runtime.tenant_id, runtime.platform) != (context.tenant_id, context.platform):
+            return None
+        return next((str(item.get("text") or "") for item in runtime.engine.store.get_recent_messages(limit=100)
+            if item.get("id") == message_id and item.get("authorId") == context.requester_id), None)
+
+    def _register_participant_group(self, draft) -> str:
+        # Mock registration only; source history, attachments and roles are not
+        # copied into the new group. Named members are not granted owner rights.
+        existing = self.store.find_group(draft.tenant_id, draft.platform, draft.external_group_id)
+        if existing is not None:
+            return existing["group_key"]
+        catalog = ({a.id: a for a in self.group_formation_service.directory.snapshot().agents}
+                   if any(p.kind == "agent" for p in draft.participants) else {})
+        def member_record(member):
+            record = {"id": member.directory_id, "displayName": member.display_name,
+                "actorType": member.kind, "roles": ["owner"] if member.source == "requester" else []}
+            if member.kind == "agent":
+                agent = catalog[member.directory_id]
+                record["roles"] = list(agent.roles)
+                record["metadata"] = {"execution": copy.deepcopy(agent.execution),
+                    "directoryVersion": agent.version, "participantDraftId": draft.id}
+            return record
+        runtime = self.ensure_group(
+            tenant_id=draft.tenant_id, platform=draft.platform,
+            group_id=draft.external_group_id, display_name=draft.display_name,
+            group_members=[member_record(member) for member in draft.participants],
+            metadata={"participantDraftId": draft.id, "provisioningMode": "mock",
+                      "formationPurpose": draft.purpose},
+        )
+        return runtime.group_key
+
     def _register_provisioned_group(
         self,
         plan: GroupProvisioningPlan,
         agents: list[DirectoryAgent],
         external_group_id: str,
     ) -> dict[str, Any]:
+        approved_session = self.group_provisioning_service.get_plan_session_snapshot(plan)
         members = [{
             "id": plan.requester_id,
             "displayName": plan.requester_id,
@@ -286,6 +337,12 @@ class GMAgentCoreService:
                 "externalGroupId": external_group_id,
                 "provisioningAdapter": plan.adapter_name,
                 "provisioningMode": plan.adapter_mode,
+                "formationInput": {
+                    "sessionRevision": approved_session.revision,
+                    "goal": approved_session.brief.goal,
+                    "deliverables": list(approved_session.brief.deliverables),
+                    "constraints": approved_session.brief.constraints.model_dump(by_alias=True),
+                },
             },
         )
         return {
@@ -436,6 +493,8 @@ class GMAgentCoreService:
         *,
         processing_job_id: str | None = None,
         processing_worker_id: str | None = None,
+        excluded_special_scenario_types: frozenset[str] = frozenset(),
+        _participant_reset_generation: int | None = None,
     ) -> dict[str, Any]:
         ensure_mock_allowed(force_mock=event.force_mock)
         runtime = self.ensure_group(
@@ -448,6 +507,14 @@ class GMAgentCoreService:
         )
         idempotency_key = f"im:{runtime.group_key}:{event.event_id}"
         async with runtime.lock:
+            if (_participant_reset_generation is not None and self.participant_formation_service is not None
+                    and self.participant_formation_service.repository.group_generation(runtime.group_key)
+                    != _participant_reset_generation):
+                return {"schemaVersion": "1.0", "eventId": event.event_id,
+                        "group": self._public_runtime(runtime), "duplicate": False,
+                        "handled": True, "discarded": True, "reason": "participant_group_reset",
+                        "scenarioType": GROUP_FORMATION_SCENARIO_TYPE,
+                        "emittedOutboxIds": [], "processedAt": _now()}
             replay = self.store.get_idempotent_response(idempotency_key)
             if replay is not None:
                 replay = copy.deepcopy(replay)
@@ -477,6 +544,7 @@ class GMAgentCoreService:
                 analysis = await self._special_scenario_analysis_async(
                     runtime,
                     event,
+                    excluded_scenario_types=excluded_special_scenario_types,
                 )
                 if analysis is None:
                     analysis = await runtime.engine.ingest_message(
@@ -542,6 +610,184 @@ class GMAgentCoreService:
                 runtime.metadata = previous_metadata
                 raise
 
+    async def ingest_group_formation_event(
+        self,
+        event: IMMessageEvent,
+        *,
+        fallback_to_core: bool = False,
+        processing_job_id: str | None = None,
+        processing_worker_id: str | None = None,
+    ) -> dict[str, Any]:
+        """Run only the group-formation module, with its LLM outside group lock.
+
+        A standalone host leaves ``fallback_to_core`` disabled and receives a
+        cheap ``handled=false`` miss. The bundled simulator enables fallback,
+        allowing the existing Core to process ordinary chat without invoking
+        group formation a second time.
+        """
+        ensure_mock_allowed(force_mock=event.force_mock)
+        runtime = self.ensure_group(
+            tenant_id=event.tenant_id,
+            platform=event.platform,
+            group_id=event.conversation.id,
+            display_name=event.conversation.name,
+            group_members=[
+                item.model_dump(by_alias=True) for item in event.members
+            ],
+            metadata=event.conversation.metadata,
+        )
+        idempotency_key = f"im:{runtime.group_key}:{event.event_id}"
+        async with runtime.lock:
+            replay = self.store.get_idempotent_response(idempotency_key)
+            if replay is not None:
+                replay = copy.deepcopy(replay)
+                replay["duplicate"] = True
+                return replay
+            if processing_job_id and not self.store.processing_job_is_current(
+                    processing_job_id, worker_id=processing_worker_id):
+                # Reset may have deleted a claimed job before it entered the
+                # module. Check before capturing the new reset generation.
+                raise StaleProcessingJobError(processing_job_id)
+            dispatch_context = self._scenario_dispatch_context(runtime, event)
+
+        # The catalog-heavy LLM call and formation-domain writes deliberately
+        # happen outside runtime.lock. Durable per-group inbox serialization and
+        # formation revision checks protect ordering without blocking unrelated
+        # state reads or other runtime-lock users.
+        def discarded_after_reset():
+            # A reset invalidates in-flight semantic work. Do not emit an old
+            # card or send the discarded request into the ordinary task engine.
+            return {"schemaVersion": "1.0", "eventId": event.event_id,
+                    "group": self._public_runtime(runtime), "duplicate": False,
+                    "handled": True, "discarded": True, "reason": "participant_group_reset",
+                    "scenarioType": GROUP_FORMATION_SCENARIO_TYPE,
+                    "emittedOutboxIds": [], "processedAt": _now()}
+
+        def formation_context_current():
+            service = self.participant_formation_service
+            return service is None or service.repository.is_context_current(dispatch_context)
+
+        try:
+            result = await self.special_scenario_gateway.dispatch_module_async(
+                GROUP_FORMATION_SCENARIO_TYPE,
+                dispatch_context,
+                force_mock=event.force_mock,
+            )
+        except ValueError as exc:
+            if str(exc) != "participant_group_reset":
+                raise
+            return discarded_after_reset()
+        if not formation_context_current():
+            return discarded_after_reset()
+        if result is None:
+            if fallback_to_core:
+                return await self.ingest_im_event(
+                    event,
+                    processing_job_id=processing_job_id,
+                    processing_worker_id=processing_worker_id,
+                    excluded_special_scenario_types=frozenset({
+                        GROUP_FORMATION_SCENARIO_TYPE,
+                    }),
+                    _participant_reset_generation=(dispatch_context.external_context.get("participantResetGeneration")
+                        if self.participant_formation_service is not None else None),
+                )
+            return {
+                "schemaVersion": "1.0",
+                "eventId": event.event_id,
+                "group": self._public_runtime(runtime),
+                "duplicate": False,
+                "handled": False,
+                "scenarioType": GROUP_FORMATION_SCENARIO_TYPE,
+                "processedAt": _now(),
+            }
+
+        async with runtime.lock:
+            if not formation_context_current():
+                return discarded_after_reset()
+            replay = self.store.get_idempotent_response(idempotency_key)
+            if replay is not None:
+                replay = copy.deepcopy(replay)
+                replay["duplicate"] = True
+                return replay
+            last_sequence = runtime.metadata.get("lastSequence")
+            if event.sequence is not None and isinstance(last_sequence, int):
+                expected_sequence = last_sequence + 1
+                if event.sequence != expected_sequence:
+                    raise OutOfOrderEventError(expected_sequence, event.sequence)
+            if event.members:
+                runtime.group_members = [
+                    _member_to_engine(item.model_dump(by_alias=True))
+                    for item in event.members
+                ]
+                runtime.engine.set_group_members(runtime.group_members)
+            if event.conversation.name:
+                runtime.display_name = event.conversation.name
+            if event.conversation.metadata:
+                runtime.metadata["conversation"] = copy.deepcopy(
+                    event.conversation.metadata
+                )
+            before = copy.deepcopy(runtime.engine.snapshot())
+            previous_metadata = copy.deepcopy(runtime.metadata)
+            try:
+                analysis = self._render_special_scenario_result(
+                    runtime,
+                    event,
+                    result,
+                )
+                context_meta = {
+                    "mode": "special_scenario_standalone",
+                    "contextVersion": (
+                        runtime.context.get("contextVersion")
+                        or runtime.context.get("context_version")
+                        or "0"
+                    ),
+                }
+                runtime.updated_at = _now()
+                runtime.metadata.update({
+                    "lastTraceId": event.trace_id,
+                    "lastEventId": event.event_id,
+                    "contextResolution": context_meta,
+                })
+                if event.sequence is not None:
+                    runtime.metadata["lastSequence"] = event.sequence
+                after = runtime.engine.snapshot()
+                outbox_items = self._derive_outbox(
+                    runtime,
+                    event,
+                    analysis,
+                    before,
+                    after,
+                )
+
+                def build_response(outbox_ids: list[str]) -> dict[str, Any]:
+                    return {
+                        "schemaVersion": "1.0",
+                        "eventId": event.event_id,
+                        "group": self._public_runtime(runtime),
+                        "duplicate": False,
+                        "handled": True,
+                        "scenarioType": GROUP_FORMATION_SCENARIO_TYPE,
+                        "analysis": analysis,
+                        "context": context_meta,
+                        "emittedOutboxIds": outbox_ids,
+                        "processedAt": _now(),
+                    }
+
+                return self.store.commit_processing_result(
+                    group_record=self._group_record(runtime),
+                    idempotency_key=idempotency_key,
+                    message_id=event.message_id,
+                    response_factory=build_response,
+                    outbox_items=outbox_items,
+                    processing_job_id=processing_job_id,
+                    processing_worker_id=processing_worker_id,
+                )
+            except Exception:
+                runtime.engine.store.restore(before)
+                runtime.engine.set_group_members(runtime.group_members)
+                runtime.metadata = previous_metadata
+                raise
+
     def _group_formation_analysis(
         self,
         runtime: GroupRuntime,
@@ -576,17 +822,20 @@ class GMAgentCoreService:
         self,
         runtime: GroupRuntime,
         event: IMMessageEvent,
+        *,
+        excluded_scenario_types: frozenset[str] = frozenset(),
     ) -> dict[str, Any] | None:
         result = await self.special_scenario_gateway.dispatch_async(
             self._scenario_dispatch_context(runtime, event),
             force_mock=event.force_mock,
+            excluded_scenario_types=excluded_scenario_types,
         )
         if result is None:
             return None
         return self._render_special_scenario_result(runtime, event, result)
 
-    @staticmethod
     def _scenario_dispatch_context(
+        self,
         runtime: GroupRuntime,
         event: IMMessageEvent,
     ) -> ScenarioDispatchContext:
@@ -614,6 +863,49 @@ class GMAgentCoreService:
                 else {}
             )
         )
+        trusted_attachment_summaries = event.content.metadata.get(
+            "trustedAttachmentSummaries"
+        )
+        attachment_summaries = (
+            [
+                " ".join(str(item).split())[:2_000]
+                for item in trusted_attachment_summaries[:5]
+                if str(item or "").strip()
+            ]
+            if isinstance(trusted_attachment_summaries, list)
+            else []
+        )
+        scenario_text = event.content.text
+        if attachment_summaries:
+            scenario_text = "\n".join((
+                scenario_text,
+                "可信附件摘要：",
+                *attachment_summaries,
+            )).strip()
+        external_context = copy.deepcopy(runtime.context)
+        # Structured card commands are scoped by the current event, never by
+        # a remembered draft or the generic intent parser.
+        external_context.pop("participantMemberEditor", None)
+        member_editor = event.content.metadata.get("participantMemberEditor")
+        if isinstance(member_editor, dict):
+            external_context["participantMemberEditor"] = copy.deepcopy(member_editor)
+            members = tuple(copy.deepcopy(runtime.group_members))
+        # Read-only scenario adapter: the generic intent model and pipeline are unchanged.
+        if self.participant_formation_service is not None:
+            from .group_formation.continuation import reply_binding
+            external_context["participantResetGeneration"] = (
+                self.participant_formation_service.repository.group_generation(runtime.group_key))
+            external_context["participantRecentConversation"] = [
+                {"messageId": item.get("id"), "authorId": item.get("authorId"),
+                 "author": item.get("author"),
+                 "timestamp": item.get("timestamp"),
+                 "text": str(item.get("text") or "")[:300]}
+                for item in runtime.engine.store.get_recent_messages(limit=6)
+                if item.get("id") != event.message_id
+            ]
+            # Replace any untrusted same-named context field with a server lookup.
+            external_context["participantReply"] = reply_binding(
+                self.store, runtime.group_key, event.content.reply_to_message_id)
         return ScenarioDispatchContext(
             tenant_id=runtime.tenant_id,
             platform=runtime.platform,
@@ -630,12 +922,15 @@ class GMAgentCoreService:
             event_id=event.event_id,
             message_id=event.message_id,
             occurred_at=event.timestamp,
-            text=event.content.text,
+            text=scenario_text,
             reply_to_message_id=event.content.reply_to_message_id,
-            has_attachments=bool(event.content.attachments),
+            has_attachments=(
+                bool(event.content.attachments)
+                and not attachment_summaries
+            ),
             group_members=members,
             group_metadata=conversation_metadata,
-            external_context=copy.deepcopy(runtime.context),
+            external_context=external_context,
         )
 
     @staticmethod
@@ -715,7 +1010,10 @@ class GMAgentCoreService:
         ]
 
     def special_scenario_gateway_info(self) -> dict[str, Any]:
-        return self.special_scenario_gateway.stats()
+        result = self.special_scenario_gateway.stats()
+        if self.participant_formation_service is not None:
+            result["participantContinuation"] = dict(self.participant_formation_service.continuation_metrics)
+        return result
 
     def special_scenario_instance(
         self,
@@ -1369,6 +1667,8 @@ class GMAgentCoreService:
     async def reset_group(self, group_key: str | None = None) -> dict[str, Any]:
         runtime = await self.refresh_runtime_if_shared(group_key or self.default_group_key)
         async with runtime.lock:
+            if self.participant_formation_service is not None:
+                self.participant_formation_service.repository.reset_group(runtime.group_key)
             runtime.engine.reset()
             runtime.context = {}
             for key in ("lastSequence", "lastTraceId", "lastEventId", "contextResolution"):
@@ -1383,6 +1683,8 @@ class GMAgentCoreService:
             raise ValueError("default_group_cannot_be_deleted")
         runtime = await self.refresh_runtime_if_shared(group_key)
         async with runtime.lock:
+            if self.participant_formation_service is not None:
+                self.participant_formation_service.repository.reset_group(group_key)
             self.store.delete_group(group_key)
         with self._registry_lock:
             self._runtimes.pop(group_key, None)
@@ -1910,6 +2212,7 @@ class GMAgentCoreService:
             else None
         )
         special_scenario = analysis.get("specialScenario")
+        participant_draft = analysis.get("groupDraft")
         special_scenario_context = (
             copy.deepcopy(special_scenario)
             if isinstance(special_scenario, dict)
@@ -1989,6 +2292,7 @@ class GMAgentCoreService:
                     "targetScope": decision.get("target_scope") or decision.get("targetScope"),
                     "targetUser": collaboration.get("target_user") or collaboration.get("targetUser"),
                     "content": message_draft,
+                    **({"groupDraft": copy.deepcopy(participant_draft)} if participant_draft else {}),
                     "reason": decision.get("reason"),
                     "reasonCodes": decision.get("reason_codes") or decision.get("reasonCodes") or [],
                     "confidence": decision.get("confidence"),

@@ -1,0 +1,5843 @@
+{
+  "schemaVersion": "1.0",
+  "description": "60 multi-turn golden scenarios: 12 business goals × 5 distinct correction, retention, history and dialogue flows. Expected state is hand-specified; no external group is provisioned.",
+  "cases": [
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "data_analysis"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "refund",
+      "id": "refund-budget-correction",
+      "category": "budget_correction",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，分析退款上涨原因并输出业务报告",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "预算降到20元，其他条件不变",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxEstimatedCost": 20
+            },
+            "preserve": [
+              "brief.constraints.maxAgents",
+              "brief.constraints.networkAccess"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "刚才预算说低了，预算30元",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxEstimatedCost": 30
+            },
+            "preserve": [
+              "brief.constraints.maxAgents",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "为什么只有两个Agent？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "select",
+          "recommendationIndex": 0,
+          "expect": {
+            "kind": "selected",
+            "equals": {
+              "status": "selected"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "data_analysis"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "refund",
+      "id": "refund-member-retention",
+      "category": "member_retention",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，分析退款上涨原因并输出业务报告",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "保留 DataAgent，其他条件不变",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.requiredAgentIds": [
+                "agent-data"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "成本优先",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.optimizationPreference": "cost"
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.requiredAgentIds"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "为什么只有两个Agent？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "改主意了，去掉 DataAgent",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.excludedAgentIds": [
+                "agent-data"
+              ]
+            },
+            "excludes": {
+              "brief.requiredAgentIds": [
+                "agent-data"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "data_analysis"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "refund",
+      "id": "refund-capability-correction",
+      "category": "capability_correction",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，分析退款上涨原因并输出业务报告",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "增加复核能力",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis",
+                "quality_review"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "改口了，不需要复核",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.excludedCapabilities": [
+                "quality_review"
+              ]
+            },
+            "excludes": {
+              "brief.requiredCapabilities": [
+                "quality_review"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "再考虑了一下，需要复核",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis",
+                "quality_review"
+              ]
+            },
+            "excludes": {
+              "brief.excludedCapabilities": [
+                "quality_review"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "为什么只有两个Agent？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "data_analysis"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "refund",
+      "id": "refund-history-reference",
+      "category": "history_reference",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，分析退款上涨原因并输出业务报告",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "最多两个 Agent，其他条件不变",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxAgents": 2
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "最多三个 Agent",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxAgents": 3
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "还是上一版",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxAgents": 2
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "select",
+          "recommendationIndex": 0,
+          "expect": {
+            "kind": "selected",
+            "equals": {
+              "status": "selected"
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "确认建群",
+          "expect": {
+            "kind": "confirmation",
+            "allowConfirmation": true,
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "data_analysis"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "refund",
+      "id": "refund-dialogue-boundaries",
+      "category": "dialogue_boundaries",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，分析退款上涨原因并输出业务报告",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "为什么只有两个Agent？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "选第九个方案",
+          "expect": {
+            "kind": "clarification",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "最多两个 Agent",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxAgents": 2
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "select",
+          "recommendationIndex": 0,
+          "expect": {
+            "kind": "selected",
+            "equals": {
+              "status": "selected"
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "确认建群",
+          "expect": {
+            "kind": "confirmation",
+            "allowConfirmation": true,
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "data_analysis"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "conversion",
+      "id": "conversion-budget-correction",
+      "category": "budget_correction",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，分析商城转化率下降和经营指标，给出改进建议",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "预算最多20元，任务目标照旧",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxEstimatedCost": 20
+            },
+            "preserve": [
+              "brief.constraints.maxAgents",
+              "brief.constraints.networkAccess"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "改口一下，预算上限30元",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxEstimatedCost": 30
+            },
+            "preserve": [
+              "brief.constraints.maxAgents",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "解释一下推荐理由",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "select",
+          "recommendationIndex": 0,
+          "expect": {
+            "kind": "selected",
+            "equals": {
+              "status": "selected"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "data_analysis"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "conversion",
+      "id": "conversion-member-retention",
+      "category": "member_retention",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，分析商城转化率下降和经营指标，给出改进建议",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "保留 DataAgent，其他条件不变",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.requiredAgentIds": [
+                "agent-data"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "优先考虑质量，质量优先",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.optimizationPreference": "quality"
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.requiredAgentIds"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "解释一下推荐理由",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "改主意了，去掉 DataAgent",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.excludedAgentIds": [
+                "agent-data"
+              ]
+            },
+            "excludes": {
+              "brief.requiredAgentIds": [
+                "agent-data"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "data_analysis"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "conversion",
+      "id": "conversion-capability-correction",
+      "category": "capability_correction",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，分析商城转化率下降和经营指标，给出改进建议",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "增加复核能力",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis",
+                "quality_review"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "改口了，不需要复核",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.excludedCapabilities": [
+                "quality_review"
+              ]
+            },
+            "excludes": {
+              "brief.requiredCapabilities": [
+                "quality_review"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "再考虑了一下，需要复核",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis",
+                "quality_review"
+              ]
+            },
+            "excludes": {
+              "brief.excludedCapabilities": [
+                "quality_review"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "解释一下推荐理由",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "data_analysis"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "conversion",
+      "id": "conversion-history-reference",
+      "category": "history_reference",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，分析商城转化率下降和经营指标，给出改进建议",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "最多两个 Agent，其他条件不变",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxAgents": 2
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "最多三个 Agent",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxAgents": 3
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "保留上一版的 DataAgent，其他不变",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.requiredAgentIds": [
+                "agent-data"
+              ]
+            },
+            "equals": {
+              "brief.constraints.maxAgents": 3
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "解释一下推荐理由",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "select",
+          "recommendationIndex": 0,
+          "expect": {
+            "kind": "selected",
+            "equals": {
+              "status": "selected"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "data_analysis"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "conversion",
+      "id": "conversion-dialogue-boundaries",
+      "category": "dialogue_boundaries",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，分析商城转化率下降和经营指标，给出改进建议",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "解释一下推荐理由",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "把那个换掉",
+          "expect": {
+            "kind": "clarification",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "最多两个 Agent",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxAgents": 2
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "select",
+          "recommendationIndex": 0,
+          "expect": {
+            "kind": "selected",
+            "equals": {
+              "status": "selected"
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "确认建群",
+          "expect": {
+            "kind": "confirmation",
+            "allowConfirmation": true,
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "business_diagnosis"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "business",
+      "id": "business-budget-correction",
+      "category": "budget_correction",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，诊断季度经营问题并形成业务优化方案",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "business_diagnosis"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "成本压到20元，人数不用改",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxEstimatedCost": 20
+            },
+            "preserve": [
+              "brief.constraints.maxAgents",
+              "brief.constraints.networkAccess"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "重新确认：成本不超过30元",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxEstimatedCost": 30
+            },
+            "preserve": [
+              "brief.constraints.maxAgents",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "各自负责什么？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "select",
+          "recommendationIndex": 0,
+          "expect": {
+            "kind": "selected",
+            "equals": {
+              "status": "selected"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "business_diagnosis"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "business",
+      "id": "business-member-retention",
+      "category": "member_retention",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，诊断季度经营问题并形成业务优化方案",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "business_diagnosis"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "保留 BusinessInsightAgent，其他条件不变",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.requiredAgentIds": [
+                "agent-business-insight"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "交付比较急，速度优先",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.optimizationPreference": "speed"
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.requiredAgentIds"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "各自负责什么？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "改主意了，去掉 BusinessInsightAgent",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.excludedAgentIds": [
+                "agent-business-insight"
+              ]
+            },
+            "excludes": {
+              "brief.requiredAgentIds": [
+                "agent-business-insight"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "business_diagnosis"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "business",
+      "id": "business-capability-correction",
+      "category": "capability_correction",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，诊断季度经营问题并形成业务优化方案",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "business_diagnosis"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "增加复核能力",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.requiredCapabilities": [
+                "business_diagnosis",
+                "quality_review"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "改口了，不需要复核",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.excludedCapabilities": [
+                "quality_review"
+              ]
+            },
+            "excludes": {
+              "brief.requiredCapabilities": [
+                "quality_review"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "再考虑了一下，需要复核",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.requiredCapabilities": [
+                "business_diagnosis",
+                "quality_review"
+              ]
+            },
+            "excludes": {
+              "brief.excludedCapabilities": [
+                "quality_review"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "各自负责什么？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "business_diagnosis"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "business",
+      "id": "business-history-reference",
+      "category": "history_reference",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，诊断季度经营问题并形成业务优化方案",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "business_diagnosis"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "最多两个 Agent，其他条件不变",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxAgents": 2
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "最多三个 Agent",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxAgents": 3
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "还是上一版",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxAgents": 2
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "select",
+          "recommendationIndex": 0,
+          "expect": {
+            "kind": "selected",
+            "equals": {
+              "status": "selected"
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "确认建群",
+          "expect": {
+            "kind": "confirmation",
+            "allowConfirmation": true,
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "business_diagnosis"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "business",
+      "id": "business-dialogue-boundaries",
+      "category": "dialogue_boundaries",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，诊断季度经营问题并形成业务优化方案",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "business_diagnosis"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "各自负责什么？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "选第九个方案",
+          "expect": {
+            "kind": "clarification",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "最多两个 Agent",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxAgents": 2
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "select",
+          "recommendationIndex": 0,
+          "expect": {
+            "kind": "selected",
+            "equals": {
+              "status": "selected"
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "确认建群",
+          "expect": {
+            "kind": "confirmation",
+            "allowConfirmation": true,
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "research"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "research",
+      "id": "research-budget-correction",
+      "category": "budget_correction",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，调研行业竞品和市场趋势，提交调研报告",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "research"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "预算降到20元，其他条件不变",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxEstimatedCost": 20
+            },
+            "preserve": [
+              "brief.constraints.maxAgents",
+              "brief.constraints.networkAccess"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "刚才预算说低了，预算30元",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxEstimatedCost": 30
+            },
+            "preserve": [
+              "brief.constraints.maxAgents",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "请解释一下推荐理由，预算不会因此修改吧？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "select",
+          "recommendationIndex": 0,
+          "expect": {
+            "kind": "selected",
+            "equals": {
+              "status": "selected"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "research"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "research",
+      "id": "research-member-retention",
+      "category": "member_retention",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，调研行业竞品和市场趋势，提交调研报告",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "research"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "保留 ResearchAgent，其他条件不变",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.requiredAgentIds": [
+                "agent-research"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "成本优先",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.optimizationPreference": "cost"
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.requiredAgentIds"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "请解释一下推荐理由，预算不会因此修改吧？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "改主意了，去掉 ResearchAgent",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.excludedAgentIds": [
+                "agent-research"
+              ]
+            },
+            "excludes": {
+              "brief.requiredAgentIds": [
+                "agent-research"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "research"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "research",
+      "id": "research-capability-correction",
+      "category": "capability_correction",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，调研行业竞品和市场趋势，提交调研报告",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "research"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "增加复核能力",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.requiredCapabilities": [
+                "research",
+                "quality_review"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "改口了，不需要复核",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.excludedCapabilities": [
+                "quality_review"
+              ]
+            },
+            "excludes": {
+              "brief.requiredCapabilities": [
+                "quality_review"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "再考虑了一下，需要复核",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.requiredCapabilities": [
+                "research",
+                "quality_review"
+              ]
+            },
+            "excludes": {
+              "brief.excludedCapabilities": [
+                "quality_review"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "请解释一下推荐理由，预算不会因此修改吧？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "research"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "research",
+      "id": "research-history-reference",
+      "category": "history_reference",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，调研行业竞品和市场趋势，提交调研报告",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "research"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "最多两个 Agent，其他条件不变",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxAgents": 2
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "最多三个 Agent",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxAgents": 3
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "保留上一版的 ResearchAgent，其他不变",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.requiredAgentIds": [
+                "agent-research"
+              ]
+            },
+            "equals": {
+              "brief.constraints.maxAgents": 3
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "请解释一下推荐理由，预算不会因此修改吧？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "select",
+          "recommendationIndex": 0,
+          "expect": {
+            "kind": "selected",
+            "equals": {
+              "status": "selected"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "research"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "research",
+      "id": "research-dialogue-boundaries",
+      "category": "dialogue_boundaries",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，调研行业竞品和市场趋势，提交调研报告",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "research"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "请解释一下推荐理由，预算不会因此修改吧？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "把那个换掉",
+          "expect": {
+            "kind": "clarification",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "最多两个 Agent",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxAgents": 2
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "select",
+          "recommendationIndex": 0,
+          "expect": {
+            "kind": "selected",
+            "equals": {
+              "status": "selected"
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "确认建群",
+          "expect": {
+            "kind": "confirmation",
+            "allowConfirmation": true,
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "content_writing"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "campaign_copy",
+      "id": "campaign_copy-budget-correction",
+      "category": "budget_correction",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，撰写新产品发布文案和客户邮件",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "content_writing"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "预算最多20元，任务目标照旧",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxEstimatedCost": 20
+            },
+            "preserve": [
+              "brief.constraints.maxAgents",
+              "brief.constraints.networkAccess"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "改口一下，预算上限30元",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxEstimatedCost": 30
+            },
+            "preserve": [
+              "brief.constraints.maxAgents",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "为什么只有两个Agent？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "select",
+          "recommendationIndex": 0,
+          "expect": {
+            "kind": "selected",
+            "equals": {
+              "status": "selected"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "content_writing"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "campaign_copy",
+      "id": "campaign_copy-member-retention",
+      "category": "member_retention",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，撰写新产品发布文案和客户邮件",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "content_writing"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "保留 WriterAgent，其他条件不变",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.requiredAgentIds": [
+                "agent-writer"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "优先考虑质量，质量优先",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.optimizationPreference": "quality"
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.requiredAgentIds"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "为什么只有两个Agent？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "改主意了，去掉 WriterAgent",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.excludedAgentIds": [
+                "agent-writer"
+              ]
+            },
+            "excludes": {
+              "brief.requiredAgentIds": [
+                "agent-writer"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "content_writing"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "campaign_copy",
+      "id": "campaign_copy-capability-correction",
+      "category": "capability_correction",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，撰写新产品发布文案和客户邮件",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "content_writing"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "增加复核能力",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.requiredCapabilities": [
+                "content_writing",
+                "quality_review"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "改口了，不需要复核",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.excludedCapabilities": [
+                "quality_review"
+              ]
+            },
+            "excludes": {
+              "brief.requiredCapabilities": [
+                "quality_review"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "再考虑了一下，需要复核",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.requiredCapabilities": [
+                "content_writing",
+                "quality_review"
+              ]
+            },
+            "excludes": {
+              "brief.excludedCapabilities": [
+                "quality_review"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "为什么只有两个Agent？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "content_writing"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "campaign_copy",
+      "id": "campaign_copy-history-reference",
+      "category": "history_reference",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，撰写新产品发布文案和客户邮件",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "content_writing"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "最多两个 Agent，其他条件不变",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxAgents": 2
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "最多三个 Agent",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxAgents": 3
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "还是上一版",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxAgents": 2
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "select",
+          "recommendationIndex": 0,
+          "expect": {
+            "kind": "selected",
+            "equals": {
+              "status": "selected"
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "确认建群",
+          "expect": {
+            "kind": "confirmation",
+            "allowConfirmation": true,
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "content_writing"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "campaign_copy",
+      "id": "campaign_copy-dialogue-boundaries",
+      "category": "dialogue_boundaries",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，撰写新产品发布文案和客户邮件",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "content_writing"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "为什么只有两个Agent？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "选第九个方案",
+          "expect": {
+            "kind": "clarification",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "最多两个 Agent",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxAgents": 2
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "select",
+          "recommendationIndex": 0,
+          "expect": {
+            "kind": "selected",
+            "equals": {
+              "status": "selected"
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "确认建群",
+          "expect": {
+            "kind": "confirmation",
+            "allowConfirmation": true,
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "software_development"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "development",
+      "id": "development-budget-correction",
+      "category": "budget_correction",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，开发订单接口并修复代码中的问题",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "software_development"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "成本压到20元，人数不用改",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxEstimatedCost": 20
+            },
+            "preserve": [
+              "brief.constraints.maxAgents",
+              "brief.constraints.networkAccess"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "重新确认：成本不超过30元",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxEstimatedCost": 30
+            },
+            "preserve": [
+              "brief.constraints.maxAgents",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "解释一下推荐理由",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "select",
+          "recommendationIndex": 0,
+          "expect": {
+            "kind": "selected",
+            "equals": {
+              "status": "selected"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "software_development"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "development",
+      "id": "development-member-retention",
+      "category": "member_retention",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，开发订单接口并修复代码中的问题",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "software_development"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "保留 EngineerAgent，其他条件不变",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.requiredAgentIds": [
+                "agent-engineer"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "交付比较急，速度优先",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.optimizationPreference": "speed"
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.requiredAgentIds"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "解释一下推荐理由",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "改主意了，去掉 EngineerAgent",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.excludedAgentIds": [
+                "agent-engineer"
+              ]
+            },
+            "excludes": {
+              "brief.requiredAgentIds": [
+                "agent-engineer"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "software_development"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "development",
+      "id": "development-capability-correction",
+      "category": "capability_correction",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，开发订单接口并修复代码中的问题",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "software_development"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "增加复核能力",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.requiredCapabilities": [
+                "software_development",
+                "quality_review"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "改口了，不需要复核",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.excludedCapabilities": [
+                "quality_review"
+              ]
+            },
+            "excludes": {
+              "brief.requiredCapabilities": [
+                "quality_review"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "再考虑了一下，需要复核",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.requiredCapabilities": [
+                "software_development",
+                "quality_review"
+              ]
+            },
+            "excludes": {
+              "brief.excludedCapabilities": [
+                "quality_review"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "解释一下推荐理由",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "software_development"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "development",
+      "id": "development-history-reference",
+      "category": "history_reference",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，开发订单接口并修复代码中的问题",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "software_development"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "最多两个 Agent，其他条件不变",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxAgents": 2
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "最多三个 Agent",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxAgents": 3
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "保留上一版的 EngineerAgent，其他不变",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.requiredAgentIds": [
+                "agent-engineer"
+              ]
+            },
+            "equals": {
+              "brief.constraints.maxAgents": 3
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "解释一下推荐理由",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "select",
+          "recommendationIndex": 0,
+          "expect": {
+            "kind": "selected",
+            "equals": {
+              "status": "selected"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "software_development"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "development",
+      "id": "development-dialogue-boundaries",
+      "category": "dialogue_boundaries",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，开发订单接口并修复代码中的问题",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "software_development"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "解释一下推荐理由",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "把那个换掉",
+          "expect": {
+            "kind": "clarification",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "最多两个 Agent",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxAgents": 2
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "select",
+          "recommendationIndex": 0,
+          "expect": {
+            "kind": "selected",
+            "equals": {
+              "status": "selected"
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "确认建群",
+          "expect": {
+            "kind": "confirmation",
+            "allowConfirmation": true,
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "quality_review"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "review",
+      "id": "review-budget-correction",
+      "category": "budget_correction",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，独立复核方案和报告的质量，找出遗漏",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "quality_review"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "预算降到20元，其他条件不变",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxEstimatedCost": 20
+            },
+            "preserve": [
+              "brief.constraints.maxAgents",
+              "brief.constraints.networkAccess"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "刚才预算说低了，预算30元",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxEstimatedCost": 30
+            },
+            "preserve": [
+              "brief.constraints.maxAgents",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "各自负责什么？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "select",
+          "recommendationIndex": 0,
+          "expect": {
+            "kind": "selected",
+            "equals": {
+              "status": "selected"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "quality_review"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "review",
+      "id": "review-member-retention",
+      "category": "member_retention",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，独立复核方案和报告的质量，找出遗漏",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "quality_review"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "保留 ReviewAgent，其他条件不变",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.requiredAgentIds": [
+                "agent-reviewer"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "成本优先",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.optimizationPreference": "cost"
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.requiredAgentIds"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "各自负责什么？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "改主意了，去掉 ReviewAgent",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.excludedAgentIds": [
+                "agent-reviewer"
+              ]
+            },
+            "excludes": {
+              "brief.requiredAgentIds": [
+                "agent-reviewer"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "quality_review"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "review",
+      "id": "review-capability-correction",
+      "category": "capability_correction",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，独立复核方案和报告的质量，找出遗漏",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "quality_review"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "增加报告能力",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.requiredCapabilities": [
+                "quality_review",
+                "report_generation"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "改口了，不需要报告",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.excludedCapabilities": [
+                "report_generation"
+              ]
+            },
+            "excludes": {
+              "brief.requiredCapabilities": [
+                "report_generation"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "再考虑了一下，需要报告",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.requiredCapabilities": [
+                "quality_review",
+                "report_generation"
+              ]
+            },
+            "excludes": {
+              "brief.excludedCapabilities": [
+                "report_generation"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "各自负责什么？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "quality_review"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "review",
+      "id": "review-history-reference",
+      "category": "history_reference",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，独立复核方案和报告的质量，找出遗漏",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "quality_review"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "最多两个 Agent，其他条件不变",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxAgents": 2
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "最多三个 Agent",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxAgents": 3
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "还是上一版",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxAgents": 2
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "select",
+          "recommendationIndex": 0,
+          "expect": {
+            "kind": "selected",
+            "equals": {
+              "status": "selected"
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "确认建群",
+          "expect": {
+            "kind": "confirmation",
+            "allowConfirmation": true,
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "quality_review"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "review",
+      "id": "review-dialogue-boundaries",
+      "category": "dialogue_boundaries",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，独立复核方案和报告的质量，找出遗漏",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "quality_review"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "各自负责什么？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "选第九个方案",
+          "expect": {
+            "kind": "clarification",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "最多两个 Agent",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxAgents": 2
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "select",
+          "recommendationIndex": 0,
+          "expect": {
+            "kind": "selected",
+            "equals": {
+              "status": "selected"
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "确认建群",
+          "expect": {
+            "kind": "confirmation",
+            "allowConfirmation": true,
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "project_planning"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "planning",
+      "id": "planning-budget-correction",
+      "category": "budget_correction",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，制定项目计划与排期，协调交付里程碑",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "project_planning"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "预算最多20元，任务目标照旧",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxEstimatedCost": 20
+            },
+            "preserve": [
+              "brief.constraints.maxAgents",
+              "brief.constraints.networkAccess"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "改口一下，预算上限30元",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxEstimatedCost": 30
+            },
+            "preserve": [
+              "brief.constraints.maxAgents",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "请解释一下推荐理由，预算不会因此修改吧？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "select",
+          "recommendationIndex": 0,
+          "expect": {
+            "kind": "selected",
+            "equals": {
+              "status": "selected"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "project_planning"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "planning",
+      "id": "planning-member-retention",
+      "category": "member_retention",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，制定项目计划与排期，协调交付里程碑",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "project_planning"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "保留 ProjectAgent，其他条件不变",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.requiredAgentIds": [
+                "agent-project"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "优先考虑质量，质量优先",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.optimizationPreference": "quality"
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.requiredAgentIds"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "请解释一下推荐理由，预算不会因此修改吧？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "改主意了，去掉 ProjectAgent",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.excludedAgentIds": [
+                "agent-project"
+              ]
+            },
+            "excludes": {
+              "brief.requiredAgentIds": [
+                "agent-project"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "project_planning"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "planning",
+      "id": "planning-capability-correction",
+      "category": "capability_correction",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，制定项目计划与排期，协调交付里程碑",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "project_planning"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "增加复核能力",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.requiredCapabilities": [
+                "project_planning",
+                "quality_review"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "改口了，不需要复核",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.excludedCapabilities": [
+                "quality_review"
+              ]
+            },
+            "excludes": {
+              "brief.requiredCapabilities": [
+                "quality_review"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "再考虑了一下，需要复核",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.requiredCapabilities": [
+                "project_planning",
+                "quality_review"
+              ]
+            },
+            "excludes": {
+              "brief.excludedCapabilities": [
+                "quality_review"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "请解释一下推荐理由，预算不会因此修改吧？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "project_planning"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "planning",
+      "id": "planning-history-reference",
+      "category": "history_reference",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，制定项目计划与排期，协调交付里程碑",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "project_planning"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "最多两个 Agent，其他条件不变",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxAgents": 2
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "最多三个 Agent",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxAgents": 3
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "保留上一版的 ProjectAgent，其他不变",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.requiredAgentIds": [
+                "agent-project"
+              ]
+            },
+            "equals": {
+              "brief.constraints.maxAgents": 3
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "请解释一下推荐理由，预算不会因此修改吧？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "select",
+          "recommendationIndex": 0,
+          "expect": {
+            "kind": "selected",
+            "equals": {
+              "status": "selected"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "project_planning"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "planning",
+      "id": "planning-dialogue-boundaries",
+      "category": "dialogue_boundaries",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，制定项目计划与排期，协调交付里程碑",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "project_planning"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "请解释一下推荐理由，预算不会因此修改吧？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "把那个换掉",
+          "expect": {
+            "kind": "clarification",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "最多两个 Agent",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxAgents": 2
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "select",
+          "recommendationIndex": 0,
+          "expect": {
+            "kind": "selected",
+            "equals": {
+              "status": "selected"
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "确认建群",
+          "expect": {
+            "kind": "confirmation",
+            "allowConfirmation": true,
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "customer_support"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "support",
+      "id": "support-budget-correction",
+      "category": "budget_correction",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，分析客服投诉和售后工单，提供处理建议",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "customer_support"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "成本压到20元，人数不用改",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxEstimatedCost": 20
+            },
+            "preserve": [
+              "brief.constraints.maxAgents",
+              "brief.constraints.networkAccess"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "重新确认：成本不超过30元",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxEstimatedCost": 30
+            },
+            "preserve": [
+              "brief.constraints.maxAgents",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "为什么只有两个Agent？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "select",
+          "recommendationIndex": 0,
+          "expect": {
+            "kind": "selected",
+            "equals": {
+              "status": "selected"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "customer_support"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "support",
+      "id": "support-member-retention",
+      "category": "member_retention",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，分析客服投诉和售后工单，提供处理建议",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "customer_support"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "保留 SupportAgent，其他条件不变",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.requiredAgentIds": [
+                "agent-support"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "交付比较急，速度优先",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.optimizationPreference": "speed"
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.requiredAgentIds"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "为什么只有两个Agent？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "改主意了，去掉 SupportAgent",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.excludedAgentIds": [
+                "agent-support"
+              ]
+            },
+            "excludes": {
+              "brief.requiredAgentIds": [
+                "agent-support"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "customer_support"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "support",
+      "id": "support-capability-correction",
+      "category": "capability_correction",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，分析客服投诉和售后工单，提供处理建议",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "customer_support"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "增加复核能力",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.requiredCapabilities": [
+                "customer_support",
+                "quality_review"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "改口了，不需要复核",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.excludedCapabilities": [
+                "quality_review"
+              ]
+            },
+            "excludes": {
+              "brief.requiredCapabilities": [
+                "quality_review"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "再考虑了一下，需要复核",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.requiredCapabilities": [
+                "customer_support",
+                "quality_review"
+              ]
+            },
+            "excludes": {
+              "brief.excludedCapabilities": [
+                "quality_review"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "为什么只有两个Agent？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "customer_support"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "support",
+      "id": "support-history-reference",
+      "category": "history_reference",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，分析客服投诉和售后工单，提供处理建议",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "customer_support"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "最多两个 Agent，其他条件不变",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxAgents": 2
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "最多三个 Agent",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxAgents": 3
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "还是上一版",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxAgents": 2
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "select",
+          "recommendationIndex": 0,
+          "expect": {
+            "kind": "selected",
+            "equals": {
+              "status": "selected"
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "确认建群",
+          "expect": {
+            "kind": "confirmation",
+            "allowConfirmation": true,
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "customer_support"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "support",
+      "id": "support-dialogue-boundaries",
+      "category": "dialogue_boundaries",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，分析客服投诉和售后工单，提供处理建议",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "customer_support"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "为什么只有两个Agent？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "选第九个方案",
+          "expect": {
+            "kind": "clarification",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "最多两个 Agent",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxAgents": 2
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "select",
+          "recommendationIndex": 0,
+          "expect": {
+            "kind": "selected",
+            "equals": {
+              "status": "selected"
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "确认建群",
+          "expect": {
+            "kind": "confirmation",
+            "allowConfirmation": true,
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "security_review"
+        ],
+        "requesterPermissions": ["agent.security.use"],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "security",
+      "id": "security-budget-correction",
+      "category": "budget_correction",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，对接口权限和方案执行进行安全合规评审",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "security_review"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "预算降到20元，其他条件不变",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxEstimatedCost": 20
+            },
+            "preserve": [
+              "brief.constraints.maxAgents",
+              "brief.constraints.networkAccess"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "刚才预算说低了，预算30元",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxEstimatedCost": 30
+            },
+            "preserve": [
+              "brief.constraints.maxAgents",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "解释一下推荐理由",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "select",
+          "recommendationIndex": 0,
+          "expect": {
+            "kind": "selected",
+            "equals": {
+              "status": "selected"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "security_review"
+        ],
+        "requesterPermissions": ["agent.security.use"],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "security",
+      "id": "security-member-retention",
+      "category": "member_retention",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，对接口权限和方案执行进行安全合规评审",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "security_review"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "保留 SecurityAgent，其他条件不变",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.requiredAgentIds": [
+                "agent-security"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "成本优先",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.optimizationPreference": "cost"
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.requiredAgentIds"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "解释一下推荐理由",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "改主意了，去掉 SecurityAgent",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.excludedAgentIds": [
+                "agent-security"
+              ]
+            },
+            "excludes": {
+              "brief.requiredAgentIds": [
+                "agent-security"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "security_review"
+        ],
+        "requesterPermissions": ["agent.security.use"],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "security",
+      "id": "security-capability-correction",
+      "category": "capability_correction",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，对接口权限和方案执行进行安全合规评审",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "security_review"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "增加复核能力",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.requiredCapabilities": [
+                "security_review",
+                "quality_review"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "改口了，不需要复核",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.excludedCapabilities": [
+                "quality_review"
+              ]
+            },
+            "excludes": {
+              "brief.requiredCapabilities": [
+                "quality_review"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "再考虑了一下，需要复核",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.requiredCapabilities": [
+                "security_review",
+                "quality_review"
+              ]
+            },
+            "excludes": {
+              "brief.excludedCapabilities": [
+                "quality_review"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "解释一下推荐理由",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "security_review"
+        ],
+        "requesterPermissions": ["agent.security.use"],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "security",
+      "id": "security-history-reference",
+      "category": "history_reference",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，对接口权限和方案执行进行安全合规评审",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "security_review"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "最多两个 Agent，其他条件不变",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxAgents": 2
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "最多三个 Agent",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxAgents": 3
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "保留上一版的 SecurityAgent，其他不变",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.requiredAgentIds": [
+                "agent-security"
+              ]
+            },
+            "equals": {
+              "brief.constraints.maxAgents": 3
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "解释一下推荐理由",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "select",
+          "recommendationIndex": 0,
+          "expect": {
+            "kind": "selected",
+            "equals": {
+              "status": "selected"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "security_review"
+        ],
+        "requesterPermissions": ["agent.security.use"],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "security",
+      "id": "security-dialogue-boundaries",
+      "category": "dialogue_boundaries",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，对接口权限和方案执行进行安全合规评审",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "security_review"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "解释一下推荐理由",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "把那个换掉",
+          "expect": {
+            "kind": "clarification",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "最多两个 Agent",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxAgents": 2
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "select",
+          "recommendationIndex": 0,
+          "expect": {
+            "kind": "selected",
+            "equals": {
+              "status": "selected"
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "确认建群",
+          "expect": {
+            "kind": "confirmation",
+            "allowConfirmation": true,
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "visual_design"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "design",
+      "id": "design-budget-correction",
+      "category": "budget_correction",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，设计活动海报和产品页面的视觉素材",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "visual_design"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "预算最多20元，任务目标照旧",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxEstimatedCost": 20
+            },
+            "preserve": [
+              "brief.constraints.maxAgents",
+              "brief.constraints.networkAccess"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "改口一下，预算上限30元",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxEstimatedCost": 30
+            },
+            "preserve": [
+              "brief.constraints.maxAgents",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "各自负责什么？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "select",
+          "recommendationIndex": 0,
+          "expect": {
+            "kind": "selected",
+            "equals": {
+              "status": "selected"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "visual_design"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "design",
+      "id": "design-member-retention",
+      "category": "member_retention",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，设计活动海报和产品页面的视觉素材",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "visual_design"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "保留 DesignAgent，其他条件不变",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.requiredAgentIds": [
+                "agent-design"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "优先考虑质量，质量优先",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.optimizationPreference": "quality"
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.requiredAgentIds"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "各自负责什么？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "改主意了，去掉 DesignAgent",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.excludedAgentIds": [
+                "agent-design"
+              ]
+            },
+            "excludes": {
+              "brief.requiredAgentIds": [
+                "agent-design"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "visual_design"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "design",
+      "id": "design-capability-correction",
+      "category": "capability_correction",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，设计活动海报和产品页面的视觉素材",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "visual_design"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "增加复核能力",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.requiredCapabilities": [
+                "visual_design",
+                "quality_review"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "改口了，不需要复核",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.excludedCapabilities": [
+                "quality_review"
+              ]
+            },
+            "excludes": {
+              "brief.requiredCapabilities": [
+                "quality_review"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "再考虑了一下，需要复核",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.requiredCapabilities": [
+                "visual_design",
+                "quality_review"
+              ]
+            },
+            "excludes": {
+              "brief.excludedCapabilities": [
+                "quality_review"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "各自负责什么？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "visual_design"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "design",
+      "id": "design-history-reference",
+      "category": "history_reference",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，设计活动海报和产品页面的视觉素材",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "visual_design"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "最多两个 Agent，其他条件不变",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxAgents": 2
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "最多三个 Agent",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxAgents": 3
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "还是上一版",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxAgents": 2
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "select",
+          "recommendationIndex": 0,
+          "expect": {
+            "kind": "selected",
+            "equals": {
+              "status": "selected"
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "确认建群",
+          "expect": {
+            "kind": "confirmation",
+            "allowConfirmation": true,
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "visual_design"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "design",
+      "id": "design-dialogue-boundaries",
+      "category": "dialogue_boundaries",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，设计活动海报和产品页面的视觉素材",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "visual_design"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "各自负责什么？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "选第九个方案",
+          "expect": {
+            "kind": "clarification",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "最多两个 Agent",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxAgents": 2
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "select",
+          "recommendationIndex": 0,
+          "expect": {
+            "kind": "selected",
+            "equals": {
+              "status": "selected"
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "确认建群",
+          "expect": {
+            "kind": "confirmation",
+            "allowConfirmation": true,
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "translation"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "translation",
+      "id": "translation-budget-correction",
+      "category": "budget_correction",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，完成客户邮件的中英翻译并整理英文文档",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "translation"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "成本压到20元，人数不用改",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxEstimatedCost": 20
+            },
+            "preserve": [
+              "brief.constraints.maxAgents",
+              "brief.constraints.networkAccess"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "重新确认：成本不超过30元",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxEstimatedCost": 30
+            },
+            "preserve": [
+              "brief.constraints.maxAgents",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "请解释一下推荐理由，预算不会因此修改吧？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "select",
+          "recommendationIndex": 0,
+          "expect": {
+            "kind": "selected",
+            "equals": {
+              "status": "selected"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "translation"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "translation",
+      "id": "translation-member-retention",
+      "category": "member_retention",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，完成客户邮件的中英翻译并整理英文文档",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "translation"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "保留 WriterAgent，其他条件不变",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.requiredAgentIds": [
+                "agent-writer"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "交付比较急，速度优先",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.optimizationPreference": "speed"
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification",
+              "brief.requiredAgentIds"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "请解释一下推荐理由，预算不会因此修改吧？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "改主意了，去掉 WriterAgent",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.excludedAgentIds": [
+                "agent-writer"
+              ]
+            },
+            "excludes": {
+              "brief.requiredAgentIds": [
+                "agent-writer"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "translation"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "translation",
+      "id": "translation-capability-correction",
+      "category": "capability_correction",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，完成客户邮件的中英翻译并整理英文文档",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "translation"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "增加复核能力",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.requiredCapabilities": [
+                "translation",
+                "quality_review"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "改口了，不需要复核",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.excludedCapabilities": [
+                "quality_review"
+              ]
+            },
+            "excludes": {
+              "brief.requiredCapabilities": [
+                "quality_review"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "再考虑了一下，需要复核",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.requiredCapabilities": [
+                "translation",
+                "quality_review"
+              ]
+            },
+            "excludes": {
+              "brief.excludedCapabilities": [
+                "quality_review"
+              ]
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "请解释一下推荐理由，预算不会因此修改吧？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "translation"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "translation",
+      "id": "translation-history-reference",
+      "category": "history_reference",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，完成客户邮件的中英翻译并整理英文文档",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "translation"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "最多两个 Agent，其他条件不变",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxAgents": 2
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "最多三个 Agent",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxAgents": 3
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "保留上一版的 WriterAgent，其他不变",
+          "expect": {
+            "kind": "updated",
+            "contains": {
+              "brief.requiredAgentIds": [
+                "agent-writer"
+              ]
+            },
+            "equals": {
+              "brief.constraints.maxAgents": 3
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "请解释一下推荐理由，预算不会因此修改吧？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "select",
+          "recommendationIndex": 0,
+          "expect": {
+            "kind": "selected",
+            "equals": {
+              "status": "selected"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "requiredCapabilityIds": [
+          "translation"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 4,
+          "maxEstimatedCost": 50
+        }
+      },
+      "domain": "translation",
+      "id": "translation-dialogue-boundaries",
+      "category": "dialogue_boundaries",
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我建一个 Agent 协作群，完成客户邮件的中英翻译并整理英文文档",
+          "expect": {
+            "equals": {
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "translation"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "请解释一下推荐理由，预算不会因此修改吧？",
+          "expect": {
+            "kind": "explanation",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "把那个换掉",
+          "expect": {
+            "kind": "clarification",
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "最多两个 Agent",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "brief.constraints.maxAgents": 2
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        },
+        {
+          "action": "select",
+          "recommendationIndex": 0,
+          "expect": {
+            "kind": "selected",
+            "equals": {
+              "status": "selected"
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "确认建群",
+          "expect": {
+            "kind": "confirmation",
+            "allowConfirmation": true,
+            "unchanged": true,
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.currency",
+              "brief.constraints.dataClassification"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

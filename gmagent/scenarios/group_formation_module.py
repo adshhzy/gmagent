@@ -1,7 +1,11 @@
 from __future__ import annotations
 
+import asyncio
 import os
 import re
+from dataclasses import replace
+
+from ..integration_store import ProvisioningRevisionConflictError
 
 from ..group_formation.feedback import parse_feedback_patch
 from ..group_formation.provisioning import (
@@ -10,7 +14,9 @@ from ..group_formation.provisioning import (
     ProvisioningStateError,
 )
 from ..group_formation.schema import (
+    GroupFormationDialogueResponse,
     GroupFormationFeedbackRequest,
+    GroupFormationSelectionRequest,
     GroupFormationSession,
     GroupFormationSessionCreateRequest,
     GroupProvisioningPlan,
@@ -43,9 +49,35 @@ def _env_bool(name: str, default: bool) -> bool:
 def _is_provisioning_confirmation(text: str) -> bool:
     return re.fullmatch(
         r"\s*(?:确认建群|确认并建群|开始建群|创建这个群|就按这个建群|"
-        r"按这个方案建群)\s*[。！!]?\s*",
+        r"按这个方案建群|"
+        r"(?:按|用)?\s*(?:第\s*[一二三四五12345]\s*(?:套|个)?|这个|当前|"
+        r"刚才(?:那个)?)?\s*(?:方案)?\s*(?:直接|现在)?\s*"
+        r"(?:建群|拉群|创建(?:这个)?群)|"
+        r"(?:可以|行|好|没问题|同意|确定)\s*[，,]?\s*"
+        r"(?:就这样|就这些|按这个|照这个)?\s*[，,]?\s*"
+        r"(?:建群|拉起来|组起来|创建(?:这个)?群)|"
+        r"(?:拉起来|组起来))\s*[。！!吧]?\s*",
         str(text or ""),
+        re.I,
     ) is not None
+
+
+def _is_semantic_confirmation_candidate(text: str) -> bool:
+    normalized = " ".join(str(text or "").strip().split())
+    if not normalized or len(normalized) > 300:
+        return False
+    approval = re.search(
+        r"可以|行|好|没问题|同意|确认|确定|认可|就这么|照此|按这个|"
+        r"落地|落实|执行",
+        normalized,
+        re.I,
+    )
+    action = re.search(
+        r"建群|拉群|创建|拉起来|组起来|开始|落地|落实|执行",
+        normalized,
+        re.I,
+    )
+    return bool(approval and action)
 
 
 def _is_explicit_new_formation_request(text: str) -> bool:
@@ -67,17 +99,36 @@ def _is_semantic_session_feedback_candidate(text: str) -> bool:
     if not normalized or len(normalized) > 1_000:
         return False
     has_session_object = re.search(
-        r"当前|刚才|这个|这组|这个方案|推荐|方案|阵容|组合|团队|Agent",
+        r"当前|刚才|上一版|上一个|这个|这组|这个方案|推荐|方案|阵容|组合|团队|Agent|"
+        r"人数|成员(?:数|数量|上限|下限)|职责|分工|能力要求|建群|组队",
         normalized,
         re.I,
     )
     has_change_signal = re.search(
         r"单薄|丰富|调整|修改|换|更多|更少|增加|减少|加入|去掉|不要|"
-        r"需要|希望|偏向|成本|速度|质量|联网|专业|角色|方案",
+        r"需要|希望|偏向|成本|速度|质量|联网|专业|角色|方案|为什么|为何|解释|保留|不变|"
+        r"设为|设成|改为|改成|补充|取消|删除",
         normalized,
         re.I,
     )
     return bool(has_session_object and has_change_signal)
+
+
+def _is_explicit_session_resume(text: str) -> bool:
+    """Returning to a conversation is not restoring a version or confirming it."""
+    return re.fullmatch(
+        r"\s*(?:请\s*)?(?:回到|返回|继续)\s*(?:(?:刚才|之前|原来|上次)的?)?\s*"
+        r"(?:Agent\s*)?(?:建群|组队)(?:流程|会话|推荐|方案)?\s*[。.!！]?\s*",
+        str(text or ""), re.I,
+    ) is not None
+
+
+def _is_unthreaded_acknowledgement(context: ScenarioDispatchContext) -> bool:
+    # A plain acknowledgement has no object. Do not infer either a restore or
+    # external creation from the existence of an otherwise unrelated session.
+    return not context.reply_to_message_id and re.fullmatch(
+        r"\s*(?:继续|好的?|行|嗯|收到|[A-Za-z])\s*[。.!！]?\s*", context.text,
+    ) is not None
 
 
 class GroupFormationScenarioModule:
@@ -109,9 +160,23 @@ class GroupFormationScenarioModule:
         self,
         formation_service: GroupFormationService,
         provisioning_service: GroupProvisioningService,
+        *,
+        background_provisioning: bool = False,
+        participant_service=None,
     ) -> None:
         self.formation_service = formation_service
         self.provisioning_service = provisioning_service
+        self.background_provisioning = background_provisioning
+        self.participant_service = participant_service
+        if participant_service is not None:
+            self._descriptor = self._descriptor.model_copy(update={
+                "title": "自然语言建群与成员组织", "version": "1.3.0",
+                "capabilities": [*self._descriptor.capabilities,
+                    "named_human_drafts", "zero_agent_groups", "mock_human_group_creation",
+                    "directory_role_resolution", "mixed_agent_recommendations",
+                    "compact_participant_operations", "readonly_formation_queries",
+                    "explicit_participant_count_targets"],
+            })
 
     @property
     def descriptor(self) -> ScenarioModuleDescriptor:
@@ -124,20 +189,67 @@ class GroupFormationScenarioModule:
         """Return a read-only ownership claim before any session mutation.
 
         Merely having an active formation session never claims ordinary chat.
-        An unthreaded message must parse as deterministic feedback; ambiguous
-        prose is left to the generic intent pipeline.
+        An unthreaded message needs a concrete formation action or field; its
+        sole persisted session is resolved independently of intervening chat.
         """
 
+        if self.participant_service:
+            if context.external_context.get("participantMemberEditor") is not None:
+                return ScenarioClaim(scenario_type=GROUP_FORMATION_SCENARIO_TYPE,
+                    status="ready", action="participant_member_editor", rule_score=1.0,
+                    confidence=1.0, strength="explicit_action", requires_llm=False,
+                    reason_codes=("participant_member_editor",), priority=200)
+            from ..group_formation.continuation import route_plan
+            plan = route_plan(self.participant_service, context)
+            # A scoped participant claim owns the unified dialogue. Legacy
+            # compatibility must not shadow it based on participant vocabulary.
+            legacy = self._related_session(context)
+            if plan:
+                return ScenarioClaim(
+                    scenario_type=GROUP_FORMATION_SCENARIO_TYPE, status="candidate" if plan["kind"] == "weak" else "ready",
+                    action="participant_continuation" if plan["kind"] == "weak" else "participant_ambiguity" if plan["kind"] == "ambiguity" else "participant_draft",
+                    rule_score=.65 if plan["kind"] == "weak" else .98, confidence=.98,
+                    strength="semantic_candidate" if plan["kind"] == "weak" else "correlated_session" if plan.get("correlated") else "explicit_action",
+                    requires_llm=plan["kind"] == "weak",
+                    reason_codes=("participant_group_formation",),
+                    parameters={**plan, "precedingAgentSessionId": legacy.id if legacy else None},
+                )
         if context.requester_type != "human" or context.has_attachments:
             return None
+        if _is_unthreaded_acknowledgement(context):
+            return None
+        if _is_explicit_session_resume(context.text):
+            session = self._related_session(context)
+            if session is None or not session.is_active:
+                return None
+            return ScenarioClaim(
+                scenario_type=GROUP_FORMATION_SCENARIO_TYPE,
+                status="ready", action="resume_session", rule_score=1.0, confidence=1.0,
+                strength="correlated_session" if context.reply_to_message_id else "deterministic_feedback",
+                reason_codes=("group_formation_session_resume",),
+                parameters={"session": session}, priority=100,
+            )
         if _is_provisioning_confirmation(context.text):
             session = self._related_session(context)
             if session is None:
                 return None
+            patch = parse_feedback_patch(
+                context.text,
+                current=session.current_recommendation,
+                recommendation_revision=session.recommendation_revision,
+            )
+            selects_recommendation = any(
+                item.operation == "select_recommendation"
+                for item in patch.operations
+            )
             return ScenarioClaim(
                 scenario_type=GROUP_FORMATION_SCENARIO_TYPE,
                 status="ready",
-                action="confirm_provisioning",
+                action=(
+                    "select_and_confirm"
+                    if selects_recommendation
+                    else "confirm_provisioning"
+                ),
                 rule_score=1.0,
                 confidence=1.0,
                 strength=(
@@ -178,6 +290,21 @@ class GroupFormationScenarioModule:
                         parameters={"session": session},
                         priority=100,
                     )
+                if _is_semantic_confirmation_candidate(context.text):
+                    return ScenarioClaim(
+                        scenario_type=GROUP_FORMATION_SCENARIO_TYPE,
+                        status="candidate",
+                        action="session_action",
+                        rule_score=0.68,
+                        confidence=0.68,
+                        strength="semantic_candidate",
+                        reason_codes=(
+                            "group_provisioning_semantic_confirmation_candidate",
+                        ),
+                        parameters={"session": session},
+                        requires_llm=True,
+                        priority=75,
+                    )
                 if _is_semantic_session_feedback_candidate(context.text):
                     return ScenarioClaim(
                         scenario_type=GROUP_FORMATION_SCENARIO_TYPE,
@@ -193,6 +320,19 @@ class GroupFormationScenarioModule:
                         priority=70,
                     )
 
+        if self.participant_service:
+            # Semantic-only starts use the same operation parser and lifecycle
+            # as lexical starts, never the legacy session/card implementation.
+            if not intent.matched and not self.formation_service.is_llm_candidate(context.text):
+                return None
+            return ScenarioClaim(
+                scenario_type=GROUP_FORMATION_SCENARIO_TYPE, status="candidate",
+                action="participant_initial", rule_score=.58, confidence=.58,
+                strength="semantic_candidate", requires_llm=True,
+                reason_codes=("participant_initial_semantic_candidate",),
+                parameters={"precedingAgentSessionId": legacy.id if legacy else None},
+                priority=50,
+            )
         if intent.matched:
             return ScenarioClaim(
                 scenario_type=GROUP_FORMATION_SCENARIO_TYPE,
@@ -233,6 +373,70 @@ class GroupFormationScenarioModule:
 
         if not claim.requires_llm:
             return claim
+        if claim.action == "participant_initial":
+            from ..group_formation.continuation import route_plan
+            service = self.participant_service
+            edit, mode = await service.interpret(context, None, force_mock=force_mock)
+            if edit.action == "ignore":
+                return None
+            if edit.action != "start":
+                return replace(claim, action="participant_ambiguity", status="ready", requires_llm=False,
+                    parameters={"reason": edit.clarification_reason or "请明确是否新建一个群，以及群用途和希望邀请的成员。"})
+            # Recheck scope, active-draft limits and ambiguity after the model
+            # call. A semantic start is not permission to replace another draft.
+            plan = route_plan(service, context, confirmed_start=True)
+            if not plan or plan["kind"] != "start":
+                return replace(claim, action="participant_ambiguity", status="ready", requires_llm=False,
+                    parameters=plan or {"reason": "请指定建群草稿或明确新建请求；未修改已有草稿。"})
+            return replace(claim, action="participant_draft", status="ready", requires_llm=False,
+                parameters={**claim.parameters, **plan, "preparedEdit": edit, "parserMode": mode})
+        if claim.action == "participant_continuation":
+            service = self.participant_service
+            candidates = claim.parameters["drafts"]
+            edit, mode = await service.interpret(context, candidates[0], force_mock=force_mock, route_candidates=candidates)
+            if edit.action == "ignore":
+                return None
+            target = next((d for d in candidates if d.id == edit.target_draft_id), None)
+            if target is None and len(candidates) == 1:
+                target = candidates[0]
+            if target is None:
+                return replace(claim, action="participant_ambiguity", status="ready", requires_llm=False,
+                    parameters={**claim.parameters, "reason": edit.clarification_reason or "请指定要继续的建群草稿。"})
+            return replace(claim, action="participant_draft", status="ready", requires_llm=False,
+                parameters={**claim.parameters, "draft": target, "preparedEdit": edit, "parserMode": mode})
+        if claim.action == "session_action":
+            session = claim.parameters.get("session")
+            if not isinstance(session, GroupFormationSession):
+                return None
+            analysis_result = await self.formation_service.interpret_session_action_async(
+                session,
+                context.text,
+                force_mock=force_mock,
+                return_meta=True,
+            )
+            if analysis_result is None:
+                return None
+            analysis, _meta = analysis_result
+            if analysis is None or analysis.decision != "confirm_group_formation":
+                return None
+            return ScenarioClaim(
+                scenario_type=claim.scenario_type,
+                status="ready",
+                # Reuse the same parsed result through the dialogue authorization
+                # guard. A confirmation containing edits must not bypass it.
+                action="session_feedback",
+                rule_score=claim.rule_score,
+                confidence=analysis.confidence,
+                strength="semantic_candidate",
+                reason_codes=("llm_group_provisioning_confirmation",),
+                evidence_spans=claim.evidence_spans,
+                parameters={
+                    "session": session,
+                    "preparedAnalysisResult": analysis_result,
+                },
+                requires_llm=False,
+                priority=claim.priority,
+            )
         prepared = await self.formation_service.prepare_session_async(
             self._session_request(context, context.text),
             force_mock=force_mock,
@@ -269,8 +473,47 @@ class GroupFormationScenarioModule:
         context: ScenarioDispatchContext,
         claim: ScenarioClaim,
     ) -> ScenarioDispatchResult | None:
+        if claim.action == "participant_member_editor":
+            return self._member_editor_result(context)
+        if claim.action == "participant_ambiguity":
+            return self._participant_ambiguity(context, claim)
+        if claim.action == "participant_draft":
+            service = self.participant_service
+            draft = claim.parameters.get("draft")
+            # The previous pointer is needed for CAS only. A new request must
+            # never interpret omitted fields using another draft's contents.
+            edit, complete = service.parse(context, None if claim.parameters.get("kind") == "start" else draft)
+            if claim.parameters.get("kind") != "start" and draft and edit.action == "start":
+                edit.action = "edit"
+            if not complete:
+                from ..group_formation.participants import ParticipantEdit
+                edit = ParticipantEdit(action="clarify")
+            if claim.parameters.get("kind") == "start" and edit.action == "clarify":
+                return self._participant_ambiguity(context, replace(claim, parameters={
+                    "reason": edit.clarification_reason or "建群需求尚不明确，请补充群用途和准备邀请的人；尚未修改任何草稿。"}))
+            if claim.parameters.get("kind") == "start" and edit.action == "edit":
+                edit.action = "start"
+            if edit.action == "ignore":
+                return self._participant_unapplied(context, claim, draft)
+            if draft and claim.parameters.get("replyRevision") not in {None, draft.revision}:
+                current = draft.model_copy(deep=True)
+                current.issues = ["你回复的是旧版卡片，请核对当前名单后再操作；本条未执行。"]
+                return self._participant_result(current)
+            return self._participant_result(service.apply(context, edit,
+                draft_id=draft.id if draft and edit.action != "start" else None, expected_revision=draft.revision if draft else 0,
+                preceding_agent_session_id=claim.parameters.get("precedingAgentSessionId")))
+        if claim.action == "resume_session":
+            return self._resume_session_result(context, claim)
         if claim.action == "confirm_provisioning":
             return self._confirm_provisioning(context)
+        if claim.action == "select_and_confirm":
+            return self._select_and_confirm(
+                context,
+                claim.parameters.get("session"),
+                recommendation_number=claim.parameters.get(
+                    "selectedRecommendationNumber"
+                ),
+            )
         if claim.action == "session_feedback":
             session = claim.parameters.get("session")
             if not isinstance(session, GroupFormationSession):
@@ -312,17 +555,79 @@ class GroupFormationScenarioModule:
         *,
         force_mock: bool = False,
     ) -> ScenarioDispatchResult | None:
+        if claim.action == "participant_member_editor":
+            return self._member_editor_result(context)
+        if claim.action == "participant_ambiguity":
+            return self._participant_ambiguity(context, claim)
+        if claim.action == "participant_draft":
+            service = self.participant_service
+            prior = claim.parameters.get("draft")
+            if prior and claim.parameters.get("replyRevision") not in {None, prior.revision}:
+                current = prior.model_copy(deep=True)
+                current.issues = ["你回复的是旧版卡片，请核对当前名单后再操作；本条未执行。"]
+                return self._participant_result(current)
+            if claim.parameters.get("preparedEdit") is not None:
+                edit, mode = claim.parameters["preparedEdit"], claim.parameters["parserMode"]
+            else:
+                edit, mode = await service.interpret(context,
+                    None if claim.parameters.get("kind") == "start" else prior, force_mock=force_mock)
+            if edit.action == "ignore":
+                # A strong/explicit ownership claim cannot become a generic
+                # task mutation when semantic parsing refuses the operation.
+                # Weak unrelated chat still falls through in refine().
+                return self._participant_unapplied(context, claim, prior)
+            if claim.parameters.get("kind") == "start" and edit.action == "clarify":
+                return self._participant_ambiguity(context, replace(claim, parameters={
+                    "reason": edit.clarification_reason or "建群需求解析暂未完成，请补充群用途和准备邀请的人；原草稿未修改。"}))
+            if claim.parameters.get("kind") == "start" and edit.action == "edit":
+                edit.action = "start"
+            if claim.parameters.get("kind") != "start" and prior and edit.action == "start":
+                if mode == "llm_ops":
+                    from ..group_formation.continuation import is_recent, setting
+                    active_count = sum(d.status not in {"created", "cancelled"} and is_recent(d)
+                        for d in service.repository.list_drafts(context))
+                    if active_count >= setting("GM_PARTICIPANT_MAX_ACTIVE_DRAFTS", 2, 1, 5):
+                        return self._participant_ambiguity(context, replace(claim, parameters={
+                            "reason": "活跃建群请求已达上限，请先暂停或完成一份草稿；原名单未修改。"}))
+                    prior = service.repository.load(context)
+                else:
+                    edit.action = "edit"
+            agent_recommendation = await service.prepare_agent_recommendation(context, prior, edit, force_mock=force_mock) if edit.action in {"start", "edit"} else None
+            try:
+                draft = await asyncio.to_thread(service.apply, context, edit, mode,
+                    expected_revision=prior.revision if prior else 0,
+                    draft_id=prior.id if prior and edit.action != "start" else None,
+                    preceding_agent_session_id=claim.parameters.get("precedingAgentSessionId"),
+                    agent_recommendation=agent_recommendation)
+            except ValueError as exc:
+                if str(exc) != "draft_revision_conflict":
+                    raise
+                draft = service.repository.load(context, prior.id if prior else None).model_copy(deep=True)
+                draft.issues = ["名单已被另一条消息更新，本条修改未执行；请核对当前版本后重试。"]
+            return self._participant_result(draft)
+        if claim.action == "resume_session":
+            return self._resume_session_result(context, claim)
         if claim.action == "confirm_provisioning":
-            return self._confirm_provisioning(context)
+            return await asyncio.to_thread(self._confirm_provisioning, context)
+        if claim.action == "select_and_confirm":
+            return await asyncio.to_thread(
+                self._select_and_confirm,
+                context,
+                claim.parameters.get("session"),
+                recommendation_number=claim.parameters.get(
+                    "selectedRecommendationNumber"
+                ),
+            )
         if claim.action == "session_feedback":
             session = claim.parameters.get("session")
             if not isinstance(session, GroupFormationSession):
                 return None
             try:
-                updated = await self.formation_service.apply_feedback_async(
+                reply = await self.formation_service.respond_to_feedback_async(
                     session.id,
                     self._feedback_request(context, session),
                     force_mock=force_mock,
+                    _analysis_result=claim.parameters.get("preparedAnalysisResult"),
                 )
             except FormationFeedbackAmbiguousError:
                 if not context.reply_to_message_id:
@@ -330,9 +635,13 @@ class GroupFormationScenarioModule:
                 return self._clarification_result(context, session)
             except FormationStateError:
                 return None
-            return self._formation_result(
+            if reply.kind == "confirmation":
+                return await asyncio.to_thread(
+                    self._confirm_provisioning, context, confirmed_session=reply.session,
+                )
+            return self._dialogue_result(
                 context,
-                updated,
+                reply,
                 reason_codes=claim.reason_codes,
                 confidence=claim.confidence,
             )
@@ -421,72 +730,11 @@ class GroupFormationScenarioModule:
         self,
         context: ScenarioDispatchContext,
     ) -> ScenarioDispatchResult | None:
-        if context.requester_type != "human" or context.has_attachments:
+        """Compatibility entry point with the same ownership gate as the gateway."""
+        claim = self.precheck(context)
+        if claim is None or claim.requires_llm:
             return None
-        if _is_provisioning_confirmation(context.text):
-            return self._confirm_provisioning(context)
-
-        intent = self.formation_service.detect_intent(context.text)
-        session: GroupFormationSession | None = None
-        explicit_session_reply = bool(context.reply_to_message_id)
-        if not _is_explicit_new_formation_request(context.text):
-            include_inactive = bool(
-                re.search(r"^(?:恢复|继续|继续推荐|接着选|重新开始)$", context.text)
-            )
-            session = self.formation_service.find_session_for_message(
-                origin_group_key=context.origin_group_key,
-                requester_id=context.requester_id,
-                reply_to_message_id=context.reply_to_message_id,
-                include_inactive=include_inactive,
-            )
-            if session is not None:
-                patch = parse_feedback_patch(
-                    context.text,
-                    current=session.current_recommendation,
-                    recommendation_revision=session.recommendation_revision,
-                )
-                if not patch.ambiguous_references or explicit_session_reply:
-                    try:
-                        session = self.formation_service.apply_feedback(
-                            session.id,
-                            GroupFormationFeedbackRequest(
-                                expected_revision=session.revision,
-                                text=context.text,
-                                actor_id=context.requester_id,
-                                source_message_id=context.message_id,
-                            ),
-                        )
-                    except FormationFeedbackAmbiguousError:
-                        return self._clarification_result(context, session)
-                    except FormationStateError:
-                        return None
-                    return self._formation_result(
-                        context,
-                        session,
-                        reason_codes=("group_formation_session_feedback",),
-                        confidence=1.0,
-                    )
-        if not intent.matched:
-            return None
-        session = self.formation_service.create_session(
-            GroupFormationSessionCreateRequest(
-                tenant_id=context.tenant_id,
-                platform=context.platform,
-                purpose=intent.purpose,
-                requester_id=context.requester_id,
-                requester_permissions=list(context.requester_permissions),
-                source_message_id=context.message_id,
-                origin_group_key=context.origin_group_key,
-            )
-        )
-        reason_codes = tuple(intent.reason_codes)
-        confidence = intent.confidence
-        return self._formation_result(
-            context,
-            session,
-            reason_codes=reason_codes,
-            confidence=confidence,
-        )
+        return self.handle(context, claim)
 
     async def try_handle_async(
         self,
@@ -494,88 +742,105 @@ class GroupFormationScenarioModule:
         *,
         force_mock: bool = False,
     ) -> ScenarioDispatchResult | None:
-        """LLM-enhanced path used by asynchronous IM/API runtimes.
-
-        The synchronous path remains deterministic for compatibility with
-        direct domain-service callers and administrative projections.
-        """
-        if context.requester_type != "human" or context.has_attachments:
+        """Keep legacy callers on the shared precheck/refine/handle contract."""
+        claim = self.precheck(context)
+        if claim is None:
             return None
-        if _is_provisioning_confirmation(context.text):
-            return self._confirm_provisioning(context)
+        if claim.requires_llm:
+            claim = await self.refine(context, claim, force_mock=force_mock)
+        if claim is None:
+            return None
+        return await self.handle_async(context, claim, force_mock=force_mock)
 
-        intent = self.formation_service.detect_intent(context.text)
-        explicit_session_reply = bool(context.reply_to_message_id)
-        if not _is_explicit_new_formation_request(context.text):
-            include_inactive = bool(
-                re.search(r"^(?:恢复|继续|继续推荐|接着选|重新开始)$", context.text)
-            )
-            session = self.formation_service.find_session_for_message(
-                origin_group_key=context.origin_group_key,
-                requester_id=context.requester_id,
-                reply_to_message_id=context.reply_to_message_id,
-                include_inactive=include_inactive,
-            )
-            if session is not None:
-                try:
-                    session = await self.formation_service.apply_feedback_async(
-                        session.id,
-                        GroupFormationFeedbackRequest(
-                            expected_revision=session.revision,
-                            text=context.text,
-                            actor_id=context.requester_id,
-                            source_message_id=context.message_id,
-                        ),
-                        force_mock=force_mock,
-                    )
-                except FormationFeedbackAmbiguousError:
-                    if not explicit_session_reply:
-                        return None
-                    return self._clarification_result(context, session)
-                except FormationStateError:
-                    return None
-                return self._formation_result(
-                    context,
-                    session,
-                    reason_codes=("group_formation_session_feedback",),
-                    confidence=1.0,
-                )
-
+    def _resume_session_result(
+        self,
+        context: ScenarioDispatchContext,
+        claim: ScenarioClaim,
+    ) -> ScenarioDispatchResult | None:
+        # Re-resolve by the caller's exact scope at handling time. A competing
+        # new session, cancellation or stale/foreign reply cannot broaden access.
+        session = self._related_session(context)
+        claimed_session = claim.parameters.get("session")
         if (
-            not intent.matched
-            and not self.formation_service.is_llm_candidate(context.text)
+            session is None or not session.is_active
+            or not isinstance(claimed_session, GroupFormationSession)
+            or session.id != claimed_session.id
         ):
             return None
-        session = await self.formation_service.create_session_async(
-            GroupFormationSessionCreateRequest(
-                tenant_id=context.tenant_id,
-                platform=context.platform,
-                purpose=context.text,
-                requester_id=context.requester_id,
-                requester_permissions=list(context.requester_permissions),
-                source_message_id=context.message_id,
-                origin_group_key=context.origin_group_key,
-            ),
-            force_mock=force_mock,
-            require_detected_intent=True,
-        )
-        if session is None:
-            return None
-        llm_trace = session.brief.interpretation_trace
-        llm_only = not intent.matched and llm_trace.mode == "structured_llm"
-        return self._formation_result(
+        return self._dialogue_result(
             context,
-            session,
-            reason_codes=(
-                ("llm_group_formation_request",)
-                if llm_only
-                else tuple(intent.reason_codes)
+            GroupFormationDialogueResponse(
+                session=session,
+                kind="explanation",
+                content=(
+                    "已回到之前的 Agent 组队会话，当前方案和选择保持不变。"
+                    "你可以继续调整人数、职责、预算或选择方案；只有明确确认建群才会执行。"
+                ),
             ),
-            confidence=(
-                llm_trace.confidence or 0.72
-                if llm_only
-                else intent.confidence
+            reason_codes=claim.reason_codes,
+            confidence=1.0,
+        )
+
+    def _participant_unapplied(self, context, claim, draft) -> ScenarioDispatchResult:
+        reason = "尚未确认这句话要执行的建群操作，本条未修改草稿；请说明要调整的成员、数量或群用途。"
+        if draft is not None and claim.parameters.get("kind") != "start":
+            current = draft.model_copy(deep=True)
+            current.issues = [reason]
+            return self._participant_result(current)
+        return self._participant_ambiguity(context, replace(claim, parameters={"reason": reason}))
+
+    def _participant_ambiguity(self, context, claim) -> ScenarioDispatchResult:
+        drafts = claim.parameters.get("drafts", [])
+        message = claim.parameters.get("reason", "请指定要继续哪个建群请求。")
+        if drafts:
+            message += "\n" + "\n".join(f"• {d.display_name}（{d.id}）" for d in drafts[:5])
+        return ScenarioDispatchResult(
+            descriptor=self.descriptor,
+            projection=ScenarioInstanceProjection(scenarioType=GROUP_FORMATION_SCENARIO_TYPE,
+                moduleKind="interactive", moduleVersion=self.descriptor.version,
+                phase="participants", status="needs_input", originGroupKey=context.origin_group_key,
+                uiRenderer="participant_group_formation"),
+            route="group_formation", content=message, reason_codes=("participant_session_ambiguity",), confidence=1.0,
+            decision=ScenarioDecisionProjection(action="respond", external_action="group_message",
+                internal_policy="clarify", state_effect="none", reason="participant session requires disambiguation",
+                source="group_formation"), matched_signal="group_formation",
+            prefilter_reason="participant_session_ambiguity", compatibility_payload={}, outcome="needs_clarification")
+
+    def _member_editor_result(self, context):
+        from ..group_formation.member_editor import update_members, editor_error_message
+        raw = context.external_context["participantMemberEditor"]
+        try:
+            draft = update_members(self.participant_service, context, raw)
+            outcome = {"applied": True, "operationId": raw.get("operationId"), "revision": draft.revision}
+        except ValueError as exc:
+            draft = self.participant_service.repository.load(context, raw.get("draftId"))
+            if draft is None:
+                raise ValueError("draft_not_found") from None
+            draft = draft.model_copy(deep=True)
+            outcome = {"applied": False, "code": str(exc), "revision": draft.revision, "message": editor_error_message(str(exc))}
+            draft.operation_notice = outcome["message"]
+        result = self._participant_result(draft)
+        return replace(result, compatibility_payload={**result.compatibility_payload, "memberEdit": outcome})
+
+    def _participant_result(self, draft) -> ScenarioDispatchResult:
+        payload = draft.model_dump(by_alias=True)
+        return ScenarioDispatchResult(
+            descriptor=self.descriptor,
+            projection=ScenarioInstanceProjection(
+                scenarioType=GROUP_FORMATION_SCENARIO_TYPE, moduleKind="interactive",
+                moduleVersion=self.descriptor.version, instanceId=draft.id,
+                rootInstanceId=draft.id, phase="participants", status=draft.status,
+                revision=draft.revision, originGroupKey=draft.origin_group_key,
+                uiRenderer="participant_group_formation", attributes={"groupDraft": payload},
             ),
+            route="group_formation", content=self.participant_service.content(draft),
+            reason_codes=("participant_group_formation",), confidence=1.0,
+            decision=ScenarioDecisionProjection(action="respond", external_action="group_message",
+                internal_policy="clarify" if draft.issues else "respond", state_effect="none",
+                reason="participant draft handled independently of generic intent", source="group_formation"),
+            matched_signal="group_formation", prefilter_reason="participant_group_formation",
+            compatibility_payload={"groupDraft": payload},
+            outcome="needs_clarification" if draft.issues else "handled",
         )
 
     def project_instance(self, instance_id: str) -> ScenarioInstanceProjection | None:
@@ -598,8 +863,10 @@ class GroupFormationScenarioModule:
     def _confirm_provisioning(
         self,
         context: ScenarioDispatchContext,
+        *,
+        confirmed_session: GroupFormationSession | None = None,
     ) -> ScenarioDispatchResult | None:
-        selected_session = self.formation_service.find_session_for_message(
+        selected_session = confirmed_session or self.formation_service.find_session_for_message(
             origin_group_key=context.origin_group_key,
             requester_id=context.requester_id,
             reply_to_message_id=context.reply_to_message_id,
@@ -620,8 +887,10 @@ class GroupFormationScenarioModule:
                 actor_id=context.requester_id,
                 actor_permissions=list(context.requester_permissions),
                 source_message_id=context.message_id,
+                enqueue=self.background_provisioning,
             )
-        except (ProvisioningApprovalRequiredError, ProvisioningStateError) as exc:
+        except (ProvisioningApprovalRequiredError, ProvisioningStateError,
+                ProvisioningRevisionConflictError) as exc:
             return self._provisioning_result(
                 context,
                 plan=None,
@@ -635,6 +904,82 @@ class GroupFormationScenarioModule:
             session=selected_session,
             content=self.provisioning_service.render_plan_message(plan),
             reason_codes=(f"group_provisioning_{plan.status}",),
+        )
+
+    def _select_and_confirm(
+        self,
+        context: ScenarioDispatchContext,
+        session: object,
+        *,
+        recommendation_number: object = None,
+    ) -> ScenarioDispatchResult | None:
+        if not isinstance(session, GroupFormationSession):
+            session = self._related_session(context)
+        if not isinstance(session, GroupFormationSession):
+            return None
+        try:
+            if isinstance(recommendation_number, int):
+                index = recommendation_number - 1
+                if index < 0 or index >= len(
+                    session.current_recommendation.recommendations
+                ):
+                    return self._clarification_result(context, session)
+                recommendation = (
+                    session.current_recommendation.recommendations[index]
+                )
+                session = self.formation_service.select_recommendation(
+                    session.id,
+                    GroupFormationSelectionRequest(
+                        expected_revision=session.revision,
+                        recommendation_id=recommendation.id,
+                        actor_id=context.requester_id,
+                        source_message_id=context.message_id,
+                    ),
+                )
+            else:
+                session = self.formation_service.apply_feedback(
+                    session.id,
+                    self._feedback_request(context, session),
+                )
+        except (FormationFeedbackAmbiguousError, FormationStateError):
+            return self._clarification_result(context, session)
+        return self._confirm_provisioning(context, confirmed_session=session)
+
+    def _dialogue_result(
+        self,
+        context: ScenarioDispatchContext,
+        reply: GroupFormationDialogueResponse,
+        *,
+        reason_codes: tuple[str, ...],
+        confidence: float,
+    ) -> ScenarioDispatchResult:
+        result = self._formation_result(
+            context, reply.session, reason_codes=reason_codes, confidence=confidence,
+        )
+        decision = result.decision
+        projection = result.projection
+        if reply.kind in {"explanation", "clarification"}:
+            decision = ScenarioDecisionProjection(
+                action="ask_clarification" if reply.kind == "clarification" else "reply",
+                external_action="group_message",
+                internal_policy="clarify" if reply.kind == "clarification" else "observe",
+                state_effect="none",
+                reason=f"group formation {reply.kind}",
+                source="group_formation",
+            )
+            projection = self._session_projection(reply.session, phase=reply.kind)
+        # Explanations and clarifications are replies, never provisioning authority.
+        return replace(
+            result,
+            content=reply.content,
+            decision=decision,
+            projection=projection,
+            outcome="needs_clarification" if reply.kind == "clarification" else "handled",
+            reason_codes=(*reason_codes, f"group_formation_{reply.kind}"),
+            compatibility_payload={
+                **result.compatibility_payload,
+                "groupFormationDialogue": reply.model_dump(by_alias=True),
+            },
         )
 
     def _formation_result(

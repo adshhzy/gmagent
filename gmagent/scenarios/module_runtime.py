@@ -236,9 +236,13 @@ class SpecialScenarioGateway:
         context: ScenarioDispatchContext,
         *,
         force_mock: bool = False,
+        excluded_scenario_types: frozenset[str] = frozenset(),
     ) -> ScenarioDispatchResult | None:
         self.metrics["messages"] += 1
-        candidates = self._precheck(context)
+        candidates = self._precheck(
+            context,
+            excluded_scenario_types=excluded_scenario_types,
+        )
         ready = [item for item in candidates if not item[1].requires_llm]
         if not ready and self.max_llm_refinements:
             weak = sorted(candidates, key=self._candidate_key, reverse=True)
@@ -277,12 +281,63 @@ class SpecialScenarioGateway:
             self.metrics["handled"] += 1
         return result
 
+    async def dispatch_module_async(
+        self,
+        scenario_type: str,
+        context: ScenarioDispatchContext,
+        *,
+        force_mock: bool = False,
+    ) -> ScenarioDispatchResult | None:
+        """Dispatch exactly one module without falling through to intent.
+
+        This is the standalone integration boundary used by a host IM system
+        that owns its own generic intent pipeline. A miss is returned as None
+        and never invokes another scenario or the host intent engine.
+        """
+        self.metrics["messages"] += 1
+        module = self.registry.get(scenario_type)
+        claim = module.precheck(context)
+        if claim is None:
+            self.metrics["fallbackToIntent"] += 1
+            return None
+        self.metrics["ruleClaims"] += 1
+        if claim.requires_llm:
+            refiner = getattr(module, "refine", None)
+            if refiner is None or not self.max_llm_refinements:
+                self.metrics["fallbackToIntent"] += 1
+                return None
+            self.metrics["llmRefinements"] += 1
+            claim = await refiner(
+                context,
+                claim,
+                force_mock=force_mock,
+            )
+            if claim is None or claim.requires_llm:
+                self.metrics["fallbackToIntent"] += 1
+                return None
+        async_handler = getattr(module, "handle_async", None)
+        if async_handler is not None:
+            result = await async_handler(
+                context,
+                claim,
+                force_mock=force_mock,
+            )
+        else:
+            result = module.handle(context, claim)
+        if result is not None:
+            self.metrics["handled"] += 1
+        return result
+
     def _precheck(
         self,
         context: ScenarioDispatchContext,
+        *,
+        excluded_scenario_types: frozenset[str] = frozenset(),
     ) -> list[tuple[SpecialScenarioModule, ScenarioClaim]]:
         result: list[tuple[SpecialScenarioModule, ScenarioClaim]] = []
         for module in self.registry.modules():
+            if module.descriptor.scenario_type in excluded_scenario_types:
+                continue
             claim = module.precheck(context)
             if claim is not None:
                 result.append((module, claim))

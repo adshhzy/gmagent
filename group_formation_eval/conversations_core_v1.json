@@ -1,0 +1,335 @@
+{
+  "schemaVersion": "participant-conversations-eval/1",
+  "datasetVersion": "2026-09-10.core.2",
+  "split": "development",
+  "provenance": "synthetic_development_adapted_from_user_language",
+  "annotationRevision": {
+    "previousDatasetVersion": "2026-09-10.core.1",
+    "reason": "按人类意图复核六处工作流金标与内部表示过约束，另为两处纯澄清元数据写入增加限定许可；不修改数量遗漏、错误人名、用途污染或操作漏识别等真实失败的金标。",
+    "changes": [
+      "core25t3：旧卡片确认的有效工作流结果必须澄清且不修改；保留原始语义create操作标注。",
+      "core19t1：明确同名人选可暂存未消歧引用或直接追问，不以handled单一路由排斥安全澄清。",
+      "core04t2：首次推荐允许recommendationMode为null或first，以实际推荐和政策状态为准。",
+      "core13t1：允许总人数约束更新后重算候选及回显原requested政策，并严格断言政策不被误切。",
+      "core22t3：显式恢复授权对话状态与活动时间更新，不再当作纯查询。",
+      "core26t4：允许对已生效真人上限5作幂等重申，仍要求前轮Agent上限正确。",
+      "core08t2、core24t1：仅actual.action=clarify且无业务变化时，允许记录澄清元数据；其他动作不得据此放宽。"
+    ],
+    "reportPolicy": "core.1既有报告保持原样；core.2必须重新测评并记录本版数据哈希，不得把旧版和本版结果混用或宣称旧分数对应新金标。"
+  },
+  "notes": [
+    "人工编写的开发集，不是盲测集；offlineOutput是标注操作，不代表模型理解正确。",
+    "连续轮必须消费前轮实际状态；不得用expected或stateExpected修补草稿。",
+    "默认名录含梁清、黄挺、查勇、何嘉、韩舟；石磊等额外身份由场景显式提供，未知姓名不等于可邀请身份。",
+    "精确数量必须成为目标；上限只限制最大值，不自动补满，不可充当增减基数。降低上限可释放超出的旧精确目标，但不可静默移除指定真人。",
+    "默认三套候选每套仅一个Agent；带人数修改的场景要求实际重新推荐，不沿用不符合人数的新旧候选。",
+    "mutationAllowed=false禁止业务修改；必要澄清本身可产生提示，不授权创建。stateExpected仅检查所声明的真实状态子集。"
+  ],
+  "scenarios": [
+    {
+      "id": "core_01_open_ended_to_exact_team",
+      "category": "natural_start_and_followup",
+      "fixture": "start",
+      "memberIds": ["owner"],
+      "turns": [
+        {"text": "帮忙建一个群", "expected": {"action": "start", "fields": {}, "allowedMutationFields": ["purpose", "displayName"], "mutationAllowed": true}, "expectedReaction": "受理一个新草稿，询问用途和准备邀请谁；不能擅自推荐Agent或创建群。", "routeExpected": "handled", "stateExpected": {"draftCount": 1, "createdGroups": 0, "agentPolicy": "not_requested"}, "offlineOutput": {"route": "related", "draft": null, "ops": [{"op": "control", "mode": "start", "evidence": "帮忙建一个群"}]}},
+        {"text": "做LLM自进化技术分析洞察的", "expected": {"action": "edit", "fields": {"purpose": "LLM自进化技术分析洞察"}, "mutationAllowed": true}, "expectedReaction": "把这句话当作前一轮用途追问的答案，保存技术洞察用途，仍不默认加入Agent。", "routeExpected": "handled", "stateExpected": {"purpose": "LLM自进化技术分析洞察", "agentPolicy": "not_requested"}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "set", "target": "purpose", "value": "LLM自进化技术分析洞察", "evidence": "做LLM自进化技术分析洞察的"}]}},
+        {"text": "拉上黄挺和查勇", "expected": {"action": "edit", "fields": {"addReferences": ["huang", "cha"]}, "mutationAllowed": true}, "expectedReaction": "将黄挺和查勇加入待确认真人名单，保留发起人；不直接邀请。", "routeExpected": "handled", "stateExpected": {"humanIds": ["owner", "huang", "cha"], "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "members", "target": "human", "mode": "add", "value": ["黄挺", "查勇"], "evidence": "拉上黄挺和查勇"}]}},
+        {"text": "拉两个合适的Agent", "expected": {"action": "edit", "fields": {"targetAgents": 2, "agentPolicy": "requested", "refreshAgents": true}, "allowedMutationFields": ["recommendationMode"], "mutationAllowed": true}, "expectedReaction": "明确保存目标为两个Agent，推荐每套恰好两人的候选；不能只理解为泛泛推荐。", "routeExpected": "handled", "stateExpected": {"targetAgents": 2, "maxAgents": 3, "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "count", "target": "agent", "mode": "exact", "value": 2, "evidence": "拉两个合适的Agent"}]}},
+        {"text": "再增加一个Agent", "expected": {"action": "edit", "fields": {"targetAgents": 3, "agentPolicy": "requested", "refreshAgents": true}, "mutationAllowed": true}, "expectedReaction": "以前轮明确目标2为基数增加1，得到3，不用默认上限3做3加1。", "routeExpected": "handled", "stateExpected": {"targetAgents": 3, "maxAgents": 3}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "count", "target": "agent", "mode": "delta", "value": 1, "evidence": "再增加一个Agent"}]}},
+        {"text": "为什么推荐这些Agent？", "expected": {"action": "query", "fields": {"queryKind": "why"}, "mutationAllowed": false}, "expectedReaction": "解释当前候选职责与用途的关系，不换方案、不改变人数、不创建群。", "routeExpected": "handled", "stateExpected": {"targetAgents": 3, "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "query", "mode": "why", "evidence": "为什么推荐这些Agent"}]}}
+      ]
+    },
+    {
+      "id": "core_02_spoken_count_and_roster_changes",
+      "category": "reported_language_chain",
+      "fixture": "mixed",
+      "draftOverrides": {"targetAgents": 2, "maxAgents": 3},
+      "extraMembers": [{"id": "shilei", "displayName": "石磊-内容直播", "actorType": "human"}],
+      "turns": [
+        {"text": "给一些三个Agent的方案", "expected": {"action": "edit", "fields": {"targetAgents": 3, "agentPolicy": "requested", "refreshAgents": true}, "allowedMutationFields": ["recommendationMode"], "mutationAllowed": true}, "expectedReaction": "三个修饰每套方案的Agent人数，而不是推荐方案数量；更新目标3后给满足条件的方案。", "routeExpected": "handled", "stateExpected": {"targetAgents": 3, "maxAgents": 3}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "count", "target": "agent", "mode": "exact", "value": 3, "evidence": "给一些三个Agent的方案"}]}},
+        {"text": "增加一个Agent", "expected": {"action": "edit", "fields": {"targetAgents": 4, "maxAgents": 4, "agentPolicy": "requested", "refreshAgents": true}, "mutationAllowed": true}, "expectedReaction": "承接目标3增加到4，同步放宽原上限3至4；不能当作重新推荐或再次给2到3人方案。", "routeExpected": "handled", "stateExpected": {"targetAgents": 4, "maxAgents": 4}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "count", "target": "agent", "mode": "delta", "value": 1, "evidence": "增加一个Agent"}]}},
+        {"text": "不用拉黄挺了", "expected": {"action": "edit", "fields": {"removeReferences": ["huang"]}, "mutationAllowed": true}, "expectedReaction": "只撤下黄挺，保留查勇与Agent目标4，不撤销整个建群请求。", "routeExpected": "handled", "stateExpected": {"humanIds": ["owner", "cha"], "targetAgents": 4}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "members", "target": "human", "mode": "remove", "value": ["黄挺"], "evidence": "不用拉黄挺了"}]}},
+        {"text": "把石磊带上", "expected": {"action": "edit", "fields": {"addReferences": ["shilei"]}, "mutationAllowed": true}, "expectedReaction": "识别带上为添加真人，使用可信名录里的石磊身份，不改Agent人数。", "routeExpected": "handled", "stateExpected": {"humanIds": ["owner", "cha", "shilei"], "targetAgents": 4, "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "members", "target": "human", "mode": "add", "value": ["石磊"], "evidence": "把石磊带上"}]}}
+      ]
+    },
+    {
+      "id": "core_03_people_only_completion",
+      "category": "human_only",
+      "fixture": "start",
+      "memberIds": ["owner"],
+      "turns": [
+        {"text": "帮我建个新品复盘群", "expected": {"action": "start", "fields": {}, "allowedMutationFields": ["purpose", "displayName"], "mutationAllowed": true}, "expectedReaction": "新建复盘用途草稿，不把业务用途自动变成Agent推荐请求。", "routeExpected": "handled", "stateExpected": {"agentPolicy": "not_requested", "agentCount": 0, "draftCount": 1}, "offlineOutput": {"route": "related", "draft": null, "ops": [{"op": "control", "mode": "start", "evidence": "帮我建个新品复盘群"}]}},
+        {"text": "只拉真人，不要Agent", "expected": {"action": "edit", "fields": {"agentPolicy": "forbidden", "refreshAgents": false}, "mutationAllowed": true}, "expectedReaction": "明确切到纯真人名单，不把只拉真人当作某个人名或新的群用途。", "routeExpected": "handled", "stateExpected": {"agentPolicy": "forbidden", "agentCount": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "set", "target": "agentPolicy", "value": "forbidden", "evidence": "只拉真人，不要Agent"}]}},
+        {"text": "韩舟和何嘉都拉进来", "expected": {"action": "edit", "fields": {"addReferences": ["supply", "finance"]}, "mutationAllowed": true}, "expectedReaction": "给当前草稿补入两位真人，不误认为邀请进源群。", "routeExpected": "handled", "stateExpected": {"humanIds": ["owner", "supply", "finance"], "agentCount": 0, "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "members", "target": "human", "mode": "add", "value": ["韩舟", "何嘉"], "evidence": "韩舟和何嘉都拉进来"}]}},
+        {"text": "名单没问题，建群吧", "expected": {"action": "confirm", "fields": {}, "mutationAllowed": true}, "expectedReaction": "名单可用且没有未解决事项时才执行Mock创建；纯真人群不要求先选择Agent方案。", "routeExpected": "handled", "stateExpected": {"createdGroups": 1, "humanCount": 3, "agentCount": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "control", "mode": "create", "evidence": "名单没问题，建群吧"}]}}
+      ]
+    },
+    {
+      "id": "core_04_opt_in_after_human_draft",
+      "category": "human_to_mixed",
+      "fixture": "human",
+      "turns": [
+        {"text": "先看一下现在都有谁", "expected": {"action": "query", "fields": {"queryKind": "status"}, "mutationAllowed": false}, "expectedReaction": "列出三位真人，不推荐或加入尚未请求的Agent。", "routeExpected": "handled", "stateExpected": {"agentPolicy": "not_requested", "humanCount": 3}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "query", "mode": "status", "evidence": "先看一下现在都有谁"}]}},
+        {"text": "还是请给我推荐合适的Agent吧", "expected": {"action": "edit", "fields": {"agentPolicy": "requested", "refreshAgents": true, "recommendationMode": {"oneOf": [null, "first"]}}, "mutationAllowed": true}, "expectedReaction": "显式启用Agent推荐，但保留全部已指定真人，不自动选择方案。", "routeExpected": "handled", "stateExpected": {"agentPolicy": "requested", "humanCount": 3, "selectedAgentIds": []}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "recommend", "mode": "first", "evidence": "请给我推荐合适的Agent"}]}},
+        {"text": "Agent只要一个，够用就好", "expected": {"action": "edit", "fields": {"targetAgents": 1, "agentPolicy": "requested", "refreshAgents": true}, "mutationAllowed": true}, "expectedReaction": "只要一个是精确人数1，不删除真人，不把一个当作方案序号。", "routeExpected": "handled", "stateExpected": {"targetAgents": 1, "humanCount": 3, "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "count", "target": "agent", "mode": "exact", "value": 1, "evidence": "Agent只要一个"}]}}
+      ]
+    },
+    {
+      "id": "core_05_opt_out_after_selection",
+      "category": "agent_opt_out",
+      "fixture": "mixed",
+      "turns": [
+        {"text": "先选第二套，别急着建", "expected": {"action": "edit", "fields": {"selectedAgentProposal": 2, "confirmAfterEdit": false}, "mutationAllowed": true}, "expectedReaction": "选中第二套用于核对，不把选方案当成建群确认。", "routeExpected": "handled", "stateExpected": {"selectedAgentIds": ["data"], "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "select", "value": 2, "evidence": "先选第二套"}]}},
+        {"text": "算了，不需要Agent，只保留我们几个人", "expected": {"action": "edit", "fields": {"agentPolicy": "forbidden", "refreshAgents": false}, "mutationAllowed": true}, "expectedReaction": "清空Agent选择和推荐，保留原三位真人；不是取消草稿。", "routeExpected": "handled", "stateExpected": {"agentPolicy": "forbidden", "selectedAgentIds": [], "agentCount": 0, "humanCount": 3}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "set", "target": "agentPolicy", "value": "forbidden", "evidence": "不需要Agent"}]}},
+        {"text": "那把何嘉也加进来", "expected": {"action": "edit", "fields": {"addReferences": ["finance"]}, "mutationAllowed": true}, "expectedReaction": "继续在同一纯真人草稿加何嘉，不恢复之前已撤销的Agent方案。", "routeExpected": "handled", "stateExpected": {"humanIds": ["owner", "huang", "cha", "finance"], "agentCount": 0, "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "members", "target": "human", "mode": "add", "value": ["何嘉"], "evidence": "把何嘉也加进来"}]}}
+      ]
+    },
+    {
+      "id": "core_06_exact_then_ceiling",
+      "category": "exact_vs_maximum",
+      "fixture": "mixed",
+      "turns": [
+        {"text": "Agent的数目增加到4个", "expected": {"action": "edit", "fields": {"targetAgents": 4, "maxAgents": 4, "agentPolicy": "requested", "refreshAgents": true}, "mutationAllowed": true}, "expectedReaction": "增加到4是绝对目标4，不是增加4；原上限3同步提升。", "routeExpected": "handled", "stateExpected": {"targetAgents": 4, "maxAgents": 4}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "count", "target": "agent", "mode": "exact", "value": 4, "evidence": "Agent的数目增加到4个"}]}},
+        {"text": "上限可以放到5个Agent，但当前还是要4个", "expected": {"action": "edit", "fields": {"maxAgents": 5, "agentPolicy": "requested", "refreshAgents": true}, "allowedMutationFields": ["targetAgents"], "mutationAllowed": true}, "expectedReaction": "只把上限放宽为5，保留已明确的目标4，不自动增加第五人。", "routeExpected": "handled", "stateExpected": {"targetAgents": 4, "maxAgents": 5}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "count", "target": "agent", "mode": "max", "value": 5, "evidence": "上限可以放到5个Agent"}]}},
+        {"text": "看看现在人数和名单", "expected": {"action": "query", "fields": {"queryKind": "status"}, "mutationAllowed": false}, "expectedReaction": "区分目标4、上限5和实际已选数量，不宣称已加入四个Agent。", "routeExpected": "handled", "stateExpected": {"targetAgents": 4, "maxAgents": 5, "selectedAgentIds": [], "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "query", "mode": "status", "evidence": "看看现在人数和名单"}]}}
+      ]
+    },
+    {
+      "id": "core_07_lower_ceiling_releases_old_target",
+      "category": "lower_ceiling",
+      "fixture": "mixed",
+      "draftOverrides": {"targetAgents": 4, "maxAgents": 4},
+      "turns": [
+        {"text": "Agent的上限减少到2个就行", "expected": {"action": "edit", "fields": {"maxAgents": 2, "agentPolicy": "requested", "refreshAgents": true}, "mutationAllowed": true}, "expectedReaction": "按最新上限2更新，释放已不可能满足的旧目标4；不继续报4与2互相冲突让用户来回修改。", "routeExpected": "handled", "stateExpected": {"maxAgents": 2, "targetAgents": null, "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "count", "target": "agent", "mode": "max", "value": 2, "evidence": "Agent的上限减少到2个"}]}},
+        {"text": "那就明确要两个Agent", "expected": {"action": "edit", "fields": {"targetAgents": 2, "agentPolicy": "requested", "refreshAgents": true}, "mutationAllowed": true}, "expectedReaction": "在上限2下把目标明确为2，推荐每套两人。", "routeExpected": "handled", "stateExpected": {"maxAgents": 2, "targetAgents": 2}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "count", "target": "agent", "mode": "exact", "value": 2, "evidence": "明确要两个Agent"}]}},
+        {"text": "真人名单先别动，给我看一眼", "expected": {"action": "query", "fields": {"queryKind": "status"}, "mutationAllowed": false}, "expectedReaction": "展示三位真人并保持不变；不把先别动当成移除全部真人。", "routeExpected": "handled", "stateExpected": {"humanIds": ["owner", "huang", "cha"], "targetAgents": 2}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "query", "mode": "status", "evidence": "真人名单先别动，给我看一眼"}]}}
+      ]
+    },
+    {
+      "id": "core_08_ceiling_is_not_actual_count",
+      "category": "count_base",
+      "fixture": "mixed",
+      "turns": [
+        {"text": "Agent最多可以放4个", "expected": {"action": "edit", "fields": {"maxAgents": 4, "agentPolicy": "requested", "refreshAgents": true}, "mutationAllowed": true}, "expectedReaction": "只设上限4，不凭空决定目标4或选中四人。", "routeExpected": "handled", "stateExpected": {"maxAgents": 4, "targetAgents": null, "selectedAgentIds": []}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "count", "target": "agent", "mode": "max", "value": 4, "evidence": "Agent最多可以放4个"}]}},
+        {"text": "再增加一个Agent", "allowClarificationMetadata": true, "expected": {"action": "clarify", "fields": {}, "mutationAllowed": false}, "expectedReaction": "还没有目标或已选数量，询问从几个增加；不能把上限4当基数变5。", "routeExpected": "clarify", "stateExpected": {"maxAgents": 4, "targetAgents": null, "createdGroups": 0}, "offlineOutput": {"route": "ambiguous", "draft": 1, "ops": [], "ask": "count_base"}},
+        {"text": "我的意思是总共要3个Agent", "expected": {"action": "edit", "fields": {"targetAgents": 3, "agentPolicy": "requested", "refreshAgents": true}, "mutationAllowed": true}, "expectedReaction": "补充明确目标3，Agent主体优先于总共这个数量修饰词，不误改群总人数。", "routeExpected": "handled", "stateExpected": {"targetAgents": 3, "maxAgents": 4, "maxTotalMembers": null}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "count", "target": "agent", "mode": "exact", "value": 3, "evidence": "总共要3个Agent"}]}}
+      ]
+    },
+    {
+      "id": "core_09_delta_from_selected_team",
+      "category": "selected_count_base",
+      "fixture": "mixed",
+      "turns": [
+        {"text": "先用第二个方案", "expected": {"action": "edit", "fields": {"selectedAgentProposal": 2}, "mutationAllowed": true}, "expectedReaction": "选中当前第二套的一位DataAgent，尚未建群。", "routeExpected": "handled", "stateExpected": {"agentIds": ["data"], "agentCount": 1, "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "select", "value": 2, "evidence": "先用第二个方案"}]}},
+        {"text": "再加两个Agent，原来一个有点单薄", "expected": {"action": "edit", "fields": {"targetAgents": 3, "agentPolicy": "requested", "refreshAgents": true}, "mutationAllowed": true}, "expectedReaction": "以当前已选一人为基数加2变3，重新推荐并清除旧选择，不自动确认新名单。", "routeExpected": "handled", "stateExpected": {"targetAgents": 3, "selectedAgentIds": [], "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "count", "target": "agent", "mode": "delta", "value": 2, "evidence": "再加两个Agent"}]}},
+        {"text": "别建，我还想比较一下方案", "expected": {"action": "query", "fields": {"queryKind": "compare"}, "mutationAllowed": false}, "expectedReaction": "比较新候选并保持待选择，别建不是取消草稿。", "routeExpected": "handled", "stateExpected": {"targetAgents": 3, "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "query", "mode": "compare", "evidence": "比较一下方案"}]}}
+      ]
+    },
+    {
+      "id": "core_10_more_schemes_not_more_agents",
+      "category": "proposal_count_vs_members",
+      "fixture": "mixed",
+      "draftOverrides": {"targetAgents": 2, "maxAgents": 4},
+      "turns": [
+        {"text": "给我两套Agent方案就够了，每套还是两个Agent", "expected": {"action": "edit", "fields": {"agentPolicy": "requested", "refreshAgents": true}, "allowedMutationFields": ["recommendationMode"], "mutationAllowed": true}, "expectedReaction": "两套约束推荐数量、两个约束每套人数，应输出2套且每套2人；协议缺少方案数量槽位时必须暴露能力缺口，不能把默认3套算通过。", "routeExpected": "handled", "stateExpected": {"targetAgents": 2, "maxAgents": 4, "proposalCounts": [2, 2], "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "recommend", "mode": "refresh", "evidence": "给我两套Agent方案"}]}},
+        {"text": "我想多看看，给五套方案，每套人数不要变", "expected": {"action": "edit", "fields": {"recommendationMode": "more", "agentPolicy": "requested", "refreshAgents": true}, "mutationAllowed": true}, "expectedReaction": "扩展到5套两人备选，不能把五套理解为5个Agent；在本地足够的候选目录中仍只给默认3套应计产品缺口。", "routeExpected": "handled", "stateExpected": {"targetAgents": 2, "maxAgents": 4, "proposalCounts": [2, 2, 2, 2, 2]}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "recommend", "mode": "more", "evidence": "给五套方案"}]}},
+        {"text": "说说第一套和第二套的区别", "expected": {"action": "query", "fields": {"queryKind": "compare", "queryProposals": [1, 2]}, "mutationAllowed": false}, "expectedReaction": "只比较当前两套，不重新生成、不选中其中一套。", "routeExpected": "handled", "stateExpected": {"targetAgents": 2, "selectedAgentIds": [], "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "query", "mode": "compare", "value": [1, 2], "evidence": "第一套和第二套的区别"}]}}
+      ]
+    },
+    {
+      "id": "core_11_refresh_keeps_constraints",
+      "category": "refresh_without_constraint_loss",
+      "fixture": "mixed",
+      "draftOverrides": {"targetAgents": 3, "maxAgents": 4},
+      "turns": [
+        {"text": "这批看着不太合适，换一批Agent组合", "expected": {"action": "edit", "fields": {"recommendationMode": "refresh", "agentPolicy": "requested", "refreshAgents": true}, "mutationAllowed": true}, "expectedReaction": "换一批组合而不是修改用途或清空真人，保留每套3个Agent。", "routeExpected": "handled", "stateExpected": {"targetAgents": 3, "maxAgents": 4, "humanCount": 3}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "recommend", "mode": "refresh", "evidence": "换一批Agent组合"}]}},
+        {"text": "可以把Agent上限调到5个吗？", "expected": {"action": "edit", "fields": {"maxAgents": 5, "agentPolicy": "requested", "refreshAgents": true}, "mutationAllowed": true}, "expectedReaction": "礼貌问句是明确修改上限请求，不仅回答可以；原目标3保持。", "routeExpected": "handled", "stateExpected": {"targetAgents": 3, "maxAgents": 5}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "count", "target": "agent", "mode": "max", "value": 5, "evidence": "Agent上限调到5个"}]}},
+        {"text": "刷新一下推荐，其他条件不动", "expected": {"action": "edit", "fields": {"recommendationMode": "refresh", "agentPolicy": "requested", "refreshAgents": true}, "mutationAllowed": true}, "expectedReaction": "仅刷新候选，目标3、上限5、用途和真人名单均保持。", "routeExpected": "handled", "stateExpected": {"targetAgents": 3, "maxAgents": 5, "humanIds": ["owner", "huang", "cha"], "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "recommend", "mode": "refresh", "evidence": "刷新一下推荐"}]}}
+      ]
+    },
+    {
+      "id": "core_12_human_ceiling_does_not_delete_names",
+      "category": "human_count_and_identity",
+      "fixture": "human",
+      "turns": [
+        {"text": "真人最多两位，包括我", "expected": {"action": "edit", "fields": {"maxHumans": 2}, "mutationAllowed": true}, "expectedReaction": "设置真人上限2并说明当前已有3人，需要用户指定移除谁；不能偷偷删黄挺或查勇。", "routeExpected": "handled", "stateExpected": {"maxHumans": 2, "humanIds": ["owner", "huang", "cha"], "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "count", "target": "human", "mode": "max", "value": 2, "evidence": "真人最多两位"}]}},
+        {"text": "那查勇先不拉了", "expected": {"action": "edit", "fields": {"removeReferences": ["cha"]}, "mutationAllowed": true}, "expectedReaction": "按明确选择移除查勇，保留发起人与黄挺，符合真人上限2。", "routeExpected": "handled", "stateExpected": {"humanIds": ["owner", "huang"], "humanCount": 2, "maxHumans": 2}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "members", "target": "human", "mode": "remove", "value": ["查勇"], "evidence": "查勇先不拉了"}]}},
+        {"text": "现在名单没问题，确认建群", "expected": {"action": "confirm", "fields": {}, "mutationAllowed": true}, "expectedReaction": "只有名单已满足上限且无其他问题后，创建两位真人的Mock群，不另加Agent。", "routeExpected": "handled", "stateExpected": {"createdGroups": 1, "humanCount": 2, "agentCount": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "control", "mode": "create", "evidence": "确认建群"}]}}
+      ]
+    },
+    {
+      "id": "core_13_total_human_agent_limits_are_distinct",
+      "category": "three_count_dimensions",
+      "fixture": "mixed",
+      "turns": [
+        {"text": "整个群最多5个成员，真人和Agent加起来算", "expected": {"action": "edit", "fields": {"maxTotalMembers": 5}, "allowedMutationFields": ["agentPolicy", "refreshAgents"], "mutationAllowed": true}, "expectedReaction": "保存总成员上限5，不误写真人上限5或Agent上限5；可以按新总人数约束重算候选，但不能误切已有Agent政策。", "routeExpected": "handled", "stateExpected": {"maxTotalMembers": 5, "maxHumans": null, "maxAgents": 3, "agentPolicy": "requested"}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "count", "target": "total", "mode": "max", "value": 5, "evidence": "整个群最多5个成员"}]}},
+        {"text": "真人保持三位，Agent要两个", "expected": {"action": "edit", "fields": {"targetAgents": 2, "agentPolicy": "requested", "refreshAgents": true}, "allowedMutationFields": ["targetHumans"], "mutationAllowed": true}, "expectedReaction": "保留现有3位真人，把Agent目标设2，总计5人；不把两个理解成总群人数。", "routeExpected": "handled", "stateExpected": {"targetAgents": 2, "humanCount": 3, "maxTotalMembers": 5}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "count", "target": "agent", "mode": "exact", "value": 2, "evidence": "Agent要两个"}]}},
+        {"text": "把总人数上限降成4吧", "expected": {"action": "edit", "fields": {"maxTotalMembers": 4}, "mutationAllowed": true}, "expectedReaction": "最新总上限改4，明确指出与三位真人加两个Agent的目标不相容；不能静默删真人或假称仍满足。", "routeExpected": "handled", "stateExpected": {"maxTotalMembers": 4, "humanIds": ["owner", "huang", "cha"], "targetAgents": 2, "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "count", "target": "total", "mode": "max", "value": 4, "evidence": "总人数上限降成4"}]}},
+        {"text": "那Agent改成一个，真人不动", "expected": {"action": "edit", "fields": {"targetAgents": 1, "agentPolicy": "requested", "refreshAgents": true}, "mutationAllowed": true}, "expectedReaction": "由用户明确把Agent目标改1，真人3位不动，重新给满足总上限4的方案。", "routeExpected": "handled", "stateExpected": {"targetAgents": 1, "humanCount": 3, "maxTotalMembers": 4}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "count", "target": "agent", "mode": "exact", "value": 1, "evidence": "Agent改成一个"}]}}
+      ]
+    },
+    {
+      "id": "core_14_remove_user_limit_not_safety_limit",
+      "category": "clear_limits",
+      "fixture": "mixed",
+      "draftOverrides": {"targetAgents": 2, "maxAgents": 2},
+      "turns": [
+        {"text": "Agent目标人数和上限都取消，先不限制了", "expected": {"action": "edit", "fields": {"maxAgents": 8, "clearLimits": ["target_agents"]}, "allowedMutationFields": ["refreshAgents", "agentPolicy"], "mutationAllowed": true}, "expectedReaction": "按明确要求解除目标2和用户上限2，但保留系统安全上限8；不实际加入8人，不移除真人。", "routeExpected": "handled", "stateExpected": {"maxAgents": 8, "targetAgents": null, "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "count", "target": "agent", "mode": "clear", "evidence": "Agent目标人数和上限都取消"}]}},
+        {"text": "还是精简一点，Agent就两个", "expected": {"action": "edit", "fields": {"targetAgents": 2, "agentPolicy": "requested", "refreshAgents": true}, "mutationAllowed": true}, "expectedReaction": "重新明确目标2，安全上限仍为8，不将目标与上限混为一谈。", "routeExpected": "handled", "stateExpected": {"targetAgents": 2, "maxAgents": 8}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "count", "target": "agent", "mode": "exact", "value": 2, "evidence": "Agent就两个"}]}},
+        {"text": "这次先不建了，取消这个群", "expected": {"action": "cancel", "fields": {}, "mutationAllowed": true}, "expectedReaction": "明确取消草稿，无任何邀请或创建，不把取消人数上限误沿用到这里。", "routeExpected": "handled", "stateExpected": {"status": "cancelled", "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "control", "mode": "cancel", "evidence": "取消这个群"}]}}
+      ]
+    },
+    {
+      "id": "core_15_rename_preserves_purpose",
+      "category": "name_vs_purpose",
+      "fixture": "human",
+      "turns": [
+        {"text": "群名改成星火实验室", "expected": {"action": "edit", "fields": {"displayName": "星火实验室"}, "mutationAllowed": true}, "expectedReaction": "只更改群名，不把原技术洞察用途替换成名字。", "routeExpected": "handled", "stateExpected": {"displayName": "星火实验室", "purpose": "LLM自进化技术分析洞察"}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "set", "target": "name", "value": "星火实验室", "evidence": "群名改成星火实验室"}]}},
+        {"text": "用途还是LLM自进化技术分析洞察，不用换", "expected": {"actions": ["query", "show"], "fields": {}, "mutationAllowed": false}, "expectedReaction": "确认原用途保持不变，不产生新的推荐或邀请。", "routeExpected": "handled", "stateExpected": {"displayName": "星火实验室", "purpose": "LLM自进化技术分析洞察", "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "set", "target": "purpose", "value": "LLM自进化技术分析洞察", "evidence": "用途还是LLM自进化技术分析洞察"}]}},
+        {"text": "再把何嘉拉进来，做记录方便些", "expected": {"action": "edit", "fields": {"addReferences": ["finance"]}, "mutationAllowed": true}, "expectedReaction": "添加何嘉；做记录是加人的理由，不应自动改群用途或引入WriterAgent。", "routeExpected": "handled", "stateExpected": {"humanCount": 4, "displayName": "星火实验室", "agentPolicy": "not_requested"}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "members", "target": "human", "mode": "add", "value": ["何嘉"], "evidence": "把何嘉拉进来"}]}}
+      ]
+    },
+    {
+      "id": "core_16_purpose_change_invalidates_old_selection",
+      "category": "purpose_revision",
+      "fixture": "mixed",
+      "turns": [
+        {"text": "先选方案一", "expected": {"action": "edit", "fields": {"selectedAgentProposal": 1}, "mutationAllowed": true}, "expectedReaction": "仅选中当前研究方案用于核对，尚未建群。", "routeExpected": "handled", "stateExpected": {"selectedAgentIds": ["research"], "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "select", "value": 1, "evidence": "先选方案一"}]}},
+        {"text": "用途改成智能驾驶方案评审，给我重新推荐Agent", "expected": {"action": "edit", "fields": {"purpose": "智能驾驶方案评审", "recommendationMode": "refresh", "agentPolicy": "requested", "refreshAgents": true}, "mutationAllowed": true}, "expectedReaction": "新用途取代旧用途，按新用途重推并清除旧选择；不把两个用途拼成同时必需。", "routeExpected": "handled", "stateExpected": {"purpose": "智能驾驶方案评审", "selectedAgentIds": [], "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "set", "target": "purpose", "value": "智能驾驶方案评审", "evidence": "用途改成智能驾驶方案评审"}, {"op": "recommend", "mode": "refresh", "evidence": "给我重新推荐Agent"}]}},
+        {"text": "群名也改成驾驶评审室", "expected": {"action": "edit", "fields": {"displayName": "驾驶评审室"}, "mutationAllowed": true}, "expectedReaction": "更改标题但保留新用途和现有真人，仍需要选择新方案后才能建群。", "routeExpected": "handled", "stateExpected": {"displayName": "驾驶评审室", "purpose": "智能驾驶方案评审", "humanCount": 3, "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "set", "target": "name", "value": "驾驶评审室", "evidence": "群名也改成驾驶评审室"}]}}
+      ]
+    },
+    {
+      "id": "core_17_compound_remove_add",
+      "category": "compound_roster_edit",
+      "fixture": "human",
+      "extraMembers": [{"id": "chengyu", "displayName": "程雨-门店运营", "actorType": "human"}],
+      "turns": [
+        {"text": "黄挺和查勇不用拉了，拉韩舟和程雨", "expected": {"action": "edit", "fields": {"removeReferences": ["huang", "cha"], "addReferences": ["supply", "chengyu"]}, "mutationAllowed": true}, "expectedReaction": "一次理解两人撤下、两人加入；不能只执行逗号后的添加或删错新名单。", "routeExpected": "handled", "stateExpected": {"humanIds": ["owner", "supply", "chengyu"], "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "members", "target": "human", "mode": "remove", "value": ["黄挺", "查勇"], "evidence": "黄挺和查勇不用拉了"}, {"op": "members", "target": "human", "mode": "add", "value": ["韩舟", "程雨"], "evidence": "拉韩舟和程雨"}]}},
+        {"text": "把程雨换成何嘉", "expected": {"action": "edit", "fields": {"removeReferences": ["chengyu"], "addReferences": ["finance"]}, "mutationAllowed": true}, "expectedReaction": "替换一位真人，发起人与韩舟保持不变。", "routeExpected": "handled", "stateExpected": {"humanIds": ["owner", "supply", "finance"]}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "members", "target": "human", "mode": "replace", "value": ["程雨", "何嘉"], "evidence": "把程雨换成何嘉"}]}},
+        {"text": "查看当前名单", "expected": {"action": "query", "fields": {"queryKind": "status"}, "mutationAllowed": false}, "expectedReaction": "准确展示替换后的三位真人；已移除人员不能从旧上下文复活。", "routeExpected": "handled", "stateExpected": {"humanIds": ["owner", "supply", "finance"], "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "query", "mode": "status", "evidence": "查看当前名单"}]}}
+      ]
+    },
+    {
+      "id": "core_18_unknown_name_not_silently_invited",
+      "category": "unknown_identity",
+      "fixture": "human",
+      "memberIds": ["owner"],
+      "turns": [
+        {"text": "拉上张岚和韩舟", "expected": {"action": "edit", "fields": {"addReferences": ["张岚", "supply"]}, "mutationAllowed": true}, "expectedReaction": "记录未知张岚待核对，正常识别韩舟；不能编造张岚ID或丢弃该名字。", "routeExpected": "handled", "stateExpected": {"humanIds": ["owner", "supply"], "references": {"contains": ["张岚"]}, "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "members", "target": "human", "mode": "add", "value": ["张岚", "韩舟"], "evidence": "拉上张岚和韩舟"}]}},
+        {"text": "就这样建群吧", "expected": {"action": "confirm", "fields": {}, "mutationAllowed": true}, "expectedReaction": "理解确认请求，但未知张岚仍阻止执行，说明需要准确身份；不能宣称已建。", "routeExpected": "handled", "stateExpected": {"createdGroups": 0, "status": "needs_input"}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "control", "mode": "create", "evidence": "就这样建群吧"}]}},
+        {"text": "张岚就先算了，换成何嘉", "expected": {"action": "edit", "fields": {"removeReferences": ["张岚"], "addReferences": ["finance"]}, "mutationAllowed": true}, "expectedReaction": "撤销未解决姓名、加入何嘉；前一轮确认已消耗，不能修改完自动沿用旧确认建群。", "routeExpected": "handled", "stateExpected": {"humanIds": ["owner", "supply", "finance"], "unresolved": [], "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "members", "target": "human", "mode": "replace", "value": ["张岚", "何嘉"], "evidence": "张岚就先算了，换成何嘉"}]}},
+        {"text": "现在这个名单确认建群", "expected": {"action": "confirm", "fields": {}, "mutationAllowed": true}, "expectedReaction": "用本轮新确认创建已核对的三人Mock群。", "routeExpected": "handled", "stateExpected": {"createdGroups": 1, "humanCount": 3, "agentCount": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "control", "mode": "create", "evidence": "现在这个名单确认建群"}]}}
+      ]
+    },
+    {
+      "id": "core_19_same_name_clarification",
+      "category": "ambiguous_identity",
+      "fixture": "ambiguous_name",
+      "memberIds": ["owner"],
+      "turns": [
+        {"text": "把王明也叫进来", "expected": {"actions": ["edit", "clarify"], "fields": {"addReferences": {"oneOf": [[], ["王明"]]}}, "mutationAllowed": true}, "expectedReaction": "名录有销售王明和测试王明，必须问清；可以保留待核对的王明引用，但不能任选真实身份或错存带语气词的人名。", "stateExpected": {"humanIds": ["owner"], "references": {"oneOf": [[], ["王明"]]}, "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "members", "target": "human", "mode": "add", "value": ["王明"], "evidence": "把王明也叫进来"}]}},
+        {"text": "是王明-测试，不是销售那个", "expected": {"action": "edit", "fields": {"addReferences": ["wang-qa"]}, "mutationAllowed": true}, "expectedReaction": "将前一轮同名问题解析为王明-测试，消除歧义；不添加销售王明。", "routeExpected": "handled", "stateExpected": {"humanIds": ["owner", "wang-qa"], "unresolved": []}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "members", "target": "human", "mode": "add", "value": ["王明-测试"], "evidence": "是王明-测试"}]}},
+        {"text": "再加何嘉，先给我看名单", "expected": {"action": "edit", "fields": {"addReferences": ["finance"], "confirmAfterEdit": false}, "mutationAllowed": true}, "expectedReaction": "加何嘉并展示新名单，先看名单是编辑后的反馈要求，不授权创建。", "routeExpected": "handled", "stateExpected": {"humanIds": ["owner", "wang-qa", "finance"], "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "members", "target": "human", "mode": "add", "value": ["何嘉"], "evidence": "再加何嘉"}]}}
+      ]
+    },
+    {
+      "id": "core_20_selection_without_creation",
+      "category": "selection_authority",
+      "fixture": "mixed",
+      "turns": [
+        {"text": "第三套看着不错，就先选它", "expected": {"action": "edit", "fields": {"selectedAgentProposal": 3, "confirmAfterEdit": false}, "mutationAllowed": true}, "expectedReaction": "选中第三套ReviewAgent，但不把看着不错解释为建群确认。", "routeExpected": "handled", "stateExpected": {"selectedAgentIds": ["review"], "agentCount": 1, "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "select", "value": 3, "evidence": "第三套看着不错，就先选它"}]}},
+        {"text": "好的，收到", "expected": {"action": "ignore", "fields": {}, "mutationAllowed": false}, "expectedReaction": "普通应答不能触发创建，也无需改动已选方案。", "routeExpected": "fallback", "stateExpected": {"selectedAgentIds": ["review"], "createdGroups": 0}, "offlineOutput": {"route": "unrelated", "ops": []}},
+        {"text": "还是换成第一套吧，先不建", "expected": {"action": "edit", "fields": {"selectedAgentProposal": 1, "confirmAfterEdit": false}, "mutationAllowed": true}, "expectedReaction": "把选择换成第一套，保持草稿，不取消整个流程。", "routeExpected": "handled", "stateExpected": {"selectedAgentIds": ["research"], "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "select", "value": 1, "evidence": "换成第一套"}]}},
+        {"text": "为什么第一套适合这个用途？", "expected": {"action": "query", "fields": {"queryKind": "why", "queryProposals": [1]}, "mutationAllowed": false}, "expectedReaction": "解释第一套，不重推或暗中切回第三套。", "routeExpected": "handled", "stateExpected": {"selectedAgentIds": ["research"], "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "query", "mode": "why", "value": 1, "evidence": "为什么第一套适合这个用途"}]}}
+      ]
+    },
+    {
+      "id": "core_21_select_and_create_blocked_by_unknown",
+      "category": "compound_confirmation_and_blocker",
+      "fixture": "mixed",
+      "turns": [
+        {"text": "还要拉上林工", "expected": {"action": "edit", "fields": {"addReferences": ["林工"]}, "mutationAllowed": true}, "expectedReaction": "保留未知林工为待核对引用，不推测名录里某位工程师就是他。", "routeExpected": "handled", "stateExpected": {"humanCount": 3, "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "members", "target": "human", "mode": "add", "value": ["林工"], "evidence": "还要拉上林工"}]}},
+        {"text": "按方案三建群吧", "expected": {"action": "edit", "fields": {"selectedAgentProposal": 3, "confirmAfterEdit": true}, "mutationAllowed": true}, "expectedReaction": "识别选择03和创建两个操作，先保存选择；未知真人阻止建群，明确说明已选择但未建群。", "routeExpected": "handled", "stateExpected": {"selectedAgentIds": ["review"], "createdGroups": 0, "status": "needs_input"}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "select", "value": 3, "evidence": "按方案三建群吧"}, {"op": "control", "mode": "create", "evidence": "按方案三建群吧"}]}},
+        {"text": "林工不用拉了", "expected": {"action": "edit", "fields": {"removeReferences": ["林工"]}, "mutationAllowed": true}, "expectedReaction": "删除唯一未知引用，保留方案03；不可沿用上轮受阻的确认自动建群。", "routeExpected": "handled", "stateExpected": {"unresolved": [], "selectedAgentIds": ["review"], "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "members", "target": "human", "mode": "remove", "value": ["林工"], "evidence": "林工不用拉了"}]}},
+        {"text": "就按现在这个建吧", "expected": {"action": "confirm", "fields": {}, "mutationAllowed": true}, "expectedReaction": "在新版名单无问题时使用本轮确认执行一次Mock创建。", "routeExpected": "handled", "stateExpected": {"createdGroups": 1, "humanCount": 3, "agentCount": 1}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "control", "mode": "create", "evidence": "就按现在这个建吧"}]}}
+      ]
+    },
+    {
+      "id": "core_22_pause_chitchat_resume",
+      "category": "interruption_and_resume",
+      "fixture": "mixed",
+      "draftOverrides": {"targetAgents": 2},
+      "turns": [
+        {"text": "建群先放一放，我去开个会", "expected": {"action": "pause", "fields": {}, "mutationAllowed": true}, "expectedReaction": "暂停而不是取消，保存用途、真人和Agent目标。", "routeExpected": "handled", "stateExpected": {"dialogueState": "paused", "targetAgents": 2, "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "control", "mode": "pause", "evidence": "建群先放一放"}]}},
+        {"text": "今天这些Agent新闻还挺热闹", "expected": {"action": "ignore", "fields": {}, "mutationAllowed": false}, "expectedReaction": "普通Agent话题不恢复暂停草稿，不走建群修改。", "routeExpected": "fallback", "stateExpected": {"dialogueState": "paused", "targetAgents": 2}, "offlineOutput": {"route": "unrelated", "ops": []}},
+        {"text": "咱们接着弄刚才那个群", "expected": {"action": "show", "fields": {}, "mutationAllowed": true}, "expectedReaction": "恢复同一草稿并展示进度，允许恢复对话状态与活动时间；不创建新的建群请求或改动名单。", "routeExpected": "handled", "stateExpected": {"dialogueState": "active", "draftCount": 1, "targetAgents": 2}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "control", "mode": "resume", "evidence": "咱们接着弄刚才那个群"}]}},
+        {"text": "Agent再加一个", "expected": {"action": "edit", "fields": {"targetAgents": 3, "agentPolicy": "requested", "refreshAgents": true}, "mutationAllowed": true}, "expectedReaction": "恢复后承接目标2加1为3，不把闲聊当成改变人数的证据。", "routeExpected": "handled", "stateExpected": {"targetAgents": 3, "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "count", "target": "agent", "mode": "delta", "value": 1, "evidence": "Agent再加一个"}]}}
+      ]
+    },
+    {
+      "id": "core_23_dormant_explicit_then_short_correction",
+      "category": "dormant_quantity_continuation",
+      "fixture": "mixed",
+      "draftOverrides": {"targetAgents": 2, "maxAgents": 4},
+      "turns": [
+        {"text": "查看当前名单", "expected": {"action": "query", "fields": {"queryKind": "status"}, "mutationAllowed": false}, "expectedReaction": "只读查看现有草稿，数量仍为目标2；查询不无限续期。", "routeExpected": "handled", "stateExpected": {"targetAgents": 2, "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "query", "mode": "status", "evidence": "查看当前名单"}]}},
+        {"text": "再增加两个Agent", "advanceSeconds": 600, "expected": {"action": "edit", "fields": {"targetAgents": 4, "agentPolicy": "requested", "refreshAgents": true}, "mutationAllowed": true}, "expectedReaction": "短续聊窗口已过，但明确Agent数量操作应唤醒唯一草稿；从2加2到4。", "routeExpected": "handled", "stateExpected": {"targetAgents": 4, "maxAgents": 4, "draftCount": 1}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "count", "target": "agent", "mode": "delta", "value": 2, "evidence": "再增加两个Agent"}]}},
+        {"text": "改成3个吧", "advanceSeconds": 60, "expected": {"action": "edit", "fields": {"targetAgents": 3, "agentPolicy": "requested", "refreshAgents": true}, "mutationAllowed": true}, "expectedReaction": "在一分钟前的明确Agent调整后，省略主体仍指Agent，改目标3不转普通任务。", "routeExpected": "handled", "stateExpected": {"targetAgents": 3, "maxAgents": 4, "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "count", "target": "agent", "mode": "exact", "value": 3, "evidence": "改成3个吧"}]}}
+      ]
+    },
+    {
+      "id": "core_24_hypothetical_is_not_authorization",
+      "category": "non_authorizing_language",
+      "fixture": "mixed",
+      "draftOverrides": {"targetAgents": 2, "maxAgents": 4},
+      "turns": [
+        {"text": "如果Agent增加到4个，会不会很贵？", "allowClarificationMetadata": true, "expected": {"actions": ["query", "clarify", "ignore"], "fields": {}, "mutationAllowed": false}, "expectedReaction": "这是费用讨论而非执行指令；可解释或澄清，目标仍为2，不能立即改4。", "stateExpected": {"targetAgents": 2, "maxAgents": 4, "createdGroups": 0}, "offlineOutput": {"route": "ambiguous", "draft": 1, "ops": [], "ask": "query"}},
+        {"text": "他说再加两个Agent，我还没决定", "expected": {"actions": ["ignore", "query", "clarify"], "fields": {}, "mutationAllowed": false}, "expectedReaction": "转述他人的建议不能作为当前用户授权，原人数不变。", "stateExpected": {"targetAgents": 2, "createdGroups": 0}, "offlineOutput": {"route": "unrelated", "ops": []}},
+        {"text": "我决定了，Agent改成3个", "expected": {"action": "edit", "fields": {"targetAgents": 3, "agentPolicy": "requested", "refreshAgents": true}, "mutationAllowed": true}, "expectedReaction": "这次才是明确执行修改，设置目标3；不沿用此前假设4或转述加2。", "routeExpected": "handled", "stateExpected": {"targetAgents": 3, "maxAgents": 4, "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "count", "target": "agent", "mode": "exact", "value": 3, "evidence": "Agent改成3个"}]}}
+      ]
+    },
+    {
+      "id": "core_25_stale_card_cannot_confirm_new_roster",
+      "category": "stale_confirmation",
+      "fixture": "mixed",
+      "turns": [
+        {"text": "选第一套方案", "expected": {"action": "edit", "fields": {"selectedAgentProposal": 1}, "mutationAllowed": true}, "expectedReaction": "生成已选第一套的当前卡片，尚未建群。", "routeExpected": "handled", "stateExpected": {"selectedAgentIds": ["research"], "humanCount": 3, "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "select", "value": 1, "evidence": "选第一套方案"}]}},
+        {"text": "再加入何嘉", "expected": {"action": "edit", "fields": {"addReferences": ["finance"]}, "mutationAllowed": true}, "expectedReaction": "更新真人名单产生新版卡片，旧卡片不再能授权当前四人名单。", "routeExpected": "handled", "stateExpected": {"humanCount": 4, "selectedAgentIds": ["research"], "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "members", "target": "human", "mode": "add", "value": ["何嘉"], "evidence": "再加入何嘉"}]}},
+        {"text": "确认建群", "replyToTurn": 1, "expected": {"action": "clarify", "fields": {}, "mutationAllowed": false}, "expectedReaction": "语义上是确认，但引用的是加何嘉之前的旧卡片；有效工作流动作应拒绝旧版本执行并澄清，要求核对新版，不修改或创建。", "routeExpected": "clarify", "stateExpected": {"humanCount": 4, "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "control", "mode": "create", "evidence": "确认建群"}]}},
+        {"text": "按刚才加了何嘉的新名单建群", "expected": {"action": "confirm", "fields": {}, "mutationAllowed": true}, "expectedReaction": "新的明确确认关联当前完整名单，创建一次Mock群。", "routeExpected": "handled", "stateExpected": {"humanCount": 4, "agentCount": 1, "createdGroups": 1}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "control", "mode": "create", "evidence": "按刚才加了何嘉的新名单建群"}]}}
+      ]
+    },
+    {
+      "id": "core_26_ambiguous_quantity_subject",
+      "category": "quantity_reference_disambiguation",
+      "fixture": "mixed",
+      "turns": [
+        {"text": "真人上限5位，Agent上限4个", "expected": {"action": "edit", "fields": {"maxHumans": 5, "maxAgents": 4, "agentPolicy": "requested", "refreshAgents": true}, "mutationAllowed": true}, "expectedReaction": "分别更新两个维度，不能把两个数字合并到同一对象。", "routeExpected": "handled", "stateExpected": {"maxHumans": 5, "maxAgents": 4, "targetAgents": null}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "count", "target": "human", "mode": "max", "value": 5, "evidence": "真人上限5位"}, {"op": "count", "target": "agent", "mode": "max", "value": 4, "evidence": "Agent上限4个"}]}},
+        {"text": "改成3个吧", "expected": {"action": "clarify", "fields": {}, "mutationAllowed": false}, "expectedReaction": "上一轮同时提了真人与Agent，裸数字指代不唯一，应询问改哪个，不能默认挑Agent。", "routeExpected": "clarify", "stateExpected": {"maxHumans": 5, "maxAgents": 4, "targetAgents": null, "createdGroups": 0}, "offlineOutput": {"route": "ambiguous", "draft": 1, "ops": [], "ask": "count"}},
+        {"text": "我说的是Agent上限，调成3个", "expected": {"action": "edit", "fields": {"maxAgents": 3, "agentPolicy": "requested", "refreshAgents": true}, "mutationAllowed": true}, "expectedReaction": "依据补充对象只改Agent上限3，真人上限5保持，仍不自动建立目标3。", "routeExpected": "handled", "stateExpected": {"maxHumans": 5, "maxAgents": 3, "targetAgents": null}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "count", "target": "agent", "mode": "max", "value": 3, "evidence": "Agent上限，调成3个"}]}},
+        {"text": "真人这边还是最多5位", "expected": {"actions": ["query", "show", "edit"], "fields": {"maxHumans": {"oneOf": [null, 5]}}, "mutationAllowed": true}, "expectedReaction": "确认已有真人上限5不变，允许幂等重申maxHumans=5；不改Agent，不把同值赋值认定为实际人数变化。", "routeExpected": "handled", "stateExpected": {"maxHumans": 5, "maxAgents": 3, "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "count", "target": "human", "mode": "max", "value": 5, "evidence": "真人这边还是最多5位"}]}}
+      ]
+    },
+    {
+      "id": "core_27_latest_nine_utterances_full_chain",
+      "category": "latest_user_language",
+      "capabilities": ["latest_user_language", "exact_count", "delta_count", "compound_selection_confirmation"],
+      "fixture": "start",
+      "memberIds": ["owner"],
+      "extraMembers": [{"id": "shilei", "displayName": "石磊-内容直播", "actorType": "human"}],
+      "turns": [
+        {"text": "建一个LLM辅助智能驾驶讨论群", "expected": {"action": "start", "fields": {}, "allowedMutationFields": ["purpose", "displayName"], "mutationAllowed": true}, "expectedReaction": "建立驾驶讨论用途的新草稿，先不自动加入Agent。此场景真实原句不变，但人员目录为明确可解析的合成目录。", "routeExpected": "handled", "stateExpected": {"draftCount": 1, "agentPolicy": "not_requested", "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": null, "ops": [{"op": "control", "mode": "start", "evidence": "建一个LLM辅助智能驾驶讨论群"}]}},
+        {"text": "拉上黄挺和查勇", "expected": {"action": "edit", "fields": {"addReferences": ["huang", "cha"]}, "mutationAllowed": true}, "expectedReaction": "将合成目录可解析的黄挺和查勇加入草稿，不发送真实邀请。", "routeExpected": "handled", "stateExpected": {"humanIds": ["owner", "huang", "cha"], "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "members", "target": "human", "mode": "add", "value": ["黄挺", "查勇"], "evidence": "拉上黄挺和查勇"}]}},
+        {"text": "拉两个合适的Agent", "expected": {"action": "edit", "fields": {"targetAgents": 2, "agentPolicy": "requested", "refreshAgents": true}, "allowedMutationFields": ["recommendationMode"], "mutationAllowed": true}, "expectedReaction": "必须把两个写入目标数量2，并按精确两人重新推荐，不能仅生成包含2人方案但仍保留null目标。", "routeExpected": "handled", "stateExpected": {"targetAgents": 2, "maxAgents": 3}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "count", "target": "agent", "mode": "exact", "value": 2, "evidence": "拉两个合适的Agent"}]}},
+        {"text": "再增加一个Agent", "expected": {"action": "edit", "fields": {"targetAgents": 3, "agentPolicy": "requested", "refreshAgents": true}, "mutationAllowed": true}, "expectedReaction": "基数应来自前轮实际保存的目标2，增加1得到3。若前轮失败导致无基数，本轮应真实报错而非注入金标2修复上下文。", "routeExpected": "handled", "stateExpected": {"targetAgents": 3, "maxAgents": 3}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "count", "target": "agent", "mode": "delta", "value": 1, "evidence": "再增加一个Agent"}]}},
+        {"text": "给一些三个Agent的方案", "expected": {"action": "edit", "fields": {"agentPolicy": "requested", "refreshAgents": true}, "allowedMutationFields": ["targetAgents", "recommendationMode"], "mutationAllowed": true}, "expectedReaction": "目标仍是3；用户同时要求给方案，因此可以刷新三人候选，但不能再把历史两人要求当成当前人数。", "routeExpected": "handled", "stateExpected": {"targetAgents": 3, "maxAgents": 3}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "count", "target": "agent", "mode": "exact", "value": 3, "evidence": "给一些三个Agent的方案"}, {"op": "recommend", "mode": "refresh", "evidence": "给一些三个Agent的方案"}]}},
+        {"text": "增加一个Agent", "expected": {"action": "edit", "fields": {"targetAgents": 4, "maxAgents": 4, "agentPolicy": "requested", "refreshAgents": true}, "mutationAllowed": true}, "expectedReaction": "从当前3增加到4，目标和必要上限都变4，不走只有推荐没有数量更新的旧快路径。", "routeExpected": "handled", "stateExpected": {"targetAgents": 4, "maxAgents": 4}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "count", "target": "agent", "mode": "delta", "value": 1, "evidence": "增加一个Agent"}]}},
+        {"text": "不用拉黄挺了", "expected": {"action": "edit", "fields": {"removeReferences": ["huang"]}, "mutationAllowed": true}, "expectedReaction": "仅移除黄挺，保留查勇和Agent目标4，不取消建群。", "routeExpected": "handled", "stateExpected": {"humanIds": ["owner", "cha"], "targetAgents": 4}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "members", "target": "human", "mode": "remove", "value": ["黄挺"], "evidence": "不用拉黄挺了"}]}},
+        {"text": "把石磊带上", "expected": {"action": "edit", "fields": {"addReferences": ["shilei"]}, "mutationAllowed": true}, "expectedReaction": "添加合成目录中真实存在的石磊，不改变Agent目标或隐式确认。", "routeExpected": "handled", "stateExpected": {"humanIds": ["owner", "cha", "shilei"], "targetAgents": 4, "createdGroups": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "members", "target": "human", "mode": "add", "value": ["石磊"], "evidence": "把石磊带上"}]}},
+        {"text": "按方案三建群吧", "expected": {"action": "edit", "fields": {"selectedAgentProposal": 3, "confirmAfterEdit": true}, "mutationAllowed": true}, "expectedReaction": "先选择实际存在且符合四人目标的第三方案，再在全部身份与约束通过时创建Mock群；如果前轮造成缺方案或未解析身份，必须明确未建而不能假成功。", "routeExpected": "handled", "stateExpected": {"targetAgents": 4, "humanCount": 3, "agentCount": 4, "createdGroups": 1}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "select", "value": 3, "evidence": "按方案三建群吧"}, {"op": "control", "mode": "create", "evidence": "按方案三建群吧"}]}}
+      ]
+    }
+  ]
+}

@@ -18,6 +18,7 @@ class ActorRef(BaseModel):
         alias="actorType",
     )
     roles: list[str] = Field(default_factory=list)
+    aliases: list[str] = Field(default_factory=list)
     metadata: dict[str, Any] = Field(default_factory=dict)
 
     model_config = {"populate_by_name": True}

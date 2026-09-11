@@ -98,7 +98,281 @@ class ProvisioningRevisionConflictError(RuntimeError):
         self.actual = actual
 
 
-class IntegrationStore:
+class ProvisioningLeaseConflictError(RuntimeError):
+    """The execution owner lost its lease and must not write or start effects."""
+
+
+class ProvisioningJobStorageMixin:
+    """Dedicated durable provisioning queue shared by SQLite and PostgreSQL.
+
+    Plan checkpoints, events and queue admission share one transaction. Lease
+    tokens fence every checkpoint; database row locks serialize PostgreSQL owners.
+    """
+
+    def _provisioning_sql(self, query: str) -> str:
+        return query.replace("?", "%s") if self.shared_across_replicas else query
+
+    @contextmanager
+    def _provisioning_connection(self):
+        with self._connection() as connection:
+            if not self.shared_across_replicas:
+                connection.execute("BEGIN IMMEDIATE")
+            yield connection
+
+    def _initialize_provisioning_jobs(self) -> None:
+        with self._connection() as connection:
+            if self.shared_across_replicas:
+                connection.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))",
+                                   ("gmagent-provisioning-schema-v1",))
+            connection.execute("""
+                CREATE TABLE IF NOT EXISTS group_provisioning_job (
+                    plan_id TEXT PRIMARY KEY REFERENCES group_provisioning_plan(id),
+                    status TEXT NOT NULL, worker_id TEXT, lease_token INTEGER NOT NULL,
+                    leased_until TEXT, available_at TEXT NOT NULL, attempts INTEGER NOT NULL,
+                    last_error TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+                )
+            """)
+            connection.execute("""
+                CREATE INDEX IF NOT EXISTS idx_provisioning_job_ready
+                ON group_provisioning_job(status, available_at, leased_until)
+            """)
+            connection.execute("""
+                CREATE TABLE IF NOT EXISTS group_provisioning_mock_group (
+                    external_group_id TEXT PRIMARY KEY, payload_json TEXT NOT NULL
+                )
+            """)
+            connection.execute("""
+                CREATE TABLE IF NOT EXISTS group_provisioning_mock_receipt (
+                    idempotency_key TEXT PRIMARY KEY, result_json TEXT NOT NULL
+                )
+            """)
+
+    def _enqueue_provisioning_job(self, connection, plan_id: str) -> None:
+        now = _now()
+        connection.execute(self._provisioning_sql("""
+            INSERT INTO group_provisioning_job
+                (plan_id, status, lease_token, available_at, attempts, created_at, updated_at)
+            VALUES (?, 'queued', 0, ?, 0, ?, ?)
+            ON CONFLICT(plan_id) DO UPDATE SET status='queued', worker_id=NULL,
+                leased_until=NULL, available_at=excluded.available_at,
+                attempts=0, last_error=NULL, updated_at=excluded.updated_at
+            WHERE group_provisioning_job.status='completed'
+        """), (plan_id, now, now, now))
+
+    def load_group_provisioning_job(self, plan_id: str) -> dict[str, Any] | None:
+        with self._connection() as connection:
+            row = connection.execute(self._provisioning_sql(
+                "SELECT * FROM group_provisioning_job WHERE plan_id=?"
+            ), (plan_id,)).fetchone()
+        return dict(row) if row else None
+
+    def claim_group_provisioning_job(
+        self, *, worker_id: str, lease_seconds: float = 30,
+    ) -> dict[str, Any] | None:
+        now = _now()
+        until = (datetime.now(UTC) + timedelta(seconds=lease_seconds)).isoformat()
+        with self._provisioning_connection() as connection:
+            query = """SELECT * FROM group_provisioning_job
+                WHERE (status='queued' AND available_at<=?)
+                   OR (status='running' AND leased_until<=?)
+                ORDER BY available_at, plan_id LIMIT 1"""
+            if self.shared_across_replicas:
+                query += " FOR UPDATE SKIP LOCKED"
+            row = connection.execute(self._provisioning_sql(query), (now, now)).fetchone()
+            if row is None:
+                return None
+            token = int(row["lease_token"]) + 1
+            connection.execute(self._provisioning_sql("""
+                UPDATE group_provisioning_job SET status='running', worker_id=?,
+                    lease_token=?, leased_until=?, attempts=attempts+1, updated_at=?
+                WHERE plan_id=?
+            """), (worker_id, token, until, now, row["plan_id"]))
+            return {**dict(row), "status": "running", "worker_id": worker_id,
+                    "lease_token": token, "leased_until": until,
+                    "attempts": int(row["attempts"]) + 1, "updated_at": now}
+
+    def _require_provisioning_lease(self, connection, plan_id: str, lease: dict) -> None:
+        query = "SELECT * FROM group_provisioning_job WHERE plan_id=?"
+        if self.shared_across_replicas:
+            query += " FOR UPDATE"
+        row = connection.execute(self._provisioning_sql(query), (plan_id,)).fetchone()
+        if (row is None or row["status"] != "running"
+                or row["worker_id"] != lease["worker_id"]
+                or int(row["lease_token"]) != int(lease["lease_token"])
+                or not row["leased_until"] or row["leased_until"] <= _now()):
+            raise ProvisioningLeaseConflictError(f"provisioning_lease_lost:{plan_id}")
+
+    def renew_group_provisioning_job(
+        self, plan_id: str, *, worker_id: str, lease_token: int, lease_seconds: float,
+    ) -> None:
+        with self._provisioning_connection() as connection:
+            self._require_provisioning_lease(connection, plan_id, {
+                "worker_id": worker_id, "lease_token": lease_token,
+            })
+            until = (datetime.now(UTC) + timedelta(seconds=lease_seconds)).isoformat()
+            connection.execute(self._provisioning_sql("""
+                UPDATE group_provisioning_job SET leased_until=?, updated_at=? WHERE plan_id=?
+            """), (until, _now(), plan_id))
+
+    def finish_group_provisioning_job(
+        self, plan_id: str, *, worker_id: str, lease_token: int,
+        retry_after_seconds: float | None = None, error: str | None = None,
+    ) -> None:
+        with self._provisioning_connection() as connection:
+            self._require_provisioning_lease(connection, plan_id, {
+                "worker_id": worker_id, "lease_token": lease_token,
+            })
+            available = (datetime.now(UTC) + timedelta(
+                seconds=retry_after_seconds or 0)).isoformat()
+            connection.execute(self._provisioning_sql("""
+                UPDATE group_provisioning_job SET status=?, worker_id=NULL,
+                    leased_until=NULL, available_at=?, last_error=?, updated_at=? WHERE plan_id=?
+            """), ("completed" if retry_after_seconds is None else "queued",
+                   available, error, _now(), plan_id))
+
+    def load_provisioning_mock_group(self, external_group_id: str) -> dict | None:
+        with self._connection() as connection:
+            row = connection.execute(self._provisioning_sql(
+                "SELECT payload_json FROM group_provisioning_mock_group WHERE external_group_id=?"
+            ), (external_group_id,)).fetchone()
+        return _decode(row["payload_json"], {}) if row else None
+
+    def load_provisioning_mock_receipt(self, idempotency_key: str) -> dict | None:
+        with self._connection() as connection:
+            row = connection.execute(self._provisioning_sql(
+                "SELECT result_json FROM group_provisioning_mock_receipt WHERE idempotency_key=?"
+            ), (idempotency_key,)).fetchone()
+        return _decode(row["result_json"], {}) if row else None
+
+    def apply_provisioning_mock_operation(
+        self, operation: str, external_group_id: str, *, idempotency_key: str, payload: dict,
+    ) -> dict:
+        with self._provisioning_connection() as connection:
+            if self.shared_across_replicas:
+                connection.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))",
+                                   ("mock-provisioning:" + external_group_id,))
+            receipt = connection.execute(self._provisioning_sql(
+                "SELECT result_json FROM group_provisioning_mock_receipt WHERE idempotency_key=?"
+            ), (idempotency_key,)).fetchone()
+            if receipt:
+                return _decode(receipt["result_json"], {})
+            row = connection.execute(self._provisioning_sql(
+                "SELECT payload_json FROM group_provisioning_mock_group WHERE external_group_id=?"
+            ), (external_group_id,)).fetchone()
+            group = _decode(row["payload_json"], {}) if row else None
+            if operation == "create_external_group":
+                group = {"id": external_group_id, "agents": [], "messages": [],
+                         "deleted": False, **payload}
+                result = {"externalGroupId": external_group_id, "mock": True,
+                          "displayName": group.get("displayName")}
+            elif operation == "compensate_external_group":
+                if group:
+                    group["deleted"] = True
+                result = {"deleted": bool(group)}
+            elif group is None or group.get("deleted"):
+                raise ValueError("external_group_not_available")
+            elif operation == "add_agents":
+                group["agents"] = list(payload["agentIds"])
+                result = {"addedAgentIds": group["agents"]}
+            elif operation == "send_welcome":
+                group["messages"].append({"content": payload["content"],
+                                          "idempotencyKey": idempotency_key})
+                result = {"sent": True}
+            else:
+                raise ValueError(operation)
+            if group:
+                connection.execute(self._provisioning_sql("""
+                    INSERT INTO group_provisioning_mock_group(external_group_id, payload_json)
+                    VALUES (?, ?) ON CONFLICT(external_group_id)
+                    DO UPDATE SET payload_json=excluded.payload_json
+                """), (external_group_id, _json(group)))
+            connection.execute(self._provisioning_sql("""
+                INSERT INTO group_provisioning_mock_receipt(idempotency_key, result_json) VALUES (?, ?)
+            """), (idempotency_key, _json(result)))
+            return result
+
+
+class ParticipantDraftStorageMixin:
+    """Origin-scoped participant reset and durable in-flight generation fences.
+
+    This deliberately never touches provisioned groups, external groups, or the
+    ordinary inbox. The simulator's existing delete_group clears its own inbox
+    and outbox separately; independent module resets need not erase chat history.
+    """
+
+    @staticmethod
+    def _participant_origin(group_key: str) -> str:
+        if not isinstance(group_key, str) or not group_key.strip():
+            raise ValueError("participant_reset_requires_origin_group")
+        return group_key
+
+    def _participant_sql(self, query: str) -> str:
+        return query.replace("?", "%s") if self.shared_across_replicas else query
+
+    def _participant_table_exists(self, connection, name: str) -> bool:
+        if self.shared_across_replicas:
+            row = connection.execute("SELECT to_regclass(%s) AS relation", (name,)).fetchone()
+            return bool(row and row["relation"])
+        return connection.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name=?", (name,)
+        ).fetchone() is not None
+
+    def _participant_lock_origin(self, connection, group_key: str) -> None:
+        if self.shared_across_replicas:
+            connection.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))",
+                               ("participant-origin:" + group_key,))
+
+    def _participant_generation_in_connection(self, connection, group_key: str) -> int:
+        row = connection.execute(self._participant_sql(
+            "SELECT generation FROM participant_draft_generation WHERE origin_group_key=?"
+        ), (group_key,)).fetchone()
+        return int(row["generation"]) if row else 0
+
+    def participant_group_generation(self, group_key: str) -> int:
+        origin = self._participant_origin(group_key)
+        with self._connection() as connection:
+            if not self._participant_table_exists(connection, "participant_draft_generation"):
+                return 0
+            return self._participant_generation_in_connection(connection, origin)
+
+    def reset_participant_group(self, group_key: str) -> dict[str, Any]:
+        """Forget only drafts/receipts whose *source* group matches exactly.
+
+        A generation survives the reset. Every module mutation must compare the
+        generation captured before asynchronous work under the same origin lock.
+        This blocks an old initial request even when no draft existed at reset.
+        Completed target-group records and provisioner receipts remain untouched.
+        """
+        origin = self._participant_origin(group_key)
+        with self._connection() as connection:
+            if not self.shared_across_replicas:
+                connection.execute("BEGIN IMMEDIATE")
+            self._participant_lock_origin(connection, origin)
+            connection.execute("""CREATE TABLE IF NOT EXISTS participant_draft_generation (
+                origin_group_key TEXT PRIMARY KEY, generation BIGINT NOT NULL
+            )""")
+            connection.execute(self._participant_sql("""
+                INSERT INTO participant_draft_generation(origin_group_key,generation)
+                VALUES (?,1) ON CONFLICT(origin_group_key) DO UPDATE SET
+                generation=participant_draft_generation.generation+1
+            """), (origin,))
+            generation = self._participant_generation_in_connection(connection, origin)
+            selector = "payload_json::jsonb ->> 'originGroupKey'" if self.shared_across_replicas else "json_extract(payload_json, '$.originGroupKey')"
+            removed = {}
+            for table, label in (("participant_draft_receipt", "receipts"),
+                                 ("participant_draft_sessions", "sessions"),
+                                 ("participant_draft_scope", "scopes")):
+                if not self._participant_table_exists(connection, table):
+                    removed[label] = 0
+                    continue
+                cursor = connection.execute(self._participant_sql(
+                    f"DELETE FROM {table} WHERE {selector}=?"
+                ), (origin,))
+                removed[label] = cursor.rowcount
+            return {"groupKey": origin, "generation": generation, "removed": removed}
+
+
+class IntegrationStore(ParticipantDraftStorageMixin, ProvisioningJobStorageMixin):
     """SQLite persistence for group state, event idempotency, and integration outbox."""
 
     shared_across_replicas = False
@@ -108,6 +382,7 @@ class IntegrationStore:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._write_lock = threading.RLock()
         self._initialize()
+        self._initialize_provisioning_jobs()
 
     def _connect(self) -> sqlite3.Connection:
         connection = sqlite3.connect(self.path, timeout=20)
@@ -1123,16 +1398,66 @@ class IntegrationStore:
         session_id: str,
         *,
         limit: int = 100,
+        recent: bool = False,
     ) -> list[dict[str, Any]]:
+        order = "DESC" if recent else "ASC"
         with self._connection() as connection:
             rows = connection.execute(
-                """
+                f"""
                 SELECT * FROM group_formation_event
-                WHERE session_id=? ORDER BY created_at ASC LIMIT ?
+                WHERE session_id=? ORDER BY created_at {order} LIMIT ?
                 """,
                 (session_id, limit),
             ).fetchall()
+        if recent:
+            rows = list(reversed(rows))
         return [self._formation_event_row(row) for row in rows]
+
+    def load_formation_event(
+        self, session_id: str, source_message_id: str,
+    ) -> dict[str, Any] | None:
+        with self._connection() as connection:
+            row = connection.execute(
+                "SELECT * FROM group_formation_event WHERE session_id=? AND source_message_id=?",
+                (session_id, source_message_id),
+            ).fetchone()
+        return self._formation_event_row(row) if row else None
+
+    def append_formation_dialogue_event(
+        self, *, session_id: str, expected_revision: int, actor_id: str,
+        source_message_id: str | None, payload: dict[str, Any],
+    ) -> dict[str, Any]:
+        """Persist a read-only reply atomically without advancing the session."""
+        with self._write_lock, self._connection() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            session = connection.execute(
+                "SELECT requester_id, revision FROM group_formation_session WHERE id=?",
+                (session_id,),
+            ).fetchone()
+            if session is None:
+                raise KeyError(session_id)
+            if session["requester_id"] != actor_id:
+                raise PermissionError("group_formation_requester_mismatch")
+            if source_message_id:
+                existing = connection.execute(
+                    "SELECT event_type, payload_json FROM group_formation_event "
+                    "WHERE session_id=? AND source_message_id=?",
+                    (session_id, source_message_id),
+                ).fetchone()
+                if existing:
+                    if existing["event_type"] != "dialogue_response":
+                        raise ValueError("group_formation_source_message_already_used")
+                    return _decode(existing["payload_json"], {})
+            actual_revision = int(session["revision"])
+            if actual_revision != expected_revision:
+                raise FormationRevisionConflictError(session_id, expected_revision, actual_revision)
+            self._insert_formation_event(connection, {
+                "id": f"gfe_{uuid.uuid4().hex}",
+                "session_id": session_id, "event_type": "dialogue_response",
+                "actor_id": actor_id, "source_message_id": source_message_id,
+                "session_revision": actual_revision, "payload": payload, "created_at": _now(),
+            })
+        return dict(payload)
 
     def formation_event_exists(
         self,
@@ -1349,9 +1674,13 @@ class IntegrationStore:
         plan: dict[str, Any],
         expected_revision: int,
         event: dict[str, Any],
+        execution_lease: dict[str, Any] | None = None,
+        enqueue_job: bool = False,
     ) -> dict[str, Any]:
         with self._write_lock, self._connection() as connection:
             connection.execute("BEGIN IMMEDIATE")
+            if execution_lease is not None:
+                self._require_provisioning_lease(connection, plan["id"], execution_lease)
             source_message_id = event.get("source_message_id")
             if source_message_id:
                 prior_event = connection.execute(
@@ -1398,6 +1727,10 @@ class IntegrationStore:
                     expected_revision,
                     int(current["revision"]),
                 )
+            # Admission is a consequence of a new successful plan mutation.
+            # A replay must not resurrect a completed job or touch its lease.
+            if enqueue_job:
+                self._enqueue_provisioning_job(connection, plan["id"])
             self._insert_group_provisioning_event(connection, event)
         return dict(plan)
 
@@ -2710,6 +3043,70 @@ class IntegrationStore:
         if not row:
             raise KeyError(receipt_id)
         return self._receipt_row(row)
+
+    def list_processing_receipts(
+        self,
+        group_key: str,
+        *,
+        statuses: tuple[str, ...] = ("queued", "processing"),
+        scenario_type: str | None = None,
+        limit: int = 50,
+    ) -> list[dict[str, Any]]:
+        normalized_statuses = tuple(
+            item for item in statuses
+            if item in {
+                "queued", "processing", "completed", "failed",
+                "superseded", "cancelled",
+            }
+        )
+        if not normalized_statuses:
+            return []
+        placeholders = ",".join("?" for _ in normalized_statuses)
+        fetch_limit = max(1, min(limit, 200)) * (4 if scenario_type else 1)
+        with self._connection() as connection:
+            rows = connection.execute(
+                f"""
+                SELECT e.*, j.id AS job_id, j.attempts, j.result_json,
+                       j.last_error, j.lease_owner, j.available_at,
+                       j.started_at, j.completed_at, j.lease_until,
+                       j.batch_id, j.analysis_mode, j.batch_size,
+                       j.batch_index, j.fallback_reason,
+                       j.batch_failure_meta_json, j.cohort_id,
+                       j.coalesce_deadline
+                FROM message_event e
+                JOIN processing_job j ON j.receipt_id=e.receipt_id
+                WHERE e.group_key=? AND j.status IN ({placeholders})
+                ORDER BY e.created_at DESC
+                LIMIT ?
+                """,
+                (group_key, *normalized_statuses, fetch_limit),
+            ).fetchall()
+        selected: list[dict[str, Any]] = []
+        for row in rows:
+            if scenario_type:
+                payload = _decode(row["payload_json"], {})
+                dispatch = (
+                    payload.get("metadata", {}).get("specialScenarioDispatch")
+                    if isinstance(payload, dict)
+                    else None
+                )
+                if not isinstance(dispatch, dict) or (
+                    dispatch.get("scenarioType") != scenario_type
+                ):
+                    continue
+            receipt = self._receipt_row(row)
+            payload = _decode(row["payload_json"], {})
+            if isinstance(payload, dict):
+                receipt["request"] = {
+                    "messageId": payload.get("messageId"),
+                    "sender": payload.get("sender"),
+                    "content": payload.get("content"),
+                    "timestamp": payload.get("timestamp"),
+                }
+            selected.append(receipt)
+            if len(selected) >= limit:
+                break
+        return selected
 
     def list_processing_batches(self, group_key: str) -> list[dict[str, Any]]:
         """Return one durable audit record per claimed multi-message batch."""

@@ -37,6 +37,9 @@ const MESSAGE_BOTTOM_THRESHOLD_PX = 72;
 const FORMATION_RECEIPT_STORAGE_KEY = "gmagent-chat-simulator-formation-receipts";
 const FORMATION_RECEIPT_TIMEOUT_MS = 10 * 60 * 1000;
 const formationReceiptMonitors = new Set();
+const formationReceiptCompletions = new Map();
+// Monotonic browser clocks must never survive a page reload via sessionStorage.
+const formationClientClocks = new Map();
 
 const elements = {
   railConnection: document.querySelector("#railConnection"),
@@ -115,6 +118,7 @@ async function initialize() {
     appState.modelConfig = modelConfig;
     await ensureSimulatorRuntime();
     restorePendingFormationReceipts();
+    await restoreServerFormationReceipts();
     // Load durable GM replies before the first timeline paint. Rendering the
     // snapshot first and Outbox second makes every GM bubble briefly disappear
     // whenever the page is opened or reloaded.
@@ -181,6 +185,12 @@ function bindEvents() {
     appState.messageAutoFollow = isMessageTimelineNearBottom();
   }, { passive: true });
   elements.messageTimeline.addEventListener("click", async (event) => {
+    const memberAction = event.target.closest("[data-member-edit]");
+    if (memberAction) {
+      event.preventDefault();
+      await handleParticipantMemberAction(memberAction);
+      return;
+    }
     const action = event.target.closest("[data-formation-action]");
     if (!action) return;
     event.preventDefault();
@@ -584,7 +594,12 @@ async function sendManualMessage() {
     isScriptMessage ? currentScript : null,
     { replyToMessageId: replyContext?.messageId || null },
   );
-  const enqueueFormation = shouldEnqueueFormationMessage(text);
+  // Transport is no longer selected by a client-side intent regex. Every
+  // manual message is acknowledged through the durable server inbox; the
+  // group-formation module is the authoritative owner and the bundled Core is
+  // used only when the module returns handled=false.
+  const enqueueFormation = true;
+  const formationLikely = isLikelyFormationMessage(text);
   followLatestMessages();
   appendOptimisticMessage(payload);
   elements.messageInput.value = "";
@@ -594,15 +609,28 @@ async function sendManualMessage() {
   );
   try {
     if (enqueueFormation) {
+      const requestStartedAt = performance.now();
       const receipt = await postJson(
-        "/api/v1/im/events",
+        "/api/v1/special-scenarios/group-formation/events?fallbackToCore=true",
         buildManualAsyncEventPayload(member, payload),
       );
-      registerPendingFormationReceipt(receipt, payload);
+      registerPendingFormationReceipt(receipt, payload, { formationLikely });
+      formationClientClocks.set(receipt.receiptId, {
+        requestStartedAt,
+        acceptedAt: performance.now(),
+      });
+      if (formationClientClocks.size > 100) {
+        formationClientClocks.delete(formationClientClocks.keys().next().value);
+      }
       markOptimisticMessageAccepted(payload.id, receipt.receiptId);
       renderMessages({ forceFollow: true });
       updateLocks();
-      showToast("建群请求已受理，Agent 推荐正在后台生成", "success");
+      showToast(
+        formationLikely
+          ? "建群请求已受理，正在后台整理成员方案"
+          : "消息已受理，正在后台处理",
+        "success",
+      );
       monitorFormationReceipt(receipt.receiptId);
       if (replyContext) clearReplyContext();
       return;
@@ -1114,9 +1142,7 @@ async function adoptMessageResponseSnapshot(response) {
   };
 }
 
-function shouldEnqueueFormationMessage(text) {
-  if (appState.asyncFormationReceipts.length) return true;
-  if (appState.formationSession?.status === "awaiting_selection") return false;
+function isLikelyFormationMessage(text) {
   const normalized = String(text || "").trim();
   if (!normalized) return false;
   const explicitGroupRequest = /(?:帮我|请|想|要|需要|准备)?\s*(?:拉|建|创建|组建|组织|召集|成立|组)\s*(?:一个|个|一支|支)?\s*(?:Agent|智能体|AI\s*助手)?\s*(?:群|团队|小组|队伍)/i;
@@ -1165,7 +1191,11 @@ function buildManualAsyncEventPayload(member, message) {
   };
 }
 
-function registerPendingFormationReceipt(receipt, message) {
+function registerPendingFormationReceipt(
+  receipt,
+  message,
+  { formationLikely = true } = {},
+) {
   if (!receipt?.receiptId) {
     throw new Error("异步建群接口没有返回回执编号");
   }
@@ -1177,6 +1207,7 @@ function registerPendingFormationReceipt(receipt, message) {
     status: receipt.status || "queued",
     error: null,
     message,
+    formationLikely,
   };
   appState.asyncFormationReceipts = [
     ...appState.asyncFormationReceipts.filter(
@@ -1206,8 +1237,50 @@ function markOptimisticMessageAccepted(messageId, receiptId) {
 function monitorFormationReceipt(receiptId) {
   if (!receiptId || formationReceiptMonitors.has(receiptId)) return;
   formationReceiptMonitors.add(receiptId);
-  void pollFormationReceipt(receiptId).finally(() => {
+  void monitorFormationReceiptWithFallback(receiptId).finally(() => {
     formationReceiptMonitors.delete(receiptId);
+  });
+}
+
+async function monitorFormationReceiptWithFallback(receiptId) {
+  const completedByStream = await streamFormationReceipt(receiptId);
+  if (!completedByStream) await pollFormationReceipt(receiptId);
+}
+
+function streamFormationReceipt(receiptId) {
+  if (typeof window.EventSource !== "function") return Promise.resolve(false);
+  return new Promise((resolve) => {
+    const source = new window.EventSource(
+      `/api/v1/im/events/${encodeURIComponent(receiptId)}/stream`,
+    );
+    let settled = false;
+    const finish = (completed) => {
+      if (settled) return;
+      settled = true;
+      source.close();
+      resolve(completed);
+    };
+    source.addEventListener("receipt", (event) => {
+      let receipt;
+      try {
+        receipt = JSON.parse(event.data || "{}");
+      } catch {
+        finish(false);
+        return;
+      }
+      updatePendingFormationReceipt(receipt);
+      if (receipt.status === "completed") {
+        void completePendingFormationReceipt(receipt).then(
+          () => finish(true),
+          () => finish(false),
+        );
+      } else if (["failed", "superseded", "cancelled"].includes(receipt.status)) {
+        failPendingFormationReceipt(receipt);
+        finish(true);
+      }
+    });
+    source.addEventListener("timeout", () => finish(false));
+    source.onerror = () => finish(false);
   });
 }
 
@@ -1234,7 +1307,7 @@ async function pollFormationReceipt(receiptId) {
     }
     await delay(500);
   }
-  showToast("建群推荐仍在后台处理中，可稍后刷新页面查看", "error");
+  showToast("消息仍在后台处理中，可稍后刷新页面查看", "error");
 }
 
 function updatePendingFormationReceipt(receipt) {
@@ -1253,6 +1326,21 @@ function updatePendingFormationReceipt(receipt) {
 }
 
 async function completePendingFormationReceipt(receipt) {
+  if (formationReceiptCompletions.has(receipt.receiptId)) {
+    return formationReceiptCompletions.get(receipt.receiptId);
+  }
+  const completion = applyCompletedFormationReceipt(receipt).catch((error) => {
+    formationReceiptCompletions.delete(receipt.receiptId);
+    throw error;
+  });
+  formationReceiptCompletions.set(receipt.receiptId, completion);
+  if (formationReceiptCompletions.size > 100) {
+    formationReceiptCompletions.delete(formationReceiptCompletions.keys().next().value);
+  }
+  return completion;
+}
+
+async function applyCompletedFormationReceipt(receipt) {
   if (receipt.result) {
     await adoptMessageResponseSnapshot(receipt.result);
   } else {
@@ -1264,20 +1352,84 @@ async function completePendingFormationReceipt(receipt) {
   renderRuntime();
   const analysis = receipt.result?.analysis || {};
   const generated = analysis.groupFormation || analysis.group_formation;
-  showToast(
-    generated ? "Agent 推荐已生成，请选择组队方案" : "后台消息处理完成",
-    "success",
-  );
+  if (generated) observeFormationCardRender(receipt, generated);
+  else formationClientClocks.delete(receipt.receiptId);
+  const notice = formationCompletionNotice(analysis);
+  showToast(notice.message, notice.tone);
+}
+
+function formationCompletionNotice(analysis = {}) {
+  if (analysis.groupDraft) {
+    const draft = analysis.groupDraft;
+    return { message: draft.status === "created" ? "模拟群已创建，未发送真实邀请"
+      : draft.status === "cancelled" ? "已取消建群" : "成员名单已更新，请查看建群草稿", tone: "success" };
+  }
+  const dialogue = analysis.groupFormationDialogue || analysis.group_formation_dialogue;
+  if (dialogue?.kind === "clarification") {
+    return { message: "需要补充说明，当前条件和方案已保留", tone: "" };
+  }
+  if (dialogue?.kind === "explanation") {
+    return { message: "已回复说明，未修改组队条件或成员", tone: "" };
+  }
+  if (dialogue?.kind === "confirmation" || analysis.groupProvisioning || analysis.group_provisioning) {
+    return { message: "建群请求已处理，请查看计划状态", tone: "" };
+  }
+  if (dialogue?.kind === "updated") {
+    return { message: "组队请求已处理，请查看当前生效条件和方案", tone: "success" };
+  }
+  if (analysis.groupFormation || analysis.group_formation) {
+    return { message: "Agent 组队卡片已就绪，请查看当前条件和方案", tone: "success" };
+  }
+  return { message: "后台消息处理完成", tone: "success" };
+}
+
+function formationClientTimingDetail(receipt, clock, renderedAt) {
+  const elapsed = (start, end) => Number.isFinite(start) && Number.isFinite(end)
+    ? Math.max(0, Math.round(end - start)) : null;
+  const dialogueKind = receipt.result?.analysis?.groupFormationDialogue?.kind;
+  const recommendationGenerated = !dialogueKind || dialogueKind === "updated";
+  return {
+    receiptId: receipt.receiptId,
+    clientAcceptanceMs: elapsed(clock?.requestStartedAt, clock?.acceptedAt),
+    clientCardRenderMs: elapsed(clock?.requestStartedAt, renderedAt),
+    clientRecommendationRenderMs: recommendationGenerated
+      ? elapsed(clock?.requestStartedAt, renderedAt) : null,
+    recommendationGenerated,
+    acceptedToRenderMs: elapsed(clock?.acceptedAt, renderedAt),
+    server: receipt.formationTimings || null,
+    // Two animation frames prove a matching DOM card, not delivery in an IM app.
+    observation: "simulator_dom_after_two_animation_frames",
+    cardDeliveryMs: null,
+  };
+}
+
+function observeFormationCardRender(receipt, generated) {
+  const sessionId = generated.id || generated.sessionId;
+  const revision = generated.recommendationRevision;
+  const clock = formationClientClocks.get(receipt.receiptId);
+  formationClientClocks.delete(receipt.receiptId);
+  if (!sessionId) return;
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const card = [...document.querySelectorAll("[data-workflow-session-id]")].find(
+      (item) => item.dataset.workflowSessionId === sessionId
+        && (revision == null || item.dataset.recommendationRevision === String(revision)),
+    );
+    if (!card) return; // Switched conversation or superseded revision: no false render sample.
+    const detail = formationClientTimingDetail(receipt, clock, performance.now());
+    card.dataset.formationTimings = JSON.stringify(detail);
+    window.dispatchEvent(new CustomEvent("gmagent:formation-card-rendered", { detail }));
+  }));
 }
 
 function failPendingFormationReceipt(receipt) {
+  formationClientClocks.delete(receipt.receiptId);
   const record = appState.asyncFormationReceipts.find(
     (item) => item.receiptId === receipt.receiptId,
   );
   const error = receipt.error || receipt.fallbackReason || `异步任务状态：${receipt.status}`;
   if (record?.messageId) markOptimisticMessageFailed(record.messageId, error);
   removePendingFormationReceipt(receipt.receiptId);
-  showToast(`建群推荐生成失败：${error}`, "error");
+  showToast(`后台消息处理失败：${error}`, "error");
 }
 
 function removePendingFormationReceipt(receiptId) {
@@ -1291,14 +1443,19 @@ function removePendingFormationReceipt(receiptId) {
 
 function pendingFormationReceiptMessage(record) {
   const processing = record.status === "processing";
+  const formationLikely = record.formationLikely !== false;
   return {
     id: `async-formation:${record.receiptId}`,
     author: "GM Agent",
     authorId: "gm-agent",
     authorType: "agent",
-    text: processing
-      ? "正在理解建群目标并生成 Agent 推荐，完成后会自动更新方案卡片。"
-      : "建群请求已受理，正在后台排队生成 Agent 推荐。",
+    text: formationLikely
+      ? (
+        processing
+          ? "正在理解建群需求并整理成员方案，完成后会自动更新方案卡片。"
+          : "建群请求已受理，正在后台排队整理成员方案。"
+      )
+      : (processing ? "消息正在后台处理。" : "消息已受理，正在后台排队。"),
     timestamp: record.acceptedAt,
     replyToMessageId: record.messageId,
     metadata: {
@@ -1321,6 +1478,59 @@ function restorePendingFormationReceipts() {
   }
   appState.asyncFormationReceipts = (Array.isArray(stored) ? stored : [])
     .filter((item) => item?.receiptId && item.groupKey === appState.groupKey);
+  const committedIds = new Set(
+    (appState.snapshot?.messages || []).map((message) => String(message.id || "")),
+  );
+  appState.asyncFormationReceipts.forEach((record) => {
+    if (!record.message || committedIds.has(String(record.messageId || ""))) return;
+    appendOptimisticMessage(record.message);
+    markOptimisticMessageAccepted(record.messageId, record.receiptId);
+  });
+}
+
+async function restoreServerFormationReceipts() {
+  if (!appState.groupKey) return;
+  let payload;
+  try {
+    payload = await fetchJson(
+      `/api/v1/special-scenarios/group-formation/receipts?groupKey=${encodeURIComponent(appState.groupKey)}`,
+    );
+  } catch {
+    return;
+  }
+  const known = new Set(
+    appState.asyncFormationReceipts.map((item) => item.receiptId),
+  );
+  (payload.receipts || []).forEach((receipt) => {
+    if (!receipt?.receiptId || known.has(receipt.receiptId)) return;
+    const request = receipt.request || {};
+    const sender = request.sender || {};
+    const content = request.content || {};
+    const message = {
+      id: request.messageId || receipt.messageId,
+      author: sender.displayName || sender.display_name || sender.id || "用户",
+      authorId: sender.id || "unknown",
+      authorType: sender.actorType || sender.actor_type || "human",
+      text: content.text || "",
+      timestamp: request.timestamp || receipt.acceptedAt,
+      mentions: content.mentions || [],
+      replyToMessageId: content.replyToMessageId || content.reply_to_message_id || null,
+      metadata: content.metadata || {},
+    };
+    appState.asyncFormationReceipts.push({
+      receiptId: receipt.receiptId,
+      groupKey: receipt.groupKey || appState.groupKey,
+      messageId: message.id,
+      acceptedAt: receipt.acceptedAt || new Date().toISOString(),
+      updatedAt: receipt.updatedAt,
+      status: receipt.status || "queued",
+      error: receipt.error || null,
+      message,
+      formationLikely: isLikelyFormationMessage(message.text),
+    });
+    known.add(receipt.receiptId);
+  });
+  persistPendingFormationReceipts();
   const committedIds = new Set(
     (appState.snapshot?.messages || []).map((message) => String(message.id || "")),
   );
@@ -1364,8 +1574,22 @@ function captureGroupWorkflowArtifacts(response) {
   const analysis = response?.analysis || response || {};
   const session = analysis.groupFormation || analysis.group_formation;
   const plan = analysis.groupProvisioning || analysis.group_provisioning;
-  if (session?.id) appState.formationSession = session;
-  if (plan?.id) appState.provisioningPlan = plan;
+  adoptFormationSession(session);
+  adoptProvisioningPlan(plan);
+}
+
+function adoptFormationSession(session) {
+  if (!session?.id) return;
+  const current = appState.formationSession;
+  if (current?.id === session.id && Number(current.revision) > Number(session.revision)) return;
+  appState.formationSession = session;
+}
+
+function adoptProvisioningPlan(plan) {
+  if (!plan?.id) return;
+  const current = appState.provisioningPlan;
+  if (current?.id === plan.id && Number(current.revision) > Number(plan.revision)) return;
+  appState.provisioningPlan = plan;
 }
 
 async function hydrateGroupWorkflowArtifacts() {
@@ -1385,7 +1609,7 @@ async function hydrateGroupWorkflowArtifacts() {
   ) {
     requests.push(
       fetchJson(`/api/v1/group-formations/${encodeURIComponent(latestFormation.sessionId)}`)
-        .then((session) => { appState.formationSession = session; })
+        .then(adoptFormationSession)
         .catch(() => {}),
     );
   }
@@ -1394,11 +1618,12 @@ async function hydrateGroupWorkflowArtifacts() {
     && (
       appState.provisioningPlan?.id !== latestProvisioning.planId
       || Number(appState.provisioningPlan?.revision || 0) < Number(latestProvisioning.revision || 0)
+      || ["queued", "provisioning"].includes(appState.provisioningPlan?.status)
     )
   ) {
     requests.push(
       fetchJson(`/api/v1/group-provisioning-plans/${encodeURIComponent(latestProvisioning.planId)}`)
-        .then((plan) => { appState.provisioningPlan = plan; })
+        .then(adoptProvisioningPlan)
         .catch(() => {}),
     );
   }
@@ -1415,7 +1640,7 @@ async function handleFormationAction(button) {
     if (groupKey) window.location.href = `/chat-simulator?groupKey=${encodeURIComponent(groupKey)}`;
     return;
   }
-  if (["approve-plan", "retry-plan", "cancel-plan"].includes(action)) {
+  if (["approve-plan", "retry-plan", "reconcile-plan", "cancel-plan"].includes(action)) {
     await mutateProvisioningPlan(action);
     return;
   }
@@ -1450,14 +1675,15 @@ async function mutateProvisioningPlan(action) {
   }
   const operation = {
     "approve-plan": "approve",
-    "retry-plan": "execute",
+    "retry-plan": "enqueue",
+    "reconcile-plan": "reconcile",
     "cancel-plan": "cancel",
   }[action];
   const permissions = Array.isArray(actor.metadata?.permissions)
     ? actor.metadata.permissions
     : [];
   appState.workflowRequesting = true;
-  setBusy(true, action === "approve-plan" ? "正在审批并执行建群…" : "正在更新建群计划…");
+  setBusy(true, action === "approve-plan" ? "正在提交建群确认…" : "正在更新建群计划…");
   try {
     const updated = await postJson(
       `/api/v1/group-provisioning-plans/${encodeURIComponent(plan.id)}/${operation}`,
@@ -1466,15 +1692,16 @@ async function mutateProvisioningPlan(action) {
         actorId: actor.id,
         actorPermissions: permissions,
         sourceMessageId: `simulator:${operation}:${Date.now()}`,
-        ...(action === "approve-plan" ? { executeImmediately: true } : {}),
+        ...(action === "approve-plan" ? { executeImmediately: true, executeAsync: true } : {}),
         ...(action === "cancel-plan" ? { reason: "cancelled_from_chat_simulator" } : {}),
       },
     );
-    appState.provisioningPlan = updated;
+    adoptProvisioningPlan(updated);
     appState.messageFeedSignature = "";
     renderMessages({ forceFollow: true });
     showToast(
-      updated.status === "active" ? "Agent 群已创建，可以进入新群" : "建群计划已更新",
+      updated.status === "active" ? "Agent 群已创建，可以进入新群"
+        : updated.status === "queued" ? "建群已受理，完成后自动更新卡片" : "建群计划已更新",
       "success",
     );
   } catch (error) {
@@ -1505,7 +1732,8 @@ async function sendWorkflowMessage(text, replyToMessageId) {
     reconcileOptimisticMessages();
     await refreshOutbox();
     renderRuntime();
-    showToast(text === "确认建群" ? "建群请求已处理" : "组队方案已更新", "success");
+    const notice = formationCompletionNotice(response.analysis || {});
+    showToast(notice.message, notice.tone);
   } catch (error) {
     markOptimisticMessageFailed(payload.id, error.message);
     showToast(`操作失败：${error.message}`, "error");
@@ -1810,10 +2038,11 @@ function messageHtml(message, members, selected) {
   const colors = avatarColors(member?.id || message.author || "member");
   const delivery = message.metadata?.deliveryStatus;
   const deliveryClass = delivery ? `delivery-${String(delivery).replaceAll("_", "-")}` : "";
+  const hasParticipantCard = Boolean(message.metadata?.gmInteraction && message.metadata?.participantDraft);
   return `
     <article class="message-row ${self ? "self" : ""} ${actorType === "agent" ? "agent" : ""} ${deliveryClass}" data-message-key="${escapeHtml(messageScrollKey(message))}">
       <div class="message-avatar ${actorType === "agent" ? "agent" : ""}" style="--avatar-a:${colors[0]};--avatar-b:${colors[1]}">${escapeHtml(initials(message.author || member?.name || "?"))}</div>
-      <div class="message-copy">
+      <div class="message-copy ${hasParticipantCard ? "participant-message" : ""}">
         <div class="message-meta">
           <span class="message-author">${escapeHtml(message.author || member?.name || "匿名成员")}</span>
           ${member?.decisionAuthority ? '<span class="authority-badge">决策人</span>' : ""}
@@ -1821,9 +2050,11 @@ function messageHtml(message, members, selected) {
           ${delivery ? `<span class="delivery-badge">${escapeHtml(deliveryLabel(delivery))}</span>` : ""}
           <time>${escapeHtml(formatTime(message.timestamp))}</time>
         </div>
-        <div class="message-bubble">${renderMessageText(message.text || "")}</div>
+        ${hasParticipantCard ? "" : `<div class="message-bubble">${renderMessageText(message.text || "")}</div>`}
         ${workflowCardHtml(message)}
-        ${message.replyToMessageId ? `<div class="reply-line">回复消息 ${escapeHtml(message.replyToMessageId)}</div>` : ""}
+        ${hasParticipantCard ? `<details class="participant-original"><summary>查看完整回复</summary><div class="message-bubble">${renderMessageText(message.text || "")}</div>
+          ${message.replyToMessageId ? `<div class="reply-line">回复消息 ${escapeHtml(message.replyToMessageId)}</div>` : ""}</details>`
+          : message.replyToMessageId ? `<div class="reply-line">回复消息 ${escapeHtml(message.replyToMessageId)}</div>` : ""}
       </div>
     </article>
   `;
@@ -1832,7 +2063,13 @@ function messageHtml(message, members, selected) {
 function workflowRenderSignature() {
   const session = appState.formationSession;
   const plan = appState.provisioningPlan;
+  const participantDrafts = new Map();
+  for (const item of appState.outboxItems || []) {
+    const draft = item.payload?.groupDraft;
+    if (draft?.id) participantDrafts.set(draft.id, [item.id, draft]);
+  }
   return JSON.stringify([
+    appState.selectedMemberId,
     session?.id,
     session?.revision,
     session?.status,
@@ -1842,11 +2079,20 @@ function workflowRenderSignature() {
     plan?.status,
     plan?.groupKey,
     appState.workflowRequesting,
+    latestWorkflowOutboxId("formation", session?.id),
+    latestWorkflowOutboxId("provisioning", plan?.id),
+    [...participantDrafts.values()].map(([outboxId, draft]) => [outboxId, draft.id,
+      draft.revision, draft.dialogueState, participantContinuationDormant(draft)]),
   ]);
 }
 
 function workflowCardHtml(message) {
   if (!message.metadata?.gmInteraction) return "";
+  if (message.metadata?.participantDraft) {
+    const draft = message.metadata.participantDraft;
+    const latest = [...appState.outboxItems].reverse().find(item => item.payload?.groupDraft?.id === draft.id);
+    return participantDraftCardHtml(draft, !latest || String(latest.id) === String(message.metadata.outboxId));
+  }
   const provisioningContext = message.metadata?.provisioningContext;
   if (
     provisioningContext?.planId
@@ -1864,13 +2110,271 @@ function workflowCardHtml(message) {
   return "";
 }
 
+function participantDraftCardHtml(draft, current = true, historical = false) {
+  const members = draft.participants || [];
+  const unresolved = draft.unresolved || [];
+  const statusLabel = { draft: "草稿", needs_input: "待补充", ready: "待确认", cancelled: "已取消", created: "已创建", blocked: "暂不能执行" };
+  const invitationLabel = { not_sent: "未邀请", added: draft.executionMode === "mock" ? "模拟已加入" : "已加入", invited: "已发送邀请", pending_acceptance: "待接受", denied: "无权限", failed: "失败", unknown: "结果待核实" };
+  if (!current) return `<details class="participant-history"><summary><span>${escapeHtml(draft.displayName || "建群方案")}</span><small>历史成员草稿 v${Number(draft.revision)}（以最新卡片为准）</small></summary>${participantDraftCardHtml(draft, true, true)}</details>`;
+  const sourceLabels = {requester:"发起人", named:"指定成员", directory_role:"岗位匹配", selected_recommendation:"已选 Agent"};
+  const proposals = draft.agentRecommendation?.recommendations || [];
+  const trace = draft.agentRecommendation?.brief?.interpretationTrace;
+  const recommendationMode = trace?.executionMode === "mock" ? "Mock 测评"
+    : trace?.mode === "structured_llm" && trace?.llmCalled ? "LLM 推荐"
+    : trace?.mode === "deterministic_fallback" ? "规则兜底" : "目录推荐";
+  const humans = members.filter(p => p.kind === "human");
+  const agents = members.filter(p => p.kind === "agent");
+  const terminal = ["created", "cancelled"].includes(draft.status);
+  const editable = !historical && !terminal && draft.status !== "blocked"
+    && typeof appState !== "undefined" && appState.selectedMemberId === draft.requesterId;
+  const editAttrs = `data-draft-id="${escapeHtml(draft.id)}" data-revision="${Number(draft.revision)}"`;
+  const dormant = !historical && participantContinuationDormant(draft);
+  const canContinue = !historical && !terminal && !dormant && draft.status !== "blocked";
+  // Only show questions tied to this revision; stale confirmations are not actionable.
+  const pendingQuestions = !terminal && Array.isArray(draft.pendingQuestions)
+    ? draft.pendingQuestions.filter(question => typeof question?.prompt === "string"
+      && question.prompt.trim() && Number(question.revision) === Number(draft.revision)) : [];
+  const questionPrompts = new Set(pendingQuestions.map(question => question.prompt.trim()));
+  const issues = (draft.issues || []).filter(issue => !questionPrompts.has(String(issue).trim()));
+  const tone = draft.status === "created" ? "success" : draft.status === "ready" ? "ready"
+    : ["blocked", "needs_input"].includes(draft.status) ? "attention" : "neutral";
+  const memberRows = list => `<ul class="participant-members">${list.map(p => `<li class="participant-member">
+    <span class="participant-avatar ${p.kind === "agent" ? "is-agent" : ""}" aria-hidden="true">${p.kind === "agent" ? "AI" : escapeHtml(Array.from(p.displayName || "?").slice(0, 1).join(""))}</span>
+    <div class="participant-member-copy"><strong>${escapeHtml(p.displayName)}</strong><span>${escapeHtml(sourceLabels[p.source] || p.source || "成员")}</span></div>
+    <span class="participant-invitation ${p.invitationStatus === "added" ? "is-added" : ["failed", "denied"].includes(p.invitationStatus) ? "is-failed" : ""}">${escapeHtml(invitationLabel[p.invitationStatus] || p.invitationStatus || "未邀请")}</span>
+    ${editable && p.source !== "requester" ? `<button type="button" class="participant-remove" data-member-edit="remove" ${editAttrs} data-kind="${escapeHtml(p.kind)}" data-member-id="${escapeHtml(p.directoryId)}" aria-label="移除${escapeHtml(p.displayName)}">移除</button>` : ""}
+  </li>`).join("")}</ul>`;
+  const limits = [draft.maxHumans != null ? `真人上限：${Number(draft.maxHumans)}` : "",
+    draft.maxTotalMembers != null ? `总成员上限：${Number(draft.maxTotalMembers)}` : "",
+    draft.agentPolicy === "requested" ? `Agent 上限：${Number(draft.maxAgents ?? 3)}` : "",
+    draft.targetAgents != null ? `${draft.agentTargetPolicy === "strict" ? "Agent 严格目标" : "Agent 目标"}：${Number(draft.targetAgents)}` : "",
+    draft.targetHumans != null ? `真人目标：${Number(draft.targetHumans)}` : "",
+    draft.targetTotalMembers != null ? `总成员目标：${Number(draft.targetTotalMembers)}` : ""].filter(Boolean);
+  return `<section class="formation-card participant-card ${tone}" aria-label="${historical ? "历史" : "当前"}建群方案">
+    <header class="participant-header">
+      <span class="participant-group-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v2"/></svg></span>
+      <div class="participant-title"><span>一句话建群</span><h3>${escapeHtml(draft.displayName || "新群组")}</h3></div>
+      <span class="participant-status">${escapeHtml(statusLabel[draft.status] || "草稿")}</span>
+    </header>
+    <div class="participant-overview"><strong>${humans.length} 位真人</strong><span>（含发起人）</span><i aria-hidden="true">·</i><strong>${agents.length} 个 Agent</strong></div>
+    ${dormant ? '<div class="participant-continuation-note"><span>已暂停续聊</span><p>草稿已保留，回复“继续建群”可恢复。</p></div>' : ""}
+    ${limits.length ? `<div class="participant-limits">${limits.map(limit => `<span>${limit}</span>`).join("")}</div>` : ""}
+    ${draft.operationNotice ? `<div class="participant-callout participant-operation-result"><strong>本轮处理结果</strong><p>${escapeHtml(draft.operationNotice).replace(/\n/g, "<br>")}</p></div>` : ""}
+    <div class="participant-section"><div class="participant-section-heading"><h4>${draft.status === "created" ? "群成员" : "拟邀请成员"}</h4><span>${members.length} 位</span>${editable ? `<button type="button" class="participant-add" data-member-edit="add" ${editAttrs}>＋ 添加成员</button>` : ""}</div>
+      ${humans.length ? memberRows(humans) : ""}${agents.length ? memberRows(agents) : ""}
+      ${!members.length ? '<p class="participant-muted">尚未确定成员，请补充姓名或岗位。</p>' : ""}
+    </div>
+    ${draft.agentSelectionMode === "custom" ? `<p class="participant-muted">自定义 Agent 名单 · 手动选择，非整套推荐${draft.customAgentSummary ? ` · 预计成本 ${Number(draft.customAgentSummary.estimatedCost)} ${escapeHtml(draft.customAgentSummary.currency)}` : ""}</p>${draft.customAgentSummary?.missingRequiredCapabilities?.length ? `<p class="participant-gap">能力缺口：${draft.customAgentSummary.missingRequiredCapabilities.map(escapeHtml).join("、")}</p>` : ""}${editable && draft.targetAgents != null && Number(draft.targetAgents) !== (draft.selectedAgentIds || []).length ? `<div class="participant-callout"><p>原 Agent 数量要求与当前名单不同。可以补齐名单，或明确改用当前数量；硬上限和其他要求仍然保留。</p><button type="button" class="participant-add" data-member-edit="align" ${editAttrs}>以当前 ${(draft.selectedAgentIds || []).length} 个 Agent 为准</button></div>` : ""}` : ""}
+    ${proposals.length && !terminal ? `<div class="participant-section participant-agent-proposals"><div class="participant-section-heading"><h4>可选 Agent 方案</h4><span class="participant-method">${recommendationMode}</span></div>
+      <p class="participant-muted">推荐不等于入群，选定后才会加入上方名单。</p>
+      ${proposals.map((p, index) => `<details class="participant-proposal ${p.id === draft.selectedAgentRecommendationId ? "is-selected" : ""}"><summary>
+        <span class="participant-proposal-index">${String(index + 1).padStart(2, "0")}</span><span class="participant-proposal-title"><strong>${(p.agents || []).map(a => escapeHtml(a.displayName)).join("、") || "待补充 Agent"}</strong><small>方案 ${index+1} · ${(p.agents || []).length} 个 Agent${p.id === draft.selectedAgentRecommendationId ? " · 已选" : " · 查看推荐理由"}</small></span></summary>
+        <div class="participant-proposal-body"><p>${escapeHtml(p.explanation)}</p><div class="participant-proposal-metrics"><span>预计成本 <b>${p.estimatedCost == null ? "未提供" : `${Number(p.estimatedCost)} ${escapeHtml(p.currency || "CNY")}`}</b></span><span>Agent 能力覆盖 <b>${p.requiredCoverage == null ? "未提供" : `${Math.round(Number(p.requiredCoverage)*100)}%`}</b></span></div>
+        ${(p.agents || []).map(a => `<p><strong>${escapeHtml(a.displayName)}</strong> · ${escapeHtml(a.reason)}</p>`).join("")}
+        ${p.missingRequiredCapabilities?.length ? `<p class="participant-gap">能力缺口（不代表有人已承担）：${p.missingRequiredCapabilities.map(escapeHtml).join("、")}</p>` : ""}
+        ${canContinue ? `<p class="participant-command">输入 <code>选择第${index+1}个Agent方案</code> 使用此方案</p>` : ""}</div></details>`).join("")}
+      ${canContinue ? '<p class="participant-help">可继续说“重新推荐Agent”“Agent上限改为1”或“不要Agent”。</p>' : ""}</div>` : ""}
+    ${unresolved.length ? `<div class="participant-callout"><strong>还需要核对成员</strong>${unresolved.map(item => `<p>${escapeHtml(item.reference)} · ${item.status === "ambiguous" ? "存在同名，请指定具体成员" : "当前名单未找到"}${editable ? ` <button type="button" class="participant-remove" data-member-edit="reference" ${editAttrs} data-reference="${escapeHtml(item.reference)}">移除要求</button>` : ""}</p>
+      ${(item.candidates || []).map(p => `<p class="participant-candidate">${escapeHtml(p.displayName)} <code>${escapeHtml(p.id)}</code></p>`).join("")}`).join("")}</div>` : ""}
+    ${pendingQuestions.length ? `<div class="participant-callout participant-questions"><strong>${historical ? "当时待补充" : dormant ? "保留的待回答问题" : "等你补充"}</strong>${pendingQuestions.map(question => `<p>${escapeHtml(question.prompt)}</p>`).join("")}</div>` : ""}
+    ${issues.length ? `<div class="participant-callout"><strong>${historical ? "当时的提示" : draft.status === "blocked" ? "暂不能执行" : dormant ? "草稿提示" : "下一步"}</strong>${issues.map(issue => `<p>${escapeHtml(issue)}</p>`).join("")}</div>` : ""}
+    ${draft.status === "ready" && canContinue && !pendingQuestions.length ? '<div class="participant-next"><strong>名单已准备好，等你确认</strong><p>输入 <code>确认建群</code> 即可继续；也可以说“加入某人”“去掉某人”或“取消建群”。</p></div>' : ""}
+    <footer class="participant-footer"><p class="participant-safety">${draft.executionMode === "mock" ? '<span>Mock 演示</span> 未向真实 IM 发送邀请。' : draft.status === "created" ? "创建结果请以各成员的邀请状态为准。" : "当前仅核对草稿，尚未发送邀请。"}</p>
+      ${draft.groupKey && draft.status === "created" && !historical ? workflowEnterButton(draft.groupKey) : ""}
+      <details class="participant-details"><summary>用途与匹配依据 <span>v${Number(draft.revision)}</span></summary><p>${escapeHtml(draft.purpose || "未填写建群用途")}</p>
+        <p>真人上限：${draft.maxHumans == null ? "未指定" : Number(draft.maxHumans)}；总成员上限：${draft.maxTotalMembers == null ? "未指定" : Number(draft.maxTotalMembers)}</p>
+        ${members.filter(p => p.reason).map(p => `<p><strong>${escapeHtml(p.displayName)}</strong> · ${escapeHtml(p.reason)}</p>`).join("")}</details>
+    </footer>
+  </section>`;
+}
+
+function participantMemberDelta(original, selected) {
+  const key = item => `${item.kind}:${item.id}`;
+  const before = new Map(original.map(item => [key(item), item]));
+  const after = new Map(selected.map(item => [key(item), item]));
+  return {add: [...after].filter(([id]) => !before.has(id)).map(([, p]) => ({kind:p.kind, id:p.id})),
+    remove: [...before].filter(([id]) => !after.has(id)).map(([, p]) => ({kind:p.kind, id:p.id}))};
+}
+
+function participantEditorScope(draftId, groupKey = appState.groupKey, requesterId = appState.selectedMemberId) {
+  return `/api/v1/special-scenarios/group-formation/drafts/${encodeURIComponent(draftId)}`
+    + `?groupKey=${encodeURIComponent(groupKey)}&requesterId=${encodeURIComponent(requesterId)}`;
+}
+
+function participantEditorUrl(scope, resource) {
+  return scope.replace("?", `/${resource}?`);
+}
+
+async function submitParticipantMemberCommand(scope, command, groupKey, requesterId) {
+  if (groupKey !== appState.groupKey || requesterId !== appState.selectedMemberId) {
+    throw new Error("当前群组或发言人已切换，请重新打开成员选择。");
+  }
+  const result = await postJson(participantEditorUrl(scope, "actions"), command);
+  if (groupKey !== appState.groupKey || requesterId !== appState.selectedMemberId) return;
+  if (result.analysis?.memberEdit?.applied !== true) throw new Error("未收到保存确认，请使用相同操作重试。");
+  await refreshRuntime({quiet:true});
+  appState.messageFeedSignature = "";
+  renderMessages();
+  showToast("成员修改已保存，尚未发送邀请", "success");
+  return result;
+}
+
+async function handleParticipantMemberAction(button) {
+  if (button.disabled || appState.workflowRequesting || appState.submitting || appState.autoRunning) return;
+  const {draftId, revision, memberEdit, kind, memberId, reference} = button.dataset;
+  const groupKey = appState.groupKey, requesterId = appState.selectedMemberId;
+  const scope = participantEditorScope(draftId, groupKey, requesterId);
+  if (memberEdit === "add") {
+    await openParticipantMemberEditor(scope, groupKey, requesterId);
+    return;
+  }
+  button.disabled = true;
+  // An uncertain transport failure retains this ID; a repeat cannot delete twice.
+  const command = button.memberCommand ||= {action:memberEdit === "align" ? "align_agent_target" : "update_members", draftId,
+    operationId:`member-edit-${crypto.randomUUID()}`, expectedRevision:Number(revision), add:[],
+    remove:memberEdit === "remove" ? [{kind, id:memberId}] : [],
+    removeReferences:memberEdit === "reference" ? [reference] : []};
+  try {
+    await submitParticipantMemberCommand(scope, command, groupKey, requesterId);
+  } catch (error) {
+    showToast(error.status === 409 ? "名单已变化或不满足条件，本次未修改。请查看最新卡片。" : error.message, "error");
+    if (error.status === 409) await refreshRuntime({quiet:true});
+  } finally { button.disabled = false; }
+}
+
+async function openParticipantMemberEditor(scope, groupKey, requesterId) {
+  if (document.querySelector(".participant-editor")) return;
+  const dialog = document.createElement("dialog");
+  dialog.className = "participant-editor";
+  dialog.setAttribute("aria-labelledby", "participantEditorTitle");
+  dialog.innerHTML = `<header><div><span>建群草稿 · 成员编辑</span><h2 id="participantEditorTitle">添加与调整成员</h2></div><button type="button" data-close aria-label="关闭成员编辑">×</button></header>
+    <p class="participant-editor-hint">勾选后点击保存，才会更新草稿。取消不修改名单，也不会发送邀请。</p>
+    <nav aria-label="成员类型"><button type="button" data-kind="human" aria-pressed="true">真人成员</button><button type="button" data-kind="agent" aria-pressed="false">Agent</button></nav>
+    <input type="search" aria-label="搜索成员" placeholder="搜索当前群成员的姓名、岗位或 ID">
+    <p class="participant-editor-error" role="status">正在加载可选成员…</p>
+    <div class="participant-editor-list"></div><button type="button" data-more hidden>加载更多</button>
+    <section class="participant-editor-selection"><strong>已选成员</strong><div></div></section>
+    <button type="button" data-reload hidden>载入最新名单（丢弃本地选择）</button>
+    <footer><span data-count></span><button type="button" data-close>取消</button><button type="button" data-save disabled>保存修改</button></footer>`;
+  document.body.append(dialog);
+  dialog.showModal();
+  const list = dialog.querySelector(".participant-editor-list");
+  const status = dialog.querySelector('[role="status"]');
+  const search = dialog.querySelector('input[type="search"]');
+  const save = dialog.querySelector("[data-save]");
+  const reload = dialog.querySelector("[data-reload]");
+  const more = dialog.querySelector("[data-more]");
+  let draft = null, original = [], selected = new Map(), tab = "human", cursor = null;
+  let serial = 0, rows = [], pending = false, conflicted = false, command = null, debounce;
+  const key = p => `${p.kind}:${p.id}`;
+  const alive = () => dialog.isConnected && groupKey === appState.groupKey && requesterId === appState.selectedMemberId;
+  const close = () => { if (!pending) { serial++; clearTimeout(debounce); dialog.close(); dialog.remove(); } };
+  const render = () => {
+    list.innerHTML = rows.map(p => `<label class="participant-editor-row"><input type="checkbox" data-key="${escapeHtml(key(p))}" ${selected.has(key(p)) ? "checked" : ""} ${p.locked || pending ? "disabled" : ""}><span class="participant-avatar ${p.kind === "agent" ? "is-agent" : ""}">${p.kind === "agent" ? "AI" : escapeHtml(Array.from(p.displayName)[0])}</span><span><strong>${escapeHtml(p.displayName)}</strong><small>${escapeHtml(p.description || p.id)}${p.locked ? " · 发起人，不可移除" : ""}</small></span></label>`).join("") || '<p class="participant-muted">没有匹配的可用成员。真人仅查询当前群可见名录。</p>';
+    dialog.querySelector(".participant-editor-selection div").innerHTML = [...selected.values()].map(p => `<span>${escapeHtml(p.displayName)}${p.kind === "agent" ? " · AI" : ""}${!(p.kind === "human" && p.id === requesterId) ? ` <button type="button" data-unselect="${escapeHtml(key(p))}" aria-label="从本地选择移除${escapeHtml(p.displayName)}" ${pending ? "disabled" : ""}>×</button>` : ""}</span>`).join("");
+    const humans = [...selected.values()].filter(p => p.kind === "human").length;
+    const delta = participantMemberDelta(original, [...selected.values()]);
+    dialog.querySelector("[data-count]").textContent = `${humans} 位真人 · ${selected.size - humans} 个 Agent（含发起人）`;
+    save.disabled = pending || conflicted || !draft || !(delta.add.length || delta.remove.length);
+    save.textContent = pending ? "正在保存…" : command ? "重试保存" : "保存修改";
+    more.hidden = cursor == null;
+  };
+  async function load(append = false, reset = false) {
+    const requestSerial = ++serial;
+    status.textContent = "正在加载…";
+    try {
+      const result = await fetchJson(participantEditorUrl(scope, "candidates")
+        + `&kind=${tab}&query=${encodeURIComponent(search.value)}&cursor=${append ? cursor : 0}`);
+      if (!alive() || requestSerial !== serial) return;
+      if (!draft || reset) {
+        draft = result.draft;
+        original = draft.participants.map(p => ({kind:p.kind, id:p.directoryId, displayName:p.displayName}));
+        // Invalidated selected Agents still belong to the persisted selection.
+        for (const id of draft.selectedAgentIds || []) if (!original.some(p => p.kind === "agent" && p.id === id)) original.push({kind:"agent", id, displayName:id});
+        selected = new Map(original.map(p => [key(p), p]));
+        conflicted = false; command = null; reload.hidden = true;
+      } else if (Number(result.draft.revision) !== Number(draft.revision)) {
+        conflicted = true; reload.hidden = false;
+      }
+      rows = append ? [...rows, ...result.items] : result.items;
+      cursor = result.nextCursor;
+      status.textContent = conflicted ? "名单已在其他对话中更新。本地选择已保留，请载入最新名单后重新选择。"
+        : tab === "agent" ? "仅展示可用且符合权限、安全条件的 Agent；普通 Agent 数量需求随手动名单更新，严格目标和硬上限仍保留。" : "当前群可见成员；发起人不可移除。";
+      render();
+    } catch (error) { if (alive() && requestSerial === serial) status.textContent = error.message; }
+  }
+  dialog.addEventListener("cancel", event => {event.preventDefault(); close();});
+  dialog.querySelectorAll("[data-close]").forEach(button => button.addEventListener("click", close));
+  dialog.querySelectorAll("nav button").forEach(button => button.addEventListener("click", () => {
+    if (pending) return;
+    tab = button.dataset.kind; search.value = "";
+    search.placeholder = tab === "human" ? "搜索当前群成员的姓名、岗位或 ID" : "搜索 Agent 名称、能力或 ID";
+    dialog.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-pressed", String(b === button)));
+    void load();
+  }));
+  search.addEventListener("input", () => { clearTimeout(debounce); serial++; debounce = setTimeout(() => load(), 200); });
+  more.addEventListener("click", () => load(true));
+  reload.addEventListener("click", () => load(false, true));
+  list.addEventListener("change", event => {
+    const input = event.target.closest("input[data-key]");
+    if (!input || pending) return;
+    const person = rows.find(p => key(p) === input.dataset.key);
+    if (!person || person.locked) return;
+    if (command) { status.textContent = "上次保存结果尚未确定，请先重试同一操作或载入最新名单。"; render(); return; }
+    if (input.checked) selected.set(key(person), person); else selected.delete(key(person));
+    render();
+  });
+  dialog.querySelector(".participant-editor-selection").addEventListener("click", event => {
+    const button = event.target.closest("[data-unselect]");
+    if (!button || pending || command) return;
+    const person = selected.get(button.dataset.unselect);
+    if (!person || (person.kind === "human" && person.id === requesterId)) return;
+    selected.delete(button.dataset.unselect);
+    render();
+  });
+  save.addEventListener("click", async () => {
+    if (save.disabled || !alive()) return;
+    command ||= {action:"update_members", draftId:draft.id, operationId:`member-edit-${crypto.randomUUID()}`,
+      expectedRevision:draft.revision, ...participantMemberDelta(original, [...selected.values()]), removeReferences:[]};
+    pending = true; render();
+    try {
+      await submitParticipantMemberCommand(scope, command, groupKey, requesterId);
+      pending = false; close();
+    } catch (error) {
+      pending = false;
+      conflicted = Boolean(error.status && error.status < 500);
+      reload.hidden = false;
+      status.textContent = conflicted ? `${error.message} 本地选择已保留，请载入最新名单后调整。` : "保存结果未确定。请重试保存（不会重复执行），或载入最新名单核对。";
+      render();
+    }
+  });
+  await load();
+}
+
+function participantContinuationDormant(draft, nowSeconds = Date.now() / 1000) {
+  if (!draft || ["created", "cancelled"].includes(draft.status)) return false;
+  if (draft.dialogueState === "paused") return true;
+  // Legacy cards do not have continuation timestamps and must keep their original behaviour.
+  const lastRelatedAt = Number(draft.lastRelatedAt);
+  const windowSeconds = Number(draft.continuationWindowSeconds ?? 180);
+  return draft.dialogueState === "active" && Number.isFinite(lastRelatedAt) && lastRelatedAt > 0
+    && Number.isFinite(windowSeconds) && windowSeconds >= 0
+    && nowSeconds >= lastRelatedAt + windowSeconds;
+}
+
 function isLatestWorkflowMessage(message, kind, id) {
+  const latestId = latestWorkflowOutboxId(kind, id);
+  return latestId != null && latestId === String(message.metadata?.outboxId);
+}
+
+function latestWorkflowOutboxId(kind, id) {
+  if (!id) return null;
   const field = kind === "provisioning" ? "groupProvisioningPlan" : "groupFormationSession";
   const idField = kind === "provisioning" ? "planId" : "sessionId";
   const latest = [...appState.outboxItems].reverse().find(
     (item) => item.payload?.[field]?.[idField] === id,
   );
-  return Boolean(latest && String(latest.id) === String(message.metadata?.outboxId));
+  return latest ? String(latest.id) : null;
 }
 
 function formationSessionCardHtml(context) {
@@ -1883,15 +2387,22 @@ function formationSessionCardHtml(context) {
   const selectedTeam = teams.find((team) => team.id === session.selectedRecommendationId);
   const constraints = session.brief?.constraints || {};
   const interpretationTrace = session.brief?.interpretationTrace || {};
-  const parserLabel = interpretationTrace.mode === "deterministic_fallback"
+  const parserLabel = interpretationTrace.executionMode === "mock"
+    ? "Mock 测试 · 未调用真实模型"
+    : interpretationTrace.mode === "deterministic_fallback"
     ? "LLM 降级 · 规则兜底"
     : interpretationTrace.mode === "deterministic"
-      && session.brief?.extractionMode === "structured_llm"
-      ? "混合解析 · 本轮规则"
+      ? "本轮规则解析"
       : session.brief?.extractionMode === "structured_llm"
         ? "LLM 语义增强"
         : "规则解析";
   const llmTraceTags = [];
+  if (interpretationTrace.protocolVersion) {
+    llmTraceTags.push(`协议 ${interpretationTrace.protocolVersion}`);
+  }
+  if (interpretationTrace.firstPassSchemaValid === false) {
+    llmTraceTags.push("首轮结构化输出需修复");
+  }
   if (interpretationTrace.latencyMs != null) {
     llmTraceTags.push(`LLM ${Number(interpretationTrace.latencyMs).toLocaleString()} ms`);
   }
@@ -1929,6 +2440,7 @@ function formationSessionCardHtml(context) {
         ${teams.map((team, index) => formationTeamHtml(team, index, session)).join("")}
       </div>
       <div class="formation-quick-actions" aria-label="快捷调整组队条件">
+        ${workflowActionButton("feedback", "解释推荐", session.sourceMessageId, "为什么推荐这些 Agent？", "quiet")}
         ${workflowActionButton("feedback", "更多方案", session.sourceMessageId, "再给我更多方案", "quiet")}
         ${workflowActionButton("feedback", "更多 Agent", session.sourceMessageId, "加入更多的 Agent", "quiet")}
         ${workflowActionButton("feedback", "换一批", session.sourceMessageId, "换一批方案", "quiet")}
@@ -1975,7 +2487,7 @@ function formationSessionCardHtml(context) {
     `;
   }
   return `
-    <section class="formation-card" data-workflow-session-id="${escapeHtml(session.id)}">
+    <section class="formation-card" data-workflow-session-id="${escapeHtml(session.id)}" data-recommendation-revision="${escapeHtml(session.recommendationRevision || 1)}">
       <header class="formation-card-header">
         <div>
           <span class="formation-kicker">GM AGENT · 智能组队</span>
@@ -1983,8 +2495,10 @@ function formationSessionCardHtml(context) {
         </div>
         <span class="formation-status ${escapeHtml(session.status)}">${escapeHtml(statusLabels[session.status] || session.status)}</span>
       </header>
-      <p class="formation-purpose">${escapeHtml(session.brief?.goal || session.rawPurpose || "")}</p>
+      <details class="formation-purpose"><summary>需求背景（当前限制以本卡条件为准）</summary><p>${escapeHtml(session.brief?.goal || session.rawPurpose || "")}</p></details>
+      <strong>当前生效条件</strong>
       <div class="formation-constraints">${constraintTags.map((tag) => `<span>${escapeHtml(tag)}</span>`).join("")}</div>
+      <p class="formation-purpose">人数上限不表示必须配满；需要固定人数时，请明确说明“恰好几位 Agent”。</p>
       ${body}
       <footer class="formation-card-footer">
         <span>会话 ${escapeHtml(shortIdentifier(session.id))}</span>
@@ -2022,6 +2536,10 @@ function formationTeamHtml(team, index, session) {
         ${gaps.length ? `<span class="formation-gap">缺少 ${escapeHtml(gaps.join("、"))}</span>` : ""}
       </div>
       <p>${escapeHtml(team.explanation || "")}</p>
+      <details class="formation-member-reasons">
+        <summary>查看成员分工和推荐理由</summary>
+        ${(team.agents || []).map((agent) => `<p><strong>${escapeHtml(agent.displayName)}</strong>：${escapeHtml(agent.reason || (agent.roles || []).join("、"))}</p>`).join("")}
+      </details>
       <button
         type="button"
         class="formation-action primary"
@@ -2041,9 +2559,11 @@ function provisioningPlanCardHtml(context) {
     return workflowLoadingCardHtml("正在载入建群计划…");
   }
   const statusLabels = {
-    pending_approval: "等待审批",
+    pending_approval: plan.highRisk ? "等待审批" : "等待确认",
     approved: "已批准",
+    queued: "等待执行",
     provisioning: "创建中",
+    needs_reconciliation: "需要核对结果",
     active: "已建群",
     failed: "执行失败",
     cancelled: "已取消",
@@ -2079,15 +2599,25 @@ function provisioningPlanCardHtml(context) {
         ${plan.requiredApprovalPermission ? `<code>${escapeHtml(plan.requiredApprovalPermission)}</code>` : ""}
       </div>`;
     actions = `
-      ${canApprove ? workflowActionButton("approve-plan", "审批并创建", "", "", "primary") : ""}
+      ${canApprove ? workflowActionButton("approve-plan", plan.highRisk ? "审批并创建" : "确认创建", "", "", "primary") : ""}
       ${workflowActionButton("cancel-plan", "取消计划", "", "", "danger")}
     `;
   } else if (plan.status === "failed") {
-    callout = `<div class="provisioning-callout risk"><strong>失败后已执行补偿</strong><p>${escapeHtml(plan.lastError || "未知错误")}</p></div>`;
+    const compensation = (plan.steps || []).find((step) => step.name === "compensate_external_group");
+    const failureTitle = compensation?.status === "succeeded" ? "建群失败，外部群已补偿处理"
+      : compensation?.status === "failed" ? "建群失败，补偿未完成"
+        : "建群执行失败";
+    callout = `<div class="provisioning-callout risk"><strong>${escapeHtml(failureTitle)}</strong><p>${escapeHtml(plan.lastError || "未知错误")}</p></div>`;
     actions = `
       ${workflowActionButton("retry-plan", "重试建群", "", "", "primary")}
       ${workflowActionButton("cancel-plan", "取消计划", "", "", "danger")}
     `;
+  } else if (plan.status === "needs_reconciliation") {
+    callout = `<div class="provisioning-callout risk"><strong>外部执行结果尚待核对</strong><p>${escapeHtml(plan.lastError || "请核对实际群组状态，系统不会重复创建。")}</p></div>`;
+    actions = workflowActionButton("reconcile-plan", "重新核对结果", "", "", "primary");
+  } else if (plan.status === "queued") {
+    callout = '<div class="provisioning-callout"><strong>建群请求已受理</strong><p>后台执行完成后会自动更新结果，可继续聊天。</p></div>';
+    actions = workflowActionButton("cancel-plan", "取消计划", "", "", "danger");
   } else if (plan.status === "cancelled") {
     callout = '<div class="provisioning-callout"><strong>计划已取消</strong><p>未创建新的 Agent 群。</p></div>';
   } else {
@@ -2362,6 +2892,7 @@ function normalizeMember(member = {}) {
     title: metadata.title || member.title || metadata.role || member.role || roles[0] || "群成员",
     decisionAuthority: Boolean(member.decisionAuthority || member.decision_authority || metadata.decision_authority),
     roles,
+    aliases: Array.isArray(member.aliases) ? member.aliases.filter(value => typeof value === "string") : [],
     capabilities: Array.isArray(capabilities) ? capabilities : [],
     metadata,
   };
@@ -2373,6 +2904,7 @@ function memberToApi(member) {
     displayName: member.name,
     actorType: member.actorType,
     roles: member.roles?.length ? member.roles : [member.role],
+    aliases: member.aliases || [],
     metadata: member.metadata || { role: member.role },
   };
 }
@@ -2410,6 +2942,7 @@ function outboxToMessage(item) {
       deliveryStatus: item.status,
       formationContext: payload.groupFormationSession || null,
       provisioningContext: payload.groupProvisioningPlan || null,
+      participantDraft: payload.groupDraft || null,
     },
   };
 }

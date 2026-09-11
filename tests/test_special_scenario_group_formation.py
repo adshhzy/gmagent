@@ -208,3 +208,119 @@ def test_explicit_fresh_group_request_does_not_mutate_active_session(
         first_session["id"]
     )
     assert persisted_first.revision == 1
+
+
+def test_standalone_dispatch_miss_does_not_invoke_generic_intent(
+    tmp_path: Path,
+) -> None:
+    core = GMAgentCoreService(db_path=tmp_path / "standalone-miss.db")
+    runtime = core.ensure_group(
+        tenant_id="tenant-a",
+        platform="test-im",
+        group_id="special-scenario-room",
+    )
+
+    with patch.object(
+        runtime.engine,
+        "ingest_message",
+        wraps=runtime.engine.ingest_message,
+    ) as intent_ingest:
+        result = asyncio.run(core.ingest_group_formation_event(_event(
+            "event-standalone-miss",
+            "message-standalone-miss",
+            "今天是星期几？",
+        )))
+
+    assert result["handled"] is False
+    assert result["scenarioType"] == GROUP_FORMATION_SCENARIO_TYPE
+    assert intent_ingest.await_count == 0
+    assert core.state(runtime.group_key)["messages"] == []
+
+
+def test_selection_and_colloquial_confirmation_can_create_group_in_one_turn(
+    tmp_path: Path,
+) -> None:
+    core = GMAgentCoreService(db_path=tmp_path / "select-confirm.db")
+    created = asyncio.run(core.ingest_group_formation_event(_event(
+        "event-select-confirm-create",
+        "message-select-confirm-create",
+        "帮我拉个 Agent 群分析退款原因并写报告",
+    )))
+    assert len(
+        created["analysis"]["groupFormation"]["currentRecommendation"][
+            "recommendations"
+        ]
+    ) >= 2
+
+    confirmed = asyncio.run(core.ingest_group_formation_event(_event(
+        "event-select-confirm",
+        "message-select-confirm",
+        "按第二套直接建群吧",
+    )))
+
+    assert confirmed["handled"] is True
+    assert confirmed["analysis"]["routing"]["route"] == "group_provisioning"
+    assert confirmed["analysis"]["groupProvisioning"]["status"] == "active"
+
+
+def test_trusted_attachment_summary_can_trigger_standalone_formation(
+    tmp_path: Path,
+) -> None:
+    core = GMAgentCoreService(db_path=tmp_path / "attachment-summary.db")
+    payload = _event(
+        "event-attachment-summary",
+        "message-attachment-summary",
+        "请根据附件帮我建一个 Agent 群",
+    ).model_dump(by_alias=True)
+    payload["content"]["attachments"] = [{"id": "prd-1", "type": "document"}]
+    payload["content"]["metadata"] = {
+        "trustedAttachmentSummaries": [
+            "PRD 要求分析退款上涨原因、核对数据并输出改进报告"
+        ],
+    }
+
+    result = asyncio.run(core.ingest_group_formation_event(
+        IMMessageEvent.model_validate(payload)
+    ))
+
+    assert result["handled"] is True
+    assert result["analysis"]["routing"]["route"] == "group_formation"
+
+
+def test_standalone_group_formation_llm_does_not_hold_runtime_lock(
+    tmp_path: Path,
+) -> None:
+    async def exercise() -> None:
+        core = GMAgentCoreService(db_path=tmp_path / "outside-lock.db")
+        runtime = core.ensure_group(
+            tenant_id="tenant-a",
+            platform="test-im",
+            group_id="special-scenario-room",
+        )
+        original = core.group_formation_service.create_session_async
+        started = asyncio.Event()
+        release = asyncio.Event()
+
+        async def delayed(*args, **kwargs):
+            started.set()
+            await release.wait()
+            return await original(*args, **kwargs)
+
+        with patch.object(
+            core.group_formation_service,
+            "create_session_async",
+            side_effect=delayed,
+        ):
+            task = asyncio.create_task(core.ingest_group_formation_event(_event(
+                "event-outside-lock",
+                "message-outside-lock",
+                "帮我拉个 Agent 群分析退款原因并写报告",
+            )))
+            await asyncio.wait_for(started.wait(), timeout=1)
+            await asyncio.wait_for(runtime.lock.acquire(), timeout=0.2)
+            runtime.lock.release()
+            release.set()
+            result = await asyncio.wait_for(task, timeout=2)
+        assert result["handled"] is True
+
+    asyncio.run(exercise())

@@ -93,7 +93,15 @@ class IntegrationStorage(Protocol):
         session_id: str,
         *,
         limit: int = 100,
+        recent: bool = False,
     ) -> list[dict[str, Any]]: ...
+    def load_formation_event(
+        self, session_id: str, source_message_id: str,
+    ) -> dict[str, Any] | None: ...
+    def append_formation_dialogue_event(
+        self, *, session_id: str, expected_revision: int, actor_id: str,
+        source_message_id: str | None, payload: dict[str, Any],
+    ) -> dict[str, Any]: ...
     def formation_event_exists(
         self,
         session_id: str,
@@ -120,7 +128,25 @@ class IntegrationStorage(Protocol):
         plan: dict[str, Any],
         expected_revision: int,
         event: dict[str, Any],
+        execution_lease: dict[str, Any] | None = None,
+        enqueue_job: bool = False,
     ) -> dict[str, Any]: ...
+    def load_group_provisioning_job(self, plan_id: str) -> dict[str, Any] | None: ...
+    def claim_group_provisioning_job(
+        self, *, worker_id: str, lease_seconds: float = 30,
+    ) -> dict[str, Any] | None: ...
+    def renew_group_provisioning_job(
+        self, plan_id: str, *, worker_id: str, lease_token: int, lease_seconds: float,
+    ) -> None: ...
+    def finish_group_provisioning_job(
+        self, plan_id: str, *, worker_id: str, lease_token: int,
+        retry_after_seconds: float | None = None, error: str | None = None,
+    ) -> None: ...
+    def load_provisioning_mock_group(self, external_group_id: str) -> dict | None: ...
+    def load_provisioning_mock_receipt(self, idempotency_key: str) -> dict | None: ...
+    def apply_provisioning_mock_operation(
+        self, operation: str, external_group_id: str, *, idempotency_key: str, payload: dict,
+    ) -> dict: ...
     def list_group_provisioning_events(
         self,
         plan_id: str,
@@ -259,6 +285,14 @@ class IntegrationStorage(Protocol):
         retry_delay_seconds: float = 1.0,
     ) -> list[dict[str, Any]]: ...
     def get_processing_receipt(self, receipt_id: str) -> dict[str, Any]: ...
+    def list_processing_receipts(
+        self,
+        group_key: str,
+        *,
+        statuses: tuple[str, ...] = ("queued", "processing"),
+        scenario_type: str | None = None,
+        limit: int = 50,
+    ) -> list[dict[str, Any]]: ...
     def list_processing_batches(self, group_key: str) -> list[dict[str, Any]]: ...
     def processing_overview(
         self,

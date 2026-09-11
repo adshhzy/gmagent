@@ -92,6 +92,22 @@ class AsyncIMProcessingService:
             receipt_id,
         )
 
+    async def list_receipts(
+        self,
+        group_key: str,
+        *,
+        statuses: tuple[str, ...] = ("queued", "processing"),
+        scenario_type: str | None = None,
+        limit: int = 50,
+    ) -> list[dict[str, Any]]:
+        return await asyncio.to_thread(
+            self.store.list_processing_receipts,
+            group_key,
+            statuses=statuses,
+            scenario_type=scenario_type,
+            limit=limit,
+        )
+
     async def start(self) -> None:
         if self._tasks or self.worker_count <= 0:
             return
@@ -358,6 +374,11 @@ class AsyncIMProcessingService:
             for event in events
         ):
             return "message_explicitly_disabled_batching"
+        if any(
+            event.metadata.get("specialScenarioDispatch")
+            for event in events
+        ):
+            return "special_scenario_dispatch_requires_strict_serial"
         # A possible special scenario must pass through SpecialScenarioGateway
         # one message at a time. This preflight is deliberately rule-only: it
         # prevents the generic intent micro-batch from bypassing the gateway
@@ -481,11 +502,28 @@ class AsyncIMProcessingService:
             elif event_type == "message.edited":
                 result = await self._process_edit(event, job_id, worker_id)
             else:
-                result = await self.core.ingest_im_event(
-                    event,
-                    processing_job_id=job_id,
-                    processing_worker_id=worker_id,
+                special_dispatch = event.metadata.get(
+                    "specialScenarioDispatch"
                 )
+                if (
+                    isinstance(special_dispatch, dict)
+                    and special_dispatch.get("scenarioType")
+                    == "collaboration.group_formation"
+                ):
+                    result = await self.core.ingest_group_formation_event(
+                        event,
+                        fallback_to_core=bool(
+                            special_dispatch.get("fallbackToCore")
+                        ),
+                        processing_job_id=job_id,
+                        processing_worker_id=worker_id,
+                    )
+                else:
+                    result = await self.core.ingest_im_event(
+                        event,
+                        processing_job_id=job_id,
+                        processing_worker_id=worker_id,
+                    )
             await asyncio.to_thread(
                 self.store.complete_processing_job,
                 job_id,

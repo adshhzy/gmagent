@@ -7,6 +7,7 @@ import re
 from collections import Counter
 from dataclasses import dataclass
 
+from .retrieval import select_candidate_agents
 from .schema import (
     AgentDirectorySnapshot,
     AgentMatch,
@@ -54,11 +55,12 @@ def recommend_teams(
     requester_permissions: list[str],
     max_recommendations: int = 3,
     recommendation_page: int = 0,
+    preserve_alternatives: bool = False,
 ) -> RecommendationResult:
     rejection_reasons: Counter[str] = Counter()
     eligible: list[DirectoryAgent] = []
     for agent in snapshot.agents:
-        reason = _hard_filter_reason(
+        reason = agent_hard_filter_reason(
             agent,
             brief,
             tenant_id=tenant_id,
@@ -88,23 +90,45 @@ def recommend_teams(
         (_rank_agent(agent, brief) for agent in eligible),
         key=lambda item: (-item.base_score, item.agent.id),
     )
-    required_ids = set(brief.required_agent_ids)
-    required_ranked = [
-        item for item in all_ranked if item.agent.id in required_ids
-    ]
-    ranked = (
-        required_ranked
-        + [item for item in all_ranked if item.agent.id not in required_ids]
-    )[:max(20, len(required_ranked))]
+    candidate_ids = {
+        agent.id
+        for agent in select_candidate_agents(
+            eligible,
+            brief,
+            budget=max(20, len(brief.required_agent_ids)),
+            ranking_scores={item.agent.id: item.base_score for item in all_ranked},
+        )
+    }
+    ranked = [item for item in all_ranked if item.agent.id in candidate_ids]
     teams = _generate_teams(ranked, brief)
+    meaningful_teams = _prune_non_contributing_teams(teams)
+    quality_teams = _pareto_frontier(meaningful_teams)
+    # The default card should contain only efficient choices. An explicit
+    # request for more than three recommendations broadens the pool to other
+    # meaningful alternatives, but never restores strictly non-contributing
+    # padding teams.
+    selection_pool = (
+        meaningful_teams
+        if max_recommendations > 3
+        else quality_teams
+    )
+    if preserve_alternatives and brief.constraints.min_agents == brief.constraints.max_agents:
+        # An exact-size participant draft asks for selectable rosters, not just
+        # a Pareto-optimal point. Keep bounded, equally capable alternatives;
+        # never relax size, hard filters, mandatory coverage or budget to fill
+        # card slots. The established unconstrained recommender is unchanged.
+        selection_pool = _bounded_roster_alternatives(quality_teams, meaningful_teams)
     recommendations = _select_recommendation_variants(
-        teams,
+        selection_pool,
         brief,
         max_recommendations=max_recommendations,
         recommendation_page=recommendation_page,
     )
-    if not recommendations and teams:
-        recommendations = [max(teams, key=lambda item: (item.score, -len(item.agents)))]
+    if not recommendations and meaningful_teams:
+        recommendations = [max(
+            meaningful_teams,
+            key=lambda item: (item.score, -len(item.agents)),
+        )]
     capability_gaps = (
         list(recommendations[0].missing_required_capabilities)
         if recommendations
@@ -117,7 +141,7 @@ def recommend_teams(
     )
 
 
-def _hard_filter_reason(
+def agent_hard_filter_reason(
     agent: DirectoryAgent,
     brief: GroupBrief,
     *,
@@ -126,6 +150,7 @@ def _hard_filter_reason(
     requester_id: str,
     requester_permissions: list[str],
 ) -> str | None:
+    """Return the deterministic policy reason that makes an Agent ineligible."""
     constraints = brief.constraints
     if agent.status != "available":
         return "agent_not_available"
@@ -241,12 +266,23 @@ def _generate_teams(ranked: list[RankedAgent], brief: GroupBrief) -> list[TeamRe
                 if not _within_budget(selected, brief):
                     continue
                 expanded.add(candidate)
-        scored = [
-            (_team_partial_score([ranked[index] for index in team], brief), team)
-            for team in expanded
-        ]
-        scored.sort(key=lambda item: (-item[0], item[1]))
-        beam = [team for _, team in scored[:120]]
+        scored = []
+        required_agent_ids = set(brief.required_agent_ids)
+        for team in expanded:
+            members = [ranked[index] for index in team]
+            # A common capability's higher quality score must not eliminate
+            # the only branch covering a rare mandatory capability. Weight
+            # expresses preference among covered needs, not permission to
+            # discard a low-weight mandatory need before final selection.
+            coverage_count = len({
+                capability for member in members for capability in member.required_matches
+            })
+            pinned_count = len(required_agent_ids & {member.agent.id for member in members})
+            scored.append((
+                coverage_count, pinned_count, _team_partial_score(members, brief), team,
+            ))
+        scored.sort(key=lambda item: (-item[0], -item[1], -item[2], item[3]))
+        beam = [team for _, _, _, team in scored[:120]]
         for team in beam:
             selected = [ranked[index] for index in team]
             if len(selected) < brief.constraints.min_agents:
@@ -420,6 +456,21 @@ def _select_recommendation_variants(
 ) -> list[TeamRecommendation]:
     full = [item for item in teams if not item.missing_required_capabilities]
     pool = full or teams
+    if not full and pool:
+        # When the latest size/budget limit makes complete coverage impossible,
+        # first minimize the remaining mandatory gaps. Choosing the smallest
+        # team before coverage can otherwise put a half-covered singleton
+        # ahead of a two-person team that meets most of the request. Weights
+        # rank equal gap counts; they do not make a mandatory need optional.
+        best_coverage = max(
+            (-len(item.missing_required_capabilities), item.required_coverage)
+            for item in pool
+        )
+        pool = [
+            item for item in pool
+            if (-len(item.missing_required_capabilities), item.required_coverage)
+            == best_coverage
+        ]
     if not pool:
         return []
     selected: list[TeamRecommendation] = []
@@ -466,6 +517,109 @@ def _select_recommendation_variants(
     if end <= len(selected):
         return selected[start:end]
     return selected[start:] + selected[:end - len(selected)]
+
+
+def _prune_non_contributing_teams(
+    teams: list[TeamRecommendation],
+) -> list[TeamRecommendation]:
+    """Drop supersets whose extra members add neither coverage nor score."""
+    result: list[TeamRecommendation] = []
+    for candidate in teams:
+        candidate_ids = {item.agent_id for item in candidate.agents}
+        has_better_subset = any(
+            _agent_ids(other) < candidate_ids
+            and _coverage_contains(other, candidate)
+            and other.score >= candidate.score
+            for other in teams
+        )
+        if not has_better_subset:
+            result.append(candidate)
+    return result
+
+
+def _bounded_roster_alternatives(
+    frontier: list[TeamRecommendation], meaningful: list[TeamRecommendation],
+) -> list[TeamRecommendation]:
+    """Retain nearby feasible rosters without trading away declared coverage."""
+    if not meaningful:
+        return frontier
+    complete = [team for team in meaningful if not team.missing_required_capabilities]
+    pool = complete or meaningful
+    best = max(pool, key=lambda team: (
+        -len(team.missing_required_capabilities), team.required_coverage,
+        team.score, len(team.covered_optional_capabilities), -team.estimated_cost, team.id,
+    ))
+    selected = list(frontier)
+    rosters = {frozenset(_agent_ids(team)) for team in selected}
+    for team in pool:
+        roster = frozenset(_agent_ids(team))
+        if (roster in rosters
+                or set(team.missing_required_capabilities) != set(best.missing_required_capabilities)
+                or not _coverage_contains(team, best)
+                or team.score < best.score - 5
+                or team.estimated_cost > best.estimated_cost * 1.5):
+            continue
+        selected.append(team.model_copy(update={
+            "explanation": team.explanation + " 这是同人数、同等能力覆盖的备选成员组合，请同时比较评分与费用。",
+        }))
+        rosters.add(roster)
+    return selected
+
+
+def _pareto_frontier(
+    teams: list[TeamRecommendation],
+) -> list[TeamRecommendation]:
+    """Keep teams not dominated on coverage, score, cost, and team size."""
+    return [
+        candidate
+        for candidate in teams
+        if not any(
+            other.id != candidate.id and _team_dominates(other, candidate)
+            for other in teams
+        )
+    ]
+
+
+def _team_dominates(
+    left: TeamRecommendation,
+    right: TeamRecommendation,
+) -> bool:
+    if not _coverage_contains(left, right):
+        return False
+    no_worse = (
+        left.score >= right.score
+        and left.estimated_cost <= right.estimated_cost
+        and len(left.agents) <= len(right.agents)
+    )
+    if not no_worse:
+        return False
+    return (
+        left.score > right.score
+        or left.estimated_cost < right.estimated_cost
+        or len(left.agents) < len(right.agents)
+        or set(left.covered_required_capabilities) > set(right.covered_required_capabilities)
+        or set(left.covered_optional_capabilities) > set(right.covered_optional_capabilities)
+        # Tied metrics must not make both rosters dominate each other. A stable
+        # representative retains the previous default of deduplicating ties.
+        or (_agent_ids(left) != _agent_ids(right) and _coverage_contains(right, left)
+            and left.id < right.id)
+    )
+
+
+def _coverage_contains(
+    left: TeamRecommendation,
+    right: TeamRecommendation,
+) -> bool:
+    return (
+        set(left.covered_required_capabilities)
+        >= set(right.covered_required_capabilities)
+        and set(left.covered_optional_capabilities)
+        >= set(right.covered_optional_capabilities)
+    )
+
+
+def _agent_ids(team: TeamRecommendation) -> set[str]:
+    return {item.agent_id for item in team.agents}
 
 
 def _team_partial_score(ranked: list[RankedAgent], brief: GroupBrief) -> float:

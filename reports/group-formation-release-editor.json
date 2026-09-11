@@ -1,0 +1,220 @@
+{
+  "schemaVersion": "participant-member-editor-report/1",
+  "providerMode": "offline",
+  "datasetSha256": "9b599cce2cda4d1ba9a028ff7d0aa8a898c572a3d9e541eb4e7ddd3b943762ac",
+  "productionReadinessEvidence": false,
+  "languageAccuracy": null,
+  "scenarios": 8,
+  "turnCount": 23,
+  "passedTurns": 23,
+  "passed": true,
+  "turns": [
+    {
+      "scenarioId": "human_add_remove_language",
+      "turn": 1,
+      "expectedReaction": "保存新增品控成员，不改变群名、目的和已有名单。",
+      "passed": true,
+      "errors": [],
+      "revisionBefore": 1,
+      "revisionAfter": 2
+    },
+    {
+      "scenarioId": "human_add_remove_language",
+      "turn": 2,
+      "expectedReaction": "只移除财务，不删除其他成员。",
+      "passed": true,
+      "errors": [],
+      "revisionBefore": 2,
+      "revisionAfter": 3
+    },
+    {
+      "scenarioId": "human_add_remove_language",
+      "turn": 3,
+      "expectedReaction": "自然语言改名保留手动编辑后的名单与用途。",
+      "passed": true,
+      "errors": [],
+      "revisionBefore": 3,
+      "revisionAfter": 4
+    },
+    {
+      "scenarioId": "human_add_remove_language",
+      "turn": 4,
+      "expectedReaction": "最终创建名单必须等于持久化草稿。",
+      "passed": true,
+      "errors": [],
+      "revisionBefore": 4,
+      "revisionAfter": 5
+    },
+    {
+      "scenarioId": "custom_agents_add_remove",
+      "turn": 1,
+      "expectedReaction": "手动选两个Agent，生成自定义名单，不要求选择整套推荐。",
+      "passed": true,
+      "errors": [],
+      "revisionBefore": 1,
+      "revisionAfter": 2
+    },
+    {
+      "scenarioId": "custom_agents_add_remove",
+      "turn": 2,
+      "expectedReaction": "移除一个Agent，保留另一个并重新计算成本和能力缺口。",
+      "passed": true,
+      "errors": [],
+      "revisionBefore": 2,
+      "revisionAfter": 3
+    },
+    {
+      "scenarioId": "custom_agents_add_remove",
+      "turn": 3,
+      "expectedReaction": "改名不恢复被删除的Agent。",
+      "passed": true,
+      "errors": [],
+      "revisionBefore": 3,
+      "revisionAfter": 4
+    },
+    {
+      "scenarioId": "custom_agents_add_remove",
+      "turn": 4,
+      "expectedReaction": "移除最后一个Agent后允许回到纯真人群。",
+      "passed": true,
+      "errors": [],
+      "revisionBefore": 4,
+      "revisionAfter": 5
+    },
+    {
+      "scenarioId": "custom_agents_add_remove",
+      "turn": 5,
+      "expectedReaction": "不从推荐候选偷偷补回Agent。",
+      "passed": true,
+      "errors": [],
+      "revisionBefore": 5,
+      "revisionAfter": 6
+    },
+    {
+      "scenarioId": "invalid_batch_atomic",
+      "turn": 1,
+      "expectedReaction": "任一身份无效，整批拒绝；不能先把有效真人加进去。",
+      "passed": true,
+      "errors": [],
+      "revisionBefore": 1,
+      "revisionAfter": 1
+    },
+    {
+      "scenarioId": "invalid_batch_atomic",
+      "turn": 2,
+      "expectedReaction": "修正后新操作正常保存。",
+      "passed": true,
+      "errors": [],
+      "revisionBefore": 1,
+      "revisionAfter": 2
+    },
+    {
+      "scenarioId": "requester_protection",
+      "turn": 1,
+      "expectedReaction": "拒绝删除发起人，草稿原样保留。",
+      "passed": true,
+      "errors": [],
+      "revisionBefore": 1,
+      "revisionAfter": 1
+    },
+    {
+      "scenarioId": "requester_protection",
+      "turn": 2,
+      "expectedReaction": "允许删除其他成员。",
+      "passed": true,
+      "errors": [],
+      "revisionBefore": 1,
+      "revisionAfter": 2
+    },
+    {
+      "scenarioId": "number_target_not_automatic",
+      "turn": 1,
+      "expectedReaction": "保留明确的真人目标3，不等同于上限。",
+      "passed": true,
+      "errors": [],
+      "revisionBefore": 1,
+      "revisionAfter": 2
+    },
+    {
+      "scenarioId": "number_target_not_automatic",
+      "turn": 2,
+      "expectedReaction": "保存删除，但提示当前2人未达到目标3；不自动改目标或补人。",
+      "passed": true,
+      "errors": [],
+      "revisionBefore": 2,
+      "revisionAfter": 3
+    },
+    {
+      "scenarioId": "number_target_not_automatic",
+      "turn": 3,
+      "expectedReaction": "用户补齐后恢复可确认状态。",
+      "passed": true,
+      "errors": [],
+      "revisionBefore": 3,
+      "revisionAfter": 4
+    },
+    {
+      "scenarioId": "stale_card_and_retry",
+      "turn": 1,
+      "expectedReaction": "更新名单产生新版本。",
+      "passed": true,
+      "errors": [],
+      "revisionBefore": 1,
+      "revisionAfter": 2
+    },
+    {
+      "scenarioId": "stale_card_and_retry",
+      "turn": 2,
+      "expectedReaction": "旧卡片提交拒绝，不覆盖并发新增成员。",
+      "passed": true,
+      "errors": [],
+      "revisionBefore": 2,
+      "revisionAfter": 2
+    },
+    {
+      "scenarioId": "stale_card_and_retry",
+      "turn": 3,
+      "expectedReaction": "核对新版本后移除；重复同一操作只执行一次。",
+      "passed": true,
+      "errors": [],
+      "revisionBefore": 2,
+      "revisionAfter": 3
+    },
+    {
+      "scenarioId": "unknown_human_and_withdraw",
+      "turn": 1,
+      "expectedReaction": "保留未解析姓名，不虚构成员。",
+      "passed": true,
+      "errors": [],
+      "revisionBefore": 1,
+      "revisionAfter": 2
+    },
+    {
+      "scenarioId": "unknown_human_and_withdraw",
+      "turn": 2,
+      "expectedReaction": "通过按钮只撤回对应未知人员要求。",
+      "passed": true,
+      "errors": [],
+      "revisionBefore": 2,
+      "revisionAfter": 3
+    },
+    {
+      "scenarioId": "cancelled_readonly",
+      "turn": 1,
+      "expectedReaction": "取消当前请求，不发邀请。",
+      "passed": true,
+      "errors": [],
+      "revisionBefore": 1,
+      "revisionAfter": 2
+    },
+    {
+      "scenarioId": "cancelled_readonly",
+      "turn": 2,
+      "expectedReaction": "旧卡片不可复活已取消请求。",
+      "passed": true,
+      "errors": [],
+      "revisionBefore": 2,
+      "revisionAfter": 2
+    }
+  ]
+}

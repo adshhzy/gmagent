@@ -12,3 +12,17 @@ __pycache__/
 .pytest_cache/
 evaluation_runs/
 node_modules/
+
+# Integration delivery: never commit local conversations, credentials or outputs.
+.env.*
+!.env.example
+.tmp/
+.codex_tmp/
+data/
+outputs/
+evaluation_runs_cli/
+*.sqlite
+*.sqlite3
+*.db
+*.db-shm
+*.db-wal

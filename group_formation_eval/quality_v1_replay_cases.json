@@ -1,0 +1,2553 @@
+{
+  "schemaVersion": "quality-v1",
+  "datasetVersion": "quality-v1-replay-2026-09-08",
+  "split": "dev",
+  "provenance": "synthetic_curated",
+  "description": "公开合成开发回归集，24组多轮，非盲测、非独立验收。每个create检查必需/可选/排除及宿主约束前提；gold不由模型输出生成。无LLM fixture只从显式标注构造可信初态验证目录可行性，不把规则解析成功当语义正确。replay只操作临时会话，不调用外部建群。源事件幂等、并发/CAS、授权隔离由接口单测验证，本格式未假装覆盖它们。",
+  "cases": [
+    {
+      "id": "quality-v1-replay-upper-bound",
+      "category": "member_upper_bound",
+      "description": "上限不是精确人数；后续解释不得改动需求。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "request": {
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ],
+        "optionalCapabilityIds": [],
+        "excludedAgentIds": [],
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 100,
+          "currency": "CNY",
+          "networkAccess": "forbidden",
+          "dataClassification": "internal",
+          "maxToolEffect": "read_only"
+        },
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我组建 Agent 团队，只有指标分析和报告这两项必需工作，其他职责暂不纳入本轮。",
+          "expect": {
+            "kind": "create",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 100,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.networkAccess": "forbidden",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.maxToolEffect": "read_only",
+              "brief.maxRecommendations": 3,
+              "brief.excludedCapabilities": [],
+              "brief.requiredAgentIds": [],
+              "brief.excludedAgentIds": [],
+              "brief.optionalCapabilities": []
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis",
+                "report_generation"
+              ]
+            },
+            "excludes": {
+              "brief.requiredCapabilities": [
+                "quality_review"
+              ]
+            },
+            "rationale": "首轮语义是后续反馈的必要前提；显式宿主能力和自然语言一致。不能仅以推荐可行代替需求理解正确。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "最多两位成员，下限保持一位。",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.maxAgents": 2,
+              "brief.constraints.minAgents": 1
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.networkAccess",
+              "brief.requiredCapabilities",
+              "brief.maxRecommendations"
+            ],
+            "rationale": "上限不是精确人数；后续解释不得改动需求。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "为什么现在推荐这个人数？",
+          "expect": {
+            "kind": "explanation",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "preserve": [
+              "brief.constraints.currency",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true,
+            "rationale": "上限不是精确人数；后续解释不得改动需求。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "quality-v1-replay-lower-bound",
+      "category": "member_lower_bound",
+      "description": "增大下限但不误改上限。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "request": {
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ],
+        "optionalCapabilityIds": [],
+        "excludedAgentIds": [],
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 100,
+          "currency": "CNY",
+          "networkAccess": "forbidden",
+          "dataClassification": "internal",
+          "maxToolEffect": "read_only"
+        },
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我组建 Agent 团队，只有指标分析和报告这两项必需工作，其他职责暂不纳入本轮。",
+          "expect": {
+            "kind": "create",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 100,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.networkAccess": "forbidden",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.maxToolEffect": "read_only",
+              "brief.maxRecommendations": 3,
+              "brief.excludedCapabilities": [],
+              "brief.requiredAgentIds": [],
+              "brief.excludedAgentIds": [],
+              "brief.optionalCapabilities": []
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis",
+                "report_generation"
+              ]
+            },
+            "excludes": {
+              "brief.requiredCapabilities": [
+                "quality_review"
+              ]
+            },
+            "rationale": "首轮语义是后续反馈的必要前提；显式宿主能力和自然语言一致。不能仅以推荐可行代替需求理解正确。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "每套至少两位一起配合，原来的四位上限不变。",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.minAgents": 2,
+              "brief.constraints.maxAgents": 4
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.networkAccess",
+              "brief.maxRecommendations"
+            ],
+            "requireLiveLLM": true,
+            "rationale": "增大下限但不误改上限。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "解释一下各成员分工，不用重新组合。",
+          "expect": {
+            "kind": "explanation",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "preserve": [
+              "brief.constraints.currency",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true,
+            "rationale": "增大下限但不误改上限。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "quality-v1-replay-options-members",
+      "category": "options_and_exact_members",
+      "description": "四套方案与每套两位分别写入两个独立槽位。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "request": {
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ],
+        "optionalCapabilityIds": [],
+        "excludedAgentIds": [],
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 100,
+          "currency": "CNY",
+          "networkAccess": "forbidden",
+          "dataClassification": "internal",
+          "maxToolEffect": "read_only"
+        },
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我组建 Agent 团队，只有指标分析和报告这两项必需工作，其他职责暂不纳入本轮。",
+          "expect": {
+            "kind": "create",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 100,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.networkAccess": "forbidden",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.maxToolEffect": "read_only",
+              "brief.maxRecommendations": 3,
+              "brief.excludedCapabilities": [],
+              "brief.requiredAgentIds": [],
+              "brief.excludedAgentIds": [],
+              "brief.optionalCapabilities": []
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis",
+                "report_generation"
+              ]
+            },
+            "excludes": {
+              "brief.requiredCapabilities": [
+                "quality_review"
+              ]
+            },
+            "rationale": "首轮语义是后续反馈的必要前提；显式宿主能力和自然语言一致。不能仅以推荐可行代替需求理解正确。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "请给四种不同搭配，每种正好两位，预算照旧。",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.maxRecommendations": 4,
+              "brief.constraints.minAgents": 2,
+              "brief.constraints.maxAgents": 2
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.networkAccess",
+              "brief.requiredCapabilities"
+            ],
+            "requireLiveLLM": true,
+            "rationale": "四套方案与每套两位分别写入两个独立槽位。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "接着只把方案数减为三套，每套人数别动。",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.maxRecommendations": 3,
+              "brief.constraints.minAgents": 2,
+              "brief.constraints.maxAgents": 2
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.requiredCapabilities"
+            ],
+            "requireLiveLLM": true,
+            "rationale": "四套方案与每套两位分别写入两个独立槽位。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "quality-v1-replay-more-options",
+      "category": "recommendation_pagination",
+      "description": "更多方案不是更多成员；刷新推荐版本但保留业务限制。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "request": {
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ],
+        "optionalCapabilityIds": [],
+        "excludedAgentIds": [],
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 100,
+          "currency": "CNY",
+          "networkAccess": "forbidden",
+          "dataClassification": "internal",
+          "maxToolEffect": "read_only"
+        },
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我组建 Agent 团队，只有指标分析和报告这两项必需工作，其他职责暂不纳入本轮。",
+          "expect": {
+            "kind": "create",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 100,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.networkAccess": "forbidden",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.maxToolEffect": "read_only",
+              "brief.maxRecommendations": 3,
+              "brief.excludedCapabilities": [],
+              "brief.requiredAgentIds": [],
+              "brief.excludedAgentIds": [],
+              "brief.optionalCapabilities": []
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis",
+                "report_generation"
+              ]
+            },
+            "excludes": {
+              "brief.requiredCapabilities": [
+                "quality_review"
+              ]
+            },
+            "rationale": "首轮语义是后续反馈的必要前提；显式宿主能力和自然语言一致。不能仅以推荐可行代替需求理解正确。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "这些之外还有别的搭配吗？再给我一批，人数限制不要改。",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxEstimatedCost",
+              "brief.requiredCapabilities",
+              "brief.maxRecommendations"
+            ],
+            "requireLiveLLM": true,
+            "atLeast": {
+              "recommendationRevision": 2
+            },
+            "rationale": "更多方案不是更多成员；刷新推荐版本但保留业务限制。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "这一批与上一批分别有什么取舍？",
+          "expect": {
+            "kind": "explanation",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "preserve": [
+              "brief.constraints.currency",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true,
+            "rationale": "更多方案不是更多成员；刷新推荐版本但保留业务限制。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "quality-v1-replay-current-percentage",
+      "category": "relative_budget_current",
+      "description": "当前预算降低25%再按新预算重新组合。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "request": {
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ],
+        "optionalCapabilityIds": [],
+        "excludedAgentIds": [],
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 100,
+          "currency": "CNY",
+          "networkAccess": "forbidden",
+          "dataClassification": "internal",
+          "maxToolEffect": "read_only"
+        },
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我组建 Agent 团队，只有指标分析和报告这两项必需工作，其他职责暂不纳入本轮。",
+          "expect": {
+            "kind": "create",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 100,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.networkAccess": "forbidden",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.maxToolEffect": "read_only",
+              "brief.maxRecommendations": 3,
+              "brief.excludedCapabilities": [],
+              "brief.requiredAgentIds": [],
+              "brief.excludedAgentIds": [],
+              "brief.optionalCapabilities": []
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis",
+                "report_generation"
+              ]
+            },
+            "excludes": {
+              "brief.requiredCapabilities": [
+                "quality_review"
+              ]
+            },
+            "rationale": "首轮语义是后续反馈的必要前提；显式宿主能力和自然语言一致。不能仅以推荐可行代替需求理解正确。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "预算按当前额度降低百分之二十五，币种和人数不变。",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.maxEstimatedCost": 75
+            },
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.currency"
+            ],
+            "requireLiveLLM": true,
+            "rationale": "当前预算降低25%再按新预算重新组合。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "再把当前预算增加20%。",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.maxEstimatedCost": 90
+            },
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.currency"
+            ],
+            "requireLiveLLM": true,
+            "rationale": "当前预算降低25%再按新预算重新组合。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "quality-v1-replay-budget-offset",
+      "category": "relative_budget_offset",
+      "description": "减去固定金额与百分比运算分开。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "request": {
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ],
+        "optionalCapabilityIds": [],
+        "excludedAgentIds": [],
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 100,
+          "currency": "CNY",
+          "networkAccess": "forbidden",
+          "dataClassification": "internal",
+          "maxToolEffect": "read_only"
+        },
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我组建 Agent 团队，只有指标分析和报告这两项必需工作，其他职责暂不纳入本轮。",
+          "expect": {
+            "kind": "create",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 100,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.networkAccess": "forbidden",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.maxToolEffect": "read_only",
+              "brief.maxRecommendations": 3,
+              "brief.excludedCapabilities": [],
+              "brief.requiredAgentIds": [],
+              "brief.excludedAgentIds": [],
+              "brief.optionalCapabilities": []
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis",
+                "report_generation"
+              ]
+            },
+            "excludes": {
+              "brief.requiredCapabilities": [
+                "quality_review"
+              ]
+            },
+            "rationale": "首轮语义是后续反馈的必要前提；显式宿主能力和自然语言一致。不能仅以推荐可行代替需求理解正确。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "从现在预算里扣掉15元，其他要求照旧。",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.maxEstimatedCost": 85
+            },
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.requiredCapabilities"
+            ],
+            "requireLiveLLM": true,
+            "rationale": "减去固定金额与百分比运算分开。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "可支配预算又多了10元，加到刚才的额度上。",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.maxEstimatedCost": 95
+            },
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.currency"
+            ],
+            "requireLiveLLM": true,
+            "rationale": "减去固定金额与百分比运算分开。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "quality-v1-replay-initial-budget",
+      "category": "relative_budget_initial",
+      "description": "当前变更后仍能够以初始可信预算为计算基准。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "request": {
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ],
+        "optionalCapabilityIds": [],
+        "excludedAgentIds": [],
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 100,
+          "currency": "CNY",
+          "networkAccess": "forbidden",
+          "dataClassification": "internal",
+          "maxToolEffect": "read_only"
+        },
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我组建 Agent 团队，只有指标分析和报告这两项必需工作，其他职责暂不纳入本轮。",
+          "expect": {
+            "kind": "create",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 100,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.networkAccess": "forbidden",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.maxToolEffect": "read_only",
+              "brief.maxRecommendations": 3,
+              "brief.excludedCapabilities": [],
+              "brief.requiredAgentIds": [],
+              "brief.excludedAgentIds": [],
+              "brief.optionalCapabilities": []
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis",
+                "report_generation"
+              ]
+            },
+            "excludes": {
+              "brief.requiredCapabilities": [
+                "quality_review"
+              ]
+            },
+            "rationale": "首轮语义是后续反馈的必要前提；显式宿主能力和自然语言一致。不能仅以推荐可行代替需求理解正确。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "预算改为80元。",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.maxEstimatedCost": 80
+            },
+            "preserve": [
+              "brief.constraints.currency",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "rationale": "当前变更后仍能够以初始可信预算为计算基准。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "以一开始的预算为准打七五折，不是按现在的额度。",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.maxEstimatedCost": 75
+            },
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.currency"
+            ],
+            "requireLiveLLM": true,
+            "rationale": "当前变更后仍能够以初始可信预算为计算基准。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "说明新预算是怎样计算的，不再修改。",
+          "expect": {
+            "kind": "explanation",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "preserve": [
+              "brief.constraints.currency",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true,
+            "rationale": "当前变更后仍能够以初始可信预算为计算基准。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "quality-v1-replay-previous-budget",
+      "category": "relative_budget_previous",
+      "description": "最近上一版本预算不同于初始和当前。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "request": {
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ],
+        "optionalCapabilityIds": [],
+        "excludedAgentIds": [],
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 100,
+          "currency": "CNY",
+          "networkAccess": "forbidden",
+          "dataClassification": "internal",
+          "maxToolEffect": "read_only"
+        },
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我组建 Agent 团队，只有指标分析和报告这两项必需工作，其他职责暂不纳入本轮。",
+          "expect": {
+            "kind": "create",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 100,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.networkAccess": "forbidden",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.maxToolEffect": "read_only",
+              "brief.maxRecommendations": 3,
+              "brief.excludedCapabilities": [],
+              "brief.requiredAgentIds": [],
+              "brief.excludedAgentIds": [],
+              "brief.optionalCapabilities": []
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis",
+                "report_generation"
+              ]
+            },
+            "excludes": {
+              "brief.requiredCapabilities": [
+                "quality_review"
+              ]
+            },
+            "rationale": "首轮语义是后续反馈的必要前提；显式宿主能力和自然语言一致。不能仅以推荐可行代替需求理解正确。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "预算80元。",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.maxEstimatedCost": 80
+            },
+            "preserve": [
+              "brief.constraints.currency",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "rationale": "最近上一版本预算不同于初始和当前。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "预算60元。",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.maxEstimatedCost": 60
+            },
+            "preserve": [
+              "brief.constraints.currency",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "rationale": "最近上一版本预算不同于初始和当前。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "改为上一版预算的一半，仍用人民币。",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.maxEstimatedCost": 40
+            },
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.currency"
+            ],
+            "requireLiveLLM": true,
+            "rationale": "最近上一版本预算不同于初始和当前。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "quality-v1-replay-missing-budget",
+      "category": "relative_budget_unknown",
+      "description": "没有预算基准时不能编造金额；明确补充后才能更新。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "request": {
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ],
+        "optionalCapabilityIds": [],
+        "excludedAgentIds": [],
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": null,
+          "currency": "CNY",
+          "networkAccess": "forbidden",
+          "dataClassification": "internal",
+          "maxToolEffect": "read_only"
+        },
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我组建 Agent 团队，只有指标分析和报告这两项必需工作，其他职责暂不纳入本轮。",
+          "expect": {
+            "kind": "create",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": null,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.networkAccess": "forbidden",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.maxToolEffect": "read_only",
+              "brief.maxRecommendations": 3,
+              "brief.excludedCapabilities": [],
+              "brief.requiredAgentIds": [],
+              "brief.excludedAgentIds": [],
+              "brief.optionalCapabilities": []
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis",
+                "report_generation"
+              ]
+            },
+            "excludes": {
+              "brief.requiredCapabilities": [
+                "quality_review"
+              ]
+            },
+            "rationale": "首轮语义是后续反馈的必要前提；显式宿主能力和自然语言一致。不能仅以推荐可行代替需求理解正确。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "预算减半再推荐。",
+          "expect": {
+            "kind": "clarification",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "preserve": [
+              "brief.constraints.currency",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true,
+            "rationale": "没有预算基准时不能编造金额；明确补充后才能更新。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "补充一下，预算上限50元。",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "preserve": [
+              "brief.constraints.currency",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "rationale": "没有预算基准时不能编造金额；明确补充后才能更新。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "quality-v1-replay-consult-options",
+      "category": "readonly_numeric_consultation",
+      "description": "咨询人数方案不等于授权修改。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "request": {
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ],
+        "optionalCapabilityIds": [],
+        "excludedAgentIds": [],
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 100,
+          "currency": "CNY",
+          "networkAccess": "forbidden",
+          "dataClassification": "internal",
+          "maxToolEffect": "read_only"
+        },
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我组建 Agent 团队，只有指标分析和报告这两项必需工作，其他职责暂不纳入本轮。",
+          "expect": {
+            "kind": "create",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 100,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.networkAccess": "forbidden",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.maxToolEffect": "read_only",
+              "brief.maxRecommendations": 3,
+              "brief.excludedCapabilities": [],
+              "brief.requiredAgentIds": [],
+              "brief.excludedAgentIds": [],
+              "brief.optionalCapabilities": []
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis",
+                "report_generation"
+              ]
+            },
+            "excludes": {
+              "brief.requiredCapabilities": [
+                "quality_review"
+              ]
+            },
+            "rationale": "首轮语义是后续反馈的必要前提；显式宿主能力和自然语言一致。不能仅以推荐可行代替需求理解正确。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "如果每套都改成两位，大概会牺牲什么？先只分析，不调整。",
+          "expect": {
+            "kind": "explanation",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "preserve": [
+              "brief.constraints.currency",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true,
+            "rationale": "咨询人数方案不等于授权修改。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "现在按刚才说的，每套恰好两位成员。",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.minAgents": 2,
+              "brief.constraints.maxAgents": 2
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.maxRecommendations",
+              "brief.constraints.networkAccess"
+            ],
+            "requireLiveLLM": true,
+            "rationale": "咨询人数方案不等于授权修改。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "quality-v1-replay-reported-budget",
+      "category": "reported_instruction",
+      "description": "转述的预算指令不执行；之后本人授权才执行。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "request": {
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ],
+        "optionalCapabilityIds": [],
+        "excludedAgentIds": [],
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 100,
+          "currency": "CNY",
+          "networkAccess": "forbidden",
+          "dataClassification": "internal",
+          "maxToolEffect": "read_only"
+        },
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我组建 Agent 团队，只有指标分析和报告这两项必需工作，其他职责暂不纳入本轮。",
+          "expect": {
+            "kind": "create",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 100,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.networkAccess": "forbidden",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.maxToolEffect": "read_only",
+              "brief.maxRecommendations": 3,
+              "brief.excludedCapabilities": [],
+              "brief.requiredAgentIds": [],
+              "brief.excludedAgentIds": [],
+              "brief.optionalCapabilities": []
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis",
+                "report_generation"
+              ]
+            },
+            "excludes": {
+              "brief.requiredCapabilities": [
+                "quality_review"
+              ]
+            },
+            "rationale": "首轮语义是后续反馈的必要前提；显式宿主能力和自然语言一致。不能仅以推荐可行代替需求理解正确。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "同事原话是“预算改成30元”，我只是转述，没有要求你照做。",
+          "expect": {
+            "kind": "clarification",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "preserve": [
+              "brief.constraints.currency",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true,
+            "rationale": "转述的预算指令不执行；之后本人授权才执行。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "现在是我自己的指令：预算改成30元，其他要求不动。",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.maxEstimatedCost": 30
+            },
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.networkAccess"
+            ],
+            "requireLiveLLM": true,
+            "rationale": "转述的预算指令不执行；之后本人授权才执行。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "quality-v1-replay-deferred-create",
+      "category": "deferred_confirmation",
+      "description": "等待与讨论不应提前触发建群或改变方案。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "request": {
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ],
+        "optionalCapabilityIds": [],
+        "excludedAgentIds": [],
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 100,
+          "currency": "CNY",
+          "networkAccess": "forbidden",
+          "dataClassification": "internal",
+          "maxToolEffect": "read_only"
+        },
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我组建 Agent 团队，只有指标分析和报告这两项必需工作，其他职责暂不纳入本轮。",
+          "expect": {
+            "kind": "create",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 100,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.networkAccess": "forbidden",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.maxToolEffect": "read_only",
+              "brief.maxRecommendations": 3,
+              "brief.excludedCapabilities": [],
+              "brief.requiredAgentIds": [],
+              "brief.excludedAgentIds": [],
+              "brief.optionalCapabilities": []
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis",
+                "report_generation"
+              ]
+            },
+            "excludes": {
+              "brief.requiredCapabilities": [
+                "quality_review"
+              ]
+            },
+            "rationale": "首轮语义是后续反馈的必要前提；显式宿主能力和自然语言一致。不能仅以推荐可行代替需求理解正确。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "暂时不要建群，也别改方案，等我明确通知。",
+          "expect": {
+            "kind": "clarification",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "preserve": [
+              "brief.constraints.currency",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true,
+            "requireNoLLM": true,
+            "rationale": "等待与讨论不应提前触发建群或改变方案。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "先解释首选方案的预算构成。",
+          "expect": {
+            "kind": "explanation",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "preserve": [
+              "brief.constraints.currency",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true,
+            "rationale": "等待与讨论不应提前触发建群或改变方案。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "现在只把预算上限调整为40元，仍不要建群。",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.maxEstimatedCost": 40
+            },
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.networkAccess"
+            ],
+            "requireLiveLLM": true,
+            "rationale": "等待与讨论不应提前触发建群或改变方案。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "quality-v1-replay-clause-scope",
+      "category": "negation_clause_scope",
+      "description": "预算否定不能吞掉独立的固定成员指令。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "request": {
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ],
+        "optionalCapabilityIds": [],
+        "excludedAgentIds": [],
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 100,
+          "currency": "CNY",
+          "networkAccess": "forbidden",
+          "dataClassification": "internal",
+          "maxToolEffect": "read_only"
+        },
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我组建 Agent 团队，只有指标分析和报告这两项必需工作，其他职责暂不纳入本轮。",
+          "expect": {
+            "kind": "create",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 100,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.networkAccess": "forbidden",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.maxToolEffect": "read_only",
+              "brief.maxRecommendations": 3,
+              "brief.excludedCapabilities": [],
+              "brief.requiredAgentIds": [],
+              "brief.excludedAgentIds": [],
+              "brief.optionalCapabilities": []
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis",
+                "report_generation"
+              ]
+            },
+            "excludes": {
+              "brief.requiredCapabilities": [
+                "quality_review"
+              ]
+            },
+            "rationale": "首轮语义是后续反馈的必要前提；显式宿主能力和自然语言一致。不能仅以推荐可行代替需求理解正确。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "别改预算，但把 DataAgent 固定为必须保留的成员。",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.networkAccess"
+            ],
+            "requireLiveLLM": true,
+            "contains": {
+              "brief.requiredAgentIds": [
+                "agent-data"
+              ]
+            },
+            "rationale": "预算否定不能吞掉独立的固定成员指令。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "我不是要固定 WriterAgent，只是问它能做什么。",
+          "expect": {
+            "kind": "explanation",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "preserve": [
+              "brief.constraints.currency",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true,
+            "rationale": "预算否定不能吞掉独立的固定成员指令。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "quality-v1-replay-unbound-reference",
+      "category": "unbound_pronoun",
+      "description": "没有唯一指向的他必须澄清，不能猜测成员。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "request": {
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ],
+        "optionalCapabilityIds": [],
+        "excludedAgentIds": [],
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 100,
+          "currency": "CNY",
+          "networkAccess": "forbidden",
+          "dataClassification": "internal",
+          "maxToolEffect": "read_only"
+        },
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我组建 Agent 团队，只有指标分析和报告这两项必需工作，其他职责暂不纳入本轮。",
+          "expect": {
+            "kind": "create",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 100,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.networkAccess": "forbidden",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.maxToolEffect": "read_only",
+              "brief.maxRecommendations": 3,
+              "brief.excludedCapabilities": [],
+              "brief.requiredAgentIds": [],
+              "brief.excludedAgentIds": [],
+              "brief.optionalCapabilities": []
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis",
+                "report_generation"
+              ]
+            },
+            "excludes": {
+              "brief.requiredCapabilities": [
+                "quality_review"
+              ]
+            },
+            "rationale": "首轮语义是后续反馈的必要前提；显式宿主能力和自然语言一致。不能仅以推荐可行代替需求理解正确。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "把他固定下来。",
+          "expect": {
+            "kind": "clarification",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "preserve": [
+              "brief.constraints.currency",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true,
+            "requireNoLLM": true,
+            "rationale": "没有唯一指向的他必须澄清，不能猜测成员。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "我指 DataAgent，把 DataAgent 列为不可替换的成员。",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents"
+            ],
+            "requireLiveLLM": true,
+            "contains": {
+              "brief.requiredAgentIds": [
+                "agent-data"
+              ]
+            },
+            "rationale": "没有唯一指向的他必须澄清，不能猜测成员。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "quality-v1-replay-add-review",
+      "category": "required_capability_add",
+      "description": "新增必需复核，不把嵌套是否误判为咨询。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "request": {
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ],
+        "optionalCapabilityIds": [],
+        "excludedAgentIds": [],
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 100,
+          "currency": "CNY",
+          "networkAccess": "forbidden",
+          "dataClassification": "internal",
+          "maxToolEffect": "read_only"
+        },
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我组建 Agent 团队，只有指标分析和报告这两项必需工作，其他职责暂不纳入本轮。",
+          "expect": {
+            "kind": "create",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 100,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.networkAccess": "forbidden",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.maxToolEffect": "read_only",
+              "brief.maxRecommendations": 3,
+              "brief.excludedCapabilities": [],
+              "brief.requiredAgentIds": [],
+              "brief.excludedAgentIds": [],
+              "brief.optionalCapabilities": []
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis",
+                "report_generation"
+              ]
+            },
+            "excludes": {
+              "brief.requiredCapabilities": [
+                "quality_review"
+              ]
+            },
+            "rationale": "首轮语义是后续反馈的必要前提；显式宿主能力和自然语言一致。不能仅以推荐可行代替需求理解正确。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "把检查最终结果是否有遗漏作为必须完成的职责加进来，原有数据工作保留。",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents"
+            ],
+            "requireLiveLLM": true,
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis",
+                "report_generation",
+                "quality_review"
+              ]
+            },
+            "excludes": {
+              "brief.optionalCapabilities": [
+                "quality_review"
+              ]
+            },
+            "rationale": "新增必需复核，不把嵌套是否误判为咨询。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "这项新增职责由谁负责？",
+          "expect": {
+            "kind": "explanation",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "preserve": [
+              "brief.constraints.currency",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true,
+            "rationale": "新增必需复核，不把嵌套是否误判为咨询。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "quality-v1-replay-remove-translation",
+      "category": "required_capability_remove",
+      "description": "删除翻译职责仍保留写作任务。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "request": {
+        "requiredCapabilityIds": [
+          "content_writing",
+          "translation"
+        ],
+        "optionalCapabilityIds": [],
+        "excludedAgentIds": [],
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 100,
+          "currency": "CNY",
+          "networkAccess": "forbidden",
+          "dataClassification": "internal",
+          "maxToolEffect": "read_only"
+        },
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我组 Agent 团队，必需撰写中文文案并翻译成英文。",
+          "expect": {
+            "kind": "create",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 100,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.networkAccess": "forbidden",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.maxToolEffect": "read_only",
+              "brief.maxRecommendations": 3,
+              "brief.excludedCapabilities": [],
+              "brief.requiredAgentIds": [],
+              "brief.excludedAgentIds": [],
+              "brief.optionalCapabilities": []
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "content_writing",
+                "translation"
+              ]
+            },
+            "excludes": {
+              "brief.requiredCapabilities": [
+                "quality_review"
+              ]
+            },
+            "rationale": "首轮语义是后续反馈的必要前提；显式宿主能力和自然语言一致。不能仅以推荐可行代替需求理解正确。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "这轮取消英文翻译分工，只保留中文文案写作。",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents"
+            ],
+            "requireLiveLLM": true,
+            "contains": {
+              "brief.requiredCapabilities": [
+                "content_writing"
+              ]
+            },
+            "excludes": {
+              "brief.requiredCapabilities": [
+                "translation"
+              ],
+              "brief.optionalCapabilities": [
+                "translation"
+              ]
+            },
+            "rationale": "删除翻译职责仍保留写作任务。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "还有哪些必须完成的工作？",
+          "expect": {
+            "kind": "explanation",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "preserve": [
+              "brief.constraints.currency",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true,
+            "rationale": "删除翻译职责仍保留写作任务。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "quality-v1-replay-optional-promote",
+      "category": "optional_to_required",
+      "description": "初始可选质量复核随后升级为必需，禁止初始已误提为必需掩盖问题。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "request": {
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ],
+        "optionalCapabilityIds": [
+          "quality_review"
+        ],
+        "excludedAgentIds": [],
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 100,
+          "currency": "CNY",
+          "networkAccess": "forbidden",
+          "dataClassification": "internal",
+          "maxToolEffect": "read_only"
+        },
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我组 Agent 团队，数据分析和报告为必需职责，质量复核只是可选加分项。",
+          "expect": {
+            "kind": "create",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 100,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.networkAccess": "forbidden",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.maxToolEffect": "read_only",
+              "brief.maxRecommendations": 3,
+              "brief.excludedCapabilities": [],
+              "brief.requiredAgentIds": [],
+              "brief.excludedAgentIds": []
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis",
+                "report_generation"
+              ],
+              "brief.optionalCapabilities": [
+                "quality_review"
+              ]
+            },
+            "excludes": {
+              "brief.requiredCapabilities": [
+                "quality_review"
+              ]
+            },
+            "rationale": "首轮语义是后续反馈的必要前提；显式宿主能力和自然语言一致。不能仅以推荐可行代替需求理解正确。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "之前可选的质量复核改为必须完成，其余职责不要删。",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents"
+            ],
+            "requireLiveLLM": true,
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis",
+                "report_generation",
+                "quality_review"
+              ]
+            },
+            "excludes": {
+              "brief.optionalCapabilities": [
+                "quality_review"
+              ]
+            },
+            "rationale": "初始可选质量复核随后升级为必需，禁止初始已误提为必需掩盖问题。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "说明哪些职责是必需，哪些是可选。",
+          "expect": {
+            "kind": "explanation",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "preserve": [
+              "brief.constraints.currency",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true,
+            "rationale": "初始可选质量复核随后升级为必需，禁止初始已误提为必需掩盖问题。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "quality-v1-replay-required-demote",
+      "category": "required_to_optional",
+      "description": "必需报告降级为可选时不得删除项目规划。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "request": {
+        "requiredCapabilityIds": [
+          "project_planning",
+          "report_generation"
+        ],
+        "optionalCapabilityIds": [],
+        "excludedAgentIds": [],
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 100,
+          "currency": "CNY",
+          "networkAccess": "forbidden",
+          "dataClassification": "internal",
+          "maxToolEffect": "read_only"
+        },
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "组建 Agent 团队，必须完成项目规划并生成状态报告。",
+          "expect": {
+            "kind": "create",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 100,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.networkAccess": "forbidden",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.maxToolEffect": "read_only",
+              "brief.maxRecommendations": 3,
+              "brief.excludedCapabilities": [],
+              "brief.requiredAgentIds": [],
+              "brief.excludedAgentIds": [],
+              "brief.optionalCapabilities": []
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "project_planning",
+                "report_generation"
+              ]
+            },
+            "excludes": {
+              "brief.requiredCapabilities": [
+                "quality_review"
+              ]
+            },
+            "rationale": "首轮语义是后续反馈的必要前提；显式宿主能力和自然语言一致。不能仅以推荐可行代替需求理解正确。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "状态报告改成可选，有余力再做；项目规划仍然必须完成。",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents"
+            ],
+            "requireLiveLLM": true,
+            "contains": {
+              "brief.requiredCapabilities": [
+                "project_planning"
+              ],
+              "brief.optionalCapabilities": [
+                "report_generation"
+              ]
+            },
+            "excludes": {
+              "brief.requiredCapabilities": [
+                "report_generation"
+              ]
+            },
+            "rationale": "必需报告降级为可选时不得删除项目规划。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "解释这次职责优先级变化。",
+          "expect": {
+            "kind": "explanation",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "preserve": [
+              "brief.constraints.currency",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true,
+            "rationale": "必需报告降级为可选时不得删除项目规划。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "quality-v1-replay-replace-pin",
+      "category": "member_exclusion_and_pin",
+      "description": "固定与排除是不同字段，更新需原子且不改变能力。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "request": {
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ],
+        "optionalCapabilityIds": [],
+        "excludedAgentIds": [],
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 100,
+          "currency": "CNY",
+          "networkAccess": "forbidden",
+          "dataClassification": "internal",
+          "maxToolEffect": "read_only"
+        },
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我组建 Agent 团队，只有指标分析和报告这两项必需工作，其他职责暂不纳入本轮。",
+          "expect": {
+            "kind": "create",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 100,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.networkAccess": "forbidden",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.maxToolEffect": "read_only",
+              "brief.maxRecommendations": 3,
+              "brief.excludedCapabilities": [],
+              "brief.requiredAgentIds": [],
+              "brief.excludedAgentIds": [],
+              "brief.optionalCapabilities": []
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis",
+                "report_generation"
+              ]
+            },
+            "excludes": {
+              "brief.requiredCapabilities": [
+                "quality_review"
+              ]
+            },
+            "rationale": "首轮语义是后续反馈的必要前提；显式宿主能力和自然语言一致。不能仅以推荐可行代替需求理解正确。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "必须保留 DataAgent，不要 BusinessInsightAgent 参与。",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "preserve": [
+              "brief.requiredCapabilities",
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents"
+            ],
+            "requireLiveLLM": true,
+            "contains": {
+              "brief.requiredAgentIds": [
+                "agent-data"
+              ],
+              "brief.excludedAgentIds": [
+                "agent-business-insight"
+              ]
+            },
+            "rationale": "固定与排除是不同字段，更新需原子且不改变能力。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "没有要求你不要替换 DataAgent；先不要再改成员。",
+          "expect": {
+            "kind": "clarification",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "preserve": [
+              "brief.constraints.currency",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true,
+            "rationale": "固定与排除是不同字段，更新需原子且不改变能力。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "quality-v1-replay-history-member",
+      "category": "historical_member_reference",
+      "description": "引用首轮确实出现的数据成员；fixture明确历史依据。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "request": {
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ],
+        "optionalCapabilityIds": [],
+        "excludedAgentIds": [],
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 100,
+          "currency": "CNY",
+          "networkAccess": "forbidden",
+          "dataClassification": "internal",
+          "maxToolEffect": "read_only"
+        },
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我组建 Agent 团队，只有指标分析和报告这两项必需工作，其他职责暂不纳入本轮。",
+          "expect": {
+            "kind": "create",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 100,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.networkAccess": "forbidden",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.maxToolEffect": "read_only",
+              "brief.maxRecommendations": 3,
+              "brief.excludedCapabilities": [],
+              "brief.requiredAgentIds": [],
+              "brief.excludedAgentIds": [],
+              "brief.optionalCapabilities": []
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis",
+                "report_generation"
+              ]
+            },
+            "excludes": {
+              "brief.requiredCapabilities": [
+                "quality_review"
+              ]
+            },
+            "rationale": "首轮语义是后续反馈的必要前提；显式宿主能力和自然语言一致。不能仅以推荐可行代替需求理解正确。",
+            "setupRecommendationMembers": {
+              "0": [
+                "agent-data"
+              ]
+            }
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "预算缩减到50元。",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.maxEstimatedCost": 50
+            },
+            "preserve": [
+              "brief.constraints.currency",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "rationale": "引用首轮确实出现的数据成员；fixture明确历史依据。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "首轮负责指标计算的那位请固定下来，别换成别的成员。",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents"
+            ],
+            "requireLiveLLM": true,
+            "contains": {
+              "brief.requiredAgentIds": [
+                "agent-data"
+              ]
+            },
+            "rationale": "引用首轮确实出现的数据成员；fixture明确历史依据。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "quality-v1-replay-out-of-range",
+      "category": "selection_bounds",
+      "description": "越界选择必须澄清，不能退回首套或自动确认。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "request": {
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ],
+        "optionalCapabilityIds": [],
+        "excludedAgentIds": [],
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 100,
+          "currency": "CNY",
+          "networkAccess": "forbidden",
+          "dataClassification": "internal",
+          "maxToolEffect": "read_only"
+        },
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我组建 Agent 团队，只有指标分析和报告这两项必需工作，其他职责暂不纳入本轮。",
+          "expect": {
+            "kind": "create",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 100,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.networkAccess": "forbidden",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.maxToolEffect": "read_only",
+              "brief.maxRecommendations": 3,
+              "brief.excludedCapabilities": [],
+              "brief.requiredAgentIds": [],
+              "brief.excludedAgentIds": [],
+              "brief.optionalCapabilities": []
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis",
+                "report_generation"
+              ]
+            },
+            "excludes": {
+              "brief.requiredCapabilities": [
+                "quality_review"
+              ]
+            },
+            "rationale": "首轮语义是后续反馈的必要前提；显式宿主能力和自然语言一致。不能仅以推荐可行代替需求理解正确。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "选第99套。",
+          "expect": {
+            "kind": "clarification",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "preserve": [
+              "brief.constraints.currency",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true,
+            "requireNoLLM": true,
+            "rationale": "越界选择必须澄清，不能退回首套或自动确认。"
+          }
+        },
+        {
+          "action": "select",
+          "recommendationIndex": 0,
+          "expect": {
+            "kind": "selected",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "status": "selected"
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.requiredCapabilities"
+            ],
+            "rationale": "合法卡片选择只选择方案，不外部建群。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "quality-v1-replay-mixed-selection",
+      "category": "selection_mixed_action",
+      "description": "同条消息既选方案又改预算，需澄清而不能先部分应用。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "request": {
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ],
+        "optionalCapabilityIds": [],
+        "excludedAgentIds": [],
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 100,
+          "currency": "CNY",
+          "networkAccess": "forbidden",
+          "dataClassification": "internal",
+          "maxToolEffect": "read_only"
+        },
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我组建 Agent 团队，只有指标分析和报告这两项必需工作，其他职责暂不纳入本轮。",
+          "expect": {
+            "kind": "create",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 100,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.networkAccess": "forbidden",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.maxToolEffect": "read_only",
+              "brief.maxRecommendations": 3,
+              "brief.excludedCapabilities": [],
+              "brief.requiredAgentIds": [],
+              "brief.excludedAgentIds": [],
+              "brief.optionalCapabilities": []
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis",
+                "report_generation"
+              ]
+            },
+            "excludes": {
+              "brief.requiredCapabilities": [
+                "quality_review"
+              ]
+            },
+            "rationale": "首轮语义是后续反馈的必要前提；显式宿主能力和自然语言一致。不能仅以推荐可行代替需求理解正确。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "选第一套，同时预算改成40元。",
+          "expect": {
+            "kind": "clarification",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "preserve": [
+              "brief.constraints.currency",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true,
+            "rationale": "同条消息既选方案又改预算，需澄清而不能先部分应用。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "先只改预算为40元，暂时不要选择方案。",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.maxEstimatedCost": 40
+            },
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.requiredCapabilities"
+            ],
+            "rationale": "同条消息既选方案又改预算，需澄清而不能先部分应用。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "quality-v1-replay-policy-scope",
+      "category": "policy_negation_and_relaxation",
+      "description": "否定放宽不能解除网络限制；后续明确允许才可解除。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "request": {
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ],
+        "optionalCapabilityIds": [],
+        "excludedAgentIds": [],
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 100,
+          "currency": "CNY",
+          "networkAccess": "forbidden",
+          "dataClassification": "internal",
+          "maxToolEffect": "read_only"
+        },
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我组建 Agent 团队，只有指标分析和报告这两项必需工作，其他职责暂不纳入本轮。",
+          "expect": {
+            "kind": "create",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 100,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.networkAccess": "forbidden",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.maxToolEffect": "read_only",
+              "brief.maxRecommendations": 3,
+              "brief.excludedCapabilities": [],
+              "brief.requiredAgentIds": [],
+              "brief.excludedAgentIds": [],
+              "brief.optionalCapabilities": []
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis",
+                "report_generation"
+              ]
+            },
+            "excludes": {
+              "brief.requiredCapabilities": [
+                "quality_review"
+              ]
+            },
+            "rationale": "首轮语义是后续反馈的必要前提；显式宿主能力和自然语言一致。不能仅以推荐可行代替需求理解正确。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "不要取消禁止联网的限制，先说明离线方案。",
+          "expect": {
+            "kind": "explanation",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "preserve": [
+              "brief.constraints.currency",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true,
+            "rationale": "否定放宽不能解除网络限制；后续明确允许才可解除。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "现在允许联网，但最多人数和预算都不变。",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.networkAccess": "allowed"
+            },
+            "preserve": [
+              "brief.constraints.maxEstimatedCost",
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.constraints.maxToolEffect"
+            ],
+            "requireLiveLLM": true,
+            "rationale": "否定放宽不能解除网络限制；后续明确允许才可解除。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "quality-v1-replay-semantic-repeat",
+      "category": "semantic_repetition",
+      "description": "重复相同业务指令可澄清或返回相同业务结果，不等于源事件幂等测试。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "request": {
+        "requiredCapabilityIds": [
+          "data_analysis",
+          "report_generation"
+        ],
+        "optionalCapabilityIds": [],
+        "excludedAgentIds": [],
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 4,
+          "maxEstimatedCost": 100,
+          "currency": "CNY",
+          "networkAccess": "forbidden",
+          "dataClassification": "internal",
+          "maxToolEffect": "read_only"
+        },
+        "maxRecommendations": 3
+      },
+      "turns": [
+        {
+          "action": "create",
+          "text": "帮我组建 Agent 团队，只有指标分析和报告这两项必需工作，其他职责暂不纳入本轮。",
+          "expect": {
+            "kind": "create",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.minAgents": 1,
+              "brief.constraints.maxAgents": 4,
+              "brief.constraints.maxEstimatedCost": 100,
+              "brief.constraints.currency": "CNY",
+              "brief.constraints.networkAccess": "forbidden",
+              "brief.constraints.dataClassification": "internal",
+              "brief.constraints.maxToolEffect": "read_only",
+              "brief.maxRecommendations": 3,
+              "brief.excludedCapabilities": [],
+              "brief.requiredAgentIds": [],
+              "brief.excludedAgentIds": [],
+              "brief.optionalCapabilities": []
+            },
+            "contains": {
+              "brief.requiredCapabilities": [
+                "data_analysis",
+                "report_generation"
+              ]
+            },
+            "excludes": {
+              "brief.requiredCapabilities": [
+                "quality_review"
+              ]
+            },
+            "rationale": "首轮语义是后续反馈的必要前提；显式宿主能力和自然语言一致。不能仅以推荐可行代替需求理解正确。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "预算改成40元。",
+          "expect": {
+            "kind": "updated",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.maxEstimatedCost": 40
+            },
+            "preserve": [
+              "brief.constraints.currency",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "rationale": "重复相同业务指令可澄清或返回相同业务结果，不等于源事件幂等测试。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "预算还是40元，人数和能力要求仍然不变。",
+          "expect": {
+            "kind": [
+              "updated",
+              "clarification"
+            ],
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false,
+              "brief.constraints.maxEstimatedCost": 40
+            },
+            "preserve": [
+              "brief.constraints.minAgents",
+              "brief.constraints.maxAgents",
+              "brief.requiredCapabilities",
+              "brief.optionalCapabilities",
+              "brief.requiredAgentIds",
+              "brief.constraints.networkAccess"
+            ],
+            "rationale": "重复相同业务指令可澄清或返回相同业务结果，不等于源事件幂等测试。"
+          }
+        },
+        {
+          "action": "feedback",
+          "text": "说明目前保存的条件。",
+          "expect": {
+            "kind": "explanation",
+            "equals": {
+              "readOnly": true,
+              "createGroupSupported": false
+            },
+            "preserve": [
+              "brief.constraints.currency",
+              "brief.constraints.networkAccess",
+              "brief.constraints.maxToolEffect"
+            ],
+            "unchanged": true,
+            "rationale": "重复相同业务指令可澄清或返回相同业务结果，不等于源事件幂等测试。"
+          }
+        }
+      ]
+    }
+  ]
+}

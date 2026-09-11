@@ -1,0 +1,762 @@
+{
+  "schemaVersion": "quality-v1",
+  "datasetVersion": "quality-v1-first-turn-2026-09-08",
+  "split": "dev",
+  "provenance": "synthetic_curated",
+  "description": "公开人工合成开发回归集，不是盲测或独立验收。26条正向目的/约束/必需可选/组合请求和6条负触发，其中2条纯语言数值槽位不注入宿主约束。request仅承载独立宿主输入，不由expected gold注入。gold缺省表示未标注/不适用，[]表示明确空集合；不可行案例允许能力缺口但不得违规推荐。",
+  "cases": [
+    {
+      "id": "quality-v1-first-metrics-report",
+      "category": "business_goal",
+      "description": "帮我组个 Agent 团队，统计各渠道转化率并输出一份指标报告。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "text": "帮我组个 Agent 团队，统计各渠道转化率并输出一份指标报告。",
+      "shouldTrigger": true,
+      "request": {},
+      "expectedRequiredCapabilities": [
+        "data_analysis",
+        "report_generation"
+      ],
+      "expectedAnyAgentIds": [
+        "agent-data"
+      ],
+      "relevantAgentIds": [
+        "agent-data",
+        "agent-business-insight",
+        "agent-writer",
+        "agent-reviewer"
+      ],
+      "irrelevantAgentIds": [
+        "agent-engineer",
+        "agent-design",
+        "agent-support"
+      ]
+    },
+    {
+      "id": "quality-v1-first-business-cause",
+      "category": "business_goal",
+      "description": "请组建 Agent 小组，结合经营背景诊断会员流失的原因，形成改进方案。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "text": "请组建 Agent 小组，结合经营背景诊断会员流失的原因，形成改进方案。",
+      "shouldTrigger": true,
+      "request": {},
+      "expectedRequiredCapabilities": [
+        "business_diagnosis",
+        "report_generation"
+      ],
+      "expectedAnyAgentIds": [
+        "agent-business-insight",
+        "agent-data"
+      ],
+      "relevantAgentIds": [
+        "agent-business-insight",
+        "agent-data",
+        "agent-writer",
+        "agent-reviewer"
+      ]
+    },
+    {
+      "id": "quality-v1-first-fresh-market",
+      "category": "realtime_information",
+      "description": "帮我拉个 Agent 群，查询本周公开新闻，调研竞争对手新品并整理结论。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "text": "帮我拉个 Agent 群，查询本周公开新闻，调研竞争对手新品并整理结论。",
+      "shouldTrigger": true,
+      "request": {
+        "constraintOverrides": {
+          "dataClassification": "public",
+          "networkAccess": "required"
+        }
+      },
+      "expectedRequiredCapabilities": [
+        "research",
+        "realtime_information_lookup",
+        "report_generation"
+      ],
+      "expectedAnyAgentIds": [
+        "agent-research"
+      ],
+      "relevantAgentIds": [
+        "agent-research",
+        "agent-writer",
+        "agent-reviewer"
+      ]
+    },
+    {
+      "id": "quality-v1-first-existing-copy",
+      "category": "scope_not_research",
+      "description": "组个 Agent 团队，只根据我给的素材撰写宣传邮件，不用调研，也不要联网。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "text": "组个 Agent 团队，只根据我给的素材撰写宣传邮件，不用调研，也不要联网。",
+      "shouldTrigger": true,
+      "request": {
+        "constraintOverrides": {
+          "networkAccess": "forbidden"
+        }
+      },
+      "expectedRequiredCapabilities": [
+        "content_writing"
+      ],
+      "expectedAnyAgentIds": [
+        "agent-writer"
+      ],
+      "relevantAgentIds": [
+        "agent-writer",
+        "agent-reviewer"
+      ],
+      "expectedOptionalCapabilities": [],
+      "forbiddenRequiredCapabilities": [
+        "research",
+        "realtime_information_lookup"
+      ],
+      "excludedAgentIds": [
+        "agent-research"
+      ]
+    },
+    {
+      "id": "quality-v1-first-translate-artifact",
+      "category": "artifact_not_new_research",
+      "description": "帮我找 Agent 组队，把已有的行业调研报告翻译成英文并复核译文，不需要重新调研。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "text": "帮我找 Agent 组队，把已有的行业调研报告翻译成英文并复核译文，不需要重新调研。",
+      "shouldTrigger": true,
+      "request": {},
+      "expectedRequiredCapabilities": [
+        "translation",
+        "quality_review"
+      ],
+      "expectedAnyAgentIds": [
+        "agent-writer"
+      ],
+      "relevantAgentIds": [
+        "agent-writer",
+        "agent-reviewer"
+      ],
+      "forbiddenRequiredCapabilities": [
+        "research",
+        "realtime_information_lookup"
+      ]
+    },
+    {
+      "id": "quality-v1-first-software-plan",
+      "category": "complementary_team",
+      "description": "拉一个 Agent 协作组，实现库存接口，并制定开发排期和上线计划。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "text": "拉一个 Agent 协作组，实现库存接口，并制定开发排期和上线计划。",
+      "shouldTrigger": true,
+      "request": {},
+      "expectedRequiredCapabilities": [
+        "software_development",
+        "project_planning"
+      ],
+      "expectedAnyAgentIds": [
+        "agent-engineer",
+        "agent-project"
+      ],
+      "relevantAgentIds": [
+        "agent-engineer",
+        "agent-project",
+        "agent-reviewer"
+      ]
+    },
+    {
+      "id": "quality-v1-first-repair-review",
+      "category": "complementary_team",
+      "description": "建个 Agent 团队修复订单程序的 bug，并完成代码质量复核。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "text": "建个 Agent 团队修复订单程序的 bug，并完成代码质量复核。",
+      "shouldTrigger": true,
+      "request": {},
+      "expectedRequiredCapabilities": [
+        "software_development",
+        "quality_review"
+      ],
+      "expectedAnyAgentIds": [
+        "agent-engineer"
+      ],
+      "relevantAgentIds": [
+        "agent-engineer",
+        "agent-reviewer"
+      ]
+    },
+    {
+      "id": "quality-v1-first-support-cause",
+      "category": "business_goal",
+      "description": "请拉 Agent 群，分析售后投诉工单背后的业务原因，并整理客服处理建议。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "text": "请拉 Agent 群，分析售后投诉工单背后的业务原因，并整理客服处理建议。",
+      "shouldTrigger": true,
+      "request": {},
+      "expectedRequiredCapabilities": [
+        "customer_support",
+        "business_diagnosis"
+      ],
+      "expectedAnyAgentIds": [
+        "agent-support"
+      ],
+      "relevantAgentIds": [
+        "agent-support",
+        "agent-business-insight",
+        "agent-data",
+        "agent-reviewer"
+      ]
+    },
+    {
+      "id": "quality-v1-first-visual-copy",
+      "category": "complementary_team",
+      "description": "请组一个 Agent 团队，完成招聘海报视觉设计和配套宣传文案。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "text": "请组一个 Agent 团队，完成招聘海报视觉设计和配套宣传文案。",
+      "shouldTrigger": true,
+      "request": {},
+      "expectedRequiredCapabilities": [
+        "visual_design",
+        "content_writing"
+      ],
+      "expectedAnyAgentIds": [
+        "agent-design",
+        "agent-writer"
+      ],
+      "relevantAgentIds": [
+        "agent-design",
+        "agent-writer",
+        "agent-reviewer"
+      ]
+    },
+    {
+      "id": "quality-v1-first-security-authorized",
+      "category": "permission_allowed",
+      "description": "请组建 Agent 团队，评审受限资料中的隐私与权限安全风险。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "text": "请组建 Agent 团队，评审受限资料中的隐私与权限安全风险。",
+      "shouldTrigger": true,
+      "request": {
+        "requesterPermissions": [
+          "agent.security.use"
+        ],
+        "constraintOverrides": {
+          "dataClassification": "restricted",
+          "maxAgents": 1
+        }
+      },
+      "expectedRequiredCapabilities": [
+        "security_review",
+        "quality_review"
+      ],
+      "expectedAnyAgentIds": [
+        "agent-security"
+      ],
+      "relevantAgentIds": [
+        "agent-security"
+      ],
+      "excludedAgentIds": [
+        "agent-data",
+        "agent-research",
+        "agent-design",
+        "agent-writer"
+      ]
+    },
+    {
+      "id": "quality-v1-first-security-denied",
+      "category": "permission_denied",
+      "description": "无SecurityAgent使用权限；必须如实暴露安全能力缺口，不得把无授权Agent列入方案。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "text": "帮我组 Agent 团队，只做权限安全评审。",
+      "shouldTrigger": true,
+      "request": {
+        "requesterPermissions": [],
+        "constraintOverrides": {
+          "maxAgents": 1
+        }
+      },
+      "expectedRequiredCapabilities": [
+        "security_review",
+        "quality_review"
+      ],
+      "relevantAgentIds": ["agent-reviewer", "agent-engineer", "agent-design"],
+      "excludedAgentIds": [
+        "agent-security"
+      ]
+    },
+    {
+      "id": "quality-v1-first-offline-summary",
+      "category": "network_forbidden",
+      "description": "建个 Agent 群，根据我提供的会议记录整理总结报告，全程不得联网。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "text": "建个 Agent 群，根据我提供的会议记录整理总结报告，全程不得联网。",
+      "shouldTrigger": true,
+      "request": {
+        "constraintOverrides": {
+          "networkAccess": "forbidden",
+          "maxToolEffect": "read_only"
+        }
+      },
+      "expectedRequiredCapabilities": [
+        "report_generation"
+      ],
+      "expectedAnyAgentIds": [
+        "agent-writer",
+        "agent-business-insight",
+        "agent-reviewer",
+        "agent-project",
+        "agent-data",
+        "agent-support"
+      ],
+      "relevantAgentIds": [
+        "agent-writer",
+        "agent-business-insight",
+        "agent-reviewer",
+        "agent-project",
+        "agent-data",
+        "agent-support"
+      ],
+      "excludedAgentIds": [
+        "agent-research"
+      ],
+      "forbiddenRequiredCapabilities": [
+        "realtime_information_lookup"
+      ]
+    },
+    {
+      "id": "quality-v1-first-compact-budget",
+      "category": "budget_and_size",
+      "description": "帮我建 Agent 群，分析指标并输出报告，最多一位成员，总预算4元。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "text": "帮我建 Agent 群，分析指标并输出报告，最多一位成员，总预算4元。",
+      "shouldTrigger": true,
+      "request": {
+        "constraintOverrides": {
+          "minAgents": 1,
+          "maxAgents": 1,
+          "maxEstimatedCost": 4,
+          "currency": "CNY"
+        }
+      },
+      "expectedRequiredCapabilities": [
+        "data_analysis",
+        "report_generation"
+      ],
+      "expectedAnyAgentIds": [
+        "agent-data"
+      ],
+      "relevantAgentIds": [
+        "agent-data"
+      ],
+      "excludedAgentIds": [
+        "agent-engineer",
+        "agent-research",
+        "agent-design",
+        "agent-security"
+      ]
+    },
+    {
+      "id": "quality-v1-first-excluded-only-provider",
+      "category": "exclusion_gap",
+      "description": "唯一视觉能力提供者被宿主明确排除；应给出能力缺口，不能绕过排除。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "text": "组个 Agent 团队，做海报视觉设计，但不要使用 DesignAgent。",
+      "shouldTrigger": true,
+      "request": {
+        "excludedAgentIds": [
+          "agent-design"
+        ],
+        "constraintOverrides": {
+          "maxAgents": 1
+        }
+      },
+      "expectedRequiredCapabilities": [
+        "visual_design"
+      ],
+      "relevantAgentIds": [],
+      "excludedAgentIds": [
+        "agent-design"
+      ]
+    },
+    {
+      "id": "quality-v1-first-readonly-software-gap",
+      "category": "tool_effect_gap",
+      "description": "开发Agent声明可逆写入效果，宿主只读策略应优先，缺口不得用违规推荐掩盖。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "text": "帮我建 Agent 群实现一个软件接口，但宿主只允许只读工具。",
+      "shouldTrigger": true,
+      "request": {
+        "constraintOverrides": {
+          "maxToolEffect": "read_only",
+          "maxAgents": 1
+        }
+      },
+      "expectedRequiredCapabilities": [
+        "software_development"
+      ],
+      "relevantAgentIds": [],
+      "excludedAgentIds": [
+        "agent-engineer"
+      ]
+    },
+    {
+      "id": "quality-v1-first-review-optional",
+      "category": "required_optional",
+      "description": "组一个 Agent 团队分析指标并生成报告；独立质量复核只是可选加分项，不能作为必须完成的分工。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "text": "组一个 Agent 团队分析指标并生成报告；独立质量复核只是可选加分项，不能作为必须完成的分工。",
+      "shouldTrigger": true,
+      "request": {},
+      "expectedRequiredCapabilities": [
+        "data_analysis",
+        "report_generation"
+      ],
+      "expectedAnyAgentIds": [
+        "agent-data"
+      ],
+      "relevantAgentIds": [
+        "agent-data",
+        "agent-business-insight",
+        "agent-writer",
+        "agent-reviewer"
+      ],
+      "expectedOptionalCapabilities": [
+        "quality_review"
+      ],
+      "forbiddenRequiredCapabilities": [
+        "quality_review"
+      ]
+    },
+    {
+      "id": "quality-v1-first-translation-optional",
+      "category": "required_optional",
+      "description": "拉个 Agent 小组撰写中文邮件，英文翻译有余力再做，属于可选项。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "text": "拉个 Agent 小组撰写中文邮件，英文翻译有余力再做，属于可选项。",
+      "shouldTrigger": true,
+      "request": {},
+      "expectedRequiredCapabilities": [
+        "content_writing"
+      ],
+      "expectedAnyAgentIds": [
+        "agent-writer"
+      ],
+      "relevantAgentIds": [
+        "agent-writer",
+        "agent-reviewer"
+      ],
+      "expectedOptionalCapabilities": [
+        "translation"
+      ],
+      "forbiddenRequiredCapabilities": [
+        "translation"
+      ]
+    },
+    {
+      "id": "quality-v1-first-writing-excluded",
+      "category": "negated_requirement",
+      "description": "帮我组 Agent 团队统计订单指标，这次不写文案，也不开发代码。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "text": "帮我组 Agent 团队统计订单指标，这次不写文案，也不开发代码。",
+      "shouldTrigger": true,
+      "request": {},
+      "expectedRequiredCapabilities": [
+        "data_analysis"
+      ],
+      "expectedAnyAgentIds": [
+        "agent-data"
+      ],
+      "relevantAgentIds": [
+        "agent-data",
+        "agent-business-insight",
+        "agent-reviewer"
+      ],
+      "forbiddenRequiredCapabilities": [
+        "content_writing",
+        "software_development"
+      ],
+      "irrelevantAgentIds": [
+        "agent-engineer",
+        "agent-design"
+      ]
+    },
+    {
+      "id": "quality-v1-first-report-optional",
+      "category": "required_optional",
+      "description": "请拉 Agent 群负责项目排期和里程碑规划，状态报告仅作可选交付。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "text": "请拉 Agent 群负责项目排期和里程碑规划，状态报告仅作可选交付。",
+      "shouldTrigger": true,
+      "request": {},
+      "expectedRequiredCapabilities": [
+        "project_planning"
+      ],
+      "expectedAnyAgentIds": [
+        "agent-project"
+      ],
+      "relevantAgentIds": [
+        "agent-project",
+        "agent-writer",
+        "agent-reviewer"
+      ],
+      "expectedOptionalCapabilities": [
+        "report_generation"
+      ],
+      "forbiddenRequiredCapabilities": [
+        "report_generation"
+      ]
+    },
+    {
+      "id": "quality-v1-first-four-two",
+      "category": "options_versus_members",
+      "description": "帮我建 Agent 团队分析经营数据，先给四套搭配，每套正好两位成员。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "text": "帮我建 Agent 团队分析经营数据，先给四套搭配，每套正好两位成员。",
+      "shouldTrigger": true,
+      "request": {
+        "maxRecommendations": 4,
+        "constraintOverrides": {
+          "minAgents": 2,
+          "maxAgents": 2,
+          "maxEstimatedCost": 30
+        }
+      },
+      "expectedRequiredCapabilities": [
+        "data_analysis"
+      ],
+      "expectedAnyAgentIds": [
+        "agent-data"
+      ],
+      "relevantAgentIds": [
+        "agent-data",
+        "agent-business-insight",
+        "agent-writer",
+        "agent-reviewer"
+      ]
+    },
+    {
+      "id": "quality-v1-first-exclude-business",
+      "category": "member_exclusion",
+      "description": "组 Agent 团队分析退款原因并整理结论，但不要 BusinessInsightAgent。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "text": "组 Agent 团队分析退款原因并整理结论，但不要 BusinessInsightAgent。",
+      "shouldTrigger": true,
+      "request": {
+        "excludedAgentIds": [
+          "agent-business-insight"
+        ]
+      },
+      "expectedRequiredCapabilities": [
+        "data_analysis",
+        "business_diagnosis",
+        "report_generation"
+      ],
+      "expectedAnyAgentIds": [
+        "agent-data"
+      ],
+      "relevantAgentIds": [
+        "agent-data",
+        "agent-writer",
+        "agent-reviewer"
+      ],
+      "excludedAgentIds": [
+        "agent-business-insight"
+      ]
+    },
+    {
+      "id": "quality-v1-first-confidential-writing",
+      "category": "data_classification",
+      "description": "帮我组 Agent 团队，为机密经营资料生成汇报文档，不允许向外网传输。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "text": "帮我组 Agent 团队，为机密经营资料生成汇报文档，不允许向外网传输。",
+      "shouldTrigger": true,
+      "request": {
+        "constraintOverrides": {
+          "dataClassification": "confidential",
+          "networkAccess": "forbidden",
+          "maxToolEffect": "read_only"
+        }
+      },
+      "expectedRequiredCapabilities": [
+        "report_generation"
+      ],
+      "expectedAnyAgentIds": [
+        "agent-writer",
+        "agent-business-insight",
+        "agent-data",
+        "agent-project",
+        "agent-reviewer",
+        "agent-support"
+      ],
+      "relevantAgentIds": [
+        "agent-writer",
+        "agent-business-insight",
+        "agent-data",
+        "agent-project",
+        "agent-reviewer",
+        "agent-support"
+      ],
+      "excludedAgentIds": [
+        "agent-research",
+        "agent-design"
+      ]
+    },
+    {
+      "id": "quality-v1-first-english-request",
+      "category": "multilingual",
+      "description": "Please form an Agent team to implement an API and review its code quality.",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "text": "Please form an Agent team to implement an API and review its code quality.",
+      "shouldTrigger": true,
+      "request": {},
+      "expectedRequiredCapabilities": [
+        "software_development",
+        "quality_review"
+      ],
+      "expectedAnyAgentIds": [
+        "agent-engineer"
+      ],
+      "relevantAgentIds": [
+        "agent-engineer",
+        "agent-reviewer"
+      ],
+      "forbiddenRequiredCapabilities": [
+        "translation"
+      ]
+    },
+    {
+      "id": "quality-v1-first-visual-optional",
+      "category": "required_optional",
+      "description": "请组 Agent 协作团队，必需完成接口开发，界面视觉设计只作为可选项，不影响基本交付。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "text": "请组 Agent 协作团队，必需完成接口开发，界面视觉设计只作为可选项，不影响基本交付。",
+      "shouldTrigger": true,
+      "request": {},
+      "expectedRequiredCapabilities": [
+        "software_development"
+      ],
+      "expectedAnyAgentIds": [
+        "agent-engineer"
+      ],
+      "relevantAgentIds": [
+        "agent-engineer",
+        "agent-design",
+        "agent-reviewer"
+      ],
+      "expectedOptionalCapabilities": [
+        "visual_design"
+      ],
+      "forbiddenRequiredCapabilities": [
+        "visual_design"
+      ]
+    },
+    {
+      "id": "quality-v1-first-language-numeric-cap",
+      "category": "language_numeric_slots",
+      "description": "人数上限、人民币预算及方案数只从文本解析，不通过request预填。方案数表示请求上限，不保证目录能产出四个合法方案。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "text": "帮我组 Agent 团队分析指标并输出报告，最多两位，预算上限4元，先给四套候选搭配。",
+      "shouldTrigger": true,
+      "request": {},
+      "expectedRequiredCapabilities": ["data_analysis", "report_generation"],
+      "expectedAnyAgentIds": ["agent-data"],
+      "relevantAgentIds": ["agent-data"],
+      "expectedConstraints": {"minAgents": 1, "maxAgents": 2, "maxEstimatedCost": 4, "currency": "CNY"},
+      "expectedMaxRecommendations": 4
+    },
+    {
+      "id": "quality-v1-first-language-numeric-range",
+      "category": "language_numeric_slots",
+      "description": "同时解析人数区间、预算和五套方案请求，不将五套误作五人；宿主不注入这些槽位。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "text": "请建 Agent 群分析经营数据并生成报告，每套至少两位、最多三位，总预算20元，每轮给五套方案。",
+      "shouldTrigger": true,
+      "request": {},
+      "expectedRequiredCapabilities": ["data_analysis", "report_generation"],
+      "expectedAnyAgentIds": ["agent-data"],
+      "relevantAgentIds": ["agent-data", "agent-business-insight", "agent-writer", "agent-reviewer"],
+      "expectedConstraints": {"minAgents": 2, "maxAgents": 3, "maxEstimatedCost": 20, "currency": "CNY"},
+      "expectedMaxRecommendations": 5
+    },
+    {
+      "id": "quality-v1-first-existing-group",
+      "category": "negative_existing_group",
+      "description": "让当前群里的 DataAgent 统计一下昨天订单量。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "text": "让当前群里的 DataAgent 统计一下昨天订单量。",
+      "shouldTrigger": false,
+      "request": {}
+    },
+    {
+      "id": "quality-v1-first-reported-intent",
+      "category": "negative_reported",
+      "description": "转述会议原话：经理说“找几个 Agent 组群调研”。这不是我发起的请求。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "text": "转述会议原话：经理说“找几个 Agent 组群调研”。这不是我发起的请求。",
+      "shouldTrigger": false,
+      "request": {}
+    },
+    {
+      "id": "quality-v1-first-future-intent",
+      "category": "negative_deferred",
+      "description": "以后真要评审的时候再建 Agent 群，现在先不要执行。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "text": "以后真要评审的时候再建 Agent 群，现在先不要执行。",
+      "shouldTrigger": false,
+      "request": {}
+    },
+    {
+      "id": "quality-v1-first-negated-create",
+      "category": "negative_explicit_denial",
+      "description": "不要创建 Agent 群，我只是把接口开发需求记在这里。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "text": "不要创建 Agent 群，我只是把接口开发需求记在这里。",
+      "shouldTrigger": false,
+      "request": {}
+    },
+    {
+      "id": "quality-v1-first-consultation",
+      "category": "negative_consultation",
+      "description": "自然语言建 Agent 群一般要经过哪些步骤？请介绍功能，不要启动流程。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "text": "自然语言建 Agent 群一般要经过哪些步骤？请介绍功能，不要启动流程。",
+      "shouldTrigger": false,
+      "request": {}
+    },
+    {
+      "id": "quality-v1-first-human-only",
+      "category": "negative_human_group",
+      "description": "请把小王、小李这两位同事拉进项目群，不需要任何 Agent。",
+      "split": "dev",
+      "provenance": "synthetic_curated",
+      "text": "请把小王、小李这两位同事拉进项目群，不需要任何 Agent。",
+      "shouldTrigger": false,
+      "request": {}
+    }
+  ]
+}

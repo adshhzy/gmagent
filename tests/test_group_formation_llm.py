@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import asyncio
+import json
 from pathlib import Path
 from typing import Any
+from unittest.mock import patch
 
 from gmagent.core_service import GMAgentCoreService
 from gmagent.group_formation.directory import JsonAgentDirectory
@@ -21,9 +23,13 @@ from gmagent.group_formation.llm_interpreter import (
     merge_feedback_patches,
 )
 from gmagent.group_formation.feedback import parse_feedback_patch
-from gmagent.group_formation.schema import GroupRecommendationRequest
+from gmagent.group_formation.schema import (
+    GroupFormationSelectionRequest,
+    GroupRecommendationRequest,
+)
 from gmagent.group_formation.service import GroupFormationService
 from gmagent.integration_schema import IMMessageEvent
+from gmagent.integration_store import IntegrationStore
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -67,13 +73,17 @@ class TrackingFormationInterpreter(FakeFormationInterpreter):
         super().__init__(request_analysis, feedback_analysis)
         self.request_calls = 0
         self.feedback_calls = 0
+        self.request_snapshots = []
+        self.feedback_snapshots = []
 
     async def interpret_request(self, **kwargs: Any):
         self.request_calls += 1
+        self.request_snapshots.append(kwargs["snapshot"])
         return await super().interpret_request(**kwargs)
 
     async def interpret_feedback(self, **kwargs: Any):
         self.feedback_calls += 1
+        self.feedback_snapshots.append(kwargs["snapshot"])
         return await super().interpret_feedback(**kwargs)
 
 
@@ -210,6 +220,177 @@ def test_llm_payload_uses_compact_feedback_context() -> None:
     assert all("quality" not in item for item in payload["agents"])
     assert _request_character_count(payload) < 16_000
     assert len(GROUP_FORMATION_LLM_INSTRUCTIONS) < 3_000
+
+
+def test_llm_payload_prunes_large_directory_but_keeps_required_agent() -> None:
+    directory = JsonAgentDirectory(ROOT / "agent_directory" / "agents.json")
+    base_snapshot = directory.snapshot()
+    template = base_snapshot.agents[0]
+    agents = [
+        template.model_copy(update={
+            "id": f"synthetic-agent-{index:02d}",
+            "display_name": f"Synthetic Agent {index:02d}",
+        })
+        for index in range(30)
+    ]
+    snapshot = base_snapshot.model_copy(update={
+        "version": "large-test-directory",
+        "agents": agents,
+    })
+    current = GroupFormationService(directory).recommend(
+        GroupRecommendationRequest(purpose="分析退款原因并写报告")
+    )
+    brief = current.brief.model_copy(deep=True)
+    brief.required_agent_ids = ["synthetic-agent-29"]
+
+    with patch.dict(
+        "os.environ",
+        {"GM_GROUP_FORMATION_LLM_CATALOG_LIMIT": "6"},
+    ):
+        payload = _analysis_payload(
+            mode="initial_request",
+            text="分析退款原因并写报告",
+            baseline=brief,
+            snapshot=snapshot,
+            current=None,
+            explicit_api_request=False,
+        )
+
+    assert payload["catalog_selection"] == {
+        "total_agents": 30,
+        "candidate_agents": 6,
+        "retrieval_mode": "deterministic_top_k",
+    }
+    assert "synthetic-agent-29" in {
+        item["id"] for item in payload["agents"]
+    }
+
+
+def test_llm_catalog_is_policy_filtered_before_request_and_feedback(
+    tmp_path: Path,
+) -> None:
+    source = json.loads(
+        (ROOT / "agent_directory" / "agents.json").read_text(encoding="utf-8")
+    )
+    by_id = {item["id"]: item for item in source["agents"]}
+    by_id["agent-data"]["visibility"] = "private"
+    by_id["agent-data"]["allowedRequesterIds"] = ["bob"]
+    by_id["agent-business-insight"]["tenantScopes"] = ["tenant-b"]
+    by_id["agent-reviewer"]["platforms"] = ["other-im"]
+    by_id["agent-project"]["status"] = "disabled"
+    directory_path = tmp_path / "policy-directory.json"
+    directory_path.write_text(
+        json.dumps(source, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    analysis = _analysis(
+        goal="编写项目报告",
+        required=["report_generation"],
+        assessments=[],
+        team=[],
+    )
+    interpreter = TrackingFormationInterpreter(
+        analysis,
+        LLMGroupFormationAnalysis(
+            decision="active_session_feedback",
+            confidence=0.95,
+            rationale=["调整报告团队"],
+        ),
+    )
+    service = GroupFormationService(
+        JsonAgentDirectory(directory_path),
+        language_interpreter=interpreter,  # type: ignore[arg-type]
+    )
+    request = GroupRecommendationRequest(
+        tenantId="tenant-a",
+        platform="test-im",
+        purpose="帮我组建 Agent 群编写项目报告",
+        requesterId="alice",
+    )
+
+    response = asyncio.run(service.recommend_async(request))
+    request_ids = {item.id for item in interpreter.request_snapshots[-1].agents}
+
+    assert {
+        "agent-data",
+        "agent-business-insight",
+        "agent-reviewer",
+        "agent-project",
+        "agent-security",
+    }.isdisjoint(request_ids)
+    assert "agent-writer" in request_ids
+    assert all(
+        match.agent_id in request_ids
+        for team in response.recommendations
+        for match in team.agents
+    )
+
+    session_service = GroupFormationService(
+        JsonAgentDirectory(directory_path),
+        store=IntegrationStore(tmp_path / "policy-feedback.db"),
+        language_interpreter=interpreter,  # type: ignore[arg-type]
+    )
+    session = asyncio.run(session_service.create_session_async({
+        **request.model_dump(by_alias=True),
+        "originGroupKey": "policy-group",
+        "sourceMessageId": "policy-create",
+    }))
+    assert session is not None
+    asyncio.run(session_service.interpret_session_action_async(
+        session,
+        "这个组合能不能再更适合写作一些",
+    ))
+    feedback_ids = {
+        item.id for item in interpreter.feedback_snapshots[-1].agents
+    }
+    assert request_ids == feedback_ids
+
+
+def test_llm_can_understand_colloquial_confirmation_of_selected_team(
+    tmp_path: Path,
+) -> None:
+    request_analysis = _analysis(
+        goal="分析退款原因并写报告",
+        required=["data_analysis", "report_generation"],
+        assessments=[],
+        team=[],
+    )
+    interpreter = TrackingFormationInterpreter(
+        request_analysis,
+        LLMGroupFormationAnalysis(
+            decision="confirm_group_formation",
+            confidence=0.96,
+            rationale=["用户明确认可当前阵容并要求落实"],
+        ),
+    )
+    core = _core(tmp_path, interpreter)
+    created = asyncio.run(core.ingest_group_formation_event(_event(
+        "event-colloquial-create",
+        "message-colloquial-create",
+        "帮我拉个 Agent 群分析退款原因并写报告",
+    )))
+    session = core.group_formation_service.get_session(
+        created["analysis"]["groupFormation"]["id"]
+    )
+    team = session.current_recommendation.recommendations[0]
+    core.group_formation_service.select_recommendation(
+        session.id,
+        GroupFormationSelectionRequest(
+            expectedRevision=session.revision,
+            recommendationId=team.id,
+            actorId="alice",
+            sourceMessageId="message-colloquial-select",
+        ),
+    )
+
+    confirmed = asyncio.run(core.ingest_group_formation_event(_event(
+        "event-colloquial-confirm",
+        "message-colloquial-confirm",
+        "这套阵容我认可，请落实",
+    )))
+
+    assert interpreter.feedback_calls == 1
+    assert confirmed["analysis"]["groupProvisioning"]["status"] == "active"
 
 
 def test_group_formation_llm_parser_repairs_provider_transport_aliases() -> None:

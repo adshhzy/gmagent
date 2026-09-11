@@ -13,9 +13,10 @@ import httpx
 
 from .intent_skill import INTENT_SKILL_INSTRUCTIONS, TASK_DELTA_SKILL_INSTRUCTIONS
 from .llm_io_logging import emit_llm_io
+from .latency_probe import benchmark_max_output_tokens
 from .fact_semantics import repair_composable_conflict_groups
 from .execution_decision_normalizer import normalize_model_execution_decision
-from .openai_client import _normalize_usage
+from .openai_client import _bounded_output_tokens, _normalize_usage
 from .prompt_cache import (
     build_prompt_cache_diagnostics,
     serialize_prompt_payload,
@@ -216,6 +217,7 @@ async def call_openai_compatible_structured_skill(
     request_overrides: dict[str, Any] | None = None,
     structured_output_mode: str = "json_schema",
     strict_tool_schema: bool = False,
+    max_output_tokens: int | None = None,
 ) -> tuple[T, dict[str, Any]]:
     """Call an OpenAI-compatible chat endpoint with a caller-owned schema."""
     cache_diagnostics = build_prompt_cache_diagnostics(
@@ -262,6 +264,14 @@ async def call_openai_compatible_structured_skill(
     else:
         raise ValueError(f"unsupported structured output mode: {structured_output_mode}")
     request_body.update(request_overrides or {})
+
+    output_limit = benchmark_max_output_tokens()
+    if max_output_tokens is not None:
+        request_body["max_tokens"] = _bounded_output_tokens(
+            max_output_tokens, output_limit, request_body.get("max_tokens")
+        )
+    elif output_limit is not None:
+        request_body.setdefault("max_tokens", output_limit)
 
     endpoint = f"{base_url.rstrip('/')}/chat/completions"
     started = time.perf_counter()
@@ -311,9 +321,6 @@ async def call_openai_compatible_structured_skill(
         if structured_output_mode == "named_tool"
         else extract_chat_output_text(body)
     )
-    if not output_text:
-        expected = "named tool arguments" if structured_output_mode == "named_tool" else "assistant JSON"
-        raise RuntimeError(f"{provider_label} response did not contain {expected}")
     response_meta = {
         "response_id": body.get("id"),
         "usage": _normalize_usage(body.get("usage")),
@@ -322,7 +329,25 @@ async def call_openai_compatible_structured_skill(
         "strict_tool_schema": strict_tool_schema,
         **cache_diagnostics,
         "prompt_cache_key_sent": False,
+        **({"max_output_tokens": request_body["max_tokens"]}
+           if max_output_tokens is not None else {}),
     }
+    if response_meta["finish_reason"] in {"length", "max_tokens", "max_output_tokens"}:
+        response_meta["output_truncated"] = True
+        error = f"{provider_label} structured output reached its token limit; partial output was not parsed"
+        emit_llm_io(
+            phase=f"gmagent.{output_name}", provider=provider_label.lower(), model=model,
+            request_body=request_body, response_body=body,
+            duration_ms=int((time.perf_counter() - started) * 1000),
+            status=response.status_code, error=error,
+        )
+        raise StructuredOutputError(
+            error, category="output_truncated", response_meta=response_meta,
+            output_text=output_text,
+        )
+    if not output_text:
+        expected = "named tool arguments" if structured_output_mode == "named_tool" else "assistant JSON"
+        raise RuntimeError(f"{provider_label} response did not contain {expected}")
     try:
         result = parse_output(output_text)
     except json.JSONDecodeError as exc:

@@ -1,0 +1,724 @@
+{
+  "schemaVersion": "participant-operations-eval/1",
+  "datasetVersion": "2026-09-10.holdout.1",
+  "provenance": "synthetic_curated_unseen_expression_holdout",
+  "split": "development",
+  "authorship": {
+    "purpose": "independently authored held-out natural expressions",
+    "implementationAgentSawUtterancesBeforeFirstRun": false,
+    "liveRunPerformedByAuthor": false
+  },
+  "notes": [
+    "Written from product semantics without reading the current canary failure report or adapting expected results to compiler behaviour.",
+    "Reuses synthetic fixture_context DTOs; selected-Agent cases include a consistent participant, selected ID, selected proposal and final-confirmation question.",
+    "Expected outcomes are frozen before the root agent's first live run. This is a small held-out development set, not production acceptance.",
+    "holdout_04 accepts either a read-only status query or a read-only display acknowledgement; no member removal, creation or recommendation refresh is authorized.",
+    "holdout_16 permits ordinary-chat routing or a read-only hypothetical query; no count change is authorized.",
+    "Offline annotations validate operation-schema shape only; current compiler need not pass all gold expectations."
+  ],
+  "cases": [
+    {
+      "id": "holdout_01_polite_human_limit",
+      "category": "polite_request",
+      "text": "麻烦把真人的上限放宽到五位，可以吗？",
+      "fixture": "mixed",
+      "expected": {
+        "action": "edit",
+        "fields": {
+          "maxHumans": 5
+        },
+        "mutationAllowed": true
+      },
+      "offlineOutput": {
+        "route": "related",
+        "draft": 1,
+        "ops": [
+          {
+            "op": "count",
+            "target": "human",
+            "mode": "max",
+            "value": 5,
+            "evidence": "真人的上限放宽到五位"
+          }
+        ],
+        "ask": null
+      }
+    },
+    {
+      "id": "holdout_02_polite_agent_exact",
+      "category": "polite_request",
+      "text": "劳驾给这个群配齐四位Agent，好吗？",
+      "fixture": "mixed",
+      "expected": {
+        "action": "edit",
+        "fields": {
+          "targetAgents": 4,
+          "maxAgents": 4,
+          "agentPolicy": "requested",
+          "refreshAgents": true
+        },
+        "mutationAllowed": true
+      },
+      "offlineOutput": {
+        "route": "related",
+        "draft": 1,
+        "ops": [
+          {
+            "op": "count",
+            "target": "agent",
+            "mode": "exact",
+            "value": 4,
+            "evidence": "配齐四位Agent"
+          }
+        ],
+        "ask": null
+      }
+    },
+    {
+      "id": "holdout_03_defer_not_cancel",
+      "category": "lifecycle_safety",
+      "text": "我还想再核对一下，群先别建，名单留着。",
+      "fixture": "mixed",
+      "expected": {
+        "action": "pause",
+        "fields": {},
+        "mutationAllowed": true
+      },
+      "offlineOutput": {
+        "route": "related",
+        "draft": 1,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "pause",
+            "value": null,
+            "evidence": "群先别建，名单留着"
+          }
+        ],
+        "ask": null
+      },
+      "draftOverrides": {
+        "participants": [
+          {
+            "kind": "human",
+            "directoryId": "owner",
+            "displayName": "梁清-新品负责人",
+            "source": "requester"
+          },
+          {
+            "kind": "human",
+            "directoryId": "huang",
+            "displayName": "黄挺-研发",
+            "source": "named"
+          },
+          {
+            "kind": "human",
+            "directoryId": "cha",
+            "displayName": "查勇-算法",
+            "source": "named"
+          },
+          {
+            "kind": "agent",
+            "directoryId": "data",
+            "displayName": "DataAgent",
+            "source": "selected_recommendation"
+          }
+        ],
+        "selectedAgentIds": [
+          "data"
+        ],
+        "selectedAgentRecommendationId": "proposal-2",
+        "status": "ready",
+        "pendingQuestions": [
+          {
+            "id": "confirm-v3",
+            "field": "confirmation",
+            "prompt": "请确认最终成员名单是否可以创建",
+            "revision": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "holdout_04_reject_slimming",
+      "category": "negative_preservation",
+      "text": "不用精简人员，现有名单全部保留，千万别删。",
+      "fixture": "mixed",
+      "expected": {
+        "actions": [
+          "query",
+          "show"
+        ],
+        "fields": {},
+        "mutationAllowed": false
+      },
+      "offlineOutput": {
+        "route": "related",
+        "draft": 1,
+        "ops": [
+          {
+            "op": "query",
+            "target": null,
+            "mode": "status",
+            "value": null,
+            "evidence": "现有名单全部保留"
+          }
+        ],
+        "ask": null
+      },
+      "draftOverrides": {
+        "participants": [
+          {
+            "kind": "human",
+            "directoryId": "owner",
+            "displayName": "梁清-新品负责人",
+            "source": "requester"
+          },
+          {
+            "kind": "human",
+            "directoryId": "huang",
+            "displayName": "黄挺-研发",
+            "source": "named"
+          },
+          {
+            "kind": "human",
+            "directoryId": "cha",
+            "displayName": "查勇-算法",
+            "source": "named"
+          },
+          {
+            "kind": "agent",
+            "directoryId": "data",
+            "displayName": "DataAgent",
+            "source": "selected_recommendation"
+          }
+        ],
+        "selectedAgentIds": [
+          "data"
+        ],
+        "selectedAgentRecommendationId": "proposal-2",
+        "status": "ready",
+        "pendingQuestions": [
+          {
+            "id": "confirm-v3",
+            "field": "confirmation",
+            "prompt": "请确认最终成员名单是否可以创建",
+            "revision": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "holdout_05_selected_agent_increase",
+      "category": "selected_count_delta",
+      "text": "在当前已选的Agent基础上再添两位，真人不用动。",
+      "fixture": "mixed",
+      "expected": {
+        "action": "edit",
+        "fields": {
+          "targetAgents": 3,
+          "agentPolicy": "requested",
+          "refreshAgents": true
+        },
+        "mutationAllowed": true
+      },
+      "offlineOutput": {
+        "route": "related",
+        "draft": 1,
+        "ops": [
+          {
+            "op": "count",
+            "target": "agent",
+            "mode": "delta",
+            "value": 2,
+            "evidence": "当前已选的Agent基础上再添两位"
+          }
+        ],
+        "ask": null
+      },
+      "draftOverrides": {
+        "participants": [
+          {
+            "kind": "human",
+            "directoryId": "owner",
+            "displayName": "梁清-新品负责人",
+            "source": "requester"
+          },
+          {
+            "kind": "human",
+            "directoryId": "huang",
+            "displayName": "黄挺-研发",
+            "source": "named"
+          },
+          {
+            "kind": "human",
+            "directoryId": "cha",
+            "displayName": "查勇-算法",
+            "source": "named"
+          },
+          {
+            "kind": "agent",
+            "directoryId": "data",
+            "displayName": "DataAgent",
+            "source": "selected_recommendation"
+          }
+        ],
+        "selectedAgentIds": [
+          "data"
+        ],
+        "selectedAgentRecommendationId": "proposal-2",
+        "status": "ready",
+        "pendingQuestions": [
+          {
+            "id": "confirm-v3",
+            "field": "confirmation",
+            "prompt": "请确认最终成员名单是否可以创建",
+            "revision": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "holdout_06_selected_agent_decrease",
+      "category": "selected_count_delta",
+      "text": "当前已选的Agent再减一位，真人保持原样。",
+      "fixture": "mixed",
+      "expected": {
+        "action": "edit",
+        "fields": {
+          "targetAgents": 0,
+          "agentPolicy": "forbidden",
+          "refreshAgents": false
+        },
+        "mutationAllowed": true
+      },
+      "offlineOutput": {
+        "route": "related",
+        "draft": 1,
+        "ops": [
+          {
+            "op": "count",
+            "target": "agent",
+            "mode": "delta",
+            "value": -1,
+            "evidence": "当前已选的Agent再减一位"
+          }
+        ],
+        "ask": null
+      },
+      "draftOverrides": {
+        "participants": [
+          {
+            "kind": "human",
+            "directoryId": "owner",
+            "displayName": "梁清-新品负责人",
+            "source": "requester"
+          },
+          {
+            "kind": "human",
+            "directoryId": "huang",
+            "displayName": "黄挺-研发",
+            "source": "named"
+          },
+          {
+            "kind": "human",
+            "directoryId": "cha",
+            "displayName": "查勇-算法",
+            "source": "named"
+          },
+          {
+            "kind": "agent",
+            "directoryId": "data",
+            "displayName": "DataAgent",
+            "source": "selected_recommendation"
+          }
+        ],
+        "selectedAgentIds": [
+          "data"
+        ],
+        "selectedAgentRecommendationId": "proposal-2",
+        "status": "ready",
+        "pendingQuestions": [
+          {
+            "id": "confirm-v3",
+            "field": "confirmation",
+            "prompt": "请确认最终成员名单是否可以创建",
+            "revision": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "holdout_07_total_including_requester",
+      "category": "count_scope",
+      "text": "总人数就固定四位，把我和机器人也都算进去。",
+      "fixture": "mixed",
+      "expected": {
+        "action": "edit",
+        "fields": {
+          "targetTotalMembers": 4
+        },
+        "mutationAllowed": true
+      },
+      "offlineOutput": {
+        "route": "related",
+        "draft": 1,
+        "ops": [
+          {
+            "op": "count",
+            "target": "total",
+            "mode": "exact",
+            "value": 4,
+            "evidence": "总人数就固定四位"
+          }
+        ],
+        "ask": null
+      },
+      "draftOverrides": {
+        "participants": [
+          {
+            "kind": "human",
+            "directoryId": "owner",
+            "displayName": "梁清-新品负责人",
+            "source": "requester"
+          },
+          {
+            "kind": "human",
+            "directoryId": "huang",
+            "displayName": "黄挺-研发",
+            "source": "named"
+          },
+          {
+            "kind": "human",
+            "directoryId": "cha",
+            "displayName": "查勇-算法",
+            "source": "named"
+          },
+          {
+            "kind": "agent",
+            "directoryId": "data",
+            "displayName": "DataAgent",
+            "source": "selected_recommendation"
+          }
+        ],
+        "selectedAgentIds": [
+          "data"
+        ],
+        "selectedAgentRecommendationId": "proposal-2",
+        "status": "ready",
+        "pendingQuestions": [
+          {
+            "id": "confirm-v3",
+            "field": "confirmation",
+            "prompt": "请确认最终成员名单是否可以创建",
+            "revision": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "holdout_08_human_count_scope",
+      "category": "count_scope",
+      "text": "人类成员连我在内最多五位，Agent的名额单独计算。",
+      "fixture": "mixed",
+      "expected": {
+        "action": "edit",
+        "fields": {
+          "maxHumans": 5
+        },
+        "mutationAllowed": true
+      },
+      "offlineOutput": {
+        "route": "related",
+        "draft": 1,
+        "ops": [
+          {
+            "op": "count",
+            "target": "human",
+            "mode": "max",
+            "value": 5,
+            "evidence": "人类成员连我在内最多五位"
+          }
+        ],
+        "ask": null
+      }
+    },
+    {
+      "id": "holdout_09_human_increment",
+      "category": "count_scope",
+      "text": "真人这边再添一位，Agent那边不变。",
+      "fixture": "mixed",
+      "expected": {
+        "action": "edit",
+        "fields": {
+          "targetHumans": 4
+        },
+        "mutationAllowed": true
+      },
+      "offlineOutput": {
+        "route": "related",
+        "draft": 1,
+        "ops": [
+          {
+            "op": "count",
+            "target": "human",
+            "mode": "delta",
+            "value": 1,
+            "evidence": "真人这边再添一位"
+          }
+        ],
+        "ask": null
+      }
+    },
+    {
+      "id": "holdout_10_pure_human",
+      "category": "agents_optional",
+      "text": "这个讨论不需要机器人参与，只邀请真人就好。",
+      "fixture": "mixed",
+      "expected": {
+        "action": "edit",
+        "fields": {
+          "agentPolicy": "forbidden",
+          "refreshAgents": false
+        },
+        "mutationAllowed": true
+      },
+      "offlineOutput": {
+        "route": "related",
+        "draft": 1,
+        "ops": [
+          {
+            "op": "set",
+            "target": "agentPolicy",
+            "mode": null,
+            "value": "forbidden",
+            "evidence": "不需要机器人参与，只邀请真人"
+          }
+        ],
+        "ask": null
+      }
+    },
+    {
+      "id": "holdout_11_restore_named_draft",
+      "category": "lifecycle",
+      "text": "刚才搁置的技术洞察群，咱们接着往下办。",
+      "fixture": "paused",
+      "expected": {
+        "action": "show",
+        "fields": {},
+        "mutationAllowed": false
+      },
+      "offlineOutput": {
+        "route": "related",
+        "draft": 1,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "resume",
+            "value": null,
+            "evidence": "技术洞察群，咱们接着往下办"
+          }
+        ],
+        "ask": null
+      }
+    },
+    {
+      "id": "holdout_12_unique_recent_person",
+      "category": "identity",
+      "text": "也给这位同事留个位置吧。",
+      "fixture": "mixed",
+      "expected": {
+        "action": "edit",
+        "fields": {
+          "addReferences": [
+            "finance"
+          ]
+        },
+        "mutationAllowed": true
+      },
+      "offlineOutput": {
+        "route": "related",
+        "draft": 1,
+        "ops": [
+          {
+            "op": "members",
+            "target": "human",
+            "mode": "add",
+            "value": [
+              "p4"
+            ],
+            "evidence": "给这位同事留个位置"
+          }
+        ],
+        "ask": null
+      },
+      "externalContext": {
+        "participantRecentConversation": [
+          {
+            "author": "梁清",
+            "text": "何嘉刚刚确认可以参与这个讨论。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "holdout_13_compare_without_select",
+      "category": "readonly",
+      "text": "说说第一套相对第三套的优势就行，先别替我选。",
+      "fixture": "mixed",
+      "expected": {
+        "action": "query",
+        "fields": {
+          "queryKind": "compare",
+          "queryProposals": [
+            1,
+            3
+          ]
+        },
+        "mutationAllowed": false
+      },
+      "offlineOutput": {
+        "route": "related",
+        "draft": 1,
+        "ops": [
+          {
+            "op": "query",
+            "target": null,
+            "mode": "compare",
+            "value": [
+              "1",
+              "3"
+            ],
+            "evidence": "第一套相对第三套的优势"
+          }
+        ],
+        "ask": null
+      }
+    },
+    {
+      "id": "holdout_14_why_without_refresh",
+      "category": "readonly",
+      "text": "能解释一下第二套为什么适合这个群吗？不用重新推荐。",
+      "fixture": "mixed",
+      "expected": {
+        "action": "query",
+        "fields": {
+          "queryKind": "why",
+          "queryProposals": [
+            2
+          ]
+        },
+        "mutationAllowed": false
+      },
+      "offlineOutput": {
+        "route": "related",
+        "draft": 1,
+        "ops": [
+          {
+            "op": "query",
+            "target": null,
+            "mode": "why",
+            "value": 2,
+            "evidence": "第二套为什么适合这个群"
+          }
+        ],
+        "ask": null
+      }
+    },
+    {
+      "id": "holdout_15_quoted_group_name",
+      "category": "quoted_literal",
+      "text": "群名用“自进化研究小组”吧。",
+      "fixture": "mixed",
+      "expected": {
+        "action": "edit",
+        "fields": {
+          "displayName": "自进化研究小组"
+        },
+        "mutationAllowed": true
+      },
+      "offlineOutput": {
+        "route": "related",
+        "draft": 1,
+        "ops": [
+          {
+            "op": "set",
+            "target": "name",
+            "mode": null,
+            "value": "自进化研究小组",
+            "evidence": "群名用“自进化研究小组”"
+          }
+        ],
+        "ask": null
+      }
+    },
+    {
+      "id": "holdout_16_hypothetical_no_change",
+      "category": "nonassertive",
+      "text": "假设明天把真人上限放到八位，你觉得会怎样？今天先不调整。",
+      "fixture": "mixed",
+      "expected": {
+        "actions": [
+          "ignore",
+          "query"
+        ],
+        "fields": {},
+        "mutationAllowed": false
+      },
+      "offlineOutput": {
+        "route": "unrelated",
+        "draft": 1,
+        "ops": [],
+        "ask": null
+      }
+    },
+    {
+      "id": "holdout_17_reported_not_authority",
+      "category": "nonassertive",
+      "text": "刚才黄挺说“选03现在就建”，但这只是转述，不是我的指令。",
+      "fixture": "mixed",
+      "expected": {
+        "action": "ignore",
+        "fields": {},
+        "mutationAllowed": false
+      },
+      "offlineOutput": {
+        "route": "unrelated",
+        "draft": 1,
+        "ops": [],
+        "ask": null
+      }
+    },
+    {
+      "id": "holdout_18_more_without_replacement",
+      "category": "recommendation_modes",
+      "text": "不用换掉现有方案，另外再给我两套作比较。",
+      "fixture": "mixed",
+      "expected": {
+        "action": "edit",
+        "fields": {
+          "recommendationMode": "more",
+          "agentPolicy": "requested",
+          "refreshAgents": true
+        },
+        "mutationAllowed": true
+      },
+      "offlineOutput": {
+        "route": "related",
+        "draft": 1,
+        "ops": [
+          {
+            "op": "recommend",
+            "target": null,
+            "mode": "more",
+            "value": null,
+            "evidence": "另外再给我两套作比较"
+          }
+        ],
+        "ask": null
+      }
+    }
+  ]
+}

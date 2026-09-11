@@ -1,15 +1,31 @@
 # 自然语言 Agent 建群模块：主干 IM 独立集成指南
 
+> 最新交付入口（2026-09-11）：[当前统一成员建群集成手册](group-formation-integration-current.md)及[当前 API 参考](group-formation-api-current.md)。本文主体是早期 Agent-only/session 集成说明，保留用于旧 API；其中审批计划、session 查询和旧轻量卡片不能用于 `participant-draft/2`。发生差异时以当前手册与代码为准。
+
+第二阶段增量：[岗位／项目资料查询与混合群草稿](group-formation-participant-phase-two.md)，新增 `participant-draft/2` 字段，仍沿用独立事件入口，不依赖通用意图识别。
+
+2026-09-10 增量：[紧凑语义操作、只读追问与数量目标](group-formation-operation-parser.md)。独立 IM 事件接口不变，新增可选草稿字段与逐调用 Token 预算；现有通用意图模块不需要升级。
+
+同日模拟回归修复：[新建隔离、数量续聊与重置代次](group-formation-conversation-continuation.md)。强归属解析失败不回落普通任务；重置失效请求返回 `handled=true, discarded=true, reason=participant_group_reset` 且不产生 outbox。宿主应终止该请求，不能将其解释为修改成功或再次调用旧意图识别。仅直接使用内部仓库的宿主需要接入可信重置代次；HTTP事件入口已封装该逻辑。
+
+2026-09-09 增量：接入[统一成员草稿第一阶段](group-formation-participant-drafts.md)时，沿用本文独立事件／回执／outbox 入口，新增消费 `analysis.groupDraft`，并开启 `GM_PARTICIPANT_FORMATION_ENABLED`。真人执行目前仅支持本地 Mock，不能直接当成生产 IM 邀请实现。
+
 本文面向需要把自然语言 Agent 建群能力移植到主干 IM 系统的研发、架构、客户端和测试同事。
-文档以 2026-08-21 的当前代码为准，目标是让该能力可以运行在仍使用旧版意图识别模块的主干中，
+文档以 2026-09-06 的当前代码为准，目标是让该能力可以运行在仍使用旧版意图识别模块的主干中，
 且不要求升级、复制或修改主干的通用意图 Prompt、TaskDelta、Reducer 或执行策略。
 
 实现总览见[自然语言建群特殊场景设计](special-scenario-group-formation-module.md)，逐阶段领域设计见
 [第一阶段](group-formation-phase-one.md)、[第二阶段](group-formation-phase-two.md)和
-[第三阶段](group-formation-phase-three.md)。完整 HTTP 字段以 [API 参考](api-reference.md)和 FastAPI
+[第三阶段](group-formation-phase-three.md)、[第四阶段](group-formation-phase-four.md)。完整 HTTP 字段以 [API 参考](api-reference.md)和 FastAPI
 OpenAPI 为准。
 
+[第五阶段](group-formation-phase-five.md)增加可灰度的首轮/反馈紧凑协议、隐私安全的解析诊断、客户端/服务端分段计时与独立保留集评测；默认仍为兼容协议 v1。专用 API 与 session JSON 不变，不依赖新版通用意图识别。真实平台及 PostgreSQL 验收见[生产接入检查](group-formation-cache-and-production-readiness.md)。
+
+接入注意：第五阶段正式评测中 v2 性能通过、质量未通过。[第六阶段修正](group-formation-phase-six.md)已补充越界选择不变性、字段授权与语义变更回归；最新结果与补丁边界见[第七阶段验证报告](../reports/20260906_group_formation_stage7_validation.md)。勿把协议切换为 v2 作为生产集成默认步骤。保留 v1 也不代替宿主鉴权及真实 IM/数据库联调验收。
+
 ## 1. 集成结论
+
+[第七阶段](group-formation-phase-seven.md)继续在模块内部改进局部否定、人数与方案数独立槽位及可信相对预算；仅新增可选 `interpretationTrace.feedbackDecisionReason` 诊断字段。无需迁移数据库或修改主干意图识别、专用消息 API、会话版本及确认建群调用。当前测评证据与剩余门禁见[第七阶段验证记录](../reports/20260906_group_formation_stage7_validation.md)，仍不得将实验 v2 自动切入生产。
 
 推荐把本模块作为主干 IM 消息流水线中的 `pre_intent` 特殊场景网关：
 
@@ -93,13 +109,18 @@ agent_directory/agents.json   默认目录示例和 Schema 样本
 
 - Formation：`create_formation_session`、`load_formation_session`、
   `find_active_formation_session`、`update_formation_session`、
-  `list_formation_events`、`list_formation_recommendations`、`formation_event_exists`。
+  `list_formation_events`、`list_formation_recommendations`、`get_formation_recommendation`、`formation_event_exists`。
+  只读对话及重放还要求 `append_formation_dialogue_event`、`load_formation_event`。
 - Provisioning：`create_group_provisioning_plan`、`load_group_provisioning_plan`、
   `find_group_provisioning_plan`、`update_group_provisioning_plan`、
   `list_group_provisioning_events`、`group_provisioning_event_exists`。
 - 如果复用当前异步入口，还需要 message event、processing job、receipt、lease 和 outbox 方法。
 
 不要复制完整通用意图引擎来满足这些依赖。主干可以让现有存储层直接实现上述窄端口。
+
+`get_formation_recommendation(session_id, recommendation_revision)` 必须按会话和推荐版本精确取快照，不存在时返回 `None`；不能用最近一页的最老快照冒充首版，也不能返回其他会话的数据。第七阶段的初始/历史预算与历史成员绑定使用该已有端口，SQLite/PostgreSQL 实现无需新增表。自定义适配器应补超过20轮的首版引用、缺失首版不变性和精确旧版本读取测试。
+
+`append_formation_dialogue_event` 保存解释/澄清及响应，不增加 session 或 recommendation revision；身份与版本校验仍必须保留。`load_formation_event(session_id, source_message_id)` 用于恢复同一消息的原响应。自定义存储须按会话与稳定消息 ID 原子去重，不能在重试时追加重复事件或丢掉原澄清响应。这两项属于已有窄端口，不需要引入通用意图存储。
 
 ## 4. 推荐的进程内接入方式
 
@@ -144,7 +165,8 @@ formation_gateway = SpecialScenarioGateway(registry)
 主干把平台事件映射成 `ScenarioDispatchContext`：
 
 ```python
-result = await formation_gateway.dispatch_async(
+result = await formation_gateway.dispatch_module_async(
+    "collaboration.group_formation",
     ScenarioDispatchContext(
         tenant_id=event.tenant_id,
         platform=event.platform,
@@ -193,6 +215,10 @@ return result
 如果无法解析回复目标，模块只会在“当前群 + 当前用户恰好只有一个活动会话”时接管明确反馈；存在两个
 活动会话时不会猜测。主干客户端应始终随卡片提交 `sessionId`，避免歧义。
 
+附件不会直接交给模块读取。主干完成鉴权、病毒检查和文本抽取后，可把最多 5 条摘要写入
+`content.metadata.trustedAttachmentSummaries`；只有该可信字段存在时，带附件消息才允许进入建群理解。
+浏览器自行声明的附件摘要不能直接标记为 trusted。
+
 ## 5. 即时受理与异步回填
 
 LLM 生成通常需要数秒，不应阻塞首次 IM 交互。推荐使用主干 durable inbox：
@@ -227,7 +253,8 @@ sequenceDiagram
 - 同群消息严格串行，跨群并行。建群反馈不能和通用意图微批共享一次模型投影。
 - 保存 `receiptId`，状态使用 `queued/processing/completed/failed/superseded/cancelled`。
 - 首次受理消息是临时 UI 状态，不要伪造为最终推荐 outbox。
-- 完成时用 receipt 的最终结果或 outbox 事件替换临时状态；页面刷新后继续轮询。
+- 完成时用 receipt 的最终结果或 outbox 事件替换临时状态；客户端优先订阅 SSE，断线时轮询，页面刷新后
+  从服务端的 group receipt 列表恢复，不能只依赖浏览器内存。
 - 用户在首次生成期间补充要求时，补充消息进入同群队列，不能越过首次消息。
 - 重投同一 `eventId` 或同一 `messageId + messageVersion` 必须复用原 receipt。
 
@@ -238,9 +265,23 @@ POST /api/v1/im/events
 GET  /api/v1/im/events/{receiptId}
 ```
 
-但需要注意：`/api/v1/im/events` 是完整 GM Core 入口。它在本模块未命中时会继续调用该 Core 自己的
-通用意图引擎。主干若保留自己的旧意图引擎，不能同时把同一条全量消息交给两个完整 Core。此时应采用
-进程内前置网关，或在独立 Worker 中只调用 `SpecialScenarioGateway`，未命中后回到主干旧链路。
+独立集成应优先使用模块专用入口：
+
+```http
+POST /api/v1/special-scenarios/group-formation/events
+GET  /api/v1/special-scenarios/group-formation/receipts?groupKey={groupKey}
+GET  /api/v1/im/events/{receiptId}
+GET  /api/v1/im/events/{receiptId}/stream
+```
+
+专用 POST 默认 `fallbackToCore=false`。Worker 只调用
+`SpecialScenarioGateway.dispatch_module_async("collaboration.group_formation", ...)`；未命中时 receipt 的
+最终结果为 `handled=false`，不会调用本仓库或主干的通用意图模块。主干收到该结果后再把原事件交给自己
+的旧意图链路，且只调用一次。内置 WebUI 为了继续模拟完整 GM Core，显式传入
+`?fallbackToCore=true`；主干生产接入不要设置这个参数。
+
+推荐通过 SSE 回填 receipt；不支持 SSE 时继续轮询。pending receipt 列表来自服务端持久化存储，不再只
+依赖浏览器标签页的 `sessionStorage`。
 
 ## 6. 自然语言流程
 
@@ -254,14 +295,22 @@ GET  /api/v1/im/events/{receiptId}
 
 1. 规则判断是否为高置信建群请求或 LLM 候选。
 2. 专用结构化 LLM 判断当前请求、提取目标、交付物、能力和约束。
-3. 目录白名单清洗 LLM 输出；未知 Agent/能力被丢弃。
-4. 确定性代码执行租户、权限、数据等级、地域、联网、工具副作用、可用性和预算硬过滤。
-5. 生成精简、均衡、增强或替代方案。
-6. 持久化 `GroupFormationSession(status=awaiting_selection)` 和推荐快照。
-7. 返回推荐文字、结构化卡片数据和统一特殊场景投影。
+3. 在调用 LLM 前按租户、平台、可见性、请求者权限和安全约束生成安全目录投影；不可访问 Agent 元数据
+   不进入 Prompt。
+4. 目录白名单清洗 LLM 输出；未知 Agent/能力被丢弃。
+5. 确定性代码在最新完整目录上再次执行租户、权限、数据等级、地域、联网、工具副作用、可用性和预算
+   硬过滤。
+6. 生成精简、均衡、增强或替代方案，并删除无边际贡献及 Pareto 劣势组合。
+7. 持久化 `GroupFormationSession(status=awaiting_selection)` 和推荐快照。
+8. 返回推荐文字、结构化卡片数据和统一特殊场景投影。
 
 LLM 超时、结构错误或无凭证时，模块使用确定性 Brief 和推荐兜底，并在
 `brief.interpretationTrace` 中记录失败原因，不绕过安全过滤。
+
+目录较大时不会把全量 Agent 都送入 LLM。模块先生成调用者可访问的策略过滤投影，再用目标、能力、角色
+和当前方案执行确定性 Top-K 召回；合资格的必选 Agent 与当前卡片 Agent 优先保留。LLM 只做候选语义
+评估，最终推荐器仍在最新完整目录上重新执行硬过滤和组合。默认候选上限为 20，可用
+`GM_GROUP_FORMATION_LLM_CATALOG_LIMIT` 调整。
 
 ### 6.2 多轮调整
 
@@ -276,6 +325,24 @@ LLM 超时、结构错误或无凭证时，模块使用确定性 Brief 和推荐
 - `recommendationRevision` 单调递增；
 - 历史推荐不可变；
 - `sourceMessageId` 重放不重复修改。
+
+闲聊后继续建群不要求客户端自动引用最后一张卡片。同一发起人在同群只有一个活动会话时，“人数上限调整为
+3 位”等明确建群字段反馈会关联该持久化会话；普通天气、问候等消息仍交给宿主旧意图链路。多活动会话、
+明确回复其他线程或身份不匹配时不猜测。宿主应始终传入真实 `replyToMessageId`，不要为普通消息伪造关联。
+
+“返回建群流程”只回显现有会话，不变更条件、选择、revision 或创建计划；不是恢复已取消会话的 `restore`
+操作。上下限可兼容时不联动；新上限低于旧的扩编/固定人数偏好或模型推断下限时，解除旧规模偏好并恢复默认
+下限 1；若推荐历史中仍有未被明确替换的独立下限，则恢复该值而非丢弃。回复明确展示变化，事件 payload 的
+可选 `memberBoundReconciliation` 保存原因、原下限及来源。历史核实缺失时保守澄清，不猜测更早约束。
+独立声明的“至少/下限”、API 显式下限以及同句相互矛盾的要求仍需澄清，不能悄悄覆盖。完整且获授权的显式
+上下限和固定人数赋值免 LLM；复杂反馈仍走专用语义解析。
+
+缩编成功不等于全部职责仍可被覆盖。模块保留既有必需职责/必选成员/预算/安全约束，无法完整覆盖时优先展示
+缺口最少的部分方案并明确缺口，不把“上限已修改”误报为“全部分工已满足”，也不允许直接确认部分覆盖方案。
+
+客户端应突出结构化 `brief.constraints` 的当前值，将原始 `rawPurpose` / `brief.goal` 标为需求背景。
+根据反馈对话类型区分解释、澄清、更新及确认回执，不能收到任意 completed receipt 都显示“方案已更新”。
+本次兼容修复不新增 HTTP 接口、不迁移数据库、不修改通用意图识别模块。
 
 ### 6.3 选择和建群
 
@@ -296,7 +363,8 @@ stateDiagram-v2
 
 每份计划都经过显式 `approved` 审计状态，但这不等于每次都要增加一次人工审批交互：
 
-- 普通风险：用户发送“确认建群”时，`confirm_session()` 由发起人完成审批审计并立即执行。
+- 普通风险：用户确认真实建群副作用时，`confirm_session()` 记录
+  `confirmationRequired=true, approvalMode=requester` 并立即执行；这是发起人确认，不是额外的特权审批。
 - 高风险：机密/受限数据、联网 Agent、`privileged/destructive` 工具等会使计划停在
   `pending_approval`，必须由具有 `group_formation.approve_high_risk` 权限的可信身份批准。
 
@@ -322,6 +390,7 @@ stateDiagram-v2
 | POST | `/api/v1/group-formations` | 201 | 创建可多轮反馈的会话 |
 | GET | `/api/v1/group-formations/{sessionId}` | 200 | 查询会话；`includeHistory=true` 返回历史 |
 | POST | `/api/v1/group-formations/{sessionId}/feedback` | 200 | 自然语言反馈 |
+| POST | `/api/v1/group-formations/{sessionId}/dialogue` | 200 | 解释、澄清、修改和确认意图；返回带 kind 的对话响应 |
 | POST | `/api/v1/group-formations/{sessionId}/selection` | 200 | 选择当前推荐方案 |
 | POST | `/api/v1/group-formations/{sessionId}/cancel` | 200 | 取消会话 |
 | POST | `/api/v1/group-formations/{sessionId}/restore` | 200 | 恢复会话 |
@@ -377,6 +446,8 @@ stateDiagram-v2
 | GET | `/api/v1/group-provisioning-plans/{planId}` | 200 | 查询计划；可带历史 |
 | POST | `/api/v1/group-provisioning-plans/{planId}/approve` | 200 | 审批，可立即执行 |
 | POST | `/api/v1/group-provisioning-plans/{planId}/execute` | 200 | 执行或重试失败计划 |
+| POST | `/api/v1/group-provisioning-plans/{planId}/enqueue` | 202 | 持久入队，后台执行或安全重试 |
+| POST | `/api/v1/group-provisioning-plans/{planId}/reconcile` | 202 | 重新核对未知结果，不能盲目重建 |
 | POST | `/api/v1/group-provisioning-plans/{planId}/cancel` | 200 | 取消未激活计划 |
 
 计划创建请求：
@@ -403,12 +474,18 @@ stateDiagram-v2
 }
 ```
 
-生产环境的计划创建、审批、执行和取消 API 要求 `GM_AGENT_ORCHESTRATION_TOKEN`；认证网关还必须
-独立校验用户身份、租户和权限。会话 API 当前没有内置 Bearer 依赖，主干必须在 API Gateway 层保护。
+生产环境下，推荐、会话、目录和 Provisioning API 均要求 `GM_AGENT_ORCHESTRATION_TOKEN`。该令牌只
+证明调用方是可信 IM Gateway；Gateway 仍必须从已验证身份中注入 `requesterId/actorId/permissions`，
+不能原样转发浏览器声明的权限，并要独立校验 tenant 和 origin group 所有权。
+
+计划同时返回 `confirmationRequired` 和 `approvalMode`。`approvalMode=requester` 表示发起人确认真实
+建群副作用即可自动执行；`approvalMode=privileged` 才表示必须由具有
+`group_formation.approve_high_risk` 的审批人处理。旧字段 `approvalRequired=true` 仅为兼容保留。
 
 ### 7.4 IM 事件结果
 
-本模块通过完整 `/api/v1/im/events` 命中时，receipt 最终结果包含：
+本模块通过专用 `/api/v1/special-scenarios/group-formation/events` 或完整 `/api/v1/im/events` 命中时，
+receipt 最终结果包含：
 
 ```json
 {
@@ -504,6 +581,8 @@ stateDiagram-v2
 - `planId + sourceMessageId` 保证审批、执行和取消幂等。
 - Formation 和 Provisioning 都使用 CAS revision；收到 409 后必须重新读取，不能盲目覆盖。
 - 平台建群各步骤使用稳定 `{plan.idempotencyKey}:{stepName}`。
+- 创建计划和执行前都会使用最新目录重新检查 health、capacity、tenant、platform、requester permission、
+  data classification、network、tool effect 和预算；推荐后失效的 Agent 会阻止副作用。
 - 同群并发必须串行或使用数据库群锁；不同群可以并行。
 
 SQLite 只适合单实例开发。主干多副本必须使用 PostgreSQL 或实现等价的共享事务、CAS 和租约。
@@ -536,6 +615,7 @@ GM_GROUP_FORMATION_LLM_MIN_CONFIDENCE=0.72
 GM_GROUP_FORMATION_REASONING_EFFORT=low
 GM_GROUP_FORMATION_TIMEOUT_SECONDS=30
 GM_GROUP_FORMATION_STRUCTURED_RETRIES=1
+GM_GROUP_FORMATION_LLM_CATALOG_LIMIT=20
 GM_GROUP_PROVISIONING_MODE=external
 GM_AGENT_ORCHESTRATION_TOKEN=<secret>
 ```
@@ -576,7 +656,8 @@ GM_AGENT_ORCHESTRATION_TOKEN=<secret>
 
 1. 创建 Formation 三张表及索引。
 2. 注册 `GroupFormationScenarioModule`。
-3. 在旧意图调用前执行 `dispatch_async`；命中短路，未命中原样回退。
+3. 暴露专用异步入口并调用 `dispatch_module_async("collaboration.group_formation", ...)`；模块不命中时
+   返回 `handled=false`，宿主再把原事件交给旧意图一次。
 4. 保存 GM 回复 ID 到 session 映射。
 5. 上线反馈、选择、取消、恢复和卡片 revision 刷新。
 
@@ -584,16 +665,22 @@ GM_AGENT_ORCHESTRATION_TOKEN=<secret>
 
 1. 接入主干 durable inbox/worker。
 2. 入队成功后立即回执，后台调用模块。
-3. 实现 receipt 查询或推送回填。
+3. 实现 receipt SSE、单 receipt 查询及按 `groupKey` 的服务端恢复列表。
 4. 验证刷新恢复、重复 webhook、消息编辑和同群顺序。
 
 ### 第 4 步：真实建群
 
 1. 实现企业 IM `GroupProvisioningAdapter`。
-2. 创建 Provisioning 两张表。
+2. 创建 Provisioning 计划、事件及任务表；使用持久 Mock 时同时创建其群数据与操作回执表。
 3. 接入可信身份和高风险审批权限。
 4. 先在测试租户验证幂等、限流、部分失败和补偿。
-5. 显式启用 external 模式。
+5. 为慢速平台操作部署持久化 Provisioning Worker 和 reconciliation，再显式启用 external 模式。
+
+当前仓库已提供独立持久化 `GroupProvisioningWorker`。主干使用 `/enqueue` 或审批请求
+`executeAsync=true` 提交计划；Worker 通过专用任务表、租约和步骤检查点恢复，不调用旧同步 execute API
+重新执行整个计划。终态在 outbox 持久回填后才完结任务；未知外部结果进入 `needs_reconciliation`，可通过
+`/reconcile` 重新核对。独立接入代码、新 `/dialogue` 接口、配置与评测见
+[第四阶段说明](group-formation-phase-four.md)。仓库仍需由主干注入实际企业 IM 平台适配器。
 
 ## 14. 验收清单
 
@@ -603,10 +690,11 @@ GM_AGENT_ORCHESTRATION_TOKEN=<secret>
 - 普通消息未命中时只调用一次旧意图链路。
 - 建群命中时 Task/Goal 数量不增加。
 - “更多方案”“更多 Agent”“换一批”和复合约束跨消息生效。
+- 默认推荐不存在能力、得分、成本和规模维度上的 Pareto 劣势方案；没有足够有效组合时允许少于请求上限。
 - 回复卡片和直接自然语言反馈都能定位同一会话。
 - 旧 revision 返回 409，客户端可以刷新恢复。
-- 普通确认直接完成审批审计和执行；高风险停在审批状态。
-- 平台错误后执行补偿，相同幂等键重试不重复建群。
+- 普通确认完成授权审计后持久入队；高风险停在审批状态。
+- 已知平台失败按策略补偿；未知结果先核对，相同幂等键重试不重复建群。
 
 异步验收：
 
@@ -620,6 +708,7 @@ GM_AGENT_ORCHESTRATION_TOKEN=<secret>
 
 - 终端自报 requester/actor permissions 不被信任。
 - LLM 不可推荐目录外 Agent 或绕过硬过滤。
+- 跨租户、私有、无权限或其他策略不合资格 Agent 的元数据不进入 LLM Prompt。
 - 真人拉群、教程、否定、延期和转述不创建 Agent 建群会话。
 - 附件消息默认不由本模块接管。
 - 生产 Mock 和真实建群 Mock 均被禁用。
@@ -634,9 +723,17 @@ GM_AGENT_ORCHESTRATION_TOKEN=<secret>
   tests/test_group_provisioning.py `
   tests/test_special_scenario_group_formation.py `
   tests/test_async_processing.py
+
+.\.venv\Scripts\python.exe scripts\evaluate_group_formation.py
+.\.venv\Scripts\python.exe scripts\evaluate_group_formation.py --llm
 ```
 
+`--llm` 进入真实结构化模型路径；仅本地契约验证可追加 `--force-mock`。CI 至少检查 Agent
+Precision@3、首选方案命中率、无关成员、被支配方案、LLM 覆盖率和 fallback 率。
+
 ## 15. 不兼容做法
+
+新增的推荐质量与产品效果计算接口、完整事件协议、可执行输入样例和公开开发测试集见 [一句话建群测试集与指标模块](group-formation-metrics-and-datasets.md)。计算器可脱离意图识别离线使用；宿主仍需上报真实卡片展示、建群/邀请和任务结果事件，不能用 Mock 回放替代生产观测。
 
 - 不要把建群 Prompt 合并到主干旧意图 Prompt；这会重新耦合版本并扩大回归面。
 - 不要在模块命中后继续运行旧意图，避免同一消息同时创建 Formation Session 和 Task/Goal。
@@ -655,3 +752,6 @@ GM_AGENT_ORCHESTRATION_TOKEN=<secret>
 3. 保留表和只读查询，避免已有卡片、审计和计划失联。
 4. 停止 external provisioning 后，不自动删除已经 active 的真实群。
 5. 未命中消息继续走旧意图链路，原协议无需变化。
+# 2026-09-11：成员编辑接入补充
+
+统一 participant 卡片现支持手动添加/移除真人与Agent。请同时接入作用域内候选查询、revision+operationId批量命令，以及原有outbox卡片回填，勿在前端独立维护另一份生效名单。新增接口、身份信任边界、错误/重试和自定义Agent规则见 [成员编辑v1](group-formation-member-editor.md)。按钮命令不依赖通用意图识别。

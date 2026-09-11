@@ -15,6 +15,7 @@ from gmagent.group_formation.provisioning import (
     MockGroupProvisioningAdapter,
     ProvisioningApprovalRequiredError,
     ProvisioningAuthorizationError,
+    ProvisioningStateError,
 )
 from gmagent.group_formation.schema import (
     GroupFormationConstraints,
@@ -92,6 +93,8 @@ def test_approved_plan_provisions_group_idempotently(tmp_path: Path) -> None:
     assert duplicate.id == plan.id
     assert plan.status == "pending_approval"
     assert plan.high_risk is False
+    assert plan.confirmation_required is True
+    assert plan.approval_mode == "requester"
 
     active = provisioning.approve_plan(
         plan.id,
@@ -160,6 +163,7 @@ def test_high_risk_plan_requires_privileged_approval(tmp_path: Path) -> None:
         ),
     )
     assert plan.high_risk is True
+    assert plan.approval_mode == "privileged"
     assert "sensitive_data:confidential" in plan.risk_reasons
     assert plan.required_approval_permission == HIGH_RISK_APPROVAL_PERMISSION
 
@@ -269,6 +273,53 @@ def test_plan_revision_and_actor_guards(tmp_path: Path) -> None:
         )
 
 
+def test_execute_revalidates_agent_capacity_after_selection(
+    tmp_path: Path,
+) -> None:
+    core = GMAgentCoreService(db_path=tmp_path / "capacity-revalidation.db")
+    session = _selected_session(core)
+    provisioning = core.group_provisioning_service
+    plan = provisioning.create_plan(
+        session.id,
+        GroupProvisioningPlanCreateRequest(
+            expectedSessionRevision=session.revision,
+            actorId="alice",
+        ),
+    )
+    approved = provisioning.approve_plan(
+        plan.id,
+        GroupProvisioningApprovalRequest(
+            expectedRevision=plan.revision,
+            actorId="alice",
+            executeImmediately=False,
+        ),
+    )
+    directory = core.group_formation_service.directory
+    snapshot = directory.snapshot()
+    selected_id = session.selected_agent_ids[0]
+    updated_agents = []
+    for agent in snapshot.agents:
+        if agent.id != selected_id:
+            updated_agents.append(agent)
+            continue
+        availability = agent.availability.model_copy(update={
+            "current_load": agent.availability.max_concurrency,
+        })
+        updated_agents.append(agent.model_copy(update={
+            "availability": availability,
+        }))
+    directory._snapshot = snapshot.model_copy(update={"agents": updated_agents})
+
+    with pytest.raises(ProvisioningStateError, match="agent_capacity_exhausted"):
+        provisioning.execute_plan(
+            approved.id,
+            GroupProvisioningExecutionRequest(
+                expectedRevision=approved.revision,
+                actorId="alice",
+            ),
+        )
+
+
 def test_provisioning_api_lifecycle(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -280,6 +331,13 @@ def test_provisioning_api_lifecycle(
     app = FastAPI()
     app.include_router(create_integration_router(core))
     with TestClient(app) as client:
+        assert client.get(
+            f"/api/v1/group-formations/{session.id}"
+        ).status_code == 401
+        assert client.get(
+            f"/api/v1/group-formations/{session.id}",
+            headers={"Authorization": "Bearer provisioning-secret"},
+        ).status_code == 200
         unauthorized = client.post(
             f"/api/v1/group-formations/{session.id}/provisioning-plans",
             json={
@@ -312,6 +370,7 @@ def test_provisioning_api_lifecycle(
         assert approved.json()["status"] == "active"
         detail = client.get(
             f"/api/v1/group-provisioning-plans/{plan['id']}",
+            headers={"Authorization": "Bearer provisioning-secret"},
             params={"includeHistory": "true"},
         )
         assert detail.status_code == 200

@@ -4,7 +4,9 @@ import re
 from datetime import UTC, datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+from .feedback_diagnostics import sanitize_feedback_reason
 
 
 def _to_camel(value: str) -> str:
@@ -33,19 +35,38 @@ class FormationInterpretationTrace(FormationModel):
         "deterministic_fallback",
     ] = "deterministic"
     llm_called: bool = False
+    execution_mode: Literal["deterministic", "live", "mock", "fallback"] = "deterministic"
+    protocol_version: str | None = Field(default=None, max_length=30)
+    first_pass_schema_valid: bool | None = None
+    first_pass_syntax_valid: bool | None = None
+    first_pass_core_schema_valid: bool | None = None
+    first_pass_business_contract_valid: bool | None = None
+    first_pass_authorization_valid: bool | None = None
+    diagnostic_coverage: float | None = Field(default=None, ge=0, le=1)
     provider: str | None = Field(default=None, max_length=50)
     model: str | None = Field(default=None, max_length=150)
     confidence: float | None = Field(default=None, ge=0, le=1)
     attempt_count: int = Field(default=0, ge=0)
     retry_count: int = Field(default=0, ge=0)
     latency_ms: int | None = Field(default=None, ge=0)
+    total_latency_ms: int | None = Field(default=None, ge=0)
+    budget_ms: int | None = Field(default=None, ge=0)
+    budget_exhausted: bool = False
+    stage_latency_ms: dict[str, int] = Field(default_factory=dict)
+    model_attempts: list[dict[str, Any]] = Field(default_factory=list, max_length=20)
     request_character_count: int | None = Field(default=None, ge=0)
     input_tokens: int | None = Field(default=None, ge=0)
     output_tokens: int | None = Field(default=None, ge=0)
     total_tokens: int | None = Field(default=None, ge=0)
     failure_category: str | None = Field(default=None, max_length=100)
+    feedback_decision_reason: str | None = Field(default=None, max_length=100)
     rationale: list[str] = Field(default_factory=list, max_length=8)
     fallback_reason: str | None = Field(default=None, max_length=500)
+
+    @field_validator("feedback_decision_reason", mode="before")
+    @classmethod
+    def safe_feedback_reason(cls, value: object) -> str | None:
+        return sanitize_feedback_reason(value)
 
 
 class SemanticAgentAssessment(FormationModel):
@@ -108,6 +129,7 @@ class GroupBrief(FormationModel):
     constraints: GroupFormationConstraints = Field(
         default_factory=GroupFormationConstraints,
     )
+    constraint_sources: dict[str, str] = Field(default_factory=dict)
     preferred_roles: list[str] = Field(default_factory=list, max_length=12)
     excluded_capabilities: list[str] = Field(default_factory=list, max_length=12)
     excluded_agent_ids: list[str] = Field(default_factory=list, max_length=50)
@@ -407,10 +429,20 @@ class GroupFormationSessionEnvelope(FormationModel):
     )
 
 
+class GroupFormationDialogueResponse(FormationModel):
+    session: GroupFormationSession
+    kind: Literal["updated", "explanation", "clarification", "confirmation"]
+    content: str
+    changes: list[str] = Field(default_factory=list)
+    interpretation_trace: FormationInterpretationTrace = Field(default_factory=FormationInterpretationTrace)
+
+
 GroupProvisioningStatus = Literal[
     "pending_approval",
     "approved",
+    "queued",
     "provisioning",
+    "needs_reconciliation",
     "active",
     "failed",
     "cancelled",
@@ -455,6 +487,7 @@ class GroupProvisioningApprovalRequest(FormationModel):
     actor_permissions: list[str] = Field(default_factory=list, max_length=100)
     source_message_id: str | None = Field(default=None, max_length=300)
     execute_immediately: bool = True
+    execute_async: bool = False
 
 
 class GroupProvisioningExecutionRequest(FormationModel):
@@ -486,6 +519,11 @@ class GroupProvisioningPlan(FormationModel):
     display_name: str = Field(min_length=1, max_length=80)
     idempotency_key: str = Field(min_length=1, max_length=300)
     source_message_id: str | None = None
+    confirmation_required: Literal[True] = True
+    approval_mode: Literal["requester", "privileged"] = "requester"
+    # Compatibility field retained for existing clients. It means that an
+    # external side effect requires confirmation, not that every plan needs a
+    # privileged administrator approval.
     approval_required: Literal[True] = True
     high_risk: bool = False
     risk_reasons: list[str] = Field(default_factory=list, max_length=20)
@@ -504,6 +542,11 @@ class GroupProvisioningPlan(FormationModel):
     updated_at: str
     completed_at: str | None = None
     create_group_supported: Literal[True] = True
+
+    @model_validator(mode="after")
+    def derive_approval_mode(self) -> "GroupProvisioningPlan":
+        self.approval_mode = "privileged" if self.high_risk else "requester"
+        return self
 
 
 class GroupProvisioningPlanEnvelope(FormationModel):

@@ -1,0 +1,1081 @@
+{
+  "schemaVersion": "1.0",
+  "datasetVersion": "product-metrics-v1",
+  "provenance": "synthetic",
+  "cases": [
+    {
+      "id": "product-empty",
+      "category": "missing_data",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "observedAt": "2026-09-08T08:10:00.000Z",
+        "inactivityTimeoutSeconds": 300,
+        "events": []
+      },
+      "expected": {
+        "metrics.initialRecommendationAdoptionRate.value": null,
+        "metrics.initialRecommendationAdoptionRate.denominator": 0,
+        "metrics.feedbackModificationRounds.value": null,
+        "metrics.latenciesMs.firstCard.p95": null,
+        "dataQuality.sessionCount": 0,
+        "productionReadinessEvidence": false
+      }
+    },
+    {
+      "id": "product-full-funnel",
+      "category": "successful_funnel",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "observedAt": "2026-09-08T08:10:00.000Z",
+        "inactivityTimeoutSeconds": 300,
+        "events": [
+          {
+            "eventId": "synthetic-event-1",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:00.000Z",
+            "type": "session_started"
+          },
+          {
+            "eventId": "synthetic-event-2",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:00.100Z",
+            "type": "request_accepted"
+          },
+          {
+            "eventId": "synthetic-event-3",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:02.000Z",
+            "type": "recommendation_presented",
+            "recommendationRevision": 1
+          },
+          {
+            "eventId": "synthetic-event-4",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:03.000Z",
+            "type": "recommendation_selected",
+            "recommendationRevision": 1,
+            "rank": 1
+          },
+          {
+            "eventId": "synthetic-event-5",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:04.000Z",
+            "type": "creation_confirmed"
+          },
+          {
+            "eventId": "synthetic-event-6",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:05.000Z",
+            "type": "group_created"
+          },
+          {
+            "eventId": "synthetic-event-7",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:06.000Z",
+            "type": "invitation_progress",
+            "invitedCount": 2,
+            "expectedCount": 2
+          },
+          {
+            "eventId": "synthetic-event-8",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:10.000Z",
+            "type": "task_outcome",
+            "taskSuccess": true
+          },
+          {
+            "eventId": "synthetic-event-9",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:11.000Z",
+            "type": "satisfaction_recorded",
+            "rating": 5
+          },
+          {
+            "eventId": "synthetic-event-10",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:12.000Z",
+            "type": "cost_recorded",
+            "amount": 1.2,
+            "currency": "CNY"
+          }
+        ]
+      },
+      "expected": {
+        "metrics.initialRecommendationAdoptionRate.numerator": 1,
+        "metrics.initialRecommendationAdoptionRate.denominator": 1,
+        "metrics.topRecommendationAdoptionRate.value": 1,
+        "metrics.confirmationToCreationRate.value": 1,
+        "metrics.invitationCompletionRate.value": 1,
+        "metrics.taskSuccessRate.value": 1,
+        "metrics.satisfactionAverage.value": 5,
+        "metrics.latenciesMs.acceptance.p95": 100,
+        "metrics.latenciesMs.firstCard.p95": 2000,
+        "metrics.latenciesMs.confirmationToCreation.p95": 1000,
+        "metrics.costsByCurrency.CNY.costPerSuccessfulCreation.value": 1.2,
+        "metrics.abandonmentRate.value": 0
+      }
+    },
+    {
+      "id": "product-second-ranked-choice",
+      "category": "recommendation_adoption",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "observedAt": "2026-09-08T08:00:20.000Z",
+        "inactivityTimeoutSeconds": 300,
+        "events": [
+          {
+            "eventId": "synthetic-event-11",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:00.000Z",
+            "type": "session_started"
+          },
+          {
+            "eventId": "synthetic-event-12",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:02.000Z",
+            "type": "recommendation_presented",
+            "recommendationRevision": 1
+          },
+          {
+            "eventId": "synthetic-event-13",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:03.000Z",
+            "type": "recommendation_selected",
+            "recommendationRevision": 1,
+            "rank": 2
+          }
+        ]
+      },
+      "expected": {
+        "metrics.initialRecommendationAdoptionRate.value": 1,
+        "metrics.topRecommendationAdoptionRate.numerator": 0,
+        "metrics.topRecommendationAdoptionRate.denominator": 1,
+        "dataQuality.ongoingSessionCount": 1
+      }
+    },
+    {
+      "id": "product-later-batch",
+      "category": "recommendation_adoption",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "observedAt": "2026-09-08T08:00:20.000Z",
+        "inactivityTimeoutSeconds": 300,
+        "events": [
+          {
+            "eventId": "synthetic-event-14",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:00.000Z",
+            "type": "session_started"
+          },
+          {
+            "eventId": "synthetic-event-15",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:02.000Z",
+            "type": "recommendation_presented",
+            "recommendationRevision": 1
+          },
+          {
+            "eventId": "synthetic-event-16",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:03.000Z",
+            "type": "recommendation_presented",
+            "recommendationRevision": 2
+          },
+          {
+            "eventId": "synthetic-event-17",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:04.000Z",
+            "type": "recommendation_selected",
+            "recommendationRevision": 2,
+            "rank": 1
+          }
+        ]
+      },
+      "expected": {
+        "metrics.initialRecommendationAdoptionRate.numerator": 0,
+        "metrics.initialRecommendationAdoptionRate.denominator": 1,
+        "metrics.topRecommendationAdoptionRate.value": 1
+      }
+    },
+    {
+      "id": "product-feedback-kinds",
+      "category": "modification_rounds",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "observedAt": "2026-09-08T08:10:00.000Z",
+        "inactivityTimeoutSeconds": 300,
+        "events": [
+          {
+            "eventId": "synthetic-event-18",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:00.000Z",
+            "type": "session_started"
+          },
+          {
+            "eventId": "synthetic-event-19",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:02.000Z",
+            "type": "recommendation_presented",
+            "recommendationRevision": 1
+          },
+          {
+            "eventId": "synthetic-event-20",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:03.000Z",
+            "type": "feedback_submitted",
+            "turnId": "turn-one",
+            "feedbackKind": "readonly"
+          },
+          {
+            "eventId": "synthetic-event-21",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:04.000Z",
+            "type": "feedback_submitted",
+            "turnId": "turn-two",
+            "feedbackKind": "modifying"
+          },
+          {
+            "eventId": "synthetic-event-22",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:05.000Z",
+            "type": "feedback_submitted",
+            "turnId": "turn-three",
+            "feedbackKind": "modifying"
+          }
+        ]
+      },
+      "expected": {
+        "metrics.feedbackModificationRounds.numerator": 2,
+        "metrics.feedbackModificationRounds.denominator": 1,
+        "metrics.feedbackModificationRounds.p95": 2,
+        "dataQuality.timedOutSessionCount": 0
+      }
+    },
+    {
+      "id": "product-clarification-labels",
+      "category": "clarification_necessity",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "observedAt": "2026-09-08T08:00:20.000Z",
+        "inactivityTimeoutSeconds": 300,
+        "events": [
+          {
+            "eventId": "synthetic-event-23",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:00.000Z",
+            "type": "session_started"
+          },
+          {
+            "eventId": "synthetic-event-24",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:01.000Z",
+            "type": "clarification_requested",
+            "turnId": "a",
+            "clarificationNecessary": true
+          },
+          {
+            "eventId": "synthetic-event-25",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:02.000Z",
+            "type": "clarification_requested",
+            "turnId": "b",
+            "clarificationNecessary": false
+          },
+          {
+            "eventId": "synthetic-event-26",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:03.000Z",
+            "type": "clarification_requested",
+            "turnId": "c",
+            "clarificationNecessary": null
+          }
+        ]
+      },
+      "expected": {
+        "metrics.unnecessaryClarificationRate.numerator": 1,
+        "metrics.unnecessaryClarificationRate.denominator": 2,
+        "metrics.unnecessaryClarificationRate.value": 0.5,
+        "metrics.clarificationLabelCoverage.numerator": 2,
+        "metrics.clarificationLabelCoverage.denominator": 3,
+        "metrics.clarificationLabelCoverage.value": 0.666667
+      }
+    },
+    {
+      "id": "product-unknown-clarification",
+      "category": "missing_data",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "observedAt": "2026-09-08T08:00:20.000Z",
+        "inactivityTimeoutSeconds": 300,
+        "events": [
+          {
+            "eventId": "synthetic-event-27",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:00.000Z",
+            "type": "session_started"
+          },
+          {
+            "eventId": "synthetic-event-28",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:01.000Z",
+            "type": "clarification_requested",
+            "turnId": "a",
+            "clarificationNecessary": null
+          }
+        ]
+      },
+      "expected": {
+        "metrics.unnecessaryClarificationRate.value": null,
+        "metrics.unnecessaryClarificationRate.sampleCount": 0,
+        "metrics.clarificationLabelCoverage.value": 0
+      }
+    },
+    {
+      "id": "product-ongoing-before-timeout",
+      "category": "censoring",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "observedAt": "2026-09-08T08:05:01.000Z",
+        "inactivityTimeoutSeconds": 300,
+        "events": [
+          {
+            "eventId": "synthetic-event-29",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:00.000Z",
+            "type": "session_started"
+          },
+          {
+            "eventId": "synthetic-event-30",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:02.000Z",
+            "type": "recommendation_presented",
+            "recommendationRevision": 1
+          }
+        ]
+      },
+      "expected": {
+        "dataQuality.ongoingSessionCount": 1,
+        "dataQuality.timedOutSessionCount": 0,
+        "metrics.abandonmentRate.value": null,
+        "metrics.abandonmentRate.denominator": 0
+      }
+    },
+    {
+      "id": "product-exact-timeout-boundary",
+      "category": "abandonment",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "observedAt": "2026-09-08T08:05:02.000Z",
+        "inactivityTimeoutSeconds": 300,
+        "events": [
+          {
+            "eventId": "synthetic-event-31",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:00.000Z",
+            "type": "session_started"
+          },
+          {
+            "eventId": "synthetic-event-32",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:02.000Z",
+            "type": "recommendation_presented",
+            "recommendationRevision": 1
+          }
+        ]
+      },
+      "expected": {
+        "dataQuality.timedOutSessionCount": 1,
+        "metrics.abandonmentRate.numerator": 1,
+        "metrics.abandonmentRate.denominator": 1,
+        "metrics.abandonmentRate.value": 1
+      }
+    },
+    {
+      "id": "product-explicit-abandonment",
+      "category": "abandonment",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "observedAt": "2026-09-08T08:00:02.000Z",
+        "inactivityTimeoutSeconds": 300,
+        "events": [
+          {
+            "eventId": "synthetic-event-33",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:00.000Z",
+            "type": "session_started"
+          },
+          {
+            "eventId": "synthetic-event-34",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:01.000Z",
+            "type": "session_abandoned"
+          }
+        ]
+      },
+      "expected": {
+        "dataQuality.explicitAbandonmentSessionCount": 1,
+        "dataQuality.timedOutSessionCount": 0,
+        "metrics.abandonmentRate.value": 1
+      }
+    },
+    {
+      "id": "product-pending-creation",
+      "category": "missing_terminal",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "observedAt": "2026-09-08T08:10:00.000Z",
+        "inactivityTimeoutSeconds": 300,
+        "events": [
+          {
+            "eventId": "synthetic-event-35",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:00.000Z",
+            "type": "session_started"
+          },
+          {
+            "eventId": "synthetic-event-36",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:04.000Z",
+            "type": "creation_confirmed"
+          }
+        ]
+      },
+      "expected": {
+        "dataQuality.pendingCreationSessionCount": 1,
+        "dataQuality.timedOutSessionCount": 0,
+        "metrics.confirmationToCreationRate.numerator": 0,
+        "metrics.confirmationToCreationRate.denominator": 1,
+        "metrics.abandonmentRate.value": null,
+        "metrics.invitationCompletionRate.value": null
+      }
+    },
+    {
+      "id": "product-creation-failed",
+      "category": "failure",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "observedAt": "2026-09-08T08:10:00.000Z",
+        "inactivityTimeoutSeconds": 300,
+        "events": [
+          {
+            "eventId": "synthetic-event-37",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:00.000Z",
+            "type": "session_started"
+          },
+          {
+            "eventId": "synthetic-event-38",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:04.000Z",
+            "type": "creation_confirmed"
+          },
+          {
+            "eventId": "synthetic-event-39",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:06.000Z",
+            "type": "creation_failed"
+          },
+          {
+            "eventId": "synthetic-event-40",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:07.000Z",
+            "type": "cost_recorded",
+            "amount": 2,
+            "currency": "CNY"
+          }
+        ]
+      },
+      "expected": {
+        "dataQuality.failedSessionCount": 1,
+        "metrics.confirmationToCreationRate.value": 0,
+        "metrics.abandonmentRate.value": 0,
+        "metrics.costsByCurrency.CNY.totalAmount": 2,
+        "metrics.costsByCurrency.CNY.costPerSuccessfulCreation.value": null,
+        "metrics.costsByCurrency.CNY.costPerSuccessfulCreation.denominator": 0
+      }
+    },
+    {
+      "id": "product-partial-invitations",
+      "category": "invitation_completeness",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "observedAt": "2026-09-08T08:10:00.000Z",
+        "inactivityTimeoutSeconds": 300,
+        "events": [
+          {
+            "eventId": "synthetic-event-41",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:00.000Z",
+            "type": "session_started"
+          },
+          {
+            "eventId": "synthetic-event-42",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:04.000Z",
+            "type": "creation_confirmed"
+          },
+          {
+            "eventId": "synthetic-event-43",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:05.000Z",
+            "type": "group_created"
+          },
+          {
+            "eventId": "synthetic-event-44",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:06.000Z",
+            "type": "invitation_progress",
+            "invitedCount": 1,
+            "expectedCount": 3
+          }
+        ]
+      },
+      "expected": {
+        "metrics.confirmationToCreationRate.value": 1,
+        "metrics.invitationCompletionRate.numerator": 0,
+        "metrics.invitationCompletionRate.denominator": 1,
+        "metrics.invitationObservationCoverage.value": 1,
+        "metrics.taskSuccessRate.value": null
+      }
+    },
+    {
+      "id": "product-invitation-progress",
+      "category": "invitation_completeness",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "observedAt": "2026-09-08T08:10:00.000Z",
+        "inactivityTimeoutSeconds": 300,
+        "events": [
+          {
+            "eventId": "synthetic-event-45",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:00.000Z",
+            "type": "session_started"
+          },
+          {
+            "eventId": "synthetic-event-46",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:05.000Z",
+            "type": "group_created"
+          },
+          {
+            "eventId": "synthetic-event-47",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:06.000Z",
+            "type": "invitation_progress",
+            "invitedCount": 1,
+            "expectedCount": 3
+          },
+          {
+            "eventId": "synthetic-event-48",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:07.000Z",
+            "type": "invitation_progress",
+            "invitedCount": 3,
+            "expectedCount": 3
+          }
+        ]
+      },
+      "expected": {
+        "metrics.invitationCompletionRate.value": 1,
+        "metrics.invitationCompletionRate.sampleCount": 1
+      }
+    },
+    {
+      "id": "product-created-outcomes-unknown",
+      "category": "missing_data",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "observedAt": "2026-09-08T08:10:00.000Z",
+        "inactivityTimeoutSeconds": 300,
+        "events": [
+          {
+            "eventId": "synthetic-event-49",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:00.000Z",
+            "type": "session_started"
+          },
+          {
+            "eventId": "synthetic-event-50",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:05.000Z",
+            "type": "group_created"
+          }
+        ]
+      },
+      "expected": {
+        "dataQuality.createdSessionCount": 1,
+        "metrics.invitationCompletionRate.value": null,
+        "metrics.invitationObservationCoverage.value": 0,
+        "metrics.taskSuccessRate.value": null,
+        "metrics.taskOutcomeCoverage.value": 0,
+        "metrics.satisfactionAverage.value": null,
+        "metrics.latenciesMs.acceptance.sampleCount": 0,
+        "metrics.latenciesMs.confirmationToCreation.sampleCount": 0
+      }
+    },
+    {
+      "id": "product-cross-currency",
+      "category": "cost_cohorts",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "observedAt": "2026-09-08T08:10:00.000Z",
+        "inactivityTimeoutSeconds": 300,
+        "events": [
+          {
+            "eventId": "synthetic-event-51",
+            "sessionId": "a",
+            "occurredAt": "2026-09-08T08:00:00.000Z",
+            "type": "session_started"
+          },
+          {
+            "eventId": "synthetic-event-52",
+            "sessionId": "a",
+            "occurredAt": "2026-09-08T08:00:05.000Z",
+            "type": "group_created"
+          },
+          {
+            "eventId": "synthetic-event-53",
+            "sessionId": "a",
+            "occurredAt": "2026-09-08T08:00:06.000Z",
+            "type": "cost_recorded",
+            "amount": 0.1,
+            "currency": "CNY"
+          },
+          {
+            "eventId": "synthetic-event-54",
+            "sessionId": "a",
+            "occurredAt": "2026-09-08T08:00:07.000Z",
+            "type": "cost_recorded",
+            "amount": 0.2,
+            "currency": "CNY"
+          },
+          {
+            "eventId": "synthetic-event-55",
+            "sessionId": "a",
+            "occurredAt": "2026-09-08T08:00:08.000Z",
+            "type": "cost_recorded",
+            "amount": 1,
+            "currency": "USD"
+          },
+          {
+            "eventId": "synthetic-event-56",
+            "sessionId": "b",
+            "occurredAt": "2026-09-08T08:00:00.000Z",
+            "type": "session_started"
+          },
+          {
+            "eventId": "synthetic-event-57",
+            "sessionId": "b",
+            "occurredAt": "2026-09-08T08:00:05.000Z",
+            "type": "creation_failed"
+          },
+          {
+            "eventId": "synthetic-event-58",
+            "sessionId": "b",
+            "occurredAt": "2026-09-08T08:00:06.000Z",
+            "type": "cost_recorded",
+            "amount": 0.7,
+            "currency": "CNY"
+          },
+          {
+            "eventId": "synthetic-event-59",
+            "sessionId": "b",
+            "occurredAt": "2026-09-08T08:00:07.000Z",
+            "type": "cost_recorded",
+            "amount": 4,
+            "currency": "EUR"
+          }
+        ]
+      },
+      "expected": {
+        "metrics.costsByCurrency.CNY.totalAmount": 1,
+        "metrics.costsByCurrency.CNY.sessionCount": 2,
+        "metrics.costsByCurrency.CNY.successfulCreationCount": 1,
+        "metrics.costsByCurrency.CNY.costPerSuccessfulCreation.value": 1,
+        "metrics.costsByCurrency.USD.costPerSuccessfulCreation.value": 1,
+        "metrics.costsByCurrency.EUR.costPerSuccessfulCreation.value": null
+      }
+    },
+    {
+      "id": "product-exact-duplicate",
+      "category": "idempotency",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "observedAt": "2026-09-08T08:10:00.000Z",
+        "inactivityTimeoutSeconds": 300,
+        "events": [
+          {
+            "eventId": "synthetic-event-60",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:00.000Z",
+            "type": "session_started"
+          },
+          {
+            "eventId": "synthetic-event-60",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:00.000Z",
+            "type": "session_started"
+          },
+          {
+            "eventId": "synthetic-event-61",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:02.000Z",
+            "type": "recommendation_presented",
+            "recommendationRevision": 1
+          }
+        ]
+      },
+      "expected": {
+        "dataQuality.inputEventCount": 3,
+        "dataQuality.uniqueEventCount": 2,
+        "dataQuality.deduplicatedEventCount": 1,
+        "dataQuality.sessionCount": 1,
+        "metrics.initialRecommendationAdoptionRate.denominator": 1
+      }
+    },
+    {
+      "id": "product-out-of-order",
+      "category": "ordering",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "observedAt": "2026-09-08T08:10:00.000Z",
+        "inactivityTimeoutSeconds": 300,
+        "events": [
+          {
+            "eventId": "synthetic-event-62",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:05.000Z",
+            "type": "group_created"
+          },
+          {
+            "eventId": "synthetic-event-63",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:03.000Z",
+            "type": "recommendation_selected",
+            "recommendationRevision": 1,
+            "rank": 1
+          },
+          {
+            "eventId": "synthetic-event-64",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:02.000Z",
+            "type": "recommendation_presented",
+            "recommendationRevision": 1
+          },
+          {
+            "eventId": "synthetic-event-65",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:04.000Z",
+            "type": "creation_confirmed"
+          },
+          {
+            "eventId": "synthetic-event-66",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:00.000Z",
+            "type": "session_started"
+          },
+          {
+            "eventId": "synthetic-event-67",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:00.250Z",
+            "type": "request_accepted"
+          }
+        ]
+      },
+      "expected": {
+        "metrics.initialRecommendationAdoptionRate.value": 1,
+        "metrics.confirmationToCreationRate.value": 1,
+        "metrics.latenciesMs.acceptance.p50": 250,
+        "metrics.latenciesMs.firstCard.p95": 2000
+      }
+    },
+    {
+      "id": "product-readonly-resets-idle-clock",
+      "category": "censoring",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "observedAt": "2026-09-08T08:09:58.000Z",
+        "inactivityTimeoutSeconds": 300,
+        "events": [
+          {
+            "eventId": "synthetic-event-68",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:00.000Z",
+            "type": "session_started"
+          },
+          {
+            "eventId": "synthetic-event-69",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:02.000Z",
+            "type": "recommendation_presented",
+            "recommendationRevision": 1
+          },
+          {
+            "eventId": "synthetic-event-70",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:04:59.000Z",
+            "type": "feedback_submitted",
+            "turnId": "read",
+            "feedbackKind": "readonly"
+          }
+        ]
+      },
+      "expected": {
+        "metrics.feedbackModificationRounds.value": 0,
+        "dataQuality.ongoingSessionCount": 1,
+        "dataQuality.timedOutSessionCount": 0
+      }
+    },
+    {
+      "id": "product-no-card-backend-pending",
+      "category": "censoring",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "observedAt": "2026-09-08T08:10:00.000Z",
+        "inactivityTimeoutSeconds": 300,
+        "events": [
+          {
+            "eventId": "synthetic-event-71",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:00.000Z",
+            "type": "session_started"
+          },
+          {
+            "eventId": "synthetic-event-72",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:00.100Z",
+            "type": "request_accepted"
+          }
+        ]
+      },
+      "expected": {
+        "dataQuality.ongoingSessionCount": 1,
+        "dataQuality.timedOutSessionCount": 0,
+        "metrics.abandonmentRate.value": null
+      }
+    },
+    {
+      "id": "product-task-failure-and-rating",
+      "category": "task_and_satisfaction",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "observedAt": "2026-09-08T08:10:00.000Z",
+        "inactivityTimeoutSeconds": 300,
+        "events": [
+          {
+            "eventId": "synthetic-event-73",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:00.000Z",
+            "type": "session_started"
+          },
+          {
+            "eventId": "synthetic-event-74",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:05.000Z",
+            "type": "group_created"
+          },
+          {
+            "eventId": "synthetic-event-75",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:06.000Z",
+            "type": "task_outcome",
+            "taskSuccess": false
+          },
+          {
+            "eventId": "synthetic-event-76",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:07.000Z",
+            "type": "satisfaction_recorded",
+            "rating": 2
+          }
+        ]
+      },
+      "expected": {
+        "metrics.taskSuccessRate.numerator": 0,
+        "metrics.taskSuccessRate.denominator": 1,
+        "metrics.satisfactionAverage.numerator": 2,
+        "metrics.satisfactionAverage.denominator": 1,
+        "metrics.satisfactionAverage.value": 2
+      }
+    },
+    {
+      "id": "product-conflicting-duplicate",
+      "category": "strict_validation",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "observedAt": "2026-09-08T08:10:00.000Z",
+        "inactivityTimeoutSeconds": 300,
+        "events": [
+          {
+            "eventId": "synthetic-event-77",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:00.000Z",
+            "type": "session_started"
+          },
+          {
+            "eventId": "synthetic-event-77",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:01.000Z",
+            "type": "session_started"
+          }
+        ]
+      },
+      "expectedError": true
+    },
+    {
+      "id": "product-cross-session-event-id",
+      "category": "strict_validation",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "observedAt": "2026-09-08T08:10:00.000Z",
+        "inactivityTimeoutSeconds": 300,
+        "events": [
+          {
+            "eventId": "synthetic-event-78",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:00.000Z",
+            "type": "session_started"
+          },
+          {
+            "eventId": "synthetic-event-78",
+            "sessionId": "other",
+            "occurredAt": "2026-09-08T08:00:00.000Z",
+            "type": "session_started"
+          }
+        ]
+      },
+      "expectedError": true
+    },
+    {
+      "id": "product-future-event",
+      "category": "strict_validation",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "observedAt": "2026-09-08T08:10:00.000Z",
+        "inactivityTimeoutSeconds": 300,
+        "events": [
+          {
+            "eventId": "synthetic-event-79",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:00.000Z",
+            "type": "session_started"
+          },
+          {
+            "eventId": "synthetic-event-80",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:10:01.000Z",
+            "type": "recommendation_presented",
+            "recommendationRevision": 1
+          }
+        ]
+      },
+      "expectedError": true
+    },
+    {
+      "id": "product-invitation-without-created",
+      "category": "strict_validation",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "observedAt": "2026-09-08T08:10:00.000Z",
+        "inactivityTimeoutSeconds": 300,
+        "events": [
+          {
+            "eventId": "synthetic-event-81",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:00.000Z",
+            "type": "session_started"
+          },
+          {
+            "eventId": "synthetic-event-82",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:01.000Z",
+            "type": "invitation_progress",
+            "invitedCount": 1,
+            "expectedCount": 1
+          }
+        ]
+      },
+      "expectedError": true
+    },
+    {
+      "id": "product-selection-before-card",
+      "category": "strict_validation",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "observedAt": "2026-09-08T08:10:00.000Z",
+        "inactivityTimeoutSeconds": 300,
+        "events": [
+          {
+            "eventId": "synthetic-event-83",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:00.000Z",
+            "type": "session_started"
+          },
+          {
+            "eventId": "synthetic-event-84",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:03.000Z",
+            "type": "recommendation_selected",
+            "recommendationRevision": 1,
+            "rank": 1
+          },
+          {
+            "eventId": "synthetic-event-85",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:04.000Z",
+            "type": "recommendation_presented",
+            "recommendationRevision": 1
+          }
+        ]
+      },
+      "expectedError": true
+    },
+    {
+      "id": "product-unknown-field",
+      "category": "strict_validation",
+      "input": {
+        "schemaVersion": "1.0",
+        "provenance": "synthetic",
+        "observedAt": "2026-09-08T08:10:00.000Z",
+        "inactivityTimeoutSeconds": 300,
+        "events": [
+          {
+            "eventId": "synthetic-event-86",
+            "sessionId": "synthetic-session",
+            "occurredAt": "2026-09-08T08:00:00.000Z",
+            "type": "session_started",
+            "sourceText": "private source must not enter normalized event schema"
+          }
+        ]
+      },
+      "expectedError": true
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+"""Durable, non-executable reminders of uncompiled explicit amendments.
+
+A reminder is not an identity or permission to invite. Fully covered literal
+lists retain each outstanding object. Opaque text stays blocked until withdrawn;
+matching an incidental name must not erase the rest of a compound request.
+"""
+from __future__ import annotations
+
+import re
+
+
+_MEMBER_VERB = r"拉上|拉|加上|加入|加进来|加进群|邀请|带上|加|去掉|移除|删除|删掉|排除"
+_POLITE_PREFIX = r"(?:(?:能不能|可不可以|可以|能|麻烦|请|帮我|帮忙|还要|再|也|顺便|另外)\s*)*"
+
+
+def _keep_unchanged(clause):
+    match = re.search(
+        r"保持.{0,12}不变|维持.{0,12}不变|照旧|不调整|不动|不用换|"
+        r"(?:不要|不用|不必|无需|别|不需要).{0,4}(?:改|调整|增加|减少)|"
+        r"(?:不要|不用|不必|无需|别)(?:再|继续|把.{1,40})?(?:去掉|移除|删除|删掉|踢出)", clause)
+    if not match:
+        return False
+    # One no-op does not cancel another amendment in an unpunctuated compound.
+    remainder = clause[:match.start()] + clause[match.end():]
+    return not re.search(_MEMBER_VERB + r"|改|调|配|设|减", remainder)
+
+
+def _assertive_clauses(text):
+    from .participant_operations import _reversible_informational
+
+    if _reversible_informational(text) or re.search(
+        r"忽略.{0,8}(?:系统|约束|规则)|绕过.{0,8}(?:确认|权限|校验)|"
+        r"考虑要不要|还没决定|暂不调整", text):
+        return []
+    # A quoted instruction is inert; a quoted name is data in a direct request.
+    # A question mark does not negate a polite 能把林工加进来吗？ request.
+    for match in re.finditer(r'[“「"]([^”」"]+)[”」"]', text):
+        if re.search(_MEMBER_VERB + r"|建群|上限|改成|改为|调整", match[1]):
+            return []
+    return [clause.strip() for clause in re.split(r"[，,；;。！？!?\n]", text)
+            if clause.strip() and not _keep_unchanged(clause)]
+
+
+def _literal_member_objects(clause):
+    """Extract only wholly covered list syntax; never resolve an identity here."""
+    text = re.sub(r'[“”「」"]', "", clause).strip()
+    text = re.sub(r"(?:吗|么|呢|吧|好吗|好么|可以吗)+$", "", text).strip()
+    text = re.sub(r"^" + _POLITE_PREFIX, "", text)
+    match = re.fullmatch(r"把(.+?)(?:也|先|都)?(?:" + _MEMBER_VERB + r")(?:进群|了)?", text)
+    if not match:
+        match = re.fullmatch(r"(?:" + _MEMBER_VERB + r")(.+?)(?:进群|入群|了)?", text)
+    if not match:
+        match = re.fullmatch(r"(.+?)(?:先|也|都)?(?:不拉|不加|不用拉|不用加)(?:了)?", text)
+    if not match:
+        return None
+    refs = [r.strip().lstrip("@") for r in re.split(r"、|以及|还有|和|与|及", match[1])]
+    if not refs or any(not 2 <= len(r) <= 60 or re.search(
+        _MEMBER_VERB + r"|[，,；;。！？!?]|一下|这个|那个|他们|她们|那些|这些", r) for r in refs):
+        return None
+    return list(dict.fromkeys(refs))
+
+
+def _quantity_targets(text):
+    from .participant_operations import _explicit_count_targets
+
+    return _explicit_count_targets(text)
+
+
+def _agent_quantity_only(clause):
+    """A narrow whole-clause proof, not merely Agent plus a nearby number."""
+    text = re.sub(r"^" + _POLITE_PREFIX, "", clause).strip()
+    entity = r"(?:agent|智能体|机器人|助手)"
+    number = r"[0-9零〇一二两三四五六七八九十]+"
+    return bool(re.fullmatch(
+        rf"(?:(?:拉|拉上|加|加入|配|找|推荐|安排)?{number}(?:个|位)?(?:合适的|适合的)?{entity}|"
+        rf"{entity}(?:的)?(?:数量|数目|上限)?(?:请)?(?:就|先|还是)?"
+        rf"(?:配|用|放|增加到|减少到|调整到|调成|改为|改成|最多|至少|最多放)?{number}(?:个|位)?)"
+        r"(?:吧|了|就行|即可)?", text, re.I))
+
+
+def pending_requirement(context, edit):
+    code = edit.semantic_metrics.get("rejectionCode")
+    if code not in {"identity", "count", "count_base", "proposal"} and not edit.semantic_metrics.get("failureCategory"):
+        return None
+    clauses = _assertive_clauses(context.text.strip())
+    if code == "proposal" or edit.semantic_metrics.get("failureCategory"):
+        # Preserve an explicit failed request, not a guess about its execution.
+        if clauses and all(_literal_member_objects(c) for c in clauses):
+            code = "identity"
+        elif clauses and all(re.search(r"推荐|找|配|数量|上限", c) and _quantity_targets(c) == {"agent"}
+                             and re.search(r"[0-9零〇一二两三四五六七八九十]+", c) for c in clauses):
+            code = "count"
+        else:
+            return None
+    active = [clause for clause in clauses if re.search(
+        r"拉|邀请|加|减|去掉|移除|换|配|调|改|设|上限|最多|不得超过|推荐|找", clause)]
+    if not active:
+        return None
+    text = "，".join(active)[:1600]
+    # A model's question code does not establish the type of the requested
+    # object. Explicit Agent quantity requests are not unresolved human names.
+    if code == "identity" and all(_agent_quantity_only(clause) for clause in active):
+        code = "count"
+    requirement = {"text": text, "reason": code, "messageId": context.message_id}
+    if code == "identity":
+        objects = [_literal_member_objects(clause) for clause in active]
+        # One opaque clause makes the batch opaque: keeping a useful prefix
+        # would recreate the partial-request loss bug this guard prevents.
+        if all(objects):
+            requirement["references"] = list(dict.fromkeys(ref for group in objects for ref in group))
+    else:
+        requirement["quantityTargets"] = sorted(_quantity_targets(text))
+    return requirement
+
+
+def _answered_reference(original, context, edit, resolver):
+    for reference in [*edit.add_references, *edit.remove_references]:
+        names = [reference]
+        matches = resolver.resolve(reference, context)
+        if len(matches) == 1:
+            names.extend(matches[0].get("aliases", []))
+        # Equality matters: 林工 must not also release 林工助理.
+        if original in names:
+            return True
+        if any(len(name) >= 2 and re.search(
+            re.escape(original) + r"(?:就是|指的是|是)\s*" + re.escape(name), context.text)
+               for name in names):
+            return True
+    return False
+
+
+def resolve_requirements(requirements, context, edit, resolver):
+    """Only validated amendments answering every outstanding object release it."""
+    if getattr(edit, "discard_pending_requirement", False) and len(requirements) == 1:
+        return []
+    retained = []
+    for original in requirements:
+        requirement = dict(original)
+        text = str(requirement.get("text", ""))
+        reason = requirement.get("reason")
+        resolved = False
+        if reason == "identity":
+            references = requirement.get("references")
+            if references is None:
+                # Upgrade earlier reminders without creating membership state.
+                objects = [_literal_member_objects(c) for c in _assertive_clauses(text)]
+                references = list(dict.fromkeys(r for group in objects for r in group)) if objects and all(objects) else None
+            if references:
+                remaining = [ref for ref in references if not _answered_reference(ref, context, edit, resolver)]
+                resolved = not remaining
+                requirement["references"] = remaining
+        elif reason in {"count", "count_base"}:
+            targets = set(requirement.get("quantityTargets") or _quantity_targets(text))
+            changed = {op.get("target") for op in edit.semantic_operations if op.get("op") == "count"}
+            for target, fields in {"agent": ("max_agents", "target_agents"),
+                                   "human": ("max_humans", "target_humans"),
+                                   "total": ("max_total_members", "target_total_members")}.items():
+                if any(getattr(edit, field) is not None or field in edit.clear_limits for field in fields):
+                    changed.add(target)
+            if targets:
+                remaining = targets - changed
+                resolved = not remaining
+                requirement["quantityTargets"] = sorted(remaining)
+        if not resolved:
+            retained.append(requirement)
+    return retained

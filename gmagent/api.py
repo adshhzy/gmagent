@@ -1,14 +1,20 @@
 from __future__ import annotations
 
+import asyncio
 import hmac
+import json
 import os
+import time
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
+from fastapi.responses import StreamingResponse
 
 from .async_processing import AsyncIMProcessingService
 from .core_service import GMAgentCoreService, OutOfOrderEventError
 from .group_formation.schema import GroupRecommendationRequest
+from .group_formation.member_editor import MemberEditorCommand, candidates as member_editor_candidates
+from .group_formation.observability import with_formation_outbox_timings, with_formation_timings
 from .group_formation.schema import (
     GroupFormationFeedbackRequest,
     GroupFormationMutationRequest,
@@ -261,6 +267,12 @@ def create_integration_router(
                 "idempotent-provisioning-compensation",
                 "special-scenario-module-gateway",
                 "pre-intent-special-scenario-routing",
+                "standalone-group-formation-dispatch",
+                "server-authoritative-async-group-formation",
+                "group-formation-receipt-recovery",
+                "sse-processing-receipts",
+                "llm-catalog-top-k",
+                "provisioning-agent-revalidation",
             ],
             "asyncProcessing": processing_service is not None,
             "localWorkerCount": (
@@ -364,7 +376,10 @@ def create_integration_router(
             )
         return projection
 
-    @router.post("/group-formations/recommendations")
+    @router.post(
+        "/group-formations/recommendations",
+        dependencies=[Depends(_require_orchestration_token)],
+    )
     async def recommend_group_agents(
         request: GroupRecommendationRequest,
     ) -> dict[str, Any]:
@@ -374,7 +389,11 @@ def create_integration_router(
             by_alias=True
         )
 
-    @router.post("/group-formations", status_code=status.HTTP_201_CREATED)
+    @router.post(
+        "/group-formations",
+        status_code=status.HTTP_201_CREATED,
+        dependencies=[Depends(_require_orchestration_token)],
+    )
     async def create_group_formation_session(
         request: GroupFormationSessionCreateRequest,
     ) -> dict[str, Any]:
@@ -382,7 +401,10 @@ def create_integration_router(
             lambda: core.group_formation_service.create_session_async(request)
         )
 
-    @router.get("/group-formations/{session_id}")
+    @router.get(
+        "/group-formations/{session_id}",
+        dependencies=[Depends(_require_orchestration_token)],
+    )
     async def get_group_formation_session(
         session_id: str,
         include_history: bool = Query(default=False, alias="includeHistory"),
@@ -399,7 +421,10 @@ def create_integration_router(
                 detail="group_formation_session_not_found",
             ) from None
 
-    @router.post("/group-formations/{session_id}/feedback")
+    @router.post(
+        "/group-formations/{session_id}/feedback",
+        dependencies=[Depends(_require_orchestration_token)],
+    )
     async def apply_group_formation_feedback(
         session_id: str,
         request: GroupFormationFeedbackRequest,
@@ -411,7 +436,24 @@ def create_integration_router(
             )
         )
 
-    @router.post("/group-formations/{session_id}/selection")
+    @router.post(
+        "/group-formations/{session_id}/dialogue",
+        dependencies=[Depends(_require_orchestration_token)],
+    )
+    async def respond_to_group_formation_dialogue(
+        session_id: str,
+        request: GroupFormationFeedbackRequest,
+    ) -> dict[str, Any]:
+        return await _run_formation_mutation_async(
+            lambda: core.group_formation_service.respond_to_feedback_async(
+                session_id, request,
+            )
+        )
+
+    @router.post(
+        "/group-formations/{session_id}/selection",
+        dependencies=[Depends(_require_orchestration_token)],
+    )
     async def select_group_formation_recommendation(
         session_id: str,
         request: GroupFormationSelectionRequest,
@@ -423,7 +465,10 @@ def create_integration_router(
             )
         )
 
-    @router.post("/group-formations/{session_id}/cancel")
+    @router.post(
+        "/group-formations/{session_id}/cancel",
+        dependencies=[Depends(_require_orchestration_token)],
+    )
     async def cancel_group_formation_session(
         session_id: str,
         request: GroupFormationMutationRequest,
@@ -435,7 +480,10 @@ def create_integration_router(
             )
         )
 
-    @router.post("/group-formations/{session_id}/restore")
+    @router.post(
+        "/group-formations/{session_id}/restore",
+        dependencies=[Depends(_require_orchestration_token)],
+    )
     async def restore_group_formation_session(
         session_id: str,
         request: GroupFormationMutationRequest,
@@ -463,7 +511,10 @@ def create_integration_router(
             )
         )
 
-    @router.get("/group-formations/{session_id}/provisioning-plan")
+    @router.get(
+        "/group-formations/{session_id}/provisioning-plan",
+        dependencies=[Depends(_require_orchestration_token)],
+    )
     async def get_session_group_provisioning_plan(
         session_id: str,
     ) -> dict[str, Any]:
@@ -475,7 +526,10 @@ def create_integration_router(
             )
         return plan.model_dump(by_alias=True)
 
-    @router.get("/group-provisioning-plans/{plan_id}")
+    @router.get(
+        "/group-provisioning-plans/{plan_id}",
+        dependencies=[Depends(_require_orchestration_token)],
+    )
     async def get_group_provisioning_plan(
         plan_id: str,
         include_history: bool = Query(default=False, alias="includeHistory"),
@@ -500,7 +554,8 @@ def create_integration_router(
         plan_id: str,
         request: GroupProvisioningApprovalRequest,
     ) -> dict[str, Any]:
-        return _run_provisioning_mutation(
+        return await asyncio.to_thread(
+            _run_provisioning_mutation,
             lambda: core.group_provisioning_service.approve_plan(
                 plan_id,
                 request,
@@ -515,11 +570,40 @@ def create_integration_router(
         plan_id: str,
         request: GroupProvisioningExecutionRequest,
     ) -> dict[str, Any]:
-        return _run_provisioning_mutation(
+        return await asyncio.to_thread(
+            _run_provisioning_mutation,
             lambda: core.group_provisioning_service.execute_plan(
                 plan_id,
                 request,
             )
+        )
+
+    @router.post(
+        "/group-provisioning-plans/{plan_id}/enqueue",
+        status_code=status.HTTP_202_ACCEPTED,
+        dependencies=[Depends(_require_orchestration_token)],
+    )
+    async def enqueue_group_provisioning_plan(
+        plan_id: str,
+        request: GroupProvisioningExecutionRequest,
+    ) -> dict[str, Any]:
+        return await asyncio.to_thread(
+            _run_provisioning_mutation,
+            lambda: core.group_provisioning_service.enqueue_plan(plan_id, request),
+        )
+
+    @router.post(
+        "/group-provisioning-plans/{plan_id}/reconcile",
+        status_code=status.HTTP_202_ACCEPTED,
+        dependencies=[Depends(_require_orchestration_token)],
+    )
+    async def reconcile_group_provisioning_plan(
+        plan_id: str,
+        request: GroupProvisioningExecutionRequest,
+    ) -> dict[str, Any]:
+        return await asyncio.to_thread(
+            _run_provisioning_mutation,
+            lambda: core.group_provisioning_service.reconcile_plan(plan_id, request),
         )
 
     @router.post(
@@ -537,7 +621,10 @@ def create_integration_router(
             )
         )
 
-    @router.get("/agent-directory")
+    @router.get(
+        "/agent-directory",
+        dependencies=[Depends(_require_orchestration_token)],
+    )
     async def list_agent_directory(
         tenant_id: str = Query(default="default", alias="tenantId"),
         platform: str = "generic",
@@ -704,6 +791,184 @@ def create_integration_router(
         except ValueError as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from None
 
+    def member_editor_context(group_key, requester_id):
+        service = core.participant_formation_service
+        if service is None:
+            raise HTTPException(404, detail="participant_module_disabled")
+        try:
+            runtime = core.get_runtime(group_key)
+        except KeyError:
+            raise HTTPException(404, detail="group_not_found") from None
+        actor = next((m for m in runtime.group_members if m.get("id") == requester_id), None)
+        if not actor or (actor.get("actorType") or actor.get("actor_type") or "human") != "human":
+            raise HTTPException(403, detail="requester_not_in_source_group")
+        event = IMMessageEvent.model_validate({
+            "eventId": "member-editor-read", "messageId": "member-editor-read",
+            "tenantId": runtime.tenant_id, "platform": runtime.platform,
+            "conversation": {"id": runtime.group_id}, "sender": {"id": actor["id"],
+                "displayName": actor.get("displayName") or actor.get("name") or actor["id"],
+                "actorType": "human", "roles": actor.get("roles") or [], "metadata": actor.get("metadata") or {}},
+            "content": {"text": "查看建群可选成员"}})
+        return runtime, event, core._scenario_dispatch_context(runtime, event)
+
+    @router.get("/special-scenarios/group-formation/drafts/{draft_id}/candidates",
+                dependencies=[Depends(_require_orchestration_token)])
+    async def get_member_editor_candidates(draft_id: str, group_key: str = Query(alias="groupKey"),
+            requester_id: str = Query(alias="requesterId"), kind: str = Query(default="human", pattern="^(human|agent)$"),
+            query: str = Query(default="", max_length=100), cursor: int = Query(default=0, ge=0),
+            limit: int = Query(default=50, ge=1, le=100)):
+        try:
+            await core.refresh_runtime_if_shared(group_key)
+        except KeyError:
+            raise HTTPException(404, detail="group_not_found") from None
+        _, _, context = member_editor_context(group_key, requester_id)
+        try:
+            return member_editor_candidates(core.participant_formation_service, context, draft_id,
+                query=query, kind=kind, offset=cursor, limit=limit)
+        except ValueError as exc:
+            raise HTTPException(404 if str(exc) == "draft_not_found" else 409, detail=str(exc)) from None
+
+    @router.post("/special-scenarios/group-formation/drafts/{draft_id}/actions",
+                 dependencies=[Depends(_require_orchestration_token)])
+    async def update_draft_members(draft_id: str, command: MemberEditorCommand,
+            group_key: str = Query(alias="groupKey"), requester_id: str = Query(alias="requesterId")):
+        from .group_formation.member_editor import load_editable, command_fingerprint
+        from datetime import datetime, UTC
+        if command.draft_id != draft_id:
+            raise HTTPException(422, detail="draft_id_mismatch")
+        try:
+            await core.refresh_runtime_if_shared(group_key)
+        except KeyError:
+            raise HTTPException(404, detail="group_not_found") from None
+        _, event, context = member_editor_context(group_key, requester_id)
+        try:
+            # Do not create an inbox/group for an unknown or cross-actor draft.
+            receipt = core.participant_formation_service.repository.load_receipt(context, command.operation_id)
+            if receipt and (receipt.member_edit_receipt or {}).get("fingerprint") != command_fingerprint(command):
+                raise ValueError("operation_id_reused")
+            if not receipt:
+                load_editable(core.participant_formation_service, context, draft_id)
+        except ValueError as exc:
+            raise HTTPException(404 if str(exc) == "draft_not_found" else 409, detail=str(exc)) from None
+        event = event.model_copy(update={"event_id": "member-editor:" + command.operation_id,
+            "message_id": command.operation_id, "timestamp": datetime.now(UTC).isoformat(),
+            "content": event.content.model_copy(update={"text": "编辑建群草稿成员（卡片操作）",
+                "metadata": {"participantMemberEditor": command.model_dump(by_alias=True)}})})
+        result = await core.ingest_group_formation_event(event, fallback_to_core=False)
+        saved_receipt = result.get("analysis", {}).get("groupDraft", {}).get("memberEditReceipt") or {}
+        outcome = result.get("analysis", {}).get("memberEdit", {})
+        if outcome.get("applied") and saved_receipt.get("fingerprint") != command_fingerprint(command):
+            # A concurrent duplicate may have won the core event replay race
+            # after preflight; never report a different payload as applied.
+            raise HTTPException(409, detail="operation_id_reused")
+        if outcome.get("applied") is False:
+            raise HTTPException(409, detail={"code": outcome.get("code"),
+                "message": outcome.get("message", "修改未执行，请核对当前名单。"), "draft": result["analysis"].get("groupDraft")})
+        return result
+
+    @router.post(
+        "/special-scenarios/group-formation/events",
+        status_code=status.HTTP_202_ACCEPTED,
+        dependencies=[Depends(_require_orchestration_token)],
+    )
+    async def ingest_group_formation_event(
+        request: IMMessageEvent,
+        response: Response,
+        wait: bool = Query(
+            default=False,
+            description="Process inline instead of using the durable inbox.",
+        ),
+        fallback_to_core: bool = Query(
+            default=False,
+            alias="fallbackToCore",
+            description=(
+                "Bundled-host compatibility only. Standalone IM integrations "
+                "should keep this false and run their own intent fallback."
+            ),
+        ),
+    ) -> dict[str, Any]:
+        accepted_started = time.perf_counter()
+        if request.event_type != "message.created":
+            raise HTTPException(
+                status_code=409,
+                detail="group_formation_dispatch_only_accepts_message_created",
+            )
+        dispatch_request = request.model_copy(update={
+            "metadata": {
+                **request.metadata,
+                "specialScenarioDispatch": {
+                    "scenarioType": "collaboration.group_formation",
+                    "fallbackToCore": fallback_to_core,
+                },
+            },
+        })
+        try:
+            if processing_service is not None and not wait:
+                receipt = await processing_service.submit(dispatch_request)
+                response.headers["Location"] = (
+                    f"/api/v1/im/events/{receipt['receiptId']}"
+                )
+                if receipt["status"] in {"queued", "processing"}:
+                    response.headers["Retry-After"] = "1"
+                receipt = with_formation_timings(receipt)
+                receipt.setdefault("formationTimings", {})["acceptanceMs"] = round(
+                    (time.perf_counter() - accepted_started) * 1000
+                )
+                return receipt
+            response.status_code = status.HTTP_200_OK
+            return await core.ingest_group_formation_event(
+                dispatch_request,
+                fallback_to_core=fallback_to_core,
+            )
+        except OutOfOrderEventError as exc:
+            raise HTTPException(
+                status_code=409,
+                detail={
+                    "code": "out_of_order_event",
+                    "expectedSequence": exc.expected,
+                    "actualSequence": exc.actual,
+                },
+            ) from None
+        except ProductionMockDisabledError as exc:
+            raise HTTPException(status_code=403, detail={
+                "code": "production_mock_disabled",
+                "message": str(exc),
+            }) from None
+        except ProductionModelCredentialError as exc:
+            raise HTTPException(status_code=503, detail={
+                "code": "model_provider_not_configured",
+                "message": str(exc),
+            }) from None
+
+    @router.get(
+        "/special-scenarios/group-formation/receipts",
+        dependencies=[Depends(_require_orchestration_token)],
+    )
+    async def list_group_formation_receipts(
+        group_key: str = Query(alias="groupKey"),
+        receipt_status: list[str] | None = Query(
+            default=None,
+            alias="status",
+        ),
+        limit: int = Query(default=50, ge=1, le=200),
+    ) -> dict[str, Any]:
+        if processing_service is None:
+            raise HTTPException(
+                status_code=503,
+                detail="async_processing_disabled",
+            )
+        receipts = await processing_service.list_receipts(
+            group_key,
+            statuses=tuple(receipt_status or ("queued", "processing")),
+            scenario_type="collaboration.group_formation",
+            limit=limit,
+        )
+        return {
+            "schemaVersion": "1.0",
+            "groupKey": group_key,
+            "receipts": receipts,
+        }
+
     @router.post("/im/events", status_code=status.HTTP_202_ACCEPTED)
     async def ingest_im_event(
         request: IMMessageEvent,
@@ -770,12 +1035,55 @@ def create_integration_router(
                 detail="async_processing_not_configured",
             )
         try:
-            return await processing_service.get_receipt(receipt_id)
+            return with_formation_timings(await processing_service.get_receipt(receipt_id))
         except KeyError:
             raise HTTPException(
                 status_code=404,
                 detail="processing_receipt_not_found",
             ) from None
+
+    @router.get("/im/events/{receipt_id}/stream")
+    async def stream_im_event_receipt(receipt_id: str) -> StreamingResponse:
+        if processing_service is None:
+            raise HTTPException(
+                status_code=503,
+                detail="async_processing_not_configured",
+            )
+        try:
+            await processing_service.get_receipt(receipt_id)
+        except KeyError:
+            raise HTTPException(
+                status_code=404,
+                detail="processing_receipt_not_found",
+            ) from None
+
+        async def events():
+            previous = ""
+            for _ in range(480):
+                receipt = with_formation_timings(await processing_service.get_receipt(receipt_id))
+                encoded = json.dumps(
+                    receipt,
+                    ensure_ascii=False,
+                    separators=(",", ":"),
+                )
+                if encoded != previous:
+                    yield f"event: receipt\ndata: {encoded}\n\n"
+                    previous = encoded
+                if receipt["status"] in {
+                    "completed", "failed", "superseded", "cancelled",
+                }:
+                    return
+                await asyncio.sleep(0.25)
+            yield "event: timeout\ndata: {}\n\n"
+
+        return StreamingResponse(
+            events(),
+            media_type="text/event-stream",
+            headers={
+                "Cache-Control": "no-cache",
+                "X-Accel-Buffering": "no",
+            },
+        )
 
     @router.get("/outbox")
     async def list_outbox(
@@ -785,12 +1093,12 @@ def create_integration_router(
         limit: int = Query(default=100, ge=1, le=500),
     ) -> dict[str, Any]:
         return {
-            "items": core.store.list_outbox(
+            "items": [with_formation_outbox_timings(item) for item in core.store.list_outbox(
                 channel=channel,
                 status=status or None,
                 group_key=group_key,
                 limit=limit,
-            )
+            )]
         }
 
     @router.post("/outbox/claims")
@@ -829,7 +1137,9 @@ def create_integration_router(
     @router.post("/outbox/{item_id}/ack")
     async def acknowledge_outbox(item_id: str, request: OutboxAckRequest) -> dict[str, Any]:
         try:
-            return core.store.acknowledge(item_id, request.consumer, request.delivery_id)
+            return with_formation_outbox_timings(
+                core.store.acknowledge(item_id, request.consumer, request.delivery_id)
+            )
         except KeyError:
             raise HTTPException(status_code=404, detail="outbox_item_not_found") from None
         except OutboxLeaseConflictError as exc:
