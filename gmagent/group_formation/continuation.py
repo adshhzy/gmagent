@@ -7,6 +7,8 @@ import re
 import time
 from datetime import datetime
 
+from .participant_names import mask_name_values
+
 
 def setting(name, default, minimum, maximum):
     try:
@@ -58,8 +60,15 @@ _SHORT_QUANTITY = re.compile(
 _GENERIC_NAMES = {"新建协作群", "群", "个群", "一个群"}
 
 
+def _generic_name(draft):
+    """A user may deliberately choose the same text as a default title."""
+    return (getattr(draft, "name_source", "legacy") != "explicit"
+            and draft.display_name in _GENERIC_NAMES)
+
+
 def _explicit_quantity_targets(text):
     """Cheap candidate evidence, not a parser and never authority to mutate."""
+    text = mask_name_values(text)
     if _QUANTITY_REPORT.search(text):
         return []
     targets = set()
@@ -144,12 +153,12 @@ def _pending_start_focus(drafts, context):
         return None
     draft = drafts[0]
     if (not is_recent(draft) or draft.revision != 1 or draft.references
-            or draft.display_name not in _GENERIC_NAMES or draft.agent_policy == "requested"):
+            or not _generic_name(draft) or draft.agent_policy == "requested"):
         return None
     if not {"purpose", "human_members"}.issubset({q.get("field") for q in draft.pending_questions}):
         return None
     empty = [d for d in drafts if is_recent(d) and d.revision == 1 and not d.references
-             and d.display_name in _GENERIC_NAMES]
+             and _generic_name(d)]
     return draft if len(empty) == 1 else None
 
 
@@ -158,7 +167,9 @@ def route_plan(service, context, *, confirmed_start=False):
     from .participants import _START, _NON_ACTION, _AGENT, _NO_AGENT, _RESUME, _CONFIRM, _CANCEL, _PURPOSE, _PAUSE, _LIFECYCLE, _BARE_CREATE
     if context.requester_type != "human" or context.has_attachments:
         return None
-    text = context.text.strip()
+    # A literal proposed title may contain lifecycle, Agent or quantity words,
+    # or even another draft's name. None of those are routing authority.
+    text = mask_name_values(context.text.strip())
     all_drafts = service.repository.list_drafts(context)
     unfinished = [d for d in all_drafts if d.status not in {"created", "cancelled"}]
     recent = [d for d in unfinished if is_recent(d)]
@@ -189,7 +200,7 @@ def route_plan(service, context, *, confirmed_start=False):
             and not context.reply_to_message_id):
         return {"kind": "strong", "draft": recent[0], "correlated": True}
     named = [d for d in all_drafts if (d.status not in {"created", "cancelled"} or _RESUME.search(text))
-             and (d.id in text or (d.display_name not in _GENERIC_NAMES and d.display_name in text))]
+             and (d.id in text or (not _generic_name(d) and d.display_name in text))]
     # Lifecycle continuation wins over the lexical “建群” start match. It only
     # selects a candidate here; parse/compile still validates every operation.
     lifecycle = bool(_LIFECYCLE.search(text) or _PAUSE.fullmatch(text))

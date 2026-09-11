@@ -1,0 +1,876 @@
+{
+  "schemaVersion": "naming-diagnostic/1",
+  "syntheticOnly": true,
+  "entry": "GMAgentCoreService.ingest_group_formation_event",
+  "realLLMEnabled": true,
+  "model": "deepseek:deepseek-v4-flash",
+  "timeoutSeconds": 3,
+  "maxOutputTokens": 256,
+  "productionInvitations": false,
+  "genericIntentFallback": false,
+  "scenarioCount": 12,
+  "turnCount": 27,
+  "passedTurns": 27,
+  "failedScenarios": [],
+  "metrics": {
+    "llmCalls": 1,
+    "llmMs": 734,
+    "unrelated": 1,
+    "timeouts": 0,
+    "errors": 0,
+    "fastPath": 26,
+    "inputTokens": 1603,
+    "outputTokens": 87,
+    "usageSamples": 1,
+    "rejectedOperations": 0
+  },
+  "turns": [
+    {
+      "case": "initial_spoken_purpose",
+      "category": "suggestion_quality",
+      "turn": 1,
+      "text": "我要建一个群讨论一下产品发布会规划的事情",
+      "expect": {
+        "nameContains": "发布",
+        "purposeContains": "产品发布会规划"
+      },
+      "actual": {
+        "name": "产品发布会规划群",
+        "purpose": "讨论一下产品发布会规划的事情",
+        "humanIds": [
+          "fixture-owner"
+        ]
+      },
+      "handled": true,
+      "persistedParserMode": "deterministic",
+      "revision": 1,
+      "persistedRoutingTrace": {
+        "mode": "deterministic",
+        "semanticCalls": 0
+      },
+      "llmCallsThisTurn": 0,
+      "llmInputTokensThisTurn": 0,
+      "llmOutputTokensThisTurn": 0,
+      "reply": null,
+      "elapsedMs": 47,
+      "passed": true,
+      "failedChecks": []
+    },
+    {
+      "case": "initial_purpose_connector",
+      "category": "existing_control",
+      "turn": 1,
+      "text": "建一个群用来讨论产品发布会规划",
+      "expect": {
+        "nameContains": "发布",
+        "purpose": "讨论产品发布会规划"
+      },
+      "actual": {
+        "name": "产品发布会规划群",
+        "purpose": "讨论产品发布会规划",
+        "humanIds": [
+          "fixture-owner"
+        ]
+      },
+      "handled": true,
+      "persistedParserMode": "deterministic",
+      "revision": 1,
+      "persistedRoutingTrace": {
+        "mode": "deterministic",
+        "semanticCalls": 0
+      },
+      "llmCallsThisTurn": 0,
+      "llmInputTokensThisTurn": 0,
+      "llmOutputTokensThisTurn": 0,
+      "reply": null,
+      "elapsedMs": 31,
+      "passed": true,
+      "failedChecks": []
+    },
+    {
+      "case": "initial_called_name",
+      "category": "explicit_name",
+      "turn": 1,
+      "text": "帮我建一个叫发布会筹备的群",
+      "expect": {
+        "name": "发布会筹备"
+      },
+      "actual": {
+        "name": "发布会筹备",
+        "purpose": "帮我建一个叫发布会筹备的群",
+        "humanIds": [
+          "fixture-owner"
+        ]
+      },
+      "handled": true,
+      "persistedParserMode": "deterministic",
+      "revision": 1,
+      "persistedRoutingTrace": {
+        "mode": "deterministic",
+        "semanticCalls": 0
+      },
+      "llmCallsThisTurn": 0,
+      "llmInputTokensThisTurn": 0,
+      "llmOutputTokensThisTurn": 0,
+      "reply": null,
+      "elapsedMs": 31,
+      "passed": true,
+      "failedChecks": []
+    },
+    {
+      "case": "rename_member_purpose_independence",
+      "category": "existing_control",
+      "turn": 1,
+      "text": "建一个群用来讨论产品发布会规划",
+      "expect": {
+        "purpose": "讨论产品发布会规划"
+      },
+      "actual": {
+        "name": "产品发布会规划群",
+        "purpose": "讨论产品发布会规划",
+        "humanIds": [
+          "fixture-owner"
+        ]
+      },
+      "handled": true,
+      "persistedParserMode": "deterministic",
+      "revision": 1,
+      "persistedRoutingTrace": {
+        "mode": "deterministic",
+        "semanticCalls": 0
+      },
+      "llmCallsThisTurn": 0,
+      "llmInputTokensThisTurn": 0,
+      "llmOutputTokensThisTurn": 0,
+      "reply": null,
+      "elapsedMs": 31,
+      "passed": true,
+      "failedChecks": []
+    },
+    {
+      "case": "rename_member_purpose_independence",
+      "category": "existing_control",
+      "turn": 2,
+      "text": "群名改为发布会筹备组",
+      "expect": {
+        "name": "发布会筹备组",
+        "purpose": "讨论产品发布会规划"
+      },
+      "actual": {
+        "name": "发布会筹备组",
+        "purpose": "讨论产品发布会规划",
+        "humanIds": [
+          "fixture-owner"
+        ]
+      },
+      "handled": true,
+      "persistedParserMode": "deterministic",
+      "revision": 2,
+      "persistedRoutingTrace": {
+        "mode": "deterministic",
+        "semanticCalls": 0
+      },
+      "llmCallsThisTurn": 0,
+      "llmInputTokensThisTurn": 0,
+      "llmOutputTokensThisTurn": 0,
+      "reply": null,
+      "elapsedMs": 32,
+      "passed": true,
+      "failedChecks": []
+    },
+    {
+      "case": "rename_member_purpose_independence",
+      "category": "existing_control",
+      "turn": 3,
+      "text": "拉上测试乙",
+      "expect": {
+        "name": "发布会筹备组",
+        "purpose": "讨论产品发布会规划",
+        "humanIds": [
+          "fixture-owner",
+          "fixture-guest"
+        ]
+      },
+      "actual": {
+        "name": "发布会筹备组",
+        "purpose": "讨论产品发布会规划",
+        "humanIds": [
+          "fixture-guest",
+          "fixture-owner"
+        ]
+      },
+      "handled": true,
+      "persistedParserMode": "deterministic",
+      "revision": 3,
+      "persistedRoutingTrace": {
+        "mode": "deterministic",
+        "semanticCalls": 0
+      },
+      "llmCallsThisTurn": 0,
+      "llmInputTokensThisTurn": 0,
+      "llmOutputTokensThisTurn": 0,
+      "reply": null,
+      "elapsedMs": 31,
+      "passed": true,
+      "failedChecks": []
+    },
+    {
+      "case": "rename_member_purpose_independence",
+      "category": "existing_control",
+      "turn": 4,
+      "text": "用途改为讨论新品预算",
+      "expect": {
+        "name": "发布会筹备组",
+        "purpose": "讨论新品预算"
+      },
+      "actual": {
+        "name": "发布会筹备组",
+        "purpose": "讨论新品预算",
+        "humanIds": [
+          "fixture-guest",
+          "fixture-owner"
+        ]
+      },
+      "handled": true,
+      "persistedParserMode": "deterministic",
+      "revision": 4,
+      "persistedRoutingTrace": {
+        "mode": "deterministic",
+        "semanticCalls": 0
+      },
+      "llmCallsThisTurn": 0,
+      "llmInputTokensThisTurn": 0,
+      "llmOutputTokensThisTurn": 0,
+      "reply": null,
+      "elapsedMs": 31,
+      "passed": true,
+      "failedChecks": []
+    },
+    {
+      "case": "rename_member_purpose_independence",
+      "category": "existing_control",
+      "turn": 5,
+      "text": "先别改群名",
+      "expect": {
+        "name": "发布会筹备组",
+        "purpose": "讨论新品预算"
+      },
+      "actual": {
+        "name": "发布会筹备组",
+        "purpose": "讨论新品预算",
+        "humanIds": [
+          "fixture-guest",
+          "fixture-owner"
+        ]
+      },
+      "handled": true,
+      "persistedParserMode": "deterministic",
+      "revision": 4,
+      "persistedRoutingTrace": {
+        "mode": "deterministic",
+        "semanticCalls": 0
+      },
+      "llmCallsThisTurn": 1,
+      "llmInputTokensThisTurn": 1603,
+      "llmOutputTokensThisTurn": 87,
+      "reply": null,
+      "elapsedMs": 750,
+      "passed": true,
+      "failedChecks": []
+    },
+    {
+      "case": "quoted_rename",
+      "category": "explicit_name",
+      "turn": 1,
+      "text": "建一个群用来讨论产品发布会规划",
+      "expect": {
+        "purpose": "讨论产品发布会规划"
+      },
+      "actual": {
+        "name": "产品发布会规划群",
+        "purpose": "讨论产品发布会规划",
+        "humanIds": [
+          "fixture-owner"
+        ]
+      },
+      "handled": true,
+      "persistedParserMode": "deterministic",
+      "revision": 1,
+      "persistedRoutingTrace": {
+        "mode": "deterministic",
+        "semanticCalls": 0
+      },
+      "llmCallsThisTurn": 0,
+      "llmInputTokensThisTurn": 0,
+      "llmOutputTokensThisTurn": 0,
+      "reply": null,
+      "elapsedMs": 31,
+      "passed": true,
+      "failedChecks": []
+    },
+    {
+      "case": "quoted_rename",
+      "category": "explicit_name",
+      "turn": 2,
+      "text": "群名改成“发布会筹备组”",
+      "expect": {
+        "name": "发布会筹备组",
+        "purpose": "讨论产品发布会规划"
+      },
+      "actual": {
+        "name": "发布会筹备组",
+        "purpose": "讨论产品发布会规划",
+        "humanIds": [
+          "fixture-owner"
+        ]
+      },
+      "handled": true,
+      "persistedParserMode": "deterministic",
+      "revision": 2,
+      "persistedRoutingTrace": {
+        "mode": "deterministic",
+        "semanticCalls": 0
+      },
+      "llmCallsThisTurn": 0,
+      "llmInputTokensThisTurn": 0,
+      "llmOutputTokensThisTurn": 0,
+      "reply": null,
+      "elapsedMs": 32,
+      "passed": true,
+      "failedChecks": []
+    },
+    {
+      "case": "polite_rename",
+      "category": "explicit_name",
+      "turn": 1,
+      "text": "建一个群用来讨论产品发布会规划",
+      "expect": {
+        "purpose": "讨论产品发布会规划"
+      },
+      "actual": {
+        "name": "产品发布会规划群",
+        "purpose": "讨论产品发布会规划",
+        "humanIds": [
+          "fixture-owner"
+        ]
+      },
+      "handled": true,
+      "persistedParserMode": "deterministic",
+      "revision": 1,
+      "persistedRoutingTrace": {
+        "mode": "deterministic",
+        "semanticCalls": 0
+      },
+      "llmCallsThisTurn": 0,
+      "llmInputTokensThisTurn": 0,
+      "llmOutputTokensThisTurn": 0,
+      "reply": null,
+      "elapsedMs": 31,
+      "passed": true,
+      "failedChecks": []
+    },
+    {
+      "case": "polite_rename",
+      "category": "explicit_name",
+      "turn": 2,
+      "text": "群名改成发布会筹备组吧",
+      "expect": {
+        "name": "发布会筹备组",
+        "purpose": "讨论产品发布会规划"
+      },
+      "actual": {
+        "name": "发布会筹备组",
+        "purpose": "讨论产品发布会规划",
+        "humanIds": [
+          "fixture-owner"
+        ]
+      },
+      "handled": true,
+      "persistedParserMode": "deterministic",
+      "revision": 2,
+      "persistedRoutingTrace": {
+        "mode": "deterministic",
+        "semanticCalls": 0
+      },
+      "llmCallsThisTurn": 0,
+      "llmInputTokensThisTurn": 0,
+      "llmOutputTokensThisTurn": 0,
+      "reply": null,
+      "elapsedMs": 31,
+      "passed": true,
+      "failedChecks": []
+    },
+    {
+      "case": "ascii_comma_fields",
+      "category": "field_boundaries",
+      "turn": 1,
+      "text": "建一个群用来讨论产品发布会规划",
+      "expect": {
+        "purpose": "讨论产品发布会规划"
+      },
+      "actual": {
+        "name": "产品发布会规划群",
+        "purpose": "讨论产品发布会规划",
+        "humanIds": [
+          "fixture-owner"
+        ]
+      },
+      "handled": true,
+      "persistedParserMode": "deterministic",
+      "revision": 1,
+      "persistedRoutingTrace": {
+        "mode": "deterministic",
+        "semanticCalls": 0
+      },
+      "llmCallsThisTurn": 0,
+      "llmInputTokensThisTurn": 0,
+      "llmOutputTokensThisTurn": 0,
+      "reply": null,
+      "elapsedMs": 31,
+      "passed": true,
+      "failedChecks": []
+    },
+    {
+      "case": "ascii_comma_fields",
+      "category": "field_boundaries",
+      "turn": 2,
+      "text": "群名改为发布评审,用途改成协调新品发布",
+      "expect": {
+        "name": "发布评审",
+        "purpose": "协调新品发布"
+      },
+      "actual": {
+        "name": "发布评审",
+        "purpose": "协调新品发布",
+        "humanIds": [
+          "fixture-owner"
+        ]
+      },
+      "handled": true,
+      "persistedParserMode": "deterministic",
+      "revision": 2,
+      "persistedRoutingTrace": {
+        "mode": "deterministic",
+        "semanticCalls": 0
+      },
+      "llmCallsThisTurn": 0,
+      "llmInputTokensThisTurn": 0,
+      "llmOutputTokensThisTurn": 0,
+      "reply": null,
+      "elapsedMs": 32,
+      "passed": true,
+      "failedChecks": []
+    },
+    {
+      "case": "newline_fields",
+      "category": "field_boundaries",
+      "turn": 1,
+      "text": "建一个群用来讨论产品发布会规划",
+      "expect": {
+        "purpose": "讨论产品发布会规划"
+      },
+      "actual": {
+        "name": "产品发布会规划群",
+        "purpose": "讨论产品发布会规划",
+        "humanIds": [
+          "fixture-owner"
+        ]
+      },
+      "handled": true,
+      "persistedParserMode": "deterministic",
+      "revision": 1,
+      "persistedRoutingTrace": {
+        "mode": "deterministic",
+        "semanticCalls": 0
+      },
+      "llmCallsThisTurn": 0,
+      "llmInputTokensThisTurn": 0,
+      "llmOutputTokensThisTurn": 0,
+      "reply": null,
+      "elapsedMs": 31,
+      "passed": true,
+      "failedChecks": []
+    },
+    {
+      "case": "newline_fields",
+      "category": "field_boundaries",
+      "turn": 2,
+      "text": "群名改为发布评审\n用途改成协调新品发布",
+      "expect": {
+        "name": "发布评审",
+        "purpose": "协调新品发布"
+      },
+      "actual": {
+        "name": "发布评审",
+        "purpose": "协调新品发布",
+        "humanIds": [
+          "fixture-owner"
+        ]
+      },
+      "handled": true,
+      "persistedParserMode": "deterministic",
+      "revision": 2,
+      "persistedRoutingTrace": {
+        "mode": "deterministic",
+        "semanticCalls": 0
+      },
+      "llmCallsThisTurn": 0,
+      "llmInputTokensThisTurn": 0,
+      "llmOutputTokensThisTurn": 0,
+      "reply": null,
+      "elapsedMs": 31,
+      "passed": true,
+      "failedChecks": []
+    },
+    {
+      "case": "explicit_default_name",
+      "category": "field_provenance",
+      "turn": 1,
+      "text": "建一个群用来讨论产品发布会规划",
+      "expect": {
+        "purpose": "讨论产品发布会规划"
+      },
+      "actual": {
+        "name": "产品发布会规划群",
+        "purpose": "讨论产品发布会规划",
+        "humanIds": [
+          "fixture-owner"
+        ]
+      },
+      "handled": true,
+      "persistedParserMode": "deterministic",
+      "revision": 1,
+      "persistedRoutingTrace": {
+        "mode": "deterministic",
+        "semanticCalls": 0
+      },
+      "llmCallsThisTurn": 0,
+      "llmInputTokensThisTurn": 0,
+      "llmOutputTokensThisTurn": 0,
+      "reply": null,
+      "elapsedMs": 47,
+      "passed": true,
+      "failedChecks": []
+    },
+    {
+      "case": "explicit_default_name",
+      "category": "field_provenance",
+      "turn": 2,
+      "text": "群名叫新建协作群",
+      "expect": {
+        "name": "新建协作群",
+        "purpose": "讨论产品发布会规划"
+      },
+      "actual": {
+        "name": "新建协作群",
+        "purpose": "讨论产品发布会规划",
+        "humanIds": [
+          "fixture-owner"
+        ]
+      },
+      "handled": true,
+      "persistedParserMode": "deterministic",
+      "revision": 2,
+      "persistedRoutingTrace": {
+        "mode": "deterministic",
+        "semanticCalls": 0
+      },
+      "llmCallsThisTurn": 0,
+      "llmInputTokensThisTurn": 0,
+      "llmOutputTokensThisTurn": 0,
+      "reply": null,
+      "elapsedMs": 16,
+      "passed": true,
+      "failedChecks": []
+    },
+    {
+      "case": "explicit_default_name",
+      "category": "field_provenance",
+      "turn": 3,
+      "text": "用途改成协调新品发布",
+      "expect": {
+        "name": "新建协作群",
+        "purpose": "协调新品发布"
+      },
+      "actual": {
+        "name": "新建协作群",
+        "purpose": "协调新品发布",
+        "humanIds": [
+          "fixture-owner"
+        ]
+      },
+      "handled": true,
+      "persistedParserMode": "deterministic",
+      "revision": 3,
+      "persistedRoutingTrace": {
+        "mode": "deterministic",
+        "semanticCalls": 0
+      },
+      "llmCallsThisTurn": 0,
+      "llmInputTokensThisTurn": 0,
+      "llmOutputTokensThisTurn": 0,
+      "reply": null,
+      "elapsedMs": 31,
+      "passed": true,
+      "failedChecks": []
+    },
+    {
+      "case": "request_suggest_name",
+      "category": "suggestion_quality",
+      "turn": 1,
+      "text": "建一个群用来讨论产品发布会规划",
+      "expect": {
+        "purpose": "讨论产品发布会规划"
+      },
+      "actual": {
+        "name": "产品发布会规划群",
+        "purpose": "讨论产品发布会规划",
+        "humanIds": [
+          "fixture-owner"
+        ]
+      },
+      "handled": true,
+      "persistedParserMode": "deterministic",
+      "revision": 1,
+      "persistedRoutingTrace": {
+        "mode": "deterministic",
+        "semanticCalls": 0
+      },
+      "llmCallsThisTurn": 0,
+      "llmInputTokensThisTurn": 0,
+      "llmOutputTokensThisTurn": 0,
+      "reply": null,
+      "elapsedMs": 31,
+      "passed": true,
+      "failedChecks": []
+    },
+    {
+      "case": "request_suggest_name",
+      "category": "suggestion_quality",
+      "turn": 2,
+      "text": "群名叫新建协作群",
+      "expect": {
+        "name": "新建协作群",
+        "purpose": "讨论产品发布会规划"
+      },
+      "actual": {
+        "name": "新建协作群",
+        "purpose": "讨论产品发布会规划",
+        "humanIds": [
+          "fixture-owner"
+        ]
+      },
+      "handled": true,
+      "persistedParserMode": "deterministic",
+      "revision": 2,
+      "persistedRoutingTrace": {
+        "mode": "deterministic",
+        "semanticCalls": 0
+      },
+      "llmCallsThisTurn": 0,
+      "llmInputTokensThisTurn": 0,
+      "llmOutputTokensThisTurn": 0,
+      "reply": null,
+      "elapsedMs": 31,
+      "passed": true,
+      "failedChecks": []
+    },
+    {
+      "case": "request_suggest_name",
+      "category": "suggestion_quality",
+      "turn": 3,
+      "text": "这个群名太普通了，帮我起一个贴合发布会主题的名字",
+      "expect": {
+        "nameContains": "发布",
+        "purpose": "讨论产品发布会规划"
+      },
+      "actual": {
+        "name": "产品发布会规划群",
+        "purpose": "讨论产品发布会规划",
+        "humanIds": [
+          "fixture-owner"
+        ]
+      },
+      "handled": true,
+      "persistedParserMode": "deterministic",
+      "revision": 3,
+      "persistedRoutingTrace": {
+        "mode": "deterministic",
+        "semanticCalls": 0
+      },
+      "llmCallsThisTurn": 0,
+      "llmInputTokensThisTurn": 0,
+      "llmOutputTokensThisTurn": 0,
+      "reply": null,
+      "elapsedMs": 32,
+      "passed": true,
+      "failedChecks": []
+    },
+    {
+      "case": "long_name_not_silent_truncate",
+      "category": "validation",
+      "turn": 1,
+      "text": "建一个群用来讨论产品发布会规划",
+      "expect": {
+        "purpose": "讨论产品发布会规划"
+      },
+      "actual": {
+        "name": "产品发布会规划群",
+        "purpose": "讨论产品发布会规划",
+        "humanIds": [
+          "fixture-owner"
+        ]
+      },
+      "handled": true,
+      "persistedParserMode": "deterministic",
+      "revision": 1,
+      "persistedRoutingTrace": {
+        "mode": "deterministic",
+        "semanticCalls": 0
+      },
+      "llmCallsThisTurn": 0,
+      "llmInputTokensThisTurn": 0,
+      "llmOutputTokensThisTurn": 0,
+      "reply": null,
+      "elapsedMs": 31,
+      "passed": true,
+      "failedChecks": []
+    },
+    {
+      "case": "long_name_not_silent_truncate",
+      "category": "validation",
+      "turn": 2,
+      "text": "群名改为产品发布会筹备与跨部门协调工作组产品发布会筹备与跨部门协调工作组产品发布会筹备与跨部门协调工作组",
+      "expect": {
+        "allowedNames": [
+          "产品发布会规划群",
+          "产品发布会筹备与跨部门协调工作组产品发布会筹备与跨部门协调工作组产品发布会筹备与跨部门协调工作组"
+        ],
+        "purpose": "讨论产品发布会规划"
+      },
+      "actual": {
+        "name": "产品发布会规划群",
+        "purpose": "讨论产品发布会规划",
+        "humanIds": [
+          "fixture-owner"
+        ]
+      },
+      "handled": true,
+      "persistedParserMode": "deterministic",
+      "revision": 2,
+      "persistedRoutingTrace": {
+        "mode": "deterministic",
+        "semanticCalls": 0,
+        "rejectionCode": "name"
+      },
+      "llmCallsThisTurn": 0,
+      "llmInputTokensThisTurn": 0,
+      "llmOutputTokensThisTurn": 0,
+      "reply": null,
+      "elapsedMs": 31,
+      "passed": true,
+      "failedChecks": []
+    },
+    {
+      "case": "member_action_inside_name",
+      "category": "quoted_data_is_not_operation",
+      "turn": 1,
+      "text": "建一个群用来讨论产品发布会规划",
+      "expect": {
+        "purpose": "讨论产品发布会规划"
+      },
+      "actual": {
+        "name": "产品发布会规划群",
+        "purpose": "讨论产品发布会规划",
+        "humanIds": [
+          "fixture-owner"
+        ]
+      },
+      "handled": true,
+      "persistedParserMode": "deterministic",
+      "revision": 1,
+      "persistedRoutingTrace": {
+        "mode": "deterministic",
+        "semanticCalls": 0
+      },
+      "llmCallsThisTurn": 0,
+      "llmInputTokensThisTurn": 0,
+      "llmOutputTokensThisTurn": 0,
+      "reply": null,
+      "elapsedMs": 31,
+      "passed": true,
+      "failedChecks": []
+    },
+    {
+      "case": "member_action_inside_name",
+      "category": "quoted_data_is_not_operation",
+      "turn": 2,
+      "text": "拉上测试乙",
+      "expect": {
+        "purpose": "讨论产品发布会规划",
+        "humanIds": [
+          "fixture-owner",
+          "fixture-guest"
+        ]
+      },
+      "actual": {
+        "name": "产品发布会规划群",
+        "purpose": "讨论产品发布会规划",
+        "humanIds": [
+          "fixture-guest",
+          "fixture-owner"
+        ]
+      },
+      "handled": true,
+      "persistedParserMode": "deterministic",
+      "revision": 2,
+      "persistedRoutingTrace": {
+        "mode": "deterministic",
+        "semanticCalls": 0
+      },
+      "llmCallsThisTurn": 0,
+      "llmInputTokensThisTurn": 0,
+      "llmOutputTokensThisTurn": 0,
+      "reply": null,
+      "elapsedMs": 32,
+      "passed": true,
+      "failedChecks": []
+    },
+    {
+      "case": "member_action_inside_name",
+      "category": "quoted_data_is_not_operation",
+      "turn": 3,
+      "text": "群名叫移除测试乙",
+      "expect": {
+        "name": "移除测试乙",
+        "purpose": "讨论产品发布会规划",
+        "humanIds": [
+          "fixture-owner",
+          "fixture-guest"
+        ]
+      },
+      "actual": {
+        "name": "移除测试乙",
+        "purpose": "讨论产品发布会规划",
+        "humanIds": [
+          "fixture-guest",
+          "fixture-owner"
+        ]
+      },
+      "handled": true,
+      "persistedParserMode": "deterministic",
+      "revision": 3,
+      "persistedRoutingTrace": {
+        "mode": "deterministic",
+        "semanticCalls": 0
+      },
+      "llmCallsThisTurn": 0,
+      "llmInputTokensThisTurn": 0,
+      "llmOutputTokensThisTurn": 0,
+      "reply": null,
+      "elapsedMs": 31,
+      "passed": true,
+      "failedChecks": []
+    }
+  ]
+}

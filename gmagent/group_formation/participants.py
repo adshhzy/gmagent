@@ -18,6 +18,8 @@ from pydantic import Field
 from ..model_catalog import DEFAULT_GM_MODEL
 from ..structured_llm import run_structured_skill
 from .schema import FormationModel, GroupRecommendationResponse, GroupBrief
+from .participant_names import (extract_name, mask_name_values, name_command_blocked,
+    name_suggestion_requested, suggested_name, purpose_without_name, MAX_NAME_LENGTH)
 
 
 class Participant(FormationModel):
@@ -44,6 +46,7 @@ class ParticipantDraft(FormationModel):
     preceding_agent_session_id: str | None = None
     purpose: str
     display_name: str = "新建协作群"
+    name_source: Literal["legacy", "default", "explicit", "suggested"] = "legacy"
     revision: int = 1
     status: Literal["draft", "needs_input", "ready", "cancelled", "created", "blocked"] = "draft"
     participants: list[Participant] = Field(default_factory=list)
@@ -87,6 +90,7 @@ class ParticipantEdit(FormationModel):
     add_references: list[str] = Field(default_factory=list, max_length=30)
     remove_references: list[str] = Field(default_factory=list, max_length=30)
     display_name: str | None = None
+    name_source: Literal["explicit", "suggested"] | None = None
     purpose: str | None = Field(default=None, max_length=2000)
     target_draft_id: str | None = None
     selection_evidence: str | None = Field(default=None, max_length=300)
@@ -153,7 +157,7 @@ _PURPOSE = re.compile(r"^(?:\d+[)）.、]\s*)?(?:群用途|用途|建群目的|�
 
 def _initial_purpose(text):
     """Extract a purpose suffix, never a name or invitation instruction."""
-    match = re.search(r"(?:建|创建|组建|拉)(?:一个|个)?群\s*(?:去|来|用于|用来|为了)\s*(.+)", text)
+    match = re.search(r"(?:建|创建|组建|拉)(?:一个|个)?群\s*(?:(?:去|来|用于|用来|为了)\s*|(?=讨论|研讨|研究|聊|分析|复盘|协调|跟进|解决))(.+)", text)
     if not match or _NON_ACTION.search(text):
         return None
     purpose = match[1].strip()
@@ -166,7 +170,7 @@ def _purpose_missing(draft):
     # A generic title is not evidence of a missing business purpose.
     return not draft.purpose.strip() or bool(re.fullmatch(
         r"(?:(?:请|麻烦|帮忙|帮我|我想|我要|给我|另外|再|另|新)\s*)*(?:建|创建|组建|拉|开)(?:一个|个)?群(?:吧|呀|呗)?[。！! ]*",
-        re.sub(r"[…\s]", "", draft.purpose)))
+        re.sub(r"[…\s]", "", purpose_without_name(draft.purpose))))
 _PAUSE = re.compile(r"^(?:请)?(?:暂停建群|先暂停建群|建群(?:这事|这件事)?先暂停|先不建了|建群(?:这事|这件事)?先放一放)(?:吧)?[。！! ]*$")
 # A lifecycle-prefixed utterance may contain further instructions. It must not
 # become a fresh request merely because its first word happens to be “建群”.
@@ -323,7 +327,7 @@ class ParticipantFormationService:
     def claims(self, context) -> bool:
         if context.requester_type != "human":
             return False
-        text = context.text.strip()
+        text = mask_name_values(context.text).strip()
         draft = self.repository.load(context)
         active = draft and draft.status not in {"created", "cancelled"}
         if active and (_PURPOSE.fullmatch(text) or _PAUSE.fullmatch(text)):
@@ -345,8 +349,9 @@ class ParticipantFormationService:
 
     @staticmethod
     def is_new_request(context):
-        return bool(_START.search(context.text) and not _EXISTING_INVITE.search(context.text)
-                    and not _CONFIRM.fullmatch(context.text.strip()))
+        text = re.sub(r"\s+", "", mask_name_values(context.text))
+        return bool(_START.search(text) and not _EXISTING_INVITE.search(text)
+                    and not _CONFIRM.fullmatch(text))
 
     def _mentioned(self, text, context):
         names = []
@@ -358,7 +363,29 @@ class ParticipantFormationService:
         return list(dict.fromkeys(names))
 
     def parse(self, context, draft) -> tuple[ParticipantEdit, bool]:
-        text = context.text.strip()
+        names = extract_name(context.text)
+        text = mask_name_values(context.text).strip()
+        if names.explicit and name_command_blocked(context.text):
+            return ParticipantEdit(action="edit"), False
+        if names.error == "name_length":
+            return ParticipantEdit(action="clarify", semantic_metrics={"rejectionCode": "name"}, clarification_reason=f"群名请填写1至{MAX_NAME_LENGTH}个字符；本次未截断名称，也未修改其他字段。"), True
+        if names.error:
+            return ParticipantEdit(action="edit"), False
+        if draft:
+            # Routing has already selected the draft. Its standalone address is
+            # context, not permission to execute verbs/Agent words in the title.
+            text = re.sub(r"(^|[，,。；;！!\r\n])\s*(?:" + re.escape(draft.display_name) + "|" + re.escape(draft.id) + r")\s*(?=$|[，,。；;！!\r\n])", r"\1", text)
+        if draft and name_suggestion_requested(context.text):
+            if _purpose_missing(draft):
+                return ParticipantEdit(action="clarify", clarification_reason="请先补充这个群的用途，我再据此建议群名；现有名字和名单未修改。"), True
+            proposed = suggested_name(draft.purpose)
+            name_clauses = [part.strip() for part in re.split(r"[，,。；;！!？?\r\n]", text) if part.strip()]
+            complete_naming = all(name_suggestion_requested(part) or re.fullmatch(
+                r"(?:这个|现在的|原来的)?(?:群名|名字).{0,20}(?:普通|难听|不好|不合适|太长|太短)(?:了|啊|呀)?", part)
+                for part in name_clauses)
+            if proposed and complete_naming:
+                return ParticipantEdit(action="edit", display_name=proposed, name_source="suggested"), True
+            return ParticipantEdit(action="edit"), False
         if draft and _BARE_CREATE.fullmatch(text):
             from .continuation import is_recent
             if is_recent(draft) and draft.status not in {"created", "cancelled", "blocked"} and len(draft.participants) > 1:
@@ -466,9 +493,11 @@ class ParticipantFormationService:
                     edit.max_total_members = value
                 else:
                     edit.max_humans = value
-        title = re.search(r"(?:群名(?!单)(?:(?:也|先|就)?(?:叫|改为|改成|为)|\s*[：:])|命名为|改名为)\s*([^，。！!；;]{1,40})", text)
-        if title:
-            edit.display_name = title[1].strip()
+        title = None
+        if names.explicit:
+            title = (names.values[0].prefix, names.value)
+            edit.display_name = names.value
+            edit.name_source = "explicit"
         elif fresh:
             title = re.search(r"(?:建|创建|组建)(?:一个|个)?([^，。；;]{1,20}?群)", text)
             if title and re.sub(r"[.…\s]", "", title[1]) not in {"群", "个群", "一个群"}:
@@ -477,7 +506,7 @@ class ParticipantFormationService:
         purpose_clauses, unparsed_clauses = [], []
         # Parse explicit name-list spans, including unknown names. Matching only
         # known people would silently drop an unknown invitee from the preview.
-        for clause in re.split(r"[，。；;！!]", text):
+        for clause in re.split(r"[，,。；;！!\r\n]", text):
             clause = clause.strip()
             if not clause:
                 continue
@@ -820,6 +849,9 @@ class ParticipantFormationService:
     def apply(self, context, edit, mode="deterministic", *, expected_revision=None, preceding_agent_session_id=None, agent_recommendation=None, draft_id=None):
         from .continuation import window_seconds
         from .participant_pending import pending_requirement, resolve_requirements
+        if edit.display_name is not None and not 1 <= len(edit.display_name.strip()) <= MAX_NAME_LENGTH:
+            edit = ParticipantEdit(action="clarify", semantic_metrics={"rejectionCode": "name"},
+                clarification_reason=f"群名请填写1至{MAX_NAME_LENGTH}个字符；本次未截断名称，也未修改其他字段。")
         if edit.discard_pending_requirement and (edit.action != "edit" or edit.confirm_after_edit
                 or not re.fullmatch(r"(?:请)?撤回(?:刚才|上条|上一条)的?(?:修改要求|加人请求)[。！! ]*", context.text.strip())):
             raise ValueError("pending_requirement_withdrawal_not_authorized")
@@ -848,7 +880,7 @@ class ParticipantFormationService:
                     id="pgd_" + _digest(self.repository.scope(context), context.message_id),
                     tenant_id=context.tenant_id, platform=context.platform,
                     origin_group_key=context.origin_group_key, requester_id=context.requester_id,
-                    purpose=context.text[:2000],
+                    purpose=context.text[:2000], name_source="default",
                     preceding_agent_session_id=preceding_agent_session_id,
                 )
             else:
@@ -917,13 +949,16 @@ class ParticipantFormationService:
                     value = getattr(edit, field)
                     if value is not None:
                         setattr(draft, field, value)
+                if edit.display_name is not None:
+                    draft.name_source = edit.name_source or "explicit"
                 for maximum, target in (("max_agents", "target_agents"), ("max_humans", "target_humans"),
                                         ("max_total_members", "target_total_members")):
                     if getattr(edit, maximum) is not None and getattr(edit, target) is None:
                         if getattr(draft, target) is not None and getattr(draft, target) > getattr(draft, maximum):
                             setattr(draft, target, None)
-                if edit.purpose and draft.display_name in {"新建协作群", "群", "一个群", "个群"}:
-                    draft.display_name = edit.purpose[:30] + ("" if edit.purpose.endswith("群") else "群")
+                if edit.purpose and draft.name_source == "default":
+                    draft.display_name = suggested_name(edit.purpose) or draft.display_name
+                    draft.name_source = "suggested"
                 if draft.agent_policy == "forbidden":
                     draft.agent_selection_mode = "proposal"
                     draft.manual_agent_brief = None

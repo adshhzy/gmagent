@@ -1,5 +1,7 @@
 # 自然语言建群：2026-09-11 集成交付说明
 
+本文记录初始交付；后续群名修复、来源字段和名称待办见 [2026-09-12 补丁说明](group-formation-release-20260912.md)。当前接口以最新集成手册和 API 参考为准。
+
 交付分支：`codex/group-formation-integration-20260911`。
 
 同事请从 [最新集成手册](group-formation-integration-current.md) 开始，再阅读 [API参考](group-formation-api-current.md) 和 [成员编辑契约](group-formation-member-editor.md)。各阶段文档是历史演进资料，部分链接指向开发机器上的旧测评报告，不作为本次包内证据或当前接口合同。

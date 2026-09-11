@@ -83,8 +83,19 @@ def test_pause_stops_weak_routing_and_retains_resumable_draft(setup):
 def test_partial_keywords_do_not_bypass_semantic_scope(setup, text):
     service, ctx, _ = setup
     draft, _ = send(service, ctx)
-    _, complete = service.parse(replace(ctx, text=text), draft)
-    assert complete is False
+    edit, complete = service.parse(replace(ctx, text=text), draft)
+    if text == "群名叫「研发讨论」":
+        # GF-13: complete, explicitly delimited naming is now safely parsed
+        # locally. The prior requirement to use an LLM was an implementation
+        # constraint, not business authority; retain stronger state assertions.
+        assert complete is True
+        assert edit.display_name == "研发讨论" and edit.name_source == "explicit"
+        assert not edit.add_references and not edit.remove_references and not edit.refresh_agents
+        changed = service.apply(replace(ctx, text=text, message_id="quoted-name-contract"), edit)
+        assert changed.id == draft.id and changed.purpose == draft.purpose
+        assert changed.participants == draft.participants and changed.agent_policy == draft.agent_policy
+    else:
+        assert complete is False
 
 
 def test_independent_requesters_can_each_continue_their_own_draft(setup):

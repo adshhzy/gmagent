@@ -78,8 +78,54 @@ def _agent_quantity_only(clause):
         r"(?:吧|了|就行|即可)?", text, re.I))
 
 
+def _name_requirement(context):
+    """Remember a rejected name and the unexecuted rest of its atomic batch.
+
+    These are outstanding objects, never commands to replay automatically.
+    Name values are removed before looking for people: a title containing
+    '移除韩舟' does not create a removal reminder. Unknown clauses stay opaque.
+    """
+    from .participant_names import extract_name, name_command_blocked, purpose_without_name
+
+    source = context.text.strip()
+    if not extract_name(source).explicit or name_command_blocked(source):
+        return None
+    remainder = purpose_without_name(source)
+    references, opaque_clauses = [], []
+    for clause in re.split(r"[，,；;。！？!?\r\n]", remainder):
+        clause = clause.strip()
+        if not clause or _keep_unchanged(clause):
+            continue
+        # Removing '群名叫 X' may leave its harmless leading polite words.
+        if re.fullmatch(_POLITE_PREFIX + r"(?:把|将)?(?:吧|呀|呢|吗)?", clause):
+            continue
+        # A fresh '建一个叫 X 的群' still carries the construction itself;
+        # correcting its name must not require withdrawing a phantom action.
+        if re.fullmatch(r"(?:(?:请|麻烦|帮忙|帮我|我想|我要|另外|再|另|新)\s*)*"
+                        r"(?:建|创建|组建|拉|开)(?:一个|个)?群(?:吧|呀|呗)?", clause):
+            continue
+        objects = _literal_member_objects(clause)
+        if (objects and _assertive_clauses(clause) and not _quantity_targets(clause)
+                and not re.search(r"agent|智能体|机器人|助手", clause, re.I)):
+            references.extend(objects)
+        else:
+            # Purpose, quantities, unsupported settings and uncertain compounds
+            # are retained without inventing a compiler for those operations.
+            opaque_clauses.append(clause)
+    text = source[:1600]
+    truncated = len(source) > 1600
+    return {"text": text, "originalText": text, "reason": "name",
+            "messageId": context.message_id, "namePending": True,
+            "references": list(dict.fromkeys(references)),
+            "opaque": bool(opaque_clauses) or truncated,
+            "opaqueText": "，".join(opaque_clauses)[:1600],
+            "sourceTruncated": truncated}
+
+
 def pending_requirement(context, edit):
     code = edit.semantic_metrics.get("rejectionCode")
+    if code == "name":
+        return _name_requirement(context)
     if code not in {"identity", "count", "count_base", "proposal"} and not edit.semantic_metrics.get("failureCategory"):
         return None
     clauses = _assertive_clauses(context.text.strip())
@@ -139,7 +185,26 @@ def resolve_requirements(requirements, context, edit, resolver):
         text = str(requirement.get("text", ""))
         reason = requirement.get("reason")
         resolved = False
-        if reason == "identity":
+        if reason == "name":
+            from .participant_names import MAX_NAME_LENGTH
+
+            name_pending = requirement.get("namePending", True)
+            if edit.display_name is not None and 1 <= len(edit.display_name.strip()) <= MAX_NAME_LENGTH:
+                name_pending = False
+            # A different member edit must not release the outstanding person.
+            remaining = [ref for ref in requirement.get("references", [])
+                         if not _answered_reference(ref, context, edit, resolver)]
+            requirement["namePending"] = name_pending
+            requirement["references"] = remaining
+            resolved = not name_pending and not remaining and not requirement.get("opaque", True)
+            if not name_pending and not resolved:
+                parts = []
+                if remaining:
+                    parts.append("尚未处理的人选：" + "、".join(remaining))
+                if requirement.get("opaque"):
+                    parts.append(str(requirement.get("opaqueText") or "其他未完整解析的原要求，需明确撤回"))
+                requirement["text"] = "原复合请求尚未处理：" + "；".join(parts)
+        elif reason == "identity":
             references = requirement.get("references")
             if references is None:
                 # Upgrade earlier reminders without creating membership state.

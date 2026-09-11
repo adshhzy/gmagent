@@ -1,6 +1,6 @@
 # 自然语言建群：当前 API 参考
 
-核对日期：2026-09-11。适用统一成员草稿 `participant-draft/2`，含手动添加/移除真人和 Agent、普通/严格 Agent 目标数量策略。本文以当前 `gmagent/api.py`、`integration_schema.py`、`group_formation/participants.py` 和 `member_editor.py` 为准；历史 `gfs_` Agent 推荐会话是另一套兼容 API，不能替代本协议。
+核对日期：2026-09-12。适用统一成员草稿 `participant-draft/2`，含手动添加/移除真人和 Agent、普通/严格 Agent 目标数量策略，以及群名来源、长度与未执行要求保护。本文以当前 `gmagent/api.py`、`integration_schema.py`、`group_formation/participants.py` 和 `member_editor.py` 为准；历史 `gfs_` Agent 推荐会话是另一套兼容 API，不能替代本协议。
 
 所有路径默认以 `/api/v1` 为前缀。示例身份、群名、ID 均为虚构；响应示例只列与接入有关的字段，客户端应容忍额外诊断字段。应用启动后的 `/openapi.json` 可核对 HTTP 请求 Schema，但 JSON 字典形式的响应还须结合本文与实际状态校验。
 
@@ -180,6 +180,7 @@ participant 仓库按 `(tenantId, platform, originGroupKey, requesterId)` 隔离
         "status": "needs_input",
         "purpose": "讨论产品发布计划",
         "displayName": "产品发布协作群",
+        "nameSource": "suggested",
         "agentPolicy": "requested",
         "targetAgents": 2,
         "agentTargetPolicy": "ordinary",
@@ -262,7 +263,8 @@ data: {"receiptId":"rcpt_example","status":"completed","result":{"handled":true}
 | `schemaVersion` | 输出当前版本 participant-draft/2；模型仍可读 participant-draft/1 旧记录。 |
 | `id` / `revision` | pgd_ 草稿 ID / CAS 版本。修改使用当前真实版本。 |
 | `status` | draft、needs_input、ready、cancelled、created、blocked。ready 不代表已创建；created/cancelled/blocked 对成员编辑只读。 |
-| `purpose` / `displayName` | 群用途与群名独立，不能前端互相覆盖。默认名字不表示用途缺失。 |
+| `purpose` / `displayName` | 群用途与群名独立，不能前端互相覆盖。默认名字不表示用途缺失；新写入显示名为1–40字符，用户超长名称不截断。 |
+| `nameSource` | legacy / default / explicit / suggested，分别为旧记录未知来源、占位默认名、用户指定名、系统建议名；见6.2。 |
 | `participants` | 当前已解析成员，含 kind、directoryId、displayName、source、sourceReferences、invitationStatus。 |
 | `references` / `unresolved` | 输入人员引用与无法解析/需要消歧事项；未知人不可直接藏掉。 |
 | `agentPolicy` | not_requested、forbidden、requested。纯真人组群不需要强制补 Agent。 |
@@ -290,6 +292,38 @@ participant 路径当前的可信卡片绑定查询只接受本群 `out_...` 或
 Relay 必须保存 `平台回复消息 ID → outboxId` 映射，收到平台“回复卡片”消息时，在可信宿主中把 `content.replyToMessageId` 换成对应 `out_...`，并保留原平台引用供审计。也支持已由该草稿实际消费并有持久回执的原始 sourceMessageId 关联；单靠任意客户端提交 draftId/revision 不构成确认权限。
 
 旧卡片引用可能命中旧 revision，服务会要求核对新卡片，不能代用户绕过。没有真实引用的普通消息不要擅自绑定最后一张卡片，否则闲聊可能被强制截获。
+
+### 6.2 群名值、来源与起名授权
+
+改名和起名仍通过自然语言 events，不新增独立改名 REST 接口，也不向成员 actions 增加客户端任意写名称的能力。服务端区分以下来源，客户端应保留字段，不从名字长相反推来源：
+
+| nameSource | 含义与升级行为 |
+| --- | --- |
+| `legacy` | 旧草稿没有来源信息时的兼容默认。保留已有名字，不能仅因用途改变就自动覆盖，也不批量补猜来源。 |
+| `default` | 新草稿尚未指定名字的占位。用途可用于生成初始建议，生成后记为 suggested。 |
+| `explicit` | 用户指定的完整群名；即使文字恰好为“新建协作群”也不是占位。修改用途、成员或人数不能覆盖它。 |
+| `suggested` | 系统根据用途或明确起名请求给出的建议。展示时不得标作“用户指定”；后续明确改名记为 explicit。 |
+
+新名称按后端字符串长度校验为1–40字符（不是字节数）。用户指定值超长时拒绝整条复合修改，不把前40字符当作其意思，也不先完成同句拉人等其他操作；已接受草稿保持原业务字段，另行提示并记录未执行要求。旧记录读兼容不等于允许新写入超长名字。
+
+名字是数据，不是动作：`群名叫「Agent移除演示同事」` 只命名；`群名改为确认建群` 不创建；`群名改为产品评审群` 中的新名字不授权选择另一份恰好同名的草稿。真正的值外草稿地址与可信卡片引用仍可定位目标。完整显式命名可走确定性解析，不能仅凭引号强迫调用LLM。
+
+普通“帮我起个群名”先复用当前 purpose 本地生成建议，不增加额外LLM调用。复杂语义可在已有的小解析调用内返回不超过40字符的建议。内部操作表示为 `op=set, target=name, mode=suggest`，写入后 `nameSource=suggested`；它不是新的HTTP接口。只有本轮明确请求系统起名且没有指定具体名称，才允许建议值不逐字出现在原文。普通显式命名仍绑定完整原文；用途、成员、数量、确认等其他操作的证据检查不因此放宽。
+
+### 6.3 名称失败与复合待办
+
+名称校验失败属于已认领但未执行的要求，不是 `handled=false`。客户端需要检查 `pendingRequirements`，不能仅看到 HTTP 200/receipt completed 或之后名字修改成功，就移除整条待办。
+
+| `pendingRequirements[]` 字段 | 含义 |
+| --- | --- |
+| `reason: "name"` | 名称相关拒绝，保留本轮未执行要求。 |
+| `namePending` | true 为名字仍待修正；有效的新名字可只将该部分解为 false。 |
+| `references` | 原复合句中尚未处理的人选；不是草稿顶层已选名单，也不是自动执行命令。 |
+| `opaque` | true 表示仍有无法完整解释的余项，不能自动当作已经处理。 |
+| `text` / `originalText` / `messageId` | 当前待办说明、原始要求摘要与来源；用于核对，不作为重放权限。 |
+| `opaqueText` / `sourceTruncated` | 未完整解析的余项及原文记录截断标记；截断只针对诊断留存，不是对用户名称的接受。 |
+
+例如“超长群名＋拉上演示同事＋其他设置”被整批拒绝后，补一个有效群名只解决名字；尚未处理的人选仍保留，复杂余项需明确撤回后重新提出。只有名字、人选和余项都已解决或被明确撤回，待办才可清除。撤回仍走现有自然语言待办流程，多条待办时不得无差别清空；普通“确认建群”不能代替撤回。服务不会自动补执行原失败消息。
 
 ## 7. 候选成员查询
 
