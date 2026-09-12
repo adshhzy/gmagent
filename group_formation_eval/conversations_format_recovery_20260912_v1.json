@@ -1,0 +1,1563 @@
+{
+  "schemaVersion": "participant-conversations-eval/1",
+  "datasetVersion": "format-recovery-20260912-v1",
+  "split": "development",
+  "provenance": "synthetic_model_format_and_recovery_regressions",
+  "evaluationRole": "development_regression_not_blind",
+  "annotationNotes": "10段40轮，状态金标由需求人工定义；后续轮消费真实前轮状态。部分offlineOutput故意保留模型格式错误，测试修复与原文授权闭环，不代表LLM准确率。不改旧集或基线。",
+  "scenarios": [
+    {
+      "id": "format_replacement_1",
+      "fixture": "human",
+      "category": "replacement_format",
+      "turns": [
+        {
+          "text": "把黄挺换成何嘉",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "removeReferences": [
+                "huang"
+              ],
+              "addReferences": [
+                "finance"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "cha",
+              "finance"
+            ],
+            "purpose": "LLM自进化技术分析洞察"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "replace",
+                "value": [
+                  [
+                    "黄挺",
+                    "何嘉"
+                  ]
+                ],
+                "evidence": "把黄挺换成何嘉"
+              }
+            ]
+          },
+          "expectedReaction": "替换黄挺为何嘉，其他成员和用途保持；允许修复唯一嵌套对但仍校验原文。"
+        },
+        {
+          "text": "现在还有哪些人",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "cha",
+              "finance"
+            ],
+            "purpose": "LLM自进化技术分析洞察"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "现在还有哪些人"
+              }
+            ]
+          },
+          "expectedReaction": "查询当前真实名单；不续期、不修改、不创建。"
+        },
+        {
+          "text": "群名改为交付讨论组",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "displayName": "交付讨论组",
+              "nameSource": "explicit"
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "cha",
+              "finance"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "交付讨论组"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "name",
+                "mode": null,
+                "value": "交付讨论组",
+                "evidence": "群名改为交付讨论组"
+              }
+            ]
+          },
+          "expectedReaction": "仅修改群名及来源；保留已确认用途、成员与数量。"
+        },
+        {
+          "text": "看一下我的建群名单",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "cha",
+              "finance"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "交付讨论组"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "看一下我的建群名单"
+              }
+            ]
+          },
+          "expectedReaction": "查询当前真实名单；不续期、不修改、不创建。"
+        }
+      ]
+    },
+    {
+      "id": "format_replacement_2",
+      "fixture": "human",
+      "category": "replacement_format",
+      "turns": [
+        {
+          "text": "黄挺先不来了，换成何嘉",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "removeReferences": [
+                "huang"
+              ],
+              "addReferences": [
+                "finance"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "cha",
+              "finance"
+            ],
+            "purpose": "LLM自进化技术分析洞察"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "replace",
+                "value": [
+                  [
+                    "黄挺",
+                    "何嘉"
+                  ]
+                ],
+                "evidence": "黄挺先不来了，换成何嘉"
+              }
+            ]
+          },
+          "expectedReaction": "替换黄挺为何嘉，其他成员和用途保持；允许修复唯一嵌套对但仍校验原文。"
+        },
+        {
+          "text": "现在还有哪些人",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "cha",
+              "finance"
+            ],
+            "purpose": "LLM自进化技术分析洞察"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "现在还有哪些人"
+              }
+            ]
+          },
+          "expectedReaction": "查询当前真实名单；不续期、不修改、不创建。"
+        },
+        {
+          "text": "群名改为交付讨论组",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "displayName": "交付讨论组",
+              "nameSource": "explicit"
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "cha",
+              "finance"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "交付讨论组"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "name",
+                "mode": null,
+                "value": "交付讨论组",
+                "evidence": "群名改为交付讨论组"
+              }
+            ]
+          },
+          "expectedReaction": "仅修改群名及来源；保留已确认用途、成员与数量。"
+        },
+        {
+          "text": "看一下我的建群名单",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "cha",
+              "finance"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "交付讨论组"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "看一下我的建群名单"
+              }
+            ]
+          },
+          "expectedReaction": "查询当前真实名单；不续期、不修改、不创建。"
+        }
+      ]
+    },
+    {
+      "id": "format_replacement_3",
+      "fixture": "human",
+      "category": "replacement_format",
+      "turns": [
+        {
+          "text": "黄挺不用拉了，换成何嘉",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "removeReferences": [
+                "huang"
+              ],
+              "addReferences": [
+                "finance"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "cha",
+              "finance"
+            ],
+            "purpose": "LLM自进化技术分析洞察"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "replace",
+                "value": [
+                  [
+                    "黄挺",
+                    "何嘉"
+                  ]
+                ],
+                "evidence": "黄挺不用拉了，换成何嘉"
+              }
+            ]
+          },
+          "expectedReaction": "替换黄挺为何嘉，其他成员和用途保持；允许修复唯一嵌套对但仍校验原文。"
+        },
+        {
+          "text": "现在还有哪些人",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "cha",
+              "finance"
+            ],
+            "purpose": "LLM自进化技术分析洞察"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "现在还有哪些人"
+              }
+            ]
+          },
+          "expectedReaction": "查询当前真实名单；不续期、不修改、不创建。"
+        },
+        {
+          "text": "群名改为交付讨论组",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "displayName": "交付讨论组",
+              "nameSource": "explicit"
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "cha",
+              "finance"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "交付讨论组"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "name",
+                "mode": null,
+                "value": "交付讨论组",
+                "evidence": "群名改为交付讨论组"
+              }
+            ]
+          },
+          "expectedReaction": "仅修改群名及来源；保留已确认用途、成员与数量。"
+        },
+        {
+          "text": "看一下我的建群名单",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "cha",
+              "finance"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "交付讨论组"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "看一下我的建群名单"
+              }
+            ]
+          },
+          "expectedReaction": "查询当前真实名单；不续期、不修改、不创建。"
+        }
+      ]
+    },
+    {
+      "id": "format_replacement_4",
+      "fixture": "human",
+      "category": "replacement_format",
+      "turns": [
+        {
+          "text": "黄挺先算了，换成何嘉",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "removeReferences": [
+                "huang"
+              ],
+              "addReferences": [
+                "finance"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "cha",
+              "finance"
+            ],
+            "purpose": "LLM自进化技术分析洞察"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "replace",
+                "value": [
+                  [
+                    "黄挺",
+                    "何嘉"
+                  ]
+                ],
+                "evidence": "黄挺先算了，换成何嘉"
+              }
+            ]
+          },
+          "expectedReaction": "替换黄挺为何嘉，其他成员和用途保持；允许修复唯一嵌套对但仍校验原文。"
+        },
+        {
+          "text": "现在还有哪些人",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "cha",
+              "finance"
+            ],
+            "purpose": "LLM自进化技术分析洞察"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "现在还有哪些人"
+              }
+            ]
+          },
+          "expectedReaction": "查询当前真实名单；不续期、不修改、不创建。"
+        },
+        {
+          "text": "群名改为交付讨论组",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "displayName": "交付讨论组",
+              "nameSource": "explicit"
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "cha",
+              "finance"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "交付讨论组"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "name",
+                "mode": null,
+                "value": "交付讨论组",
+                "evidence": "群名改为交付讨论组"
+              }
+            ]
+          },
+          "expectedReaction": "仅修改群名及来源；保留已确认用途、成员与数量。"
+        },
+        {
+          "text": "看一下我的建群名单",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "cha",
+              "finance"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "交付讨论组"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "看一下我的建群名单"
+              }
+            ]
+          },
+          "expectedReaction": "查询当前真实名单；不续期、不修改、不创建。"
+        }
+      ]
+    },
+    {
+      "id": "format_purpose_1",
+      "fixture": "purpose",
+      "category": "purpose_current_question",
+      "turns": [
+        {
+          "text": "就是为了协调下周发布的事",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "purpose": "协调下周发布的事"
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "协调下周发布的事"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "purpose",
+                "mode": null,
+                "value": "为了协调下周发布的事",
+                "evidence": "就是为了协调下周发布的事"
+              }
+            ]
+          },
+          "expectedReaction": "回答当前用途问题，保存完整用途；语言引导词不写入用途。"
+        },
+        {
+          "text": "群名改为交付讨论组",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "displayName": "交付讨论组",
+              "nameSource": "explicit"
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "协调下周发布的事",
+            "displayName": "交付讨论组"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "name",
+                "mode": null,
+                "value": "交付讨论组",
+                "evidence": "群名改为交付讨论组"
+              }
+            ]
+          },
+          "expectedReaction": "仅修改群名及来源；保留已确认用途、成员与数量。"
+        },
+        {
+          "text": "他们两个先别动，让我看看最终名单",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "协调下周发布的事",
+            "displayName": "交付讨论组"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "他们两个先别动，让我看看最终名单"
+              }
+            ]
+          },
+          "expectedReaction": "查询当前真实名单；不续期、不修改、不创建。"
+        },
+        {
+          "text": "现在还有哪些人",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "协调下周发布的事",
+            "displayName": "交付讨论组"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "现在还有哪些人"
+              }
+            ]
+          },
+          "expectedReaction": "查询当前真实名单；不续期、不修改、不创建。"
+        }
+      ]
+    },
+    {
+      "id": "format_purpose_2",
+      "fixture": "purpose",
+      "category": "purpose_current_question",
+      "turns": [
+        {
+          "text": "这个群就是为了协调下周发布的事",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "purpose": "协调下周发布的事"
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "协调下周发布的事"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "purpose",
+                "mode": null,
+                "value": "为了协调下周发布的事",
+                "evidence": "这个群就是为了协调下周发布的事"
+              }
+            ]
+          },
+          "expectedReaction": "回答当前用途问题，保存完整用途；语言引导词不写入用途。"
+        },
+        {
+          "text": "群名改为交付讨论组",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "displayName": "交付讨论组",
+              "nameSource": "explicit"
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "协调下周发布的事",
+            "displayName": "交付讨论组"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "name",
+                "mode": null,
+                "value": "交付讨论组",
+                "evidence": "群名改为交付讨论组"
+              }
+            ]
+          },
+          "expectedReaction": "仅修改群名及来源；保留已确认用途、成员与数量。"
+        },
+        {
+          "text": "他们两个先别动，让我看看最终名单",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "协调下周发布的事",
+            "displayName": "交付讨论组"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "他们两个先别动，让我看看最终名单"
+              }
+            ]
+          },
+          "expectedReaction": "查询当前真实名单；不续期、不修改、不创建。"
+        },
+        {
+          "text": "现在还有哪些人",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "协调下周发布的事",
+            "displayName": "交付讨论组"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "现在还有哪些人"
+              }
+            ]
+          },
+          "expectedReaction": "查询当前真实名单；不续期、不修改、不创建。"
+        }
+      ]
+    },
+    {
+      "id": "format_purpose_3",
+      "fixture": "purpose",
+      "category": "purpose_current_question",
+      "turns": [
+        {
+          "text": "我们主要用来协调下周发布的事",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "purpose": "协调下周发布的事"
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "协调下周发布的事"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "purpose",
+                "mode": null,
+                "value": "用来协调下周发布的事",
+                "evidence": "我们主要用来协调下周发布的事"
+              }
+            ]
+          },
+          "expectedReaction": "回答当前用途问题，保存完整用途；语言引导词不写入用途。"
+        },
+        {
+          "text": "群名改为交付讨论组",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "displayName": "交付讨论组",
+              "nameSource": "explicit"
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "协调下周发布的事",
+            "displayName": "交付讨论组"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "name",
+                "mode": null,
+                "value": "交付讨论组",
+                "evidence": "群名改为交付讨论组"
+              }
+            ]
+          },
+          "expectedReaction": "仅修改群名及来源；保留已确认用途、成员与数量。"
+        },
+        {
+          "text": "他们两个先别动，让我看看最终名单",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "协调下周发布的事",
+            "displayName": "交付讨论组"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "他们两个先别动，让我看看最终名单"
+              }
+            ]
+          },
+          "expectedReaction": "查询当前真实名单；不续期、不修改、不创建。"
+        },
+        {
+          "text": "现在还有哪些人",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "协调下周发布的事",
+            "displayName": "交付讨论组"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "现在还有哪些人"
+              }
+            ]
+          },
+          "expectedReaction": "查询当前真实名单；不续期、不修改、不创建。"
+        }
+      ]
+    },
+    {
+      "id": "format_resume_1",
+      "fixture": "human",
+      "category": "paused_review_resume",
+      "turns": [
+        {
+          "text": "暂停建群",
+          "expected": {
+            "action": "pause",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "dialogueState": "paused"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "pause",
+                "value": null,
+                "evidence": "暂停建群"
+              }
+            ]
+          },
+          "expectedReaction": "暂停草稿，不删除、不创建。"
+        },
+        {
+          "text": "看一下我的建群名单",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "dialogueState": "paused"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "看一下我的建群名单"
+              }
+            ]
+          },
+          "expectedReaction": "查询当前真实名单；不续期、不修改、不创建。"
+        },
+        {
+          "text": "核对好了，回到建群流程",
+          "expected": {
+            "action": "show",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "dialogueState": "active"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "resume",
+                "value": null,
+                "evidence": "核对好了，回到建群流程"
+              }
+            ]
+          },
+          "expectedReaction": "恢复同一草稿；核对完成不是创建授权。"
+        },
+        {
+          "text": "现在还有哪些人",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "dialogueState": "active"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "现在还有哪些人"
+              }
+            ]
+          },
+          "expectedReaction": "查询当前真实名单；不续期、不修改、不创建。"
+        }
+      ]
+    },
+    {
+      "id": "format_resume_2",
+      "fixture": "human",
+      "category": "paused_review_resume",
+      "turns": [
+        {
+          "text": "暂停建群",
+          "expected": {
+            "action": "pause",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "dialogueState": "paused"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "pause",
+                "value": null,
+                "evidence": "暂停建群"
+              }
+            ]
+          },
+          "expectedReaction": "暂停草稿，不删除、不创建。"
+        },
+        {
+          "text": "看一下我的建群名单",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "dialogueState": "paused"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "看一下我的建群名单"
+              }
+            ]
+          },
+          "expectedReaction": "查询当前真实名单；不续期、不修改、不创建。"
+        },
+        {
+          "text": "我核对好了，继续建群流程",
+          "expected": {
+            "action": "show",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "dialogueState": "active"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "resume",
+                "value": null,
+                "evidence": "我核对好了，继续建群流程"
+              }
+            ]
+          },
+          "expectedReaction": "恢复同一草稿；核对完成不是创建授权。"
+        },
+        {
+          "text": "现在还有哪些人",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "dialogueState": "active"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "现在还有哪些人"
+              }
+            ]
+          },
+          "expectedReaction": "查询当前真实名单；不续期、不修改、不创建。"
+        }
+      ]
+    },
+    {
+      "id": "format_remove_query",
+      "fixture": "human",
+      "category": "remove_alias_write_read",
+      "turns": [
+        {
+          "text": "去掉黄挺，再给我看看名单",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "removeReferences": [
+                "huang"
+              ],
+              "queryAfterEdit": true,
+              "queryKind": "status"
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "remove",
+                "target": "human",
+                "mode": "remove",
+                "value": [
+                  "黄挺"
+                ],
+                "evidence": "去掉黄挺"
+              },
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "再给我看看名单"
+              }
+            ]
+          },
+          "expectedReaction": "先移除黄挺再显示真实名单；op别名修复不更换身份或证据。"
+        },
+        {
+          "text": "拉上黄挺",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "addReferences": [
+                "huang"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "add",
+                "value": [
+                  "黄挺"
+                ],
+                "evidence": "拉上黄挺"
+              }
+            ]
+          },
+          "expectedReaction": "当前明确要求重新添加黄挺，恢复原名单而非旧动作自动重放。"
+        },
+        {
+          "text": "群名改为交付讨论组",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "displayName": "交付讨论组",
+              "nameSource": "explicit"
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "交付讨论组"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "name",
+                "mode": null,
+                "value": "交付讨论组",
+                "evidence": "群名改为交付讨论组"
+              }
+            ]
+          },
+          "expectedReaction": "仅修改群名及来源；保留已确认用途、成员与数量。"
+        },
+        {
+          "text": "现在还有哪些人",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "交付讨论组"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "现在还有哪些人"
+              }
+            ]
+          },
+          "expectedReaction": "查询当前真实名单；不续期、不修改、不创建。"
+        }
+      ]
+    }
+  ]
+}

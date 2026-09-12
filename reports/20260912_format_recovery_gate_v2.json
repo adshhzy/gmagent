@@ -1,0 +1,69 @@
+{
+  "schemaVersion": "participant-nonregression-report/1",
+  "providerMode": "offline",
+  "noRegressions": true,
+  "allSuitesPassed": false,
+  "productionReadinessEvidence": false,
+  "languageAccuracy": null,
+  "suites": [
+    {
+      "file": "conversations_core_v1.json",
+      "noRegressions": true,
+      "problems": [],
+      "knownFailures": [
+        {
+          "turn": "core_08_ceiling_is_not_actual_count:2",
+          "reason": "历史严格只读契约与待确认要求持久化冲突"
+        }
+      ],
+      "strictPassed": false,
+      "turns": 99,
+      "passedTurns": 98,
+      "skippedScenarios": []
+    },
+    {
+      "file": "conversations_boundaries_v1.json",
+      "noRegressions": true,
+      "problems": [],
+      "knownFailures": [
+        {
+          "turn": "boundaries_09_conditional_change_not_now:2",
+          "reason": "历史条件句路由期望fallback，当前clarify，状态断言通过"
+        },
+        {
+          "turn": "boundaries_18_ambiguous_pronoun_clarifies:2",
+          "reason": "历史严格只读契约与待确认要求持久化冲突"
+        }
+      ],
+      "strictPassed": false,
+      "turns": 93,
+      "passedTurns": 91,
+      "skippedScenarios": [
+        {
+          "id": "boundaries_21_duplicate_message_no_double_delta",
+          "reason": "unsupported_capability",
+          "capabilities": [
+            "transport_message_idempotency"
+          ]
+        },
+        {
+          "id": "boundaries_22_stale_card_confirmation",
+          "reason": "unsupported_capability",
+          "capabilities": [
+            "stale_card_revision_guard"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "conversations_regressions_20260911_v1.json",
+      "noRegressions": true,
+      "problems": [],
+      "knownFailures": [],
+      "strictPassed": true,
+      "turns": 28,
+      "passedTurns": 28,
+      "skippedScenarios": []
+    }
+  ]
+}

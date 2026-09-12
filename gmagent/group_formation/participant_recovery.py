@@ -148,6 +148,11 @@ def normalized_purpose_answer(draft, text, evidence, value):
         # Restore the full source topic when the model omits a generic suffix;
         # never accept an arbitrary truncated business requirement.
         value = answer[1].strip()
+    if (answer and value in evidence and any(value == frame + answer[1].strip()
+            for frame in ("为了", "用来", "主要是", "主要用来", "就是为了"))):
+        # The model may keep part of the introductory frame, but it must retain
+        # the COMPLETE verbatim topic; partial business content is not repaired.
+        value = answer[1].strip()
     if (answer and value in {answer[1].strip(), text.strip()} and value in evidence
             and not re.search(r"[，,；;\n]|群名|上限|拉上|邀请|改成|改为|确认建群", value)):
         return answer[1].strip()

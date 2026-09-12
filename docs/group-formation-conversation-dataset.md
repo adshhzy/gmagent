@@ -2,6 +2,8 @@
 
 版本：2026-09-10 / conversations-v1。本文及配套语料用于开发诊断，不是盲测验收标准。
 
+2026-09-12 后续追加：`conversations_format_recovery_20260912_v1.json` 为10段40轮，覆盖替换方向/格式、完整用途回答、暂停后只读核对与恢复。详见[格式容错迭代](group-formation-format-recovery-20260912.md)。真实模型原始schema有效性与修复后的工作流成功分开记录；不修改旧金标、评分容错或冻结基线。
+
 2026-09-12 追加：`conversations_consistency_20260912_v2.json` 为40段200轮公开开发回归，8类连续轨迹各5种表达；对应[本轮设计及标注更正记录](group-formation-consistency-20260912.md)。v1及其失败报告保留，v2只修正新集5个方案初始轮漏标的 `recommendationMode=first`，不修改本文的旧core/boundaries或冻结基线。生成器只允许新文件或 `--check`，不接受覆盖已有数据。
 
 逐轮对照使用 `scripts/compare_participant_evaluations.py --pair BEFORE AFTER --output NEW_REPORT`：验证同数据/配置/模型，分别报告旧通过→失败、旧失败→通过以及上游错误传播。只报总分上涨不能证明未退化；提供方随机性也不能作为删除失败的理由。

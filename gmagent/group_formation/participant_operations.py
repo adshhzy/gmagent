@@ -7,10 +7,11 @@ from __future__ import annotations
 
 import json
 import re
+from copy import deepcopy
 from dataclasses import replace
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, StrictInt, StrictStr, ValidationError
 
 from .participant_names import extract_name, field_value_authorized, mask_name_values, name_suggestion_requested
 from .participant_quantities import relation, current_quantity_questions, normalize_assignment, preserved_limit
@@ -58,6 +59,10 @@ class OperationResult(BaseModel):
     draft: StrictInt | None = Field(default=None, ge=1)
     ops: list[Operation] = Field(default_factory=list, max_length=8)
     ask: Literal["draft", "identity", "count", "count_base", "evidence", "proposal", "mixed", "too_complex", "query", "control"] | None = None
+    # Internal provenance must not expand the provider or public operation schema.
+    _raw_operations: list | None = PrivateAttr(default=None)
+    _format_repairs: list[str] = PrivateAttr(default_factory=list)
+    _raw_schema_valid: bool = PrivateAttr(default=True)
 
 
 def operation_output_schema():
@@ -82,16 +87,45 @@ def operation_output_schema():
 
 def parse_operation_result(raw):
     payload = json.loads(raw)
+    original = deepcopy(payload)
+    repairs = []
+    try:
+        OperationResult.model_validate(original)
+        raw_valid = True
+    except ValidationError:
+        raw_valid = False
     if isinstance(payload, dict):
         for key in ("draft", "ask"):
             if payload.get(key) == "null":
                 payload[key] = None
-        for op in payload.get("ops", []) if isinstance(payload.get("ops"), list) else []:
+                repairs.append(f"{key}:literal_null")
+        for index, op in enumerate(payload.get("ops", []) if isinstance(payload.get("ops"), list) else []):
             if isinstance(op, dict):
                 for key in ("target", "mode", "value"):
-                    if op.get(key) == "null":
+                    if op.get(key) == "null" and not (key == "value" and op.get("op") in ("set", "members")):
                         op[key] = None
-    return OperationResult.model_validate(payload)
+                        repairs.append(f"ops.{index}.{key}:literal_null")
+                # Only lossless, unambiguous shapes. No new identity, missing
+                # evidence, extra operation, arbitrary key or numeric coercion.
+                if op.get("op") == "remove" and op.get("target") == "human" and op.get("mode") == "remove":
+                    op["op"] = "members"
+                    repairs.append(f"ops.{index}.op:human_remove_alias")
+                values = op.get("value")
+                if (op.get("op") == "members" and op.get("target") in (None, "human", "members")
+                        and op.get("mode") == "replace" and isinstance(values, list) and len(values) == 1
+                        and isinstance(values[0], list) and len(values[0]) == 2
+                        and all(type(v) is str for v in values[0])):
+                    op["value"] = values[0]
+                    repairs.append(f"ops.{index}.value:unwrap_replacement_pair")
+                evidence = op.get("evidence")
+                if isinstance(evidence, list) and len(evidence) == 1 and type(evidence[0]) is str:
+                    op["evidence"] = evidence[0]
+                    repairs.append(f"ops.{index}.evidence:unwrap_single_span")
+    parsed = OperationResult.model_validate(payload)
+    parsed._raw_operations = original.get("ops", [])
+    parsed._format_repairs = repairs
+    parsed._raw_schema_valid = raw_valid
+    return parsed
 
 
 def _value(obj, name, default=None):
@@ -245,6 +279,9 @@ def _non_assertive(text):
 
 def _reversible_informational(text):
     """Polite questions can request draft edits; facts/why/how are not edits."""
+    # 'Keep us few people' is a collective noun, not 'how many people?'.
+    # Only normalize this explicit protection phrase for modality checking.
+    text = re.sub(r"(?:只|仅)?(?:保留|留下)(?:我们|咱们)(?:这)?几个人", "保留现有人", text)
     return _future_condition(text) or bool(re.search(r"假如|假设|(?<!主)要是|举例|例如|比如|听说|转述|(?:他|她|有人|客户|老板)说|"
                           r"如果(?!方便|可以|有空)|是否已|有没有|是不是|为什么|为何|怎么|如何|"
                           r"(?:目前|现在|当前).{0,12}(?:有几|多少|是几|哪几|哪位)|(?:多少|几个).{0,8}(?:成员|人|Agent)", text, re.I))
@@ -306,7 +343,7 @@ def _non_creation_constraint(op, operations, context):
     Only normalize this redundant pause alongside selection/recommendation/query;
     explicit lifecycle pauses and every actual creation control remain distinct.
     """
-    if op.op != "control" or op.mode != "pause" or op.value is not None or op.target is not None:
+    if op.op != "control" or op.mode not in {"pause", "cancel"} or op.value is not None or op.target is not None:
         return False
     others = [item for item in operations if item is not op]
     if not others or any(item.op not in {"select", "recommend", "query"} for item in others):
@@ -314,8 +351,9 @@ def _non_creation_constraint(op, operations, context):
     clauses = _operation_clauses(context, op.evidence)
     if any(re.search(r"暂停|先放|放一放|缓一缓|稍后|晚点|过会|待会|先等", clause) for clause in clauses):
         return False
-    return any(re.search(r"(?:先|暂时)?(?:别|不要|不)(?:急着|急|马上|立即|现在)?(?:建|创建|拉群|组群)", clause)
-               and not re.search(r"(?:不要|别|不用).{0,2}(?:不|别)(?:急着)?建", clause)
+    return any(re.fullmatch(r"(?:先|暂时)?(?:别|不要|不)(?:急着|急|马上|立即|现在)?(?:确认)?"
+                            r"(?:建|创建|拉群|组群)(?:群)?(?:了|吧)?|"
+                            r"(?:建群|创建群)(?:的事|这件事)?等我(?:确认|核对)(?:后|之后)?", clause)
                for clause in clauses)
 
 
@@ -448,6 +486,49 @@ def _split_replacement_clause(op, operations, context):
 def _negates_operation(text, verbs):
     return bool(re.search(rf"(?:不要|不用|不必|无需|别|勿|不)(?:再|继续|给我|帮我|为我|替我|去|要)*"
                           rf"(?:{verbs})", text))
+
+
+def _replacement_sides(text):
+    """Return old/new SOURCE spans, not model values; ambiguity is not a swap."""
+    if re.search(r"或|或者|任选|随便", text):
+        return None
+    matches = list(re.finditer(r"替换成|替换为|换成|换为|换作|改成|改为", text))
+    if len(matches) == 1:
+        match = matches[0]
+        left, right = text[:match.start()], text[match.end():]
+        return (left, right) if left.strip() and right.strip() else None
+    match = re.fullmatch(r"(?:请|帮我)?(?:用|让)(.+?)(?:替换|替代|接替)(.+)", text)
+    if match:
+        return match[2], match[1]
+    return None
+
+
+def _ground_replacement(raw_values, clauses, context, refs, full, resolver, draft):
+    """Both roles must be independently provable; do not invent a missing half."""
+    if len(raw_values) % 2:
+        _fail("identity")
+    people, ordered = [], []
+    for index in range(0, len(raw_values), 2):
+        pair = raw_values[index:index + 2]
+        proved = {}
+        for clause in clauses:
+            sides = _replacement_sides(clause)
+            if sides is None:
+                continue
+            for order in (pair, pair[::-1]):
+                try:
+                    old = _person_reference(order[0], sides[0], context, refs, full, resolver, draft)
+                    new = _person_reference(order[1], sides[1], context, refs, full, resolver, draft)
+                except _InvalidOperation:
+                    continue
+                if old != new:
+                    proved[(old, new)] = order
+        if len(proved) != 1:
+            _fail("identity")
+        identities, values = next(iter(proved.items()))
+        people.extend(identities)
+        ordered.extend(values)
+    return people, ordered
 
 
 def _evidence_sentence(context, evidence):
@@ -911,12 +992,26 @@ def compile_operations(result, context, drafts, resolver):
         return rejected("draft", True)
     protected_context = replace(protected_context, text=_mask_draft_address(protected_context.text, draft))
     from .participant_recovery import separate_query_suffix, normalized_purpose_answer
-    source_ops = separate_query_suffix(result.ops, source_context.text)
+    comma_repairs, source_ops = [], []
+    canonical_text = source_context.text.replace("，", ",")
+    for source_op in result.ops:
+        if source_op.evidence not in source_context.text:
+            canonical = source_op.evidence.replace("，", ",")
+            if "," in canonical and canonical_text.count(canonical) == 1:
+                start = canonical_text.index(canonical)
+                # Width-equivalent comma only; retain the exact unique source
+                # span and all its surrounding qualifiers in later validation.
+                source_op = source_op.model_copy(update={"evidence": source_context.text[start:start + len(canonical)]})
+                comma_repairs.append("evidence_comma_width")
+        source_ops.append(source_op)
+    source_ops = separate_query_suffix(source_ops, source_context.text)
     result = result.model_copy(update={"ops": [_normalize_recommendation_count(
         _protected_evidence(op, source_context.text, protected_context.text), protected_context) for op in source_ops]})
     full, visible, refs = _people(context, drafts, resolver)
     edit = {"action": "edit", "target_draft_id": draft.id if draft else None,
             "semantic_operations": [op.model_dump() for op in source_ops], "semantic_metrics": {"operationCount": len(result.ops)}}
+    if comma_repairs:
+        edit["semantic_metrics"]["normalizations"] = comma_repairs
     controls, queries, mutations = [], [], 0
     protected_members = set()
     preserved_limits = {}
@@ -1034,8 +1129,11 @@ def compile_operations(result, context, drafts, resolver):
                 elif op.mode == "remove":
                     remove = people
                 elif op.mode == "replace":
-                    if len(people) % 2:
-                        _fail("identity")
+                    people, ordered = _ground_replacement(raw_values, member_clauses,
+                        context, refs, full, resolver, draft)
+                    if ordered != raw_values:
+                        edit["semantic_metrics"].setdefault("normalizations", []).append("replacement_order_by_evidence")
+                        edit["semantic_operations"][operation_index]["value"] = ordered
                     remove, add = people[::2], people[1::2]
                 else:
                     if draft is None:

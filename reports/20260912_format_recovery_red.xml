@@ -1,0 +1,555 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="20" skipped="0" tests="45" time="1.215" timestamp="2026-09-12T16:53:55.408664+08:00" hostname="DESKTOP-JQ7E817"><testcase classname="tests.test_participant_format_recovery" name="test_one_wrapped_replacement_pair_has_lossless_audit[names0]" time="0.001"><failure message="pydantic_core._pydantic_core.ValidationError: 4 validation errors for OperationResult&#10;ops.0.value.str&#10;  Input should be a valid string [type=string_type, input_value=[['黄挺', '何嘉']], input_type=list]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/string_type&#10;ops.0.value.int&#10;  Input should be a valid integer [type=int_type, input_value=[['黄挺', '何嘉']], input_type=list]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/int_type&#10;ops.0.value.list[union[str,int]].0.str&#10;  Input should be a valid string [type=string_type, input_value=['黄挺', '何嘉'], input_type=list]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/string_type&#10;ops.0.value.list[union[str,int]].0.int&#10;  Input should be a valid integer [type=int_type, input_value=['黄挺', '何嘉'], input_type=list]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/int_type">names = ['黄挺', '何嘉']
+
+    @pytest.mark.parametrize("names", [["黄挺", "何嘉"], ["p1", "p2"]])
+    def test_one_wrapped_replacement_pair_has_lossless_audit(names):
+        original = payload([op("members", "把黄挺换成何嘉", target="human", mode="replace", value=[names])])
+&gt;       parsed = parse_operation_result(json.dumps(original, ensure_ascii=False))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_participant_format_recovery.py:23: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+raw = '{"route": "related", "draft": 1, "ask": null, "ops": [{"op": "members", "target": "human", "mode": "replace", "value": [["黄挺", "何嘉"]], "evidence": "把黄挺换成何嘉"}]}'
+
+    def parse_operation_result(raw):
+        payload = json.loads(raw)
+        if isinstance(payload, dict):
+            for key in ("draft", "ask"):
+                if payload.get(key) == "null":
+                    payload[key] = None
+            for op in payload.get("ops", []) if isinstance(payload.get("ops"), list) else []:
+                if isinstance(op, dict):
+                    for key in ("target", "mode", "value"):
+                        if op.get(key) == "null":
+                            op[key] = None
+&gt;       return OperationResult.model_validate(payload)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 4 validation errors for OperationResult
+E       ops.0.value.str
+E         Input should be a valid string [type=string_type, input_value=[['黄挺', '何嘉']], input_type=list]
+E           For further information visit https://errors.pydantic.dev/2.11/v/string_type
+E       ops.0.value.int
+E         Input should be a valid integer [type=int_type, input_value=[['黄挺', '何嘉']], input_type=list]
+E           For further information visit https://errors.pydantic.dev/2.11/v/int_type
+E       ops.0.value.list[union[str,int]].0.str
+E         Input should be a valid string [type=string_type, input_value=['黄挺', '何嘉'], input_type=list]
+E           For further information visit https://errors.pydantic.dev/2.11/v/string_type
+E       ops.0.value.list[union[str,int]].0.int
+E         Input should be a valid integer [type=int_type, input_value=['黄挺', '何嘉'], input_type=list]
+E           For further information visit https://errors.pydantic.dev/2.11/v/int_type
+
+gmagent\group_formation\participant_operations.py:94: ValidationError</failure></testcase><testcase classname="tests.test_participant_format_recovery" name="test_one_wrapped_replacement_pair_has_lossless_audit[names1]" time="0.001"><failure message="pydantic_core._pydantic_core.ValidationError: 4 validation errors for OperationResult&#10;ops.0.value.str&#10;  Input should be a valid string [type=string_type, input_value=[['p1', 'p2']], input_type=list]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/string_type&#10;ops.0.value.int&#10;  Input should be a valid integer [type=int_type, input_value=[['p1', 'p2']], input_type=list]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/int_type&#10;ops.0.value.list[union[str,int]].0.str&#10;  Input should be a valid string [type=string_type, input_value=['p1', 'p2'], input_type=list]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/string_type&#10;ops.0.value.list[union[str,int]].0.int&#10;  Input should be a valid integer [type=int_type, input_value=['p1', 'p2'], input_type=list]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/int_type">names = ['p1', 'p2']
+
+    @pytest.mark.parametrize("names", [["黄挺", "何嘉"], ["p1", "p2"]])
+    def test_one_wrapped_replacement_pair_has_lossless_audit(names):
+        original = payload([op("members", "把黄挺换成何嘉", target="human", mode="replace", value=[names])])
+&gt;       parsed = parse_operation_result(json.dumps(original, ensure_ascii=False))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_participant_format_recovery.py:23: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+raw = '{"route": "related", "draft": 1, "ask": null, "ops": [{"op": "members", "target": "human", "mode": "replace", "value": [["p1", "p2"]], "evidence": "把黄挺换成何嘉"}]}'
+
+    def parse_operation_result(raw):
+        payload = json.loads(raw)
+        if isinstance(payload, dict):
+            for key in ("draft", "ask"):
+                if payload.get(key) == "null":
+                    payload[key] = None
+            for op in payload.get("ops", []) if isinstance(payload.get("ops"), list) else []:
+                if isinstance(op, dict):
+                    for key in ("target", "mode", "value"):
+                        if op.get(key) == "null":
+                            op[key] = None
+&gt;       return OperationResult.model_validate(payload)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 4 validation errors for OperationResult
+E       ops.0.value.str
+E         Input should be a valid string [type=string_type, input_value=[['p1', 'p2']], input_type=list]
+E           For further information visit https://errors.pydantic.dev/2.11/v/string_type
+E       ops.0.value.int
+E         Input should be a valid integer [type=int_type, input_value=[['p1', 'p2']], input_type=list]
+E           For further information visit https://errors.pydantic.dev/2.11/v/int_type
+E       ops.0.value.list[union[str,int]].0.str
+E         Input should be a valid string [type=string_type, input_value=['p1', 'p2'], input_type=list]
+E           For further information visit https://errors.pydantic.dev/2.11/v/string_type
+E       ops.0.value.list[union[str,int]].0.int
+E         Input should be a valid integer [type=int_type, input_value=['p1', 'p2'], input_type=list]
+E           For further information visit https://errors.pydantic.dev/2.11/v/int_type
+
+gmagent\group_formation\participant_operations.py:94: ValidationError</failure></testcase><testcase classname="tests.test_participant_format_recovery" name="test_exact_format_aliases_preserve_all_supplied_information[operations0]" time="0.001"><failure message="pydantic_core._pydantic_core.ValidationError: 1 validation error for OperationResult&#10;ops.0.op&#10;  Input should be 'set', 'members', 'count', 'recommend', 'select', 'query' or 'control' [type=literal_error, input_value='remove', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/literal_error">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x00000236540FF6E0&gt;)
+operations = [{'op': 'remove', 'target': 'human', 'mode': 'remove', 'value': ['黄挺'], ...}]
+
+    @pytest.mark.parametrize("operations", [
+        [op("remove", "去掉黄挺", target="human", mode="remove", value=["黄挺"])],
+        [op("members", ["把黄挺换成何嘉"], target="human", mode="replace", value=["黄挺", "何嘉"])],
+    ])
+    def test_exact_format_aliases_preserve_all_supplied_information(compiler, operations):
+&gt;       parsed = parse_operation_result(json.dumps(payload(operations), ensure_ascii=False))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_participant_format_recovery.py:36: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+raw = '{"route": "related", "draft": 1, "ask": null, "ops": [{"op": "remove", "target": "human", "mode": "remove", "value": ["黄挺"], "evidence": "去掉黄挺"}]}'
+
+    def parse_operation_result(raw):
+        payload = json.loads(raw)
+        if isinstance(payload, dict):
+            for key in ("draft", "ask"):
+                if payload.get(key) == "null":
+                    payload[key] = None
+            for op in payload.get("ops", []) if isinstance(payload.get("ops"), list) else []:
+                if isinstance(op, dict):
+                    for key in ("target", "mode", "value"):
+                        if op.get(key) == "null":
+                            op[key] = None
+&gt;       return OperationResult.model_validate(payload)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for OperationResult
+E       ops.0.op
+E         Input should be 'set', 'members', 'count', 'recommend', 'select', 'query' or 'control' [type=literal_error, input_value='remove', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/literal_error
+
+gmagent\group_formation\participant_operations.py:94: ValidationError</failure></testcase><testcase classname="tests.test_participant_format_recovery" name="test_exact_format_aliases_preserve_all_supplied_information[operations1]" time="0.001"><failure message="pydantic_core._pydantic_core.ValidationError: 1 validation error for OperationResult&#10;ops.0.evidence&#10;  Input should be a valid string [type=string_type, input_value=['把黄挺换成何嘉'], input_type=list]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/string_type">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000023654164950&gt;)
+operations = [{'op': 'members', 'target': 'human', 'mode': 'replace', 'value': ['黄挺', '何嘉'], ...}]
+
+    @pytest.mark.parametrize("operations", [
+        [op("remove", "去掉黄挺", target="human", mode="remove", value=["黄挺"])],
+        [op("members", ["把黄挺换成何嘉"], target="human", mode="replace", value=["黄挺", "何嘉"])],
+    ])
+    def test_exact_format_aliases_preserve_all_supplied_information(compiler, operations):
+&gt;       parsed = parse_operation_result(json.dumps(payload(operations), ensure_ascii=False))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_participant_format_recovery.py:36: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+raw = '{"route": "related", "draft": 1, "ask": null, "ops": [{"op": "members", "target": "human", "mode": "replace", "value": ["黄挺", "何嘉"], "evidence": ["把黄挺换成何嘉"]}]}'
+
+    def parse_operation_result(raw):
+        payload = json.loads(raw)
+        if isinstance(payload, dict):
+            for key in ("draft", "ask"):
+                if payload.get(key) == "null":
+                    payload[key] = None
+            for op in payload.get("ops", []) if isinstance(payload.get("ops"), list) else []:
+                if isinstance(op, dict):
+                    for key in ("target", "mode", "value"):
+                        if op.get(key) == "null":
+                            op[key] = None
+&gt;       return OperationResult.model_validate(payload)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for OperationResult
+E       ops.0.evidence
+E         Input should be a valid string [type=string_type, input_value=['把黄挺换成何嘉'], input_type=list]
+E           For further information visit https://errors.pydantic.dev/2.11/v/string_type
+
+gmagent\group_formation\participant_operations.py:94: ValidationError</failure></testcase><testcase classname="tests.test_participant_format_recovery" name="test_ambiguous_or_missing_data_is_never_filled_or_discarded[overrides0]" time="0.001" /><testcase classname="tests.test_participant_format_recovery" name="test_ambiguous_or_missing_data_is_never_filled_or_discarded[overrides1]" time="0.001" /><testcase classname="tests.test_participant_format_recovery" name="test_ambiguous_or_missing_data_is_never_filled_or_discarded[overrides2]" time="0.000" /><testcase classname="tests.test_participant_format_recovery" name="test_ambiguous_or_missing_data_is_never_filled_or_discarded[overrides3]" time="0.001" /><testcase classname="tests.test_participant_format_recovery" name="test_ambiguous_or_missing_data_is_never_filled_or_discarded[overrides4]" time="0.000" /><testcase classname="tests.test_participant_format_recovery" name="test_ambiguous_or_missing_data_is_never_filled_or_discarded[overrides5]" time="0.000" /><testcase classname="tests.test_participant_format_recovery" name="test_ambiguous_or_missing_data_is_never_filled_or_discarded[overrides6]" time="0.000" /><testcase classname="tests.test_participant_format_recovery" name="test_ambiguous_or_missing_data_is_never_filled_or_discarded[overrides7]" time="0.000" /><testcase classname="tests.test_participant_format_recovery" name="test_ambiguous_or_missing_data_is_never_filled_or_discarded[overrides8]" time="0.000" /><testcase classname="tests.test_participant_format_recovery" name="test_ambiguous_or_missing_data_is_never_filled_or_discarded[overrides9]" time="0.000" /><testcase classname="tests.test_participant_format_recovery" name="test_ambiguous_or_missing_data_is_never_filled_or_discarded[overrides10]" time="0.000" /><testcase classname="tests.test_participant_format_recovery" name="test_repaired_shape_does_not_authorize_an_ungrounded_edit[\u4e0d\u8981\u628a\u9ec4\u633a\u6362\u6210\u4f55\u5609]" time="0.001"><failure message="pydantic_core._pydantic_core.ValidationError: 4 validation errors for OperationResult&#10;ops.0.value.str&#10;  Input should be a valid string [type=string_type, input_value=[['黄挺', '何嘉']], input_type=list]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/string_type&#10;ops.0.value.int&#10;  Input should be a valid integer [type=int_type, input_value=[['黄挺', '何嘉']], input_type=list]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/int_type&#10;ops.0.value.list[union[str,int]].0.str&#10;  Input should be a valid string [type=string_type, input_value=['黄挺', '何嘉'], input_type=list]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/string_type&#10;ops.0.value.list[union[str,int]].0.int&#10;  Input should be a valid integer [type=int_type, input_value=['黄挺', '何嘉'], input_type=list]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/int_type">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x00000236541663C0&gt;)
+text = '不要把黄挺换成何嘉'
+
+    @pytest.mark.parametrize("text", ["不要把黄挺换成何嘉", "如果把黄挺换成何嘉", "他说把黄挺换成何嘉",
+        "群名叫「把黄挺换成何嘉」", "把查勇换成何嘉"])
+    def test_repaired_shape_does_not_authorize_an_ungrounded_edit(compiler, text):
+        ctx, draft, resolver = compiler
+        original = draft.model_dump()
+&gt;       parsed = parse_operation_result(json.dumps(payload([
+            op("members", "把黄挺换成何嘉", target="human", mode="replace", value=[["黄挺", "何嘉"]])]), ensure_ascii=False))
+
+tests\test_participant_format_recovery.py:64: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+raw = '{"route": "related", "draft": 1, "ask": null, "ops": [{"op": "members", "target": "human", "mode": "replace", "value": [["黄挺", "何嘉"]], "evidence": "把黄挺换成何嘉"}]}'
+
+    def parse_operation_result(raw):
+        payload = json.loads(raw)
+        if isinstance(payload, dict):
+            for key in ("draft", "ask"):
+                if payload.get(key) == "null":
+                    payload[key] = None
+            for op in payload.get("ops", []) if isinstance(payload.get("ops"), list) else []:
+                if isinstance(op, dict):
+                    for key in ("target", "mode", "value"):
+                        if op.get(key) == "null":
+                            op[key] = None
+&gt;       return OperationResult.model_validate(payload)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 4 validation errors for OperationResult
+E       ops.0.value.str
+E         Input should be a valid string [type=string_type, input_value=[['黄挺', '何嘉']], input_type=list]
+E           For further information visit https://errors.pydantic.dev/2.11/v/string_type
+E       ops.0.value.int
+E         Input should be a valid integer [type=int_type, input_value=[['黄挺', '何嘉']], input_type=list]
+E           For further information visit https://errors.pydantic.dev/2.11/v/int_type
+E       ops.0.value.list[union[str,int]].0.str
+E         Input should be a valid string [type=string_type, input_value=['黄挺', '何嘉'], input_type=list]
+E           For further information visit https://errors.pydantic.dev/2.11/v/string_type
+E       ops.0.value.list[union[str,int]].0.int
+E         Input should be a valid integer [type=int_type, input_value=['黄挺', '何嘉'], input_type=list]
+E           For further information visit https://errors.pydantic.dev/2.11/v/int_type
+
+gmagent\group_formation\participant_operations.py:94: ValidationError</failure></testcase><testcase classname="tests.test_participant_format_recovery" name="test_repaired_shape_does_not_authorize_an_ungrounded_edit[\u5982\u679c\u628a\u9ec4\u633a\u6362\u6210\u4f55\u5609]" time="0.001"><failure message="pydantic_core._pydantic_core.ValidationError: 4 validation errors for OperationResult&#10;ops.0.value.str&#10;  Input should be a valid string [type=string_type, input_value=[['黄挺', '何嘉']], input_type=list]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/string_type&#10;ops.0.value.int&#10;  Input should be a valid integer [type=int_type, input_value=[['黄挺', '何嘉']], input_type=list]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/int_type&#10;ops.0.value.list[union[str,int]].0.str&#10;  Input should be a valid string [type=string_type, input_value=['黄挺', '何嘉'], input_type=list]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/string_type&#10;ops.0.value.list[union[str,int]].0.int&#10;  Input should be a valid integer [type=int_type, input_value=['黄挺', '何嘉'], input_type=list]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/int_type">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000023654164CB0&gt;)
+text = '如果把黄挺换成何嘉'
+
+    @pytest.mark.parametrize("text", ["不要把黄挺换成何嘉", "如果把黄挺换成何嘉", "他说把黄挺换成何嘉",
+        "群名叫「把黄挺换成何嘉」", "把查勇换成何嘉"])
+    def test_repaired_shape_does_not_authorize_an_ungrounded_edit(compiler, text):
+        ctx, draft, resolver = compiler
+        original = draft.model_dump()
+&gt;       parsed = parse_operation_result(json.dumps(payload([
+            op("members", "把黄挺换成何嘉", target="human", mode="replace", value=[["黄挺", "何嘉"]])]), ensure_ascii=False))
+
+tests\test_participant_format_recovery.py:64: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+raw = '{"route": "related", "draft": 1, "ask": null, "ops": [{"op": "members", "target": "human", "mode": "replace", "value": [["黄挺", "何嘉"]], "evidence": "把黄挺换成何嘉"}]}'
+
+    def parse_operation_result(raw):
+        payload = json.loads(raw)
+        if isinstance(payload, dict):
+            for key in ("draft", "ask"):
+                if payload.get(key) == "null":
+                    payload[key] = None
+            for op in payload.get("ops", []) if isinstance(payload.get("ops"), list) else []:
+                if isinstance(op, dict):
+                    for key in ("target", "mode", "value"):
+                        if op.get(key) == "null":
+                            op[key] = None
+&gt;       return OperationResult.model_validate(payload)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 4 validation errors for OperationResult
+E       ops.0.value.str
+E         Input should be a valid string [type=string_type, input_value=[['黄挺', '何嘉']], input_type=list]
+E           For further information visit https://errors.pydantic.dev/2.11/v/string_type
+E       ops.0.value.int
+E         Input should be a valid integer [type=int_type, input_value=[['黄挺', '何嘉']], input_type=list]
+E           For further information visit https://errors.pydantic.dev/2.11/v/int_type
+E       ops.0.value.list[union[str,int]].0.str
+E         Input should be a valid string [type=string_type, input_value=['黄挺', '何嘉'], input_type=list]
+E           For further information visit https://errors.pydantic.dev/2.11/v/string_type
+E       ops.0.value.list[union[str,int]].0.int
+E         Input should be a valid integer [type=int_type, input_value=['黄挺', '何嘉'], input_type=list]
+E           For further information visit https://errors.pydantic.dev/2.11/v/int_type
+
+gmagent\group_formation\participant_operations.py:94: ValidationError</failure></testcase><testcase classname="tests.test_participant_format_recovery" name="test_repaired_shape_does_not_authorize_an_ungrounded_edit[\u4ed6\u8bf4\u628a\u9ec4\u633a\u6362\u6210\u4f55\u5609]" time="0.001"><failure message="pydantic_core._pydantic_core.ValidationError: 4 validation errors for OperationResult&#10;ops.0.value.str&#10;  Input should be a valid string [type=string_type, input_value=[['黄挺', '何嘉']], input_type=list]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/string_type&#10;ops.0.value.int&#10;  Input should be a valid integer [type=int_type, input_value=[['黄挺', '何嘉']], input_type=list]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/int_type&#10;ops.0.value.list[union[str,int]].0.str&#10;  Input should be a valid string [type=string_type, input_value=['黄挺', '何嘉'], input_type=list]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/string_type&#10;ops.0.value.list[union[str,int]].0.int&#10;  Input should be a valid integer [type=int_type, input_value=['黄挺', '何嘉'], input_type=list]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/int_type">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000023654165C10&gt;)
+text = '他说把黄挺换成何嘉'
+
+    @pytest.mark.parametrize("text", ["不要把黄挺换成何嘉", "如果把黄挺换成何嘉", "他说把黄挺换成何嘉",
+        "群名叫「把黄挺换成何嘉」", "把查勇换成何嘉"])
+    def test_repaired_shape_does_not_authorize_an_ungrounded_edit(compiler, text):
+        ctx, draft, resolver = compiler
+        original = draft.model_dump()
+&gt;       parsed = parse_operation_result(json.dumps(payload([
+            op("members", "把黄挺换成何嘉", target="human", mode="replace", value=[["黄挺", "何嘉"]])]), ensure_ascii=False))
+
+tests\test_participant_format_recovery.py:64: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+raw = '{"route": "related", "draft": 1, "ask": null, "ops": [{"op": "members", "target": "human", "mode": "replace", "value": [["黄挺", "何嘉"]], "evidence": "把黄挺换成何嘉"}]}'
+
+    def parse_operation_result(raw):
+        payload = json.loads(raw)
+        if isinstance(payload, dict):
+            for key in ("draft", "ask"):
+                if payload.get(key) == "null":
+                    payload[key] = None
+            for op in payload.get("ops", []) if isinstance(payload.get("ops"), list) else []:
+                if isinstance(op, dict):
+                    for key in ("target", "mode", "value"):
+                        if op.get(key) == "null":
+                            op[key] = None
+&gt;       return OperationResult.model_validate(payload)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 4 validation errors for OperationResult
+E       ops.0.value.str
+E         Input should be a valid string [type=string_type, input_value=[['黄挺', '何嘉']], input_type=list]
+E           For further information visit https://errors.pydantic.dev/2.11/v/string_type
+E       ops.0.value.int
+E         Input should be a valid integer [type=int_type, input_value=[['黄挺', '何嘉']], input_type=list]
+E           For further information visit https://errors.pydantic.dev/2.11/v/int_type
+E       ops.0.value.list[union[str,int]].0.str
+E         Input should be a valid string [type=string_type, input_value=['黄挺', '何嘉'], input_type=list]
+E           For further information visit https://errors.pydantic.dev/2.11/v/string_type
+E       ops.0.value.list[union[str,int]].0.int
+E         Input should be a valid integer [type=int_type, input_value=['黄挺', '何嘉'], input_type=list]
+E           For further information visit https://errors.pydantic.dev/2.11/v/int_type
+
+gmagent\group_formation\participant_operations.py:94: ValidationError</failure></testcase><testcase classname="tests.test_participant_format_recovery" name="test_repaired_shape_does_not_authorize_an_ungrounded_edit[\u7fa4\u540d\u53eb\u300c\u628a\u9ec4\u633a\u6362\u6210\u4f55\u5609\u300d]" time="0.001"><failure message="pydantic_core._pydantic_core.ValidationError: 4 validation errors for OperationResult&#10;ops.0.value.str&#10;  Input should be a valid string [type=string_type, input_value=[['黄挺', '何嘉']], input_type=list]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/string_type&#10;ops.0.value.int&#10;  Input should be a valid integer [type=int_type, input_value=[['黄挺', '何嘉']], input_type=list]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/int_type&#10;ops.0.value.list[union[str,int]].0.str&#10;  Input should be a valid string [type=string_type, input_value=['黄挺', '何嘉'], input_type=list]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/string_type&#10;ops.0.value.list[union[str,int]].0.int&#10;  Input should be a valid integer [type=int_type, input_value=['黄挺', '何嘉'], input_type=list]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/int_type">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000023654239910&gt;)
+text = '群名叫「把黄挺换成何嘉」'
+
+    @pytest.mark.parametrize("text", ["不要把黄挺换成何嘉", "如果把黄挺换成何嘉", "他说把黄挺换成何嘉",
+        "群名叫「把黄挺换成何嘉」", "把查勇换成何嘉"])
+    def test_repaired_shape_does_not_authorize_an_ungrounded_edit(compiler, text):
+        ctx, draft, resolver = compiler
+        original = draft.model_dump()
+&gt;       parsed = parse_operation_result(json.dumps(payload([
+            op("members", "把黄挺换成何嘉", target="human", mode="replace", value=[["黄挺", "何嘉"]])]), ensure_ascii=False))
+
+tests\test_participant_format_recovery.py:64: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+raw = '{"route": "related", "draft": 1, "ask": null, "ops": [{"op": "members", "target": "human", "mode": "replace", "value": [["黄挺", "何嘉"]], "evidence": "把黄挺换成何嘉"}]}'
+
+    def parse_operation_result(raw):
+        payload = json.loads(raw)
+        if isinstance(payload, dict):
+            for key in ("draft", "ask"):
+                if payload.get(key) == "null":
+                    payload[key] = None
+            for op in payload.get("ops", []) if isinstance(payload.get("ops"), list) else []:
+                if isinstance(op, dict):
+                    for key in ("target", "mode", "value"):
+                        if op.get(key) == "null":
+                            op[key] = None
+&gt;       return OperationResult.model_validate(payload)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 4 validation errors for OperationResult
+E       ops.0.value.str
+E         Input should be a valid string [type=string_type, input_value=[['黄挺', '何嘉']], input_type=list]
+E           For further information visit https://errors.pydantic.dev/2.11/v/string_type
+E       ops.0.value.int
+E         Input should be a valid integer [type=int_type, input_value=[['黄挺', '何嘉']], input_type=list]
+E           For further information visit https://errors.pydantic.dev/2.11/v/int_type
+E       ops.0.value.list[union[str,int]].0.str
+E         Input should be a valid string [type=string_type, input_value=['黄挺', '何嘉'], input_type=list]
+E           For further information visit https://errors.pydantic.dev/2.11/v/string_type
+E       ops.0.value.list[union[str,int]].0.int
+E         Input should be a valid integer [type=int_type, input_value=['黄挺', '何嘉'], input_type=list]
+E           For further information visit https://errors.pydantic.dev/2.11/v/int_type
+
+gmagent\group_formation\participant_operations.py:94: ValidationError</failure></testcase><testcase classname="tests.test_participant_format_recovery" name="test_repaired_shape_does_not_authorize_an_ungrounded_edit[\u628a\u67e5\u52c7\u6362\u6210\u4f55\u5609]" time="0.001"><failure message="pydantic_core._pydantic_core.ValidationError: 4 validation errors for OperationResult&#10;ops.0.value.str&#10;  Input should be a valid string [type=string_type, input_value=[['黄挺', '何嘉']], input_type=list]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/string_type&#10;ops.0.value.int&#10;  Input should be a valid integer [type=int_type, input_value=[['黄挺', '何嘉']], input_type=list]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/int_type&#10;ops.0.value.list[union[str,int]].0.str&#10;  Input should be a valid string [type=string_type, input_value=['黄挺', '何嘉'], input_type=list]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/string_type&#10;ops.0.value.list[union[str,int]].0.int&#10;  Input should be a valid integer [type=int_type, input_value=['黄挺', '何嘉'], input_type=list]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/int_type">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000023654165610&gt;)
+text = '把查勇换成何嘉'
+
+    @pytest.mark.parametrize("text", ["不要把黄挺换成何嘉", "如果把黄挺换成何嘉", "他说把黄挺换成何嘉",
+        "群名叫「把黄挺换成何嘉」", "把查勇换成何嘉"])
+    def test_repaired_shape_does_not_authorize_an_ungrounded_edit(compiler, text):
+        ctx, draft, resolver = compiler
+        original = draft.model_dump()
+&gt;       parsed = parse_operation_result(json.dumps(payload([
+            op("members", "把黄挺换成何嘉", target="human", mode="replace", value=[["黄挺", "何嘉"]])]), ensure_ascii=False))
+
+tests\test_participant_format_recovery.py:64: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+raw = '{"route": "related", "draft": 1, "ask": null, "ops": [{"op": "members", "target": "human", "mode": "replace", "value": [["黄挺", "何嘉"]], "evidence": "把黄挺换成何嘉"}]}'
+
+    def parse_operation_result(raw):
+        payload = json.loads(raw)
+        if isinstance(payload, dict):
+            for key in ("draft", "ask"):
+                if payload.get(key) == "null":
+                    payload[key] = None
+            for op in payload.get("ops", []) if isinstance(payload.get("ops"), list) else []:
+                if isinstance(op, dict):
+                    for key in ("target", "mode", "value"):
+                        if op.get(key) == "null":
+                            op[key] = None
+&gt;       return OperationResult.model_validate(payload)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 4 validation errors for OperationResult
+E       ops.0.value.str
+E         Input should be a valid string [type=string_type, input_value=[['黄挺', '何嘉']], input_type=list]
+E           For further information visit https://errors.pydantic.dev/2.11/v/string_type
+E       ops.0.value.int
+E         Input should be a valid integer [type=int_type, input_value=[['黄挺', '何嘉']], input_type=list]
+E           For further information visit https://errors.pydantic.dev/2.11/v/int_type
+E       ops.0.value.list[union[str,int]].0.str
+E         Input should be a valid string [type=string_type, input_value=['黄挺', '何嘉'], input_type=list]
+E           For further information visit https://errors.pydantic.dev/2.11/v/string_type
+E       ops.0.value.list[union[str,int]].0.int
+E         Input should be a valid integer [type=int_type, input_value=['黄挺', '何嘉'], input_type=list]
+E           For further information visit https://errors.pydantic.dev/2.11/v/int_type
+
+gmagent\group_formation\participant_operations.py:94: ValidationError</failure></testcase><testcase classname="tests.test_participant_format_recovery" name="test_invalid_sibling_keeps_the_whole_model_batch_atomic" time="0.000" /><testcase classname="tests.test_participant_format_recovery" name="test_repair_flows_through_real_interpreter_cas_and_persistence" time="0.058"><failure message="AssertionError: assert 'clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x0000023654166660&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000023654167D70&gt;
+
+    def test_repair_flows_through_real_interpreter_cas_and_persistence(setup, monkeypatch):
+        service, context, groups = setup
+        prior = seed(service, context)
+        original = payload([op("members", "把韩舟换成杜妍", target="human", mode="replace", value=[["韩舟", "杜妍"]])])
+        async def model(*args, **kwargs):
+            return kwargs["parse_output"](json.dumps(original, ensure_ascii=False)), {"usage": {"input_tokens": 50, "output_tokens": 45}}
+        monkeypatch.setattr("gmagent.group_formation.participants.run_structured_skill", model)
+        current = replace(context, text="把韩舟换成杜妍", message_id="format-replace")
+        edit, mode = asyncio.run(service.interpret(current, prior, route_candidates=[prior]))
+&gt;       assert edit.action == "edit"
+E       AssertionError: assert 'clarify' == 'edit'
+E         
+E         - edit
+E         + clarify
+
+tests\test_participant_format_recovery.py:87: AssertionError</failure></testcase><testcase classname="tests.test_participant_format_recovery" name="test_complete_purpose_with_partial_intro_is_not_a_truncated_topic[\u5c31\u662f\u4e3a\u4e86\u534f\u8c03\u4e0b\u5468\u53d1\u5e03\u7684\u4e8b-\u4e3a\u4e86\u534f\u8c03\u4e0b\u5468\u53d1\u5e03\u7684\u4e8b]" time="0.003"><failure message="AssertionError: assert ('clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000023654239D30&gt;)
+text = '就是为了协调下周发布的事', value = '为了协调下周发布的事'
+
+    @pytest.mark.parametrize("text,value", [
+        ("就是为了协调下周发布的事", "为了协调下周发布的事"),
+        ("这个群就是为了协调下周发布的事", "为了协调下周发布的事"),
+        ("我们主要用来协调下周发布的事", "用来协调下周发布的事"),
+    ])
+    def test_complete_purpose_with_partial_intro_is_not_a_truncated_topic(compiler, text, value):
+        draft = compiler[1]
+        draft.purpose = ""
+        draft.pending_questions = [{"field": "purpose", "revision": draft.revision}]
+        edit = compile_(compiler, text, [op("set", text, target="purpose", value=value)])
+&gt;       assert edit.action == "edit" and edit.purpose == "协调下周发布的事"
+E       AssertionError: assert ('clarify' == 'edit'
+E         
+E         - edit
+E         + clarify)
+
+tests\test_participant_format_recovery.py:110: AssertionError</failure></testcase><testcase classname="tests.test_participant_format_recovery" name="test_complete_purpose_with_partial_intro_is_not_a_truncated_topic[\u8fd9\u4e2a\u7fa4\u5c31\u662f\u4e3a\u4e86\u534f\u8c03\u4e0b\u5468\u53d1\u5e03\u7684\u4e8b-\u4e3a\u4e86\u534f\u8c03\u4e0b\u5468\u53d1\u5e03\u7684\u4e8b]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000023654275040&gt;)
+text = '这个群就是为了协调下周发布的事', value = '为了协调下周发布的事'
+
+    @pytest.mark.parametrize("text,value", [
+        ("就是为了协调下周发布的事", "为了协调下周发布的事"),
+        ("这个群就是为了协调下周发布的事", "为了协调下周发布的事"),
+        ("我们主要用来协调下周发布的事", "用来协调下周发布的事"),
+    ])
+    def test_complete_purpose_with_partial_intro_is_not_a_truncated_topic(compiler, text, value):
+        draft = compiler[1]
+        draft.purpose = ""
+        draft.pending_questions = [{"field": "purpose", "revision": draft.revision}]
+        edit = compile_(compiler, text, [op("set", text, target="purpose", value=value)])
+&gt;       assert edit.action == "edit" and edit.purpose == "协调下周发布的事"
+E       AssertionError: assert ('clarify' == 'edit'
+E         
+E         - edit
+E         + clarify)
+
+tests\test_participant_format_recovery.py:110: AssertionError</failure></testcase><testcase classname="tests.test_participant_format_recovery" name="test_complete_purpose_with_partial_intro_is_not_a_truncated_topic[\u6211\u4eec\u4e3b\u8981\u7528\u6765\u534f\u8c03\u4e0b\u5468\u53d1\u5e03\u7684\u4e8b-\u7528\u6765\u534f\u8c03\u4e0b\u5468\u53d1\u5e03\u7684\u4e8b]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000023654275D60&gt;)
+text = '我们主要用来协调下周发布的事', value = '用来协调下周发布的事'
+
+    @pytest.mark.parametrize("text,value", [
+        ("就是为了协调下周发布的事", "为了协调下周发布的事"),
+        ("这个群就是为了协调下周发布的事", "为了协调下周发布的事"),
+        ("我们主要用来协调下周发布的事", "用来协调下周发布的事"),
+    ])
+    def test_complete_purpose_with_partial_intro_is_not_a_truncated_topic(compiler, text, value):
+        draft = compiler[1]
+        draft.purpose = ""
+        draft.pending_questions = [{"field": "purpose", "revision": draft.revision}]
+        edit = compile_(compiler, text, [op("set", text, target="purpose", value=value)])
+&gt;       assert edit.action == "edit" and edit.purpose == "协调下周发布的事"
+E       AssertionError: assert ('clarify' == 'edit'
+E         
+E         - edit
+E         + clarify)
+
+tests\test_participant_format_recovery.py:110: AssertionError</failure></testcase><testcase classname="tests.test_participant_format_recovery" name="test_purpose_recovery_requires_current_question_and_entire_topic[\u5c31\u662f\u4e3a\u4e86\u534f\u8c03\u4e0b\u5468\u53d1\u5e03\u7684\u4e8b-\u4e3a\u4e86\u534f\u8c03\u4e0b\u5468-True]" time="0.001" /><testcase classname="tests.test_participant_format_recovery" name="test_purpose_recovery_requires_current_question_and_entire_topic[\u5c31\u662f\u4e3a\u4e86\u534f\u8c03\u4e0b\u5468\u53d1\u5e03\u7684\u4e8b-\u4e3a\u4e86\u534f\u8c03\u4e0b\u5468\u53d1\u5e03\u7684\u4e8b-False]" time="0.001" /><testcase classname="tests.test_participant_format_recovery" name="test_purpose_recovery_requires_current_question_and_entire_topic[\u5982\u679c\u5c31\u662f\u4e3a\u4e86\u534f\u8c03\u4e0b\u5468\u53d1\u5e03\u7684\u4e8b-\u4e3a\u4e86\u534f\u8c03\u4e0b\u5468\u53d1\u5e03\u7684\u4e8b-True]" time="0.001" /><testcase classname="tests.test_participant_format_recovery" name="test_purpose_recovery_requires_current_question_and_entire_topic[\u5c31\u662f\u4e3a\u4e86\u534f\u8c03\u4e0b\u5468\u53d1\u5e03\u7684\u4e8b\uff0c\u62c9\u4e0a\u4f55\u5609-\u4e3a\u4e86\u534f\u8c03\u4e0b\u5468\u53d1\u5e03\u7684\u4e8b-True]" time="0.001" /><testcase classname="tests.test_participant_format_recovery" name="test_deferring_creation_does_not_pause_current_readonly_review[\u5148\u4e0d\u786e\u8ba4\u5efa\u7fa4]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'query'&#10;  &#10;  - query&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000023654277C80&gt;)
+clause = '先不确认建群'
+
+    @pytest.mark.parametrize("clause", ["先不确认建群", "建群的事等我确认", "暂时不要创建群"])
+    def test_deferring_creation_does_not_pause_current_readonly_review(compiler, clause):
+        text = "看看名单，" + clause
+        edit = compile_(compiler, text, [op("query", "看看名单", mode="status"), op("control", clause, mode="pause")])
+&gt;       assert edit.action == "query" and edit.query_kind == "status" and not edit.confirm_after_edit
+E       AssertionError: assert ('clarify' == 'query'
+E         
+E         - query
+E         + clarify)
+
+tests\test_participant_format_recovery.py:132: AssertionError</failure></testcase><testcase classname="tests.test_participant_format_recovery" name="test_deferring_creation_does_not_pause_current_readonly_review[\u5efa\u7fa4\u7684\u4e8b\u7b49\u6211\u786e\u8ba4]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'query'&#10;  &#10;  - query&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000023654275AC0&gt;)
+clause = '建群的事等我确认'
+
+    @pytest.mark.parametrize("clause", ["先不确认建群", "建群的事等我确认", "暂时不要创建群"])
+    def test_deferring_creation_does_not_pause_current_readonly_review(compiler, clause):
+        text = "看看名单，" + clause
+        edit = compile_(compiler, text, [op("query", "看看名单", mode="status"), op("control", clause, mode="pause")])
+&gt;       assert edit.action == "query" and edit.query_kind == "status" and not edit.confirm_after_edit
+E       AssertionError: assert ('clarify' == 'query'
+E         
+E         - query
+E         + clarify)
+
+tests\test_participant_format_recovery.py:132: AssertionError</failure></testcase><testcase classname="tests.test_participant_format_recovery" name="test_deferring_creation_does_not_pause_current_readonly_review[\u6682\u65f6\u4e0d\u8981\u521b\u5efa\u7fa4]" time="0.001" /><testcase classname="tests.test_participant_format_recovery" name="test_real_pause_or_double_negative_is_not_dropped[\u6682\u505c\u5efa\u7fa4\u6d41\u7a0b]" time="0.001" /><testcase classname="tests.test_participant_format_recovery" name="test_real_pause_or_double_negative_is_not_dropped[\u665a\u70b9\u518d\u5efa]" time="0.001" /><testcase classname="tests.test_participant_format_recovery" name="test_real_pause_or_double_negative_is_not_dropped[\u4e0d\u8981\u4e0d\u786e\u8ba4\u5efa\u7fa4]" time="0.001" /><testcase classname="tests.test_participant_format_recovery" name="test_readonly_continuation_preserves_persisted_draft[\u73b0\u5728\u8fd8\u6709\u54ea\u4e9b\u4eba]" time="0.041"><failure message="assert (False)">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x0000023654277830&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+text = '现在还有哪些人'
+
+    @pytest.mark.parametrize("text", ["现在还有哪些人", "看一下我的建群名单", "他们两个先别动，让我看看最终名单"])
+    def test_readonly_continuation_preserves_persisted_draft(setup, text):
+        service, context, _ = setup
+        prior = seed(service, context)
+        current = replace(context, text=text, message_id="format-readonly")
+        edit, complete = service.parse(current, prior)
+&gt;       assert complete and edit.action == "query" and edit.query_kind == "status"
+E       assert (False)
+
+tests\test_participant_format_recovery.py:148: AssertionError</failure></testcase><testcase classname="tests.test_participant_format_recovery" name="test_readonly_continuation_preserves_persisted_draft[\u770b\u4e00\u4e0b\u6211\u7684\u5efa\u7fa4\u540d\u5355]" time="0.040"><failure message="assert (False)">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x00000236542030B0&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+text = '看一下我的建群名单'
+
+    @pytest.mark.parametrize("text", ["现在还有哪些人", "看一下我的建群名单", "他们两个先别动，让我看看最终名单"])
+    def test_readonly_continuation_preserves_persisted_draft(setup, text):
+        service, context, _ = setup
+        prior = seed(service, context)
+        current = replace(context, text=text, message_id="format-readonly")
+        edit, complete = service.parse(current, prior)
+&gt;       assert complete and edit.action == "query" and edit.query_kind == "status"
+E       assert (False)
+
+tests\test_participant_format_recovery.py:148: AssertionError</failure></testcase><testcase classname="tests.test_participant_format_recovery" name="test_readonly_continuation_preserves_persisted_draft[\u4ed6\u4eec\u4e24\u4e2a\u5148\u522b\u52a8\uff0c\u8ba9\u6211\u770b\u770b\u6700\u7ec8\u540d\u5355]" time="0.041"><failure message="assert (False)">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x0000023654274920&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+text = '他们两个先别动，让我看看最终名单'
+
+    @pytest.mark.parametrize("text", ["现在还有哪些人", "看一下我的建群名单", "他们两个先别动，让我看看最终名单"])
+    def test_readonly_continuation_preserves_persisted_draft(setup, text):
+        service, context, _ = setup
+        prior = seed(service, context)
+        current = replace(context, text=text, message_id="format-readonly")
+        edit, complete = service.parse(current, prior)
+&gt;       assert complete and edit.action == "query" and edit.query_kind == "status"
+E       assert (False)
+
+tests\test_participant_format_recovery.py:148: AssertionError</failure></testcase><testcase classname="tests.test_participant_format_recovery" name="test_acknowledged_resume_keeps_people_and_does_not_create[\u6838\u5bf9\u597d\u4e86\uff0c\u56de\u5230\u5efa\u7fa4\u6d41\u7a0b]" time="0.046"><failure message="AssertionError: ('核对好了，回到建群流程', ParticipantEdit(action='edit', add_references=[], remove_references=[], display_name=None, name_source...it=False, discard_pending_requirement=False, withdraw_requirement_ids=[], semantic_operations=[], semantic_metrics={}))&#10;assert False">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x0000023654276120&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+text = '核对好了，回到建群流程'
+
+    @pytest.mark.parametrize("text", ["核对好了，回到建群流程", "我核对好了，继续建群流程"])
+    def test_acknowledged_resume_keeps_people_and_does_not_create(setup, text):
+        service, context, groups = setup
+        seed(service, context)
+        prior, _ = submit(service, context, "暂停建群", "format-pause")
+        assert prior.dialogue_state == "paused"
+&gt;       result, _ = submit(service, context, text, "format-resume")
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_participant_format_recovery.py:159: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+service = &lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x0000023654276120&gt;
+context = ScenarioDispatchContext(tenant_id='tenant', platform='im', origin_group_key='source', requester_id='owner', requester_...orType': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={})
+text = '核对好了，回到建群流程', message_id = 'format-resume'
+
+    def submit(service, context, text, message_id):
+        current = replace(context, text=text, message_id=message_id)
+        prior = service.repository.load(current)
+        edit, complete = service.parse(current, prior)
+&gt;       assert complete, (text, edit)
+E       AssertionError: ('核对好了，回到建群流程', ParticipantEdit(action='edit', add_references=[], remove_references=[], display_name=None, name_source...it=False, discard_pending_requirement=False, withdraw_requirement_ids=[], semantic_operations=[], semantic_metrics={}))
+E       assert False
+
+tests\test_participant_name_contracts.py:21: AssertionError</failure></testcase><testcase classname="tests.test_participant_format_recovery" name="test_acknowledged_resume_keeps_people_and_does_not_create[\u6211\u6838\u5bf9\u597d\u4e86\uff0c\u7ee7\u7eed\u5efa\u7fa4\u6d41\u7a0b]" time="0.048"><failure message="AssertionError: ('我核对好了，继续建群流程', ParticipantEdit(action='edit', add_references=[], remove_references=[], display_name=None, name_sourc...it=False, discard_pending_requirement=False, withdraw_requirement_ids=[], semantic_operations=[], semantic_metrics={}))&#10;assert False">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x000002365423BD70&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+text = '我核对好了，继续建群流程'
+
+    @pytest.mark.parametrize("text", ["核对好了，回到建群流程", "我核对好了，继续建群流程"])
+    def test_acknowledged_resume_keeps_people_and_does_not_create(setup, text):
+        service, context, groups = setup
+        seed(service, context)
+        prior, _ = submit(service, context, "暂停建群", "format-pause")
+        assert prior.dialogue_state == "paused"
+&gt;       result, _ = submit(service, context, text, "format-resume")
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_participant_format_recovery.py:159: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+service = &lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x000002365423BD70&gt;
+context = ScenarioDispatchContext(tenant_id='tenant', platform='im', origin_group_key='source', requester_id='owner', requester_...orType': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={})
+text = '我核对好了，继续建群流程', message_id = 'format-resume'
+
+    def submit(service, context, text, message_id):
+        current = replace(context, text=text, message_id=message_id)
+        prior = service.repository.load(current)
+        edit, complete = service.parse(current, prior)
+&gt;       assert complete, (text, edit)
+E       AssertionError: ('我核对好了，继续建群流程', ParticipantEdit(action='edit', add_references=[], remove_references=[], display_name=None, name_sourc...it=False, discard_pending_requirement=False, withdraw_requirement_ids=[], semantic_operations=[], semantic_metrics={}))
+E       assert False
+
+tests\test_participant_name_contracts.py:21: AssertionError</failure></testcase><testcase classname="tests.test_participant_format_recovery" name="test_extended_phrases_do_not_discard_unhandled_tail[\u4ed6\u8bf4\u6838\u5bf9\u597d\u4e86\uff0c\u56de\u5230\u5efa\u7fa4\u6d41\u7a0b]" time="0.041" /><testcase classname="tests.test_participant_format_recovery" name="test_extended_phrases_do_not_discard_unhandled_tail[\u6838\u5bf9\u597d\u4e86\uff0c\u56de\u5230\u5efa\u7fa4\u6d41\u7a0b\u5e76\u5efa\u5427]" time="0.041" /><testcase classname="tests.test_participant_format_recovery" name="test_extended_phrases_do_not_discard_unhandled_tail[\u522b\u6838\u5bf9\u597d\u4e86\u5c31\u56de\u5230\u5efa\u7fa4\u6d41\u7a0b]" time="0.049" /><testcase classname="tests.test_participant_format_recovery" name="test_extended_phrases_do_not_discard_unhandled_tail[\u770b\u4e00\u4e0b\u6211\u7684\u5efa\u7fa4\u540d\u5355\uff0c\u518d\u62c9\u4f55\u5609]" time="0.043" /><testcase classname="tests.test_participant_format_recovery" name="test_extended_phrases_do_not_discard_unhandled_tail[\u4ed6\u4eec\u4e24\u4e2a\u5148\u522b\u52a8\uff0c\u8ba9\u6211\u770b\u770b\u6700\u7ec8\u540d\u5355\u518d\u5220\u97e9\u821f]" time="0.043" /></testsuite></testsuites>

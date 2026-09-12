@@ -178,7 +178,7 @@ _PAUSE = re.compile(r"^(?:请)?(?:暂停建群|先暂停建群|建群(?:这事|�
 # become a fresh request merely because its first word happens to be “建群”.
 _LIFECYCLE = re.compile(r"^(?:请|那)?(?:建群(?:这事|这件事)?(?:先|暂时)?(?:暂停|放一放|缓缓|别建|不建)|(?:暂停|继续|恢复|回到|返回|取消).{0,8}建群)")
 _QUANTITY_TOKEN = re.compile(r"[0-9零〇一二两三四五六七八九十百千]+\s*(?:个|位|人|套)(?:\s*(?:Agent|智能体|机器人|助手|方案))?|(?:Agent|智能体|机器人|真人|人数|上限|最多|至少|总共|一共|方案)\s*(?:就|先|还是|配|用|放)*\s*[0-9零〇一二两三四五六七八九十百千]+", re.I)
-_ROSTER_OBJECT = r"(?:(?:当前|现在|目前|这个群|这份|我的)的?)?(?:真人(?:成员)?名单|人类(?:成员)?名单|群成员名单|成员名单|群名单|名单|真人成员|人类成员|成员|人选|草稿)"
+_ROSTER_OBJECT = r"(?:(?:当前|现在|目前|这个群|这份|我的)的?)?(?:真人(?:成员)?名单|人类(?:成员)?名单|群成员名单|成员名单|群名单|建群名单|最终名单|名单|真人成员|人类成员|成员|人选|草稿)"
 _ROSTER_POLITE = r"(?:(?:请|麻烦|帮我|给我|让我|我想|我只想|先|只|就|再|也)\s*)*"
 _ROSTER_VIEW = re.compile(_ROSTER_POLITE + r"(?:查看|看一下|看一眼|看看|看下|列一下|列出来|列出|核对一下)\s*(?P<object>" + _ROSTER_OBJECT + r")?(?:就好|就行|即可)?")
 _ROSTER_PROTECT = re.compile(
@@ -206,7 +206,8 @@ def _readonly_roster_query(text, *, references=(), draft_address=()):
     for clause in clauses:
         if clause in draft_address:
             continue
-        if _ROSTER_PROTECT.fullmatch(clause):
+        if _ROSTER_PROTECT.fullmatch(clause) or re.fullmatch(
+                r"(?:他们|她们)(?:两个|几个)?(?:先|暂时)?(?:别动|不动|保持不变)", clause):
             anchored = True
             continue
         view = _ROSTER_VIEW.fullmatch(clause)
@@ -217,7 +218,7 @@ def _readonly_roster_query(text, *, references=(), draft_address=()):
         if _ROSTER_WHO.fullmatch(clause):
             query = anchored = True
             continue
-        if re.fullmatch(r"(?:目前|现在|当前)(?:都)?有(?:哪几个|哪些)人", clause):
+        if re.fullmatch(r"(?:目前|现在|当前)(?:都|还)?有(?:哪几个|哪些)人", clause):
             query = anchored = True
             continue
         selected_identity = re.fullmatch(r"(?:目前|现在|当前)名单里(?:面)?是(?:哪位|哪个)(.+)", clause)
@@ -441,7 +442,8 @@ class ParticipantFormationService:
         if _RESUME.search(text):
             if text.startswith("查看"):
                 return ParticipantEdit(action="edit"), False
-            if _RESUME.fullmatch(re.sub(r"流程[。！! ]*$|[。！! ]+$", "", text)):
+            resume_text = re.sub(r"^(?:我)?核对好了[，,]\s*", "", text)
+            if _RESUME.fullmatch(re.sub(r"流程[。！! ]*$|[。！! ]+$", "", resume_text)):
                 return ParticipantEdit(action="show"), True
             return ParticipantEdit(action="edit"), False
         if _PAUSE.fullmatch(text):
@@ -779,7 +781,10 @@ class ParticipantFormationService:
                 self.continuation_metrics["outputTokens"] += int(output_tokens)
             if isinstance(parsed, OperationResult):
                 result, mode = compile_operations(parsed, context, candidates, self.resolver)
-                trace["proposedOperations"] = [op.model_dump() for op in parsed.ops]
+                trace["proposedOperations"] = (parsed._raw_operations if parsed._raw_operations is not None
+                                               else [op.model_dump() for op in parsed.ops])
+                trace["rawSchemaValid"] = parsed._raw_schema_valid
+                trace["formatRepairs"] = parsed._format_repairs
                 trace["proposedRoute"] = parsed.route
                 trace["proposedAsk"] = parsed.ask
                 result.semantic_metrics = {**result.semantic_metrics, **trace}

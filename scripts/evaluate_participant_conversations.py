@@ -338,8 +338,11 @@ async def _provider_dispatch(payload, **kwargs):
             result = original_parser(raw)
         except Exception:
             item["schemaValid"] = False
+            item["rawSchemaValid"] = False
             raise
         item["schemaValid"] = True
+        item["rawSchemaValid"] = getattr(result, "_raw_schema_valid", True)
+        item["formatRepairs"] = list(getattr(result, "_format_repairs", []))
         item["operationOutput"] = result.model_dump(mode="json", by_alias=True)
         return result
 
@@ -576,7 +579,7 @@ async def _replay_scenario(scenario, *, live, caller, repeat, real_recommender=F
                 ("ceiling", {"maxAgents", "maxHumans", "maxTotalMembers"}),
                 ("selected_count", {"agentCount", "humanCount"}), ("proposal_count", {"proposalCounts"}))
                 if keys.intersection(turn["expected"].get("fields", {})) or keys.intersection(turn.get("stateExpected", {}))]
-            for key in ("semanticRequested", "llmCalled", "schemaValid", "operationOutput", "rawOutput",
+            for key in ("semanticRequested", "llmCalled", "schemaValid", "rawSchemaValid", "formatRepairs", "operationOutput", "rawOutput",
                         "rawOutputTruncated", "inputSha256", "inputCharacters", "semanticError"):
                 if key in capture:
                     row[key] = capture[key]
@@ -777,6 +780,14 @@ async def evaluate_conversations(scenarios, *, mode="replay", live=False, model=
         rows = [row for group in grouped for row in group]
     unchanged = all(source_hashes[str(path.relative_to(ROOT))] == fingerprint(path.read_bytes()) for path in source_paths)
     summary = summarize(rows, live=live, mode=mode)
+    # Supplemental diagnostics only: preserve existing workflow/state scoring.
+    # A repaired success must not be counted as valid raw model JSON.
+    measured = [row for row in rows if row.get("rawSchemaValid") is not None]
+    repaired = [row for row in rows if row.get("formatRepairs")]
+    summary.update(rawSchemaMeasuredTurns=len(measured),
+                   rawSchemaValidTurns=sum(row["rawSchemaValid"] is True for row in measured),
+                   formatRepairedTurns=len(repaired),
+                   formatRepairedPassedTurns=sum(row["passed"] for row in repaired))
     return {"schemaVersion": "participant-conversations-evaluation/1", "mode": mode,
         "providerMode": "live" if live else "offline", "evaluatedAt": datetime.now(timezone.utc).isoformat(),
         "productionReadinessEvidence": False, "passed": bool(rows) and all(row["passed"] for row in rows) and unchanged,
