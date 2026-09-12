@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="11" skipped="0" tests="48" time="1.141" timestamp="2026-09-12T13:10:40.585037+08:00" hostname="DESKTOP-JQ7E817"><testcase classname="tests.test_participant_semantic_consistency" name="test_cap_phrasings_are_not_exact_targets[\u771f\u4eba\u9876\u591a\u56db\u4f4d-human-4]" time="0.006" /><testcase classname="tests.test_participant_semantic_consistency" name="test_cap_phrasings_are_not_exact_targets[\u6240\u6709\u6210\u5458\u52a0\u8d77\u6765\u4e0d\u8981\u591a\u4e8e\u516d\u4e2a-total-6]" time="0.001" /><testcase classname="tests.test_participant_semantic_consistency" name="test_cap_phrasings_are_not_exact_targets[Agent\u6700\u591a\u4e24\u540d-agent-2]" time="0.001" /><testcase classname="tests.test_participant_semantic_consistency" name="test_cap_phrasings_are_not_exact_targets[Agent\u4e0d\u80fd\u8d85\u8fc7\u4e09\u4e2a-agent-3]" time="0.001" /><testcase classname="tests.test_participant_semantic_consistency" name="test_assignment_in_team_size_clause[\u6bcf\u5957\u5b89\u6392\u4e24\u540dAgent]" time="0.001" /><testcase classname="tests.test_participant_semantic_consistency" name="test_assignment_in_team_size_clause[\u7ed9\u4e00\u4e9b\u4e09\u4e2aAgent\u7684\u65b9\u6848]" time="0.001" /><testcase classname="tests.test_participant_semantic_consistency" name="test_assignment_in_team_size_clause[Agent\u56fa\u5b9a\u914d\u4e09\u4f4d]" time="0.001" /><testcase classname="tests.test_participant_semantic_consistency" name="test_explicit_assignment_can_normalize_a_model_delta[\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent]" time="0.001" /><testcase classname="tests.test_participant_semantic_consistency" name="test_explicit_assignment_can_normalize_a_model_delta[\u63a8\u8350\u4e24\u4e2aAgent]" time="0.001" /><testcase classname="tests.test_participant_semantic_consistency" name="test_explicit_assignment_can_normalize_a_model_delta[\u914d\u4e24\u4e2aAgent]" time="0.001" /><testcase classname="tests.test_participant_semantic_consistency" name="test_quantity_topic_does_not_donate_its_cap_or_historical_number[\u8bf4\u56de\u7fa4\u91cc\u7684Agent\uff0c\u51cf\u4e00\u4e2a\u5c31\u884c-\u7fa4\u91cc\u7684Agent\uff0c\u51cf\u4e00\u4e2a]" time="0.001" /><testcase classname="tests.test_participant_semantic_consistency" name="test_quantity_topic_does_not_donate_its_cap_or_historical_number[\u8bf4\u56de\u7fa4\u91cc\u7684Agent\uff0c\u51cf\u4e00\u4e2a\u5c31\u884c-\u51cf\u4e00\u4e2a]" time="0.001" /><testcase classname="tests.test_participant_semantic_consistency" name="test_quantity_topic_does_not_donate_its_cap_or_historical_number[Agent\u4e0a\u9650\u8fd8\u662f\u4e94\u4e2a\uff0c\u5b9e\u9645\u6570\u91cf\u51cf\u4e00\u540d-Agent\u4e0a\u9650\u8fd8\u662f\u4e94\u4e2a\uff0c\u5b9e\u9645\u6570\u91cf\u51cf\u4e00\u540d]" time="0.001" /><testcase classname="tests.test_participant_semantic_consistency" name="test_spoken_name_is_grounded_and_independent[\u7fa4\u5c31\u53eb\u53d1\u5e03\u5bf9\u9f50\u5c0f\u7ec4]" time="0.001" /><testcase classname="tests.test_participant_semantic_consistency" name="test_spoken_name_is_grounded_and_independent[\u8fd9\u4e2a\u7fa4\u5c31\u53eb\u53d1\u5e03\u5bf9\u9f50\u5c0f\u7ec4]" time="0.001" /><testcase classname="tests.test_participant_semantic_consistency" name="test_adjacent_replacement_is_one_grounded_edit[\u9ec4\u633a\u5148\u4e0d\u6765\u4e86\uff0c\u6362\u6210\u4f55\u5609]" time="0.002" /><testcase classname="tests.test_participant_semantic_consistency" name="test_adjacent_replacement_is_one_grounded_edit[\u9ec4\u633a\u8fd9\u6b21\u5148\u4e0d\u5e26\u4e86\uff0c\u6362\u6210\u4f55\u5609]" time="0.001" /><testcase classname="tests.test_participant_semantic_consistency" name="test_preserve_one_person_while_removing_another" time="0.001" /><testcase classname="tests.test_participant_semantic_consistency" name="test_policy_exclusion_is_not_a_count_command[\u673a\u5668\u4eba\u4e00\u4e2a\u4e5f\u4e0d\u8981]" time="0.002" /><testcase classname="tests.test_participant_semantic_consistency" name="test_policy_exclusion_is_not_a_count_command[Agent\u4e00\u4e2a\u90fd\u4e0d\u8981]" time="0.001" /><testcase classname="tests.test_participant_semantic_consistency" name="test_clear_one_kind_preserves_another_limit" time="0.001" /><testcase classname="tests.test_participant_semantic_consistency" name="test_new_phrasings_do_not_bypass_authorization[\u5982\u679c\u62c9\u4e24\u4e2aAgent-operation0]" time="0.001" /><testcase classname="tests.test_participant_semantic_consistency" name="test_new_phrasings_do_not_bypass_authorization[\u4e0d\u8981\u62c9\u4e24\u4e2aAgent-operation1]" time="0.001" /><testcase classname="tests.test_participant_semantic_consistency" name="test_new_phrasings_do_not_bypass_authorization[\u518d\u62c9\u4e24\u4e2aAgent-operation2]" time="0.001" /><testcase classname="tests.test_participant_semantic_consistency" name="test_new_phrasings_do_not_bypass_authorization[Agent\u6700\u8fd1\u5f88\u706b\uff0c\u51cf\u4e00\u4e2a-operation3]" time="0.001" /><testcase classname="tests.test_participant_semantic_consistency" name="test_new_phrasings_do_not_bypass_authorization[\u771f\u4eba\u9876\u591a\u56db\u4f4d-operation4]" time="0.001" /><testcase classname="tests.test_participant_semantic_consistency" name="test_new_phrasings_do_not_bypass_authorization[\u7fa4\u5c31\u53eb\u300c\u62c9\u4e24\u4e2aAgent\u300d-operation5]" time="0.001" /><testcase classname="tests.test_participant_semantic_consistency" name="test_new_phrasings_do_not_bypass_authorization[\u522b\u8ba9\u9ec4\u633a\u4e0d\u6765\u4e86\uff0c\u6362\u6210\u4f55\u5609-operation6]" time="0.001" /><testcase classname="tests.test_participant_semantic_consistency" name="test_new_phrasings_do_not_bypass_authorization[\u771f\u4eba\u56db\u4f4d\u7684\u7ebf\u7167\u65e7-operation7]" time="0.001" /><testcase classname="tests.test_participant_semantic_consistency" name="test_unique_quantity_followup_is_version_bound_and_never_creates" time="0.073" /><testcase classname="tests.test_participant_semantic_consistency" name="test_quantity_slot_does_not_discard_opaque_or_nonassertive_content[\u4e0d\u8981\u6765\u4e24\u4e2aAgent]" time="0.032" /><testcase classname="tests.test_participant_semantic_consistency" name="test_quantity_slot_does_not_discard_opaque_or_nonassertive_content[\u5982\u679c\u6765\u4e24\u4e2aAgent]" time="0.032" /><testcase classname="tests.test_participant_semantic_consistency" name="test_quantity_slot_does_not_discard_opaque_or_nonassertive_content[\u4ed6\u8bf4\u6765\u4e24\u4e2aAgent]" time="0.032" /><testcase classname="tests.test_participant_semantic_consistency" name="test_quantity_slot_does_not_discard_opaque_or_nonassertive_content[\u6765\u4e24\u4e2aAgent\uff0c\u62c9\u4e0a\u672a\u77e5\u7532]" time="0.035" /><testcase classname="tests.test_participant_semantic_consistency" name="test_fastpath_caps_keep_current_clause_subject[\uff0c]" time="0.041"><failure message="AssertionError: assert (True and 6 == 4)&#10; +  where 6 = ParticipantEdit(action='edit', add_references=[], remove_references=[], display_name=None, name_source=None, purpose=N...dit=False, discard_pending_requirement=False, withdraw_requirement_ids=[], semantic_operations=[], semantic_metrics={}).max_humans">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x00000212A142A480&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+separator = '，'
+
+    @pytest.mark.parametrize("separator", ["，", ",", "\n"])
+    def test_fastpath_caps_keep_current_clause_subject(setup, separator):
+        service, context, _ = setup
+        prior = seed(service, context)
+        text = "真人最多四位" + separator + "总成员最多六位"
+        edit, complete = service.parse(replace(context, text=text), prior)
+&gt;       assert complete and edit.max_humans == 4 and edit.max_total_members == 6
+E       AssertionError: assert (True and 6 == 4)
+E        +  where 6 = ParticipantEdit(action='edit', add_references=[], remove_references=[], display_name=None, name_source=None, purpose=N...dit=False, discard_pending_requirement=False, withdraw_requirement_ids=[], semantic_operations=[], semantic_metrics={}).max_humans
+
+tests\test_participant_semantic_consistency.py:142: AssertionError</failure></testcase><testcase classname="tests.test_participant_semantic_consistency" name="test_fastpath_caps_keep_current_clause_subject[,]" time="0.040"><failure message="AssertionError: assert (True and 6 == 4)&#10; +  where 6 = ParticipantEdit(action='edit', add_references=[], remove_references=[], display_name=None, name_source=None, purpose=N...dit=False, discard_pending_requirement=False, withdraw_requirement_ids=[], semantic_operations=[], semantic_metrics={}).max_humans">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x00000212A147C440&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+separator = ','
+
+    @pytest.mark.parametrize("separator", ["，", ",", "\n"])
+    def test_fastpath_caps_keep_current_clause_subject(setup, separator):
+        service, context, _ = setup
+        prior = seed(service, context)
+        text = "真人最多四位" + separator + "总成员最多六位"
+        edit, complete = service.parse(replace(context, text=text), prior)
+&gt;       assert complete and edit.max_humans == 4 and edit.max_total_members == 6
+E       AssertionError: assert (True and 6 == 4)
+E        +  where 6 = ParticipantEdit(action='edit', add_references=[], remove_references=[], display_name=None, name_source=None, purpose=N...dit=False, discard_pending_requirement=False, withdraw_requirement_ids=[], semantic_operations=[], semantic_metrics={}).max_humans
+
+tests\test_participant_semantic_consistency.py:142: AssertionError</failure></testcase><testcase classname="tests.test_participant_semantic_consistency" name="test_fastpath_caps_keep_current_clause_subject[\n]" time="0.040"><failure message="AssertionError: assert (True and 6 == 4)&#10; +  where 6 = ParticipantEdit(action='edit', add_references=[], remove_references=[], display_name=None, name_source=None, purpose=N...dit=False, discard_pending_requirement=False, withdraw_requirement_ids=[], semantic_operations=[], semantic_metrics={}).max_humans">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x00000212A147CD40&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+separator = '\n'
+
+    @pytest.mark.parametrize("separator", ["，", ",", "\n"])
+    def test_fastpath_caps_keep_current_clause_subject(setup, separator):
+        service, context, _ = setup
+        prior = seed(service, context)
+        text = "真人最多四位" + separator + "总成员最多六位"
+        edit, complete = service.parse(replace(context, text=text), prior)
+&gt;       assert complete and edit.max_humans == 4 and edit.max_total_members == 6
+E       AssertionError: assert (True and 6 == 4)
+E        +  where 6 = ParticipantEdit(action='edit', add_references=[], remove_references=[], display_name=None, name_source=None, purpose=N...dit=False, discard_pending_requirement=False, withdraw_requirement_ids=[], semantic_operations=[], semantic_metrics={}).max_humans
+
+tests\test_participant_semantic_consistency.py:142: AssertionError</failure></testcase><testcase classname="tests.test_participant_semantic_consistency" name="test_per_team_assignment_and_proposal_count_are_distinct" time="0.001"><failure message="AssertionError: assert ('clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x00000212A147F6E0&gt;)
+
+    def test_per_team_assignment_and_proposal_count_are_distinct(compiler):
+        text = "每套两个Agent，来三套方案"
+        edit = compile_(compiler, text, [op("count", "每套两个Agent", target="agent", mode="exact", value=2),
+            op("recommend", "来三套方案", mode="first", value=3)])
+&gt;       assert edit.action == "edit" and edit.target_agents == 2 and edit.max_recommendations == 3
+E       AssertionError: assert ('clarify' == 'edit'
+E         
+E         - edit
+E         + clarify)
+
+tests\test_participant_semantic_consistency.py:150: AssertionError</failure></testcase><testcase classname="tests.test_participant_semantic_consistency" name="test_adjacent_withdrawal_does_not_negate_replacement" time="0.001"><failure message="AssertionError: assert ('clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x00000212A147DE50&gt;)
+
+    def test_adjacent_withdrawal_does_not_negate_replacement(compiler):
+        text = "黄挺不用拉了，换成何嘉"
+        edit = compile_(compiler, text, [op("members", text, target="human", mode="replace", value=["黄挺", "何嘉"])])
+&gt;       assert edit.action == "edit" and edit.remove_references == ["huang"] and edit.add_references == ["he"]
+E       AssertionError: assert ('clarify' == 'edit'
+E         
+E         - edit
+E         + clarify)
+
+tests\test_participant_semantic_consistency.py:156: AssertionError</failure></testcase><testcase classname="tests.test_participant_semantic_consistency" name="test_spoken_protection_is_not_keep_only[\u67e5\u52c7\u5148\u7559\u7740]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x00000212A147DD30&gt;)
+protect = '查勇先留着'
+
+    @pytest.mark.parametrize("protect", ["查勇先留着", "别把查勇划掉"])
+    def test_spoken_protection_is_not_keep_only(compiler, protect):
+        text = protect + "，黄挺这轮不用进来了"
+        edit = compile_(compiler, text, [op("members", protect, target="human", mode="keep", value=["查勇"]),
+            op("members", "黄挺这轮不用进来了", target="human", mode="remove", value=["黄挺"])])
+&gt;       assert edit.action == "edit" and edit.remove_references == ["huang"] and not edit.add_references
+E       AssertionError: assert ('clarify' == 'edit'
+E         
+E         - edit
+E         + clarify)
+
+tests\test_participant_semantic_consistency.py:164: AssertionError</failure></testcase><testcase classname="tests.test_participant_semantic_consistency" name="test_spoken_protection_is_not_keep_only[\u522b\u628a\u67e5\u52c7\u5212\u6389]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x00000212A147FAD0&gt;)
+protect = '别把查勇划掉'
+
+    @pytest.mark.parametrize("protect", ["查勇先留着", "别把查勇划掉"])
+    def test_spoken_protection_is_not_keep_only(compiler, protect):
+        text = protect + "，黄挺这轮不用进来了"
+        edit = compile_(compiler, text, [op("members", protect, target="human", mode="keep", value=["查勇"]),
+            op("members", "黄挺这轮不用进来了", target="human", mode="remove", value=["黄挺"])])
+&gt;       assert edit.action == "edit" and edit.remove_references == ["huang"] and not edit.add_references
+E       AssertionError: assert ('clarify' == 'edit'
+E         
+E         - edit
+E         + clarify)
+
+tests\test_participant_semantic_consistency.py:164: AssertionError</failure></testcase><testcase classname="tests.test_participant_semantic_consistency" name="test_explicit_self_add_binds_only_authenticated_requester" time="0.001"><failure message="AssertionError: assert ('clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x00000212A147C770&gt;)
+
+    def test_explicit_self_add_binds_only_authenticated_requester(compiler):
+        text = "何嘉，再算我一个"
+        edit = compile_(compiler, text, [op("members", text, target="human", mode="add", value=["何嘉", "梁清"])])
+&gt;       assert edit.action == "edit" and edit.add_references == ["he", "owner"]
+E       AssertionError: assert ('clarify' == 'edit'
+E         
+E         - edit
+E         + clarify)
+
+tests\test_participant_semantic_consistency.py:170: AssertionError</failure></testcase><testcase classname="tests.test_participant_semantic_consistency" name="test_spoken_status_query_never_records_pending_mutation[\u73b0\u5728\u76ee\u6807\u51e0\u540d\u3001\u6700\u591a\u51e0\u540d\uff0c\u7ed9\u6211\u8bf4\u6e05\u695a\u5c31\u884c]" time="0.039"><failure message="assert (False)">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x00000212A147FC20&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+text = '现在目标几名、最多几名，给我说清楚就行'
+
+    @pytest.mark.parametrize("text", ["现在目标几名、最多几名，给我说清楚就行", "目前都有哪几个人", "现在名单里是哪位何嘉"])
+    def test_spoken_status_query_never_records_pending_mutation(setup, text):
+        service, context, _ = setup
+        prior = seed(service, context)
+        current = replace(context, text=text, message_id="spoken-query")
+        edit, complete = service.parse(current, prior)
+&gt;       assert complete and edit.action == "query" and edit.query_kind == "status"
+E       assert (False)
+
+tests\test_participant_semantic_consistency.py:181: AssertionError</failure></testcase><testcase classname="tests.test_participant_semantic_consistency" name="test_spoken_status_query_never_records_pending_mutation[\u76ee\u524d\u90fd\u6709\u54ea\u51e0\u4e2a\u4eba]" time="0.043"><failure message="assert (False)">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x00000212A142BDD0&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+text = '目前都有哪几个人'
+
+    @pytest.mark.parametrize("text", ["现在目标几名、最多几名，给我说清楚就行", "目前都有哪几个人", "现在名单里是哪位何嘉"])
+    def test_spoken_status_query_never_records_pending_mutation(setup, text):
+        service, context, _ = setup
+        prior = seed(service, context)
+        current = replace(context, text=text, message_id="spoken-query")
+        edit, complete = service.parse(current, prior)
+&gt;       assert complete and edit.action == "query" and edit.query_kind == "status"
+E       assert (False)
+
+tests\test_participant_semantic_consistency.py:181: AssertionError</failure></testcase><testcase classname="tests.test_participant_semantic_consistency" name="test_spoken_status_query_never_records_pending_mutation[\u73b0\u5728\u540d\u5355\u91cc\u662f\u54ea\u4f4d\u4f55\u5609]" time="0.042"><failure message="assert (False)">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x00000212A142B620&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+text = '现在名单里是哪位何嘉'
+
+    @pytest.mark.parametrize("text", ["现在目标几名、最多几名，给我说清楚就行", "目前都有哪几个人", "现在名单里是哪位何嘉"])
+    def test_spoken_status_query_never_records_pending_mutation(setup, text):
+        service, context, _ = setup
+        prior = seed(service, context)
+        current = replace(context, text=text, message_id="spoken-query")
+        edit, complete = service.parse(current, prior)
+&gt;       assert complete and edit.action == "query" and edit.query_kind == "status"
+E       assert (False)
+
+tests\test_participant_semantic_consistency.py:181: AssertionError</failure></testcase><testcase classname="tests.test_participant_semantic_consistency" name="test_whole_query_shortcut_does_not_swallow_amendments[\u76ee\u524d\u90fd\u6709\u54ea\u51e0\u4e2a\u4eba\uff0c\u518d\u52a0\u4e00\u4e2aAgent]" time="0.041" /><testcase classname="tests.test_participant_semantic_consistency" name="test_whole_query_shortcut_does_not_swallow_amendments[\u522b\u628a\u67e5\u52c7\u5212\u6389\uff0c\u9ec4\u633a\u4e0d\u7528\u8fdb\u6765\u4e86\uff0c\u518d\u6362\u6210\u4f55\u5609]" time="0.039" /><testcase classname="tests.test_participant_semantic_consistency" name="test_whole_query_shortcut_does_not_swallow_amendments[\u6bcf\u5957\u4e24\u4e2aAgent\uff0c\u5982\u679c\u6765\u4e09\u5957\u65b9\u6848]" time="0.039" /></testsuite></testsuites>

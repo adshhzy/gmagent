@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="17" skipped="0" tests="29" time="0.971" timestamp="2026-09-12T12:51:56.574654+08:00" hostname="DESKTOP-JQ7E817"><testcase classname="tests.test_participant_semantic_consistency" name="test_cap_phrasings_are_not_exact_targets[\u771f\u4eba\u9876\u591a\u56db\u4f4d-human-4]" time="0.006"><failure message="AssertionError: assert 'clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001799E730050&gt;)
+text = '真人顶多四位', target = 'human', value = 4
+
+    @pytest.mark.parametrize("text,target,value", [
+        ("真人顶多四位", "human", 4),
+        ("所有成员加起来不要多于六个", "total", 6),
+        ("Agent最多两名", "agent", 2),
+        ("Agent不能超过三个", "agent", 3),
+    ])
+    def test_cap_phrasings_are_not_exact_targets(compiler, text, target, value):
+        edit = compile_(compiler, text, [op("count", text, target=target, mode="max", value=value)])
+&gt;       assert edit.action == "edit"
+E       AssertionError: assert 'clarify' == 'edit'
+E         
+E         - edit
+E         + clarify
+
+tests\test_participant_semantic_consistency.py:17: AssertionError</failure></testcase><testcase classname="tests.test_participant_semantic_consistency" name="test_cap_phrasings_are_not_exact_targets[\u6240\u6709\u6210\u5458\u52a0\u8d77\u6765\u4e0d\u8981\u591a\u4e8e\u516d\u4e2a-total-6]" time="0.001"><failure message="AssertionError: assert 'clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001799E731A60&gt;)
+text = '所有成员加起来不要多于六个', target = 'total', value = 6
+
+    @pytest.mark.parametrize("text,target,value", [
+        ("真人顶多四位", "human", 4),
+        ("所有成员加起来不要多于六个", "total", 6),
+        ("Agent最多两名", "agent", 2),
+        ("Agent不能超过三个", "agent", 3),
+    ])
+    def test_cap_phrasings_are_not_exact_targets(compiler, text, target, value):
+        edit = compile_(compiler, text, [op("count", text, target=target, mode="max", value=value)])
+&gt;       assert edit.action == "edit"
+E       AssertionError: assert 'clarify' == 'edit'
+E         
+E         - edit
+E         + clarify
+
+tests\test_participant_semantic_consistency.py:17: AssertionError</failure></testcase><testcase classname="tests.test_participant_semantic_consistency" name="test_cap_phrasings_are_not_exact_targets[Agent\u6700\u591a\u4e24\u540d-agent-2]" time="0.001" /><testcase classname="tests.test_participant_semantic_consistency" name="test_cap_phrasings_are_not_exact_targets[Agent\u4e0d\u80fd\u8d85\u8fc7\u4e09\u4e2a-agent-3]" time="0.001"><failure message="AssertionError: assert 'clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001799E732990&gt;)
+text = 'Agent不能超过三个', target = 'agent', value = 3
+
+    @pytest.mark.parametrize("text,target,value", [
+        ("真人顶多四位", "human", 4),
+        ("所有成员加起来不要多于六个", "total", 6),
+        ("Agent最多两名", "agent", 2),
+        ("Agent不能超过三个", "agent", 3),
+    ])
+    def test_cap_phrasings_are_not_exact_targets(compiler, text, target, value):
+        edit = compile_(compiler, text, [op("count", text, target=target, mode="max", value=value)])
+&gt;       assert edit.action == "edit"
+E       AssertionError: assert 'clarify' == 'edit'
+E         
+E         - edit
+E         + clarify
+
+tests\test_participant_semantic_consistency.py:17: AssertionError</failure></testcase><testcase classname="tests.test_participant_semantic_consistency" name="test_assignment_in_team_size_clause[\u6bcf\u5957\u5b89\u6392\u4e24\u540dAgent]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001799E7331A0&gt;)
+text = '每套安排两名Agent'
+
+    @pytest.mark.parametrize("text", ["每套安排两名Agent", "给一些三个Agent的方案", "Agent固定配三位"])
+    def test_assignment_in_team_size_clause(compiler, text):
+        value = 2 if "两" in text else 3
+        edit = compile_(compiler, text, [op("count", text, target="agent", mode="exact", value=value)])
+&gt;       assert edit.action == "edit" and edit.target_agents == value
+E       AssertionError: assert ('clarify' == 'edit'
+E         
+E         - edit
+E         + clarify)
+
+tests\test_participant_semantic_consistency.py:26: AssertionError</failure></testcase><testcase classname="tests.test_participant_semantic_consistency" name="test_assignment_in_team_size_clause[\u7ed9\u4e00\u4e9b\u4e09\u4e2aAgent\u7684\u65b9\u6848]" time="0.001" /><testcase classname="tests.test_participant_semantic_consistency" name="test_assignment_in_team_size_clause[Agent\u56fa\u5b9a\u914d\u4e09\u4f4d]" time="0.001" /><testcase classname="tests.test_participant_semantic_consistency" name="test_explicit_assignment_can_normalize_a_model_delta[\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001799E732FC0&gt;)
+text = '拉两个合适的Agent'
+
+    @pytest.mark.parametrize("text", ["拉两个合适的Agent", "推荐两个Agent", "配两个Agent"])
+    def test_explicit_assignment_can_normalize_a_model_delta(compiler, text):
+        edit = compile_(compiler, text, [op("count", text, target="agent", mode="delta", value=2)])
+&gt;       assert edit.action == "edit" and edit.target_agents == 2
+E       AssertionError: assert ('clarify' == 'edit'
+E         
+E         - edit
+E         + clarify)
+
+tests\test_participant_semantic_consistency.py:32: AssertionError</failure></testcase><testcase classname="tests.test_participant_semantic_consistency" name="test_explicit_assignment_can_normalize_a_model_delta[\u63a8\u8350\u4e24\u4e2aAgent]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001799E7AEB40&gt;)
+text = '推荐两个Agent'
+
+    @pytest.mark.parametrize("text", ["拉两个合适的Agent", "推荐两个Agent", "配两个Agent"])
+    def test_explicit_assignment_can_normalize_a_model_delta(compiler, text):
+        edit = compile_(compiler, text, [op("count", text, target="agent", mode="delta", value=2)])
+&gt;       assert edit.action == "edit" and edit.target_agents == 2
+E       AssertionError: assert ('clarify' == 'edit'
+E         
+E         - edit
+E         + clarify)
+
+tests\test_participant_semantic_consistency.py:32: AssertionError</failure></testcase><testcase classname="tests.test_participant_semantic_consistency" name="test_explicit_assignment_can_normalize_a_model_delta[\u914d\u4e24\u4e2aAgent]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001799E7AD940&gt;)
+text = '配两个Agent'
+
+    @pytest.mark.parametrize("text", ["拉两个合适的Agent", "推荐两个Agent", "配两个Agent"])
+    def test_explicit_assignment_can_normalize_a_model_delta(compiler, text):
+        edit = compile_(compiler, text, [op("count", text, target="agent", mode="delta", value=2)])
+&gt;       assert edit.action == "edit" and edit.target_agents == 2
+E       AssertionError: assert ('clarify' == 'edit'
+E         
+E         - edit
+E         + clarify)
+
+tests\test_participant_semantic_consistency.py:32: AssertionError</failure></testcase><testcase classname="tests.test_participant_semantic_consistency" name="test_quantity_topic_does_not_donate_its_cap_or_historical_number[\u8bf4\u56de\u7fa4\u91cc\u7684Agent\uff0c\u51cf\u4e00\u4e2a\u5c31\u884c-\u7fa4\u91cc\u7684Agent\uff0c\u51cf\u4e00\u4e2a]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001799E7021B0&gt;)
+text = '说回群里的Agent，减一个就行', evidence = '群里的Agent，减一个'
+
+    @pytest.mark.parametrize("text,evidence", [
+        ("说回群里的Agent，减一个就行", "群里的Agent，减一个"),
+        ("说回群里的Agent，减一个就行", "减一个"),
+        ("Agent上限还是五个，实际数量减一名", "Agent上限还是五个，实际数量减一名"),
+    ])
+    def test_quantity_topic_does_not_donate_its_cap_or_historical_number(compiler, text, evidence):
+        compiler[1].max_agents = 5
+        edit = compile_(compiler, text, [op("count", evidence, target="agent", mode="delta", value=-1)])
+&gt;       assert edit.action == "edit" and edit.target_agents == 2 and edit.max_agents is None
+E       AssertionError: assert ('clarify' == 'edit'
+E         
+E         - edit
+E         + clarify)
+
+tests\test_participant_semantic_consistency.py:44: AssertionError</failure></testcase><testcase classname="tests.test_participant_semantic_consistency" name="test_quantity_topic_does_not_donate_its_cap_or_historical_number[\u8bf4\u56de\u7fa4\u91cc\u7684Agent\uff0c\u51cf\u4e00\u4e2a\u5c31\u884c-\u51cf\u4e00\u4e2a]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001799E7ADAF0&gt;)
+text = '说回群里的Agent，减一个就行', evidence = '减一个'
+
+    @pytest.mark.parametrize("text,evidence", [
+        ("说回群里的Agent，减一个就行", "群里的Agent，减一个"),
+        ("说回群里的Agent，减一个就行", "减一个"),
+        ("Agent上限还是五个，实际数量减一名", "Agent上限还是五个，实际数量减一名"),
+    ])
+    def test_quantity_topic_does_not_donate_its_cap_or_historical_number(compiler, text, evidence):
+        compiler[1].max_agents = 5
+        edit = compile_(compiler, text, [op("count", evidence, target="agent", mode="delta", value=-1)])
+&gt;       assert edit.action == "edit" and edit.target_agents == 2 and edit.max_agents is None
+E       AssertionError: assert ('clarify' == 'edit'
+E         
+E         - edit
+E         + clarify)
+
+tests\test_participant_semantic_consistency.py:44: AssertionError</failure></testcase><testcase classname="tests.test_participant_semantic_consistency" name="test_quantity_topic_does_not_donate_its_cap_or_historical_number[Agent\u4e0a\u9650\u8fd8\u662f\u4e94\u4e2a\uff0c\u5b9e\u9645\u6570\u91cf\u51cf\u4e00\u540d-Agent\u4e0a\u9650\u8fd8\u662f\u4e94\u4e2a\uff0c\u5b9e\u9645\u6570\u91cf\u51cf\u4e00\u540d]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001799E7AEB70&gt;)
+text = 'Agent上限还是五个，实际数量减一名', evidence = 'Agent上限还是五个，实际数量减一名'
+
+    @pytest.mark.parametrize("text,evidence", [
+        ("说回群里的Agent，减一个就行", "群里的Agent，减一个"),
+        ("说回群里的Agent，减一个就行", "减一个"),
+        ("Agent上限还是五个，实际数量减一名", "Agent上限还是五个，实际数量减一名"),
+    ])
+    def test_quantity_topic_does_not_donate_its_cap_or_historical_number(compiler, text, evidence):
+        compiler[1].max_agents = 5
+        edit = compile_(compiler, text, [op("count", evidence, target="agent", mode="delta", value=-1)])
+&gt;       assert edit.action == "edit" and edit.target_agents == 2 and edit.max_agents is None
+E       AssertionError: assert ('clarify' == 'edit'
+E         
+E         - edit
+E         + clarify)
+
+tests\test_participant_semantic_consistency.py:44: AssertionError</failure></testcase><testcase classname="tests.test_participant_semantic_consistency" name="test_spoken_name_is_grounded_and_independent[\u7fa4\u5c31\u53eb\u53d1\u5e03\u5bf9\u9f50\u5c0f\u7ec4]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001799E7AD220&gt;)
+text = '群就叫发布对齐小组'
+
+    @pytest.mark.parametrize("text", ["群就叫发布对齐小组", "这个群就叫发布对齐小组"])
+    def test_spoken_name_is_grounded_and_independent(compiler, text):
+        edit = compile_(compiler, text, [op("set", text, target="name", value="发布对齐小组")])
+&gt;       assert edit.action == "edit" and edit.display_name == "发布对齐小组"
+E       AssertionError: assert ('clarify' == 'edit'
+E         
+E         - edit
+E         + clarify)
+
+tests\test_participant_semantic_consistency.py:50: AssertionError</failure></testcase><testcase classname="tests.test_participant_semantic_consistency" name="test_spoken_name_is_grounded_and_independent[\u8fd9\u4e2a\u7fa4\u5c31\u53eb\u53d1\u5e03\u5bf9\u9f50\u5c0f\u7ec4]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001799E7AE750&gt;)
+text = '这个群就叫发布对齐小组'
+
+    @pytest.mark.parametrize("text", ["群就叫发布对齐小组", "这个群就叫发布对齐小组"])
+    def test_spoken_name_is_grounded_and_independent(compiler, text):
+        edit = compile_(compiler, text, [op("set", text, target="name", value="发布对齐小组")])
+&gt;       assert edit.action == "edit" and edit.display_name == "发布对齐小组"
+E       AssertionError: assert ('clarify' == 'edit'
+E         
+E         - edit
+E         + clarify)
+
+tests\test_participant_semantic_consistency.py:50: AssertionError</failure></testcase><testcase classname="tests.test_participant_semantic_consistency" name="test_adjacent_replacement_is_one_grounded_edit[\u9ec4\u633a\u5148\u4e0d\u6765\u4e86\uff0c\u6362\u6210\u4f55\u5609]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001799E7321E0&gt;)
+text = '黄挺先不来了，换成何嘉'
+
+    @pytest.mark.parametrize("text", ["黄挺先不来了，换成何嘉", "黄挺这次先不带了，换成何嘉"])
+    def test_adjacent_replacement_is_one_grounded_edit(compiler, text):
+        edit = compile_(compiler, text, [op("members", text, target="human", mode="replace", value=["黄挺","何嘉"])])
+&gt;       assert edit.action == "edit" and edit.remove_references == ["huang"] and edit.add_references == ["he"]
+E       AssertionError: assert ('clarify' == 'edit'
+E         
+E         - edit
+E         + clarify)
+
+tests\test_participant_semantic_consistency.py:57: AssertionError</failure></testcase><testcase classname="tests.test_participant_semantic_consistency" name="test_adjacent_replacement_is_one_grounded_edit[\u9ec4\u633a\u8fd9\u6b21\u5148\u4e0d\u5e26\u4e86\uff0c\u6362\u6210\u4f55\u5609]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001799E732E40&gt;)
+text = '黄挺这次先不带了，换成何嘉'
+
+    @pytest.mark.parametrize("text", ["黄挺先不来了，换成何嘉", "黄挺这次先不带了，换成何嘉"])
+    def test_adjacent_replacement_is_one_grounded_edit(compiler, text):
+        edit = compile_(compiler, text, [op("members", text, target="human", mode="replace", value=["黄挺","何嘉"])])
+&gt;       assert edit.action == "edit" and edit.remove_references == ["huang"] and edit.add_references == ["he"]
+E       AssertionError: assert ('clarify' == 'edit'
+E         
+E         - edit
+E         + clarify)
+
+tests\test_participant_semantic_consistency.py:57: AssertionError</failure></testcase><testcase classname="tests.test_participant_semantic_consistency" name="test_preserve_one_person_while_removing_another" time="0.002"><failure message="AssertionError: assert ('clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001799E7300E0&gt;)
+
+    def test_preserve_one_person_while_removing_another(compiler):
+        text = "查勇保留，黄挺这次先不带了"
+        edit = compile_(compiler, text, [op("members", "查勇保留", target="human", mode="keep", value=["查勇"]),
+            op("members", "黄挺这次先不带了", target="human", mode="remove", value=["黄挺"])])
+&gt;       assert edit.action == "edit" and edit.remove_references == ["huang"] and not edit.add_references
+E       AssertionError: assert ('clarify' == 'edit'
+E         
+E         - edit
+E         + clarify)
+
+tests\test_participant_semantic_consistency.py:64: AssertionError</failure></testcase><testcase classname="tests.test_participant_semantic_consistency" name="test_policy_exclusion_is_not_a_count_command[\u673a\u5668\u4eba\u4e00\u4e2a\u4e5f\u4e0d\u8981]" time="0.002"><failure message="AssertionError: assert ('clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001799E7BD610&gt;)
+text = '机器人一个也不要'
+
+    @pytest.mark.parametrize("text", ["机器人一个也不要", "Agent一个都不要"])
+    def test_policy_exclusion_is_not_a_count_command(compiler, text):
+        edit = compile_(compiler, text, [op("set", text, target="agentPolicy", value="forbidden")])
+&gt;       assert edit.action == "edit" and edit.agent_policy == "forbidden" and not edit.refresh_agents
+E       AssertionError: assert ('clarify' == 'edit'
+E         
+E         - edit
+E         + clarify)
+
+tests\test_participant_semantic_consistency.py:70: AssertionError</failure></testcase><testcase classname="tests.test_participant_semantic_consistency" name="test_policy_exclusion_is_not_a_count_command[Agent\u4e00\u4e2a\u90fd\u4e0d\u8981]" time="0.001" /><testcase classname="tests.test_participant_semantic_consistency" name="test_clear_one_kind_preserves_another_limit" time="0.001"><failure message="AssertionError: assert ('clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001799E7BE510&gt;)
+
+    def test_clear_one_kind_preserves_another_limit(compiler):
+        compiler[1].max_humans = 4
+        text = "只把Agent的人数限制撤掉，真人四位的线照旧"
+        edit = compile_(compiler, text, [op("count", "只把Agent的人数限制撤掉", target="agent", mode="clear"),
+            op("count", "真人四位的线照旧", target="human", mode="max", value=4)])
+&gt;       assert edit.action == "edit" and edit.max_agents == 8
+E       AssertionError: assert ('clarify' == 'edit'
+E         
+E         - edit
+E         + clarify)
+
+tests\test_participant_semantic_consistency.py:79: AssertionError</failure></testcase><testcase classname="tests.test_participant_semantic_consistency" name="test_new_phrasings_do_not_bypass_authorization[\u5982\u679c\u62c9\u4e24\u4e2aAgent-operation0]" time="0.001" /><testcase classname="tests.test_participant_semantic_consistency" name="test_new_phrasings_do_not_bypass_authorization[\u4e0d\u8981\u62c9\u4e24\u4e2aAgent-operation1]" time="0.001" /><testcase classname="tests.test_participant_semantic_consistency" name="test_new_phrasings_do_not_bypass_authorization[\u518d\u62c9\u4e24\u4e2aAgent-operation2]" time="0.001" /><testcase classname="tests.test_participant_semantic_consistency" name="test_new_phrasings_do_not_bypass_authorization[Agent\u6700\u8fd1\u5f88\u706b\uff0c\u51cf\u4e00\u4e2a-operation3]" time="0.001" /><testcase classname="tests.test_participant_semantic_consistency" name="test_new_phrasings_do_not_bypass_authorization[\u771f\u4eba\u9876\u591a\u56db\u4f4d-operation4]" time="0.001" /><testcase classname="tests.test_participant_semantic_consistency" name="test_new_phrasings_do_not_bypass_authorization[\u7fa4\u5c31\u53eb\u300c\u62c9\u4e24\u4e2aAgent\u300d-operation5]" time="0.001" /><testcase classname="tests.test_participant_semantic_consistency" name="test_new_phrasings_do_not_bypass_authorization[\u522b\u8ba9\u9ec4\u633a\u4e0d\u6765\u4e86\uff0c\u6362\u6210\u4f55\u5609-operation6]" time="0.001" /><testcase classname="tests.test_participant_semantic_consistency" name="test_new_phrasings_do_not_bypass_authorization[\u771f\u4eba\u56db\u4f4d\u7684\u7ebf\u7167\u65e7-operation7]" time="0.001" /></testsuite></testsuites>

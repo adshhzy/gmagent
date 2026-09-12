@@ -242,6 +242,17 @@ def route_plan(service, context, *, confirmed_start=False):
             return {"kind": "strong", "draft": latest}
         return None
     draft = active[0]
+    # A validated answer belongs to the current quantity question. Do not send
+    # it through weak semantic routing again and risk losing the known slot.
+    # Bare answers cannot wake a paused/expired session or choose among drafts.
+    from .participant_quantities import answer_operation
+    from .participant_operations import _integer
+    quantity_answer = answer_operation(context, draft, _integer)
+    if quantity_answer is not None:
+        if is_recent(draft):
+            return {"kind": "strong", "draft": draft}
+        if not _AGENT.search(text):
+            return None
     if draft.pending_requirements and re.fullmatch(
             r"(?:请)?撤回(?:刚才|上条|上一条)的?(?:修改要求|加人请求)[。！! ]*", text):
         return {"kind": "strong", "draft": draft}

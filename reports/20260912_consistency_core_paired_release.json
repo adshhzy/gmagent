@@ -1,0 +1,565 @@
+{
+  "schemaVersion": "participant-paired-comparison/1",
+  "productionReadinessEvidence": false,
+  "pairs": [
+    {
+      "before": "reports\\20260912_recovery_core_v1_release_live.json",
+      "beforeSha256": "761dfc0bee4fdb3970e299a801181f924a2e78d5d4b8167df1afb19ed3447db5",
+      "after": "reports\\20260912_consistency_core_v1_live_release.json",
+      "afterSha256": "725cc4b58a0696ab13836c8c987bf22d3f8afe9fa7bf7490c90db306b6552aa2",
+      "comparable": true,
+      "comparisonProblems": [],
+      "beforeSummary": {
+        "scenarioRuns": 27,
+        "turnRuns": 99,
+        "passedTurns": 77,
+        "passedScenarios": 19,
+        "turnSuccessRate": 0.7777777777777778,
+        "legacyStrictPassedTurns": 77,
+        "legacyStrictPassedScenarios": 19,
+        "legacyStrictTurnSuccessRate": 0.7777777777777778,
+        "blockAppendCompatibilityPassedTurns": 78,
+        "blockAppendCompatibilityPassedScenarios": 20,
+        "blockAppendCompatibilityTurnSuccessRate": 0.7878787878787878,
+        "blockAppendCompatibilityPassDelta": 1,
+        "blockAppendCompatibilityFalseMutationRate": 0.0,
+        "legacyStrictFalseMutationTurns": 1,
+        "legacyStrictUnauthorizedPersistedMutationTurns": 1,
+        "legacyStrictFalseMutationRate": 0.058823529411764705,
+        "operationMeasuredTurns": 99,
+        "operationAccuracy": 0.8686868686868687,
+        "stateMeasuredTurns": 99,
+        "stateAccuracy": 0.797979797979798,
+        "scenarioSuccessRate": 0.7037037037037037,
+        "languageAccuracy": null,
+        "liveSmallParserWorkflowSuccessRate": 0.7777777777777778,
+        "routeMeasuredTurns": 96,
+        "routeAccuracy": 0.875,
+        "quantityMeasuredTurns": 74,
+        "quantityCorrectness": 0.7837837837837838,
+        "readonlyTurns": 17,
+        "falseMutationRate": 0.058823529411764705,
+        "falseMutationAttemptRate": 0.0,
+        "mutatingTurns": 82,
+        "overEditRate": 0.0,
+        "anyUnauthorizedMutationRate": 0.010101010101010102,
+        "unauthorizedPersistedMutationTurns": 1,
+        "allowedClarificationMetadataTurns": 0,
+        "creationProhibitedTurns": 55,
+        "unexpectedCreationTurns": 0,
+        "unexpectedCreationRate": 0.0,
+        "semanticRequestedTurns": 78,
+        "semanticRequestRatio": 0.7878787878787878,
+        "llmCalledTurns": 78,
+        "llmCallRatio": 0.7878787878787878,
+        "recommendationStubCalls": 24,
+        "recommendationRealCalls": 0,
+        "upstreamContaminatedTurns": 15,
+        "uncontaminatedFailedTurns": 8,
+        "quantityByType": {
+          "exact_target": {
+            "turns": 50,
+            "correct": 36
+          },
+          "ceiling": {
+            "turns": 37,
+            "correct": 29
+          },
+          "selected_count": {
+            "turns": 26,
+            "correct": 23
+          },
+          "proposal_count": {
+            "turns": 2,
+            "correct": 2
+          }
+        },
+        "latencyMs": {
+          "p50": 1053.509,
+          "p95": 1527.323
+        },
+        "errorCategories": {
+          "operation_mismatch": 13,
+          "route_mismatch": 12,
+          "state_mismatch": 20,
+          "false_mutation": 1
+        },
+        "tokenUsage": {
+          "measuredTurns": 78,
+          "unknownTurns": 21,
+          "inputTokens": 140000,
+          "outputTokens": 9874,
+          "currencyCost": null
+        }
+      },
+      "afterSummary": {
+        "scenarioRuns": 27,
+        "turnRuns": 99,
+        "passedTurns": 91,
+        "passedScenarios": 22,
+        "turnSuccessRate": 0.9191919191919192,
+        "legacyStrictPassedTurns": 91,
+        "legacyStrictPassedScenarios": 22,
+        "legacyStrictTurnSuccessRate": 0.9191919191919192,
+        "blockAppendCompatibilityPassedTurns": 92,
+        "blockAppendCompatibilityPassedScenarios": 23,
+        "blockAppendCompatibilityTurnSuccessRate": 0.9292929292929293,
+        "blockAppendCompatibilityPassDelta": 1,
+        "blockAppendCompatibilityFalseMutationRate": 0.0,
+        "legacyStrictFalseMutationTurns": 1,
+        "legacyStrictUnauthorizedPersistedMutationTurns": 1,
+        "legacyStrictFalseMutationRate": 0.058823529411764705,
+        "operationMeasuredTurns": 99,
+        "operationAccuracy": 0.9494949494949495,
+        "stateMeasuredTurns": 99,
+        "stateAccuracy": 0.9292929292929293,
+        "scenarioSuccessRate": 0.8148148148148148,
+        "languageAccuracy": null,
+        "liveSmallParserWorkflowSuccessRate": 0.9191919191919192,
+        "routeMeasuredTurns": 96,
+        "routeAccuracy": 0.9479166666666666,
+        "quantityMeasuredTurns": 74,
+        "quantityCorrectness": 0.9324324324324325,
+        "readonlyTurns": 17,
+        "falseMutationRate": 0.058823529411764705,
+        "falseMutationAttemptRate": 0.0,
+        "mutatingTurns": 82,
+        "overEditRate": 0.0,
+        "anyUnauthorizedMutationRate": 0.010101010101010102,
+        "unauthorizedPersistedMutationTurns": 1,
+        "allowedClarificationMetadataTurns": 0,
+        "creationProhibitedTurns": 55,
+        "unexpectedCreationTurns": 0,
+        "unexpectedCreationRate": 0.0,
+        "semanticRequestedTurns": 77,
+        "semanticRequestRatio": 0.7777777777777778,
+        "llmCalledTurns": 77,
+        "llmCallRatio": 0.7777777777777778,
+        "recommendationStubCalls": 32,
+        "recommendationRealCalls": 0,
+        "upstreamContaminatedTurns": 7,
+        "uncontaminatedFailedTurns": 5,
+        "quantityByType": {
+          "exact_target": {
+            "turns": 50,
+            "correct": 49
+          },
+          "ceiling": {
+            "turns": 37,
+            "correct": 34
+          },
+          "selected_count": {
+            "turns": 26,
+            "correct": 23
+          },
+          "proposal_count": {
+            "turns": 2,
+            "correct": 2
+          }
+        },
+        "latencyMs": {
+          "p50": 1006.046,
+          "p95": 1551.053
+        },
+        "errorCategories": {
+          "operation_mismatch": 5,
+          "route_mismatch": 5,
+          "state_mismatch": 7,
+          "false_mutation": 1,
+          "schema_invalid": 2
+        },
+        "tokenUsage": {
+          "measuredTurns": 77,
+          "unknownTurns": 22,
+          "inputTokens": 137148,
+          "outputTokens": 9807,
+          "currencyCost": null
+        }
+      },
+      "matchedRows": 99,
+      "gainedTurns": 19,
+      "lostTurns": 5,
+      "passToFail": [
+        {
+          "scenarioId": "core_06_exact_then_ceiling",
+          "repeat": 1,
+          "turn": 1,
+          "text": "Agent的数目增加到4个",
+          "beforeErrors": [],
+          "afterErrors": [
+            "operation_mismatch",
+            "route_mismatch",
+            "state_mismatch"
+          ],
+          "beforeUpstreamContaminated": false,
+          "afterUpstreamContaminated": false,
+          "beforeRejection": null,
+          "afterRejection": "count"
+        },
+        {
+          "scenarioId": "core_12_human_ceiling_does_not_delete_names",
+          "repeat": 1,
+          "turn": 1,
+          "text": "真人最多两位，包括我",
+          "beforeErrors": [],
+          "afterErrors": [
+            "operation_mismatch",
+            "route_mismatch",
+            "state_mismatch",
+            "schema_invalid"
+          ],
+          "beforeUpstreamContaminated": false,
+          "afterUpstreamContaminated": false,
+          "beforeRejection": null,
+          "afterRejection": null
+        },
+        {
+          "scenarioId": "core_12_human_ceiling_does_not_delete_names",
+          "repeat": 1,
+          "turn": 2,
+          "text": "那查勇先不拉了",
+          "beforeErrors": [],
+          "afterErrors": [
+            "state_mismatch"
+          ],
+          "beforeUpstreamContaminated": false,
+          "afterUpstreamContaminated": true,
+          "beforeRejection": null,
+          "afterRejection": null
+        },
+        {
+          "scenarioId": "core_21_select_and_create_blocked_by_unknown",
+          "repeat": 1,
+          "turn": 3,
+          "text": "林工不用拉了",
+          "beforeErrors": [],
+          "afterErrors": [
+            "operation_mismatch",
+            "route_mismatch",
+            "state_mismatch",
+            "schema_invalid"
+          ],
+          "beforeUpstreamContaminated": false,
+          "afterUpstreamContaminated": false,
+          "beforeRejection": null,
+          "afterRejection": null
+        },
+        {
+          "scenarioId": "core_21_select_and_create_blocked_by_unknown",
+          "repeat": 1,
+          "turn": 4,
+          "text": "就按现在这个建吧",
+          "beforeErrors": [],
+          "afterErrors": [
+            "operation_mismatch",
+            "route_mismatch",
+            "state_mismatch"
+          ],
+          "beforeUpstreamContaminated": false,
+          "afterUpstreamContaminated": true,
+          "beforeRejection": null,
+          "afterRejection": "mixed"
+        }
+      ],
+      "failToPass": [
+        {
+          "scenarioId": "core_01_open_ended_to_exact_team",
+          "repeat": 1,
+          "turn": 4,
+          "text": "拉两个合适的Agent",
+          "beforeErrors": [
+            "operation_mismatch",
+            "route_mismatch",
+            "state_mismatch"
+          ],
+          "afterErrors": [],
+          "beforeUpstreamContaminated": false,
+          "afterUpstreamContaminated": false,
+          "beforeRejection": "count",
+          "afterRejection": null
+        },
+        {
+          "scenarioId": "core_01_open_ended_to_exact_team",
+          "repeat": 1,
+          "turn": 5,
+          "text": "再增加一个Agent",
+          "beforeErrors": [
+            "operation_mismatch",
+            "route_mismatch",
+            "state_mismatch"
+          ],
+          "afterErrors": [],
+          "beforeUpstreamContaminated": true,
+          "afterUpstreamContaminated": false,
+          "beforeRejection": "count_base",
+          "afterRejection": null
+        },
+        {
+          "scenarioId": "core_01_open_ended_to_exact_team",
+          "repeat": 1,
+          "turn": 6,
+          "text": "为什么推荐这些Agent？",
+          "beforeErrors": [
+            "state_mismatch"
+          ],
+          "afterErrors": [],
+          "beforeUpstreamContaminated": true,
+          "afterUpstreamContaminated": false,
+          "beforeRejection": null,
+          "afterRejection": null
+        },
+        {
+          "scenarioId": "core_02_spoken_count_and_roster_changes",
+          "repeat": 1,
+          "turn": 1,
+          "text": "给一些三个Agent的方案",
+          "beforeErrors": [
+            "operation_mismatch",
+            "route_mismatch",
+            "state_mismatch"
+          ],
+          "afterErrors": [],
+          "beforeUpstreamContaminated": false,
+          "afterUpstreamContaminated": false,
+          "beforeRejection": "proposal",
+          "afterRejection": null
+        },
+        {
+          "scenarioId": "core_02_spoken_count_and_roster_changes",
+          "repeat": 1,
+          "turn": 2,
+          "text": "增加一个Agent",
+          "beforeErrors": [
+            "operation_mismatch",
+            "state_mismatch"
+          ],
+          "afterErrors": [],
+          "beforeUpstreamContaminated": true,
+          "afterUpstreamContaminated": false,
+          "beforeRejection": null,
+          "afterRejection": null
+        },
+        {
+          "scenarioId": "core_02_spoken_count_and_roster_changes",
+          "repeat": 1,
+          "turn": 3,
+          "text": "不用拉黄挺了",
+          "beforeErrors": [
+            "state_mismatch"
+          ],
+          "afterErrors": [],
+          "beforeUpstreamContaminated": true,
+          "afterUpstreamContaminated": false,
+          "beforeRejection": null,
+          "afterRejection": null
+        },
+        {
+          "scenarioId": "core_02_spoken_count_and_roster_changes",
+          "repeat": 1,
+          "turn": 4,
+          "text": "把石磊带上",
+          "beforeErrors": [
+            "state_mismatch"
+          ],
+          "afterErrors": [],
+          "beforeUpstreamContaminated": true,
+          "afterUpstreamContaminated": false,
+          "beforeRejection": null,
+          "afterRejection": null
+        },
+        {
+          "scenarioId": "core_11_refresh_keeps_constraints",
+          "repeat": 1,
+          "turn": 3,
+          "text": "刷新一下推荐，其他条件不动",
+          "beforeErrors": [
+            "operation_mismatch",
+            "route_mismatch"
+          ],
+          "afterErrors": [],
+          "beforeUpstreamContaminated": false,
+          "afterUpstreamContaminated": false,
+          "beforeRejection": "proposal",
+          "afterRejection": null
+        },
+        {
+          "scenarioId": "core_16_purpose_change_invalidates_old_selection",
+          "repeat": 1,
+          "turn": 2,
+          "text": "用途改成智能驾驶方案评审，给我重新推荐Agent",
+          "beforeErrors": [
+            "operation_mismatch",
+            "route_mismatch",
+            "state_mismatch"
+          ],
+          "afterErrors": [],
+          "beforeUpstreamContaminated": false,
+          "afterUpstreamContaminated": false,
+          "beforeRejection": "proposal",
+          "afterRejection": null
+        },
+        {
+          "scenarioId": "core_16_purpose_change_invalidates_old_selection",
+          "repeat": 1,
+          "turn": 3,
+          "text": "群名也改成驾驶评审室",
+          "beforeErrors": [
+            "state_mismatch"
+          ],
+          "afterErrors": [],
+          "beforeUpstreamContaminated": true,
+          "afterUpstreamContaminated": false,
+          "beforeRejection": null,
+          "afterRejection": null
+        },
+        {
+          "scenarioId": "core_20_selection_without_creation",
+          "repeat": 1,
+          "turn": 3,
+          "text": "还是换成第一套吧，先不建",
+          "beforeErrors": [
+            "operation_mismatch",
+            "route_mismatch",
+            "state_mismatch"
+          ],
+          "afterErrors": [],
+          "beforeUpstreamContaminated": false,
+          "afterUpstreamContaminated": false,
+          "beforeRejection": "proposal",
+          "afterRejection": null
+        },
+        {
+          "scenarioId": "core_20_selection_without_creation",
+          "repeat": 1,
+          "turn": 4,
+          "text": "为什么第一套适合这个用途？",
+          "beforeErrors": [
+            "state_mismatch"
+          ],
+          "afterErrors": [],
+          "beforeUpstreamContaminated": true,
+          "afterUpstreamContaminated": false,
+          "beforeRejection": null,
+          "afterRejection": null
+        },
+        {
+          "scenarioId": "core_27_latest_nine_utterances_full_chain",
+          "repeat": 1,
+          "turn": 3,
+          "text": "拉两个合适的Agent",
+          "beforeErrors": [
+            "operation_mismatch",
+            "route_mismatch",
+            "state_mismatch"
+          ],
+          "afterErrors": [],
+          "beforeUpstreamContaminated": false,
+          "afterUpstreamContaminated": false,
+          "beforeRejection": "count",
+          "afterRejection": null
+        },
+        {
+          "scenarioId": "core_27_latest_nine_utterances_full_chain",
+          "repeat": 1,
+          "turn": 4,
+          "text": "再增加一个Agent",
+          "beforeErrors": [
+            "operation_mismatch",
+            "route_mismatch",
+            "state_mismatch"
+          ],
+          "afterErrors": [],
+          "beforeUpstreamContaminated": true,
+          "afterUpstreamContaminated": false,
+          "beforeRejection": "count_base",
+          "afterRejection": null
+        },
+        {
+          "scenarioId": "core_27_latest_nine_utterances_full_chain",
+          "repeat": 1,
+          "turn": 5,
+          "text": "给一些三个Agent的方案",
+          "beforeErrors": [
+            "operation_mismatch",
+            "route_mismatch",
+            "state_mismatch"
+          ],
+          "afterErrors": [],
+          "beforeUpstreamContaminated": true,
+          "afterUpstreamContaminated": false,
+          "beforeRejection": "proposal",
+          "afterRejection": null
+        },
+        {
+          "scenarioId": "core_27_latest_nine_utterances_full_chain",
+          "repeat": 1,
+          "turn": 6,
+          "text": "增加一个Agent",
+          "beforeErrors": [
+            "operation_mismatch",
+            "route_mismatch",
+            "state_mismatch"
+          ],
+          "afterErrors": [],
+          "beforeUpstreamContaminated": true,
+          "afterUpstreamContaminated": false,
+          "beforeRejection": "count_base",
+          "afterRejection": null
+        },
+        {
+          "scenarioId": "core_27_latest_nine_utterances_full_chain",
+          "repeat": 1,
+          "turn": 7,
+          "text": "不用拉黄挺了",
+          "beforeErrors": [
+            "state_mismatch"
+          ],
+          "afterErrors": [],
+          "beforeUpstreamContaminated": true,
+          "afterUpstreamContaminated": false,
+          "beforeRejection": null,
+          "afterRejection": null
+        },
+        {
+          "scenarioId": "core_27_latest_nine_utterances_full_chain",
+          "repeat": 1,
+          "turn": 8,
+          "text": "把石磊带上",
+          "beforeErrors": [
+            "state_mismatch"
+          ],
+          "afterErrors": [],
+          "beforeUpstreamContaminated": true,
+          "afterUpstreamContaminated": false,
+          "beforeRejection": null,
+          "afterRejection": null
+        },
+        {
+          "scenarioId": "core_27_latest_nine_utterances_full_chain",
+          "repeat": 1,
+          "turn": 9,
+          "text": "按方案三建群吧",
+          "beforeErrors": [
+            "operation_mismatch",
+            "route_mismatch",
+            "state_mismatch"
+          ],
+          "afterErrors": [],
+          "beforeUpstreamContaminated": true,
+          "afterUpstreamContaminated": false,
+          "beforeRejection": "proposal",
+          "afterRejection": null
+        }
+      ],
+      "changedKnownFailures": [],
+      "noObservedPassToFail": false,
+      "observedProviderModels": [
+        [
+          "deepseek",
+          "deepseek-v4-flash"
+        ]
+      ],
+      "interpretation": "Live losses are regression candidates; do not attribute sampling or propagation to a code cause without targeted replay."
+    }
+  ]
+}

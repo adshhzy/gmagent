@@ -4,6 +4,8 @@
 
 所有路径默认以 `/api/v1` 为前缀。示例身份、群名、ID 均为虚构；响应示例只列与接入有关的字段，客户端应容忍额外诊断字段。应用启动后的 `/openapi.json` 可核对 HTTP 请求 Schema，但 JSON 字典形式的响应还须结合本文与实际状态校验。
 
+2026-09-12 语义一致性增量不新增端点或请求参数。服务端生成的数量待办可带 `repair={field,missing,value}`；当前 `pendingQuestions` 可带 `requirementId` 绑定唯一待办。宿主按最新 revision 展示问题，通过既有事件接口提交自然语言回答即可，不应直接提交或篡改这些内部状态字段。行为与兼容边界见[本轮说明](group-formation-consistency-20260912.md)。
+
 ## 1. 接入前必须确认的边界
 
 - 独立主干接入使用 `POST /special-scenarios/group-formation/events`，保持 `fallbackToCore=false`。不需要升级主干旧意图识别，也不要将建群 Prompt 合并进去。

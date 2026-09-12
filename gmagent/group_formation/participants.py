@@ -196,6 +196,9 @@ def _readonly_roster_query(text, *, references=(), draft_address=()):
     No unmatched tail, implicit mutation, quoted request or unknown name is
     discarded. Failure means defer the entire utterance to the operation LLM.
     """
+    from .participant_quantities import status_query
+    if status_query(text):
+        return True
     clauses = [part.strip() for part in re.split(r"[，,；;。！？!?\n]", text) if part.strip()]
     if not clauses or len(clauses) > 5:
         return False
@@ -212,6 +215,13 @@ def _readonly_roster_query(text, *, references=(), draft_address=()):
             anchored = anchored or bool(view["object"])
             continue
         if _ROSTER_WHO.fullmatch(clause):
+            query = anchored = True
+            continue
+        if re.fullmatch(r"(?:目前|现在|当前)(?:都)?有(?:哪几个|哪些)人", clause):
+            query = anchored = True
+            continue
+        selected_identity = re.fullmatch(r"(?:目前|现在|当前)名单里(?:面)?是(?:哪位|哪个)(.+)", clause)
+        if selected_identity and selected_identity[1] in references:
             query = anchored = True
             continue
         membership = _ROSTER_MEMBERSHIP.fullmatch(clause)
@@ -365,6 +375,13 @@ class ParticipantFormationService:
         return list(dict.fromkeys(names))
 
     def parse(self, context, draft) -> tuple[ParticipantEdit, bool]:
+        from .participant_quantities import answer_operation
+        from .participant_operations import _integer, compile_operations
+        answer = answer_operation(context, draft, _integer)
+        if answer is not None:
+            edit, _ = compile_operations({"route":"related", "draft":1, "ask":None, "ops":[answer]},
+                                         context, [draft], self.resolver)
+            return edit, True
         from .participant_recovery import withdrawal_ids
         withdrawn = withdrawal_ids(context.text, draft)
         if withdrawn is not None:
@@ -399,6 +416,9 @@ class ParticipantFormationService:
             if is_recent(draft) and draft.status not in {"created", "cancelled", "blocked"} and len(draft.participants) > 1:
                 return ParticipantEdit(action="confirm"), True
         if draft:
+            if draft.purpose and re.fullmatch(r"用途(?:还是|仍然是|保持)" + re.escape(draft.purpose)
+                    + r"(?:[，,](?:不用换|不改了)|不变)[。！! ]*", text):
+                return ParticipantEdit(action="query", query_kind="status"), True
             known_references = set(draft.references)
             known_references.update(str(item.get("reference", "")) for item in draft.unresolved)
             for person in self.resolver.candidates(context):
@@ -488,8 +508,12 @@ class ParticipantFormationService:
                     edit.agent_policy = "forbidden"
                     edit.refresh_agents = False
         number = None
+        from .participant_operations import _explicit_count_targets
         for number in re.finditer(r"(?:最多|上限(?:改为|改成|为|是|调整为)?)[\s：:]*(\d+|[一二两三四五六七八九十])\s*(?:个|位)?\s*(Agent|成员|人)?", text, re.I):
-            prefix = re.split(r"[，。；;！!]", text[:number.start()])[-1]
+            prefix = re.split(r"[，,。；;！!\r\n]", text[:number.start()])[-1]
+            targets = _explicit_count_targets(prefix + (number[2] or ""))
+            if len(targets) > 1:
+                return ParticipantEdit(action="edit"), False
             if (number[2] or "").lower() == "agent" or (not number[2] and _AGENT.search(prefix)):
                 continue
             raw = number[1]
@@ -497,7 +521,7 @@ class ParticipantFormationService:
             if not 1 <= value <= 10000:
                 return ParticipantEdit(action="clarify", clarification_reason="真人／总成员上限至少为1（包含发起人）；本次未修改。"), True
             if 1 <= value <= 10000:
-                if number[2] == "成员" or "总共" in prefix:
+                if targets == {"total"}:
                     edit.max_total_members = value
                 else:
                     edit.max_humans = value
@@ -1126,6 +1150,9 @@ class ParticipantFormationService:
                 questions.append(("confirmation", "请核对当前完整名单，确认无误后说“确认建群”。"))
         draft.pending_questions = [{"id": f"{draft.id}:{draft.revision}:{field}", "field": field,
                                     "prompt": prompt, "revision": draft.revision} for field, prompt in questions]
+        if draft.status not in {"created", "cancelled", "blocked"}:
+            from .participant_quantities import quantity_questions
+            draft.pending_questions.extend(quantity_questions(draft))
 
     def _resolve(self, draft, context):
         draft.participants = [Participant(directory_id=context.requester_id,

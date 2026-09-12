@@ -144,6 +144,10 @@ def normalized_purpose_answer(draft, text, evidence, value):
     answer = re.fullmatch(r"\s*(?:(?:这个群|我们)?(?:主要是|主要用来|就是为了|用来|为了))(.+?)[。！! ]*", protected)
     if not answer:
         answer = re.fullmatch(r"\s*(?:我们|这个群)?(?:主要|就是)?(?:聊|做)(.+?)(?:的)?[。！! ]*", protected)
+    if answer and value + "的事" == answer[1].strip() and value in evidence:
+        # Restore the full source topic when the model omits a generic suffix;
+        # never accept an arbitrary truncated business requirement.
+        value = answer[1].strip()
     if (answer and value in {answer[1].strip(), text.strip()} and value in evidence
             and not re.search(r"[，,；;\n]|群名|上限|拉上|邀请|改成|改为|确认建群", value)):
         return answer[1].strip()

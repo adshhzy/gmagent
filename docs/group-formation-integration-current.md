@@ -6,6 +6,8 @@
 
 配套文件：[当前 API 参考](group-formation-api-current.md)、[成员编辑与数量策略](group-formation-member-editor.md)、[防回归约束](group-formation-regression-contracts.md)、[发布范围与验证](group-formation-release-20260911.md)。
 
+当前交付增量：[语义执行一致性迭代](group-formation-consistency-20260912.md)，纳入 `codex/group-formation-integration-20260911` 分支，详见[同步范围及验证](group-formation-sync-20260912.md)。该增量复用现有接口，补充数量关系、口语编译及当前问题恢复；仍为语义验收未通过的开发候选，尚未加载到运行服务。请使用分支最新提交，历史提交 `55f7fe63` 及更早版本不包含此增量。
+
 ## 1. 交付结论与上线边界
 
 一句话建群是“为一个沟通目的组织成员、核对名单并确认创建”，不是必然推荐 Agent。支持纯真人、纯 Agent（仍含真人发起人）和混合群；所有新的自然语言请求共享同一草稿与卡片。

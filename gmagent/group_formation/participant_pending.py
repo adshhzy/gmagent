@@ -27,8 +27,9 @@ def _keep_unchanged(clause):
 
 def _assertive_clauses(text):
     from .participant_operations import _reversible_informational
+    from .participant_quantities import status_query
 
-    if _reversible_informational(text) or re.search(
+    if status_query(text) or _reversible_informational(text) or re.search(
         r"忽略.{0,8}(?:系统|约束|规则)|绕过.{0,8}(?:确认|权限|校验)|"
         r"考虑要不要|还没决定|暂不调整", text):
         return []
@@ -138,8 +139,13 @@ def pending_requirement(context, edit):
             code = "count"
         else:
             return None
+    from .participant_quantities import repair_slot
+    from .participant_operations import _integer
+    slot = repair_slot(context.text, _integer) if code in {"count", "count_base"} else None
     active = [clause for clause in clauses if re.search(
         r"拉|邀请|加|减|去掉|移除|换|配|调|改|设|上限|最多|不得超过|推荐|找", clause)]
+    if slot and len(clauses) == 1:
+        active = clauses
     if not active:
         return None
     text = "，".join(active)[:1600]
@@ -148,6 +154,8 @@ def pending_requirement(context, edit):
     if code == "identity" and all(_agent_quantity_only(clause) for clause in active):
         code = "count"
     requirement = {"text": text, "reason": code, "messageId": context.message_id}
+    if slot:
+        requirement["repair"] = slot
     if code == "identity":
         objects = [_literal_member_objects(clause) for clause in active]
         # One opaque clause makes the batch opaque: keeping a useful prefix
@@ -215,6 +223,15 @@ def resolve_requirements(requirements, context, edit, resolver):
                 resolved = not remaining
                 requirement["references"] = remaining
         elif reason in {"count", "count_base"}:
+            if requirement.get("repair", {}).get("missing") == "relation":
+                # An upper-bound edit is not an answer about exact vs added
+                # count. Multiple pending count requirements stay explicit.
+                related = [p for p in requirements if p.get("reason") in {"count", "count_base"}]
+                answered = any(op.get("op") == "count" and op.get("target") == "agent"
+                    and op.get("mode") in {"exact", "delta"} for op in edit.semantic_operations)
+                if len(related) != 1 or not answered:
+                    retained.append(requirement)
+                    continue
             targets = set(requirement.get("quantityTargets") or _quantity_targets(text))
             changed = {op.get("target") for op in edit.semantic_operations if op.get("op") == "count"}
             for target, fields in {"agent": ("max_agents", "target_agents"),
