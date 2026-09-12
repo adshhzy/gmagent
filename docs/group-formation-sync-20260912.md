@@ -1,5 +1,7 @@
 # 自然语言建群：2026-09-12 语义一致性增量同步
 
+后续复核（2026-09-12）：上一轮已正常推送至`750ae31c0bf31a48f98baa2bb485d06d9e161cfd`，本轮开始时通过远端fetch确认一致，包含下文曾受网络阻塞的`0a578186`和`c2787e8a`。下文保留当时的失败记录，不代表当前仍未上传。更新的开发候选设计与证据见[配置/保护一致性说明](group-formation-assignment-policy-20260912.md)和[本轮验证](../reports/20260912_assignment_policy_validation.md)，仍不代表验收或部署。
+
 交付分支：[codex/group-formation-integration-20260911](https://github.com/adshhzy/gmagent/tree/codex/group-formation-integration-20260911)。本增量追加在 `55f7fe63` 之后；不是合并主干或生产部署。
 
 同步执行状态（2026-09-12）：代码及证据已形成本地提交 `0a5781861aae254c3256220ec0585bd511d1f2db`，但本次推送尚未完成。HTTPS先连接重置，随后连接GitHub的443端口超时；使用已信任的GitHub主机密钥尝试SSH 443通道后，已有凭据被拒绝（publickey）。没有放宽主机校验、创建凭据或改动网络设置。上述链接是目标交付分支，不表示远端已包含本增量；恢复可用的HTTPS连接或已有SSH授权后，正常推送本地分支并核对远端提交，禁止强推。

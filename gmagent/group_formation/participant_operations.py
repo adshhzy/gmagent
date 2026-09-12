@@ -337,6 +337,34 @@ def _explicit_unchanged(op, draft=None, edits=None):
     return False
 
 
+def _roster_protection_operation(op, context, operations=()):
+    """An explicit unchanged roster is a protection, not a request to review.
+
+    Restore the full source clause before recognizing the no-op. No partial
+    query, hypothetical or extra member change may be silently discarded.
+    """
+    shape = ((op.op, op.mode, op.target) == ("query", "status", None)
+             or (op.op == "count" and op.mode == "keep" and op.target in {"human", "agent", "total"}))
+    if not shape or op.value is not None:
+        return None
+    clauses = _operation_clauses(context, op.evidence)
+    protected = [clause for clause in clauses if re.fullmatch(
+        r"(?:真人)?(?:成员)?名单(?:暂时|先)?(?:别动|不动|保持不变|留着|不变)(?:吧)?", clause)]
+    if len(protected) != 1 or (protected[0].startswith("真人") and op.op == "count" and op.target != "human"):
+        return None
+    for clause in clauses:
+        if clause == protected[0] or re.fullmatch(r"(?:我)?(?:还要|还需要|还没)(?:核对|看完)(?:一下|名单|方案)?", clause):
+            continue
+        # A broad source span can repeat an independently proposed, validated
+        # pause. All other clauses remain unresolved, never silently dropped.
+        if not any(item.op == "control" and item.mode == "pause" and item.target is None and item.value is None
+                   and clause in _operation_clauses(context, item.evidence)
+                   and _control_authorized(item.model_copy(update={"evidence": clause}), context, None)
+                   for item in operations):
+            return None
+    return op.model_copy(update={"op": "members", "target": "human", "mode": "keep", "evidence": protected[0]})
+
+
 def _non_creation_constraint(op, operations, context):
     """'Select, but don't create yet' constrains execution, not the dialogue.
 
@@ -345,8 +373,14 @@ def _non_creation_constraint(op, operations, context):
     """
     if op.op != "control" or op.mode not in {"pause", "cancel"} or op.value is not None or op.target is not None:
         return False
-    others = [item for item in operations if item is not op]
+    if _mutation_blocked(context, op):
+        return False
+    others = [item for item in operations if item is not op and _roster_protection_operation(item, context, operations) is None]
     if not others or any(item.op not in {"select", "recommend", "query"} for item in others):
+        return False
+    if any(item.op == "query" and not re.search(
+            r"看看|看一下|看下|查看|给我看|列出|展示|告诉我|解释|说明|为什么|为何|比较|对比|"
+            r"有哪些|都有谁|哪几个|哪些人|(?:目标|上限).{0,3}多少", item.evidence) for item in others):
         return False
     clauses = _operation_clauses(context, op.evidence)
     if any(re.search(r"暂停|先放|放一放|缓一缓|稍后|晚点|过会|待会|先等", clause) for clause in clauses):
@@ -408,7 +442,11 @@ def _agent_policy_authorized(value, evidence):
         if re.search(r"(?:多少|几个?|什么)(?:预算|费用|钱|成本|价格)|"
                      r"(?:预算|费用|成本|价格)(?:是|要|需要)?(?:多少|几)", text):
             return False
-        return bool(re.search(entity, text, re.I) and re.search(r"要|加|用|推荐|找|配", text)
+        # Inclusion verbs must bind their Agent object. A human invited to an
+        # Agent training course is not permission to add Agents (参加 != 加).
+        direct_inclusion = re.search(rf"(?:拉|安排)(?:上)?(?:[0-9零〇一二两三四五六七八九十]+"
+            rf"(?:个|位|名)?|一些|几个|些)?(?:合适的?|相关的?)?{entity}", text, re.I)
+        return bool(re.search(entity, text, re.I) and (re.search(r"要|(?<!参)加|用|推荐|找|配", text) or direct_inclusion)
                     and not re.search(r"不|别|勿|无|禁止|纯真人|只.{0,3}(?:真人|人类)", text))
     # Negating an already-negative or human-only proposition is not exclusion.
     if re.search(r"(?:不要|别|不用|不必|无需).{0,3}(?:不|无|禁止|只|纯)|"
@@ -594,10 +632,12 @@ def _control_authorized(op, context, draft):
         temporary = bool(re.search(r"(?:暂时|现在|先)(?:还)?(?:不|别|不要)(?:急着)?(?:建|创建|拉群)|"
                                    r"(?:别|不要)现在(?:建|创建|拉群)", text))
         return bool((temporary or re.search(r"暂停|缓|等|稍后|先放|晚点|过会|待会", text))
-                    and not _negates_operation(text, r"暂停|缓|等|稍后|先放|晚点|过会|待会"))
+                    and not any(_negates_operation(clause, r"暂停|缓|等|稍后|先放|晚点|过会|待会")
+                                for clause in _operation_clauses(context, op.evidence)))
     if op.mode == "resume":
         return bool(re.search(r"继续|恢复|接着|回到|回来|返回", text)
-                    and not re.search(r"不要|别|不用|先不", text))
+                    and not any(_negates_operation(clause, r"继续|恢复|接着|回到|回来|返回")
+                                for clause in _operation_clauses(context, op.evidence)))
     return bool(re.search(r"另外|再.{0,8}(?:建|来|开)|另.{0,8}(?:建|开|来)|新建|创建|建.{0,12}群", text))
 
 
@@ -1014,6 +1054,7 @@ def compile_operations(result, context, drafts, resolver):
         edit["semantic_metrics"]["normalizations"] = comma_repairs
     controls, queries, mutations = [], [], 0
     protected_members = set()
+    protected_agent_roster = False
     preserved_limits = {}
     preserved_counts = {}
     human_members_may_change = any(item.op == "members" and (item.mode != "keep" or item.value is not None)
@@ -1027,6 +1068,13 @@ def compile_operations(result, context, drafts, resolver):
                 _fail("evidence")
             if op.mode == "suggest" and (op.op, op.target) != ("set", "name"):
                 _fail("evidence")
+            protection = _roster_protection_operation(op, context, result.ops)
+            if protection is not None:
+                protected_agent_roster |= not protection.evidence.startswith("真人")
+                op = protection
+                edit["semantic_operations"][operation_index] = op.model_dump()
+                edit["semantic_metrics"].setdefault("normalizations", []).append(
+                    "roster_count_keep_to_protection" if source_op.op == "count" else "roster_status_to_protection")
             if _non_creation_constraint(op, result.ops, context):
                 ignored += 1
                 continue
@@ -1311,6 +1359,9 @@ def compile_operations(result, context, drafts, resolver):
                     _fail("count")
                 if edit.get("target_agents", draft.target_agents) is None:
                     edit["target_agents"] = preserved_counts["agent"]
+        if protected_agent_roster and (edit.get("refresh_agents") or edit.get("selected_agent_proposal")
+                or ("agent_policy" in edit and (draft is None or edit["agent_policy"] != draft.agent_policy))):
+            _fail("mixed")
         if queries:
             if controls or len(set(queries)) != 1:
                 _fail("mixed")

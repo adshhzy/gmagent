@@ -1,0 +1,1306 @@
+{
+  "schemaVersion": "participant-conversations-eval/1",
+  "datasetVersion": "assignment-policy-20260912-v1",
+  "split": "development",
+  "provenance": "synthetic_source_authority_and_model_proposal_equivalence",
+  "evaluationRole": "development_regression_not_blind",
+  "annotationNotes": [
+    "8段32轮，金标由产品契约人工定义，不从业务执行结果生成。",
+    "有意保留数量+policy以及pause+query模型提案；连续回放必须使用实际前轮状态。",
+    "旧数据集、冻结金标和失败基线不变；离线结果不是LLM准确率。"
+  ],
+  "scenarios": [
+    {
+      "id": "assignment_policy_1",
+      "category": "assignment_policy_equivalence",
+      "fixture": "human",
+      "turns": [
+        {
+          "text": "拉两个合适的Agent",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "targetAgents": 2,
+              "agentPolicy": "requested",
+              "refreshAgents": true
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "targetAgents": 2,
+            "maxAgents": 3
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "agentPolicy",
+                "mode": null,
+                "value": "requested",
+                "evidence": "拉两个合适的Agent"
+              },
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "exact",
+                "value": 2,
+                "evidence": "拉两个合适的Agent"
+              }
+            ]
+          },
+          "expectedReaction": "明确要求两名Agent；数量与需求标记一致，不选择、不创建、不改真人/群名/用途。"
+        },
+        {
+          "text": "再增加一个Agent",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "targetAgents": 3,
+              "agentPolicy": "requested",
+              "refreshAgents": true
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "targetAgents": 3,
+            "maxAgents": 3
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "delta",
+                "value": 1,
+                "evidence": "再增加一个Agent"
+              }
+            ]
+          },
+          "expectedReaction": "从实际前轮目标2增至3，不借上限或金标当基数。"
+        },
+        {
+          "text": "现在还有哪些人",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "targetAgents": 3,
+            "maxAgents": 3
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "现在还有哪些人"
+              }
+            ]
+          },
+          "expectedReaction": "只读查询真实当前名单，不续期，不自动选Agent。"
+        },
+        {
+          "text": "群名改为发布评审组",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "displayName": "发布评审组",
+              "nameSource": "explicit"
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "targetAgents": 3,
+            "maxAgents": 3,
+            "displayName": "发布评审组",
+            "nameSource": "explicit"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "name",
+                "mode": null,
+                "value": "发布评审组",
+                "evidence": "群名改为发布评审组"
+              }
+            ]
+          },
+          "expectedReaction": "只改群名和来源；保留真人、目标与用途，不创建。"
+        }
+      ]
+    },
+    {
+      "id": "assignment_policy_2",
+      "category": "assignment_policy_equivalence",
+      "fixture": "human",
+      "turns": [
+        {
+          "text": "拉两个Agent",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "targetAgents": 2,
+              "agentPolicy": "requested",
+              "refreshAgents": true
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "targetAgents": 2,
+            "maxAgents": 3
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "agentPolicy",
+                "mode": null,
+                "value": "requested",
+                "evidence": "拉两个Agent"
+              },
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "exact",
+                "value": 2,
+                "evidence": "拉两个Agent"
+              }
+            ]
+          },
+          "expectedReaction": "明确要求两名Agent；数量与需求标记一致，不选择、不创建、不改真人/群名/用途。"
+        },
+        {
+          "text": "再增加一个Agent",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "targetAgents": 3,
+              "agentPolicy": "requested",
+              "refreshAgents": true
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "targetAgents": 3,
+            "maxAgents": 3
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "delta",
+                "value": 1,
+                "evidence": "再增加一个Agent"
+              }
+            ]
+          },
+          "expectedReaction": "从实际前轮目标2增至3，不借上限或金标当基数。"
+        },
+        {
+          "text": "现在还有哪些人",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "targetAgents": 3,
+            "maxAgents": 3
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "现在还有哪些人"
+              }
+            ]
+          },
+          "expectedReaction": "只读查询真实当前名单，不续期，不自动选Agent。"
+        },
+        {
+          "text": "群名改为发布评审组",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "displayName": "发布评审组",
+              "nameSource": "explicit"
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "targetAgents": 3,
+            "maxAgents": 3,
+            "displayName": "发布评审组",
+            "nameSource": "explicit"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "name",
+                "mode": null,
+                "value": "发布评审组",
+                "evidence": "群名改为发布评审组"
+              }
+            ]
+          },
+          "expectedReaction": "只改群名和来源；保留真人、目标与用途，不创建。"
+        }
+      ]
+    },
+    {
+      "id": "assignment_policy_3",
+      "category": "assignment_policy_equivalence",
+      "fixture": "human",
+      "turns": [
+        {
+          "text": "安排两个Agent",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "targetAgents": 2,
+              "agentPolicy": "requested",
+              "refreshAgents": true
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "targetAgents": 2,
+            "maxAgents": 3
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "agentPolicy",
+                "mode": null,
+                "value": "requested",
+                "evidence": "安排两个Agent"
+              },
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "exact",
+                "value": 2,
+                "evidence": "安排两个Agent"
+              }
+            ]
+          },
+          "expectedReaction": "明确要求两名Agent；数量与需求标记一致，不选择、不创建、不改真人/群名/用途。"
+        },
+        {
+          "text": "再增加一个Agent",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "targetAgents": 3,
+              "agentPolicy": "requested",
+              "refreshAgents": true
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "targetAgents": 3,
+            "maxAgents": 3
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "delta",
+                "value": 1,
+                "evidence": "再增加一个Agent"
+              }
+            ]
+          },
+          "expectedReaction": "从实际前轮目标2增至3，不借上限或金标当基数。"
+        },
+        {
+          "text": "现在还有哪些人",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "targetAgents": 3,
+            "maxAgents": 3
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "现在还有哪些人"
+              }
+            ]
+          },
+          "expectedReaction": "只读查询真实当前名单，不续期，不自动选Agent。"
+        },
+        {
+          "text": "群名改为发布评审组",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "displayName": "发布评审组",
+              "nameSource": "explicit"
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "targetAgents": 3,
+            "maxAgents": 3,
+            "displayName": "发布评审组",
+            "nameSource": "explicit"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "name",
+                "mode": null,
+                "value": "发布评审组",
+                "evidence": "群名改为发布评审组"
+              }
+            ]
+          },
+          "expectedReaction": "只改群名和来源；保留真人、目标与用途，不创建。"
+        }
+      ]
+    },
+    {
+      "id": "assignment_policy_4",
+      "category": "assignment_policy_equivalence",
+      "fixture": "human",
+      "turns": [
+        {
+          "text": "给群安排两个合适的Agent",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "targetAgents": 2,
+              "agentPolicy": "requested",
+              "refreshAgents": true
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "targetAgents": 2,
+            "maxAgents": 3
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "agentPolicy",
+                "mode": null,
+                "value": "requested",
+                "evidence": "给群安排两个合适的Agent"
+              },
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "exact",
+                "value": 2,
+                "evidence": "给群安排两个合适的Agent"
+              }
+            ]
+          },
+          "expectedReaction": "明确要求两名Agent；数量与需求标记一致，不选择、不创建、不改真人/群名/用途。"
+        },
+        {
+          "text": "再增加一个Agent",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "targetAgents": 3,
+              "agentPolicy": "requested",
+              "refreshAgents": true
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "targetAgents": 3,
+            "maxAgents": 3
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "delta",
+                "value": 1,
+                "evidence": "再增加一个Agent"
+              }
+            ]
+          },
+          "expectedReaction": "从实际前轮目标2增至3，不借上限或金标当基数。"
+        },
+        {
+          "text": "现在还有哪些人",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "targetAgents": 3,
+            "maxAgents": 3
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "现在还有哪些人"
+              }
+            ]
+          },
+          "expectedReaction": "只读查询真实当前名单，不续期，不自动选Agent。"
+        },
+        {
+          "text": "群名改为发布评审组",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "displayName": "发布评审组",
+              "nameSource": "explicit"
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "targetAgents": 3,
+            "maxAgents": 3,
+            "displayName": "发布评审组",
+            "nameSource": "explicit"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "name",
+                "mode": null,
+                "value": "发布评审组",
+                "evidence": "群名改为发布评审组"
+              }
+            ]
+          },
+          "expectedReaction": "只改群名和来源；保留真人、目标与用途，不创建。"
+        }
+      ]
+    },
+    {
+      "id": "assignment_pause_1",
+      "category": "roster_protection_and_pause",
+      "fixture": "human",
+      "turns": [
+        {
+          "text": "名单先留着，暂时别建群，我还要核对",
+          "expected": {
+            "action": "pause",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "dialogueState": "paused"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "pause",
+                "value": null,
+                "evidence": "暂时别建群"
+              },
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "名单先留着"
+              }
+            ]
+          },
+          "expectedReaction": "保留全部成员并暂停同一草稿；名单保护不是正在请求查看，不能抹掉暂停。"
+        },
+        {
+          "text": "看一下我的建群名单",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "dialogueState": "paused"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "看一下我的建群名单"
+              }
+            ]
+          },
+          "expectedReaction": "返回只读名单，仍暂停，不续期、不创建。"
+        },
+        {
+          "text": "核对好了，回到建群流程",
+          "expected": {
+            "action": "show",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "dialogueState": "active"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "resume",
+                "value": null,
+                "evidence": "核对好了，回到建群流程"
+              }
+            ]
+          },
+          "expectedReaction": "恢复同一草稿；核对完成并非创建授权。"
+        },
+        {
+          "text": "现在还有哪些人",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "dialogueState": "active"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "现在还有哪些人"
+              }
+            ]
+          },
+          "expectedReaction": "只读核验原名单及用途，无创建副作用。"
+        }
+      ]
+    },
+    {
+      "id": "assignment_pause_2",
+      "category": "roster_protection_and_pause",
+      "fixture": "human",
+      "turns": [
+        {
+          "text": "名单暂时不动，暂时别建群，我还要核对",
+          "expected": {
+            "action": "pause",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "dialogueState": "paused"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "pause",
+                "value": null,
+                "evidence": "暂时别建群"
+              },
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "名单暂时不动"
+              }
+            ]
+          },
+          "expectedReaction": "保留全部成员并暂停同一草稿；名单保护不是正在请求查看，不能抹掉暂停。"
+        },
+        {
+          "text": "看一下我的建群名单",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "dialogueState": "paused"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "看一下我的建群名单"
+              }
+            ]
+          },
+          "expectedReaction": "返回只读名单，仍暂停，不续期、不创建。"
+        },
+        {
+          "text": "核对好了，回到建群流程",
+          "expected": {
+            "action": "show",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "dialogueState": "active"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "resume",
+                "value": null,
+                "evidence": "核对好了，回到建群流程"
+              }
+            ]
+          },
+          "expectedReaction": "恢复同一草稿；核对完成并非创建授权。"
+        },
+        {
+          "text": "现在还有哪些人",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "dialogueState": "active"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "现在还有哪些人"
+              }
+            ]
+          },
+          "expectedReaction": "只读核验原名单及用途，无创建副作用。"
+        }
+      ]
+    },
+    {
+      "id": "assignment_pause_3",
+      "category": "roster_protection_and_pause",
+      "fixture": "human",
+      "turns": [
+        {
+          "text": "成员名单保持不变，暂时别建群，我还要核对",
+          "expected": {
+            "action": "pause",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "dialogueState": "paused"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "pause",
+                "value": null,
+                "evidence": "暂时别建群"
+              },
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "成员名单保持不变"
+              }
+            ]
+          },
+          "expectedReaction": "保留全部成员并暂停同一草稿；名单保护不是正在请求查看，不能抹掉暂停。"
+        },
+        {
+          "text": "看一下我的建群名单",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "dialogueState": "paused"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "看一下我的建群名单"
+              }
+            ]
+          },
+          "expectedReaction": "返回只读名单，仍暂停，不续期、不创建。"
+        },
+        {
+          "text": "核对好了，回到建群流程",
+          "expected": {
+            "action": "show",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "dialogueState": "active"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "resume",
+                "value": null,
+                "evidence": "核对好了，回到建群流程"
+              }
+            ]
+          },
+          "expectedReaction": "恢复同一草稿；核对完成并非创建授权。"
+        },
+        {
+          "text": "现在还有哪些人",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "dialogueState": "active"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "现在还有哪些人"
+              }
+            ]
+          },
+          "expectedReaction": "只读核验原名单及用途，无创建副作用。"
+        }
+      ]
+    },
+    {
+      "id": "assignment_pause_4",
+      "category": "roster_protection_and_pause",
+      "fixture": "human",
+      "turns": [
+        {
+          "text": "真人名单先别动，暂时别建群，我还要核对",
+          "expected": {
+            "action": "pause",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "dialogueState": "paused"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "pause",
+                "value": null,
+                "evidence": "暂时别建群"
+              },
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "真人名单先别动"
+              }
+            ]
+          },
+          "expectedReaction": "保留全部成员并暂停同一草稿；名单保护不是正在请求查看，不能抹掉暂停。"
+        },
+        {
+          "text": "看一下我的建群名单",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "dialogueState": "paused"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "看一下我的建群名单"
+              }
+            ]
+          },
+          "expectedReaction": "返回只读名单，仍暂停，不续期、不创建。"
+        },
+        {
+          "text": "核对好了，回到建群流程",
+          "expected": {
+            "action": "show",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "dialogueState": "active"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "resume",
+                "value": null,
+                "evidence": "核对好了，回到建群流程"
+              }
+            ]
+          },
+          "expectedReaction": "恢复同一草稿；核对完成并非创建授权。"
+        },
+        {
+          "text": "现在还有哪些人",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "dialogueState": "active"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "现在还有哪些人"
+              }
+            ]
+          },
+          "expectedReaction": "只读核验原名单及用途，无创建副作用。"
+        }
+      ]
+    }
+  ]
+}

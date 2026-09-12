@@ -1,0 +1,350 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="21" skipped="0" tests="38" time="0.676" timestamp="2026-09-12T18:53:38.470905+08:00" hostname="DESKTOP-JQ7E817"><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_explicit_assignment_with_policy_matches_count_only[True-\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent]" time="0.006"><failure message="AssertionError: assert 'edit' == 'clarify'&#10;  &#10;  - clarify&#10;  + edit">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x00000175A46DAC00&gt;)
+text = '拉两个合适的Agent', policy_first = True
+
+    @pytest.mark.parametrize("text", ["拉两个合适的Agent", "拉两个Agent", "安排两个Agent", "给群安排两个合适的Agent"])
+    @pytest.mark.parametrize("policy_first", [True, False])
+    def test_explicit_assignment_with_policy_matches_count_only(compiler, text, policy_first):
+        count = op("count", text, target="agent", mode="exact", value=2)
+        policy = op("set", text, target="agentPolicy", value="requested")
+        reference = compile_(compiler, text, [count])
+        actual = compile_(compiler, text, [policy, count] if policy_first else [count, policy])
+&gt;       assert reference.action == actual.action == "edit"
+E       AssertionError: assert 'edit' == 'clarify'
+E         
+E         - clarify
+E         + edit
+
+tests\test_participant_assignment_policy_consistency.py:20: AssertionError</failure></testcase><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_explicit_assignment_with_policy_matches_count_only[True-\u62c9\u4e24\u4e2aAgent]" time="0.001"><failure message="AssertionError: assert 'edit' == 'clarify'&#10;  &#10;  - clarify&#10;  + edit">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x00000175A46D9BE0&gt;)
+text = '拉两个Agent', policy_first = True
+
+    @pytest.mark.parametrize("text", ["拉两个合适的Agent", "拉两个Agent", "安排两个Agent", "给群安排两个合适的Agent"])
+    @pytest.mark.parametrize("policy_first", [True, False])
+    def test_explicit_assignment_with_policy_matches_count_only(compiler, text, policy_first):
+        count = op("count", text, target="agent", mode="exact", value=2)
+        policy = op("set", text, target="agentPolicy", value="requested")
+        reference = compile_(compiler, text, [count])
+        actual = compile_(compiler, text, [policy, count] if policy_first else [count, policy])
+&gt;       assert reference.action == actual.action == "edit"
+E       AssertionError: assert 'edit' == 'clarify'
+E         
+E         - clarify
+E         + edit
+
+tests\test_participant_assignment_policy_consistency.py:20: AssertionError</failure></testcase><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_explicit_assignment_with_policy_matches_count_only[True-\u5b89\u6392\u4e24\u4e2aAgent]" time="0.001"><failure message="AssertionError: assert 'edit' == 'clarify'&#10;  &#10;  - clarify&#10;  + edit">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x00000175A46DADE0&gt;)
+text = '安排两个Agent', policy_first = True
+
+    @pytest.mark.parametrize("text", ["拉两个合适的Agent", "拉两个Agent", "安排两个Agent", "给群安排两个合适的Agent"])
+    @pytest.mark.parametrize("policy_first", [True, False])
+    def test_explicit_assignment_with_policy_matches_count_only(compiler, text, policy_first):
+        count = op("count", text, target="agent", mode="exact", value=2)
+        policy = op("set", text, target="agentPolicy", value="requested")
+        reference = compile_(compiler, text, [count])
+        actual = compile_(compiler, text, [policy, count] if policy_first else [count, policy])
+&gt;       assert reference.action == actual.action == "edit"
+E       AssertionError: assert 'edit' == 'clarify'
+E         
+E         - clarify
+E         + edit
+
+tests\test_participant_assignment_policy_consistency.py:20: AssertionError</failure></testcase><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_explicit_assignment_with_policy_matches_count_only[True-\u7ed9\u7fa4\u5b89\u6392\u4e24\u4e2a\u5408\u9002\u7684Agent]" time="0.001"><failure message="AssertionError: assert 'edit' == 'clarify'&#10;  &#10;  - clarify&#10;  + edit">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x00000175A4747380&gt;)
+text = '给群安排两个合适的Agent', policy_first = True
+
+    @pytest.mark.parametrize("text", ["拉两个合适的Agent", "拉两个Agent", "安排两个Agent", "给群安排两个合适的Agent"])
+    @pytest.mark.parametrize("policy_first", [True, False])
+    def test_explicit_assignment_with_policy_matches_count_only(compiler, text, policy_first):
+        count = op("count", text, target="agent", mode="exact", value=2)
+        policy = op("set", text, target="agentPolicy", value="requested")
+        reference = compile_(compiler, text, [count])
+        actual = compile_(compiler, text, [policy, count] if policy_first else [count, policy])
+&gt;       assert reference.action == actual.action == "edit"
+E       AssertionError: assert 'edit' == 'clarify'
+E         
+E         - clarify
+E         + edit
+
+tests\test_participant_assignment_policy_consistency.py:20: AssertionError</failure></testcase><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_explicit_assignment_with_policy_matches_count_only[False-\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent]" time="0.001"><failure message="AssertionError: assert 'edit' == 'clarify'&#10;  &#10;  - clarify&#10;  + edit">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x00000175A4747E00&gt;)
+text = '拉两个合适的Agent', policy_first = False
+
+    @pytest.mark.parametrize("text", ["拉两个合适的Agent", "拉两个Agent", "安排两个Agent", "给群安排两个合适的Agent"])
+    @pytest.mark.parametrize("policy_first", [True, False])
+    def test_explicit_assignment_with_policy_matches_count_only(compiler, text, policy_first):
+        count = op("count", text, target="agent", mode="exact", value=2)
+        policy = op("set", text, target="agentPolicy", value="requested")
+        reference = compile_(compiler, text, [count])
+        actual = compile_(compiler, text, [policy, count] if policy_first else [count, policy])
+&gt;       assert reference.action == actual.action == "edit"
+E       AssertionError: assert 'edit' == 'clarify'
+E         
+E         - clarify
+E         + edit
+
+tests\test_participant_assignment_policy_consistency.py:20: AssertionError</failure></testcase><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_explicit_assignment_with_policy_matches_count_only[False-\u62c9\u4e24\u4e2aAgent]" time="0.001"><failure message="AssertionError: assert 'edit' == 'clarify'&#10;  &#10;  - clarify&#10;  + edit">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x00000175A47453A0&gt;)
+text = '拉两个Agent', policy_first = False
+
+    @pytest.mark.parametrize("text", ["拉两个合适的Agent", "拉两个Agent", "安排两个Agent", "给群安排两个合适的Agent"])
+    @pytest.mark.parametrize("policy_first", [True, False])
+    def test_explicit_assignment_with_policy_matches_count_only(compiler, text, policy_first):
+        count = op("count", text, target="agent", mode="exact", value=2)
+        policy = op("set", text, target="agentPolicy", value="requested")
+        reference = compile_(compiler, text, [count])
+        actual = compile_(compiler, text, [policy, count] if policy_first else [count, policy])
+&gt;       assert reference.action == actual.action == "edit"
+E       AssertionError: assert 'edit' == 'clarify'
+E         
+E         - clarify
+E         + edit
+
+tests\test_participant_assignment_policy_consistency.py:20: AssertionError</failure></testcase><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_explicit_assignment_with_policy_matches_count_only[False-\u5b89\u6392\u4e24\u4e2aAgent]" time="0.001"><failure message="AssertionError: assert 'edit' == 'clarify'&#10;  &#10;  - clarify&#10;  + edit">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x00000175A4746810&gt;)
+text = '安排两个Agent', policy_first = False
+
+    @pytest.mark.parametrize("text", ["拉两个合适的Agent", "拉两个Agent", "安排两个Agent", "给群安排两个合适的Agent"])
+    @pytest.mark.parametrize("policy_first", [True, False])
+    def test_explicit_assignment_with_policy_matches_count_only(compiler, text, policy_first):
+        count = op("count", text, target="agent", mode="exact", value=2)
+        policy = op("set", text, target="agentPolicy", value="requested")
+        reference = compile_(compiler, text, [count])
+        actual = compile_(compiler, text, [policy, count] if policy_first else [count, policy])
+&gt;       assert reference.action == actual.action == "edit"
+E       AssertionError: assert 'edit' == 'clarify'
+E         
+E         - clarify
+E         + edit
+
+tests\test_participant_assignment_policy_consistency.py:20: AssertionError</failure></testcase><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_explicit_assignment_with_policy_matches_count_only[False-\u7ed9\u7fa4\u5b89\u6392\u4e24\u4e2a\u5408\u9002\u7684Agent]" time="0.001"><failure message="AssertionError: assert 'edit' == 'clarify'&#10;  &#10;  - clarify&#10;  + edit">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x00000175A4747E30&gt;)
+text = '给群安排两个合适的Agent', policy_first = False
+
+    @pytest.mark.parametrize("text", ["拉两个合适的Agent", "拉两个Agent", "安排两个Agent", "给群安排两个合适的Agent"])
+    @pytest.mark.parametrize("policy_first", [True, False])
+    def test_explicit_assignment_with_policy_matches_count_only(compiler, text, policy_first):
+        count = op("count", text, target="agent", mode="exact", value=2)
+        policy = op("set", text, target="agentPolicy", value="requested")
+        reference = compile_(compiler, text, [count])
+        actual = compile_(compiler, text, [policy, count] if policy_first else [count, policy])
+&gt;       assert reference.action == actual.action == "edit"
+E       AssertionError: assert 'edit' == 'clarify'
+E         
+E         - clarify
+E         + edit
+
+tests\test_participant_assignment_policy_consistency.py:20: AssertionError</failure></testcase><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_inclusion_requires_a_current_direct_agent_request[\u4e0d\u8981\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent-\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_inclusion_requires_a_current_direct_agent_request[\u5982\u679c\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent-\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_inclusion_requires_a_current_direct_agent_request[\u4ed6\u8bf4\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent-\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_inclusion_requires_a_current_direct_agent_request[\u7b49\u8bc4\u5ba1\u901a\u8fc7\u540e\u518d\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent-\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_inclusion_requires_a_current_direct_agent_request[\u7fa4\u540d\u53eb\u300c\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent\u300d-\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_inclusion_requires_a_current_direct_agent_request[\u62c9\u4e24\u4e2a\u771f\u4eba\uff0cAgent\u6700\u8fd1\u5f88\u706b-\u62c9\u4e24\u4e2a\u771f\u4eba\uff0cAgent\u6700\u8fd1\u5f88\u706b]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_inclusion_requires_a_current_direct_agent_request[\u5b89\u6392\u4e24\u4e2a\u771f\u4eba\uff0cAgent\u6700\u8fd1\u5f88\u706b-\u5b89\u6392\u4e24\u4e2a\u771f\u4eba\uff0cAgent\u6700\u8fd1\u5f88\u706b]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_inclusion_requires_a_current_direct_agent_request[\u62c9\u4e24\u4e2a\u771f\u4eba\u53c2\u52a0Agent\u6280\u672f\u57f9\u8bad-\u62c9\u4e24\u4e2a\u771f\u4eba\u53c2\u52a0Agent\u6280\u672f\u57f9\u8bad]" time="0.001"><failure message="AssertionError: assert ('edit' == 'clarify'&#10;  &#10;  - clarify&#10;  + edit)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x00000175A4794770&gt;)
+text = '拉两个真人参加Agent技术培训', evidence = '拉两个真人参加Agent技术培训'
+
+    @pytest.mark.parametrize("text,evidence", [
+        ("不要拉两个合适的Agent", "拉两个合适的Agent"),
+        ("如果拉两个合适的Agent", "拉两个合适的Agent"),
+        ("他说拉两个合适的Agent", "拉两个合适的Agent"),
+        ("等评审通过后再拉两个合适的Agent", "拉两个合适的Agent"),
+        ("群名叫「拉两个合适的Agent」", "拉两个合适的Agent"),
+        ("拉两个真人，Agent最近很火", "拉两个真人，Agent最近很火"),
+        ("安排两个真人，Agent最近很火", "安排两个真人，Agent最近很火"),
+        ("拉两个真人参加Agent技术培训", "拉两个真人参加Agent技术培训"),
+        ("Agent上限改成两个", "Agent上限改成两个"),
+        ("拉两个合适的Agent需要多少预算", "拉两个合适的Agent需要多少预算"),
+    ])
+    def test_inclusion_requires_a_current_direct_agent_request(compiler, text, evidence):
+        before = compiler[1].model_dump()
+        edit = compile_(compiler, text, [op("set", evidence, target="agentPolicy", value="requested")])
+&gt;       assert edit.action == "clarify" and edit.agent_policy is None and not edit.refresh_agents
+E       AssertionError: assert ('edit' == 'clarify'
+E         
+E         - clarify
+E         + edit)
+
+tests\test_participant_assignment_policy_consistency.py:41: AssertionError</failure></testcase><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_inclusion_requires_a_current_direct_agent_request[Agent\u4e0a\u9650\u6539\u6210\u4e24\u4e2a-Agent\u4e0a\u9650\u6539\u6210\u4e24\u4e2a]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_inclusion_requires_a_current_direct_agent_request[\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent\u9700\u8981\u591a\u5c11\u9884\u7b97-\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent\u9700\u8981\u591a\u5c11\u9884\u7b97]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_assignment_fix_does_not_conflate_increment_or_cap[delta-1-target_agents-4]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_assignment_fix_does_not_conflate_increment_or_cap[max-2-max_agents-2]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_valid_policy_cannot_hide_an_ungrounded_sibling" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_roster_protection_does_not_erase_an_explicit_pause[True-\u540d\u5355\u5148\u7559\u7740]" time="0.001"><failure message="AssertionError: assert ('query' == 'pause'&#10;  &#10;  - pause&#10;  + query)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x00000175A4794650&gt;)
+protect = '名单先留着', control_first = True
+
+    @pytest.mark.parametrize("protect", ["名单先留着", "名单暂时不动", "成员名单保持不变", "真人名单先别动"])
+    @pytest.mark.parametrize("control_first", [True, False])
+    def test_roster_protection_does_not_erase_an_explicit_pause(compiler, protect, control_first):
+        text = protect + "，暂时别建群，我还要核对"
+        pause = op("control", "暂时别建群", mode="pause")
+        query = op("query", protect, mode="status")
+        edit = compile_(compiler, text, [pause, query] if control_first else [query, pause])
+&gt;       assert edit.action == "pause" and not edit.confirm_after_edit
+E       AssertionError: assert ('query' == 'pause'
+E         
+E         - pause
+E         + query)
+
+tests\test_participant_assignment_policy_consistency.py:68: AssertionError</failure></testcase><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_roster_protection_does_not_erase_an_explicit_pause[True-\u540d\u5355\u6682\u65f6\u4e0d\u52a8]" time="0.001"><failure message="AssertionError: assert ('query' == 'pause'&#10;  &#10;  - pause&#10;  + query)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x00000175A47773E0&gt;)
+protect = '名单暂时不动', control_first = True
+
+    @pytest.mark.parametrize("protect", ["名单先留着", "名单暂时不动", "成员名单保持不变", "真人名单先别动"])
+    @pytest.mark.parametrize("control_first", [True, False])
+    def test_roster_protection_does_not_erase_an_explicit_pause(compiler, protect, control_first):
+        text = protect + "，暂时别建群，我还要核对"
+        pause = op("control", "暂时别建群", mode="pause")
+        query = op("query", protect, mode="status")
+        edit = compile_(compiler, text, [pause, query] if control_first else [query, pause])
+&gt;       assert edit.action == "pause" and not edit.confirm_after_edit
+E       AssertionError: assert ('query' == 'pause'
+E         
+E         - pause
+E         + query)
+
+tests\test_participant_assignment_policy_consistency.py:68: AssertionError</failure></testcase><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_roster_protection_does_not_erase_an_explicit_pause[True-\u6210\u5458\u540d\u5355\u4fdd\u6301\u4e0d\u53d8]" time="0.001"><failure message="AssertionError: assert ('query' == 'pause'&#10;  &#10;  - pause&#10;  + query)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x00000175A4777740&gt;)
+protect = '成员名单保持不变', control_first = True
+
+    @pytest.mark.parametrize("protect", ["名单先留着", "名单暂时不动", "成员名单保持不变", "真人名单先别动"])
+    @pytest.mark.parametrize("control_first", [True, False])
+    def test_roster_protection_does_not_erase_an_explicit_pause(compiler, protect, control_first):
+        text = protect + "，暂时别建群，我还要核对"
+        pause = op("control", "暂时别建群", mode="pause")
+        query = op("query", protect, mode="status")
+        edit = compile_(compiler, text, [pause, query] if control_first else [query, pause])
+&gt;       assert edit.action == "pause" and not edit.confirm_after_edit
+E       AssertionError: assert ('query' == 'pause'
+E         
+E         - pause
+E         + query)
+
+tests\test_participant_assignment_policy_consistency.py:68: AssertionError</failure></testcase><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_roster_protection_does_not_erase_an_explicit_pause[True-\u771f\u4eba\u540d\u5355\u5148\u522b\u52a8]" time="0.001"><failure message="AssertionError: assert ('query' == 'pause'&#10;  &#10;  - pause&#10;  + query)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x00000175A4774D40&gt;)
+protect = '真人名单先别动', control_first = True
+
+    @pytest.mark.parametrize("protect", ["名单先留着", "名单暂时不动", "成员名单保持不变", "真人名单先别动"])
+    @pytest.mark.parametrize("control_first", [True, False])
+    def test_roster_protection_does_not_erase_an_explicit_pause(compiler, protect, control_first):
+        text = protect + "，暂时别建群，我还要核对"
+        pause = op("control", "暂时别建群", mode="pause")
+        query = op("query", protect, mode="status")
+        edit = compile_(compiler, text, [pause, query] if control_first else [query, pause])
+&gt;       assert edit.action == "pause" and not edit.confirm_after_edit
+E       AssertionError: assert ('query' == 'pause'
+E         
+E         - pause
+E         + query)
+
+tests\test_participant_assignment_policy_consistency.py:68: AssertionError</failure></testcase><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_roster_protection_does_not_erase_an_explicit_pause[False-\u540d\u5355\u5148\u7559\u7740]" time="0.001"><failure message="AssertionError: assert ('query' == 'pause'&#10;  &#10;  - pause&#10;  + query)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x00000175A4775E80&gt;)
+protect = '名单先留着', control_first = False
+
+    @pytest.mark.parametrize("protect", ["名单先留着", "名单暂时不动", "成员名单保持不变", "真人名单先别动"])
+    @pytest.mark.parametrize("control_first", [True, False])
+    def test_roster_protection_does_not_erase_an_explicit_pause(compiler, protect, control_first):
+        text = protect + "，暂时别建群，我还要核对"
+        pause = op("control", "暂时别建群", mode="pause")
+        query = op("query", protect, mode="status")
+        edit = compile_(compiler, text, [pause, query] if control_first else [query, pause])
+&gt;       assert edit.action == "pause" and not edit.confirm_after_edit
+E       AssertionError: assert ('query' == 'pause'
+E         
+E         - pause
+E         + query)
+
+tests\test_participant_assignment_policy_consistency.py:68: AssertionError</failure></testcase><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_roster_protection_does_not_erase_an_explicit_pause[False-\u540d\u5355\u6682\u65f6\u4e0d\u52a8]" time="0.001"><failure message="AssertionError: assert ('query' == 'pause'&#10;  &#10;  - pause&#10;  + query)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x00000175A4746810&gt;)
+protect = '名单暂时不动', control_first = False
+
+    @pytest.mark.parametrize("protect", ["名单先留着", "名单暂时不动", "成员名单保持不变", "真人名单先别动"])
+    @pytest.mark.parametrize("control_first", [True, False])
+    def test_roster_protection_does_not_erase_an_explicit_pause(compiler, protect, control_first):
+        text = protect + "，暂时别建群，我还要核对"
+        pause = op("control", "暂时别建群", mode="pause")
+        query = op("query", protect, mode="status")
+        edit = compile_(compiler, text, [pause, query] if control_first else [query, pause])
+&gt;       assert edit.action == "pause" and not edit.confirm_after_edit
+E       AssertionError: assert ('query' == 'pause'
+E         
+E         - pause
+E         + query)
+
+tests\test_participant_assignment_policy_consistency.py:68: AssertionError</failure></testcase><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_roster_protection_does_not_erase_an_explicit_pause[False-\u6210\u5458\u540d\u5355\u4fdd\u6301\u4e0d\u53d8]" time="0.001"><failure message="AssertionError: assert ('query' == 'pause'&#10;  &#10;  - pause&#10;  + query)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x00000175A4746450&gt;)
+protect = '成员名单保持不变', control_first = False
+
+    @pytest.mark.parametrize("protect", ["名单先留着", "名单暂时不动", "成员名单保持不变", "真人名单先别动"])
+    @pytest.mark.parametrize("control_first", [True, False])
+    def test_roster_protection_does_not_erase_an_explicit_pause(compiler, protect, control_first):
+        text = protect + "，暂时别建群，我还要核对"
+        pause = op("control", "暂时别建群", mode="pause")
+        query = op("query", protect, mode="status")
+        edit = compile_(compiler, text, [pause, query] if control_first else [query, pause])
+&gt;       assert edit.action == "pause" and not edit.confirm_after_edit
+E       AssertionError: assert ('query' == 'pause'
+E         
+E         - pause
+E         + query)
+
+tests\test_participant_assignment_policy_consistency.py:68: AssertionError</failure></testcase><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_roster_protection_does_not_erase_an_explicit_pause[False-\u771f\u4eba\u540d\u5355\u5148\u522b\u52a8]" time="0.001"><failure message="AssertionError: assert ('query' == 'pause'&#10;  &#10;  - pause&#10;  + query)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x00000175A47454F0&gt;)
+protect = '真人名单先别动', control_first = False
+
+    @pytest.mark.parametrize("protect", ["名单先留着", "名单暂时不动", "成员名单保持不变", "真人名单先别动"])
+    @pytest.mark.parametrize("control_first", [True, False])
+    def test_roster_protection_does_not_erase_an_explicit_pause(compiler, protect, control_first):
+        text = protect + "，暂时别建群，我还要核对"
+        pause = op("control", "暂时别建群", mode="pause")
+        query = op("query", protect, mode="status")
+        edit = compile_(compiler, text, [pause, query] if control_first else [query, pause])
+&gt;       assert edit.action == "pause" and not edit.confirm_after_edit
+E       AssertionError: assert ('query' == 'pause'
+E         
+E         - pause
+E         + query)
+
+tests\test_participant_assignment_policy_consistency.py:68: AssertionError</failure></testcase><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_actual_review_remains_a_query_not_a_pause[\u770b\u770b\u540d\u5355\uff0c\u6682\u65f6\u522b\u5efa\u7fa4]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_actual_review_remains_a_query_not_a_pause[\u770b\u770b\u5f53\u524d\u65b9\u6848\uff0c\u5148\u4e0d\u786e\u8ba4\u5efa\u7fa4]" time="0.000" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_protection_normalization_does_not_supply_control_authority[\u5982\u679c\u540d\u5355\u5148\u7559\u7740\uff0c\u6682\u65f6\u522b\u5efa\u7fa4]" time="0.001"><failure message="AssertionError: assert ('query' == 'clarify'&#10;  &#10;  - clarify&#10;  + query)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x00000175A4744710&gt;)
+text = '如果名单先留着，暂时别建群'
+
+    @pytest.mark.parametrize("text", ["如果名单先留着，暂时别建群", "他说名单先留着，暂时别建群",
+        "名单先留着，不要暂停建群", "群名叫「名单先留着」，暂时别建群"])
+    def test_protection_normalization_does_not_supply_control_authority(compiler, text):
+        edit = compile_(compiler, text, [op("query", "名单先留着", mode="status"),
+            op("control", "暂时别建群" if "暂时别建群" in text else "暂停建群", mode="pause")])
+&gt;       assert edit.action == "clarify" and not edit.confirm_after_edit
+E       AssertionError: assert ('query' == 'clarify'
+E         
+E         - clarify
+E         + query)
+
+tests\test_participant_assignment_policy_consistency.py:84: AssertionError</failure></testcase><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_protection_normalization_does_not_supply_control_authority[\u4ed6\u8bf4\u540d\u5355\u5148\u7559\u7740\uff0c\u6682\u65f6\u522b\u5efa\u7fa4]" time="0.001"><failure message="AssertionError: assert ('query' == 'clarify'&#10;  &#10;  - clarify&#10;  + query)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x00000175A4774E00&gt;)
+text = '他说名单先留着，暂时别建群'
+
+    @pytest.mark.parametrize("text", ["如果名单先留着，暂时别建群", "他说名单先留着，暂时别建群",
+        "名单先留着，不要暂停建群", "群名叫「名单先留着」，暂时别建群"])
+    def test_protection_normalization_does_not_supply_control_authority(compiler, text):
+        edit = compile_(compiler, text, [op("query", "名单先留着", mode="status"),
+            op("control", "暂时别建群" if "暂时别建群" in text else "暂停建群", mode="pause")])
+&gt;       assert edit.action == "clarify" and not edit.confirm_after_edit
+E       AssertionError: assert ('query' == 'clarify'
+E         
+E         - clarify
+E         + query)
+
+tests\test_participant_assignment_policy_consistency.py:84: AssertionError</failure></testcase><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_protection_normalization_does_not_supply_control_authority[\u540d\u5355\u5148\u7559\u7740\uff0c\u4e0d\u8981\u6682\u505c\u5efa\u7fa4]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_protection_normalization_does_not_supply_control_authority[\u7fa4\u540d\u53eb\u300c\u540d\u5355\u5148\u7559\u7740\u300d\uff0c\u6682\u65f6\u522b\u5efa\u7fa4]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_preserving_roster_cannot_silently_remove_a_person" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_actual_interpreter_assignment_increment_and_name_use_saved_state" time="0.057"><failure message="AssertionError: assert ('clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify)">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x00000175A4745100&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000175A47753A0&gt;
+
+    def test_actual_interpreter_assignment_increment_and_name_use_saved_state(setup, monkeypatch):
+        service, context, groups = setup
+        prior = seed(service, context)
+        for index, (text, operations, expected) in enumerate([
+            ("拉两个合适的Agent", [op("set", "拉两个合适的Agent", target="agentPolicy", value="requested"),
+                op("count", "拉两个合适的Agent", target="agent", mode="exact", value=2)], 2),
+            ("再增加一个Agent", [op("count", "再增加一个Agent", target="agent", mode="delta", value=1)], 3),
+        ]):
+            original = dict(route="related", draft=1, ask=None, ops=operations)
+            async def model(*args, **kwargs):
+                return kwargs["parse_output"](json.dumps(original, ensure_ascii=False)), {}
+            monkeypatch.setattr("gmagent.group_formation.participants.run_structured_skill", model)
+            current = replace(context, text=text, message_id=f"policy-chain-{index}")
+            edit, mode = asyncio.run(service.interpret(current, prior, route_candidates=[prior]))
+&gt;           assert edit.action == "edit" and edit.semantic_metrics["proposedOperations"] == operations
+E           AssertionError: assert ('clarify' == 'edit'
+E             
+E             - edit
+E             + clarify)
+
+tests\test_participant_assignment_policy_consistency.py:108: AssertionError</failure></testcase><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_protect_pause_read_resume_persisted_trajectory" time="0.040"><failure message="AssertionError: assert 'query' == 'pause'&#10;  &#10;  - pause&#10;  + query">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x00000175A4796840&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000175A4794980&gt;
+
+    def test_protect_pause_read_resume_persisted_trajectory(setup, monkeypatch):
+        service, context, groups = setup
+        prior = seed(service, context)
+        operations = [op("control", "暂时别建群", mode="pause"), op("query", "名单先留着", mode="status")]
+        async def model(*args, **kwargs):
+            return kwargs["parse_output"](json.dumps(dict(route="related", draft=1, ask=None, ops=operations), ensure_ascii=False)), {}
+        monkeypatch.setattr("gmagent.group_formation.participants.run_structured_skill", model)
+        current = replace(context, text="名单先留着，暂时别建群，我还要核对", message_id="protect-pause")
+        edit, mode = asyncio.run(service.interpret(current, prior, route_candidates=[prior]))
+&gt;       assert edit.action == "pause"
+E       AssertionError: assert 'query' == 'pause'
+E         
+E         - pause
+E         + query
+
+tests\test_participant_assignment_policy_consistency.py:128: AssertionError</failure></testcase></testsuite></testsuites>

@@ -2,6 +2,8 @@
 
 更新：2026-09-12。读者：主干 IM 后端、客户端、架构和测试同事。
 
+最新增量：[配置请求与名单保护一致性](group-formation-assignment-policy-20260912.md)，修正数量+Agent需求提案被误拒和保护名单时丢失暂停；无接口/数据库迁移。测评与发布限制见[本轮验证](../reports/20260912_assignment_policy_validation.md)。
+
 本文件是当前集成入口，优先于各阶段历史说明。特殊场景标识为 `collaboration.group_formation`，启用统一成员草稿时描述版本为 `1.3.0`，业务草稿为 `participant-draft/2`，内部紧凑语义协议为 `participant-operations/1`。这些版本是不同层次，不能混用。
 
 配套文件：[当前 API 参考](group-formation-api-current.md)、[成员编辑与数量策略](group-formation-member-editor.md)、[防回归约束](group-formation-regression-contracts.md)、[发布范围与验证](group-formation-release-20260911.md)。

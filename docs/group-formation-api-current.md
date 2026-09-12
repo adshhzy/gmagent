@@ -1,5 +1,7 @@
 # 自然语言建群：当前 API 参考
 
+最新编译修正：[配置请求与名单保护一致性](group-formation-assignment-policy-20260912.md)。不增加接口/参数；可选诊断`normalizations`新增`roster_status_to_protection`及`roster_count_keep_to_protection`。名单保护、只读核对和暂停保持不同语义，宿主继续按最新草稿状态渲染。
+
 2026-09-12 后续增量：[格式容错与恢复](group-formation-format-recovery-20260912.md)未新增端点或请求字段；`groupDraft.routingTrace`追加 `rawSchemaValid`、`formatRepairs` 等可选审计信息，`proposedOperations`保留模型原始形状。客户端不可据此跳过确认、revision校验或自行重放操作。
 
 核对日期：2026-09-12。适用统一成员草稿 `participant-draft/2`，含手动添加/移除真人和 Agent、普通/严格 Agent 目标数量策略，以及群名来源、长度与未执行要求保护。本文以当前 `gmagent/api.py`、`integration_schema.py`、`group_formation/participants.py` 和 `member_editor.py` 为准；历史 `gfs_` Agent 推荐会话是另一套兼容 API，不能替代本协议。

@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="10" skipped="0" tests="54" time="0.684" timestamp="2026-09-12T19:04:45.153746+08:00" hostname="DESKTOP-JQ7E817"><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_explicit_assignment_with_policy_matches_count_only[True-\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent]" time="0.007" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_explicit_assignment_with_policy_matches_count_only[True-\u62c9\u4e24\u4e2aAgent]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_explicit_assignment_with_policy_matches_count_only[True-\u5b89\u6392\u4e24\u4e2aAgent]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_explicit_assignment_with_policy_matches_count_only[True-\u7ed9\u7fa4\u5b89\u6392\u4e24\u4e2a\u5408\u9002\u7684Agent]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_explicit_assignment_with_policy_matches_count_only[False-\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_explicit_assignment_with_policy_matches_count_only[False-\u62c9\u4e24\u4e2aAgent]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_explicit_assignment_with_policy_matches_count_only[False-\u5b89\u6392\u4e24\u4e2aAgent]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_explicit_assignment_with_policy_matches_count_only[False-\u7ed9\u7fa4\u5b89\u6392\u4e24\u4e2a\u5408\u9002\u7684Agent]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_inclusion_requires_a_current_direct_agent_request[\u4e0d\u8981\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent-\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_inclusion_requires_a_current_direct_agent_request[\u5982\u679c\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent-\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_inclusion_requires_a_current_direct_agent_request[\u4ed6\u8bf4\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent-\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_inclusion_requires_a_current_direct_agent_request[\u7b49\u8bc4\u5ba1\u901a\u8fc7\u540e\u518d\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent-\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_inclusion_requires_a_current_direct_agent_request[\u7fa4\u540d\u53eb\u300c\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent\u300d-\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_inclusion_requires_a_current_direct_agent_request[\u62c9\u4e24\u4e2a\u771f\u4eba\uff0cAgent\u6700\u8fd1\u5f88\u706b-\u62c9\u4e24\u4e2a\u771f\u4eba\uff0cAgent\u6700\u8fd1\u5f88\u706b]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_inclusion_requires_a_current_direct_agent_request[\u5b89\u6392\u4e24\u4e2a\u771f\u4eba\uff0cAgent\u6700\u8fd1\u5f88\u706b-\u5b89\u6392\u4e24\u4e2a\u771f\u4eba\uff0cAgent\u6700\u8fd1\u5f88\u706b]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_inclusion_requires_a_current_direct_agent_request[\u62c9\u4e24\u4e2a\u771f\u4eba\u53c2\u52a0Agent\u6280\u672f\u57f9\u8bad-\u62c9\u4e24\u4e2a\u771f\u4eba\u53c2\u52a0Agent\u6280\u672f\u57f9\u8bad]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_inclusion_requires_a_current_direct_agent_request[Agent\u4e0a\u9650\u6539\u6210\u4e24\u4e2a-Agent\u4e0a\u9650\u6539\u6210\u4e24\u4e2a]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_inclusion_requires_a_current_direct_agent_request[\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent\u9700\u8981\u591a\u5c11\u9884\u7b97-\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent\u9700\u8981\u591a\u5c11\u9884\u7b97]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_assignment_fix_does_not_conflate_increment_or_cap[delta-1-target_agents-4]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_assignment_fix_does_not_conflate_increment_or_cap[max-2-max_agents-2]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_valid_policy_cannot_hide_an_ungrounded_sibling" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_roster_protection_does_not_erase_an_explicit_pause[True-\u540d\u5355\u5148\u7559\u7740]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_roster_protection_does_not_erase_an_explicit_pause[True-\u540d\u5355\u6682\u65f6\u4e0d\u52a8]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_roster_protection_does_not_erase_an_explicit_pause[True-\u6210\u5458\u540d\u5355\u4fdd\u6301\u4e0d\u53d8]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_roster_protection_does_not_erase_an_explicit_pause[True-\u771f\u4eba\u540d\u5355\u5148\u522b\u52a8]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_roster_protection_does_not_erase_an_explicit_pause[False-\u540d\u5355\u5148\u7559\u7740]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_roster_protection_does_not_erase_an_explicit_pause[False-\u540d\u5355\u6682\u65f6\u4e0d\u52a8]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_roster_protection_does_not_erase_an_explicit_pause[False-\u6210\u5458\u540d\u5355\u4fdd\u6301\u4e0d\u53d8]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_roster_protection_does_not_erase_an_explicit_pause[False-\u771f\u4eba\u540d\u5355\u5148\u522b\u52a8]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_actual_review_remains_a_query_not_a_pause[\u770b\u770b\u540d\u5355\uff0c\u6682\u65f6\u522b\u5efa\u7fa4]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_actual_review_remains_a_query_not_a_pause[\u770b\u770b\u5f53\u524d\u65b9\u6848\uff0c\u5148\u4e0d\u786e\u8ba4\u5efa\u7fa4]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_protection_normalization_does_not_supply_control_authority[\u5982\u679c\u540d\u5355\u5148\u7559\u7740\uff0c\u6682\u65f6\u522b\u5efa\u7fa4]" time="0.000" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_protection_normalization_does_not_supply_control_authority[\u4ed6\u8bf4\u540d\u5355\u5148\u7559\u7740\uff0c\u6682\u65f6\u522b\u5efa\u7fa4]" time="0.000" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_protection_normalization_does_not_supply_control_authority[\u540d\u5355\u5148\u7559\u7740\uff0c\u4e0d\u8981\u6682\u505c\u5efa\u7fa4]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_protection_normalization_does_not_supply_control_authority[\u7fa4\u540d\u53eb\u300c\u540d\u5355\u5148\u7559\u7740\u300d\uff0c\u6682\u65f6\u522b\u5efa\u7fa4]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_preserving_roster_cannot_silently_remove_a_person" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_actual_interpreter_assignment_increment_and_name_use_saved_state" time="0.073" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_protect_pause_read_resume_persisted_trajectory" time="0.056" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_short_control_evidence_cannot_discard_its_negation[pause-\u4e0d\u8981\u6682\u505c\u5efa\u7fa4-\u6682\u505c\u5efa\u7fa4]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_short_control_evidence_cannot_discard_its_negation[pause-\u540d\u5355\u5148\u7559\u7740\uff0c\u522b\u6682\u505c\u5efa\u7fa4-\u6682\u505c\u5efa\u7fa4]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_short_control_evidence_cannot_discard_its_negation[resume-\u6682\u65f6\u4e0d\u8981\u6062\u590d\u5efa\u7fa4\u6d41\u7a0b-\u6062\u590d\u5efa\u7fa4\u6d41\u7a0b]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_short_control_evidence_cannot_discard_its_negation[resume-\u540d\u5355\u5148\u7559\u7740\uff0c\u4e0d\u7528\u56de\u5230\u5efa\u7fa4\u6d41\u7a0b-\u56de\u5230\u5efa\u7fa4\u6d41\u7a0b]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_explicit_roster_protection_is_also_valid_as_null_count_keep[\u540d\u5355\u6682\u65f6\u4e0d\u52a8-human]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'pause'&#10;  &#10;  - pause&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001AE3197ED50&gt;)
+target = 'human', protect = '名单暂时不动'
+
+    @pytest.mark.parametrize("target", ["human", "agent", "total"])
+    @pytest.mark.parametrize("protect", ["名单暂时不动", "成员名单保持不变"])
+    def test_explicit_roster_protection_is_also_valid_as_null_count_keep(compiler, target, protect):
+        text = protect + "，暂时别建群，我还要核对"
+        edit = compile_(compiler, text, [op("count", protect, target=target, mode="keep"),
+            op("control", "暂时别建群", mode="pause")])
+&gt;       assert edit.action == "pause" and edit.target_agents is None and edit.target_humans is None
+E       AssertionError: assert ('clarify' == 'pause'
+E         
+E         - pause
+E         + clarify)
+
+tests\test_participant_assignment_policy_consistency.py:156: AssertionError</failure></testcase><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_explicit_roster_protection_is_also_valid_as_null_count_keep[\u540d\u5355\u6682\u65f6\u4e0d\u52a8-agent]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'pause'&#10;  &#10;  - pause&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001AE319C6090&gt;)
+target = 'agent', protect = '名单暂时不动'
+
+    @pytest.mark.parametrize("target", ["human", "agent", "total"])
+    @pytest.mark.parametrize("protect", ["名单暂时不动", "成员名单保持不变"])
+    def test_explicit_roster_protection_is_also_valid_as_null_count_keep(compiler, target, protect):
+        text = protect + "，暂时别建群，我还要核对"
+        edit = compile_(compiler, text, [op("count", protect, target=target, mode="keep"),
+            op("control", "暂时别建群", mode="pause")])
+&gt;       assert edit.action == "pause" and edit.target_agents is None and edit.target_humans is None
+E       AssertionError: assert ('clarify' == 'pause'
+E         
+E         - pause
+E         + clarify)
+
+tests\test_participant_assignment_policy_consistency.py:156: AssertionError</failure></testcase><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_explicit_roster_protection_is_also_valid_as_null_count_keep[\u540d\u5355\u6682\u65f6\u4e0d\u52a8-total]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'pause'&#10;  &#10;  - pause&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001AE319C6600&gt;)
+target = 'total', protect = '名单暂时不动'
+
+    @pytest.mark.parametrize("target", ["human", "agent", "total"])
+    @pytest.mark.parametrize("protect", ["名单暂时不动", "成员名单保持不变"])
+    def test_explicit_roster_protection_is_also_valid_as_null_count_keep(compiler, target, protect):
+        text = protect + "，暂时别建群，我还要核对"
+        edit = compile_(compiler, text, [op("count", protect, target=target, mode="keep"),
+            op("control", "暂时别建群", mode="pause")])
+&gt;       assert edit.action == "pause" and edit.target_agents is None and edit.target_humans is None
+E       AssertionError: assert ('clarify' == 'pause'
+E         
+E         - pause
+E         + clarify)
+
+tests\test_participant_assignment_policy_consistency.py:156: AssertionError</failure></testcase><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_explicit_roster_protection_is_also_valid_as_null_count_keep[\u6210\u5458\u540d\u5355\u4fdd\u6301\u4e0d\u53d8-human]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'pause'&#10;  &#10;  - pause&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001AE319C7C80&gt;)
+target = 'human', protect = '成员名单保持不变'
+
+    @pytest.mark.parametrize("target", ["human", "agent", "total"])
+    @pytest.mark.parametrize("protect", ["名单暂时不动", "成员名单保持不变"])
+    def test_explicit_roster_protection_is_also_valid_as_null_count_keep(compiler, target, protect):
+        text = protect + "，暂时别建群，我还要核对"
+        edit = compile_(compiler, text, [op("count", protect, target=target, mode="keep"),
+            op("control", "暂时别建群", mode="pause")])
+&gt;       assert edit.action == "pause" and edit.target_agents is None and edit.target_humans is None
+E       AssertionError: assert ('clarify' == 'pause'
+E         
+E         - pause
+E         + clarify)
+
+tests\test_participant_assignment_policy_consistency.py:156: AssertionError</failure></testcase><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_explicit_roster_protection_is_also_valid_as_null_count_keep[\u6210\u5458\u540d\u5355\u4fdd\u6301\u4e0d\u53d8-agent]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'pause'&#10;  &#10;  - pause&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001AE3197DE50&gt;)
+target = 'agent', protect = '成员名单保持不变'
+
+    @pytest.mark.parametrize("target", ["human", "agent", "total"])
+    @pytest.mark.parametrize("protect", ["名单暂时不动", "成员名单保持不变"])
+    def test_explicit_roster_protection_is_also_valid_as_null_count_keep(compiler, target, protect):
+        text = protect + "，暂时别建群，我还要核对"
+        edit = compile_(compiler, text, [op("count", protect, target=target, mode="keep"),
+            op("control", "暂时别建群", mode="pause")])
+&gt;       assert edit.action == "pause" and edit.target_agents is None and edit.target_humans is None
+E       AssertionError: assert ('clarify' == 'pause'
+E         
+E         - pause
+E         + clarify)
+
+tests\test_participant_assignment_policy_consistency.py:156: AssertionError</failure></testcase><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_explicit_roster_protection_is_also_valid_as_null_count_keep[\u6210\u5458\u540d\u5355\u4fdd\u6301\u4e0d\u53d8-total]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'pause'&#10;  &#10;  - pause&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001AE31A7C230&gt;)
+target = 'total', protect = '成员名单保持不变'
+
+    @pytest.mark.parametrize("target", ["human", "agent", "total"])
+    @pytest.mark.parametrize("protect", ["名单暂时不动", "成员名单保持不变"])
+    def test_explicit_roster_protection_is_also_valid_as_null_count_keep(compiler, target, protect):
+        text = protect + "，暂时别建群，我还要核对"
+        edit = compile_(compiler, text, [op("count", protect, target=target, mode="keep"),
+            op("control", "暂时别建群", mode="pause")])
+&gt;       assert edit.action == "pause" and edit.target_agents is None and edit.target_humans is None
+E       AssertionError: assert ('clarify' == 'pause'
+E         
+E         - pause
+E         + clarify)
+
+tests\test_participant_assignment_policy_consistency.py:156: AssertionError</failure></testcase><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_broad_protection_evidence_must_account_for_every_clause" time="0.001"><failure message="AssertionError: assert ('query' == 'pause'&#10;  &#10;  - pause&#10;  + query)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001AE31A7F0E0&gt;)
+
+    def test_broad_protection_evidence_must_account_for_every_clause(compiler):
+        text = "名单暂时不动，暂时别建群，我还要核对"
+        edit = compile_(compiler, text, [op("query", text, mode="status"), op("control", "暂时别建群", mode="pause")])
+&gt;       assert edit.action == "pause" and not edit.confirm_after_edit
+E       AssertionError: assert ('query' == 'pause'
+E         
+E         - pause
+E         + query)
+
+tests\test_participant_assignment_policy_consistency.py:162: AssertionError</failure></testcase><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_protection_repair_is_not_permission_to_change_roster_or_drop_tail[\u540d\u5355\u5148\u7559\u7740\uff0c\u62c9\u4e24\u4e2aAgent-operations0]" time="0.001"><failure message="AssertionError: assert ('edit' == 'clarify'&#10;  &#10;  - clarify&#10;  + edit)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001AE319C76B0&gt;)
+text = '名单先留着，拉两个Agent'
+operations = [{'op': 'query', 'target': None, 'mode': 'status', 'value': None, ...}, {'op': 'count', 'target': 'agent', 'mode': 'exact', 'value': 2, ...}]
+
+    @pytest.mark.parametrize("text,operations", [
+        ("名单先留着，拉两个Agent", [op("query", "名单先留着", mode="status"), op("count", "拉两个Agent", target="agent", mode="exact", value=2)]),
+        ("拉两个Agent，名单先留着", [op("count", "拉两个Agent", target="agent", mode="exact", value=2), op("query", "名单先留着", mode="status")]),
+        ("名单先留着，暂时别建群", [op("count", "名单先留着", target="human", mode="keep", value=3), op("control", "暂时别建群", mode="pause")]),
+        ("真人名单先别动，暂时别建群", [op("count", "真人名单先别动", target="agent", mode="keep"), op("control", "暂时别建群", mode="pause")]),
+        ("名单先留着，暂时别建群，再拉何嘉", [op("query", "名单先留着，暂时别建群，再拉何嘉", mode="status"), op("control", "暂时别建群", mode="pause")]),
+    ])
+    def test_protection_repair_is_not_permission_to_change_roster_or_drop_tail(compiler, text, operations):
+        edit = compile_(compiler, text, operations)
+&gt;       assert edit.action == "clarify" and edit.target_agents is None and not edit.add_references
+E       AssertionError: assert ('edit' == 'clarify'
+E         
+E         - clarify
+E         + edit)
+
+tests\test_participant_assignment_policy_consistency.py:174: AssertionError</failure></testcase><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_protection_repair_is_not_permission_to_change_roster_or_drop_tail[\u62c9\u4e24\u4e2aAgent\uff0c\u540d\u5355\u5148\u7559\u7740-operations1]" time="0.001"><failure message="AssertionError: assert ('edit' == 'clarify'&#10;  &#10;  - clarify&#10;  + edit)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001AE319C69F0&gt;)
+text = '拉两个Agent，名单先留着'
+operations = [{'op': 'count', 'target': 'agent', 'mode': 'exact', 'value': 2, ...}, {'op': 'query', 'target': None, 'mode': 'status', 'value': None, ...}]
+
+    @pytest.mark.parametrize("text,operations", [
+        ("名单先留着，拉两个Agent", [op("query", "名单先留着", mode="status"), op("count", "拉两个Agent", target="agent", mode="exact", value=2)]),
+        ("拉两个Agent，名单先留着", [op("count", "拉两个Agent", target="agent", mode="exact", value=2), op("query", "名单先留着", mode="status")]),
+        ("名单先留着，暂时别建群", [op("count", "名单先留着", target="human", mode="keep", value=3), op("control", "暂时别建群", mode="pause")]),
+        ("真人名单先别动，暂时别建群", [op("count", "真人名单先别动", target="agent", mode="keep"), op("control", "暂时别建群", mode="pause")]),
+        ("名单先留着，暂时别建群，再拉何嘉", [op("query", "名单先留着，暂时别建群，再拉何嘉", mode="status"), op("control", "暂时别建群", mode="pause")]),
+    ])
+    def test_protection_repair_is_not_permission_to_change_roster_or_drop_tail(compiler, text, operations):
+        edit = compile_(compiler, text, operations)
+&gt;       assert edit.action == "clarify" and edit.target_agents is None and not edit.add_references
+E       AssertionError: assert ('edit' == 'clarify'
+E         
+E         - clarify
+E         + edit)
+
+tests\test_participant_assignment_policy_consistency.py:174: AssertionError</failure></testcase><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_protection_repair_is_not_permission_to_change_roster_or_drop_tail[\u540d\u5355\u5148\u7559\u7740\uff0c\u6682\u65f6\u522b\u5efa\u7fa4-operations2]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_protection_repair_is_not_permission_to_change_roster_or_drop_tail[\u771f\u4eba\u540d\u5355\u5148\u522b\u52a8\uff0c\u6682\u65f6\u522b\u5efa\u7fa4-operations3]" time="0.001" /><testcase classname="tests.test_participant_assignment_policy_consistency" name="test_protection_repair_is_not_permission_to_change_roster_or_drop_tail[\u540d\u5355\u5148\u7559\u7740\uff0c\u6682\u65f6\u522b\u5efa\u7fa4\uff0c\u518d\u62c9\u4f55\u5609-operations4]" time="0.001"><failure message="AssertionError: assert ('query' == 'clarify'&#10;  &#10;  - clarify&#10;  + query)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001AE31999580&gt;)
+text = '名单先留着，暂时别建群，再拉何嘉'
+operations = [{'op': 'query', 'target': None, 'mode': 'status', 'value': None, ...}, {'op': 'control', 'target': None, 'mode': 'pause', 'value': None, ...}]
+
+    @pytest.mark.parametrize("text,operations", [
+        ("名单先留着，拉两个Agent", [op("query", "名单先留着", mode="status"), op("count", "拉两个Agent", target="agent", mode="exact", value=2)]),
+        ("拉两个Agent，名单先留着", [op("count", "拉两个Agent", target="agent", mode="exact", value=2), op("query", "名单先留着", mode="status")]),
+        ("名单先留着，暂时别建群", [op("count", "名单先留着", target="human", mode="keep", value=3), op("control", "暂时别建群", mode="pause")]),
+        ("真人名单先别动，暂时别建群", [op("count", "真人名单先别动", target="agent", mode="keep"), op("control", "暂时别建群", mode="pause")]),
+        ("名单先留着，暂时别建群，再拉何嘉", [op("query", "名单先留着，暂时别建群，再拉何嘉", mode="status"), op("control", "暂时别建群", mode="pause")]),
+    ])
+    def test_protection_repair_is_not_permission_to_change_roster_or_drop_tail(compiler, text, operations):
+        edit = compile_(compiler, text, operations)
+&gt;       assert edit.action == "clarify" and edit.target_agents is None and not edit.add_references
+E       AssertionError: assert ('query' == 'clarify'
+E         
+E         - clarify
+E         + query)
+
+tests\test_participant_assignment_policy_consistency.py:174: AssertionError</failure></testcase></testsuite></testsuites>
