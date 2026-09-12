@@ -373,12 +373,13 @@ query 只有必填 groupKey/requesterId。操作是短时同步确定性处理�
 
 | Body 字段 | 默认/限制 |
 | --- | --- |
-| `action` | 默认 update_members；枚举 update_members / align_agent_target。 |
+| `action` | 默认 update_members；枚举 update_members / align_agent_target / withdraw_requirements。 |
 | `draftId` | 必填，1–100 字符，必须与路径一致。 |
 | `operationId` | 必填，8–150 字符；每项新操作唯一，网络重试原样复用。 |
 | `expectedRevision` | 必填，整数 ≥1。 |
 | `add` / `remove` | 默认 []，各最多 100 条；每项 `{kind:human|agent,id}`，id 长 1–200。 |
 | `removeReferences` | 默认 []，最多 30 条；仅撤回草稿中指定的 unresolved/reference，不按模糊文本删人。 |
+| `requirementIds` | 仅 withdraw_requirements 使用，非空且最多30项，指定 pendingRequirements 中的稳定 id；其他 action 不接受非空值。 |
 
 update_members 必须至少有一项修改；不接受同一 `(kind,id)` 重复或同时增删。发起人不能移除。整批原子成功或失败；目录缺失、身份冲突、Agent 产品上限/安全/预算验证不能靠前端删行绕过。其他草稿人数要求产生 needs_input 时，200 也不表示可立即建群。
 
@@ -394,6 +395,8 @@ update_members 必须至少有一项修改；不接受同一 `(kind,id)` 重复�
 ```
 
 align_agent_target 仅支持 custom 模式，不能同时携带 add/remove/removeReferences。服务计算真实 `selectedAgentIds` 数量，客户端不传新数量。此动作只更新目标与审计历史，保留硬上限和其他要求，绝不顺带创建群。
+
+`withdraw_requirements` 只撤回指定待处理要求，不编辑成员或创建群；不允许同时携带 add/remove/removeReferences。使用同一套 operationId/expectedRevision/作用域和 outbox。旧命令省略新增空字段，保留历史幂等指纹。详见 [逐项恢复 API 和兼容约束](group-formation-recovery-20260912.md#api复用现有-actions)。
 
 ### 8.2 成功、冲突与重试
 

@@ -1,5 +1,7 @@
 # 自然语言建群：2026-09-12 群名修复补丁
 
+后续连续交互、用途/人选追问与待处理要求逐项撤回见 [同日优化补丁](group-formation-recovery-release-20260912.md)。本文保留群名修复当时的范围与测评，不作为后续版本的全量成绩。
+
 交付分支：`codex/group-formation-integration-20260911`，在初始交付 `5b597046` 上增量更新。本补丁不增加对主干新版意图识别的依赖。
 
 集成入口：[最新集成手册](group-formation-integration-current.md) · [API 参考](group-formation-api-current.md) · [GF-13 回归契约](group-formation-regression-contracts.md)。

@@ -186,22 +186,30 @@ def _pending_requirement_append_allowed(before, after, text, message_id):
     """
     if not isinstance(before, dict) or not isinstance(after, dict) or set(before) != set(after) or not message_id:
         return False
-    changed = [(before[key].get("pendingRequirements", []), after[key].get("pendingRequirements", []))
+    changed = [(key, before[key].get("pendingRequirements", []), after[key].get("pendingRequirements", []))
                for key in before if before[key].get("pendingRequirements", []) != after[key].get("pendingRequirements", [])]
     if len(changed) != 1:
         return False
-    old, new = changed[0]
+    draft_id, old, new = changed[0]
     if not isinstance(old, list) or not isinstance(new, list) or len(new) <= len(old) or new[:len(old)] != old:
         return False
     source_clauses = [part.strip() for part in re.split(r"[，,；;。！？!?\n]", text) if part.strip()]
     for record in new[len(old):]:
         if (not isinstance(record, dict)
                 or not {"text", "reason", "messageId"} <= record.keys()
-                or not record.keys() <= {"text", "reason", "messageId", "references", "quantityTargets"}
+                or not record.keys() <= {"id", "text", "reason", "messageId", "references", "quantityTargets"}
                 or record["messageId"] != message_id
                 or not isinstance(record["reason"], str) or record["reason"] not in {"identity", "count", "count_base"}
                 or not isinstance(record["text"], str) or not record["text"].strip()):
             return False
+        if "id" in record:
+            # Independent derivation, not the production helper. This only
+            # extends the opt-in supplemental provenance check; primary strict
+            # read-only scoring and frozen failures are deliberately unchanged.
+            expected_id = "pqr_" + hashlib.sha256(json.dumps(
+                [draft_id, message_id, record["reason"], record["text"]], ensure_ascii=False).encode()).hexdigest()[:16]
+            if record["id"] != expected_id:
+                return False
         # Production may retain ordered assertive clauses and omit unchanged
         # ones. Do not accept a substring with the original negation removed.
         cursor = 0
@@ -707,11 +715,16 @@ async def evaluate_conversations(scenarios, *, mode="replay", live=False, model=
         if global_mock_requested():
             raise ValueError("--live requires mock LLM disabled; existing environment is not overridden")
         caller = run_structured_skill
-    source_paths = [Path(__file__), ROOT / "scripts/evaluate_participant_operations.py"] + [
-        ROOT / "gmagent/group_formation" / name for name in
-        ("participants.py", "continuation.py", "participant_operations.py", "participant_repository.py",
-         "participant_pending.py", "participant_agents.py", "service.py", "recommender.py")]
-    source_paths.append(ROOT / "gmagent/scenarios/group_formation_module.py")
+    # Include the complete domain, not a hand-maintained subset that can omit
+    # a newly extracted compiler helper. Host/UI fingerprints are evidence too;
+    # hashing them does not imply this runner actually exercised browser/IM I/O.
+    source_paths = sorted(set([Path(__file__), ROOT / "scripts/evaluate_participant_operations.py",
+        *sorted((ROOT / "gmagent/group_formation").glob("*.py")),
+        *sorted((ROOT / "gmagent/scenarios").glob("*.py")),
+        *(ROOT / path for path in ("gmagent/core_service.py", "gmagent/async_processing.py",
+          "gmagent/api.py", "gmagent/integration_schema.py", "gmagent/integration_store.py",
+          "gmagent/postgres_store.py", "gmagent/structured_llm.py", "web/chat-simulator.js",
+          "web/chat-simulator.css", "web/chat-simulator.html"))]))
     if real_recommender:
         source_paths.append(ROOT / "scripts/participant_conversation_live_recommender.py")
     source_hashes = {str(path.relative_to(ROOT)): fingerprint(path.read_bytes()) for path in source_paths}

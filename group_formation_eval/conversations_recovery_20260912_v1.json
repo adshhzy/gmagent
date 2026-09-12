@@ -1,0 +1,1105 @@
+{
+  "schemaVersion": "participant-conversations-eval/1",
+  "datasetVersion": "recovery-20260912-v1",
+  "split": "development",
+  "provenance": "synthetic_development_recovery_current_state",
+  "evaluationRole": "development_regression_not_blind",
+  "annotationNotes": "新建开发回归；所有姓名和目录为合成。后续轮使用实际前轮状态，不修改旧集/基线。卡片CAS/逐项ID安全另由API测试覆盖。",
+  "scenarios": [
+    {
+      "id": "recovery_edit_query_1",
+      "category": "write_then_read",
+      "fixture": "human",
+      "turns": [
+        {
+          "text": "拉上何嘉，然后给我看看名单",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "addReferences": [
+                "finance"
+              ],
+              "queryAfterEdit": true,
+              "queryKind": "status"
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha",
+              "finance"
+            ]
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "evidence": "拉上何嘉",
+                "target": "human",
+                "mode": "add",
+                "value": [
+                  "何嘉"
+                ]
+              },
+              {
+                "op": "query",
+                "evidence": "给我看看名单",
+                "target": null,
+                "mode": "status",
+                "value": null
+              }
+            ]
+          },
+          "expectedReaction": "先原子添加何嘉，再展示更新后的名单；不改群名用途、不创建。"
+        },
+        {
+          "text": "今天天气怎么样",
+          "expected": {
+            "action": "ignore",
+            "fields": {},
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha",
+              "finance"
+            ]
+          },
+          "routeExpected": "fallback",
+          "offlineOutput": {
+            "route": "unrelated",
+            "draft": 1,
+            "ask": null,
+            "ops": []
+          },
+          "expectedReaction": "闲聊不删除草稿、不重放加人。"
+        },
+        {
+          "text": "去掉黄挺，再给我看看名单",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "removeReferences": [
+                "huang"
+              ],
+              "queryAfterEdit": true,
+              "queryKind": "status"
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "cha",
+              "finance"
+            ]
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "evidence": "去掉黄挺",
+                "target": "human",
+                "mode": "remove",
+                "value": [
+                  "黄挺"
+                ]
+              },
+              {
+                "op": "query",
+                "evidence": "给我看看名单",
+                "target": null,
+                "mode": "status",
+                "value": null
+              }
+            ]
+          },
+          "expectedReaction": "插话后回到同一草稿，只移除黄挺并显示更新后名单。"
+        },
+        {
+          "text": "群名叫发布讨论",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "displayName": "发布讨论"
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "displayName": "发布讨论",
+            "humanIds": [
+              "owner",
+              "cha",
+              "finance"
+            ]
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "evidence": "群名叫发布讨论",
+                "target": "name",
+                "mode": null,
+                "value": "发布讨论"
+              }
+            ]
+          },
+          "expectedReaction": "改名保留已编辑名单与用途。"
+        },
+        {
+          "text": "确认建群",
+          "expected": {
+            "action": "confirm",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 1,
+            "status": "created",
+            "displayName": "发布讨论",
+            "humanIds": [
+              "owner",
+              "cha",
+              "finance"
+            ]
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "evidence": "确认建群",
+                "target": null,
+                "mode": "create",
+                "value": null
+              }
+            ]
+          },
+          "expectedReaction": "明确确认后才模拟创建，成员和名称来自真实前轮。"
+        }
+      ]
+    },
+    {
+      "id": "recovery_edit_query_2",
+      "category": "write_then_read",
+      "fixture": "human",
+      "turns": [
+        {
+          "text": "拉上何嘉，再给我看看名单",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "addReferences": [
+                "finance"
+              ],
+              "queryAfterEdit": true,
+              "queryKind": "status"
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha",
+              "finance"
+            ]
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "evidence": "拉上何嘉",
+                "target": "human",
+                "mode": "add",
+                "value": [
+                  "何嘉"
+                ]
+              },
+              {
+                "op": "query",
+                "evidence": "给我看看名单",
+                "target": null,
+                "mode": "status",
+                "value": null
+              }
+            ]
+          },
+          "expectedReaction": "先原子添加何嘉，再展示更新后的名单；不改群名用途、不创建。"
+        },
+        {
+          "text": "今天天气怎么样",
+          "expected": {
+            "action": "ignore",
+            "fields": {},
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha",
+              "finance"
+            ]
+          },
+          "routeExpected": "fallback",
+          "offlineOutput": {
+            "route": "unrelated",
+            "draft": 1,
+            "ask": null,
+            "ops": []
+          },
+          "expectedReaction": "闲聊不删除草稿、不重放加人。"
+        },
+        {
+          "text": "去掉黄挺，再给我看看名单",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "removeReferences": [
+                "huang"
+              ],
+              "queryAfterEdit": true,
+              "queryKind": "status"
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "cha",
+              "finance"
+            ]
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "evidence": "去掉黄挺",
+                "target": "human",
+                "mode": "remove",
+                "value": [
+                  "黄挺"
+                ]
+              },
+              {
+                "op": "query",
+                "evidence": "给我看看名单",
+                "target": null,
+                "mode": "status",
+                "value": null
+              }
+            ]
+          },
+          "expectedReaction": "插话后回到同一草稿，只移除黄挺并显示更新后名单。"
+        },
+        {
+          "text": "群名叫发布讨论",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "displayName": "发布讨论"
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "displayName": "发布讨论",
+            "humanIds": [
+              "owner",
+              "cha",
+              "finance"
+            ]
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "evidence": "群名叫发布讨论",
+                "target": "name",
+                "mode": null,
+                "value": "发布讨论"
+              }
+            ]
+          },
+          "expectedReaction": "改名保留已编辑名单与用途。"
+        },
+        {
+          "text": "确认建群",
+          "expected": {
+            "action": "confirm",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 1,
+            "status": "created",
+            "displayName": "发布讨论",
+            "humanIds": [
+              "owner",
+              "cha",
+              "finance"
+            ]
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "evidence": "确认建群",
+                "target": null,
+                "mode": "create",
+                "value": null
+              }
+            ]
+          },
+          "expectedReaction": "明确确认后才模拟创建，成员和名称来自真实前轮。"
+        }
+      ]
+    },
+    {
+      "id": "recovery_edit_query_3",
+      "category": "write_then_read",
+      "fixture": "human",
+      "turns": [
+        {
+          "text": "拉上何嘉\n随后给我看看名单",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "addReferences": [
+                "finance"
+              ],
+              "queryAfterEdit": true,
+              "queryKind": "status"
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha",
+              "finance"
+            ]
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "evidence": "拉上何嘉",
+                "target": "human",
+                "mode": "add",
+                "value": [
+                  "何嘉"
+                ]
+              },
+              {
+                "op": "query",
+                "evidence": "给我看看名单",
+                "target": null,
+                "mode": "status",
+                "value": null
+              }
+            ]
+          },
+          "expectedReaction": "先原子添加何嘉，再展示更新后的名单；不改群名用途、不创建。"
+        },
+        {
+          "text": "今天天气怎么样",
+          "expected": {
+            "action": "ignore",
+            "fields": {},
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha",
+              "finance"
+            ]
+          },
+          "routeExpected": "fallback",
+          "offlineOutput": {
+            "route": "unrelated",
+            "draft": 1,
+            "ask": null,
+            "ops": []
+          },
+          "expectedReaction": "闲聊不删除草稿、不重放加人。"
+        },
+        {
+          "text": "去掉黄挺，再给我看看名单",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "removeReferences": [
+                "huang"
+              ],
+              "queryAfterEdit": true,
+              "queryKind": "status"
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "cha",
+              "finance"
+            ]
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "evidence": "去掉黄挺",
+                "target": "human",
+                "mode": "remove",
+                "value": [
+                  "黄挺"
+                ]
+              },
+              {
+                "op": "query",
+                "evidence": "给我看看名单",
+                "target": null,
+                "mode": "status",
+                "value": null
+              }
+            ]
+          },
+          "expectedReaction": "插话后回到同一草稿，只移除黄挺并显示更新后名单。"
+        },
+        {
+          "text": "群名叫发布讨论",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "displayName": "发布讨论"
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "displayName": "发布讨论",
+            "humanIds": [
+              "owner",
+              "cha",
+              "finance"
+            ]
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "evidence": "群名叫发布讨论",
+                "target": "name",
+                "mode": null,
+                "value": "发布讨论"
+              }
+            ]
+          },
+          "expectedReaction": "改名保留已编辑名单与用途。"
+        },
+        {
+          "text": "确认建群",
+          "expected": {
+            "action": "confirm",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 1,
+            "status": "created",
+            "displayName": "发布讨论",
+            "humanIds": [
+              "owner",
+              "cha",
+              "finance"
+            ]
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "evidence": "确认建群",
+                "target": null,
+                "mode": "create",
+                "value": null
+              }
+            ]
+          },
+          "expectedReaction": "明确确认后才模拟创建，成员和名称来自真实前轮。"
+        }
+      ]
+    },
+    {
+      "id": "recovery_purpose_answer_1",
+      "category": "question_answer",
+      "fixture": "purpose",
+      "memberIds": [
+        "owner"
+      ],
+      "draftOverrides": {
+        "references": []
+      },
+      "turns": [
+        {
+          "text": "主要是协调下周发布的事",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "purpose": "协调下周发布的事"
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "purpose": "协调下周发布的事",
+            "agentPolicy": "not_requested"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "evidence": "主要是协调下周发布的事",
+                "target": "purpose",
+                "mode": null,
+                "value": "协调下周发布的事"
+              }
+            ]
+          },
+          "expectedReaction": "将口语回答绑定当前用途追问，主要是不等于假设要是。"
+        },
+        {
+          "text": "拉上韩舟",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "addReferences": [
+                "supply"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "purpose": "协调下周发布的事",
+            "humanIds": [
+              "owner",
+              "supply"
+            ]
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "evidence": "拉上韩舟",
+                "target": "human",
+                "mode": "add",
+                "value": [
+                  "韩舟"
+                ]
+              }
+            ]
+          },
+          "expectedReaction": "添加明确成员，不覆盖已回答用途。"
+        },
+        {
+          "text": "群名叫发布协同",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "displayName": "发布协同"
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "purpose": "协调下周发布的事",
+            "displayName": "发布协同"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "evidence": "群名叫发布协同",
+                "target": "name",
+                "mode": null,
+                "value": "发布协同"
+              }
+            ]
+          },
+          "expectedReaction": "群名独立于用途。"
+        }
+      ]
+    },
+    {
+      "id": "recovery_purpose_answer_2",
+      "category": "question_answer",
+      "fixture": "purpose",
+      "memberIds": [
+        "owner"
+      ],
+      "draftOverrides": {
+        "references": []
+      },
+      "turns": [
+        {
+          "text": "就是为了协调下周发布的事",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "purpose": "协调下周发布的事"
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "purpose": "协调下周发布的事",
+            "agentPolicy": "not_requested"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "evidence": "就是为了协调下周发布的事",
+                "target": "purpose",
+                "mode": null,
+                "value": "协调下周发布的事"
+              }
+            ]
+          },
+          "expectedReaction": "将口语回答绑定当前用途追问，主要是不等于假设要是。"
+        },
+        {
+          "text": "拉上韩舟",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "addReferences": [
+                "supply"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "purpose": "协调下周发布的事",
+            "humanIds": [
+              "owner",
+              "supply"
+            ]
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "evidence": "拉上韩舟",
+                "target": "human",
+                "mode": "add",
+                "value": [
+                  "韩舟"
+                ]
+              }
+            ]
+          },
+          "expectedReaction": "添加明确成员，不覆盖已回答用途。"
+        },
+        {
+          "text": "群名叫发布协同",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "displayName": "发布协同"
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "purpose": "协调下周发布的事",
+            "displayName": "发布协同"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "evidence": "群名叫发布协同",
+                "target": "name",
+                "mode": null,
+                "value": "发布协同"
+              }
+            ]
+          },
+          "expectedReaction": "群名独立于用途。"
+        }
+      ]
+    },
+    {
+      "id": "recovery_identity_answer",
+      "category": "question_answer",
+      "fixture": "human",
+      "extraMembers": [
+        {
+          "id": "ye-dev",
+          "displayName": "叶衡-研发",
+          "aliases": [
+            "叶衡"
+          ],
+          "actorType": "human",
+          "metadata": {
+            "jobTitle": "研发"
+          }
+        },
+        {
+          "id": "ye-fin",
+          "displayName": "叶衡-财务",
+          "aliases": [
+            "叶衡"
+          ],
+          "actorType": "human",
+          "metadata": {
+            "jobTitle": "财务"
+          }
+        }
+      ],
+      "turns": [
+        {
+          "text": "拉上叶衡",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "addReferences": [
+                "叶衡"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "unresolvedReferences": [
+              "叶衡"
+            ]
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "evidence": "拉上叶衡",
+                "target": "human",
+                "mode": "add",
+                "value": [
+                  "叶衡"
+                ]
+              }
+            ]
+          },
+          "expectedReaction": "同名成员先澄清，不猜身份。"
+        },
+        {
+          "text": "叶衡就选研发那个",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "addReferences": [
+                "ye-dev"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "unresolvedReferences": [],
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha",
+              "ye-dev"
+            ]
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "evidence": "叶衡就选研发那个",
+                "target": "human",
+                "mode": "add",
+                "value": [
+                  "叶衡-研发"
+                ]
+              }
+            ]
+          },
+          "expectedReaction": "回答人选追问，不误作Agent方案选择，研发限定必须唯一。"
+        },
+        {
+          "text": "查看名单",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha",
+              "ye-dev"
+            ]
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "evidence": "查看名单",
+                "target": null,
+                "mode": "status",
+                "value": null
+              }
+            ]
+          },
+          "expectedReaction": "查询不重放添加，不加入财务同名人员。"
+        }
+      ]
+    },
+    {
+      "id": "recovery_numbered_withdrawal",
+      "category": "pending_recovery",
+      "fixture": "human",
+      "turns": [
+        {
+          "text": "群名叫甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲",
+          "expected": {
+            "action": "clarify",
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "displayName": "技术洞察群"
+          },
+          "routeExpected": "clarify",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": []
+          },
+          "expectedReaction": "超长名称整批拒绝并保留一条待处理要求。",
+          "allowClarificationMetadata": true
+        },
+        {
+          "text": "群名叫乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙乙，保密级别设为高",
+          "expected": {
+            "action": "clarify",
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "displayName": "技术洞察群"
+          },
+          "routeExpected": "clarify",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": []
+          },
+          "expectedReaction": "第二次失败新增另一条要求，不覆盖第一条。",
+          "allowClarificationMetadata": true
+        },
+        {
+          "text": "撤回第2条待处理要求，其他保留",
+          "expected": {
+            "action": "edit",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "displayName": "技术洞察群",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ]
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": []
+          },
+          "expectedReaction": "只撤回第二条，不清空第一条，也不修改任何成员。"
+        },
+        {
+          "text": "群名改为发布讨论",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "displayName": "发布讨论"
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "displayName": "发布讨论",
+            "pendingRequirements": []
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "evidence": "群名改为发布讨论",
+                "target": "name",
+                "mode": null,
+                "value": "发布讨论"
+              }
+            ]
+          },
+          "expectedReaction": "有效群名只解决剩余名称要求。"
+        },
+        {
+          "text": "查看名单",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "displayName": "发布讨论",
+            "pendingRequirements": [],
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ]
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "evidence": "查看名单",
+                "target": null,
+                "mode": "status",
+                "value": null
+              }
+            ]
+          },
+          "expectedReaction": "恢复后查询持久真实名单，不执行已撤回保密设置。"
+        }
+      ]
+    }
+  ]
+}

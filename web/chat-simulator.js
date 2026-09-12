@@ -2177,6 +2177,7 @@ function participantDraftCardHtml(draft, current = true, historical = false) {
     ${unresolved.length ? `<div class="participant-callout"><strong>还需要核对成员</strong>${unresolved.map(item => `<p>${escapeHtml(item.reference)} · ${item.status === "ambiguous" ? "存在同名，请指定具体成员" : "当前名单未找到"}${editable ? ` <button type="button" class="participant-remove" data-member-edit="reference" ${editAttrs} data-reference="${escapeHtml(item.reference)}">移除要求</button>` : ""}</p>
       ${(item.candidates || []).map(p => `<p class="participant-candidate">${escapeHtml(p.displayName)} <code>${escapeHtml(p.id)}</code></p>`).join("")}`).join("")}</div>` : ""}
     ${pendingQuestions.length ? `<div class="participant-callout participant-questions"><strong>${historical ? "当时待补充" : dormant ? "保留的待回答问题" : "等你补充"}</strong>${pendingQuestions.map(question => `<p>${escapeHtml(question.prompt)}</p>`).join("")}</div>` : ""}
+    ${(draft.pendingRequirements || []).length && !terminal ? `<div class="participant-callout participant-pending"><strong>尚未执行的要求</strong><p>补充具体内容，或只撤回不再需要的那一项；撤回不会建群。</p>${draft.pendingRequirements.map((item, index) => `<p><span>第 ${index + 1} 条：${escapeHtml(item.text)}</span>${editable && item.id ? ` <button type="button" class="participant-remove" data-member-edit="requirement" ${editAttrs} data-requirement-id="${escapeHtml(item.id)}" aria-label="撤回第${index + 1}条待处理要求">撤回这一项</button>` : ""}</p>`).join("")}</div>` : ""}
     ${issues.length ? `<div class="participant-callout"><strong>${historical ? "当时的提示" : draft.status === "blocked" ? "暂不能执行" : dormant ? "草稿提示" : "下一步"}</strong>${issues.map(issue => `<p>${escapeHtml(issue)}</p>`).join("")}</div>` : ""}
     ${draft.status === "ready" && canContinue && !pendingQuestions.length ? '<div class="participant-next"><strong>名单已准备好，等你确认</strong><p>输入 <code>确认建群</code> 即可继续；也可以说“加入某人”“去掉某人”或“取消建群”。</p></div>' : ""}
     <footer class="participant-footer"><p class="participant-safety">${draft.executionMode === "mock" ? '<span>Mock 演示</span> 未向真实 IM 发送邀请。' : draft.status === "created" ? "创建结果请以各成员的邀请状态为准。" : "当前仅核对草稿，尚未发送邀请。"}</p>
@@ -2215,13 +2216,13 @@ async function submitParticipantMemberCommand(scope, command, groupKey, requeste
   await refreshRuntime({quiet:true});
   appState.messageFeedSignature = "";
   renderMessages();
-  showToast("成员修改已保存，尚未发送邀请", "success");
+  showToast(command.action === "withdraw_requirements" ? "指定要求已撤回，尚未建群" : "成员修改已保存，尚未发送邀请", "success");
   return result;
 }
 
 async function handleParticipantMemberAction(button) {
   if (button.disabled || appState.workflowRequesting || appState.submitting || appState.autoRunning) return;
-  const {draftId, revision, memberEdit, kind, memberId, reference} = button.dataset;
+  const {draftId, revision, memberEdit, kind, memberId, reference, requirementId} = button.dataset;
   const groupKey = appState.groupKey, requesterId = appState.selectedMemberId;
   const scope = participantEditorScope(draftId, groupKey, requesterId);
   if (memberEdit === "add") {
@@ -2230,10 +2231,11 @@ async function handleParticipantMemberAction(button) {
   }
   button.disabled = true;
   // An uncertain transport failure retains this ID; a repeat cannot delete twice.
-  const command = button.memberCommand ||= {action:memberEdit === "align" ? "align_agent_target" : "update_members", draftId,
+  const command = button.memberCommand ||= {action:memberEdit === "requirement" ? "withdraw_requirements" : memberEdit === "align" ? "align_agent_target" : "update_members", draftId,
     operationId:`member-edit-${crypto.randomUUID()}`, expectedRevision:Number(revision), add:[],
     remove:memberEdit === "remove" ? [{kind, id:memberId}] : [],
-    removeReferences:memberEdit === "reference" ? [reference] : []};
+    removeReferences:memberEdit === "reference" ? [reference] : [],
+    ...(memberEdit === "requirement" ? {requirementIds:[requirementId]} : {})};
   try {
     await submitParticipantMemberCommand(scope, command, groupKey, requesterId);
   } catch (error) {

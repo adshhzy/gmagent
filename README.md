@@ -1,6 +1,6 @@
 # GM Agent Intent Recognition POC
 
-2026-09-12 自然语言建群同事交接（含群名修复）：[最新集成手册](docs/group-formation-integration-current.md) · [API参考](docs/group-formation-api-current.md) · [本次修复发布说明](docs/group-formation-release-20260912.md) · [初始集成范围](docs/group-formation-release-20260911.md)。支持真人/Agent统一草稿，不要求主干升级意图识别；真实IM邀请仍需宿主专项对接。
+2026-09-12 自然语言建群同事交接（含群名修复、连续交互与逐项撤回）：[最新集成手册](docs/group-formation-integration-current.md) · [API参考](docs/group-formation-api-current.md) · [本次优化发布说明](docs/group-formation-recovery-release-20260912.md) · [群名修复](docs/group-formation-release-20260912.md) · [初始集成范围](docs/group-formation-release-20260911.md)。支持真人/Agent统一草稿，不要求主干升级意图识别；真实IM邀请仍需宿主专项对接。
 
 This is a FastAPI-based GM Agent service for IM group-chat understanding,
 goal/intent state management, interaction planning, task decomposition, and

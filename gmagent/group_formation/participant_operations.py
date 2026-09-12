@@ -34,9 +34,9 @@ OPERATION_PROMPT = (
     "pendingAmendments是待处理要求；选择/确认不代表撤回，只有明确修改/撤回才输出对应操作。"
     "单纯不变用query/status；复合人数不变用count/keep/null，不能抄旧数字作exact。用途不暗示Agent。‘只要真人’仅forbidden，人数含发起人。"
     "转述、假设、条件、引用不当命令，但引号群名可设置；查询不当修改。绕过确认/权限或伪造草稿编号用ambiguous/evidence。复合操作按顺序。"
-    "例（op,target,mode,value,evidence）："
+    "questions为当前追问，按field解释答案。查询可接在修改后，证据分开；先查后改澄清。例（op,target,mode,value,evidence）："
     "‘魏工先不拉了’且未在目录→(members,human,remove,[\"魏工\"],魏工先不拉了)，ask=null。"
-    "‘张甲先算了，换成李乙’且对应p1/p2→(members,human,replace,[\"p1\",\"p2\"],张甲先算了，换成李乙)，证据保留两分句。"
+    "‘张甲先算了，换成李乙’=members/human/replace，旧新成对，证据含两分句。"
     "‘真人最多五位，机器人不变’→仅(count,human,max,5,真人最多五位)。"
     "‘选方案02并建吧’→select/2与control/create；所有操作仍需宿主校验。"
 )
@@ -143,6 +143,7 @@ def _recent_referents(context, full):
 
 def build_operation_context(context, drafts, resolver):
     from .continuation import recent_quantity_targets
+    from .participant_recovery import focused_pending
 
     full, visible, refs = _people(context, drafts, resolver)
     by_id = {p.get("id"): ref for ref, p in refs.items()}
@@ -167,15 +168,18 @@ def build_operation_context(context, drafts, resolver):
                         for p in draft.participants[:16]],
             "memberCount": len(draft.participants),
             "selected": next((i + 1 for i, p in enumerate(proposals) if p.id == draft.selected_agent_recommendation_id), None),
-            "questions": [{"field": str(q.get("field", ""))[:32], "prompt": str(q.get("prompt", ""))[:70]}
-                          for q in draft.pending_questions[:4]],
+            "questions": [{"id": q.get("id"), "revision": q.get("revision", draft.revision),
+                           "field": str(q.get("field", ""))[:32], "prompt": str(q.get("prompt", ""))[:70]}
+                          for q in draft.pending_questions[:4] if q.get("revision", draft.revision) == draft.revision],
+            "questionCount": len(draft.pending_questions),
             "unresolved": [{"name": str(u.get("reference", ""))[:60], "matches": len(u.get("candidates", [])),
                 "choices": [{"ref": by_id.get(c.get("id")), "name": str(c.get("displayName", ""))[:60]}
                             for c in u.get("candidates", [])[:4]]} for u in draft.unresolved[:6]],
             "unresolvedCount": len(draft.unresolved),
             "pendingAmendments": [{"text": str(item.get("text", ""))[:100],
                 "reason": str(item.get("reason", ""))[:24]}
-                for item in getattr(draft, "pending_requirements", [])[:3]],
+                for item in focused_pending(draft, context.text)],
+            "pendingAmendmentCount": len(draft.pending_requirements),
             "proposals": [{"n": n + 1, "names": [a.display_name[:40] for a in p.agents[:8]],
                 "capabilities": list(dict.fromkeys(cap for a in p.agents for cap in
                     [*getattr(a, "matched_required_capabilities", []), *getattr(a, "matched_optional_capabilities", [])]))[:8]}
@@ -235,13 +239,13 @@ def _future_condition(text):
 
 def _non_assertive(text):
     """Modality guard, not an enumeration of supported command sentences."""
-    return _future_condition(text) or bool(re.search(r"如果|假如|假设|要是|举例|例如|比如|听说|转述|(?:他|她|有人|客户|老板)说|"
+    return _future_condition(text) or bool(re.search(r"如果|假如|假设|(?<!主)要是|举例|例如|比如|听说|转述|(?:他|她|有人|客户|老板)说|"
                           r"是否|能否|可否|为什么|为何|怎么|如何|[?？]|[\"“「]", text))
 
 
 def _reversible_informational(text):
     """Polite questions can request draft edits; facts/why/how are not edits."""
-    return _future_condition(text) or bool(re.search(r"假如|假设|要是|举例|例如|比如|听说|转述|(?:他|她|有人|客户|老板)说|"
+    return _future_condition(text) or bool(re.search(r"假如|假设|(?<!主)要是|举例|例如|比如|听说|转述|(?:他|她|有人|客户|老板)说|"
                           r"如果(?!方便|可以|有空)|是否已|有没有|是不是|为什么|为何|怎么|如何|"
                           r"(?:目前|现在|当前).{0,12}(?:有几|多少|是几)|(?:多少|几个).{0,8}(?:成员|人|Agent)", text, re.I))
 
@@ -257,7 +261,7 @@ def _mutation_blocked(context, op):
         evidence = evidence.replace(op.value, "[value]")
     if _future_condition(sentence):
         return True
-    if re.search(r"假如|假设|要是|举例|例如|比如|听说|转述|(?:他|她|有人|客户|老板)说|如果(?!方便|可以|有空)", sentence):
+    if re.search(r"假如|假设|(?<!主)要是|举例|例如|比如|听说|转述|(?:他|她|有人|客户|老板)说|如果(?!方便|可以|有空)", sentence):
         return True
     # A separate why-question before an explicit edit does not erase the edit.
     return _reversible_informational(evidence)
@@ -458,7 +462,8 @@ def _member_authorized(op, draft):
         return True
     # A plain roster is a legitimate answer to the module's pending question.
     return op.mode == "add" and draft is not None and any(
-        q.get("field") in {"human_members", "human_identity"} for q in draft.pending_questions)
+        q.get("field") in {"human_members", "human_identity"}
+        and q.get("revision", draft.revision) == draft.revision for q in draft.pending_questions)
 
 
 def _control_authorized(op, context, draft):
@@ -726,7 +731,7 @@ def _base_count(draft, target, edits):
     return len(draft.participants)
 
 
-def _person_reference(raw, evidence, context, refs, full, resolver):
+def _person_reference(raw, evidence, context, refs, full, resolver, draft=None):
     if not isinstance(raw, str) or not raw or len(raw) > 120:
         _fail("identity")
     if raw in refs:
@@ -747,6 +752,9 @@ def _person_reference(raw, evidence, context, refs, full, resolver):
             _fail("identity")
     aliases = [a for a in person.get("aliases", []) if a != person.get("id")]
     directly_named = [a for a in aliases if len(a) >= 2 and a in evidence]
+    from .participant_recovery import identity_answer
+    if identity_answer(draft, evidence, full) == person["id"]:
+        return str(person["id"])
     if directly_named:
         if not any(len(resolver.resolve(a, context)) == 1 for a in directly_named):
             _fail("identity")
@@ -887,7 +895,8 @@ def compile_operations(result, context, drafts, resolver):
     if len(drafts) > 1 and not _multiple_draft_target_authorized(context, drafts, draft):
         return rejected("draft", True)
     protected_context = replace(protected_context, text=_mask_draft_address(protected_context.text, draft))
-    source_ops = result.ops
+    from .participant_recovery import separate_query_suffix, normalized_purpose_answer
+    source_ops = separate_query_suffix(result.ops, source_context.text)
     result = result.model_copy(update={"ops": [_normalize_recommendation_count(
         _protected_evidence(op, source_context.text, protected_context.text), protected_context) for op in source_ops]})
     full, visible, refs = _people(context, drafts, resolver)
@@ -928,6 +937,8 @@ def compile_operations(result, context, drafts, resolver):
                 continue
             value = op.value
             if op.op == "set":
+                if op.target == "purpose":
+                    value = normalized_purpose_answer(draft, source_context.text, source_op.evidence, value) or value
                 mutations += 1
                 key = {"purpose": "purpose", "name": "display_name", "agentPolicy": "agent_policy"}.get(op.target)
                 if not key or not isinstance(value, str):
@@ -944,7 +955,9 @@ def compile_operations(result, context, drafts, resolver):
                         _fail()
                     edit["refresh_agents"] = value == "requested"
                 elif not field_value_authorized(source_context.text, source_op.evidence, op.target, value):
-                    _fail()
+                    from .participant_recovery import purpose_answer
+                    if op.target != "purpose" or not purpose_answer(draft, source_context.text, source_op.evidence, value):
+                        _fail()
                 elif (draft is not None and value == getattr(draft, key, None)
                         and (key != "display_name" or draft.name_source == "explicit")):
                     # Reaffirming the same purpose/title is read-only. In a
@@ -983,7 +996,7 @@ def compile_operations(result, context, drafts, resolver):
                     grounded = set()
                     for clause in member_clauses:
                         try:
-                            grounded.add(_person_reference(raw, clause, context, refs, full, resolver))
+                            grounded.add(_person_reference(raw, clause, context, refs, full, resolver, draft))
                         except _InvalidOperation:
                             continue
                     if len(grounded) != 1:
@@ -1172,9 +1185,19 @@ def compile_operations(result, context, drafts, resolver):
                 if edit.get("target_agents", draft.target_agents) is None:
                     edit["target_agents"] = preserved_counts["agent"]
         if queries:
-            if mutations or controls or len(set(queries)) != 1:
+            if controls or len(set(queries)) != 1:
                 _fail("mixed")
-            edit.update(action="query", query_kind=queries[0])
+            if mutations:
+                from .participant_recovery import query_follows_edits
+                if draft is None or not query_follows_edits(source_ops, source_context.text):
+                    _fail("mixed")
+                # New recommendations may renumber proposals. Never explain old
+                # numbered proposals as if they belonged to the replacement.
+                if edit.get("refresh_agents") and queries[0] != "status":
+                    _fail("mixed")
+                edit.update(query_after_edit=True, query_kind=queries[0])
+            else:
+                edit.update(action="query", query_kind=queries[0])
         elif controls:
             if len(controls) != 1:
                 _fail("mixed")

@@ -6,7 +6,7 @@ import json
 import time
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_serializer
 
 from .schema import FormationModel, GroupRecommendationRequest
 from .brief import build_group_brief
@@ -19,13 +19,22 @@ class MemberIdentity(FormationModel):
 
 
 class MemberEditorCommand(FormationModel):
-    action: Literal["update_members", "align_agent_target"] = "update_members"
+    action: Literal["update_members", "align_agent_target", "withdraw_requirements"] = "update_members"
     draft_id: str = Field(min_length=1, max_length=100)
     operation_id: str = Field(min_length=8, max_length=150)
     expected_revision: int = Field(ge=1)
     add: list[MemberIdentity] = Field(default_factory=list, max_length=100)
     remove: list[MemberIdentity] = Field(default_factory=list, max_length=100)
     remove_references: list[str] = Field(default_factory=list, max_length=30)
+    requirement_ids: list[str] = Field(default_factory=list, max_length=30)
+
+    @model_serializer(mode="wrap")
+    def compatible_wire_payload(self, handler):
+        payload = handler(self)
+        if not self.requirement_ids and self.action != "withdraw_requirements":
+            payload.pop("requirement_ids", None)
+            payload.pop("requirementIds", None)
+        return payload
 
 
 def editor_brief(draft):
@@ -76,13 +85,19 @@ def candidates(service, context, draft_id, *, query="", kind="human", offset=0, 
 
 
 def command_fingerprint(command):
-    return hashlib.sha256(json.dumps(command.model_dump(mode="json"), sort_keys=True).encode()).hexdigest()
+    payload = command.model_dump(mode="json")
+    # Adding an optional command field must not invalidate old replay receipts.
+    if not command.requirement_ids and command.action != "withdraw_requirements":
+        payload.pop("requirement_ids", None)
+    return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
 
 
 def editor_error_message(code):
     return {
         "draft_revision_conflict": "名单已被另一条消息更新，本次修改未保存。请核对最新名单后重新选择。",
         "operation_id_reused": "该操作编号已用于另一项修改，请重新打开编辑器。",
+        "pending_requirement_not_found": "待处理要求已变化，请核对最新卡片后再撤回；其他要求未修改。",
+        "pending_directory_changed": "人员身份解析已变化，请先核对当前名单；本次未撤回要求或改变成员。",
         "requester_cannot_be_removed": "发起人不能从建群草稿中移除。",
         "human_not_available": "所选人员不在当前可邀请名录中，请重新选择。",
         "member_not_in_draft": "待移除成员或要求已发生变化，请核对最新名单。",
@@ -115,11 +130,36 @@ def update_members(service, context, raw):
         raise ValueError("member_edit_invalid_batch")
     if command.action == "update_members" and not add and not remove and not command.remove_references:
         raise ValueError("member_edit_empty")
+    if command.action == "withdraw_requirements":
+        if add or remove or command.remove_references or not command.requirement_ids:
+            raise ValueError("member_edit_invalid_batch")
+    elif command.requirement_ids:
+        raise ValueError("member_edit_invalid_batch")
 
     def change(prior):
         if not prior or prior.status in {"created", "cancelled", "blocked"}:
             raise ValueError("draft_read_only")
         draft = prior.model_copy(deep=True)
+        if command.action == "withdraw_requirements":
+            from .participant_recovery import withdraw_items
+            draft.pending_requirements = withdraw_items(prior, command.requirement_ids)
+            service._resolve(draft, context)
+            # A withdrawal is not permission to re-resolve a changed directory.
+            identities = lambda items: {(p.kind, p.directory_id, p.invitation_status) for p in items}
+            if identities(draft.participants) != identities(prior.participants) or draft.references != prior.references:
+                raise ValueError("pending_directory_changed")
+            draft.participants = prior.model_copy(deep=True).participants
+            draft.revision += 1
+            draft.status = "needs_input" if draft.issues else "ready"
+            draft.last_related_at = time.time()
+            draft.dialogue_state = "active"
+            draft.parser_mode = "member_editor"
+            draft.routing_trace = {"mode": "member_editor", "semanticCalls": 0}
+            draft.source_message_ids = list(dict.fromkeys([*draft.source_message_ids, context.message_id]))[-100:]
+            draft.operation_notice = "已撤回指定的待处理要求；名单和其他要求保持不变，尚未建群。"
+            draft.member_edit_receipt = {"operationId": command.operation_id, "fingerprint": fingerprint, "applied": True}
+            service._questions(draft)
+            return draft
         known = {(p.kind, p.directory_id) for p in prior.participants}
         known.update(("agent", identifier) for identifier in prior.selected_agent_ids)
         if not remove.issubset(known) or any(r not in prior.references for r in command.remove_references):

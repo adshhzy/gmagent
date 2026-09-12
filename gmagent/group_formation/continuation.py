@@ -257,6 +257,8 @@ def route_plan(service, context, *, confirmed_start=False):
                 if is_recent(draft) else None)
     agent_action = bool(quantity_targets or (_AGENT.search(text) and re.search(r"加入|加上|不要|不加|不需要|推荐|上限|最多|选择|选|就用|采用", text)))
     edit, complete = service.parse(context, draft)
+    if complete and edit.withdraw_requirement_ids:
+        return {"kind": "strong", "draft": draft}
     if complete and edit.action == "query":
         # A fully covered read-only query may inspect a paused/dormant draft.
         # This never resumes it or extends its weak conversation window.

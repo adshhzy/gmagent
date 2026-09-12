@@ -160,6 +160,8 @@ Agent推荐不是纯LLM自由编队：LLM提取用途、交付物和能力；确
 
 ## 7. 前后端一致性与错误恢复
 
+2026-09-12 连续交互增量：支持先修改再查询，以及绑定当前问题的用途/同名人选回答；卡片可通过 `withdraw_requirements` 逐项撤回待处理要求。见 [连续交互与逐项恢复](group-formation-recovery-20260912.md)，包括顺序限制、API、旧回执兼容和未完成边界。无需接入新版通用意图识别。
+
 后端是唯一真相源。消费 `analysis.groupDraft` 或 `outbox.payload.groupDraft`；客户端保存 `(originGroupKey, requesterId, draftId, revision)`。历史卡片只读，同草稿旧版本返回不能回滚最新卡片；只读回复有时revision不变，消息/回执变化仍要渲染。
 
 弹窗勾选只是本地状态，保存时发送增删差异。取消/搜索不写库；服务器按事务整批成功或拒绝。`operationId`稳定、`expectedRevision`必填，网络结果未知时原命令原ID重试。确定的409不能自动换新revision覆盖；提示用户载入最新名单后重新核对。不同命令必须用新operationId，即使前一次被拒绝。

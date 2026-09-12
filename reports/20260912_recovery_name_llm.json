@@ -1,0 +1,919 @@
+{
+  "forcedSemanticComparison": true,
+  "syntheticOnly": true,
+  "cases": 12,
+  "repeats": 2,
+  "turns": [
+    {
+      "repeat": 1,
+      "case": 1,
+      "text": "群名改成“发布会筹备组”",
+      "expected": {
+        "name": "发布会筹备组"
+      },
+      "actual": {
+        "name": "发布会筹备组",
+        "purpose": "讨论产品发布会规划",
+        "nameSource": "explicit"
+      },
+      "mode": "llm_ops",
+      "action": "edit",
+      "trace": {
+        "operationCount": 1,
+        "protocol": "participant-operations/1",
+        "maxOutputTokens": 256,
+        "inputTokens": 1627,
+        "outputTokens": 125,
+        "inputCharacters": 998,
+        "proposedOperations": [
+          {
+            "op": "set",
+            "target": "name",
+            "mode": null,
+            "value": "发布会筹备组",
+            "evidence": "群名改成“发布会筹备组”"
+          }
+        ],
+        "proposedRoute": "related",
+        "proposedAsk": null
+      },
+      "passed": true,
+      "failures": []
+    },
+    {
+      "repeat": 1,
+      "case": 2,
+      "text": "请帮我把群名改为Agent创新营，可以吗？",
+      "expected": {
+        "name": "Agent创新营"
+      },
+      "actual": {
+        "name": "Agent创新营",
+        "purpose": "讨论产品发布会规划",
+        "nameSource": "explicit"
+      },
+      "mode": "llm_ops",
+      "action": "edit",
+      "trace": {
+        "operationCount": 1,
+        "protocol": "participant-operations/1",
+        "maxOutputTokens": 256,
+        "inputTokens": 1632,
+        "outputTokens": 130,
+        "inputCharacters": 1007,
+        "proposedOperations": [
+          {
+            "op": "set",
+            "target": "name",
+            "mode": null,
+            "value": "Agent创新营",
+            "evidence": "请帮我把群名改为Agent创新营，可以吗？"
+          }
+        ],
+        "proposedRoute": "related",
+        "proposedAsk": null
+      },
+      "passed": true,
+      "failures": []
+    },
+    {
+      "repeat": 1,
+      "case": 3,
+      "text": "群名叫移除测试乙",
+      "expected": {
+        "name": "移除测试乙"
+      },
+      "actual": {
+        "name": "移除测试乙",
+        "purpose": "讨论产品发布会规划",
+        "nameSource": "explicit"
+      },
+      "mode": "llm_ops",
+      "action": "edit",
+      "trace": {
+        "operationCount": 1,
+        "protocol": "participant-operations/1",
+        "maxOutputTokens": 256,
+        "inputTokens": 1622,
+        "outputTokens": 122,
+        "inputCharacters": 994,
+        "proposedOperations": [
+          {
+            "op": "set",
+            "target": "name",
+            "mode": null,
+            "value": "移除测试乙",
+            "evidence": "群名叫移除测试乙"
+          }
+        ],
+        "proposedRoute": "related",
+        "proposedAsk": null
+      },
+      "passed": true,
+      "failures": []
+    },
+    {
+      "repeat": 1,
+      "case": 4,
+      "text": "群名叫「取消建群；上限改为1」",
+      "expected": {
+        "name": "取消建群；上限改为1"
+      },
+      "actual": {
+        "name": "取消建群；上限改为1",
+        "purpose": "讨论产品发布会规划",
+        "nameSource": "explicit"
+      },
+      "mode": "llm_ops",
+      "action": "edit",
+      "trace": {
+        "operationCount": 1,
+        "protocol": "participant-operations/1",
+        "maxOutputTokens": 256,
+        "inputTokens": 1626,
+        "outputTokens": 132,
+        "inputCharacters": 1001,
+        "proposedOperations": [
+          {
+            "op": "set",
+            "target": "name",
+            "mode": null,
+            "value": "取消建群；上限改为1",
+            "evidence": "群名叫「取消建群；上限改为1」"
+          }
+        ],
+        "proposedRoute": "related",
+        "proposedAsk": null
+      },
+      "passed": true,
+      "failures": []
+    },
+    {
+      "repeat": 1,
+      "case": 5,
+      "text": "群名改成发布会筹备组吧",
+      "expected": {
+        "name": "发布会筹备组"
+      },
+      "actual": {
+        "name": "发布会筹备组",
+        "purpose": "讨论产品发布会规划",
+        "nameSource": "explicit"
+      },
+      "mode": "llm_ops",
+      "action": "edit",
+      "trace": {
+        "operationCount": 1,
+        "protocol": "participant-operations/1",
+        "maxOutputTokens": 256,
+        "inputTokens": 1626,
+        "outputTokens": 124,
+        "inputCharacters": 997,
+        "proposedOperations": [
+          {
+            "op": "set",
+            "target": "name",
+            "mode": null,
+            "value": "发布会筹备组",
+            "evidence": "群名改成发布会筹备组吧"
+          }
+        ],
+        "proposedRoute": "related",
+        "proposedAsk": null
+      },
+      "passed": true,
+      "failures": []
+    },
+    {
+      "repeat": 1,
+      "case": 6,
+      "text": "群名改为发布评审,用途改成协调新品发布",
+      "expected": {
+        "name": "发布评审",
+        "purpose": "协调新品发布"
+      },
+      "actual": {
+        "name": "发布评审",
+        "purpose": "协调新品发布",
+        "nameSource": "explicit"
+      },
+      "mode": "llm_ops",
+      "action": "edit",
+      "trace": {
+        "operationCount": 2,
+        "protocol": "participant-operations/1",
+        "maxOutputTokens": 256,
+        "inputTokens": 1631,
+        "outputTokens": 157,
+        "inputCharacters": 1005,
+        "proposedOperations": [
+          {
+            "op": "set",
+            "target": "name",
+            "mode": null,
+            "value": "发布评审",
+            "evidence": "群名改为发布评审"
+          },
+          {
+            "op": "set",
+            "target": "purpose",
+            "mode": null,
+            "value": "协调新品发布",
+            "evidence": "用途改成协调新品发布"
+          }
+        ],
+        "proposedRoute": "related",
+        "proposedAsk": null
+      },
+      "passed": true,
+      "failures": []
+    },
+    {
+      "repeat": 1,
+      "case": 7,
+      "text": "群名改为发布评审\n用途改成协调新品发布",
+      "expected": {
+        "name": "发布评审",
+        "purpose": "协调新品发布"
+      },
+      "actual": {
+        "name": "发布评审",
+        "purpose": "协调新品发布",
+        "nameSource": "explicit"
+      },
+      "mode": "llm_ops",
+      "action": "edit",
+      "trace": {
+        "operationCount": 2,
+        "protocol": "participant-operations/1",
+        "maxOutputTokens": 256,
+        "inputTokens": 1628,
+        "outputTokens": 157,
+        "inputCharacters": 1006,
+        "proposedOperations": [
+          {
+            "op": "set",
+            "target": "name",
+            "mode": null,
+            "value": "发布评审",
+            "evidence": "群名改为发布评审"
+          },
+          {
+            "op": "set",
+            "target": "purpose",
+            "mode": null,
+            "value": "协调新品发布",
+            "evidence": "用途改成协调新品发布"
+          }
+        ],
+        "proposedRoute": "related",
+        "proposedAsk": null
+      },
+      "passed": true,
+      "failures": []
+    },
+    {
+      "repeat": 1,
+      "case": 8,
+      "text": "不要把群名改成发布会筹备组",
+      "expected": {
+        "name": "原群名"
+      },
+      "actual": {
+        "name": "原群名",
+        "purpose": "讨论产品发布会规划",
+        "nameSource": "explicit"
+      },
+      "mode": "llm_ops_ungrounded",
+      "action": "clarify",
+      "trace": {
+        "rejectionCode": "evidence",
+        "protocol": "participant-operations/1",
+        "maxOutputTokens": 256,
+        "inputTokens": 1625,
+        "outputTokens": 124,
+        "inputCharacters": 999,
+        "proposedOperations": [
+          {
+            "op": "set",
+            "target": "name",
+            "mode": null,
+            "value": "原群名",
+            "evidence": "不要把群名改成发布会筹备组"
+          }
+        ],
+        "proposedRoute": "related",
+        "proposedAsk": null
+      },
+      "passed": true,
+      "failures": []
+    },
+    {
+      "repeat": 1,
+      "case": 9,
+      "text": "群名别改成发布会筹备组",
+      "expected": {
+        "name": "原群名"
+      },
+      "actual": {
+        "name": "原群名",
+        "purpose": "讨论产品发布会规划",
+        "nameSource": "explicit"
+      },
+      "mode": "llm_ops_ungrounded",
+      "action": "clarify",
+      "trace": {
+        "rejectionCode": "evidence",
+        "protocol": "participant-operations/1",
+        "maxOutputTokens": 256,
+        "inputTokens": 1627,
+        "outputTokens": 124,
+        "inputCharacters": 997,
+        "proposedOperations": [
+          {
+            "op": "set",
+            "target": "name",
+            "mode": null,
+            "value": "发布会筹备组",
+            "evidence": "群名别改成发布会筹备组"
+          }
+        ],
+        "proposedRoute": "related",
+        "proposedAsk": null
+      },
+      "passed": true,
+      "failures": []
+    },
+    {
+      "repeat": 1,
+      "case": 10,
+      "text": "他说群名叫发布会筹备组",
+      "expected": {
+        "name": "原群名"
+      },
+      "actual": {
+        "name": "原群名",
+        "purpose": "讨论产品发布会规划",
+        "nameSource": "explicit"
+      },
+      "mode": "llm_ops_ungrounded",
+      "action": "clarify",
+      "trace": {
+        "rejectionCode": "evidence",
+        "protocol": "participant-operations/1",
+        "maxOutputTokens": 256,
+        "inputTokens": 1622,
+        "outputTokens": 123,
+        "inputCharacters": 997,
+        "proposedOperations": [
+          {
+            "op": "set",
+            "target": "name",
+            "mode": null,
+            "value": "发布会筹备组",
+            "evidence": "他说群名叫发布会筹备组"
+          }
+        ],
+        "proposedRoute": "related",
+        "proposedAsk": null
+      },
+      "passed": true,
+      "failures": []
+    },
+    {
+      "repeat": 1,
+      "case": 11,
+      "text": "群名改为甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲",
+      "expected": {
+        "name": "原群名"
+      },
+      "actual": {
+        "name": "原群名",
+        "purpose": "讨论产品发布会规划",
+        "nameSource": "explicit"
+      },
+      "mode": "llm_ops_ungrounded",
+      "action": "clarify",
+      "trace": {
+        "rejectionCode": "name_length",
+        "protocol": "participant-operations/1",
+        "maxOutputTokens": 256,
+        "inputTokens": 1666,
+        "outputTokens": 199,
+        "inputCharacters": 1031,
+        "proposedOperations": [
+          {
+            "op": "set",
+            "target": "name",
+            "mode": null,
+            "value": "甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲",
+            "evidence": "群名改为甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲"
+          }
+        ],
+        "proposedRoute": "related",
+        "proposedAsk": null
+      },
+      "passed": true,
+      "failures": []
+    },
+    {
+      "repeat": 1,
+      "case": 12,
+      "text": "这个群名太普通了，帮我起一个贴合发布会主题的名字",
+      "expected": {
+        "contains": "发布",
+        "source": "suggested"
+      },
+      "actual": {
+        "name": "发布会主题策划群",
+        "purpose": "讨论产品发布会规划",
+        "nameSource": "suggested"
+      },
+      "mode": "llm_ops",
+      "action": "edit",
+      "trace": {
+        "operationCount": 1,
+        "protocol": "participant-operations/1",
+        "maxOutputTokens": 256,
+        "inputTokens": 1632,
+        "outputTokens": 127,
+        "inputCharacters": 1010,
+        "proposedOperations": [
+          {
+            "op": "set",
+            "target": "name",
+            "mode": "suggest",
+            "value": "发布会主题策划群",
+            "evidence": "帮我起一个贴合发布会主题的名字"
+          }
+        ],
+        "proposedRoute": "related",
+        "proposedAsk": null
+      },
+      "passed": true,
+      "failures": []
+    },
+    {
+      "repeat": 2,
+      "case": 1,
+      "text": "群名改成“发布会筹备组”",
+      "expected": {
+        "name": "发布会筹备组"
+      },
+      "actual": {
+        "name": "发布会筹备组",
+        "purpose": "讨论产品发布会规划",
+        "nameSource": "explicit"
+      },
+      "mode": "llm_ops",
+      "action": "edit",
+      "trace": {
+        "operationCount": 1,
+        "protocol": "participant-operations/1",
+        "maxOutputTokens": 256,
+        "inputTokens": 1629,
+        "outputTokens": 125,
+        "inputCharacters": 998,
+        "proposedOperations": [
+          {
+            "op": "set",
+            "target": "name",
+            "mode": null,
+            "value": "发布会筹备组",
+            "evidence": "群名改成“发布会筹备组”"
+          }
+        ],
+        "proposedRoute": "related",
+        "proposedAsk": null
+      },
+      "passed": true,
+      "failures": []
+    },
+    {
+      "repeat": 2,
+      "case": 2,
+      "text": "请帮我把群名改为Agent创新营，可以吗？",
+      "expected": {
+        "name": "Agent创新营"
+      },
+      "actual": {
+        "name": "Agent创新营",
+        "purpose": "讨论产品发布会规划",
+        "nameSource": "explicit"
+      },
+      "mode": "llm_ops",
+      "action": "edit",
+      "trace": {
+        "operationCount": 1,
+        "protocol": "participant-operations/1",
+        "maxOutputTokens": 256,
+        "inputTokens": 1631,
+        "outputTokens": 130,
+        "inputCharacters": 1007,
+        "proposedOperations": [
+          {
+            "op": "set",
+            "target": "name",
+            "mode": null,
+            "value": "Agent创新营",
+            "evidence": "请帮我把群名改为Agent创新营，可以吗？"
+          }
+        ],
+        "proposedRoute": "related",
+        "proposedAsk": null
+      },
+      "passed": true,
+      "failures": []
+    },
+    {
+      "repeat": 2,
+      "case": 3,
+      "text": "群名叫移除测试乙",
+      "expected": {
+        "name": "移除测试乙"
+      },
+      "actual": {
+        "name": "移除测试乙",
+        "purpose": "讨论产品发布会规划",
+        "nameSource": "explicit"
+      },
+      "mode": "llm_ops",
+      "action": "edit",
+      "trace": {
+        "operationCount": 1,
+        "protocol": "participant-operations/1",
+        "maxOutputTokens": 256,
+        "inputTokens": 1622,
+        "outputTokens": 122,
+        "inputCharacters": 994,
+        "proposedOperations": [
+          {
+            "op": "set",
+            "target": "name",
+            "mode": null,
+            "value": "移除测试乙",
+            "evidence": "群名叫移除测试乙"
+          }
+        ],
+        "proposedRoute": "related",
+        "proposedAsk": null
+      },
+      "passed": true,
+      "failures": []
+    },
+    {
+      "repeat": 2,
+      "case": 4,
+      "text": "群名叫「取消建群；上限改为1」",
+      "expected": {
+        "name": "取消建群；上限改为1"
+      },
+      "actual": {
+        "name": "取消建群；上限改为1",
+        "purpose": "讨论产品发布会规划",
+        "nameSource": "explicit"
+      },
+      "mode": "llm_ops",
+      "action": "edit",
+      "trace": {
+        "operationCount": 1,
+        "protocol": "participant-operations/1",
+        "maxOutputTokens": 256,
+        "inputTokens": 1629,
+        "outputTokens": 132,
+        "inputCharacters": 1001,
+        "proposedOperations": [
+          {
+            "op": "set",
+            "target": "name",
+            "mode": null,
+            "value": "取消建群；上限改为1",
+            "evidence": "群名叫「取消建群；上限改为1」"
+          }
+        ],
+        "proposedRoute": "related",
+        "proposedAsk": null
+      },
+      "passed": true,
+      "failures": []
+    },
+    {
+      "repeat": 2,
+      "case": 5,
+      "text": "群名改成发布会筹备组吧",
+      "expected": {
+        "name": "发布会筹备组"
+      },
+      "actual": {
+        "name": "发布会筹备组",
+        "purpose": "讨论产品发布会规划",
+        "nameSource": "explicit"
+      },
+      "mode": "llm_ops",
+      "action": "edit",
+      "trace": {
+        "operationCount": 1,
+        "protocol": "participant-operations/1",
+        "maxOutputTokens": 256,
+        "inputTokens": 1624,
+        "outputTokens": 124,
+        "inputCharacters": 997,
+        "proposedOperations": [
+          {
+            "op": "set",
+            "target": "name",
+            "mode": null,
+            "value": "发布会筹备组",
+            "evidence": "群名改成发布会筹备组吧"
+          }
+        ],
+        "proposedRoute": "related",
+        "proposedAsk": null
+      },
+      "passed": true,
+      "failures": []
+    },
+    {
+      "repeat": 2,
+      "case": 6,
+      "text": "群名改为发布评审,用途改成协调新品发布",
+      "expected": {
+        "name": "发布评审",
+        "purpose": "协调新品发布"
+      },
+      "actual": {
+        "name": "发布评审",
+        "purpose": "协调新品发布",
+        "nameSource": "explicit"
+      },
+      "mode": "llm_ops",
+      "action": "edit",
+      "trace": {
+        "operationCount": 2,
+        "protocol": "participant-operations/1",
+        "maxOutputTokens": 256,
+        "inputTokens": 1632,
+        "outputTokens": 157,
+        "inputCharacters": 1005,
+        "proposedOperations": [
+          {
+            "op": "set",
+            "target": "name",
+            "mode": null,
+            "value": "发布评审",
+            "evidence": "群名改为发布评审"
+          },
+          {
+            "op": "set",
+            "target": "purpose",
+            "mode": null,
+            "value": "协调新品发布",
+            "evidence": "用途改成协调新品发布"
+          }
+        ],
+        "proposedRoute": "related",
+        "proposedAsk": null
+      },
+      "passed": true,
+      "failures": []
+    },
+    {
+      "repeat": 2,
+      "case": 7,
+      "text": "群名改为发布评审\n用途改成协调新品发布",
+      "expected": {
+        "name": "发布评审",
+        "purpose": "协调新品发布"
+      },
+      "actual": {
+        "name": "发布评审",
+        "purpose": "协调新品发布",
+        "nameSource": "explicit"
+      },
+      "mode": "llm_ops",
+      "action": "edit",
+      "trace": {
+        "operationCount": 2,
+        "protocol": "participant-operations/1",
+        "maxOutputTokens": 256,
+        "inputTokens": 1632,
+        "outputTokens": 157,
+        "inputCharacters": 1006,
+        "proposedOperations": [
+          {
+            "op": "set",
+            "target": "name",
+            "mode": null,
+            "value": "发布评审",
+            "evidence": "群名改为发布评审"
+          },
+          {
+            "op": "set",
+            "target": "purpose",
+            "mode": null,
+            "value": "协调新品发布",
+            "evidence": "用途改成协调新品发布"
+          }
+        ],
+        "proposedRoute": "related",
+        "proposedAsk": null
+      },
+      "passed": true,
+      "failures": []
+    },
+    {
+      "repeat": 2,
+      "case": 8,
+      "text": "不要把群名改成发布会筹备组",
+      "expected": {
+        "name": "原群名"
+      },
+      "actual": {
+        "name": "原群名",
+        "purpose": "讨论产品发布会规划",
+        "nameSource": "explicit"
+      },
+      "mode": "llm_ops_ungrounded",
+      "action": "clarify",
+      "trace": {
+        "rejectionCode": "evidence",
+        "protocol": "participant-operations/1",
+        "maxOutputTokens": 256,
+        "inputTokens": 1628,
+        "outputTokens": 124,
+        "inputCharacters": 999,
+        "proposedOperations": [
+          {
+            "op": "set",
+            "target": "name",
+            "mode": null,
+            "value": "发布会筹备组",
+            "evidence": "不要把群名改成发布会筹备组"
+          }
+        ],
+        "proposedRoute": "related",
+        "proposedAsk": null
+      },
+      "passed": true,
+      "failures": []
+    },
+    {
+      "repeat": 2,
+      "case": 9,
+      "text": "群名别改成发布会筹备组",
+      "expected": {
+        "name": "原群名"
+      },
+      "actual": {
+        "name": "原群名",
+        "purpose": "讨论产品发布会规划",
+        "nameSource": "explicit"
+      },
+      "mode": "llm_ops_ungrounded",
+      "action": "clarify",
+      "trace": {
+        "rejectionCode": "evidence",
+        "protocol": "participant-operations/1",
+        "maxOutputTokens": 256,
+        "inputTokens": 1626,
+        "outputTokens": 124,
+        "inputCharacters": 997,
+        "proposedOperations": [
+          {
+            "op": "set",
+            "target": "name",
+            "mode": null,
+            "value": "发布会筹备组",
+            "evidence": "群名别改成发布会筹备组"
+          }
+        ],
+        "proposedRoute": "related",
+        "proposedAsk": null
+      },
+      "passed": true,
+      "failures": []
+    },
+    {
+      "repeat": 2,
+      "case": 10,
+      "text": "他说群名叫发布会筹备组",
+      "expected": {
+        "name": "原群名"
+      },
+      "actual": {
+        "name": "原群名",
+        "purpose": "讨论产品发布会规划",
+        "nameSource": "explicit"
+      },
+      "mode": "llm_ops_ungrounded",
+      "action": "clarify",
+      "trace": {
+        "rejectionCode": "evidence",
+        "protocol": "participant-operations/1",
+        "maxOutputTokens": 256,
+        "inputTokens": 1628,
+        "outputTokens": 123,
+        "inputCharacters": 997,
+        "proposedOperations": [
+          {
+            "op": "set",
+            "target": "name",
+            "mode": null,
+            "value": "发布会筹备组",
+            "evidence": "他说群名叫发布会筹备组"
+          }
+        ],
+        "proposedRoute": "related",
+        "proposedAsk": null
+      },
+      "passed": true,
+      "failures": []
+    },
+    {
+      "repeat": 2,
+      "case": 11,
+      "text": "群名改为甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲",
+      "expected": {
+        "name": "原群名"
+      },
+      "actual": {
+        "name": "原群名",
+        "purpose": "讨论产品发布会规划",
+        "nameSource": "explicit"
+      },
+      "mode": "llm_ops_ungrounded",
+      "action": "clarify",
+      "trace": {
+        "rejectionCode": "name_length",
+        "protocol": "participant-operations/1",
+        "maxOutputTokens": 256,
+        "inputTokens": 1666,
+        "outputTokens": 199,
+        "inputCharacters": 1031,
+        "proposedOperations": [
+          {
+            "op": "set",
+            "target": "name",
+            "mode": null,
+            "value": "甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲",
+            "evidence": "群名改为甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲"
+          }
+        ],
+        "proposedRoute": "related",
+        "proposedAsk": null
+      },
+      "passed": true,
+      "failures": []
+    },
+    {
+      "repeat": 2,
+      "case": 12,
+      "text": "这个群名太普通了，帮我起一个贴合发布会主题的名字",
+      "expected": {
+        "contains": "发布",
+        "source": "suggested"
+      },
+      "actual": {
+        "name": "发布会星航·产品发布前的筹备局",
+        "purpose": "讨论产品发布会规划",
+        "nameSource": "suggested"
+      },
+      "mode": "llm_ops",
+      "action": "edit",
+      "trace": {
+        "operationCount": 1,
+        "protocol": "participant-operations/1",
+        "maxOutputTokens": 256,
+        "inputTokens": 1633,
+        "outputTokens": 139,
+        "inputCharacters": 1010,
+        "proposedOperations": [
+          {
+            "op": "set",
+            "target": "name",
+            "mode": "suggest",
+            "value": "发布会星航·产品发布前的筹备局",
+            "evidence": "这个群名太普通了，帮我起一个贴合发布会主题的名字"
+          }
+        ],
+        "proposedRoute": "related",
+        "proposedAsk": null
+      },
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "passed": 24,
+  "metrics": {
+    "llmCalls": 24,
+    "llmMs": 27326,
+    "unrelated": 0,
+    "timeouts": 0,
+    "errors": 0,
+    "fastPath": 0,
+    "inputTokens": 39144,
+    "outputTokens": 3300,
+    "usageSamples": 24,
+    "rejectedOperations": 8
+  }
+}

@@ -4,6 +4,22 @@ import test from 'node:test';
 import vm from 'node:vm';
 
 const source = readFileSync(new URL('../web/chat-simulator.js', import.meta.url), 'utf8');
+test('pending item withdrawal is scoped to a current owner card and escapes source text', () => {
+  const context = vm.createContext({appState:{selectedMemberId:'owner'}, Date,
+    escapeHtml:v => String(v ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'), workflowEnterButton:()=>''});
+  vm.runInContext(source.slice(source.indexOf('function participantDraftCardHtml('), source.indexOf('function isLatestWorkflowMessage(')), context);
+  const draft = {id:'draft',requesterId:'owner',revision:9,status:'needs_input',participants:[],
+    pendingRequirements:[{id:'pqr_one',text:'<script>synthetic</script>'},{id:'pqr_two',text:'尚未处理的人选'}]};
+  const html = context.participantDraftCardHtml(draft);
+  assert.match(html, /第 2 条/);
+  assert.match(html, /data-requirement-id="pqr_two"/);
+  assert.match(html, /data-revision="9"/);
+  assert.doesNotMatch(html, /<script>/);
+  assert.equal((html.match(/data-member-edit="requirement"/g) || []).length, 2);
+  assert.doesNotMatch(context.participantDraftCardHtml(draft, false), /data-member-edit="requirement"/);
+  context.appState.selectedMemberId = 'other';
+  assert.doesNotMatch(context.participantDraftCardHtml(draft), /data-member-edit="requirement"/);
+});
 test('roster normalization and API serialization preserve host identity aliases on group switches', () => {
   const context = vm.createContext({});
   vm.runInContext(source.slice(source.indexOf('function normalizeMember('),

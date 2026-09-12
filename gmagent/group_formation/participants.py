@@ -109,8 +109,10 @@ class ParticipantEdit(FormationModel):
     max_recommendations: int | None = Field(default=None, ge=1, le=5)
     query_kind: str | None = None
     query_proposals: list[int] = Field(default_factory=list)
+    query_after_edit: bool = False
     confirm_after_edit: bool = False
     discard_pending_requirement: bool = False
+    withdraw_requirement_ids: list[str] = Field(default_factory=list)
     semantic_operations: list[dict[str, Any]] = Field(default_factory=list)
     semantic_metrics: dict[str, Any] = Field(default_factory=dict)
 
@@ -363,6 +365,12 @@ class ParticipantFormationService:
         return list(dict.fromkeys(names))
 
     def parse(self, context, draft) -> tuple[ParticipantEdit, bool]:
+        from .participant_recovery import withdrawal_ids
+        withdrawn = withdrawal_ids(context.text, draft)
+        if withdrawn is not None:
+            if withdrawn:
+                return ParticipantEdit(action="edit", target_draft_id=draft.id, withdraw_requirement_ids=withdrawn), True
+            return ParticipantEdit(action="clarify", clarification_reason="未找到指定的待处理要求，请核对最新卡片的编号；未撤回其他要求。"), True
         names = extract_name(context.text)
         text = mask_name_values(context.text).strip()
         if names.explicit and name_command_blocked(context.text):
@@ -760,6 +768,8 @@ class ParticipantFormationService:
             # Provider JSON is always validated against OperationResult above.
             if not isinstance(parsed, ParticipantEdit):
                 raise TypeError("unexpected_participant_operation_result")
+            if parsed.query_after_edit or parsed.withdraw_requirement_ids:
+                return ParticipantEdit(action="clarify"), "llm_ungrounded"
             if parsed.action == "ignore":
                 self.continuation_metrics["unrelated"] += 1
                 return ParticipantEdit(action="ignore"), "llm_unrelated"
@@ -849,6 +859,7 @@ class ParticipantFormationService:
     def apply(self, context, edit, mode="deterministic", *, expected_revision=None, preceding_agent_session_id=None, agent_recommendation=None, draft_id=None):
         from .continuation import window_seconds
         from .participant_pending import pending_requirement, resolve_requirements
+        from .participant_recovery import identify_requirement, withdrawal_ids, withdraw_items
         if edit.display_name is not None and not 1 <= len(edit.display_name.strip()) <= MAX_NAME_LENGTH:
             edit = ParticipantEdit(action="clarify", semantic_metrics={"rejectionCode": "name"},
                 clarification_reason=f"群名请填写1至{MAX_NAME_LENGTH}个字符；本次未截断名称，也未修改其他字段。")
@@ -873,6 +884,13 @@ class ParticipantFormationService:
                 draft.issues = [draft.operation_notice, *prior.issues]
                 return draft
         def change(prior):
+            if edit.withdraw_requirement_ids:
+                excluded = {"action", "target_draft_id", "withdraw_requirement_ids", "semantic_metrics", "semantic_operations"}
+                if (edit.action != "edit" or prior is None
+                        or edit.target_draft_id != prior.id
+                        or edit.model_dump(exclude=excluded) != ParticipantEdit(action="edit").model_dump(exclude=excluded)
+                        or withdrawal_ids(context.text, prior) != edit.withdraw_requirement_ids):
+                    raise ValueError("pending_requirement_withdrawal_not_authorized")
             if edit.action == "ignore" and prior is not None:
                 return prior
             if edit.action == "start" or prior is None:
@@ -911,12 +929,15 @@ class ParticipantFormationService:
                 return draft
             if edit.action in {"clarify", "ignore"}:
                 if pending and not any(p.get("text") == pending["text"] for p in draft.pending_requirements):
-                    draft.pending_requirements.append(pending)
+                    draft.pending_requirements.append(identify_requirement(draft, pending))
                 draft.status = "needs_input"
                 draft.issues = [edit.clarification_reason or "尚未确定本句要执行的建群操作，原草稿已保留；请补充修改对象或期望结果。"]
                 self._questions(draft)
                 return draft
             if edit.action != "confirm":
+                if edit.withdraw_requirement_ids:
+                    draft.pending_requirements = withdraw_items(draft, edit.withdraw_requirement_ids)
+                    draft.operation_notice = "已撤回指定的待处理要求；其他要求和名单保留，尚未建群。"
                 if edit.target_agents is not None:
                     from .agent_target_policy import remember_target, target_policy
                     remember_target(draft, edit.target_agents, target_policy(context.text, draft.agent_target_policy), context.message_id)
@@ -1020,6 +1041,14 @@ class ParticipantFormationService:
                     for participant in draft.participants:
                         participant.invitation_status = "added"
             self._questions(draft)
+            if edit.query_after_edit:
+                if edit.action != "edit" or edit.confirm_after_edit:
+                    raise ValueError("post_query_not_authorized")
+                notice = self.query_result(draft, edit, mode).operation_notice or ""
+                notice = notice.replace("未修改名单。", "").replace("名单未修改。", "")
+                notice = notice.replace("未重新推荐或修改名单。", "本次查询未另行推荐。")
+                draft.operation_notice = "本轮修改已处理，以下为更新后的草稿（未发送邀请）：\n" + notice
+                draft.routing_trace["postQuery"] = edit.query_kind
             return draft
         result = self.repository.mutate(context, change, expected_revision=expected_revision, draft_id=draft_id)
         # Deterministic registration is replay-safe. A crash here is recoverable

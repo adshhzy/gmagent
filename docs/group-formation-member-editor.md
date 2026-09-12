@@ -47,6 +47,8 @@
 
 ## API
 
+2026-09-12 增加 `withdraw_requirements` action：复用本节 actions 接口，以 requirementIds 撤回指定未执行要求，不混入成员差异，不顺带建群。卡片按钮仍使用当前 revision、稳定 operationId 与宿主可信身份。[详细协议及示例](group-formation-recovery-20260912.md#api复用现有-actions)。
+
 统一前缀：`/api/v1/special-scenarios/group-formation/drafts/{draftId}`。
 
 两接口均沿用 `GM_AGENT_ORCHESTRATION_TOKEN` Bearer 鉴权。`requesterId` 是可信宿主代传身份，**不是客户端自证登录**：主干 IM/BFF 必须把当前登录用户映射到该身份并限制可访问的来源群。不能将带共享 token 的接口直接暴露给任意前端用户。无 token 的开发配置只适用于本机模拟器。
