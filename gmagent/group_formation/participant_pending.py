@@ -223,6 +223,15 @@ def resolve_requirements(requirements, context, edit, resolver):
                 resolved = not remaining
                 requirement["references"] = remaining
         elif reason in {"count", "count_base"}:
+            from .participant_quantities import literal_agent_count_operation
+            from .participant_operations import _integer
+            pending_delta = literal_agent_count_operation(text, _integer) if reason == "count_base" else None
+            if pending_delta and pending_delta["mode"] == "delta" and edit.target_agents is None:
+                # A cap/name/card edit cannot supply a missing actual count.
+                # A successfully compiled delta from a known base *can* resolve
+                # it, including retries that correctly start at human-only zero.
+                retained.append(requirement)
+                continue
             if requirement.get("repair", {}).get("missing") == "relation":
                 # An upper-bound edit is not an answer about exact vs added
                 # count. Multiple pending count requirements stay explicit.

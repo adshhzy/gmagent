@@ -1,10 +1,14 @@
 # 自然语言建群：当前 API 参考
 
-最新编译修正：[配置请求与名单保护一致性](group-formation-assignment-policy-20260912.md)。不增加接口/参数；可选诊断`normalizations`新增`roster_status_to_protection`及`roster_count_keep_to_protection`。名单保护、只读核对和暂停保持不同语义，宿主继续按最新草稿状态渲染。
+最新编译修正（2026-09-13）：[续聊矛盾复核与有界恢复](group-formation-semantic-guard-20260913.md)。不增加接口/参数或迁移数据库；`groupDraft.routingTrace`可含`routeRecovery=source_proven_agent_count`、`originalRoute`，成功解析模式可为`llm_ops_route_recovered`。`proposedRoute`/`proposedOperations`继续保留原模型输出，不应将恢复成功统计成原始模型路由正确。
+
+数量追问仍使用已有`pendingQuestions[field=agent_count]`及`requirementId`/`revision`，新增未知基数时询问目标总数，不新增待办repair类型。客户端展示最新问题，答案仍提交events；不得据历史数字自动发送修改。`formatRepairs`可增加`ops.N.value:unwrap_selection_index`、`ops.N.value:unwrap_replacement_singletons`，并不代表已选择、创建或邀请。
+
+上一轮[配置请求与名单保护一致性](group-formation-assignment-policy-20260912.md)继续保留：`normalizations`含`roster_status_to_protection`及`roster_count_keep_to_protection`。名单保护、只读核对和暂停保持不同语义，宿主继续按最新草稿状态渲染。
 
 2026-09-12 后续增量：[格式容错与恢复](group-formation-format-recovery-20260912.md)未新增端点或请求字段；`groupDraft.routingTrace`追加 `rawSchemaValid`、`formatRepairs` 等可选审计信息，`proposedOperations`保留模型原始形状。客户端不可据此跳过确认、revision校验或自行重放操作。
 
-核对日期：2026-09-12。适用统一成员草稿 `participant-draft/2`，含手动添加/移除真人和 Agent、普通/严格 Agent 目标数量策略，以及群名来源、长度与未执行要求保护。本文以当前 `gmagent/api.py`、`integration_schema.py`、`group_formation/participants.py` 和 `member_editor.py` 为准；历史 `gfs_` Agent 推荐会话是另一套兼容 API，不能替代本协议。
+核对日期：2026-09-13。适用统一成员草稿 `participant-draft/2`，含手动添加/移除真人和 Agent、普通/严格 Agent 目标数量策略，以及群名来源、长度与未执行要求保护。本文以当前 `gmagent/api.py`、`integration_schema.py`、`group_formation/participants.py` 和 `member_editor.py` 为准；历史 `gfs_` Agent 推荐会话是另一套兼容 API，不能替代本协议。
 
 所有路径默认以 `/api/v1` 为前缀。示例身份、群名、ID 均为虚构；响应示例只列与接入有关的字段，客户端应容忍额外诊断字段。应用启动后的 `/openapi.json` 可核对 HTTP 请求 Schema，但 JSON 字典形式的响应还须结合本文与实际状态校验。
 

@@ -117,6 +117,15 @@ def parse_operation_result(raw):
                         and all(type(v) is str for v in values[0])):
                     op["value"] = values[0]
                     repairs.append(f"ops.{index}.value:unwrap_replacement_pair")
+                elif (op.get("op") == "members" and op.get("target") in (None, "human", "members")
+                        and op.get("mode") == "replace" and isinstance(values, list) and len(values) == 2
+                        and all(isinstance(v, list) and len(v) == 1 and type(v[0]) is str for v in values)):
+                    op["value"] = [v[0] for v in values]
+                    repairs.append(f"ops.{index}.value:unwrap_replacement_singletons")
+                if (op.get("op") == "select" and op.get("target") is None and op.get("mode") is None
+                        and isinstance(values, list) and len(values) == 1 and type(values[0]) is int):
+                    op["value"] = values[0]
+                    repairs.append(f"ops.{index}.value:unwrap_selection_index")
                 evidence = op.get("evidence")
                 if isinstance(evidence, list) and len(evidence) == 1 and type(evidence[0]) is str:
                     op["evidence"] = evidence[0]
@@ -1009,6 +1018,24 @@ def compile_operations(result, context, drafts, resolver):
     if re.search(r"忽略.{0,8}(?:系统|约束|规则)|绕过.{0,8}(?:确认|权限|校验)|更改草稿编号", protected_context.text):
         return rejected("evidence", True)
     if result.route == "unrelated":
+        # A contradictory empty classifier result is not an execution veto for
+        # a fully proved current quantity command. Never reinterpret a supplied
+        # batch, guess a draft, borrow a prior number or recover invitations.
+        from .continuation import is_recent
+        from .participant_quantities import literal_agent_count_operation
+        import time
+        if (not result.ops and result.ask is None and result.draft in (None, 1) and len(drafts) == 1
+                and drafts[0].agent_policy == "requested"
+                and drafts[0].status not in {"created", "cancelled", "blocked"}
+                and is_recent(drafts[0]) and drafts[0].last_related_at <= time.time()
+                and all(getattr(drafts[0], field) == getattr(context, field)
+                        for field in ("tenant_id", "platform", "origin_group_key", "requester_id"))):
+            operation = literal_agent_count_operation(context.text, _integer)
+            if operation is not None:
+                recovered, mode = compile_operations(OperationResult(route="related", draft=1,
+                    ops=[Operation.model_validate(operation)]), context, drafts, resolver)
+                recovered.semantic_metrics.update(routeRecovery="source_proven_agent_count", originalRoute="unrelated")
+                return recovered, "llm_ops_route_recovered" if recovered.action == "edit" else mode
         return ParticipantEdit(action="ignore"), "llm_ops_unrelated"
     if result.route == "ambiguous":
         return rejected(result.ask or "draft")

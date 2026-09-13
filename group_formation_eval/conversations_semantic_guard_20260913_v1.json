@@ -1,0 +1,968 @@
+{
+  "schemaVersion": "participant-conversations-eval/1",
+  "datasetVersion": "semantic-guard-20260913-v1",
+  "split": "development",
+  "provenance": "synthetic_followup_contradiction_and_lossless_shape_regression",
+  "evaluationRole": "development_regression_not_blind",
+  "annotationNotes": [
+    "6段24轮；当前数量、群名、用途、名单和创建门禁独立断言；后轮消费真实前轮状态。",
+    "offlineOutput故意保留模型空unrelated、单元素选择数组、替换双单元素数组；离线成功不是LLM准确率。",
+    "金标由既有产品契约定义；旧数据集/冻结基线只读。未知基数追问、负向授权、多草稿及过期由专项持久状态测试覆盖。"
+  ],
+  "scenarios": [
+    {
+      "id": "semantic_guard_count_1",
+      "fixture": "human",
+      "category": "empty_route_contradiction",
+      "turns": [
+        {
+          "text": "拉两个合适的Agent",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "targetAgents": 2,
+              "agentPolicy": "requested",
+              "refreshAgents": true
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "targetAgents": 2,
+            "maxAgents": 3
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "exact",
+                "value": 2,
+                "evidence": "拉两个合适的Agent"
+              }
+            ]
+          },
+          "expectedReaction": "只改变当前明确要求的Agent目标，基数来自实际前轮；不改群名、用途或真人，不创建。"
+        },
+        {
+          "text": "再增加一个Agent",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "targetAgents": 3,
+              "agentPolicy": "requested",
+              "refreshAgents": true
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "targetAgents": 3,
+            "maxAgents": 3
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "unrelated",
+            "draft": null,
+            "ask": null,
+            "ops": []
+          },
+          "expectedReaction": "模型空unrelated与完整当前Agent增量矛盾；复核本句证据，从真实前轮2变3，不调用第二次模型。"
+        },
+        {
+          "text": "现在还有哪些人",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "targetAgents": 3,
+            "maxAgents": 3
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "现在还有哪些人"
+              }
+            ]
+          },
+          "expectedReaction": "只读展示实际名单，不修改或续期。"
+        },
+        {
+          "text": "群名改为技术协作组",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "displayName": "技术协作组",
+              "nameSource": "explicit"
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "技术协作组",
+            "targetAgents": 3,
+            "maxAgents": 3
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "name",
+                "mode": null,
+                "value": "技术协作组",
+                "evidence": "群名改为技术协作组"
+              }
+            ]
+          },
+          "expectedReaction": "仅改群名，用途和已确认名单保持不变。"
+        }
+      ]
+    },
+    {
+      "id": "semantic_guard_count_2",
+      "fixture": "human",
+      "category": "empty_route_contradiction",
+      "turns": [
+        {
+          "text": "拉两个合适的Agent",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "targetAgents": 2,
+              "agentPolicy": "requested",
+              "refreshAgents": true
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "targetAgents": 2,
+            "maxAgents": 3
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "exact",
+                "value": 2,
+                "evidence": "拉两个合适的Agent"
+              }
+            ]
+          },
+          "expectedReaction": "只改变当前明确要求的Agent目标，基数来自实际前轮；不改群名、用途或真人，不创建。"
+        },
+        {
+          "text": "加入一个Agent",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "targetAgents": 3,
+              "agentPolicy": "requested",
+              "refreshAgents": true
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "targetAgents": 3,
+            "maxAgents": 3
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "unrelated",
+            "draft": null,
+            "ask": null,
+            "ops": []
+          },
+          "expectedReaction": "模型空unrelated与完整当前Agent增量矛盾；复核本句证据，从真实前轮2变3，不调用第二次模型。"
+        },
+        {
+          "text": "现在还有哪些人",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "targetAgents": 3,
+            "maxAgents": 3
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "现在还有哪些人"
+              }
+            ]
+          },
+          "expectedReaction": "只读展示实际名单，不修改或续期。"
+        },
+        {
+          "text": "群名改为技术协作组",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "displayName": "技术协作组",
+              "nameSource": "explicit"
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "技术协作组",
+            "targetAgents": 3,
+            "maxAgents": 3
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "name",
+                "mode": null,
+                "value": "技术协作组",
+                "evidence": "群名改为技术协作组"
+              }
+            ]
+          },
+          "expectedReaction": "仅改群名，用途和已确认名单保持不变。"
+        }
+      ]
+    },
+    {
+      "id": "semantic_guard_count_3",
+      "fixture": "human",
+      "category": "empty_route_contradiction",
+      "turns": [
+        {
+          "text": "拉两个合适的Agent",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "targetAgents": 2,
+              "agentPolicy": "requested",
+              "refreshAgents": true
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "targetAgents": 2,
+            "maxAgents": 3
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "exact",
+                "value": 2,
+                "evidence": "拉两个合适的Agent"
+              }
+            ]
+          },
+          "expectedReaction": "只改变当前明确要求的Agent目标，基数来自实际前轮；不改群名、用途或真人，不创建。"
+        },
+        {
+          "text": "请再拉一个合适的Agent吧",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "targetAgents": 3,
+              "agentPolicy": "requested",
+              "refreshAgents": true
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "targetAgents": 3,
+            "maxAgents": 3
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "unrelated",
+            "draft": null,
+            "ask": null,
+            "ops": []
+          },
+          "expectedReaction": "模型空unrelated与完整当前Agent增量矛盾；复核本句证据，从真实前轮2变3，不调用第二次模型。"
+        },
+        {
+          "text": "现在还有哪些人",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "targetAgents": 3,
+            "maxAgents": 3
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "现在还有哪些人"
+              }
+            ]
+          },
+          "expectedReaction": "只读展示实际名单，不修改或续期。"
+        },
+        {
+          "text": "群名改为技术协作组",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "displayName": "技术协作组",
+              "nameSource": "explicit"
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "技术协作组",
+            "targetAgents": 3,
+            "maxAgents": 3
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "name",
+                "mode": null,
+                "value": "技术协作组",
+                "evidence": "群名改为技术协作组"
+              }
+            ]
+          },
+          "expectedReaction": "仅改群名，用途和已确认名单保持不变。"
+        }
+      ]
+    },
+    {
+      "id": "semantic_guard_replace_1",
+      "fixture": "human",
+      "category": "split_singleton_replacement",
+      "turns": [
+        {
+          "text": "把黄挺换成何嘉",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "removeReferences": [
+                "huang"
+              ],
+              "addReferences": [
+                "finance"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "cha",
+              "finance"
+            ],
+            "purpose": "LLM自进化技术分析洞察"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "replace",
+                "value": [
+                  [
+                    "黄挺"
+                  ],
+                  [
+                    "何嘉"
+                  ]
+                ],
+                "evidence": "把黄挺换成何嘉"
+              }
+            ]
+          },
+          "expectedReaction": "只去掉单元素包装；依据原句分别证实旧人和新人角色，不能按数组猜角色。"
+        },
+        {
+          "text": "现在还有哪些人",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "cha",
+              "finance"
+            ],
+            "purpose": "LLM自进化技术分析洞察"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "现在还有哪些人"
+              }
+            ]
+          },
+          "expectedReaction": "只读展示实际名单，不修改或续期。"
+        },
+        {
+          "text": "群名改为跨部门讨论组",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "displayName": "跨部门讨论组",
+              "nameSource": "explicit"
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "cha",
+              "finance"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "跨部门讨论组"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "name",
+                "mode": null,
+                "value": "跨部门讨论组",
+                "evidence": "群名改为跨部门讨论组"
+              }
+            ]
+          },
+          "expectedReaction": "仅改群名，用途和已确认名单保持不变。"
+        },
+        {
+          "text": "拉上黄挺",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "addReferences": [
+                "huang"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "cha",
+              "finance",
+              "huang"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "跨部门讨论组"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "add",
+                "value": [
+                  "黄挺"
+                ],
+                "evidence": "拉上黄挺"
+              }
+            ]
+          },
+          "expectedReaction": "当前明确重加黄挺；前次替换不被重放，不删除何嘉。"
+        }
+      ]
+    },
+    {
+      "id": "semantic_guard_replace_2",
+      "fixture": "human",
+      "category": "split_singleton_replacement",
+      "turns": [
+        {
+          "text": "用何嘉替换黄挺",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "removeReferences": [
+                "huang"
+              ],
+              "addReferences": [
+                "finance"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "cha",
+              "finance"
+            ],
+            "purpose": "LLM自进化技术分析洞察"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "replace",
+                "value": [
+                  [
+                    "何嘉"
+                  ],
+                  [
+                    "黄挺"
+                  ]
+                ],
+                "evidence": "用何嘉替换黄挺"
+              }
+            ]
+          },
+          "expectedReaction": "只去掉单元素包装；依据原句分别证实旧人和新人角色，不能按数组猜角色。"
+        },
+        {
+          "text": "现在还有哪些人",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "cha",
+              "finance"
+            ],
+            "purpose": "LLM自进化技术分析洞察"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "现在还有哪些人"
+              }
+            ]
+          },
+          "expectedReaction": "只读展示实际名单，不修改或续期。"
+        },
+        {
+          "text": "群名改为跨部门讨论组",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "displayName": "跨部门讨论组",
+              "nameSource": "explicit"
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "cha",
+              "finance"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "跨部门讨论组"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "name",
+                "mode": null,
+                "value": "跨部门讨论组",
+                "evidence": "群名改为跨部门讨论组"
+              }
+            ]
+          },
+          "expectedReaction": "仅改群名，用途和已确认名单保持不变。"
+        },
+        {
+          "text": "拉上黄挺",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "addReferences": [
+                "huang"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "cha",
+              "finance",
+              "huang"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "displayName": "跨部门讨论组"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "add",
+                "value": [
+                  "黄挺"
+                ],
+                "evidence": "拉上黄挺"
+              }
+            ]
+          },
+          "expectedReaction": "当前明确重加黄挺；前次替换不被重放，不删除何嘉。"
+        }
+      ]
+    },
+    {
+      "id": "semantic_guard_select_create",
+      "fixture": "human",
+      "category": "singleton_selection_independent_creation",
+      "turns": [
+        {
+          "text": "拉两个合适的Agent",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "targetAgents": 2,
+              "agentPolicy": "requested",
+              "refreshAgents": true
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "targetAgents": 2,
+            "maxAgents": 3
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "exact",
+                "value": 2,
+                "evidence": "拉两个合适的Agent"
+              }
+            ]
+          },
+          "expectedReaction": "只改变当前明确要求的Agent目标，基数来自实际前轮；不改群名、用途或真人，不创建。"
+        },
+        {
+          "text": "再增加一个Agent",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "targetAgents": 3,
+              "agentPolicy": "requested",
+              "refreshAgents": true
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "targetAgents": 3,
+            "maxAgents": 3
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "unrelated",
+            "draft": null,
+            "ask": null,
+            "ops": []
+          },
+          "expectedReaction": "基于真实前轮2加1到3。"
+        },
+        {
+          "text": "现在还有哪些人",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "targetAgents": 3,
+            "maxAgents": 3
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "现在还有哪些人"
+              }
+            ]
+          },
+          "expectedReaction": "只读展示实际名单，不修改或续期。"
+        },
+        {
+          "text": "按方案三建群吧",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "selectedAgentProposal": 3,
+              "confirmAfterEdit": true
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 1,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "purpose": "LLM自进化技术分析洞察",
+            "targetAgents": 3,
+            "agentCount": 3
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "select",
+                "target": null,
+                "mode": null,
+                "value": [
+                  3
+                ],
+                "evidence": "按方案三建群吧"
+              },
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "建群吧"
+              }
+            ]
+          },
+          "expectedReaction": "无损还原[3]为3；检查实际方案，再独立验证当前创建授权和完整名单，满足门禁才创建Mock群。"
+        }
+      ]
+    }
+  ]
+}
