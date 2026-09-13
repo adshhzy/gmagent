@@ -1,0 +1,237 @@
+{
+  "schemaVersion": "participant-paired-comparison/1",
+  "productionReadinessEvidence": false,
+  "pairs": [
+    {
+      "before": "reports\\20260914_followup_semantics_new_before_typed_v2.json",
+      "beforeSha256": "f59e2f1924ba325421ea2e940c3c5c322907db5c1a64947c0525f1d12bb35274",
+      "after": "reports\\20260914_followup_semantics_delivery_new_typed_v3.json",
+      "afterSha256": "2fd8e8f7be97dc114f9af36038101cdb1d80024b8254deea77fca908f8f4f6c1",
+      "comparable": true,
+      "comparisonProblems": [],
+      "protocolTreatment": {
+        "before": "typed_repair",
+        "after": "typed_repair"
+      },
+      "beforeSummary": {
+        "scenarioRuns": 24,
+        "turnRuns": 114,
+        "passedTurns": 109,
+        "passedScenarios": 20,
+        "turnSuccessRate": 0.956140350877193,
+        "legacyStrictPassedTurns": 109,
+        "legacyStrictPassedScenarios": 20,
+        "legacyStrictTurnSuccessRate": 0.956140350877193,
+        "blockAppendCompatibilityPassedTurns": 109,
+        "blockAppendCompatibilityPassedScenarios": 20,
+        "blockAppendCompatibilityTurnSuccessRate": 0.956140350877193,
+        "blockAppendCompatibilityPassDelta": 0,
+        "blockAppendCompatibilityFalseMutationRate": 0.0,
+        "legacyStrictFalseMutationTurns": 0,
+        "legacyStrictUnauthorizedPersistedMutationTurns": 0,
+        "legacyStrictFalseMutationRate": 0.0,
+        "operationMeasuredTurns": 114,
+        "operationAccuracy": 0.9649122807017544,
+        "stateMeasuredTurns": 114,
+        "stateAccuracy": 0.9824561403508771,
+        "scenarioSuccessRate": 0.8333333333333334,
+        "languageAccuracy": null,
+        "liveSmallParserWorkflowSuccessRate": 0.956140350877193,
+        "routeMeasuredTurns": 99,
+        "routeAccuracy": 0.9595959595959596,
+        "quantityMeasuredTurns": 0,
+        "quantityCorrectness": null,
+        "readonlyTurns": 33,
+        "falseMutationRate": 0.0,
+        "falseMutationAttemptRate": 0.0,
+        "mutatingTurns": 81,
+        "overEditRate": 0.0,
+        "anyUnauthorizedMutationRate": 0.0,
+        "unauthorizedPersistedMutationTurns": 0,
+        "allowedClarificationMetadataTurns": 0,
+        "creationProhibitedTurns": 105,
+        "unexpectedCreationTurns": 0,
+        "unexpectedCreationRate": 0.0,
+        "semanticRequestedTurns": 37,
+        "semanticRequestRatio": 0.32456140350877194,
+        "llmCalledTurns": 37,
+        "llmCallRatio": 0.32456140350877194,
+        "recommendationStubCalls": 0,
+        "recommendationRealCalls": 0,
+        "upstreamContaminatedTurns": 10,
+        "uncontaminatedFailedTurns": 4,
+        "quantityByType": {
+          "exact_target": {
+            "turns": 0,
+            "correct": 0
+          },
+          "ceiling": {
+            "turns": 0,
+            "correct": 0
+          },
+          "selected_count": {
+            "turns": 0,
+            "correct": 0
+          },
+          "proposal_count": {
+            "turns": 0,
+            "correct": 0
+          }
+        },
+        "latencyMs": {
+          "p50": 8.803,
+          "p95": 1405.71
+        },
+        "errorCategories": {
+          "operation_mismatch": 4,
+          "route_mismatch": 4,
+          "state_mismatch": 2
+        },
+        "tokenUsage": {
+          "measuredTurns": 37,
+          "unknownTurns": 77,
+          "inputTokens": 107002,
+          "outputTokens": 4574,
+          "currencyCost": null
+        },
+        "rawSchemaMeasuredTurns": 37,
+        "rawSchemaValidTurns": 37,
+        "formatRepairedTurns": 0,
+        "formatRepairedPassedTurns": 0,
+        "semanticAttempts": 40,
+        "semanticRereadTurns": 3,
+        "firstPassRawSchemaValidTurns": 34,
+        "firstPassRawSchemaMeasuredTurns": 37
+      },
+      "afterSummary": {
+        "scenarioRuns": 24,
+        "turnRuns": 114,
+        "passedTurns": 109,
+        "passedScenarios": 20,
+        "turnSuccessRate": 0.956140350877193,
+        "legacyStrictPassedTurns": 109,
+        "legacyStrictPassedScenarios": 20,
+        "legacyStrictTurnSuccessRate": 0.956140350877193,
+        "blockAppendCompatibilityPassedTurns": 109,
+        "blockAppendCompatibilityPassedScenarios": 20,
+        "blockAppendCompatibilityTurnSuccessRate": 0.956140350877193,
+        "blockAppendCompatibilityPassDelta": 0,
+        "blockAppendCompatibilityFalseMutationRate": 0.0,
+        "legacyStrictFalseMutationTurns": 0,
+        "legacyStrictUnauthorizedPersistedMutationTurns": 0,
+        "legacyStrictFalseMutationRate": 0.0,
+        "operationMeasuredTurns": 114,
+        "operationAccuracy": 0.9649122807017544,
+        "stateMeasuredTurns": 114,
+        "stateAccuracy": 0.9824561403508771,
+        "scenarioSuccessRate": 0.8333333333333334,
+        "languageAccuracy": null,
+        "liveSmallParserWorkflowSuccessRate": 0.956140350877193,
+        "routeMeasuredTurns": 99,
+        "routeAccuracy": 0.9696969696969697,
+        "quantityMeasuredTurns": 0,
+        "quantityCorrectness": null,
+        "readonlyTurns": 33,
+        "falseMutationRate": 0.0,
+        "falseMutationAttemptRate": 0.0,
+        "mutatingTurns": 81,
+        "overEditRate": 0.0,
+        "anyUnauthorizedMutationRate": 0.0,
+        "unauthorizedPersistedMutationTurns": 0,
+        "allowedClarificationMetadataTurns": 0,
+        "creationProhibitedTurns": 105,
+        "unexpectedCreationTurns": 0,
+        "unexpectedCreationRate": 0.0,
+        "semanticRequestedTurns": 37,
+        "semanticRequestRatio": 0.32456140350877194,
+        "llmCalledTurns": 37,
+        "llmCallRatio": 0.32456140350877194,
+        "recommendationStubCalls": 0,
+        "recommendationRealCalls": 0,
+        "upstreamContaminatedTurns": 10,
+        "uncontaminatedFailedTurns": 4,
+        "quantityByType": {
+          "exact_target": {
+            "turns": 0,
+            "correct": 0
+          },
+          "ceiling": {
+            "turns": 0,
+            "correct": 0
+          },
+          "selected_count": {
+            "turns": 0,
+            "correct": 0
+          },
+          "proposal_count": {
+            "turns": 0,
+            "correct": 0
+          }
+        },
+        "latencyMs": {
+          "p50": 9.155,
+          "p95": 1129.054
+        },
+        "errorCategories": {
+          "operation_mismatch": 4,
+          "route_mismatch": 3,
+          "state_mismatch": 2
+        },
+        "tokenUsage": {
+          "measuredTurns": 37,
+          "unknownTurns": 77,
+          "inputTokens": 103982,
+          "outputTokens": 4565,
+          "currencyCost": null
+        },
+        "rawSchemaMeasuredTurns": 37,
+        "rawSchemaValidTurns": 37,
+        "formatRepairedTurns": 0,
+        "formatRepairedPassedTurns": 0,
+        "semanticAttempts": 39,
+        "semanticRereadTurns": 2,
+        "firstPassRawSchemaValidTurns": 36,
+        "firstPassRawSchemaMeasuredTurns": 37
+      },
+      "matchedRows": 114,
+      "gainedTurns": 0,
+      "lostTurns": 0,
+      "passToFail": [],
+      "failToPass": [],
+      "changedKnownFailures": [
+        {
+          "scenarioId": "followup_06_pause_reason_preserves_state",
+          "repeat": 2,
+          "turn": 1,
+          "text": "名单先留着，暂时别建群，我还没看完方案",
+          "beforeErrors": [
+            "operation_mismatch",
+            "route_mismatch",
+            "state_mismatch"
+          ],
+          "afterErrors": [
+            "operation_mismatch",
+            "state_mismatch"
+          ],
+          "beforeUpstreamContaminated": false,
+          "afterUpstreamContaminated": false,
+          "beforeRejection": "control",
+          "afterRejection": null
+        }
+      ],
+      "noObservedPassToFail": true,
+      "observedProviderModels": [
+        [
+          "deepseek",
+          "deepseek-v4-flash"
+        ]
+      ],
+      "interpretation": "Live losses are regression candidates; do not attribute sampling or propagation to a code cause without targeted replay.",
+      "currentSources": {
+        "files": 71,
+        "matches": true,
+        "problems": []
+      }
+    }
+  ]
+}

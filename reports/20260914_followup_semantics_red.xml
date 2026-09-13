@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="14" skipped="0" tests="42" time="0.819" timestamp="2026-09-14T05:26:16.297172+08:00" hostname="DESKTOP-JQ7E817"><testcase classname="tests.test_participant_followup_semantics" name="test_answer_uses_current_candidates_not_a_real_replacement[replace-\u5b63\u6668\u8981\u6d4b\u8bd5\u7684\uff0c\u540d\u5355\u91cc\u90a3\u4e2a\u5b63\u6668-\u6d4b\u8bd5]" time="0.007"><failure message="AssertionError: assert ('clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000025F738BB500&gt;)
+text = '季晨要测试的，名单里那个季晨-测试', shape = 'replace'
+
+    @pytest.mark.parametrize("text", ["季晨要测试的，名单里那个季晨-测试", "季晨就选季晨-测试那个",
+                                     "就选季晨-测试", "季晨要测试的", "我要的是季晨-测试"])
+    @pytest.mark.parametrize("shape", ["replace", "ambiguous"])
+    def test_answer_uses_current_candidates_not_a_real_replacement(compiler, text, shape):
+        context, draft, resolver = identity_fixture(compiler)
+        operations = [op("members", text, target="human", mode="replace", value=["季晨", "季晨-测试"])]
+        proposal = dict(route="related", draft=1, ops=operations, ask=None) if shape == "replace" else dict(
+            route="ambiguous", draft=1, ops=[], ask="identity")
+        before = draft.model_dump()
+        edit, _ = compile_operations(proposal, replace(context, text=text), [draft], resolver)
+&gt;       assert edit.action == "edit" and edit.add_references == ["ji-qa"]
+E       AssertionError: assert ('clarify' == 'edit'
+E         
+E         - edit
+E         + clarify)
+
+tests\test_participant_followup_semantics.py:45: AssertionError</failure></testcase><testcase classname="tests.test_participant_followup_semantics" name="test_answer_uses_current_candidates_not_a_real_replacement[replace-\u5b63\u6668\u5c31\u9009\u5b63\u6668-\u6d4b\u8bd5\u90a3\u4e2a]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000025F738FB140&gt;)
+text = '季晨就选季晨-测试那个', shape = 'replace'
+
+    @pytest.mark.parametrize("text", ["季晨要测试的，名单里那个季晨-测试", "季晨就选季晨-测试那个",
+                                     "就选季晨-测试", "季晨要测试的", "我要的是季晨-测试"])
+    @pytest.mark.parametrize("shape", ["replace", "ambiguous"])
+    def test_answer_uses_current_candidates_not_a_real_replacement(compiler, text, shape):
+        context, draft, resolver = identity_fixture(compiler)
+        operations = [op("members", text, target="human", mode="replace", value=["季晨", "季晨-测试"])]
+        proposal = dict(route="related", draft=1, ops=operations, ask=None) if shape == "replace" else dict(
+            route="ambiguous", draft=1, ops=[], ask="identity")
+        before = draft.model_dump()
+        edit, _ = compile_operations(proposal, replace(context, text=text), [draft], resolver)
+&gt;       assert edit.action == "edit" and edit.add_references == ["ji-qa"]
+E       AssertionError: assert ('clarify' == 'edit'
+E         
+E         - edit
+E         + clarify)
+
+tests\test_participant_followup_semantics.py:45: AssertionError</failure></testcase><testcase classname="tests.test_participant_followup_semantics" name="test_answer_uses_current_candidates_not_a_real_replacement[replace-\u5c31\u9009\u5b63\u6668-\u6d4b\u8bd5]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000025F738FBFE0&gt;)
+text = '就选季晨-测试', shape = 'replace'
+
+    @pytest.mark.parametrize("text", ["季晨要测试的，名单里那个季晨-测试", "季晨就选季晨-测试那个",
+                                     "就选季晨-测试", "季晨要测试的", "我要的是季晨-测试"])
+    @pytest.mark.parametrize("shape", ["replace", "ambiguous"])
+    def test_answer_uses_current_candidates_not_a_real_replacement(compiler, text, shape):
+        context, draft, resolver = identity_fixture(compiler)
+        operations = [op("members", text, target="human", mode="replace", value=["季晨", "季晨-测试"])]
+        proposal = dict(route="related", draft=1, ops=operations, ask=None) if shape == "replace" else dict(
+            route="ambiguous", draft=1, ops=[], ask="identity")
+        before = draft.model_dump()
+        edit, _ = compile_operations(proposal, replace(context, text=text), [draft], resolver)
+&gt;       assert edit.action == "edit" and edit.add_references == ["ji-qa"]
+E       AssertionError: assert ('clarify' == 'edit'
+E         
+E         - edit
+E         + clarify)
+
+tests\test_participant_followup_semantics.py:45: AssertionError</failure></testcase><testcase classname="tests.test_participant_followup_semantics" name="test_answer_uses_current_candidates_not_a_real_replacement[replace-\u5b63\u6668\u8981\u6d4b\u8bd5\u7684]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000025F738FB560&gt;)
+text = '季晨要测试的', shape = 'replace'
+
+    @pytest.mark.parametrize("text", ["季晨要测试的，名单里那个季晨-测试", "季晨就选季晨-测试那个",
+                                     "就选季晨-测试", "季晨要测试的", "我要的是季晨-测试"])
+    @pytest.mark.parametrize("shape", ["replace", "ambiguous"])
+    def test_answer_uses_current_candidates_not_a_real_replacement(compiler, text, shape):
+        context, draft, resolver = identity_fixture(compiler)
+        operations = [op("members", text, target="human", mode="replace", value=["季晨", "季晨-测试"])]
+        proposal = dict(route="related", draft=1, ops=operations, ask=None) if shape == "replace" else dict(
+            route="ambiguous", draft=1, ops=[], ask="identity")
+        before = draft.model_dump()
+        edit, _ = compile_operations(proposal, replace(context, text=text), [draft], resolver)
+&gt;       assert edit.action == "edit" and edit.add_references == ["ji-qa"]
+E       AssertionError: assert ('clarify' == 'edit'
+E         
+E         - edit
+E         + clarify)
+
+tests\test_participant_followup_semantics.py:45: AssertionError</failure></testcase><testcase classname="tests.test_participant_followup_semantics" name="test_answer_uses_current_candidates_not_a_real_replacement[replace-\u6211\u8981\u7684\u662f\u5b63\u6668-\u6d4b\u8bd5]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000025F738F97C0&gt;)
+text = '我要的是季晨-测试', shape = 'replace'
+
+    @pytest.mark.parametrize("text", ["季晨要测试的，名单里那个季晨-测试", "季晨就选季晨-测试那个",
+                                     "就选季晨-测试", "季晨要测试的", "我要的是季晨-测试"])
+    @pytest.mark.parametrize("shape", ["replace", "ambiguous"])
+    def test_answer_uses_current_candidates_not_a_real_replacement(compiler, text, shape):
+        context, draft, resolver = identity_fixture(compiler)
+        operations = [op("members", text, target="human", mode="replace", value=["季晨", "季晨-测试"])]
+        proposal = dict(route="related", draft=1, ops=operations, ask=None) if shape == "replace" else dict(
+            route="ambiguous", draft=1, ops=[], ask="identity")
+        before = draft.model_dump()
+        edit, _ = compile_operations(proposal, replace(context, text=text), [draft], resolver)
+&gt;       assert edit.action == "edit" and edit.add_references == ["ji-qa"]
+E       AssertionError: assert ('clarify' == 'edit'
+E         
+E         - edit
+E         + clarify)
+
+tests\test_participant_followup_semantics.py:45: AssertionError</failure></testcase><testcase classname="tests.test_participant_followup_semantics" name="test_answer_uses_current_candidates_not_a_real_replacement[ambiguous-\u5b63\u6668\u8981\u6d4b\u8bd5\u7684\uff0c\u540d\u5355\u91cc\u90a3\u4e2a\u5b63\u6668-\u6d4b\u8bd5]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000025F7394C290&gt;)
+text = '季晨要测试的，名单里那个季晨-测试', shape = 'ambiguous'
+
+    @pytest.mark.parametrize("text", ["季晨要测试的，名单里那个季晨-测试", "季晨就选季晨-测试那个",
+                                     "就选季晨-测试", "季晨要测试的", "我要的是季晨-测试"])
+    @pytest.mark.parametrize("shape", ["replace", "ambiguous"])
+    def test_answer_uses_current_candidates_not_a_real_replacement(compiler, text, shape):
+        context, draft, resolver = identity_fixture(compiler)
+        operations = [op("members", text, target="human", mode="replace", value=["季晨", "季晨-测试"])]
+        proposal = dict(route="related", draft=1, ops=operations, ask=None) if shape == "replace" else dict(
+            route="ambiguous", draft=1, ops=[], ask="identity")
+        before = draft.model_dump()
+        edit, _ = compile_operations(proposal, replace(context, text=text), [draft], resolver)
+&gt;       assert edit.action == "edit" and edit.add_references == ["ji-qa"]
+E       AssertionError: assert ('clarify' == 'edit'
+E         
+E         - edit
+E         + clarify)
+
+tests\test_participant_followup_semantics.py:45: AssertionError</failure></testcase><testcase classname="tests.test_participant_followup_semantics" name="test_answer_uses_current_candidates_not_a_real_replacement[ambiguous-\u5b63\u6668\u5c31\u9009\u5b63\u6668-\u6d4b\u8bd5\u90a3\u4e2a]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000025F7394E7E0&gt;)
+text = '季晨就选季晨-测试那个', shape = 'ambiguous'
+
+    @pytest.mark.parametrize("text", ["季晨要测试的，名单里那个季晨-测试", "季晨就选季晨-测试那个",
+                                     "就选季晨-测试", "季晨要测试的", "我要的是季晨-测试"])
+    @pytest.mark.parametrize("shape", ["replace", "ambiguous"])
+    def test_answer_uses_current_candidates_not_a_real_replacement(compiler, text, shape):
+        context, draft, resolver = identity_fixture(compiler)
+        operations = [op("members", text, target="human", mode="replace", value=["季晨", "季晨-测试"])]
+        proposal = dict(route="related", draft=1, ops=operations, ask=None) if shape == "replace" else dict(
+            route="ambiguous", draft=1, ops=[], ask="identity")
+        before = draft.model_dump()
+        edit, _ = compile_operations(proposal, replace(context, text=text), [draft], resolver)
+&gt;       assert edit.action == "edit" and edit.add_references == ["ji-qa"]
+E       AssertionError: assert ('clarify' == 'edit'
+E         
+E         - edit
+E         + clarify)
+
+tests\test_participant_followup_semantics.py:45: AssertionError</failure></testcase><testcase classname="tests.test_participant_followup_semantics" name="test_answer_uses_current_candidates_not_a_real_replacement[ambiguous-\u5c31\u9009\u5b63\u6668-\u6d4b\u8bd5]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000025F7394F0E0&gt;)
+text = '就选季晨-测试', shape = 'ambiguous'
+
+    @pytest.mark.parametrize("text", ["季晨要测试的，名单里那个季晨-测试", "季晨就选季晨-测试那个",
+                                     "就选季晨-测试", "季晨要测试的", "我要的是季晨-测试"])
+    @pytest.mark.parametrize("shape", ["replace", "ambiguous"])
+    def test_answer_uses_current_candidates_not_a_real_replacement(compiler, text, shape):
+        context, draft, resolver = identity_fixture(compiler)
+        operations = [op("members", text, target="human", mode="replace", value=["季晨", "季晨-测试"])]
+        proposal = dict(route="related", draft=1, ops=operations, ask=None) if shape == "replace" else dict(
+            route="ambiguous", draft=1, ops=[], ask="identity")
+        before = draft.model_dump()
+        edit, _ = compile_operations(proposal, replace(context, text=text), [draft], resolver)
+&gt;       assert edit.action == "edit" and edit.add_references == ["ji-qa"]
+E       AssertionError: assert ('clarify' == 'edit'
+E         
+E         - edit
+E         + clarify)
+
+tests\test_participant_followup_semantics.py:45: AssertionError</failure></testcase><testcase classname="tests.test_participant_followup_semantics" name="test_answer_uses_current_candidates_not_a_real_replacement[ambiguous-\u5b63\u6668\u8981\u6d4b\u8bd5\u7684]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000025F7394FA10&gt;)
+text = '季晨要测试的', shape = 'ambiguous'
+
+    @pytest.mark.parametrize("text", ["季晨要测试的，名单里那个季晨-测试", "季晨就选季晨-测试那个",
+                                     "就选季晨-测试", "季晨要测试的", "我要的是季晨-测试"])
+    @pytest.mark.parametrize("shape", ["replace", "ambiguous"])
+    def test_answer_uses_current_candidates_not_a_real_replacement(compiler, text, shape):
+        context, draft, resolver = identity_fixture(compiler)
+        operations = [op("members", text, target="human", mode="replace", value=["季晨", "季晨-测试"])]
+        proposal = dict(route="related", draft=1, ops=operations, ask=None) if shape == "replace" else dict(
+            route="ambiguous", draft=1, ops=[], ask="identity")
+        before = draft.model_dump()
+        edit, _ = compile_operations(proposal, replace(context, text=text), [draft], resolver)
+&gt;       assert edit.action == "edit" and edit.add_references == ["ji-qa"]
+E       AssertionError: assert ('clarify' == 'edit'
+E         
+E         - edit
+E         + clarify)
+
+tests\test_participant_followup_semantics.py:45: AssertionError</failure></testcase><testcase classname="tests.test_participant_followup_semantics" name="test_answer_uses_current_candidates_not_a_real_replacement[ambiguous-\u6211\u8981\u7684\u662f\u5b63\u6668-\u6d4b\u8bd5]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000025F7394D550&gt;)
+text = '我要的是季晨-测试', shape = 'ambiguous'
+
+    @pytest.mark.parametrize("text", ["季晨要测试的，名单里那个季晨-测试", "季晨就选季晨-测试那个",
+                                     "就选季晨-测试", "季晨要测试的", "我要的是季晨-测试"])
+    @pytest.mark.parametrize("shape", ["replace", "ambiguous"])
+    def test_answer_uses_current_candidates_not_a_real_replacement(compiler, text, shape):
+        context, draft, resolver = identity_fixture(compiler)
+        operations = [op("members", text, target="human", mode="replace", value=["季晨", "季晨-测试"])]
+        proposal = dict(route="related", draft=1, ops=operations, ask=None) if shape == "replace" else dict(
+            route="ambiguous", draft=1, ops=[], ask="identity")
+        before = draft.model_dump()
+        edit, _ = compile_operations(proposal, replace(context, text=text), [draft], resolver)
+&gt;       assert edit.action == "edit" and edit.add_references == ["ji-qa"]
+E       AssertionError: assert ('clarify' == 'edit'
+E         
+E         - edit
+E         + clarify)
+
+tests\test_participant_followup_semantics.py:45: AssertionError</failure></testcase><testcase classname="tests.test_participant_followup_semantics" name="test_choice_recovery_never_drops_tail_or_negation[\u5b63\u6668\u4e0d\u8981\u6d4b\u8bd5\u7684]" time="0.001" /><testcase classname="tests.test_participant_followup_semantics" name="test_choice_recovery_never_drops_tail_or_negation[\u4e0d\u662f\u5b63\u6668-\u6d4b\u8bd5]" time="0.001" /><testcase classname="tests.test_participant_followup_semantics" name="test_choice_recovery_never_drops_tail_or_negation[\u5982\u679c\u9009\u5b63\u6668-\u6d4b\u8bd5]" time="0.001" /><testcase classname="tests.test_participant_followup_semantics" name="test_choice_recovery_never_drops_tail_or_negation[\u540c\u4e8b\u8bf4\u5c31\u9009\u5b63\u6668-\u6d4b\u8bd5]" time="0.000" /><testcase classname="tests.test_participant_followup_semantics" name="test_choice_recovery_never_drops_tail_or_negation[\u9009\u5b63\u6668-\u6d4b\u8bd5\u5417\uff1f]" time="0.000" /><testcase classname="tests.test_participant_followup_semantics" name="test_choice_recovery_never_drops_tail_or_negation[\u7fa4\u540d\u53eb\u5c31\u9009\u5b63\u6668-\u6d4b\u8bd5]" time="0.001" /><testcase classname="tests.test_participant_followup_semantics" name="test_choice_recovery_never_drops_tail_or_negation[\u7528\u9014\u662f\u5c31\u9009\u5b63\u6668-\u6d4b\u8bd5]" time="0.000" /><testcase classname="tests.test_participant_followup_semantics" name="test_choice_recovery_never_drops_tail_or_negation[\u9009\u5b63\u6668-\u6d4b\u8bd5\u6216\u8005\u5b63\u6668-\u8bbe\u8ba1]" time="0.000" /><testcase classname="tests.test_participant_followup_semantics" name="test_choice_recovery_never_drops_tail_or_negation[\u5c31\u9009\u5b63\u6668-\u6d4b\u8bd5\uff0c\u62c9\u4e0a\u4f55\u5609]" time="0.000" /><testcase classname="tests.test_participant_followup_semantics" name="test_choice_recovery_never_drops_tail_or_negation[\u5c31\u9009\u5b63\u6668-\u6d4b\u8bd5\u5e76\u5efa\u7fa4]" time="0.000" /><testcase classname="tests.test_participant_followup_semantics" name="test_choice_recovery_never_drops_tail_or_negation[\u5b63\u6668\u8981\u6d4b\u8bd5\u7684\uff0c\u53e6\u4e00\u4e2a\u5220\u6389]" time="0.000" /><testcase classname="tests.test_participant_followup_semantics" name="test_choice_recovery_never_drops_tail_or_negation[\u5b63\u6668\u8981\u6d4b\u8bd5\u7684\uff0c\u771f\u4eba\u4e0a\u9650\u8c03\u6210\u4e94\u4e2a]" time="0.001" /><testcase classname="tests.test_participant_followup_semantics" name="test_choice_recovery_never_drops_tail_or_negation[\u90a3\u4f4d\u5c31\u884c]" time="0.000" /><testcase classname="tests.test_participant_followup_semantics" name="test_identity_binding_requires_live_current_scope[stale]" time="0.000" /><testcase classname="tests.test_participant_followup_semantics" name="test_identity_binding_requires_live_current_scope[no_question]" time="0.001" /><testcase classname="tests.test_participant_followup_semantics" name="test_identity_binding_requires_live_current_scope[no_candidates]" time="0.000" /><testcase classname="tests.test_participant_followup_semantics" name="test_identity_binding_requires_live_current_scope[multiple_drafts]" time="0.001" /><testcase classname="tests.test_participant_followup_semantics" name="test_identity_binding_requires_live_current_scope[other_group]" time="0.001" /><testcase classname="tests.test_participant_followup_semantics" name="test_identity_binding_requires_live_current_scope[other_actor]" time="0.001" /><testcase classname="tests.test_participant_followup_semantics" name="test_identity_binding_requires_live_current_scope[paused]" time="0.001" /><testcase classname="tests.test_participant_followup_semantics" name="test_identity_binding_requires_live_current_scope[created]" time="0.001" /><testcase classname="tests.test_participant_followup_semantics" name="test_identity_binding_requires_live_current_scope[missing_roster]" time="0.001" /><testcase classname="tests.test_participant_followup_semantics" name="test_identity_binding_requires_live_current_scope[nonempty_ambiguous]" time="0.001" /><testcase classname="tests.test_participant_followup_semantics" name="test_wrong_model_person_and_invalid_sibling_are_not_discarded" time="0.001" /><testcase classname="tests.test_participant_followup_semantics" name="test_pause_review_reason_is_not_a_second_query[\u6211\u8fd8\u8981\u6838\u5bf9]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'pause'&#10;  &#10;  - pause&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000025F738B9970&gt;)
+reason = '我还要核对'
+
+    @pytest.mark.parametrize("reason", ["我还要核对", "我还需要核对一下", "我还没看完方案"])
+    def test_pause_review_reason_is_not_a_second_query(compiler, reason):
+        text = "名单先留着，暂时别建群，" + reason
+        edit = compile_(compiler, text, [op("members", "名单先留着", target="human", mode="keep"),
+            op("control", "暂时别建群", mode="pause"), op("query", reason, mode="status")])
+&gt;       assert edit.action == "pause" and not edit.query_after_edit
+E       AssertionError: assert ('clarify' == 'pause'
+E         
+E         - pause
+E         + clarify)
+
+tests\test_participant_followup_semantics.py:110: AssertionError</failure></testcase><testcase classname="tests.test_participant_followup_semantics" name="test_pause_review_reason_is_not_a_second_query[\u6211\u8fd8\u9700\u8981\u6838\u5bf9\u4e00\u4e0b]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'pause'&#10;  &#10;  - pause&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000025F7394FC80&gt;)
+reason = '我还需要核对一下'
+
+    @pytest.mark.parametrize("reason", ["我还要核对", "我还需要核对一下", "我还没看完方案"])
+    def test_pause_review_reason_is_not_a_second_query(compiler, reason):
+        text = "名单先留着，暂时别建群，" + reason
+        edit = compile_(compiler, text, [op("members", "名单先留着", target="human", mode="keep"),
+            op("control", "暂时别建群", mode="pause"), op("query", reason, mode="status")])
+&gt;       assert edit.action == "pause" and not edit.query_after_edit
+E       AssertionError: assert ('clarify' == 'pause'
+E         
+E         - pause
+E         + clarify)
+
+tests\test_participant_followup_semantics.py:110: AssertionError</failure></testcase><testcase classname="tests.test_participant_followup_semantics" name="test_pause_review_reason_is_not_a_second_query[\u6211\u8fd8\u6ca1\u770b\u5b8c\u65b9\u6848]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'pause'&#10;  &#10;  - pause&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000025F7394C650&gt;)
+reason = '我还没看完方案'
+
+    @pytest.mark.parametrize("reason", ["我还要核对", "我还需要核对一下", "我还没看完方案"])
+    def test_pause_review_reason_is_not_a_second_query(compiler, reason):
+        text = "名单先留着，暂时别建群，" + reason
+        edit = compile_(compiler, text, [op("members", "名单先留着", target="human", mode="keep"),
+            op("control", "暂时别建群", mode="pause"), op("query", reason, mode="status")])
+&gt;       assert edit.action == "pause" and not edit.query_after_edit
+E       AssertionError: assert ('clarify' == 'pause'
+E         
+E         - pause
+E         + clarify)
+
+tests\test_participant_followup_semantics.py:110: AssertionError</failure></testcase><testcase classname="tests.test_participant_followup_semantics" name="test_genuine_queries_are_not_discarded_to_execute_pause[\u67e5\u770b\u540d\u5355]" time="0.001" /><testcase classname="tests.test_participant_followup_semantics" name="test_genuine_queries_are_not_discarded_to_execute_pause[\u6211\u8fd8\u8981\u6838\u5bf9\u8c01\u5728\u7fa4\u91cc]" time="0.001" /><testcase classname="tests.test_participant_followup_semantics" name="test_genuine_queries_are_not_discarded_to_execute_pause[\u5e2e\u6211\u6838\u5bf9\u4e00\u4e0b]" time="0.001" /><testcase classname="tests.test_participant_followup_semantics" name="test_genuine_queries_are_not_discarded_to_execute_pause[\u89e3\u91ca\u65b9\u6848\u4e00]" time="0.001" /><testcase classname="tests.test_participant_followup_semantics" name="test_choice_real_pending_state_replay_and_confirm_gate" time="0.060"><failure message="AssertionError: assert set() == {'叶衡', '季晨'}&#10;  &#10;  Extra items in the right set:&#10;  '季晨'&#10;  '叶衡'&#10;  Use -v to get more diff">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x0000025F7394D100&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000025F7394F7D0&gt;
+
+    def test_choice_real_pending_state_replay_and_confirm_gate(setup, monkeypatch):
+        service, context, groups = setup
+        context = replace(context, group_members=(*context.group_members, *EXTRA,
+            {"id": "ye-sales", "displayName": "叶衡-销售", "actorType": "human"},
+            {"id": "ye-rd", "displayName": "叶衡-研发", "actorType": "human"}))
+        prior = seed(service, context)
+        request = replace(context, text="请把季晨和叶衡都加上", message_id="identity-request")
+        prior = service.apply(request, ParticipantEdit(action="clarify", semantic_metrics={"rejectionCode": "identity"}),
+                              draft_id=prior.id, expected_revision=prior.revision)
+&gt;       assert {item["reference"] for item in prior.unresolved} == {"季晨", "叶衡"}
+E       AssertionError: assert set() == {'叶衡', '季晨'}
+E         
+E         Extra items in the right set:
+E         '季晨'
+E         '叶衡'
+E         Use -v to get more diff
+
+tests\test_participant_followup_semantics.py:131: AssertionError</failure></testcase></testsuite></testsuites>

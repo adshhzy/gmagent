@@ -1,5 +1,7 @@
 # 自然语言建群：当前 API 参考
 
+2026-09-14追问绑定增量：[当前身份答案与暂停理由](group-formation-followup-bindings-20260914.md)。无新端点或客户端参数；可选诊断 `routingTrace.identityAnswerBinding` 记录 `{reference,candidateId,revision}`，不能作为客户端权限使用。当前名录或追问revision变化时，保存仍返回既有 `draft_revision_conflict`，宿主应刷新卡片而非自动覆盖。部分同名选择只解决指定人，不清空另一人的待办或自动兑现先前确认。
+
 2026-09-13字段保护增量：[字段级保护与冲突恢复](group-formation-field-constraints-20260913.md)。无新端点或客户端参数；`routingTrace`可含`fieldConstraints/constraintField/constraintEvidence`，仅供诊断。`pendingRequirements`新增`reason=field_constraint`，含`remainingFields`和`opaque`；这不是可执行操作。冲突时业务名单和配置不变，但记录待办、更新revision并产生新卡片，宿主须采用最新revision。通过原events提交明确修正，或用既有`withdraw_requirements`/自然语言撤回；不得按reason枚举不认识就过滤掉待办，也不得把待办中的字段直接提交为修改。只有已明确处理的字段可移出待办，未识别余项须撤回。创建仍受这些待办阻断。
 
 2026-09-13候选增量：[类型化协议与有界重读](group-formation-commercial-candidate-20260913.md)，通过服务端 `GM_PARTICIPANT_OPERATION_PROTOCOL=typed/typed_repair` 在隔离环境试验；默认legacy。没有新HTTP参数、端点或数据库迁移。可选routingTrace增加 `semanticCalls/semanticAttempts/repairEnabled/firstPassRawSchemaValid`，前端忽略不认识的诊断字段即可，不得执行模型原始动作。重读不会发布中间名单；最终仍只通过原状态/CAS/创建门禁应用一次。
@@ -12,7 +14,9 @@
 
 2026-09-12 后续增量：[格式容错与恢复](group-formation-format-recovery-20260912.md)未新增端点或请求字段；`groupDraft.routingTrace`追加 `rawSchemaValid`、`formatRepairs` 等可选审计信息，`proposedOperations`保留模型原始形状。客户端不可据此跳过确认、revision校验或自行重放操作。
 
-核对日期：2026-09-13。适用统一成员草稿 `participant-draft/2`，含手动添加/移除真人和 Agent、普通/严格 Agent 目标数量策略，以及群名来源、长度与未执行要求保护。本文以当前 `gmagent/api.py`、`integration_schema.py`、`group_formation/participants.py` 和 `member_editor.py` 为准；历史 `gfs_` Agent 推荐会话是另一套兼容 API，不能替代本协议。
+核对日期：2026-09-14。适用统一成员草稿 `participant-draft/2`，含手动添加/移除真人和 Agent、普通/严格 Agent 目标数量策略，以及群名来源、长度与未执行要求保护。本文以当前 `gmagent/api.py`、`integration_schema.py`、`group_formation/participants.py` 和 `member_editor.py` 为准；历史 `gfs_` Agent 推荐会话是另一套兼容 API，不能替代本协议。
+
+本轮接口兼容不代表语义验收通过；最终全量回放存在逐轮退化，发布边界见[验证报告](../reports/20260914_followup_semantics_validation.md)。默认协议不切换。
 
 所有路径默认以 `/api/v1` 为前缀。示例身份、群名、ID 均为虚构；响应示例只列与接入有关的字段，客户端应容忍额外诊断字段。应用启动后的 `/openapi.json` 可核对 HTTP 请求 Schema，但 JSON 字典形式的响应还须结合本文与实际状态校验。
 

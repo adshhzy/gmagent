@@ -1,0 +1,115 @@
+{
+  "schemaVersion": "participant-delivery-source-audit/1",
+  "developmentReport": "reports/20260914_followup_semantics_new_legacy_v3.json",
+  "developmentReportSha256": "0d198be555206eef41ef1bd82ba3fbe1dd6d2916487bf3d9eb09b9a0a1213012",
+  "files": 71,
+  "matchedFiles": 54,
+  "fullDeliveryMatch": false,
+  "participantModuleMatches": true,
+  "mismatches": [
+    {
+      "path": "gmagent\\api.py",
+      "expectedSha256": "02b9cd2355661410c4485638fbb3eb65cf2c19cdc95ecbf711caeb07433a938f",
+      "deliverySha256": "e064dc1cedb3c15b02aca0045dd87852f7fdec09c7c5900eb3f92dd4c9ebc216",
+      "matches": false
+    },
+    {
+      "path": "gmagent\\core_service.py",
+      "expectedSha256": "c6f02f591b1c18072d8c67da3b240db45178b743e69a80a6e64782834e021098",
+      "deliverySha256": "53734d1903225fb28ccf90f099f04cc8de945250e240382237acb1cec07055f9",
+      "matches": false
+    },
+    {
+      "path": "gmagent\\scenarios\\__init__.py",
+      "expectedSha256": "a4990253c932ffae43e556f5bdcf74b552a4a5265803d3f4b2c3d22a56dd2ef6",
+      "deliverySha256": "846450c3dd23321ad1ba39dfe1710092de8f45e15bea4af60f09ba235452e30e",
+      "matches": false
+    },
+    {
+      "path": "gmagent\\scenarios\\api.py",
+      "expectedSha256": "0385c45960e1658e4bc1d56a770e7cdf7dd4eccc9bbd353c820883da68f94afc",
+      "deliverySha256": "89ee7a2ccaf902c869baff24cd501861380c8447d6b2ddba1c889caa1b8887ac",
+      "matches": false
+    },
+    {
+      "path": "gmagent\\scenarios\\binder.py",
+      "expectedSha256": "fad04154c5f55d65f735ee954f24a7031801d95a23ef3becc9ada54145fbdfd2",
+      "deliverySha256": "23786592e90d6f8605dede8609741e6703fa45bf84638ec3bef20c3a5a71128d",
+      "matches": false
+    },
+    {
+      "path": "gmagent\\scenarios\\compiler.py",
+      "expectedSha256": "fda1e30f42d337061c4f36c248be1b631ebe9d309091c789d36c66a2914d5a1d",
+      "deliverySha256": "00feada66ca3c0ba48021f6f8097b7b7a3c7f0805b16c23506d647853658d1e7",
+      "matches": false
+    },
+    {
+      "path": "gmagent\\scenarios\\contracts.py",
+      "expectedSha256": "ee302255d835c2dd08f82af432e2080ec882ab2b172ec08c4e1123064ecbbca6",
+      "deliverySha256": "0b7d78cc8f19b52be5111d9ae471debe5b3170d6821928e0eee65412fcf8e093",
+      "matches": false
+    },
+    {
+      "path": "gmagent\\scenarios\\errors.py",
+      "expectedSha256": "94b97d6645d70736e571b4044ae09bf68d8e391cedc5846c57e4f27a6d7a0728",
+      "deliverySha256": "f216829e04920533990412bfcd2fb38442d17b4d7d27bd2777506642ff2861ec",
+      "matches": false
+    },
+    {
+      "path": "gmagent\\scenarios\\execution.py",
+      "expectedSha256": "fbc36e7f8b5e76979aaeb68b4c935e81943f52c3f47fb57f44e240b146c3ffa6",
+      "deliverySha256": "bbc3b37d922a69dd273cb294688128b2970966280b12588e1b83729463174243",
+      "matches": false
+    },
+    {
+      "path": "gmagent\\scenarios\\management.py",
+      "expectedSha256": "989bc3ea891992083235239fa8473bf4b26f654665af7869de78adf8e6b81da5",
+      "deliverySha256": "b11b436c73b2de497237dce2161ba7745597f956110857ccdc89ee3dd563746d",
+      "matches": false
+    },
+    {
+      "path": "gmagent\\scenarios\\registry.py",
+      "expectedSha256": "b5b6629e0becb486090c1c957a98d1c712d59fa17085d8e2fb701f6b47587c9e",
+      "deliverySha256": "c2ca7df32eb220e20b3a7ed8c9092f2dddcccdc21b0b79f490b2478d3275a883",
+      "matches": false
+    },
+    {
+      "path": "gmagent\\scenarios\\reporting.py",
+      "expectedSha256": "45791fe3fe5d67cbc1e6e6ea25eb3160fd283e8bc18f1c483fa255fa19048610",
+      "deliverySha256": "10ef020aee177ada750a3c589ef297d753ef255c96b1b7b406a068c9129e47e6",
+      "matches": false
+    },
+    {
+      "path": "gmagent\\scenarios\\scheduler.py",
+      "expectedSha256": "9de4e5aa161f2af7eda6354fcec826d963aa53dea92be68153888936c3dce8b6",
+      "deliverySha256": "9ee0dfebc1098638faeed204a11355c48214c46835a893ee47d9c5eb3bd51986",
+      "matches": false
+    },
+    {
+      "path": "gmagent\\scenarios\\service.py",
+      "expectedSha256": "8009d1189d1b0aca2775bff7409f41509d42f527226615e4d134202d51800786",
+      "deliverySha256": "3ee3f66586870538ef52fce73d12cf753cd3e53fec580f825852c1c492cdccd4",
+      "matches": false
+    },
+    {
+      "path": "gmagent\\scenarios\\status_collection_module.py",
+      "expectedSha256": "5a1eced7247cd1b77f56d38df15a3f793a377b0bbb0fa610efa24e1456dcb8e1",
+      "deliverySha256": "ca912511a4ab7d9d62e2bad287306d6a7bcd9a2a802462484249ff1d36e940e0",
+      "matches": false
+    },
+    {
+      "path": "gmagent\\scenarios\\status_collection_trigger.py",
+      "expectedSha256": "e9470d949f856e2118d2593be6ceeca3d0f5f12878adf57fa5a6b8bd68df4f39",
+      "deliverySha256": "f4ef2644ebff6d448e91d8b3a3fafca933a4af778ae5a573b40a80d366301fcf",
+      "matches": false
+    },
+    {
+      "path": "gmagent\\scenarios\\store.py",
+      "expectedSha256": "91767fd10913d6ca22eead0a69ad2faf5da1a591bee9c996ff64fff8c058067c",
+      "deliverySha256": "60189846b17743c05c3c79aa44f5f14fdab4a1cd311284ae48076722e2802fc6",
+      "matches": false
+    }
+  ],
+  "productionReadinessEvidence": false,
+  "interpretation": "Development workspace live reports are not full delivery-checkout fingerprints. Unrelated API/core/scenario differences must not be copied into this scoped iteration; delivery pytest and delivery_new live reports are separate evidence."
+}

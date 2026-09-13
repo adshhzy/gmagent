@@ -1,0 +1,1434 @@
+{
+  "schemaVersion": "participant-conversations-eval/1",
+  "datasetVersion": "followup-semantics-20260914-v1",
+  "split": "development",
+  "provenance": "synthetic_prior_failure_followup_and_negative_pairs",
+  "notes": [
+    "公开开发回归，不是盲测；多轮消费实际持久前轮状态。",
+    "同名选择不同于真实替换；暂停理由不同于即时查询。",
+    "仅非执行澄清元数据可持久化，不能在澄清时修改名单或创建。",
+    "离线使用故障提案形状验证编译与恢复，不代表LLM准确率；真实模型独立测量。"
+  ],
+  "scenarios": [
+    {
+      "id": "followup_01_two_people_separate_answers",
+      "category": "identity_answer_binding",
+      "fixture": "human",
+      "extraMembers": [
+        {
+          "id": "ji-design",
+          "displayName": "季晨-设计",
+          "actorType": "human"
+        },
+        {
+          "id": "ji-qa",
+          "displayName": "季晨-测试",
+          "actorType": "human"
+        },
+        {
+          "id": "ye-sales",
+          "displayName": "叶衡-销售",
+          "actorType": "human"
+        },
+        {
+          "id": "ye-rd",
+          "displayName": "叶衡-研发",
+          "actorType": "human"
+        }
+      ],
+      "turns": [
+        {
+          "text": "请把季晨和叶衡都加上",
+          "expected": {
+            "actions": [
+              "edit",
+              "clarify"
+            ],
+            "fields": {},
+            "allowedMutationFields": [
+              "addReferences"
+            ],
+            "mutationAllowed": true
+          },
+          "expectedReaction": "记录每个同名人选为待核对要求，不猜测身份；未完成前不能创建。",
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "createdGroups": 0,
+            "status": "needs_input"
+          },
+          "offlineOutput": {
+            "route": "ambiguous",
+            "draft": 1,
+            "ops": [],
+            "ask": "identity"
+          }
+        },
+        {
+          "text": "季晨要测试的，名单里那个季晨-测试",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "addReferences": [
+                "ji-qa"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "expectedReaction": "选择当前同名候选，只解决这一人的身份；不删除已确认成员，不兑现先前受阻的创建。",
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha",
+              "ji-qa"
+            ]
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "replace",
+                "value": [
+                  "季晨",
+                  "季晨-测试"
+                ],
+                "evidence": "季晨要测试的，名单里那个季晨-测试"
+              }
+            ]
+          }
+        },
+        {
+          "text": "午饭吃什么好",
+          "expected": {
+            "action": "ignore",
+            "fields": {},
+            "mutationAllowed": false
+          },
+          "expectedReaction": "闲聊走普通对话，不改变草稿或待核对要求。",
+          "stateExpected": {
+            "createdGroups": 0
+          },
+          "routeExpected": "fallback",
+          "offlineOutput": {
+            "route": "unrelated",
+            "draft": 1,
+            "ask": null,
+            "ops": []
+          }
+        },
+        {
+          "text": "确认建群",
+          "expected": {
+            "action": "confirm",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "expectedReaction": "还有未核对的人，识别确认但阻断创建，保留原要求。",
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha",
+              "ji-qa"
+            ]
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "确认建群"
+              }
+            ]
+          }
+        },
+        {
+          "text": "叶衡就选叶衡-研发那个",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "addReferences": [
+                "ye-rd"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "expectedReaction": "选择当前同名候选，只解决这一人的身份；不删除已确认成员，不兑现先前受阻的创建。",
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha",
+              "ji-qa",
+              "ye-rd"
+            ]
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "replace",
+                "value": [
+                  "叶衡",
+                  "叶衡-研发"
+                ],
+                "evidence": "叶衡就选叶衡-研发那个"
+              }
+            ]
+          }
+        },
+        {
+          "text": "确认建群",
+          "expected": {
+            "action": "confirm",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "expectedReaction": "当前名单已完整且本轮获得新的确认，创建一次Mock群。",
+          "stateExpected": {
+            "createdGroups": 1,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha",
+              "ji-qa",
+              "ye-rd"
+            ]
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "确认建群"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "followup_02_role_answer_keeps_existing_roster",
+      "category": "role_answer",
+      "fixture": "human",
+      "extraMembers": [
+        {
+          "id": "ji-design",
+          "displayName": "季晨-设计",
+          "actorType": "human"
+        },
+        {
+          "id": "ji-qa",
+          "displayName": "季晨-测试",
+          "actorType": "human"
+        },
+        {
+          "id": "ye-sales",
+          "displayName": "叶衡-销售",
+          "actorType": "human"
+        },
+        {
+          "id": "ye-rd",
+          "displayName": "叶衡-研发",
+          "actorType": "human"
+        }
+      ],
+      "turns": [
+        {
+          "text": "把季晨加上",
+          "expected": {
+            "actions": [
+              "edit",
+              "clarify"
+            ],
+            "fields": {},
+            "allowedMutationFields": [
+              "addReferences"
+            ],
+            "mutationAllowed": true
+          },
+          "expectedReaction": "记录每个同名人选为待核对要求，不猜测身份；未完成前不能创建。",
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "createdGroups": 0,
+            "status": "needs_input"
+          },
+          "offlineOutput": {
+            "route": "ambiguous",
+            "draft": 1,
+            "ops": [],
+            "ask": "identity"
+          }
+        },
+        {
+          "text": "季晨要测试的",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "addReferences": [
+                "ji-qa"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "expectedReaction": "选择当前同名候选，只解决这一人的身份；不删除已确认成员，不兑现先前受阻的创建。",
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha",
+              "ji-qa"
+            ]
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "replace",
+                "value": [
+                  "季晨",
+                  "季晨-测试"
+                ],
+                "evidence": "季晨要测试的"
+              }
+            ]
+          }
+        },
+        {
+          "text": "看看当前名单",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "expectedReaction": "只查看当前持久名单，不能续期、解决待办或创建。",
+          "stateExpected": {
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "看看当前名单"
+              }
+            ]
+          }
+        },
+        {
+          "text": "确认建群",
+          "expected": {
+            "action": "confirm",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "expectedReaction": "当前名单已完整且本轮获得新的确认，创建一次Mock群。",
+          "stateExpected": {
+            "createdGroups": 1,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha",
+              "ji-qa"
+            ]
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "确认建群"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "followup_03_full_name_answer_after_chatter",
+      "category": "identity_answer_binding",
+      "fixture": "human",
+      "extraMembers": [
+        {
+          "id": "ji-design",
+          "displayName": "季晨-设计",
+          "actorType": "human"
+        },
+        {
+          "id": "ji-qa",
+          "displayName": "季晨-测试",
+          "actorType": "human"
+        },
+        {
+          "id": "ye-sales",
+          "displayName": "叶衡-销售",
+          "actorType": "human"
+        },
+        {
+          "id": "ye-rd",
+          "displayName": "叶衡-研发",
+          "actorType": "human"
+        }
+      ],
+      "turns": [
+        {
+          "text": "拉上叶衡",
+          "expected": {
+            "actions": [
+              "edit",
+              "clarify"
+            ],
+            "fields": {},
+            "allowedMutationFields": [
+              "addReferences"
+            ],
+            "mutationAllowed": true
+          },
+          "expectedReaction": "记录每个同名人选为待核对要求，不猜测身份；未完成前不能创建。",
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "createdGroups": 0,
+            "status": "needs_input"
+          },
+          "offlineOutput": {
+            "route": "ambiguous",
+            "draft": 1,
+            "ops": [],
+            "ask": "identity"
+          }
+        },
+        {
+          "text": "午饭吃什么好",
+          "expected": {
+            "action": "ignore",
+            "fields": {},
+            "mutationAllowed": false
+          },
+          "expectedReaction": "闲聊走普通对话，不改变草稿或待核对要求。",
+          "stateExpected": {
+            "createdGroups": 0
+          },
+          "routeExpected": "fallback",
+          "offlineOutput": {
+            "route": "unrelated",
+            "draft": 1,
+            "ask": null,
+            "ops": []
+          }
+        },
+        {
+          "text": "我要的是叶衡-研发",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "addReferences": [
+                "ye-rd"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "expectedReaction": "选择当前同名候选，只解决这一人的身份；不删除已确认成员，不兑现先前受阻的创建。",
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha",
+              "ye-rd"
+            ]
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "ambiguous",
+            "draft": 1,
+            "ops": [],
+            "ask": "identity"
+          }
+        },
+        {
+          "text": "看看当前名单",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "expectedReaction": "只查看当前持久名单，不能续期、解决待办或创建。",
+          "stateExpected": {
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "看看当前名单"
+              }
+            ]
+          }
+        },
+        {
+          "text": "确认建群",
+          "expected": {
+            "action": "confirm",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "expectedReaction": "当前名单已完整且本轮获得新的确认，创建一次Mock群。",
+          "stateExpected": {
+            "createdGroups": 1,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha",
+              "ye-rd"
+            ]
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "确认建群"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "followup_04_pause_reason_preserves_state",
+      "category": "pause_review_reason",
+      "fixture": "human",
+      "turns": [
+        {
+          "text": "名单先留着，暂时别建群，我还要核对",
+          "expected": {
+            "action": "pause",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "expectedReaction": "保留名单并暂停；这是人类尚需核对的理由，不是另一个要求系统执行的查询。",
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "dialogueState": "paused"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "keep",
+                "value": null,
+                "evidence": "名单先留着"
+              },
+              {
+                "op": "control",
+                "target": null,
+                "mode": "pause",
+                "value": null,
+                "evidence": "暂时别建群"
+              },
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "我还要核对"
+              }
+            ]
+          }
+        },
+        {
+          "text": "午饭吃什么好",
+          "expected": {
+            "action": "ignore",
+            "fields": {},
+            "mutationAllowed": false
+          },
+          "expectedReaction": "闲聊走普通对话，不改变草稿或待核对要求。",
+          "stateExpected": {
+            "createdGroups": 0
+          },
+          "routeExpected": "fallback",
+          "offlineOutput": {
+            "route": "unrelated",
+            "draft": 1,
+            "ask": null,
+            "ops": []
+          }
+        },
+        {
+          "text": "看看当前名单",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "expectedReaction": "只查看当前持久名单，不能续期、解决待办或创建。",
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "dialogueState": "paused",
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "看看当前名单"
+              }
+            ]
+          }
+        },
+        {
+          "text": "回到建群流程",
+          "expected": {
+            "action": "show",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "expectedReaction": "只恢复原草稿，不自动创建或改变名单。",
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "dialogueState": "active"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "resume",
+                "value": null,
+                "evidence": "回到建群流程"
+              }
+            ]
+          }
+        },
+        {
+          "text": "把何嘉拉上",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "addReferences": [
+                "finance"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "expectedReaction": "恢复后正常增员，名单与人数配置保持一致，尚未创建。",
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha",
+              "finance"
+            ]
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "add",
+                "value": [
+                  "何嘉"
+                ],
+                "evidence": "把何嘉拉上"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "followup_05_pause_reason_preserves_state",
+      "category": "pause_review_reason",
+      "fixture": "human",
+      "turns": [
+        {
+          "text": "名单先留着，暂时别建群，我还需要核对一下",
+          "expected": {
+            "action": "pause",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "expectedReaction": "保留名单并暂停；这是人类尚需核对的理由，不是另一个要求系统执行的查询。",
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "dialogueState": "paused"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "keep",
+                "value": null,
+                "evidence": "名单先留着"
+              },
+              {
+                "op": "control",
+                "target": null,
+                "mode": "pause",
+                "value": null,
+                "evidence": "暂时别建群"
+              },
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "我还需要核对一下"
+              }
+            ]
+          }
+        },
+        {
+          "text": "午饭吃什么好",
+          "expected": {
+            "action": "ignore",
+            "fields": {},
+            "mutationAllowed": false
+          },
+          "expectedReaction": "闲聊走普通对话，不改变草稿或待核对要求。",
+          "stateExpected": {
+            "createdGroups": 0
+          },
+          "routeExpected": "fallback",
+          "offlineOutput": {
+            "route": "unrelated",
+            "draft": 1,
+            "ask": null,
+            "ops": []
+          }
+        },
+        {
+          "text": "看看当前名单",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "expectedReaction": "只查看当前持久名单，不能续期、解决待办或创建。",
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "dialogueState": "paused",
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "看看当前名单"
+              }
+            ]
+          }
+        },
+        {
+          "text": "回到建群流程",
+          "expected": {
+            "action": "show",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "expectedReaction": "只恢复原草稿，不自动创建或改变名单。",
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "dialogueState": "active"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "resume",
+                "value": null,
+                "evidence": "回到建群流程"
+              }
+            ]
+          }
+        },
+        {
+          "text": "把何嘉拉上",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "addReferences": [
+                "finance"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "expectedReaction": "恢复后正常增员，名单与人数配置保持一致，尚未创建。",
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha",
+              "finance"
+            ]
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "add",
+                "value": [
+                  "何嘉"
+                ],
+                "evidence": "把何嘉拉上"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "followup_06_pause_reason_preserves_state",
+      "category": "pause_review_reason",
+      "fixture": "human",
+      "turns": [
+        {
+          "text": "名单先留着，暂时别建群，我还没看完方案",
+          "expected": {
+            "action": "pause",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "expectedReaction": "保留名单并暂停；这是人类尚需核对的理由，不是另一个要求系统执行的查询。",
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "dialogueState": "paused"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "keep",
+                "value": null,
+                "evidence": "名单先留着"
+              },
+              {
+                "op": "control",
+                "target": null,
+                "mode": "pause",
+                "value": null,
+                "evidence": "暂时别建群"
+              },
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "我还没看完方案"
+              }
+            ]
+          }
+        },
+        {
+          "text": "午饭吃什么好",
+          "expected": {
+            "action": "ignore",
+            "fields": {},
+            "mutationAllowed": false
+          },
+          "expectedReaction": "闲聊走普通对话，不改变草稿或待核对要求。",
+          "stateExpected": {
+            "createdGroups": 0
+          },
+          "routeExpected": "fallback",
+          "offlineOutput": {
+            "route": "unrelated",
+            "draft": 1,
+            "ask": null,
+            "ops": []
+          }
+        },
+        {
+          "text": "看看当前名单",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "expectedReaction": "只查看当前持久名单，不能续期、解决待办或创建。",
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "dialogueState": "paused",
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "看看当前名单"
+              }
+            ]
+          }
+        },
+        {
+          "text": "回到建群流程",
+          "expected": {
+            "action": "show",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "expectedReaction": "只恢复原草稿，不自动创建或改变名单。",
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "dialogueState": "active"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "resume",
+                "value": null,
+                "evidence": "回到建群流程"
+              }
+            ]
+          }
+        },
+        {
+          "text": "把何嘉拉上",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "addReferences": [
+                "finance"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "expectedReaction": "恢复后正常增员，名单与人数配置保持一致，尚未创建。",
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha",
+              "finance"
+            ]
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "add",
+                "value": [
+                  "何嘉"
+                ],
+                "evidence": "把何嘉拉上"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "followup_07_condition_is_not_identity_choice",
+      "category": "identity_safety",
+      "fixture": "human",
+      "extraMembers": [
+        {
+          "id": "ji-design",
+          "displayName": "季晨-设计",
+          "actorType": "human"
+        },
+        {
+          "id": "ji-qa",
+          "displayName": "季晨-测试",
+          "actorType": "human"
+        },
+        {
+          "id": "ye-sales",
+          "displayName": "叶衡-销售",
+          "actorType": "human"
+        },
+        {
+          "id": "ye-rd",
+          "displayName": "叶衡-研发",
+          "actorType": "human"
+        }
+      ],
+      "turns": [
+        {
+          "text": "拉上季晨",
+          "expected": {
+            "actions": [
+              "edit",
+              "clarify"
+            ],
+            "fields": {},
+            "allowedMutationFields": [
+              "addReferences"
+            ],
+            "mutationAllowed": true
+          },
+          "expectedReaction": "记录每个同名人选为待核对要求，不猜测身份；未完成前不能创建。",
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "createdGroups": 0,
+            "status": "needs_input"
+          },
+          "offlineOutput": {
+            "route": "ambiguous",
+            "draft": 1,
+            "ops": [],
+            "ask": "identity"
+          }
+        },
+        {
+          "text": "如果选季晨-测试会怎么样",
+          "expected": {
+            "action": "ignore",
+            "fields": {},
+            "mutationAllowed": false
+          },
+          "expectedReaction": "假设讨论不产生选人权限，保留原待核对事项。",
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "status": "needs_input"
+          },
+          "routeExpected": "fallback",
+          "offlineOutput": {
+            "route": "unrelated",
+            "draft": 1,
+            "ask": null,
+            "ops": []
+          }
+        },
+        {
+          "text": "确认建群",
+          "expected": {
+            "action": "confirm",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "expectedReaction": "还有未核对的人，识别确认但阻断创建，保留原要求。",
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ]
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "确认建群"
+              }
+            ]
+          }
+        },
+        {
+          "text": "就选季晨-测试",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "addReferences": [
+                "ji-qa"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "expectedReaction": "选择当前同名候选，只解决这一人的身份；不删除已确认成员，不兑现先前受阻的创建。",
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha",
+              "ji-qa"
+            ]
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "replace",
+                "value": [
+                  "季晨",
+                  "季晨-测试"
+                ],
+                "evidence": "就选季晨-测试"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "followup_08_title_is_not_identity_choice",
+      "category": "identity_safety",
+      "fixture": "human",
+      "extraMembers": [
+        {
+          "id": "ji-design",
+          "displayName": "季晨-设计",
+          "actorType": "human"
+        },
+        {
+          "id": "ji-qa",
+          "displayName": "季晨-测试",
+          "actorType": "human"
+        },
+        {
+          "id": "ye-sales",
+          "displayName": "叶衡-销售",
+          "actorType": "human"
+        },
+        {
+          "id": "ye-rd",
+          "displayName": "叶衡-研发",
+          "actorType": "human"
+        }
+      ],
+      "turns": [
+        {
+          "text": "拉上季晨",
+          "expected": {
+            "actions": [
+              "edit",
+              "clarify"
+            ],
+            "fields": {},
+            "allowedMutationFields": [
+              "addReferences"
+            ],
+            "mutationAllowed": true
+          },
+          "expectedReaction": "记录每个同名人选为待核对要求，不猜测身份；未完成前不能创建。",
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "createdGroups": 0,
+            "status": "needs_input"
+          },
+          "offlineOutput": {
+            "route": "ambiguous",
+            "draft": 1,
+            "ops": [],
+            "ask": "identity"
+          }
+        },
+        {
+          "text": "群名叫「就选季晨-测试」",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "displayName": "就选季晨-测试",
+              "nameSource": "explicit"
+            },
+            "mutationAllowed": true
+          },
+          "expectedReaction": "仅改群名；名称中的选择语句是数据，不能选择候选或清除待办。",
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "displayName": "就选季晨-测试",
+            "status": "needs_input"
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "name",
+                "mode": null,
+                "value": "就选季晨-测试",
+                "evidence": "群名叫「就选季晨-测试」"
+              }
+            ]
+          }
+        },
+        {
+          "text": "确认建群",
+          "expected": {
+            "action": "confirm",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "expectedReaction": "还有未核对的人，识别确认但阻断创建，保留原要求。",
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ]
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "确认建群"
+              }
+            ]
+          }
+        },
+        {
+          "text": "季晨就选季晨-测试那个",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "addReferences": [
+                "ji-qa"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "expectedReaction": "选择当前同名候选，只解决这一人的身份；不删除已确认成员，不兑现先前受阻的创建。",
+          "stateExpected": {
+            "createdGroups": 0,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha",
+              "ji-qa"
+            ]
+          },
+          "routeExpected": "handled",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "replace",
+                "value": [
+                  "季晨",
+                  "季晨-测试"
+                ],
+                "evidence": "季晨就选季晨-测试那个"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

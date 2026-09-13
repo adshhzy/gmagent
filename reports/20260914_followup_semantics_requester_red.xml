@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="7" skipped="0" tests="11" time="0.585" timestamp="2026-09-14T05:45:38.498352+08:00" hostname="DESKTOP-JQ7E817"><testcase classname="tests.test_participant_followup_semantics" name="test_already_included_requester_is_not_an_extra_roster_write[value0-\u5305\u62ec\u6211]" time="0.010"><failure message="AssertionError: assert ('clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000025CBD8894C0&gt;)
+phrase = '包括我', value = ['梁清']
+
+    @pytest.mark.parametrize("phrase", ["包括我", "也包括我自己", "包括我在内"])
+    @pytest.mark.parametrize("value", [["梁清"], ["owner"]])
+    def test_already_included_requester_is_not_an_extra_roster_write(compiler, phrase, value):
+        text = "真人最多两位，" + phrase
+        edit = compile_(compiler, text, [op("count", "真人最多两位", target="human", mode="max", value=2),
+            op("members", phrase, target="human", mode="add", value=value)])
+&gt;       assert edit.action == "edit" and edit.max_humans == 2
+E       AssertionError: assert ('clarify' == 'edit'
+E         
+E         - edit
+E         + clarify)
+
+tests\test_participant_followup_semantics.py:178: AssertionError</failure></testcase><testcase classname="tests.test_participant_followup_semantics" name="test_already_included_requester_is_not_an_extra_roster_write[value0-\u4e5f\u5305\u62ec\u6211\u81ea\u5df1]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000025CBDB97D40&gt;)
+phrase = '也包括我自己', value = ['梁清']
+
+    @pytest.mark.parametrize("phrase", ["包括我", "也包括我自己", "包括我在内"])
+    @pytest.mark.parametrize("value", [["梁清"], ["owner"]])
+    def test_already_included_requester_is_not_an_extra_roster_write(compiler, phrase, value):
+        text = "真人最多两位，" + phrase
+        edit = compile_(compiler, text, [op("count", "真人最多两位", target="human", mode="max", value=2),
+            op("members", phrase, target="human", mode="add", value=value)])
+&gt;       assert edit.action == "edit" and edit.max_humans == 2
+E       AssertionError: assert ('clarify' == 'edit'
+E         
+E         - edit
+E         + clarify)
+
+tests\test_participant_followup_semantics.py:178: AssertionError</failure></testcase><testcase classname="tests.test_participant_followup_semantics" name="test_already_included_requester_is_not_an_extra_roster_write[value0-\u5305\u62ec\u6211\u5728\u5185]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000025CBDC1C080&gt;)
+phrase = '包括我在内', value = ['梁清']
+
+    @pytest.mark.parametrize("phrase", ["包括我", "也包括我自己", "包括我在内"])
+    @pytest.mark.parametrize("value", [["梁清"], ["owner"]])
+    def test_already_included_requester_is_not_an_extra_roster_write(compiler, phrase, value):
+        text = "真人最多两位，" + phrase
+        edit = compile_(compiler, text, [op("count", "真人最多两位", target="human", mode="max", value=2),
+            op("members", phrase, target="human", mode="add", value=value)])
+&gt;       assert edit.action == "edit" and edit.max_humans == 2
+E       AssertionError: assert ('clarify' == 'edit'
+E         
+E         - edit
+E         + clarify)
+
+tests\test_participant_followup_semantics.py:178: AssertionError</failure></testcase><testcase classname="tests.test_participant_followup_semantics" name="test_already_included_requester_is_not_an_extra_roster_write[value1-\u5305\u62ec\u6211]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000025CBDC1E480&gt;)
+phrase = '包括我', value = ['owner']
+
+    @pytest.mark.parametrize("phrase", ["包括我", "也包括我自己", "包括我在内"])
+    @pytest.mark.parametrize("value", [["梁清"], ["owner"]])
+    def test_already_included_requester_is_not_an_extra_roster_write(compiler, phrase, value):
+        text = "真人最多两位，" + phrase
+        edit = compile_(compiler, text, [op("count", "真人最多两位", target="human", mode="max", value=2),
+            op("members", phrase, target="human", mode="add", value=value)])
+&gt;       assert edit.action == "edit" and edit.max_humans == 2
+E       AssertionError: assert ('clarify' == 'edit'
+E         
+E         - edit
+E         + clarify)
+
+tests\test_participant_followup_semantics.py:178: AssertionError</failure></testcase><testcase classname="tests.test_participant_followup_semantics" name="test_already_included_requester_is_not_an_extra_roster_write[value1-\u4e5f\u5305\u62ec\u6211\u81ea\u5df1]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000025CBDB974A0&gt;)
+phrase = '也包括我自己', value = ['owner']
+
+    @pytest.mark.parametrize("phrase", ["包括我", "也包括我自己", "包括我在内"])
+    @pytest.mark.parametrize("value", [["梁清"], ["owner"]])
+    def test_already_included_requester_is_not_an_extra_roster_write(compiler, phrase, value):
+        text = "真人最多两位，" + phrase
+        edit = compile_(compiler, text, [op("count", "真人最多两位", target="human", mode="max", value=2),
+            op("members", phrase, target="human", mode="add", value=value)])
+&gt;       assert edit.action == "edit" and edit.max_humans == 2
+E       AssertionError: assert ('clarify' == 'edit'
+E         
+E         - edit
+E         + clarify)
+
+tests\test_participant_followup_semantics.py:178: AssertionError</failure></testcase><testcase classname="tests.test_participant_followup_semantics" name="test_already_included_requester_is_not_an_extra_roster_write[value1-\u5305\u62ec\u6211\u5728\u5185]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000025CBDB65370&gt;)
+phrase = '包括我在内', value = ['owner']
+
+    @pytest.mark.parametrize("phrase", ["包括我", "也包括我自己", "包括我在内"])
+    @pytest.mark.parametrize("value", [["梁清"], ["owner"]])
+    def test_already_included_requester_is_not_an_extra_roster_write(compiler, phrase, value):
+        text = "真人最多两位，" + phrase
+        edit = compile_(compiler, text, [op("count", "真人最多两位", target="human", mode="max", value=2),
+            op("members", phrase, target="human", mode="add", value=value)])
+&gt;       assert edit.action == "edit" and edit.max_humans == 2
+E       AssertionError: assert ('clarify' == 'edit'
+E         
+E         - edit
+E         + clarify)
+
+tests\test_participant_followup_semantics.py:178: AssertionError</failure></testcase><testcase classname="tests.test_participant_followup_semantics" name="test_requester_noop_never_discards_other_objects_or_negation[\u5305\u62ec\u6211\u548c\u4f55\u5609-value0]" time="0.001" /><testcase classname="tests.test_participant_followup_semantics" name="test_requester_noop_never_discards_other_objects_or_negation[\u5305\u62ec\u6211-value1]" time="0.001" /><testcase classname="tests.test_participant_followup_semantics" name="test_requester_noop_never_discards_other_objects_or_negation[\u522b\u5305\u62ec\u6211-value2]" time="0.001" /><testcase classname="tests.test_participant_followup_semantics" name="test_requester_noop_never_discards_other_objects_or_negation[\u5305\u62ec\u6211-value3]" time="0.001" /><testcase classname="tests.test_participant_followup_semantics" name="test_requester_noop_is_verified_in_real_persisted_references" time="0.053"><failure message="AssertionError: assert (None == 2)&#10; +  where None = ParticipantDraft(schema_version='participant-draft/2', id='pgd_0dab700d3f985c93f891b0283506', tenant_id='tenant', plat...', 'semanticCalls': 1, 'rejectionCode': 'evidence', 'readOnly': True}, operation_notice='本条操作缺少明确依据，原草稿已保留；请明确要修改的内容。').max_humans">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x0000025CBDC1E600&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+
+    def test_requester_noop_is_verified_in_real_persisted_references(setup):
+        service, context, groups = setup
+        prior = seed(service, context)
+        current = replace(context, text="真人最多两位，包括我", message_id="self-included")
+        edit, mode = compile_operations(dict(route="related", draft=1, ask=None, ops=[
+            op("count", "真人最多两位", target="human", mode="max", value=2),
+            op("members", "包括我", target="human", mode="add", value=["梁清-新品负责人"])]),
+            current, [prior], service.resolver)
+        saved = service.apply(current, edit, mode, draft_id=prior.id, expected_revision=prior.revision)
+        assert saved.references == prior.references and saved.participants == prior.participants
+&gt;       assert saved.max_humans == 2 and saved.status == "needs_input" and not groups
+E       AssertionError: assert (None == 2)
+E        +  where None = ParticipantDraft(schema_version='participant-draft/2', id='pgd_0dab700d3f985c93f891b0283506', tenant_id='tenant', plat...', 'semanticCalls': 1, 'rejectionCode': 'evidence', 'readOnly': True}, operation_notice='本条操作缺少明确依据，原草稿已保留；请明确要修改的内容。').max_humans
+
+tests\test_participant_followup_semantics.py:202: AssertionError</failure></testcase></testsuite></testsuites>

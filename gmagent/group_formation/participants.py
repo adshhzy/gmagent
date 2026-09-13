@@ -939,6 +939,10 @@ class ParticipantFormationService:
                 draft.issues = [draft.operation_notice, *prior.issues]
                 return draft
         def change(prior):
+            if edit.semantic_metrics.get("identityAnswerBinding"):
+                from .participant_followup_bindings import identity_binding
+                if identity_binding(context, prior, self.resolver) != edit.semantic_metrics["identityAnswerBinding"]:
+                    raise ValueError("draft_revision_conflict")
             if edit.withdraw_requirement_ids:
                 excluded = {"action", "target_draft_id", "withdraw_requirement_ids", "semantic_metrics", "semantic_operations"}
                 if (edit.action != "edit" or prior is None

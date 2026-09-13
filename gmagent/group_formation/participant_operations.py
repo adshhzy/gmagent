@@ -1049,6 +1049,15 @@ def compile_operations(result, context, drafts, resolver):
                 return recovered, "llm_ops_route_recovered" if recovered.action == "edit" else mode
         return ParticipantEdit(action="ignore"), "llm_ops_unrelated"
     if result.route == "ambiguous":
+        from .participant_followup_bindings import identity_binding
+        if not result.ops and result.ask == "identity" and result.draft in (None, 1) and len(drafts) == 1:
+            binding = identity_binding(context, drafts[0], resolver)
+            if binding:
+                recovered, mode = compile_operations(OperationResult(route="related", draft=1, ops=[Operation(
+                    op="members", target="human", mode="add", value=[binding["candidateId"]], evidence=context.text)]),
+                    context, drafts, resolver)
+                recovered.semantic_metrics.update(routeRecovery="source_proven_identity_answer", originalRoute="ambiguous")
+                return recovered, "llm_ops_route_recovered" if recovered.action == "edit" else mode
         return rejected(result.ask or "draft")
     if result.ask is not None:
         # A model may return a useful prefix alongside an unresolved remainder.
@@ -1086,6 +1095,8 @@ def compile_operations(result, context, drafts, resolver):
     result = result.model_copy(update={"ops": [_normalize_recommendation_count(
         _protected_evidence(op, source_context.text, protected_context.text), protected_context) for op in source_ops]})
     full, visible, refs = _people(context, drafts, resolver)
+    from .participant_followup_bindings import identity_binding, identity_operation, deferred_review_reason, requester_inclusion
+    binding = identity_binding(source_context, draft, resolver) if len(drafts) == 1 else None
     edit = {"action": "edit", "target_draft_id": draft.id if draft else None,
             "semantic_operations": [op.model_dump() for op in source_ops], "semantic_metrics": {"operationCount": len(result.ops)}}
     if comma_repairs:
@@ -1120,6 +1131,23 @@ def compile_operations(result, context, drafts, resolver):
                 _fail("evidence")
             if op.mode == "suggest" and (op.op, op.target) != ("set", "name"):
                 _fail("evidence")
+            if requester_inclusion(op, context, draft, refs, resolver):
+                ignored += 1
+                protected_members.add(context.requester_id)
+                edit["semantic_metrics"].setdefault("normalizations", []).append("requester_already_included")
+                continue
+            if identity_operation(op, binding, context, refs, resolver):
+                mutations += 1
+                edit.setdefault("add_references", []).append(binding["candidateId"])
+                edit["semantic_metrics"]["identityAnswerBinding"] = binding
+                edit["semantic_metrics"].setdefault("normalizations", []).append("current_identity_answer")
+                edit["semantic_operations"][operation_index] = op.model_copy(update={
+                    "mode": "add", "value": [binding["candidateId"]]}).model_dump()
+                continue
+            if deferred_review_reason(op, result.ops, context, draft):
+                ignored += 1
+                edit["semantic_metrics"].setdefault("normalizations", []).append("deferred_review_reason")
+                continue
             if constraint_operation(op, guards, draft):
                 ignored += 1
                 edit["semantic_metrics"].setdefault("normalizations", []).append("source_field_constraint")
