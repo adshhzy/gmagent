@@ -124,6 +124,9 @@ def _name_requirement(context):
 
 
 def pending_requirement(context, edit):
+    if edit.semantic_metrics.get("constraintField"):
+        from .participant_field_constraints import pending_constraint
+        return pending_constraint(context, edit.semantic_metrics["constraintField"])
     code = edit.semantic_metrics.get("rejectionCode")
     if code == "name":
         return _name_requirement(context)
@@ -212,6 +215,9 @@ def resolve_requirements(requirements, context, edit, resolver):
                 if requirement.get("opaque"):
                     parts.append(str(requirement.get("opaqueText") or "其他未完整解析的原要求，需明确撤回"))
                 requirement["text"] = "原复合请求尚未处理：" + "；".join(parts)
+        elif reason == "field_constraint":
+            from .participant_field_constraints import resolve_constraint
+            requirement, resolved = resolve_constraint(requirement, context, edit)
         elif reason == "identity":
             references = requirement.get("references")
             if references is None:

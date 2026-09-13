@@ -163,6 +163,8 @@ def _state(draft, *, draft_count=0, created_groups=0):
                                   (result.get("agentRecommendation") or {}).get("recommendations", [])],
                   draftCount=draft_count, createdGroups=created_groups,
                   pendingQuestionFields=[q["field"] for q in result.get("pendingQuestions", [])],
+                  pendingRequirementCount=len(result.get("pendingRequirements", [])),
+                  pendingRequirementReasons=[q.get("reason") for q in result.get("pendingRequirements", [])],
                   unresolvedReferences=[p["reference"] for p in result.get("unresolved", [])])
     return result
 

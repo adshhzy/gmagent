@@ -10,6 +10,7 @@ import asyncio
 import time
 
 from .participant_typed_protocol import TYPED_PROMPT, parse_typed_result, typed_output_schema
+from .participant_field_constraints import FIELD_GUARD_PROMPT
 
 
 REPAIR_INSTRUCTION = (
@@ -52,7 +53,8 @@ async def bounded_typed_proposal(payload, *, caller, compile_proposal, model, ti
 
         try:
             result, meta = await asyncio.wait_for(caller(
-                current_payload, instructions=TYPED_PROMPT + (REPAIR_INSTRUCTION if number == 2 else ""),
+                current_payload, instructions=TYPED_PROMPT + (FIELD_GUARD_PROMPT if payload.get("fieldGuards") else "")
+                    + (REPAIR_INSTRUCTION if number == 2 else ""),
                 output_name="participant_operations", output_schema=typed_output_schema(),
                 parse_output=parse, max_output_tokens=budget, model=model,
                 timeout_seconds=timeout, retry_limit=0, retry_structured_output=False,
@@ -60,7 +62,11 @@ async def bounded_typed_proposal(payload, *, caller, compile_proposal, model, ti
             ), timeout=timeout + .25)
             edit, _ = compile_proposal(result)
             record["rejectionCode"] = edit.semantic_metrics.get("rejectionCode")
-            retryable = result.route == "related" and bool(result.ops) and bool(record["rejectionCode"])
+            record["constraintField"] = edit.semantic_metrics.get("constraintField")
+            # A proven source/state conflict needs a user decision, not another
+            # translation. Re-reading cannot change the source or CAS snapshot.
+            retryable = (result.route == "related" and bool(result.ops) and bool(record["rejectionCode"])
+                         and not record["constraintField"])
         except Exception as exc:
             response_meta = getattr(exc, "response_meta", {})
             meta = {**getattr(exc, "planner_meta", {}), **response_meta}

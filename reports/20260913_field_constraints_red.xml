@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="9" skipped="0" tests="17" time="0.905" timestamp="2026-09-13T21:24:21.173375+08:00" hostname="DESKTOP-JQ7E817"><testcase classname="tests.test_participant_field_constraints" name="test_other_fields_are_constraints_not_human_count[omitted]" time="0.006" /><testcase classname="tests.test_participant_field_constraints" name="test_other_fields_are_constraints_not_human_count[count]" time="0.002"><failure message="AssertionError: assert ('clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000024EEE9AE420&gt;)
+shape = 'count'
+
+    @pytest.mark.parametrize("shape", ["omitted", "count", "members", "query"])
+    def test_other_fields_are_constraints_not_human_count(compiler, shape):
+        text = "真人上限改成四个，其他都别动"
+        operations = [op("count", "真人上限改成四个", target="human", mode="max", value=4)]
+        if shape != "omitted":
+            operations.append(op(shape, "其他都别动", target=None if shape == "query" else "human",
+                                 mode="status" if shape == "query" else "keep"))
+        edit = compile_(compiler, text, operations)
+&gt;       assert edit.action == "edit" and edit.max_humans == 4
+E       AssertionError: assert ('clarify' == 'edit'
+E         
+E         - edit
+E         + clarify)
+
+tests\test_participant_field_constraints.py:21: AssertionError</failure></testcase><testcase classname="tests.test_participant_field_constraints" name="test_other_fields_are_constraints_not_human_count[members]" time="0.002"><failure message="AssertionError: assert ('clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000024EEE9AFE00&gt;)
+shape = 'members'
+
+    @pytest.mark.parametrize("shape", ["omitted", "count", "members", "query"])
+    def test_other_fields_are_constraints_not_human_count(compiler, shape):
+        text = "真人上限改成四个，其他都别动"
+        operations = [op("count", "真人上限改成四个", target="human", mode="max", value=4)]
+        if shape != "omitted":
+            operations.append(op(shape, "其他都别动", target=None if shape == "query" else "human",
+                                 mode="status" if shape == "query" else "keep"))
+        edit = compile_(compiler, text, operations)
+&gt;       assert edit.action == "edit" and edit.max_humans == 4
+E       AssertionError: assert ('clarify' == 'edit'
+E         
+E         - edit
+E         + clarify)
+
+tests\test_participant_field_constraints.py:21: AssertionError</failure></testcase><testcase classname="tests.test_participant_field_constraints" name="test_other_fields_are_constraints_not_human_count[query]" time="0.001" /><testcase classname="tests.test_participant_field_constraints" name="test_reaffirmed_ceiling_is_not_target_or_roster[omitted]" time="0.001" /><testcase classname="tests.test_participant_field_constraints" name="test_reaffirmed_ceiling_is_not_target_or_roster[keep]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000024EEEA09310&gt;)
+shape = 'keep'
+
+    @pytest.mark.parametrize("shape", ["omitted", "keep", "max"])
+    def test_reaffirmed_ceiling_is_not_target_or_roster(compiler, shape):
+        compiler[1].max_humans = 4
+        text = "只把Agent的人数限制撤掉，真人四位的线照旧"
+        operations = [op("count", "只把Agent的人数限制撤掉", target="agent", mode="clear")]
+        if shape != "omitted":
+            operations.append(op("count", "真人四位的线照旧", target="human", mode=shape, value=4))
+        edit = compile_(compiler, text, operations)
+&gt;       assert edit.action == "edit" and edit.max_agents == 8
+E       AssertionError: assert ('clarify' == 'edit'
+E         
+E         - edit
+E         + clarify)
+
+tests\test_participant_field_constraints.py:33: AssertionError</failure></testcase><testcase classname="tests.test_participant_field_constraints" name="test_reaffirmed_ceiling_is_not_target_or_roster[max]" time="0.001" /><testcase classname="tests.test_participant_field_constraints" name="test_false_reaffirmation_cannot_be_omitted" time="0.001"><failure message="AssertionError: assert ('edit' == 'clarify'&#10;  &#10;  - clarify&#10;  + edit)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000024EEEA0B050&gt;)
+
+    def test_false_reaffirmation_cannot_be_omitted(compiler):
+        compiler[1].max_humans = 5
+        edit = compile_(compiler, "Agent上限改成四个，真人四位的线照旧",
+            [op("count", "Agent上限改成四个", target="agent", mode="max", value=4)])
+&gt;       assert edit.action == "clarify" and edit.max_agents is None
+E       AssertionError: assert ('edit' == 'clarify'
+E         
+E         - clarify
+E         + edit)
+
+tests\test_participant_field_constraints.py:41: AssertionError</failure></testcase><testcase classname="tests.test_participant_field_constraints" name="test_constraint_survives_model_omission_and_action_order" time="0.001"><failure message="AssertionError: assert ('edit' == 'clarify'&#10;  &#10;  - clarify&#10;  + edit)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000024EEEA0BDA0&gt;)
+
+    def test_constraint_survives_model_omission_and_action_order(compiler):
+        compiler[1].max_humans = 4
+        for operations in ([op("count", "真人上限改成五个", target="human", mode="max", value=5)],):
+            edit = compile_(compiler, "真人上限保持不变，真人上限改成五个", operations)
+&gt;           assert edit.action == "clarify" and edit.max_humans is None
+E           AssertionError: assert ('edit' == 'clarify'
+E             
+E             - clarify
+E             + edit)
+
+tests\test_participant_field_constraints.py:49: AssertionError</failure></testcase><testcase classname="tests.test_participant_field_constraints" name="test_implicit_target_clear_is_also_guarded[\u771f\u4eba\u4e0a\u9650\u6539\u6210\u56db\u4e2a\uff0c\u5176\u4ed6\u90fd\u522b\u52a8]" time="0.060"><failure message="AssertionError: assert {'schema_vers...m': 'im', ...} == {'schema_vers...m': 'im', ...}&#10;  &#10;  Omitting 38 identical items, use -vv to show&#10;  Differing items:&#10;  {'status': 'ready'} != {'status': 'needs_input'}&#10;  {'max_humans': 4} != {'max_humans': 6}&#10;  {'revision': 3} != {'revision': 2}&#10;  {'pending_questions': [{'id': 'pgd_0dab700d3f985c93f891b0283506:3:confirmation', 'field': 'confirmation', 'prompt': '请核对当前完整名单，确认无误后说“确认建群”。', 'revision': 3}]} != {'pending_questions': []}...&#10;  &#10;  ...Full output truncated (5 lines hidden), use '-vv' to show">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x0000024EEEA0BD10&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+text = '真人上限改成四个，其他都别动'
+
+    @pytest.mark.parametrize("text", [
+        "真人上限改成四个，其他都别动",
+        "只把真人上限调到四位，其余保持不变",
+    ])
+    def test_implicit_target_clear_is_also_guarded(setup, text):
+        service, context, groups = setup
+        prior = seed(service, context)
+        prior = service.apply(replace(context, text="真人总共五位", message_id="target-five"),
+            ParticipantEdit(action="edit", target_humans=5, max_humans=6))
+        before = prior.model_dump()
+        current = replace(context, text=text, message_id="guarded-shrink")
+        result = service.apply(current, ParticipantEdit(action="edit", max_humans=4),
+            draft_id=prior.id, expected_revision=prior.revision)
+&gt;       assert service.repository.load(context).model_dump() == before
+E       AssertionError: assert {'schema_vers...m': 'im', ...} == {'schema_vers...m': 'im', ...}
+E         
+E         Omitting 38 identical items, use -vv to show
+E         Differing items:
+E         {'status': 'ready'} != {'status': 'needs_input'}
+E         {'max_humans': 4} != {'max_humans': 6}
+E         {'revision': 3} != {'revision': 2}
+E         {'pending_questions': [{'id': 'pgd_0dab700d3f985c93f891b0283506:3:confirmation', 'field': 'confirmation', 'prompt': '请核对当前完整名单，确认无误后说“确认建群”。', 'revision': 3}]} != {'pending_questions': []}...
+E         
+E         ...Full output truncated (5 lines hidden), use '-vv' to show
+
+tests\test_participant_field_constraints.py:65: AssertionError</failure></testcase><testcase classname="tests.test_participant_field_constraints" name="test_implicit_target_clear_is_also_guarded[\u53ea\u628a\u771f\u4eba\u4e0a\u9650\u8c03\u5230\u56db\u4f4d\uff0c\u5176\u4f59\u4fdd\u6301\u4e0d\u53d8]" time="0.051"><failure message="AssertionError: assert {'schema_vers...m': 'im', ...} == {'schema_vers...m': 'im', ...}&#10;  &#10;  Omitting 38 identical items, use -vv to show&#10;  Differing items:&#10;  {'status': 'ready'} != {'status': 'needs_input'}&#10;  {'max_humans': 4} != {'max_humans': 6}&#10;  {'revision': 3} != {'revision': 2}&#10;  {'pending_questions': [{'id': 'pgd_0dab700d3f985c93f891b0283506:3:confirmation', 'field': 'confirmation', 'prompt': '请核对当前完整名单，确认无误后说“确认建群”。', 'revision': 3}]} != {'pending_questions': []}...&#10;  &#10;  ...Full output truncated (5 lines hidden), use '-vv' to show">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x0000024EEEA40740&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+text = '只把真人上限调到四位，其余保持不变'
+
+    @pytest.mark.parametrize("text", [
+        "真人上限改成四个，其他都别动",
+        "只把真人上限调到四位，其余保持不变",
+    ])
+    def test_implicit_target_clear_is_also_guarded(setup, text):
+        service, context, groups = setup
+        prior = seed(service, context)
+        prior = service.apply(replace(context, text="真人总共五位", message_id="target-five"),
+            ParticipantEdit(action="edit", target_humans=5, max_humans=6))
+        before = prior.model_dump()
+        current = replace(context, text=text, message_id="guarded-shrink")
+        result = service.apply(current, ParticipantEdit(action="edit", max_humans=4),
+            draft_id=prior.id, expected_revision=prior.revision)
+&gt;       assert service.repository.load(context).model_dump() == before
+E       AssertionError: assert {'schema_vers...m': 'im', ...} == {'schema_vers...m': 'im', ...}
+E         
+E         Omitting 38 identical items, use -vv to show
+E         Differing items:
+E         {'status': 'ready'} != {'status': 'needs_input'}
+E         {'max_humans': 4} != {'max_humans': 6}
+E         {'revision': 3} != {'revision': 2}
+E         {'pending_questions': [{'id': 'pgd_0dab700d3f985c93f891b0283506:3:confirmation', 'field': 'confirmation', 'prompt': '请核对当前完整名单，确认无误后说“确认建群”。', 'revision': 3}]} != {'pending_questions': []}...
+E         
+E         ...Full output truncated (5 lines hidden), use '-vv' to show
+
+tests\test_participant_field_constraints.py:65: AssertionError</failure></testcase><testcase classname="tests.test_participant_field_constraints" name="test_valid_change_then_chat_then_next_change_consumes_actual_state" time="0.042"><failure message="AssertionError: assert 'clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x0000024EEEA41010&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+
+    def test_valid_change_then_chat_then_next_change_consumes_actual_state(setup):
+        service, context, groups = setup
+        prior = seed(service, context)
+        for n, text, operations in [
+            (1, "真人上限改成四个，其他都别动", [op("count", "真人上限改成四个", target="human", mode="max", value=4),
+                op("count", "其他都别动", target="human", mode="keep")]),
+            (2, "群名改为发布协作，真人上限保持不变", [op("set", "群名改为发布协作", target="name", value="发布协作")]),
+        ]:
+            if n == 2:
+                chat = replace(context, text="中午吃点啥", message_id="chat")
+                assert not service.claims(chat)
+                assert service.repository.load(chat).model_dump() == prior.model_dump()
+            current = replace(context, text=text, message_id=f"guard-{n}")
+            edit, mode = compile_operations(dict(route="related", draft=1, ask=None, ops=operations),
+                current, [prior], service.resolver)
+&gt;           assert edit.action == "edit"
+E           AssertionError: assert 'clarify' == 'edit'
+E             
+E             - edit
+E             + clarify
+
+tests\test_participant_field_constraints.py:84: AssertionError</failure></testcase><testcase classname="tests.test_participant_field_constraints" name="test_nonassertive_constraint_does_not_authorize_edit[\u5982\u679c]" time="0.001" /><testcase classname="tests.test_participant_field_constraints" name="test_nonassertive_constraint_does_not_authorize_edit[\u540c\u4e8b\u8bf4]" time="0.001"><failure message="AssertionError: assert 'edit' == 'clarify'&#10;  &#10;  - clarify&#10;  + edit">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000024EEE9AF020&gt;)
+prefix = '同事说'
+
+    @pytest.mark.parametrize("prefix", ["如果", "同事说", "假设"])
+    def test_nonassertive_constraint_does_not_authorize_edit(compiler, prefix):
+        text = prefix + "真人上限改成四个，其他都别动"
+        edit = compile_(compiler, text, [op("count", "真人上限改成四个", target="human", mode="max", value=4)])
+&gt;       assert edit.action == "clarify"
+E       AssertionError: assert 'edit' == 'clarify'
+E         
+E         - clarify
+E         + edit
+
+tests\test_participant_field_constraints.py:97: AssertionError</failure></testcase><testcase classname="tests.test_participant_field_constraints" name="test_nonassertive_constraint_does_not_authorize_edit[\u5047\u8bbe]" time="0.001" /><testcase classname="tests.test_participant_field_constraints" name="test_title_containing_guard_words_is_data" time="0.001" /><testcase classname="tests.test_participant_field_constraints" name="test_invalid_sibling_cannot_be_discarded_as_constraint" time="0.001" /></testsuite></testsuites>

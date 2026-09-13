@@ -766,6 +766,9 @@ class ParticipantFormationService:
                 raise ValueError("unsupported_participant_operation_protocol")
             typed = protocol in {"typed", "typed_repair"}
             instructions, schema, parser = OPERATION_PROMPT, operation_output_schema(), parse_operation_result
+            if payload.get("fieldGuards"):
+                from .participant_field_constraints import FIELD_GUARD_PROMPT
+                instructions += FIELD_GUARD_PROMPT
             if typed:
                 from .participant_semantic_retry import bounded_typed_proposal
                 parsed, meta = await bounded_typed_proposal(payload, caller=run_structured_skill,
@@ -907,6 +910,8 @@ class ParticipantFormationService:
             self.continuation_metrics["llmMs"] += round((time.monotonic() - started) * 1000)
 
     def apply(self, context, edit, mode="deterministic", *, expected_revision=None, preceding_agent_session_id=None, agent_recommendation=None, draft_id=None):
+        from .participant_field_constraints import source_guards, check_guards, FieldConstraintViolation, rejection_edit
+        field_guards = source_guards(context.text)
         from .continuation import window_seconds
         from .participant_pending import pending_requirement, resolve_requirements
         from .participant_recovery import identify_requirement, withdrawal_ids, withdraw_items
@@ -1027,7 +1032,8 @@ class ParticipantFormationService:
                     if getattr(edit, maximum) is not None and getattr(edit, target) is None:
                         if getattr(draft, target) is not None and getattr(draft, target) > getattr(draft, maximum):
                             setattr(draft, target, None)
-                if edit.purpose and draft.name_source == "default":
+                if (edit.purpose and draft.name_source == "default"
+                        and not any("display_name" in guard.fields for guard in field_guards)):
                     draft.display_name = suggested_name(edit.purpose) or draft.display_name
                     draft.name_source = "suggested"
                 if draft.agent_policy == "forbidden":
@@ -1077,6 +1083,9 @@ class ParticipantFormationService:
             if edit.confirm_after_edit and draft.issues:
                 draft.operation_notice = (draft.operation_notice or "本轮修改已处理。") + "尚未建群，请先解决下方待确认事项。"
             draft.status = "needs_input" if draft.issues else "ready"
+            # Recompute from the current source, not caller-supplied trace or
+            # model output. A violation rolls back all draft/receipt writes.
+            check_guards(field_guards, prior, after=draft)
             if (edit.action == "confirm" or edit.confirm_after_edit) and not draft.issues:
                 # First-release execution is explicitly mock-only. No inherited
                 # development default can accidentally invite real people.
@@ -1100,7 +1109,10 @@ class ParticipantFormationService:
                 draft.operation_notice = "本轮修改已处理，以下为更新后的草稿（未发送邀请）：\n" + notice
                 draft.routing_trace["postQuery"] = edit.query_kind
             return draft
-        result = self.repository.mutate(context, change, expected_revision=expected_revision, draft_id=draft_id)
+        try:
+            result = self.repository.mutate(context, change, expected_revision=expected_revision, draft_id=draft_id)
+        except FieldConstraintViolation as exc:
+            return self.apply(context, rejection_edit(exc), mode, expected_revision=expected_revision, draft_id=draft_id)
         # Deterministic registration is replay-safe. A crash here is recoverable
         # by replaying the same event; no external invitation/delete operation.
         if result.status == "created" and result.execution_mode == "mock":

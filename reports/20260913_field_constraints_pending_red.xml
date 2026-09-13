@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.547" timestamp="2026-09-13T21:36:40.063538+08:00" hostname="DESKTOP-JQ7E817"><testcase classname="tests.test_participant_field_constraint_pending" name="test_field_conflict_blocks_later_confirmation_until_explicit_correction" time="0.061"><failure message="AssertionError: assert ([])&#10; +  where [] = ParticipantDraft(schema_version='participant-draft/2', id='pgd_0dab700d3f985c93f891b0283506', tenant_id='tenant', plat...ns', 'constraintEvidence': '真人四位的线照旧', 'readOnly': True}, operation_notice='要求保持真人人数上限不变，但本轮操作或现状与该要求冲突；整条未执行，原草稿未修改。').pending_requirements">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x000001E45087BB00&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+
+    def test_field_conflict_blocks_later_confirmation_until_explicit_correction(setup):
+        service, context, groups = setup
+        prior = seed(service, context)
+        prior = service.apply(replace(context, text="真人上限改成五个", message_id="cap-five"),
+            ParticipantEdit(action="edit", max_humans=5))
+        current = replace(context, text="群名改为评审室，真人四位的线照旧", message_id="conflict")
+        edit, mode = compile_operations(dict(route="related", draft=1, ask=None,
+            ops=[op("set", "群名改为评审室", target="name", value="评审室")]), current, [prior], service.resolver)
+        result = service.apply(current, edit, mode, draft_id=prior.id, expected_revision=prior.revision)
+&gt;       assert result.pending_requirements and result.pending_requirements[-1]["reason"] == "field_constraint"
+E       AssertionError: assert ([])
+E        +  where [] = ParticipantDraft(schema_version='participant-draft/2', id='pgd_0dab700d3f985c93f891b0283506', tenant_id='tenant', plat...ns', 'constraintEvidence': '真人四位的线照旧', 'readOnly': True}, operation_notice='要求保持真人人数上限不变，但本轮操作或现状与该要求冲突；整条未执行，原草稿未修改。').pending_requirements
+
+tests\test_participant_field_constraint_pending.py:20: AssertionError</failure></testcase></testsuite></testsuites>

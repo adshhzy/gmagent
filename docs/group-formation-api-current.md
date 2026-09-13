@@ -1,5 +1,7 @@
 # 自然语言建群：当前 API 参考
 
+2026-09-13字段保护增量：[字段级保护与冲突恢复](group-formation-field-constraints-20260913.md)。无新端点或客户端参数；`routingTrace`可含`fieldConstraints/constraintField/constraintEvidence`，仅供诊断。`pendingRequirements`新增`reason=field_constraint`，含`remainingFields`和`opaque`；这不是可执行操作。冲突时业务名单和配置不变，但记录待办、更新revision并产生新卡片，宿主须采用最新revision。通过原events提交明确修正，或用既有`withdraw_requirements`/自然语言撤回；不得按reason枚举不认识就过滤掉待办，也不得把待办中的字段直接提交为修改。只有已明确处理的字段可移出待办，未识别余项须撤回。创建仍受这些待办阻断。
+
 2026-09-13候选增量：[类型化协议与有界重读](group-formation-commercial-candidate-20260913.md)，通过服务端 `GM_PARTICIPANT_OPERATION_PROTOCOL=typed/typed_repair` 在隔离环境试验；默认legacy。没有新HTTP参数、端点或数据库迁移。可选routingTrace增加 `semanticCalls/semanticAttempts/repairEnabled/firstPassRawSchemaValid`，前端忽略不认识的诊断字段即可，不得执行模型原始动作。重读不会发布中间名单；最终仍只通过原状态/CAS/创建门禁应用一次。
 
 最新编译修正（2026-09-13）：[续聊矛盾复核与有界恢复](group-formation-semantic-guard-20260913.md)。不增加接口/参数或迁移数据库；`groupDraft.routingTrace`可含`routeRecovery=source_proven_agent_count`、`originalRoute`，成功解析模式可为`llm_ops_route_recovered`。`proposedRoute`/`proposedOperations`继续保留原模型输出，不应将恢复成功统计成原始模型路由正确。

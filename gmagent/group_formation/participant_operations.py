@@ -245,7 +245,10 @@ def build_operation_context(context, drafts, resolver):
                      for alias in p.get("aliases", []) if alias != p.get("id"))]
         historical.append({"people": [by_id[p["id"]] for p in mentioned if p.get("id") in by_id],
                            "peopleCount": len(mentioned)})
+    from .participant_field_constraints import guard_projection
+    guards = guard_projection(context.text)
     return {"drafts": projected, "draftCount": len(drafts),
+        **({"fieldGuards": guards} if guards else {}),
         "people": [_person_projection(p, ref, full) for ref, p in refs.items()],
         "peopleCount": len(full), "peopleOmitted": len(full) > len(visible),
         "recentReferent": by_id.get(next(iter(referents))) if len(referents) == 1 else None,
@@ -308,7 +311,7 @@ def _mutation_blocked(context, op):
         evidence = evidence.replace(op.value, "[value]")
     if _future_condition(sentence):
         return True
-    if re.search(r"假如|假设|(?<!主)要是|举例|例如|比如|听说|转述|(?:他|她|有人|客户|老板)说|如果(?!方便|可以|有空)", sentence):
+    if re.search(r"假如|假设|(?<!主)要是|举例|例如|比如|听说|转述|(?:他|她|有人|客户|老板|同事|朋友)说|如果(?!方便|可以|有空)", sentence):
         return True
     # A separate why-question before an explicit edit does not erase the edit.
     return _reversible_informational(evidence)
@@ -998,6 +1001,8 @@ def _normalize_recommendation_count(op, context):
 def compile_operations(result, context, drafts, resolver):
     """Validate the proposed delta; never mutate a repository or invite anyone."""
     from .participants import ParticipantEdit
+    from .participant_field_constraints import (source_guards, constraint_operation, check_guards,
+        FieldConstraintViolation, rejection_edit)
 
     def rejected(code="evidence", grounded=False):
         reason = _ASK.get(code, _ASK["evidence"])
@@ -1093,7 +1098,9 @@ def compile_operations(result, context, drafts, resolver):
     human_members_may_change = any(item.op == "members" and (item.mode != "keep" or item.value is not None)
                                   for item in result.ops)
     ignored = 0
+    guards = source_guards(source_context.text)
     try:
+        check_guards(guards, draft)
         # Source-level safety must survive omitted model operations. Explicit
         # roster protection cannot disappear because the model proposed only
         # the later deletion. This pass only adds constraints, never actions.
@@ -1113,6 +1120,10 @@ def compile_operations(result, context, drafts, resolver):
                 _fail("evidence")
             if op.mode == "suggest" and (op.op, op.target) != ("set", "name"):
                 _fail("evidence")
+            if constraint_operation(op, guards, draft):
+                ignored += 1
+                edit["semantic_metrics"].setdefault("normalizations", []).append("source_field_constraint")
+                continue
             protection = _roster_protection_operation(op, context, result.ops)
             if protection is not None:
                 protected_agent_roster |= not protection.evidence.startswith("真人")
@@ -1469,7 +1480,13 @@ def compile_operations(result, context, drafts, resolver):
         for key in ("add_references", "remove_references", "clear_limits", "query_proposals"):
             if key in edit:
                 edit[key] = list(dict.fromkeys(edit[key]))
+        check_guards(guards, draft, edits=edit)
+        if guards:
+            edit["semantic_metrics"]["fieldConstraints"] = [
+                {"fields": sorted(g.fields), "evidence": g.evidence} for g in guards]
         return ParticipantEdit.model_validate(edit), "llm_ops"
+    except FieldConstraintViolation as exc:
+        return rejection_edit(exc), "llm_ops_ungrounded"
     except _InvalidOperation as exc:
         return rejected(str(exc), str(exc) == "evidence")
     except (ValidationError, TypeError):
