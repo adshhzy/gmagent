@@ -323,9 +323,12 @@ def _seed(service, context, drafts):
 
 
 async def _provider_dispatch(payload, **kwargs):
-    item = _TURN.get()
-    if item is None:
+    turn_item = _TURN.get()
+    if turn_item is None:
         raise RuntimeError("semantic call outside the isolated evaluation scope")
+    item = {**turn_item, "schemaValid": None, "rawSchemaValid": None,
+            "rawOutput": None, "semanticError": None, "meta": {}, "formatRepairs": []}
+    started = time.perf_counter()
     item["semanticRequested"] = True
     item["inputSha256"] = fingerprint(payload)
     item["inputCharacters"] = len(json.dumps(payload, ensure_ascii=False))
@@ -373,6 +376,18 @@ async def _provider_dispatch(payload, **kwargs):
         item["exceptionType"] = type(exc).__name__
         item["meta"] = {**getattr(exc, "response_meta", {}), **getattr(exc, "planner_meta", {}), **item.get("meta", {})}
         raise
+    finally:
+        fields = ("semanticRequested", "llmCalled", "schemaValid", "rawSchemaValid", "formatRepairs",
+                  "operationOutput", "rawOutput", "rawOutputTruncated", "inputSha256", "inputCharacters",
+                  "semanticError", "exceptionType", "meta")
+        turn_item.update({key: item.get(key) for key in fields})
+        usage = extract_usage(item.get("meta", {}))
+        if item.get("semanticError") and item.get("rawOutput") is None:
+            # Provider-level empty usage placeholders are not observed zero cost.
+            usage = {"inputTokens": None, "outputTokens": None, "totalTokens": None, "usageAvailable": False}
+        turn_item.setdefault("semanticAttemptRecords", []).append({
+            **{key: item.get(key) for key in fields if key != "meta"}, **usage,
+            "latencyMs": round((time.perf_counter() - started) * 1000, 3)})
 
 
 async def _replay_scenario(scenario, *, live, caller, repeat, real_recommender=False, model=None):
@@ -588,6 +603,14 @@ async def _replay_scenario(scenario, *, live, caller, repeat, real_recommender=F
             if row.get("mismatches") and mode == "deterministic":
                 row["errors"].append("fastpath_semantic_mismatch")
             row.update(extract_usage(capture.get("meta", {})))
+            attempts = capture.get("semanticAttemptRecords", [])
+            row["semanticAttemptRecords"] = attempts
+            row["semanticAttemptCount"] = len(attempts)
+            row["firstPassRawSchemaValid"] = attempts[0]["rawSchemaValid"] if attempts else None
+            if attempts:
+                row["usageAvailable"] = all(a["usageAvailable"] for a in attempts)
+                for key in ("inputTokens", "outputTokens", "totalTokens"):
+                    row[key] = sum(a[key] for a in attempts) if all(a.get(key) is not None for a in attempts) else None
             row["provider"] = capture.get("meta", {}).get("provider", "offline_fixture" if not live else None)
             row["model"] = capture.get("meta", {}).get("model")
             row["recommendationStubCalls"] = 0 if real_recommender else recommender.calls - recommendation_before
@@ -690,7 +713,8 @@ def summarize(rows, *, live, mode):
 
 
 async def evaluate_conversations(scenarios, *, mode="replay", live=False, model=None,
-                                timeout=3.0, concurrency=1, repeat=1, caller=None, real_recommender=False):
+                                timeout=3.0, concurrency=1, repeat=1, caller=None, real_recommender=False,
+                                parser_protocol="legacy"):
     if mode not in {"replay", "isolated"}:
         raise ValueError("mode must be replay or isolated")
     if concurrency not in {1, 2}:
@@ -701,6 +725,8 @@ async def evaluate_conversations(scenarios, *, mode="replay", live=False, model=
         raise ValueError("replay timeout must match production: integer seconds from 1 to 8")
     if real_recommender and (not live or mode != "replay"):
         raise ValueError("real_recommender requires live replay")
+    if parser_protocol not in {"legacy", "typed", "typed_repair"} or (parser_protocol != "legacy" and mode != "replay"):
+        raise ValueError("typed protocol requires replay mode")
     selected_scenarios = scenarios
     skipped = []
     scenarios = []
@@ -768,6 +794,7 @@ async def evaluate_conversations(scenarios, *, mode="replay", live=False, model=
 
         environment = {"GM_GROUP_PROVISIONING_MODE": "mock", "GM_AGENT_ENVIRONMENT": "development",
                        "GM_PARTICIPANT_CONTINUATION_TIMEOUT_SECONDS": str(int(timeout)),
+                       "GM_PARTICIPANT_OPERATION_PROTOCOL": parser_protocol,
                        "GM_PARTICIPANT_OPERATION_MAX_OUTPUT_TOKENS": "256"}
         if model:
             environment["GM_GROUP_FORMATION_LLM_MODEL"] = model
@@ -788,6 +815,10 @@ async def evaluate_conversations(scenarios, *, mode="replay", live=False, model=
                    rawSchemaValidTurns=sum(row["rawSchemaValid"] is True for row in measured),
                    formatRepairedTurns=len(repaired),
                    formatRepairedPassedTurns=sum(row["passed"] for row in repaired))
+    attempts = [a for row in rows for a in row.get("semanticAttemptRecords", [])]
+    summary.update(semanticAttempts=len(attempts), semanticRereadTurns=sum(row.get("semanticAttemptCount", 0) > 1 for row in rows),
+        firstPassRawSchemaValidTurns=sum(row.get("firstPassRawSchemaValid") is True for row in rows),
+        firstPassRawSchemaMeasuredTurns=sum(row.get("firstPassRawSchemaValid") is not None for row in rows))
     return {"schemaVersion": "participant-conversations-evaluation/1", "mode": mode,
         "providerMode": "live" if live else "offline", "evaluatedAt": datetime.now(timezone.utc).isoformat(),
         "productionReadinessEvidence": False, "passed": bool(rows) and all(row["passed"] for row in rows) and unchanged,
@@ -797,6 +828,7 @@ async def evaluate_conversations(scenarios, *, mode="replay", live=False, model=
         "experiment": {"selectedScenariosSha256": fingerprint(scenarios), "sourceSha256": source_hashes,
                        "sourceUnchangedAtEnd": unchanged},
         "configuration": {"timeoutSeconds": timeout, "maxOutputTokens": 256, "retryLimit": 0,
+                          "parserProtocol": parser_protocol,
                           "concurrency": concurrency if mode == "replay" else 1, "repeat": repeat,
                           "model": model, "realRecommender": real_recommender,
                           "database": "per-scenario temporary SQLite; deleted at end"},
@@ -805,7 +837,7 @@ async def evaluate_conversations(scenarios, *, mode="replay", live=False, model=
                     "primaryMetrics": "pendingRequirements changes execution gates and remains a strict read-only-oracle violation; blockAppendCompatibility* is diagnostic only, not acceptance",
                     "recommendationQuantity": "proposalCounts is checked in stateExpected; maxRecommendations is not added to the operation mutation allowlist"},
         "summary": summary, "turns": rows, "skippedScenarios": skipped,
-        "scenarios": [{"id": scenario["id"], "category": scenario.get("category"),
+        "scenarios": [{"id": scenario["id"], "category": scenario.get("category"), "turnCount": len(scenario["turns"]),
                        "passed": all(row["passed"] for row in rows if row["scenarioId"] == scenario["id"]),
                        "legacyStrictPassed": all(row.get("legacyStrictPassed", row["passed"]) for row in rows if row["scenarioId"] == scenario["id"]),
                        "blockAppendCompatibilityPassed": all(row.get("blockAppendCompatibilityPassed", row["passed"]) for row in rows if row["scenarioId"] == scenario["id"]),
@@ -830,6 +862,7 @@ def main(argv=None):
     parser.add_argument("--mode", choices=("replay", "isolated"), default="replay")
     parser.add_argument("--live", action="store_true")
     parser.add_argument("--real-recommender", action="store_true", help="live replay only; read-only real Agent recommendation diagnostics")
+    parser.add_argument("--parser-protocol", choices=("legacy", "typed", "typed_repair"), default="legacy")
     parser.add_argument("--env-file", type=Path)
     parser.add_argument("--model")
     parser.add_argument("--timeout", type=positive_float, default=3)
@@ -849,7 +882,7 @@ def main(argv=None):
         dataset, scenarios = load_scenarios(args.cases, limit=args.limit, scenario_ids=ids)
         report = asyncio.run(evaluate_conversations(scenarios, mode=args.mode, live=args.live,
             model=args.model, timeout=args.timeout, concurrency=args.concurrency, repeat=args.repeat,
-            real_recommender=args.real_recommender))
+            real_recommender=args.real_recommender, parser_protocol=args.parser_protocol))
     except ValueError as exc:
         parser.error(str(exc))
     report["dataset"] = {"sha256": fingerprint(args.cases.read_bytes()),

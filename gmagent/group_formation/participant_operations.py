@@ -63,6 +63,7 @@ class OperationResult(BaseModel):
     _raw_operations: list | None = PrivateAttr(default=None)
     _format_repairs: list[str] = PrivateAttr(default_factory=list)
     _raw_schema_valid: bool = PrivateAttr(default=True)
+    _preserve_only_indices: set[int] = PrivateAttr(default_factory=set)
 
 
 def operation_output_schema():
@@ -389,13 +390,13 @@ def _non_creation_constraint(op, operations, context):
         return False
     if any(item.op == "query" and not re.search(
             r"看看|看一下|看下|查看|给我看|列出|展示|告诉我|解释|说明|为什么|为何|比较|对比|"
-            r"有哪些|都有谁|哪几个|哪些人|(?:目标|上限).{0,3}多少", item.evidence) for item in others):
+            r"有哪些|都有谁|还剩谁|还有谁|哪几个|哪些人|(?:目标|上限).{0,3}多少", item.evidence) for item in others):
         return False
     clauses = _operation_clauses(context, op.evidence)
     if any(re.search(r"暂停|先放|放一放|缓一缓|稍后|晚点|过会|待会|先等", clause) for clause in clauses):
         return False
     return any(re.fullmatch(r"(?:先|暂时)?(?:别|不要|不)(?:急着|急|马上|立即|现在)?(?:确认)?"
-                            r"(?:建|创建|拉群|组群)(?:群)?(?:了|吧)?|"
+                            r"(?:建|创建|拉群|组群|邀请)(?:群)?(?:了|吧)?|"
                             r"(?:建群|创建群)(?:的事|这件事)?等我(?:确认|核对)(?:后|之后)?", clause)
                for clause in clauses)
 
@@ -412,6 +413,11 @@ def _preserved_member_ids(op, context, draft, refs, full, resolver):
         if _reversible_informational(clause) and not collective:
             continue
         if op.value is None:
+            if collective:
+                return current
+            if re.fullmatch(r"(?:真人|人类|成员)(?:先|暂时)?(?:原封不动|保持不变|不动)|"
+                            r"(?:一个|任何人)(?:都)?(?:别|不要)(?:删|删除|移除|去掉)", clause):
+                return current
             if re.fullmatch(r"(?:原有|现有)(?:的)?(?:真人|人类|成员)(?:都|全部)?(?:留着|保留|留下)(?:吧)?", clause):
                 return current
             if re.fullmatch(r"(?:真人)?(?:成员)?名单(?:暂时|先)?(?:别动|不动|保持不变|留着|不变)(?:吧)?", clause):
@@ -1088,6 +1094,18 @@ def compile_operations(result, context, drafts, resolver):
                                   for item in result.ops)
     ignored = 0
     try:
+        # Source-level safety must survive omitted model operations. Explicit
+        # roster protection cannot disappear because the model proposed only
+        # the later deletion. This pass only adds constraints, never actions.
+        if draft is not None:
+            for clause in re.split(r"[，,；;。！？!?\n]", protected_context.text):
+                clause = clause.strip()
+                if not 1 <= len(clause) <= 120:
+                    continue
+                protection = Operation(op="members",target="human",mode="keep",value=None,evidence=clause)
+                source_protected = _preserved_member_ids(protection, protected_context, draft, refs, full, resolver)
+                if source_protected is not None:
+                    protected_members.update(source_protected)
         for operation_index, (source_op, op) in enumerate(zip(source_ops, result.ops)):
             context = source_context if op.op == "set" and op.target == "name" else protected_context
             if (source_op.evidence not in source_context.text or not op.evidence.strip()
@@ -1110,6 +1128,10 @@ def compile_operations(result, context, drafts, resolver):
                 protected_members.update(preserved)
                 ignored += 1
                 continue
+            if operation_index in result._preserve_only_indices:
+                # A typed preservation proposal can never degrade into the
+                # legacy keep-only mutation and remove unlisted people.
+                _fail("evidence")
             if op.op != "query" and _mutation_blocked(context, op):
                 _fail("evidence")
             limit = preserved_limit(op, draft, _integer)
@@ -1410,6 +1432,20 @@ def compile_operations(result, context, drafts, resolver):
             if command in {"cancel", "pause"} and mutations:
                 _fail("mixed")
             if command == "create":
+                # The source can bind creation to a numbered proposal even if
+                # the model omitted selection. Never confirm an old selection
+                # or silently treat an unavailable proposal as "current".
+                selection_text = protected_context.text
+                for item in source_ops:
+                    if item.op == "set" and item.target in {"name", "purpose"} and isinstance(item.value, str):
+                        selection_text = selection_text.replace(item.value, "[field-data]")
+                required_selections = set()
+                for clause in re.split(r"[，,；;。！？!?\n]", selection_text):
+                    if (not _non_assertive(clause) and re.search(r"选择|选|采用|用|按", clause)
+                            and not _negates_operation(clause, r"选择|选|采用|用|按")):
+                        required_selections.update(_proposal_ordinals(clause))
+                if required_selections and required_selections != {edit.get("selected_agent_proposal")}:
+                    _fail("proposal")
                 if draft is None:
                     edit["action"] = "start"
                 elif mutations:

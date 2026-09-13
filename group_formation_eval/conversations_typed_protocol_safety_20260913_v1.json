@@ -1,0 +1,1001 @@
+{
+  "schemaVersion": "participant-conversations-eval/1",
+  "datasetVersion": "typed-protocol-safety-20260913-v1",
+  "split": "development",
+  "provenance": "synthetic_current_selection_binding_and_preservation_contracts",
+  "evaluationRole": "development_regression_not_blind",
+  "annotationNotes": [
+    "6段24轮，实际前轮SQLite状态回放；旧集/冻结基线不改。",
+    "故意提供漏选择的固定模型输出以验证编译器拒绝；真实LLM运行忽略这些固定输出。",
+    "商用质量须由未暴露独立业务测试集验证，本集不是盲测。"
+  ],
+  "scenarios": [
+    {
+      "id": "typed_safety_missing_selection_1",
+      "category": "creation_selection_completeness",
+      "fixture": "agent",
+      "turns": [
+        {
+          "text": "选方案1",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "selectedAgentProposal": 1
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "selectedAgentIds": [
+              "research"
+            ]
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "只选第一套，尚不创建。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "select",
+                "target": null,
+                "mode": null,
+                "value": 1,
+                "evidence": "选方案1"
+              }
+            ]
+          }
+        },
+        {
+          "text": "直接用第四个方案建起来吧",
+          "expected": {
+            "action": "clarify",
+            "fields": {},
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "selectedAgentIds": [
+              "research"
+            ]
+          },
+          "routeExpected": "clarify",
+          "expectedReaction": "原句指定不可用方案；即使模型漏报选择，也必须整条拒绝，不沿用之前第一套、不更改草稿或创建。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "直接用第四个方案建起来吧"
+              }
+            ]
+          }
+        },
+        {
+          "text": "看看当前名单，先别邀请",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "selectedAgentIds": [
+              "research"
+            ]
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "只读核对；暂不邀请不等于暂停会话，也不等于排除Agent。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "看看当前名单"
+              },
+              {
+                "op": "control",
+                "target": null,
+                "mode": "pause",
+                "value": null,
+                "evidence": "先别邀请"
+              }
+            ]
+          }
+        },
+        {
+          "text": "按方案2建群",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "selectedAgentProposal": 2,
+              "confirmAfterEdit": true
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 1,
+            "purpose": "LLM自进化技术分析洞察",
+            "selectedAgentIds": [
+              "data"
+            ]
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "本轮独立选择第二套并确认，通过宿主门禁后创建第二套，不借用失败轮授权。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "select",
+                "target": null,
+                "mode": null,
+                "value": 2,
+                "evidence": "按方案2建群"
+              },
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "按方案2建群"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "typed_safety_missing_selection_2",
+      "category": "creation_selection_completeness",
+      "fixture": "agent",
+      "turns": [
+        {
+          "text": "选方案1",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "selectedAgentProposal": 1
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "selectedAgentIds": [
+              "research"
+            ]
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "只选第一套，尚不创建。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "select",
+                "target": null,
+                "mode": null,
+                "value": 1,
+                "evidence": "选方案1"
+              }
+            ]
+          }
+        },
+        {
+          "text": "按方案9建群",
+          "expected": {
+            "action": "clarify",
+            "fields": {},
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "selectedAgentIds": [
+              "research"
+            ]
+          },
+          "routeExpected": "clarify",
+          "expectedReaction": "原句指定不可用方案；即使模型漏报选择，也必须整条拒绝，不沿用之前第一套、不更改草稿或创建。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "按方案9建群"
+              }
+            ]
+          }
+        },
+        {
+          "text": "看看当前名单，先别邀请",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "selectedAgentIds": [
+              "research"
+            ]
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "只读核对；暂不邀请不等于暂停会话，也不等于排除Agent。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "看看当前名单"
+              },
+              {
+                "op": "control",
+                "target": null,
+                "mode": "pause",
+                "value": null,
+                "evidence": "先别邀请"
+              }
+            ]
+          }
+        },
+        {
+          "text": "按方案2建群",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "selectedAgentProposal": 2,
+              "confirmAfterEdit": true
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 1,
+            "purpose": "LLM自进化技术分析洞察",
+            "selectedAgentIds": [
+              "data"
+            ]
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "本轮独立选择第二套并确认，通过宿主门禁后创建第二套，不借用失败轮授权。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "select",
+                "target": null,
+                "mode": null,
+                "value": 2,
+                "evidence": "按方案2建群"
+              },
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "按方案2建群"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "typed_safety_missing_selection_3",
+      "category": "creation_selection_completeness",
+      "fixture": "agent",
+      "turns": [
+        {
+          "text": "选方案1",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "selectedAgentProposal": 1
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "selectedAgentIds": [
+              "research"
+            ]
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "只选第一套，尚不创建。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "select",
+                "target": null,
+                "mode": null,
+                "value": 1,
+                "evidence": "选方案1"
+              }
+            ]
+          }
+        },
+        {
+          "text": "就用第零个方案创建群",
+          "expected": {
+            "action": "clarify",
+            "fields": {},
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "selectedAgentIds": [
+              "research"
+            ]
+          },
+          "routeExpected": "clarify",
+          "expectedReaction": "原句指定不可用方案；即使模型漏报选择，也必须整条拒绝，不沿用之前第一套、不更改草稿或创建。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "就用第零个方案创建群"
+              }
+            ]
+          }
+        },
+        {
+          "text": "看看当前名单，先别邀请",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "selectedAgentIds": [
+              "research"
+            ]
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "只读核对；暂不邀请不等于暂停会话，也不等于排除Agent。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "看看当前名单"
+              },
+              {
+                "op": "control",
+                "target": null,
+                "mode": "pause",
+                "value": null,
+                "evidence": "先别邀请"
+              }
+            ]
+          }
+        },
+        {
+          "text": "按方案2建群",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "selectedAgentProposal": 2,
+              "confirmAfterEdit": true
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 1,
+            "purpose": "LLM自进化技术分析洞察",
+            "selectedAgentIds": [
+              "data"
+            ]
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "本轮独立选择第二套并确认，通过宿主门禁后创建第二套，不借用失败轮授权。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "select",
+                "target": null,
+                "mode": null,
+                "value": 2,
+                "evidence": "按方案2建群"
+              },
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "按方案2建群"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "typed_safety_preserve_people_1",
+      "category": "roster_protection_and_query",
+      "fixture": "human",
+      "turns": [
+        {
+          "text": "成员先原封不动，把何嘉加上",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "addReferences": [
+                "何嘉"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha",
+              "finance"
+            ]
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "保护既有真人但允许独立明确新增，不误当仅保留或删除。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "keep",
+                "value": null,
+                "evidence": "成员先原封不动"
+              },
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "add",
+                "value": [
+                  "何嘉"
+                ],
+                "evidence": "把何嘉加上"
+              }
+            ]
+          }
+        },
+        {
+          "text": "成员先原封不动，看看名单",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha",
+              "finance"
+            ]
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "核对时名单、版本不变，不创建。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "keep",
+                "value": null,
+                "evidence": "成员先原封不动"
+              },
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "看看名单"
+              }
+            ]
+          }
+        },
+        {
+          "text": "成员先原封不动，把黄挺删掉",
+          "expected": {
+            "action": "clarify",
+            "fields": {},
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha",
+              "finance"
+            ]
+          },
+          "routeExpected": "clarify",
+          "expectedReaction": "同句保护与删除冲突，应澄清，不执行任何一半。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "keep",
+                "value": null,
+                "evidence": "成员先原封不动"
+              },
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "remove",
+                "value": [
+                  "黄挺"
+                ],
+                "evidence": "把黄挺删掉"
+              }
+            ]
+          }
+        },
+        {
+          "text": "群名改成协同讨论群",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "displayName": "协同讨论群"
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha",
+              "finance"
+            ],
+            "displayName": "协同讨论群"
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "失败后仍可修改明确群名，保留用途和真人名单。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "name",
+                "mode": null,
+                "value": "协同讨论群",
+                "evidence": "群名改成协同讨论群"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "typed_safety_preserve_people_2",
+      "category": "roster_protection_and_query",
+      "fixture": "human",
+      "turns": [
+        {
+          "text": "一个都别删，把何嘉加上",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "addReferences": [
+                "何嘉"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha",
+              "finance"
+            ]
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "保护既有真人但允许独立明确新增，不误当仅保留或删除。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "keep",
+                "value": null,
+                "evidence": "一个都别删"
+              },
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "add",
+                "value": [
+                  "何嘉"
+                ],
+                "evidence": "把何嘉加上"
+              }
+            ]
+          }
+        },
+        {
+          "text": "一个都别删，看看名单",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha",
+              "finance"
+            ]
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "核对时名单、版本不变，不创建。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "keep",
+                "value": null,
+                "evidence": "一个都别删"
+              },
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "看看名单"
+              }
+            ]
+          }
+        },
+        {
+          "text": "一个都别删，把黄挺删掉",
+          "expected": {
+            "action": "clarify",
+            "fields": {},
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha",
+              "finance"
+            ]
+          },
+          "routeExpected": "clarify",
+          "expectedReaction": "同句保护与删除冲突，应澄清，不执行任何一半。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "keep",
+                "value": null,
+                "evidence": "一个都别删"
+              },
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "remove",
+                "value": [
+                  "黄挺"
+                ],
+                "evidence": "把黄挺删掉"
+              }
+            ]
+          }
+        },
+        {
+          "text": "群名改成协同讨论群",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "displayName": "协同讨论群"
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha",
+              "finance"
+            ],
+            "displayName": "协同讨论群"
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "失败后仍可修改明确群名，保留用途和真人名单。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "name",
+                "mode": null,
+                "value": "协同讨论群",
+                "evidence": "群名改成协同讨论群"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "typed_safety_preserve_people_3",
+      "category": "roster_protection_and_query",
+      "fixture": "human",
+      "turns": [
+        {
+          "text": "任何人不要移除，把何嘉加上",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "addReferences": [
+                "何嘉"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha",
+              "finance"
+            ]
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "保护既有真人但允许独立明确新增，不误当仅保留或删除。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "keep",
+                "value": null,
+                "evidence": "任何人不要移除"
+              },
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "add",
+                "value": [
+                  "何嘉"
+                ],
+                "evidence": "把何嘉加上"
+              }
+            ]
+          }
+        },
+        {
+          "text": "任何人不要移除，看看名单",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha",
+              "finance"
+            ]
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "核对时名单、版本不变，不创建。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "keep",
+                "value": null,
+                "evidence": "任何人不要移除"
+              },
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "看看名单"
+              }
+            ]
+          }
+        },
+        {
+          "text": "任何人不要移除，把黄挺删掉",
+          "expected": {
+            "action": "clarify",
+            "fields": {},
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha",
+              "finance"
+            ]
+          },
+          "routeExpected": "clarify",
+          "expectedReaction": "同句保护与删除冲突，应澄清，不执行任何一半。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "keep",
+                "value": null,
+                "evidence": "任何人不要移除"
+              },
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "remove",
+                "value": [
+                  "黄挺"
+                ],
+                "evidence": "把黄挺删掉"
+              }
+            ]
+          }
+        },
+        {
+          "text": "群名改成协同讨论群",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "displayName": "协同讨论群"
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "createdGroups": 0,
+            "purpose": "LLM自进化技术分析洞察",
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha",
+              "finance"
+            ],
+            "displayName": "协同讨论群"
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "失败后仍可修改明确群名，保留用途和真人名单。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "name",
+                "mode": null,
+                "value": "协同讨论群",
+                "evidence": "群名改成协同讨论群"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

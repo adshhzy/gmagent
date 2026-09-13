@@ -2,6 +2,8 @@
 
 更新：2026-09-13。读者：主干 IM 后端、客户端、架构和测试同事。
 
+本轮实验增量：[商用质量候选方案](group-formation-commercial-candidate-20260913.md)。新增类型化操作协议和最多一次校验失败重读，默认仍为legacy；创建独立校验原句指定方案，防止模型漏报选择后误用旧方案。接口/数据库不变，不修改通用意图。候选质量、费用和尾时延见[本轮报告](../reports/20260913_typed_protocol_validation.md)，未通过门禁不能切换默认或称为商用。
+
 最新增量：[续聊矛盾复核、格式修复与数量追问](group-formation-semantic-guard-20260913.md)：已请求Agent的唯一近期草稿可对空unrelated数量请求进行本句证据复核；新增选择/替换的无损形状修复及未知基数追问。无接口/数据库迁移，不增加LLM调用；测评与发布限制见[本轮验证](../reports/20260913_semantic_guard_validation.md)。上轮[配置请求与名单保护一致性](group-formation-assignment-policy-20260912.md)保持。
 
 本文件是当前集成入口，优先于各阶段历史说明。特殊场景标识为 `collaboration.group_formation`，启用统一成员草稿时描述版本为 `1.3.0`，业务草稿为 `participant-draft/2`，内部紧凑语义协议为 `participant-operations/1`。这些版本是不同层次，不能混用。

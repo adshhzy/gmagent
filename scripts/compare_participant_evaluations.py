@@ -72,6 +72,8 @@ def compare(before, after):
                    ("errors", "routeActual", "unauthorizedStateFields", "businessFieldsChanged", "unexpectedCreation")):
                 failed_changes.append(info)
     return {"comparable":not problems, "comparisonProblems":problems,
+        "protocolTreatment": {"before":before.get("configuration", {}).get("parserProtocol", "legacy"),
+                              "after":after.get("configuration", {}).get("parserProtocol", "legacy")},
         "beforeSummary":before["summary"], "afterSummary":after["summary"],
         "matchedRows":len(old.keys() & new.keys()), "gainedTurns":len(gains), "lostTurns":len(losses),
         "passToFail":losses, "failToPass":gains, "changedKnownFailures":failed_changes,

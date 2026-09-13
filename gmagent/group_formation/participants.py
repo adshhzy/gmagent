@@ -761,10 +761,23 @@ class ParticipantFormationService:
         try:
             payload = build_operation_context(context, candidates, self.resolver)
             budget = setting("GM_PARTICIPANT_OPERATION_MAX_OUTPUT_TOKENS", 256, 128, 1024)
-            parsed, meta = await asyncio.wait_for(run_structured_skill(
-                payload, instructions=OPERATION_PROMPT,
-                output_name="participant_operations", output_schema=operation_output_schema(),
-                parse_output=parse_operation_result, max_output_tokens=budget,
+            protocol = os.getenv("GM_PARTICIPANT_OPERATION_PROTOCOL", "legacy").strip().lower()
+            if protocol not in {"legacy", "typed", "typed_repair"}:
+                raise ValueError("unsupported_participant_operation_protocol")
+            typed = protocol in {"typed", "typed_repair"}
+            instructions, schema, parser = OPERATION_PROMPT, operation_output_schema(), parse_operation_result
+            if typed:
+                from .participant_semantic_retry import bounded_typed_proposal
+                parsed, meta = await bounded_typed_proposal(payload, caller=run_structured_skill,
+                    compile_proposal=lambda p: compile_operations(p, context, candidates, self.resolver),
+                    model=os.getenv("GM_GROUP_FORMATION_LLM_MODEL", DEFAULT_GM_MODEL),
+                    timeout=timeout_seconds(), budget=budget, repair=protocol == "typed_repair")
+                self.continuation_metrics["llmCalls"] += len(meta["semanticAttempts"]) - 1
+            else:
+                parsed, meta = await asyncio.wait_for(run_structured_skill(
+                payload, instructions=instructions,
+                output_name="participant_operations", output_schema=schema,
+                parse_output=parser, max_output_tokens=budget,
                 model=os.getenv("GM_GROUP_FORMATION_LLM_MODEL", DEFAULT_GM_MODEL),
                 timeout_seconds=timeout_seconds(), retry_limit=0, retry_structured_output=False,
                 tool_description="Parse participant operations only; never execute invitations.",
@@ -772,9 +785,13 @@ class ParticipantFormationService:
             usage = meta.get("usage") or {}
             input_tokens = usage.get("input_tokens", usage.get("prompt_tokens"))
             output_tokens = usage.get("output_tokens", usage.get("completion_tokens"))
-            trace = {"protocol": "participant-operations/1", "maxOutputTokens": budget,
+            trace = {"protocol": "participant-typed-proposals/1" if typed else "participant-operations/1", "maxOutputTokens": budget,
                      "inputTokens": input_tokens, "outputTokens": output_tokens,
                      "inputCharacters": len(json.dumps(payload, ensure_ascii=False, separators=(",", ":")))}
+            if typed:
+                trace.update(semanticCalls=len(meta["semanticAttempts"]), semanticAttempts=meta["semanticAttempts"],
+                             repairEnabled=protocol == "typed_repair",
+                             firstPassRawSchemaValid=meta["semanticAttempts"][0]["rawSchemaValid"])
             if input_tokens is not None and output_tokens is not None:
                 self.continuation_metrics["usageSamples"] += 1
                 self.continuation_metrics["inputTokens"] += int(input_tokens)
@@ -868,6 +885,9 @@ class ParticipantFormationService:
             self.continuation_metrics["timeouts" if isinstance(exc, TimeoutError) else "errors"] += 1
             self.continuation_metrics["lastFailureType"] = type(exc).__name__
             failure = getattr(exc, "category", type(exc).__name__)
+            attempts = getattr(exc, "semantic_attempts", [])
+            if attempts:
+                self.continuation_metrics["llmCalls"] += len(attempts) - 1
             self.continuation_metrics["lastFailureCategory"] = failure
             failure_meta = getattr(exc, "planner_meta", None) or getattr(exc, "response_meta", None) or {}
             usage = failure_meta.get("usage") or {}
@@ -878,7 +898,8 @@ class ParticipantFormationService:
                 self.continuation_metrics["inputTokens"] += int(input_tokens)
                 self.continuation_metrics["outputTokens"] += int(output_tokens)
             return ParticipantEdit(action="clarify",
-                semantic_metrics={"failureCategory": failure, "inputTokens": input_tokens, "outputTokens": output_tokens},
+                semantic_metrics={"failureCategory": failure, "inputTokens": input_tokens, "outputTokens": output_tokens,
+                                  **({"semanticAttempts": attempts, "semanticCalls": len(attempts)} if attempts else {})},
                 clarification_reason=(
                     "本条操作超出解析输出预算，请分两句描述；原草稿未修改。" if failure == "output_truncated"
                     else "本次建群修改解析暂不可用，原草稿已保留；请稍后重试。")), "llm_unavailable"

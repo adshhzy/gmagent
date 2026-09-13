@@ -1,5 +1,7 @@
 # 自然语言建群：当前 API 参考
 
+2026-09-13候选增量：[类型化协议与有界重读](group-formation-commercial-candidate-20260913.md)，通过服务端 `GM_PARTICIPANT_OPERATION_PROTOCOL=typed/typed_repair` 在隔离环境试验；默认legacy。没有新HTTP参数、端点或数据库迁移。可选routingTrace增加 `semanticCalls/semanticAttempts/repairEnabled/firstPassRawSchemaValid`，前端忽略不认识的诊断字段即可，不得执行模型原始动作。重读不会发布中间名单；最终仍只通过原状态/CAS/创建门禁应用一次。
+
 最新编译修正（2026-09-13）：[续聊矛盾复核与有界恢复](group-formation-semantic-guard-20260913.md)。不增加接口/参数或迁移数据库；`groupDraft.routingTrace`可含`routeRecovery=source_proven_agent_count`、`originalRoute`，成功解析模式可为`llm_ops_route_recovered`。`proposedRoute`/`proposedOperations`继续保留原模型输出，不应将恢复成功统计成原始模型路由正确。
 
 数量追问仍使用已有`pendingQuestions[field=agent_count]`及`requirementId`/`revision`，新增未知基数时询问目标总数，不新增待办repair类型。客户端展示最新问题，答案仍提交events；不得据历史数字自动发送修改。`formatRepairs`可增加`ops.N.value:unwrap_selection_index`、`ops.N.value:unwrap_replacement_singletons`，并不代表已选择、创建或邀请。
