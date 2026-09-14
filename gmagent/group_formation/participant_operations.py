@@ -1490,7 +1490,11 @@ def _compile_operations(result, context, drafts, resolver):
                 cap = 8 if maximum == "max_agents" else None
             goal = None if target in edit.get("clear_limits", []) else edit.get(target, getattr(draft, target, None))
             if cap is not None and goal is not None and goal > cap:
-                _fail("count")
+                label = {"target_agents": "Agent", "target_humans": "真人", "target_total_members": "总成员"}[target]
+                return ParticipantEdit(action="clarify",
+                    clarification_reason=f"{label}目标为{goal}，上限为{cap}，两项要求冲突。请明确调整目标或上限；如不再要求精确人数，请明确撤回该目标。本轮未修改或建群。",
+                    semantic_metrics={"rejectionCode": "count", "stateConflict": True,
+                        "quantityConflict": {"target": target, "goal": goal, "cap": cap}}), "llm_ops_ambiguous"
         if guards:
             edit["semantic_metrics"]["fieldConstraints"] = [
                 {"fields": sorted(g.fields), "evidence": g.evidence} for g in guards]

@@ -28,6 +28,7 @@ _NAMED = re.compile(rf"(?P<field>群名|群用途|用途|建群目的|真人名�
     rf"(?:{_SUBJECT})(?:的)?(?:人数|数量)?(?:上限|目标(?:人数|数量)?))"
     rf"(?P<keep>(?:先|暂时)?(?:(?:保持|维持)(?P<number>{_NUMBER})(?:个|位|名)?(?:不变)?|{_KEEP}))(?:吧)?")
 _CEILING_LINE = re.compile(rf"(?P<subject>{_SUBJECT})(?P<number>{_NUMBER})(?:个|位|名)(?:的)?(?:线|上限){_KEEP}")
+_ROSTER_UNCHANGED = re.compile(r"(?P<scope>真人|人类|Agent|agent)?(?:成员)?名单(?:先|暂时)?(?:留着|保持不变|维持不变|不动|别动)(?:吧)?")
 FIELD_GUARD_PROMPT = (
     "fieldGuards为宿主已提取的不变字段约束，不为对应分句输出操作；只翻译其他修改/查询。"
     "仅有不变要求时query/status。上限不变不是目标或名单不变；其他不变不是preserve_people或count/keep。"
@@ -92,6 +93,12 @@ def source_guards(text):
         if _OTHER.fullmatch(clause):
             exceptions = set().union(*(_explicit_edit_fields(c) for c in clauses))
             guards.append(FieldGuard(frozenset(set(LABELS) - exceptions), clause))
+        elif match := _ROSTER_UNCHANGED.fullmatch(clause):
+            scope = match["scope"]
+            fields = ({"human_roster"} if scope in {"真人", "人类"} else
+                      {"agent_roster"} if scope else
+                      {"human_roster", "agent_roster", "agent_policy"})
+            guards.append(FieldGuard(frozenset(fields), clause))
         elif match := _NAMED.fullmatch(clause):
             literal = _integer(match['number']) if match['number'] else None
             guards.append(FieldGuard(frozenset({_field(match['field'])}), clause, literal))
@@ -147,7 +154,8 @@ def check_guards(guards, prior, after=None, edits=None):
             if edits is not None and field == "human_roster" and (edits.get("add_references") or edits.get("remove_references")):
                 raise FieldConstraintViolation(field, guard.evidence)
             if edits is not None and field == "agent_roster" and (edits.get("selected_agent_proposal")
-                    or (prior.selected_agent_ids and (edits.get("refresh_agents") or edits.get("agent_policy") == "forbidden"))):
+                    or edits.get("refresh_agents")
+                    or (edits.get("agent_policy") is not None and edits["agent_policy"] != prior.agent_policy)):
                 raise FieldConstraintViolation(field, guard.evidence)
             if edits is not None and field not in {"human_roster", "agent_roster"}:
                 value = edits.get(field)

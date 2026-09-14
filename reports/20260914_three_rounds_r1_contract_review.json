@@ -1,0 +1,6 @@
+{
+  "file": "tests/test_group_formation_dialogue_deadline.py",
+  "test": "test_partial_rule_mentions_do_not_relax_effective_data_constraints",
+  "reason": "本轮安全修复拒绝模型漏报预算的部分执行；旧测试要求仍提交角色修改。改为拒绝且完整状态不变，另新增正确预算+角色提案执行对照。",
+  "oldFunction": "def test_partial_rule_mentions_do_not_relax_effective_data_constraints(tmp_path):\n    interpreter = AnalysisInterpreter(LLMGroupFormationAnalysis(\n        decision=\"active_session_feedback\", confidence=.98,\n        required_capability_ids=[\"quality_review\"], changed_fields=[\"requiredCapabilities\"],\n    ))\n    svc = service(tmp_path, interpreter)\n    original = svc.create_session(GroupFormationSessionCreateRequest(\n        purpose=\"分析退款并写报告\", requester_id=\"alice\",\n        constraint_overrides={\"maxAgents\": 2, \"maxEstimatedCost\": 100,\n                              \"dataClassification\": \"confidential\"},\n    ))\n    result = respond(svc, original, \"预算减半但还会处理内部资料，原有保密要求保持不变，并安排独立把关\")\n    assert result.kind == \"updated\"\n    assert result.session.brief.constraints.data_classification == \"confidential\"\n    assert result.session.brief.constraints.max_estimated_cost == 50\n\n"
+}

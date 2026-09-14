@@ -260,9 +260,12 @@ def test_partial_rule_mentions_do_not_relax_effective_data_constraints(tmp_path)
                               "dataClassification": "confidential"},
     ))
     result = respond(svc, original, "预算减半但还会处理内部资料，原有保密要求保持不变，并安排独立把关")
-    assert result.kind == "updated"
+    # The injected proposal omitted the budget; do not complete it in rules or
+    # commit only the quality-review half of the user's request.
+    assert result.kind == "clarification"
+    assert result.interpretation_trace.feedback_decision_reason == "missing_model_numeric_slot"
     assert result.session.brief.constraints.data_classification == "confidential"
-    assert result.session.brief.constraints.max_estimated_cost == 50
+    assert result.session.model_dump() == original.model_dump()
 
 
 @pytest.mark.parametrize("text", [

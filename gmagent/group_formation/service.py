@@ -1135,6 +1135,15 @@ class GroupFormationService:
         if self._execution_deferred(text):
             raise FormationFeedbackAmbiguousError([text], deterministic,
                 reason_code=message_authorization_block_reason(text) or "readonly_request")
+        # Coverage is a veto, not an instruction to merge a rule-produced value.
+        # A model that only proposes the second half of a budget + role request
+        # must not commit a partial success. Explicit relative arithmetic is
+        # already represented by a protocol change and remains executable.
+        if (any(item.path == "constraints.maxEstimatedCost" for item in deterministic.operations)
+                and analysis.constraints.max_estimated_cost is None
+                and not any(item.field == "constraints.maxEstimatedCost" for item in analysis._protocol_changes)):
+            raise FormationFeedbackAmbiguousError([text], deterministic,
+                reason_code="missing_model_numeric_slot")
         if analysis._protocol_version == "v2":
             for item in analysis._protocol_changes:
                 authorization = evaluate_change_authorization(item, text)
