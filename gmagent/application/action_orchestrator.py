@@ -43,6 +43,10 @@ class ActionOrchestrator:
         formation_policy: str,
         model: str,
     ) -> dict[str, Any]:
+        if getattr(item, "oneshot_request", None) is not None:
+            from ..oneshot_entry.entrypoint import apply_entry
+            return apply_entry(self, item, batch_work_refs=batch_work_refs,
+                               group_members=group_members, formation_policy=formation_policy)
         if item.observation is None:
             return self._apply_without_observation(item)
 

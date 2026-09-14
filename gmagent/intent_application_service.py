@@ -203,15 +203,28 @@ class GMAgentEngineV65:
         stable_batch_id = batch_id or f"batch_{uuid.uuid4().hex}"
         projected: list[dict[str, Any]] = []
         batch_work_refs: dict[str, str] = {}
+        entry_changed_state = False
         try:
             for item in batch.items:
                 before_message = self.snapshot()
-                self.store.add_message(item.message)
-                analysis = await self._apply_item(
-                    item,
-                    batch_work_refs=batch_work_refs,
-                )
-                observation = item.observation
+                if entry_changed_state:
+                    # The old batch inference cannot reference an ID created
+                    # by a new entry. Re-understand raw input on committed
+                    # state; never manufacture a reference or a followup act.
+                    analysis = await self.ingest_message(
+                        item.message.model_dump(by_alias=True), force_mock=force_mock,
+                        external_context=external_context)
+                    analysis["superseded_batch_inference"] = {
+                        "reason": "new_oneshot_task_committed",
+                        "observation": item.observation.model_dump(mode="json") if item.observation else None,
+                        "oneshot_request": item.oneshot_request,
+                    }
+                    observation = None
+                else:
+                    self.store.add_message(item.message)
+                    analysis = await self._apply_item(item, batch_work_refs=batch_work_refs)
+                    observation = item.observation
+                entry_changed_state = entry_changed_state or bool(analysis.get("oneshot_entry_committed"))
                 merge_actions = (
                     analysis.get("merge_result", {}).get("mergeActions") or []
                 )

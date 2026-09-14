@@ -25,6 +25,7 @@ class PipelineItemV65:
     route: CostRoute
     observation: SemanticObservation | None
     meta: dict[str, Any]
+    oneshot_request: dict[str, Any] | None = None
 
 
 @dataclass(slots=True)
@@ -63,6 +64,7 @@ class SemanticObservationPipelineV65:
             index for index, route in enumerate(routes) if route.needs_provider
         ]
         observations: dict[str, SemanticObservation] = {}
+        oneshot_requests: dict[str, dict[str, Any]] = {}
         payload: dict[str, Any] | None = None
         shared_meta: dict[str, Any] = {
             "semantic_contract_version": "6.5",
@@ -105,11 +107,18 @@ class SemanticObservationPipelineV65:
             payload["policy_context"] = {
                 "formation_policy": formation_policy,
             }
-            extracted, provider_meta = await run_v65_intent_planner(
+            planner = run_v65_intent_planner
+            from ..oneshot_entry import enabled
+            if enabled():
+                from ..oneshot_entry.provider import run_entry_planner
+                planner = run_entry_planner
+            extracted, provider_meta = await planner(
                 payload,
                 force_mock=force_mock,
                 model=model,
             )
+            if enabled():
+                oneshot_requests = provider_meta.pop("oneshot_requests", {})
             observations = {
                 item.message_id: item for item in extracted.message_results
             }
@@ -121,7 +130,7 @@ class SemanticObservationPipelineV65:
                 **provider_meta,
                 "context_view": _context_diagnostics(payload),
                 "prompt_budget": {
-                    "static_instruction_chars": len(active_instructions),
+                    "static_instruction_chars": provider_meta.get("entry_instruction_chars", len(active_instructions)),
                     "dynamic_payload_chars": int(
                         provider_meta.get("provider_payload_chars")
                         or len(json.dumps(
@@ -196,7 +205,7 @@ class SemanticObservationPipelineV65:
                 meta["deterministic_reply"] = route.deterministic_reply
             else:
                 observation = observations.get(message.id)
-                if observation is None:
+                if observation is None and message.id not in oneshot_requests:
                     meta["unresolved_observation"] = next(
                         (
                             deepcopy(item)
@@ -216,6 +225,7 @@ class SemanticObservationPipelineV65:
                 route=route,
                 observation=observation,
                 meta=meta,
+                oneshot_request=deepcopy(oneshot_requests.get(message.id)),
             ))
         return PipelineBatchV65(
             items=items,

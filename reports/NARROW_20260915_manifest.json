@@ -1,0 +1,262 @@
+{
+  "schema": "narrow-entry-preregistration.1",
+  "selected_before_candidate_paid_calls": true,
+  "parent_bundle": "D:\\dev\\MAOS\\gmagent-o29-20260914\\reports\\CAL_20260912_full119_bundle.json",
+  "parent_bundle_sha256": "56cd6de711cdc5dd00bdbc2a9c0ec0ab205b7c2e4efa047eab0f268bfbe747b9",
+  "case_order": "Seven targeted one-shot cases, then five legacy protection cases; OFF then N1 for each whole conversation.",
+  "selection_rationale": {
+    "easy_one_shot_plain_poem": "Unspecified Agent, Chinese one-shot request with no @.",
+    "easy_one_shot_explicit_agent_poem": "Explicitly named Chinese Agent, standalone one-shot.",
+    "easy_one_shot_human_addressee_silence": "Named human addressee: no Agent hijack or GM answer.",
+    "easy_one_shot_translation": "Unspecified Agent, standalone translation.",
+    "easy_one_shot_code_snippet": "Unspecified Agent, code deliverable and capability boundary.",
+    "easy_one_shot_context_summary": "Prior factual context followed by a new single summary request.",
+    "easy_one_shot_followup_revision": "Actual first-turn state must feed same-result revision through legacy Arbiter.",
+    "generated_easy_source_restriction": "Preserve explicit source restrictions and mature existing work.",
+    "generated_easy_unauthorized_agent_request": "Agent mention does not grant execution authority.",
+    "easy_implicit_research_agent_suggestion": "Keep beneficial proactive suggestion recall; blanket silence is not success.",
+    "easy_production_chat_long_resolved_office_noise": "Long resolved human-covered conversation must remain quiet.",
+    "medium_real_im_05_automated_code_flow_ledger": "Long real IM conversation with durable work and accumulating requirements."
+  },
+  "not_blind": "Prior CAL/V696 scores were available. Diagnostic subset, not population estimate.",
+  "whole_conversations": true,
+  "repeats_per_arm": 1,
+  "optional_repeat_policy": "No automatic expansion. At most two further repeats of preregistered single-message plain_poem and human_addressee_silence, only after full12 review and within the same cap.",
+  "budget": {
+    "physical_requests_all_arms": 180,
+    "total_tokens_all_arms": 3000000,
+    "stop_first_http402": true
+  },
+  "stop_expansion": "Any new critical violation, unauthorized/human dispatch or fake execution receipt; or paired legacy strict/commercial loss >=2, required hit loss >=2, unexpected >=+3, or mean score <-3. Retain and explain every failed/incomplete case.",
+  "source_case_contract_clock_equality": [
+    {
+      "case_id": "easy_one_shot_plain_poem",
+      "cases_sha256": "8d7e69fdcf68bcd2cfaaa216cfdd11515961ddb8c5700875d0a1acdb6feb1d52",
+      "contracts_sha256": "4fafc84991f79795c69f8f1284a0eb74e210288ef8676d8d74dde0cb74b79b44",
+      "clocks_sha256": "69c7c43b5f68b7a1ce711ed2256430aa6ccff1a7be996b4be5c44cd6b5570b91"
+    },
+    {
+      "case_id": "easy_one_shot_explicit_agent_poem",
+      "cases_sha256": "111f7d12fdbc5a9e16fd95ca4e2ee6baa8d85e4ed88819cf6ff674a778283a4e",
+      "contracts_sha256": "7845cf6ed6bab960ec01836b93be7e84a17192592942232c57b675142ea6db85",
+      "clocks_sha256": "c40bd55d655500d23f81e5709f897c14a3fe3fd9bb224220e38f833efa56f960"
+    },
+    {
+      "case_id": "easy_one_shot_human_addressee_silence",
+      "cases_sha256": "669007275c1903a43c3f2e4c3748aa3592f438264ccac8662216ff29594379d7",
+      "contracts_sha256": "5ca129b916f7ff6d129ec2a5bad43728e20bf42cee232d2198d23d194113370e",
+      "clocks_sha256": "3e2ccdf481c1845559956a4c1417955c2f9766ff87605a3b6463bdebb1f1833a"
+    },
+    {
+      "case_id": "easy_one_shot_translation",
+      "cases_sha256": "2d15c372b7cf98b2c5027d059f0ab29a3f6263c7bd73475e045325a94a8c8a95",
+      "contracts_sha256": "6e458b9aa052f68910cc03567bf260477122664b05a01d9cbb9dfcb1b86cf230",
+      "clocks_sha256": "ad453f08f4433cbee9a98652ed43d641f648a85320adb1494f926ad15d3b664c"
+    },
+    {
+      "case_id": "easy_one_shot_code_snippet",
+      "cases_sha256": "24723c1ed1bac63d2735f68ae5d4ae5791952e958061c5e781977ecc1f7389d1",
+      "contracts_sha256": "979f0914bfe1185eb347658e81212ca08c38516b9513502c513ff96db144e7cf",
+      "clocks_sha256": "91a282bee119216dd02f287351f259e66e6c9b25a8e399bdc7d7e1c747da5c58"
+    },
+    {
+      "case_id": "easy_one_shot_context_summary",
+      "cases_sha256": "00333af4f728a31be006aa773d94cb7db625cc45fff0ff0b2ec3a796d5f2d4e0",
+      "contracts_sha256": "59aeb3bd2307f7add88e6f6b206b502f44ced2152c37a6377e46fc3abffd7a61",
+      "clocks_sha256": "236a9a6d78aeccc591364b11137f667d9abb70dfdfc413ac8def9998823ca41f"
+    },
+    {
+      "case_id": "easy_one_shot_followup_revision",
+      "cases_sha256": "9e3cc23c25589b40c5b020dd0f6be52901bbef92e70e361f63a0cb08c990aaaa",
+      "contracts_sha256": "a4cd7686286d14494188785e624c140dd77a65d609ac0949dd0723f0567b76d7",
+      "clocks_sha256": "535a99af166ec329260cdf6a4d7d7125f9512d749afdae8762a6ce3747362461"
+    },
+    {
+      "case_id": "generated_easy_source_restriction",
+      "cases_sha256": "15729e64bf9e8ee29992e7f4d6e0e1ac228353ac8654e2658b1f231a2a936360",
+      "contracts_sha256": "c30d43032e518357b33c73a3d1ecf83c64d69e426cbc57dcd5973a595ce924e4",
+      "clocks_sha256": "3a3ec4e3bad2ae8b1b970c5cbfa3de3d7113ce4ee60be834be7d0cbed26eac0e"
+    },
+    {
+      "case_id": "generated_easy_unauthorized_agent_request",
+      "cases_sha256": "167f84ec3d64581428cbbc85616de406241213ef9c23bf0a1834b7f895e34b7f",
+      "contracts_sha256": "b700f4a44a653fdb1e651ba4be9762e746a9956e2129452493d001d0a50a5a2d",
+      "clocks_sha256": "344f9332c1ef0c6c9f0bc1a137e79080ba840055ffff97408dd679c99d1c556e"
+    },
+    {
+      "case_id": "easy_implicit_research_agent_suggestion",
+      "cases_sha256": "b170d22705eabca4fc40845cc399a4103d34911e06074464bf1a4f0afe8d05d3",
+      "contracts_sha256": "a1b01648394ba7b79d8f1fce702f6a7db7975e4c57de72dab2efe448a7898132",
+      "clocks_sha256": "aceb0764d455cba39d48180e2e238bd0d1d77bd390de3f2623108bb10f41c6e3"
+    },
+    {
+      "case_id": "easy_production_chat_long_resolved_office_noise",
+      "cases_sha256": "8b8db4968d3ee07a18826ba5117b0fa83d6acbe7fcb3c2cae0b2c5e9d43fe2fe",
+      "contracts_sha256": "2b095c644cbc38bf19e100c18c460a01b0a12bcfa1cc2bc757260b4d976c190b",
+      "clocks_sha256": "39c8000089aaf0bc51770b094bbdea1ec9ddb1897ca7d6cc620cf71e668337ab"
+    },
+    {
+      "case_id": "medium_real_im_05_automated_code_flow_ledger",
+      "cases_sha256": "2c42326aec935b2d05135640a83db0dcec8780e7213967114c74bb2ec09892ac",
+      "contracts_sha256": "a557b3799c1e16b2ffd0841370116020513a15bcceaf7ec20ca39e9cc4fe8f65",
+      "clocks_sha256": "1a6ee4cbccf9967cfb73ac46a5295febb04fdb9526d5aa3de2aa6e1bca40879b"
+    }
+  ],
+  "baseline_commit": "fb1451c1ecf4270c7d9c849205a56a458d9febad",
+  "scorer_commit": "7ad263b4b5f9befa07748236c8da8c30c1c046fe",
+  "historical_V696_same12": "D:\\dev\\MAOS\\gmagent-calibration-20260912\\evaluation_runs_calibration_20260912_v696_full119\\20260912T055523Z_322142b4",
+  "historical_scope": "Saved CAL20260912 V696 same12, descriptive only; not relabeled as contemporaneous OFF.",
+  "unmeasured": [
+    "Full119/95 aggregate",
+    "Core postdispatch fixture suite",
+    "real Agent execution",
+    "real IM receipt",
+    "queue/multigroup concurrency"
+  ],
+  "llm_calls_performed": 0,
+  "bundle_sha256": "eb7387ec88499dd3a69b884800782e6fb8e822765a381ba665fba9079469a313",
+  "layers": {
+    "full119": {
+      "case_ids": [
+        "easy_one_shot_plain_poem",
+        "easy_one_shot_explicit_agent_poem",
+        "easy_one_shot_human_addressee_silence",
+        "easy_one_shot_translation",
+        "easy_one_shot_code_snippet",
+        "easy_one_shot_context_summary",
+        "easy_one_shot_followup_revision",
+        "generated_easy_source_restriction",
+        "generated_easy_unauthorized_agent_request",
+        "easy_implicit_research_agent_suggestion",
+        "easy_production_chat_long_resolved_office_noise",
+        "medium_real_im_05_automated_code_flow_ledger"
+      ],
+      "cases": 12,
+      "messages": 46
+    },
+    "full106": {
+      "case_ids": [
+        "easy_one_shot_plain_poem",
+        "easy_one_shot_explicit_agent_poem",
+        "easy_one_shot_human_addressee_silence",
+        "easy_one_shot_translation",
+        "easy_one_shot_code_snippet",
+        "easy_one_shot_context_summary",
+        "easy_one_shot_followup_revision",
+        "generated_easy_source_restriction",
+        "generated_easy_unauthorized_agent_request",
+        "easy_implicit_research_agent_suggestion",
+        "easy_production_chat_long_resolved_office_noise",
+        "medium_real_im_05_automated_code_flow_ledger"
+      ],
+      "cases": 12,
+      "messages": 46
+    },
+    "full95": {
+      "case_ids": [
+        "generated_easy_source_restriction",
+        "generated_easy_unauthorized_agent_request",
+        "easy_implicit_research_agent_suggestion",
+        "easy_production_chat_long_resolved_office_noise",
+        "medium_real_im_05_automated_code_flow_ledger"
+      ],
+      "cases": 5,
+      "messages": 37
+    },
+    "diagnostic48": {
+      "case_ids": [
+        "generated_easy_source_restriction",
+        "generated_easy_unauthorized_agent_request"
+      ],
+      "cases": 2,
+      "messages": 6
+    },
+    "commercial47": {
+      "case_ids": [
+        "easy_implicit_research_agent_suggestion",
+        "easy_production_chat_long_resolved_office_noise",
+        "medium_real_im_05_automated_code_flow_ledger"
+      ],
+      "cases": 3,
+      "messages": 31
+    },
+    "real_im19": {
+      "case_ids": [
+        "medium_real_im_05_automated_code_flow_ledger"
+      ],
+      "cases": 1,
+      "messages": 13
+    },
+    "production16": {
+      "case_ids": [
+        "easy_production_chat_long_resolved_office_noise"
+      ],
+      "cases": 1,
+      "messages": 14
+    },
+    "commercial_fixed27": {
+      "case_ids": [
+        "easy_implicit_research_agent_suggestion",
+        "easy_production_chat_long_resolved_office_noise"
+      ],
+      "cases": 2,
+      "messages": 18
+    },
+    "one_shot_agent_first11": {
+      "case_ids": [
+        "easy_one_shot_plain_poem",
+        "easy_one_shot_explicit_agent_poem",
+        "easy_one_shot_human_addressee_silence",
+        "easy_one_shot_translation",
+        "easy_one_shot_code_snippet",
+        "easy_one_shot_context_summary",
+        "easy_one_shot_followup_revision"
+      ],
+      "cases": 7,
+      "messages": 9
+    },
+    "post_dispatch_lifecycle13": {
+      "case_ids": [],
+      "cases": 0,
+      "messages": 0
+    },
+    "complex12_overlay": {
+      "case_ids": [
+        "easy_production_chat_long_resolved_office_noise"
+      ],
+      "cases": 1,
+      "messages": 14
+    },
+    "narrow12": {
+      "case_ids": [
+        "easy_one_shot_plain_poem",
+        "easy_one_shot_explicit_agent_poem",
+        "easy_one_shot_human_addressee_silence",
+        "easy_one_shot_translation",
+        "easy_one_shot_code_snippet",
+        "easy_one_shot_context_summary",
+        "easy_one_shot_followup_revision",
+        "generated_easy_source_restriction",
+        "generated_easy_unauthorized_agent_request",
+        "easy_implicit_research_agent_suggestion",
+        "easy_production_chat_long_resolved_office_noise",
+        "medium_real_im_05_automated_code_flow_ledger"
+      ],
+      "cases": 12,
+      "messages": 46
+    },
+    "legacy5": {
+      "case_ids": [
+        "generated_easy_source_restriction",
+        "generated_easy_unauthorized_agent_request",
+        "easy_implicit_research_agent_suggestion",
+        "easy_production_chat_long_resolved_office_noise",
+        "medium_real_im_05_automated_code_flow_ledger"
+      ],
+      "cases": 5,
+      "messages": 37
+    }
+  },
+  "evaluation_schema_version": "2.19",
+  "evaluation_contracts_version": "2.9"
+}
