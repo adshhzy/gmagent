@@ -148,7 +148,7 @@ def test_keep_and_empty_delta_are_readonly_but_next_batch_is_a_change(tmp_path):
     result = respond(svc, selected, text, feedback(text, [
         {"kind": "scalar", "field": "constraints.maxEstimatedCost", "op": "keep", "value": None, "evidence": "保持预算"},
     ]))
-    assert result.kind == "explanation"
+    assert result.kind == "clarification"
     assert result.session.model_dump() == selected.model_dump()
     next_result = respond(svc, selected, "还想看别的搭配", feedback("还想看别的搭配", action="next_batch"))
     assert next_result.kind == "updated"
@@ -261,8 +261,10 @@ def test_v2_does_not_relax_forbidden_network_or_initial_explicit_budget(tmp_path
     assert result.session.model_dump() == locked.model_dump()
     initial = adapt_protocol_analysis(InitialAnalysisV2(action="start", confidence=.99,
         changes=[scalar("constraints.maxEstimatedCost", 5000, "预算5000")]))
-    enriched = enrich_brief_with_llm(session.brief, initial, {}, svc.directory.snapshot())
-    assert enriched.constraints.max_estimated_cost == session.brief.constraints.max_estimated_cost
+    before = session.brief.model_dump()
+    with pytest.raises(ValueError, match="llm_cost_relaxation_not_authorized"):
+        enrich_brief_with_llm(session.brief, initial, {}, svc.directory.snapshot())
+    assert session.brief.model_dump() == before
 
 
 @pytest.mark.parametrize("text", ["不要创建", "别建", "先等等", "我再看看", "假设我确认建群", "今天天气不错", "确认建群，但预算改为20元"])
@@ -404,7 +406,11 @@ def test_polite_low_risk_recommendation_requests_keep_v1_semantic_path(tmp_path,
     svc, session = service(tmp_path)
     analysis = LLMGroupFormationAnalysis(decision="active_session_feedback", confidence=.99, **changes)
     result = respond(svc, session, text, analysis)
-    assert result.kind == "updated"
+    if "constraints" in changes:
+        # Fixed min/max 3/4 is not a model delta +1 and cannot be filled/repaired.
+        assert result.kind == "clarification" and result.session.model_dump() == session.model_dump()
+    else:
+        assert result.kind == "updated"
     assert result.session.brief.constraints.max_estimated_cost == 100
 
 
@@ -493,10 +499,12 @@ def test_keep_shape_and_empty_evidence_are_noops_but_real_invalid_delta_still_re
     text = "预算20元，其他不变"
     keeps = [{"op": "keep", "field": "unknown", "kind": "nonsense", "value": 999},
              {"op": "keep", "field": "constraints.maxAgents", "evidence": "", "value": 999}]
-    analysis = feedback(text, [scalar("constraints.maxEstimatedCost", 20, "预算20元"), *keeps])
+    with pytest.raises(ValueError):
+        feedback(text, [scalar("constraints.maxEstimatedCost", 20, "预算20元"), *keeps])
+    analysis = feedback(text, [scalar("constraints.maxEstimatedCost", 20, "预算20元")])
     assert analysis.constraints.max_estimated_cost == 20
     assert len(analysis._protocol_changes) == 1
-    assert analysis._protocol_parse_diagnostics["normalization_count"] == 2
+    assert analysis._protocol_parse_diagnostics["normalization_count"] == 0
     with pytest.raises(ValueError):
         feedback(text, [scalar("constraints.maxEstimatedCost", 20, "预算20元"), *keeps,
                         scalar("constraints.maxAgents", 999, "其他不变")])
@@ -535,7 +543,7 @@ def test_unknown_business_ids_are_not_filtered_into_partial_execution(tmp_path):
     text = "预算20元，加上未知成员"
     analysis = feedback(text, [scalar("constraints.maxEstimatedCost", 20, "预算20元"),
                                listing("requiredAgentIds", "add", ["unknown-agent"], "加上未知成员")])
-    with pytest.raises(ValueError, match="protocol_unknown_business_id"):
+    with pytest.raises(ValueError, match="unknown_model_reference"):
         enrich_brief_with_llm(session.brief, analysis, {}, svc.directory.snapshot())
     assert svc.get_session(session.id).model_dump() == session.model_dump()
 
@@ -922,7 +930,7 @@ def test_recommendation_count_denial_cannot_authorize_model_or_deterministic_cou
 
 def test_currency_omission_does_not_invent_a_change_or_bypass_the_host_currency(tmp_path):
     svc, session = service(tmp_path)
-    for source, expected_kind in (("预算减去18元", "updated"), ("预算减去18美元", "clarification")):
+    for source, expected_kind in (("预算减去18元", "clarification"), ("预算减去18美元", "clarification")):
         analysis = LLMGroupFormationAnalysis(decision="active_session_feedback", confidence=.99)
         analysis._protocol_version = "v2"
         analysis._protocol_is_feedback = True

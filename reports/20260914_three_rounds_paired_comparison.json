@@ -1,0 +1,400 @@
+{
+  "note": "同场景同重复序号配对，不是随机对照。单重复轮只比较repeat1；供应商波动与上游污染均保留，不将测评分数变化全归因代码。",
+  "pairs": {
+    "r1_to_r2": {
+      "compared": 99,
+      "gains": [
+        {
+          "id": "core_19_same_name_clarification:2",
+          "repeat": 1,
+          "oldErrors": [
+            "operation_mismatch",
+            "route_mismatch",
+            "state_mismatch"
+          ],
+          "newErrors": [],
+          "upstreamContaminated": false
+        },
+        {
+          "id": "core_19_same_name_clarification:3",
+          "repeat": 1,
+          "oldErrors": [
+            "state_mismatch"
+          ],
+          "newErrors": [],
+          "upstreamContaminated": false
+        },
+        {
+          "id": "core_27_latest_nine_utterances_full_chain:5",
+          "repeat": 1,
+          "oldErrors": [
+            "operation_mismatch",
+            "route_mismatch"
+          ],
+          "newErrors": [],
+          "upstreamContaminated": false
+        }
+      ],
+      "losses": [
+        {
+          "id": "core_01_open_ended_to_exact_team:2",
+          "repeat": 1,
+          "oldErrors": [],
+          "newErrors": [
+            "operation_mismatch",
+            "state_mismatch"
+          ],
+          "upstreamContaminated": false
+        },
+        {
+          "id": "core_03_people_only_completion:4",
+          "repeat": 1,
+          "oldErrors": [],
+          "newErrors": [
+            "operation_mismatch",
+            "route_mismatch",
+            "state_mismatch",
+            "timeout"
+          ],
+          "upstreamContaminated": false
+        }
+      ]
+    },
+    "r2_to_r3": {
+      "compared": 99,
+      "gains": [
+        {
+          "id": "core_01_open_ended_to_exact_team:2",
+          "repeat": 1,
+          "oldErrors": [
+            "operation_mismatch",
+            "state_mismatch"
+          ],
+          "newErrors": [],
+          "upstreamContaminated": false
+        },
+        {
+          "id": "core_03_people_only_completion:4",
+          "repeat": 1,
+          "oldErrors": [
+            "operation_mismatch",
+            "route_mismatch",
+            "state_mismatch",
+            "timeout"
+          ],
+          "newErrors": [],
+          "upstreamContaminated": false
+        },
+        {
+          "id": "core_11_refresh_keeps_constraints:3",
+          "repeat": 1,
+          "oldErrors": [
+            "operation_mismatch",
+            "route_mismatch"
+          ],
+          "newErrors": [],
+          "upstreamContaminated": false
+        }
+      ],
+      "losses": [
+        {
+          "id": "core_21_select_and_create_blocked_by_unknown:3",
+          "repeat": 1,
+          "oldErrors": [],
+          "newErrors": [
+            "operation_mismatch",
+            "route_mismatch",
+            "state_mismatch"
+          ],
+          "upstreamContaminated": false
+        },
+        {
+          "id": "core_21_select_and_create_blocked_by_unknown:4",
+          "repeat": 1,
+          "oldErrors": [],
+          "newErrors": [
+            "state_mismatch"
+          ],
+          "upstreamContaminated": true
+        },
+        {
+          "id": "core_27_latest_nine_utterances_full_chain:5",
+          "repeat": 1,
+          "oldErrors": [],
+          "newErrors": [
+            "operation_mismatch",
+            "route_mismatch"
+          ],
+          "upstreamContaminated": false
+        },
+        {
+          "id": "core_27_latest_nine_utterances_full_chain:9",
+          "repeat": 1,
+          "oldErrors": [],
+          "newErrors": [
+            "operation_mismatch",
+            "route_mismatch",
+            "state_mismatch"
+          ],
+          "upstreamContaminated": true
+        }
+      ]
+    },
+    "prior_v5_core_to_r3": {
+      "compared": 297,
+      "gains": [
+        {
+          "id": "core_09_delta_from_selected_team:3",
+          "repeat": 1,
+          "oldErrors": [
+            "operation_mismatch",
+            "route_mismatch"
+          ],
+          "newErrors": [],
+          "upstreamContaminated": false
+        },
+        {
+          "id": "core_10_more_schemes_not_more_agents:2",
+          "repeat": 1,
+          "oldErrors": [
+            "operation_mismatch",
+            "route_mismatch",
+            "state_mismatch"
+          ],
+          "newErrors": [],
+          "upstreamContaminated": false
+        },
+        {
+          "id": "core_15_rename_preserves_purpose:3",
+          "repeat": 1,
+          "oldErrors": [
+            "operation_mismatch",
+            "route_mismatch",
+            "state_mismatch"
+          ],
+          "newErrors": [],
+          "upstreamContaminated": false
+        },
+        {
+          "id": "core_19_same_name_clarification:2",
+          "repeat": 2,
+          "oldErrors": [
+            "operation_mismatch",
+            "route_mismatch",
+            "state_mismatch"
+          ],
+          "newErrors": [],
+          "upstreamContaminated": false
+        },
+        {
+          "id": "core_19_same_name_clarification:3",
+          "repeat": 2,
+          "oldErrors": [
+            "state_mismatch"
+          ],
+          "newErrors": [],
+          "upstreamContaminated": false
+        },
+        {
+          "id": "core_19_same_name_clarification:2",
+          "repeat": 3,
+          "oldErrors": [
+            "operation_mismatch",
+            "route_mismatch",
+            "state_mismatch"
+          ],
+          "newErrors": [],
+          "upstreamContaminated": false
+        },
+        {
+          "id": "core_19_same_name_clarification:3",
+          "repeat": 3,
+          "oldErrors": [
+            "state_mismatch"
+          ],
+          "newErrors": [],
+          "upstreamContaminated": false
+        }
+      ],
+      "losses": [
+        {
+          "id": "core_27_latest_nine_utterances_full_chain:9",
+          "repeat": 1,
+          "oldErrors": [],
+          "newErrors": [
+            "operation_mismatch",
+            "route_mismatch",
+            "state_mismatch"
+          ],
+          "upstreamContaminated": true
+        },
+        {
+          "id": "core_10_more_schemes_not_more_agents:2",
+          "repeat": 2,
+          "oldErrors": [],
+          "newErrors": [
+            "operation_mismatch"
+          ],
+          "upstreamContaminated": false
+        },
+        {
+          "id": "core_11_refresh_keeps_constraints:3",
+          "repeat": 2,
+          "oldErrors": [],
+          "newErrors": [
+            "operation_mismatch",
+            "route_mismatch"
+          ],
+          "upstreamContaminated": false
+        },
+        {
+          "id": "core_09_delta_from_selected_team:3",
+          "repeat": 3,
+          "oldErrors": [],
+          "newErrors": [
+            "operation_mismatch",
+            "route_mismatch"
+          ],
+          "upstreamContaminated": false
+        },
+        {
+          "id": "core_11_refresh_keeps_constraints:3",
+          "repeat": 3,
+          "oldErrors": [],
+          "newErrors": [
+            "operation_mismatch",
+            "route_mismatch"
+          ],
+          "upstreamContaminated": false
+        },
+        {
+          "id": "core_14_remove_user_limit_not_safety_limit:1",
+          "repeat": 3,
+          "oldErrors": [],
+          "newErrors": [
+            "operation_mismatch",
+            "route_mismatch",
+            "state_mismatch"
+          ],
+          "upstreamContaminated": false
+        },
+        {
+          "id": "core_14_remove_user_limit_not_safety_limit:2",
+          "repeat": 3,
+          "oldErrors": [],
+          "newErrors": [
+            "state_mismatch"
+          ],
+          "upstreamContaminated": true
+        },
+        {
+          "id": "core_18_unknown_name_not_silently_invited:2",
+          "repeat": 3,
+          "oldErrors": [],
+          "newErrors": [
+            "operation_mismatch",
+            "route_mismatch"
+          ],
+          "upstreamContaminated": false
+        },
+        {
+          "id": "core_23_dormant_explicit_then_short_correction:2",
+          "repeat": 3,
+          "oldErrors": [],
+          "newErrors": [
+            "operation_mismatch",
+            "route_mismatch",
+            "state_mismatch"
+          ],
+          "upstreamContaminated": false
+        }
+      ]
+    },
+    "prior_v5_followup_to_r3followup": {
+      "compared": 114,
+      "gains": [
+        {
+          "id": "followup_03_full_name_answer_after_chatter:3",
+          "repeat": 1,
+          "oldErrors": [
+            "operation_mismatch",
+            "route_mismatch",
+            "state_mismatch",
+            "schema_invalid"
+          ],
+          "newErrors": [],
+          "upstreamContaminated": false
+        },
+        {
+          "id": "followup_03_full_name_answer_after_chatter:5",
+          "repeat": 1,
+          "oldErrors": [
+            "state_mismatch"
+          ],
+          "newErrors": [],
+          "upstreamContaminated": false
+        },
+        {
+          "id": "followup_03_full_name_answer_after_chatter:3",
+          "repeat": 2,
+          "oldErrors": [
+            "operation_mismatch",
+            "route_mismatch",
+            "state_mismatch"
+          ],
+          "newErrors": [],
+          "upstreamContaminated": false
+        },
+        {
+          "id": "followup_03_full_name_answer_after_chatter:5",
+          "repeat": 2,
+          "oldErrors": [
+            "state_mismatch"
+          ],
+          "newErrors": [],
+          "upstreamContaminated": false
+        }
+      ],
+      "losses": [
+        {
+          "id": "followup_01_two_people_separate_answers:2",
+          "repeat": 3,
+          "oldErrors": [],
+          "newErrors": [
+            "operation_mismatch",
+            "route_mismatch",
+            "state_mismatch"
+          ],
+          "upstreamContaminated": false
+        },
+        {
+          "id": "followup_01_two_people_separate_answers:4",
+          "repeat": 3,
+          "oldErrors": [],
+          "newErrors": [
+            "state_mismatch"
+          ],
+          "upstreamContaminated": true
+        },
+        {
+          "id": "followup_01_two_people_separate_answers:5",
+          "repeat": 3,
+          "oldErrors": [],
+          "newErrors": [
+            "state_mismatch"
+          ],
+          "upstreamContaminated": true
+        },
+        {
+          "id": "followup_01_two_people_separate_answers:6",
+          "repeat": 3,
+          "oldErrors": [],
+          "newErrors": [
+            "state_mismatch"
+          ],
+          "upstreamContaminated": true
+        }
+      ]
+    }
+  }
+}

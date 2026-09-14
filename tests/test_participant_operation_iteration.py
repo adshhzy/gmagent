@@ -179,6 +179,12 @@ def test_generalized_prompt_quantity_example_compiles_to_independent_fields(comp
     text = "每套配四个智能体，给两套方案"
     edit = compile_(compiler, text, [op("count", "每套配四个智能体", target="agent", mode="exact", value=4),
         op("recommend", "给两套方案", mode="first", value=2)])
+    assert edit.action == "clarify" and not edit.refresh_agents
+    context, draft, resolver = compiler
+    allowed = draft.model_copy(update={"max_agents": 8, "max_agents_source": "explicit"})
+    edit = compile_((context, allowed, resolver), text, [
+        op("count", "每套配四个智能体", target="agent", mode="exact", value=4),
+        op("recommend", "给两套方案", mode="first", value=2)])
     assert edit.action == "edit" and edit.target_agents == 4 and edit.max_recommendations == 2
     assert edit.refresh_agents and not edit.confirm_after_edit
 
@@ -192,6 +198,7 @@ def test_unknown_name_withdrawal_never_needs_fabricated_reference(compiler):
 
 
 def test_reaffirmed_exact_count_does_not_overwrite_but_recommendation_still_runs(compiler):
+    compiler[1].max_agents = 8  # Explicit pre-existing cap, not inferred from this utterance.
     compiler[1].target_agents = 4
     text = "每套还是四个Agent，给两套方案"
     edit = compile_(compiler, text, [op("count", "每套还是四个Agent", target="agent", mode="exact", value=4),
@@ -200,7 +207,7 @@ def test_reaffirmed_exact_count_does_not_overwrite_but_recommendation_still_runs
     assert edit.refresh_agents and edit.max_recommendations == 2 and edit.semantic_metrics["ignoredNoops"] == 1
     compiler[1].target_agents = 3
     changed = compile_(compiler, text, [op("count", "每套还是四个Agent", target="agent", mode="exact", value=4)])
-    assert changed.target_agents == 4 and changed.max_agents == 4
+    assert changed.target_agents == 4 and changed.max_agents is None
 
 
 def test_per_plan_count_keep_is_a_no_value_scoped_noop(compiler):
@@ -391,8 +398,10 @@ def test_kept_selected_count_becomes_goal_only_when_new_recommendation_needs_it(
     keep = op("count", "Agent数量保持不变", target="agent", mode="keep", value=3)
     recommend = op("recommend", "给更多Agent方案", mode="more")
     edit = compile_(compiler, text, [recommend, keep] if reverse else [keep, recommend])
-    assert edit.action == "edit" and edit.refresh_agents
-    assert edit.target_agents == (None if has_exact_target else 3)
+    if not has_exact_target:
+        assert edit.action == "clarify" and not edit.refresh_agents and edit.target_agents is None
+    else:
+        assert edit.action == "edit" and edit.refresh_agents and edit.target_agents is None
     assert draft.target_agents == (3 if has_exact_target else None)
 
 

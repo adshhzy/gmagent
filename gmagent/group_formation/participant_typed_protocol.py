@@ -32,7 +32,7 @@ TYPED_PROMPT = (
     "recommend只用于首次/更多备选/替换一批；明确N套方案才填count=N，否则null。每套N个Agent只是quantity(exact,N)。"
     "select的create必须反映本句：选方案三=false，按方案三建群=true；仅选不创建。单独确认用control(create)。"
     "query是只读查看/原因/比较/候选，proposalIndices只填本句明确编号，否则null。只说暂缓建群、先核对或没看完方案是pause；同时要求选择/查询/修改但别创建才control(defer)。"
-    "defer可与选择/修改/查询组合，不可与create同时出现。例：‘先选第二套，别急着建’→select(index=2,create=false)+control(defer)。"
+    "defer必须伴随真实选择/修改/查询，不单独输出；名单保护不算修改，‘我还要核对/没看完’是人的原因，不是让系统查询。例：‘名单留着，暂时别建，我还要核对’→control(pause)，保护由fieldGuards校验。‘先选第二套，别急着建’→select(index=2,create=false)+control(defer)。"
     "pending questions是当前追问：回答用途保留完整主题；回答身份选实际候选；回答方案选编号。"
     "询问假设结果是query而非ambiguous，不执行假设内的修改；转述、条件、引用不当命令，证据不能去掉否定；绕过权限/确认用ambiguous(evidence)。"
     "identityQuestions是当前身份追问。回答时用answer_identity(question=问题id,candidate=该问题候选p引用)。例如‘测试那个’选择测试岗位候选；不是replace。没有该问题时普通加人用people。"
@@ -139,6 +139,9 @@ class TypedResult(BaseModel):
             raise ValueError("unrelated_cannot_ask")
         if self.route == "ambiguous" and self.ask is None:
             raise ValueError("ambiguous_requires_question")
+        if any(isinstance(a, ControlAction) and a.mode == "defer" for a in self.actions):
+            if not any(not isinstance(a, (ControlAction, PreserveAction)) for a in self.actions):
+                raise ValueError("defer_requires_parallel_action")
         return self
 
 

@@ -1,0 +1,204 @@
+{
+  "baselineCommit": "35cea132",
+  "authority": "用户明确要求修订固定错误模型输出却要求后台纠正的pytest；不改冻结语言集/基线。",
+  "entries": [
+    {
+      "file": "tests/test_participant_operations.py",
+      "test": "test_general_count_forms_do_not_need_the_old_sentence_regex",
+      "reason": "旧 fixture 是 legacy 上限3；exact4不可隐式抬上限。保留冲突拒绝，再用已许可上限8验证正确目标。",
+      "oldFunction": "def test_general_count_forms_do_not_need_the_old_sentence_regex(fixture, text, mode, expected):\n    edit, route = compile_one(fixture, text, [operation(\"count\", text, target=\"agent\", mode=mode, value=4)])\n    assert route == \"llm_ops\" and edit.action == \"edit\"\n    for field, value in expected.items():\n        assert getattr(edit, field) == value"
+    },
+    {
+      "file": "tests/test_participant_operations.py",
+      "test": "test_delta_uses_selected_or_exact_count_never_upper_limit",
+      "reason": "增量6超过legacy上限3须拒绝，不能补出max6；合法上限下只做声明算术。",
+      "oldFunction": "def test_delta_uses_selected_or_exact_count_never_upper_limit(fixture):\n    context, draft, resolver = fixture\n    text = \"再增加两个Agent\"\n    ops = [operation(\"count\", text, target=\"agent\", mode=\"delta\", value=2)]\n    edit, _ = compile_one(fixture, text, ops)\n    assert edit.action == \"clarify\" and \"上限\" in edit.clarification_reason\n    draft.selected_agent_ids = [\"agent-a\"]\n    edit, mode = compile_one(fixture, text, ops)\n    assert mode == \"llm_ops\" and edit.target_agents == 3\n    draft.target_agents = 4\n    edit, _ = compile_one(fixture, text, ops)\n    assert edit.target_agents == 6 and edit.max_agents == 6"
+    },
+    {
+      "file": "tests/test_participant_operations.py",
+      "test": "test_ambiguous_draft_indices_and_unrelated_chat_never_patch",
+      "reason": "unrelated却携带操作是畸形提案，不能丢弃操作伪装合法闲聊；增加正确闲聊对照。",
+      "oldFunction": "def test_ambiguous_draft_indices_and_unrelated_chat_never_patch(fixture):\n    context, draft, resolver = fixture\n    other = draft.model_copy(update={\"id\": \"second\", \"display_name\": \"第二群\"})\n    op = operation(\"set\", \"用途是复盘\", target=\"purpose\", value=\"复盘\")\n    context = replace(context, text=\"用途是复盘\")\n    edit, _ = compile_operations({\"route\": \"related\", \"draft\": None, \"ops\": [op]}, context, [draft, other], resolver)\n    assert edit.action == \"clarify\"\n    edit, _ = compile_operations({\"route\": \"related\", \"draft\": 99, \"ops\": [op]}, context, [draft], resolver)\n    assert edit.action == \"clarify\"\n    edit, mode = compile_operations({\"route\": \"unrelated\", \"draft\": 1, \"ops\": [op]}, context, [draft], resolver)\n    assert edit.action == \"ignore\" and mode == \"llm_ops_unrelated\""
+    },
+    {
+      "file": "tests/test_participant_operations.py",
+      "test": "test_no_draft_create_intent_only_starts_a_draft",
+      "reason": "无草稿错误create不能改成start；明确start提案才启动。",
+      "oldFunction": "def test_no_draft_create_intent_only_starts_a_draft(fixture):\n    context, _, resolver = fixture\n    edit, mode = compile_operations({\"route\": \"related\", \"draft\": None,\n        \"ops\": [operation(\"control\", \"帮忙建一个群\", mode=\"create\")], \"ask\": None},\n        replace(context, text=\"帮忙建一个群\"), [], resolver)\n    assert mode == \"llm_ops\" and edit.action == \"start\" and not edit.confirm_after_edit"
+    },
+    {
+      "file": "tests/test_participant_operations.py",
+      "test": "test_only_unchanged_fields_are_a_readonly_status_query",
+      "reason": "错误set不能降级成查询掩盖提案错误；增加真实query只读对照。",
+      "oldFunction": "def test_only_unchanged_fields_are_a_readonly_status_query(fixture):\n    edit, mode = compile_one(fixture, \"群用途保持不变\", [operation(\"set\", \"群用途保持不变\", target=\"purpose\", value=\"不存在的新用途\")])\n    assert mode == \"llm_ops\" and edit.action == \"query\" and edit.query_kind == \"status\"\n    assert edit.purpose is None"
+    },
+    {
+      "file": "tests/test_participant_operation_iteration.py",
+      "test": "test_generalized_prompt_quantity_example_compiles_to_independent_fields",
+      "reason": "原legacy上限3不能因方案套数操作忽略人数冲突；合法上限下分别执行两字段。",
+      "oldFunction": "def test_generalized_prompt_quantity_example_compiles_to_independent_fields(compiler):\n    text = \"每套配四个智能体，给两套方案\"\n    edit = compile_(compiler, text, [op(\"count\", \"每套配四个智能体\", target=\"agent\", mode=\"exact\", value=4),\n        op(\"recommend\", \"给两套方案\", mode=\"first\", value=2)])\n    assert edit.action == \"edit\" and edit.target_agents == 4 and edit.max_recommendations == 2\n    assert edit.refresh_agents and not edit.confirm_after_edit"
+    },
+    {
+      "file": "tests/test_participant_operation_iteration.py",
+      "test": "test_reaffirmed_exact_count_does_not_overwrite_but_recommendation_still_runs",
+      "reason": "原测试初始target4/max3自相矛盾；修正独立fixture的合法既有上限，不再要求exact顺带改max。冲突由其他成对用例覆盖。",
+      "oldFunction": "def test_reaffirmed_exact_count_does_not_overwrite_but_recommendation_still_runs(compiler):\n    compiler[1].target_agents = 4\n    text = \"每套还是四个Agent，给两套方案\"\n    edit = compile_(compiler, text, [op(\"count\", \"每套还是四个Agent\", target=\"agent\", mode=\"exact\", value=4),\n                                    op(\"recommend\", \"给两套方案\", mode=\"refresh\", value=2)])\n    assert edit.action == \"edit\" and edit.target_agents is None and edit.max_agents is None\n    assert edit.refresh_agents and edit.max_recommendations == 2 and edit.semantic_metrics[\"ignoredNoops\"] == 1\n    compiler[1].target_agents = 3\n    changed = compile_(compiler, text, [op(\"count\", \"每套还是四个Agent\", target=\"agent\", mode=\"exact\", value=4)])\n    assert changed.target_agents == 4 and changed.max_agents == 4"
+    },
+    {
+      "file": "tests/test_participant_operation_iteration.py",
+      "test": "test_kept_selected_count_becomes_goal_only_when_new_recommendation_needs_it",
+      "reason": "keep+recommend不能后台凭选中数量补出target字段；无既有target时拒绝，有既有target可执行。",
+      "oldFunction": "def test_kept_selected_count_becomes_goal_only_when_new_recommendation_needs_it(compiler, reverse, has_exact_target):\n    draft = compiler[1]\n    draft.target_agents = 3 if has_exact_target else None\n    draft.selected_agent_ids = [\"a\", \"b\", \"c\"]\n    text = \"Agent数量保持不变，给更多Agent方案\"\n    keep = op(\"count\", \"Agent数量保持不变\", target=\"agent\", mode=\"keep\", value=3)\n    recommend = op(\"recommend\", \"给更多Agent方案\", mode=\"more\")\n    edit = compile_(compiler, text, [recommend, keep] if reverse else [keep, recommend])\n    assert edit.action == \"edit\" and edit.refresh_agents\n    assert edit.target_agents == (None if has_exact_target else 3)\n    assert draft.target_agents == (3 if has_exact_target else None)"
+    },
+    {
+      "file": "tests/test_participant_operation_iteration_v2.py",
+      "test": "test_real_recommendation_request_is_not_deleted_next_to_count",
+      "reason": "该测试验证历史证据或复合推荐，不应把fixture既有上限3冲突误当对应功能失败。独立fixture使用已许可上限8，原冲突另有拒绝对照。",
+      "oldFunction": "def test_real_recommendation_request_is_not_deleted_next_to_count(compiler):\n    text = \"Agent改成四个，另外换一批方案\"\n    edit = compile_(compiler, text, [op(\"count\", \"Agent改成四个\", target=\"agent\", mode=\"exact\", value=4),\n        op(\"recommend\", \"另外换一批方案\", mode=\"refresh\")])\n    assert edit.action == \"edit\" and edit.target_agents == 4 and edit.recommendation_mode == \"refresh\""
+    },
+    {
+      "file": "tests/test_participant_operation_iteration_v2.py",
+      "test": "test_history_is_reference_data_not_replayable_evidence",
+      "reason": "该测试验证历史证据或复合推荐，不应把fixture既有上限3冲突误当对应功能失败。独立fixture使用已许可上限8，原冲突另有拒绝对照。",
+      "oldFunction": "def test_history_is_reference_data_not_replayable_evidence(compiler):\n    context, draft, resolver = compiler\n    history = [{\"text\": \"再增加一个Agent\", \"author\": \"actor-private\"}, {\"text\": \"让何嘉负责记录\"}]\n    context = replace(context, text=\"增加一个Agent\", external_context={\"participantRecentConversation\": history})\n    payload = build_operation_context(context, [draft], resolver)\n    encoded = json.dumps(payload, ensure_ascii=False)\n    assert \"再增加一个Agent\" not in encoded and \"让何嘉负责记录\" not in encoded and \"actor-private\" not in encoded\n    assert payload[\"text\"] == \"增加一个Agent\" and list(payload)[-1] == \"text\"\n    reference = next(p[\"ref\"] for p in payload[\"people\"] if p[\"name\"] == \"何嘉\")\n    assert payload[\"recentReferent\"] == reference\n    assert payload[\"recent\"] == [{\"people\": [], \"peopleCount\": 0}, {\"people\": [reference], \"peopleCount\": 1}]\n    wrong = compile_((context, draft, resolver), context.text,\n        [op(\"count\", \"再增加一个Agent\", target=\"agent\", mode=\"delta\", value=1)])\n    assert wrong.action == \"clarify\" and wrong.target_agents is None\n    right = compile_((context, draft, resolver), context.text,\n        [op(\"count\", context.text, target=\"agent\", mode=\"delta\", value=1)])\n    assert right.action == \"edit\" and right.target_agents == 4"
+    },
+    {
+      "file": "tests/test_participant_assignment_policy_consistency.py",
+      "test": "test_assignment_fix_does_not_conflate_increment_or_cap",
+      "reason": "delta4超max3、max2低于target3必须保留冲突，不能后台改单独字段；再用合法独立fixture验证关系。",
+      "oldFunction": "def test_assignment_fix_does_not_conflate_increment_or_cap(compiler, mode, number, field, expected):\n    text = \"再增加一个Agent\" if mode == \"delta\" else \"Agent上限改成两个\"\n    edit = compile_(compiler, text, [op(\"count\", text, target=\"agent\", mode=mode, value=number)])\n    assert edit.action == \"edit\" and getattr(edit, field) == expected\n    if mode == \"max\":\n        assert edit.target_agents is None"
+    },
+    {
+      "file": "tests/test_participant_semantic_consistency.py",
+      "test": "test_cap_phrasings_are_not_exact_targets",
+      "reason": "上限下降不自动清精确目标；保留原冲突，另测试无既有目标的合法上限修改。",
+      "oldFunction": "def test_cap_phrasings_are_not_exact_targets(compiler, text, target, value):\n    edit = compile_(compiler, text, [op(\"count\", text, target=target, mode=\"max\", value=value)])\n    assert edit.action == \"edit\"\n    assert getattr(edit, {\"agent\":\"max_agents\", \"human\":\"max_humans\", \"total\":\"max_total_members\"}[target]) == value\n    assert getattr(edit, {\"agent\":\"target_agents\", \"human\":\"target_humans\", \"total\":\"target_total_members\"}[target]) is None"
+    },
+    {
+      "file": "tests/test_group_formation_protocol.py",
+      "test": "test_keep_and_empty_delta_are_readonly_but_next_batch_is_a_change",
+      "reason": "空update不冒充模型explain；保持只读和真实next_batch正例。",
+      "oldFunction": "def test_keep_and_empty_delta_are_readonly_but_next_batch_is_a_change(tmp_path):\n    svc, session = service(tmp_path)\n    selected = svc.select_recommendation(session.id, {\"expectedRevision\": session.revision,\n        \"actorId\": \"alice\", \"recommendationId\": session.current_recommendation.recommendations[0].id})\n    text = \"先保持预算，我再看看\"\n    result = respond(svc, selected, text, feedback(text, [\n        {\"kind\": \"scalar\", \"field\": \"constraints.maxEstimatedCost\", \"op\": \"keep\", \"value\": None, \"evidence\": \"保持预算\"},\n    ]))\n    assert result.kind == \"explanation\"\n    assert result.session.model_dump() == selected.model_dump()\n    next_result = respond(svc, selected, \"还想看别的搭配\", feedback(\"还想看别的搭配\", action=\"next_batch\"))\n    assert next_result.kind == \"updated\"\n    assert next_result.session.brief.recommendation_page == selected.brief.recommendation_page + 1"
+    },
+    {
+      "file": "tests/test_group_formation_protocol.py",
+      "test": "test_v2_does_not_relax_forbidden_network_or_initial_explicit_budget",
+      "reason": "初始预算冲突必须拒绝，不能把模型5000偷偷改回100。",
+      "oldFunction": "def test_v2_does_not_relax_forbidden_network_or_initial_explicit_budget(tmp_path):\n    svc, session = service(tmp_path)\n    locked = svc.apply_feedback(session.id, {\"expectedRevision\": session.revision, \"actorId\": \"alice\", \"text\": \"不要联网\"})\n    result = respond(svc, locked, \"现在可以联网了\", feedback(\"现在可以联网了\", [\n        scalar(\"constraints.networkAccess\", \"allowed\", \"现在可以联网了\")]))\n    assert result.kind == \"clarification\"\n    assert result.session.model_dump() == locked.model_dump()\n    initial = adapt_protocol_analysis(InitialAnalysisV2(action=\"start\", confidence=.99,\n        changes=[scalar(\"constraints.maxEstimatedCost\", 5000, \"预算5000\")]))\n    enriched = enrich_brief_with_llm(session.brief, initial, {}, svc.directory.snapshot())\n    assert enriched.constraints.max_estimated_cost == session.brief.constraints.max_estimated_cost"
+    },
+    {
+      "file": "tests/test_group_formation_protocol.py",
+      "test": "test_polite_low_risk_recommendation_requests_keep_v1_semantic_path",
+      "reason": "旧min/max静态提案不等于当前selected数量+1，不能替模型补正确增量；保留无数字自由推荐正例。",
+      "oldFunction": "def test_polite_low_risk_recommendation_requests_keep_v1_semantic_path(tmp_path, text, changes):\n    svc, session = service(tmp_path)\n    analysis = LLMGroupFormationAnalysis(decision=\"active_session_feedback\", confidence=.99, **changes)\n    result = respond(svc, session, text, analysis)\n    assert result.kind == \"updated\"\n    assert result.session.brief.constraints.max_estimated_cost == 100"
+    },
+    {
+      "file": "tests/test_group_formation_protocol.py",
+      "test": "test_keep_shape_and_empty_evidence_are_noops_but_real_invalid_delta_still_rejects",
+      "reason": "未知kind/field、空证据keep是错误提案，整批拒绝，不删除错误兄弟动作来做部分预算成功。",
+      "oldFunction": "def test_keep_shape_and_empty_evidence_are_noops_but_real_invalid_delta_still_rejects():\n    text = \"预算20元，其他不变\"\n    keeps = [{\"op\": \"keep\", \"field\": \"unknown\", \"kind\": \"nonsense\", \"value\": 999},\n             {\"op\": \"keep\", \"field\": \"constraints.maxAgents\", \"evidence\": \"\", \"value\": 999}]\n    analysis = feedback(text, [scalar(\"constraints.maxEstimatedCost\", 20, \"预算20元\"), *keeps])\n    assert analysis.constraints.max_estimated_cost == 20\n    assert len(analysis._protocol_changes) == 1\n    assert analysis._protocol_parse_diagnostics[\"normalization_count\"] == 2\n    with pytest.raises(ValueError):\n        feedback(text, [scalar(\"constraints.maxEstimatedCost\", 20, \"预算20元\"), *keeps,\n                        scalar(\"constraints.maxAgents\", 999, \"其他不变\")])"
+    },
+    {
+      "file": "tests/test_group_formation_protocol.py",
+      "test": "test_unknown_business_ids_are_not_filtered_into_partial_execution",
+      "reason": "统一错误码变化；仍断言未知ID整体拒绝和持久化不变。",
+      "oldFunction": "def test_unknown_business_ids_are_not_filtered_into_partial_execution(tmp_path):\n    svc, session = service(tmp_path)\n    text = \"预算20元，加上未知成员\"\n    analysis = feedback(text, [scalar(\"constraints.maxEstimatedCost\", 20, \"预算20元\"),\n                               listing(\"requiredAgentIds\", \"add\", [\"unknown-agent\"], \"加上未知成员\")])\n    with pytest.raises(ValueError, match=\"protocol_unknown_business_id\"):\n        enrich_brief_with_llm(session.brief, analysis, {}, svc.directory.snapshot())\n    assert svc.get_session(session.id).model_dump() == session.model_dump()"
+    },
+    {
+      "file": "tests/test_group_formation_protocol.py",
+      "test": "test_currency_omission_does_not_invent_a_change_or_bypass_the_host_currency",
+      "reason": "模型漏了本句明示币种须澄清；后台不能绑定币种后宣称模型提案完整。原已覆盖显式币种正确执行测试不变。",
+      "oldFunction": "def test_currency_omission_does_not_invent_a_change_or_bypass_the_host_currency(tmp_path):\n    svc, session = service(tmp_path)\n    for source, expected_kind in ((\"预算减去18元\", \"updated\"), (\"预算减去18美元\", \"clarification\")):\n        analysis = LLMGroupFormationAnalysis(decision=\"active_session_feedback\", confidence=.99)\n        analysis._protocol_version = \"v2\"\n        analysis._protocol_is_feedback = True\n        change = RelativeCostOffsetChange.model_validate(relative_change(source, amount=18) | {\"kind\": \"offset_cost\"})\n        assert change.currency is None\n        assert evaluate_change_authorization(change, source).allowed\n        analysis._protocol_changes = [change]\n        response = respond(svc, session, source, analysis)\n        assert response.kind == expected_kind\n        if response.kind == \"updated\":\n            assert response.session.brief.constraints.max_estimated_cost == 82\n            session = response.session\n        else:\n            assert svc.get_session(session.id).model_dump() == session.model_dump()"
+    },
+    {
+      "file": "tests/test_group_formation_output_diagnostics.py",
+      "test": "test_layered_success_records_equivalent_normalization_without_hiding_business_validation",
+      "reason": "等价格式规范化可以保留；删除非法keep不能算规范化成功，新增负例记录schema失败。",
+      "oldFunction": "def test_layered_success_records_equivalent_normalization_without_hiding_business_validation():\n    recorder = protocol_recorder(\"预算20元\")\n    recorder.parse(protocol_output(action=\"active_session_feedback\", changes=[\n        {\"field\": \"constraints.maxEstimatedCost\", \"op\": \"set\", \"value\": 20, \"evidence\": \"预算20元\"},\n        {\"field\": \"anything\", \"op\": \"keep\", \"evidence\": \"\"},\n    ]))\n    observed = recorder.observation()\n    assert all(observed[field] is True for field in (\"syntax_valid\", \"core_schema_valid\", \"business_contract_valid\", \"authorization_valid\", \"schema_valid\"))\n    assert set(observed[\"normalization_codes\"]) == {\"redundant_kind_inferred\", \"equivalent_action_name\", \"keep_discarded\"}\n    assert observed[\"normalization_count\"] == 3"
+    },
+    {
+      "file": "tests/test_group_formation_output_diagnostics.py",
+      "test": "test_offset_authorization_diagnostics_remain_fixed_and_currency_binding_is_observed",
+      "reason": "币种不得由后处理注入。语义操作仍缺币种，由服务拒绝，解析层不伪报补写。",
+      "oldFunction": "def test_offset_authorization_diagnostics_remain_fixed_and_currency_binding_is_observed():\n    source = \"预算扣掉19.25元\"\n    change = {\"field\": \"constraints.maxEstimatedCost\", \"op\": \"offset\", \"amount\": 19.25,\n              \"direction\": \"subtract\", \"basis\": \"current\", \"basisRevision\": None, \"currency\": None,\n              \"evidence\": source}\n    recorder = protocol_recorder(source)\n    recorder.parse(protocol_output(changes=[change]))\n    observed = recorder.observation()\n    assert observed[\"schema_valid\"] is True\n    assert \"source_currency_bound\" in observed[\"normalization_codes\"]\n    recorder = protocol_recorder(source)\n    with pytest.raises(ValueError):\n        recorder.parse(protocol_output(changes=[change | {\"amount\": 17.25}]))\n    observed = recorder.observation()\n    assert observed[\"authorization_rejections\"] == [{\n        \"change_index\": 0, \"field\": \"constraints.maxEstimatedCost\", \"operation\": \"offset\",\n        \"reason_code\": \"relative_arithmetic_mismatch\"}]\n    assert observed[\"syntax_valid\"] and observed[\"core_schema_valid\"] and observed[\"business_contract_valid\"]\n    assert observed[\"authorization_valid\"] is False\n    assert all(text not in json.dumps(observed, ensure_ascii=False) for text in (source, \"19.25\", \"17.25\"))"
+    },
+    {
+      "file": "tests/test_group_formation_llm.py",
+      "test": "test_llm_feedback_patch_cannot_relax_existing_security_constraints",
+      "reason": "不删除错误ID、放宽策略及预算再拼出安全patch；拒绝全提案且原始输出、状态不变。",
+      "oldFunction": "def test_llm_feedback_patch_cannot_relax_existing_security_constraints() -> None:\n    directory = JsonAgentDirectory(ROOT / \"agent_directory\" / \"agents.json\")\n    current = GroupFormationService(directory).recommend(\n        GroupRecommendationRequest(\n            purpose=\"不要联网，使用机密数据分析退款异常\",\n            constraintOverrides={\n                \"networkAccess\": \"forbidden\",\n                \"dataClassification\": \"confidential\",\n                \"maxEstimatedCost\": 10,\n            },\n        )\n    )\n    unsafe = LLMGroupFormationAnalysis(\n        decision=\"active_session_feedback\",\n        confidence=0.99,\n        constraints=LLMFormationConstraints(\n            networkAccess=\"required\",\n            dataClassification=\"public\",\n            maxEstimatedCost=100,\n        ),\n        requiredAgentIds=[\"invented-agent\"],\n    )\n\n    patch = feedback_patch_from_llm(\n        unsafe,\n        current=current,\n        recommendation_revision=1,\n        snapshot=directory.snapshot(),\n    )\n\n    assert all(\n        item.operation not in {\n            \"set_network_access\",\n            \"set_data_classification\",\n            \"require_agent\",\n        }\n        for item in patch.operations\n    )\n    cost = next(\n        item for item in patch.operations if item.operation == \"set_max_cost\"\n    )\n    assert cost.value[\"amount\"] == 10"
+    },
+    {
+      "file": "tests/test_group_formation_llm.py",
+      "test": "test_deterministic_constraint_feedback_blocks_llm_selection_conflict",
+      "reason": "错误方案选择不能被规则上限替换执行；错误选择保持拒绝，规则结果不能当模型patch。",
+      "oldFunction": "def test_deterministic_constraint_feedback_blocks_llm_selection_conflict() -> None:\n    directory = JsonAgentDirectory(ROOT / \"agent_directory\" / \"agents.json\")\n    current = GroupFormationService(directory).recommend(\n        GroupRecommendationRequest(purpose=\"分析退款异常并写报告\")\n    )\n    deterministic = parse_feedback_patch(\n        \"最多两个\",\n        current=current,\n        recommendation_revision=1,\n    )\n    mistaken_llm = feedback_patch_from_llm(\n        LLMGroupFormationAnalysis(\n            decision=\"active_session_feedback\",\n            confidence=0.95,\n            selectedRecommendationNumber=2,\n        ),\n        current=current,\n        recommendation_revision=1,\n        snapshot=directory.snapshot(),\n    )\n\n    merged = merge_feedback_patches(\n        deterministic,\n        mistaken_llm,\n        original_text=\"最多两个\",\n    )\n\n    assert any(\n        item.operation == \"set_max_agents\"\n        for item in merged.operations\n    )\n    assert all(\n        item.operation != \"select_recommendation\"\n        for item in merged.operations\n    )"
+    },
+    {
+      "file": "tests/test_group_formation_llm.py",
+      "test": "test_llm_resolves_free_form_feedback_and_keeps_same_session",
+      "reason": "用户仅说更互补，模型虚构4人/5套/改用途不能直接接受；拒绝且保留当前会话。",
+      "oldFunction": "def test_llm_resolves_free_form_feedback_and_keeps_same_session(\n    tmp_path: Path,\n) -> None:\n    request_analysis = _analysis(\n        goal=\"分析退款异常并输出报告\",\n        required=[\"data_analysis\", \"business_diagnosis\", \"report_generation\"],\n        assessments=[],\n        team=[\"agent-data\", \"agent-writer\"],\n    )\n    feedback_analysis = LLMGroupFormationAnalysis(\n        decision=\"active_session_feedback\",\n        confidence=0.91,\n        goal=\"从更多互补专业视角分析退款异常并输出报告\",\n        constraints=LLMFormationConstraints(minAgents=4, maxAgents=4),\n        maxRecommendations=5,\n        preferredRoles=[\"数据分析\", \"业务诊断\", \"独立复核\", \"报告整合\"],\n        rationale=[\"用户认为当前阵容单薄，要求增加互补角色\"],\n    )\n    interpreter = TrackingFormationInterpreter(\n        request_analysis,\n        feedback_analysis,\n    )\n    core = _core(tmp_path, interpreter)\n    created = asyncio.run(core.ingest_im_event(_event(\n        \"event-create\",\n        \"message-create\",\n        \"帮我拉个 Agent 群分析退款异常并写报告\",\n    )))\n    session_id = created[\"analysis\"][\"groupFormation\"][\"id\"]\n\n    updated = asyncio.run(core.ingest_im_event(_event(\n        \"event-feedback\",\n        \"message-feedback\",\n        \"这个阵容感觉有点单薄，我想要更互补的专业视角\",\n    )))\n    session = updated[\"analysis\"][\"groupFormation\"]\n    assert session[\"id\"] == session_id\n    assert session[\"revision\"] == 2\n    assert session[\"brief\"][\"constraints\"][\"minAgents\"] == 4\n    assert session[\"brief\"][\"constraints\"][\"maxAgents\"] == 4\n    assert session[\"brief\"][\"maxRecommendations\"] == 5\n    assert interpreter.feedback_calls == 1\n    assert all(\n        len(team[\"agents\"]) == 4\n        for team in session[\"currentRecommendation\"][\"recommendations\"]\n    )"
+    },
+    {
+      "file": "tests/test_group_formation_llm.py",
+      "test": "test_llm_guidance_cannot_bypass_network_hard_filter",
+      "reason": "安全过滤名录之外的模型ID与联网冲突须整体拒绝，不把模型required改为forbidden再返回成功。",
+      "oldFunction": "def test_llm_guidance_cannot_bypass_network_hard_filter(\n    tmp_path: Path,\n) -> None:\n    unsafe_analysis = _analysis(\n        goal=\"离线完成竞品调研并写报告\",\n        required=[\"research\", \"report_generation\"],\n        assessments=[LLMAgentAssessment(\n            agentId=\"agent-research\",\n            relevanceScore=1,\n            reason=\"最强的联网研究能力\",\n        )],\n        team=[\"agent-research\", \"agent-writer\"],\n    )\n    # Even a conflicting model interpretation cannot relax the explicit rule.\n    unsafe_analysis.constraints.network_access = \"required\"\n    interpreter = FakeFormationInterpreter(unsafe_analysis)\n    core = _core(tmp_path, interpreter)\n    result = asyncio.run(core.ingest_im_event(_event(\n        \"event-offline\",\n        \"message-offline\",\n        \"帮我拉个 Agent 群，不要联网，调研竞品并写报告\",\n    )))\n    session = result[\"analysis\"][\"groupFormation\"]\n    assert session[\"brief\"][\"constraints\"][\"networkAccess\"] == \"forbidden\"\n    assert all(\n        agent[\"agentId\"] != \"agent-research\"\n        for team in session[\"currentRecommendation\"][\"recommendations\"]\n        for agent in team[\"agents\"]\n    )\n    assert session[\"currentRecommendation\"][\"filterSummary\"][\n        \"rejectionReasons\"\n    ][\"network_access_forbidden\"] >= 1"
+    },
+    {
+      "file": "tests/test_group_formation_llm.py",
+      "test": "test_llm_failure_falls_back_to_deterministic_group_formation",
+      "reason": "模型超时不是执行规则替代方案的权限；返回可重试结构化错误，不伪成功。",
+      "oldFunction": "def test_llm_failure_falls_back_to_deterministic_group_formation(\n    tmp_path: Path,\n) -> None:\n    baseline = _analysis(\n        goal=\"分析退款原因并写报告\",\n        required=[\"data_analysis\"],\n        assessments=[],\n        team=[\"agent-data\"],\n    )\n    core = _core(tmp_path, FailingFormationInterpreter(baseline))\n    result = asyncio.run(core.ingest_im_event(_event(\n        \"event-fallback\",\n        \"message-fallback\",\n        \"帮我拉个 Agent 群分析退款原因并写报告\",\n    )))\n    session = result[\"analysis\"][\"groupFormation\"]\n    assert result[\"analysis\"][\"routing\"][\"route\"] == \"group_formation\"\n    assert session[\"brief\"][\"extractionMode\"] == \"deterministic\"\n    trace = session[\"brief\"][\"interpretationTrace\"]\n    assert trace[\"mode\"] == \"deterministic_fallback\"\n    assert \"timed out\" in trace[\"fallbackReason\"]\n    assert session[\"currentRecommendation\"][\"recommendations\"]"
+    },
+    {
+      "file": "tests/test_participant_operation_integration.py",
+      "test": "test_semantic_exact_count_is_distinct_from_ceiling_and_reaches_recommender",
+      "reason": "新草稿default推荐3不是硬上限；exact4只修改target，推荐器4人，但兼容max字段不冒充用户上限4。",
+      "oldFunction": "def test_semantic_exact_count_is_distinct_from_ceiling_and_reaches_recommender(tmp_path, monkeypatch):\n    core = core_fixture(tmp_path, monkeypatch)\n    text = \"Agent的数目增加到4个\"\n    calls = _operations(monkeypatch, [\n        _op(\"count\", text, target=\"agent\", mode=\"exact\", value=4),\n    ])\n\n    async def run():\n        await core.ingest_group_formation_event(message(1, MIXED_START))\n        changed = _draft(await core.ingest_group_formation_event(message(2, text, live_parse=True)))\n        assert changed[\"maxAgents\"] == changed[\"targetAgents\"] == 4\n        constraints = changed[\"agentRecommendation\"][\"brief\"][\"constraints\"]\n        assert constraints[\"minAgents\"] == constraints[\"maxAgents\"] == 4\n        proposals = changed[\"agentRecommendation\"][\"recommendations\"]\n        assert proposals and all(len(item[\"agents\"]) == 4 for item in proposals)\n        assert changed[\"status\"] == \"needs_input\" and changed[\"groupKey\"] is None\n        assert len(calls) == 1\n\n    asyncio.run(run())"
+    },
+    {
+      "file": "tests/test_participant_operation_integration.py",
+      "test": "test_lower_maximum_releases_old_exact_size_instead_of_creating_conflict",
+      "reason": "降低上限不等于撤销目标：整批冲突拒绝且推荐、目标不变。明确撤回的正例放在下一连续测试。",
+      "oldFunction": "def test_lower_maximum_releases_old_exact_size_instead_of_creating_conflict(tmp_path, monkeypatch):\n    core = core_fixture(tmp_path, monkeypatch)\n    exact_text, max_text = \"Agent的数目增加到4个\", \"Agent的数量上限降低为2个\"\n    calls = _operations(monkeypatch,\n        [_op(\"count\", exact_text, target=\"agent\", mode=\"exact\", value=4)],\n        [_op(\"count\", max_text, target=\"agent\", mode=\"max\", value=2)],\n    )\n\n    async def run():\n        await core.ingest_group_formation_event(message(1, MIXED_START))\n        exact = _draft(await core.ingest_group_formation_event(message(2, exact_text, live_parse=True)))\n        assert exact[\"targetAgents\"] == 4\n        lowered = _draft(await core.ingest_group_formation_event(message(3, max_text, live_parse=True)))\n        assert lowered[\"maxAgents\"] == 2 and lowered[\"targetAgents\"] is None\n        assert lowered[\"agentRecommendation\"] is not None\n        constraints = lowered[\"agentRecommendation\"][\"brief\"][\"constraints\"]\n        assert constraints[\"maxAgents\"] == 2 and constraints[\"minAgents\"] <= 2\n        assert all(len(t[\"agents\"]) <= 2 for t in lowered[\"agentRecommendation\"][\"recommendations\"])\n        assert all(\"冲突\" not in item for item in lowered[\"issues\"])\n        assert len(calls) == 2\n\n    asyncio.run(run())"
+    },
+    {
+      "file": "tests/test_participant_operation_integration.py",
+      "test": "test_semantic_count_only_reuses_purpose_interpretation_for_exact_max_and_lowering",
+      "reason": "既有默认字段保留；下降要求增加用户明确撤回目标和模型clear_target，不能靠后处理清目标，仍消费完整真实前轮并验证缓存复用。",
+      "oldFunction": "def test_semantic_count_only_reuses_purpose_interpretation_for_exact_max_and_lowering(tmp_path, monkeypatch):\n    core = core_fixture(tmp_path, monkeypatch)\n    texts = (\"Agent的数目增加到4个\", \"Agent的数目上限改为4\", \"Agent的数量上限降低为2个\")\n    calls = _operations(monkeypatch,\n        [_op(\"count\", texts[0], target=\"agent\", mode=\"exact\", value=4)],\n        [_op(\"count\", texts[1], target=\"agent\", mode=\"max\", value=4)],\n        [_op(\"count\", texts[2], target=\"agent\", mode=\"max\", value=2)],\n    )\n\n    def interpretation_signature(recommendation):\n        trace = copy.deepcopy(recommendation[\"brief\"][\"interpretationTrace\"])\n        trace.get(\"stageLatencyMs\", {}).pop(\"recommendation\", None)\n        return trace\n\n    async def run():\n        initial = _draft(await core.ingest_group_formation_event(message(1, MIXED_START)))\n        resolver = core.participant_formation_service.agent_resolver\n        before = copy.deepcopy(initial[\"agentRecommendation\"])\n        with patch.object(resolver.service, \"recommend_async\", side_effect=AssertionError(\"count-only must not reinterpret purpose\")) as interpret_purpose:\n            exact = _draft(await core.ingest_group_formation_event(message(2, texts[0], live_parse=True)))\n            maximum = _draft(await core.ingest_group_formation_event(message(3, texts[1], live_parse=True)))\n            lower = _draft(await core.ingest_group_formation_event(message(4, texts[2], live_parse=True)))\n        assert interpret_purpose.call_count == 0\n        for current in (exact, maximum):\n            assert current[\"targetAgents\"] == current[\"maxAgents\"] == 4\n            rec = current[\"agentRecommendation\"]\n            assert rec[\"brief\"][\"constraints\"][\"minAgents\"] == rec[\"brief\"][\"constraints\"][\"maxAgents\"] == 4\n            assert rec[\"recommendations\"] and all(len(p[\"agents\"]) == 4 for p in rec[\"recommendations\"])\n        assert lower[\"maxAgents\"] == 2 and lower[\"targetAgents\"] is None\n        assert lower[\"agentRecommendation\"][\"brief\"][\"constraints\"][\"maxAgents\"] == 2\n        assert lower[\"agentRecommendation\"][\"brief\"][\"constraints\"][\"minAgents\"] <= 2\n        for current in (exact, maximum, lower):\n            assert current[\"agentRecommendation\"][\"generatedAt\"] != before[\"generatedAt\"]\n            assert interpretation_signature(current[\"agentRecommendation\"]) == interpretation_signature(before)\n            assert current[\"agentRecommendation\"][\"brief\"][\"requiredCapabilities\"] == before[\"brief\"][\"requiredCapabilities\"]\n        assert initial[\"agentRecommendation\"] == before\n        assert len(calls) == 3\n\n    asyncio.run(run())"
+    },
+    {
+      "file": "tests/test_group_formation_dialogue_deadline.py",
+      "test": "test_explicit_text_change_evidence_survives_missing_model_annotation",
+      "reason": "v1仅给新交付物列表未表达移除旧交付物，不能后台把add改成replace。群名/目标字段正确set正例保留。",
+      "oldFunction": "def test_explicit_text_change_evidence_survives_missing_model_annotation(tmp_path, text, field, value):\n    interpreter = AnalysisInterpreter(LLMGroupFormationAnalysis(\n        decision=\"active_session_feedback\", confidence=.98, **{field: value},\n    ))\n    svc = service(tmp_path, interpreter)\n    original = create(svc)\n    result = respond(svc, original, text)\n    assert result.kind == \"updated\"\n    assert getattr(result.session.brief, field) == value\n    assert result.session.brief.constraints == original.brief.constraints"
+    },
+    {
+      "file": "tests/test_participant_conversations_evaluation.py",
+      "test": "test_replay_uses_real_prior_state_for_exact_then_delta",
+      "reason": "评测器机制测试的固定模型目标4/5不可要求后台放宽legacy上限3；改为仅初始化一次的合法既有上限8，不改后续真实状态，不改冻结数据。非法上限已由编译与连续负例覆盖。",
+      "oldFunction": "def test_replay_uses_real_prior_state_for_exact_then_delta():\n    first, second = \"Agent改成4个\", \"再增加一个Agent\"\n    report = evaluate(scenario(\n        turn(first, fields={\"targetAgents\": 4}, allowed=(\"maxAgents\", \"refreshAgents\", \"agentPolicy\"),\n             output=operation(first), state={\"targetAgents\": 4, \"proposalCounts\": [4, 4, 4]}),\n        turn(second, fields={\"targetAgents\": 5}, allowed=(\"maxAgents\", \"refreshAgents\", \"agentPolicy\"),\n             output=operation(second, mode=\"delta\", value=1), state={\"targetAgents\": 5, \"proposalCounts\": [5, 5, 5]})))\n    assert report[\"passed\"], report[\"turns\"]\n    assert report[\"summary\"][\"llmCalledTurns\"] == 0\n    assert report[\"summary\"][\"semanticRequestedTurns\"] == 2\n    assert report[\"summary\"][\"languageAccuracy\"] is None\n    assert report[\"summary\"][\"recommendationStubCalls\"] == 2\n    assert report[\"turns\"][1][\"stateActual\"][\"revision\"] == report[\"turns\"][0][\"stateActual\"][\"revision\"] + 1"
+    },
+    {
+      "file": "tests/test_participant_conversations_evaluation.py",
+      "test": "test_live_calls_real_pipeline_only_when_needed_and_captures_usage",
+      "reason": "评测器机制测试的固定模型目标4/5不可要求后台放宽legacy上限3；改为仅初始化一次的合法既有上限8，不改后续真实状态，不改冻结数据。非法上限已由编译与连续负例覆盖。",
+      "oldFunction": "def test_live_calls_real_pipeline_only_when_needed_and_captures_usage():\n    from gmagent.group_formation.participant_operations import OperationResult\n    calls = []\n    async def provider(payload, **kwargs):\n        calls.append(payload)\n        assert kwargs[\"timeout_seconds\"] == 3 and kwargs[\"retry_limit\"] == 0\n        assert kwargs[\"max_output_tokens\"] == 256\n        result = kwargs[\"parse_output\"](json.dumps(operation(payload[\"text\"]), ensure_ascii=False))\n        assert isinstance(result, OperationResult)\n        return result, {\"provider\": \"synthetic-test-provider\", \"usage\": {\"input_tokens\": 40, \"output_tokens\": 20}}\n    text = \"Agent改成4个\"\n    report = evaluate(scenario(turn(text, fields={\"targetAgents\": 4},\n        allowed=(\"maxAgents\", \"refreshAgents\", \"agentPolicy\"))), live=True, caller=provider)\n    assert report[\"passed\"], report[\"turns\"]\n    assert len(calls) == 1 and report[\"summary\"][\"llmCallRatio\"] == 1\n    assert report[\"summary\"][\"tokenUsage\"][\"inputTokens\"] == 40\n    assert report[\"turns\"][0][\"rawOutput\"]"
+    },
+    {
+      "file": "tests/test_participant_conversations_evaluation.py",
+      "test": "test_concurrent_scenarios_have_separate_provider_contexts",
+      "reason": "评测器机制测试的固定模型目标4/5不可要求后台放宽legacy上限3；改为仅初始化一次的合法既有上限8，不改后续真实状态，不改冻结数据。非法上限已由编译与连续负例覆盖。",
+      "oldFunction": "def test_concurrent_scenarios_have_separate_provider_contexts():\n    async def provider(payload, **kwargs):\n        await asyncio.sleep(.01)\n        number = 4 if \"4\" in payload[\"text\"] else 5\n        return kwargs[\"parse_output\"](json.dumps(operation(payload[\"text\"], value=number))), {}\n    first = scenario(turn(\"Agent改成4个\", fields={\"targetAgents\": 4}, allowed=(\"maxAgents\", \"refreshAgents\", \"agentPolicy\")))\n    second = scenario(turn(\"Agent改成5个\", fields={\"targetAgents\": 5}, allowed=(\"maxAgents\", \"refreshAgents\", \"agentPolicy\")))\n    second[\"id\"] = \"separate\"\n    report = evaluate(first, second, live=True, caller=provider, concurrency=2)\n    assert report[\"passed\"], report[\"turns\"]\n    assert [row[\"stateActual\"][\"targetAgents\"] for row in report[\"turns\"]] == [4, 5]"
+    },
+    {
+      "file": "tests/test_participant_conversations_evaluation.py",
+      "test": "test_isolated_mode_is_explicitly_not_continuous_state",
+      "reason": "评测器机制测试的固定模型目标4/5不可要求后台放宽legacy上限3；改为仅初始化一次的合法既有上限8，不改后续真实状态，不改冻结数据。非法上限已由编译与连续负例覆盖。",
+      "oldFunction": "def test_isolated_mode_is_explicitly_not_continuous_state():\n    text = \"Agent改成4个\"\n    report = evaluate(scenario(turn(text, fields={\"targetAgents\": 4},\n        allowed=(\"maxAgents\", \"refreshAgents\", \"agentPolicy\"), output=operation(text))), mode=\"isolated\")\n    assert report[\"passed\"], report[\"turns\"]\n    assert report[\"turns\"][0][\"stateEvaluation\"] is False\n    assert report[\"summary\"][\"languageAccuracy\"] is None"
+    }
+  ]
+}

@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 from typing import Any
 from unittest.mock import patch
+import pytest
 
 from gmagent.core_service import GMAgentCoreService
 from gmagent.group_formation.directory import JsonAgentDirectory
@@ -438,25 +439,12 @@ def test_llm_feedback_patch_cannot_relax_existing_security_constraints() -> None
         requiredAgentIds=["invented-agent"],
     )
 
-    patch = feedback_patch_from_llm(
-        unsafe,
-        current=current,
-        recommendation_revision=1,
-        snapshot=directory.snapshot(),
-    )
-
-    assert all(
-        item.operation not in {
-            "set_network_access",
-            "set_data_classification",
-            "require_agent",
-        }
-        for item in patch.operations
-    )
-    cost = next(
-        item for item in patch.operations if item.operation == "set_max_cost"
-    )
-    assert cost.value["amount"] == 10
+    before = current.model_dump()
+    with pytest.raises(ValueError, match="unknown_model_reference"):
+        feedback_patch_from_llm(unsafe, current=current, recommendation_revision=1, snapshot=directory.snapshot())
+    assert current.model_dump() == before
+    assert unsafe.constraints.max_estimated_cost == 100
+    assert unsafe.required_agent_ids == ["invented-agent"]
 
 
 def test_deterministic_constraint_feedback_blocks_llm_selection_conflict() -> None:
@@ -469,31 +457,13 @@ def test_deterministic_constraint_feedback_blocks_llm_selection_conflict() -> No
         current=current,
         recommendation_revision=1,
     )
-    mistaken_llm = feedback_patch_from_llm(
-        LLMGroupFormationAnalysis(
-            decision="active_session_feedback",
-            confidence=0.95,
-            selectedRecommendationNumber=2,
-        ),
-        current=current,
-        recommendation_revision=1,
-        snapshot=directory.snapshot(),
-    )
-
-    merged = merge_feedback_patches(
-        deterministic,
-        mistaken_llm,
-        original_text="最多两个",
-    )
-
-    assert any(
-        item.operation == "set_max_agents"
-        for item in merged.operations
-    )
-    assert all(
-        item.operation != "select_recommendation"
-        for item in merged.operations
-    )
+    analysis = LLMGroupFormationAnalysis(decision="active_session_feedback", confidence=.95,
+        selectedRecommendationNumber=2)
+    before = current.model_dump()
+    with pytest.raises(ValueError, match="no_model_business_change"):
+        feedback_patch_from_llm(analysis, current=current, recommendation_revision=1, snapshot=directory.snapshot())
+    assert current.model_dump() == before and analysis.selected_recommendation_number == 2
+    assert any(item.operation == "set_max_agents" for item in deterministic.operations)
 
 
 def test_llm_understands_rule_miss_and_semantically_recommends_agents(
@@ -590,15 +560,11 @@ def test_llm_resolves_free_form_feedback_and_keeps_same_session(
     )))
     session = updated["analysis"]["groupFormation"]
     assert session["id"] == session_id
-    assert session["revision"] == 2
-    assert session["brief"]["constraints"]["minAgents"] == 4
-    assert session["brief"]["constraints"]["maxAgents"] == 4
-    assert session["brief"]["maxRecommendations"] == 5
+    # A fixed model invented exact counts/page count not present in this source.
+    assert session["revision"] == 1
+    assert session["brief"] == created["analysis"]["groupFormation"]["brief"]
+    assert session["currentRecommendation"] == created["analysis"]["groupFormation"]["currentRecommendation"]
     assert interpreter.feedback_calls == 1
-    assert all(
-        len(team["agents"]) == 4
-        for team in session["currentRecommendation"]["recommendations"]
-    )
 
 
 def test_explicit_feedback_and_selection_skip_llm(
@@ -663,21 +629,10 @@ def test_llm_guidance_cannot_bypass_network_hard_filter(
     unsafe_analysis.constraints.network_access = "required"
     interpreter = FakeFormationInterpreter(unsafe_analysis)
     core = _core(tmp_path, interpreter)
-    result = asyncio.run(core.ingest_im_event(_event(
-        "event-offline",
-        "message-offline",
-        "帮我拉个 Agent 群，不要联网，调研竞品并写报告",
-    )))
-    session = result["analysis"]["groupFormation"]
-    assert session["brief"]["constraints"]["networkAccess"] == "forbidden"
-    assert all(
-        agent["agentId"] != "agent-research"
-        for team in session["currentRecommendation"]["recommendations"]
-        for agent in team["agents"]
-    )
-    assert session["currentRecommendation"]["filterSummary"][
-        "rejectionReasons"
-    ]["network_access_forbidden"] >= 1
+    with pytest.raises(ValueError, match="unknown_model_reference"):
+        asyncio.run(core.ingest_im_event(_event("event-offline", "message-offline",
+            "帮我拉个 Agent 群，不要联网，调研竞品并写报告")))
+    assert unsafe_analysis.constraints.network_access == "required"
 
 
 def test_llm_failure_falls_back_to_deterministic_group_formation(
@@ -690,15 +645,9 @@ def test_llm_failure_falls_back_to_deterministic_group_formation(
         team=["agent-data"],
     )
     core = _core(tmp_path, FailingFormationInterpreter(baseline))
-    result = asyncio.run(core.ingest_im_event(_event(
-        "event-fallback",
-        "message-fallback",
-        "帮我拉个 Agent 群分析退款原因并写报告",
-    )))
-    session = result["analysis"]["groupFormation"]
-    assert result["analysis"]["routing"]["route"] == "group_formation"
-    assert session["brief"]["extractionMode"] == "deterministic"
-    trace = session["brief"]["interpretationTrace"]
-    assert trace["mode"] == "deterministic_fallback"
-    assert "timed out" in trace["fallbackReason"]
-    assert session["currentRecommendation"]["recommendations"]
+    from gmagent.group_formation.preparation_errors import FormationPreparationError
+    with pytest.raises(FormationPreparationError) as failure:
+        asyncio.run(core.ingest_im_event(_event("event-fallback", "message-fallback",
+            "帮我拉个 Agent 群分析退款原因并写报告")))
+    assert failure.value.public_detail() == {"code": "formation_preparation_failed",
+        "reason": "semantic_timeout", "retryable": True, "stateChanged": False}

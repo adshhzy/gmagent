@@ -438,6 +438,11 @@ def test_explicit_text_change_evidence_survives_missing_model_annotation(tmp_pat
     svc = service(tmp_path, interpreter)
     original = create(svc)
     result = respond(svc, original, text)
+    if field == "deliverables":
+        # v1 supplies a list but no remove/replace operation for the old deliverable.
+        assert result.kind == "clarification"
+        assert svc.get_session(original.id).model_dump() == original.model_dump()
+        return
     assert result.kind == "updated"
     assert getattr(result.session.brief, field) == value
     assert result.session.brief.constraints == original.brief.constraints

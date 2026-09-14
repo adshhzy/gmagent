@@ -100,12 +100,17 @@ def test_layered_success_records_equivalent_normalization_without_hiding_busines
     recorder = protocol_recorder("预算20元")
     recorder.parse(protocol_output(action="active_session_feedback", changes=[
         {"field": "constraints.maxEstimatedCost", "op": "set", "value": 20, "evidence": "预算20元"},
-        {"field": "anything", "op": "keep", "evidence": ""},
     ]))
     observed = recorder.observation()
     assert all(observed[field] is True for field in ("syntax_valid", "core_schema_valid", "business_contract_valid", "authorization_valid", "schema_valid"))
-    assert set(observed["normalization_codes"]) == {"redundant_kind_inferred", "equivalent_action_name", "keep_discarded"}
-    assert observed["normalization_count"] == 3
+    assert set(observed["normalization_codes"]) == {"redundant_kind_inferred", "equivalent_action_name"}
+    assert observed["normalization_count"] == 2
+    invalid = protocol_recorder("预算20元")
+    with pytest.raises(ValueError):
+        invalid.parse(protocol_output(changes=[
+            {"field": "constraints.maxEstimatedCost", "op": "set", "value": 20, "evidence": "预算20元"},
+            {"field": "anything", "op": "keep", "evidence": ""}]))
+    assert invalid.observation()["schema_valid"] is False
 
 
 def test_unknown_legacy_parser_stages_stay_unknown_and_exception_attributes_are_whitelisted():
@@ -174,7 +179,7 @@ def test_offset_authorization_diagnostics_remain_fixed_and_currency_binding_is_o
     recorder.parse(protocol_output(changes=[change]))
     observed = recorder.observation()
     assert observed["schema_valid"] is True
-    assert "source_currency_bound" in observed["normalization_codes"]
+    assert "source_currency_bound" not in observed["normalization_codes"]
     recorder = protocol_recorder(source)
     with pytest.raises(ValueError):
         recorder.parse(protocol_output(changes=[change | {"amount": 17.25}]))

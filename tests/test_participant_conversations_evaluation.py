@@ -38,8 +38,10 @@ def evaluate(*scenarios, **kwargs):
 
 
 def test_replay_uses_real_prior_state_for_exact_then_delta():
+    def legal_scenario(*turns, **kwargs):
+        return scenario(*turns, draftOverrides={"maxAgents": 8, "maxAgentsSource": "explicit"}, **kwargs)
     first, second = "Agent改成4个", "再增加一个Agent"
-    report = evaluate(scenario(
+    report = evaluate(legal_scenario(
         turn(first, fields={"targetAgents": 4}, allowed=("maxAgents", "refreshAgents", "agentPolicy"),
              output=operation(first), state={"targetAgents": 4, "proposalCounts": [4, 4, 4]}),
         turn(second, fields={"targetAgents": 5}, allowed=("maxAgents", "refreshAgents", "agentPolicy"),
@@ -137,6 +139,8 @@ def test_mutating_turn_extra_field_counts_as_overedit():
 
 
 def test_live_calls_real_pipeline_only_when_needed_and_captures_usage():
+    def legal_scenario(*turns, **kwargs):
+        return scenario(*turns, draftOverrides={"maxAgents": 8, "maxAgentsSource": "explicit"}, **kwargs)
     from gmagent.group_formation.participant_operations import OperationResult
     calls = []
     async def provider(payload, **kwargs):
@@ -147,7 +151,7 @@ def test_live_calls_real_pipeline_only_when_needed_and_captures_usage():
         assert isinstance(result, OperationResult)
         return result, {"provider": "synthetic-test-provider", "usage": {"input_tokens": 40, "output_tokens": 20}}
     text = "Agent改成4个"
-    report = evaluate(scenario(turn(text, fields={"targetAgents": 4},
+    report = evaluate(legal_scenario(turn(text, fields={"targetAgents": 4},
         allowed=("maxAgents", "refreshAgents", "agentPolicy"))), live=True, caller=provider)
     assert report["passed"], report["turns"]
     assert len(calls) == 1 and report["summary"]["llmCallRatio"] == 1
@@ -165,12 +169,14 @@ def test_live_provider_failure_is_not_silently_scored_as_good_clarification():
 
 
 def test_concurrent_scenarios_have_separate_provider_contexts():
+    def legal_scenario(*turns, **kwargs):
+        return scenario(*turns, draftOverrides={"maxAgents": 8, "maxAgentsSource": "explicit"}, **kwargs)
     async def provider(payload, **kwargs):
         await asyncio.sleep(.01)
         number = 4 if "4" in payload["text"] else 5
         return kwargs["parse_output"](json.dumps(operation(payload["text"], value=number))), {}
-    first = scenario(turn("Agent改成4个", fields={"targetAgents": 4}, allowed=("maxAgents", "refreshAgents", "agentPolicy")))
-    second = scenario(turn("Agent改成5个", fields={"targetAgents": 5}, allowed=("maxAgents", "refreshAgents", "agentPolicy")))
+    first = legal_scenario(turn("Agent改成4个", fields={"targetAgents": 4}, allowed=("maxAgents", "refreshAgents", "agentPolicy")))
+    second = legal_scenario(turn("Agent改成5个", fields={"targetAgents": 5}, allowed=("maxAgents", "refreshAgents", "agentPolicy")))
     second["id"] = "separate"
     report = evaluate(first, second, live=True, caller=provider, concurrency=2)
     assert report["passed"], report["turns"]
@@ -191,8 +197,10 @@ def test_unknown_capability_skips_without_success_credit():
 
 
 def test_isolated_mode_is_explicitly_not_continuous_state():
+    def legal_scenario(*turns, **kwargs):
+        return scenario(*turns, draftOverrides={"maxAgents": 8, "maxAgentsSource": "explicit"}, **kwargs)
     text = "Agent改成4个"
-    report = evaluate(scenario(turn(text, fields={"targetAgents": 4},
+    report = evaluate(legal_scenario(turn(text, fields={"targetAgents": 4},
         allowed=("maxAgents", "refreshAgents", "agentPolicy"), output=operation(text))), mode="isolated")
     assert report["passed"], report["turns"]
     assert report["turns"][0]["stateEvaluation"] is False

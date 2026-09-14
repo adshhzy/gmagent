@@ -641,6 +641,33 @@ async def _replay_scenario(scenario, *, live, caller, repeat, real_recommender=F
     return rows
 
 
+def summarize_execution_validation(rows):
+    """Host validation is not language accuracy; unknown legacy attempts stay unknown."""
+    counts = dict(measuredTurns=0, unknownCalledTurns=0, firstPassValidatedTurns=0,
+                  firstPassRejectedTurns=0, finalValidatedTurns=0, rereadRecoveredToValidatedTurns=0)
+    def outcome(attempt):
+        value = (attempt.get("decisionAudit") or {}).get("outcome")
+        if value in {"validated", "no_effect", "unrelated"}:
+            return True
+        if value == "rejected" or attempt.get("rawSchemaValid") is False:
+            return False
+        return None
+    for row in rows:
+        if not row.get("llmCalled"):
+            continue
+        attempts = row.get("actual", {}).get("semanticMetrics", {}).get("semanticAttempts", [])
+        first = outcome(attempts[0]) if attempts else None
+        final = outcome(attempts[-1]) if attempts else None
+        if first is None:
+            counts["unknownCalledTurns"] += 1
+        else:
+            counts["measuredTurns"] += 1
+            counts["firstPassValidatedTurns" if first else "firstPassRejectedTurns"] += 1
+        counts["finalValidatedTurns"] += final is True
+        counts["rereadRecoveredToValidatedTurns"] += len(attempts) > 1 and first is False and final is True
+    return counts
+
+
 def summarize(rows, *, live, mode):
     total = len(rows)
     scenarios = {}
@@ -823,6 +850,10 @@ async def evaluate_conversations(scenarios, *, mode="replay", live=False, model=
     summary.update(semanticAttempts=len(attempts), semanticRereadTurns=sum(row.get("semanticAttemptCount", 0) > 1 for row in rows),
         firstPassRawSchemaValidTurns=sum(row.get("firstPassRawSchemaValid") is True for row in rows),
         firstPassRawSchemaMeasuredTurns=sum(row.get("firstPassRawSchemaValid") is not None for row in rows))
+    summary["tokenUsage"].update(
+        notCalledTurns=sum(not row.get("llmCalled") for row in rows),
+        unknownCalledTurns=sum(bool(row.get("llmCalled")) and not row.get("usageAvailable") for row in rows))
+    summary["executionValidation"] = summarize_execution_validation(rows)
     return {"schemaVersion": "participant-conversations-evaluation/1", "mode": mode,
         "providerMode": "live" if live else "offline", "evaluatedAt": datetime.now(timezone.utc).isoformat(),
         "productionReadinessEvidence": False, "passed": bool(rows) and all(row["passed"] for row in rows) and unchanged,

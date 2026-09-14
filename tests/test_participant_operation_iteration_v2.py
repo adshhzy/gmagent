@@ -39,6 +39,7 @@ def compile_(compiler, text, ops):
 
 def test_history_is_reference_data_not_replayable_evidence(compiler):
     context, draft, resolver = compiler
+    draft.max_agents = 8  # Already authorized cap in this independent fixture.
     history = [{"text": "再增加一个Agent", "author": "actor-private"}, {"text": "让何嘉负责记录"}]
     context = replace(context, text="增加一个Agent", external_context={"participantRecentConversation": history})
     payload = build_operation_context(context, [draft], resolver)
@@ -99,6 +100,7 @@ def test_count_implied_recommendation_does_not_create_a_page_or_mode_edit(compil
 
 
 def test_real_recommendation_request_is_not_deleted_next_to_count(compiler):
+    compiler[1].max_agents = 8  # Already authorized cap in this independent fixture.
     text = "Agent改成四个，另外换一批方案"
     edit = compile_(compiler, text, [op("count", "Agent改成四个", target="agent", mode="exact", value=4),
         op("recommend", "另外换一批方案", mode="refresh")])

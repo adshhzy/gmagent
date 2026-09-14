@@ -185,6 +185,14 @@ v2真实测评又发现“真人最多两位，包括我”被附加 add(owner)�
 
 ## 固定命令
 
+### 三轮补充约束（2026-09-14）
+
+原生身份回答只允许模型选择当前 identityQuestions 的问题与候选；原有 replace/ambiguous 不可后处理变成回答。问题绑定作用域与 revision，保存事务复验当前名录。双重描述同一身份不能擅自丢掉模型的重复/错误兄弟动作后继续执行。
+
+最多一次重读与首次解析共享总时限；数量目标/上限的真实冲突不值得重复翻译。只有用户明确撤回目标才 clear_target；这是数量操作，复用用途解释，不额外调用一次用途 LLM。仅暂缓核对用 pause；typed 独立 defer 属无效组合，不改写成 pause。
+
+错误模型 pytest 的完整审查见三轮报告中的 phase0、r1、r3 清单。合法初始 fixture 可以预置明确上限以测试独立机制，但必须记录理由并保留冲突拒绝对照；不准在真实连续轮之间重置状态。未修复冻结金标差异仍作为失败展示。最新接口与边界见[三轮说明](group-formation-three-rounds-20260914.md)。
+
 ```powershell
 .\.venv\Scripts\python.exe -X utf8 scripts/check_group_formation_regressions.py --output reports/group-formation-regression-gate.json
 .\.venv\Scripts\python.exe -X utf8 -m pytest tests/test_group_formation_regression_gate.py tests/test_participant_procurement_run.py tests/test_participant_continuation_integration.py -q

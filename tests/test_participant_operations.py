@@ -105,6 +105,13 @@ def test_projection_masks_internal_ids_and_retains_cropping_counts(fixture):
 ])
 def test_general_count_forms_do_not_need_the_old_sentence_regex(fixture, text, mode, expected):
     edit, route = compile_one(fixture, text, [operation("count", text, target="agent", mode=mode, value=4)])
+    if mode == "exact":
+        assert edit.action == "clarify" and edit.target_agents is None
+        context, draft, resolver = fixture
+        allowed = draft.model_copy(update={"max_agents": 8, "max_agents_source": "explicit"})
+        edit, route = compile_one((context, allowed, resolver), text,
+            [operation("count", text, target="agent", mode=mode, value=4)])
+        expected = {"target_agents": 4, "max_agents": None}
     assert route == "llm_ops" and edit.action == "edit"
     for field, value in expected.items():
         assert getattr(edit, field) == value
@@ -134,7 +141,10 @@ def test_delta_uses_selected_or_exact_count_never_upper_limit(fixture):
     assert mode == "llm_ops" and edit.target_agents == 3
     draft.target_agents = 4
     edit, _ = compile_one(fixture, text, ops)
-    assert edit.target_agents == 6 and edit.max_agents == 6
+    assert edit.action == "clarify" and edit.target_agents is None
+    allowed = draft.model_copy(update={"max_agents": 8, "max_agents_source": "explicit"})
+    edit, _ = compile_one((context, allowed, resolver), text, ops)
+    assert edit.target_agents == 6 and edit.max_agents is None
 
 
 def test_count_clear_is_typed_and_preserves_platform_hard_ceiling(fixture):
@@ -217,6 +227,8 @@ def test_ambiguous_draft_indices_and_unrelated_chat_never_patch(fixture):
     edit, _ = compile_operations({"route": "related", "draft": 99, "ops": [op]}, context, [draft], resolver)
     assert edit.action == "clarify"
     edit, mode = compile_operations({"route": "unrelated", "draft": 1, "ops": [op]}, context, [draft], resolver)
+    assert edit.action == "clarify" and not edit.semantic_operations
+    edit, mode = compile_operations({"route": "unrelated", "draft": 1, "ops": [], "ask": None}, context, [draft], resolver)
     assert edit.action == "ignore" and mode == "llm_ops_unrelated"
 
 
@@ -313,6 +325,10 @@ def test_no_draft_create_intent_only_starts_a_draft(fixture):
     edit, mode = compile_operations({"route": "related", "draft": None,
         "ops": [operation("control", "帮忙建一个群", mode="create")], "ask": None},
         replace(context, text="帮忙建一个群"), [], resolver)
+    assert edit.action == "clarify" and not edit.confirm_after_edit
+    edit, mode = compile_operations({"route": "related", "draft": None,
+        "ops": [operation("control", "帮忙建一个群", mode="start")], "ask": None},
+        replace(context, text="帮忙建一个群"), [], resolver)
     assert mode == "llm_ops" and edit.action == "start" and not edit.confirm_after_edit
 
 
@@ -405,6 +421,9 @@ def test_explicit_well_scoped_unchanged_count_is_safe_noop(fixture):
 
 def test_only_unchanged_fields_are_a_readonly_status_query(fixture):
     edit, mode = compile_one(fixture, "群用途保持不变", [operation("set", "群用途保持不变", target="purpose", value="不存在的新用途")])
+    assert edit.action == "clarify"
+    edit, mode = compile_one(fixture, "群用途保持不变",
+        [operation("query", "群用途保持不变", mode="status")])
     assert mode == "llm_ops" and edit.action == "query" and edit.query_kind == "status"
     assert edit.purpose is None
 

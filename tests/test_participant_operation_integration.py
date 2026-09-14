@@ -106,7 +106,8 @@ def test_semantic_exact_count_is_distinct_from_ceiling_and_reaches_recommender(t
     async def run():
         await core.ingest_group_formation_event(message(1, MIXED_START))
         changed = _draft(await core.ingest_group_formation_event(message(2, text, live_parse=True)))
-        assert changed["maxAgents"] == changed["targetAgents"] == 4
+        assert changed["targetAgents"] == 4
+        assert changed["maxAgents"] == 3 and changed["maxAgentsSource"] == "default"
         constraints = changed["agentRecommendation"]["brief"]["constraints"]
         assert constraints["minAgents"] == constraints["maxAgents"] == 4
         proposals = changed["agentRecommendation"]["recommendations"]
@@ -130,12 +131,10 @@ def test_lower_maximum_releases_old_exact_size_instead_of_creating_conflict(tmp_
         exact = _draft(await core.ingest_group_formation_event(message(2, exact_text, live_parse=True)))
         assert exact["targetAgents"] == 4
         lowered = _draft(await core.ingest_group_formation_event(message(3, max_text, live_parse=True)))
-        assert lowered["maxAgents"] == 2 and lowered["targetAgents"] is None
-        assert lowered["agentRecommendation"] is not None
-        constraints = lowered["agentRecommendation"]["brief"]["constraints"]
-        assert constraints["maxAgents"] == 2 and constraints["minAgents"] <= 2
-        assert all(len(t["agents"]) <= 2 for t in lowered["agentRecommendation"]["recommendations"])
-        assert all("冲突" not in item for item in lowered["issues"])
+        assert lowered["maxAgents"] == exact["maxAgents"] and lowered["targetAgents"] == 4
+        assert lowered["agentRecommendation"] == exact["agentRecommendation"]
+        assert any("冲突" in item for item in lowered["issues"])
+        assert lowered["groupKey"] is None
         assert len(calls) == 2
 
     asyncio.run(run())
@@ -143,11 +142,12 @@ def test_lower_maximum_releases_old_exact_size_instead_of_creating_conflict(tmp_
 
 def test_semantic_count_only_reuses_purpose_interpretation_for_exact_max_and_lowering(tmp_path, monkeypatch):
     core = core_fixture(tmp_path, monkeypatch)
-    texts = ("Agent的数目增加到4个", "Agent的数目上限改为4", "Agent的数量上限降低为2个")
+    texts = ("Agent的数目增加到4个", "Agent的数目上限改为4", "撤回Agent目标，Agent的数量上限降低为2个")
     calls = _operations(monkeypatch,
         [_op("count", texts[0], target="agent", mode="exact", value=4)],
         [_op("count", texts[1], target="agent", mode="max", value=4)],
-        [_op("count", texts[2], target="agent", mode="max", value=2)],
+        [_op("count", "撤回Agent目标", target="agent", mode="clear_target"),
+         _op("count", "Agent的数量上限降低为2个", target="agent", mode="max", value=2)],
     )
 
     def interpretation_signature(recommendation):
@@ -164,8 +164,10 @@ def test_semantic_count_only_reuses_purpose_interpretation_for_exact_max_and_low
             maximum = _draft(await core.ingest_group_formation_event(message(3, texts[1], live_parse=True)))
             lower = _draft(await core.ingest_group_formation_event(message(4, texts[2], live_parse=True)))
         assert interpret_purpose.call_count == 0
+        assert exact["maxAgents"] == 3 and exact["maxAgentsSource"] == "default"
+        assert maximum["maxAgents"] == 4 and maximum["maxAgentsSource"] == "explicit"
         for current in (exact, maximum):
-            assert current["targetAgents"] == current["maxAgents"] == 4
+            assert current["targetAgents"] == 4
             rec = current["agentRecommendation"]
             assert rec["brief"]["constraints"]["minAgents"] == rec["brief"]["constraints"]["maxAgents"] == 4
             assert rec["recommendations"] and all(len(p["agents"]) == 4 for p in rec["recommendations"])

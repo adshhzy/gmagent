@@ -1,5 +1,7 @@
 # 自然语言建群：最新版本交付与 IM 集成手册
 
+2026-09-14 三轮迭代增量（优先于以下历史说明）：[决策保真、原生身份回答、总时限与准备错误](group-formation-three-rounds-20260914.md)。增加内部 answer_identity；不再用后处理修正错误身份操作；两次解析共享时限；准备失败提供稳定 Python 错误契约。默认协议、HTTP/卡片入口不变。测试契约修订与真实效果分开列入[三轮验证](../reports/20260914_three_rounds_validation.md)。
+
 2026-09-14 第二轮增量：[提案与执行协议对齐](group-formation-proposal-execution-20260914.md)。新草稿的默认推荐大小不再充当用户硬上限；新增 `maxAgentsSource` 和内部 `defer/clear_target` 操作，需同步后端与卡片显示。没有新 HTTP 入口或 SQL 迁移，不改通用意图识别，不覆盖旧草稿来源。当前候选结果见[验证报告](../reports/20260914_proposal_execution_v2_validation.md)。
 
 2026-09-14 决策权修订（优先于本文以下历史增量）：[LLM 决策保真边界](group-formation-decision-fidelity-20260914.md)。不再由规则把 unrelated/ambiguous 改成编辑、交换替换方向、修补字段/数量、删除查询或控制后执行剩余动作。冲突整体拒绝，合法提案原样编译；新增可选 decisionAudit，不改 HTTP 端点、通用意图和默认协议。当前仍为回归未通过的开发候选，不能因同步就上线；见[本轮验证报告](../reports/20260914_decision_fidelity_validation.md)。历史文中的语义恢复例外已撤销。

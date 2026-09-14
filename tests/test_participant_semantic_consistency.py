@@ -19,6 +19,11 @@ from gmagent.group_formation.participant_operations import compile_operations
 ])
 def test_cap_phrasings_are_not_exact_targets(compiler, text, target, value):
     edit = compile_(compiler, text, [op("count", text, target=target, mode="max", value=value)])
+    if target == "agent" and value < compiler[1].target_agents:
+        assert edit.action == "clarify" and edit.max_agents is None
+        context, draft, resolver = compiler
+        allowed = draft.model_copy(update={"target_agents": None})
+        edit = compile_((context, allowed, resolver), text, [op("count", text, target=target, mode="max", value=value)])
     assert edit.action == "edit"
     assert getattr(edit, {"agent":"max_agents", "human":"max_humans", "total":"max_total_members"}[target]) == value
     assert getattr(edit, {"agent":"target_agents", "human":"target_humans", "total":"target_total_members"}[target]) is None

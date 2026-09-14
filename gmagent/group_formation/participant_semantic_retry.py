@@ -22,7 +22,7 @@ REPAIR_INSTRUCTION = (
 )
 
 REJECTION_HINTS = {
-    "schema": "字段必须符合schema。related必须ask=null；旧草稿另有未决事项不能使本句明确动作携带ask。不要输出裸枚举词。",
+    "schema": "字段必须符合schema。related必须ask=null；旧草稿未决不影响本句明确动作。defer须伴随真实选择/修改/查询，仅暂缓核对用pause，不得凑出虚假查询。",
     "count": "quantity(clear)仅表示用户明确取消数量限制，排除Agent只需agent_policy(forbidden)，不需clear或exact0。每个数字只绑定本句对应对象和关系。",
     "identity": "若是背景事实如名单齐了/人都对/核实了，不输出preserve_people。明确保护成员才输出preserve_people；真人必须有本句姓名或唯一角色候选。",
     "control": "create证据必须是本句明确建群分句。只说暂缓、核对、没看完是pause；同时要求选择/查询/修改但别创建才defer，不是cancel。",

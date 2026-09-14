@@ -16,6 +16,8 @@ from .feedback import (apply_feedback_patch, feedback_has_complete_rule_coverage
                        explicit_member_count_operations, explicit_recommendation_count_operations)
 from .feedback_diagnostics import sanitize_feedback_reason, source_rejection_reason
 from .intent import GroupFormationIntent, detect_group_formation_intent
+from .preparation_errors import preparation_failure
+from ..openai_compatible_chat import OpenAICompatibleAPIError
 from .llm_interpreter import (
     GroupFormationLLMInterpreter,
     LLMGroupFormationAnalysis,
@@ -391,10 +393,11 @@ class GroupFormationService:
                         brief,
                         normalized,
                     )
-            except Exception:
-                # An unavailable/rejected LLM proposal is not permission to
-                # substitute the rule brief and present it as a successful plan.
-                raise
+            except (ValueError, TimeoutError, OpenAICompatibleAPIError) as error:
+                # Public clients can distinguish retryable unavailability from
+                # invalid proposals without receiving provider/user secrets.
+                # No rule-based recommendation substitutes for the proposal.
+                raise preparation_failure(error) from error
         recommendation_count = (
             normalized.max_recommendations
             if "max_recommendations" in normalized.model_fields_set

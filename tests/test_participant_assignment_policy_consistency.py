@@ -48,9 +48,13 @@ def test_inclusion_requires_a_current_direct_agent_request(compiler, text, evide
 def test_assignment_fix_does_not_conflate_increment_or_cap(compiler, mode, number, field, expected):
     text = "再增加一个Agent" if mode == "delta" else "Agent上限改成两个"
     edit = compile_(compiler, text, [op("count", text, target="agent", mode=mode, value=number)])
+    assert edit.action == "clarify" and getattr(edit, field) is None
+    context, draft, resolver = compiler
+    # Independent legal fixtures for delta and ceiling; never reset a replay turn.
+    allowed = draft.model_copy(update={"max_agents": 8} if mode == "delta" else {"target_agents": None})
+    edit = compile_((context, allowed, resolver), text, [op("count", text, target="agent", mode=mode, value=number)])
     assert edit.action == "edit" and getattr(edit, field) == expected
-    if mode == "max":
-        assert edit.target_agents is None
+    assert edit.target_agents is None if mode == "max" else edit.max_agents is None
 
 
 def test_valid_policy_cannot_hide_an_ungrounded_sibling(compiler):

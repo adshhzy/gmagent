@@ -736,7 +736,7 @@ class ParticipantFormationService:
         # changes must still pass through the recommender's interpreter.
         count_or_page_only = bool(edit.semantic_operations) and all(
             (op.get("op") == "count" and op.get("target") in {"agent", "human", "total"}
-             and op.get("mode") in {"max", "exact", "delta", "clear", "keep"})
+             and op.get("mode") in {"max", "exact", "delta", "clear", "clear_target", "keep"})
             or (op.get("op") == "recommend" and op.get("mode") in {"more", "refresh", "first"})
             for op in edit.semantic_operations
         )
