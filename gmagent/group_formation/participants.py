@@ -971,6 +971,11 @@ class ParticipantFormationService:
                 from .participant_followup_bindings import identity_binding
                 if identity_binding(context, prior, self.resolver) != edit.semantic_metrics["identityAnswerBinding"]:
                     raise ValueError("draft_revision_conflict")
+            for answer in edit.semantic_metrics.get("identityQuestionBindings", []):
+                from .participant_followup_bindings import validate_identity_answer
+                if validate_identity_answer(answer.get("questionId"), answer.get("candidateId"),
+                        answer.get("evidence"), context, prior, self.resolver) != answer:
+                    raise ValueError("draft_revision_conflict")
             if prior is not None and edit.semantic_metrics.get("decisionAudit"):
                 # Revalidate cross-field constraints at the persistence boundary;
                 # a lower ceiling cannot silently erase another model field.

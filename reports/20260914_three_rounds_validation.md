@@ -26,4 +26,14 @@
 
 证据：20260914_three_rounds_r1_safety.xml、r1_full.xml、r1_gate.json、r1_typed_repair.json（均带相同日期与 three_rounds 前缀）。
 
-第二、三轮尚在进行；不宣称发布验收通过。
+### 第二轮：原生身份回答与总时限
+
+新增 typed answer_identity(question,candidate,evidence)，绑定当前作用域/版本/人选；校验与落库各检查一次。保留原模型动作，不把 replace/ambiguous 改成 add。候选裁剪优先当前追问，完整名录负责唯一性验证。支持“测试那个”等短回答，旧 people/add 与 legacy 协议继续兼容。没有新增 HTTP 入口或修改默认协议。
+
+最多一次语义重读共用首次调用总时限；明确数量冲突与来源保护冲突不再重读。每次尝试记录独立决策审计与用量，超时不重试、不落库。
+
+专项 181/181；全量 2745 passed / 43 failed / 3 skipped（新增 30 个测试，原失败节点未增加）。冻结门禁未变。
+
+真实 typed_repair：core 87/99 轮、19/27 段，P95 1695 ms；77 次请求/81 次尝试，4 轮重读，1 次 timeout、1 次 schema_invalid，已知 input/output 225717/9741。core 比第一轮多通过 1 轮但完整对话少通过 1 段，不能只看总分。followup 35/38 轮、6/8 段，P95 1593 ms，13 次请求/14 次尝试、41483/1647 tokens；身份回答用例通过，暂停误解及其下游影响、假设提问与旧路由金标差异尚在。两套均无越权落库、无意外建群，非真实 IM 验收。
+
+证据：20260914_three_rounds_r2_targeted_final.xml、r2_full.xml、r2_gate.json、r2_core_typed.json、r2_followup_typed.json（后四个均带相同日期与 three_rounds 前缀）。第三轮尚在进行；不宣称发布验收通过。

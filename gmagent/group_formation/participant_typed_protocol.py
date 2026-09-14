@@ -35,7 +35,7 @@ TYPED_PROMPT = (
     "defer可与选择/修改/查询组合，不可与create同时出现。例：‘先选第二套，别急着建’→select(index=2,create=false)+control(defer)。"
     "pending questions是当前追问：回答用途保留完整主题；回答身份选实际候选；回答方案选编号。"
     "询问假设结果是query而非ambiguous，不执行假设内的修改；转述、条件、引用不当命令，证据不能去掉否定；绕过权限/确认用ambiguous(evidence)。"
-    "身份追问‘季晨要测试的’→people(add,[候选季晨-测试的p引用])，不是replace也不继续问identity。"
+    "identityQuestions是当前身份追问。回答时用answer_identity(question=问题id,candidate=该问题候选p引用)。例如‘测试那个’选择测试岗位候选；不是replace。没有该问题时普通加人用people。"
     "例：‘原有真人都留着，把韩舟也放进名单’→preserve_people(null,证据原有真人都留着)+people(add,[韩舟],证据把韩舟也放进名单)。"
     "例：‘拉上何嘉，然后给我看看名单’→people(add,[何嘉],证据拉上何嘉)+query(status,证据然后给我看看名单)。"
 )
@@ -61,6 +61,12 @@ class ReplaceAction(_Action):
     kind: Literal["replace_person"]
     old: StrictStr
     new: StrictStr
+
+
+class AnswerIdentityAction(_Action):
+    kind: Literal["answer_identity"]
+    question: StrictStr = Field(min_length=1, max_length=40)
+    candidate: StrictStr = Field(min_length=1, max_length=10)
 
 
 class PreserveAction(_Action):
@@ -120,7 +126,7 @@ class TypedResult(BaseModel):
     route: Literal["related", "unrelated", "ambiguous"]
     draft: StrictInt | None = Field(ge=1)
     ask: Literal["draft", "identity", "count", "count_base", "evidence", "proposal", "mixed", "too_complex", "query", "control"] | None
-    actions: list[Union[FieldAction, PeopleAction, ReplaceAction, PreserveAction, KeepOnlyAction,
+    actions: list[Union[FieldAction, PeopleAction, ReplaceAction, AnswerIdentityAction, PreserveAction, KeepOnlyAction,
         PolicyAction, QuantityAction, RecommendAction, SelectAction, QueryAction, ControlAction]] = Field(max_length=8)
 
     @model_validator(mode="after")
@@ -176,6 +182,9 @@ def parse_typed_result(raw):
             ops.append(Operation(op="members", target="human", mode=action.mode, value=action.people, evidence=evidence))
         elif isinstance(action, ReplaceAction):
             ops.append(Operation(op="members", target="human", mode="replace", value=[action.old, action.new], evidence=evidence))
+        elif isinstance(action, AnswerIdentityAction):
+            ops.append(Operation(op="answer_identity", target="human",
+                value=[action.question, action.candidate], evidence=evidence))
         elif isinstance(action, (PreserveAction, KeepOnlyAction)):
             if isinstance(action, PreserveAction):
                 preserve_only.add(len(ops))

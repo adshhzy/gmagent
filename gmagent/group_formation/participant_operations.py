@@ -45,7 +45,7 @@ OPERATION_PROMPT = (
 
 class Operation(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    op: Literal["set", "members", "count", "recommend", "select", "query", "control"]
+    op: Literal["set", "members", "count", "recommend", "select", "query", "control", "answer_identity"]
     target: Literal["purpose", "name", "agentPolicy", "agent", "human", "total", "members", "proposal", "draft"] | None = None
     mode: Literal["add", "remove", "replace", "keep", "max", "exact", "delta", "clear", "clear_target", "defer", "first", "more", "refresh",
                   "why", "compare", "status", "candidates", "create", "cancel", "pause", "resume", "start", "suggest"] | None = None
@@ -145,10 +145,13 @@ def _value(obj, name, default=None):
 
 
 def _people(context, drafts, resolver):
+    from .participant_followup_bindings import identity_questions
     full = resolver.candidates(context)
     mentioned = str(context.text)
     existing = {p.directory_id for d in drafts for p in d.participants if p.kind == "human"}
     unresolved = {str(c.get("id")) for d in drafts for u in d.unresolved for c in u.get("candidates", [])}
+    unresolved.update(str(p["id"]) for d in drafts for q in identity_questions(context, d, resolver)
+                      for p in q["candidates"])
     references = {r for d in drafts for r in d.references}
 
     def rank(person):
@@ -231,6 +234,15 @@ def build_operation_context(context, drafts, resolver):
                 for n, p in enumerate(proposals[:5])],
             "proposalCount": len(proposals),
         })
+        from .participant_followup_bindings import identity_questions
+        questions = identity_questions(context, draft, resolver)
+        if questions:
+            projected[-1]["identityQuestions"] = [
+                {"id": q["id"], "reference": q["reference"], "candidateCount": len(q["candidates"]),
+                 "choices": [{"ref": by_id[p["id"]], "name": str(p.get("displayName", ""))[:60],
+                              "roles": [str(r)[:24] for r in p.get("roleLabels", [])[:3]]}
+                             for p in q["candidates"] if p["id"] in by_id]}
+                for q in questions[:4]]
     recent = context.external_context.get("participantRecentConversation", [])[-3:]
     referents = _recent_referents(context, full)
     # Historical prose is useful to the host for reference resolution, but
@@ -1063,7 +1075,8 @@ def _compile_operations(result, context, drafts, resolver):
     protected_members = set()
     preserved_limits = {}
     preserved_counts = {}
-    human_members_may_change = any(item.op == "members" and (item.mode != "keep" or item.value is not None)
+    human_members_may_change = any(item.op == "answer_identity" or
+                                  (item.op == "members" and (item.mode != "keep" or item.value is not None))
                                   for item in result.ops)
     ignored = 0
     no_effect = []
@@ -1104,6 +1117,23 @@ def _compile_operations(result, context, drafts, resolver):
                 edit.setdefault("add_references", []).append(binding["candidateId"])
                 edit["semantic_metrics"]["identityAnswerBinding"] = binding
                 edit["semantic_metrics"].setdefault("normalizations", []).append("current_identity_answer")
+                continue
+            if op.op == "answer_identity":
+                from .participant_followup_bindings import validate_identity_answer
+                if (op.target != "human" or op.mode is not None or not isinstance(op.value, list)
+                        or len(op.value) != 2 or not all(isinstance(v, str) for v in op.value)
+                        or op.value[1] not in refs):
+                    _fail("identity")
+                answer = validate_identity_answer(op.value[0], str(refs[op.value[1]]["id"]),
+                                                  op.evidence, context, draft, resolver)
+                if answer is None:
+                    _fail("identity")
+                if any(b["questionId"] == answer["questionId"] for b in
+                       edit["semantic_metrics"].get("identityQuestionBindings", [])):
+                    _fail("identity")
+                mutations += 1
+                edit.setdefault("add_references", []).append(answer["candidateId"])
+                edit["semantic_metrics"].setdefault("identityQuestionBindings", []).append(answer)
                 continue
             if constraint_operation(op, guards, draft):
                 ignored += 1

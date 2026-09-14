@@ -36,7 +36,14 @@ async def bounded_typed_proposal(payload, *, caller, compile_proposal, model, ti
     current_payload = payload
     result = None
     meta = {}
+    deadline = time.monotonic() + timeout
     for number in range(1, 3 if repair else 2):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            error = TimeoutError("participant_semantic_deadline")
+            error.semantic_attempts = attempts
+            error.planner_meta = {**meta, "usage": total_usage(attempts)}
+            raise error
         record = {"attempt": number, "rawSchemaValid": None, "rejectionCode": None}
         began = time.monotonic()
 
@@ -57,16 +64,18 @@ async def bounded_typed_proposal(payload, *, caller, compile_proposal, model, ti
                     + (REPAIR_INSTRUCTION if number == 2 else ""),
                 output_name="participant_operations", output_schema=typed_output_schema(),
                 parse_output=parse, max_output_tokens=budget, model=model,
-                timeout_seconds=timeout, retry_limit=0, retry_structured_output=False,
+                timeout_seconds=remaining, retry_limit=0, retry_structured_output=False,
                 tool_description="Parse participant operations only; never execute invitations.",
-            ), timeout=timeout + .25)
+            ), timeout=remaining)
             edit, _ = compile_proposal(result)
             record["rejectionCode"] = edit.semantic_metrics.get("rejectionCode")
             record["constraintField"] = edit.semantic_metrics.get("constraintField")
+            record["stateConflict"] = bool(edit.semantic_metrics.get("stateConflict"))
+            record["decisionAudit"] = edit.semantic_metrics.get("decisionAudit")
             # A proven source/state conflict needs a user decision, not another
             # translation. Re-reading cannot change the source or CAS snapshot.
             retryable = (result.route == "related" and bool(result.ops) and bool(record["rejectionCode"])
-                         and not record["constraintField"])
+                         and not record["constraintField"] and not record["stateConflict"])
         except Exception as exc:
             response_meta = getattr(exc, "response_meta", {})
             meta = {**getattr(exc, "planner_meta", {}), **response_meta}

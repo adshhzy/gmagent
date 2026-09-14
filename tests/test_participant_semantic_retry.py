@@ -135,3 +135,50 @@ def test_evaluator_http_error_zero_placeholder_is_unknown_usage():
     row=report["turns"][0]
     assert not row["passed"] and row["usageAvailable"] is False and row["inputTokens"] is None
     assert row["semanticAttemptCount"]==1
+
+
+def test_two_attempts_share_one_deadline(monkeypatch):
+    from types import SimpleNamespace
+    from gmagent.group_formation import participant_semantic_retry as module
+    elapsed = [0.0]
+    monkeypatch.setattr(module, "time", SimpleNamespace(monotonic=lambda: elapsed[0]))
+    calls = []
+    async def caller(payload, **kwargs):
+        calls.append(kwargs["timeout_seconds"])
+        elapsed[0] += 0.6 if len(calls) == 1 else 0.1
+        return kwargs["parse_output"](response([query()])), {"usage": {"input_tokens": 2, "output_tokens": 1}}
+    count = [0]
+    def validate(parsed):
+        count[0] += 1
+        return ParticipantEdit(action="clarify" if count[0] == 1 else "query",
+            semantic_metrics={"rejectionCode": "evidence"} if count[0] == 1 else {}), "llm"
+    _, meta = invoke(caller, validate)
+    assert calls == pytest.approx([1.0, 0.4])
+    assert meta["usage"] == {"input_tokens": 4, "output_tokens": 2}
+
+
+def test_state_conflict_does_not_buy_a_second_interpretation():
+    calls = []
+    async def caller(payload, **kwargs):
+        calls.append(payload)
+        return kwargs["parse_output"](response([query()])), {}
+    _, meta = invoke(caller, lambda p: (ParticipantEdit(action="clarify",
+        semantic_metrics={"rejectionCode": "count", "stateConflict": True}), "llm"))
+    assert len(calls) == 1 and meta["semanticAttempts"][0]["stateConflict"] is True
+
+
+def test_deadline_exhausted_does_not_start_second_call(monkeypatch):
+    from types import SimpleNamespace
+    from gmagent.group_formation import participant_semantic_retry as module
+    elapsed = [0.0]
+    monkeypatch.setattr(module, "time", SimpleNamespace(monotonic=lambda: elapsed[0]))
+    calls = []
+    async def caller(payload, **kwargs):
+        calls.append(1)
+        elapsed[0] = 1.1
+        return kwargs["parse_output"](response([query()])), {"usage": {"input_tokens": 2, "output_tokens": 1}}
+    with pytest.raises(TimeoutError) as failure:
+        invoke(caller, lambda p: (ParticipantEdit(action="clarify",
+            semantic_metrics={"rejectionCode": "evidence"}), "llm"))
+    assert len(calls) == 1 and len(failure.value.semantic_attempts) == 1
+    assert failure.value.planner_meta["usage"] == {"input_tokens": 2, "output_tokens": 1}
