@@ -67,6 +67,10 @@ def query_follows_edits(operations, text):
     """
     reads, writes = [], []
     for operation in operations:
+        if operation.op == "control" and operation.mode == "defer":
+            # This turn-level creation guard has no roster/write ordering.
+            # The compiler validates it independently and retains the operation.
+            continue
         if text.count(operation.evidence) != 1:
             return False
         start = text.index(operation.evidence)

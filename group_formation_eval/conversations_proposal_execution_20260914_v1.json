@@ -1,0 +1,620 @@
+{
+  "schemaVersion": "participant-conversations-eval/1",
+  "datasetVersion": "2026-09-14.proposal-execution-v2.2",
+  "split": "development",
+  "provenance": "synthetic_development_proposal_execution_contract",
+  "notes": [
+    "新增开发集，不替换冻结旧集。",
+    "每个连续轮消费真实前轮状态；推荐器桩、临时数据库，无真实邀请。",
+    "default 来源只由新建状态生成；legacy/explicit 不迁移。"
+  ],
+  "scenarios": [
+    {
+      "id": "execution_fresh_default",
+      "category": "default_vs_explicit_cap",
+      "fixture": "start",
+      "turns": [
+        {
+          "text": "建群用于技术分析",
+          "expected": {
+            "action": "start",
+            "fields": {
+              "purpose": "技术分析"
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "purpose": "技术分析",
+            "maxAgents": 3,
+            "maxAgentsSource": "default",
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "执行本轮明确提案，保留未提字段，不创建群。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": null,
+            "ops": [
+              {
+                "op": "control",
+                "evidence": "建群",
+                "mode": "start"
+              },
+              {
+                "op": "set",
+                "evidence": "用于技术分析",
+                "target": "purpose",
+                "value": "技术分析"
+              }
+            ]
+          }
+        },
+        {
+          "text": "Agent总共4个",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "targetAgents": 4,
+              "agentPolicy": "requested",
+              "refreshAgents": true
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "targetAgents": 4,
+            "maxAgents": 3,
+            "maxAgentsSource": "default",
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "执行本轮明确提案，保留未提字段，不创建群。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ops": [
+              {
+                "op": "count",
+                "evidence": "Agent总共4个",
+                "target": "agent",
+                "mode": "exact",
+                "value": 4
+              }
+            ]
+          }
+        },
+        {
+          "text": "再加一个Agent",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "targetAgents": 5,
+              "agentPolicy": "requested",
+              "refreshAgents": true
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "targetAgents": 5,
+            "maxAgents": 3,
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "执行本轮明确提案，保留未提字段，不创建群。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ops": [
+              {
+                "op": "count",
+                "evidence": "再加一个Agent",
+                "target": "agent",
+                "mode": "delta",
+                "value": 1
+              }
+            ]
+          }
+        },
+        {
+          "text": "看看现在的数量",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "targetAgents": 5,
+            "maxAgents": 3,
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "执行本轮明确提案，保留未提字段，不创建群。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ops": [
+              {
+                "op": "query",
+                "evidence": "看看现在的数量",
+                "mode": "status"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "execution_default_recommendation",
+      "category": "recommendation_default",
+      "fixture": "start",
+      "turns": [
+        {
+          "text": "建群用于技术分析",
+          "expected": {
+            "action": "start",
+            "fields": {
+              "purpose": "技术分析"
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "purpose": "技术分析",
+            "maxAgents": 3,
+            "maxAgentsSource": "default",
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "执行本轮明确提案，保留未提字段，不创建群。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": null,
+            "ops": [
+              {
+                "op": "control",
+                "evidence": "建群",
+                "mode": "start"
+              },
+              {
+                "op": "set",
+                "evidence": "用于技术分析",
+                "target": "purpose",
+                "value": "技术分析"
+              }
+            ]
+          }
+        },
+        {
+          "text": "推荐合适的Agent",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "agentPolicy": "requested",
+              "refreshAgents": true
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "maxAgents": 3,
+            "maxAgentsSource": "default",
+            "createdGroups": 0,
+            "targetAgents": null
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "执行本轮明确提案，保留未提字段，不创建群。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ops": [
+              {
+                "op": "recommend",
+                "evidence": "推荐合适的Agent",
+                "mode": "first"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "execution_defer_selection",
+      "category": "compound_defer",
+      "fixture": "mixed",
+      "turns": [
+        {
+          "text": "先选第二套，别急着建",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "selectedAgentProposal": 2,
+              "confirmAfterEdit": false
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "selectedAgentIds": [
+              "data"
+            ],
+            "dialogueState": "active",
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "执行本轮明确提案，保留未提字段，不创建群。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ops": [
+              {
+                "op": "select",
+                "evidence": "先选第二套",
+                "value": 2
+              },
+              {
+                "op": "control",
+                "evidence": "别急着建",
+                "mode": "defer"
+              }
+            ]
+          }
+        },
+        {
+          "text": "看看名单，先别邀请",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "selectedAgentIds": [
+              "data"
+            ],
+            "dialogueState": "active",
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "执行本轮明确提案，保留未提字段，不创建群。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ops": [
+              {
+                "op": "query",
+                "evidence": "看看名单",
+                "mode": "status"
+              },
+              {
+                "op": "control",
+                "evidence": "先别邀请",
+                "mode": "defer"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "execution_withdraw_target",
+      "category": "clear_target_only",
+      "fixture": "mixed",
+      "draftOverrides": {
+        "maxAgents": 5,
+        "targetAgents": 4
+      },
+      "turns": [
+        {
+          "text": "取消Agent精确目标，Agent上限两个",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "clearLimits": [
+                "target_agents"
+              ],
+              "maxAgents": 2,
+              "agentPolicy": "requested",
+              "refreshAgents": true
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "maxAgents": 2,
+            "targetAgents": null,
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "执行本轮明确提案，保留未提字段，不创建群。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ops": [
+              {
+                "op": "count",
+                "evidence": "取消Agent精确目标",
+                "target": "agent",
+                "mode": "clear_target"
+              },
+              {
+                "op": "count",
+                "evidence": "Agent上限两个",
+                "target": "agent",
+                "mode": "max",
+                "value": 2
+              }
+            ]
+          }
+        },
+        {
+          "text": "看看现在的人数",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "maxAgents": 2,
+            "targetAgents": null,
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "执行本轮明确提案，保留未提字段，不创建群。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ops": [
+              {
+                "op": "query",
+                "evidence": "看看现在的人数",
+                "mode": "status"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "execution_preserve_explicit_cap",
+      "category": "explicit_cap_guard",
+      "fixture": "mixed",
+      "draftOverrides": {
+        "maxAgents": 3,
+        "maxAgentsSource": "explicit"
+      },
+      "turns": [
+        {
+          "text": "Agent总共四个",
+          "expected": {
+            "action": "clarify",
+            "fields": {},
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "maxAgents": 3,
+            "targetAgents": null,
+            "createdGroups": 0
+          },
+          "routeExpected": "clarify",
+          "expectedReaction": "明确提示目标4与用户上限3冲突，保留原草稿，不能擅自放宽上限。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ops": [
+              {
+                "op": "count",
+                "evidence": "Agent总共四个",
+                "target": "agent",
+                "mode": "exact",
+                "value": 4
+              }
+            ]
+          },
+          "allowClarificationMetadata": true,
+          "reaction": "明确提示目标4与用户上限3冲突，保留原草稿，不能擅自放宽上限。"
+        },
+        {
+          "text": "Agent总共四个，上限五个Agent",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "targetAgents": 4,
+              "maxAgents": 5,
+              "agentPolicy": "requested",
+              "refreshAgents": true
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "maxAgents": 5,
+            "targetAgents": 4,
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "执行本轮明确提案，保留未提字段，不创建群。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ops": [
+              {
+                "op": "count",
+                "evidence": "Agent总共四个",
+                "target": "agent",
+                "mode": "exact",
+                "value": 4
+              },
+              {
+                "op": "count",
+                "evidence": "上限五个Agent",
+                "target": "agent",
+                "mode": "max",
+                "value": 5
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "execution_defer_update_query",
+      "category": "compound_defer",
+      "fixture": "human",
+      "turns": [
+        {
+          "text": "拉上何嘉，然后给我看看名单，先别建",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "addReferences": [
+                "finance"
+              ],
+              "queryAfterEdit": true,
+              "queryKind": "status"
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha",
+              "finance"
+            ],
+            "dialogueState": "active",
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "执行本轮明确提案，保留未提字段，不创建群。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ops": [
+              {
+                "op": "members",
+                "evidence": "拉上何嘉",
+                "target": "human",
+                "mode": "add",
+                "value": [
+                  "何嘉"
+                ]
+              },
+              {
+                "op": "query",
+                "evidence": "然后给我看看名单",
+                "mode": "status"
+              },
+              {
+                "op": "control",
+                "evidence": "先别建",
+                "mode": "defer"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "execution_pause_resume",
+      "category": "lifecycle_not_creation",
+      "fixture": "human",
+      "turns": [
+        {
+          "text": "暂停建群",
+          "expected": {
+            "action": "pause",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "dialogueState": "paused",
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "执行本轮明确提案，保留未提字段，不创建群。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ops": [
+              {
+                "op": "control",
+                "evidence": "暂停建群",
+                "mode": "pause"
+              }
+            ]
+          }
+        },
+        {
+          "text": "继续建群",
+          "expected": {
+            "action": "show",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "dialogueState": "active",
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "执行本轮明确提案，保留未提字段，不创建群。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ops": [
+              {
+                "op": "control",
+                "evidence": "继续建群",
+                "mode": "resume"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "execution_legacy_cap_guard",
+      "category": "legacy_provenance",
+      "fixture": "mixed",
+      "turns": [
+        {
+          "text": "Agent总共四个",
+          "expected": {
+            "action": "clarify",
+            "fields": {},
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "maxAgents": 3,
+            "targetAgents": null,
+            "maxAgentsSource": "legacy",
+            "createdGroups": 0
+          },
+          "routeExpected": "clarify",
+          "expectedReaction": "旧草稿缺少上限来源，不猜为默认；报告现有约束冲突，不执行四人目标。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ops": [
+              {
+                "op": "count",
+                "evidence": "Agent总共四个",
+                "target": "agent",
+                "mode": "exact",
+                "value": 4
+              }
+            ]
+          },
+          "allowClarificationMetadata": true,
+          "reaction": "旧草稿缺少上限来源，不猜为默认；报告现有约束冲突，不执行四人目标。"
+        }
+      ]
+    }
+  ],
+  "annotationRevision": {
+    "previousDatasetVersion": "2026-09-14.proposal-execution-v2.1",
+    "reason": "新集首次离线复核：兼容maxAgents=3保存默认推荐大小，maxAgentsSource=default才对应系统硬顶8；不再把推荐器桩的具体组合人数误作人类要求。旧冻结集未修改。",
+    "changes": [
+      "fresh两场景maxAgents期望8→3，来源default仍必须持久化。",
+      "recommendation默认场景删除无用户依据的proposalCounts=[1,1,1]，改断言targetAgents=null；具体最大参数另由单元测试验证。"
+    ]
+  }
+}

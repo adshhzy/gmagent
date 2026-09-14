@@ -130,11 +130,14 @@ def pending_requirement(context, edit):
     code = edit.semantic_metrics.get("rejectionCode")
     if code == "name":
         return _name_requirement(context)
-    if code not in {"identity", "count", "count_base", "proposal"} and not edit.semantic_metrics.get("failureCategory"):
+    if code not in {"identity", "count", "count_base", "proposal", "evidence"} and not edit.semantic_metrics.get("failureCategory"):
         return None
     clauses = _assertive_clauses(context.text.strip())
-    if code == "proposal" or edit.semantic_metrics.get("failureCategory"):
+    if code in {"proposal", "evidence"} or edit.semantic_metrics.get("failureCategory"):
         # Preserve an explicit failed request, not a guess about its execution.
+        # An evidence rejection must not erase a literal pending amendment and
+        # leave the preceding card eligible to create an incomplete roster.
+        # This records non-executable text, never repairs the model's proposal.
         if clauses and all(_literal_member_objects(c) for c in clauses):
             code = "identity"
         elif clauses and all(re.search(r"推荐|找|配|数量|上限", c) and _quantity_targets(c) == {"agent"}

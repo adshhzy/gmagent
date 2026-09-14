@@ -56,6 +56,8 @@ class ParticipantDraft(FormationModel):
     max_total_members: int | None = Field(default=None, ge=1, le=10000)
     agent_policy: Literal["not_requested", "forbidden", "requested"] = "not_requested"
     max_agents: int = Field(default=3, ge=0, le=8)
+    # Missing provenance in saved v1/v2 drafts is never guessed from the number.
+    max_agents_source: Literal["legacy", "default", "explicit"] = "legacy"
     target_agents: int | None = Field(default=None, ge=0, le=8)
     agent_target_policy: Literal["legacy", "ordinary", "strict"] = "legacy"
     agent_target_history: list[dict[str, Any]] = Field(default_factory=list)
@@ -84,6 +86,11 @@ class ParticipantDraft(FormationModel):
     routing_trace: dict[str, Any] = Field(default_factory=dict)
     operation_notice: str | None = None
 
+    @property
+    def agent_limit(self) -> int:
+        """Effective hard cap; max_agents remains the compatible default size."""
+        return 8 if self.max_agents_source == "default" else self.max_agents
+
 
 class ParticipantEdit(FormationModel):
     action: Literal["start", "edit", "show", "pause", "clarify", "cancel", "confirm", "ignore", "query"]
@@ -110,6 +117,7 @@ class ParticipantEdit(FormationModel):
     query_kind: str | None = None
     query_proposals: list[int] = Field(default_factory=list)
     query_after_edit: bool = False
+    defer_creation: bool = False
     confirm_after_edit: bool = False
     discard_pending_requirement: bool = False
     withdraw_requirement_ids: list[str] = Field(default_factory=list)
@@ -450,6 +458,10 @@ class ParticipantFormationService:
             return ParticipantEdit(action="pause"), True
         if draft and _LIFECYCLE.search(text):
             return ParticipantEdit(action="edit"), False
+        if draft and re.search(r"取消|解除|撤回|撤销", text) and re.search(r"目标|精确|确切|固定|必须|一定", text):
+            # Target withdrawal needs the complete semantic proposal, not a
+            # partially recognized cap update from the fast path.
+            return ParticipantEdit(action="edit"), False
         if draft and re.search(r'[?？"“「]|能否|可否|是否|可以|不要改|先不|暂时不|不急', text):
             # Questions, quoted values and negation need semantic scope, not a
             # partial Agent/name keyword match. Exact controls above stay fast.
@@ -679,10 +691,14 @@ class ParticipantFormationService:
         if not self.agent_resolver or edit.agent_policy == "forbidden" or not edit.refresh_agents:
             return None
         purpose = self.agent_purpose(context, prior, edit)
-        maximum = edit.max_agents if edit.max_agents is not None else (prior.max_agents if prior else 3)
+        maximum = edit.max_agents if edit.max_agents is not None else (prior.agent_limit if prior else 8)
         target = edit.target_agents if edit.target_agents is not None else (prior.target_agents if prior else None)
         if "target_agents" in edit.clear_limits or (target is not None and target > maximum):
             target = None
+        # A default recommendation size is not a user constraint. Exact targets
+        # are executed as proposed; only unconstrained recommendations default to 3.
+        if edit.max_agents is None and (prior is None or prior.max_agents_source == "default"):
+            maximum = min(maximum, target if target is not None else (prior.max_agents if prior else 3))
         count = 3
         page = 0
         if prior and prior.agent_recommendation:
@@ -949,6 +965,8 @@ class ParticipantFormationService:
                 draft.issues = [draft.operation_notice, *prior.issues]
                 return draft
         def change(prior):
+            if edit.defer_creation and (edit.action == "confirm" or edit.confirm_after_edit):
+                raise ValueError("creation_deferred")
             if edit.semantic_metrics.get("identityAnswerBinding"):
                 from .participant_followup_bindings import identity_binding
                 if identity_binding(context, prior, self.resolver) != edit.semantic_metrics["identityAnswerBinding"]:
@@ -959,6 +977,10 @@ class ParticipantFormationService:
                 for maximum, target in (("max_agents", "target_agents"), ("max_humans", "target_humans"),
                                         ("max_total_members", "target_total_members")):
                     cap = getattr(edit, maximum)
+                    if cap is None:
+                        cap = prior.agent_limit if maximum == "max_agents" else getattr(prior, maximum)
+                    if maximum in edit.clear_limits:
+                        cap = 8 if maximum == "max_agents" else None
                     goal = None if target in edit.clear_limits else getattr(edit, target)
                     if goal is None and target not in edit.clear_limits:
                         goal = getattr(prior, target)
@@ -979,6 +1001,7 @@ class ParticipantFormationService:
                     tenant_id=context.tenant_id, platform=context.platform,
                     origin_group_key=context.origin_group_key, requester_id=context.requester_id,
                     purpose=context.text[:2000], name_source="default",
+                    max_agents_source="default",
                     preceding_agent_session_id=preceding_agent_session_id,
                 )
             else:
@@ -1044,11 +1067,14 @@ class ParticipantFormationService:
                             draft.agent_target_policy = "legacy"
                     elif field == "max_agents":
                         draft.max_agents = 8  # Product safety limit still applies.
+                        draft.max_agents_source = "default"
                 for field in ("display_name", "purpose", "max_humans", "max_total_members", "agent_policy", "max_agents",
                               "target_agents", "target_humans", "target_total_members"):
                     value = getattr(edit, field)
                     if value is not None:
                         setattr(draft, field, value)
+                if edit.max_agents is not None:
+                    draft.max_agents_source = "explicit"
                 if edit.display_name is not None:
                     draft.name_source = edit.name_source or "explicit"
                 for maximum, target in (("max_agents", "target_agents"), ("max_humans", "target_humans"),
@@ -1184,7 +1210,7 @@ class ParticipantFormationService:
                 + f"{len(draft.unresolved)} 位真人待核对。未修改名单。")
             limits = []
             for label, target, maximum in (("真人", draft.target_humans, draft.max_humans),
-                                          ("Agent", draft.target_agents, draft.max_agents),
+                                          ("Agent系统" if draft.max_agents_source == "default" else "Agent", draft.target_agents, draft.agent_limit),
                                           ("总成员", draft.target_total_members, draft.max_total_members)):
                 limits.append(f"{label}：目标 {target if target is not None else '未指定'}，上限 {maximum if maximum is not None else '未指定'}")
             draft.operation_notice += "\n" + "；".join(limits) + "。真人与总成员均包含发起人。"
@@ -1285,7 +1311,7 @@ class ParticipantFormationService:
                                 reason="用户手动选择；已校验目录权限与安全条件" if draft.agent_selection_mode == "custom" else next(a.reason for a in authorized_team.agents if a.agent_id == agent.id)))
         agent_count = sum(p.kind == "agent" for p in draft.participants)
         for label, limit, count in (("真人", draft.max_humans, human_count),
-                ("Agent", draft.max_agents, agent_count),
+                ("Agent", draft.agent_limit, agent_count),
                 ("总成员", draft.max_total_members, len(draft.participants))):
             if limit is not None and count > limit:
                 draft.issues.append(f"{label}上限已更新为 {limit}，但当前名单为 {count}；请明确调整名单，不会擅自删除指定成员。")

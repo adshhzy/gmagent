@@ -1,5 +1,7 @@
 # 一句话建群：紧凑语义操作解析器
 
+2026-09-14 第二轮：[提案与执行协议对齐](group-formation-proposal-execution-20260914.md)同步 legacy/typed 的 `control/defer`、`count/clear_target` 与来源上下文；原始提案仍不可改写。legacy 提示词 1,799 字符，输出预算 256 token 不变。旧文中“先别建=pause”被本轮定义取代。
+
 2026-09-14 决策权修订（优先于本文以下历史增量）：[LLM 决策保真边界](group-formation-decision-fidelity-20260914.md)。不再由规则把 unrelated/ambiguous 改成编辑、交换替换方向、修补字段/数量、删除查询或控制后执行剩余动作。冲突整体拒绝，合法提案原样编译；新增可选 decisionAudit，不改 HTTP 端点、通用意图和默认协议。当前仍为回归未通过的开发候选，不能因同步就上线；见[本轮验证报告](../reports/20260914_decision_fidelity_validation.md)。历史文中的语义恢复例外已撤销。
 
 更新：2026-09-12。适用于启用了 `GM_PARTICIPANT_FORMATION_ENABLED` 的统一真人／Agent／混合建群模块。它替代续聊 LLM 的全量字段补丁协议，不替换普通意图识别模块，也不替换 Agent 目录与推荐服务。

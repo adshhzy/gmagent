@@ -103,6 +103,8 @@ def preserved_limit(op, draft, integer):
     if not re.search(r"照旧|不变|不动|还是|仍然|保持|维持", op.evidence):
         return None
     field = FIELDS[op.target][1]
+    if op.target == "agent" and draft.max_agents_source == "default":
+        return None  # A user cap is not an idempotent default recommendation size.
     value = integer(op.value)
     if value is None or value != getattr(draft, field):
         return None

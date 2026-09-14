@@ -52,10 +52,10 @@ _OP_TO_STATE = {
                            "selectedAgentRecommendationId", "participants"},
     "confirmAfterEdit": {"status", "executionMode", "externalGroupId", "groupKey", "participants"},
     "clearLimits": {"maxAgents", "maxHumans", "maxTotalMembers", "targetAgents", "targetHumans", "targetTotalMembers"},
-    "maxAgents": {"targetAgents"}, "maxHumans": {"targetHumans"}, "maxTotalMembers": {"targetTotalMembers"},
+    "maxAgents": {"targetAgents", "maxAgentsSource"}, "maxHumans": {"targetHumans"}, "maxTotalMembers": {"targetTotalMembers"},
 }
 _BUSINESS_FIELDS = {
-    "displayName", "purpose", "references", "participants", "maxAgents", "maxHumans", "maxTotalMembers",
+    "displayName", "purpose", "references", "participants", "maxAgents", "maxAgentsSource", "maxHumans", "maxTotalMembers",
     "targetAgents", "targetHumans", "targetTotalMembers", "agentPolicy", "selectedAgentIds",
     "selectedAgentRecommendationId", "agentRecommendation", "agentRequest", "dialogueState",
     "executionMode", "externalGroupId", "groupKey",
@@ -809,6 +809,8 @@ async def evaluate_conversations(scenarios, *, mode="replay", live=False, model=
         rows = [row for group in grouped for row in group]
     unchanged = all(source_hashes[str(path.relative_to(ROOT))] == fingerprint(path.read_bytes()) for path in source_paths)
     summary = summarize(rows, live=live, mode=mode)
+    from gmagent.group_formation.participant_decision_diagnostics import summarize_decisions
+    decision_diagnostics = summarize_decisions(rows, scenarios)
     # Supplemental diagnostics only: preserve existing workflow/state scoring.
     # A repaired success must not be counted as valid raw model JSON.
     measured = [row for row in rows if row.get("rawSchemaValid") is not None]
@@ -824,6 +826,7 @@ async def evaluate_conversations(scenarios, *, mode="replay", live=False, model=
     return {"schemaVersion": "participant-conversations-evaluation/1", "mode": mode,
         "providerMode": "live" if live else "offline", "evaluatedAt": datetime.now(timezone.utc).isoformat(),
         "productionReadinessEvidence": False, "passed": bool(rows) and all(row["passed"] for row in rows) and unchanged,
+        "decisionDiagnostics": decision_diagnostics,
         "legacyStrictPassed": bool(rows) and all(row.get("legacyStrictPassed", row["passed"]) for row in rows) and unchanged,
         "blockAppendCompatibilityPassed": bool(rows) and all(row.get("blockAppendCompatibilityPassed", row["passed"]) for row in rows) and unchanged,
         "elapsedSeconds": round(time.perf_counter() - started, 3),

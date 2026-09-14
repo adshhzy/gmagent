@@ -2146,7 +2146,9 @@ function participantDraftCardHtml(draft, current = true, historical = false) {
   </li>`).join("")}</ul>`;
   const limits = [draft.maxHumans != null ? `真人上限：${Number(draft.maxHumans)}` : "",
     draft.maxTotalMembers != null ? `总成员上限：${Number(draft.maxTotalMembers)}` : "",
-    draft.agentPolicy === "requested" ? `Agent 上限：${Number(draft.maxAgents ?? 3)}` : "",
+    draft.agentPolicy === "requested" ? (draft.maxAgentsSource === "default"
+      ? `Agent 系统上限：8${draft.targetAgents == null ? ` · 默认推荐最多 ${Number(draft.maxAgents ?? 3)} 个` : ""}`
+      : `Agent 上限：${Number(draft.maxAgents ?? 3)}`) : "",
     draft.targetAgents != null ? `${draft.agentTargetPolicy === "strict" ? "Agent 严格目标" : "Agent 目标"}：${Number(draft.targetAgents)}` : "",
     draft.targetHumans != null ? `真人目标：${Number(draft.targetHumans)}` : "",
     draft.targetTotalMembers != null ? `总成员目标：${Number(draft.targetTotalMembers)}` : ""].filter(Boolean);

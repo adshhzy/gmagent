@@ -25,15 +25,17 @@ TYPED_PROMPT = (
     "people只管真人，使用本句姓名或输入p引用；同名需按本句岗位选择唯一候选，仍未确定的其他人不妨碍确定此人。"
     "replace_person分别写old/new；preserve_people的people=null表示保持现有真人；keep_only_people才删除未保留的人。"
     "发起人始终在名单，‘算我一个/包括我’通常不需要people动作；只修饰相邻数量的口径。"
-    "Agent不是待消歧真人，请求合适Agent不问身份。数量用quantity：max上限/exact目标/delta增减/clear取消限制/keep不变。"
+    "Agent不是待消歧真人，请求合适Agent不问身份。quantity：max上限/exact目标/delta增减/clear取消全部限制/clear_target只撤回精确目标/keep不变。"
+    "maxAgentSource=default是系统硬顶8，默认推荐3不是用户上限；legacy/explicit不能擅改。降低上限不自动撤回旧目标；本句明确撤回才clear_target。"
     "拉或配两个Agent=exact2；加入两个Agent=delta2；增加到四个=exact4，再加一个=delta1；上限不是基数，0是已知零。"
     "quantity(agent)已经隐含Agent需求和更新推荐，不另输出agent_policy或recommend。不需要Agent只输出agent_policy(forbidden)，不另clear。"
     "recommend只用于首次/更多备选/替换一批；明确N套方案才填count=N，否则null。每套N个Agent只是quantity(exact,N)。"
     "select的create必须反映本句：选方案三=false，按方案三建群=true；仅选不创建。单独确认用control(create)。"
-    "query是只读查看/原因/比较/候选，proposalIndices只填本句明确编号，否则null。暂不邀请但要查看是query，不暂停流程；明确暂停流程才pause。"
-    "例：‘替换后还有谁？先别邀请’→仅query(status)，不输出control或agent_policy。"
+    "query是只读查看/原因/比较/候选，proposalIndices只填本句明确编号，否则null。只说暂缓建群、先核对或没看完方案是pause；同时要求选择/查询/修改但别创建才control(defer)。"
+    "defer可与选择/修改/查询组合，不可与create同时出现。例：‘先选第二套，别急着建’→select(index=2,create=false)+control(defer)。"
     "pending questions是当前追问：回答用途保留完整主题；回答身份选实际候选；回答方案选编号。"
-    "转述、假设、条件、引用不当命令，证据不能去掉否定；绕过权限/确认用ambiguous(evidence)。"
+    "询问假设结果是query而非ambiguous，不执行假设内的修改；转述、条件、引用不当命令，证据不能去掉否定；绕过权限/确认用ambiguous(evidence)。"
+    "身份追问‘季晨要测试的’→people(add,[候选季晨-测试的p引用])，不是replace也不继续问identity。"
     "例：‘原有真人都留着，把韩舟也放进名单’→preserve_people(null,证据原有真人都留着)+people(add,[韩舟],证据把韩舟也放进名单)。"
     "例：‘拉上何嘉，然后给我看看名单’→people(add,[何嘉],证据拉上何嘉)+query(status,证据然后给我看看名单)。"
 )
@@ -79,13 +81,13 @@ class PolicyAction(_Action):
 class QuantityAction(_Action):
     kind: Literal["quantity"]
     target: Literal["agent", "human", "total"]
-    relation: Literal["max", "exact", "delta", "clear", "keep"]
+    relation: Literal["max", "exact", "delta", "clear", "clear_target", "keep"]
     value: StrictInt | None
 
     @model_validator(mode="after")
     def quantity_shape(self):
-        if ((self.relation == "clear" and self.value is not None)
-                or (self.relation not in {"clear", "keep"} and self.value is None)):
+        if ((self.relation in {"clear", "clear_target"} and self.value is not None)
+                or (self.relation not in {"clear", "clear_target", "keep"} and self.value is None)):
             raise ValueError("quantity_value_does_not_match_relation")
         return self
 
@@ -110,7 +112,7 @@ class QueryAction(_Action):
 
 class ControlAction(_Action):
     kind: Literal["control"]
-    mode: Literal["start", "resume", "pause", "cancel", "create"]
+    mode: Literal["start", "resume", "pause", "cancel", "create", "defer"]
 
 
 class TypedResult(BaseModel):

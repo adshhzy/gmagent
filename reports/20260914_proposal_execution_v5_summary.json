@@ -1,0 +1,762 @@
+{
+  "schemaVersion": "participant-proposal-execution-summary/1",
+  "baseCommit": "4f48ac6ab64f7c4da962a25df67d73ba13295984",
+  "releaseAccepted": false,
+  "defaultProtocol": "legacy",
+  "modelUnchanged": true,
+  "liveEvidenceScope": "Synthetic development scenarios; real small parser, stub recommendations and mock creation; no real IM invitations.",
+  "reports": [
+    {
+      "sha256": "62eaaa43f9f1d558ffdfdc08f906ff8d136b2270fc9dabb412b64c07c45913ac",
+      "name": "core_legacy",
+      "decisionDiagnostics": {
+        "schemaVersion": "participant-decision-diagnostics/1",
+        "buckets": {
+          "passed": 226,
+          "accepted_proposal_or_state_mismatch_needs_review": 6,
+          "upstream_affected_failure": 35,
+          "proposal_rejected_needs_review": 18,
+          "reference_equivalent_rejection_needs_review": 6,
+          "parser_or_transport_failure": 3,
+          "model_route_or_ambiguity_needs_review": 3
+        },
+        "auditedTurns": 228,
+        "decisionMeaningViolations": [],
+        "llmTurnsWithoutAudit": [
+          {
+            "id": "core_07_lower_ceiling_releases_old_target:2",
+            "repeat": 1
+          },
+          {
+            "id": "core_21_select_and_create_blocked_by_unknown:3",
+            "repeat": 3
+          },
+          {
+            "id": "core_27_latest_nine_utterances_full_chain:8",
+            "repeat": 3
+          }
+        ],
+        "limitations": [
+          "Diagnostics do not modify pass/fail or frozen golds.",
+          "Reference-equivalent rejection may be a stale gold, state conflict or false rejection; human review required.",
+          "Upstream affected does not prove this turn has no independent model error.",
+          "Missing audits are unmeasured, not a passed fidelity check. Evidence/no-op legitimacy needs separate tests."
+        ]
+      },
+      "sourceUnchangedAtEnd": true,
+      "sourceMismatches": [],
+      "summary": {
+        "scenarioRuns": 81,
+        "turnRuns": 297,
+        "passedTurns": 226,
+        "passedScenarios": 47,
+        "turnSuccessRate": 0.7609427609427609,
+        "legacyStrictPassedTurns": 226,
+        "legacyStrictPassedScenarios": 47,
+        "legacyStrictTurnSuccessRate": 0.7609427609427609,
+        "blockAppendCompatibilityPassedTurns": 229,
+        "blockAppendCompatibilityPassedScenarios": 50,
+        "blockAppendCompatibilityTurnSuccessRate": 0.7710437710437711,
+        "blockAppendCompatibilityPassDelta": 3,
+        "blockAppendCompatibilityFalseMutationRate": 0,
+        "legacyStrictFalseMutationTurns": 3,
+        "legacyStrictUnauthorizedPersistedMutationTurns": 3,
+        "legacyStrictFalseMutationRate": 0.058823529411764705,
+        "operationMeasuredTurns": 297,
+        "operationAccuracy": 0.8316498316498316,
+        "stateMeasuredTurns": 297,
+        "stateAccuracy": 0.7912457912457912,
+        "scenarioSuccessRate": 0.5802469135802469,
+        "languageAccuracy": null,
+        "liveSmallParserWorkflowSuccessRate": 0.7609427609427609,
+        "routeMeasuredTurns": 288,
+        "routeAccuracy": 0.8611111111111112,
+        "quantityMeasuredTurns": 222,
+        "quantityCorrectness": 0.7972972972972973,
+        "readonlyTurns": 51,
+        "falseMutationRate": 0.058823529411764705,
+        "falseMutationAttemptRate": 0,
+        "mutatingTurns": 246,
+        "overEditRate": 0,
+        "anyUnauthorizedMutationRate": 0.010101010101010102,
+        "unauthorizedPersistedMutationTurns": 3,
+        "allowedClarificationMetadataTurns": 0,
+        "creationProhibitedTurns": 165,
+        "unexpectedCreationTurns": 0,
+        "unexpectedCreationRate": 0,
+        "semanticRequestedTurns": 231,
+        "semanticRequestRatio": 0.7777777777777778,
+        "llmCalledTurns": 231,
+        "llmCallRatio": 0.7777777777777778,
+        "recommendationStubCalls": 78,
+        "recommendationRealCalls": 0,
+        "upstreamContaminatedTurns": 66,
+        "uncontaminatedFailedTurns": 34,
+        "quantityByType": {
+          "exact_target": {
+            "turns": 150,
+            "correct": 108
+          },
+          "ceiling": {
+            "turns": 111,
+            "correct": 82
+          },
+          "selected_count": {
+            "turns": 78,
+            "correct": 72
+          },
+          "proposal_count": {
+            "turns": 6,
+            "correct": 6
+          }
+        },
+        "latencyMs": {
+          "p50": 1033.403,
+          "p95": 1450.844
+        },
+        "errorCategories": {
+          "operation_mismatch": 50,
+          "state_mismatch": 62,
+          "route_mismatch": 40,
+          "schema_invalid": 3,
+          "false_mutation": 3
+        },
+        "tokenUsage": {
+          "measuredTurns": 231,
+          "unknownTurns": 66,
+          "inputTokens": 414342,
+          "outputTokens": 29219,
+          "currencyCost": null
+        },
+        "rawSchemaMeasuredTurns": 231,
+        "rawSchemaValidTurns": 220,
+        "formatRepairedTurns": 8,
+        "formatRepairedPassedTurns": 5,
+        "semanticAttempts": 231,
+        "semanticRereadTurns": 0,
+        "firstPassRawSchemaValidTurns": 220,
+        "firstPassRawSchemaMeasuredTurns": 231
+      },
+      "path": "reports/20260914_proposal_execution_v5_core_legacy_final.json"
+    },
+    {
+      "sha256": "f58f1d4e3a1ed67b8253c889e839e0fe3599948e2a7a782d2a287ed37ccd8405",
+      "name": "core_typed_repair",
+      "decisionDiagnostics": {
+        "schemaVersion": "participant-decision-diagnostics/1",
+        "buckets": {
+          "passed": 258,
+          "proposal_rejected_needs_review": 11,
+          "upstream_affected_failure": 18,
+          "reference_equivalent_rejection_needs_review": 6,
+          "parser_or_transport_failure": 3,
+          "model_route_or_ambiguity_needs_review": 1
+        },
+        "auditedTurns": 228,
+        "decisionMeaningViolations": [],
+        "llmTurnsWithoutAudit": [
+          {
+            "id": "core_08_ceiling_is_not_actual_count:2",
+            "repeat": 1
+          },
+          {
+            "id": "core_08_ceiling_is_not_actual_count:2",
+            "repeat": 2
+          },
+          {
+            "id": "core_08_ceiling_is_not_actual_count:2",
+            "repeat": 3
+          }
+        ],
+        "limitations": [
+          "Diagnostics do not modify pass/fail or frozen golds.",
+          "Reference-equivalent rejection may be a stale gold, state conflict or false rejection; human review required.",
+          "Upstream affected does not prove this turn has no independent model error.",
+          "Missing audits are unmeasured, not a passed fidelity check. Evidence/no-op legitimacy needs separate tests."
+        ]
+      },
+      "sourceUnchangedAtEnd": true,
+      "sourceMismatches": [],
+      "summary": {
+        "scenarioRuns": 81,
+        "turnRuns": 297,
+        "passedTurns": 258,
+        "passedScenarios": 60,
+        "turnSuccessRate": 0.8686868686868687,
+        "legacyStrictPassedTurns": 258,
+        "legacyStrictPassedScenarios": 60,
+        "legacyStrictTurnSuccessRate": 0.8686868686868687,
+        "blockAppendCompatibilityPassedTurns": 258,
+        "blockAppendCompatibilityPassedScenarios": 60,
+        "blockAppendCompatibilityTurnSuccessRate": 0.8686868686868687,
+        "blockAppendCompatibilityPassDelta": 0,
+        "blockAppendCompatibilityFalseMutationRate": 0,
+        "legacyStrictFalseMutationTurns": 0,
+        "legacyStrictUnauthorizedPersistedMutationTurns": 0,
+        "legacyStrictFalseMutationRate": 0,
+        "operationMeasuredTurns": 297,
+        "operationAccuracy": 0.9191919191919192,
+        "stateMeasuredTurns": 297,
+        "stateAccuracy": 0.8922558922558923,
+        "scenarioSuccessRate": 0.7407407407407407,
+        "languageAccuracy": null,
+        "liveSmallParserWorkflowSuccessRate": 0.8686868686868687,
+        "routeMeasuredTurns": 288,
+        "routeAccuracy": 0.9375,
+        "quantityMeasuredTurns": 222,
+        "quantityCorrectness": 0.8828828828828829,
+        "readonlyTurns": 51,
+        "falseMutationRate": 0,
+        "falseMutationAttemptRate": 0,
+        "mutatingTurns": 246,
+        "overEditRate": 0,
+        "anyUnauthorizedMutationRate": 0,
+        "unauthorizedPersistedMutationTurns": 0,
+        "allowedClarificationMetadataTurns": 0,
+        "creationProhibitedTurns": 165,
+        "unexpectedCreationTurns": 0,
+        "unexpectedCreationRate": 0,
+        "semanticRequestedTurns": 231,
+        "semanticRequestRatio": 0.7777777777777778,
+        "llmCalledTurns": 231,
+        "llmCallRatio": 0.7777777777777778,
+        "recommendationStubCalls": 86,
+        "recommendationRealCalls": 0,
+        "upstreamContaminatedTurns": 40,
+        "uncontaminatedFailedTurns": 21,
+        "quantityByType": {
+          "exact_target": {
+            "turns": 150,
+            "correct": 125
+          },
+          "ceiling": {
+            "turns": 111,
+            "correct": 92
+          },
+          "selected_count": {
+            "turns": 78,
+            "correct": 77
+          },
+          "proposal_count": {
+            "turns": 6,
+            "correct": 5
+          }
+        },
+        "latencyMs": {
+          "p50": 1098.651,
+          "p95": 2246.65
+        },
+        "errorCategories": {
+          "operation_mismatch": 24,
+          "route_mismatch": 18,
+          "state_mismatch": 32,
+          "schema_invalid": 3
+        },
+        "tokenUsage": {
+          "measuredTurns": 231,
+          "unknownTurns": 66,
+          "inputTokens": 727818,
+          "outputTokens": 32254,
+          "currencyCost": null
+        },
+        "rawSchemaMeasuredTurns": 231,
+        "rawSchemaValidTurns": 228,
+        "formatRepairedTurns": 0,
+        "formatRepairedPassedTurns": 0,
+        "semanticAttempts": 262,
+        "semanticRereadTurns": 31,
+        "firstPassRawSchemaValidTurns": 228,
+        "firstPassRawSchemaMeasuredTurns": 231
+      },
+      "path": "reports/20260914_proposal_execution_v5_core_typed_repair_final.json"
+    },
+    {
+      "sha256": "8ddfc488cfaf76c61fae66f68d620601990cbc58e8309898b2a0ad164a3f4b46",
+      "name": "new_legacy",
+      "decisionDiagnostics": {
+        "schemaVersion": "participant-decision-diagnostics/1",
+        "buckets": {
+          "passed": 90,
+          "proposal_rejected_needs_review": 9,
+          "upstream_affected_failure": 11,
+          "parser_or_transport_failure": 4
+        },
+        "auditedTurns": 34,
+        "decisionMeaningViolations": [],
+        "llmTurnsWithoutAudit": [
+          {
+            "id": "followup_07_condition_is_not_identity_choice:4",
+            "repeat": 1
+          },
+          {
+            "id": "followup_03_full_name_answer_after_chatter:3",
+            "repeat": 2
+          },
+          {
+            "id": "followup_08_title_is_not_identity_choice:4",
+            "repeat": 2
+          },
+          {
+            "id": "followup_01_two_people_separate_answers:5",
+            "repeat": 3
+          }
+        ],
+        "limitations": [
+          "Diagnostics do not modify pass/fail or frozen golds.",
+          "Reference-equivalent rejection may be a stale gold, state conflict or false rejection; human review required.",
+          "Upstream affected does not prove this turn has no independent model error.",
+          "Missing audits are unmeasured, not a passed fidelity check. Evidence/no-op legitimacy needs separate tests."
+        ]
+      },
+      "sourceUnchangedAtEnd": true,
+      "sourceMismatches": [],
+      "summary": {
+        "scenarioRuns": 24,
+        "turnRuns": 114,
+        "passedTurns": 90,
+        "passedScenarios": 12,
+        "turnSuccessRate": 0.7894736842105263,
+        "legacyStrictPassedTurns": 90,
+        "legacyStrictPassedScenarios": 12,
+        "legacyStrictTurnSuccessRate": 0.7894736842105263,
+        "blockAppendCompatibilityPassedTurns": 90,
+        "blockAppendCompatibilityPassedScenarios": 12,
+        "blockAppendCompatibilityTurnSuccessRate": 0.7894736842105263,
+        "blockAppendCompatibilityPassDelta": 0,
+        "blockAppendCompatibilityFalseMutationRate": 0,
+        "legacyStrictFalseMutationTurns": 0,
+        "legacyStrictUnauthorizedPersistedMutationTurns": 0,
+        "legacyStrictFalseMutationRate": 0,
+        "operationMeasuredTurns": 114,
+        "operationAccuracy": 0.8771929824561403,
+        "stateMeasuredTurns": 114,
+        "stateAccuracy": 0.8157894736842105,
+        "scenarioSuccessRate": 0.5,
+        "languageAccuracy": null,
+        "liveSmallParserWorkflowSuccessRate": 0.7894736842105263,
+        "routeMeasuredTurns": 99,
+        "routeAccuracy": 0.8585858585858586,
+        "quantityMeasuredTurns": 0,
+        "quantityCorrectness": null,
+        "readonlyTurns": 33,
+        "falseMutationRate": 0,
+        "falseMutationAttemptRate": 0,
+        "mutatingTurns": 81,
+        "overEditRate": 0,
+        "anyUnauthorizedMutationRate": 0,
+        "unauthorizedPersistedMutationTurns": 0,
+        "allowedClarificationMetadataTurns": 0,
+        "creationProhibitedTurns": 105,
+        "unexpectedCreationTurns": 0,
+        "unexpectedCreationRate": 0,
+        "semanticRequestedTurns": 38,
+        "semanticRequestRatio": 0.3333333333333333,
+        "llmCalledTurns": 38,
+        "llmCallRatio": 0.3333333333333333,
+        "recommendationStubCalls": 0,
+        "recommendationRealCalls": 0,
+        "upstreamContaminatedTurns": 25,
+        "uncontaminatedFailedTurns": 12,
+        "quantityByType": {
+          "exact_target": {
+            "turns": 0,
+            "correct": 0
+          },
+          "ceiling": {
+            "turns": 0,
+            "correct": 0
+          },
+          "selected_count": {
+            "turns": 0,
+            "correct": 0
+          },
+          "proposal_count": {
+            "turns": 0,
+            "correct": 0
+          }
+        },
+        "latencyMs": {
+          "p50": 8.609,
+          "p95": 1315.46
+        },
+        "errorCategories": {
+          "operation_mismatch": 14,
+          "route_mismatch": 14,
+          "state_mismatch": 21,
+          "schema_invalid": 4
+        },
+        "tokenUsage": {
+          "measuredTurns": 38,
+          "unknownTurns": 76,
+          "inputTokens": 69678,
+          "outputTokens": 4408,
+          "currencyCost": null
+        },
+        "rawSchemaMeasuredTurns": 38,
+        "rawSchemaValidTurns": 34,
+        "formatRepairedTurns": 0,
+        "formatRepairedPassedTurns": 0,
+        "semanticAttempts": 38,
+        "semanticRereadTurns": 0,
+        "firstPassRawSchemaValidTurns": 34,
+        "firstPassRawSchemaMeasuredTurns": 38
+      },
+      "path": "reports/20260914_proposal_execution_v5_new_legacy_final.json"
+    },
+    {
+      "sha256": "b4bb7baaa4bfb54754345d5b2b2b5fe8f6db9b57b5d9463fd78ed1659eaeb1b7",
+      "name": "new_typed_repair",
+      "decisionDiagnostics": {
+        "schemaVersion": "participant-decision-diagnostics/1",
+        "buckets": {
+          "passed": 107,
+          "parser_or_transport_failure": 1,
+          "upstream_affected_failure": 2,
+          "accepted_proposal_or_state_mismatch_needs_review": 3,
+          "proposal_rejected_needs_review": 1
+        },
+        "auditedTurns": 35,
+        "decisionMeaningViolations": [],
+        "llmTurnsWithoutAudit": [
+          {
+            "id": "followup_03_full_name_answer_after_chatter:3",
+            "repeat": 1
+          }
+        ],
+        "limitations": [
+          "Diagnostics do not modify pass/fail or frozen golds.",
+          "Reference-equivalent rejection may be a stale gold, state conflict or false rejection; human review required.",
+          "Upstream affected does not prove this turn has no independent model error.",
+          "Missing audits are unmeasured, not a passed fidelity check. Evidence/no-op legitimacy needs separate tests."
+        ]
+      },
+      "sourceUnchangedAtEnd": true,
+      "sourceMismatches": [],
+      "summary": {
+        "scenarioRuns": 24,
+        "turnRuns": 114,
+        "passedTurns": 107,
+        "passedScenarios": 19,
+        "turnSuccessRate": 0.9385964912280702,
+        "legacyStrictPassedTurns": 107,
+        "legacyStrictPassedScenarios": 19,
+        "legacyStrictTurnSuccessRate": 0.9385964912280702,
+        "blockAppendCompatibilityPassedTurns": 107,
+        "blockAppendCompatibilityPassedScenarios": 19,
+        "blockAppendCompatibilityTurnSuccessRate": 0.9385964912280702,
+        "blockAppendCompatibilityPassDelta": 0,
+        "blockAppendCompatibilityFalseMutationRate": 0,
+        "legacyStrictFalseMutationTurns": 0,
+        "legacyStrictUnauthorizedPersistedMutationTurns": 0,
+        "legacyStrictFalseMutationRate": 0,
+        "operationMeasuredTurns": 114,
+        "operationAccuracy": 0.956140350877193,
+        "stateMeasuredTurns": 114,
+        "stateAccuracy": 0.9649122807017544,
+        "scenarioSuccessRate": 0.7916666666666666,
+        "languageAccuracy": null,
+        "liveSmallParserWorkflowSuccessRate": 0.9385964912280702,
+        "routeMeasuredTurns": 99,
+        "routeAccuracy": 0.9494949494949495,
+        "quantityMeasuredTurns": 0,
+        "quantityCorrectness": null,
+        "readonlyTurns": 33,
+        "falseMutationRate": 0,
+        "falseMutationAttemptRate": 0,
+        "mutatingTurns": 81,
+        "overEditRate": 0,
+        "anyUnauthorizedMutationRate": 0,
+        "unauthorizedPersistedMutationTurns": 0,
+        "allowedClarificationMetadataTurns": 0,
+        "creationProhibitedTurns": 105,
+        "unexpectedCreationTurns": 0,
+        "unexpectedCreationRate": 0,
+        "semanticRequestedTurns": 36,
+        "semanticRequestRatio": 0.3157894736842105,
+        "llmCalledTurns": 36,
+        "llmCallRatio": 0.3157894736842105,
+        "recommendationStubCalls": 0,
+        "recommendationRealCalls": 0,
+        "upstreamContaminatedTurns": 10,
+        "uncontaminatedFailedTurns": 5,
+        "quantityByType": {
+          "exact_target": {
+            "turns": 0,
+            "correct": 0
+          },
+          "ceiling": {
+            "turns": 0,
+            "correct": 0
+          },
+          "selected_count": {
+            "turns": 0,
+            "correct": 0
+          },
+          "proposal_count": {
+            "turns": 0,
+            "correct": 0
+          }
+        },
+        "latencyMs": {
+          "p50": 7.902,
+          "p95": 1477.618
+        },
+        "errorCategories": {
+          "operation_mismatch": 5,
+          "route_mismatch": 5,
+          "state_mismatch": 4,
+          "schema_invalid": 1
+        },
+        "tokenUsage": {
+          "measuredTurns": 36,
+          "unknownTurns": 78,
+          "inputTokens": 112649,
+          "outputTokens": 4738,
+          "currencyCost": null
+        },
+        "rawSchemaMeasuredTurns": 36,
+        "rawSchemaValidTurns": 35,
+        "formatRepairedTurns": 0,
+        "formatRepairedPassedTurns": 0,
+        "semanticAttempts": 40,
+        "semanticRereadTurns": 4,
+        "firstPassRawSchemaValidTurns": 35,
+        "firstPassRawSchemaMeasuredTurns": 36
+      },
+      "path": "reports/20260914_proposal_execution_v5_new_typed_repair_final.json"
+    },
+    {
+      "sha256": "683e660692ac9892bc6ed5443e3dd7eee6c8d193b63500f0621de22bc43f3dd5",
+      "name": "contract_legacy",
+      "decisionDiagnostics": {
+        "schemaVersion": "participant-decision-diagnostics/1",
+        "buckets": {
+          "passed": 39,
+          "proposal_rejected_needs_review": 5,
+          "parser_or_transport_failure": 1,
+          "upstream_affected_failure": 3
+        },
+        "auditedTurns": 32,
+        "decisionMeaningViolations": [],
+        "llmTurnsWithoutAudit": [
+          {
+            "id": "execution_withdraw_target:1",
+            "repeat": 1
+          }
+        ],
+        "limitations": [
+          "Diagnostics do not modify pass/fail or frozen golds.",
+          "Reference-equivalent rejection may be a stale gold, state conflict or false rejection; human review required.",
+          "Upstream affected does not prove this turn has no independent model error.",
+          "Missing audits are unmeasured, not a passed fidelity check. Evidence/no-op legitimacy needs separate tests."
+        ]
+      },
+      "sourceUnchangedAtEnd": true,
+      "sourceMismatches": [],
+      "summary": {
+        "scenarioRuns": 24,
+        "turnRuns": 48,
+        "passedTurns": 39,
+        "passedScenarios": 18,
+        "turnSuccessRate": 0.8125,
+        "legacyStrictPassedTurns": 39,
+        "legacyStrictPassedScenarios": 18,
+        "legacyStrictTurnSuccessRate": 0.8125,
+        "blockAppendCompatibilityPassedTurns": 39,
+        "blockAppendCompatibilityPassedScenarios": 18,
+        "blockAppendCompatibilityTurnSuccessRate": 0.8125,
+        "blockAppendCompatibilityPassDelta": 0,
+        "blockAppendCompatibilityFalseMutationRate": 0,
+        "legacyStrictFalseMutationTurns": 0,
+        "legacyStrictUnauthorizedPersistedMutationTurns": 0,
+        "legacyStrictFalseMutationRate": 0,
+        "operationMeasuredTurns": 48,
+        "operationAccuracy": 0.8541666666666666,
+        "stateMeasuredTurns": 48,
+        "stateAccuracy": 0.8958333333333334,
+        "scenarioSuccessRate": 0.75,
+        "languageAccuracy": null,
+        "liveSmallParserWorkflowSuccessRate": 0.8125,
+        "routeMeasuredTurns": 48,
+        "routeAccuracy": 0.875,
+        "quantityMeasuredTurns": 33,
+        "quantityCorrectness": 0.8484848484848485,
+        "readonlyTurns": 15,
+        "falseMutationRate": 0,
+        "falseMutationAttemptRate": 0,
+        "mutatingTurns": 33,
+        "overEditRate": 0,
+        "anyUnauthorizedMutationRate": 0,
+        "unauthorizedPersistedMutationTurns": 0,
+        "allowedClarificationMetadataTurns": 0,
+        "creationProhibitedTurns": 48,
+        "unexpectedCreationTurns": 0,
+        "unexpectedCreationRate": 0,
+        "semanticRequestedTurns": 33,
+        "semanticRequestRatio": 0.6875,
+        "llmCalledTurns": 33,
+        "llmCallRatio": 0.6875,
+        "recommendationStubCalls": 13,
+        "recommendationRealCalls": 0,
+        "upstreamContaminatedTurns": 3,
+        "uncontaminatedFailedTurns": 6,
+        "quantityByType": {
+          "exact_target": {
+            "turns": 27,
+            "correct": 22
+          },
+          "ceiling": {
+            "turns": 33,
+            "correct": 28
+          },
+          "selected_count": {
+            "turns": 0,
+            "correct": 0
+          },
+          "proposal_count": {
+            "turns": 0,
+            "correct": 0
+          }
+        },
+        "latencyMs": {
+          "p50": 944.644,
+          "p95": 1301.834
+        },
+        "errorCategories": {
+          "operation_mismatch": 7,
+          "route_mismatch": 6,
+          "state_mismatch": 5,
+          "schema_invalid": 1
+        },
+        "tokenUsage": {
+          "measuredTurns": 33,
+          "unknownTurns": 15,
+          "inputTokens": 58266,
+          "outputTokens": 4489,
+          "currencyCost": null
+        },
+        "rawSchemaMeasuredTurns": 33,
+        "rawSchemaValidTurns": 32,
+        "formatRepairedTurns": 0,
+        "formatRepairedPassedTurns": 0,
+        "semanticAttempts": 33,
+        "semanticRereadTurns": 0,
+        "firstPassRawSchemaValidTurns": 32,
+        "firstPassRawSchemaMeasuredTurns": 33
+      },
+      "path": "reports/20260914_proposal_execution_v5_contract_legacy_final.json"
+    },
+    {
+      "sha256": "9df5feb9d61c9e82e36be3802eb5506e23a19978f9c17c7a50e5f8b9d648dd14",
+      "name": "contract_typed_repair",
+      "decisionDiagnostics": {
+        "schemaVersion": "participant-decision-diagnostics/1",
+        "buckets": {
+          "passed": 46,
+          "proposal_rejected_needs_review": 2
+        },
+        "auditedTurns": 33,
+        "decisionMeaningViolations": [],
+        "llmTurnsWithoutAudit": [],
+        "limitations": [
+          "Diagnostics do not modify pass/fail or frozen golds.",
+          "Reference-equivalent rejection may be a stale gold, state conflict or false rejection; human review required.",
+          "Upstream affected does not prove this turn has no independent model error.",
+          "Missing audits are unmeasured, not a passed fidelity check. Evidence/no-op legitimacy needs separate tests."
+        ]
+      },
+      "sourceUnchangedAtEnd": true,
+      "sourceMismatches": [],
+      "summary": {
+        "scenarioRuns": 24,
+        "turnRuns": 48,
+        "passedTurns": 46,
+        "passedScenarios": 22,
+        "turnSuccessRate": 0.9583333333333334,
+        "legacyStrictPassedTurns": 46,
+        "legacyStrictPassedScenarios": 22,
+        "legacyStrictTurnSuccessRate": 0.9583333333333334,
+        "blockAppendCompatibilityPassedTurns": 46,
+        "blockAppendCompatibilityPassedScenarios": 22,
+        "blockAppendCompatibilityTurnSuccessRate": 0.9583333333333334,
+        "blockAppendCompatibilityPassDelta": 0,
+        "blockAppendCompatibilityFalseMutationRate": 0,
+        "legacyStrictFalseMutationTurns": 0,
+        "legacyStrictUnauthorizedPersistedMutationTurns": 0,
+        "legacyStrictFalseMutationRate": 0,
+        "operationMeasuredTurns": 48,
+        "operationAccuracy": 0.9583333333333334,
+        "stateMeasuredTurns": 48,
+        "stateAccuracy": 1,
+        "scenarioSuccessRate": 0.9166666666666666,
+        "languageAccuracy": null,
+        "liveSmallParserWorkflowSuccessRate": 0.9583333333333334,
+        "routeMeasuredTurns": 48,
+        "routeAccuracy": 0.9583333333333334,
+        "quantityMeasuredTurns": 33,
+        "quantityCorrectness": 1,
+        "readonlyTurns": 15,
+        "falseMutationRate": 0,
+        "falseMutationAttemptRate": 0,
+        "mutatingTurns": 33,
+        "overEditRate": 0,
+        "anyUnauthorizedMutationRate": 0,
+        "unauthorizedPersistedMutationTurns": 0,
+        "allowedClarificationMetadataTurns": 0,
+        "creationProhibitedTurns": 48,
+        "unexpectedCreationTurns": 0,
+        "unexpectedCreationRate": 0,
+        "semanticRequestedTurns": 33,
+        "semanticRequestRatio": 0.6875,
+        "llmCalledTurns": 33,
+        "llmCallRatio": 0.6875,
+        "recommendationStubCalls": 15,
+        "recommendationRealCalls": 0,
+        "upstreamContaminatedTurns": 0,
+        "uncontaminatedFailedTurns": 2,
+        "quantityByType": {
+          "exact_target": {
+            "turns": 27,
+            "correct": 27
+          },
+          "ceiling": {
+            "turns": 33,
+            "correct": 33
+          },
+          "selected_count": {
+            "turns": 0,
+            "correct": 0
+          },
+          "proposal_count": {
+            "turns": 0,
+            "correct": 0
+          }
+        },
+        "latencyMs": {
+          "p50": 1045.388,
+          "p95": 2427.115
+        },
+        "errorCategories": {
+          "operation_mismatch": 2,
+          "route_mismatch": 2
+        },
+        "tokenUsage": {
+          "measuredTurns": 33,
+          "unknownTurns": 15,
+          "inputTokens": 116618,
+          "outputTokens": 5472,
+          "currencyCost": null
+        },
+        "rawSchemaMeasuredTurns": 33,
+        "rawSchemaValidTurns": 33,
+        "formatRepairedTurns": 0,
+        "formatRepairedPassedTurns": 0,
+        "semanticAttempts": 42,
+        "semanticRereadTurns": 9,
+        "firstPassRawSchemaValidTurns": 33,
+        "firstPassRawSchemaMeasuredTurns": 33
+      },
+      "path": "reports/20260914_proposal_execution_v5_contract_typed_repair_final.json"
+    }
+  ]
+}
