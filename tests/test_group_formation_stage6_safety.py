@@ -260,6 +260,10 @@ def test_next_batch_for_expanding_choices_first_expands_visible_limit(tmp_path, 
     before = session.brief.model_dump()
     result = asyncio.run(svc.respond_to_feedback_async(session.id, request(session, text)))
     assert interpreter.calls == 1
+    if expected_limit != current_limit:
+        assert result.kind == "clarification"
+        assert result.session.model_dump() == session.model_dump()
+        return
     assert result.kind == "updated"
     assert result.session.brief.max_recommendations == expected_limit
     assert result.session.brief.recommendation_page == expected_page
@@ -397,7 +401,5 @@ def test_alternative_count_cannot_hide_explicit_per_team_headcount(tmp_path, wor
     svc, session = make_service(tmp_path)
     proposed = analysis(scalar("maxRecommendations", 4, "展示四种组合就好"))
     result = asyncio.run(svc.respond_to_feedback_async(session.id, request(session, text), _analysis_result=(proposed, META)))
-    assert result.kind == "updated"
-    assert result.session.brief.max_recommendations == 4
-    assert result.session.brief.constraints.max_agents == 2
-    assert result.session.brief.constraints.max_estimated_cost == session.brief.constraints.max_estimated_cost
+    assert result.kind == "clarification"
+    assert result.session.model_dump() == session.model_dump()

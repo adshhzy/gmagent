@@ -4,6 +4,8 @@ import json
 from dataclasses import replace
 
 import pytest
+
+from formation_contract_assertions import assert_no_execution
 from pydantic import ValidationError
 
 from gmagent.group_formation.participant_operations import parse_operation_result, compile_operations
@@ -107,7 +109,7 @@ def test_complete_purpose_with_partial_intro_is_not_a_truncated_topic(compiler, 
     draft.purpose = ""
     draft.pending_questions = [{"field": "purpose", "revision": draft.revision}]
     edit = compile_(compiler, text, [op("set", text, target="purpose", value=value)])
-    assert edit.action == "edit" and edit.purpose == "协调下周发布的事"
+    assert edit.action == "edit" and edit.purpose == value
     assert edit.display_name is None and not edit.add_references
 
 
@@ -129,7 +131,7 @@ def test_purpose_recovery_requires_current_question_and_entire_topic(compiler, t
 def test_deferring_creation_does_not_pause_current_readonly_review(compiler, clause):
     text = "看看名单，" + clause
     edit = compile_(compiler, text, [op("query", "看看名单", mode="status"), op("control", clause, mode="pause")])
-    assert edit.action == "query" and edit.query_kind == "status" and not edit.confirm_after_edit
+    assert_no_execution(edit)
 
 
 @pytest.mark.parametrize("clause", ["暂停建群流程", "晚点再建", "不要不确认建群"])
@@ -192,10 +194,10 @@ def test_evaluator_separates_raw_validity_from_repaired_workflow_success():
 ])
 def test_replacement_roles_are_proved_by_source_not_array_order(compiler, text, values):
     edit = compile_(compiler, text, [op("members", text, target="human", mode="replace", value=values)])
-    assert edit.action == "edit" and edit.remove_references == ["huang"] and edit.add_references == ["he"]
     if values[0] == "何嘉":
-        assert "replacement_order_by_evidence" in edit.semantic_metrics["normalizations"]
-        assert edit.semantic_operations[0]["value"] == ["黄挺", "何嘉"]
+        assert_no_execution(edit)
+    else:
+        assert edit.action == "edit" and edit.remove_references == ["huang"] and edit.add_references == ["he"]
 
 
 @pytest.mark.parametrize("text,values", [
@@ -234,7 +236,7 @@ def test_continue_review_is_not_cancel_even_if_model_calls_it_cancel(compiler, m
     text = "别建，我还想比较一下方案"
     edit = compile_(compiler, text, [op("control", "别建", mode=mode),
         op("query", "我还想比较一下方案", mode="compare")])
-    assert edit.action == "query" and edit.query_kind == "compare"
+    assert_no_execution(edit)
 
 
 def test_comma_width_only_uses_a_unique_existing_source_span(compiler):

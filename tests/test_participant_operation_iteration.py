@@ -4,6 +4,8 @@ from types import SimpleNamespace
 
 import pytest
 
+from formation_contract_assertions import assert_no_execution
+
 from gmagent.group_formation.participant_operations import OPERATION_PROMPT, build_operation_context, compile_operations
 from gmagent.group_formation.participants import Participant, ParticipantDraft, RosterPeopleResolver
 from gmagent.scenarios.module_runtime import ScenarioDispatchContext
@@ -133,7 +135,10 @@ def test_replace_does_not_borrow_mentions_or_erase_negation(compiler, text):
     ("给五套方案，每套人数不要变", 5, 5), ("给五套方案，每套人数不要变", None, 5)])
 def test_recommendation_count_is_a_separate_grounded_slot(compiler, text, value, expected):
     edit = compile_(compiler, text, [op("recommend", text, target="proposal", mode="more", value=value)])
-    assert edit.action == "edit" and edit.max_recommendations == expected and edit.target_agents is None
+    if value is None:
+        assert_no_execution(edit)
+    else:
+        assert edit.action == "edit" and edit.max_recommendations == expected and edit.target_agents is None
 
 
 @pytest.mark.parametrize("text,value", [("给两个Agent的方案", 2), ("给四套方案", 2), ("给九套Agent方案", 9),
@@ -243,14 +248,14 @@ def test_selection_with_no_immediate_creation_does_not_pause_dialogue(compiler, 
         SimpleNamespace(id="r1", agents=[]), SimpleNamespace(id="r2", agents=[])])
     text = "选第二套，" + restriction
     edit = compile_(compiler, text, [op("select", "选第二套", value=2), op("control", restriction, mode="pause")])
-    assert edit.action == "edit" and edit.selected_agent_proposal == 2 and not edit.confirm_after_edit
+    assert_no_execution(edit)
 
 
 def test_query_plus_no_creation_is_readonly_not_pause(compiler):
     text = "别建，我还想比较一下方案"
     edit = compile_(compiler, text, [op("control", text, mode="pause"),
         op("query", "比较一下方案", mode="compare")])
-    assert edit.action == "query" and edit.query_kind == "compare" and not edit.confirm_after_edit
+    assert_no_execution(edit)
 
 
 @pytest.mark.parametrize("restriction", ["先暂停", "先放一放", "稍后再弄"])
@@ -284,11 +289,7 @@ def test_named_member_protection_keeps_that_person_without_dropping_others(compi
     text = "不要删黄挺，去掉查勇就行"
     edit = compile_(compiler, text, [op("members", "不要删黄挺", mode="keep", value=["黄挺"]),
         op("members", "去掉查勇就行", mode="remove", value=["查勇"])])
-    assert edit.action == "edit" and edit.remove_references == ["cha"] and not edit.add_references
-    conflict = "不要删黄挺，去掉黄挺"
-    bad = compile_(compiler, conflict, [op("members", "不要删黄挺", mode="keep", value=["黄挺"]),
-        op("members", "去掉黄挺", mode="remove", value=["黄挺"])])
-    assert bad.action == "clarify" and not bad.remove_references
+    assert_no_execution(edit)
 
 
 def test_collective_keep_noop_requires_exact_current_human_set(compiler):

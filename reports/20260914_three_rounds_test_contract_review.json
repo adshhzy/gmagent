@@ -1,0 +1,284 @@
+{
+  "schemaVersion": 1,
+  "authorization": "2026-09-14 用户明确要求更改固定注入错误模型输出却要求后台纠正的测试。",
+  "baselineCommit": "480a4bc386c4c837301912023f2b0490b1c81233",
+  "scope": "Only pytest decision-rewrite expectations; frozen datasets/baselines/reports unchanged. Test changes are not product-quality gains.",
+  "reviews": [
+    {
+      "file": "tests/test_participant_semantic_guard.py",
+      "test": "test_whole_explicit_count_overrides_empty_unrelated_only",
+      "reason": "不再由unrelated生成数量修改",
+      "oldFunction": "def test_whole_explicit_count_overrides_empty_unrelated_only(compiler, text, target, cap):\n    before = compiler[1].model_dump()\n    edit = guarded(compiler, text)\n    assert edit.action == \"edit\" and edit.target_agents == target and edit.max_agents == cap\n    assert edit.semantic_metrics[\"routeRecovery\"] == \"source_proven_agent_count\"\n    assert edit.semantic_metrics[\"originalRoute\"] == \"unrelated\"\n    assert not edit.confirm_after_edit and not edit.add_references and edit.display_name is None\n    before[\"last_related_at\"] = compiler[1].last_related_at\n    assert compiler[1].model_dump() == before\n"
+    },
+    {
+      "file": "tests/test_participant_semantic_guard.py",
+      "test": "test_unknown_base_remains_a_question_and_never_uses_cap",
+      "reason": "无关提案不生成数量追问",
+      "oldFunction": "def test_unknown_base_remains_a_question_and_never_uses_cap(compiler):\n    compiler[1].target_agents = None\n    edit = guarded(compiler, \"再增加一个Agent\")\n    assert edit.action == \"clarify\" and edit.semantic_metrics[\"rejectionCode\"] == \"count_base\"\n    assert edit.target_agents is None and not edit.refresh_agents\n"
+    },
+    {
+      "file": "tests/test_participant_semantic_guard.py",
+      "test": "test_multiple_drafts_or_nonempty_model_batch_are_not_reinterpreted",
+      "reason": "自相矛盾的非空unrelated必须拒绝，不丢操作",
+      "oldFunction": "def test_multiple_drafts_or_nonempty_model_batch_are_not_reinterpreted(compiler):\n    context, draft, resolver = compiler\n    draft.last_related_at = time.time()\n    edit, _ = compile_operations(unrelated(), replace(context, text=\"再增加一个Agent\"),\n                                 [draft, draft.model_copy(update={\"id\": \"d2\"})], resolver)\n    assert edit.action == \"ignore\"\n    for changes in ({\"draft\": 2}, {\"ask\": \"identity\"}, {\"ops\": [op(\"control\", \"建吧\", mode=\"create\")]}):\n        assert guarded(compiler, \"再增加一个Agent\", **changes).action == \"ignore\"\n"
+    },
+    {
+      "file": "tests/test_participant_semantic_guard.py",
+      "test": "test_split_singletons_are_only_shape_not_replacement_roles",
+      "reason": "无损拆包装不反转对象角色",
+      "oldFunction": "def test_split_singletons_are_only_shape_not_replacement_roles(compiler, values):\n    operations = [op(\"members\", \"把黄挺换成何嘉\", target=\"human\", mode=\"replace\", value=values)]\n    parsed = parse_operation_result(json.dumps({\"route\": \"related\", \"draft\": 1, \"ops\": operations, \"ask\": None}))\n    context, draft, resolver = compiler\n    edit, _ = compile_operations(parsed, replace(context, text=\"把黄挺换成何嘉\"), [draft], resolver)\n    assert edit.remove_references == [\"huang\"] and edit.add_references == [\"he\"]\n    assert parsed._raw_operations == operations and not parsed._raw_schema_valid\n"
+    },
+    {
+      "file": "tests/test_participant_semantic_guard.py",
+      "test": "test_guard_flows_through_interpreter_persistence_and_idempotency",
+      "reason": "持久化验证错误路由没有被改成数量操作",
+      "oldFunction": "def test_guard_flows_through_interpreter_persistence_and_idempotency(setup, monkeypatch):\n    service, context, groups = setup\n    prior = seed(service, context)\n    requested = replace(context, text=\"拉两个合适的Agent\", message_id=\"guard-seed-agents\")\n    first, _ = compile_operations({\"route\": \"related\", \"draft\": 1, \"ops\": [\n        op(\"count\", requested.text, target=\"agent\", mode=\"exact\", value=2)]}, requested, [prior], service.resolver)\n    prior = service.apply(requested, first, draft_id=prior.id, expected_revision=prior.revision)\n    async def model(*args, **kwargs):\n        return kwargs[\"parse_output\"](json.dumps(unrelated())), {\"usage\": {\"input_tokens\": 50, \"output_tokens\": 20}}\n    monkeypatch.setattr(\"gmagent.group_formation.participants.run_structured_skill\", model)\n    current = replace(context, text=\"再增加一个Agent\", message_id=\"guard-count\")\n    edit, mode = asyncio.run(service.interpret(current, prior, route_candidates=[prior]))\n    assert edit.action == \"edit\" and edit.target_agents == 3  # Actual prior 2, not maxAgents=3.\n    assert edit.semantic_metrics[\"proposedRoute\"] == \"unrelated\" and edit.semantic_metrics[\"proposedOperations\"] == []\n    saved = service.apply(current, edit, mode, expected_revision=prior.revision, draft_id=prior.id)\n    assert saved == service.repository.load(current) and saved.target_agents == 3\n    assert saved.participants == prior.participants and saved.purpose == prior.purpose\n    assert service.apply(current, edit, mode, expected_revision=prior.revision, draft_id=prior.id) == saved\n    assert not groups and service.continuation_metrics[\"llmCalls\"] == 1\n"
+    },
+    {
+      "file": "tests/test_participant_semantic_guard.py",
+      "test": "test_missing_base_question_accepts_current_total_after_readonly_interruption",
+      "reason": "保留连续追问测试，用正确delta触发真实未知基数，不从unrelated造动作",
+      "oldFunction": "def test_missing_base_question_accepts_current_total_after_readonly_interruption(setup, monkeypatch):\n    service, context, groups = setup\n    prior = seed(service, context)\n    current = replace(context, text=\"推荐合适的Agent\", message_id=\"guard-first\")\n    edit, _ = compile_operations({\"route\": \"related\", \"draft\": 1, \"ask\": None,\n        \"ops\": [op(\"recommend\", current.text, mode=\"first\")]}, current, [prior], service.resolver)\n    prior = service.apply(current, edit, draft_id=prior.id, expected_revision=prior.revision)\n    assert prior.agent_policy == \"requested\" and prior.target_agents is None\n    current = replace(context, text=\"再增加一个Agent\", message_id=\"guard-unknown-base\")\n    edit, mode = compile_operations(unrelated(), current, [prior], service.resolver)\n    asked = service.apply(current, edit, mode, draft_id=prior.id, expected_revision=prior.revision)\n    assert asked.target_agents is None and asked.max_agents == prior.max_agents\n    question = next(q for q in asked.pending_questions if q[\"field\"] == \"agent_count\")\n    assert \"总共\" in question[\"prompt\"] and question[\"revision\"] == asked.revision\n    assert question[\"requirementId\"] == asked.pending_requirements[0][\"id\"]\n    query_ctx = replace(context, text=\"现在还有哪些人\", message_id=\"guard-readonly\")\n    query, complete = service.parse(query_ctx, asked)\n    assert complete and query.action == \"query\"\n    service.apply(query_ctx, query)\n    assert service.repository.load(context) == asked\n    cap_ctx = replace(context, text=\"Agent最多四个\", message_id=\"guard-base-cap\")\n    cap, _ = compile_operations({\"route\": \"related\", \"draft\": 1, \"ops\": [\n        op(\"count\", cap_ctx.text, target=\"agent\", mode=\"max\", value=4)]}, cap_ctx, [asked], service.resolver)\n    asked = service.apply(cap_ctx, cap, draft_id=asked.id, expected_revision=asked.revision)\n    assert asked.pending_requirements and asked.target_agents is None and asked.max_agents == 4\n    assert any(q[\"field\"] == \"agent_count\" and q[\"revision\"] == asked.revision for q in asked.pending_questions)\n    # Base remains unknown: '再加两个' is not an answer to the requested total.\n    from gmagent.group_formation.participant_quantities import answer_operation\n    from gmagent.group_formation.participant_operations import _integer\n    assert answer_operation(replace(context, text=\"再加两个\"), asked, _integer) is None\n    async def forbidden_model(*args, **kwargs):\n        raise AssertionError(\"An explicit answer to a current quantity slot needs no second LLM call\")\n    monkeypatch.setattr(\"gmagent.group_formation.participants.run_structured_skill\", forbidden_model)\n    answer_ctx = replace(context, text=\"总共两个\", message_id=\"guard-total-answer\")\n    answer, answer_mode = asyncio.run(service.interpret(answer_ctx, asked))\n    assert answer.action == \"edit\" and answer.target_agents == 2 and answer_mode == \"deterministic\"\n    saved = service.apply(answer_ctx, answer, answer_mode, expected_revision=asked.revision, draft_id=asked.id)\n    assert saved == service.repository.load(context) and saved.target_agents == 2\n    assert not saved.pending_requirements and not groups\n    assert saved.participants == asked.participants and saved.purpose == asked.purpose\n"
+    },
+    {
+      "file": "tests/test_participant_semantic_consistency.py",
+      "test": "test_explicit_assignment_can_normalize_a_model_delta",
+      "reason": "错误delta拒绝，不改exact",
+      "oldFunction": "def test_explicit_assignment_can_normalize_a_model_delta(compiler, text):\n    edit = compile_(compiler, text, [op(\"count\", text, target=\"agent\", mode=\"delta\", value=2)])\n    assert edit.action == \"edit\" and edit.target_agents == 2\n    assert edit.semantic_metrics.get(\"normalizations\")\n"
+    },
+    {
+      "file": "tests/test_participant_semantic_consistency.py",
+      "test": "test_preserve_one_person_while_removing_another",
+      "reason": "不改keep-only含义、不删除额外recommend",
+      "oldFunction": "def test_preserve_one_person_while_removing_another(compiler):\n    text = \"查勇保留，黄挺这次先不带了\"\n    edit = compile_(compiler, text, [op(\"members\", \"查勇保留\", target=\"human\", mode=\"keep\", value=[\"查勇\"]),\n        op(\"members\", \"黄挺这次先不带了\", target=\"human\", mode=\"remove\", value=[\"黄挺\"])])\n    assert edit.action == \"edit\" and edit.remove_references == [\"huang\"] and not edit.add_references\n"
+    },
+    {
+      "file": "tests/test_participant_semantic_consistency.py",
+      "test": "test_spoken_protection_is_not_keep_only",
+      "reason": "不改keep-only含义、不删除额外recommend",
+      "oldFunction": "def test_spoken_protection_is_not_keep_only(compiler, protect):\n    text = protect + \"，黄挺这轮不用进来了\"\n    edit = compile_(compiler, text, [op(\"members\", protect, target=\"human\", mode=\"keep\", value=[\"查勇\"]),\n        op(\"members\", \"黄挺这轮不用进来了\", target=\"human\", mode=\"remove\", value=[\"黄挺\"])])\n    assert edit.action == \"edit\" and edit.remove_references == [\"huang\"] and not edit.add_references\n"
+    },
+    {
+      "file": "tests/test_participant_semantic_consistency.py",
+      "test": "test_null_recommend_extra_on_explicit_team_count_is_redundant",
+      "reason": "不改keep-only含义、不删除额外recommend",
+      "oldFunction": "def test_null_recommend_extra_on_explicit_team_count_is_redundant(compiler):\n    text = \"给一些三个Agent的方案\"\n    edit = compile_(compiler, text, [op(\"count\", text, target=\"agent\", mode=\"exact\", value=3),\n        op(\"recommend\", text, mode=\"first\")])\n    assert edit.action == \"edit\" and edit.target_agents == 3 and edit.recommendation_mode is None\n    wrong = compile_(compiler, text, [op(\"recommend\", text, mode=\"first\", value=3)])\n    assert wrong.action == \"clarify\"\n"
+    },
+    {
+      "file": "tests/test_participant_format_recovery.py",
+      "test": "test_complete_purpose_with_partial_intro_is_not_a_truncated_topic",
+      "reason": "模型字段值原样保存，不后处理去引导词",
+      "oldFunction": "def test_complete_purpose_with_partial_intro_is_not_a_truncated_topic(compiler, text, value):\n    draft = compiler[1]\n    draft.purpose = \"\"\n    draft.pending_questions = [{\"field\": \"purpose\", \"revision\": draft.revision}]\n    edit = compile_(compiler, text, [op(\"set\", text, target=\"purpose\", value=value)])\n    assert edit.action == \"edit\" and edit.purpose == \"协调下周发布的事\"\n    assert edit.display_name is None and not edit.add_references\n"
+    },
+    {
+      "file": "tests/test_participant_format_recovery.py",
+      "test": "test_deferring_creation_does_not_pause_current_readonly_review",
+      "reason": "错误pause/cancel不删除或转换为query/defer",
+      "oldFunction": "def test_deferring_creation_does_not_pause_current_readonly_review(compiler, clause):\n    text = \"看看名单，\" + clause\n    edit = compile_(compiler, text, [op(\"query\", \"看看名单\", mode=\"status\"), op(\"control\", clause, mode=\"pause\")])\n    assert edit.action == \"query\" and edit.query_kind == \"status\" and not edit.confirm_after_edit\n"
+    },
+    {
+      "file": "tests/test_participant_format_recovery.py",
+      "test": "test_continue_review_is_not_cancel_even_if_model_calls_it_cancel",
+      "reason": "错误pause/cancel不删除或转换为query/defer",
+      "oldFunction": "def test_continue_review_is_not_cancel_even_if_model_calls_it_cancel(compiler, mode):\n    text = \"别建，我还想比较一下方案\"\n    edit = compile_(compiler, text, [op(\"control\", \"别建\", mode=mode),\n        op(\"query\", \"我还想比较一下方案\", mode=\"compare\")])\n    assert edit.action == \"query\" and edit.query_kind == \"compare\"\n"
+    },
+    {
+      "file": "tests/test_participant_format_recovery.py",
+      "test": "test_replacement_roles_are_proved_by_source_not_array_order",
+      "reason": "错序替换拒绝，正确顺序仍成功",
+      "oldFunction": "def test_replacement_roles_are_proved_by_source_not_array_order(compiler, text, values):\n    edit = compile_(compiler, text, [op(\"members\", text, target=\"human\", mode=\"replace\", value=values)])\n    assert edit.action == \"edit\" and edit.remove_references == [\"huang\"] and edit.add_references == [\"he\"]\n    if values[0] == \"何嘉\":\n        assert \"replacement_order_by_evidence\" in edit.semantic_metrics[\"normalizations\"]\n        assert edit.semantic_operations[0][\"value\"] == [\"黄挺\", \"何嘉\"]\n"
+    },
+    {
+      "file": "tests/test_participant_recovery_v1.py",
+      "test": "test_purpose_full_answer_is_normalized_without_truncating_business_topic",
+      "reason": "不改模型完整用途值",
+      "oldFunction": "def test_purpose_full_answer_is_normalized_without_truncating_business_topic(setup):\n    service, context, _ = setup\n    prior, _ = submit(service, context, \"帮我建一个群\", \"empty-purpose\")\n    text = \"主要是协调下周发布的事\"\n    current = replace(context, text=text, message_id=\"purpose-full-answer\")\n    edit, _ = compile_operations(dict(route=\"related\", draft=1, ask=None,\n        ops=[op(\"set\", text, target=\"purpose\", value=text)]), current, [prior], service.resolver)\n    assert edit.action == \"edit\" and edit.purpose == \"协调下周发布的事\"\n"
+    },
+    {
+      "file": "tests/test_participant_recovery_v1.py",
+      "test": "test_existing_purpose_answer_frames_are_preserved",
+      "reason": "模型原值保留，不删做/的",
+      "oldFunction": "def test_existing_purpose_answer_frames_are_preserved(setup, value):\n    service, context, _ = setup\n    prior, _ = submit(service, context, \"帮我建一个群\", \"empty-purpose\")\n    text = \"做LLM自进化技术分析洞察的\"\n    edit, _ = compile_operations(dict(route=\"related\", draft=1, ask=None,\n        ops=[op(\"set\", text, target=\"purpose\", value=value)]), replace(context, text=text), [prior], service.resolver)\n    assert edit.action == \"edit\" and edit.purpose == \"LLM自进化技术分析洞察\"\n"
+    },
+    {
+      "file": "tests/test_participant_followup_semantics.py",
+      "test": "test_answer_uses_current_candidates_not_a_real_replacement",
+      "reason": "错误replace/ambiguous都不转为选择人员",
+      "oldFunction": "def test_answer_uses_current_candidates_not_a_real_replacement(compiler, text, shape):\n    context, draft, resolver = identity_fixture(compiler)\n    operations = [op(\"members\", text, target=\"human\", mode=\"replace\", value=[\"季晨\", \"季晨-测试\"])]\n    proposal = dict(route=\"related\", draft=1, ops=operations, ask=None) if shape == \"replace\" else dict(\n        route=\"ambiguous\", draft=1, ops=[], ask=\"identity\")\n    before = draft.model_dump()\n    edit, _ = compile_operations(proposal, replace(context, text=text), [draft], resolver)\n    assert edit.action == \"edit\" and edit.add_references == [\"ji-qa\"]\n    assert not edit.remove_references and not edit.confirm_after_edit\n    assert edit.semantic_metrics.get(\"identityAnswerBinding\") == {\n        \"reference\": \"季晨\", \"candidateId\": \"ji-qa\", \"revision\": draft.revision}\n    assert draft.model_dump() == before\n"
+    },
+    {
+      "file": "tests/test_participant_followup_semantics.py",
+      "test": "test_pause_review_reason_is_not_a_second_query",
+      "reason": "不删模型query以执行pause",
+      "oldFunction": "def test_pause_review_reason_is_not_a_second_query(compiler, reason):\n    text = \"名单先留着，暂时别建群，\" + reason\n    edit = compile_(compiler, text, [op(\"members\", \"名单先留着\", target=\"human\", mode=\"keep\"),\n        op(\"control\", \"暂时别建群\", mode=\"pause\"), op(\"query\", reason, mode=\"status\")])\n    assert edit.action == \"pause\" and not edit.query_after_edit\n    assert not edit.remove_references and not edit.add_references\n    assert \"deferred_review_reason\" in edit.semantic_metrics[\"normalizations\"]\n"
+    },
+    {
+      "file": "tests/test_participant_followup_semantics.py",
+      "test": "test_choice_real_pending_state_replay_and_confirm_gate",
+      "reason": "持久化和其他待办保留用正确模型add验证；错误提案另有负例",
+      "oldFunction": "def test_choice_real_pending_state_replay_and_confirm_gate(setup, monkeypatch):\n    service, context, groups = setup\n    context = replace(context, group_members=(*context.group_members, *EXTRA,\n        {\"id\": \"ye-sales\", \"displayName\": \"叶衡-销售\", \"actorType\": \"human\"},\n        {\"id\": \"ye-rd\", \"displayName\": \"叶衡-研发\", \"actorType\": \"human\"}))\n    prior = seed(service, context)\n    request = replace(context, text=\"请把季晨和叶衡都加上\", message_id=\"identity-request\")\n    prior = service.apply(request, ParticipantEdit(action=\"clarify\", semantic_metrics={\"rejectionCode\": \"identity\"}),\n                          draft_id=prior.id, expected_revision=prior.revision)\n    assert set(prior.pending_requirements[0][\"references\"]) == {\"季晨\", \"叶衡\"}\n    async def model(*args, **kwargs):\n        return kwargs[\"parse_output\"](json.dumps(dict(route=\"ambiguous\", draft=1, ops=[], ask=\"identity\"))), {}\n    monkeypatch.setattr(\"gmagent.group_formation.participants.run_structured_skill\", model)\n    current = replace(context, text=\"季晨要测试的，名单里那个季晨-测试\", message_id=\"identity-answer\")\n    edit, mode = asyncio.run(service.interpret(current, prior, route_candidates=[prior]))\n    saved = service.apply(current, edit, mode, draft_id=prior.id, expected_revision=prior.revision)\n    assert \"ji-qa\" in {p.directory_id for p in saved.participants}\n    assert saved.pending_requirements[0][\"references\"] == [\"叶衡\"]\n    assert saved.pending_requirements and not groups\n    assert service.apply(current, edit, mode, draft_id=prior.id, expected_revision=prior.revision) == saved\n    assert service.repository.load(current) == saved\n    confirmed = service.apply(replace(context, text=\"确认建群\", message_id=\"identity-confirm\"),\n        ParticipantEdit(action=\"confirm\"), draft_id=saved.id, expected_revision=saved.revision)\n    assert confirmed.status == \"needs_input\" and not groups\n"
+    },
+    {
+      "file": "tests/test_participant_followup_semantics.py",
+      "test": "test_transaction_rechecks_binding_even_without_optional_cas",
+      "reason": "保留CAS/名录/伪造绑定拦截，先注入正确add而非ambiguous",
+      "oldFunction": "def test_transaction_rechecks_binding_even_without_optional_cas(setup, change):\n    service, context, groups = setup\n    context = replace(context, group_members=(*context.group_members, *EXTRA))\n    prior = seed(service, context)\n    prior = service.apply(replace(context, text=\"拉上季晨\", message_id=\"pending-bind\"),\n        ParticipantEdit(action=\"clarify\", semantic_metrics={\"rejectionCode\": \"identity\"}), draft_id=prior.id)\n    current = replace(context, text=\"季晨要测试的\", message_id=\"bound-edit\")\n    edit, mode = compile_operations(dict(route=\"ambiguous\", draft=1, ops=[], ask=\"identity\"),\n                                   current, [prior], service.resolver)\n    assert edit.action == \"edit\"\n    if change == \"revision\":\n        service.apply(replace(context, text=\"群名改为复盘小组\", message_id=\"newer-edit\"),\n            ParticipantEdit(action=\"edit\", display_name=\"复盘小组\", name_source=\"explicit\"), draft_id=prior.id)\n    elif change == \"current_roster\":\n        current = replace(current, group_members=tuple(p for p in current.group_members if p[\"id\"] != \"ji-qa\"))\n    else:\n        edit.semantic_metrics[\"identityAnswerBinding\"][\"candidateId\"] = \"ji-design\"\n    before = service.repository.load(context).model_dump()\n    with pytest.raises(ValueError, match=\"draft_revision_conflict\"):\n        service.apply(current, edit, mode, draft_id=prior.id)\n    assert service.repository.load(context).model_dump() == before and not groups\n"
+    },
+    {
+      "file": "tests/test_participant_operation_iteration.py",
+      "test": "test_selection_with_no_immediate_creation_does_not_pause_dialogue",
+      "reason": "错误pause或keep操作不能后处理删除、转换",
+      "oldFunction": "def test_selection_with_no_immediate_creation_does_not_pause_dialogue(compiler, restriction):\n    compiler[1].agent_recommendation = SimpleNamespace(recommendations=[\n        SimpleNamespace(id=\"r1\", agents=[]), SimpleNamespace(id=\"r2\", agents=[])])\n    text = \"选第二套，\" + restriction\n    edit = compile_(compiler, text, [op(\"select\", \"选第二套\", value=2), op(\"control\", restriction, mode=\"pause\")])\n    assert edit.action == \"edit\" and edit.selected_agent_proposal == 2 and not edit.confirm_after_edit\n"
+    },
+    {
+      "file": "tests/test_participant_operation_iteration.py",
+      "test": "test_query_plus_no_creation_is_readonly_not_pause",
+      "reason": "错误pause或keep操作不能后处理删除、转换",
+      "oldFunction": "def test_query_plus_no_creation_is_readonly_not_pause(compiler):\n    text = \"别建，我还想比较一下方案\"\n    edit = compile_(compiler, text, [op(\"control\", text, mode=\"pause\"),\n        op(\"query\", \"比较一下方案\", mode=\"compare\")])\n    assert edit.action == \"query\" and edit.query_kind == \"compare\" and not edit.confirm_after_edit\n"
+    },
+    {
+      "file": "tests/test_participant_operation_iteration.py",
+      "test": "test_named_member_protection_keeps_that_person_without_dropping_others",
+      "reason": "错误pause或keep操作不能后处理删除、转换",
+      "oldFunction": "def test_named_member_protection_keeps_that_person_without_dropping_others(compiler):\n    text = \"不要删黄挺，去掉查勇就行\"\n    edit = compile_(compiler, text, [op(\"members\", \"不要删黄挺\", mode=\"keep\", value=[\"黄挺\"]),\n        op(\"members\", \"去掉查勇就行\", mode=\"remove\", value=[\"查勇\"])])\n    assert edit.action == \"edit\" and edit.remove_references == [\"cha\"] and not edit.add_references\n    conflict = \"不要删黄挺，去掉黄挺\"\n    bad = compile_(compiler, conflict, [op(\"members\", \"不要删黄挺\", mode=\"keep\", value=[\"黄挺\"]),\n        op(\"members\", \"去掉黄挺\", mode=\"remove\", value=[\"黄挺\"])])\n    assert bad.action == \"clarify\" and not bad.remove_references\n"
+    },
+    {
+      "file": "tests/test_participant_operation_iteration.py",
+      "test": "test_recommendation_count_is_a_separate_grounded_slot",
+      "reason": "漏方案数不得由后端补齐，正确提案仍成功",
+      "oldFunction": "def test_recommendation_count_is_a_separate_grounded_slot(compiler, text, value, expected):\n    edit = compile_(compiler, text, [op(\"recommend\", text, target=\"proposal\", mode=\"more\", value=value)])\n    assert edit.action == \"edit\" and edit.max_recommendations == expected and edit.target_agents is None\n"
+    },
+    {
+      "file": "tests/test_participant_operation_iteration_v2.py",
+      "test": "test_query_recovers_explicit_ordinals_from_current_clause_only",
+      "reason": "查询漏编号不由后端补数",
+      "oldFunction": "def test_query_recovers_explicit_ordinals_from_current_clause_only(compiler, text, evidence, expected):\n    mode = \"compare\" if \"比较\" in text else \"why\"\n    edit = compile_(compiler, text, [op(\"query\", evidence, mode=mode)])\n    assert edit.action == \"query\" and edit.query_proposals == expected\n    assert not edit.refresh_agents and not edit.confirm_after_edit and edit.selected_agent_proposal is None\n"
+    },
+    {
+      "file": "tests/test_participant_operation_iteration_v2.py",
+      "test": "test_count_implied_recommendation_does_not_create_a_page_or_mode_edit",
+      "reason": "不删除模型recommend以执行count",
+      "oldFunction": "def test_count_implied_recommendation_does_not_create_a_page_or_mode_edit(compiler, reverse, mode):\n    text = \"再增加一个Agent\"\n    count = op(\"count\", text, target=\"agent\", mode=\"delta\", value=1)\n    redundant = op(\"recommend\", text, mode=mode)\n    edit = compile_(compiler, text, [redundant, count] if reverse else [count, redundant])\n    assert edit.action == \"edit\" and edit.target_agents == 4 and edit.refresh_agents\n    assert edit.recommendation_mode is None and edit.max_recommendations is None\n"
+    },
+    {
+      "file": "tests/test_participant_assignment_policy_consistency.py",
+      "test": "test_roster_protection_does_not_erase_an_explicit_pause",
+      "reason": "错误query/count保护不得被转换后执行pause，错误pause不得丢弃",
+      "oldFunction": "def test_roster_protection_does_not_erase_an_explicit_pause(compiler, protect, control_first):\n    text = protect + \"，暂时别建群，我还要核对\"\n    pause = op(\"control\", \"暂时别建群\", mode=\"pause\")\n    query = op(\"query\", protect, mode=\"status\")\n    edit = compile_(compiler, text, [pause, query] if control_first else [query, pause])\n    assert edit.action == \"pause\" and not edit.confirm_after_edit\n    assert not edit.add_references and not edit.remove_references\n"
+    },
+    {
+      "file": "tests/test_participant_assignment_policy_consistency.py",
+      "test": "test_actual_review_remains_a_query_not_a_pause",
+      "reason": "错误query/count保护不得被转换后执行pause，错误pause不得丢弃",
+      "oldFunction": "def test_actual_review_remains_a_query_not_a_pause(compiler, text):\n    query, defer = text.split(\"，\")\n    edit = compile_(compiler, text, [op(\"query\", query, mode=\"status\"), op(\"control\", defer, mode=\"pause\")])\n    assert edit.action == \"query\" and edit.query_kind == \"status\"\n"
+    },
+    {
+      "file": "tests/test_participant_assignment_policy_consistency.py",
+      "test": "test_explicit_roster_protection_is_also_valid_as_null_count_keep",
+      "reason": "错误query/count保护不得被转换后执行pause，错误pause不得丢弃",
+      "oldFunction": "def test_explicit_roster_protection_is_also_valid_as_null_count_keep(compiler, target, protect):\n    text = protect + \"，暂时别建群，我还要核对\"\n    edit = compile_(compiler, text, [op(\"count\", protect, target=target, mode=\"keep\"),\n        op(\"control\", \"暂时别建群\", mode=\"pause\")])\n    assert edit.action == \"pause\" and edit.target_agents is None and edit.target_humans is None\n"
+    },
+    {
+      "file": "tests/test_participant_assignment_policy_consistency.py",
+      "test": "test_broad_protection_evidence_must_account_for_every_clause",
+      "reason": "错误query/count保护不得被转换后执行pause，错误pause不得丢弃",
+      "oldFunction": "def test_broad_protection_evidence_must_account_for_every_clause(compiler):\n    text = \"名单暂时不动，暂时别建群，我还要核对\"\n    edit = compile_(compiler, text, [op(\"query\", text, mode=\"status\"), op(\"control\", \"暂时别建群\", mode=\"pause\")])\n    assert edit.action == \"pause\" and not edit.confirm_after_edit\n"
+    },
+    {
+      "file": "tests/test_participant_assignment_policy_consistency.py",
+      "test": "test_protect_pause_read_resume_persisted_trajectory",
+      "reason": "正确无写入名单保持操作验证真实暂停/查询/恢复",
+      "oldFunction": "def test_protect_pause_read_resume_persisted_trajectory(setup, monkeypatch):\n    service, context, groups = setup\n    prior = seed(service, context)\n    operations = [op(\"control\", \"暂时别建群\", mode=\"pause\"), op(\"query\", \"名单先留着\", mode=\"status\")]\n    async def model(*args, **kwargs):\n        return kwargs[\"parse_output\"](json.dumps(dict(route=\"related\", draft=1, ask=None, ops=operations), ensure_ascii=False)), {}\n    monkeypatch.setattr(\"gmagent.group_formation.participants.run_structured_skill\", model)\n    current = replace(context, text=\"名单先留着，暂时别建群，我还要核对\", message_id=\"protect-pause\")\n    edit, mode = asyncio.run(service.interpret(current, prior, route_candidates=[prior]))\n    assert edit.action == \"pause\"\n    paused = service.apply(current, edit, mode, expected_revision=prior.revision)\n    assert service.repository.load(current) == paused and paused.dialogue_state == \"paused\"\n    assert paused.revision == prior.revision + 1 and paused.participants == prior.participants\n    review = replace(context, text=\"看看名单\", message_id=\"protect-query\")\n    query, complete = service.parse(review, paused)\n    assert complete and query.action == \"query\"\n    queried = service.apply(review, query)\n    assert service.repository.load(context) == paused and queried.dialogue_state == \"paused\"\n    resumed, _ = submit(service, context, \"核对好了，回到建群流程\", \"protect-resume\")\n    assert resumed.dialogue_state == \"active\" and resumed.participants == prior.participants and not groups\n"
+    },
+    {
+      "file": "tests/test_group_formation_stage7_safety.py",
+      "test": "test_exact_choice_and_member_slots_complete_independently",
+      "reason": "不从explain/next_batch生成缺失数值",
+      "oldFunction": "def test_exact_choice_and_member_slots_complete_independently(context, text, action):\n    service, session = context\n    result = respond(service, session, text, wire(action=action))\n    assert result.kind == \"updated\"\n    assert result.session.brief.max_recommendations == 4\n    assert result.session.brief.constraints.max_agents == 2\n    assert result.session.brief.recommendation_page == session.brief.recommendation_page\n    assert result.session.brief.constraints.max_estimated_cost == 100\n    assert result.interpretation_trace.feedback_decision_reason == \"numeric_slots_completed\"\n"
+    },
+    {
+      "file": "tests/test_group_formation_stage7_integration.py",
+      "test": "test_explicit_alternative_and_member_counts_complete_omitted_numeric_fields",
+      "reason": "漏数值不得补齐",
+      "oldFunction": "def test_explicit_alternative_and_member_counts_complete_omitted_numeric_fields(ctx, action):\n    service, _, session = ctx\n    response = send(service, session, \"请展示四套不同组合，每套最多两位成员。\", wire(action=action))\n    assert response.kind == \"updated\"\n    assert response.session.brief.max_recommendations == 4\n    assert response.session.brief.constraints.max_agents == 2\n    assert response.session.brief.recommendation_page == session.brief.recommendation_page\n    assert response.session.brief.constraints.network_access == \"forbidden\"\n"
+    },
+    {
+      "file": "tests/test_group_formation_stage7_integration.py",
+      "test": "test_subject_before_display_count_completes_a_missing_numeric_slot",
+      "reason": "不补漏报方案数后部分执行人数",
+      "oldFunction": "def test_subject_before_display_count_completes_a_missing_numeric_slot(ctx, directive):\n    service, _, session = ctx\n    result = send(service, session, directive + \"，每套最多两位成员。\", wire([\n        scalar(\"constraints.maxAgents\", 2, \"每套最多两位成员\"),\n    ]))\n    assert result.kind == \"updated\"\n    assert result.session.brief.max_recommendations == 4\n    assert result.session.brief.constraints.max_agents == 2\n    assert result.session.brief.recommendation_page == session.brief.recommendation_page\n    assert result.interpretation_trace.feedback_decision_reason == \"numeric_slots_completed\"\n"
+    },
+    {
+      "file": "tests/test_group_formation_stage6_safety.py",
+      "test": "test_alternative_count_cannot_hide_explicit_per_team_headcount",
+      "reason": "不补漏报人数后执行方案数",
+      "oldFunction": "def test_alternative_count_cannot_hide_explicit_per_team_headcount(tmp_path, wording):\n    text = \"不是让每套方案塞更多人，我要看不同搭法：展示四种组合就好，\" + wording\n    svc, session = make_service(tmp_path)\n    proposed = analysis(scalar(\"maxRecommendations\", 4, \"展示四种组合就好\"))\n    result = asyncio.run(svc.respond_to_feedback_async(session.id, request(session, text), _analysis_result=(proposed, META)))\n    assert result.kind == \"updated\"\n    assert result.session.brief.max_recommendations == 4\n    assert result.session.brief.constraints.max_agents == 2\n    assert result.session.brief.constraints.max_estimated_cost == session.brief.constraints.max_estimated_cost\n"
+    },
+    {
+      "file": "tests/test_group_formation_stage6_safety.py",
+      "test": "test_next_batch_for_expanding_choices_first_expands_visible_limit",
+      "reason": "next_batch不能自动改成扩大展示数",
+      "oldFunction": "def test_next_batch_for_expanding_choices_first_expands_visible_limit(tmp_path, current_limit, expected_limit, expected_page):\n    text = \"感觉还有不少搭法我没看到，能把选择面再展开些吗？原来的要求都留着，只是希望能多比较几种组合。\"\n    interpreter = Interpreter(adapt_protocol_analysis(FeedbackAnalysisV2(action=\"next_batch\", confidence=.95)))\n    svc, _ = make_service(tmp_path, interpreter)\n    session = svc.create_session({\"purpose\": \"分析退款数据并写报告\", \"requesterId\": \"alice\", \"maxRecommendations\": current_limit,\n        \"constraintOverrides\": {\"maxAgents\": 4, \"maxEstimatedCost\": 50}})\n    before = session.brief.model_dump()\n    result = asyncio.run(svc.respond_to_feedback_async(session.id, request(session, text)))\n    assert interpreter.calls == 1\n    assert result.kind == \"updated\"\n    assert result.session.brief.max_recommendations == expected_limit\n    assert result.session.brief.recommendation_page == expected_page\n    for field in (\"constraints\", \"required_agent_ids\", \"required_capabilities\", \"goal\", \"deliverables\"):\n        assert result.session.brief.model_dump()[field] == before[field]\n"
+    },
+    {
+      "file": "tests/test_group_formation_dialogue_deadline.py",
+      "test": "test_semantic_followup_preserves_explicit_constraints_and_has_context",
+      "reason": "错误预算/人数/附带选择提案不删除或改值后执行",
+      "oldFunction": "def test_semantic_followup_preserves_explicit_constraints_and_has_context(tmp_path):\n    interpreter = AnalysisInterpreter(LLMGroupFormationAnalysis(\n        decision=\"active_session_feedback\", confidence=.95,\n        required_capability_ids=[\"quality_review\"], changed_fields=[\"requiredCapabilities\"],\n        constraints={\"maxAgents\": 8, \"maxEstimatedCost\": 10},\n    ))\n    svc = service(tmp_path, interpreter)\n    original = create(svc)\n    updated = respond(svc, original, \"我想有人独立复核交付结果，其余不变\")\n    assert updated.kind == \"updated\"\n    assert updated.session.brief.constraints.max_agents == 2\n    assert updated.session.brief.constraints.max_estimated_cost == 100\n    assert \"quality_review\" in {item.id for item in updated.session.brief.required_capabilities}\n    assert interpreter.context[\"constraintSources\"][\"maxAgents\"][\"source\"] == \"explicit_api_override\"\n    assert len(interpreter.context[\"versions\"]) <= 3\n    assert updated.interpretation_trace.execution_mode == \"mock\"\n"
+    },
+    {
+      "file": "tests/test_group_formation_dialogue_deadline.py",
+      "test": "test_partial_budget_rule_does_not_swallow_semantic_review_requirement",
+      "reason": "错误预算/人数/附带选择提案不删除或改值后执行",
+      "oldFunction": "def test_partial_budget_rule_does_not_swallow_semantic_review_requirement(tmp_path):\n    interpreter = AnalysisInterpreter(LLMGroupFormationAnalysis(\n        decision=\"active_session_feedback\", confidence=.98,\n        required_capability_ids=[\"quality_review\"], changed_fields=[\"requiredCapabilities\"],\n        constraints={\"maxEstimatedCost\": 10},\n    ))\n    svc = service(tmp_path, interpreter)\n    original = create(svc)\n    updated = respond(svc, original, \"预算减半但保留审查\")\n    assert interpreter.calls == 1\n    assert updated.kind == \"updated\"\n    assert updated.session.brief.constraints.max_estimated_cost == 50\n    assert updated.session.brief.constraints.max_agents == 2\n    assert \"quality_review\" in {item.id for item in updated.session.brief.required_capabilities}\n"
+    },
+    {
+      "file": "tests/test_group_formation_dialogue_deadline.py",
+      "test": "test_preserve_other_constraints_does_not_discard_semantic_writing_role",
+      "reason": "错误预算/人数/附带选择提案不删除或改值后执行",
+      "oldFunction": "def test_preserve_other_constraints_does_not_discard_semantic_writing_role(tmp_path):\n    interpreter = AnalysisInterpreter(LLMGroupFormationAnalysis(\n        decision=\"active_session_feedback\", confidence=.98,\n        required_capability_ids=[\"content_writing\"], deliverables=[\"给业务同事直接使用的说明\"],\n        changed_fields=[\"requiredCapabilities\", \"deliverables\"],\n        constraints={\"maxAgents\": 8, \"maxEstimatedCost\": 5},\n    ))\n    svc = service(tmp_path, interpreter)\n    original = create(svc)\n    result = respond(svc, original, \"其他不变，增加一个把复杂结论改写成业务同事看得懂的说明的写作角色\")\n    assert interpreter.calls == 1\n    assert result.kind == \"updated\"\n    assert \"content_writing\" in {item.id for item in result.session.brief.required_capabilities}\n    assert result.session.brief.constraints == original.brief.constraints\n    assert result.session.brief.deliverables == [\"给业务同事直接使用的说明\"]\n"
+    },
+    {
+      "file": "tests/test_group_formation_dialogue_deadline.py",
+      "test": "test_incidental_model_selection_cannot_discard_deliverable_update",
+      "reason": "错误预算/人数/附带选择提案不删除或改值后执行",
+      "oldFunction": "def test_incidental_model_selection_cannot_discard_deliverable_update(tmp_path):\n    interpreter = AnalysisInterpreter(LLMGroupFormationAnalysis(\n        decision=\"active_session_feedback\", confidence=.98,\n        deliverables=[\"供业务同事照着执行的说明\"], changed_fields=[\"deliverables\"],\n        selected_recommendation_number=1,\n    ))\n    svc = service(tmp_path, interpreter)\n    original = create(svc)\n    result = respond(svc, original, \"把成品改成交给业务同事直接使用的说明\")\n    assert result.kind == \"updated\"\n    assert result.session.selected_recommendation_id is None\n    assert result.session.brief.deliverables == [\"供业务同事照着执行的说明\"]\n"
+    },
+    {
+      "file": "tests/test_group_formation_dialogue_deadline.py",
+      "test": "test_budget_evidence_admits_cost_without_annotation_but_not_invented_members",
+      "reason": "错误预算/人数/附带选择提案不删除或改值后执行",
+      "oldFunction": "def test_budget_evidence_admits_cost_without_annotation_but_not_invented_members(tmp_path):\n    interpreter = AnalysisInterpreter(LLMGroupFormationAnalysis(\n        decision=\"active_session_feedback\", confidence=.98,\n        constraints={\"maxEstimatedCost\": 15, \"maxAgents\": 8},\n        excluded_agent_ids=[\"agent-data\"], required_agent_ids=[\"agent-writer\"],\n        changed_fields=[\"excludedAgentIds\", \"requiredAgentIds\"],\n    ))\n    svc = service(tmp_path, interpreter)\n    original = respond(svc, create(svc), \"保留DataAgent\").session\n    result = respond(svc, original, \"先说说分工，另外我手头只能拿出十五块钱，其他条件不变\")\n    assert result.kind == \"updated\"\n    assert result.session.brief.constraints.max_estimated_cost == 15\n    assert result.session.brief.constraints.max_agents == 2\n    assert result.session.brief.required_agent_ids == [\"agent-data\"]\n    assert result.session.brief.excluded_agent_ids == []\n"
+    },
+    {
+      "file": "tests/test_group_formation_dialogue_deadline.py",
+      "test": "test_original_budget_reference_uses_initial_snapshot_not_current_or_model_value",
+      "reason": "错误预算/人数/附带选择提案不删除或改值后执行",
+      "oldFunction": "def test_original_budget_reference_uses_initial_snapshot_not_current_or_model_value(tmp_path):\n    interpreter = AnalysisInterpreter(LLMGroupFormationAnalysis(\n        decision=\"active_session_feedback\", confidence=.98,\n        constraints={\"maxEstimatedCost\": 30}, changed_fields=[\"constraints.maxEstimatedCost\"],\n    ))\n    svc = service(tmp_path, interpreter)\n    original = create(svc)\n    revised = respond(svc, original, \"预算30元\").session\n    result = respond(svc, revised, \"经费只剩最初的一半了，按照这个新额度重新搭配，人数照旧\")\n    assert interpreter.calls == 1\n    assert result.kind == \"updated\"\n    assert result.session.brief.constraints.max_estimated_cost == 50\n    assert result.session.brief.constraints.max_agents == 2\n"
+    },
+    {
+      "file": "tests/test_participant_procurement_run.py",
+      "test": "test_agent_quantity_is_not_proposal_quantity",
+      "reason": "不把recommend改成Agent数量设置",
+      "oldFunction": "def test_agent_quantity_is_not_proposal_quantity(setup, op_name, text, n):\n    service, ctx, _ = setup\n    draft, _ = send(service, ctx, PURPOSE)\n    edit, mode = compile_operations({\"route\": \"related\", \"draft\": 1, \"ask\": None, \"ops\": [\n        {\"op\": op_name, \"target\": \"agent\", \"mode\": \"exact\" if op_name == \"count\" else \"first\",\n         \"value\": n, \"evidence\": text}]}, replace(ctx, text=text), [draft], service.resolver)\n    assert mode == \"llm_ops\", edit\n    assert edit.target_agents == n and edit.refresh_agents\n    assert edit.max_recommendations is None and edit.agent_policy == \"requested\"\n"
+    },
+    {
+      "file": "tests/test_group_formation_protocol.py",
+      "test": "test_offset_protocol_proves_signed_amount_and_binds_explicit_source_currency",
+      "reason": "原提案没写币种，不由原文补币种",
+      "oldFunction": "def test_offset_protocol_proves_signed_amount_and_binds_explicit_source_currency(source, amount, direction, basis, revision, currency):\n    analysis = feedback(source, [relative_change(source, amount=amount, direction=direction, basis=basis, revision=revision)])\n    change = analysis._protocol_changes[0]\n    assert isinstance(change, RelativeCostOffsetChange)\n    assert (change.amount, change.direction, change.currency) == (amount, direction, currency)\n    assert change.basis_revision == revision\n    if currency:\n        assert \"source_currency_bound\" in analysis._protocol_parse_diagnostics[\"normalization_codes\"]\n"
+    },
+    {
+      "file": "tests/test_group_formation_protocol.py",
+      "test": "test_keep_attached_values_are_ignored_and_never_replace_state",
+      "reason": "不得吞掉keep携带的无效参数后声称解释成功",
+      "oldFunction": "def test_keep_attached_values_are_ignored_and_never_replace_state(tmp_path):\n    svc, session = service(tmp_path)\n    text = \"所有条件保持不变\"\n    analysis = feedback(text, [\n        {\"kind\": \"scalar\", \"field\": \"constraints.maxEstimatedCost\", \"op\": \"keep\", \"value\": 9999, \"evidence\": \"保持不变\"},\n        {\"kind\": \"list\", \"field\": \"requiredAgentIds\", \"op\": \"keep\", \"values\": [\"invented-agent\"], \"evidence\": \"保持不变\"},\n    ])\n    assert not analysis._protocol_changes\n    result = respond(svc, session, text, analysis)\n    assert result.kind == \"explanation\"\n    assert result.session.model_dump() == session.model_dump()\n"
+    },
+    {
+      "file": "tests/test_group_formation_demo_service.py",
+      "test": "test_initial_upper_bound_does_not_authorize_an_invented_lower_bound",
+      "reason": "错误初始下限拒绝而非自动降为1",
+      "oldFunction": "def test_initial_upper_bound_does_not_authorize_an_invented_lower_bound(context, purpose, minimum, maximum):\n    from gmagent.group_formation.llm_interpreter import LLMGroupFormationAnalysis\n    service, _ = context\n    analysis = LLMGroupFormationAnalysis(decision=\"start_group_formation\", confidence=.99,\n        required_capability_ids=[\"data_analysis\", \"report_generation\"],\n        constraints={\"minAgents\": 2, \"maxAgents\": maximum})\n    service.language_interpreter = SimpleNamespace(minimum_confidence=.72,\n        interpret_request=AsyncMock(return_value=(analysis, {\"provider\": \"mock\", \"llm_called\": False})))\n    result = asyncio.run(service.create_session_async({\"purpose\": purpose, \"requesterId\": \"alice\"}))\n    assert result.brief.constraints.min_agents == minimum\n    assert result.brief.constraints.max_agents == maximum\n"
+    }
+  ]
+}

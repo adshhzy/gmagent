@@ -3,6 +3,8 @@ from dataclasses import replace
 
 import pytest
 
+from formation_contract_assertions import assert_no_execution
+
 from gmagent.group_formation.participant_operations import compile_operations, build_operation_context
 from gmagent.group_formation.participants import ParticipantEdit
 from gmagent.group_formation.member_editor import update_members
@@ -217,7 +219,7 @@ def test_purpose_full_answer_is_normalized_without_truncating_business_topic(set
     current = replace(context, text=text, message_id="purpose-full-answer")
     edit, _ = compile_operations(dict(route="related", draft=1, ask=None,
         ops=[op("set", text, target="purpose", value=text)]), current, [prior], service.resolver)
-    assert edit.action == "edit" and edit.purpose == "协调下周发布的事"
+    assert edit.action == "edit" and edit.purpose == text
 
 
 @pytest.mark.parametrize("text", ["要是协调下周发布的事就建群", "如果主要是协调下周发布的事", "他说主要是协调下周发布的事"])
@@ -237,7 +239,7 @@ def test_existing_purpose_answer_frames_are_preserved(setup, value):
     text = "做LLM自进化技术分析洞察的"
     edit, _ = compile_operations(dict(route="related", draft=1, ask=None,
         ops=[op("set", text, target="purpose", value=value)]), replace(context, text=text), [prior], service.resolver)
-    assert edit.action == "edit" and edit.purpose == "LLM自进化技术分析洞察"
+    assert edit.action == "edit" and edit.purpose == value
 
 
 def test_http_withdrawal_updates_persistence_outbox_and_preserves_other_requirements(tmp_path, monkeypatch):

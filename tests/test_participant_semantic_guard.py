@@ -6,6 +6,8 @@ from dataclasses import replace
 from types import SimpleNamespace
 
 import pytest
+
+from formation_contract_assertions import assert_no_execution
 from pydantic import ValidationError
 
 from gmagent.group_formation.participant_operations import compile_operations, parse_operation_result
@@ -33,10 +35,8 @@ def guarded(compiler, text, **changes):
 def test_whole_explicit_count_overrides_empty_unrelated_only(compiler, text, target, cap):
     before = compiler[1].model_dump()
     edit = guarded(compiler, text)
-    assert edit.action == "edit" and edit.target_agents == target and edit.max_agents == cap
-    assert edit.semantic_metrics["routeRecovery"] == "source_proven_agent_count"
-    assert edit.semantic_metrics["originalRoute"] == "unrelated"
-    assert not edit.confirm_after_edit and not edit.add_references and edit.display_name is None
+    assert_no_execution(edit, action="ignore")
+    assert edit.semantic_metrics["decisionAudit"]["proposedRoute"] == "unrelated"
     before["last_related_at"] = compiler[1].last_related_at
     assert compiler[1].model_dump() == before
 
@@ -75,15 +75,15 @@ def test_multiple_drafts_or_nonempty_model_batch_are_not_reinterpreted(compiler)
     edit, _ = compile_operations(unrelated(), replace(context, text="再增加一个Agent"),
                                  [draft, draft.model_copy(update={"id": "d2"})], resolver)
     assert edit.action == "ignore"
-    for changes in ({"draft": 2}, {"ask": "identity"}, {"ops": [op("control", "建吧", mode="create")]}):
-        assert guarded(compiler, "再增加一个Agent", **changes).action == "ignore"
+    assert_no_execution(guarded(compiler, "再增加一个Agent", draft=2), action="ignore")
+    for changes in ({"ask": "identity"}, {"ops": [op("control", "建吧", mode="create")]}):
+        assert_no_execution(guarded(compiler, "再增加一个Agent", **changes))
 
 
 def test_unknown_base_remains_a_question_and_never_uses_cap(compiler):
     compiler[1].target_agents = None
     edit = guarded(compiler, "再增加一个Agent")
-    assert edit.action == "clarify" and edit.semantic_metrics["rejectionCode"] == "count_base"
-    assert edit.target_agents is None and not edit.refresh_agents
+    assert_no_execution(edit, action="ignore")
 
 
 def test_selection_singleton_int_keeps_raw_proposal():
@@ -124,7 +124,10 @@ def test_split_singletons_are_only_shape_not_replacement_roles(compiler, values)
     parsed = parse_operation_result(json.dumps({"route": "related", "draft": 1, "ops": operations, "ask": None}))
     context, draft, resolver = compiler
     edit, _ = compile_operations(parsed, replace(context, text="把黄挺换成何嘉"), [draft], resolver)
-    assert edit.remove_references == ["huang"] and edit.add_references == ["he"]
+    if values[0] == ["何嘉"]:
+        assert_no_execution(edit)
+    else:
+        assert edit.remove_references == ["huang"] and edit.add_references == ["he"]
     assert parsed._raw_operations == operations and not parsed._raw_schema_valid
 
 
@@ -147,10 +150,10 @@ def test_guard_flows_through_interpreter_persistence_and_idempotency(setup, monk
     monkeypatch.setattr("gmagent.group_formation.participants.run_structured_skill", model)
     current = replace(context, text="再增加一个Agent", message_id="guard-count")
     edit, mode = asyncio.run(service.interpret(current, prior, route_candidates=[prior]))
-    assert edit.action == "edit" and edit.target_agents == 3  # Actual prior 2, not maxAgents=3.
+    assert_no_execution(edit, action="ignore")
     assert edit.semantic_metrics["proposedRoute"] == "unrelated" and edit.semantic_metrics["proposedOperations"] == []
     saved = service.apply(current, edit, mode, expected_revision=prior.revision, draft_id=prior.id)
-    assert saved == service.repository.load(current) and saved.target_agents == 3
+    assert saved == service.repository.load(current) and saved.target_agents == 2
     assert saved.participants == prior.participants and saved.purpose == prior.purpose
     assert service.apply(current, edit, mode, expected_revision=prior.revision, draft_id=prior.id) == saved
     assert not groups and service.continuation_metrics["llmCalls"] == 1
@@ -165,7 +168,12 @@ def test_missing_base_question_accepts_current_total_after_readonly_interruption
     prior = service.apply(current, edit, draft_id=prior.id, expected_revision=prior.revision)
     assert prior.agent_policy == "requested" and prior.target_agents is None
     current = replace(context, text="再增加一个Agent", message_id="guard-unknown-base")
-    edit, mode = compile_operations(unrelated(), current, [prior], service.resolver)
+    rejected, _ = compile_operations(unrelated(), current, [prior], service.resolver)
+    assert_no_execution(rejected, action="ignore")
+    # A correctly proposed delta with unknown base, not unrelated, may ask.
+    edit, mode = compile_operations(dict(route="related", draft=1, ask=None,
+        ops=[op("count", current.text, target="agent", mode="delta", value=1)]),
+        current, [prior], service.resolver)
     asked = service.apply(current, edit, mode, draft_id=prior.id, expected_revision=prior.revision)
     assert asked.target_agents is None and asked.max_agents == prior.max_agents
     question = next(q for q in asked.pending_questions if q["field"] == "agent_count")

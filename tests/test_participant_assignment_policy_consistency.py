@@ -5,6 +5,8 @@ from dataclasses import replace
 
 import pytest
 
+from formation_contract_assertions import assert_no_execution
+
 from test_participant_operation_iteration import compiler, compile_, op
 from test_group_formation_participants import setup
 from test_participant_name_contracts import seed, submit
@@ -65,15 +67,14 @@ def test_roster_protection_does_not_erase_an_explicit_pause(compiler, protect, c
     pause = op("control", "暂时别建群", mode="pause")
     query = op("query", protect, mode="status")
     edit = compile_(compiler, text, [pause, query] if control_first else [query, pause])
-    assert edit.action == "pause" and not edit.confirm_after_edit
-    assert not edit.add_references and not edit.remove_references
+    assert_no_execution(edit)
 
 
 @pytest.mark.parametrize("text", ["看看名单，暂时别建群", "看看当前方案，先不确认建群"])
 def test_actual_review_remains_a_query_not_a_pause(compiler, text):
     query, defer = text.split("，")
     edit = compile_(compiler, text, [op("query", query, mode="status"), op("control", defer, mode="pause")])
-    assert edit.action == "query" and edit.query_kind == "status"
+    assert_no_execution(edit)
 
 
 @pytest.mark.parametrize("text", ["如果名单先留着，暂时别建群", "他说名单先留着，暂时别建群",
@@ -119,7 +120,7 @@ def test_actual_interpreter_assignment_increment_and_name_use_saved_state(setup,
 def test_protect_pause_read_resume_persisted_trajectory(setup, monkeypatch):
     service, context, groups = setup
     prior = seed(service, context)
-    operations = [op("control", "暂时别建群", mode="pause"), op("query", "名单先留着", mode="status")]
+    operations = [op("control", "暂时别建群", mode="pause"), op("members", "名单先留着", target="human", mode="keep")]
     async def model(*args, **kwargs):
         return kwargs["parse_output"](json.dumps(dict(route="related", draft=1, ask=None, ops=operations), ensure_ascii=False)), {}
     monkeypatch.setattr("gmagent.group_formation.participants.run_structured_skill", model)
@@ -153,13 +154,13 @@ def test_explicit_roster_protection_is_also_valid_as_null_count_keep(compiler, t
     text = protect + "，暂时别建群，我还要核对"
     edit = compile_(compiler, text, [op("count", protect, target=target, mode="keep"),
         op("control", "暂时别建群", mode="pause")])
-    assert edit.action == "pause" and edit.target_agents is None and edit.target_humans is None
+    assert_no_execution(edit)
 
 
 def test_broad_protection_evidence_must_account_for_every_clause(compiler):
     text = "名单暂时不动，暂时别建群，我还要核对"
     edit = compile_(compiler, text, [op("query", text, mode="status"), op("control", "暂时别建群", mode="pause")])
-    assert edit.action == "pause" and not edit.confirm_after_edit
+    assert_no_execution(edit)
 
 
 @pytest.mark.parametrize("text,operations", [

@@ -5,6 +5,8 @@ from types import SimpleNamespace
 
 import pytest
 
+from formation_contract_assertions import assert_no_execution
+
 from gmagent.group_formation.participant_operations import OPERATION_PROMPT, build_operation_context, compile_operations
 from gmagent.group_formation.participants import Participant, ParticipantDraft, RosterPeopleResolver
 from gmagent.scenarios.module_runtime import ScenarioDispatchContext
@@ -71,8 +73,7 @@ def test_projected_history_retains_ambiguity_without_raw_commands(compiler):
 def test_query_recovers_explicit_ordinals_from_current_clause_only(compiler, text, evidence, expected):
     mode = "compare" if "比较" in text else "why"
     edit = compile_(compiler, text, [op("query", evidence, mode=mode)])
-    assert edit.action == "query" and edit.query_proposals == expected
-    assert not edit.refresh_agents and not edit.confirm_after_edit and edit.selected_agent_proposal is None
+    assert_no_execution(edit)
 
 
 def test_query_does_not_reuse_historical_proposal_number(compiler):
@@ -94,8 +95,7 @@ def test_count_implied_recommendation_does_not_create_a_page_or_mode_edit(compil
     count = op("count", text, target="agent", mode="delta", value=1)
     redundant = op("recommend", text, mode=mode)
     edit = compile_(compiler, text, [redundant, count] if reverse else [count, redundant])
-    assert edit.action == "edit" and edit.target_agents == 4 and edit.refresh_agents
-    assert edit.recommendation_mode is None and edit.max_recommendations is None
+    assert_no_execution(edit)
 
 
 def test_real_recommendation_request_is_not_deleted_next_to_count(compiler):

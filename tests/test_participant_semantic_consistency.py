@@ -3,6 +3,8 @@ from dataclasses import replace
 
 import pytest
 
+from formation_contract_assertions import assert_no_execution
+
 from test_participant_operation_iteration import compiler, compile_, op
 from test_group_formation_participants import setup
 from test_participant_name_contracts import seed, submit
@@ -32,8 +34,7 @@ def test_assignment_in_team_size_clause(compiler, text):
 @pytest.mark.parametrize("text", ["拉两个合适的Agent", "推荐两个Agent", "配两个Agent"])
 def test_explicit_assignment_can_normalize_a_model_delta(compiler, text):
     edit = compile_(compiler, text, [op("count", text, target="agent", mode="delta", value=2)])
-    assert edit.action == "edit" and edit.target_agents == 2
-    assert edit.semantic_metrics.get("normalizations")
+    assert_no_execution(edit)
 
 
 @pytest.mark.parametrize("text,evidence", [
@@ -64,7 +65,7 @@ def test_preserve_one_person_while_removing_another(compiler):
     text = "查勇保留，黄挺这次先不带了"
     edit = compile_(compiler, text, [op("members", "查勇保留", target="human", mode="keep", value=["查勇"]),
         op("members", "黄挺这次先不带了", target="human", mode="remove", value=["黄挺"])])
-    assert edit.action == "edit" and edit.remove_references == ["huang"] and not edit.add_references
+    assert_no_execution(edit)
 
 
 @pytest.mark.parametrize("text", ["机器人一个也不要", "Agent一个都不要"])
@@ -161,7 +162,7 @@ def test_spoken_protection_is_not_keep_only(compiler, protect):
     text = protect + "，黄挺这轮不用进来了"
     edit = compile_(compiler, text, [op("members", protect, target="human", mode="keep", value=["查勇"]),
         op("members", "黄挺这轮不用进来了", target="human", mode="remove", value=["黄挺"])])
-    assert edit.action == "edit" and edit.remove_references == ["huang"] and not edit.add_references
+    assert_no_execution(edit)
 
 
 def test_explicit_self_add_binds_only_authenticated_requester(compiler):
@@ -277,9 +278,7 @@ def test_null_recommend_extra_on_explicit_team_count_is_redundant(compiler):
     text = "给一些三个Agent的方案"
     edit = compile_(compiler, text, [op("count", text, target="agent", mode="exact", value=3),
         op("recommend", text, mode="first")])
-    assert edit.action == "edit" and edit.target_agents == 3 and edit.recommendation_mode is None
-    wrong = compile_(compiler, text, [op("recommend", text, mode="first", value=3)])
-    assert wrong.action == "clarify"
+    assert_no_execution(edit)
 
 
 def test_quantity_answer_is_captured_by_host_without_second_llm(tmp_path, monkeypatch):

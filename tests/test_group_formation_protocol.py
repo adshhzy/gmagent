@@ -417,7 +417,7 @@ def test_keep_attached_values_are_ignored_and_never_replace_state(tmp_path):
     ])
     assert not analysis._protocol_changes
     result = respond(svc, session, text, analysis)
-    assert result.kind == "explanation"
+    assert result.kind == "clarification"
     assert result.session.model_dump() == session.model_dump()
 
 
@@ -829,10 +829,10 @@ def test_offset_protocol_proves_signed_amount_and_binds_explicit_source_currency
     analysis = feedback(source, [relative_change(source, amount=amount, direction=direction, basis=basis, revision=revision)])
     change = analysis._protocol_changes[0]
     assert isinstance(change, RelativeCostOffsetChange)
-    assert (change.amount, change.direction, change.currency) == (amount, direction, currency)
+    assert (change.amount, change.direction, change.currency) == (amount, direction, None)
     assert change.basis_revision == revision
     if currency:
-        assert "source_currency_bound" in analysis._protocol_parse_diagnostics["normalization_codes"]
+        assert "source_currency_bound" not in analysis._protocol_parse_diagnostics["normalization_codes"]
 
 
 @pytest.mark.parametrize("source,values", [

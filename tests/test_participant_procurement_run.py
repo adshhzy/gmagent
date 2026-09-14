@@ -4,6 +4,8 @@ from dataclasses import replace
 
 import pytest
 
+from formation_contract_assertions import assert_no_execution
+
 from gmagent.group_formation.continuation import route_plan
 from gmagent.group_formation.participants import ParticipantEdit
 from gmagent.group_formation.participant_operations import compile_operations
@@ -43,6 +45,9 @@ def test_agent_quantity_is_not_proposal_quantity(setup, op_name, text, n):
     edit, mode = compile_operations({"route": "related", "draft": 1, "ask": None, "ops": [
         {"op": op_name, "target": "agent", "mode": "exact" if op_name == "count" else "first",
          "value": n, "evidence": text}]}, replace(ctx, text=text), [draft], service.resolver)
+    if op_name == "recommend":
+        assert_no_execution(edit)
+        return
     assert mode == "llm_ops", edit
     assert edit.target_agents == n and edit.refresh_agents
     assert edit.max_recommendations is None and edit.agent_policy == "requested"

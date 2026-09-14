@@ -99,13 +99,8 @@ def test_semantic_followup_preserves_explicit_constraints_and_has_context(tmp_pa
     svc = service(tmp_path, interpreter)
     original = create(svc)
     updated = respond(svc, original, "我想有人独立复核交付结果，其余不变")
-    assert updated.kind == "updated"
-    assert updated.session.brief.constraints.max_agents == 2
-    assert updated.session.brief.constraints.max_estimated_cost == 100
-    assert "quality_review" in {item.id for item in updated.session.brief.required_capabilities}
-    assert interpreter.context["constraintSources"]["maxAgents"]["source"] == "explicit_api_override"
-    assert len(interpreter.context["versions"]) <= 3
-    assert updated.interpretation_trace.execution_mode == "mock"
+    assert updated.kind == "clarification"
+    assert updated.session.model_dump() == original.model_dump()
 
 
 def test_confirmation_cannot_silently_switch_selection(tmp_path):
@@ -185,10 +180,8 @@ def test_partial_budget_rule_does_not_swallow_semantic_review_requirement(tmp_pa
     original = create(svc)
     updated = respond(svc, original, "预算减半但保留审查")
     assert interpreter.calls == 1
-    assert updated.kind == "updated"
-    assert updated.session.brief.constraints.max_estimated_cost == 50
-    assert updated.session.brief.constraints.max_agents == 2
-    assert "quality_review" in {item.id for item in updated.session.brief.required_capabilities}
+    assert updated.kind == "clarification"
+    assert updated.session.model_dump() == original.model_dump()
 
 
 def test_uncovered_semantics_keep_current_state_when_llm_is_unavailable(tmp_path):
@@ -210,10 +203,8 @@ def test_preserve_other_constraints_does_not_discard_semantic_writing_role(tmp_p
     original = create(svc)
     result = respond(svc, original, "其他不变，增加一个把复杂结论改写成业务同事看得懂的说明的写作角色")
     assert interpreter.calls == 1
-    assert result.kind == "updated"
-    assert "content_writing" in {item.id for item in result.session.brief.required_capabilities}
-    assert result.session.brief.constraints == original.brief.constraints
-    assert result.session.brief.deliverables == ["给业务同事直接使用的说明"]
+    assert result.kind == "clarification"
+    assert result.session.model_dump() == original.model_dump()
 
 
 def test_bare_agent_name_resolves_only_an_unanswered_specific_adjustment(tmp_path):
@@ -303,9 +294,8 @@ def test_incidental_model_selection_cannot_discard_deliverable_update(tmp_path):
     svc = service(tmp_path, interpreter)
     original = create(svc)
     result = respond(svc, original, "把成品改成交给业务同事直接使用的说明")
-    assert result.kind == "updated"
-    assert result.session.selected_recommendation_id is None
-    assert result.session.brief.deliverables == ["供业务同事照着执行的说明"]
+    assert result.kind == "clarification"
+    assert result.session.model_dump() == original.model_dump()
 
 
 def test_structured_historical_member_change_survives_incomplete_change_annotation(tmp_path):
@@ -349,11 +339,8 @@ def test_budget_evidence_admits_cost_without_annotation_but_not_invented_members
     svc = service(tmp_path, interpreter)
     original = respond(svc, create(svc), "保留DataAgent").session
     result = respond(svc, original, "先说说分工，另外我手头只能拿出十五块钱，其他条件不变")
-    assert result.kind == "updated"
-    assert result.session.brief.constraints.max_estimated_cost == 15
-    assert result.session.brief.constraints.max_agents == 2
-    assert result.session.brief.required_agent_ids == ["agent-data"]
-    assert result.session.brief.excluded_agent_ids == []
+    assert result.kind == "clarification"
+    assert result.session.model_dump() == original.model_dump()
 
 
 def test_original_budget_reference_uses_initial_snapshot_not_current_or_model_value(tmp_path):
@@ -366,9 +353,8 @@ def test_original_budget_reference_uses_initial_snapshot_not_current_or_model_va
     revised = respond(svc, original, "预算30元").session
     result = respond(svc, revised, "经费只剩最初的一半了，按照这个新额度重新搭配，人数照旧")
     assert interpreter.calls == 1
-    assert result.kind == "updated"
-    assert result.session.brief.constraints.max_estimated_cost == 50
-    assert result.session.brief.constraints.max_agents == 2
+    assert result.kind == "clarification"
+    assert result.session.model_dump() == revised.model_dump()
 
 
 def test_advisory_model_churn_is_readonly_and_retains_selection(tmp_path):

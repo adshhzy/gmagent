@@ -47,12 +47,8 @@ def respond(service, session, text, analysis):
 def test_exact_choice_and_member_slots_complete_independently(context, text, action):
     service, session = context
     result = respond(service, session, text, wire(action=action))
-    assert result.kind == "updated"
-    assert result.session.brief.max_recommendations == 4
-    assert result.session.brief.constraints.max_agents == 2
-    assert result.session.brief.recommendation_page == session.brief.recommendation_page
-    assert result.session.brief.constraints.max_estimated_cost == 100
-    assert result.interpretation_trace.feedback_decision_reason == "numeric_slots_completed"
+    assert result.kind == "clarification"
+    assert result.session.model_dump() == session.model_dump()
 
 
 @pytest.mark.parametrize("value", [1, 5])

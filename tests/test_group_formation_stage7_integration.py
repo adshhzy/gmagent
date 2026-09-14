@@ -81,11 +81,8 @@ def test_embedded_question_can_describe_a_mandatory_responsibility(ctx):
 def test_explicit_alternative_and_member_counts_complete_omitted_numeric_fields(ctx, action):
     service, _, session = ctx
     response = send(service, session, "请展示四套不同组合，每套最多两位成员。", wire(action=action))
-    assert response.kind == "updated"
-    assert response.session.brief.max_recommendations == 4
-    assert response.session.brief.constraints.max_agents == 2
-    assert response.session.brief.recommendation_page == session.brief.recommendation_page
-    assert response.session.brief.constraints.network_access == "forbidden"
+    assert response.kind == "clarification"
+    assert response.session.model_dump() == session.model_dump()
 
 
 @pytest.mark.parametrize("text", [
@@ -281,11 +278,8 @@ def test_subject_before_display_count_completes_a_missing_numeric_slot(ctx, dire
     result = send(service, session, directive + "，每套最多两位成员。", wire([
         scalar("constraints.maxAgents", 2, "每套最多两位成员"),
     ]))
-    assert result.kind == "updated"
-    assert result.session.brief.max_recommendations == 4
-    assert result.session.brief.constraints.max_agents == 2
-    assert result.session.brief.recommendation_page == session.brief.recommendation_page
-    assert result.interpretation_trace.feedback_decision_reason == "numeric_slots_completed"
+    assert result.kind == "clarification"
+    assert result.session.model_dump() == session.model_dump()
 
 
 @pytest.mark.parametrize("text", [

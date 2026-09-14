@@ -147,6 +147,10 @@ def test_initial_upper_bound_does_not_authorize_an_invented_lower_bound(context,
         constraints={"minAgents": 2, "maxAgents": maximum})
     service.language_interpreter = SimpleNamespace(minimum_confidence=.72,
         interpret_request=AsyncMock(return_value=(analysis, {"provider": "mock", "llm_called": False})))
+    if minimum != 2:
+        with pytest.raises(ValueError, match="llm_lower_bound_not_authorized"):
+            asyncio.run(service.create_session_async({"purpose": purpose, "requesterId": "alice"}))
+        return
     result = asyncio.run(service.create_session_async({"purpose": purpose, "requesterId": "alice"}))
     assert result.brief.constraints.min_agents == minimum
     assert result.brief.constraints.max_agents == maximum

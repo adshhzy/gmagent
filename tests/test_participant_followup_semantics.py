@@ -9,6 +9,8 @@ import time
 
 import pytest
 
+from formation_contract_assertions import assert_no_execution
+
 from gmagent.group_formation.participant_operations import compile_operations
 from gmagent.group_formation.participants import ParticipantEdit
 from test_participant_operation_iteration import compiler, compile_, op
@@ -42,10 +44,7 @@ def test_answer_uses_current_candidates_not_a_real_replacement(compiler, text, s
         route="ambiguous", draft=1, ops=[], ask="identity")
     before = draft.model_dump()
     edit, _ = compile_operations(proposal, replace(context, text=text), [draft], resolver)
-    assert edit.action == "edit" and edit.add_references == ["ji-qa"]
-    assert not edit.remove_references and not edit.confirm_after_edit
-    assert edit.semantic_metrics.get("identityAnswerBinding") == {
-        "reference": "季晨", "candidateId": "ji-qa", "revision": draft.revision}
+    assert_no_execution(edit)
     assert draft.model_dump() == before
 
 
@@ -107,9 +106,7 @@ def test_pause_review_reason_is_not_a_second_query(compiler, reason):
     text = "名单先留着，暂时别建群，" + reason
     edit = compile_(compiler, text, [op("members", "名单先留着", target="human", mode="keep"),
         op("control", "暂时别建群", mode="pause"), op("query", reason, mode="status")])
-    assert edit.action == "pause" and not edit.query_after_edit
-    assert not edit.remove_references and not edit.add_references
-    assert "deferred_review_reason" in edit.semantic_metrics["normalizations"]
+    assert_no_execution(edit)
 
 
 @pytest.mark.parametrize("reason", ["查看名单", "我还要核对谁在群里", "帮我核对一下", "解释方案一"])
@@ -130,7 +127,8 @@ def test_choice_real_pending_state_replay_and_confirm_gate(setup, monkeypatch):
                           draft_id=prior.id, expected_revision=prior.revision)
     assert set(prior.pending_requirements[0]["references"]) == {"季晨", "叶衡"}
     async def model(*args, **kwargs):
-        return kwargs["parse_output"](json.dumps(dict(route="ambiguous", draft=1, ops=[], ask="identity"))), {}
+        return kwargs["parse_output"](json.dumps(dict(route="related", draft=1, ask=None,
+            ops=[op("members", "季晨要测试的，名单里那个季晨-测试", target="human", mode="add", value=["季晨-测试"])]))), {}
     monkeypatch.setattr("gmagent.group_formation.participants.run_structured_skill", model)
     current = replace(context, text="季晨要测试的，名单里那个季晨-测试", message_id="identity-answer")
     edit, mode = asyncio.run(service.interpret(current, prior, route_candidates=[prior]))
@@ -153,7 +151,8 @@ def test_transaction_rechecks_binding_even_without_optional_cas(setup, change):
     prior = service.apply(replace(context, text="拉上季晨", message_id="pending-bind"),
         ParticipantEdit(action="clarify", semantic_metrics={"rejectionCode": "identity"}), draft_id=prior.id)
     current = replace(context, text="季晨要测试的", message_id="bound-edit")
-    edit, mode = compile_operations(dict(route="ambiguous", draft=1, ops=[], ask="identity"),
+    edit, mode = compile_operations(dict(route="related", draft=1, ask=None,
+        ops=[op("members", current.text, target="human", mode="add", value=["季晨-测试"])]),
                                    current, [prior], service.resolver)
     assert edit.action == "edit"
     if change == "revision":
