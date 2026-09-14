@@ -81,6 +81,6 @@ python -X utf8 scripts/evaluate_participant_conversations.py --cases group_forma
 
 全量历史候选结果均保留；r1_targeted曾有测试参数命名/作用域候选错误，r2_targeted曾有新测试审计枚举断言错误，均已在随后final专项解决；r3_integration暴露clear_target缓存漏项，已修复并通过55项对应测试。不是通过改冻结期望掩盖失败。
 
-Git：测试迁移eff8b074、第一轮d538dbcb已推送并核对远端。第二轮35cea132已本地提交；随后GitHub HTTPS(20.205.243.166:443)多次连接失败，GitHub连接器也无法访问该仓库。第三轮将独立本地提交并再次尝试推送；同步状态以最终交付消息为准，不声称未验证的远端更新。没有强推或覆盖他人提交。
+Git：测试迁移eff8b074、第一轮d538dbcb、第二轮35cea132、第三轮1896d5e5均已提交并推送。期间GitHub HTTPS多次连接失败、连接器无法访问仓库，保留本地提交后重试；最终网络恢复，git ls-remote确认交付分支指向1896d5e55f78615295ee602a179172435172fe52。本段同步回执为随后文档提交，不改变已测代码。没有强推或覆盖他人提交。
 
 本轮38项代码/测试/文档已同步回当前主工作区。回写前核对既有文件与交付基线一致，仅应用本轮差异；主工作区未提交的通用意图、可视化等修改保留。主工作区专项110/110通过，冻结门禁与交付worktree相同。主工作区证据为20260914_three_rounds_main_safety.xml与main_gate.json（后者带相同日期/three_rounds前缀）。未重启运行服务。
