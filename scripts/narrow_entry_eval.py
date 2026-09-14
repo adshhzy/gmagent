@@ -139,6 +139,7 @@ class BudgetCircuit:
 
     def __init__(self, ledger, output):
         self.ledger, self.output = ledger, output
+        self.deadline_seconds = 180.0
         self.state = read(ledger) if ledger.exists() else {
             "physical_requests": 0, "charged_tokens": 0, "reported_total_tokens": 0,
             "blocked_attempts": 0, "stop_reason": None, "maximum_requests": 180, "maximum_tokens": 3000000}
@@ -171,15 +172,22 @@ class BudgetCircuit:
         save(self.ledger, self.state)
         row = {"sequence": self.state["physical_requests"], "timestamp": datetime.now(timezone.utc).isoformat(),
                "request_sha256": hashlib.sha256(request.content).hexdigest(), "reserved_tokens": reserve}
+        append(self.output / "pending_request.jsonl", {**row, "request": body,
+            "endpoint": str(request.url), "absolute_deadline_seconds": self.deadline_seconds,
+            "httpx_timeout": request.extensions.get("timeout"), "headers_recorded": False})
         started = time.perf_counter()
         response_payload = None
         try:
-            response = await original(client, request, **kwargs)
-            row["status"] = response.status_code
-            if response.status_code == 402:
-                self.stop("http402")
-            if not response.is_stream_consumed:
-                await response.aread()
+            # httpx read timeout is inactivity-based. Provider keepalives may
+            # reset it indefinitely, so apply one absolute per-POST deadline,
+            # identical for OFF/N1, including full response body consumption.
+            async with asyncio.timeout(self.deadline_seconds):
+                response = await original(client, request, **kwargs)
+                row["status"] = response.status_code
+                if response.status_code >= 400:
+                    self.stop("http402" if response.status_code == 402 else "http_error_" + str(response.status_code))
+                if not response.is_stream_consumed:
+                    await response.aread()
             try:
                 response_payload = response.json()
                 usage = response_payload.get("usage") or {}
@@ -193,6 +201,11 @@ class BudgetCircuit:
             return response
         except Exception as exc:
             row["exception_type"] = type(exc).__name__
+            self.stop("absolute_post_deadline" if isinstance(exc, TimeoutError) else "transport_exception_" + type(exc).__name__)
+            raise
+        except asyncio.CancelledError:
+            row["exception_type"] = "CancelledError"
+            self.stop("transport_cancelled_usage_unknown")
             raise
         finally:
             row["duration_ms"] = round((time.perf_counter() - started) * 1000, 3)
@@ -276,6 +289,8 @@ async def run_one(args):
                 return result
             except Exception as exc:
                 error = type(exc).__name__
+                if not circuit.state["stop_reason"]:
+                    circuit.stop("ingest_exception_" + error)
                 raise
             finally:
                 snapshot = self.snapshot()
@@ -314,6 +329,8 @@ async def run_one(args):
     try:
         job = await manager.start_job(model="deepseek:deepseek-v4-flash", case_ids=[cid], repeats=1)
         job = await manager.wait_for_job(job["id"], timeout=3600)
+        if any(row.get("model_run_valid") is False or row.get("status") in {"failed", "cancelled"} for row in job.get("case_results", [])) and not circuit.state["stop_reason"]:
+            circuit.stop("runtime_or_model_failure_requires_review")
     finally:
         httpx.AsyncClient.send = original
         save(output / "transport_summary.json", {**circuit.state, "local_physical_requests": circuit.state["physical_requests"] - before})
@@ -475,7 +492,33 @@ async def self_test():
         except RuntimeError:
             pass
         assert len(seen) == 2 and circuit.state["stop_reason"] == "token_reservation_cap"
-    print(json.dumps({"offline_transport_budget_checks": 5, "passed": True, "physical_network_requests": 0, "llm_calls_performed": 0}))
+        circuit.state.update({"stop_reason": None, "physical_requests": 2, "charged_tokens": 100})
+        circuit.deadline_seconds = .01
+
+        async def slow(client, req, **kwargs):
+            seen.append(req)
+            await asyncio.sleep(10)
+            raise AssertionError("deadline_did_not_cancel_slow_transport")
+
+        try:
+            await circuit.send(slow, None, request)
+            raise AssertionError("deadline_did_not_raise")
+        except TimeoutError:
+            pass
+        assert len(seen) == 3 and circuit.state["stop_reason"] == "absolute_post_deadline"
+        assert circuit.state["charged_tokens"] > 100  # Unresolved reserve retained.
+        pending = [json.loads(line) for line in (root / "pending_request.jsonl").read_text("utf-8").splitlines()]
+        audit = [json.loads(line) for line in (root / "network_audit.jsonl").read_text("utf-8").splitlines()]
+        assert pending[-1]["request"] == json.loads(request.content)
+        assert pending[-1]["sequence"] == audit[-1]["sequence"] == 3
+        assert audit[-1]["exception_type"] == "TimeoutError"
+        try:
+            await circuit.send(good, None, request)
+            raise AssertionError("post_deadline_circuit_did_not_block")
+        except RuntimeError:
+            pass
+        assert len(seen) == 3
+    print(json.dumps({"offline_transport_budget_checks": 8, "passed": True, "physical_network_requests": 0, "llm_calls_performed": 0}))
 
 
 def main():

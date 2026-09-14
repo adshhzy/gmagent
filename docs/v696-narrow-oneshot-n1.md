@@ -1,0 +1,104 @@
+# V6.9.6-N1：独立单次任务窄入口
+
+日期：2026-09-15。基于原始 `fb1451c1ecf4270c7d9c849205a56a458d9febad`，不是 O29 的删减版。
+首个冻结实现：`65c78553ec7af72e93663c18ef738cf4ba0eda0a`。
+
+这是隔离候选；默认关闭。不代表生产部署、真实 Agent 执行或 IM 送达验收。
+当前服务和原工作区均未替换。真实测评结果以 `reports/NARROW_20260915_*` 为准。
+本轮实际测评在 OFF 首个请求等待超过5分钟后终止：1次物理请求、无已接收响应、usage未知，
+N1未发起真实调用。不得将离线门禁或历史分数描述为本候选的语义效果。
+
+## 1. 契约和权限边界
+
+原 Observer 常规观察字段不变。在同一次调用的消息结果中，模型可选择原观察对象，
+或唯一的新形状 `{"message_index":0,"new_one_shot":{...}}`，二者互斥。
+新形状只有 instruction、agent_ref、capability_ids、evidence_message_ids 四字段。
+
+新分支仅用于明确委托、独立新建、单 Agent 可完成的文本创作/翻译/改写/摘要任务。
+不按字数或关键词分类。不包括普通知识查询、澄清、主动提醒、需求讨论、工程/文件交付、
+多 Agent 编排、同句多个工作、已有工作查询/修订/取消/重试/续作。
+那些场景继续输出原观察对象，由原协作链处理。
+
+该分支不是纯布尔判断：模型还提供完整任务说明和目录 Agent 绑定；这是为了允许一次请求交接。
+它不输出通用 outcome、participation、readiness、回复文案或生命周期动作。
+后端不从 instruction 猜能力、字段或 Agent；仅校验目录精确 ID、能力 ID、可信作者权限、
+消息版本、活动状态和可见证据。N1 自动执行仅允许 `auto_authorized` 且请求者有可信决策权；
+提及/@Agent 本身不赋予权限。拒绝保留原提案和错误，不伪装为闲聊或成功。
+
+## 2. 原版隔离
+
+原 Action Arbiter Prompt、动作 Schema、调用门槛、上下文组装与恢复代码未修改。
+原 Observer Prompt 和输出 Schema 作为 regular 分支完整复用，未改旧字段含义。
+61 个旧契约文件有 Git blob 冻结测试。修改的旧文件仅三个应用接入点：
+
+- intent_v65/pipeline.py：选择新增协议、将新请求与常规观察分开传递。
+- application/action_orchestrator.py：仅新请求进入新适配器，普通观察走旧代码。
+- intent_application_service.py：批内真实提交新任务后，后续尚未提交的推理改为按原消息重新理解。
+
+原指令逐字保留不等于模型行为统计不变：外层新指令和 anyOf 仍会影响模型选择。
+因此必须用相同输入、配置和评分的 OFF/N1 配对确认，不能用冻结测试冒充 LLM 无回退。
+默认关闭时不采用任何新请求元数据。
+
+## 3. 正规任务持久化与唯一回执
+
+明确 new_one_shot 的固定产品合同是创建 Task 和一次 AgentTask。
+Task ID、revision 与 AgentTask.source_task_id/source_task_revision 实际关联。
+复用原 Task/AgentTask projector 与 ActionPlan 效果提交，不只保存临时调用信封。
+
+唯一完整 instruction 无损复制到旧 DTO 必需的 title/objective/deliverable；
+execution_owner 只绑定已选目录成员。这些是显式契约映射，不是解析中文补填日期、约束或责任人。
+派生 observation/plan 独立命名审计，不冒称为原始 Observer 输出。
+原 request 保存在 Task、AgentTask、调用记录和响应中。
+
+所有校验、Task、AgentTask、审计和回执在同一个内存事务边界完成，异常恢复前态。
+Core 的既有提交事务负责数据库和 Outbox；没有在本模块直接请求外部 Agent 或发送 IM。
+同 group/message/version 幂等，重复相同请求不重复创建和回复；冲突请求拒绝。
+成功入队后才生成一条固定中文目录实名回执：
+“好的，任务已创建并进入待派发队列，将由写作助手处理。”
+不宣称 Agent 已接单、执行中或已完成。该成功回执不能用于普通 Task 更新或待审批要求。
+
+## 4. 追问和批次
+
+后续 Observer 使用原有 TaskDelta、ContextLink 与 execution_followup，
+原 Action Arbiter 根据真实执行信封决定回复/控制，不由新入口输出生命周期动作。
+不额外注入 O 系列 lifecycle.works、pending requirements 或服务动作目录。
+
+重要限制：原版 compatible_update 不一定调用 Arbiter，而且旧执行投影只刷新待派发快照；
+运行中变化可能将旧实例标为 suspended/superseded，不保证运行 Agent 热更新。
+本轮没有悄悄修改这些旧语义，也不声称所有追问已经完整支持。
+任意历史任务的检索、取消/转交的真实执行能力也仍受原接口限制。
+
+批内首次新建成功后，后续消息的初次推理看不到新 Task ID，不能强行绑定。
+应用按原 ID/顺序重新理解这些原始消息，并消费真实前轮状态；过期推理保留为
+superseded_batch_inference，不执行、不据此合成任务关联。这会增加实际模型请求，须计入成本。
+纯常规批次或拒绝的新请求不触发这种刷新。
+
+## 5. 失败策略
+
+严格检查新增 wire 的互斥形状、完整索引、精确能力和当前/历史证据，不做语义输出修补。
+批级结构不合法时本批尚未提交效果；原始消息按消息至多一次退回原 fact-only Observer，
+不把失败 request 字段伪装成事实。恢复仍失败则留下错误，不忽略消息。
+常规消息成功进入原动作链后，原版有界 Arbiter 重试/修订策略保持原样。
+当前批级校验失败会重理解原本合法的其他项，额外费用和语义变化风险必须计量。
+
+## 6. 开关和验证
+
+仅在隔离进程设置：
+
+```text
+GM_AGENT_INTENT_PIPELINE_VERSION=6.5
+GM_AGENT_SEMANTIC_WIRE_VERSION=6.9
+GM_AGENT_ACTION_WIRE_VERSION=6.9
+GM_AGENT_ONESHOT_ENTRY_VERSION=n1
+GM_AGENT_TASK_FORMATION_POLICY=auto_authorized
+```
+
+关闭新入口：删除 GM_AGENT_ONESHOT_ENTRY_VERSION 或设为 legacy。
+不要设置 O 系列 Observer/Action 协议开关。密钥从本机安全配置注入，不能进入报告或仓库。
+N1 暂不支持 V6.9.3 短键 wire，配置错误会明确失败。
+
+离线门禁覆盖原版冻结、类型协议、权限、单来源持久化、回执一致、幂等、批内新状态和拒绝审计。
+付费前结果：590 passed，95 个原测试 skip；补充临时SQLite重建/幂等/原Arbiter追问后，
+最终593 passed，95 个原测试 skip；不代表语义准确率。
+冻结真实验证为 12 个完整会话，OFF/N1 各一轮，官方 DeepSeek Flash 关闭思考，
+独立 scorer2.19/contracts2.9；物理请求总上限180、token上限3M，负向或402停止扩量。
