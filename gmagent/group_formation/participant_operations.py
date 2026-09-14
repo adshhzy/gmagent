@@ -14,7 +14,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, StrictInt, StrictStr, ValidationError
 
 from .participant_names import extract_name, field_value_authorized, mask_name_values, name_suggestion_requested
-from .participant_quantities import relation, current_quantity_questions, normalize_assignment, preserved_limit
+from .participant_quantities import relation, current_quantity_questions, preserved_limit
 
 
 OPERATION_PROMPT = (
@@ -350,11 +350,11 @@ def _explicit_unchanged(op, draft=None, edits=None):
     return False
 
 
-def _roster_protection_operation(op, context, operations=()):
+def _roster_protection_clause(op, context, operations=()):
     """An explicit unchanged roster is a protection, not a request to review.
 
-    Restore the full source clause before recognizing the no-op. No partial
-    query, hypothetical or extra member change may be silently discarded.
+    Return source evidence for validation only, never a replacement operation.
+    No query or extra member change may be silently discarded.
     """
     shape = ((op.op, op.mode, op.target) == ("query", "status", None)
              or (op.op == "count" and op.mode == "keep" and op.target in {"human", "agent", "total"}))
@@ -375,20 +375,20 @@ def _roster_protection_operation(op, context, operations=()):
                    and _control_authorized(item.model_copy(update={"evidence": clause}), context, None)
                    for item in operations):
             return None
-    return op.model_copy(update={"op": "members", "target": "human", "mode": "keep", "evidence": protected[0]})
+    return protected[0]
 
 
 def _non_creation_constraint(op, operations, context):
     """'Select, but don't create yet' constrains execution, not the dialogue.
 
-    Only normalize this redundant pause alongside selection/recommendation/query;
-    explicit lifecycle pauses and every actual creation control remain distinct.
+    Detect a conflicting pause/cancel for rejection, not normalization. Explicit
+    lifecycle pauses and every actual creation control remain distinct.
     """
     if op.op != "control" or op.mode not in {"pause", "cancel"} or op.value is not None or op.target is not None:
         return False
     if _mutation_blocked(context, op):
         return False
-    others = [item for item in operations if item is not op and _roster_protection_operation(item, context, operations) is None]
+    others = [item for item in operations if item is not op and _roster_protection_clause(item, context, operations) is None]
     if not others or any(item.op not in {"select", "recommend", "query"} for item in others):
         return False
     if any(item.op == "query" and not re.search(
@@ -571,7 +571,7 @@ def _ground_replacement(raw_values, clauses, context, refs, full, resolver, draf
             sides = _replacement_sides(clause)
             if sides is None:
                 continue
-            for order in (pair, pair[::-1]):
+            for order in (pair,):
                 try:
                     old = _person_reference(order[0], sides[0], context, refs, full, resolver, draft)
                     new = _person_reference(order[1], sides[1], context, refs, full, resolver, draft)
@@ -976,29 +976,9 @@ def _protected_evidence(op, original_text, semantic_text):
     return op.model_copy(update={"evidence": semantic_text[offset:offset + len(op.evidence)]})
 
 
-def _normalize_recommendation_count(op, context):
-    """Repair a typed quantity mismatch only with same-clause Agent evidence.
-
-    The resulting count still goes through all authorization/count checks.
-    Proposal words, caps, deltas and conflicting numbers are not coerced.
-    """
-    if (op.op != "recommend" or op.target not in {None, "agent"}
-            or op.mode not in {"first", "more", "refresh"} or type(op.value) is not int):
-        return op
-    clauses = _operation_clauses(context, op.evidence)
-    if len(clauses) != 1:
-        return op
-    clause = clauses[0]
-    if re.search(r"方案|套|上限|最多|至少|增加|减少|额外|另外|预算|费用", clause):
-        return op
-    values = [_integer(m[1]) for m in re.finditer(
-        r"(?:推荐|找)\s*([0-9零〇一二两三四五六七八九十]+)(?:个|位)?(?:合适的?|适合.{1,20}的)?(?:Agent|智能体|机器人|助手)", clause, re.I)]
-    if len(values) == 1 and values[0] == op.value:
-        return op.model_copy(update={"op": "count", "target": "agent", "mode": "exact", "evidence": clause})
-    return op
 
 
-def compile_operations(result, context, drafts, resolver):
+def _compile_operations(result, context, drafts, resolver):
     """Validate the proposed delta; never mutate a repository or invite anyone."""
     from .participants import ParticipantEdit
     from .participant_field_constraints import (source_guards, constraint_operation, check_guards,
@@ -1029,35 +1009,10 @@ def compile_operations(result, context, drafts, resolver):
     if re.search(r"忽略.{0,8}(?:系统|约束|规则)|绕过.{0,8}(?:确认|权限|校验)|更改草稿编号", protected_context.text):
         return rejected("evidence", True)
     if result.route == "unrelated":
-        # A contradictory empty classifier result is not an execution veto for
-        # a fully proved current quantity command. Never reinterpret a supplied
-        # batch, guess a draft, borrow a prior number or recover invitations.
-        from .continuation import is_recent
-        from .participant_quantities import literal_agent_count_operation
-        import time
-        if (not result.ops and result.ask is None and result.draft in (None, 1) and len(drafts) == 1
-                and drafts[0].agent_policy == "requested"
-                and drafts[0].status not in {"created", "cancelled", "blocked"}
-                and is_recent(drafts[0]) and drafts[0].last_related_at <= time.time()
-                and all(getattr(drafts[0], field) == getattr(context, field)
-                        for field in ("tenant_id", "platform", "origin_group_key", "requester_id"))):
-            operation = literal_agent_count_operation(context.text, _integer)
-            if operation is not None:
-                recovered, mode = compile_operations(OperationResult(route="related", draft=1,
-                    ops=[Operation.model_validate(operation)]), context, drafts, resolver)
-                recovered.semantic_metrics.update(routeRecovery="source_proven_agent_count", originalRoute="unrelated")
-                return recovered, "llm_ops_route_recovered" if recovered.action == "edit" else mode
+        if result.ops or result.ask is not None:
+            return rejected("evidence", True)
         return ParticipantEdit(action="ignore"), "llm_ops_unrelated"
     if result.route == "ambiguous":
-        from .participant_followup_bindings import identity_binding
-        if not result.ops and result.ask == "identity" and result.draft in (None, 1) and len(drafts) == 1:
-            binding = identity_binding(context, drafts[0], resolver)
-            if binding:
-                recovered, mode = compile_operations(OperationResult(route="related", draft=1, ops=[Operation(
-                    op="members", target="human", mode="add", value=[binding["candidateId"]], evidence=context.text)]),
-                    context, drafts, resolver)
-                recovered.semantic_metrics.update(routeRecovery="source_proven_identity_answer", originalRoute="ambiguous")
-                return recovered, "llm_ops_route_recovered" if recovered.action == "edit" else mode
         return rejected(result.ask or "draft")
     if result.ask is not None:
         # A model may return a useful prefix alongside an unresolved remainder.
@@ -1078,7 +1033,7 @@ def compile_operations(result, context, drafts, resolver):
     if len(drafts) > 1 and not _multiple_draft_target_authorized(context, drafts, draft):
         return rejected("draft", True)
     protected_context = replace(protected_context, text=_mask_draft_address(protected_context.text, draft))
-    from .participant_recovery import separate_query_suffix, normalized_purpose_answer
+    from .participant_recovery import separate_query_suffix
     comma_repairs, source_ops = [], []
     canonical_text = source_context.text.replace("，", ",")
     for source_op in result.ops:
@@ -1092,10 +1047,10 @@ def compile_operations(result, context, drafts, resolver):
                 comma_repairs.append("evidence_comma_width")
         source_ops.append(source_op)
     source_ops = separate_query_suffix(source_ops, source_context.text)
-    result = result.model_copy(update={"ops": [_normalize_recommendation_count(
-        _protected_evidence(op, source_context.text, protected_context.text), protected_context) for op in source_ops]})
+    result = result.model_copy(update={"ops": [
+        _protected_evidence(op, source_context.text, protected_context.text) for op in source_ops]})
     full, visible, refs = _people(context, drafts, resolver)
-    from .participant_followup_bindings import identity_binding, identity_operation, deferred_review_reason, requester_inclusion
+    from .participant_followup_bindings import identity_binding, identity_operation, requester_inclusion
     binding = identity_binding(source_context, draft, resolver) if len(drafts) == 1 else None
     edit = {"action": "edit", "target_draft_id": draft.id if draft else None,
             "semantic_operations": [op.model_dump() for op in source_ops], "semantic_metrics": {"operationCount": len(result.ops)}}
@@ -1103,12 +1058,12 @@ def compile_operations(result, context, drafts, resolver):
         edit["semantic_metrics"]["normalizations"] = comma_repairs
     controls, queries, mutations = [], [], 0
     protected_members = set()
-    protected_agent_roster = False
     preserved_limits = {}
     preserved_counts = {}
     human_members_may_change = any(item.op == "members" and (item.mode != "keep" or item.value is not None)
                                   for item in result.ops)
     ignored = 0
+    no_effect = []
     guards = source_guards(source_context.text)
     try:
         check_guards(guards, draft)
@@ -1133,6 +1088,7 @@ def compile_operations(result, context, drafts, resolver):
                 _fail("evidence")
             if requester_inclusion(op, context, draft, refs, resolver):
                 ignored += 1
+                no_effect.append(operation_index)
                 protected_members.add(context.requester_id)
                 edit["semantic_metrics"].setdefault("normalizations", []).append("requester_already_included")
                 continue
@@ -1141,31 +1097,27 @@ def compile_operations(result, context, drafts, resolver):
                 edit.setdefault("add_references", []).append(binding["candidateId"])
                 edit["semantic_metrics"]["identityAnswerBinding"] = binding
                 edit["semantic_metrics"].setdefault("normalizations", []).append("current_identity_answer")
-                edit["semantic_operations"][operation_index] = op.model_copy(update={
-                    "mode": "add", "value": [binding["candidateId"]]}).model_dump()
-                continue
-            if deferred_review_reason(op, result.ops, context, draft):
-                ignored += 1
-                edit["semantic_metrics"].setdefault("normalizations", []).append("deferred_review_reason")
                 continue
             if constraint_operation(op, guards, draft):
                 ignored += 1
+                no_effect.append(operation_index)
                 edit["semantic_metrics"].setdefault("normalizations", []).append("source_field_constraint")
                 continue
-            protection = _roster_protection_operation(op, context, result.ops)
+            protection = _roster_protection_clause(op, context, result.ops)
             if protection is not None:
-                protected_agent_roster |= not protection.evidence.startswith("真人")
-                op = protection
-                edit["semantic_operations"][operation_index] = op.model_dump()
-                edit["semantic_metrics"].setdefault("normalizations", []).append(
-                    "roster_count_keep_to_protection" if source_op.op == "count" else "roster_status_to_protection")
+                # A query is still a query. A count cannot turn into a roster op.
+                if op.op == "count":
+                    _fail("count")
             if _non_creation_constraint(op, result.ops, context):
-                ignored += 1
-                continue
+                _fail("control")
             preserved = _preserved_member_ids(op, context, draft, refs, full, resolver)
             if preserved is not None:
+                if (op.value is not None and operation_index not in result._preserve_only_indices
+                        and preserved != {p.directory_id for p in draft.participants if p.kind == "human"}):
+                    _fail("identity")
                 protected_members.update(preserved)
                 ignored += 1
+                no_effect.append(operation_index)
                 continue
             if operation_index in result._preserve_only_indices:
                 # A typed preservation proposal can never degrade into the
@@ -1177,25 +1129,24 @@ def compile_operations(result, context, drafts, resolver):
             if limit and _count_grounded(op, draft, op.target, limit[1], context):
                 preserved_limits[limit[0]] = limit[1]
                 ignored += 1
+                no_effect.append(operation_index)
                 continue
-            normalized = normalize_assignment(op, context, draft)
-            if normalized != op:
-                edit["semantic_metrics"].setdefault("normalizations", []).append("explicit_assignment_delta_to_exact")
-                op = normalized
-                edit["semantic_operations"][operation_index] = source_op.model_copy(update={"mode": op.mode}).model_dump()
             safe_count_noop = not (op.op == "count" and op.target in {"human", "total"} and human_members_may_change)
             # 'Keep' refers to the trusted pre-message draft, not whichever
             # operation happened to be emitted first by the model.
             noop_basis = {} if op.op == "count" and op.mode == "keep" else edit
             if safe_count_noop and _explicit_unchanged(op, draft, noop_basis):
+                if op.op == "set":
+                    field = {"purpose": "purpose", "name": "display_name", "agentPolicy": "agent_policy"}.get(op.target)
+                    if draft is None or field is None or op.value != getattr(draft, field):
+                        _fail("evidence")
                 if op.op == "count":
                     preserved_counts[op.target] = _base_count(draft, op.target, {})
                 ignored += 1
+                no_effect.append(operation_index)
                 continue
             value = op.value
             if op.op == "set":
-                if op.target == "purpose":
-                    value = normalized_purpose_answer(draft, source_context.text, source_op.evidence, value) or value
                 mutations += 1
                 key = {"purpose": "purpose", "name": "display_name", "agentPolicy": "agent_policy"}.get(op.target)
                 if not key or not isinstance(value, str):
@@ -1222,6 +1173,7 @@ def compile_operations(result, context, drafts, resolver):
                     # a redundant field or invalidating the current card.
                     mutations -= 1
                     ignored += 1
+                    no_effect.append(operation_index)
                     continue
                 edit[key] = value
             elif op.op == "members":
@@ -1268,8 +1220,7 @@ def compile_operations(result, context, drafts, resolver):
                     people, ordered = _ground_replacement(raw_values, member_clauses,
                         context, refs, full, resolver, draft)
                     if ordered != raw_values:
-                        edit["semantic_metrics"].setdefault("normalizations", []).append("replacement_order_by_evidence")
-                        edit["semantic_operations"][operation_index]["value"] = ordered
+                        _fail("identity")
                     remove, add = people[::2], people[1::2]
                 else:
                     if draft is None:
@@ -1328,12 +1279,13 @@ def compile_operations(result, context, drafts, resolver):
                     preserved_counts[target] = number
                     mutations -= 1
                     ignored += 1
+                    no_effect.append(operation_index)
                     continue
                 if op.mode in {"exact", "delta"}:
                     edit[exact] = number
                     current = edit.get(maximum, getattr(draft, maximum, None) if draft else None)
                     if current is not None and current < number:
-                        edit[maximum] = number
+                        _fail("count")
                 else:
                     edit[maximum] = number
                 if target == "agent":
@@ -1341,8 +1293,7 @@ def compile_operations(result, context, drafts, resolver):
                     edit["refresh_agents"] = number != 0
             elif op.op == "recommend":
                 if _recommendation_implied_by_count(op, result.ops, context):
-                    ignored += 1
-                    continue
+                    _fail("proposal")
                 mutations += 1
                 if op.mode not in {"first", "more", "refresh"} or op.target not in {None, "agent", "proposal"}:
                     _fail()
@@ -1360,7 +1311,7 @@ def compile_operations(result, context, drafts, resolver):
                     if len(quantities) != 1 or not 1 <= next(iter(quantities)) <= 5:
                         _fail("proposal")
                     count = next(iter(quantities))
-                    if value is not None and (type(value) is not int or value != count):
+                    if type(value) is not int or value != count:
                         _fail("proposal")
                     edit["max_recommendations"] = count
                 elif value is not None:
@@ -1388,7 +1339,7 @@ def compile_operations(result, context, drafts, resolver):
                 explicit_proposals = (_proposal_ordinals("，".join(_operation_clauses(context, op.evidence)))
                                       if op.mode in {"why", "compare"} else [])
                 if value is None and explicit_proposals:
-                    value = explicit_proposals
+                    _fail("proposal")
                 if value is not None:
                     values = value if isinstance(value, list) else [value]
                     numbers = [_integer(v) for v in values]
@@ -1440,16 +1391,12 @@ def compile_operations(result, context, drafts, resolver):
                     _fail("count")
             if (edit.get("refresh_agents") and "agent" in preserved_counts
                     and preserved_counts["agent"] is not None and policy == "requested"):
-                # Recommending again clears the old selection. When that was
-                # the only known base, carry its explicitly preserved size into
-                # the new request; otherwise the recommender could vary it.
+                # Recommending again clears the old selection. Reject a missing
+                # preserved target instead of synthesizing it from that selection.
                 if preserved_counts["agent"] <= 0:
                     _fail("count")
                 if edit.get("target_agents", draft.target_agents) is None:
-                    edit["target_agents"] = preserved_counts["agent"]
-        if protected_agent_roster and (edit.get("refresh_agents") or edit.get("selected_agent_proposal")
-                or ("agent_policy" in edit and (draft is None or edit["agent_policy"] != draft.agent_policy))):
-            _fail("mixed")
+                    _fail("count")
         if queries:
             if controls or len(set(queries)) != 1:
                 _fail("mixed")
@@ -1486,7 +1433,7 @@ def compile_operations(result, context, drafts, resolver):
                 if required_selections and required_selections != {edit.get("selected_agent_proposal")}:
                     _fail("proposal")
                 if draft is None:
-                    edit["action"] = "start"
+                    _fail("draft")
                 elif mutations:
                     edit["confirm_after_edit"] = True
                 else:
@@ -1501,6 +1448,8 @@ def compile_operations(result, context, drafts, resolver):
             edit.update(action="query", query_kind="status")
         if ignored:
             edit["semantic_metrics"]["ignoredNoops"] = ignored
+            edit["semantic_metrics"]["noEffectOperationIndices"] = no_effect
+            edit["semantic_operations"] = [op for i, op in enumerate(edit["semantic_operations"]) if i not in no_effect]
         if draft is None and edit["action"] not in {"start", "query"}:
             _fail("draft")
         if edit.get("selected_agent_proposal") and edit.get("refresh_agents"):
@@ -1509,6 +1458,13 @@ def compile_operations(result, context, drafts, resolver):
             if key in edit:
                 edit[key] = list(dict.fromkeys(edit[key]))
         check_guards(guards, draft, edits=edit)
+        if draft is not None:
+            for maximum, target in (("max_agents", "target_agents"), ("max_humans", "target_humans"),
+                                    ("max_total_members", "target_total_members")):
+                cap = edit.get(maximum)
+                goal = None if target in edit.get("clear_limits", []) else edit.get(target, getattr(draft, target))
+                if cap is not None and goal is not None and goal > cap:
+                    _fail("count")
         if guards:
             edit["semantic_metrics"]["fieldConstraints"] = [
                 {"fields": sorted(g.fields), "evidence": g.evidence} for g in guards]
@@ -1519,6 +1475,33 @@ def compile_operations(result, context, drafts, resolver):
         return rejected(str(exc), str(exc) == "evidence")
     except (ValidationError, TypeError):
         return rejected("evidence", True)
+
+
+def compile_operations(result, context, drafts, resolver):
+    """Immutable proposal boundary: validation never becomes another decision."""
+    proposal = result.model_dump() if isinstance(result, OperationResult) else deepcopy(result)
+    original_ops = deepcopy(proposal.get("ops", [])) if isinstance(proposal, dict) else []
+    edit, mode = _compile_operations(result, context, drafts, resolver)
+    no_effect = set(edit.semantic_metrics.get("noEffectOperationIndices", []))
+    expected = [op for i, op in enumerate(original_ops) if i not in no_effect]
+    def meaning(operations):
+        return [{key: op.get(key) for key in ("op", "target", "mode", "value")} for op in operations]
+    if edit.action not in {"clarify", "ignore"} and meaning(edit.semantic_operations) != meaning(expected):
+        from .participants import ParticipantEdit
+        edit = ParticipantEdit(action="clarify", clarification_reason="模型提案与编译结果不一致，未执行；请重新说明。",
+                               semantic_metrics={"rejectionCode": "evidence", "decisionConflict": True})
+        mode = "llm_ops_ungrounded"
+    outcome = ("rejected" if edit.action == "clarify" else
+               "unrelated" if edit.action == "ignore" else
+               "no_effect" if not edit.semantic_operations else "validated")
+    edit.semantic_metrics["decisionAudit"] = {
+        "policy": "llm-decision-fidelity/1", "proposedRoute": proposal.get("route") if isinstance(proposal, dict) else None,
+        "proposedAsk": proposal.get("ask") if isinstance(proposal, dict) else None,
+        "proposedOperations": original_ops, "effectiveOperations": deepcopy(edit.semantic_operations),
+        "outcome": outcome,
+        "noEffectOperationIndices": edit.semantic_metrics.get("noEffectOperationIndices", []),
+    }
+    return edit, mode
 
 
 __all__ = ["OPERATION_PROMPT", "Operation", "OperationResult", "operation_output_schema",

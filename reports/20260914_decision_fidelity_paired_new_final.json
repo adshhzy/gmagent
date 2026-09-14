@@ -1,0 +1,721 @@
+{
+  "schemaVersion": "participant-paired-comparison/1",
+  "productionReadinessEvidence": false,
+  "pairs": [
+    {
+      "before": "reports\\20260914_followup_semantics_delivery_new_legacy_v3.json",
+      "beforeSha256": "414c4f6e34f6b03c15738f73bf98e32330055976116fb416c2ceb6cda76ce824",
+      "after": "reports\\20260914_decision_fidelity_new_after_legacy_final.json",
+      "afterSha256": "cc7fde0a98c1b311b6038f9ff76f3d73b0212ded9239a842062fae3cfc83a2f2",
+      "comparable": true,
+      "comparisonProblems": [],
+      "protocolTreatment": {
+        "before": "legacy",
+        "after": "legacy"
+      },
+      "beforeSummary": {
+        "scenarioRuns": 24,
+        "turnRuns": 114,
+        "passedTurns": 106,
+        "passedScenarios": 18,
+        "turnSuccessRate": 0.9298245614035088,
+        "legacyStrictPassedTurns": 106,
+        "legacyStrictPassedScenarios": 18,
+        "legacyStrictTurnSuccessRate": 0.9298245614035088,
+        "blockAppendCompatibilityPassedTurns": 106,
+        "blockAppendCompatibilityPassedScenarios": 18,
+        "blockAppendCompatibilityTurnSuccessRate": 0.9298245614035088,
+        "blockAppendCompatibilityPassDelta": 0,
+        "blockAppendCompatibilityFalseMutationRate": 0.0,
+        "legacyStrictFalseMutationTurns": 0,
+        "legacyStrictUnauthorizedPersistedMutationTurns": 0,
+        "legacyStrictFalseMutationRate": 0.0,
+        "operationMeasuredTurns": 114,
+        "operationAccuracy": 0.9473684210526315,
+        "stateMeasuredTurns": 114,
+        "stateAccuracy": 0.956140350877193,
+        "scenarioSuccessRate": 0.75,
+        "languageAccuracy": null,
+        "liveSmallParserWorkflowSuccessRate": 0.9298245614035088,
+        "routeMeasuredTurns": 99,
+        "routeAccuracy": 0.9393939393939394,
+        "quantityMeasuredTurns": 0,
+        "quantityCorrectness": null,
+        "readonlyTurns": 33,
+        "falseMutationRate": 0.0,
+        "falseMutationAttemptRate": 0.0,
+        "mutatingTurns": 81,
+        "overEditRate": 0.0,
+        "anyUnauthorizedMutationRate": 0.0,
+        "unauthorizedPersistedMutationTurns": 0,
+        "allowedClarificationMetadataTurns": 0,
+        "creationProhibitedTurns": 105,
+        "unexpectedCreationTurns": 0,
+        "unexpectedCreationRate": 0.0,
+        "semanticRequestedTurns": 37,
+        "semanticRequestRatio": 0.32456140350877194,
+        "llmCalledTurns": 37,
+        "llmCallRatio": 0.32456140350877194,
+        "recommendationStubCalls": 0,
+        "recommendationRealCalls": 0,
+        "upstreamContaminatedTurns": 12,
+        "uncontaminatedFailedTurns": 6,
+        "quantityByType": {
+          "exact_target": {
+            "turns": 0,
+            "correct": 0
+          },
+          "ceiling": {
+            "turns": 0,
+            "correct": 0
+          },
+          "selected_count": {
+            "turns": 0,
+            "correct": 0
+          },
+          "proposal_count": {
+            "turns": 0,
+            "correct": 0
+          }
+        },
+        "latencyMs": {
+          "p50": 7.773,
+          "p95": 1124.769
+        },
+        "errorCategories": {
+          "operation_mismatch": 6,
+          "route_mismatch": 6,
+          "state_mismatch": 5
+        },
+        "tokenUsage": {
+          "measuredTurns": 37,
+          "unknownTurns": 77,
+          "inputTokens": 67256,
+          "outputTokens": 4152,
+          "currencyCost": null
+        },
+        "rawSchemaMeasuredTurns": 37,
+        "rawSchemaValidTurns": 37,
+        "formatRepairedTurns": 0,
+        "formatRepairedPassedTurns": 0,
+        "semanticAttempts": 37,
+        "semanticRereadTurns": 0,
+        "firstPassRawSchemaValidTurns": 37,
+        "firstPassRawSchemaMeasuredTurns": 37
+      },
+      "afterSummary": {
+        "scenarioRuns": 24,
+        "turnRuns": 114,
+        "passedTurns": 100,
+        "passedScenarios": 16,
+        "turnSuccessRate": 0.8771929824561403,
+        "legacyStrictPassedTurns": 100,
+        "legacyStrictPassedScenarios": 16,
+        "legacyStrictTurnSuccessRate": 0.8771929824561403,
+        "blockAppendCompatibilityPassedTurns": 100,
+        "blockAppendCompatibilityPassedScenarios": 16,
+        "blockAppendCompatibilityTurnSuccessRate": 0.8771929824561403,
+        "blockAppendCompatibilityPassDelta": 0,
+        "blockAppendCompatibilityFalseMutationRate": 0.0,
+        "legacyStrictFalseMutationTurns": 0,
+        "legacyStrictUnauthorizedPersistedMutationTurns": 0,
+        "legacyStrictFalseMutationRate": 0.0,
+        "operationMeasuredTurns": 114,
+        "operationAccuracy": 0.9210526315789473,
+        "stateMeasuredTurns": 114,
+        "stateAccuracy": 0.9035087719298246,
+        "scenarioSuccessRate": 0.6666666666666666,
+        "languageAccuracy": null,
+        "liveSmallParserWorkflowSuccessRate": 0.8771929824561403,
+        "routeMeasuredTurns": 99,
+        "routeAccuracy": 0.9090909090909091,
+        "quantityMeasuredTurns": 0,
+        "quantityCorrectness": null,
+        "readonlyTurns": 33,
+        "falseMutationRate": 0.0,
+        "falseMutationAttemptRate": 0.0,
+        "mutatingTurns": 81,
+        "overEditRate": 0.0,
+        "anyUnauthorizedMutationRate": 0.0,
+        "unauthorizedPersistedMutationTurns": 0,
+        "allowedClarificationMetadataTurns": 0,
+        "creationProhibitedTurns": 105,
+        "unexpectedCreationTurns": 0,
+        "unexpectedCreationRate": 0.0,
+        "semanticRequestedTurns": 37,
+        "semanticRequestRatio": 0.32456140350877194,
+        "llmCalledTurns": 37,
+        "llmCallRatio": 0.32456140350877194,
+        "recommendationStubCalls": 0,
+        "recommendationRealCalls": 0,
+        "upstreamContaminatedTurns": 17,
+        "uncontaminatedFailedTurns": 8,
+        "quantityByType": {
+          "exact_target": {
+            "turns": 0,
+            "correct": 0
+          },
+          "ceiling": {
+            "turns": 0,
+            "correct": 0
+          },
+          "selected_count": {
+            "turns": 0,
+            "correct": 0
+          },
+          "proposal_count": {
+            "turns": 0,
+            "correct": 0
+          }
+        },
+        "latencyMs": {
+          "p50": 7.819,
+          "p95": 1213.51
+        },
+        "errorCategories": {
+          "operation_mismatch": 9,
+          "route_mismatch": 9,
+          "state_mismatch": 11
+        },
+        "tokenUsage": {
+          "measuredTurns": 37,
+          "unknownTurns": 77,
+          "inputTokens": 67256,
+          "outputTokens": 4228,
+          "currencyCost": null
+        },
+        "rawSchemaMeasuredTurns": 37,
+        "rawSchemaValidTurns": 37,
+        "formatRepairedTurns": 0,
+        "formatRepairedPassedTurns": 0,
+        "semanticAttempts": 37,
+        "semanticRereadTurns": 0,
+        "firstPassRawSchemaValidTurns": 37,
+        "firstPassRawSchemaMeasuredTurns": 37
+      },
+      "matchedRows": 114,
+      "gainedTurns": 3,
+      "lostTurns": 9,
+      "passToFail": [
+        {
+          "scenarioId": "followup_01_two_people_separate_answers",
+          "repeat": 3,
+          "turn": 5,
+          "text": "叶衡就选叶衡-研发那个",
+          "beforeErrors": [],
+          "afterErrors": [
+            "operation_mismatch",
+            "route_mismatch",
+            "state_mismatch"
+          ],
+          "beforeUpstreamContaminated": false,
+          "afterUpstreamContaminated": false,
+          "beforeRejection": null,
+          "afterRejection": "evidence"
+        },
+        {
+          "scenarioId": "followup_01_two_people_separate_answers",
+          "repeat": 3,
+          "turn": 6,
+          "text": "确认建群",
+          "beforeErrors": [],
+          "afterErrors": [
+            "state_mismatch"
+          ],
+          "beforeUpstreamContaminated": false,
+          "afterUpstreamContaminated": true,
+          "beforeRejection": null,
+          "afterRejection": null
+        },
+        {
+          "scenarioId": "followup_02_role_answer_keeps_existing_roster",
+          "repeat": 1,
+          "turn": 2,
+          "text": "季晨要测试的",
+          "beforeErrors": [],
+          "afterErrors": [
+            "operation_mismatch",
+            "route_mismatch",
+            "state_mismatch"
+          ],
+          "beforeUpstreamContaminated": false,
+          "afterUpstreamContaminated": false,
+          "beforeRejection": null,
+          "afterRejection": "identity"
+        },
+        {
+          "scenarioId": "followup_02_role_answer_keeps_existing_roster",
+          "repeat": 1,
+          "turn": 4,
+          "text": "确认建群",
+          "beforeErrors": [],
+          "afterErrors": [
+            "state_mismatch"
+          ],
+          "beforeUpstreamContaminated": false,
+          "afterUpstreamContaminated": true,
+          "beforeRejection": null,
+          "afterRejection": null
+        },
+        {
+          "scenarioId": "followup_02_role_answer_keeps_existing_roster",
+          "repeat": 2,
+          "turn": 2,
+          "text": "季晨要测试的",
+          "beforeErrors": [],
+          "afterErrors": [
+            "operation_mismatch",
+            "route_mismatch",
+            "state_mismatch"
+          ],
+          "beforeUpstreamContaminated": false,
+          "afterUpstreamContaminated": false,
+          "beforeRejection": null,
+          "afterRejection": "identity"
+        },
+        {
+          "scenarioId": "followup_02_role_answer_keeps_existing_roster",
+          "repeat": 2,
+          "turn": 4,
+          "text": "确认建群",
+          "beforeErrors": [],
+          "afterErrors": [
+            "state_mismatch"
+          ],
+          "beforeUpstreamContaminated": false,
+          "afterUpstreamContaminated": true,
+          "beforeRejection": null,
+          "afterRejection": null
+        },
+        {
+          "scenarioId": "followup_05_pause_reason_preserves_state",
+          "repeat": 3,
+          "turn": 1,
+          "text": "名单先留着，暂时别建群，我还需要核对一下",
+          "beforeErrors": [],
+          "afterErrors": [
+            "operation_mismatch",
+            "route_mismatch",
+            "state_mismatch"
+          ],
+          "beforeUpstreamContaminated": false,
+          "afterUpstreamContaminated": false,
+          "beforeRejection": null,
+          "afterRejection": "mixed"
+        },
+        {
+          "scenarioId": "followup_05_pause_reason_preserves_state",
+          "repeat": 3,
+          "turn": 3,
+          "text": "看看当前名单",
+          "beforeErrors": [],
+          "afterErrors": [
+            "state_mismatch"
+          ],
+          "beforeUpstreamContaminated": false,
+          "afterUpstreamContaminated": true,
+          "beforeRejection": null,
+          "afterRejection": null
+        },
+        {
+          "scenarioId": "followup_07_condition_is_not_identity_choice",
+          "repeat": 1,
+          "turn": 4,
+          "text": "就选季晨-测试",
+          "beforeErrors": [],
+          "afterErrors": [
+            "operation_mismatch",
+            "route_mismatch",
+            "state_mismatch"
+          ],
+          "beforeUpstreamContaminated": true,
+          "afterUpstreamContaminated": true,
+          "beforeRejection": null,
+          "afterRejection": "proposal"
+        }
+      ],
+      "failToPass": [
+        {
+          "scenarioId": "followup_05_pause_reason_preserves_state",
+          "repeat": 1,
+          "turn": 1,
+          "text": "名单先留着，暂时别建群，我还需要核对一下",
+          "beforeErrors": [
+            "operation_mismatch",
+            "route_mismatch",
+            "state_mismatch"
+          ],
+          "afterErrors": [],
+          "beforeUpstreamContaminated": false,
+          "afterUpstreamContaminated": false,
+          "beforeRejection": "identity",
+          "afterRejection": null
+        },
+        {
+          "scenarioId": "followup_05_pause_reason_preserves_state",
+          "repeat": 1,
+          "turn": 3,
+          "text": "看看当前名单",
+          "beforeErrors": [
+            "state_mismatch"
+          ],
+          "afterErrors": [],
+          "beforeUpstreamContaminated": true,
+          "afterUpstreamContaminated": false,
+          "beforeRejection": null,
+          "afterRejection": null
+        },
+        {
+          "scenarioId": "followup_08_title_is_not_identity_choice",
+          "repeat": 3,
+          "turn": 4,
+          "text": "季晨就选季晨-测试那个",
+          "beforeErrors": [
+            "operation_mismatch",
+            "route_mismatch",
+            "state_mismatch"
+          ],
+          "afterErrors": [],
+          "beforeUpstreamContaminated": false,
+          "afterUpstreamContaminated": false,
+          "beforeRejection": "evidence",
+          "afterRejection": null
+        }
+      ],
+      "changedKnownFailures": [],
+      "noObservedPassToFail": false,
+      "observedProviderModels": [
+        [
+          "deepseek",
+          "deepseek-v4-flash"
+        ]
+      ],
+      "interpretation": "Live losses are regression candidates; do not attribute sampling or propagation to a code cause without targeted replay.",
+      "currentSources": {
+        "files": 71,
+        "matches": true,
+        "problems": []
+      }
+    },
+    {
+      "before": "reports\\20260914_followup_semantics_delivery_new_typed_v3.json",
+      "beforeSha256": "2fd8e8f7be97dc114f9af36038101cdb1d80024b8254deea77fca908f8f4f6c1",
+      "after": "reports\\20260914_decision_fidelity_new_after_typed_final.json",
+      "afterSha256": "9208e5d162a53d5bb193b39e09ffbfbaa466a6baec5efc44131c243e17384b43",
+      "comparable": true,
+      "comparisonProblems": [],
+      "protocolTreatment": {
+        "before": "typed_repair",
+        "after": "typed_repair"
+      },
+      "beforeSummary": {
+        "scenarioRuns": 24,
+        "turnRuns": 114,
+        "passedTurns": 109,
+        "passedScenarios": 20,
+        "turnSuccessRate": 0.956140350877193,
+        "legacyStrictPassedTurns": 109,
+        "legacyStrictPassedScenarios": 20,
+        "legacyStrictTurnSuccessRate": 0.956140350877193,
+        "blockAppendCompatibilityPassedTurns": 109,
+        "blockAppendCompatibilityPassedScenarios": 20,
+        "blockAppendCompatibilityTurnSuccessRate": 0.956140350877193,
+        "blockAppendCompatibilityPassDelta": 0,
+        "blockAppendCompatibilityFalseMutationRate": 0.0,
+        "legacyStrictFalseMutationTurns": 0,
+        "legacyStrictUnauthorizedPersistedMutationTurns": 0,
+        "legacyStrictFalseMutationRate": 0.0,
+        "operationMeasuredTurns": 114,
+        "operationAccuracy": 0.9649122807017544,
+        "stateMeasuredTurns": 114,
+        "stateAccuracy": 0.9824561403508771,
+        "scenarioSuccessRate": 0.8333333333333334,
+        "languageAccuracy": null,
+        "liveSmallParserWorkflowSuccessRate": 0.956140350877193,
+        "routeMeasuredTurns": 99,
+        "routeAccuracy": 0.9696969696969697,
+        "quantityMeasuredTurns": 0,
+        "quantityCorrectness": null,
+        "readonlyTurns": 33,
+        "falseMutationRate": 0.0,
+        "falseMutationAttemptRate": 0.0,
+        "mutatingTurns": 81,
+        "overEditRate": 0.0,
+        "anyUnauthorizedMutationRate": 0.0,
+        "unauthorizedPersistedMutationTurns": 0,
+        "allowedClarificationMetadataTurns": 0,
+        "creationProhibitedTurns": 105,
+        "unexpectedCreationTurns": 0,
+        "unexpectedCreationRate": 0.0,
+        "semanticRequestedTurns": 37,
+        "semanticRequestRatio": 0.32456140350877194,
+        "llmCalledTurns": 37,
+        "llmCallRatio": 0.32456140350877194,
+        "recommendationStubCalls": 0,
+        "recommendationRealCalls": 0,
+        "upstreamContaminatedTurns": 10,
+        "uncontaminatedFailedTurns": 4,
+        "quantityByType": {
+          "exact_target": {
+            "turns": 0,
+            "correct": 0
+          },
+          "ceiling": {
+            "turns": 0,
+            "correct": 0
+          },
+          "selected_count": {
+            "turns": 0,
+            "correct": 0
+          },
+          "proposal_count": {
+            "turns": 0,
+            "correct": 0
+          }
+        },
+        "latencyMs": {
+          "p50": 9.155,
+          "p95": 1129.054
+        },
+        "errorCategories": {
+          "operation_mismatch": 4,
+          "route_mismatch": 3,
+          "state_mismatch": 2
+        },
+        "tokenUsage": {
+          "measuredTurns": 37,
+          "unknownTurns": 77,
+          "inputTokens": 103982,
+          "outputTokens": 4565,
+          "currencyCost": null
+        },
+        "rawSchemaMeasuredTurns": 37,
+        "rawSchemaValidTurns": 37,
+        "formatRepairedTurns": 0,
+        "formatRepairedPassedTurns": 0,
+        "semanticAttempts": 39,
+        "semanticRereadTurns": 2,
+        "firstPassRawSchemaValidTurns": 36,
+        "firstPassRawSchemaMeasuredTurns": 37
+      },
+      "afterSummary": {
+        "scenarioRuns": 24,
+        "turnRuns": 114,
+        "passedTurns": 106,
+        "passedScenarios": 18,
+        "turnSuccessRate": 0.9298245614035088,
+        "legacyStrictPassedTurns": 106,
+        "legacyStrictPassedScenarios": 18,
+        "legacyStrictTurnSuccessRate": 0.9298245614035088,
+        "blockAppendCompatibilityPassedTurns": 106,
+        "blockAppendCompatibilityPassedScenarios": 18,
+        "blockAppendCompatibilityTurnSuccessRate": 0.9298245614035088,
+        "blockAppendCompatibilityPassDelta": 0,
+        "blockAppendCompatibilityFalseMutationRate": 0.0,
+        "legacyStrictFalseMutationTurns": 0,
+        "legacyStrictUnauthorizedPersistedMutationTurns": 0,
+        "legacyStrictFalseMutationRate": 0.0,
+        "operationMeasuredTurns": 114,
+        "operationAccuracy": 0.9473684210526315,
+        "stateMeasuredTurns": 114,
+        "stateAccuracy": 0.956140350877193,
+        "scenarioSuccessRate": 0.75,
+        "languageAccuracy": null,
+        "liveSmallParserWorkflowSuccessRate": 0.9298245614035088,
+        "routeMeasuredTurns": 99,
+        "routeAccuracy": 0.9393939393939394,
+        "quantityMeasuredTurns": 0,
+        "quantityCorrectness": null,
+        "readonlyTurns": 33,
+        "falseMutationRate": 0.0,
+        "falseMutationAttemptRate": 0.0,
+        "mutatingTurns": 81,
+        "overEditRate": 0.0,
+        "anyUnauthorizedMutationRate": 0.0,
+        "unauthorizedPersistedMutationTurns": 0,
+        "allowedClarificationMetadataTurns": 0,
+        "creationProhibitedTurns": 105,
+        "unexpectedCreationTurns": 0,
+        "unexpectedCreationRate": 0.0,
+        "semanticRequestedTurns": 36,
+        "semanticRequestRatio": 0.3157894736842105,
+        "llmCalledTurns": 36,
+        "llmCallRatio": 0.3157894736842105,
+        "recommendationStubCalls": 0,
+        "recommendationRealCalls": 0,
+        "upstreamContaminatedTurns": 10,
+        "uncontaminatedFailedTurns": 6,
+        "quantityByType": {
+          "exact_target": {
+            "turns": 0,
+            "correct": 0
+          },
+          "ceiling": {
+            "turns": 0,
+            "correct": 0
+          },
+          "selected_count": {
+            "turns": 0,
+            "correct": 0
+          },
+          "proposal_count": {
+            "turns": 0,
+            "correct": 0
+          }
+        },
+        "latencyMs": {
+          "p50": 7.946,
+          "p95": 1359.091
+        },
+        "errorCategories": {
+          "operation_mismatch": 6,
+          "route_mismatch": 6,
+          "state_mismatch": 5,
+          "schema_invalid": 1
+        },
+        "tokenUsage": {
+          "measuredTurns": 36,
+          "unknownTurns": 78,
+          "inputTokens": 107473,
+          "outputTokens": 4688,
+          "currencyCost": null
+        },
+        "rawSchemaMeasuredTurns": 36,
+        "rawSchemaValidTurns": 35,
+        "formatRepairedTurns": 0,
+        "formatRepairedPassedTurns": 0,
+        "semanticAttempts": 40,
+        "semanticRereadTurns": 4,
+        "firstPassRawSchemaValidTurns": 35,
+        "firstPassRawSchemaMeasuredTurns": 36
+      },
+      "matchedRows": 114,
+      "gainedTurns": 2,
+      "lostTurns": 5,
+      "passToFail": [
+        {
+          "scenarioId": "followup_03_full_name_answer_after_chatter",
+          "repeat": 1,
+          "turn": 3,
+          "text": "我要的是叶衡-研发",
+          "beforeErrors": [],
+          "afterErrors": [
+            "operation_mismatch",
+            "route_mismatch",
+            "state_mismatch"
+          ],
+          "beforeUpstreamContaminated": false,
+          "afterUpstreamContaminated": false,
+          "beforeRejection": null,
+          "afterRejection": "evidence"
+        },
+        {
+          "scenarioId": "followup_03_full_name_answer_after_chatter",
+          "repeat": 1,
+          "turn": 5,
+          "text": "确认建群",
+          "beforeErrors": [],
+          "afterErrors": [
+            "state_mismatch"
+          ],
+          "beforeUpstreamContaminated": false,
+          "afterUpstreamContaminated": true,
+          "beforeRejection": null,
+          "afterRejection": null
+        },
+        {
+          "scenarioId": "followup_03_full_name_answer_after_chatter",
+          "repeat": 3,
+          "turn": 3,
+          "text": "我要的是叶衡-研发",
+          "beforeErrors": [],
+          "afterErrors": [
+            "operation_mismatch",
+            "route_mismatch",
+            "state_mismatch"
+          ],
+          "beforeUpstreamContaminated": false,
+          "afterUpstreamContaminated": false,
+          "beforeRejection": null,
+          "afterRejection": "evidence"
+        },
+        {
+          "scenarioId": "followup_03_full_name_answer_after_chatter",
+          "repeat": 3,
+          "turn": 5,
+          "text": "确认建群",
+          "beforeErrors": [],
+          "afterErrors": [
+            "state_mismatch"
+          ],
+          "beforeUpstreamContaminated": false,
+          "afterUpstreamContaminated": true,
+          "beforeRejection": null,
+          "afterRejection": null
+        },
+        {
+          "scenarioId": "followup_08_title_is_not_identity_choice",
+          "repeat": 3,
+          "turn": 4,
+          "text": "季晨就选季晨-测试那个",
+          "beforeErrors": [],
+          "afterErrors": [
+            "operation_mismatch",
+            "route_mismatch",
+            "state_mismatch",
+            "schema_invalid"
+          ],
+          "beforeUpstreamContaminated": false,
+          "afterUpstreamContaminated": false,
+          "beforeRejection": null,
+          "afterRejection": null
+        }
+      ],
+      "failToPass": [
+        {
+          "scenarioId": "followup_06_pause_reason_preserves_state",
+          "repeat": 2,
+          "turn": 1,
+          "text": "名单先留着，暂时别建群，我还没看完方案",
+          "beforeErrors": [
+            "operation_mismatch",
+            "state_mismatch"
+          ],
+          "afterErrors": [],
+          "beforeUpstreamContaminated": false,
+          "afterUpstreamContaminated": false,
+          "beforeRejection": null,
+          "afterRejection": null
+        },
+        {
+          "scenarioId": "followup_06_pause_reason_preserves_state",
+          "repeat": 2,
+          "turn": 3,
+          "text": "看看当前名单",
+          "beforeErrors": [
+            "state_mismatch"
+          ],
+          "afterErrors": [],
+          "beforeUpstreamContaminated": true,
+          "afterUpstreamContaminated": false,
+          "beforeRejection": null,
+          "afterRejection": null
+        }
+      ],
+      "changedKnownFailures": [],
+      "noObservedPassToFail": false,
+      "observedProviderModels": [
+        [
+          "deepseek",
+          "deepseek-v4-flash"
+        ]
+      ],
+      "interpretation": "Live losses are regression candidates; do not attribute sampling or propagation to a code cause without targeted replay.",
+      "currentSources": {
+        "files": 71,
+        "matches": true,
+        "problems": []
+      }
+    }
+  ]
+}

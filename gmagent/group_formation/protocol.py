@@ -37,8 +37,6 @@ class ScalarChange(FormationModel):
     @model_validator(mode="before")
     @classmethod
     def reject_boolean_value(cls, data: Any) -> Any:
-        if isinstance(data, dict) and data.get("op") == "keep":
-            return {**data, "value": None}
         if isinstance(data, dict) and isinstance(data.get("value"), bool):
             raise ValueError("a boolean is not a numeric or text scalar")
         return data
@@ -80,11 +78,6 @@ class ListChange(FormationModel):
     op: Literal["add", "remove", "keep"]
     values: list[str] = Field(default_factory=list, max_length=12)
     evidence: str = Field(min_length=1, max_length=1000)
-
-    @model_validator(mode="before")
-    @classmethod
-    def ignore_keep_values(cls, data: Any) -> Any:
-        return {**data, "values": []} if isinstance(data, dict) and data.get("op") == "keep" else data
 
     @model_validator(mode="after")
     def typed_values(self) -> "ListChange":
@@ -894,11 +887,6 @@ def _normalize_wire_payload(data: Any, *, feedback_mode: bool,
         changes = []
         for change in data["changes"]:
             if isinstance(change, dict):
-                if change.get("op") == "keep":
-                    # Even a malformed target has no effect with op=keep. This
-                    # cannot remove, override or legalize any non-keep sibling.
-                    codes.append("keep_discarded")
-                    continue
                 if "kind" not in change:
                     op = change.get("op")
                     if op == "scale" and change.get("field") == "constraints.maxEstimatedCost":
@@ -982,13 +970,6 @@ def parse_protocol(text: str, *, mode: str, source_text: str,
         raise
     if isinstance(result, InitialAnalysisV2):
         result._advisory_discarded_count = discarded
-    for change in result.changes:
-        if isinstance(change, _RelativeBudgetBase) and change.currency is None:
-            currency = relative_source_currency(change, source_text)
-            if currency and currency != "conflict":
-                change.currency = currency
-                diagnostics["normalization_count"] += 1
-                diagnostics["normalization_codes"] = sorted(set([*diagnostics["normalization_codes"], "source_currency_bound"]))
     decisions = [evaluate_change_authorization(change, source_text, initial_request=isinstance(result, InitialAnalysisV2))
                  for change in result.changes]
     rejected = sorted({decision.reason_code for decision in decisions if not decision.allowed})

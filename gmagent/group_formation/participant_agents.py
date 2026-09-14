@@ -20,6 +20,7 @@ class ParticipantAgentResolver:
             requester_id=context.requester_id,
             requester_permissions=list(context.requester_permissions),
             purpose=purpose[:4000], max_recommendations=max_recommendations,
+            constraint_overrides={"maxAgents": maximum, **({"minAgents": target_count} if target_count is not None else {})},
         )
         # Preserve the existing semantic interpreter and its policy extraction.
         # No human-directory text is added to the Agent catalog or its IDs.

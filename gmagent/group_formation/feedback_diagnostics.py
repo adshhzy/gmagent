@@ -19,6 +19,7 @@ FEEDBACK_REASON_CODES = frozenset({
     "unknown_capability", "deliverable_object_mismatch",
     "conflicting_business_operations", "action_not_authorized",
     "no_business_change", "relative_budget_basis_unavailable",
+    "llm_decision_conflict", "missing_model_numeric_slot",
     "relative_budget_currency_mismatch", "relative_budget_out_of_range",
     "relative_budget_source_mismatch", "numeric_slot_conflict",
     "numeric_slots_completed", "feedback_applied", "explanation_requested",

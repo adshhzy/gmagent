@@ -112,8 +112,6 @@ def constraint_operation(op, guards, draft):
     matching = [g for g in guards if op.evidence == g.evidence]
     if not matching:
         return False
-    if op.op == "query" and op.mode == "status" and op.target is None and op.value is None:
-        return True
     if op.op == "members" and op.mode == "keep" and op.target in {"human", "members", None} and op.value is None:
         return True
     if op.op == "count" and op.mode in {"keep", "max"} and op.target in {"agent", "human", "total"}:

@@ -334,7 +334,7 @@ class GroupFormationService:
         preparation_ms = int((time.monotonic() - started) * 1000)
         analysis: LLMGroupFormationAnalysis | None = None
         interpreter = self.language_interpreter
-        if interpreter is not None:
+        if interpreter is not None and getattr(interpreter, "enabled", True):
             snapshot = self._llm_safe_snapshot(
                 self.directory.snapshot(),
                 brief=brief,
@@ -351,6 +351,8 @@ class GroupFormationService:
                     explicit_api_request=explicit_api_request,
                     force_mock=force_mock,
                 )
+                if analysis.decision != "start_group_formation":
+                    raise ValueError("llm_initial_decision_not_start")
                 if (
                     explicit_api_request
                     or detected.matched
@@ -367,7 +369,8 @@ class GroupFormationService:
                     constraint_values = brief.constraints.model_dump(by_alias=True)
                     for key, value in explicit_constraints.items():
                         if f"constraints.{key}" in explicit_paths:
-                            constraint_values[key] = value
+                            if constraint_values[key] != value:
+                                raise ValueError("llm_constraint_conflicts_with_explicit_source")
                     # "At most N" is not "exactly N". A model may propose a
                     # larger minimum to describe its team, but that is not a
                     # user constraint. Verify the lower bound independently.
@@ -380,19 +383,18 @@ class GroupFormationService:
                     if (upper_bound_declared and "constraints.minAgents" not in explicit_paths
                             and constraint_values["minAgents"] != explicit_constraints["minAgents"]
                             and not source_authorizes_bound("constraints.minAgents", constraint_values["minAgents"])):
-                        constraint_values["minAgents"] = explicit_constraints["minAgents"]
+                        raise ValueError("llm_lower_bound_not_authorized")
                     if constraint_values["minAgents"] > constraint_values["maxAgents"]:
-                        if "constraints.maxAgents" in explicit_paths:
-                            constraint_values["minAgents"] = constraint_values["maxAgents"]
-                        else:
-                            constraint_values["maxAgents"] = constraint_values["minAgents"]
+                        raise ValueError("llm_quantity_conflict")
                     brief.constraints = GroupFormationConstraints.model_validate(constraint_values)
                     brief = self._restore_explicit_request_constraints(
                         brief,
                         normalized,
                     )
-            except Exception as exc:
-                brief = mark_llm_fallback(brief, exc)
+            except Exception:
+                # An unavailable/rejected LLM proposal is not permission to
+                # substitute the rule brief and present it as a successful plan.
+                raise
         recommendation_count = (
             normalized.max_recommendations
             if "max_recommendations" in normalized.model_fields_set
@@ -438,7 +440,7 @@ class GroupFormationService:
         for field_name in overrides.model_fields_set:
             setattr(constraints, field_name, getattr(overrides, field_name))
         if constraints.min_agents > constraints.max_agents:
-            constraints.min_agents = constraints.max_agents
+            raise ValueError("explicit_constraint_conflict")
         result.constraints = constraints
         return result
 
@@ -493,6 +495,7 @@ class GroupFormationService:
         *,
         patch_override: FormationFeedbackPatch | None = None,
         brief_override: GroupBrief | None = None,
+        _preserve_llm_decision: bool = False,
     ) -> GroupFormationSession:
         normalized = (
             request
@@ -548,7 +551,7 @@ class GroupFormationService:
         released_size_preference = False
         restored_minimum_source = "default_after_size_preference_replaced"
         if limits["set_min_agents"] > limits["set_max_agents"]:
-            if self._upper_bound_supersedes_size_preference(session, patch, normalized.text):
+            if not _preserve_llm_decision and self._upper_bound_supersedes_size_preference(session, patch, normalized.text):
                 limits["set_min_agents"], restored_minimum_source = self._minimum_before_size_preference(session)
                 released_size_preference = True
             else:
@@ -560,6 +563,9 @@ class GroupFormationService:
                 [normalized.text], patch, reason_code="conflicting_business_operations",
             )
         operation_types = {item.operation for item in patch.operations}
+        if (_preserve_llm_decision and operation_types & _STATE_ONLY_FEEDBACK_OPERATIONS
+                and len(patch.operations) != 1):
+            raise FormationFeedbackAmbiguousError([normalized.text], patch, reason_code="conflicting_business_operations")
         if "cancel_session" in operation_types:
             return self.cancel_session(
                 session_id,
@@ -851,10 +857,10 @@ class GroupFormationService:
             except FormationFeedbackAmbiguousError:
                 raise
             except Exception as exc:
-                fallback_error = exc
-                analysis = None
+                raise FormationFeedbackAmbiguousError([normalized.text], deterministic_patch,
+                    reason_code="interpretation_failed") from exc
 
-        if not complete_coverage and (
+        if (interpreter is not None or _analysis_result is not None or not complete_coverage) and (
             analysis is None or analysis.decision != "active_session_feedback"
             or not self._feedback_analysis_is_confident(session, analysis, normalized.text)
         ):
@@ -865,19 +871,21 @@ class GroupFormationService:
         state_only = bool(operation_types & _STATE_ONLY_FEEDBACK_OPERATIONS)
         brief_override: GroupBrief | None = None
         if not state_only and not patch.ambiguous_references:
-            brief_override = apply_feedback_patch(session.brief, patch)
             if analysis is not None and analysis.decision == "active_session_feedback" and self._feedback_analysis_is_confident(session, analysis, normalized.text):
-                brief_override = enrich_brief_with_llm(
-                    brief_override,
-                    analysis,
-                    meta,
-                    snapshot,
-                )
-            elif fallback_error is not None:
-                brief_override = mark_llm_fallback(
-                    brief_override,
-                    fallback_error,
-                )
+                try:
+                    # Compile the admitted proposal exactly once against the
+                    # original state. Applying the rule patch first can silently
+                    # couple min/max or erase requirements before validation.
+                    brief_override = enrich_brief_with_llm(
+                        session.brief, analysis, meta, snapshot,
+                    )
+                    if analysis.next_batch:
+                        brief_override.recommendation_page = session.brief.recommendation_page + 1
+                except ValueError as exc:
+                    raise FormationFeedbackAmbiguousError([normalized.text], patch,
+                        reason_code="llm_decision_conflict") from exc
+            else:
+                brief_override = apply_feedback_patch(session.brief, patch)
             if analysis is not None and not self._has_business_change(session.brief, brief_override):
                 # Scores, rationale and interpretation metadata are advisory.
                 # They cannot clear a selection or create a new recommendation revision.
@@ -887,6 +895,7 @@ class GroupFormationService:
             normalized,
             patch_override=patch,
             brief_override=brief_override,
+            _preserve_llm_decision=analysis is not None,
         )
 
     async def respond_to_feedback_async(
@@ -1109,6 +1118,18 @@ class GroupFormationService:
                 "constraintSources": constraints}
 
     def _guard_feedback_analysis(self, session: GroupFormationSession, analysis: LLMGroupFormationAnalysis,
+                                 deterministic: FormationFeedbackPatch, text: str,
+                                 snapshot: AgentDirectorySnapshot | None = None) -> LLMGroupFormationAnalysis:
+        """Legacy validators may veto a proposal, never return a rewritten one."""
+        checked = self._check_feedback_analysis(session, analysis.model_copy(deep=True), deterministic, text, snapshot)
+        def decision(value):
+            public = value.model_dump(exclude={"response_text", "rationale", "confidence"})
+            return public, [change.model_dump() for change in value._protocol_changes]
+        if decision(checked) != decision(analysis):
+            raise FormationFeedbackAmbiguousError([text], deterministic, reason_code="llm_decision_conflict")
+        return analysis
+
+    def _check_feedback_analysis(self, session: GroupFormationSession, analysis: LLMGroupFormationAnalysis,
                                  deterministic: FormationFeedbackPatch, text: str,
                                  snapshot: AgentDirectorySnapshot | None = None) -> LLMGroupFormationAnalysis:
         if self._execution_deferred(text):
@@ -1530,12 +1551,7 @@ class GroupFormationService:
     def _complete_explicit_numeric_analysis(self, session: GroupFormationSession,
                                             analysis: LLMGroupFormationAnalysis, text: str,
                                             snapshot: AgentDirectorySnapshot) -> LLMGroupFormationAnalysis:
-        """Complete literal slots only after admitting the model's whole delta.
-
-        This is not an alternative language interpreter: free-form goals,
-        identities and policies still require semantic understanding. A wrong
-        model value/object is rejected, never overwritten by a correct number.
-        """
+        """Validate literal slots; missing model slots require a new decision."""
         if analysis._protocol_version != "v2":
             return analysis
         operations = self._verified_explicit_count_operations(text)
@@ -1554,12 +1570,10 @@ class GroupFormationService:
                        or change.value != operation.value for change in present):
                     raise FormationFeedbackAmbiguousError([text], patch, reason_code="numeric_slot_conflict")
                 continue
-            changes.append(ScalarChange(kind="scalar", field=operation.path, op="set",
-                                        value=operation.value, evidence=operation.evidence))
+            raise FormationFeedbackAmbiguousError([text], patch, reason_code="missing_model_numeric_slot")
         try:
             validate_cross_field_changes(changes, session.brief)
-            return adapt_protocol_analysis(FeedbackAnalysisV2(action="update", confidence=analysis.confidence,
-                changes=changes, response=analysis.response_text))
+            return analysis
         except ValueError as exc:
             raise FormationFeedbackAmbiguousError([text], patch, reason_code="conflicting_business_operations") from exc
 

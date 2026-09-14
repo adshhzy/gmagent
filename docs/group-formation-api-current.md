@@ -1,5 +1,7 @@
 # 自然语言建群：当前 API 参考
 
+2026-09-14 决策权修订（优先于本文以下历史增量）：[LLM 决策保真边界](group-formation-decision-fidelity-20260914.md)。不再由规则把 unrelated/ambiguous 改成编辑、交换替换方向、修补字段/数量、删除查询或控制后执行剩余动作。冲突整体拒绝，合法提案原样编译；新增可选 decisionAudit，不改 HTTP 端点、通用意图和默认协议。当前仍为回归未通过的开发候选，不能因同步就上线；见[本轮验证报告](../reports/20260914_decision_fidelity_validation.md)。历史文中的语义恢复例外已撤销。
+
 2026-09-14追问绑定增量：[当前身份答案与暂停理由](group-formation-followup-bindings-20260914.md)。无新端点或客户端参数；可选诊断 `routingTrace.identityAnswerBinding` 记录 `{reference,candidateId,revision}`，不能作为客户端权限使用。当前名录或追问revision变化时，保存仍返回既有 `draft_revision_conflict`，宿主应刷新卡片而非自动覆盖。部分同名选择只解决指定人，不清空另一人的待办或自动兑现先前确认。
 
 2026-09-13字段保护增量：[字段级保护与冲突恢复](group-formation-field-constraints-20260913.md)。无新端点或客户端参数；`routingTrace`可含`fieldConstraints/constraintField/constraintEvidence`，仅供诊断。`pendingRequirements`新增`reason=field_constraint`，含`remainingFields`和`opaque`；这不是可执行操作。冲突时业务名单和配置不变，但记录待办、更新revision并产生新卡片，宿主须采用最新revision。通过原events提交明确修正，或用既有`withdraw_requirements`/自然语言撤回；不得按reason枚举不认识就过滤掉待办，也不得把待办中的字段直接提交为修改。只有已明确处理的字段可移出待办，未识别余项须撤回。创建仍受这些待办阻断。

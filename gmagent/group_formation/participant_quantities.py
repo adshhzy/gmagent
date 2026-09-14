@@ -94,21 +94,6 @@ def status_query(text):
         r"(?:[，,](?:请|给我)?(?:说清楚|说明|解释)(?:一下|就行)?)?[?？。！! ]*", text.strip()))
 
 
-def normalize_assignment(op, context, draft):
-    """Narrow equivalent repair: an explicit assignment mislabelled delta.
-
-    No conversion of maxima, relative instructions or zero/base guesses. The
-    compiler revalidates full clauses, number and subject after normalization.
-    """
-    if op.op != "count" or op.mode != "delta" or type(op.value) is not int or op.value <= 0:
-        return op
-    text = op.evidence
-    if (text not in context.text or re.search(r"[，,；;。！？!?\n]", text)
-            or re.search(r"再|加|增|补|添|额外|另外|多|少|减|降|不|别|勿", text)):
-        return op
-    if relation(text).accepts("exact", op.value):
-        return op.model_copy(update={"mode": "exact"})
-    return op
 
 
 def preserved_limit(op, draft, integer):

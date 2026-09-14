@@ -1,5 +1,7 @@
 # 一句话建群：紧凑语义操作解析器
 
+2026-09-14 决策权修订（优先于本文以下历史增量）：[LLM 决策保真边界](group-formation-decision-fidelity-20260914.md)。不再由规则把 unrelated/ambiguous 改成编辑、交换替换方向、修补字段/数量、删除查询或控制后执行剩余动作。冲突整体拒绝，合法提案原样编译；新增可选 decisionAudit，不改 HTTP 端点、通用意图和默认协议。当前仍为回归未通过的开发候选，不能因同步就上线；见[本轮验证报告](../reports/20260914_decision_fidelity_validation.md)。历史文中的语义恢复例外已撤销。
+
 更新：2026-09-12。适用于启用了 `GM_PARTICIPANT_FORMATION_ENABLED` 的统一真人／Agent／混合建群模块。它替代续聊 LLM 的全量字段补丁协议，不替换普通意图识别模块，也不替换 Agent 目录与推荐服务。
 
 最新增量：[格式容错、替换角色与追问恢复](group-formation-format-recovery-20260912.md)，补充无损格式归一化、原始提案审计、替换新旧角色校验、暂不确认与暂停的区分。上一轮[语义执行一致性](group-formation-consistency-20260912.md)的数量契约及200轮集保留。内部操作和HTTP端点不变；剩余失败以最新验证报告为准。

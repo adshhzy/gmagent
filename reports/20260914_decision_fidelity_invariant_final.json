@@ -1,0 +1,68 @@
+{
+  "schemaVersion": "participant-decision-fidelity-observation/1",
+  "productionReadinessEvidence": false,
+  "scope": "Compilation decision audit only; not a proof of language correctness or every transaction-side field effect.",
+  "reports": [
+    {
+      "file": "reports/20260914_decision_fidelity_core_after_legacy_final.json",
+      "sha256": "2445cc952c98e6779e57ad46a9cbcc7c8d4856de4a3d56a3123cad415450ab9b",
+      "sourceUnchangedAtEnd": true,
+      "turns": 297,
+      "llmCalledTurns": 231,
+      "auditedTurns": 230,
+      "outcomes": {
+        "validated": 174,
+        "rejected": 50,
+        "unrelated": 5,
+        "no_effect": 1
+      },
+      "compilerMeaningConflicts": 0,
+      "conflicts": []
+    },
+    {
+      "file": "reports/20260914_decision_fidelity_core_after_typed_final.json",
+      "sha256": "2c736a5fa55f26280501b4f6051dea7df9433aad1c69b4134780a7319e063ccb",
+      "sourceUnchangedAtEnd": true,
+      "turns": 297,
+      "llmCalledTurns": 231,
+      "auditedTurns": 228,
+      "outcomes": {
+        "validated": 199,
+        "rejected": 26,
+        "unrelated": 3
+      },
+      "compilerMeaningConflicts": 0,
+      "conflicts": []
+    },
+    {
+      "file": "reports/20260914_decision_fidelity_new_after_legacy_final.json",
+      "sha256": "cc7fde0a98c1b311b6038f9ff76f3d73b0212ded9239a842062fae3cfc83a2f2",
+      "sourceUnchangedAtEnd": true,
+      "turns": 114,
+      "llmCalledTurns": 37,
+      "auditedTurns": 37,
+      "outcomes": {
+        "validated": 21,
+        "unrelated": 7,
+        "rejected": 9
+      },
+      "compilerMeaningConflicts": 0,
+      "conflicts": []
+    },
+    {
+      "file": "reports/20260914_decision_fidelity_new_after_typed_final.json",
+      "sha256": "9208e5d162a53d5bb193b39e09ffbfbaa466a6baec5efc44131c243e17384b43",
+      "sourceUnchangedAtEnd": true,
+      "turns": 114,
+      "llmCalledTurns": 36,
+      "auditedTurns": 35,
+      "outcomes": {
+        "validated": 27,
+        "unrelated": 6,
+        "rejected": 2
+      },
+      "compilerMeaningConflicts": 0,
+      "conflicts": []
+    }
+  ]
+}

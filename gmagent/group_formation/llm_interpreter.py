@@ -232,9 +232,6 @@ def adapt_protocol_analysis(wire: InitialAnalysisV2 | FeedbackAnalysisV2) -> LLM
         )
         if wire.action == "select":
             result.changed_fields = ["selectedRecommendationNumber"]
-        if wire.action == "update" and not any(item.op != "keep" for item in wire.changes):
-            result.decision = "explain_recommendation"
-            result.response_text = "这些条件保持不变，当前方案和选择已保留。"
     aliases = {field.alias or name: name for name, field in type(result).model_fields.items()}
     constraint_aliases = {field.alias or name: name for name, field in LLMFormationConstraints.model_fields.items()}
     for change in wire.changes:
@@ -552,6 +549,15 @@ def enrich_brief_with_llm(
         for agent in snapshot.agents
         for capability in agent.capabilities
     }
+    if (not set(analysis.required_agent_ids + analysis.excluded_agent_ids) <= valid_agents
+            or not set(analysis.required_capability_ids + analysis.optional_capability_ids
+                       + analysis.excluded_capability_ids) <= valid_capabilities):
+        raise ValueError("unknown_model_reference")
+    if (set(analysis.required_agent_ids) & set(analysis.excluded_agent_ids)
+            or set(analysis.required_capability_ids + analysis.optional_capability_ids) & set(analysis.excluded_capability_ids)):
+        raise ValueError("conflicting_model_references")
+    if any(not set(hint.agent_ids) <= valid_agents for hint in analysis.team_composition_hints):
+        raise ValueError("unknown_model_team_reference")
     excluded_capabilities = {
         item
         for item in analysis.excluded_capability_ids
@@ -628,26 +634,22 @@ def enrich_brief_with_llm(
     if interpreted.max_agents is not None:
         constraints.max_agents = interpreted.max_agents
     if constraints.min_agents > constraints.max_agents:
-        constraints.max_agents = constraints.min_agents
+        raise ValueError("llm_quantity_conflict")
     if interpreted.max_estimated_cost is not None:
-        constraints.max_estimated_cost = (
-            min(
-                constraints.max_estimated_cost,
-                interpreted.max_estimated_cost,
-            )
-            if constraints.max_estimated_cost is not None
-            else interpreted.max_estimated_cost
-        )
+        if (constraints.max_estimated_cost is not None and interpreted.max_estimated_cost > constraints.max_estimated_cost
+                and not (analysis._protocol_is_feedback and analysis._protocol_version == "v2")):
+            raise ValueError("llm_cost_relaxation_not_authorized")
+        constraints.max_estimated_cost = interpreted.max_estimated_cost
     if interpreted.currency:
         constraints.currency = interpreted.currency
     if interpreted.language:
         constraints.language = interpreted.language
     if interpreted.region:
         constraints.region = interpreted.region
-    if (
-        interpreted.network_access is not None
-        and constraints.network_access == "unspecified"
-    ):
+    if interpreted.network_access is not None:
+        if (constraints.network_access not in {"unspecified", interpreted.network_access}
+                and (constraints.network_access, interpreted.network_access) != ("allowed", "forbidden")):
+            raise ValueError("llm_network_policy_conflict")
         constraints.network_access = interpreted.network_access
     if interpreted.data_classification is not None:
         classification_rank = {
@@ -663,6 +665,8 @@ def enrich_brief_with_llm(
             constraints.data_classification = (
                 interpreted.data_classification
             )
+        else:
+            raise ValueError("llm_classification_relaxation_not_authorized")
     if interpreted.max_tool_effect is not None:
         effect_rank = {
             "none": 0,
@@ -673,9 +677,11 @@ def enrich_brief_with_llm(
         }
         if (
             effect_rank[interpreted.max_tool_effect]
-            < effect_rank[constraints.max_tool_effect]
+            <= effect_rank[constraints.max_tool_effect]
         ):
             constraints.max_tool_effect = interpreted.max_tool_effect
+        else:
+            raise ValueError("llm_tool_effect_relaxation_not_authorized")
     result.constraints = constraints
 
     if analysis.optimization_preference is not None:
@@ -769,25 +775,28 @@ def apply_protocol_changes(brief: GroupBrief, analysis: LLMGroupFormationAnalysi
             if allowed is not None and not set(change.values) <= allowed:
                 raise ValueError("protocol_unknown_business_id")
     for change in ordered_changes:
-        if isinstance(change, (RelativeCostChange, RelativeCostOffsetChange)):
-            # Only the session service can resolve historical arithmetic.
+        if change.op == "keep":
             continue
+        if isinstance(change, (RelativeCostChange, RelativeCostOffsetChange)):
+            # Only the session service can resolve historical arithmetic. Never
+            # silently omit unresolved arithmetic and apply its sibling edits.
+            raise ValueError("unresolved_protocol_arithmetic")
         if isinstance(change, ScalarChange):
             if change.field.startswith("constraints."):
                 key = change.field.split(".", 1)[1]
-                if key == "maxEstimatedCost" and not analysis._protocol_is_feedback and constraints[key] is not None:
-                    constraints[key] = min(constraints[key], change.value)
-                    continue
+                if (key == "maxEstimatedCost" and not analysis._protocol_is_feedback
+                        and constraints[key] is not None and change.value > constraints[key]):
+                    raise ValueError("llm_cost_relaxation_not_authorized")
                 # Semantic parsing may tighten security, never silently relax it.
                 if (key == "networkAccess" and constraints[key] != "unspecified" and constraints[key] != change.value
                         and not (constraints[key] == "allowed" and change.value == "forbidden")):
-                    continue
+                    raise ValueError("llm_network_policy_conflict")
                 rankings = {"dataClassification": ["public", "internal", "confidential", "restricted"],
                             "maxToolEffect": ["none", "read_only", "reversible", "privileged", "destructive"]}
                 if key in rankings:
                     old, new = rankings[key].index(constraints[key]), rankings[key].index(change.value)
                     if (key == "dataClassification" and new < old) or (key == "maxToolEffect" and new > old):
-                        continue
+                        raise ValueError("llm_security_policy_conflict")
                 constraints[key] = change.value
                 scalar_paths.add(key)
             else:
@@ -809,12 +818,7 @@ def apply_protocol_changes(brief: GroupBrief, analysis: LLMGroupFormationAnalysi
                 setattr(result, name, list(dict.fromkeys([*current, *values])) if change.op == "add" else [item for item in current if item not in values])
         result.constraint_sources[change.field] = change.evidence
     if constraints["minAgents"] > constraints["maxAgents"]:
-        if {"minAgents", "maxAgents"} <= scalar_paths:
-            raise ValueError("conflicting minimum and maximum Agent counts")
-        if "maxAgents" in scalar_paths:
-            constraints["minAgents"] = constraints["maxAgents"]
-        else:
-            constraints["maxAgents"] = constraints["minAgents"]
+        raise ValueError("conflicting minimum and maximum Agent counts")
     result.constraints = type(result.constraints).model_validate(constraints)
     return GroupBrief.model_validate(result.model_dump())
 
@@ -911,6 +915,10 @@ def feedback_patch_from_llm(
         for capability in agent.capabilities
     }
     current_constraints = current.brief.constraints
+    if (not set(analysis.required_agent_ids + analysis.excluded_agent_ids) <= valid_agents
+            or not set(analysis.required_capability_ids + analysis.optional_capability_ids
+                       + analysis.excluded_capability_ids) <= valid_capabilities):
+        raise ValueError("unknown_model_reference")
     current_required_agents = set(current.brief.required_agent_ids)
     current_excluded_agents = set(current.brief.excluded_agent_ids)
     current_required_capabilities = {
@@ -943,14 +951,11 @@ def feedback_patch_from_llm(
         and constraints.max_estimated_cost
         != current_constraints.max_estimated_cost
     ):
-        amount = (
-            min(
-                current_constraints.max_estimated_cost,
-                constraints.max_estimated_cost,
-            )
-            if current_constraints.max_estimated_cost is not None
-            else constraints.max_estimated_cost
-        )
+        if (current_constraints.max_estimated_cost is not None
+                and constraints.max_estimated_cost > current_constraints.max_estimated_cost
+                and not (analysis._protocol_is_feedback and analysis._protocol_version == "v2")):
+            raise ValueError("llm_cost_relaxation_not_authorized")
+        amount = constraints.max_estimated_cost
         operations.append(_op(
             "set_max_cost",
             "constraints.maxEstimatedCost",
@@ -1083,17 +1088,20 @@ def feedback_patch_from_llm(
     lifecycle = lifecycle_operations.get(analysis.lifecycle_action)
     if lifecycle:
         operations.append(_op(lifecycle, None, None, evidence))
-    if not operations and analysis.decision == "active_session_feedback":
+    if not operations and analysis.decision == "active_session_feedback" and (
+            analysis.goal is not None or analysis.group_name_suggestion is not None
+            or analysis.deliverables or analysis.preferred_roles or analysis.optional_capability_ids
+            or analysis._protocol_changes):
         operations.append(_op(
             "refresh_semantic_brief",
             None,
             None,
             evidence,
         ))
+    if not operations:
+        raise ValueError("no_model_business_change")
     return FormationFeedbackPatch(
-        operations=_deduplicate(operations) or [
-            _op("clear_selection", None, None, "LLM did not resolve feedback")
-        ],
+        operations=_deduplicate(operations),
         referenced_recommendation_revision=recommendation_revision,
         ambiguous_references=(
             []
@@ -1109,51 +1117,13 @@ def merge_feedback_patches(
     *,
     original_text: str,
 ) -> FormationFeedbackPatch:
-    deterministic_unrecognized = (
-        deterministic.ambiguous_references == [original_text]
-        and all(
-            item.operation == "clear_selection"
-            for item in deterministic.operations
-        )
-    )
-    llm_resolved = not llm_patch.ambiguous_references
-    operations = (
-        [] if deterministic_unrecognized and llm_resolved
-        else list(deterministic.operations)
-    )
-    if llm_resolved:
-        state_operations = {
-            "select_recommendation",
-            "cancel_session",
-            "restore_session",
-            "restore_previous_recommendation",
-        }
-        deterministic_state = {
-            item.operation
-            for item in deterministic.operations
-            if item.operation in state_operations
-        }
-        operations.extend(
-            item
-            for item in llm_patch.operations
-            if (
-                item.operation not in state_operations
-                or deterministic_unrecognized
-                or item.operation in deterministic_state
-            )
-        )
-    ambiguous = (
-        []
-        if deterministic_unrecognized and llm_resolved
-        else list(deterministic.ambiguous_references)
-    )
-    return FormationFeedbackPatch(
-        operations=_deduplicate(operations),
-        referenced_recommendation_revision=(
-            deterministic.referenced_recommendation_revision
-        ),
-        ambiguous_references=ambiguous,
-    )
+    """Compatibility name: validate conflicts, never merge in rule decisions."""
+    for proposed in llm_patch.operations:
+        for rule in deterministic.operations:
+            if (proposed.path and rule.path == proposed.path and proposed.operation == rule.operation
+                    and proposed.value != rule.value):
+                raise ValueError("llm_rule_feedback_conflict")
+    return llm_patch.model_copy(deep=True)
 
 
 def mock_group_formation_analysis(

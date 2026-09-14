@@ -59,31 +59,15 @@ def identity_binding(context, draft, resolver):
 def identity_operation(op, binding, context, refs, resolver):
     """Require the model's objects to agree; never drop a wrong sibling/value."""
     if (not binding or op.op != "members" or op.target not in {None, "human", "members"}
-            or op.mode not in {"add", "replace"} or not isinstance(op.value, list)):
+            or op.mode != "add" or not isinstance(op.value, list)):
         return False
     values = op.value
-    if op.mode == "replace":
-        if len(values) != 2 or values[0] != binding["reference"]:
-            return False
-        values = values[1:]
     if len(values) != 1 or not isinstance(values[0], str):
         return False
     people = [refs[values[0]]] if values[0] in refs else resolver.resolve(values[0], context)
     return len(people) == 1 and str(people[0]["id"]) == binding["candidateId"]
 
 
-def deferred_review_reason(op, operations, context, draft):
-    """'I still need to check' explains a pause; 'show me' remains a query."""
-    from .participant_operations import _control_authorized, _operation_clauses
-    if (op.op != "query" or op.mode != "status" or op.target is not None or op.value is not None
-            or not re.fullmatch(r"我(?:还要|还需要|还没)(?:核对|看完)(?:一下|名单|方案)?", op.evidence)):
-        return False
-    clauses = _operation_clauses(context, op.evidence)
-    if clauses != [op.evidence]:
-        return False
-    return any(item.op == "control" and item.mode == "pause" and item.target is None and item.value is None
-               and item.evidence in context.text and _control_authorized(item, context, draft)
-               for item in operations)
 
 
 def requester_inclusion(op, context, draft, refs, resolver):

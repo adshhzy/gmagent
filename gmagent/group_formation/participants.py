@@ -817,6 +817,11 @@ class ParticipantFormationService:
             # Provider JSON is always validated against OperationResult above.
             if not isinstance(parsed, ParticipantEdit):
                 raise TypeError("unexpected_participant_operation_result")
+            # Adapters may retain their model object. Validation and actual
+            # no-effect canonicalization must never mutate that original object.
+            original_legacy_edit = parsed.model_dump()
+            parsed = parsed.model_copy(deep=True)
+            parsed.semantic_metrics["proposedLegacyEdit"] = original_legacy_edit
             if parsed.query_after_edit or parsed.withdraw_requirement_ids:
                 return ParticipantEdit(action="clarify"), "llm_ungrounded"
             if parsed.action == "ignore":
@@ -841,7 +846,9 @@ class ParticipantFormationService:
                         setattr(parsed, name, None)
             # LLM may assist interpretation, never acquire execution authority.
             if parsed.action in {"confirm", "cancel", "pause", "start"}:
-                parsed.action = edit.action if edit.action == "start" else "clarify"
+                if parsed.action != edit.action:
+                    return ParticipantEdit(action="clarify", semantic_metrics={
+                        "rejectionCode": "control", "proposedLegacyEdit": original_legacy_edit}), "llm_ungrounded"
             allowed_remove = set(draft.references if draft and re.search(r"只留|只要|仅保留|换成", context.text) else [])
             if parsed.remove_references and not re.search(r"去掉|移除|不要|删除|只留|只要|仅保留|换成", context.text):
                 return ParticipantEdit(action="clarify"), "llm_ungrounded"
@@ -866,8 +873,9 @@ class ParticipantFormationService:
                             or not re.search(r"选|用|采用|就|那个|第", context.text)))):
                     return ParticipantEdit(action="clarify"), "llm_ungrounded"
                 # A semantic choice is not a request to regenerate all proposals.
-                parsed.refresh_agents = False
-                parsed.agent_policy = None
+                if parsed.refresh_agents or parsed.agent_policy is not None:
+                    return ParticipantEdit(action="clarify", semantic_metrics={
+                        "rejectionCode": "mixed", "proposedLegacyEdit": original_legacy_edit}), "llm_ungrounded"
             # Agent inclusion needs an explicit reference, never a task inferred
             # by the model merely because the group will analyze or write.
             if parsed.agent_policy == "requested" and edit.agent_policy != "requested":
@@ -875,7 +883,9 @@ class ParticipantFormationService:
             if parsed.agent_policy == "forbidden" and edit.agent_policy != "forbidden":
                 return ParticipantEdit(action="clarify"), "llm_ungrounded"
             if parsed.selected_agent_proposal is None:
-                parsed.refresh_agents = edit.refresh_agents
+                if parsed.refresh_agents != edit.refresh_agents:
+                    return ParticipantEdit(action="clarify", semantic_metrics={
+                        "rejectionCode": "evidence", "proposedLegacyEdit": original_legacy_edit}), "llm_ungrounded"
             if parsed.action == "edit" and not any((parsed.add_references, parsed.remove_references,
                     parsed.purpose, parsed.display_name, parsed.agent_policy, parsed.selected_agent_proposal,
                     parsed.max_humans is not None, parsed.max_total_members is not None,
@@ -943,6 +953,17 @@ class ParticipantFormationService:
                 from .participant_followup_bindings import identity_binding
                 if identity_binding(context, prior, self.resolver) != edit.semantic_metrics["identityAnswerBinding"]:
                     raise ValueError("draft_revision_conflict")
+            if prior is not None and edit.semantic_metrics.get("decisionAudit"):
+                # Revalidate cross-field constraints at the persistence boundary;
+                # a lower ceiling cannot silently erase another model field.
+                for maximum, target in (("max_agents", "target_agents"), ("max_humans", "target_humans"),
+                                        ("max_total_members", "target_total_members")):
+                    cap = getattr(edit, maximum)
+                    goal = None if target in edit.clear_limits else getattr(edit, target)
+                    if goal is None and target not in edit.clear_limits:
+                        goal = getattr(prior, target)
+                    if cap is not None and goal is not None and goal > cap:
+                        raise ValueError("participant_quantity_conflict")
             if edit.withdraw_requirement_ids:
                 excluded = {"action", "target_draft_id", "withdraw_requirement_ids", "semantic_metrics", "semantic_operations"}
                 if (edit.action != "edit" or prior is None
@@ -974,8 +995,7 @@ class ParticipantFormationService:
             draft.parser_mode = mode
             draft.routing_trace = {"mode": mode, "semanticCalls": 1 if mode.startswith("llm") else 0,
                                    **edit.semantic_metrics}
-            if edit.semantic_operations:
-                draft.routing_trace["operations"] = edit.semantic_operations
+            draft.routing_trace["operations"] = edit.semantic_operations
             draft.operation_notice = None
             draft.schema_version = "participant-draft/2"
             if edit.action in {"pause", "show"}:
