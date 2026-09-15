@@ -32,6 +32,9 @@ def record_llm_call(
         proposals=observation.proposals,
     )
     usage = copy.deepcopy(meta.get("usage") or {})
+    action_call_failure = copy.deepcopy(meta.get("action_call_failure"))
+    call_failed = bool(action_call_failure or meta.get("action_arbiter_error")
+                       or meta.get("action_decision_error"))
     intent_result = compatibility_result.model_dump()
     initial_validation = copy.deepcopy(
         meta.get("initial_action_plan_validation")
@@ -68,8 +71,11 @@ def record_llm_call(
             else int(meta.get("provider_call_count") or 1)
         ),
         "retry_count": int(meta.get("retry_count") or 0),
-        "callFailed": False,
-        "call_failed": False,
+        "callFailed": call_failed,
+        "call_failed": call_failed,
+        "action_call_failure": action_call_failure,
+        "failure_category": (action_call_failure or {}).get("category"),
+        "failure_phase": (action_call_failure or {}).get("phase"),
         "semantic_contract_version": str(
             meta.get("semantic_contract_version") or "6.5"
         ),

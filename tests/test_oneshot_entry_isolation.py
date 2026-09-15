@@ -11,6 +11,11 @@ N1.2 explicitly changes two opt-in scheduling/schema hooks. Their exact diff
 is removed below before checking the SAME original blobs; this is not a new
 accepted baseline. All remaining bytes and every original Prompt stay frozen.
 OFF equivalence and N1 behavior are tested in test_oneshot_entry_action_boundary.
+
+The 2026-09-15 terminal Arbiter failure diagnostic hook is separately allowed below.
+It only records failed calls and their available physical-call metadata; no
+Prompt, decision, retry, or scheduling changes are permitted. Its exact bytes
+are stripped before verifying the SAME original action_deliberation blob.
 """
 
 import hashlib
@@ -102,6 +107,22 @@ N12_OPT_IN_HOOKS = {
     ],
 }
 
+CALL_FAILURE_DIAGNOSTIC_HOOKS = {
+    "intent_v65/action_deliberation.py": [
+        ('            failure_meta = getattr(exc, "planner_meta", None)\n'
+         '            if isinstance(failure_meta, dict):\n'
+         '                merge_revision_meta(call_meta, failure_meta, phase="action_arbiter")\n'
+         '            call_meta["action_call_failure"] = {\n'
+         '                "phase": "action_arbiter", "type": type(exc).__name__,\n'
+         '                "category": getattr(exc, "category", type(exc).__name__),\n'
+         '                "usage_complete": bool(failure_meta.get("usage_complete",\n'
+         '                    failure_meta.get("usage_available", False)))\n'
+         '                    if isinstance(failure_meta, dict) else False,\n'
+         '                "diagnostics": failure_meta if isinstance(failure_meta, dict) else None,\n'
+         '            }\n', ""),
+    ],
+}
+
 
 @pytest.mark.parametrize("relative_path,expected_blob", FROZEN_LEGACY_BLOBS.items())
 def test_n1_keeps_legacy_action_and_context_contracts_at_baseline(
@@ -110,6 +131,9 @@ def test_n1_keeps_legacy_action_and_context_contracts_at_baseline(
     data = (ROOT / "gmagent" / relative_path).read_bytes().replace(b"\r\n", b"\n")
     for hook, original in N12_OPT_IN_HOOKS.get(relative_path, []):
         assert data.count(hook.encode()) == 1, "N1.2 hook changed; explicit review required"
+        data = data.replace(hook.encode(), original.encode(), 1)
+    for hook, original in CALL_FAILURE_DIAGNOSTIC_HOOKS.get(relative_path, []):
+        assert data.count(hook.encode()) == 1, "Call failure diagnostic hook changed; explicit review required"
         data = data.replace(hook.encode(), original.encode(), 1)
     header = f"blob {len(data)}\0".encode("ascii")
     actual_blob = hashlib.sha1(header + data).hexdigest()

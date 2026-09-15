@@ -84,6 +84,17 @@ async def deliberate_actions(
                 "action_arbiter_meta"
             )
         except Exception as exc:
+            failure_meta = getattr(exc, "planner_meta", None)
+            if isinstance(failure_meta, dict):
+                merge_revision_meta(call_meta, failure_meta, phase="action_arbiter")
+            call_meta["action_call_failure"] = {
+                "phase": "action_arbiter", "type": type(exc).__name__,
+                "category": getattr(exc, "category", type(exc).__name__),
+                "usage_complete": bool(failure_meta.get("usage_complete",
+                    failure_meta.get("usage_available", False)))
+                    if isinstance(failure_meta, dict) else False,
+                "diagnostics": failure_meta if isinstance(failure_meta, dict) else None,
+            }
             call_meta["action_arbiter_error"] = _error(exc)
             call_meta["action_decision_error"] = _error(exc)
     elif precomputed_decision is None and provider_required and not used_mock:

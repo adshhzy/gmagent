@@ -187,3 +187,21 @@ N1.2 只在 `GM_AGENT_ONESHOT_ENTRY_VERSION=n1` 下启用共享的
 不触发fact-only语义恢复。N1原`retry_limit=0`保持一次调用，失败仍明确暴露，不凭空补成功。
 成功恢复后保留协议失败次数和usage完整性；缺失或坏型usage不丢弃有效语义，也不计作已知零用量。
 原历史失败只读保留，后续测评两臂均使用相同协议修复；不将OFF称为原封不动的历史二进制。
+
+### 实测后的终态调用失败诊断补充
+
+19例双臂实测在冻结提交`399a49d8`完成：38次会话、150条消息、241个真实POST。
+其中OFF有3个终态Arbiter错误（2个结构错误、1个多工具协议错误）在原动作层catch后
+只记录字符串，遗漏了9次请求/79,472 tokens，并把`call_failed`记为false。
+追加的11行诊断hook只复用`merge_revision_meta`合并异常携带的真实调用元数据，
+保存`action_call_failure`（phase/type/category/usage_complete/diagnostics），
+`record_llm_call`据终态错误设置`callFailed/call_failed`，并提供
+`failure_category/failure_phase`。无调用元数据时明确未知，不凭空追加成功或用量。
+返回动作、Prompt、调度、重试次数不变；原Arbiter空动作不能再通过调用成功标记掩盖错误。
+这是冻结`action_deliberation`文件的显式诊断例外：测试剥离精确hook后仍核验原blob，
+不更新旧基线哈希。正常成功包括LLM真实选择静默的行为不变。
+
+最终同范围离线回归777 passed、95原有skip；评测器29项离线检查通过、0外网调用。
+仅诊断补丁未重新产生上述真实测评；原日志及分数不追溯改写。N1仍是开发候选，
+主动协作同8例召回6/6但准确率6/8；续改回执和执行生命周期问题仍在。
+详细分层对照及实测局限见`reports/NARROW_N123_PROTOCOL_20260915_RESULT.md`。
