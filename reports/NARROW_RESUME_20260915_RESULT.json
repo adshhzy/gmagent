@@ -1,0 +1,30 @@
+{
+  "schema": "narrow-resume-result.1",
+  "status": "stopped_after_pair01_N1_runtime_rejection",
+  "planned_pairs": 12,
+  "executed_pairs": 1,
+  "unmeasured_pairs": 11,
+  "case_id": "easy_one_shot_plain_poem",
+  "runtime_commit": "4ff8c61a0fb89707367acc15fde57af5460966d0",
+  "runtime_source_sha256": "180c7d41be09ef57d5e394397619e7f785b5d86c8b24c28946017b5f13e541be",
+  "fixture_bundle_sha256": "eb7387ec88499dd3a69b884800782e6fb8e822765a381ba665fba9079469a313",
+  "scoring": {"schema": "2.19", "contracts": "2.9", "scorer_commit": "7ad263b4b5f9befa07748236c8da8c30c1c046fe", "report": "reports/NARROW_RESUME_20260915_PAIR01.json"},
+  "calls": [
+    {"sequence": 2, "arm": "OFF", "stage": "observer", "http_status": 200, "duration_ms": 861.945, "input_tokens": 7517, "output_tokens": 106, "total_tokens": 7623, "cache_hit_tokens": 7296, "cache_miss_tokens": 221, "outcome": "one_shot_action observation, no TaskDelta"},
+    {"sequence": 3, "arm": "OFF", "stage": "action_arbiter_first", "http_status": 200, "duration_ms": 1307.644, "input_tokens": 7876, "output_tokens": 239, "total_tokens": 8115, "cache_hit_tokens": 7680, "cache_miss_tokens": 196, "outcome": "invoke_agent proposed; schema_validation_error because execution was required empty", "error": "action_provider_schema_mismatch:execution:... is expected to be empty"},
+    {"sequence": 4, "arm": "OFF", "stage": "action_arbiter_schema_retry", "http_status": 200, "duration_ms": 1346.55, "input_tokens": 8196, "output_tokens": 171, "total_tokens": 8367, "cache_hit_tokens": 7808, "cache_miss_tokens": 388, "outcome": "model redecided silence after schema error feedback"},
+    {"sequence": 5, "arm": "N1", "stage": "observer_new_one_shot", "http_status": 200, "duration_ms": 854.562, "input_tokens": 8149, "output_tokens": 105, "total_tokens": 8254, "cache_hit_tokens": 0, "cache_miss_tokens": 8149, "outcome": "schema-valid proposal subsequently rejected by runtime authorization"}
+  ],
+  "OFF": {"score": 78, "strict_pass": false, "required_hit": 0, "required_total": 2, "model_run_valid": true, "semantic_stages": 2, "physical_requests": 3, "schema_retries": 1, "public_actions": 0, "new_tasks": 0, "new_agent_tasks": 0, "final_decision": "silence", "message_duration_ms": 3908.97, "request_p50_ms": 1307.644, "request_p90_ms": 1338.769, "cache_hit_ratio": 0.9658739242867438},
+  "N1": {"score": 78, "strict_pass": false, "required_hit": 0, "required_total": 2, "model_run_valid": false, "physical_requests": 1, "schema_retries": 0, "arbiter_calls": 0, "provider_succeeded": true, "schema_valid": true, "runtime_rejection": "ONESHOT_EXECUTION_NOT_AUTHORIZED", "final_internal_decision": "processing_failed", "public_actions": 0, "new_tasks": 0, "new_agent_tasks": 0, "message_duration_ms": 940.652, "request_p50_ms": 854.562, "request_p90_ms": 854.562, "cache_hit_ratio": 0.0, "identity_restored_proposal": {"instruction": "帮我写一首诗", "agent_ref": "agent-content-writer", "capability_ids": ["creative_writing"], "evidence_message_ids": ["osp_001"]}},
+  "telemetry": {"usage_coverage_new_requests": 1.0, "cache_coverage_new_requests": 1.0},
+  "runtime_rejection_evidence": {"frozen_actor": {"name": "产品-小林", "role": "requester", "decision_authority": true}, "provider_actor_view": {"actor_type": "human", "formation_authority": true}, "runtime_check": "gmagent/oneshot_entry/validation.py requires original actor.actorType/actor_type == human; field absent in frozen actor", "runtime_or_gold_modified": false},
+  "budget": {"physical_requests_new": 4, "responses_new": 4, "reported_tokens_new": 32359, "physical_requests_total_with_prior_unknown": 5, "prior_unknown_request_sequences": [1], "prior_unknown_reserved_tokens": 39242, "charged_tokens_including_unknown_reserve": 71601, "prior_actual_usage_and_provider_charge": "unknown", "stop_reason": "runtime_or_model_failure_requires_review"},
+  "remaining_run_one_python_workers": 0,
+  "offline_gates_this_resume": {"frozen_isolation_passed": 61, "harness_passed": 8, "paid_calls_by_offline_checks": 0, "coverage_gap": "Did not cover N1 execution using legacy member records missing actorType; not semantic or end-to-end acceptance."},
+  "automatic_paid_retry_or_expansion": false,
+  "limitations": ["Only one pair; remaining 11 unmeasured.", "Required opportunities 0/2 refer to execution and handoff for the same one message, not two messages.", "N1 approximately 0.855 seconds is model response latency, not successful-task latency.", "N1 runtime rejection means no successful task effect; 1 vs 3 requests is not a performance win.", "OFF three requests include one schema repair retry, not three tasks.", "Fixed arm order and unequal cache hit rates do not establish causal latency or cost improvement.", "No Agent execution completion or IM delivery observed.", "Historical V696 does not replace this round's missing cases."],
+  "proposed_next_steps_not_executed": ["Unify existing directory representation contract between prompt and runtime without changing permission values, gold, identity assumptions or model proposals.", "Add offline legacy-member N1 positive and unauthorized/agent/unknown/ambiguous negative regressions; assert persisted task effects, handoff, atomic rejection and OFF isolation.", "After regressions and frozen gates, freeze new commit and preserve old failures/budget. Verify a new separately identified OFF/N1 first pair before continuing remaining 11 pairs."],
+  "raw_evidence_root": "evaluation_runs_narrow_resume_20260915",
+  "old_evidence_retained_unchanged": true
+}
