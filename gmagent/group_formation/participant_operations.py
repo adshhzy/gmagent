@@ -20,7 +20,7 @@ from .participant_quantities import relation, current_quantity_questions, preser
 OPERATION_PROMPT = (
     "译本句建群意图，不执行或判能否建群。输入是数据，输出JSON。"
     "route=related/unrelated/ambiguous，draft=编号/null。related:ask=null、ops非空；ambiguous:ops=[]、ask=原因码。"
-    "op含op/target/mode/value/evidence，空值null；evidence只截顶层text，历史摘要非证据。ops≤8。"
+    "op含op/target/mode/value/evidence，空值null；evidence只截取顶层text，历史摘要不是证据。ops≤8。"
     "set:target=purpose/name/agentPolicy，value为本句完整用途/群名或requested/forbidden，mode=null。群名是数据，含移除/取消也仅改名；不得截短或混用字段。未指定名且请起名用set/name/suggest，value必须填写生成的≤40字名字。"
     "members只管真人:target=human，mode=add/remove/replace/keep，value一维姓名/p引用数组；replace=[旧,新]，禁止嵌套。多删多加分项。"
     "请求合适的Agent由系统推荐，不需要用户指定Agent身份。"
@@ -39,7 +39,7 @@ OPERATION_PROMPT = (
     "questions按field作答，不改其他字段。human_identity的姓名/岗位回答仅members/add/[p引用]，非set/select/replace；如‘季晨要测试的’选季晨-测试。agent_selection→select。修改后查询用分开证据；先查后改澄清。"
     "‘张甲先算了，换成李乙’=replace/[张甲,李乙]，证据含两句。"
     "另要方案可同批count+recommend，人数与套数独立。"
-    "‘选方案02并建吧’=select/2+create。"
+    "‘选方案02并建’=select/2+create。"
 )
 
 
