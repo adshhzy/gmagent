@@ -14,6 +14,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import sys
 import time
 
@@ -21,6 +22,88 @@ import narrow_entry_eval as legacy
 
 MAX_REQUESTS = 400
 MAX_TOKENS = 4_000_000
+RESPONSE_PREVIEW_BYTES = 4096
+TRANSPORT_EVIDENCE_VERSION = "focus-response-evidence.2"
+
+
+def _request_secrets(request):
+    """Read credentials only to redact echoes; never serialize headers."""
+    authorization = request.headers.get("Authorization", "")
+    scheme, _, credential = authorization.partition(" ")
+    values = [os.environ.get("DEEPSEEK_API_KEY", "")]
+    if scheme.casefold() == "bearer":
+        values.append(credential.strip())
+    return tuple(sorted({value for value in values if value}, key=len, reverse=True))
+
+
+def _redact_text(value, secrets):
+    for secret in secrets:
+        value = value.replace(secret, "[REDACTED]")
+    return re.sub(r"(?i)\bBearer\s+[A-Za-z0-9._~+/-]+=*", "Bearer [REDACTED]", value)
+
+
+def _redact_value(value, secrets):
+    if isinstance(value, str):
+        return _redact_text(value, secrets)
+    if isinstance(value, list):
+        return [_redact_value(item, secrets) for item in value]
+    if isinstance(value, dict):
+        return {_redact_text(key, secrets): "[REDACTED]"
+                if key.casefold() in {"authorization", "api_key", "apikey", "access_token", "secret"}
+                else _redact_value(item, secrets) for key, item in value.items()}
+    return value
+
+
+def _response_evidence(response, secrets):
+    """Observe bytes/JSON without changing the Response or deciding an action."""
+    content = response.content
+    decoded = content.decode(json.detect_encoding(content), errors="replace")
+    redacted = _redact_text(decoded, secrets)
+    preview = redacted.encode("utf-8")
+    evidence = {"response_received": True,
+        "response_body_representation": "httpx_content_bytes_not_compressed_wire_bytes",
+        "response_body_bytes": len(content),
+        "response_body_sha256": hashlib.sha256(content).hexdigest(),
+        "response_preview": preview[:RESPONSE_PREVIEW_BYTES].decode("utf-8", errors="ignore"),
+        "response_preview_limit_bytes": RESPONSE_PREVIEW_BYTES,
+        "response_preview_truncated": len(preview) > RESPONSE_PREVIEW_BYTES,
+        "credential_redaction_applied": redacted != decoded,
+        "response_json_type": None, "usage_unavailable": True}
+    payload = None
+    if not content or not content.strip():
+        evidence["response_json_status"] = "empty_body" if not content else "whitespace_body"
+        evidence["response_protocol_issue"] = evidence["response_json_status"]
+    else:
+        try:
+            payload = response.json()
+            evidence["response_json_status"] = "decoded"
+            evidence["response_json_type"] = {
+                dict: "object", list: "array", str: "string", int: "number",
+                float: "number", bool: "boolean", type(None): "null",
+            }[type(payload)]
+        except (ValueError, UnicodeError) as exc:
+            evidence["response_json_status"] = "invalid_json"
+            evidence["response_protocol_issue"] = "invalid_json"
+            evidence["response_json_error"] = {
+                "type": type(exc).__name__, "position": getattr(exc, "pos", None)}
+    if not isinstance(payload, dict):
+        evidence.setdefault("response_protocol_issue", "non_object_json")
+        evidence["usage_unavailable_reason"] = "response_not_object"
+        return evidence, _redact_value(payload, secrets), None
+    evidence["response_protocol_status"] = "json_object_requires_provider_validation"
+    usage = payload.get("usage")
+    token_fields = ("total_tokens", "prompt_tokens", "completion_tokens",
+                    "prompt_cache_hit_tokens", "prompt_cache_miss_tokens")
+    if not isinstance(usage, dict):
+        evidence["usage_unavailable_reason"] = "usage_missing_or_not_object"
+    elif "total_tokens" not in usage or any(
+            key in usage and (type(usage[key]) is not int or usage[key] < 0)
+            for key in token_fields):
+        evidence["usage_unavailable_reason"] = "usage_token_counts_missing_or_invalid"
+    else:
+        evidence["usage_unavailable"] = False
+        return evidence, _redact_value(payload, secrets), _redact_value(usage, secrets)
+    return evidence, _redact_value(payload, secrets), None
 
 
 class FocusBudgetCircuit(legacy.BudgetCircuit):
@@ -44,8 +127,10 @@ class FocusBudgetCircuit(legacy.BudgetCircuit):
     def stop(self, reason):
         # This new diagnostic round preserves model-invalid submissions but
         # continues other complete fixtures. No semantic refusal is bypassed.
-        # Transport, ingest/runtime exceptions and budget failures still stop.
-        if reason == "runtime_or_model_failure_requires_review":
+        # A classified provider envelope failure ends that fixture, not later
+        # independent cases. Other ingest/transport/budget failures still stop.
+        if reason in {"runtime_or_model_failure_requires_review",
+                      "ingest_exception_ProviderProtocolError"}:
             self.state.setdefault("review_events", []).append({
                 "reason": reason, "output": str(self.output),
                 "timestamp": datetime.now(timezone.utc).isoformat()})
@@ -57,6 +142,8 @@ class FocusBudgetCircuit(legacy.BudgetCircuit):
         if request.method != "POST" or request.url.host != "api.deepseek.com":
             raise RuntimeError("only_official_deepseek_posts_allowed")
         body = json.loads(request.content)
+        secrets = _request_secrets(request)
+        recorded_body = _redact_value(body, secrets)
         if (body.get("model") != "deepseek-v4-flash"
                 or body.get("thinking") != {"type": "disabled"}
                 or body.get("temperature") != 0):
@@ -81,10 +168,12 @@ class FocusBudgetCircuit(legacy.BudgetCircuit):
                "timestamp": datetime.now(timezone.utc).isoformat(),
                "request_sha256": hashlib.sha256(request.content).hexdigest(),
                "reserved_tokens": reserve}
-        legacy.append(self.output / "pending_request.jsonl", {**row, "request": body,
+        legacy.append(self.output / "pending_request.jsonl", {**row, "request": recorded_body,
             "endpoint": str(request.url), "absolute_deadline_seconds": self.deadline_seconds,
             "httpx_timeout": request.extensions.get("timeout"), "headers_recorded": False})
         started, response_payload = time.perf_counter(), None
+        response_evidence = {"response_received": False,
+                             "evidence_version": TRANSPORT_EVIDENCE_VERSION}
         try:
             async with asyncio.timeout(self.deadline_seconds):
                 response = await original(client, request, **kwargs)
@@ -94,16 +183,14 @@ class FocusBudgetCircuit(legacy.BudgetCircuit):
                               else "http_error_" + str(response.status_code))
                 if not response.is_stream_consumed:
                     await response.aread()
-            try:
-                response_payload = response.json()
-                usage = response_payload.get("usage") or {}
+            response_evidence, response_payload, usage = _response_evidence(response, secrets)
+            response_evidence["evidence_version"] = TRANSPORT_EVIDENCE_VERSION
+            row.update(response_evidence)
+            if usage is not None:
                 row["usage"] = usage
-                if isinstance(usage.get("total_tokens"), int):
-                    actual = usage["total_tokens"]
-                    self.state["charged_tokens"] += actual - reserve
-                    self.state["reported_total_tokens"] += actual
-            except (ValueError, AttributeError):
-                row["usage_unavailable"] = True
+                actual = usage["total_tokens"]
+                self.state["charged_tokens"] += actual - reserve
+                self.state["reported_total_tokens"] += actual
             return response
         except Exception as exc:
             row["exception_type"] = type(exc).__name__
@@ -119,7 +206,8 @@ class FocusBudgetCircuit(legacy.BudgetCircuit):
             legacy.save(self.ledger, self.state)
             legacy.append(self.output / "network_audit.jsonl", row)
             legacy.append(self.output / "transport_raw_io.jsonl", {
-                "sequence": row["sequence"], "request": body, "response": response_payload})
+                "sequence": row["sequence"], "request": recorded_body,
+                "response": response_payload, "response_evidence": response_evidence})
 
 
 def validate_bundle(path):
@@ -169,7 +257,10 @@ async def run_one(args):
                 "run_id": args.run_id, "bundle_sha256": bundle["sha256"],
                 "budget_scope": "new_round_only_no_prior_usage_imported",
                 "maximum_requests": MAX_REQUESTS, "maximum_tokens": MAX_TOKENS,
-                "semantic_failure_policy": "retain_and_review_no_same_case_rerun; continue_other_fixtures",
+                "transport_evidence_version": TRANSPORT_EVIDENCE_VERSION,
+                "response_evidence_policy": "content byte length/hash, JSON status/type, credential-redacted preview; original Response unchanged",
+                "response_preview_limit_bytes": RESPONSE_PREVIEW_BYTES,
+                "semantic_failure_policy": "retain_and_review_no_same_case_rerun; classified ProviderProtocolError ends fixture and allows other independent fixtures; other ingest/transport errors stop",
                 "process_NO_PROXY": "api.deepseek.com",
                 "scripts": {str(path.resolve()): hashlib.sha256(path.read_bytes()).hexdigest()
                             for path in source_files}}, exclusive=True)
@@ -309,6 +400,8 @@ async def self_test():
         assert FocusBudgetCircuit(root / "budget.json", root, **kwargs).state == circuit.state
         circuit.stop("runtime_or_model_failure_requires_review")
         assert circuit.state["stop_reason"] is None and len(circuit.state["review_events"]) == 1
+        circuit.stop("ingest_exception_ProviderProtocolError")
+        assert circuit.state["stop_reason"] is None and len(circuit.state["review_events"]) == 2
         for changed in ({**kwargs, "run_id": "wrong"}, {**kwargs, "bundle_sha256": "wrong"}):
             try:
                 FocusBudgetCircuit(root / "budget.json", root, **changed)
@@ -386,7 +479,61 @@ async def self_test():
             raise AssertionError("incorrect_layer_denominator_not_rejected")
         except ValueError:
             pass
-    print(json.dumps({"offline_checks": 15, "passed": True,
+        secret = "test-synthetic-credential-not-for-logs"
+        secret_request = httpx.Request("POST", str(request.url), content=request.content,
+                                      headers={"Authorization": "Bearer " + secret})
+        valid = {"id": "offline", "choices": [{"message": {"content": "fixture"}}],
+                 "usage": {"prompt_tokens": 90, "completion_tokens": 10, "total_tokens": 100}}
+        echoed = {**valid, "echo": secret, "authorization": "Bearer " + secret}
+        protocol_fixtures = [
+            ("normal", json.dumps(valid).encode(), "decoded", "object", True),
+            ("null", b"null", "decoded", "null", False),
+            ("non_json", b"<html>bad gateway</html>", "invalid_json", None, False),
+            ("empty", b"", "empty_body", None, False),
+            ("whitespace", b" \r\n", "whitespace_body", None, False),
+            ("array", b"[]", "decoded", "array", False),
+            ("bad_usage_type", b'{"usage":[1]}', "decoded", "object", False),
+            ("bad_usage_bool", b'{"usage":{"total_tokens":true}}', "decoded", "object", False),
+            ("bad_usage_negative", b'{"usage":{"total_tokens":-1}}', "decoded", "object", False),
+            ("bad_usage_count", b'{"usage":{"total_tokens":100,"prompt_tokens":"90"}}',
+             "decoded", "object", False),
+            ("secret_echo", json.dumps(echoed).encode(), "decoded", "object", True),
+            ("secret_utf16", json.dumps(echoed).encode("utf-16"), "decoded", "object", True),
+            ("preview_limit", ("x" * (RESPONSE_PREVIEW_BYTES - 8) + secret + "x" * 100).encode(),
+             "invalid_json", None, False),
+        ]
+        for label, content, json_status, json_type, usage_known in protocol_fixtures:
+            directory = root / label
+            directory.mkdir()
+            observed = FocusBudgetCircuit(directory / "budget.json", directory, **kwargs)
+            response = httpx.Response(200, content=content)
+            async def supplied(client, req, **kw):
+                return response
+            returned = await observed.send(supplied, None, secret_request)
+            assert returned is response and response.content == content
+            audit = json.loads((directory / "network_audit.jsonl").read_text("utf-8"))
+            raw_io = json.loads((directory / "transport_raw_io.jsonl").read_text("utf-8"))
+            assert audit["response_json_status"] == json_status
+            assert audit["response_json_type"] == json_type
+            assert audit["response_body_bytes"] == len(content)
+            assert audit["response_body_sha256"] == hashlib.sha256(content).hexdigest()
+            assert len(audit["response_preview"].encode("utf-8")) <= RESPONSE_PREVIEW_BYTES
+            assert audit["usage_unavailable"] is not usage_known
+            assert observed.state["reported_total_tokens"] == (100 if usage_known else 0)
+            assert observed.state["charged_tokens"] == (100 if usage_known else audit["reserved_tokens"])
+            assert observed.state["stop_reason"] is None  # Observability never invents provider outcomes.
+            assert secret not in "".join(p.read_text("utf-8") for p in directory.glob("*.jsonl"))
+            assert "test-synthetic-credential" not in audit["response_preview"]
+            assert raw_io["response_evidence"]["response_received"] is True
+            if label == "normal":
+                assert raw_io["response"] == valid
+            if label in {"secret_echo", "secret_utf16"}:
+                assert raw_io["response"]["echo"] == "[REDACTED]"
+            if json_type == "null" or json_status != "decoded":
+                assert raw_io["response"] is None and audit["response_protocol_issue"]
+            if label == "preview_limit":
+                assert audit["response_preview_truncated"] and audit["credential_redaction_applied"]
+    print(json.dumps({"offline_checks": 16 + len(protocol_fixtures), "passed": True,
                       "physical_network_requests": 0, "llm_calls_performed": 0}))
 
 

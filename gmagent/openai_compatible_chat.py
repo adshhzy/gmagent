@@ -13,6 +13,9 @@ import httpx
 
 from .intent_skill import INTENT_SKILL_INSTRUCTIONS, TASK_DELTA_SKILL_INSTRUCTIONS
 from .llm_io_logging import emit_llm_io
+from .provider_response_protocol import (
+    ProviderProtocolError, decode_response, observed_usage, validated_output,
+)
 from .fact_semantics import repair_composable_conflict_groups
 from .execution_decision_normalizer import normalize_model_execution_decision
 from .openai_client import _normalize_usage
@@ -308,18 +311,23 @@ async def call_openai_compatible_structured_skill(
             response.text[:4000],
         )
 
-    body = response.json()
-    output_text = (
-        extract_tool_call_arguments(body, selected_tool_name)
-        if structured_output_mode == "named_tool"
-        else extract_chat_output_text(body)
-    )
-    if not output_text:
-        expected = "named tool arguments" if structured_output_mode == "named_tool" else "assistant JSON"
-        raise RuntimeError(f"{provider_label} response did not contain {expected}")
+    try:
+        body, evidence = decode_response(response, api_key)
+        usage_meta = observed_usage(body, _normalize_usage)
+        evidence.update(usage_meta, usage={k: v for k, v in usage_meta["usage"].items() if k != "raw"})
+        output_text = validated_output(body, structured_output_mode, selected_tool_name, evidence)
+    except ProviderProtocolError as exc:
+        emit_llm_io(
+            phase=f"gmagent.{output_name}", provider=provider_label.lower(), model=model,
+            request_body=request_body,
+            response_body={"protocol_error": exc.category, **exc.response_meta},
+            duration_ms=int((time.perf_counter() - started) * 1000),
+            status=response.status_code, error=exc.category,
+        )
+        raise
     response_meta = {
         "response_id": body.get("id"),
-        "usage": _normalize_usage(body.get("usage")),
+        **usage_meta,
         "finish_reason": _finish_reason(body),
         "structured_output_mode": structured_output_mode,
         "strict_tool_schema": strict_tool_schema,

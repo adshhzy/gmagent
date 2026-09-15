@@ -35,10 +35,12 @@ from .openai_client import (
     call_openai_structured_skill,
 )
 from .openai_compatible_chat import (
+    ProviderProtocolError,
     StructuredOutputError,
     call_openai_compatible_structured_skill,
 )
 from .runtime_policy import ensure_mock_allowed, global_mock_requested
+from .provider_response_protocol import protocol_attempt_meta
 from .structured_retry import with_structured_retry_feedback
 from .volcengine_client import (
     DEFAULT_VOLCENGINE_BASE_URL,
@@ -144,6 +146,8 @@ async def run_structured_skill(
                         failed_usage, response_meta.get("usage") or {},
                     ),
                 }
+            response_meta = {**response_meta, **protocol_attempt_meta(
+                attempts, response_meta.get("usage_available", True))}
             completed_at_utc = _utc_now_iso()
             return result, {
                 "provider": provider,
@@ -200,11 +204,15 @@ async def run_structured_skill(
             )
             await asyncio.sleep(_retry_backoff_seconds(attempt))
         except Exception as exc:
+            protocol_meta = exc.response_meta if isinstance(exc, ProviderProtocolError) else {}
+            if protocol_meta:
+                failed_usage = _combine_usage(failed_usage, protocol_meta.get("usage") or {})
             attempts.append({
                 "attempt": attempt,
                 "status": "failed",
-                "failure_category": type(exc).__name__,
+                "failure_category": exc.category if protocol_meta else type(exc).__name__,
                 "error": str(exc),
+                **({"provider_protocol": protocol_meta} if protocol_meta else {}),
             })
             if (
                 _is_transient_provider_error(provider, exc)
@@ -220,7 +228,8 @@ async def run_structured_skill(
                 started_at_utc=started_at_utc,
                 attempt=attempt,
                 attempts=attempts,
-                response_meta={},
+                response_meta={**protocol_meta, "usage": failed_usage,
+                               **protocol_attempt_meta(attempts)} if protocol_meta else {},
             )
             raise
 
@@ -387,6 +396,8 @@ def _retry_backoff_seconds(attempt: int) -> float:
 
 
 def _is_transient_provider_error(provider: str, exc: BaseException) -> bool:
+    if isinstance(exc, ProviderProtocolError):
+        return exc.category != "provider_refusal"
     if provider == MODELARTS_PROVIDER and _is_modelarts_transient_error(exc):
         return True
     if isinstance(exc, (httpx.TransportError, httpx.TimeoutException, TimeoutError)):
