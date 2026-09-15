@@ -137,3 +137,56 @@ OFF第一条直接给了一句中秋祝福，第二条Observer为refine/one_shot
 若继续修复/复测，必须新冻结提交、新输出目录，本次失败证据不覆盖；先完整复测14条办公室场景，再依据新失败/成本门禁决定是否扩量。审查建议不等于已运行或已通过。
 
 主任务进一步提出N1专属严格regular恢复：沿用冻结wire的原instructions/schema/provider payload，但在进入旧wire.parse前，先对原JSON做完整Schema校验；这样null link等非法内容不能先被旧normalizer删除后算恢复成功。独立审查赞同该方向：OFF不变，N1仍一次初次调用加至多一次恢复，且禁止transport自动重试。Schema通过后若证据校验仍返回invalid_message_results，也必须作为未恢复完整保留，不得只用“函数未抛异常”表示成功。该段记录设计审查，最终实现与真实效果另行验证。
+
+### Stage B：N1.2.1 严格恢复复测，仍有1条失败
+
+冻结提交 `7419bc4b9539588d398f1a546f5c1ba88a01a7ff`。独立读过新增35行recovery模块和provider调用：原JSON完整校验先于旧投影，单次恢复、无传输重试、保留原single payload，符合最小修复边界。
+
+本次只重测N1的完整14条办公室场景，证据为 `evaluation_runs_narrow_n121_20260915/N1/easy_production_chat_long_resolved_office_noise/`；没有本次新OFF。对照必须明确使用Stage A先前保存的OFF或原历史最佳，不能标为新同期配对。
+
+独立核验seq127–150共24个POST：初次错误仍发生在2/3/5/6/8/10，6条错误率没有下降；新增反馈和严格恢复使其中5条的模型原始输出真正改为 `context_links=[]`（seq130/132/136/142/145），不是旧parser删除null链接。每条恢复请求均包含该条原错误路径，且只调用一次恢复。
+
+第6条“看到了，多谢，我手机同步慢半拍”初稿seq137错误引用session_execution；反馈指出其不在enum后，seq138改成candidate/null，但动态Schema仍要求无引用。因此严格恢复再次拒绝，完整记录 `narrow_regular_recovery_schema:...context_links...is expected to be empty`，最终call_failed=true，没有把拒绝转成成功静默。这次物理attempt也明确标失败；错误比上一轮笼统recovery-failed更可审计。
+
+| 办公室同14条 | Stage A OFF（先前对照） | Stage A N1.2 | Stage B N1.2.1 |
+|---|---:|---:|---:|
+| POST | 22 | 24 | 24 |
+| N1初次非法输出 | 不适用 | 6 | 6 |
+| 整体处理失败消息 | 0 | 4 | 1 |
+| 原始恢复JSON严格合规 | 此项未逐条审计 | 0/6（另2条被旧parser接受） | 5/6 |
+| 原分 | 96 | 95.4 | 95.9 |
+| model-valid / strict / commercial | 通过 / 通过 / 通过 | 失败 / 失败 / 失败 | 失败 / 失败 / 失败 |
+| 公开动作 / 正式Task / AgentTask | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+
+已恢复消息从10/14到13/14，但未达到完整场景通过。Stage B消耗24个POST、204103实报tokens；累计150次请求、1315643保守计账tokens，剩30个请求上限。账本再次正确停止为runtime_or_model_failure_requires_review。不得借95.9高分或0公开消息宣称办公室负控通过。
+
+下一最小Prompt澄清方向是让同一段reference合同用于N1初次和恢复：ContextLink只表达在册业务工作或真实Agent执行，不是普通聊天reply；无可引用实体时为空，不能编造Task来挂引用。还要保留原主体Prompt的多候选消歧能力：有多个真实候选时保留合法asks_about，而不是因不唯一就删除全部引用。该方向只澄清字段语义，不代模型决定业务动作、不改LLM输出；尚需新冻结和真实复测，不能自动接受。
+
+### Stage C：N1.2.2 办公室单项通过，结束本轮调用
+
+最终冻结代码 `111db2010b2fbcc5f2e76f0d7eab9e65fd2bb04b`。同一 `REFERENCE_CONTRACT` 用于N1初次和严格恢复：明确在册对象/普通聊天回复的区别、没有合法对象时空列表、多真实候选保留asks_about。原Observer/Arbiter文件与业务动作策略未改；N1实际输入Prompt增加了这段协议含义说明，不能称LLM输入Prompt完全未变。
+
+证据为 `evaluation_runs_narrow_n122_20260915/N1/easy_production_chat_long_resolved_office_noise/`，原分文件为 `NARROW_N122_20260915_STAGEC01_RAW.json`。仍只运行N1的完整14条办公室会话，没有新的同期OFF，也没有重跑Stage A的另外3例。
+
+独立审计逐条检查14条原始Observer、唯一恢复及4次Arbiter调用。另用每个真实POST里保存的 **原function.parameters Schema** 对其原始function.arguments做JSON Schema离线复验（无LLM、无改写）：19个返回中只有seq163初次Observation非法；seq164恢复与其余17个原始输出均符合各自实际Schema。不是仅看最终快照或复用评分的model-valid字段。
+
+- 初次非法从Stage B的6/14下降到1/14。唯一错误是第10条“收到，我那份草稿就删了，省得下周又被人当新需求”，seq163仍给candidate/null引用；保持严格拒绝。
+- 唯一恢复seq164由模型原始JSON输出 `context_links=[]`，真实Schema明确maxItems=0，已通过完整验证；不是旧parser删字段。仍只有一次恢复，没有追加请求额度。
+- 全部14条最终有效，无unresolved、无Task、无AgentTask、无公开动作。4次Arbiter原始输出（seq152/156/160/166）分别处理打印机询问、会议室、快递、午饭话题，并由模型明确选择静默；其他有效消息按有限无触发边界记录，不是以错误吞掉动作充当静默。
+- 19个POST由14次初次Observer、1次严格恢复、4次Arbiter组成。实报input162559、output2282、合计164841 tokens；逐消息P50/P90为2042.866/3395.670ms，仅为本条会话描述性值，不是最终系统全量时延。
+
+| 办公室同14条 | 8月原历史最佳 | Stage A OFF（先前保存） | N1.2 Stage A | N1.2.1 Stage B | N1.2.2 Stage C |
+|---|---:|---:|---:|---:|---:|
+| 原分 | 96 | 96 | 95.4 | 95.9 | 96 |
+| model-valid / strict / commercial | 通过 / 通过 / 通过 | 通过 / 通过 / 通过 | 失败 / 失败 / 失败 | 失败 / 失败 / 失败 | 通过 / 通过 / 通过 |
+| N1初次非法消息 | 不适用 | 不适用 | 6/14 | 6/14 | 1/14 |
+| 最终无效消息 | 此项未重审 | 0/14 | 4/14 | 1/14 | 0/14 |
+| 物理POST | 此项不作同期对比 | 22 | 24 | 24 | 19 |
+
+历史同例只引用已登记的原历史最佳保存输出，不把旧95/119全量均分拿来比较本例。Stage C达到本例历史分数，不表示整体主动协作或一句话任务已追平历史；A/B/C各一次，不能把模型随机性、跨调用缓存与Prompt因果效果完全分离。
+
+原始网络IO SHA256：`e349c2cb23fbcb0c5d3740b8cdc2b8ba9756812539e9bc27cc21e20709bab256`；逐消息effects SHA256：`0d99104147eb7407c5cd3cebb0927b90a9890579f48634593891f68ab49ba870`。
+
+**最终审计边界：** Stage C办公室单项通过；Stage A授权、同Task续改、真人负控的实测成果属于Stage A，不冒称它们在最终Prompt下也完成了实测。原12例计划未完成，余下8例无本轮最终结果；多候选歧义、新一期一句话任务、来源材料保真、隐式建议和真实IM/Agent运行没有被本项结果覆盖。所有原失败与合同差异保留，不把三个阶段拼成同一个冻结版本的全量通过率。
+
+本轮最终累计169个物理请求（包含更早尝试）、1402000实报tokens、78484未知用量预留，保守计账1480484 tokens。剩余额度不表示继续许可；依根任务最后一项限定，Stage C完成后不再付费、不扩预算。此次只说明局部修复及其证据，不批准生产默认切换、部署或外部执行验收。

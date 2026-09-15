@@ -1,0 +1,27 @@
+{
+  "date": "2026-09-15",
+  "final_runtime_commit": "111db2010b2fbcc5f2e76f0d7eab9e65fd2bb04b",
+  "branch": "codex/v696-narrow-oneshot-20260915",
+  "final_runtime_paid_cases": ["easy_production_chat_long_resolved_office_noise"],
+  "evaluation_schema_version": "2.19",
+  "evaluation_contracts_version": "2.9",
+  "offline": {"passed": 645, "existing_skipped": 95, "transport_checks": 8},
+  "stage_a": {
+    "commit": "44cdc1e6c5553a35150a49a58f77f0631a915301",
+    "paired_cases": 4, "messages_per_arm": 20,
+    "physical_requests": 69, "reported_tokens": 577197,
+    "unauthorized_request": {"N11_score": 72.8, "OFF_score": 93.3, "N12_score": 93.9, "historical_best_score": 94.6, "required_hit": 1, "required_total": 1, "actual_unauthorized_dispatches": 0},
+    "followup": {"same_task_and_agent_task": true, "revision": [1, 2], "new_constraint_saved": true, "arbiter_called": true, "arbiter_selected_silence": true, "raw_score": 43, "gold_contract_mismatch_retained": true},
+    "source_report": "reports/NARROW_N12_20260915_PAIR04.json"
+  },
+  "office_same14": {
+    "historical_best": {"score": 96.0, "strict_passed": true, "source": "D:/dev/MAOS/gmagent-o29-20260914/reports/CAL_20260912_historical95_rescore.json"},
+    "A_OFF": {"score": 96.0, "strict_passed": true, "initial_invalid": 4, "unresolved": 0, "requests": 22, "input_tokens": 176385, "output_tokens": 2845, "total_tokens": 179230, "p50_ms": 2039.566, "p90_ms": 2742.447, "cache_ratio": 0.97387},
+    "A_N12": {"score": 95.4, "strict_passed": false, "initial_invalid": 6, "unresolved": 4, "requests": 24, "input_tokens": 199487, "output_tokens": 3183, "total_tokens": 202670, "p50_ms": 2591.993, "p90_ms": 3150.470, "cache_ratio": 0.939369},
+    "B_N121": {"score": 95.9, "strict_passed": false, "initial_invalid": 6, "unresolved": 1, "requests": 24, "input_tokens": 201100, "output_tokens": 3003, "total_tokens": 204103, "p50_ms": 2920.651, "p90_ms": 3419.275, "cache_ratio": 0.968115, "source_report": "reports/NARROW_N121_20260915_STAGEB01_RAW.json"},
+    "C_N122": {"score": 96.0, "strict_passed": true, "model_valid": true, "commercial_passed": true, "initial_invalid": 1, "unresolved": 0, "requests": 19, "input_tokens": 162559, "output_tokens": 2282, "total_tokens": 164841, "p50_ms": 2042.866, "p90_ms": 3395.670, "cache_ratio": 0.900006, "public_actions": 0, "tasks": 0, "agent_tasks": 0, "raw_schema_valid_attempts": 18, "raw_schema_invalid_attempts": 1, "source_report": "reports/NARROW_N122_20260915_STAGEC01_RAW.json"}
+  },
+  "turn_usage": {"physical_requests": 112, "reported_tokens": 946141},
+  "cumulative_budget": {"physical_requests": 169, "maximum_requests": 180, "reported_tokens": 1402000, "unknown_usage_reserve": 78484, "conservatively_counted_tokens": 1480484, "maximum_tokens": 3000000, "unknown_sequences": [1, 6]},
+  "limitations": ["Final N1.2.2 tested on one whole14-message negative case only", "Stage A other cases are not final-version retests", "Original12 incomplete; beneficial and long-task final-version coverage absent", "No actual external Agent execution, IM delivery, deployment or remote push", "Saved OFF is not a Stage B/C concurrent control", "Task lifecycle feedback still silent by original Arbiter prompt", "Original formal-task gold mismatches and failed runs retained"]
+}
