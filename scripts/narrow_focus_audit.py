@@ -27,6 +27,15 @@ def name(member):
     return member.get("displayName") or member.get("name")
 
 
+def case_directory(root, case_id):
+    """Resolve shortened Windows output paths by saved identity, never by position."""
+    matches = [p.parent for p in root.glob("*/input.json")
+               if read(p).get("case", {}).get("id") == case_id]
+    if len(matches) > 1:
+        raise ValueError(f"Duplicate measured case identity: {case_id}")
+    return matches[0] if matches else root / case_id
+
+
 def inspect_case(directory, case, contract):
     path = directory / "message_effects.jsonl"
     if not path.exists():
@@ -117,7 +126,7 @@ def main():
     ids = bundle["calibration"]["layers"]["one_shot_agent_first11"]["case_ids"]
     data = {"schema": "narrow-focus-structural-evidence.1", "llm_calls": 0, "scores_changed": False,
             "warning": "Saved Engine states are not DB restart or external Agent/IM proof. Exact name checks are not semantic correctness.",
-            "cases": {arm: [inspect_case(args.root.resolve() / arm / cid, bundle["cases"][cid], bundle["contracts"][cid])
+            "cases": {arm: [inspect_case(case_directory(args.root.resolve() / arm, cid), bundle["cases"][cid], bundle["contracts"][cid])
                              for cid in ids] for arm in ("N1", "OFF")}}
     if args.report:
         with args.report.open("x", encoding="utf-8") as stream:

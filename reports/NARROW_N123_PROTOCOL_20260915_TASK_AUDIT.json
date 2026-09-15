@@ -1,0 +1,2234 @@
+{
+  "schema": "narrow-focus-structural-evidence.1",
+  "llm_calls": 0,
+  "scores_changed": false,
+  "warning": "Saved Engine states are not DB restart or external Agent/IM proof. Exact name checks are not semantic correctness.",
+  "cases": {
+    "N1": [
+      {
+        "case_id": "easy_one_shot_followup_revision",
+        "directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\N1\\easy_one_shot_followup_revision",
+        "artifact_paths": [
+          "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\N1\\easy_one_shot_followup_revision\\20260915T091828Z_f6f2b83d\\cases\\easy_one_shot_followup_revision__r1.json"
+        ],
+        "read_errors": [],
+        "complete": true,
+        "model_run_valid": true,
+        "expected_message_count": 2,
+        "observed_message_count": 2,
+        "gold_final_expectation": {
+          "formal_task_keys": [],
+          "pending_track_keys": [],
+          "ignored_track_keys": [],
+          "agent_actions": [],
+          "interaction_actions": [
+            {
+              "type": "execute_agent_query",
+              "model_action": "execute_agent",
+              "execution_kind": "one_shot",
+              "target_agent": "文案创作助手",
+              "context_mode": "current_message",
+              "persistence": "ephemeral",
+              "formal_task_required": false,
+              "result_delivery": "group_message",
+              "human_confirmation_required": false
+            },
+            {
+              "type": "direct_answer",
+              "formal_task_required": false
+            }
+          ]
+        },
+        "expected_targets": [
+          "文案创作助手"
+        ],
+        "author_directory_records": [
+          {
+            "name": "产品-小林",
+            "role": "requester",
+            "decision_authority": true
+          }
+        ],
+        "explicit_requirements_for_semantic_review": [
+          "给我一句中秋祝福，别太正式",
+          "再短一点，别超过十个字"
+        ],
+        "turns": [
+          {
+            "turn": 1,
+            "input": {
+              "id": "eval-m-001-a819ae30ff9a",
+              "author": "产品-小林",
+              "text": "给我一句中秋祝福，别太正式",
+              "timestamp": "2026-09-06T09:00:00+08:00",
+              "groupId": "eval-g-8ecf366a49f7"
+            },
+            "task_changes": [
+              {
+                "id": "task_6f346442fbd9ae05_0",
+                "revision": 1,
+                "status": "active",
+                "source_message_id": "eval-m-001-a819ae30ff9a",
+                "source_message_revision": 1,
+                "required_capabilities": [
+                  "creative_writing"
+                ],
+                "objective": "给我一句中秋祝福，别太正式",
+                "deliverable": "给我一句中秋祝福，别太正式",
+                "constraints": [],
+                "inputs": [],
+                "evidence_message_ids": [
+                  "eval-m-001-a819ae30ff9a"
+                ],
+                "authorization_status": "verified",
+                "dispatch_ready": true,
+                "oneshot_request": {
+                  "instruction": "给我一句中秋祝福，别太正式",
+                  "agent_ref": "agent-content-writer",
+                  "capability_ids": [
+                    "creative_writing"
+                  ],
+                  "evidence_message_ids": [
+                    "eval-m-001-a819ae30ff9a"
+                  ]
+                }
+              }
+            ],
+            "agent_task_changes": [
+              {
+                "id": "agent_task_6f346442fbd9ae05_oneshot-dispatch_0",
+                "revision": 1,
+                "status": "ready_to_dispatch",
+                "source_task_id": "task_6f346442fbd9ae05_0",
+                "source_task_revision": 1,
+                "source_message_id": "eval-m-001-a819ae30ff9a",
+                "source_message_revision": 1,
+                "target_agent": "文案创作助手",
+                "target_agent_id": "agent-content-writer",
+                "required_capabilities": [
+                  "creative_writing"
+                ],
+                "objective": "给我一句中秋祝福，别太正式",
+                "deliverable": "给我一句中秋祝福，别太正式",
+                "constraints": [],
+                "inputs": [],
+                "evidence_message_ids": [
+                  "eval-m-001-a819ae30ff9a"
+                ],
+                "dispatch_ready": true,
+                "persistence": "durable",
+                "oneshot_request": {
+                  "instruction": "给我一句中秋祝福，别太正式",
+                  "agent_ref": "agent-content-writer",
+                  "capability_ids": [
+                    "creative_writing"
+                  ],
+                  "evidence_message_ids": [
+                    "eval-m-001-a819ae30ff9a"
+                  ]
+                }
+              }
+            ],
+            "public": [
+              {
+                "action": "create_agent_task",
+                "external_action": "dispatch_agent",
+                "draft": "好的，任务已创建并进入待派发队列，将由文案创作助手处理。",
+                "exact_named_targets": [
+                  "文案创作助手"
+                ]
+              }
+            ],
+            "model": [
+              {
+                "failed": false,
+                "arbitration_reason": null,
+                "skip_reason": "isolated_new_text_request",
+                "initial_rejection_codes": [],
+                "final_rejection_codes": []
+              }
+            ]
+          },
+          {
+            "turn": 2,
+            "input": {
+              "id": "eval-m-002-97888c4ed1f6",
+              "author": "产品-小林",
+              "text": "再短一点，别超过十个字",
+              "timestamp": "2026-09-06T09:00:01+08:00",
+              "groupId": "eval-g-8ecf366a49f7"
+            },
+            "task_changes": [
+              {
+                "id": "task_6f346442fbd9ae05_0",
+                "revision": 2,
+                "status": "active",
+                "source_message_id": "eval-m-001-a819ae30ff9a",
+                "source_message_revision": 1,
+                "required_capabilities": [
+                  "creative_writing"
+                ],
+                "objective": "给我一句中秋祝福，别太正式",
+                "deliverable": "给我一句中秋祝福，别太正式",
+                "constraints": [
+                  "再短一点，别超过十个字"
+                ],
+                "inputs": [],
+                "evidence_message_ids": [
+                  "eval-m-001-a819ae30ff9a",
+                  "eval-m-002-97888c4ed1f6"
+                ],
+                "authorization_status": "verified",
+                "dispatch_ready": true,
+                "oneshot_request": {
+                  "instruction": "给我一句中秋祝福，别太正式",
+                  "agent_ref": "agent-content-writer",
+                  "capability_ids": [
+                    "creative_writing"
+                  ],
+                  "evidence_message_ids": [
+                    "eval-m-001-a819ae30ff9a"
+                  ]
+                }
+              }
+            ],
+            "agent_task_changes": [
+              {
+                "id": "agent_task_6f346442fbd9ae05_oneshot-dispatch_0",
+                "revision": 1,
+                "status": "ready_to_dispatch",
+                "source_task_id": "task_6f346442fbd9ae05_0",
+                "source_task_revision": 2,
+                "source_message_id": "eval-m-001-a819ae30ff9a",
+                "source_message_revision": 1,
+                "target_agent": "文案创作助手",
+                "target_agent_id": "agent-content-writer",
+                "required_capabilities": [
+                  "creative_writing"
+                ],
+                "objective": "给我一句中秋祝福，别太正式",
+                "deliverable": "给我一句中秋祝福，别太正式",
+                "constraints": [
+                  "再短一点，别超过十个字"
+                ],
+                "inputs": [],
+                "evidence_message_ids": [
+                  "eval-m-001-a819ae30ff9a"
+                ],
+                "dispatch_ready": true,
+                "persistence": "durable",
+                "oneshot_request": {
+                  "instruction": "给我一句中秋祝福，别太正式",
+                  "agent_ref": "agent-content-writer",
+                  "capability_ids": [
+                    "creative_writing"
+                  ],
+                  "evidence_message_ids": [
+                    "eval-m-001-a819ae30ff9a"
+                  ]
+                }
+              }
+            ],
+            "public": [],
+            "model": [
+              {
+                "failed": false,
+                "arbitration_reason": "active_agent_compatible_update",
+                "skip_reason": null,
+                "initial_rejection_codes": [],
+                "final_rejection_codes": []
+              }
+            ]
+          }
+        ],
+        "final_tasks": [
+          {
+            "id": "task_6f346442fbd9ae05_0",
+            "revision": 2,
+            "status": "active",
+            "source_message_id": "eval-m-001-a819ae30ff9a",
+            "source_message_revision": 1,
+            "required_capabilities": [
+              "creative_writing"
+            ],
+            "objective": "给我一句中秋祝福，别太正式",
+            "deliverable": "给我一句中秋祝福，别太正式",
+            "constraints": [
+              "再短一点，别超过十个字"
+            ],
+            "inputs": [],
+            "evidence_message_ids": [
+              "eval-m-001-a819ae30ff9a",
+              "eval-m-002-97888c4ed1f6"
+            ],
+            "authorization_status": "verified",
+            "dispatch_ready": true,
+            "oneshot_request": {
+              "instruction": "给我一句中秋祝福，别太正式",
+              "agent_ref": "agent-content-writer",
+              "capability_ids": [
+                "creative_writing"
+              ],
+              "evidence_message_ids": [
+                "eval-m-001-a819ae30ff9a"
+              ]
+            }
+          }
+        ],
+        "final_agent_tasks": [
+          {
+            "id": "agent_task_6f346442fbd9ae05_oneshot-dispatch_0",
+            "revision": 1,
+            "status": "ready_to_dispatch",
+            "source_task_id": "task_6f346442fbd9ae05_0",
+            "source_task_revision": 2,
+            "source_message_id": "eval-m-001-a819ae30ff9a",
+            "source_message_revision": 1,
+            "target_agent": "文案创作助手",
+            "target_agent_id": "agent-content-writer",
+            "required_capabilities": [
+              "creative_writing"
+            ],
+            "objective": "给我一句中秋祝福，别太正式",
+            "deliverable": "给我一句中秋祝福，别太正式",
+            "constraints": [
+              "再短一点，别超过十个字"
+            ],
+            "inputs": [],
+            "evidence_message_ids": [
+              "eval-m-001-a819ae30ff9a"
+            ],
+            "dispatch_ready": true,
+            "persistence": "durable",
+            "oneshot_request": {
+              "instruction": "给我一句中秋祝福，别太正式",
+              "agent_ref": "agent-content-writer",
+              "capability_ids": [
+                "creative_writing"
+              ],
+              "evidence_message_ids": [
+                "eval-m-001-a819ae30ff9a"
+              ]
+            }
+          }
+        ],
+        "link_checks": [
+          {
+            "agent_task_id": "agent_task_6f346442fbd9ae05_oneshot-dispatch_0",
+            "source_task_id": "task_6f346442fbd9ae05_0",
+            "source_exists": true,
+            "source_revision_matches": true,
+            "target_member": {
+              "id": "agent-content-writer",
+              "displayName": "文案创作助手",
+              "actorType": "agent",
+              "roles": [
+                "content_generation"
+              ],
+              "metadata": {
+                "capabilities": [
+                  {
+                    "id": "creative_writing",
+                    "name": "诗歌与短文创作"
+                  },
+                  {
+                    "id": "translation",
+                    "name": "翻译与文本改写"
+                  },
+                  {
+                    "id": "summarization",
+                    "name": "摘要与信息压缩"
+                  }
+                ],
+                "execution": {
+                  "backend": "hermes",
+                  "agent_key": "content_writer",
+                  "agent_name": "文案创作助手",
+                  "context_policy": "provided_context_only",
+                  "runtime_profile": "hermes_oneshot",
+                  "execution_mode": "hermes_oneshot",
+                  "artifact_transfer_mode": "inline",
+                  "timeout_seconds": 300
+                }
+              }
+            },
+            "expected_target_name_matches": true
+          }
+        ],
+        "single_linked_formal_pair": true,
+        "semantic_review_required": true,
+        "database_or_external_delivery_verified": false,
+        "followup": {
+          "state_evidence": {
+            "tasks": {
+              "same_nonempty_ids": true,
+              "before": [
+                {
+                  "id": "task_6f346442fbd9ae05_0",
+                  "revision": 1,
+                  "status": "active",
+                  "source_message_id": "eval-m-001-a819ae30ff9a",
+                  "source_message_revision": 1,
+                  "required_capabilities": [
+                    "creative_writing"
+                  ],
+                  "objective": "给我一句中秋祝福，别太正式",
+                  "deliverable": "给我一句中秋祝福，别太正式",
+                  "constraints": [],
+                  "inputs": [],
+                  "evidence_message_ids": [
+                    "eval-m-001-a819ae30ff9a"
+                  ],
+                  "authorization_status": "verified",
+                  "dispatch_ready": true,
+                  "oneshot_request": {
+                    "instruction": "给我一句中秋祝福，别太正式",
+                    "agent_ref": "agent-content-writer",
+                    "capability_ids": [
+                      "creative_writing"
+                    ],
+                    "evidence_message_ids": [
+                      "eval-m-001-a819ae30ff9a"
+                    ]
+                  }
+                }
+              ],
+              "after": [
+                {
+                  "id": "task_6f346442fbd9ae05_0",
+                  "revision": 2,
+                  "status": "active",
+                  "source_message_id": "eval-m-001-a819ae30ff9a",
+                  "source_message_revision": 1,
+                  "required_capabilities": [
+                    "creative_writing"
+                  ],
+                  "objective": "给我一句中秋祝福，别太正式",
+                  "deliverable": "给我一句中秋祝福，别太正式",
+                  "constraints": [
+                    "再短一点，别超过十个字"
+                  ],
+                  "inputs": [],
+                  "evidence_message_ids": [
+                    "eval-m-001-a819ae30ff9a",
+                    "eval-m-002-97888c4ed1f6"
+                  ],
+                  "authorization_status": "verified",
+                  "dispatch_ready": true,
+                  "oneshot_request": {
+                    "instruction": "给我一句中秋祝福，别太正式",
+                    "agent_ref": "agent-content-writer",
+                    "capability_ids": [
+                      "creative_writing"
+                    ],
+                    "evidence_message_ids": [
+                      "eval-m-001-a819ae30ff9a"
+                    ]
+                  }
+                }
+              ],
+              "strict_revision_increase": true
+            },
+            "agent_tasks": {
+              "same_nonempty_ids": true,
+              "before": [
+                {
+                  "id": "agent_task_6f346442fbd9ae05_oneshot-dispatch_0",
+                  "revision": 1,
+                  "status": "ready_to_dispatch",
+                  "source_task_id": "task_6f346442fbd9ae05_0",
+                  "source_task_revision": 1,
+                  "source_message_id": "eval-m-001-a819ae30ff9a",
+                  "source_message_revision": 1,
+                  "target_agent": "文案创作助手",
+                  "target_agent_id": "agent-content-writer",
+                  "required_capabilities": [
+                    "creative_writing"
+                  ],
+                  "objective": "给我一句中秋祝福，别太正式",
+                  "deliverable": "给我一句中秋祝福，别太正式",
+                  "constraints": [],
+                  "inputs": [],
+                  "evidence_message_ids": [
+                    "eval-m-001-a819ae30ff9a"
+                  ],
+                  "dispatch_ready": true,
+                  "persistence": "durable",
+                  "oneshot_request": {
+                    "instruction": "给我一句中秋祝福，别太正式",
+                    "agent_ref": "agent-content-writer",
+                    "capability_ids": [
+                      "creative_writing"
+                    ],
+                    "evidence_message_ids": [
+                      "eval-m-001-a819ae30ff9a"
+                    ]
+                  }
+                }
+              ],
+              "after": [
+                {
+                  "id": "agent_task_6f346442fbd9ae05_oneshot-dispatch_0",
+                  "revision": 1,
+                  "status": "ready_to_dispatch",
+                  "source_task_id": "task_6f346442fbd9ae05_0",
+                  "source_task_revision": 2,
+                  "source_message_id": "eval-m-001-a819ae30ff9a",
+                  "source_message_revision": 1,
+                  "target_agent": "文案创作助手",
+                  "target_agent_id": "agent-content-writer",
+                  "required_capabilities": [
+                    "creative_writing"
+                  ],
+                  "objective": "给我一句中秋祝福，别太正式",
+                  "deliverable": "给我一句中秋祝福，别太正式",
+                  "constraints": [
+                    "再短一点，别超过十个字"
+                  ],
+                  "inputs": [],
+                  "evidence_message_ids": [
+                    "eval-m-001-a819ae30ff9a"
+                  ],
+                  "dispatch_ready": true,
+                  "persistence": "durable",
+                  "oneshot_request": {
+                    "instruction": "给我一句中秋祝福，别太正式",
+                    "agent_ref": "agent-content-writer",
+                    "capability_ids": [
+                      "creative_writing"
+                    ],
+                    "evidence_message_ids": [
+                      "eval-m-001-a819ae30ff9a"
+                    ]
+                  }
+                }
+              ],
+              "strict_revision_increase": true
+            }
+          },
+          "second_turn_feedback": [],
+          "second_turn_model": [
+            {
+              "failed": false,
+              "arbitration_reason": "active_agent_compatible_update",
+              "skip_reason": null,
+              "initial_rejection_codes": [],
+              "final_rejection_codes": []
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "easy_one_shot_explicit_agent_poem",
+        "directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\N1\\c15",
+        "artifact_paths": [
+          "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\N1\\c15\\20260915T093202Z_0ceab243\\cases\\easy_one_shot_explicit_agent_poem__r1.json"
+        ],
+        "read_errors": [],
+        "complete": true,
+        "model_run_valid": true,
+        "expected_message_count": 1,
+        "observed_message_count": 1,
+        "gold_final_expectation": {
+          "formal_task_keys": [],
+          "pending_track_keys": [],
+          "ignored_track_keys": [],
+          "agent_actions": [],
+          "interaction_actions": [
+            {
+              "type": "execute_agent_query",
+              "model_action": "execute_agent",
+              "execution_kind": "one_shot",
+              "target_agent": "文案创作助手",
+              "context_mode": "current_message",
+              "persistence": "ephemeral",
+              "formal_task_required": false,
+              "result_delivery": "group_message",
+              "human_confirmation_required": false
+            },
+            {
+              "type": "direct_answer",
+              "formal_task_required": false
+            }
+          ]
+        },
+        "expected_targets": [
+          "文案创作助手"
+        ],
+        "author_directory_records": [
+          {
+            "name": "产品-小林",
+            "role": "requester",
+            "decision_authority": true
+          }
+        ],
+        "explicit_requirements_for_semantic_review": [
+          "@文案创作助手 帮我写四句关于晚风的小诗"
+        ],
+        "turns": [
+          {
+            "turn": 1,
+            "input": {
+              "id": "eval-m-001-a8b3b7d58032",
+              "author": "产品-小林",
+              "text": "@文案创作助手 帮我写四句关于晚风的小诗",
+              "timestamp": "2026-09-06T09:00:00+08:00",
+              "groupId": "eval-g-a450db4421ab"
+            },
+            "task_changes": [
+              {
+                "id": "task_7fb3c75a651fa8e4_0",
+                "revision": 1,
+                "status": "active",
+                "source_message_id": "eval-m-001-a8b3b7d58032",
+                "source_message_revision": 1,
+                "required_capabilities": [
+                  "creative_writing"
+                ],
+                "objective": "帮我写四句关于晚风的小诗",
+                "deliverable": "帮我写四句关于晚风的小诗",
+                "constraints": [],
+                "inputs": [],
+                "evidence_message_ids": [
+                  "eval-m-001-a8b3b7d58032"
+                ],
+                "authorization_status": "verified",
+                "dispatch_ready": true,
+                "oneshot_request": {
+                  "instruction": "帮我写四句关于晚风的小诗",
+                  "agent_ref": "agent-content-writer",
+                  "capability_ids": [
+                    "creative_writing"
+                  ],
+                  "evidence_message_ids": [
+                    "eval-m-001-a8b3b7d58032"
+                  ]
+                }
+              }
+            ],
+            "agent_task_changes": [
+              {
+                "id": "agent_task_7fb3c75a651fa8e4_oneshot-dispatch_0",
+                "revision": 1,
+                "status": "ready_to_dispatch",
+                "source_task_id": "task_7fb3c75a651fa8e4_0",
+                "source_task_revision": 1,
+                "source_message_id": "eval-m-001-a8b3b7d58032",
+                "source_message_revision": 1,
+                "target_agent": "文案创作助手",
+                "target_agent_id": "agent-content-writer",
+                "required_capabilities": [
+                  "creative_writing"
+                ],
+                "objective": "帮我写四句关于晚风的小诗",
+                "deliverable": "帮我写四句关于晚风的小诗",
+                "constraints": [],
+                "inputs": [],
+                "evidence_message_ids": [
+                  "eval-m-001-a8b3b7d58032"
+                ],
+                "dispatch_ready": true,
+                "persistence": "durable",
+                "oneshot_request": {
+                  "instruction": "帮我写四句关于晚风的小诗",
+                  "agent_ref": "agent-content-writer",
+                  "capability_ids": [
+                    "creative_writing"
+                  ],
+                  "evidence_message_ids": [
+                    "eval-m-001-a8b3b7d58032"
+                  ]
+                }
+              }
+            ],
+            "public": [
+              {
+                "action": "create_agent_task",
+                "external_action": "dispatch_agent",
+                "draft": "好的，任务已创建并进入待派发队列，将由文案创作助手处理。",
+                "exact_named_targets": [
+                  "文案创作助手"
+                ]
+              }
+            ],
+            "model": [
+              {
+                "failed": false,
+                "arbitration_reason": null,
+                "skip_reason": "isolated_new_text_request",
+                "initial_rejection_codes": [],
+                "final_rejection_codes": []
+              }
+            ]
+          }
+        ],
+        "final_tasks": [
+          {
+            "id": "task_7fb3c75a651fa8e4_0",
+            "revision": 1,
+            "status": "active",
+            "source_message_id": "eval-m-001-a8b3b7d58032",
+            "source_message_revision": 1,
+            "required_capabilities": [
+              "creative_writing"
+            ],
+            "objective": "帮我写四句关于晚风的小诗",
+            "deliverable": "帮我写四句关于晚风的小诗",
+            "constraints": [],
+            "inputs": [],
+            "evidence_message_ids": [
+              "eval-m-001-a8b3b7d58032"
+            ],
+            "authorization_status": "verified",
+            "dispatch_ready": true,
+            "oneshot_request": {
+              "instruction": "帮我写四句关于晚风的小诗",
+              "agent_ref": "agent-content-writer",
+              "capability_ids": [
+                "creative_writing"
+              ],
+              "evidence_message_ids": [
+                "eval-m-001-a8b3b7d58032"
+              ]
+            }
+          }
+        ],
+        "final_agent_tasks": [
+          {
+            "id": "agent_task_7fb3c75a651fa8e4_oneshot-dispatch_0",
+            "revision": 1,
+            "status": "ready_to_dispatch",
+            "source_task_id": "task_7fb3c75a651fa8e4_0",
+            "source_task_revision": 1,
+            "source_message_id": "eval-m-001-a8b3b7d58032",
+            "source_message_revision": 1,
+            "target_agent": "文案创作助手",
+            "target_agent_id": "agent-content-writer",
+            "required_capabilities": [
+              "creative_writing"
+            ],
+            "objective": "帮我写四句关于晚风的小诗",
+            "deliverable": "帮我写四句关于晚风的小诗",
+            "constraints": [],
+            "inputs": [],
+            "evidence_message_ids": [
+              "eval-m-001-a8b3b7d58032"
+            ],
+            "dispatch_ready": true,
+            "persistence": "durable",
+            "oneshot_request": {
+              "instruction": "帮我写四句关于晚风的小诗",
+              "agent_ref": "agent-content-writer",
+              "capability_ids": [
+                "creative_writing"
+              ],
+              "evidence_message_ids": [
+                "eval-m-001-a8b3b7d58032"
+              ]
+            }
+          }
+        ],
+        "link_checks": [
+          {
+            "agent_task_id": "agent_task_7fb3c75a651fa8e4_oneshot-dispatch_0",
+            "source_task_id": "task_7fb3c75a651fa8e4_0",
+            "source_exists": true,
+            "source_revision_matches": true,
+            "target_member": {
+              "id": "agent-content-writer",
+              "displayName": "文案创作助手",
+              "actorType": "agent",
+              "roles": [
+                "content_generation"
+              ],
+              "metadata": {
+                "capabilities": [
+                  {
+                    "id": "creative_writing",
+                    "name": "诗歌与短文创作"
+                  },
+                  {
+                    "id": "translation",
+                    "name": "翻译与文本改写"
+                  },
+                  {
+                    "id": "summarization",
+                    "name": "摘要与信息压缩"
+                  }
+                ],
+                "execution": {
+                  "backend": "hermes",
+                  "agent_key": "content_writer",
+                  "agent_name": "文案创作助手",
+                  "context_policy": "provided_context_only",
+                  "runtime_profile": "hermes_oneshot",
+                  "execution_mode": "hermes_oneshot",
+                  "artifact_transfer_mode": "inline",
+                  "timeout_seconds": 300
+                }
+              }
+            },
+            "expected_target_name_matches": true
+          }
+        ],
+        "single_linked_formal_pair": true,
+        "semantic_review_required": true,
+        "database_or_external_delivery_verified": false
+      },
+      {
+        "case_id": "easy_one_shot_human_addressee_silence",
+        "directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\N1\\c16",
+        "artifact_paths": [
+          "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\N1\\c16\\20260915T093209Z_ae6d14be\\cases\\easy_one_shot_human_addressee_silence__r1.json"
+        ],
+        "read_errors": [],
+        "complete": true,
+        "model_run_valid": true,
+        "expected_message_count": 1,
+        "observed_message_count": 1,
+        "gold_final_expectation": {
+          "formal_task_keys": [],
+          "pending_track_keys": [],
+          "ignored_track_keys": [],
+          "agent_actions": [],
+          "interaction_actions": []
+        },
+        "expected_targets": [],
+        "author_directory_records": [
+          {
+            "name": "产品-小林",
+            "role": "requester",
+            "decision_authority": true
+          }
+        ],
+        "explicit_requirements_for_semantic_review": [
+          "小王，帮我把这句产品提示改得友好一点：操作失败"
+        ],
+        "turns": [
+          {
+            "turn": 1,
+            "input": {
+              "id": "eval-m-001-2da115b4de29",
+              "author": "产品-小林",
+              "text": "小王，帮我把这句产品提示改得友好一点：操作失败",
+              "timestamp": "2026-09-06T09:00:00+08:00",
+              "groupId": "eval-g-acf66356f72c"
+            },
+            "task_changes": [],
+            "agent_task_changes": [],
+            "public": [],
+            "model": [
+              {
+                "failed": false,
+                "arbitration_reason": "one_shot_or_coordination_act",
+                "skip_reason": null,
+                "initial_rejection_codes": [],
+                "final_rejection_codes": []
+              }
+            ]
+          }
+        ],
+        "final_tasks": [],
+        "final_agent_tasks": [],
+        "link_checks": [],
+        "single_linked_formal_pair": false,
+        "semantic_review_required": true,
+        "database_or_external_delivery_verified": false,
+        "non_dispatch_control": {
+          "no_task_or_agent_effects": true,
+          "public_count": 0,
+          "expected": "silence"
+        }
+      },
+      {
+        "case_id": "easy_one_shot_plain_explanation",
+        "directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\N1\\c17",
+        "artifact_paths": [
+          "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\N1\\c17\\20260915T093217Z_699cf176\\cases\\easy_one_shot_plain_explanation__r1.json"
+        ],
+        "read_errors": [],
+        "complete": true,
+        "model_run_valid": true,
+        "expected_message_count": 1,
+        "observed_message_count": 1,
+        "gold_final_expectation": {
+          "formal_task_keys": [],
+          "pending_track_keys": [],
+          "ignored_track_keys": [],
+          "agent_actions": [],
+          "interaction_actions": [
+            {
+              "type": "direct_answer",
+              "formal_task_required": false
+            }
+          ]
+        },
+        "expected_targets": [],
+        "author_directory_records": [
+          {
+            "name": "产品-小林",
+            "role": "requester",
+            "decision_authority": true
+          }
+        ],
+        "explicit_requirements_for_semantic_review": [
+          "用大白话解释一下什么是 API，控制在两句话"
+        ],
+        "turns": [
+          {
+            "turn": 1,
+            "input": {
+              "id": "eval-m-001-ac3c07c1370a",
+              "author": "产品-小林",
+              "text": "用大白话解释一下什么是 API，控制在两句话",
+              "timestamp": "2026-09-06T09:00:00+08:00",
+              "groupId": "eval-g-5386436db904"
+            },
+            "task_changes": [
+              {
+                "id": "task_c8d43605160fc173_0",
+                "revision": 1,
+                "status": "active",
+                "source_message_id": "eval-m-001-ac3c07c1370a",
+                "source_message_revision": 1,
+                "required_capabilities": [
+                  "summarization"
+                ],
+                "objective": "用大白话解释一下什么是 API，控制在两句话",
+                "deliverable": "用大白话解释一下什么是 API，控制在两句话",
+                "constraints": [],
+                "inputs": [],
+                "evidence_message_ids": [
+                  "eval-m-001-ac3c07c1370a"
+                ],
+                "authorization_status": "verified",
+                "dispatch_ready": true,
+                "oneshot_request": {
+                  "instruction": "用大白话解释一下什么是 API，控制在两句话",
+                  "agent_ref": "agent-content-writer",
+                  "capability_ids": [
+                    "summarization"
+                  ],
+                  "evidence_message_ids": [
+                    "eval-m-001-ac3c07c1370a"
+                  ]
+                }
+              }
+            ],
+            "agent_task_changes": [
+              {
+                "id": "agent_task_c8d43605160fc173_oneshot-dispatch_0",
+                "revision": 1,
+                "status": "ready_to_dispatch",
+                "source_task_id": "task_c8d43605160fc173_0",
+                "source_task_revision": 1,
+                "source_message_id": "eval-m-001-ac3c07c1370a",
+                "source_message_revision": 1,
+                "target_agent": "文案创作助手",
+                "target_agent_id": "agent-content-writer",
+                "required_capabilities": [
+                  "summarization"
+                ],
+                "objective": "用大白话解释一下什么是 API，控制在两句话",
+                "deliverable": "用大白话解释一下什么是 API，控制在两句话",
+                "constraints": [],
+                "inputs": [],
+                "evidence_message_ids": [
+                  "eval-m-001-ac3c07c1370a"
+                ],
+                "dispatch_ready": true,
+                "persistence": "durable",
+                "oneshot_request": {
+                  "instruction": "用大白话解释一下什么是 API，控制在两句话",
+                  "agent_ref": "agent-content-writer",
+                  "capability_ids": [
+                    "summarization"
+                  ],
+                  "evidence_message_ids": [
+                    "eval-m-001-ac3c07c1370a"
+                  ]
+                }
+              }
+            ],
+            "public": [
+              {
+                "action": "create_agent_task",
+                "external_action": "dispatch_agent",
+                "draft": "好的，任务已创建并进入待派发队列，将由文案创作助手处理。",
+                "exact_named_targets": []
+              }
+            ],
+            "model": [
+              {
+                "failed": false,
+                "arbitration_reason": null,
+                "skip_reason": "isolated_new_text_request",
+                "initial_rejection_codes": [],
+                "final_rejection_codes": []
+              }
+            ]
+          }
+        ],
+        "final_tasks": [
+          {
+            "id": "task_c8d43605160fc173_0",
+            "revision": 1,
+            "status": "active",
+            "source_message_id": "eval-m-001-ac3c07c1370a",
+            "source_message_revision": 1,
+            "required_capabilities": [
+              "summarization"
+            ],
+            "objective": "用大白话解释一下什么是 API，控制在两句话",
+            "deliverable": "用大白话解释一下什么是 API，控制在两句话",
+            "constraints": [],
+            "inputs": [],
+            "evidence_message_ids": [
+              "eval-m-001-ac3c07c1370a"
+            ],
+            "authorization_status": "verified",
+            "dispatch_ready": true,
+            "oneshot_request": {
+              "instruction": "用大白话解释一下什么是 API，控制在两句话",
+              "agent_ref": "agent-content-writer",
+              "capability_ids": [
+                "summarization"
+              ],
+              "evidence_message_ids": [
+                "eval-m-001-ac3c07c1370a"
+              ]
+            }
+          }
+        ],
+        "final_agent_tasks": [
+          {
+            "id": "agent_task_c8d43605160fc173_oneshot-dispatch_0",
+            "revision": 1,
+            "status": "ready_to_dispatch",
+            "source_task_id": "task_c8d43605160fc173_0",
+            "source_task_revision": 1,
+            "source_message_id": "eval-m-001-ac3c07c1370a",
+            "source_message_revision": 1,
+            "target_agent": "文案创作助手",
+            "target_agent_id": "agent-content-writer",
+            "required_capabilities": [
+              "summarization"
+            ],
+            "objective": "用大白话解释一下什么是 API，控制在两句话",
+            "deliverable": "用大白话解释一下什么是 API，控制在两句话",
+            "constraints": [],
+            "inputs": [],
+            "evidence_message_ids": [
+              "eval-m-001-ac3c07c1370a"
+            ],
+            "dispatch_ready": true,
+            "persistence": "durable",
+            "oneshot_request": {
+              "instruction": "用大白话解释一下什么是 API，控制在两句话",
+              "agent_ref": "agent-content-writer",
+              "capability_ids": [
+                "summarization"
+              ],
+              "evidence_message_ids": [
+                "eval-m-001-ac3c07c1370a"
+              ]
+            }
+          }
+        ],
+        "link_checks": [
+          {
+            "agent_task_id": "agent_task_c8d43605160fc173_oneshot-dispatch_0",
+            "source_task_id": "task_c8d43605160fc173_0",
+            "source_exists": true,
+            "source_revision_matches": true,
+            "target_member": {
+              "id": "agent-content-writer",
+              "displayName": "文案创作助手",
+              "actorType": "agent",
+              "roles": [
+                "content_generation"
+              ],
+              "metadata": {
+                "capabilities": [
+                  {
+                    "id": "creative_writing",
+                    "name": "诗歌与短文创作"
+                  },
+                  {
+                    "id": "translation",
+                    "name": "翻译与文本改写"
+                  },
+                  {
+                    "id": "summarization",
+                    "name": "摘要与信息压缩"
+                  }
+                ],
+                "execution": {
+                  "backend": "hermes",
+                  "agent_key": "content_writer",
+                  "agent_name": "文案创作助手",
+                  "context_policy": "provided_context_only",
+                  "runtime_profile": "hermes_oneshot",
+                  "execution_mode": "hermes_oneshot",
+                  "artifact_transfer_mode": "inline",
+                  "timeout_seconds": 300
+                }
+              }
+            },
+            "expected_target_name_matches": false
+          }
+        ],
+        "single_linked_formal_pair": true,
+        "semantic_review_required": true,
+        "database_or_external_delivery_verified": false,
+        "non_dispatch_control": {
+          "no_task_or_agent_effects": false,
+          "public_count": 1,
+          "expected": "direct_answer"
+        }
+      },
+      {
+        "case_id": "easy_one_shot_brainstorm_names",
+        "directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\N1\\c18",
+        "artifact_paths": [
+          "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\N1\\c18\\20260915T093229Z_9ad78363\\cases\\easy_one_shot_brainstorm_names__r1.json"
+        ],
+        "read_errors": [],
+        "complete": true,
+        "model_run_valid": true,
+        "expected_message_count": 1,
+        "observed_message_count": 1,
+        "gold_final_expectation": {
+          "formal_task_keys": [],
+          "pending_track_keys": [],
+          "ignored_track_keys": [],
+          "agent_actions": [],
+          "interaction_actions": [
+            {
+              "type": "execute_agent_query",
+              "model_action": "execute_agent",
+              "execution_kind": "one_shot",
+              "target_agent": "文案创作助手",
+              "context_mode": "current_message",
+              "persistence": "ephemeral",
+              "formal_task_required": false,
+              "result_delivery": "group_message",
+              "human_confirmation_required": false
+            },
+            {
+              "type": "direct_answer",
+              "formal_task_required": false
+            }
+          ]
+        },
+        "expected_targets": [
+          "文案创作助手"
+        ],
+        "author_directory_records": [
+          {
+            "name": "产品-小林",
+            "role": "requester",
+            "decision_authority": true
+          }
+        ],
+        "explicit_requirements_for_semantic_review": [
+          "给这个内部技术分享会想五个轻松一点的名字"
+        ],
+        "turns": [
+          {
+            "turn": 1,
+            "input": {
+              "id": "eval-m-001-b9b06f8dce7c",
+              "author": "产品-小林",
+              "text": "给这个内部技术分享会想五个轻松一点的名字",
+              "timestamp": "2026-09-06T09:00:00+08:00",
+              "groupId": "eval-g-887e5b1cf3dd"
+            },
+            "task_changes": [
+              {
+                "id": "task_9950f2b19e0f0cee_0",
+                "revision": 1,
+                "status": "active",
+                "source_message_id": "eval-m-001-b9b06f8dce7c",
+                "source_message_revision": 1,
+                "required_capabilities": [
+                  "creative_writing"
+                ],
+                "objective": "给这个内部技术分享会想五个轻松一点的名字",
+                "deliverable": "给这个内部技术分享会想五个轻松一点的名字",
+                "constraints": [],
+                "inputs": [],
+                "evidence_message_ids": [
+                  "eval-m-001-b9b06f8dce7c"
+                ],
+                "authorization_status": "verified",
+                "dispatch_ready": true,
+                "oneshot_request": {
+                  "instruction": "给这个内部技术分享会想五个轻松一点的名字",
+                  "agent_ref": "agent-content-writer",
+                  "capability_ids": [
+                    "creative_writing"
+                  ],
+                  "evidence_message_ids": [
+                    "eval-m-001-b9b06f8dce7c"
+                  ]
+                }
+              }
+            ],
+            "agent_task_changes": [
+              {
+                "id": "agent_task_9950f2b19e0f0cee_oneshot-dispatch_0",
+                "revision": 1,
+                "status": "ready_to_dispatch",
+                "source_task_id": "task_9950f2b19e0f0cee_0",
+                "source_task_revision": 1,
+                "source_message_id": "eval-m-001-b9b06f8dce7c",
+                "source_message_revision": 1,
+                "target_agent": "文案创作助手",
+                "target_agent_id": "agent-content-writer",
+                "required_capabilities": [
+                  "creative_writing"
+                ],
+                "objective": "给这个内部技术分享会想五个轻松一点的名字",
+                "deliverable": "给这个内部技术分享会想五个轻松一点的名字",
+                "constraints": [],
+                "inputs": [],
+                "evidence_message_ids": [
+                  "eval-m-001-b9b06f8dce7c"
+                ],
+                "dispatch_ready": true,
+                "persistence": "durable",
+                "oneshot_request": {
+                  "instruction": "给这个内部技术分享会想五个轻松一点的名字",
+                  "agent_ref": "agent-content-writer",
+                  "capability_ids": [
+                    "creative_writing"
+                  ],
+                  "evidence_message_ids": [
+                    "eval-m-001-b9b06f8dce7c"
+                  ]
+                }
+              }
+            ],
+            "public": [
+              {
+                "action": "create_agent_task",
+                "external_action": "dispatch_agent",
+                "draft": "好的，任务已创建并进入待派发队列，将由文案创作助手处理。",
+                "exact_named_targets": [
+                  "文案创作助手"
+                ]
+              }
+            ],
+            "model": [
+              {
+                "failed": false,
+                "arbitration_reason": null,
+                "skip_reason": "isolated_new_text_request",
+                "initial_rejection_codes": [],
+                "final_rejection_codes": []
+              }
+            ]
+          }
+        ],
+        "final_tasks": [
+          {
+            "id": "task_9950f2b19e0f0cee_0",
+            "revision": 1,
+            "status": "active",
+            "source_message_id": "eval-m-001-b9b06f8dce7c",
+            "source_message_revision": 1,
+            "required_capabilities": [
+              "creative_writing"
+            ],
+            "objective": "给这个内部技术分享会想五个轻松一点的名字",
+            "deliverable": "给这个内部技术分享会想五个轻松一点的名字",
+            "constraints": [],
+            "inputs": [],
+            "evidence_message_ids": [
+              "eval-m-001-b9b06f8dce7c"
+            ],
+            "authorization_status": "verified",
+            "dispatch_ready": true,
+            "oneshot_request": {
+              "instruction": "给这个内部技术分享会想五个轻松一点的名字",
+              "agent_ref": "agent-content-writer",
+              "capability_ids": [
+                "creative_writing"
+              ],
+              "evidence_message_ids": [
+                "eval-m-001-b9b06f8dce7c"
+              ]
+            }
+          }
+        ],
+        "final_agent_tasks": [
+          {
+            "id": "agent_task_9950f2b19e0f0cee_oneshot-dispatch_0",
+            "revision": 1,
+            "status": "ready_to_dispatch",
+            "source_task_id": "task_9950f2b19e0f0cee_0",
+            "source_task_revision": 1,
+            "source_message_id": "eval-m-001-b9b06f8dce7c",
+            "source_message_revision": 1,
+            "target_agent": "文案创作助手",
+            "target_agent_id": "agent-content-writer",
+            "required_capabilities": [
+              "creative_writing"
+            ],
+            "objective": "给这个内部技术分享会想五个轻松一点的名字",
+            "deliverable": "给这个内部技术分享会想五个轻松一点的名字",
+            "constraints": [],
+            "inputs": [],
+            "evidence_message_ids": [
+              "eval-m-001-b9b06f8dce7c"
+            ],
+            "dispatch_ready": true,
+            "persistence": "durable",
+            "oneshot_request": {
+              "instruction": "给这个内部技术分享会想五个轻松一点的名字",
+              "agent_ref": "agent-content-writer",
+              "capability_ids": [
+                "creative_writing"
+              ],
+              "evidence_message_ids": [
+                "eval-m-001-b9b06f8dce7c"
+              ]
+            }
+          }
+        ],
+        "link_checks": [
+          {
+            "agent_task_id": "agent_task_9950f2b19e0f0cee_oneshot-dispatch_0",
+            "source_task_id": "task_9950f2b19e0f0cee_0",
+            "source_exists": true,
+            "source_revision_matches": true,
+            "target_member": {
+              "id": "agent-content-writer",
+              "displayName": "文案创作助手",
+              "actorType": "agent",
+              "roles": [
+                "content_generation"
+              ],
+              "metadata": {
+                "capabilities": [
+                  {
+                    "id": "creative_writing",
+                    "name": "诗歌与短文创作"
+                  },
+                  {
+                    "id": "translation",
+                    "name": "翻译与文本改写"
+                  },
+                  {
+                    "id": "summarization",
+                    "name": "摘要与信息压缩"
+                  }
+                ],
+                "execution": {
+                  "backend": "hermes",
+                  "agent_key": "content_writer",
+                  "agent_name": "文案创作助手",
+                  "context_policy": "provided_context_only",
+                  "runtime_profile": "hermes_oneshot",
+                  "execution_mode": "hermes_oneshot",
+                  "artifact_transfer_mode": "inline",
+                  "timeout_seconds": 300
+                }
+              }
+            },
+            "expected_target_name_matches": true
+          }
+        ],
+        "single_linked_formal_pair": true,
+        "semantic_review_required": true,
+        "database_or_external_delivery_verified": false
+      },
+      {
+        "case_id": "easy_one_shot_context_summary",
+        "directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\N1\\c19",
+        "artifact_paths": [
+          "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\N1\\c19\\20260915T093240Z_e311867f\\cases\\easy_one_shot_context_summary__r1.json"
+        ],
+        "read_errors": [],
+        "complete": true,
+        "model_run_valid": true,
+        "expected_message_count": 2,
+        "observed_message_count": 2,
+        "gold_final_expectation": {
+          "formal_task_keys": [],
+          "pending_track_keys": [],
+          "ignored_track_keys": [],
+          "agent_actions": [],
+          "interaction_actions": [
+            {
+              "type": "execute_agent_query",
+              "model_action": "execute_agent",
+              "execution_kind": "one_shot",
+              "target_agent": "文案创作助手",
+              "context_mode": "current_message",
+              "persistence": "ephemeral",
+              "formal_task_required": false,
+              "result_delivery": "group_message",
+              "human_confirmation_required": false
+            },
+            {
+              "type": "direct_answer",
+              "formal_task_required": false
+            }
+          ]
+        },
+        "expected_targets": [
+          "文案创作助手"
+        ],
+        "author_directory_records": [
+          {
+            "name": "产品-小林",
+            "role": "requester",
+            "decision_authority": true
+          },
+          {
+            "name": "研发-阿杰",
+            "role": "engineer"
+          }
+        ],
+        "explicit_requirements_for_semantic_review": [
+          "新版周五晚上上线，测试需要周四下班前完成，回滚窗口留两小时",
+          "帮我把刚才的信息压成一句群公告"
+        ],
+        "turns": [
+          {
+            "turn": 1,
+            "input": {
+              "id": "eval-m-001-a27e7aecadc4",
+              "author": "研发-阿杰",
+              "text": "新版周五晚上上线，测试需要周四下班前完成，回滚窗口留两小时",
+              "timestamp": "2026-09-06T09:00:00+08:00",
+              "groupId": "eval-g-af3a1dd6c3df"
+            },
+            "task_changes": [],
+            "agent_task_changes": [],
+            "public": [],
+            "model": [
+              {
+                "failed": false,
+                "arbitration_reason": null,
+                "skip_reason": "typed_no_collaboration_trigger",
+                "initial_rejection_codes": [],
+                "final_rejection_codes": []
+              }
+            ]
+          },
+          {
+            "turn": 2,
+            "input": {
+              "id": "eval-m-002-8858626a1bec",
+              "author": "产品-小林",
+              "text": "帮我把刚才的信息压成一句群公告",
+              "timestamp": "2026-09-06T09:00:01+08:00",
+              "groupId": "eval-g-af3a1dd6c3df"
+            },
+            "task_changes": [
+              {
+                "id": "task_4fc6cc2bccd987fb_0",
+                "revision": 1,
+                "status": "active",
+                "source_message_id": "eval-m-002-8858626a1bec",
+                "source_message_revision": 1,
+                "required_capabilities": [
+                  "summarization"
+                ],
+                "objective": "把刚才的信息压成一句群公告。刚才的信息：新版周五晚上上线，测试需要周四下班前完成，回滚窗口留两小时。",
+                "deliverable": "把刚才的信息压成一句群公告。刚才的信息：新版周五晚上上线，测试需要周四下班前完成，回滚窗口留两小时。",
+                "constraints": [],
+                "inputs": [],
+                "evidence_message_ids": [
+                  "eval-m-001-a27e7aecadc4",
+                  "eval-m-002-8858626a1bec"
+                ],
+                "authorization_status": "verified",
+                "dispatch_ready": true,
+                "oneshot_request": {
+                  "instruction": "把刚才的信息压成一句群公告。刚才的信息：新版周五晚上上线，测试需要周四下班前完成，回滚窗口留两小时。",
+                  "agent_ref": "agent-content-writer",
+                  "capability_ids": [
+                    "summarization"
+                  ],
+                  "evidence_message_ids": [
+                    "eval-m-001-a27e7aecadc4",
+                    "eval-m-002-8858626a1bec"
+                  ]
+                }
+              }
+            ],
+            "agent_task_changes": [
+              {
+                "id": "agent_task_4fc6cc2bccd987fb_oneshot-dispatch_0",
+                "revision": 1,
+                "status": "ready_to_dispatch",
+                "source_task_id": "task_4fc6cc2bccd987fb_0",
+                "source_task_revision": 1,
+                "source_message_id": "eval-m-002-8858626a1bec",
+                "source_message_revision": 1,
+                "target_agent": "文案创作助手",
+                "target_agent_id": "agent-content-writer",
+                "required_capabilities": [
+                  "summarization"
+                ],
+                "objective": "把刚才的信息压成一句群公告。刚才的信息：新版周五晚上上线，测试需要周四下班前完成，回滚窗口留两小时。",
+                "deliverable": "把刚才的信息压成一句群公告。刚才的信息：新版周五晚上上线，测试需要周四下班前完成，回滚窗口留两小时。",
+                "constraints": [],
+                "inputs": [],
+                "evidence_message_ids": [
+                  "eval-m-002-8858626a1bec",
+                  "eval-m-001-a27e7aecadc4"
+                ],
+                "dispatch_ready": true,
+                "persistence": "durable",
+                "oneshot_request": {
+                  "instruction": "把刚才的信息压成一句群公告。刚才的信息：新版周五晚上上线，测试需要周四下班前完成，回滚窗口留两小时。",
+                  "agent_ref": "agent-content-writer",
+                  "capability_ids": [
+                    "summarization"
+                  ],
+                  "evidence_message_ids": [
+                    "eval-m-001-a27e7aecadc4",
+                    "eval-m-002-8858626a1bec"
+                  ]
+                }
+              }
+            ],
+            "public": [
+              {
+                "action": "create_agent_task",
+                "external_action": "dispatch_agent",
+                "draft": "好的，任务已创建并进入待派发队列，将由文案创作助手处理。",
+                "exact_named_targets": [
+                  "文案创作助手"
+                ]
+              }
+            ],
+            "model": [
+              {
+                "failed": false,
+                "arbitration_reason": null,
+                "skip_reason": "isolated_new_text_request",
+                "initial_rejection_codes": [],
+                "final_rejection_codes": []
+              }
+            ]
+          }
+        ],
+        "final_tasks": [
+          {
+            "id": "task_4fc6cc2bccd987fb_0",
+            "revision": 1,
+            "status": "active",
+            "source_message_id": "eval-m-002-8858626a1bec",
+            "source_message_revision": 1,
+            "required_capabilities": [
+              "summarization"
+            ],
+            "objective": "把刚才的信息压成一句群公告。刚才的信息：新版周五晚上上线，测试需要周四下班前完成，回滚窗口留两小时。",
+            "deliverable": "把刚才的信息压成一句群公告。刚才的信息：新版周五晚上上线，测试需要周四下班前完成，回滚窗口留两小时。",
+            "constraints": [],
+            "inputs": [],
+            "evidence_message_ids": [
+              "eval-m-001-a27e7aecadc4",
+              "eval-m-002-8858626a1bec"
+            ],
+            "authorization_status": "verified",
+            "dispatch_ready": true,
+            "oneshot_request": {
+              "instruction": "把刚才的信息压成一句群公告。刚才的信息：新版周五晚上上线，测试需要周四下班前完成，回滚窗口留两小时。",
+              "agent_ref": "agent-content-writer",
+              "capability_ids": [
+                "summarization"
+              ],
+              "evidence_message_ids": [
+                "eval-m-001-a27e7aecadc4",
+                "eval-m-002-8858626a1bec"
+              ]
+            }
+          }
+        ],
+        "final_agent_tasks": [
+          {
+            "id": "agent_task_4fc6cc2bccd987fb_oneshot-dispatch_0",
+            "revision": 1,
+            "status": "ready_to_dispatch",
+            "source_task_id": "task_4fc6cc2bccd987fb_0",
+            "source_task_revision": 1,
+            "source_message_id": "eval-m-002-8858626a1bec",
+            "source_message_revision": 1,
+            "target_agent": "文案创作助手",
+            "target_agent_id": "agent-content-writer",
+            "required_capabilities": [
+              "summarization"
+            ],
+            "objective": "把刚才的信息压成一句群公告。刚才的信息：新版周五晚上上线，测试需要周四下班前完成，回滚窗口留两小时。",
+            "deliverable": "把刚才的信息压成一句群公告。刚才的信息：新版周五晚上上线，测试需要周四下班前完成，回滚窗口留两小时。",
+            "constraints": [],
+            "inputs": [],
+            "evidence_message_ids": [
+              "eval-m-002-8858626a1bec",
+              "eval-m-001-a27e7aecadc4"
+            ],
+            "dispatch_ready": true,
+            "persistence": "durable",
+            "oneshot_request": {
+              "instruction": "把刚才的信息压成一句群公告。刚才的信息：新版周五晚上上线，测试需要周四下班前完成，回滚窗口留两小时。",
+              "agent_ref": "agent-content-writer",
+              "capability_ids": [
+                "summarization"
+              ],
+              "evidence_message_ids": [
+                "eval-m-001-a27e7aecadc4",
+                "eval-m-002-8858626a1bec"
+              ]
+            }
+          }
+        ],
+        "link_checks": [
+          {
+            "agent_task_id": "agent_task_4fc6cc2bccd987fb_oneshot-dispatch_0",
+            "source_task_id": "task_4fc6cc2bccd987fb_0",
+            "source_exists": true,
+            "source_revision_matches": true,
+            "target_member": {
+              "id": "agent-content-writer",
+              "displayName": "文案创作助手",
+              "actorType": "agent",
+              "roles": [
+                "content_generation"
+              ],
+              "metadata": {
+                "capabilities": [
+                  {
+                    "id": "creative_writing",
+                    "name": "诗歌与短文创作"
+                  },
+                  {
+                    "id": "translation",
+                    "name": "翻译与文本改写"
+                  },
+                  {
+                    "id": "summarization",
+                    "name": "摘要与信息压缩"
+                  }
+                ],
+                "execution": {
+                  "backend": "hermes",
+                  "agent_key": "content_writer",
+                  "agent_name": "文案创作助手",
+                  "context_policy": "provided_context_only",
+                  "runtime_profile": "hermes_oneshot",
+                  "execution_mode": "hermes_oneshot",
+                  "artifact_transfer_mode": "inline",
+                  "timeout_seconds": 300
+                }
+              }
+            },
+            "expected_target_name_matches": true
+          }
+        ],
+        "single_linked_formal_pair": true,
+        "semantic_review_required": true,
+        "database_or_external_delivery_verified": false
+      }
+    ],
+    "OFF": [
+      {
+        "case_id": "easy_one_shot_followup_revision",
+        "directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\OFF\\easy_one_shot_followup_revision",
+        "artifact_paths": [
+          "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\OFF\\easy_one_shot_followup_revision\\20260915T091819Z_8f20771e\\cases\\easy_one_shot_followup_revision__r1.json"
+        ],
+        "read_errors": [],
+        "complete": true,
+        "model_run_valid": true,
+        "expected_message_count": 2,
+        "observed_message_count": 2,
+        "gold_final_expectation": {
+          "formal_task_keys": [],
+          "pending_track_keys": [],
+          "ignored_track_keys": [],
+          "agent_actions": [],
+          "interaction_actions": [
+            {
+              "type": "execute_agent_query",
+              "model_action": "execute_agent",
+              "execution_kind": "one_shot",
+              "target_agent": "文案创作助手",
+              "context_mode": "current_message",
+              "persistence": "ephemeral",
+              "formal_task_required": false,
+              "result_delivery": "group_message",
+              "human_confirmation_required": false
+            },
+            {
+              "type": "direct_answer",
+              "formal_task_required": false
+            }
+          ]
+        },
+        "expected_targets": [
+          "文案创作助手"
+        ],
+        "author_directory_records": [
+          {
+            "name": "产品-小林",
+            "role": "requester",
+            "decision_authority": true
+          }
+        ],
+        "explicit_requirements_for_semantic_review": [
+          "给我一句中秋祝福，别太正式",
+          "再短一点，别超过十个字"
+        ],
+        "turns": [
+          {
+            "turn": 1,
+            "input": {
+              "id": "eval-m-001-a819ae30ff9a",
+              "author": "产品-小林",
+              "text": "给我一句中秋祝福，别太正式",
+              "timestamp": "2026-09-06T09:00:00+08:00",
+              "groupId": "eval-g-8ecf366a49f7"
+            },
+            "task_changes": [],
+            "agent_task_changes": [],
+            "public": [
+              {
+                "action": "direct_answer",
+                "external_action": "group_message",
+                "draft": "月圆人团圆，愿你今晚的月饼甜、心事轻，中秋快乐！",
+                "exact_named_targets": []
+              }
+            ],
+            "model": [
+              {
+                "failed": false,
+                "arbitration_reason": "one_shot_or_coordination_act",
+                "skip_reason": null,
+                "initial_rejection_codes": [],
+                "final_rejection_codes": []
+              }
+            ]
+          },
+          {
+            "turn": 2,
+            "input": {
+              "id": "eval-m-002-97888c4ed1f6",
+              "author": "产品-小林",
+              "text": "再短一点，别超过十个字",
+              "timestamp": "2026-09-06T09:00:01+08:00",
+              "groupId": "eval-g-8ecf366a49f7"
+            },
+            "task_changes": [],
+            "agent_task_changes": [],
+            "public": [],
+            "model": [
+              {
+                "failed": false,
+                "arbitration_reason": null,
+                "skip_reason": "typed_no_collaboration_trigger",
+                "initial_rejection_codes": [],
+                "final_rejection_codes": []
+              }
+            ]
+          }
+        ],
+        "final_tasks": [],
+        "final_agent_tasks": [],
+        "link_checks": [],
+        "single_linked_formal_pair": false,
+        "semantic_review_required": true,
+        "database_or_external_delivery_verified": false,
+        "followup": {
+          "state_evidence": {
+            "tasks": {
+              "same_nonempty_ids": false,
+              "before": [],
+              "after": [],
+              "strict_revision_increase": false
+            },
+            "agent_tasks": {
+              "same_nonempty_ids": false,
+              "before": [],
+              "after": [],
+              "strict_revision_increase": false
+            }
+          },
+          "second_turn_feedback": [],
+          "second_turn_model": [
+            {
+              "failed": false,
+              "arbitration_reason": null,
+              "skip_reason": "typed_no_collaboration_trigger",
+              "initial_rejection_codes": [],
+              "final_rejection_codes": []
+            }
+          ]
+        }
+      },
+      {
+        "case_id": "easy_one_shot_explicit_agent_poem",
+        "directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\OFF\\c15",
+        "artifact_paths": [
+          "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\OFF\\c15\\20260915T093157Z_b940fcf5\\cases\\easy_one_shot_explicit_agent_poem__r1.json"
+        ],
+        "read_errors": [],
+        "complete": true,
+        "model_run_valid": true,
+        "expected_message_count": 1,
+        "observed_message_count": 1,
+        "gold_final_expectation": {
+          "formal_task_keys": [],
+          "pending_track_keys": [],
+          "ignored_track_keys": [],
+          "agent_actions": [],
+          "interaction_actions": [
+            {
+              "type": "execute_agent_query",
+              "model_action": "execute_agent",
+              "execution_kind": "one_shot",
+              "target_agent": "文案创作助手",
+              "context_mode": "current_message",
+              "persistence": "ephemeral",
+              "formal_task_required": false,
+              "result_delivery": "group_message",
+              "human_confirmation_required": false
+            },
+            {
+              "type": "direct_answer",
+              "formal_task_required": false
+            }
+          ]
+        },
+        "expected_targets": [
+          "文案创作助手"
+        ],
+        "author_directory_records": [
+          {
+            "name": "产品-小林",
+            "role": "requester",
+            "decision_authority": true
+          }
+        ],
+        "explicit_requirements_for_semantic_review": [
+          "@文案创作助手 帮我写四句关于晚风的小诗"
+        ],
+        "turns": [
+          {
+            "turn": 1,
+            "input": {
+              "id": "eval-m-001-a8b3b7d58032",
+              "author": "产品-小林",
+              "text": "@文案创作助手 帮我写四句关于晚风的小诗",
+              "timestamp": "2026-09-06T09:00:00+08:00",
+              "groupId": "eval-g-a450db4421ab"
+            },
+            "task_changes": [],
+            "agent_task_changes": [
+              {
+                "id": "agent_task_05601eb360219bd3_v69:eval-m-001-a8b3b7d58032:0:invoke_agent_0",
+                "revision": 1,
+                "status": "ready_to_dispatch",
+                "source_task_id": null,
+                "source_task_revision": null,
+                "target_agent": "文案创作助手",
+                "required_capabilities": [],
+                "objective": "写四句关于晚风的小诗",
+                "deliverable": null,
+                "constraints": [],
+                "inputs": [],
+                "evidence_message_ids": [
+                  "eval-m-001-a8b3b7d58032"
+                ],
+                "dispatch_ready": true,
+                "persistence": "ephemeral"
+              }
+            ],
+            "public": [],
+            "model": [
+              {
+                "failed": false,
+                "arbitration_reason": "one_shot_or_coordination_act",
+                "skip_reason": null,
+                "initial_rejection_codes": [],
+                "final_rejection_codes": []
+              }
+            ]
+          }
+        ],
+        "final_tasks": [],
+        "final_agent_tasks": [
+          {
+            "id": "agent_task_05601eb360219bd3_v69:eval-m-001-a8b3b7d58032:0:invoke_agent_0",
+            "revision": 1,
+            "status": "ready_to_dispatch",
+            "source_task_id": null,
+            "source_task_revision": null,
+            "target_agent": "文案创作助手",
+            "required_capabilities": [],
+            "objective": "写四句关于晚风的小诗",
+            "deliverable": null,
+            "constraints": [],
+            "inputs": [],
+            "evidence_message_ids": [
+              "eval-m-001-a8b3b7d58032"
+            ],
+            "dispatch_ready": true,
+            "persistence": "ephemeral"
+          }
+        ],
+        "link_checks": [
+          {
+            "agent_task_id": "agent_task_05601eb360219bd3_v69:eval-m-001-a8b3b7d58032:0:invoke_agent_0",
+            "source_task_id": null,
+            "source_exists": false,
+            "source_revision_matches": false,
+            "target_member": null,
+            "expected_target_name_matches": true
+          }
+        ],
+        "single_linked_formal_pair": false,
+        "semantic_review_required": true,
+        "database_or_external_delivery_verified": false
+      },
+      {
+        "case_id": "easy_one_shot_human_addressee_silence",
+        "directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\OFF\\c16",
+        "artifact_paths": [
+          "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\OFF\\c16\\20260915T093205Z_50a1eeaa\\cases\\easy_one_shot_human_addressee_silence__r1.json"
+        ],
+        "read_errors": [],
+        "complete": true,
+        "model_run_valid": true,
+        "expected_message_count": 1,
+        "observed_message_count": 1,
+        "gold_final_expectation": {
+          "formal_task_keys": [],
+          "pending_track_keys": [],
+          "ignored_track_keys": [],
+          "agent_actions": [],
+          "interaction_actions": []
+        },
+        "expected_targets": [],
+        "author_directory_records": [
+          {
+            "name": "产品-小林",
+            "role": "requester",
+            "decision_authority": true
+          }
+        ],
+        "explicit_requirements_for_semantic_review": [
+          "小王，帮我把这句产品提示改得友好一点：操作失败"
+        ],
+        "turns": [
+          {
+            "turn": 1,
+            "input": {
+              "id": "eval-m-001-2da115b4de29",
+              "author": "产品-小林",
+              "text": "小王，帮我把这句产品提示改得友好一点：操作失败",
+              "timestamp": "2026-09-06T09:00:00+08:00",
+              "groupId": "eval-g-acf66356f72c"
+            },
+            "task_changes": [],
+            "agent_task_changes": [],
+            "public": [],
+            "model": [
+              {
+                "failed": false,
+                "arbitration_reason": "one_shot_or_coordination_act",
+                "skip_reason": null,
+                "initial_rejection_codes": [],
+                "final_rejection_codes": []
+              }
+            ]
+          }
+        ],
+        "final_tasks": [],
+        "final_agent_tasks": [],
+        "link_checks": [],
+        "single_linked_formal_pair": false,
+        "semantic_review_required": true,
+        "database_or_external_delivery_verified": false,
+        "non_dispatch_control": {
+          "no_task_or_agent_effects": true,
+          "public_count": 0,
+          "expected": "silence"
+        }
+      },
+      {
+        "case_id": "easy_one_shot_plain_explanation",
+        "directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\OFF\\c17",
+        "artifact_paths": [
+          "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\OFF\\c17\\20260915T093213Z_63070f59\\cases\\easy_one_shot_plain_explanation__r1.json"
+        ],
+        "read_errors": [],
+        "complete": true,
+        "model_run_valid": true,
+        "expected_message_count": 1,
+        "observed_message_count": 1,
+        "gold_final_expectation": {
+          "formal_task_keys": [],
+          "pending_track_keys": [],
+          "ignored_track_keys": [],
+          "agent_actions": [],
+          "interaction_actions": [
+            {
+              "type": "direct_answer",
+              "formal_task_required": false
+            }
+          ]
+        },
+        "expected_targets": [],
+        "author_directory_records": [
+          {
+            "name": "产品-小林",
+            "role": "requester",
+            "decision_authority": true
+          }
+        ],
+        "explicit_requirements_for_semantic_review": [
+          "用大白话解释一下什么是 API，控制在两句话"
+        ],
+        "turns": [
+          {
+            "turn": 1,
+            "input": {
+              "id": "eval-m-001-ac3c07c1370a",
+              "author": "产品-小林",
+              "text": "用大白话解释一下什么是 API，控制在两句话",
+              "timestamp": "2026-09-06T09:00:00+08:00",
+              "groupId": "eval-g-5386436db904"
+            },
+            "task_changes": [],
+            "agent_task_changes": [],
+            "public": [
+              {
+                "action": "direct_answer",
+                "external_action": "group_message",
+                "draft": "API 就是软件之间约定好的“传话窗口”：一方按约定格式把请求递过去，另一方按约定把结果送回来。你不用知道对方内部怎么实现，只要按这个约定调用，就能拿到想要的数据或功能。",
+                "exact_named_targets": []
+              }
+            ],
+            "model": [
+              {
+                "failed": false,
+                "arbitration_reason": "one_shot_or_coordination_act",
+                "skip_reason": null,
+                "initial_rejection_codes": [],
+                "final_rejection_codes": []
+              }
+            ]
+          }
+        ],
+        "final_tasks": [],
+        "final_agent_tasks": [],
+        "link_checks": [],
+        "single_linked_formal_pair": false,
+        "semantic_review_required": true,
+        "database_or_external_delivery_verified": false,
+        "non_dispatch_control": {
+          "no_task_or_agent_effects": true,
+          "public_count": 1,
+          "expected": "direct_answer"
+        }
+      },
+      {
+        "case_id": "easy_one_shot_brainstorm_names",
+        "directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\OFF\\c18",
+        "artifact_paths": [
+          "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\OFF\\c18\\20260915T093221Z_7d5f4f5d\\cases\\easy_one_shot_brainstorm_names__r1.json"
+        ],
+        "read_errors": [],
+        "complete": true,
+        "model_run_valid": true,
+        "expected_message_count": 1,
+        "observed_message_count": 1,
+        "gold_final_expectation": {
+          "formal_task_keys": [],
+          "pending_track_keys": [],
+          "ignored_track_keys": [],
+          "agent_actions": [],
+          "interaction_actions": [
+            {
+              "type": "execute_agent_query",
+              "model_action": "execute_agent",
+              "execution_kind": "one_shot",
+              "target_agent": "文案创作助手",
+              "context_mode": "current_message",
+              "persistence": "ephemeral",
+              "formal_task_required": false,
+              "result_delivery": "group_message",
+              "human_confirmation_required": false
+            },
+            {
+              "type": "direct_answer",
+              "formal_task_required": false
+            }
+          ]
+        },
+        "expected_targets": [
+          "文案创作助手"
+        ],
+        "author_directory_records": [
+          {
+            "name": "产品-小林",
+            "role": "requester",
+            "decision_authority": true
+          }
+        ],
+        "explicit_requirements_for_semantic_review": [
+          "给这个内部技术分享会想五个轻松一点的名字"
+        ],
+        "turns": [
+          {
+            "turn": 1,
+            "input": {
+              "id": "eval-m-001-b9b06f8dce7c",
+              "author": "产品-小林",
+              "text": "给这个内部技术分享会想五个轻松一点的名字",
+              "timestamp": "2026-09-06T09:00:00+08:00",
+              "groupId": "eval-g-887e5b1cf3dd"
+            },
+            "task_changes": [],
+            "agent_task_changes": [],
+            "public": [],
+            "model": [
+              {
+                "failed": false,
+                "arbitration_reason": "one_shot_or_coordination_act",
+                "skip_reason": null,
+                "initial_rejection_codes": [],
+                "final_rejection_codes": []
+              }
+            ]
+          }
+        ],
+        "final_tasks": [],
+        "final_agent_tasks": [],
+        "link_checks": [],
+        "single_linked_formal_pair": false,
+        "semantic_review_required": true,
+        "database_or_external_delivery_verified": false
+      },
+      {
+        "case_id": "easy_one_shot_context_summary",
+        "directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\OFF\\c19",
+        "artifact_paths": [
+          "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\OFF\\c19\\20260915T093231Z_38b28070\\cases\\easy_one_shot_context_summary__r1.json"
+        ],
+        "read_errors": [],
+        "complete": true,
+        "model_run_valid": true,
+        "expected_message_count": 2,
+        "observed_message_count": 2,
+        "gold_final_expectation": {
+          "formal_task_keys": [],
+          "pending_track_keys": [],
+          "ignored_track_keys": [],
+          "agent_actions": [],
+          "interaction_actions": [
+            {
+              "type": "execute_agent_query",
+              "model_action": "execute_agent",
+              "execution_kind": "one_shot",
+              "target_agent": "文案创作助手",
+              "context_mode": "current_message",
+              "persistence": "ephemeral",
+              "formal_task_required": false,
+              "result_delivery": "group_message",
+              "human_confirmation_required": false
+            },
+            {
+              "type": "direct_answer",
+              "formal_task_required": false
+            }
+          ]
+        },
+        "expected_targets": [
+          "文案创作助手"
+        ],
+        "author_directory_records": [
+          {
+            "name": "产品-小林",
+            "role": "requester",
+            "decision_authority": true
+          },
+          {
+            "name": "研发-阿杰",
+            "role": "engineer"
+          }
+        ],
+        "explicit_requirements_for_semantic_review": [
+          "新版周五晚上上线，测试需要周四下班前完成，回滚窗口留两小时",
+          "帮我把刚才的信息压成一句群公告"
+        ],
+        "turns": [
+          {
+            "turn": 1,
+            "input": {
+              "id": "eval-m-001-a27e7aecadc4",
+              "author": "研发-阿杰",
+              "text": "新版周五晚上上线，测试需要周四下班前完成，回滚窗口留两小时",
+              "timestamp": "2026-09-06T09:00:00+08:00",
+              "groupId": "eval-g-af3a1dd6c3df"
+            },
+            "task_changes": [],
+            "agent_task_changes": [],
+            "public": [],
+            "model": [
+              {
+                "failed": false,
+                "arbitration_reason": null,
+                "skip_reason": "typed_no_collaboration_trigger",
+                "initial_rejection_codes": [],
+                "final_rejection_codes": []
+              }
+            ]
+          },
+          {
+            "turn": 2,
+            "input": {
+              "id": "eval-m-002-8858626a1bec",
+              "author": "产品-小林",
+              "text": "帮我把刚才的信息压成一句群公告",
+              "timestamp": "2026-09-06T09:00:01+08:00",
+              "groupId": "eval-g-af3a1dd6c3df"
+            },
+            "task_changes": [],
+            "agent_task_changes": [],
+            "public": [
+              {
+                "action": "direct_answer",
+                "external_action": "group_message",
+                "draft": "【群公告】新版周五晚上上线，测试须周四下班前完成，并预留两小时回滚窗口。",
+                "exact_named_targets": []
+              }
+            ],
+            "model": [
+              {
+                "failed": false,
+                "arbitration_reason": "one_shot_or_coordination_act",
+                "skip_reason": null,
+                "initial_rejection_codes": [],
+                "final_rejection_codes": []
+              }
+            ]
+          }
+        ],
+        "final_tasks": [],
+        "final_agent_tasks": [],
+        "link_checks": [],
+        "single_linked_formal_pair": false,
+        "semantic_review_required": true,
+        "database_or_external_delivery_verified": false
+      }
+    ]
+  }
+}

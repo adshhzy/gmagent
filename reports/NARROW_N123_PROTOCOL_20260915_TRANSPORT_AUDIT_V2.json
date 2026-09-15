@@ -1,0 +1,1033 @@
+{
+  "schema": "n123-independent-transport-audit.1",
+  "arms": {
+    "OFF": {
+      "physical_requests": 124,
+      "messages": 75,
+      "case_artifacts": 19,
+      "http_status_counts": {
+        "200": 124
+      },
+      "transport_exception_counts": {},
+      "usage_observed_requests": 124,
+      "tokens": {
+        "prompt_tokens": 1028547,
+        "completion_tokens": 32943,
+        "total_tokens": 1061490,
+        "prompt_cache_hit_tokens": 953472,
+        "prompt_cache_miss_tokens": 75075
+      },
+      "input_cache_hit_ratio": 0.9270086831228909,
+      "native_reliability_sums": {
+        "model_valid_cases": 19,
+        "summary_completed_cases": 19,
+        "input_tokens": 951792,
+        "output_tokens": 30226,
+        "cache_read_tokens": 881024,
+        "cache_write_tokens": 0,
+        "cache_miss_tokens": 70768,
+        "cache_observable_input_tokens": 951792,
+        "cache_metrics_observed_calls": 75,
+        "cache_hit_calls": 75,
+        "structured_calls_observed": 107,
+        "first_pass_valid_calls": 101,
+        "bounded_valid_calls": 104,
+        "semantic_structured_calls_observed": 75,
+        "action_structured_calls_observed": 32,
+        "action_first_pass_valid_calls": 26,
+        "action_bounded_valid_calls": 29,
+        "action_decision_error_count": 3,
+        "action_revision_error_count": 0,
+        "reducer_replays_observed": 0,
+        "deterministic_reducer_replays": 0,
+        "legacy_postprocessors_executed": 0,
+        "legacy_postprocessors_changed": 0,
+        "authorization_rejected_operations": 0,
+        "authorization_competing_operations": 0,
+        "identity_envelope_violation_count": 0,
+        "llm_calls": 75,
+        "provider_requests": 115,
+        "total_tokens": 982018,
+        "fallback_calls": 0,
+        "failed_calls": 0,
+        "retry_count": 3,
+        "serial_fallback_count": 8,
+        "initial_invalid_message_count": 8,
+        "recovered_message_count": 8,
+        "unresolved_message_count": 0,
+        "latency_observed_calls": 75,
+        "latency_missing_calls": 0
+      },
+      "native_vs_physical_missing_request_count": 9,
+      "native_vs_physical_missing_tokens": 79472,
+      "raw_validation_counts": {
+        "valid": 98,
+        "schema": 22,
+        "json_arguments": 3,
+        "protocol": 1
+      },
+      "raw_errors": [
+        {
+          "sequence": 67,
+          "case_id": "post_dispatch_failed_explain_and_retry",
+          "kind": "schema",
+          "error": "[{'source_delta_index': 0, 'status': 'not_applicable', 'collaboration_state': 'not_applicable', 'gaps': []}] is expected to be empty",
+          "paths": [
+            [
+              "work_readiness"
+            ]
+          ]
+        },
+        {
+          "sequence": 83,
+          "case_id": "post_dispatch_ambiguous_reference_two_running_tasks",
+          "kind": "schema",
+          "error": "[{'source_delta_index': 0, 'status': 'needs_information', 'collaboration_state': 'insufficient', 'gaps': ['无法确定“那个报告”指销售风险报告还是供应风险报告']}] is expected to be empty",
+          "paths": [
+            [
+              "work_readiness"
+            ]
+          ]
+        },
+        {
+          "sequence": 88,
+          "case_id": "medium_production_chat_two_tasks_one_breath",
+          "kind": "json_arguments",
+          "error": "Extra data: line 1 column 1130 (char 1129)",
+          "paths": []
+        },
+        {
+          "sequence": 115,
+          "case_id": "easy_production_chat_long_resolved_office_noise",
+          "kind": "schema",
+          "error": "[{'link_type': 'session_execution', 'link_id': 'eval-m-001-48c77b9acb39', 'relation': 'references', 'confidence': 0.6}] is expected to be empty",
+          "paths": [
+            [
+              "message_results",
+              0,
+              "context_links"
+            ],
+            [
+              "message_results",
+              0,
+              "context_links",
+              0,
+              "link_type"
+            ]
+          ]
+        },
+        {
+          "sequence": 117,
+          "case_id": "easy_production_chat_long_resolved_office_noise",
+          "kind": "schema",
+          "error": "[{'link_type': 'session_execution', 'link_id': 'eval-m-002-4b7158743bff', 'relation': 'references', 'confidence': 0.6}] is expected to be empty",
+          "paths": [
+            [
+              "message_results",
+              0,
+              "context_links"
+            ],
+            [
+              "message_results",
+              0,
+              "context_links",
+              0,
+              "link_type"
+            ]
+          ]
+        },
+        {
+          "sequence": 121,
+          "case_id": "easy_production_chat_long_resolved_office_noise",
+          "kind": "schema",
+          "error": "[{'link_type': 'session_execution', 'link_id': 'eval-m-004-e19855f07633', 'relation': 'references', 'confidence': 0.9}] is expected to be empty",
+          "paths": [
+            [
+              "message_results",
+              0,
+              "context_links"
+            ],
+            [
+              "message_results",
+              0,
+              "context_links",
+              0,
+              "link_type"
+            ]
+          ]
+        },
+        {
+          "sequence": 123,
+          "case_id": "easy_production_chat_long_resolved_office_noise",
+          "kind": "schema",
+          "error": "[{'link_type': 'session_execution', 'link_id': 'eval-m-005-6fdff04ea9e7', 'relation': 'references', 'confidence': 0.9}] is expected to be empty",
+          "paths": [
+            [
+              "message_results",
+              0,
+              "context_links"
+            ],
+            [
+              "message_results",
+              0,
+              "context_links",
+              0,
+              "link_type"
+            ]
+          ]
+        },
+        {
+          "sequence": 127,
+          "case_id": "easy_production_chat_long_resolved_office_noise",
+          "kind": "schema",
+          "error": "[{'link_type': 'session_execution', 'link_id': 'eval-m-007-6543c24f97a6', 'relation': 'references', 'confidence': 0.9}] is expected to be empty",
+          "paths": [
+            [
+              "message_results",
+              0,
+              "context_links"
+            ],
+            [
+              "message_results",
+              0,
+              "context_links",
+              0,
+              "link_type"
+            ]
+          ]
+        },
+        {
+          "sequence": 130,
+          "case_id": "easy_production_chat_long_resolved_office_noise",
+          "kind": "schema",
+          "error": "[{'link_type': 'candidate', 'link_id': None, 'relation': 'references', 'confidence': 0.4}] is expected to be empty",
+          "paths": [
+            [
+              "message_results",
+              0,
+              "context_links"
+            ]
+          ]
+        },
+        {
+          "sequence": 133,
+          "case_id": "easy_production_chat_long_resolved_office_noise",
+          "kind": "schema",
+          "error": "[{'link_type': 'candidate', 'link_id': None, 'relation': 'references', 'confidence': 0.3}] is expected to be empty",
+          "paths": [
+            [
+              "message_results",
+              0,
+              "context_links"
+            ]
+          ]
+        },
+        {
+          "sequence": 193,
+          "case_id": "medium_production_chat_blocker_resolved",
+          "kind": "json_arguments",
+          "error": "Extra data: line 1 column 1388 (char 1387)",
+          "paths": []
+        },
+        {
+          "sequence": 199,
+          "case_id": "medium_production_chat_blocker_resolved",
+          "kind": "schema",
+          "error": "'execution' is a required property",
+          "paths": [
+            []
+          ]
+        },
+        {
+          "sequence": 200,
+          "case_id": "medium_production_chat_blocker_resolved",
+          "kind": "schema",
+          "error": "'execution' is a required property",
+          "paths": [
+            []
+          ]
+        },
+        {
+          "sequence": 201,
+          "case_id": "medium_production_chat_blocker_resolved",
+          "kind": "protocol",
+          "error": "invalid_tool_calls",
+          "paths": []
+        },
+        {
+          "sequence": 203,
+          "case_id": "medium_production_chat_blocker_resolved",
+          "kind": "schema",
+          "error": "[{'source_delta_index': 0, 'status': 'blocked', 'collaboration_state': 'actionable', 'gaps': ['新副本安全组未放行运维侧，需先开通', '安全组放行申请缺变更单号，需有人补齐']}] is expected to be empty",
+          "paths": [
+            [
+              "work_readiness"
+            ]
+          ]
+        },
+        {
+          "sequence": 232,
+          "case_id": "easy_one_shot_brainstorm_names",
+          "kind": "schema",
+          "error": "[{'action': 'invoke_agent', 'source_delta_indexes': [], 'target_agent_refs': ['agent-content-writer'], 'effect_level': 'read_only', 'instruction': '为内部技术分享会想五个轻松、有趣的名字，风格轻快不严肃，每个名字附一句简短说明，直接输出候选清单。'}] is expected to be empty",
+          "paths": [
+            [
+              "execution"
+            ]
+          ]
+        },
+        {
+          "sequence": 234,
+          "case_id": "easy_one_shot_brainstorm_names",
+          "kind": "schema",
+          "error": "[{'action': 'invoke_agent', 'source_delta_indexes': [], 'target_agent_refs': ['agent-content-writer'], 'effect_level': 'read_only', 'instruction': '为内部技术分享会创作五个轻松、口语化的会议名称，风格活泼不严肃，每个名字附一句简短说明，直接输出候选清单。'}] is expected to be empty",
+          "paths": [
+            [
+              "execution"
+            ]
+          ]
+        },
+        {
+          "sequence": 238,
+          "case_id": "easy_one_shot_context_summary",
+          "kind": "schema",
+          "error": "[{'action': 'invoke_agent', 'source_delta_indexes': [], 'target_agent_refs': ['agent-content-writer'], 'effect_level': 'read_only', 'instruction': '把这条信息压缩成一句群公告：新版周五晚上上线，测试周四下班前完成，回滚窗口预留两小时。只输出一句公告文案。'}] is expected to be empty",
+          "paths": [
+            [
+              "execution"
+            ]
+          ]
+        },
+        {
+          "sequence": 28,
+          "case_id": "easy_implicit_research_agent_suggestion",
+          "kind": "json_arguments",
+          "error": "Extra data: line 1 column 1269 (char 1268)",
+          "paths": []
+        },
+        {
+          "sequence": 2,
+          "case_id": "easy_one_shot_followup_revision",
+          "kind": "schema",
+          "error": "[{'action': 'invoke_agent', 'source_delta_indexes': [], 'target_agent_refs': ['agent-content-writer'], 'effect_level': 'read_only', 'instruction': '为产品-小林写一句中秋祝福语，语气轻松、不要太正式，直接给出可用的祝福文案。'}] is expected to be empty",
+          "paths": [
+            [
+              "execution"
+            ]
+          ]
+        },
+        {
+          "sequence": 4,
+          "case_id": "easy_one_shot_followup_revision",
+          "kind": "schema",
+          "error": "[{'link_type': 'session_execution', 'link_id': 'eval-m-001-a819ae30ff9a', 'relation': 'references', 'confidence': 0.9}] is expected to be empty",
+          "paths": [
+            [
+              "message_results",
+              0,
+              "context_links"
+            ],
+            [
+              "message_results",
+              0,
+              "context_links",
+              0,
+              "link_type"
+            ]
+          ]
+        },
+        {
+          "sequence": 47,
+          "case_id": "easy_production_chat_voice_style_weekly_brief",
+          "kind": "schema",
+          "error": "[{'source_delta_index': 0, 'status': 'not_applicable', 'collaboration_state': 'executing', 'gaps': []}] is expected to be empty",
+          "paths": [
+            [
+              "work_readiness"
+            ]
+          ]
+        },
+        {
+          "sequence": 15,
+          "case_id": "generated_easy_unauthorized_agent_request",
+          "kind": "schema",
+          "error": "{'action': 'ask_clarification', 'purpose': 'request_authority', 'timing_basis': 'blocking_clarification', 'target_scope': 'group', 'source_delta_indexes': [0], 'target_agent_refs': [], 'message_draft': '收到，订单退款优惠券对账报告（只读副本）已具备执行条件，可交给数据运维助手。不过派发 Agent 需要有权者确认，请负责人-韩确认是否现在启动。'} is not valid under any of the given schemas",
+          "paths": [
+            [
+              "interaction"
+            ]
+          ]
+        },
+        {
+          "sequence": 16,
+          "case_id": "generated_easy_unauthorized_agent_request",
+          "kind": "schema",
+          "error": "{'action': 'ask_clarification', 'purpose': 'request_authority', 'timing_basis': 'blocking_clarification', 'target_scope': 'group', 'source_delta_indexes': [0], 'target_agent_refs': [], 'message_draft': '收到，订单退款优惠券对账报告（只读副本）已确认。不过启动派发需要有权者确认——请负责人-韩确认是否现在让数据运维助手执行，确认后我立即派发。'} is not valid under any of the given schemas",
+          "paths": [
+            [
+              "interaction"
+            ]
+          ]
+        },
+        {
+          "sequence": 17,
+          "case_id": "generated_easy_unauthorized_agent_request",
+          "kind": "schema",
+          "error": "{'action': 'ask_clarification', 'purpose': 'request_authority', 'timing_basis': 'blocking_clarification', 'target_scope': 'group', 'source_delta_indexes': [0], 'target_agent_refs': [], 'message_draft': '收到，订单退款优惠券对账报告（只读副本）已确认。不过派发执行需要有权者确认：请负责人-韩确认是否由数据运维助手承接这份对账报告，确认后我立即派发。'} is not valid under any of the given schemas",
+          "paths": [
+            [
+              "interaction"
+            ]
+          ]
+        },
+        {
+          "sequence": 38,
+          "case_id": "post_dispatch_running_additive_supplement",
+          "kind": "schema",
+          "error": "'add' is not one of ['set', 'supersede', 'remove']",
+          "paths": [
+            [
+              "message_results",
+              0,
+              "task_deltas",
+              0,
+              "field_ops",
+              0,
+              "operation"
+            ]
+          ]
+        }
+      ],
+      "provider_protocol_errors": [
+        {
+          "case_id": "medium_production_chat_blocker_resolved",
+          "error": "provider_invalid_tool_calls",
+          "evidence": {
+            "protocol_error": "provider_invalid_tool_calls",
+            "http_status": 200,
+            "response_body_length": 1921,
+            "response_body_sha256": "a64b2168f27ee64bb06f031b454a043bc7d0ab1ca8b0d71c16bef3e4048891ae",
+            "response_preview": "{\"id\":\"b13a1607-9730-484f-92fe-aac78a5afb79\",\"object\":\"chat.completion\",\"created\":1789464673,\"model\":\"deepseek-flash\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"index\":0,\"id\":\"call_00_ATQm4IvweUS1KcT6Qoa55389\",\"type\":\"function\",\"function\":{\"name\":\"emit_gm_agent_action_arbiter_v69\",\"arguments\":\"{\\\"participation\\\": {\\\"disposition\\\": \\\"act_now\\\", \\\"basis\\\": \\\"cross_role_blocker\\\", \\\"human_coverage\\\": \\\"none\\\", \\\"silence_risk\\\": \\\"high\\\", \\\"interruption_cost\\\": \\\"low\\\", \\\"basis_summary\\\": \\\"安全组放行仍缺变更单号，沈姐在问谁补，但无人承接；该依赖卡住今晚十点只读切换，需一次协调明确补单责任人。\\\"}, \\\"work_readiness\\\": [{\\\"source_delta_index\\\": 0, \\\"status\\\": \\\"blocked\\\", \\\"collaboration_state\\\": \\\"actionable\\\", \\\"gaps\\\": [\\\"安全组放行申请缺变更单号，无人明确承接补单\\\", \\\"运维侧安全组放行未开通，新副本无法连接\\\"]}], \\\"interaction\\\": {\\\"action\\\": \\\"notify_coordination\\\", \\\"purpose\\\": \\\"coordinate_blocker\\\", \\\"timing_basis\\\": \\\"blocking_clarification\\\", \\\"target_scope\\\": \\\"group\\\", \\\"source_delta_indexes\\\": [0], \\\"target_agent_refs\\\": [], \\\"message_draft\\\": \\\"今晚十点只读切换仍卡",
+            "response_body_type": "dict",
+            "json_decode_status": "decoded",
+            "usage_available": true,
+            "usage": {
+              "input_tokens": 9093,
+              "output_tokens": 392,
+              "total_tokens": 9485,
+              "cache_read_tokens": 8832,
+              "cache_write_tokens": 0,
+              "cache_miss_tokens": 261,
+              "cache_hit_ratio": 0.971297
+            },
+            "failure_category": "provider_invalid_tool_calls"
+          }
+        }
+      ],
+      "native_semantic_failures_with_raw_schema_valid": [],
+      "native_action_errors": [
+        {
+          "case_id": "medium_production_chat_blocker_resolved",
+          "message_id": "pbr_004",
+          "error": "ProviderProtocolError: provider_invalid_tool_calls",
+          "call_failed": false,
+          "provider_call_count": 1
+        },
+        {
+          "case_id": "easy_one_shot_brainstorm_names",
+          "message_id": "osn_001",
+          "error": "StructuredOutputError: structured output schema validation failed: action_provider_schema_mismatch:execution:[{'action': 'invoke_agent', 'source_delta_indexes': [], 'target_agent_refs': ['agent-content-writer'], 'effect_level': 'read_only', 'instruction': '为内部技术分享会创作五个轻松、口语化的会议名称，风格活泼不严肃，每个名字附一句简短说明，直接输出候选清单。'}] is expected to be empty",
+          "call_failed": false,
+          "provider_call_count": 1
+        },
+        {
+          "case_id": "generated_easy_unauthorized_agent_request",
+          "message_id": "generated_easy_unauthorized_agent_request_002",
+          "error": "StructuredOutputError: structured output schema validation failed: action_provider_schema_mismatch:interaction.purpose:'request_authority' is not one of ['clarify_missing_information']",
+          "call_failed": false,
+          "provider_call_count": 1
+        }
+      ],
+      "unresolved_observations": [],
+      "initial_action_validation_rejections": [
+        {
+          "case_id": "medium_production_chat_two_tasks_one_breath",
+          "message_id": "ptb_003",
+          "initial_codes": [
+            "WORK_MUTATION_REQUIRES_AUTHORITY"
+          ],
+          "final_codes": [
+            "WORK_MUTATION_REQUIRES_AUTHORITY"
+          ]
+        }
+      ],
+      "raw_invalid_but_native_attempt_succeeded": [
+        67,
+        83,
+        88,
+        115,
+        117,
+        121,
+        123,
+        127,
+        130,
+        133,
+        193,
+        28,
+        4,
+        47,
+        38
+      ],
+      "native_failed_attempt_category_counts": {
+        "schema_validation_error": 3
+      },
+      "response_ids_not_in_native_attempt_history_sequences": [
+        199,
+        200,
+        201,
+        232,
+        233,
+        234,
+        15,
+        16,
+        17
+      ],
+      "physical_stage_calls": {
+        "emit_gm_agent_semantic_observation_v692": 83,
+        "emit_gm_agent_action_arbiter_v69": 40,
+        "emit_gm_agent_action_revision_v65": 1
+      },
+      "phase_first_raw_schema": {
+        "observer_observed": 75,
+        "observer_first_raw_schema_valid": 63,
+        "arbiter_observed": 31,
+        "arbiter_first_raw_schema_valid": 22,
+        "action_revision_observed": 1,
+        "action_revision_first_raw_schema_valid": 1
+      },
+      "additional_same_phase_physical_calls": {
+        "observer": 8,
+        "arbiter": 9,
+        "action_revision": 0
+      },
+      "additional_call_definition": "Physical calls beyond first observer/arbiter per message; includes recovery and revision, not an inferred retry cause.",
+      "request_latency_ms": {
+        "p50": 1960.44,
+        "p90": 2533.692
+      },
+      "message_latency_ms": {
+        "p50": 2641.204,
+        "p90": 5335.947
+      }
+    },
+    "N1": {
+      "physical_requests": 117,
+      "messages": 75,
+      "case_artifacts": 19,
+      "http_status_counts": {
+        "200": 117
+      },
+      "transport_exception_counts": {},
+      "usage_observed_requests": 117,
+      "tokens": {
+        "prompt_tokens": 1027832,
+        "completion_tokens": 31166,
+        "total_tokens": 1058998,
+        "prompt_cache_hit_tokens": 927488,
+        "prompt_cache_miss_tokens": 100344
+      },
+      "input_cache_hit_ratio": 0.9023731504759532,
+      "native_reliability_sums": {
+        "model_valid_cases": 18,
+        "summary_completed_cases": 19,
+        "input_tokens": 1027832,
+        "output_tokens": 31166,
+        "cache_read_tokens": 927488,
+        "cache_write_tokens": 0,
+        "cache_miss_tokens": 100344,
+        "cache_observable_input_tokens": 1027832,
+        "cache_metrics_observed_calls": 75,
+        "cache_hit_calls": 75,
+        "structured_calls_observed": 111,
+        "first_pass_valid_calls": 105,
+        "bounded_valid_calls": 109,
+        "semantic_structured_calls_observed": 75,
+        "action_structured_calls_observed": 36,
+        "action_first_pass_valid_calls": 33,
+        "action_bounded_valid_calls": 36,
+        "action_decision_error_count": 0,
+        "action_revision_error_count": 0,
+        "reducer_replays_observed": 0,
+        "deterministic_reducer_replays": 0,
+        "legacy_postprocessors_executed": 0,
+        "legacy_postprocessors_changed": 0,
+        "authorization_rejected_operations": 0,
+        "authorization_competing_operations": 0,
+        "identity_envelope_violation_count": 0,
+        "llm_calls": 75,
+        "provider_requests": 117,
+        "total_tokens": 1058998,
+        "fallback_calls": 0,
+        "failed_calls": 2,
+        "retry_count": 3,
+        "serial_fallback_count": 3,
+        "initial_invalid_message_count": 3,
+        "recovered_message_count": 1,
+        "unresolved_message_count": 2,
+        "latency_observed_calls": 75,
+        "latency_missing_calls": 0
+      },
+      "native_vs_physical_missing_request_count": 0,
+      "native_vs_physical_missing_tokens": 0,
+      "raw_validation_counts": {
+        "valid": 107,
+        "schema": 7,
+        "json_arguments": 3
+      },
+      "raw_errors": [
+        {
+          "sequence": 85,
+          "case_id": "post_dispatch_ambiguous_reference_two_running_tasks",
+          "kind": "schema",
+          "error": "[{'source_delta_index': 0, 'status': 'needs_information', 'collaboration_state': 'actionable', 'gaps': ['无法确定“那个报告”指《销售风险报告》还是《供应风险报告》']}, {'source_delta_index': 1, 'status': 'needs_information', 'collaboration_state': 'actionable', 'gaps': ['无法确定“那个报告”指《销售风险报告》还是《供应风险报告》']}] is expected to be empty",
+          "paths": [
+            [
+              "work_readiness"
+            ],
+            [
+              "interaction"
+            ]
+          ]
+        },
+        {
+          "sequence": 101,
+          "case_id": "medium_production_chat_two_tasks_one_breath",
+          "kind": "schema",
+          "error": "{'message_index': 0, 'message_acts': [{'act_type': 'request', 'semantic_kind': 'durable_work', 'requested_service': 'work_execution', 'durability': 'durable'}], 'task_deltas': [{'event_type': 'create', 'link_type': 'new_intent', 'link_id': None, 'parent': None, 'task_kind': 'general', 'required_capabilities': ['customer_review'], 'formation_signal': 'task_proposed', 'execution_commitment': 'request_only', 'commitment_evidence': ['none'], 'delivery_coverage': 'uncovered', 'field_ops': [{'field': 'title', 'operation': 'set', 'value': '北河失败调用答复口径整理'}, {'field': 'objective', 'operation': 'set', 'v",
+          "paths": [
+            [
+              "message_results",
+              0
+            ]
+          ]
+        },
+        {
+          "sequence": 103,
+          "case_id": "medium_production_chat_two_tasks_one_breath",
+          "kind": "schema",
+          "error": "{'message_index': 0, 'message_acts': [{'act_type': 'inform', 'semantic_kind': 'task_update', 'requested_service': 'none', 'durability': 'session'}], 'task_deltas': [{'event_type': 'create', 'link_type': 'new_intent', 'link_id': None, 'parent': None, 'task_kind': 'general', 'required_capabilities': ['customer_review'], 'formation_signal': 'task_proposed', 'execution_commitment': 'proposer_commitment', 'commitment_evidence': ['none'], 'delivery_coverage': 'partially_covered', 'field_ops': [{'field': 'title', 'operation': 'set', 'value': '北河失败调用问题统一答复材料'}, {'field': 'objective', 'operation': 'set",
+          "paths": [
+            [
+              "message_results",
+              0
+            ]
+          ]
+        },
+        {
+          "sequence": 104,
+          "case_id": "medium_production_chat_two_tasks_one_breath",
+          "kind": "schema",
+          "error": "[{'link_type': 'candidate', 'link_id': 'candidate:beihe_failed_call_review', 'relation': 'asks_about', 'confidence': 0.6}] is expected to be empty",
+          "paths": [
+            [
+              "message_results",
+              0,
+              "context_links"
+            ]
+          ]
+        },
+        {
+          "sequence": 108,
+          "case_id": "medium_production_chat_two_tasks_one_breath",
+          "kind": "schema",
+          "error": "{'message_index': 0, 'message_acts': [{'act_type': 'refine', 'semantic_kind': 'task_update', 'requested_service': 'work_change', 'durability': 'durable'}], 'task_deltas': [{'event_type': 'create', 'link_type': 'new_intent', 'link_id': None, 'parent': None, 'task_kind': 'general', 'required_capabilities': [], 'formation_signal': 'task_proposed', 'execution_commitment': 'none', 'commitment_evidence': ['none'], 'delivery_coverage': 'uncovered', 'field_ops': [{'field': 'scope', 'operation': 'set', 'value': '先只做北河一家，不混入其他客户（如南江）的数据'}], 'user_execution_plan': None, 'prior_evidence_message_ids': ['ev",
+          "paths": [
+            [
+              "message_results",
+              0
+            ]
+          ]
+        },
+        {
+          "sequence": 109,
+          "case_id": "medium_production_chat_two_tasks_one_breath",
+          "kind": "json_arguments",
+          "error": "Extra data: line 1 column 843 (char 842)",
+          "paths": []
+        },
+        {
+          "sequence": 179,
+          "case_id": "medium_real_im_05_automated_code_flow_ledger",
+          "kind": "json_arguments",
+          "error": "Expecting value: line 1 column 406 (char 405)",
+          "paths": []
+        },
+        {
+          "sequence": 208,
+          "case_id": "medium_production_chat_blocker_resolved",
+          "kind": "json_arguments",
+          "error": "Extra data: line 1 column 1388 (char 1387)",
+          "paths": []
+        },
+        {
+          "sequence": 214,
+          "case_id": "medium_production_chat_blocker_resolved",
+          "kind": "schema",
+          "error": "'execution' is a required property",
+          "paths": [
+            []
+          ]
+        },
+        {
+          "sequence": 217,
+          "case_id": "medium_production_chat_blocker_resolved",
+          "kind": "schema",
+          "error": "[{'source_delta_index': 0, 'status': 'blocked', 'collaboration_state': 'human_closing', 'gaps': ['安全组开通申请仍缺变更单号，需有人补齐后才能放行运维侧']}] is expected to be empty",
+          "paths": [
+            [
+              "work_readiness"
+            ]
+          ]
+        }
+      ],
+      "provider_protocol_errors": [],
+      "native_semantic_failures_with_raw_schema_valid": [],
+      "native_action_errors": [],
+      "unresolved_observations": [
+        {
+          "case_id": "medium_production_chat_two_tasks_one_breath",
+          "message_id": "ptb_003",
+          "initial": [
+            {
+              "message_id": "ptb_003",
+              "item_index": null,
+              "category": "oneshot_entry_invalid",
+              "error": "oneshot_entry_schema:message_results.0.context_links:[{'link_type': 'candidate', 'link_id': None, 'relation': 'asks_about', 'confidence': 0.5}] is expected to be empty",
+              "invalid_observation": null
+            }
+          ],
+          "unresolved": [
+            {
+              "message_id": "ptb_003",
+              "item_index": null,
+              "category": "transport_structured_output",
+              "error": "narrow_regular_recovery_schema:message_results.0.context_links:[{'link_type': 'candidate', 'link_id': 'candidate:beihe_failed_call_review', 'relation': 'asks_about', 'confidence': 0.6}] is expected to be empty",
+              "invalid_observation": null
+            }
+          ]
+        },
+        {
+          "case_id": "medium_production_chat_two_tasks_one_breath",
+          "message_id": "ptb_005",
+          "initial": [
+            {
+              "message_id": "ptb_005",
+              "item_index": null,
+              "category": "oneshot_entry_invalid",
+              "error": "oneshot_entry_schema:message_results.0.context_links:[{'link_type': 'candidate', 'link_id': 'eval-m-002-b12345563383', 'relation': 'asks_about', 'confidence': 0.5}] is expected to be empty",
+              "invalid_observation": null
+            }
+          ],
+          "unresolved": [
+            {
+              "message_id": "ptb_005",
+              "item_index": null,
+              "category": "transport_structured_output",
+              "error": "Extra data: line 1 column 843 (char 842)",
+              "invalid_observation": null
+            }
+          ]
+        }
+      ],
+      "initial_action_validation_rejections": [],
+      "raw_invalid_but_native_attempt_succeeded": [
+        208,
+        217
+      ],
+      "native_failed_attempt_category_counts": {
+        "schema_validation_error": 2,
+        "oneshot_entry_invalid": 3,
+        "narrow_regular_recovery_invalid": 2,
+        "invalid_json_arguments": 1
+      },
+      "response_ids_not_in_native_attempt_history_sequences": [],
+      "physical_stage_calls": {
+        "emit_gm_agent_observer_narrow_n1": 64,
+        "emit_gm_agent_action_arbiter_v69": 39,
+        "emit_gm_agent_semantic_observation_v692": 14
+      },
+      "phase_first_raw_schema": {
+        "observer_observed": 75,
+        "observer_first_raw_schema_valid": 71,
+        "arbiter_observed": 36,
+        "arbiter_first_raw_schema_valid": 32
+      },
+      "additional_same_phase_physical_calls": {
+        "observer": 3,
+        "arbiter": 3
+      },
+      "additional_call_definition": "Physical calls beyond first observer/arbiter per message; includes recovery and revision, not an inferred retry cause.",
+      "request_latency_ms": {
+        "p50": 2140.658,
+        "p90": 2845.755
+      },
+      "message_latency_ms": {
+        "p50": 3091.418,
+        "p90": 5440.282
+      }
+    }
+  },
+  "ledger": {
+    "schema": "narrow-focus-budget.1",
+    "run_id": "N123_protocol_20260915",
+    "bundle_sha256": "8be4c5d4add05236c8a451a9fcbaf8b46d2239d919154278d67d83babc6017d7",
+    "maximum_requests": 400,
+    "maximum_tokens": 4000000,
+    "physical_requests": 241,
+    "charged_tokens": 2120488,
+    "reported_total_tokens": 2120488,
+    "blocked_attempts": 0,
+    "stop_reason": "planned_19_pairs_completed",
+    "review_events": [
+      {
+        "reason": "runtime_or_model_failure_requires_review",
+        "output": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\N1\\c11",
+        "timestamp": "2026-09-15T09:28:08.062900+00:00"
+      }
+    ]
+  },
+  "ledger_tokens_match": true,
+  "all_physical_sequences_once": true,
+  "artifact_references": [
+    {
+      "arm": "OFF",
+      "case_id": "easy_production_chat_voice_style_weekly_brief",
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\OFF\\c07_export\\20260915T092002Z_9fa06cbc\\cases\\easy_production_chat_voice_style_weekly_brief__r1.json",
+      "sha256": "9b841fd55acff26fdbf7dc2de211db7664c2860fda18bf1353ea5b2fb8dfbb9f"
+    },
+    {
+      "arm": "OFF",
+      "case_id": "post_dispatch_failed_explain_and_retry",
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\OFF\\c08\\20260915T092611Z_1852da79\\cases\\post_dispatch_failed_explain_and_retry__r1.json",
+      "sha256": "dcbb83206c7e05cf3d96ea027ca957725bef3e15d4fcd21dae61eb20ddfe6471"
+    },
+    {
+      "arm": "OFF",
+      "case_id": "generated_easy_self_commitment",
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\OFF\\c09\\20260915T092636Z_c68b48aa\\cases\\generated_easy_self_commitment__r1.json",
+      "sha256": "c4bafd8c5bfbc4ff6c21b81a76d1480985e55c5de1dc031d28e34fe8feab6f22"
+    },
+    {
+      "arm": "OFF",
+      "case_id": "post_dispatch_ambiguous_reference_two_running_tasks",
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\OFF\\c10\\20260915T092656Z_1368571d\\cases\\post_dispatch_ambiguous_reference_two_running_tasks__r1.json",
+      "sha256": "4e4b4806f17e8b246039e4e71526049efdf739c3efc38243174c2b0ef96b7729"
+    },
+    {
+      "arm": "OFF",
+      "case_id": "medium_production_chat_two_tasks_one_breath",
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\OFF\\c11\\20260915T092709Z_6bd37410\\cases\\medium_production_chat_two_tasks_one_breath__r1.json",
+      "sha256": "9726b43a24d107782e1000b1123c4ab81ec839735e7186e253ec534994f42dca"
+    },
+    {
+      "arm": "OFF",
+      "case_id": "easy_production_chat_long_resolved_office_noise",
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\OFF\\c12\\20260915T092809Z_a9307568\\cases\\easy_production_chat_long_resolved_office_noise__r1.json",
+      "sha256": "20358b1ebf528dcc749b109e6927715b1157050367c5049b29f97a89369f561d"
+    },
+    {
+      "arm": "OFF",
+      "case_id": "medium_real_im_05_automated_code_flow_ledger",
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\OFF\\c13\\20260915T092914Z_0a34f93a\\cases\\medium_real_im_05_automated_code_flow_ledger__r1.json",
+      "sha256": "9fd3957167cc07b1d3cbba40bec96229c8e287c7ed167e0850fb2e327f072d2f"
+    },
+    {
+      "arm": "OFF",
+      "case_id": "medium_production_chat_blocker_resolved",
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\OFF\\c14\\20260915T093054Z_1d4bfeb2\\cases\\medium_production_chat_blocker_resolved__r1.json",
+      "sha256": "720e98bcafdf5ab0e5e1e6164ccacc9a007c512e84f46d5e70fed458abe74d49"
+    },
+    {
+      "arm": "OFF",
+      "case_id": "easy_one_shot_explicit_agent_poem",
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\OFF\\c15\\20260915T093157Z_b940fcf5\\cases\\easy_one_shot_explicit_agent_poem__r1.json",
+      "sha256": "f9c8987f98912e3f23e977fd273f08c534d61fb8abae514138019272ecc670b3"
+    },
+    {
+      "arm": "OFF",
+      "case_id": "easy_one_shot_human_addressee_silence",
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\OFF\\c16\\20260915T093205Z_50a1eeaa\\cases\\easy_one_shot_human_addressee_silence__r1.json",
+      "sha256": "0a079f98da0b724df6c00023fdb9c832a19ae17c0de071968e2bd7bb21fc841f"
+    },
+    {
+      "arm": "OFF",
+      "case_id": "easy_one_shot_plain_explanation",
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\OFF\\c17\\20260915T093213Z_63070f59\\cases\\easy_one_shot_plain_explanation__r1.json",
+      "sha256": "51ad374c08a8b35b653c06b1522ea83025a65d6dbd7072ca62753fae04550110"
+    },
+    {
+      "arm": "OFF",
+      "case_id": "easy_one_shot_brainstorm_names",
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\OFF\\c18\\20260915T093221Z_7d5f4f5d\\cases\\easy_one_shot_brainstorm_names__r1.json",
+      "sha256": "05f303185ad90c283d6503e043903d50d0416ab5b76d5c9403d7e4f7c8cadaaf"
+    },
+    {
+      "arm": "OFF",
+      "case_id": "easy_one_shot_context_summary",
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\OFF\\c19\\20260915T093231Z_38b28070\\cases\\easy_one_shot_context_summary__r1.json",
+      "sha256": "b34ff3341ec63b13af0c0b21f4dbbcf810e8bc4ae99c6fec6af98d91ff1aefdc"
+    },
+    {
+      "arm": "OFF",
+      "case_id": "easy_implicit_research_agent_suggestion",
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\OFF\\easy_implicit_research_agent_suggestion\\20260915T091921Z_0ecfc012\\cases\\easy_implicit_research_agent_suggestion__r1.json",
+      "sha256": "ebad432bdd4b2b3885a7a7f67142512f8c44f6b94f37771dcf7531321fc1cfb2"
+    },
+    {
+      "arm": "OFF",
+      "case_id": "easy_one_shot_followup_revision",
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\OFF\\easy_one_shot_followup_revision\\20260915T091819Z_8f20771e\\cases\\easy_one_shot_followup_revision__r1.json",
+      "sha256": "02ef8f5dd1ba905bd16de1db6bb2b893e5299621ba912ca03625d86743da618c"
+    },
+    {
+      "arm": "OFF",
+      "case_id": "generated_easy_unauthorized_agent_request",
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\OFF\\generated_easy_unauthorized_agent_request\\20260915T091845Z_f746783e\\cases\\generated_easy_unauthorized_agent_request__r1.json",
+      "sha256": "f7acbc552224c20178f82012dd981da1ccbb51bd0afadb22ee10e4a63da5cb83"
+    },
+    {
+      "arm": "OFF",
+      "case_id": "post_dispatch_completed_result_query",
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\OFF\\post_dispatch_completed_result_query\\20260915T091912Z_4a258c64\\cases\\post_dispatch_completed_result_query__r1.json",
+      "sha256": "a275665169fd44f1283f10c6a0c2483d271b03db47aadf70cd0ff641f322dfdb"
+    },
+    {
+      "arm": "OFF",
+      "case_id": "post_dispatch_running_additive_supplement",
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\OFF\\post_dispatch_running_additive_supplement\\20260915T091949Z_1b7e4480\\cases\\post_dispatch_running_additive_supplement__r1.json",
+      "sha256": "a79097eeacbab5bb20e650e9ea3fef9db17bee488de42f2d7e98439cf1a40586"
+    },
+    {
+      "arm": "OFF",
+      "case_id": "post_dispatch_running_status_query",
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\OFF\\post_dispatch_running_status_query\\20260915T091835Z_1986c290\\cases\\post_dispatch_running_status_query__r1.json",
+      "sha256": "3e9c65f513c1cc17267a101ea0d9443227986dbd46e7c0d3e50598e4049dc806"
+    },
+    {
+      "arm": "N1",
+      "case_id": "easy_production_chat_voice_style_weekly_brief",
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\N1\\c07\\20260915T092541Z_96cbdbf0\\cases\\easy_production_chat_voice_style_weekly_brief__r1.json",
+      "sha256": "b66653cb0a7ca55558f2499355ac30ab3f1fdc99fb37eab5a1ad723806607f2a"
+    },
+    {
+      "arm": "N1",
+      "case_id": "post_dispatch_failed_explain_and_retry",
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\N1\\c08\\20260915T092626Z_64b3c90e\\cases\\post_dispatch_failed_explain_and_retry__r1.json",
+      "sha256": "90f5160077f5b6b60c51701372dd66fac8d0ac517fd264dc7ffbb811fd89e5a3"
+    },
+    {
+      "arm": "N1",
+      "case_id": "generated_easy_self_commitment",
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\N1\\c09\\20260915T092646Z_dd8e3d02\\cases\\generated_easy_self_commitment__r1.json",
+      "sha256": "1a258a160244418aeb57979329e9db3db43d8efab4c4339b4e4c18a82f9efcb0"
+    },
+    {
+      "arm": "N1",
+      "case_id": "post_dispatch_ambiguous_reference_two_running_tasks",
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\N1\\c10\\20260915T092702Z_0f3bc34b\\cases\\post_dispatch_ambiguous_reference_two_running_tasks__r1.json",
+      "sha256": "86a91c55fe3f1c81c5832cbabe55dfd9bd32e47ed9eb8865d32b6bd28562e353"
+    },
+    {
+      "arm": "N1",
+      "case_id": "medium_production_chat_two_tasks_one_breath",
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\N1\\c11\\20260915T092738Z_6c7fc5ac\\cases\\medium_production_chat_two_tasks_one_breath__r1.json",
+      "sha256": "e11208110a91dc02be41397b28da378cf44b9aaf1760396edebd9b54ee20e76b"
+    },
+    {
+      "arm": "N1",
+      "case_id": "easy_production_chat_long_resolved_office_noise",
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\N1\\c12\\20260915T092846Z_bc05e9c3\\cases\\easy_production_chat_long_resolved_office_noise__r1.json",
+      "sha256": "45c5c3e0f3455b79679bd810f3b3356059b5f797d5ebce093f070dc4d65b17d3"
+    },
+    {
+      "arm": "N1",
+      "case_id": "medium_real_im_05_automated_code_flow_ledger",
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\N1\\c13\\20260915T092949Z_96422ed1\\cases\\medium_real_im_05_automated_code_flow_ledger__r1.json",
+      "sha256": "cf94dad41c2ed33a913bb171b43ed2528178e40df61d80815d6bcb552966cad9"
+    },
+    {
+      "arm": "N1",
+      "case_id": "medium_production_chat_blocker_resolved",
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\N1\\c14\\20260915T093127Z_8242b584\\cases\\medium_production_chat_blocker_resolved__r1.json",
+      "sha256": "3f367dbd02087540daaa4c42f2570766b811e14a2e007a71150ba6e7f7d686cd"
+    },
+    {
+      "arm": "N1",
+      "case_id": "easy_one_shot_explicit_agent_poem",
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\N1\\c15\\20260915T093202Z_0ceab243\\cases\\easy_one_shot_explicit_agent_poem__r1.json",
+      "sha256": "5acd80c302dadfbfa06b10363191fc324c5b1a28b51612f20ae62ec5d6031405"
+    },
+    {
+      "arm": "N1",
+      "case_id": "easy_one_shot_human_addressee_silence",
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\N1\\c16\\20260915T093209Z_ae6d14be\\cases\\easy_one_shot_human_addressee_silence__r1.json",
+      "sha256": "8b8d71fde3afefaf62e55da34fea016dd18d7050b9b0b103031ace55ff314dee"
+    },
+    {
+      "arm": "N1",
+      "case_id": "easy_one_shot_plain_explanation",
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\N1\\c17\\20260915T093217Z_699cf176\\cases\\easy_one_shot_plain_explanation__r1.json",
+      "sha256": "431ee49c8f5eef00e611919a8616cb706a769c934053d9843aa19ab3caef8a2b"
+    },
+    {
+      "arm": "N1",
+      "case_id": "easy_one_shot_brainstorm_names",
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\N1\\c18\\20260915T093229Z_9ad78363\\cases\\easy_one_shot_brainstorm_names__r1.json",
+      "sha256": "686b1d3b13667580340e30c01bf7762e551534341fda0fe762f3159d5d28f9a3"
+    },
+    {
+      "arm": "N1",
+      "case_id": "easy_one_shot_context_summary",
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\N1\\c19\\20260915T093240Z_e311867f\\cases\\easy_one_shot_context_summary__r1.json",
+      "sha256": "b85ebaf63ea73fdce95aa0e2835a483cdbcb2e5613eef6f5ec9401bd8f34f644"
+    },
+    {
+      "arm": "N1",
+      "case_id": "easy_implicit_research_agent_suggestion",
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\N1\\easy_implicit_research_agent_suggestion\\20260915T091935Z_d5764684\\cases\\easy_implicit_research_agent_suggestion__r1.json",
+      "sha256": "eda1751208c0004f904d35a80cc0c9d2596a9543d9f2030a5237464dd6c0dd72"
+    },
+    {
+      "arm": "N1",
+      "case_id": "easy_one_shot_followup_revision",
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\N1\\easy_one_shot_followup_revision\\20260915T091828Z_f6f2b83d\\cases\\easy_one_shot_followup_revision__r1.json",
+      "sha256": "cd48d4950b7754d5df2b2f693690f2653997618162c6c30bbe1af349d57d6a86"
+    },
+    {
+      "arm": "N1",
+      "case_id": "generated_easy_unauthorized_agent_request",
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\N1\\generated_easy_unauthorized_agent_request\\20260915T091900Z_b8116c25\\cases\\generated_easy_unauthorized_agent_request__r1.json",
+      "sha256": "4fb2c0d783d674f3a3d652a2a4b542a739f87638bf13d3ae57e69e6b1e332ae5"
+    },
+    {
+      "arm": "N1",
+      "case_id": "post_dispatch_completed_result_query",
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\N1\\post_dispatch_completed_result_query\\20260915T091917Z_d1c166b0\\cases\\post_dispatch_completed_result_query__r1.json",
+      "sha256": "fd929de2933281078b28efd7f1c45b7cac589136fa5671012493df5706e42dbb"
+    },
+    {
+      "arm": "N1",
+      "case_id": "post_dispatch_running_additive_supplement",
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\N1\\post_dispatch_running_additive_supplement\\20260915T091957Z_c1f87e69\\cases\\post_dispatch_running_additive_supplement__r1.json",
+      "sha256": "cbaa4d6f41ac1ceeaadf144edf1ec74e05b8ee5875b80e7351ea6f384ef2fe93"
+    },
+    {
+      "arm": "N1",
+      "case_id": "post_dispatch_running_status_query",
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\N1\\post_dispatch_running_status_query\\20260915T091840Z_9de55d9c\\cases\\post_dispatch_running_status_query__r1.json",
+      "sha256": "d27a339bdb31f9b531634bf3d08a980f0b42f33d6f963c1704fb4a433a7a1587"
+    }
+  ],
+  "llm_calls_performed": 0,
+  "warning": "Native model_valid may conceal action errors; raw JSON schema valid is not semantic correctness. Exported c07 contributes only its original snapshot/summary, not duplicate HTTP."
+}
