@@ -1015,7 +1015,8 @@ class ParticipantFormationService:
             self.continuation_metrics["llmMs"] += round((time.monotonic() - started) * 1000)
 
     def apply(self, context, edit, mode="deterministic", *, expected_revision=None, preceding_agent_session_id=None, agent_recommendation=None, draft_id=None):
-        from .participant_field_constraints import source_guards, check_guards, FieldConstraintViolation, rejection_edit
+        from .participant_field_constraints import (source_guards, check_guards, FieldConstraintViolation,
+            rejection_edit, quantity_preservation_operation)
         field_guards = source_guards(context.text)
         from .continuation import window_seconds
         from .participant_pending import pending_requirement, resolve_requirements
@@ -1044,6 +1045,22 @@ class ParticipantFormationService:
                 draft.issues = [draft.operation_notice, *prior.issues]
                 return draft
         def change(prior):
+            transaction_guards = list(field_guards)
+            if edit.action in {"edit", "start", "confirm"}:
+                # Rebind explicit keep assertions to the real transaction's
+                # prior state and current source; caller-supplied field lists
+                # never grant authority or substitute for a model operation.
+                from .participant_operations import Operation
+                audit = edit.semantic_metrics.get("decisionAudit")
+                proposed = audit.get("proposedOperations", []) if isinstance(audit, dict) else []
+                for raw in proposed if isinstance(proposed, list) else []:
+                    try:
+                        operation = Operation.model_validate(raw)
+                    except (ValueError, TypeError):
+                        continue  # Cannot add a protection from a malformed assertion.
+                    guard = quantity_preservation_operation(operation, context, prior)
+                    if guard is not None:
+                        transaction_guards.append(guard)
             if edit.defer_creation and (edit.action == "confirm" or edit.confirm_after_edit):
                 raise ValueError("creation_deferred")
             if edit.semantic_metrics.get("identityAnswerBinding"):
@@ -1203,9 +1220,9 @@ class ParticipantFormationService:
             if edit.confirm_after_edit and draft.issues:
                 draft.operation_notice = (draft.operation_notice or "本轮修改已处理。") + "尚未建群，请先解决下方待确认事项。"
             draft.status = "needs_input" if draft.issues else "ready"
-            # Recompute from the current source, not caller-supplied trace or
-            # model output. A violation rolls back all draft/receipt writes.
-            check_guards(field_guards, prior, after=draft)
+            # Source guards and source-validated explicit keep assertions cover
+            # derived effects too. A violation rolls back all draft/receipts.
+            check_guards(transaction_guards, prior, after=draft)
             if (edit.action == "confirm" or edit.confirm_after_edit) and not draft.issues:
                 # First-release execution is explicitly mock-only. No inherited
                 # development default can accidentally invite real people.

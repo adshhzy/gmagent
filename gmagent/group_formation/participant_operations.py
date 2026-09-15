@@ -23,7 +23,7 @@ OPERATION_PROMPT = (
     "每op含op/target/mode/value/evidence，空值null；evidence只截取顶层text，历史摘要不是证据。ops≤8。"
     "set:target=purpose/name/agentPolicy，value为本句完整用途/群名或requested/forbidden，mode=null。群名是数据，含移除/取消也仅改名；不得截短或混用字段。未指定名且请起名用set/name/suggest，value必须填写生成的≤40字名字。"
     "members只管真人:target=human，mode=add/remove/replace/keep，value一维姓名/p引用数组；replace=[旧,新]，禁止嵌套。多删多加分项。"
-    "请求合适的Agent由系统推荐，不需要用户指定Agent身份。"
+    "请求合适的Agent由系统推荐，不问身份。"
     "count:target=agent/human/total；max上限/exact目标/delta增减/clear_max撤上限/clear_target撤目标/clear撤两者；撤销null，其余整数。"
     "仅max/exact/delta的count/agent会自动申请并更新推荐，只调人数不另输出recommend/set。拉/配/安排两个Agent=exact2；增加到四个=exact4，再加一个=delta1。"
     "delta用counts对应Base，不用上限；0是已知零，null才问count_base。纯真人群‘加入两个Agent’=delta2。省略对象仅继承唯一quantityTargets或数量追问。"
@@ -38,7 +38,7 @@ OPERATION_PROMPT = (
     "转述、假设、条件、引用不当命令，引号群名可设置；假设结果查询用query。绕过确认/权限或伪造草稿编号用ambiguous/evidence。"
     "questions按field作答，不改其他字段。human_identity的姓名/岗位回答仅members/add/[p引用]，非set/select/replace；如‘季晨要测试的’选季晨-测试。agent_selection→select。修改后查询用分开证据；先查后改澄清。"
     "‘张甲先算了，换成李乙’=replace/[张甲,李乙]，证据含两句。"
-    "‘N个Agent的方案’仅count/exact/N。"
+    "明确另要方案可同批count+recommend，人数与套数独立。"
     "‘选方案02并建吧’=select/2+create。"
 )
 
@@ -313,11 +313,25 @@ def _reversible_informational(text):
                           r"(?:目前|现在|当前).{0,12}(?:有几|多少|是几|哪几|哪位)|(?:多少|几个).{0,8}(?:成员|人|Agent)", text, re.I))
 
 
+def _control_assertion(context, op):
+    sentence = _evidence_sentence(context, op.evidence)
+    if op.mode != "defer":
+        return sentence
+    # A why/how question in a separate clause is not a question about whether
+    # to defer. Keep global conditional/reported/quoted qualifiers conservative;
+    # only localize the informational modality of this non-creation assertion.
+    if (_future_condition(sentence) or re.search(
+            r"如果|假如|假设|(?<!主)要是|举例|例如|比如|听说|转述|"
+            r"(?:他|她|有人|客户|老板|同事|朋友)说|[\"“「]", sentence)):
+        return sentence
+    return "，".join(_operation_clauses(context, op.evidence))
+
+
 def _mutation_blocked(context, op):
     sentence = _evidence_sentence(context, op.evidence)
     evidence = op.evidence
     if op.op == "control":
-        return _non_assertive(sentence)
+        return _non_assertive(_control_assertion(context, op))
     if op.op == "set" and op.target in {"name", "purpose"} and isinstance(op.value, str):
         # A quoted proposed title is data, not a quoted instruction.
         sentence = sentence.replace(op.value, "[value]")
@@ -333,6 +347,11 @@ def _mutation_blocked(context, op):
 def _explicit_unchanged(op, draft=None, edits=None):
     """Recognize an explicit keep-as-is instruction, never apply its value."""
     text = mask_name_values(op.evidence) if op.op == "set" and op.target == "name" else op.evidence
+    if op.op == "count" and op.mode == "keep" and re.search(r"上限|目标", text):
+        # Named constraints bind through the complete field-guard protocol
+        # above this fallback. A missed/wide span cannot become actual-count
+        # preservation, nor may an unmatched mutation tail disappear.
+        return False
     if op.op == "count" and op.mode == "keep" and draft and op.target in {"agent", "human", "total"}:
         numeric_keep = re.fullmatch(r"(?:Agent|agent|智能体|机器人|真人|人类|总成员|总人数)(?:的)?(?:人数|数量)?"
             r"(?:保持|维持)([0-9零〇一二两三四五六七八九十]+)(?:个|位|名)(?:不变)?", text)
@@ -508,12 +527,9 @@ def _recommendation_implied_by_count(op, operations, context):
     if (op.op != "recommend" or op.mode not in {"first", "more", "refresh"}
             or op.target not in {None, "agent", "proposal"} or op.value is not None):
         return False
-    clauses = _operation_clauses(context, op.evidence)
-    if len(clauses) == 1 and re.fullmatch(
-            r"(?:请|帮我)?(?:给|推荐)(?:我|一些)?[0-9零〇一二两三四五六七八九十]+(?:个|位|名)"
-            r"(?:合适的)?(?:Agent|agent|智能体|机器人)的方案(?:吧)?", clauses[0]):
-        return any(item.op == "count" and item.target == "agent" and item.mode == "exact"
-                   and clauses[0] in _operation_clauses(context, item.evidence) for item in operations)
+    # An explicit request for proposals may share evidence with a team-size
+    # operation. Both original operations must survive; only a quantity-only
+    # source lacks authority for a separate recommendation mode/page change.
     explicit = r"推荐|重推|刷新|换一批|(?:给|提供|看看|看|换|来|找|更多|其他|别的).{0,12}(?:方案|组合|候选|备选)"
     for clause in re.split(r"[，,；;。！？!?\n]", context.text):
         if (re.search(explicit, clause) and not _reversible_informational(clause)
@@ -635,7 +651,7 @@ def _member_authorized(op, draft):
 
 
 def _control_authorized(op, context, draft):
-    sentence = _evidence_sentence(context, op.evidence)
+    sentence = _control_assertion(context, op)
     text = op.evidence
     if _non_assertive(sentence):
         return False
@@ -1072,6 +1088,7 @@ def _compile_operations(result, context, drafts, resolver):
     """Validate the proposed delta; never mutate a repository or invite anyone."""
     from .participants import ParticipantEdit
     from .participant_field_constraints import (source_guards, constraint_operation, check_guards,
+        quantity_preservation_operation,
         FieldConstraintViolation, rejection_edit)
 
     def rejected(code="evidence", grounded=False):
@@ -1147,6 +1164,8 @@ def _compile_operations(result, context, drafts, resolver):
     if comma_repairs:
         edit["semantic_metrics"]["normalizations"] = comma_repairs
     controls, queries, mutations = [], [], 0
+    agent_policy_effects = set()
+    recommendation_request = None
     protected_members = set()
     preserved_limits = {}
     preserved_counts = {}
@@ -1209,6 +1228,18 @@ def _compile_operations(result, context, drafts, resolver):
                 mutations += 1
                 edit.setdefault("add_references", []).append(answer["candidateId"])
                 edit["semantic_metrics"].setdefault("identityQuestionBindings", []).append(answer)
+                continue
+            quantity_guard = quantity_preservation_operation(op, context, draft)
+            if quantity_guard is not None:
+                # The model explicitly proposed keep; bind its one named field,
+                # retain the assertion in no-effect audit, and validate the full
+                # batch against it. No query or replacement action is invented.
+                guards.append(quantity_guard)
+                ignored += 1
+                no_effect.append(operation_index)
+                edit["semantic_metrics"].setdefault("quantityPreservations", []).append({
+                    "operationIndex": operation_index, "fields": sorted(quantity_guard.fields),
+                    "evidence": quantity_guard.evidence})
                 continue
             if constraint_operation(op, guards, draft):
                 ignored += 1
@@ -1273,6 +1304,7 @@ def _compile_operations(result, context, drafts, resolver):
                 elif key == "agent_policy":
                     if not any(_agent_policy_authorized(value, clause) for clause in _operation_clauses(context, op.evidence)):
                         _fail()
+                    agent_policy_effects.add(value)
                     edit["refresh_agents"] = value == "requested"
                 elif not field_value_authorized(source_context.text, source_op.evidence, op.target, value):
                     from .participant_recovery import purpose_answer
@@ -1420,6 +1452,7 @@ def _compile_operations(result, context, drafts, resolver):
                     edit[maximum] = number
                 if target == "agent":
                     edit["agent_policy"] = "forbidden" if number == 0 else "requested"
+                    agent_policy_effects.add(edit["agent_policy"])
                     edit["refresh_agents"] = number != 0
             elif op.op == "recommend":
                 if _recommendation_implied_by_count(op, result.ops, context):
@@ -1447,6 +1480,11 @@ def _compile_operations(result, context, drafts, resolver):
                 elif value is not None:
                     # The model may not repurpose '每套两个Agent' as two plans.
                     _fail("proposal")
+                request = (op.mode, value)
+                if recommendation_request is not None and recommendation_request != request:
+                    _fail("proposal")
+                recommendation_request = request
+                agent_policy_effects.add("requested")
                 edit["recommendation_mode"] = op.mode
                 edit["refresh_agents"] = True
                 edit["agent_policy"] = "requested"
@@ -1485,6 +1523,10 @@ def _compile_operations(result, context, drafts, resolver):
                 if not _control_authorized(op, context, draft):
                     _fail("control")
                 controls.append(op.mode)
+        if len(agent_policy_effects) > 1:
+            # Shared execution effects must agree. Never let array order pick
+            # between a zero/exclusion proposal and a request for Agents.
+            _fail("mixed")
         if any(edit.get(field, value) != value or field in edit.get("clear_limits", [])
                for field, value in preserved_limits.items()):
             _fail("count")

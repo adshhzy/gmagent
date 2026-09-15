@@ -44,10 +44,20 @@ REVIEWED_FILES = (
 MODEL = "deepseek:deepseek-v4-flash"
 
 
-def make_plan(root, *, live=False):
+def make_plan(root, *, live=False, extra_corpora=()):
     root = Path(root)
     result = []
     labels = ("baseline", "current")
+    extras = list(extra_corpora)
+    if len(set(extras)) != len(extras):
+        raise ValueError("duplicate extra corpus")
+    for filename in extras:
+        if (not re.fullmatch(r"[a-zA-Z0-9_-]+\.json", filename)
+                or filename in (*REVIEWED_FILES, SCOPE_FILE)):
+            raise ValueError("extra corpus must be a unique local JSON filename")
+        if not (root / "group_formation_eval" / filename).resolve().is_relative_to(
+                (root / "group_formation_eval").resolve()):
+            raise ValueError("extra corpus escapes dataset directory")
 
     def append_pair(suite, filename, protocol, phase, repetition, order):
         if not (root / "group_formation_eval" / filename).is_file():
@@ -56,12 +66,20 @@ def make_plan(root, *, live=False):
             result.append(dict(suite=suite, file=filename, protocol=protocol, phase=phase,
                                repetition=repetition, label=label))
 
+    def append_extras():
+        for index, filename in enumerate(extras):
+            for offset, protocol in enumerate(("legacy", "typed_repair") if live else ("legacy",)):
+                append_pair("extra_" + filename.removesuffix(".json"), filename, protocol,
+                            "extra_single_run" if live else "offline", 1,
+                            labels[::1 if (index + offset) % 2 == 0 else -1])
+
     if not live:
         names = {filename: suite for suite, filename in PRIMARY.items()}
         for index, filename in enumerate((*REVIEWED_FILES, SCOPE_FILE)):
             suite = names.get(filename, "quantity_scope" if filename == SCOPE_FILE else
                               filename.removesuffix("_20260915_reviewed_v1.json"))
             append_pair(suite, filename, "legacy", "offline", 1, labels[::1 if index % 2 == 0 else -1])
+        append_extras()
         return result
     for repetition in (1, 2, 3):
         for index, (suite, filename) in enumerate(PRIMARY.items()):
@@ -70,6 +88,7 @@ def make_plan(root, *, live=False):
     for index, protocol in enumerate(("legacy", "typed_repair")):
         append_pair("quantity_scope", SCOPE_FILE, protocol, "extended", 1, labels[::1 if index % 2 == 0 else -1])
     append_pair("core", PRIMARY["core"], "legacy", "default_protocol", 1, labels)
+    append_extras()
     return result
 
 
@@ -118,6 +137,8 @@ def main(argv=None):
     parser.add_argument("--mode", choices=("offline", "live"))
     parser.add_argument("--live", action="store_true", help="Explicit opt-in alias for --mode live")
     parser.add_argument("--env-file", type=Path)
+    parser.add_argument("--extra-corpus", action="append", default=[],
+                        help="Additional local dataset filename; paired once per protocol, never replaces the old matrix")
     args = parser.parse_args(argv)
     if args.live and args.mode == "offline":
         parser.error("--live conflicts with explicit --mode offline")
@@ -135,7 +156,7 @@ def main(argv=None):
     env_file = args.env_file.resolve() if args.env_file else None
     if env_file is not None and not env_file.is_file():
         parser.error("env-file must be an existing file")
-    jobs = make_plan(ROOT, live=live)
+    jobs = make_plan(ROOT, live=live, extra_corpora=args.extra_corpus)
     outputs = []
     for sequence, job in enumerate(jobs, 1):
         job.update(sequence=sequence, goldSha256=digest(ROOT / "group_formation_eval" / job["file"]),
@@ -179,6 +200,7 @@ def main(argv=None):
         wrapperSha256=digest(wrapper), runnerSha256=digest(Path(__file__)), pinnedInputHashes=locks, plan=jobs,
         limits=["Same reviewed gold and scoring harness for both versions; no historical score rewriting.",
                 "Live primary core/followup repeats three times; new scope/default protocol checks are single-run.",
+                "Explicit extra corpora append paired single runs; they neither replace old suites nor prove stability.",
                 "Offline fixed proposals test workflow, not LLM accuracy; one pass is not stability evidence.",
                 "Version order interleaves sequentially; each job repeat=1 in a fresh process.",
                 "Conversation concurrency 2; isolated operation cases are serial legacy, all at 3s/256 tokens.",

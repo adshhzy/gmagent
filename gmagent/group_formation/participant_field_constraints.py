@@ -26,9 +26,17 @@ _KEEP = r"(?:先|暂时)?(?:保持不变|维持不变|不变|照旧|别动|不�
 _OTHER = re.compile(rf"(?:其他|其它|其余)(?:的)?(?:字段|配置|设置)?(?:都|全部)?{_KEEP}(?:吧)?")
 _NAMED = re.compile(rf"(?P<field>群名|群用途|用途|建群目的|真人名单|Agent名单|agent名单|"
     rf"(?:{_SUBJECT})(?:的)?(?:人数|数量)?(?:上限|目标(?:人数|数量)?))"
-    rf"(?P<keep>(?:先|暂时)?(?:(?:保持|维持)(?P<number>{_NUMBER})(?:个|位|名)?(?:不变)?|{_KEEP}))(?:吧)?")
+    rf"(?:也)?(?P<keep>(?:先|暂时)?(?:(?:保持|维持)(?P<number>{_NUMBER})(?:个|位|名)?(?:不变)?|{_KEEP}))(?:吧)?")
 _CEILING_LINE = re.compile(rf"(?P<subject>{_SUBJECT})(?P<number>{_NUMBER})(?:个|位|名)(?:的)?(?:线|上限){_KEEP}")
 _ROSTER_UNCHANGED = re.compile(r"(?P<scope>真人|人类|Agent|agent)?(?:成员)?名单(?:先|暂时)?(?:留着|保持不变|维持不变|不动|别动)(?:吧)?")
+_QUANTITY_FIELD = rf"(?:{_SUBJECT})(?:的)?(?:人数|数量)?(?:上限|(?:精确|确切|固定)?目标(?:人数|数量)?)"
+_WITHDRAWAL_DENIAL = r"(?:不要|别|不能|不允许|不准|不得|禁止|不想|不愿意|不用|无需|不必)"
+_WITHDRAWAL = r"(?:取消|解除|撤回|撤销|去掉|删掉)"
+_QUANTITY_PRESERVATIONS = tuple(re.compile(pattern, re.I) for pattern in (
+    rf"(?:请)?(?:先|暂时)?{_WITHDRAWAL_DENIAL}(?:再)?{_WITHDRAWAL}(?P<field>{_QUANTITY_FIELD})(?:了|吧)?",
+    rf"(?:请)?(?:先|暂时)?{_WITHDRAWAL_DENIAL}(?:再)?(?:把|将)(?P<field>{_QUANTITY_FIELD}){_WITHDRAWAL}(?:了|吧)?",
+    rf"(?P<field>{_QUANTITY_FIELD})(?:先|暂时)?{_WITHDRAWAL_DENIAL}(?:再)?{_WITHDRAWAL}(?:了|吧)?",
+))
 FIELD_GUARD_PROMPT = (
     "fieldGuards为宿主已提取的不变字段约束，不为对应分句输出操作；只翻译其他修改/查询。"
     "仅有不变要求时query/status。上限不变不是目标或名单不变；其他不变不是preserve_people或count/keep。"
@@ -112,6 +120,41 @@ def guard_projection(text):
              **({"assert": g.literal} if g.literal is not None else {})} for g in source_guards(text)]
 
 
+def quantity_preservation_operation(op, context, draft):
+    """Bind an explicit keep/null proposal to its one complete quantity field.
+
+    This is deliberately not a source_guards rule: 'cannot cancel the cap' does
+    not forbid a separately requested cap adjustment when the model proposes
+    only that adjustment. When the model explicitly asserts keep, the assertion
+    must constrain the whole batch; it cannot be silently dropped for a query.
+    Unknown tails, truncated evidence, polite clear requests and wrong subjects
+    do not constitute this protocol operation.
+    """
+    if draft is None:
+        return None
+    return _quantity_preservation_assertion(op, context)
+
+
+def _quantity_preservation_assertion(op, context):
+    """Source/shape proof only; does not read, guess or write a prior value."""
+    if (op.op != "count" or op.mode != "keep"
+            or op.target not in {"agent", "human", "total"} or op.value is not None):
+        return None
+    evidence = op.evidence.strip()
+    if evidence not in _clauses(context.text):
+        return None
+    compact = re.sub(r"\s+", "", evidence)
+    match = next((match for pattern in _QUANTITY_PRESERVATIONS
+                  if (match := pattern.fullmatch(compact))), None)
+    if match is None:
+        return None
+    field = _field(match["field"])
+    stem = {"agent": "agents", "human": "humans", "total": "total_members"}[op.target]
+    if field not in {"max_" + stem, "target_" + stem}:
+        return None
+    return FieldGuard(frozenset({field}), evidence)
+
+
 def constraint_operation(op, guards, draft):
     """Equivalent no-write representations only; never drop a bad write sibling."""
     if draft is None:
@@ -126,9 +169,14 @@ def constraint_operation(op, guards, draft):
         own = {"agent": {"max_agents", "target_agents"}, "human": {"max_humans", "target_humans"},
                "total": {"max_total_members", "target_total_members"}}[op.target]
         if op.mode == "keep" and op.value is None:
-            return bool(fields & own)
+            # "Other fields" is not a quantity assertion. A count may bind only
+            # the fields of its own explicit subject, never one convenient
+            # overlap with a wider roster/name/policy protection.
+            return bool(fields) and fields <= own
         if type(op.value) is int and len(fields) == 1 and fields <= own:
             field = next(iter(fields))
+            if op.mode == "max" and not field.startswith("max_"):
+                return False
             return getattr(draft, field) == op.value and any(g.literal == op.value for g in matching)
     return False
 
@@ -179,22 +227,62 @@ def rejection_edit(exc):
                           "constraintEvidence": exc.evidence})
 
 
-def pending_constraint(context, field):
+def _audited_quantity_guards(context, audit):
+    """Re-prove assertions from an atomically rejected original proposal."""
+    if (not isinstance(audit, dict) or audit.get("outcome") != "rejected"
+            or audit.get("proposedRoute") != "related" or audit.get("proposedAsk") is not None
+            or audit.get("effectiveOperations") != [] or not isinstance(audit.get("proposedOperations"), list)):
+        return []
+    from .participant_operations import Operation
+    guards = []
+    for raw in audit["proposedOperations"]:
+        try:
+            operation = Operation.model_validate(raw)
+        except (ValueError, TypeError):
+            continue
+        guard = _quantity_preservation_assertion(operation, context)
+        if guard is not None:
+            guards.append(guard)
+    return guards
+
+
+def _plain_status_clause(clause):
+    """Closed read-only clause proof; an unknown edit tail is not discarded."""
+    from .participant_quantities import status_query
+    return status_query(clause) or bool(re.fullmatch(
+        r"(?:请|帮我)?(?:看看|看一下|看下|查看|列出|展示|给我看)(?:当前|现在|现有)?"
+        r"(?:的)?(?:名单|设置|配置|人数|数量|方案)(?:一下|吧)?", clause))
+
+
+def pending_constraint(context, field, audit=None):
     """Keep the whole failed request, including unclassified remainders."""
     from .participant_pending import _literal_member_objects
     guards = source_guards(context.text)
+    declared_guards = _audited_quantity_guards(context, audit)
+    declared_reason = (any(field in guard.fields for guard in declared_guards)
+                       and not any(field in guard.fields for guard in guards))
+    guards.extend(declared_guards)
     if field not in LABELS or not any(field in guard.fields for guard in guards):
         return None
-    fields, opaque = {field}, False
+    # A keep assertion is not an unexecuted request to change the kept field.
+    # Preserve only the source's actual unfinished edits, or an opaque tail.
+    fields, opaque, outstanding = (set() if declared_reason else {field}), False, False
     for clause in _clauses(context.text):
         if any(clause == guard.evidence for guard in guards):
+            continue
+        if declared_reason and _plain_status_clause(clause):
             continue
         requested = _explicit_edit_fields(clause)
         if not requested and _literal_member_objects(clause):
             requested = {"human_roster"}
         fields.update(requested)
+        outstanding = True
         if not requested:
             opaque = True
+    if declared_reason and not outstanding:
+        # A rejected pure preservation/status batch has no amendment to retain.
+        # Do not turn an execution guard or model error into a phantom blocker.
+        return None
     return {"text": context.text[:1600], "reason": "field_constraint", "messageId": context.message_id,
             "remainingFields": sorted(fields), "opaque": opaque}
 

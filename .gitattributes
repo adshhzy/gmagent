@@ -7,3 +7,6 @@ reports/20260915_quantity_scope*.jsonl -text
 group_formation_eval/conversations_quantity_scope_20260915_v1.json -text
 scripts/run_participant_quantity_scope_comparison.py -text
 group_formation_eval/conversations_quantity_withdrawal_language_20260915_v1.json -text
+reports/20260915_compound*.json -text
+reports/20260915_compound*.jsonl -text
+group_formation_eval/conversations_compound_requests_20260915_v1.json -text

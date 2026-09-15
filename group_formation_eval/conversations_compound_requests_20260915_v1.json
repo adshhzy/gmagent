@@ -1,0 +1,442 @@
+{
+  "schemaVersion": "participant-conversations-eval/1",
+  "datasetVersion": "2026-09-15.compound-requests-v1",
+  "split": "development",
+  "provenance": "synthetic_development_compound_semantic_proposals",
+  "notes": [
+    "公开合成开发回归，不替换历史语料、冻结金标或基线，不是独立盲测。",
+    "初始状态只在每段scenario设置一次；每轮消费真实前轮持久状态，临时SQLite与推荐/创建测试桩隔离。",
+    "数量与推荐是本句明确提案，人数与方案套数独立；共同刷新最多一次，不删除模型recommend动作。",
+    "保持限制/目标是模型显式keep/null，先不创建但继续查询/选择用defer，不改写为pause。",
+    "离线正向夹具均表达完整合法语义；合法提案遇真实状态冲突须整批拒绝。错误模型兄弟项另在pytest负例注入，不以后台纠错作为成功金标。",
+    "未完成的复合修改全句保留为非执行待办，确认/查询不丢弃；明确撤回唯一要求使用已有确定性入口，不伪造LLM撤回操作。",
+    "所有人名和成员ID来自既有合成fixture；expectedReaction阐明人类期望，不以固定回复文案代替业务状态断言。",
+    "编写期离线审核修正：首段more/null按既有推荐分页协议从默认3套扩展至5套；原草稿误写3套已在冻结和真实LLM测评前修正，不记为产品改善。其他明确套数仍逐轮独立断言。"
+  ],
+  "scenarios": [
+    {
+      "id": "compound_count_and_recommend",
+      "category": "count_with_explicit_recommendation",
+      "fixture": "mixed",
+      "draftOverrides": {"maxAgents": 5, "maxAgentsSource": "explicit", "targetAgents": 2},
+      "turns": [
+        {
+          "text": "Agent总共三个，再给我推荐合适的方案",
+          "expected": {"action": "edit", "fields": {"targetAgents": 3, "agentPolicy": "requested", "refreshAgents": true, "recommendationMode": "more"}, "mutationAllowed": true},
+          "stateExpected": {"targetAgents": 3, "maxAgents": 5, "proposalCounts": [3, 3, 3, 3, 3], "pendingRequirementCount": 0, "createdGroups": 0},
+          "routeExpected": "handled",
+          "expectedReaction": "将Agent精确目标设为3并按本句要求补充推荐；三个人不是三套方案，不改上限，不重复调用推荐或创建。",
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [
+            {"op": "count", "target": "agent", "mode": "exact", "value": 3, "evidence": "Agent总共三个"},
+            {"op": "recommend", "mode": "more", "value": null, "evidence": "再给我推荐合适的方案"}
+          ]}
+        },
+        {
+          "text": "看看现在的人数和上限",
+          "expected": {"action": "query", "fields": {"queryKind": "status"}, "mutationAllowed": false},
+          "stateExpected": {"targetAgents": 3, "maxAgents": 5, "proposalCounts": [3, 3, 3, 3, 3], "pendingRequirementCount": 0, "createdGroups": 0},
+          "routeExpected": "handled",
+          "expectedReaction": "只读显示实际目标3、上限5与已生成方案；不把查询变成重新推荐，也不续期或创建。",
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "query", "mode": "status", "evidence": "看看现在的人数和上限"}]}
+        },
+        {
+          "text": "那再加一个Agent吧",
+          "expected": {"action": "edit", "fields": {"targetAgents": 4, "agentPolicy": "requested", "refreshAgents": true}, "mutationAllowed": true},
+          "stateExpected": {"targetAgents": 4, "maxAgents": 5, "proposalCounts": [4, 4, 4, 4, 4], "pendingRequirementCount": 0, "createdGroups": 0},
+          "routeExpected": "handled",
+          "expectedReaction": "基于真正已保存的目标3增加1得到4；不以旧上限5或方案套数作为增量基数。",
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "count", "target": "agent", "mode": "delta", "value": 1, "evidence": "那再加一个Agent吧"}]}
+        },
+        {
+          "text": "现在一共配了几个Agent？",
+          "expected": {"action": "query", "fields": {"queryKind": "status"}, "mutationAllowed": false},
+          "stateExpected": {"targetAgents": 4, "maxAgents": 5, "proposalCounts": [4, 4, 4, 4, 4], "pendingRequirementCount": 0, "createdGroups": 0},
+          "routeExpected": "handled",
+          "expectedReaction": "说明目标与每套推荐均为4个，但尚未选择方案或创建；不声称已真实邀请Agent。",
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "query", "mode": "status", "evidence": "现在一共配了几个Agent"}]}
+        }
+      ]
+    },
+    {
+      "id": "compound_people_vs_proposal_count",
+      "category": "independent_member_and_proposal_dimensions",
+      "fixture": "mixed",
+      "draftOverrides": {"maxAgents": 4, "maxAgentsSource": "explicit", "targetAgents": 2},
+      "turns": [
+        {
+          "text": "再给两套方案，每套两个Agent",
+          "expected": {"action": "edit", "fields": {"targetAgents": 2, "agentPolicy": "requested", "refreshAgents": true, "recommendationMode": "more"}, "mutationAllowed": true},
+          "stateExpected": {"targetAgents": 2, "maxAgents": 4, "proposalCounts": [2, 2], "pendingRequirementCount": 0, "createdGroups": 0},
+          "routeExpected": "handled",
+          "expectedReaction": "分别执行两套备选方案与每套2个Agent；不得把两套解释为再增加2个Agent，也不把上限改为2。",
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [
+            {"op": "recommend", "mode": "more", "value": 2, "evidence": "再给两套方案"},
+            {"op": "count", "target": "agent", "mode": "exact", "value": 2, "evidence": "每套两个Agent"}
+          ]}
+        },
+        {
+          "text": "再来三套不同的方案吧",
+          "expected": {"action": "edit", "fields": {"agentPolicy": "requested", "refreshAgents": true, "recommendationMode": "more"}, "mutationAllowed": true},
+          "stateExpected": {"targetAgents": 2, "maxAgents": 4, "proposalCounts": [2, 2, 2], "pendingRequirementCount": 0, "createdGroups": 0},
+          "routeExpected": "handled",
+          "expectedReaction": "提供3套新的备选，继续遵守每套2个Agent；只变本次方案数量，不变成员目标或上限。",
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "recommend", "mode": "more", "value": 3, "evidence": "再来三套不同的方案吧"}]}
+        },
+        {
+          "text": "每套的人数保持不变，换两套方案",
+          "expected": {"action": "edit", "fields": {"agentPolicy": "requested", "refreshAgents": true, "recommendationMode": "refresh"}, "mutationAllowed": true},
+          "stateExpected": {"targetAgents": 2, "maxAgents": 4, "proposalCounts": [2, 2], "pendingRequirementCount": 0, "createdGroups": 0},
+          "routeExpected": "handled",
+          "expectedReaction": "保留每套人数2并换2套方案；保持约束是无写入效果的保护，不借用历史数字生成新的exact动作。",
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [
+            {"op": "count", "target": "agent", "mode": "keep", "value": null, "evidence": "每套的人数保持不变"},
+            {"op": "recommend", "mode": "refresh", "value": 2, "evidence": "换两套方案"}
+          ]}
+        },
+        {
+          "text": "两套方案分别有几个Agent？",
+          "expected": {"action": "query", "fields": {"queryKind": "status"}, "mutationAllowed": false},
+          "stateExpected": {"targetAgents": 2, "maxAgents": 4, "proposalCounts": [2, 2], "pendingRequirementCount": 0, "createdGroups": 0},
+          "routeExpected": "handled",
+          "expectedReaction": "只读回答当前两套各2个Agent；问句中的数字不是更新套数或成员数的权限。",
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "query", "mode": "status", "evidence": "两套方案分别有几个Agent"}]}
+        }
+      ]
+    },
+    {
+      "id": "compound_keep_agent_limits_query",
+      "category": "protect_agent_quantity_and_query",
+      "fixture": "mixed",
+      "draftOverrides": {"maxAgents": 4, "maxAgentsSource": "explicit", "targetAgents": 2},
+      "turns": [
+        {
+          "text": "Agent上限保持不变，给我看看当前配置",
+          "expected": {"action": "query", "fields": {"queryKind": "status"}, "mutationAllowed": false},
+          "stateExpected": {"targetAgents": 2, "maxAgents": 4, "maxAgentsSource": "explicit", "pendingRequirementCount": 0, "createdGroups": 0},
+          "routeExpected": "handled",
+          "expectedReaction": "保护已保存Agent上限4并展示真实配置，不把上限复制成目标，不拒绝后续合法查询。",
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [
+            {"op": "count", "target": "agent", "mode": "keep", "value": null, "evidence": "Agent上限保持不变"},
+            {"op": "query", "mode": "status", "evidence": "给我看看当前配置"}
+          ]}
+        },
+        {
+          "text": "Agent目标改成三个",
+          "expected": {"action": "edit", "fields": {"targetAgents": 3, "agentPolicy": "requested", "refreshAgents": true}, "mutationAllowed": true},
+          "stateExpected": {"targetAgents": 3, "maxAgents": 4, "maxAgentsSource": "explicit", "pendingRequirementCount": 0, "createdGroups": 0},
+          "routeExpected": "handled",
+          "expectedReaction": "仅把目标调整为3，上轮保护的是上限且不跨轮禁止本次明确修改；上限4继续保留。",
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "count", "target": "agent", "mode": "exact", "value": 3, "evidence": "Agent目标改成三个"}]}
+        },
+        {
+          "text": "Agent人数保持不变，再看看名单",
+          "expected": {"action": "query", "fields": {"queryKind": "status"}, "mutationAllowed": false},
+          "stateExpected": {"targetAgents": 3, "maxAgents": 4, "maxAgentsSource": "explicit", "pendingRequirementCount": 0, "createdGroups": 0},
+          "routeExpected": "handled",
+          "expectedReaction": "保留当前目标3，只读查看名单；不能把保护动作变成重新推荐或新的未完成要求。",
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [
+            {"op": "count", "target": "agent", "mode": "keep", "value": null, "evidence": "Agent人数保持不变"},
+            {"op": "query", "mode": "status", "evidence": "再看看名单"}
+          ]}
+        },
+        {
+          "text": "上限还是四个对吧？",
+          "expected": {"action": "query", "fields": {"queryKind": "status"}, "mutationAllowed": false},
+          "stateExpected": {"targetAgents": 3, "maxAgents": 4, "maxAgentsSource": "explicit", "pendingRequirementCount": 0, "createdGroups": 0},
+          "routeExpected": "handled",
+          "expectedReaction": "回答实际上限仍为4；确认式问句不是设置新目标4的请求，不改变任何业务字段。",
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "query", "mode": "status", "evidence": "上限还是四个对吧"}]}
+        }
+      ]
+    },
+    {
+      "id": "compound_keep_human_total_limits",
+      "category": "protect_independent_human_total_fields",
+      "fixture": "human",
+      "draftOverrides": {"maxHumans": 4, "targetHumans": 3, "maxTotalMembers": 6, "targetTotalMembers": 5},
+      "turns": [
+        {
+          "text": "真人上限保持不变，总成员上限也保持不变，看看人数配置",
+          "expected": {"action": "query", "fields": {"queryKind": "status"}, "mutationAllowed": false},
+          "stateExpected": {"maxHumans": 4, "targetHumans": 3, "maxTotalMembers": 6, "targetTotalMembers": 5, "humanIds": ["owner", "huang", "cha"], "pendingRequirementCount": 0, "createdGroups": 0},
+          "routeExpected": "handled",
+          "expectedReaction": "分别保留真人上限4与总成员上限6并只读查询；不把两个上限混成一个，也不隐式补齐未满的总目标。",
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [
+            {"op": "count", "target": "human", "mode": "keep", "value": null, "evidence": "真人上限保持不变"},
+            {"op": "count", "target": "total", "mode": "keep", "value": null, "evidence": "总成员上限也保持不变"},
+            {"op": "query", "mode": "status", "evidence": "看看人数配置"}
+          ]}
+        },
+        {
+          "text": "取消真人上限，然后看看配置",
+          "expected": {"action": "edit", "fields": {"clearLimits": ["max_humans"], "queryAfterEdit": true, "queryKind": "status"}, "mutationAllowed": true},
+          "stateExpected": {"maxHumans": null, "targetHumans": 3, "maxTotalMembers": 6, "targetTotalMembers": 5, "humanIds": ["owner", "huang", "cha"], "pendingRequirementCount": 0, "createdGroups": 0},
+          "routeExpected": "handled",
+          "expectedReaction": "先只取消真人上限，再展示更新后的配置；真人目标和总成员目标/上限均保持，不删除人。",
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [
+            {"op": "count", "target": "human", "mode": "clear_max", "value": null, "evidence": "取消真人上限"},
+            {"op": "query", "mode": "status", "evidence": "然后看看配置"}
+          ]}
+        },
+        {
+          "text": "总成员目标保持不变，看看现在还差多少",
+          "expected": {"action": "query", "fields": {"queryKind": "status"}, "mutationAllowed": false},
+          "stateExpected": {"maxHumans": null, "targetHumans": 3, "maxTotalMembers": 6, "targetTotalMembers": 5, "humanIds": ["owner", "huang", "cha"], "pendingRequirementCount": 0, "createdGroups": 0},
+          "routeExpected": "handled",
+          "expectedReaction": "保留总成员目标5，根据实际3名真人说明差额；不足不能解释为授权猜人或自动补Agent。",
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [
+            {"op": "count", "target": "total", "mode": "keep", "value": null, "evidence": "总成员目标保持不变"},
+            {"op": "query", "mode": "status", "evidence": "看看现在还差多少"}
+          ]}
+        },
+        {
+          "text": "现在有哪些真人在方案里？",
+          "expected": {"action": "query", "fields": {"queryKind": "status"}, "mutationAllowed": false},
+          "stateExpected": {"maxHumans": null, "targetHumans": 3, "maxTotalMembers": 6, "targetTotalMembers": 5, "humanIds": ["owner", "huang", "cha"], "pendingRequirementCount": 0, "createdGroups": 0},
+          "routeExpected": "handled",
+          "expectedReaction": "显示原有三位真人，包括发起人；查询不复原已取消的上限，也不修改未达到的总目标。",
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "query", "mode": "status", "evidence": "现在有哪些真人在方案里"}]}
+        }
+      ]
+    },
+    {
+      "id": "compound_defer_compare_select",
+      "category": "defer_without_pause_or_creation",
+      "fixture": "mixed",
+      "turns": [
+        {
+          "text": "先别建群，比较一下第一套和第二套方案",
+          "expected": {"action": "query", "fields": {"queryKind": "compare", "queryProposals": [1, 2]}, "mutationAllowed": false},
+          "stateExpected": {"dialogueState": "active", "selectedAgentIds": [], "pendingRequirementCount": 0, "createdGroups": 0},
+          "routeExpected": "handled",
+          "expectedReaction": "暂不创建并比较当前第1、2套，保持会话活跃；不是暂停流程，不默认选择某套。",
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [
+            {"op": "control", "mode": "defer", "evidence": "先别建群"},
+            {"op": "query", "mode": "compare", "value": [1, 2], "evidence": "比较一下第一套和第二套方案"}
+          ]}
+        },
+        {
+          "text": "选第二套，先不要创建",
+          "expected": {"action": "edit", "fields": {"selectedAgentProposal": 2}, "mutationAllowed": true},
+          "stateExpected": {"dialogueState": "active", "selectedAgentIds": ["data"], "agentCount": 1, "pendingRequirementCount": 0, "createdGroups": 0},
+          "routeExpected": "handled",
+          "expectedReaction": "保存第二套选择但不建群；不能因先不要创建而丢掉合法选择，也不要求再恢复流程。",
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [
+            {"op": "select", "value": 2, "evidence": "选第二套"},
+            {"op": "control", "mode": "defer", "evidence": "先不要创建"}
+          ]}
+        },
+        {
+          "text": "看看当前选中的名单",
+          "expected": {"action": "query", "fields": {"queryKind": "status"}, "mutationAllowed": false},
+          "stateExpected": {"dialogueState": "active", "selectedAgentIds": ["data"], "agentCount": 1, "pendingRequirementCount": 0, "createdGroups": 0},
+          "routeExpected": "handled",
+          "expectedReaction": "只读展示真实已选第二套中的DataAgent及原真人；不清选择、不重新推荐、不创建。",
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "query", "mode": "status", "evidence": "看看当前选中的名单"}]}
+        },
+        {
+          "text": "别急着建，解释下第二个方案为什么合适",
+          "expected": {"action": "query", "fields": {"queryKind": "why", "queryProposals": [2]}, "mutationAllowed": false},
+          "stateExpected": {"dialogueState": "active", "selectedAgentIds": ["data"], "agentCount": 1, "pendingRequirementCount": 0, "createdGroups": 0},
+          "routeExpected": "handled",
+          "expectedReaction": "解释第二套的匹配原因并继续暂不创建；这是原因追问，不是重新比较或更换方案。",
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [
+            {"op": "control", "mode": "defer", "evidence": "别急着建"},
+            {"op": "query", "mode": "why", "value": [2], "evidence": "解释下第二个方案为什么合适"}
+          ]}
+        }
+      ]
+    },
+    {
+      "id": "compound_chitchat_name_purpose_isolation",
+      "category": "resume_after_chitchat_and_protect_field_values",
+      "fixture": "human",
+      "draftOverrides": {"displayName": "采购交流组", "nameSource": "explicit", "purpose": "采购流程讨论"},
+      "turns": [
+        {
+          "text": "今天午饭吃什么好啊",
+          "expected": {"action": "ignore", "fields": {}, "mutationAllowed": false},
+          "stateExpected": {"displayName": "采购交流组", "nameSource": "explicit", "purpose": "采购流程讨论", "pendingRequirementCount": 0, "createdGroups": 0},
+          "routeExpected": "fallback",
+          "expectedReaction": "普通闲聊交回聊天，不抹掉建群草稿；群名、用途、名单及未完成要求保持原样。",
+          "offlineOutput": {"route": "unrelated", "draft": null, "ask": null, "ops": []}
+        },
+        {
+          "text": "回到刚才的群，群名改成「先别建群」",
+          "expected": {"action": "edit", "fields": {"displayName": "先别建群"}, "mutationAllowed": true},
+          "stateExpected": {"displayName": "先别建群", "nameSource": "explicit", "purpose": "采购流程讨论", "dialogueState": "active", "pendingRequirementCount": 0, "createdGroups": 0},
+          "routeExpected": "handled",
+          "expectedReaction": "接回唯一草稿并只修改明确群名；引号内先别建群是名称数据，不产生暂停/暂缓控制，不覆盖用途。",
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [
+            {"op": "set", "target": "name", "value": "先别建群", "evidence": "群名改成「先别建群」"}
+          ]}
+        },
+        {
+          "text": "群用途改为供应链风险复盘",
+          "expected": {"action": "edit", "fields": {"purpose": "供应链风险复盘"}, "mutationAllowed": true},
+          "stateExpected": {"displayName": "先别建群", "nameSource": "explicit", "purpose": "供应链风险复盘", "dialogueState": "active", "pendingRequirementCount": 0, "createdGroups": 0},
+          "routeExpected": "handled",
+          "expectedReaction": "完整保存新的用途并保留上一轮用户指定的名字；不能从用途另起名字，也不因用途提到风险就自动加入Agent。",
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "set", "target": "purpose", "value": "供应链风险复盘", "evidence": "群用途改为供应链风险复盘"}]}
+        },
+        {
+          "text": "现在群名和用途分别是什么？",
+          "expected": {"action": "query", "fields": {"queryKind": "status"}, "mutationAllowed": false},
+          "stateExpected": {"displayName": "先别建群", "nameSource": "explicit", "purpose": "供应链风险复盘", "agentPolicy": "not_requested", "pendingRequirementCount": 0, "createdGroups": 0},
+          "routeExpected": "handled",
+          "expectedReaction": "分别回显实际名字与用途，明确它们不是同一字段；查询不修改数据或拉起新的建群流程。",
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "query", "mode": "status", "evidence": "现在群名和用途分别是什么"}]}
+        }
+      ]
+    },
+    {
+      "id": "compound_human_agent_continuation",
+      "category": "one_draft_human_agent_and_query",
+      "fixture": "human",
+      "memberIds": ["owner", "huang"],
+      "draftOverrides": {"displayName": "采购协作群", "nameSource": "explicit", "purpose": "采购方案评审", "maxAgents": 4, "maxAgentsSource": "explicit"},
+      "turns": [
+        {
+          "text": "加入两个Agent，然后看看配置",
+          "expected": {"action": "edit", "fields": {"targetAgents": 2, "agentPolicy": "requested", "refreshAgents": true, "queryAfterEdit": true, "queryKind": "status"}, "mutationAllowed": true},
+          "stateExpected": {"targetAgents": 2, "maxAgents": 4, "proposalCounts": [2, 2, 2], "humanIds": ["owner", "huang"], "draftCount": 1, "displayName": "采购协作群", "purpose": "采购方案评审", "pendingRequirementCount": 0, "createdGroups": 0},
+          "routeExpected": "handled",
+          "expectedReaction": "纯真人草稿的Agent基数为0，增加2得到目标2；在同一草稿更新推荐后查询，不切换旧版入口或新建草稿。",
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [
+            {"op": "count", "target": "agent", "mode": "delta", "value": 2, "evidence": "加入两个Agent"},
+            {"op": "query", "mode": "status", "evidence": "然后看看配置"}
+          ]}
+        },
+        {
+          "text": "把何嘉也拉上，然后给我看看名单",
+          "expected": {"action": "edit", "fields": {"addReferences": ["finance"], "queryAfterEdit": true, "queryKind": "status"}, "mutationAllowed": true},
+          "stateExpected": {"targetAgents": 2, "maxAgents": 4, "proposalCounts": [2, 2, 2], "humanIds": ["owner", "huang", "finance"], "draftCount": 1, "displayName": "采购协作群", "purpose": "采购方案评审", "pendingRequirementCount": 0, "createdGroups": 0},
+          "routeExpected": "handled",
+          "expectedReaction": "将当前名录中唯一何嘉加入原草稿并展示更新后的名单；保留Agent目标、推荐、群名与用途。",
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [
+            {"op": "members", "target": "human", "mode": "add", "value": ["何嘉"], "evidence": "把何嘉也拉上"},
+            {"op": "query", "mode": "status", "evidence": "然后给我看看名单"}
+          ]}
+        },
+        {
+          "text": "Agent最多三个，然后看看最新配置",
+          "expected": {"action": "edit", "fields": {"maxAgents": 3, "agentPolicy": "requested", "refreshAgents": true, "queryAfterEdit": true, "queryKind": "status"}, "mutationAllowed": true},
+          "stateExpected": {"targetAgents": 2, "maxAgents": 3, "proposalCounts": [2, 2, 2], "humanIds": ["owner", "huang", "finance"], "draftCount": 1, "displayName": "采购协作群", "purpose": "采购方案评审", "pendingRequirementCount": 0, "createdGroups": 0},
+          "routeExpected": "handled",
+          "expectedReaction": "只将Agent上限改为3，目标仍为2，并查询新状态；最多3不表示必须添加第三个Agent。",
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [
+            {"op": "count", "target": "agent", "mode": "max", "value": 3, "evidence": "Agent最多三个"},
+            {"op": "query", "mode": "status", "evidence": "然后看看最新配置"}
+          ]}
+        },
+        {
+          "text": "我先去喝杯咖啡",
+          "expected": {"action": "ignore", "fields": {}, "mutationAllowed": false},
+          "stateExpected": {"targetAgents": 2, "maxAgents": 3, "humanIds": ["owner", "huang", "finance"], "draftCount": 1, "displayName": "采购协作群", "purpose": "采购方案评审", "pendingRequirementCount": 0, "createdGroups": 0},
+          "routeExpected": "fallback",
+          "expectedReaction": "未明确暂停或取消建群，普通闲聊交回聊天；原同一草稿、人数、姓名和用途均保留。",
+          "offlineOutput": {"route": "unrelated", "draft": null, "ask": null, "ops": []}
+        }
+      ]
+    },
+    {
+      "id": "compound_atomic_conflict_with_name",
+      "category": "atomic_rejection_preserves_whole_request",
+      "fixture": "mixed",
+      "draftOverrides": {"displayName": "技术洞察群", "nameSource": "explicit", "maxAgents": 2, "maxAgentsSource": "explicit", "targetAgents": 2},
+      "turns": [
+        {
+          "text": "Agent总共三个，群名改为扩编讨论群",
+          "expected": {"action": "clarify", "fields": {}, "mutationAllowed": false},
+          "stateExpected": {"targetAgents": 2, "maxAgents": 2, "displayName": "技术洞察群", "pendingRequirementCount": 1, "createdGroups": 0},
+          "routeExpected": "clarify",
+          "allowClarificationMetadata": true,
+          "allowPendingRequirementAppend": true,
+          "expectedReaction": "目标3超过已保存上限2，整批拒绝并保留包含改名的完整非执行要求；不能偷偷放宽上限、只改群名或仅保留数量前缀。",
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [
+            {"op": "count", "target": "agent", "mode": "exact", "value": 3, "evidence": "Agent总共三个"},
+            {"op": "set", "target": "name", "value": "扩编讨论群", "evidence": "群名改为扩编讨论群"}
+          ]}
+        },
+        {
+          "text": "看看现在的配置",
+          "expected": {"action": "query", "fields": {"queryKind": "status"}, "mutationAllowed": false},
+          "stateExpected": {"targetAgents": 2, "maxAgents": 2, "displayName": "技术洞察群", "pendingRequirementCount": 1, "createdGroups": 0},
+          "routeExpected": "handled",
+          "expectedReaction": "如实展示未改动的目标2、上限2和旧群名，并提示尚未完成要求；查询不重放改名或清除待办。",
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "query", "mode": "status", "evidence": "看看现在的配置"}]}
+        },
+        {
+          "text": "撤回刚才的修改要求",
+          "expected": {"action": "edit", "fields": {"discardPendingRequirement": true}, "mutationAllowed": true},
+          "stateExpected": {"targetAgents": 2, "maxAgents": 2, "displayName": "技术洞察群", "pendingRequirementCount": 0, "createdGroups": 0},
+          "routeExpected": "handled",
+          "expectedReaction": "通过已有确定性入口明确撤回本草稿唯一未完成要求；撤回不执行旧改名或旧数量，不影响其他字段。"
+        },
+        {
+          "text": "Agent总共两个，群名改为小组讨论群",
+          "expected": {"action": "edit", "fields": {"targetAgents": 2, "agentPolicy": "requested", "refreshAgents": true, "displayName": "小组讨论群"}, "mutationAllowed": true},
+          "stateExpected": {"targetAgents": 2, "maxAgents": 2, "displayName": "小组讨论群", "nameSource": "explicit", "pendingRequirementCount": 0, "createdGroups": 0},
+          "routeExpected": "handled",
+          "expectedReaction": "执行本轮新的完整且无冲突提案，目标2与改名一并成功；不得复活上一轮已撤回的目标3和旧新名字。",
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [
+            {"op": "count", "target": "agent", "mode": "exact", "value": 2, "evidence": "Agent总共两个"},
+            {"op": "set", "target": "name", "value": "小组讨论群", "evidence": "群名改为小组讨论群"}
+          ]}
+        }
+      ]
+    },
+    {
+      "id": "compound_denial_polite_clear_query",
+      "category": "negative_and_polite_quantity_compounds",
+      "fixture": "mixed",
+      "draftOverrides": {"maxAgents": 4, "maxAgentsSource": "explicit", "targetAgents": 2},
+      "turns": [
+        {
+          "text": "不能取消Agent上限，看看现在的数量",
+          "expected": {"action": "query", "fields": {"queryKind": "status"}, "mutationAllowed": false},
+          "stateExpected": {"targetAgents": 2, "maxAgents": 4, "maxAgentsSource": "explicit", "pendingRequirementCount": 0, "createdGroups": 0},
+          "routeExpected": "handled",
+          "expectedReaction": "遵守不能取消的明确保护，只读回答当前数量；不得清上限、制造撤回待办或丢掉查询。",
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [
+            {"op": "count", "target": "agent", "mode": "keep", "value": null, "evidence": "不能取消Agent上限"},
+            {"op": "query", "mode": "status", "evidence": "看看现在的数量"}
+          ]}
+        },
+        {
+          "text": "能不能取消Agent上限，然后看看现在的配置",
+          "expected": {"action": "edit", "fields": {"clearLimits": ["max_agents"], "queryAfterEdit": true, "queryKind": "status"}, "mutationAllowed": true},
+          "stateExpected": {"targetAgents": 2, "maxAgents": 8, "maxAgentsSource": "default", "pendingRequirementCount": 0, "createdGroups": 0},
+          "routeExpected": "handled",
+          "expectedReaction": "把礼貌请求理解为明确撤销用户上限并展示新配置；恢复系统硬顶8，保留精确目标2，不因能不能内部含不能而拒绝。",
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [
+            {"op": "count", "target": "agent", "mode": "clear_max", "value": null, "evidence": "能不能取消Agent上限"},
+            {"op": "query", "mode": "status", "evidence": "然后看看现在的配置"}
+          ]}
+        },
+        {
+          "text": "Agent总共三个，然后看看配置",
+          "expected": {"action": "edit", "fields": {"targetAgents": 3, "agentPolicy": "requested", "refreshAgents": true, "queryAfterEdit": true, "queryKind": "status"}, "mutationAllowed": true},
+          "stateExpected": {"targetAgents": 3, "maxAgents": 8, "maxAgentsSource": "default", "pendingRequirementCount": 0, "createdGroups": 0},
+          "routeExpected": "handled",
+          "expectedReaction": "在实际已解除上限后的状态设置目标3，再查询更新配置；不能恢复旧上限4或借查询重新改目标。",
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [
+            {"op": "count", "target": "agent", "mode": "exact", "value": 3, "evidence": "Agent总共三个"},
+            {"op": "query", "mode": "status", "evidence": "然后看看配置"}
+          ]}
+        },
+        {
+          "text": "Agent目标保持不变，看看现在的数量",
+          "expected": {"action": "query", "fields": {"queryKind": "status"}, "mutationAllowed": false},
+          "stateExpected": {"targetAgents": 3, "maxAgents": 8, "maxAgentsSource": "default", "pendingRequirementCount": 0, "createdGroups": 0},
+          "routeExpected": "handled",
+          "expectedReaction": "保留当前目标3并回答数量，既不写回旧目标2，也不生成数量修改或新的待办。",
+          "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [
+            {"op": "count", "target": "agent", "mode": "keep", "value": null, "evidence": "Agent目标保持不变"},
+            {"op": "query", "mode": "status", "evidence": "看看现在的数量"}
+          ]}
+        }
+      ]
+    }
+  ]
+}

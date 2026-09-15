@@ -129,7 +129,8 @@ def _name_requirement(context):
 def pending_requirement(context, edit):
     if edit.semantic_metrics.get("constraintField"):
         from .participant_field_constraints import pending_constraint
-        return pending_constraint(context, edit.semantic_metrics["constraintField"])
+        return pending_constraint(context, edit.semantic_metrics["constraintField"],
+                                  edit.semantic_metrics.get("decisionAudit"))
     from .participant_quantity_requirements import from_state_rejection
     structured_quantity = from_state_rejection(context, edit)
     if structured_quantity is not None:
