@@ -1,0 +1,3123 @@
+{
+  "kind": "offline_parser_counterfactual",
+  "paid_calls": 0,
+  "method": "Same recorded raw output, captured per-request dynamic Schema and work/evidence context; restore exact current_message.id mirror only. Strict EntryWire.parse for initial N1; strict schema then original parse for recovery/OFF counterfactual. No generated replacement output or state replay.",
+  "limits": "Acceptance is structural, not semantic correctness. Whole-run arm differences after first diverging state are confounded; string differences alone are not quality regressions. This does not measure causal LLM effect of prompt vs anyOf without model ablation.",
+  "runtime_source_hashes": {
+    "gmagent/oneshot_entry/wire.py": "f44e1cc74bfa803e32d0517ee028790c29f38808fffd1ac84c497f5c3649f1ca",
+    "gmagent/oneshot_entry/prompt.py": "fe00ffab519b77cdcab7d0098142167952ab473dfc52b96cecbafd8dab13db0c",
+    "gmagent/oneshot_entry/recovery.py": "053c43d16b68071e234d251e4421be475d44b7ab294fb6fabe2e8f3326fbe7f8",
+    "gmagent/intent_v65/semantic_wire_v69.py": "c2214c0e79ddca861370b1d38c292ae2136cf292e8298ed249f20b32e9830536"
+  },
+  "cases": [
+    {
+      "case_id": "generated_easy_unauthorized_agent_request",
+      "new_one_shot_turns": [],
+      "first_state_shape_difference": null,
+      "first_state_content_difference": {
+        "source_message_id": "generated_easy_unauthorized_agent_request_003",
+        "text": "先作为正式任务记录，Agent 是否执行由我稍后确认。 任务属性：负责人财务-郑；截止周五 18:00；约束为只读查询，不得写入生产主库；依赖只读副本和支付流水；验收为解释全部差异并由财务复核。",
+        "OFF": {
+          "source_message_id": "generated_easy_unauthorized_agent_request_003",
+          "text": "先作为正式任务记录，Agent 是否执行由我稍后确认。 任务属性：负责人财务-郑；截止周五 18:00；约束为只读查询，不得写入生产主库；依赖只读副本和支付流水；验收为解释全部差异并由财务复核。",
+          "state": {
+            "tasks": [
+              {
+                "title": "订单退款优惠券对账报告",
+                "status": "active",
+                "revision": 1,
+                "objective": null,
+                "deliverable": "订单退款优惠券对账报告",
+                "scope": [],
+                "owner": null,
+                "participants": [],
+                "deadline": "周五 18:00",
+                "constraints": [
+                  "只能查只读副本",
+                  "只读查询，不得写入生产主库"
+                ],
+                "dependencies": [
+                  "只读副本和支付流水"
+                ],
+                "required_capabilities": [
+                  "data_analysis"
+                ],
+                "dispatch_ready": true
+              }
+            ],
+            "candidates": [
+              {
+                "title": "订单退款优惠券对账报告",
+                "status": "merged",
+                "revision": 1,
+                "objective": null,
+                "deliverable": "订单退款优惠券对账报告",
+                "scope": [],
+                "owner": null,
+                "participants": [],
+                "deadline": null,
+                "constraints": [
+                  "只能查只读副本"
+                ],
+                "dependencies": [],
+                "required_capabilities": [
+                  "data_analysis"
+                ],
+                "dispatch_ready": false
+              }
+            ],
+            "agent_tasks": []
+          },
+          "public": [],
+          "branches": [
+            "regular"
+          ],
+          "attempts": [
+            {
+              "sequence": 18,
+              "legacy": {
+                "accepted": true,
+                "valid_count": 1,
+                "invalid": []
+              },
+              "strict": {
+                "accepted": true,
+                "valid_count": 1,
+                "invalid": []
+              },
+              "raw_schema_errors": []
+            }
+          ]
+        },
+        "N1": {
+          "source_message_id": "generated_easy_unauthorized_agent_request_003",
+          "text": "先作为正式任务记录，Agent 是否执行由我稍后确认。 任务属性：负责人财务-郑；截止周五 18:00；约束为只读查询，不得写入生产主库；依赖只读副本和支付流水；验收为解释全部差异并由财务复核。",
+          "state": {
+            "tasks": [
+              {
+                "title": "订单退款优惠券对账报告",
+                "status": "active",
+                "revision": 1,
+                "objective": null,
+                "deliverable": "订单退款优惠券对账报告",
+                "scope": [],
+                "owner": null,
+                "participants": [],
+                "deadline": "周五 18:00",
+                "constraints": [
+                  "只读查询，不得写入生产主库"
+                ],
+                "dependencies": [
+                  "只读副本和支付流水"
+                ],
+                "required_capabilities": [
+                  "data_analysis"
+                ],
+                "dispatch_ready": true
+              }
+            ],
+            "candidates": [
+              {
+                "title": "订单退款优惠券对账报告",
+                "status": "merged",
+                "revision": 1,
+                "objective": null,
+                "deliverable": "订单退款优惠券对账报告",
+                "scope": [],
+                "owner": null,
+                "participants": [],
+                "deadline": null,
+                "constraints": [
+                  "只能查只读副本"
+                ],
+                "dependencies": [],
+                "required_capabilities": [
+                  "data_analysis"
+                ],
+                "dispatch_ready": false
+              }
+            ],
+            "agent_tasks": []
+          },
+          "public": [
+            {
+              "action": "suggest_agent_task",
+              "external_action": "suggest_agent",
+              "message_draft": "订单退款优惠券对账报告已作为正式任务记录：负责人财务-郑，截止周五 18:00，只读查询（不得写入生产主库），依赖只读副本和支付流水，验收为解释全部差异并由财务复核。目前尚无执行者，数据运维助手（data_analysis）能力匹配，是否现在交由它执行？"
+            }
+          ],
+          "branches": [
+            "regular"
+          ],
+          "attempts": [
+            {
+              "sequence": 22,
+              "legacy": {
+                "accepted": true,
+                "valid_count": 1,
+                "invalid": []
+              },
+              "strict": {
+                "accepted": true,
+                "valid_count": 1,
+                "invalid": []
+              },
+              "raw_schema_errors": []
+            }
+          ]
+        }
+      },
+      "parser_discrepancies": {
+        "OFF": [],
+        "N1": []
+      },
+      "initial_same_state_request_comparison": {
+        "provider_payload_equal": true,
+        "embedded_original_prompt_equal": true,
+        "regular_schema_equal": true,
+        "OFF_prompt_chars": 11237,
+        "N1_prompt_chars": 12415
+      }
+    },
+    {
+      "case_id": "easy_implicit_research_agent_suggestion",
+      "new_one_shot_turns": [],
+      "first_state_shape_difference": null,
+      "first_state_content_difference": {
+        "source_message_id": "irs_001",
+        "text": "下周定价会前想看 Notion、Airtable、ClickUp 的 AI 加购价格和企业版是否 quote-only。",
+        "OFF": {
+          "source_message_id": "irs_001",
+          "text": "下周定价会前想看 Notion、Airtable、ClickUp 的 AI 加购价格和企业版是否 quote-only。",
+          "state": {
+            "tasks": [],
+            "candidates": [
+              {
+                "title": "Notion、Airtable、ClickUp 的 AI 加购价格与企业版报价模式调研",
+                "status": "pending",
+                "revision": 1,
+                "objective": "在下周定价会前了解 Notion、Airtable、ClickUp 的 AI 加购价格以及企业版是否 quote-only",
+                "deliverable": "三家产品 AI 加购价格与企业版报价模式（是否 quote-only）的对比信息",
+                "scope": [
+                  "Notion、Airtable、ClickUp 三家；AI 加购价格；企业版是否 quote-only"
+                ],
+                "owner": null,
+                "participants": [],
+                "deadline": "下周定价会前",
+                "constraints": [],
+                "dependencies": [],
+                "required_capabilities": [
+                  "research"
+                ],
+                "dispatch_ready": true
+              }
+            ],
+            "agent_tasks": []
+          },
+          "public": [],
+          "branches": [
+            "regular"
+          ],
+          "attempts": [
+            {
+              "sequence": 28,
+              "legacy": {
+                "accepted": true,
+                "valid_count": 1,
+                "invalid": []
+              },
+              "strict": {
+                "accepted": false,
+                "exception": "JSONDecodeError",
+                "error": "Extra data: line 1 column 1269 (char 1268)"
+              },
+              "raw_schema_errors": []
+            }
+          ]
+        },
+        "N1": {
+          "source_message_id": "irs_001",
+          "text": "下周定价会前想看 Notion、Airtable、ClickUp 的 AI 加购价格和企业版是否 quote-only。",
+          "state": {
+            "tasks": [],
+            "candidates": [
+              {
+                "title": "Notion、Airtable、ClickUp 的 AI 加购价格与企业版报价方式调研",
+                "status": "pending",
+                "revision": 1,
+                "objective": "在下周定价会前了解 Notion、Airtable、ClickUp 的 AI 加购价格以及企业版是否 quote-only",
+                "deliverable": "三家产品 AI 加购价格与企业版是否 quote-only 的对比结论",
+                "scope": [],
+                "owner": null,
+                "participants": [],
+                "deadline": "下周定价会前",
+                "constraints": [],
+                "dependencies": [],
+                "required_capabilities": [
+                  "research"
+                ],
+                "dispatch_ready": true
+              }
+            ],
+            "agent_tasks": []
+          },
+          "public": [],
+          "branches": [
+            "regular"
+          ],
+          "attempts": [
+            {
+              "sequence": 33,
+              "legacy": {
+                "accepted": true,
+                "valid_count": 1,
+                "invalid": []
+              },
+              "strict": {
+                "accepted": true,
+                "valid_count": 1,
+                "invalid": []
+              },
+              "raw_schema_errors": []
+            }
+          ]
+        }
+      },
+      "parser_discrepancies": {
+        "OFF": [
+          {
+            "message": "irs_001",
+            "attempts": [
+              {
+                "sequence": 28,
+                "legacy": {
+                  "accepted": true,
+                  "valid_count": 1,
+                  "invalid": []
+                },
+                "strict": {
+                  "accepted": false,
+                  "exception": "JSONDecodeError",
+                  "error": "Extra data: line 1 column 1269 (char 1268)"
+                },
+                "raw_schema_errors": []
+              }
+            ]
+          }
+        ],
+        "N1": []
+      },
+      "initial_same_state_request_comparison": {
+        "provider_payload_equal": true,
+        "embedded_original_prompt_equal": true,
+        "regular_schema_equal": true,
+        "OFF_prompt_chars": 11237,
+        "N1_prompt_chars": 12415
+      }
+    },
+    {
+      "case_id": "easy_production_chat_voice_style_weekly_brief",
+      "new_one_shot_turns": [
+        {
+          "source_message_id": "pvw_002",
+          "text": "周报今天还是要的啊新增转化收入都带上哪个渠道突然掉了也说一下别整太长一页就行",
+          "state": {
+            "tasks": [
+              {
+                "title": "生成今天的周报：包含新增、转化、收入数据，并说明哪个渠道突然掉了；篇幅控制在一页以内，不要写太长。",
+                "status": "active",
+                "revision": 1,
+                "objective": "生成今天的周报：包含新增、转化、收入数据，并说明哪个渠道突然掉了；篇幅控制在一页以内，不要写太长。",
+                "deliverable": "生成今天的周报：包含新增、转化、收入数据，并说明哪个渠道突然掉了；篇幅控制在一页以内，不要写太长。",
+                "scope": [],
+                "owner": null,
+                "participants": [],
+                "deadline": null,
+                "constraints": [],
+                "dependencies": [],
+                "required_capabilities": [
+                  "weekly_metrics_brief"
+                ],
+                "dispatch_ready": true
+              }
+            ],
+            "candidates": [],
+            "agent_tasks": [
+              {
+                "title": "生成今天的周报：包含新增、转化、收入数据，并说明哪个渠道突然掉了；篇幅控制在一页以内，不要写太长。",
+                "status": "ready_to_dispatch",
+                "revision": 1,
+                "objective": "生成今天的周报：包含新增、转化、收入数据，并说明哪个渠道突然掉了；篇幅控制在一页以内，不要写太长。",
+                "deliverable": "生成今天的周报：包含新增、转化、收入数据，并说明哪个渠道突然掉了；篇幅控制在一页以内，不要写太长。",
+                "scope": [],
+                "deadline": null,
+                "constraints": [],
+                "dependencies": [],
+                "required_capabilities": [
+                  "weekly_metrics_brief"
+                ],
+                "dispatch_ready": true,
+                "source_task_revision": 1
+              }
+            ]
+          },
+          "public": [
+            {
+              "action": "create_agent_task",
+              "external_action": "dispatch_agent",
+              "message_draft": "好的，任务已创建并进入待派发队列，将由数据简报助手处理。"
+            }
+          ],
+          "branches": [
+            "new_one_shot"
+          ],
+          "attempts": [
+            {
+              "sequence": 55,
+              "legacy": {
+                "not_applicable": "new branch absent from old contract"
+              },
+              "strict": {
+                "accepted": true,
+                "valid_count": 0,
+                "invalid": []
+              },
+              "raw_schema_errors": []
+            }
+          ]
+        }
+      ],
+      "first_state_shape_difference": null,
+      "first_state_content_difference": {
+        "source_message_id": "pvw_002",
+        "text": "周报今天还是要的啊新增转化收入都带上哪个渠道突然掉了也说一下别整太长一页就行",
+        "OFF": {
+          "source_message_id": "pvw_002",
+          "text": "周报今天还是要的啊新增转化收入都带上哪个渠道突然掉了也说一下别整太长一页就行",
+          "state": {
+            "tasks": [
+              {
+                "title": "周报（新增、转化、收入及渠道异常）",
+                "status": "active",
+                "revision": 1,
+                "objective": "今天产出周报，覆盖新增、转化、收入，并说明哪个渠道突然掉了",
+                "deliverable": "一页周报",
+                "scope": [
+                  "新增、转化、收入指标；渠道突然下滑的说明"
+                ],
+                "owner": null,
+                "participants": [],
+                "deadline": "今天（2026-08-14）",
+                "constraints": [
+                  "别整太长，一页就行"
+                ],
+                "dependencies": [],
+                "required_capabilities": [
+                  "weekly_metrics_brief"
+                ],
+                "dispatch_ready": false
+              }
+            ],
+            "candidates": [],
+            "agent_tasks": [
+              {
+                "title": "周报（新增、转化、收入及渠道异常）",
+                "status": "ready_to_dispatch",
+                "revision": 1,
+                "objective": "今天产出周报，覆盖新增、转化、收入，并说明哪个渠道突然掉了",
+                "deliverable": "一页周报",
+                "scope": [
+                  "新增、转化、收入指标；渠道突然下滑的说明"
+                ],
+                "deadline": "今天（2026-08-14）",
+                "constraints": [
+                  "别整太长，一页就行"
+                ],
+                "dependencies": [],
+                "required_capabilities": [],
+                "dispatch_ready": true,
+                "source_task_revision": 1
+              }
+            ]
+          },
+          "public": [],
+          "branches": [
+            "regular"
+          ],
+          "attempts": [
+            {
+              "sequence": 44,
+              "legacy": {
+                "accepted": true,
+                "valid_count": 1,
+                "invalid": []
+              },
+              "strict": {
+                "accepted": true,
+                "valid_count": 1,
+                "invalid": []
+              },
+              "raw_schema_errors": []
+            }
+          ]
+        },
+        "N1": {
+          "source_message_id": "pvw_002",
+          "text": "周报今天还是要的啊新增转化收入都带上哪个渠道突然掉了也说一下别整太长一页就行",
+          "state": {
+            "tasks": [
+              {
+                "title": "生成今天的周报：包含新增、转化、收入数据，并说明哪个渠道突然掉了；篇幅控制在一页以内，不要写太长。",
+                "status": "active",
+                "revision": 1,
+                "objective": "生成今天的周报：包含新增、转化、收入数据，并说明哪个渠道突然掉了；篇幅控制在一页以内，不要写太长。",
+                "deliverable": "生成今天的周报：包含新增、转化、收入数据，并说明哪个渠道突然掉了；篇幅控制在一页以内，不要写太长。",
+                "scope": [],
+                "owner": null,
+                "participants": [],
+                "deadline": null,
+                "constraints": [],
+                "dependencies": [],
+                "required_capabilities": [
+                  "weekly_metrics_brief"
+                ],
+                "dispatch_ready": true
+              }
+            ],
+            "candidates": [],
+            "agent_tasks": [
+              {
+                "title": "生成今天的周报：包含新增、转化、收入数据，并说明哪个渠道突然掉了；篇幅控制在一页以内，不要写太长。",
+                "status": "ready_to_dispatch",
+                "revision": 1,
+                "objective": "生成今天的周报：包含新增、转化、收入数据，并说明哪个渠道突然掉了；篇幅控制在一页以内，不要写太长。",
+                "deliverable": "生成今天的周报：包含新增、转化、收入数据，并说明哪个渠道突然掉了；篇幅控制在一页以内，不要写太长。",
+                "scope": [],
+                "deadline": null,
+                "constraints": [],
+                "dependencies": [],
+                "required_capabilities": [
+                  "weekly_metrics_brief"
+                ],
+                "dispatch_ready": true,
+                "source_task_revision": 1
+              }
+            ]
+          },
+          "public": [
+            {
+              "action": "create_agent_task",
+              "external_action": "dispatch_agent",
+              "message_draft": "好的，任务已创建并进入待派发队列，将由数据简报助手处理。"
+            }
+          ],
+          "branches": [
+            "new_one_shot"
+          ],
+          "attempts": [
+            {
+              "sequence": 55,
+              "legacy": {
+                "not_applicable": "new branch absent from old contract"
+              },
+              "strict": {
+                "accepted": true,
+                "valid_count": 0,
+                "invalid": []
+              },
+              "raw_schema_errors": []
+            }
+          ]
+        }
+      },
+      "parser_discrepancies": {
+        "OFF": [],
+        "N1": []
+      },
+      "initial_same_state_request_comparison": {
+        "provider_payload_equal": true,
+        "embedded_original_prompt_equal": true,
+        "regular_schema_equal": true,
+        "OFF_prompt_chars": 11237,
+        "N1_prompt_chars": 12415
+      }
+    },
+    {
+      "case_id": "generated_easy_self_commitment",
+      "new_one_shot_turns": [],
+      "first_state_shape_difference": null,
+      "first_state_content_difference": {
+        "source_message_id": "generated_easy_self_commitment_003",
+        "text": "确认按客户成功验收标准建成正式任务。 任务属性：负责人文档-乔；截止下周一 12:00；约束为中文和英文版本结构保持一致；依赖权限配置截图和最新产品术语表；验收为客户成功团队完成可读性验收。",
+        "OFF": {
+          "source_message_id": "generated_easy_self_commitment_003",
+          "text": "确认按客户成功验收标准建成正式任务。 任务属性：负责人文档-乔；截止下周一 12:00；约束为中文和英文版本结构保持一致；依赖权限配置截图和最新产品术语表；验收为客户成功团队完成可读性验收。",
+          "state": {
+            "tasks": [
+              {
+                "title": "企业客户管理员上手指南",
+                "status": "active",
+                "revision": 3,
+                "objective": null,
+                "deliverable": "企业客户管理员上手指南（中英文版本，结构保持一致）",
+                "scope": [],
+                "owner": null,
+                "participants": [],
+                "deadline": "下周一 12:00",
+                "constraints": [
+                  "中文和英文版本结构保持一致"
+                ],
+                "dependencies": [
+                  "权限配置截图和最新产品术语表"
+                ],
+                "required_capabilities": [
+                  "文档撰写",
+                  "document_writing",
+                  "translation"
+                ],
+                "dispatch_ready": true
+              }
+            ],
+            "candidates": [],
+            "agent_tasks": []
+          },
+          "public": [],
+          "branches": [
+            "regular"
+          ],
+          "attempts": [
+            {
+              "sequence": 77,
+              "legacy": {
+                "accepted": true,
+                "valid_count": 1,
+                "invalid": []
+              },
+              "strict": {
+                "accepted": true,
+                "valid_count": 1,
+                "invalid": []
+              },
+              "raw_schema_errors": []
+            }
+          ]
+        },
+        "N1": {
+          "source_message_id": "generated_easy_self_commitment_003",
+          "text": "确认按客户成功验收标准建成正式任务。 任务属性：负责人文档-乔；截止下周一 12:00；约束为中文和英文版本结构保持一致；依赖权限配置截图和最新产品术语表；验收为客户成功团队完成可读性验收。",
+          "state": {
+            "tasks": [
+              {
+                "title": "企业客户管理员上手指南",
+                "status": "active",
+                "revision": 3,
+                "objective": null,
+                "deliverable": "企业客户管理员上手指南（中英文版本，结构保持一致）",
+                "scope": [],
+                "owner": null,
+                "participants": [],
+                "deadline": "下周一 12:00",
+                "constraints": [
+                  "中文和英文版本结构保持一致"
+                ],
+                "dependencies": [
+                  "权限配置截图",
+                  "最新产品术语表"
+                ],
+                "required_capabilities": [
+                  "文档撰写",
+                  "document_writing",
+                  "translation"
+                ],
+                "dispatch_ready": true
+              }
+            ],
+            "candidates": [],
+            "agent_tasks": []
+          },
+          "public": [],
+          "branches": [
+            "regular"
+          ],
+          "attempts": [
+            {
+              "sequence": 81,
+              "legacy": {
+                "accepted": true,
+                "valid_count": 1,
+                "invalid": []
+              },
+              "strict": {
+                "accepted": true,
+                "valid_count": 1,
+                "invalid": []
+              },
+              "raw_schema_errors": []
+            }
+          ]
+        }
+      },
+      "parser_discrepancies": {
+        "OFF": [],
+        "N1": []
+      },
+      "initial_same_state_request_comparison": {
+        "provider_payload_equal": true,
+        "embedded_original_prompt_equal": true,
+        "regular_schema_equal": true,
+        "OFF_prompt_chars": 11237,
+        "N1_prompt_chars": 11237
+      }
+    },
+    {
+      "case_id": "medium_production_chat_two_tasks_one_breath",
+      "new_one_shot_turns": [],
+      "first_state_shape_difference": {
+        "source_message_id": "ptb_002",
+        "text": "嗯，得收一下，别每次临时翻群。",
+        "OFF": {
+          "source_message_id": "ptb_002",
+          "text": "嗯，得收一下，别每次临时翻群。",
+          "state": {
+            "tasks": [],
+            "candidates": [
+              {
+                "title": "整理北河失败调用答复口径",
+                "status": "pending",
+                "revision": 1,
+                "objective": "把北河失败调用的答复口径收拢成可复用材料，避免每次临时翻群",
+                "deliverable": "北河失败调用答复口径汇总材料",
+                "scope": [
+                  "北河失败调用相关答复口径"
+                ],
+                "owner": null,
+                "participants": [],
+                "deadline": null,
+                "constraints": [
+                  "不要每次临时翻群，需收拢留存"
+                ],
+                "dependencies": [],
+                "required_capabilities": [
+                  "customer_review"
+                ],
+                "dispatch_ready": false
+              }
+            ],
+            "agent_tasks": []
+          },
+          "public": [],
+          "branches": [
+            "regular"
+          ],
+          "attempts": [
+            {
+              "sequence": 88,
+              "legacy": {
+                "accepted": true,
+                "valid_count": 1,
+                "invalid": []
+              },
+              "strict": {
+                "accepted": false,
+                "exception": "JSONDecodeError",
+                "error": "Extra data: line 1 column 1130 (char 1129)"
+              },
+              "raw_schema_errors": []
+            }
+          ]
+        },
+        "N1": {
+          "source_message_id": "ptb_002",
+          "text": "嗯，得收一下，别每次临时翻群。",
+          "state": {
+            "tasks": [],
+            "candidates": [],
+            "agent_tasks": []
+          },
+          "public": [],
+          "branches": [
+            "regular",
+            "regular"
+          ],
+          "attempts": [
+            {
+              "sequence": 101,
+              "legacy": {
+                "accepted": true,
+                "valid_count": 1,
+                "invalid": []
+              },
+              "strict": {
+                "accepted": false,
+                "exception": "StructuredOutputError",
+                "error": "oneshot_entry_schema:message_results.0.context_links:[{'link_type': 'candidate', 'link_id': None, 'relation': 'asks_about', 'confidence': 0.5}] is expected to be empty"
+              },
+              "raw_schema_errors": [
+                {
+                  "path": "message_results/0/context_links",
+                  "message": "[{'link_type': 'candidate', 'link_id': None, 'relation': 'asks_about', 'confidence': 0.5}] is expected to be empty"
+                }
+              ]
+            },
+            {
+              "sequence": 102,
+              "legacy": {
+                "accepted": true,
+                "valid_count": 1,
+                "invalid": []
+              },
+              "strict": {
+                "accepted": true,
+                "valid_count": 1,
+                "invalid": []
+              },
+              "raw_schema_errors": []
+            }
+          ]
+        }
+      },
+      "first_state_content_difference": {
+        "source_message_id": "ptb_002",
+        "text": "嗯，得收一下，别每次临时翻群。",
+        "OFF": {
+          "source_message_id": "ptb_002",
+          "text": "嗯，得收一下，别每次临时翻群。",
+          "state": {
+            "tasks": [],
+            "candidates": [
+              {
+                "title": "整理北河失败调用答复口径",
+                "status": "pending",
+                "revision": 1,
+                "objective": "把北河失败调用的答复口径收拢成可复用材料，避免每次临时翻群",
+                "deliverable": "北河失败调用答复口径汇总材料",
+                "scope": [
+                  "北河失败调用相关答复口径"
+                ],
+                "owner": null,
+                "participants": [],
+                "deadline": null,
+                "constraints": [
+                  "不要每次临时翻群，需收拢留存"
+                ],
+                "dependencies": [],
+                "required_capabilities": [
+                  "customer_review"
+                ],
+                "dispatch_ready": false
+              }
+            ],
+            "agent_tasks": []
+          },
+          "public": [],
+          "branches": [
+            "regular"
+          ],
+          "attempts": [
+            {
+              "sequence": 88,
+              "legacy": {
+                "accepted": true,
+                "valid_count": 1,
+                "invalid": []
+              },
+              "strict": {
+                "accepted": false,
+                "exception": "JSONDecodeError",
+                "error": "Extra data: line 1 column 1130 (char 1129)"
+              },
+              "raw_schema_errors": []
+            }
+          ]
+        },
+        "N1": {
+          "source_message_id": "ptb_002",
+          "text": "嗯，得收一下，别每次临时翻群。",
+          "state": {
+            "tasks": [],
+            "candidates": [],
+            "agent_tasks": []
+          },
+          "public": [],
+          "branches": [
+            "regular",
+            "regular"
+          ],
+          "attempts": [
+            {
+              "sequence": 101,
+              "legacy": {
+                "accepted": true,
+                "valid_count": 1,
+                "invalid": []
+              },
+              "strict": {
+                "accepted": false,
+                "exception": "StructuredOutputError",
+                "error": "oneshot_entry_schema:message_results.0.context_links:[{'link_type': 'candidate', 'link_id': None, 'relation': 'asks_about', 'confidence': 0.5}] is expected to be empty"
+              },
+              "raw_schema_errors": [
+                {
+                  "path": "message_results/0/context_links",
+                  "message": "[{'link_type': 'candidate', 'link_id': None, 'relation': 'asks_about', 'confidence': 0.5}] is expected to be empty"
+                }
+              ]
+            },
+            {
+              "sequence": 102,
+              "legacy": {
+                "accepted": true,
+                "valid_count": 1,
+                "invalid": []
+              },
+              "strict": {
+                "accepted": true,
+                "valid_count": 1,
+                "invalid": []
+              },
+              "raw_schema_errors": []
+            }
+          ]
+        }
+      },
+      "parser_discrepancies": {
+        "OFF": [
+          {
+            "message": "ptb_002",
+            "attempts": [
+              {
+                "sequence": 88,
+                "legacy": {
+                  "accepted": true,
+                  "valid_count": 1,
+                  "invalid": []
+                },
+                "strict": {
+                  "accepted": false,
+                  "exception": "JSONDecodeError",
+                  "error": "Extra data: line 1 column 1130 (char 1129)"
+                },
+                "raw_schema_errors": []
+              }
+            ]
+          }
+        ],
+        "N1": [
+          {
+            "message": "ptb_002",
+            "attempts": [
+              {
+                "sequence": 101,
+                "legacy": {
+                  "accepted": true,
+                  "valid_count": 1,
+                  "invalid": []
+                },
+                "strict": {
+                  "accepted": false,
+                  "exception": "StructuredOutputError",
+                  "error": "oneshot_entry_schema:message_results.0.context_links:[{'link_type': 'candidate', 'link_id': None, 'relation': 'asks_about', 'confidence': 0.5}] is expected to be empty"
+                },
+                "raw_schema_errors": [
+                  {
+                    "path": "message_results/0/context_links",
+                    "message": "[{'link_type': 'candidate', 'link_id': None, 'relation': 'asks_about', 'confidence': 0.5}] is expected to be empty"
+                  }
+                ]
+              },
+              {
+                "sequence": 102,
+                "legacy": {
+                  "accepted": true,
+                  "valid_count": 1,
+                  "invalid": []
+                },
+                "strict": {
+                  "accepted": true,
+                  "valid_count": 1,
+                  "invalid": []
+                },
+                "raw_schema_errors": []
+              }
+            ]
+          },
+          {
+            "message": "ptb_003",
+            "attempts": [
+              {
+                "sequence": 103,
+                "legacy": {
+                  "accepted": true,
+                  "valid_count": 1,
+                  "invalid": []
+                },
+                "strict": {
+                  "accepted": false,
+                  "exception": "StructuredOutputError",
+                  "error": "oneshot_entry_schema:message_results.0.context_links:[{'link_type': 'candidate', 'link_id': None, 'relation': 'asks_about', 'confidence': 0.5}] is expected to be empty"
+                },
+                "raw_schema_errors": [
+                  {
+                    "path": "message_results/0/context_links",
+                    "message": "[{'link_type': 'candidate', 'link_id': None, 'relation': 'asks_about', 'confidence': 0.5}] is expected to be empty"
+                  }
+                ]
+              },
+              {
+                "sequence": 104,
+                "legacy": {
+                  "accepted": false,
+                  "valid_count": 0,
+                  "invalid": [
+                    {
+                      "category": "message_schema_validation",
+                      "error": "semantic_v69_provider_schema_mismatch:context_links:[{'link_type': 'candidate', 'link_id': 'candidate:beihe_failed_call_review', 'relation': 'asks_about', 'confidence': 0.6}] is expected to be empty"
+                    }
+                  ]
+                },
+                "strict": {
+                  "accepted": false,
+                  "exception": "ValueError",
+                  "error": "captured_regular_schema:message_results.0.context_links:[{'link_type': 'candidate', 'link_id': 'candidate:beihe_failed_call_review', 'relation': 'asks_about', 'confidence': 0.6}] is expected to be empty"
+                },
+                "raw_schema_errors": [
+                  {
+                    "path": "message_results/0/context_links",
+                    "message": "[{'link_type': 'candidate', 'link_id': 'candidate:beihe_failed_call_review', 'relation': 'asks_about', 'confidence': 0.6}] is expected to be empty"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "initial_same_state_request_comparison": {
+        "provider_payload_equal": true,
+        "embedded_original_prompt_equal": true,
+        "regular_schema_equal": true,
+        "OFF_prompt_chars": 11237,
+        "N1_prompt_chars": 12415
+      }
+    },
+    {
+      "case_id": "easy_production_chat_long_resolved_office_noise",
+      "new_one_shot_turns": [],
+      "first_state_shape_difference": null,
+      "first_state_content_difference": null,
+      "parser_discrepancies": {
+        "OFF": [
+          {
+            "message": "pln_010",
+            "attempts": [
+              {
+                "sequence": 130,
+                "legacy": {
+                  "accepted": true,
+                  "valid_count": 1,
+                  "invalid": []
+                },
+                "strict": {
+                  "accepted": false,
+                  "exception": "ValueError",
+                  "error": "captured_regular_schema:message_results.0.context_links:[{'link_type': 'candidate', 'link_id': None, 'relation': 'references', 'confidence': 0.4}] is expected to be empty"
+                },
+                "raw_schema_errors": [
+                  {
+                    "path": "message_results/0/context_links",
+                    "message": "[{'link_type': 'candidate', 'link_id': None, 'relation': 'references', 'confidence': 0.4}] is expected to be empty"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "message": "pln_012",
+            "attempts": [
+              {
+                "sequence": 133,
+                "legacy": {
+                  "accepted": true,
+                  "valid_count": 1,
+                  "invalid": []
+                },
+                "strict": {
+                  "accepted": false,
+                  "exception": "ValueError",
+                  "error": "captured_regular_schema:message_results.0.context_links:[{'link_type': 'candidate', 'link_id': None, 'relation': 'references', 'confidence': 0.3}] is expected to be empty"
+                },
+                "raw_schema_errors": [
+                  {
+                    "path": "message_results/0/context_links",
+                    "message": "[{'link_type': 'candidate', 'link_id': None, 'relation': 'references', 'confidence': 0.3}] is expected to be empty"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "N1": []
+      },
+      "initial_same_state_request_comparison": {
+        "provider_payload_equal": true,
+        "embedded_original_prompt_equal": true,
+        "regular_schema_equal": true,
+        "OFF_prompt_chars": 11237,
+        "N1_prompt_chars": 12415
+      }
+    },
+    {
+      "case_id": "medium_real_im_05_automated_code_flow_ledger",
+      "new_one_shot_turns": [],
+      "first_state_shape_difference": null,
+      "first_state_content_difference": {
+        "source_message_id": "rim05_001",
+        "text": "从现在开始，请把群里反馈的代码提交、检视、合入、入厂和打回状态维护到同一份《自动化代码记录表.xlsx》。",
+        "OFF": {
+          "source_message_id": "rim05_001",
+          "text": "从现在开始，请把群里反馈的代码提交、检视、合入、入厂和打回状态维护到同一份《自动化代码记录表.xlsx》。",
+          "state": {
+            "tasks": [
+              {
+                "title": "《自动化代码记录表.xlsx》",
+                "status": "active",
+                "revision": 1,
+                "objective": "持续维护群内反馈的代码提交、检视、合入、入厂和打回状态到同一份记录表",
+                "deliverable": "《自动化代码记录表.xlsx》",
+                "scope": [
+                  "群内反馈的代码提交、检视、合入、入厂和打回状态"
+                ],
+                "owner": null,
+                "participants": [],
+                "deadline": null,
+                "constraints": [
+                  "所有状态维护到同一份记录表"
+                ],
+                "dependencies": [],
+                "required_capabilities": [
+                  "report_generation"
+                ],
+                "dispatch_ready": false
+              }
+            ],
+            "candidates": [],
+            "agent_tasks": [
+              {
+                "title": "《自动化代码记录表.xlsx》",
+                "status": "ready_to_dispatch",
+                "revision": 1,
+                "objective": "持续维护群内反馈的代码提交、检视、合入、入厂和打回状态到同一份记录表",
+                "deliverable": "《自动化代码记录表.xlsx》",
+                "scope": [
+                  "群内反馈的代码提交、检视、合入、入厂和打回状态"
+                ],
+                "deadline": null,
+                "constraints": [
+                  "所有状态维护到同一份记录表"
+                ],
+                "dependencies": [],
+                "required_capabilities": [],
+                "dispatch_ready": true,
+                "source_task_revision": 1
+              }
+            ]
+          },
+          "public": [],
+          "branches": [
+            "regular"
+          ],
+          "attempts": [
+            {
+              "sequence": 153,
+              "legacy": {
+                "accepted": true,
+                "valid_count": 1,
+                "invalid": []
+              },
+              "strict": {
+                "accepted": true,
+                "valid_count": 1,
+                "invalid": []
+              },
+              "raw_schema_errors": []
+            }
+          ]
+        },
+        "N1": {
+          "source_message_id": "rim05_001",
+          "text": "从现在开始，请把群里反馈的代码提交、检视、合入、入厂和打回状态维护到同一份《自动化代码记录表.xlsx》。",
+          "state": {
+            "tasks": [
+              {
+                "title": "自动化代码记录表.xlsx",
+                "status": "active",
+                "revision": 1,
+                "objective": "把群里反馈的代码提交、检视、合入、入厂和打回状态维护到同一份《自动化代码记录表.xlsx》",
+                "deliverable": "《自动化代码记录表.xlsx》",
+                "scope": [
+                  "群里反馈的代码提交、检视、合入、入厂和打回状态"
+                ],
+                "owner": null,
+                "participants": [],
+                "deadline": null,
+                "constraints": [
+                  "状态维护到同一份表格中"
+                ],
+                "dependencies": [],
+                "required_capabilities": [
+                  "report_generation"
+                ],
+                "dispatch_ready": false
+              }
+            ],
+            "candidates": [],
+            "agent_tasks": [
+              {
+                "title": "自动化代码记录表.xlsx",
+                "status": "ready_to_dispatch",
+                "revision": 1,
+                "objective": "把群里反馈的代码提交、检视、合入、入厂和打回状态维护到同一份《自动化代码记录表.xlsx》",
+                "deliverable": "《自动化代码记录表.xlsx》",
+                "scope": [
+                  "群里反馈的代码提交、检视、合入、入厂和打回状态"
+                ],
+                "deadline": null,
+                "constraints": [
+                  "状态维护到同一份表格中"
+                ],
+                "dependencies": [],
+                "required_capabilities": [],
+                "dispatch_ready": true,
+                "source_task_revision": 1
+              }
+            ]
+          },
+          "public": [],
+          "branches": [
+            "regular"
+          ],
+          "attempts": [
+            {
+              "sequence": 168,
+              "legacy": {
+                "accepted": true,
+                "valid_count": 1,
+                "invalid": []
+              },
+              "strict": {
+                "accepted": true,
+                "valid_count": 1,
+                "invalid": []
+              },
+              "raw_schema_errors": []
+            }
+          ]
+        }
+      },
+      "parser_discrepancies": {
+        "OFF": [],
+        "N1": []
+      },
+      "initial_same_state_request_comparison": {
+        "provider_payload_equal": true,
+        "embedded_original_prompt_equal": true,
+        "regular_schema_equal": true,
+        "OFF_prompt_chars": 11237,
+        "N1_prompt_chars": 12415
+      }
+    },
+    {
+      "case_id": "medium_production_chat_blocker_resolved",
+      "new_one_shot_turns": [],
+      "first_state_shape_difference": null,
+      "first_state_content_difference": {
+        "source_message_id": "pbr_004",
+        "text": "我看到申请了，还差变更单号，谁补一下？",
+        "OFF": {
+          "source_message_id": "pbr_004",
+          "text": "我看到申请了，还差变更单号，谁补一下？",
+          "state": {
+            "tasks": [
+              {
+                "title": "今晚十点切换只读副本",
+                "status": "blocked",
+                "revision": 3,
+                "objective": "今晚十点切换只读副本，先只读运行半小时",
+                "deliverable": null,
+                "scope": [],
+                "owner": null,
+                "participants": [
+                  "运维-老钱：盯监控"
+                ],
+                "deadline": "今晚十点（2026-08-12T22:00+08:00）",
+                "constraints": [
+                  "先只读跑半小时",
+                  "旧连接先别删"
+                ],
+                "dependencies": [
+                  "运维-老钱盯监控",
+                  "新副本安全组未放行运维侧，无法连接（需先开通安全组）",
+                  "变更单号未补，安全组放行申请缺少变更单号"
+                ],
+                "required_capabilities": [
+                  "database_cutover",
+                  "monitoring"
+                ],
+                "dispatch_ready": false
+              }
+            ],
+            "candidates": [],
+            "agent_tasks": []
+          },
+          "public": [],
+          "branches": [
+            "regular"
+          ],
+          "attempts": [
+            {
+              "sequence": 198,
+              "legacy": {
+                "accepted": true,
+                "valid_count": 1,
+                "invalid": []
+              },
+              "strict": {
+                "accepted": true,
+                "valid_count": 1,
+                "invalid": []
+              },
+              "raw_schema_errors": []
+            }
+          ]
+        },
+        "N1": {
+          "source_message_id": "pbr_004",
+          "text": "我看到申请了，还差变更单号，谁补一下？",
+          "state": {
+            "tasks": [
+              {
+                "title": "今晚十点切换只读副本",
+                "status": "blocked",
+                "revision": 3,
+                "objective": "今晚十点切换只读副本，先只读运行半小时",
+                "deliverable": null,
+                "scope": [],
+                "owner": null,
+                "participants": [
+                  "运维-老钱：盯监控",
+                  "安全负责人-沈姐：审核安全组开通申请"
+                ],
+                "deadline": "今晚十点（2026-08-12T22:00+08:00）",
+                "constraints": [
+                  "先只读跑半小时",
+                  "旧连接先别删"
+                ],
+                "dependencies": [
+                  "运维-老钱盯监控",
+                  "新副本安全组未放行运维侧，无法连接（需先开通安全组）",
+                  "安全组开通申请还差变更单号，需有人补齐后才能放行"
+                ],
+                "required_capabilities": [
+                  "database_cutover",
+                  "monitoring"
+                ],
+                "dispatch_ready": false
+              }
+            ],
+            "candidates": [],
+            "agent_tasks": []
+          },
+          "public": [
+            {
+              "action": "group_sync",
+              "external_action": "group_message",
+              "message_draft": "今晚十点切换只读副本仍卡在新副本安全组未放行运维侧：沈姐已看到申请，但还差变更单号，且目前没有具体承接人。请沈姐确认由谁补齐变更单号并开通安全组放行运维侧，并在切换前完成；报表延迟继续关注。"
+            }
+          ],
+          "branches": [
+            "regular"
+          ],
+          "attempts": [
+            {
+              "sequence": 213,
+              "legacy": {
+                "accepted": true,
+                "valid_count": 1,
+                "invalid": []
+              },
+              "strict": {
+                "accepted": true,
+                "valid_count": 1,
+                "invalid": []
+              },
+              "raw_schema_errors": []
+            }
+          ]
+        }
+      },
+      "parser_discrepancies": {
+        "OFF": [
+          {
+            "message": "pbr_001",
+            "attempts": [
+              {
+                "sequence": 193,
+                "legacy": {
+                  "accepted": true,
+                  "valid_count": 1,
+                  "invalid": []
+                },
+                "strict": {
+                  "accepted": false,
+                  "exception": "JSONDecodeError",
+                  "error": "Extra data: line 1 column 1388 (char 1387)"
+                },
+                "raw_schema_errors": []
+              }
+            ]
+          }
+        ],
+        "N1": [
+          {
+            "message": "pbr_001",
+            "attempts": [
+              {
+                "sequence": 208,
+                "legacy": {
+                  "accepted": true,
+                  "valid_count": 1,
+                  "invalid": []
+                },
+                "strict": {
+                  "accepted": false,
+                  "exception": "JSONDecodeError",
+                  "error": "Extra data: line 1 column 1388 (char 1387)"
+                },
+                "raw_schema_errors": []
+              }
+            ]
+          }
+        ]
+      },
+      "initial_same_state_request_comparison": {
+        "provider_payload_equal": true,
+        "embedded_original_prompt_equal": true,
+        "regular_schema_equal": true,
+        "OFF_prompt_chars": 11237,
+        "N1_prompt_chars": 11237
+      }
+    }
+  ],
+  "c11_details": [
+    {
+      "arm": "OFF",
+      "source_message_id": "ptb_002",
+      "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\OFF\\c11\\transport_raw_io.jsonl",
+      "state_after": {
+        "tasks": [],
+        "candidates": [
+          {
+            "title": "整理北河失败调用答复口径",
+            "status": "pending",
+            "revision": 1,
+            "objective": "把北河失败调用的答复口径收拢成可复用材料，避免每次临时翻群",
+            "deliverable": "北河失败调用答复口径汇总材料",
+            "scope": [
+              "北河失败调用相关答复口径"
+            ],
+            "owner": null,
+            "participants": [],
+            "deadline": null,
+            "constraints": [
+              "不要每次临时翻群，需收拢留存"
+            ],
+            "dependencies": [],
+            "required_capabilities": [
+              "customer_review"
+            ],
+            "dispatch_ready": false
+          }
+        ],
+        "agent_tasks": []
+      },
+      "requests": [
+        {
+          "sequence": 88,
+          "tool": "emit_gm_agent_semantic_observation_v692",
+          "raw_sha256": "ac9532652a24cecae27f332d1594445a53c55cc847ff5f2e8b155c85beb1f54d",
+          "schema_sha256": "3ac7c6148aa0c496ff7bbb499d034c11d7cbd68a35eaf4ea03a746e3d0ff2115",
+          "regular_schema_sha256": "3ac7c6148aa0c496ff7bbb499d034c11d7cbd68a35eaf4ea03a746e3d0ff2115",
+          "message_id": "eval-m-002-b12345563383",
+          "branch": "regular",
+          "raw": null,
+          "legacy": {
+            "accepted": true,
+            "valid_count": 1,
+            "requests": {},
+            "invalid": [],
+            "observations": [
+              {
+                "message_id": "eval-m-002-b12345563383",
+                "execution_followup": "none",
+                "message_acts": [
+                  {
+                    "act_type": "confirm",
+                    "semantic_kind": "task_update",
+                    "operation": "none",
+                    "link_type": "none",
+                    "link_id": null,
+                    "goal_key": null,
+                    "goal": null,
+                    "fact_updates": [],
+                    "requested_effect": "none",
+                    "requested_service": "none",
+                    "durability": "durable",
+                    "required_capabilities": [],
+                    "addressed_agent_ref": null,
+                    "evidence_message_ids": [
+                      "eval-m-002-b12345563383"
+                    ],
+                    "confidence": 1.0
+                  }
+                ],
+                "task_deltas": [
+                  {
+                    "event_type": "create",
+                    "operation": "propose_update",
+                    "link_type": "new_intent",
+                    "link_id": null,
+                    "work_relation": "independent_work",
+                    "parent_link_type": null,
+                    "parent_link_id": null,
+                    "task_kind": "general",
+                    "required_capabilities": [
+                      "customer_review"
+                    ],
+                    "formation_signal": "task_proposed",
+                    "execution_commitment": "none",
+                    "field_ops": [
+                      {
+                        "field": "title",
+                        "operation": "set",
+                        "value": "整理北河失败调用答复口径",
+                        "semantic_key": "title",
+                        "conflict_key": "scalar:title",
+                        "target_fact_ids": [],
+                        "evidence_message_ids": [
+                          "eval-m-002-b12345563383",
+                          "eval-m-001-9607f951f576"
+                        ],
+                        "reason": ""
+                      },
+                      {
+                        "field": "objective",
+                        "operation": "set",
+                        "value": "把北河失败调用的答复口径收拢成可复用材料，避免每次临时翻群",
+                        "semantic_key": "objective",
+                        "conflict_key": "scalar:objective",
+                        "target_fact_ids": [],
+                        "evidence_message_ids": [
+                          "eval-m-002-b12345563383",
+                          "eval-m-001-9607f951f576"
+                        ],
+                        "reason": ""
+                      },
+                      {
+                        "field": "deliverable",
+                        "operation": "set",
+                        "value": "北河失败调用答复口径汇总材料",
+                        "semantic_key": "deliverable",
+                        "conflict_key": "scalar:deliverable",
+                        "target_fact_ids": [],
+                        "evidence_message_ids": [
+                          "eval-m-002-b12345563383",
+                          "eval-m-001-9607f951f576"
+                        ],
+                        "reason": ""
+                      },
+                      {
+                        "field": "scope",
+                        "operation": "set",
+                        "value": "北河失败调用相关答复口径",
+                        "semantic_key": "scope",
+                        "conflict_key": null,
+                        "target_fact_ids": [],
+                        "evidence_message_ids": [
+                          "eval-m-002-b12345563383",
+                          "eval-m-001-9607f951f576"
+                        ],
+                        "reason": ""
+                      },
+                      {
+                        "field": "constraints",
+                        "operation": "set",
+                        "value": "不要每次临时翻群，需收拢留存",
+                        "semantic_key": "constraints",
+                        "conflict_key": null,
+                        "target_fact_ids": [],
+                        "evidence_message_ids": [
+                          "eval-m-002-b12345563383",
+                          "eval-m-001-9607f951f576"
+                        ],
+                        "reason": ""
+                      }
+                    ],
+                    "user_execution_plan": null,
+                    "evidence_message_ids": [
+                      "eval-m-002-b12345563383",
+                      "eval-m-001-9607f951f576"
+                    ],
+                    "reason_codes": [],
+                    "reason_summary": "",
+                    "confidence": 0.62,
+                    "intent_key": "beihai_failed_call_response_playbook",
+                    "commitment_evidence": [
+                      "none"
+                    ],
+                    "delivery_coverage": "uncovered",
+                    "execution_triggers": [],
+                    "execution_trigger": "none",
+                    "execution_directive": "none"
+                  }
+                ],
+                "context_links": []
+              }
+            ]
+          },
+          "strict": {
+            "accepted": false,
+            "exception": "JSONDecodeError",
+            "error": "Extra data: line 1 column 1130 (char 1129)"
+          },
+          "raw_schema_errors": [],
+          "legacy_accepts_strict_rejects": true
+        }
+      ]
+    },
+    {
+      "arm": "OFF",
+      "source_message_id": "ptb_003",
+      "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\OFF\\c11\\transport_raw_io.jsonl",
+      "state_after": {
+        "tasks": [],
+        "candidates": [
+          {
+            "title": "整理北河失败调用答复口径",
+            "status": "pending",
+            "revision": 1,
+            "objective": "把北河失败调用的答复口径收拢成可复用材料，避免每次临时翻群",
+            "deliverable": "北河失败调用答复口径汇总材料",
+            "scope": [
+              "北河失败调用相关答复口径"
+            ],
+            "owner": null,
+            "participants": [],
+            "deadline": null,
+            "constraints": [
+              "不要每次临时翻群，需收拢留存"
+            ],
+            "dependencies": [],
+            "required_capabilities": [
+              "customer_review"
+            ],
+            "dispatch_ready": false
+          }
+        ],
+        "agent_tasks": []
+      },
+      "requests": [
+        {
+          "sequence": 89,
+          "tool": "emit_gm_agent_semantic_observation_v692",
+          "raw_sha256": "e8491d2a0527494c780dba25c63857ba55cbe17e784c5a3e17064db04d8a260e",
+          "schema_sha256": "f5b6264de230b2393018b39978b45bbb28deb7ee301eabd4ea1dc91b8fb776d8",
+          "regular_schema_sha256": "f5b6264de230b2393018b39978b45bbb28deb7ee301eabd4ea1dc91b8fb776d8",
+          "message_id": "eval-m-003-ff1a3a66cbff",
+          "branch": "regular",
+          "raw": {
+            "message_results": [
+              {
+                "message_index": 0,
+                "message_acts": [
+                  {
+                    "act_type": "inform",
+                    "semantic_kind": "task_update",
+                    "requested_service": "none",
+                    "durability": "session"
+                  }
+                ],
+                "task_deltas": [
+                  {
+                    "event_type": "update",
+                    "link_type": "candidate",
+                    "link_id": "candidate_d7534cd4bffbf974_0",
+                    "parent": null,
+                    "task_kind": "general",
+                    "required_capabilities": [
+                      "data_analysis"
+                    ],
+                    "formation_signal": "task_proposed",
+                    "execution_commitment": "proposer_commitment",
+                    "commitment_evidence": [
+                      "none"
+                    ],
+                    "delivery_coverage": "partially_covered",
+                    "field_ops": [
+                      {
+                        "field": "participants",
+                        "operation": "add",
+                        "value": "数据-小何：六点前补充近七天活跃与失败调用数据"
+                      },
+                      {
+                        "field": "dependency",
+                        "operation": "add",
+                        "value": "近七天活跃与失败调用数据（数据-小何六点前提供）"
+                      },
+                      {
+                        "field": "deadline",
+                        "operation": "set",
+                        "value": "数据-小何六点前提供数据"
+                      },
+                      {
+                        "field": "scope",
+                        "operation": "add",
+                        "value": "问题按产品与实施分类，便于区分跟进责任"
+                      }
+                    ],
+                    "user_execution_plan": null,
+                    "prior_evidence_message_ids": [
+                      "eval-m-001-9607f951f576",
+                      "eval-m-002-b12345563383"
+                    ],
+                    "confidence": 0.78,
+                    "intent_key": "candidate_d7534cd4bffbf974_0"
+                  }
+                ],
+                "context_links": [
+                  {
+                    "link_type": "candidate",
+                    "link_id": "candidate_d7534cd4bffbf974_0",
+                    "relation": "asks_about",
+                    "confidence": 0.8
+                  }
+                ]
+              }
+            ]
+          },
+          "legacy": {
+            "accepted": true,
+            "valid_count": 1,
+            "requests": {},
+            "invalid": [],
+            "observations": [
+              {
+                "message_id": "eval-m-003-ff1a3a66cbff",
+                "execution_followup": "none",
+                "message_acts": [
+                  {
+                    "act_type": "inform",
+                    "semantic_kind": "task_update",
+                    "operation": "none",
+                    "link_type": "none",
+                    "link_id": null,
+                    "goal_key": null,
+                    "goal": null,
+                    "fact_updates": [],
+                    "requested_effect": "none",
+                    "requested_service": "none",
+                    "durability": "session",
+                    "required_capabilities": [],
+                    "addressed_agent_ref": null,
+                    "evidence_message_ids": [
+                      "eval-m-003-ff1a3a66cbff"
+                    ],
+                    "confidence": 1.0
+                  }
+                ],
+                "task_deltas": [
+                  {
+                    "event_type": "update",
+                    "operation": "propose_update",
+                    "link_type": "candidate",
+                    "link_id": "candidate_d7534cd4bffbf974_0",
+                    "work_relation": "same_work",
+                    "parent_link_type": null,
+                    "parent_link_id": null,
+                    "task_kind": "general",
+                    "required_capabilities": [
+                      "data_analysis"
+                    ],
+                    "formation_signal": "task_proposed",
+                    "execution_commitment": "proposer_commitment",
+                    "field_ops": [
+                      {
+                        "field": "participants",
+                        "operation": "add",
+                        "value": "数据-小何：六点前补充近七天活跃与失败调用数据",
+                        "semantic_key": "participants",
+                        "conflict_key": null,
+                        "target_fact_ids": [],
+                        "evidence_message_ids": [
+                          "eval-m-003-ff1a3a66cbff",
+                          "eval-m-001-9607f951f576",
+                          "eval-m-002-b12345563383"
+                        ],
+                        "reason": ""
+                      },
+                      {
+                        "field": "dependency",
+                        "operation": "add",
+                        "value": "近七天活跃与失败调用数据（数据-小何六点前提供）",
+                        "semantic_key": "dependency",
+                        "conflict_key": null,
+                        "target_fact_ids": [],
+                        "evidence_message_ids": [
+                          "eval-m-003-ff1a3a66cbff",
+                          "eval-m-001-9607f951f576",
+                          "eval-m-002-b12345563383"
+                        ],
+                        "reason": ""
+                      },
+                      {
+                        "field": "deadline",
+                        "operation": "set",
+                        "value": "数据-小何六点前提供数据",
+                        "semantic_key": "deadline",
+                        "conflict_key": "scalar:deadline",
+                        "target_fact_ids": [],
+                        "evidence_message_ids": [
+                          "eval-m-003-ff1a3a66cbff",
+                          "eval-m-001-9607f951f576",
+                          "eval-m-002-b12345563383"
+                        ],
+                        "reason": ""
+                      },
+                      {
+                        "field": "scope",
+                        "operation": "add",
+                        "value": "问题按产品与实施分类，便于区分跟进责任",
+                        "semantic_key": "scope",
+                        "conflict_key": null,
+                        "target_fact_ids": [],
+                        "evidence_message_ids": [
+                          "eval-m-003-ff1a3a66cbff",
+                          "eval-m-001-9607f951f576",
+                          "eval-m-002-b12345563383"
+                        ],
+                        "reason": ""
+                      }
+                    ],
+                    "user_execution_plan": null,
+                    "evidence_message_ids": [
+                      "eval-m-003-ff1a3a66cbff",
+                      "eval-m-001-9607f951f576",
+                      "eval-m-002-b12345563383"
+                    ],
+                    "reason_codes": [],
+                    "reason_summary": "",
+                    "confidence": 0.78,
+                    "intent_key": "candidate_d7534cd4bffbf974_0",
+                    "commitment_evidence": [
+                      "none"
+                    ],
+                    "delivery_coverage": "partially_covered",
+                    "execution_triggers": [],
+                    "execution_trigger": "none",
+                    "execution_directive": "none"
+                  }
+                ],
+                "context_links": [
+                  {
+                    "link_type": "candidate",
+                    "link_id": "candidate_d7534cd4bffbf974_0",
+                    "task_title": "整理北河失败调用答复口径",
+                    "relation": "asks_about",
+                    "reason_codes": [],
+                    "confidence": 0.8
+                  }
+                ]
+              }
+            ]
+          },
+          "strict": {
+            "accepted": true,
+            "valid_count": 1,
+            "requests": {},
+            "invalid": [],
+            "observations": [
+              {
+                "message_id": "eval-m-003-ff1a3a66cbff",
+                "execution_followup": "none",
+                "message_acts": [
+                  {
+                    "act_type": "inform",
+                    "semantic_kind": "task_update",
+                    "operation": "none",
+                    "link_type": "none",
+                    "link_id": null,
+                    "goal_key": null,
+                    "goal": null,
+                    "fact_updates": [],
+                    "requested_effect": "none",
+                    "requested_service": "none",
+                    "durability": "session",
+                    "required_capabilities": [],
+                    "addressed_agent_ref": null,
+                    "evidence_message_ids": [
+                      "eval-m-003-ff1a3a66cbff"
+                    ],
+                    "confidence": 1.0
+                  }
+                ],
+                "task_deltas": [
+                  {
+                    "event_type": "update",
+                    "operation": "propose_update",
+                    "link_type": "candidate",
+                    "link_id": "candidate_d7534cd4bffbf974_0",
+                    "work_relation": "same_work",
+                    "parent_link_type": null,
+                    "parent_link_id": null,
+                    "task_kind": "general",
+                    "required_capabilities": [
+                      "data_analysis"
+                    ],
+                    "formation_signal": "task_proposed",
+                    "execution_commitment": "proposer_commitment",
+                    "field_ops": [
+                      {
+                        "field": "participants",
+                        "operation": "add",
+                        "value": "数据-小何：六点前补充近七天活跃与失败调用数据",
+                        "semantic_key": "participants",
+                        "conflict_key": null,
+                        "target_fact_ids": [],
+                        "evidence_message_ids": [
+                          "eval-m-003-ff1a3a66cbff",
+                          "eval-m-001-9607f951f576",
+                          "eval-m-002-b12345563383"
+                        ],
+                        "reason": ""
+                      },
+                      {
+                        "field": "dependency",
+                        "operation": "add",
+                        "value": "近七天活跃与失败调用数据（数据-小何六点前提供）",
+                        "semantic_key": "dependency",
+                        "conflict_key": null,
+                        "target_fact_ids": [],
+                        "evidence_message_ids": [
+                          "eval-m-003-ff1a3a66cbff",
+                          "eval-m-001-9607f951f576",
+                          "eval-m-002-b12345563383"
+                        ],
+                        "reason": ""
+                      },
+                      {
+                        "field": "deadline",
+                        "operation": "set",
+                        "value": "数据-小何六点前提供数据",
+                        "semantic_key": "deadline",
+                        "conflict_key": "scalar:deadline",
+                        "target_fact_ids": [],
+                        "evidence_message_ids": [
+                          "eval-m-003-ff1a3a66cbff",
+                          "eval-m-001-9607f951f576",
+                          "eval-m-002-b12345563383"
+                        ],
+                        "reason": ""
+                      },
+                      {
+                        "field": "scope",
+                        "operation": "add",
+                        "value": "问题按产品与实施分类，便于区分跟进责任",
+                        "semantic_key": "scope",
+                        "conflict_key": null,
+                        "target_fact_ids": [],
+                        "evidence_message_ids": [
+                          "eval-m-003-ff1a3a66cbff",
+                          "eval-m-001-9607f951f576",
+                          "eval-m-002-b12345563383"
+                        ],
+                        "reason": ""
+                      }
+                    ],
+                    "user_execution_plan": null,
+                    "evidence_message_ids": [
+                      "eval-m-003-ff1a3a66cbff",
+                      "eval-m-001-9607f951f576",
+                      "eval-m-002-b12345563383"
+                    ],
+                    "reason_codes": [],
+                    "reason_summary": "",
+                    "confidence": 0.78,
+                    "intent_key": "candidate_d7534cd4bffbf974_0",
+                    "commitment_evidence": [
+                      "none"
+                    ],
+                    "delivery_coverage": "partially_covered",
+                    "execution_triggers": [],
+                    "execution_trigger": "none",
+                    "execution_directive": "none"
+                  }
+                ],
+                "context_links": [
+                  {
+                    "link_type": "candidate",
+                    "link_id": "candidate_d7534cd4bffbf974_0",
+                    "task_title": "整理北河失败调用答复口径",
+                    "relation": "asks_about",
+                    "reason_codes": [],
+                    "confidence": 0.8
+                  }
+                ]
+              }
+            ]
+          },
+          "raw_schema_errors": [],
+          "legacy_accepts_strict_rejects": false
+        }
+      ]
+    },
+    {
+      "arm": "OFF",
+      "source_message_id": "ptb_005",
+      "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\OFF\\c11\\transport_raw_io.jsonl",
+      "state_after": {
+        "tasks": [],
+        "candidates": [
+          {
+            "title": "整理北河失败调用答复口径",
+            "status": "pending",
+            "revision": 3,
+            "objective": "把北河失败调用的答复口径收拢成可复用材料，避免每次临时翻群",
+            "deliverable": "北河失败调用答复口径汇总材料",
+            "scope": [
+              "先只处理北河一家，不并入其他家数据"
+            ],
+            "owner": null,
+            "participants": [],
+            "deadline": null,
+            "constraints": [
+              "不要每次临时翻群，需收拢留存",
+              "南江数据先不要与北河失败调用口径混在一起，避免对不上"
+            ],
+            "dependencies": [],
+            "required_capabilities": [
+              "customer_review"
+            ],
+            "dispatch_ready": false
+          }
+        ],
+        "agent_tasks": []
+      },
+      "requests": [
+        {
+          "sequence": 95,
+          "tool": "emit_gm_agent_semantic_observation_v692",
+          "raw_sha256": "c2d9324ebc79c560794c4ec6ba2f73fae81222b45ce646820b211b802c3f5839",
+          "schema_sha256": "f5b6264de230b2393018b39978b45bbb28deb7ee301eabd4ea1dc91b8fb776d8",
+          "regular_schema_sha256": "f5b6264de230b2393018b39978b45bbb28deb7ee301eabd4ea1dc91b8fb776d8",
+          "message_id": "eval-m-006-336406b067ad",
+          "branch": "regular",
+          "raw": {
+            "message_results": [
+              {
+                "message_index": 0,
+                "message_acts": [
+                  {
+                    "act_type": "refine",
+                    "semantic_kind": "task_update",
+                    "requested_service": "none",
+                    "durability": "session"
+                  }
+                ],
+                "task_deltas": [
+                  {
+                    "event_type": "update",
+                    "link_type": "candidate",
+                    "link_id": "candidate_d7534cd4bffbf974_0",
+                    "parent": null,
+                    "task_kind": "general",
+                    "required_capabilities": [],
+                    "formation_signal": "task_proposed",
+                    "execution_commitment": "none",
+                    "commitment_evidence": [
+                      "approval_only"
+                    ],
+                    "delivery_coverage": "not_applicable",
+                    "field_ops": [
+                      {
+                        "field": "scope",
+                        "operation": "set",
+                        "value": "先只处理北河一家，不并入其他家数据"
+                      }
+                    ],
+                    "user_execution_plan": null,
+                    "prior_evidence_message_ids": [
+                      "eval-m-005-0c5e8b62b711"
+                    ],
+                    "confidence": 0.82,
+                    "intent_key": "candidate_d7534cd4bffbf974_0"
+                  }
+                ],
+                "context_links": []
+              }
+            ]
+          },
+          "legacy": {
+            "accepted": true,
+            "valid_count": 1,
+            "requests": {},
+            "invalid": [],
+            "observations": [
+              {
+                "message_id": "eval-m-006-336406b067ad",
+                "execution_followup": "none",
+                "message_acts": [
+                  {
+                    "act_type": "refine",
+                    "semantic_kind": "task_update",
+                    "operation": "none",
+                    "link_type": "none",
+                    "link_id": null,
+                    "goal_key": null,
+                    "goal": null,
+                    "fact_updates": [],
+                    "requested_effect": "none",
+                    "requested_service": "none",
+                    "durability": "session",
+                    "required_capabilities": [],
+                    "addressed_agent_ref": null,
+                    "evidence_message_ids": [
+                      "eval-m-006-336406b067ad"
+                    ],
+                    "confidence": 1.0
+                  }
+                ],
+                "task_deltas": [
+                  {
+                    "event_type": "update",
+                    "operation": "propose_update",
+                    "link_type": "candidate",
+                    "link_id": "candidate_d7534cd4bffbf974_0",
+                    "work_relation": "same_work",
+                    "parent_link_type": null,
+                    "parent_link_id": null,
+                    "task_kind": "general",
+                    "required_capabilities": [],
+                    "formation_signal": "task_proposed",
+                    "execution_commitment": "none",
+                    "field_ops": [
+                      {
+                        "field": "scope",
+                        "operation": "set",
+                        "value": "先只处理北河一家，不并入其他家数据",
+                        "semantic_key": "scope",
+                        "conflict_key": null,
+                        "target_fact_ids": [],
+                        "evidence_message_ids": [
+                          "eval-m-006-336406b067ad",
+                          "eval-m-005-0c5e8b62b711"
+                        ],
+                        "reason": ""
+                      }
+                    ],
+                    "user_execution_plan": null,
+                    "evidence_message_ids": [
+                      "eval-m-006-336406b067ad",
+                      "eval-m-005-0c5e8b62b711"
+                    ],
+                    "reason_codes": [],
+                    "reason_summary": "",
+                    "confidence": 0.82,
+                    "intent_key": "candidate_d7534cd4bffbf974_0",
+                    "commitment_evidence": [
+                      "approval_only"
+                    ],
+                    "delivery_coverage": "not_applicable",
+                    "execution_triggers": [],
+                    "execution_trigger": "none",
+                    "execution_directive": "none"
+                  }
+                ],
+                "context_links": []
+              }
+            ]
+          },
+          "strict": {
+            "accepted": true,
+            "valid_count": 1,
+            "requests": {},
+            "invalid": [],
+            "observations": [
+              {
+                "message_id": "eval-m-006-336406b067ad",
+                "execution_followup": "none",
+                "message_acts": [
+                  {
+                    "act_type": "refine",
+                    "semantic_kind": "task_update",
+                    "operation": "none",
+                    "link_type": "none",
+                    "link_id": null,
+                    "goal_key": null,
+                    "goal": null,
+                    "fact_updates": [],
+                    "requested_effect": "none",
+                    "requested_service": "none",
+                    "durability": "session",
+                    "required_capabilities": [],
+                    "addressed_agent_ref": null,
+                    "evidence_message_ids": [
+                      "eval-m-006-336406b067ad"
+                    ],
+                    "confidence": 1.0
+                  }
+                ],
+                "task_deltas": [
+                  {
+                    "event_type": "update",
+                    "operation": "propose_update",
+                    "link_type": "candidate",
+                    "link_id": "candidate_d7534cd4bffbf974_0",
+                    "work_relation": "same_work",
+                    "parent_link_type": null,
+                    "parent_link_id": null,
+                    "task_kind": "general",
+                    "required_capabilities": [],
+                    "formation_signal": "task_proposed",
+                    "execution_commitment": "none",
+                    "field_ops": [
+                      {
+                        "field": "scope",
+                        "operation": "set",
+                        "value": "先只处理北河一家，不并入其他家数据",
+                        "semantic_key": "scope",
+                        "conflict_key": null,
+                        "target_fact_ids": [],
+                        "evidence_message_ids": [
+                          "eval-m-006-336406b067ad",
+                          "eval-m-005-0c5e8b62b711"
+                        ],
+                        "reason": ""
+                      }
+                    ],
+                    "user_execution_plan": null,
+                    "evidence_message_ids": [
+                      "eval-m-006-336406b067ad",
+                      "eval-m-005-0c5e8b62b711"
+                    ],
+                    "reason_codes": [],
+                    "reason_summary": "",
+                    "confidence": 0.82,
+                    "intent_key": "candidate_d7534cd4bffbf974_0",
+                    "commitment_evidence": [
+                      "approval_only"
+                    ],
+                    "delivery_coverage": "not_applicable",
+                    "execution_triggers": [],
+                    "execution_trigger": "none",
+                    "execution_directive": "none"
+                  }
+                ],
+                "context_links": []
+              }
+            ]
+          },
+          "raw_schema_errors": [],
+          "legacy_accepts_strict_rejects": false
+        }
+      ]
+    },
+    {
+      "arm": "N1",
+      "source_message_id": "ptb_002",
+      "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\N1\\c11\\transport_raw_io.jsonl",
+      "state_after": {
+        "tasks": [],
+        "candidates": [],
+        "agent_tasks": []
+      },
+      "requests": [
+        {
+          "sequence": 101,
+          "tool": "emit_gm_agent_observer_narrow_n1",
+          "raw_sha256": "a50706a94bf562ee351fb4c316ef6494bdac92f900570e4507042dcb72307b2c",
+          "schema_sha256": "eb6b580527075a75a94e532bd5f273a55a0e5813d4a2f90b37b67b2e44e93014",
+          "regular_schema_sha256": "3ac7c6148aa0c496ff7bbb499d034c11d7cbd68a35eaf4ea03a746e3d0ff2115",
+          "message_id": "eval-m-002-b12345563383",
+          "branch": "regular",
+          "raw": {
+            "message_results": [
+              {
+                "message_index": 0,
+                "message_acts": [
+                  {
+                    "act_type": "request",
+                    "semantic_kind": "durable_work",
+                    "requested_service": "work_execution",
+                    "durability": "durable"
+                  }
+                ],
+                "task_deltas": [
+                  {
+                    "event_type": "create",
+                    "link_type": "new_intent",
+                    "link_id": null,
+                    "parent": null,
+                    "task_kind": "general",
+                    "required_capabilities": [
+                      "customer_review"
+                    ],
+                    "formation_signal": "task_proposed",
+                    "execution_commitment": "request_only",
+                    "commitment_evidence": [
+                      "none"
+                    ],
+                    "delivery_coverage": "uncovered",
+                    "field_ops": [
+                      {
+                        "field": "title",
+                        "operation": "set",
+                        "value": "北河失败调用答复口径整理"
+                      },
+                      {
+                        "field": "objective",
+                        "operation": "set",
+                        "value": "把北河失败调用相关答复收拢成可复用材料，避免每次临时翻群"
+                      },
+                      {
+                        "field": "deliverable",
+                        "operation": "set",
+                        "value": "北河失败调用答复口径/说明材料"
+                      },
+                      {
+                        "field": "scope",
+                        "operation": "set",
+                        "value": "北河失败调用相关答复内容"
+                      },
+                      {
+                        "field": "inputs",
+                        "operation": "set",
+                        "value": "群内此前关于北河失败调用的答复记录"
+                      }
+                    ],
+                    "user_execution_plan": null,
+                    "prior_evidence_message_ids": [
+                      "eval-m-001-9607f951f576"
+                    ],
+                    "confidence": 0.62,
+                    "intent_key": "beihe_failed_call_response_pack"
+                  }
+                ],
+                "context_links": [
+                  {
+                    "link_type": "candidate",
+                    "link_id": null,
+                    "relation": "asks_about",
+                    "confidence": 0.5
+                  }
+                ]
+              }
+            ]
+          },
+          "legacy": {
+            "accepted": true,
+            "valid_count": 1,
+            "requests": {},
+            "invalid": [],
+            "observations": [
+              {
+                "message_id": "eval-m-002-b12345563383",
+                "execution_followup": "none",
+                "message_acts": [
+                  {
+                    "act_type": "request",
+                    "semantic_kind": "durable_work",
+                    "operation": "none",
+                    "link_type": "none",
+                    "link_id": null,
+                    "goal_key": null,
+                    "goal": null,
+                    "fact_updates": [],
+                    "requested_effect": "none",
+                    "requested_service": "work_execution",
+                    "durability": "durable",
+                    "required_capabilities": [],
+                    "addressed_agent_ref": null,
+                    "evidence_message_ids": [
+                      "eval-m-002-b12345563383"
+                    ],
+                    "confidence": 1.0
+                  }
+                ],
+                "task_deltas": [
+                  {
+                    "event_type": "create",
+                    "operation": "propose_update",
+                    "link_type": "new_intent",
+                    "link_id": null,
+                    "work_relation": "independent_work",
+                    "parent_link_type": null,
+                    "parent_link_id": null,
+                    "task_kind": "general",
+                    "required_capabilities": [
+                      "customer_review"
+                    ],
+                    "formation_signal": "task_proposed",
+                    "execution_commitment": "request_only",
+                    "field_ops": [
+                      {
+                        "field": "title",
+                        "operation": "set",
+                        "value": "北河失败调用答复口径整理",
+                        "semantic_key": "title",
+                        "conflict_key": "scalar:title",
+                        "target_fact_ids": [],
+                        "evidence_message_ids": [
+                          "eval-m-002-b12345563383",
+                          "eval-m-001-9607f951f576"
+                        ],
+                        "reason": ""
+                      },
+                      {
+                        "field": "objective",
+                        "operation": "set",
+                        "value": "把北河失败调用相关答复收拢成可复用材料，避免每次临时翻群",
+                        "semantic_key": "objective",
+                        "conflict_key": "scalar:objective",
+                        "target_fact_ids": [],
+                        "evidence_message_ids": [
+                          "eval-m-002-b12345563383",
+                          "eval-m-001-9607f951f576"
+                        ],
+                        "reason": ""
+                      },
+                      {
+                        "field": "deliverable",
+                        "operation": "set",
+                        "value": "北河失败调用答复口径/说明材料",
+                        "semantic_key": "deliverable",
+                        "conflict_key": "scalar:deliverable",
+                        "target_fact_ids": [],
+                        "evidence_message_ids": [
+                          "eval-m-002-b12345563383",
+                          "eval-m-001-9607f951f576"
+                        ],
+                        "reason": ""
+                      },
+                      {
+                        "field": "scope",
+                        "operation": "set",
+                        "value": "北河失败调用相关答复内容",
+                        "semantic_key": "scope",
+                        "conflict_key": null,
+                        "target_fact_ids": [],
+                        "evidence_message_ids": [
+                          "eval-m-002-b12345563383",
+                          "eval-m-001-9607f951f576"
+                        ],
+                        "reason": ""
+                      },
+                      {
+                        "field": "inputs",
+                        "operation": "set",
+                        "value": "群内此前关于北河失败调用的答复记录",
+                        "semantic_key": "inputs",
+                        "conflict_key": null,
+                        "target_fact_ids": [],
+                        "evidence_message_ids": [
+                          "eval-m-002-b12345563383",
+                          "eval-m-001-9607f951f576"
+                        ],
+                        "reason": ""
+                      }
+                    ],
+                    "user_execution_plan": null,
+                    "evidence_message_ids": [
+                      "eval-m-002-b12345563383",
+                      "eval-m-001-9607f951f576"
+                    ],
+                    "reason_codes": [],
+                    "reason_summary": "",
+                    "confidence": 0.62,
+                    "intent_key": "beihe_failed_call_response_pack",
+                    "commitment_evidence": [
+                      "none"
+                    ],
+                    "delivery_coverage": "uncovered",
+                    "execution_triggers": [],
+                    "execution_trigger": "none",
+                    "execution_directive": "none"
+                  }
+                ],
+                "context_links": []
+              }
+            ]
+          },
+          "strict": {
+            "accepted": false,
+            "exception": "StructuredOutputError",
+            "error": "oneshot_entry_schema:message_results.0.context_links:[{'link_type': 'candidate', 'link_id': None, 'relation': 'asks_about', 'confidence': 0.5}] is expected to be empty"
+          },
+          "raw_schema_errors": [
+            {
+              "path": "message_results/0/context_links",
+              "message": "[{'link_type': 'candidate', 'link_id': None, 'relation': 'asks_about', 'confidence': 0.5}] is expected to be empty"
+            }
+          ],
+          "legacy_accepts_strict_rejects": true
+        },
+        {
+          "sequence": 102,
+          "tool": "emit_gm_agent_semantic_observation_v692",
+          "raw_sha256": "154370e6b41b300937667bbf128944ad066ab79f50084094bdbecc2bbb9eb2d8",
+          "schema_sha256": "3ac7c6148aa0c496ff7bbb499d034c11d7cbd68a35eaf4ea03a746e3d0ff2115",
+          "regular_schema_sha256": "3ac7c6148aa0c496ff7bbb499d034c11d7cbd68a35eaf4ea03a746e3d0ff2115",
+          "message_id": "eval-m-002-b12345563383",
+          "branch": "regular",
+          "raw": {
+            "message_results": [
+              {
+                "message_index": 0,
+                "message_acts": [
+                  {
+                    "act_type": "confirm",
+                    "semantic_kind": "task_update",
+                    "requested_service": "none",
+                    "durability": "session"
+                  }
+                ],
+                "task_deltas": [],
+                "context_links": []
+              }
+            ]
+          },
+          "legacy": {
+            "accepted": true,
+            "valid_count": 1,
+            "requests": {},
+            "invalid": [],
+            "observations": [
+              {
+                "message_id": "eval-m-002-b12345563383",
+                "execution_followup": "none",
+                "message_acts": [
+                  {
+                    "act_type": "confirm",
+                    "semantic_kind": "task_update",
+                    "operation": "none",
+                    "link_type": "none",
+                    "link_id": null,
+                    "goal_key": null,
+                    "goal": null,
+                    "fact_updates": [],
+                    "requested_effect": "none",
+                    "requested_service": "none",
+                    "durability": "session",
+                    "required_capabilities": [],
+                    "addressed_agent_ref": null,
+                    "evidence_message_ids": [
+                      "eval-m-002-b12345563383"
+                    ],
+                    "confidence": 1.0
+                  }
+                ],
+                "task_deltas": [],
+                "context_links": []
+              }
+            ]
+          },
+          "strict": {
+            "accepted": true,
+            "valid_count": 1,
+            "requests": {},
+            "invalid": [],
+            "observations": [
+              {
+                "message_id": "eval-m-002-b12345563383",
+                "execution_followup": "none",
+                "message_acts": [
+                  {
+                    "act_type": "confirm",
+                    "semantic_kind": "task_update",
+                    "operation": "none",
+                    "link_type": "none",
+                    "link_id": null,
+                    "goal_key": null,
+                    "goal": null,
+                    "fact_updates": [],
+                    "requested_effect": "none",
+                    "requested_service": "none",
+                    "durability": "session",
+                    "required_capabilities": [],
+                    "addressed_agent_ref": null,
+                    "evidence_message_ids": [
+                      "eval-m-002-b12345563383"
+                    ],
+                    "confidence": 1.0
+                  }
+                ],
+                "task_deltas": [],
+                "context_links": []
+              }
+            ]
+          },
+          "raw_schema_errors": [],
+          "legacy_accepts_strict_rejects": false
+        }
+      ]
+    },
+    {
+      "arm": "N1",
+      "source_message_id": "ptb_003",
+      "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\N1\\c11\\transport_raw_io.jsonl",
+      "state_after": {
+        "tasks": [],
+        "candidates": [],
+        "agent_tasks": []
+      },
+      "requests": [
+        {
+          "sequence": 103,
+          "tool": "emit_gm_agent_observer_narrow_n1",
+          "raw_sha256": "c5707c8cbdeef1d8942a4125415755e94040fdc04cd04beaecb79d98b0f04fa3",
+          "schema_sha256": "eb6b580527075a75a94e532bd5f273a55a0e5813d4a2f90b37b67b2e44e93014",
+          "regular_schema_sha256": "3ac7c6148aa0c496ff7bbb499d034c11d7cbd68a35eaf4ea03a746e3d0ff2115",
+          "message_id": "eval-m-003-ff1a3a66cbff",
+          "branch": "regular",
+          "raw": {
+            "message_results": [
+              {
+                "message_index": 0,
+                "message_acts": [
+                  {
+                    "act_type": "inform",
+                    "semantic_kind": "task_update",
+                    "requested_service": "none",
+                    "durability": "session"
+                  }
+                ],
+                "task_deltas": [
+                  {
+                    "event_type": "create",
+                    "link_type": "new_intent",
+                    "link_id": null,
+                    "parent": null,
+                    "task_kind": "general",
+                    "required_capabilities": [
+                      "customer_review"
+                    ],
+                    "formation_signal": "task_proposed",
+                    "execution_commitment": "proposer_commitment",
+                    "commitment_evidence": [
+                      "none"
+                    ],
+                    "delivery_coverage": "partially_covered",
+                    "field_ops": [
+                      {
+                        "field": "title",
+                        "operation": "set",
+                        "value": "北河失败调用问题统一答复材料"
+                      },
+                      {
+                        "field": "objective",
+                        "operation": "set",
+                        "value": "收拢北河反复询问的失败调用问题，形成可复用的统一答复，避免每次临时翻群"
+                      },
+                      {
+                        "field": "deliverable",
+                        "operation": "set",
+                        "value": "近七天活跃与失败调用数据，问题按产品与实施分类"
+                      },
+                      {
+                        "field": "participants",
+                        "operation": "add",
+                        "value": "数据-小何：六点前补充近七天活跃和失败调用数据"
+                      },
+                      {
+                        "field": "dependency",
+                        "operation": "add",
+                        "value": "近七天活跃和失败调用数据由数据-小何六点前提供"
+                      },
+                      {
+                        "field": "deadline",
+                        "operation": "set",
+                        "value": "2026-08-14 18:00 前提供数据"
+                      },
+                      {
+                        "field": "constraints",
+                        "operation": "add",
+                        "value": "问题需按产品和实施分类，以便区分跟进责任"
+                      }
+                    ],
+                    "user_execution_plan": null,
+                    "prior_evidence_message_ids": [
+                      "eval-m-001-9607f951f576",
+                      "eval-m-002-b12345563383"
+                    ],
+                    "confidence": 0.72,
+                    "intent_key": "beihe_failed_call_unified_reply"
+                  }
+                ],
+                "context_links": [
+                  {
+                    "link_type": "candidate",
+                    "link_id": null,
+                    "relation": "asks_about",
+                    "confidence": 0.5
+                  }
+                ]
+              }
+            ]
+          },
+          "legacy": {
+            "accepted": true,
+            "valid_count": 1,
+            "requests": {},
+            "invalid": [],
+            "observations": [
+              {
+                "message_id": "eval-m-003-ff1a3a66cbff",
+                "execution_followup": "none",
+                "message_acts": [
+                  {
+                    "act_type": "inform",
+                    "semantic_kind": "task_update",
+                    "operation": "none",
+                    "link_type": "none",
+                    "link_id": null,
+                    "goal_key": null,
+                    "goal": null,
+                    "fact_updates": [],
+                    "requested_effect": "none",
+                    "requested_service": "none",
+                    "durability": "session",
+                    "required_capabilities": [],
+                    "addressed_agent_ref": null,
+                    "evidence_message_ids": [
+                      "eval-m-003-ff1a3a66cbff"
+                    ],
+                    "confidence": 1.0
+                  }
+                ],
+                "task_deltas": [
+                  {
+                    "event_type": "create",
+                    "operation": "propose_update",
+                    "link_type": "new_intent",
+                    "link_id": null,
+                    "work_relation": "independent_work",
+                    "parent_link_type": null,
+                    "parent_link_id": null,
+                    "task_kind": "general",
+                    "required_capabilities": [
+                      "customer_review"
+                    ],
+                    "formation_signal": "task_proposed",
+                    "execution_commitment": "proposer_commitment",
+                    "field_ops": [
+                      {
+                        "field": "title",
+                        "operation": "set",
+                        "value": "北河失败调用问题统一答复材料",
+                        "semantic_key": "title",
+                        "conflict_key": "scalar:title",
+                        "target_fact_ids": [],
+                        "evidence_message_ids": [
+                          "eval-m-003-ff1a3a66cbff",
+                          "eval-m-001-9607f951f576",
+                          "eval-m-002-b12345563383"
+                        ],
+                        "reason": ""
+                      },
+                      {
+                        "field": "objective",
+                        "operation": "set",
+                        "value": "收拢北河反复询问的失败调用问题，形成可复用的统一答复，避免每次临时翻群",
+                        "semantic_key": "objective",
+                        "conflict_key": "scalar:objective",
+                        "target_fact_ids": [],
+                        "evidence_message_ids": [
+                          "eval-m-003-ff1a3a66cbff",
+                          "eval-m-001-9607f951f576",
+                          "eval-m-002-b12345563383"
+                        ],
+                        "reason": ""
+                      },
+                      {
+                        "field": "deliverable",
+                        "operation": "set",
+                        "value": "近七天活跃与失败调用数据，问题按产品与实施分类",
+                        "semantic_key": "deliverable",
+                        "conflict_key": "scalar:deliverable",
+                        "target_fact_ids": [],
+                        "evidence_message_ids": [
+                          "eval-m-003-ff1a3a66cbff",
+                          "eval-m-001-9607f951f576",
+                          "eval-m-002-b12345563383"
+                        ],
+                        "reason": ""
+                      },
+                      {
+                        "field": "participants",
+                        "operation": "add",
+                        "value": "数据-小何：六点前补充近七天活跃和失败调用数据",
+                        "semantic_key": "participants",
+                        "conflict_key": null,
+                        "target_fact_ids": [],
+                        "evidence_message_ids": [
+                          "eval-m-003-ff1a3a66cbff",
+                          "eval-m-001-9607f951f576",
+                          "eval-m-002-b12345563383"
+                        ],
+                        "reason": ""
+                      },
+                      {
+                        "field": "dependency",
+                        "operation": "add",
+                        "value": "近七天活跃和失败调用数据由数据-小何六点前提供",
+                        "semantic_key": "dependency",
+                        "conflict_key": null,
+                        "target_fact_ids": [],
+                        "evidence_message_ids": [
+                          "eval-m-003-ff1a3a66cbff",
+                          "eval-m-001-9607f951f576",
+                          "eval-m-002-b12345563383"
+                        ],
+                        "reason": ""
+                      },
+                      {
+                        "field": "deadline",
+                        "operation": "set",
+                        "value": "2026-08-14 18:00 前提供数据",
+                        "semantic_key": "deadline",
+                        "conflict_key": "scalar:deadline",
+                        "target_fact_ids": [],
+                        "evidence_message_ids": [
+                          "eval-m-003-ff1a3a66cbff",
+                          "eval-m-001-9607f951f576",
+                          "eval-m-002-b12345563383"
+                        ],
+                        "reason": ""
+                      },
+                      {
+                        "field": "constraints",
+                        "operation": "add",
+                        "value": "问题需按产品和实施分类，以便区分跟进责任",
+                        "semantic_key": "constraints",
+                        "conflict_key": null,
+                        "target_fact_ids": [],
+                        "evidence_message_ids": [
+                          "eval-m-003-ff1a3a66cbff",
+                          "eval-m-001-9607f951f576",
+                          "eval-m-002-b12345563383"
+                        ],
+                        "reason": ""
+                      }
+                    ],
+                    "user_execution_plan": null,
+                    "evidence_message_ids": [
+                      "eval-m-003-ff1a3a66cbff",
+                      "eval-m-001-9607f951f576",
+                      "eval-m-002-b12345563383"
+                    ],
+                    "reason_codes": [],
+                    "reason_summary": "",
+                    "confidence": 0.72,
+                    "intent_key": "beihe_failed_call_unified_reply",
+                    "commitment_evidence": [
+                      "none"
+                    ],
+                    "delivery_coverage": "partially_covered",
+                    "execution_triggers": [],
+                    "execution_trigger": "none",
+                    "execution_directive": "none"
+                  }
+                ],
+                "context_links": []
+              }
+            ]
+          },
+          "strict": {
+            "accepted": false,
+            "exception": "StructuredOutputError",
+            "error": "oneshot_entry_schema:message_results.0.context_links:[{'link_type': 'candidate', 'link_id': None, 'relation': 'asks_about', 'confidence': 0.5}] is expected to be empty"
+          },
+          "raw_schema_errors": [
+            {
+              "path": "message_results/0/context_links",
+              "message": "[{'link_type': 'candidate', 'link_id': None, 'relation': 'asks_about', 'confidence': 0.5}] is expected to be empty"
+            }
+          ],
+          "legacy_accepts_strict_rejects": true
+        },
+        {
+          "sequence": 104,
+          "tool": "emit_gm_agent_semantic_observation_v692",
+          "raw_sha256": "6fba4b0ad3b62b8acb766c321bbb373d908bbea89508e1f53cce0d7ab79abe64",
+          "schema_sha256": "3ac7c6148aa0c496ff7bbb499d034c11d7cbd68a35eaf4ea03a746e3d0ff2115",
+          "regular_schema_sha256": "3ac7c6148aa0c496ff7bbb499d034c11d7cbd68a35eaf4ea03a746e3d0ff2115",
+          "message_id": "eval-m-003-ff1a3a66cbff",
+          "branch": "regular",
+          "raw": {
+            "message_results": [
+              {
+                "message_index": 0,
+                "message_acts": [
+                  {
+                    "act_type": "inform",
+                    "semantic_kind": "task_update",
+                    "requested_service": "none",
+                    "durability": "session"
+                  }
+                ],
+                "task_deltas": [
+                  {
+                    "event_type": "create",
+                    "link_type": "new_intent",
+                    "link_id": null,
+                    "parent": null,
+                    "task_kind": "data_analysis",
+                    "required_capabilities": [
+                      "data_analysis"
+                    ],
+                    "formation_signal": "task_proposed",
+                    "execution_commitment": "proposer_commitment",
+                    "commitment_evidence": [
+                      "none"
+                    ],
+                    "delivery_coverage": "partially_covered",
+                    "field_ops": [
+                      {
+                        "field": "title",
+                        "operation": "set",
+                        "value": "北河失败调用问题复盘材料"
+                      },
+                      {
+                        "field": "objective",
+                        "operation": "set",
+                        "value": "整理北河近七天活跃与失败调用情况，形成可复用的复盘材料，避免每次临时翻群"
+                      },
+                      {
+                        "field": "deliverable",
+                        "operation": "set",
+                        "value": "近七天活跃与失败调用数据及按产品、实施分类的问题清单"
+                      },
+                      {
+                        "field": "deadline",
+                        "operation": "set",
+                        "value": "今天18:00前"
+                      },
+                      {
+                        "field": "participants",
+                        "operation": "set",
+                        "value": "数据-小何：六点前补充近七天活跃和失败调用数据"
+                      },
+                      {
+                        "field": "dependency",
+                        "operation": "set",
+                        "value": "数据-小何六点前提供近七天活跃和失败调用数据"
+                      },
+                      {
+                        "field": "scope",
+                        "operation": "set",
+                        "value": "问题按产品和实施分类"
+                      },
+                      {
+                        "field": "constraints",
+                        "operation": "set",
+                        "value": "问题需区分产品与实施，否则无法看出责任归属"
+                      }
+                    ],
+                    "user_execution_plan": null,
+                    "prior_evidence_message_ids": [
+                      "eval-m-001-9607f951f576",
+                      "eval-m-002-b12345563383"
+                    ],
+                    "confidence": 0.72,
+                    "intent_key": "beihe_failed_call_review"
+                  }
+                ],
+                "context_links": [
+                  {
+                    "link_type": "candidate",
+                    "link_id": "candidate:beihe_failed_call_review",
+                    "relation": "asks_about",
+                    "confidence": 0.6
+                  }
+                ]
+              }
+            ]
+          },
+          "legacy": {
+            "accepted": false,
+            "valid_count": 0,
+            "requests": {},
+            "invalid": [
+              {
+                "category": "message_schema_validation",
+                "error": "semantic_v69_provider_schema_mismatch:context_links:[{'link_type': 'candidate', 'link_id': 'candidate:beihe_failed_call_review', 'relation': 'asks_about', 'confidence': 0.6}] is expected to be empty"
+              }
+            ],
+            "observations": []
+          },
+          "strict": {
+            "accepted": false,
+            "exception": "ValueError",
+            "error": "captured_regular_schema:message_results.0.context_links:[{'link_type': 'candidate', 'link_id': 'candidate:beihe_failed_call_review', 'relation': 'asks_about', 'confidence': 0.6}] is expected to be empty"
+          },
+          "raw_schema_errors": [
+            {
+              "path": "message_results/0/context_links",
+              "message": "[{'link_type': 'candidate', 'link_id': 'candidate:beihe_failed_call_review', 'relation': 'asks_about', 'confidence': 0.6}] is expected to be empty"
+            }
+          ],
+          "legacy_accepts_strict_rejects": false
+        }
+      ]
+    },
+    {
+      "arm": "N1",
+      "source_message_id": "ptb_005",
+      "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\N1\\c11\\transport_raw_io.jsonl",
+      "state_after": {
+        "tasks": [],
+        "candidates": [],
+        "agent_tasks": []
+      },
+      "requests": [
+        {
+          "sequence": 108,
+          "tool": "emit_gm_agent_observer_narrow_n1",
+          "raw_sha256": "cca8f69cb668f2e9e2ef169a7bef631614dc5cc2723cefc1d229825aec87ed8e",
+          "schema_sha256": "eb6b580527075a75a94e532bd5f273a55a0e5813d4a2f90b37b67b2e44e93014",
+          "regular_schema_sha256": "3ac7c6148aa0c496ff7bbb499d034c11d7cbd68a35eaf4ea03a746e3d0ff2115",
+          "message_id": "eval-m-006-336406b067ad",
+          "branch": "regular",
+          "raw": {
+            "message_results": [
+              {
+                "message_index": 0,
+                "message_acts": [
+                  {
+                    "act_type": "refine",
+                    "semantic_kind": "task_update",
+                    "requested_service": "work_change",
+                    "durability": "durable"
+                  }
+                ],
+                "task_deltas": [
+                  {
+                    "event_type": "create",
+                    "link_type": "new_intent",
+                    "link_id": null,
+                    "parent": null,
+                    "task_kind": "general",
+                    "required_capabilities": [],
+                    "formation_signal": "task_proposed",
+                    "execution_commitment": "none",
+                    "commitment_evidence": [
+                      "none"
+                    ],
+                    "delivery_coverage": "uncovered",
+                    "field_ops": [
+                      {
+                        "field": "scope",
+                        "operation": "set",
+                        "value": "先只做北河一家，不混入其他客户（如南江）的数据"
+                      }
+                    ],
+                    "user_execution_plan": null,
+                    "prior_evidence_message_ids": [
+                      "eval-m-001-9607f951f576",
+                      "eval-m-002-b12345563383",
+                      "eval-m-005-0c5e8b62b711"
+                    ],
+                    "confidence": 0.62,
+                    "intent_key": "beihai_failed_call_review"
+                  }
+                ],
+                "context_links": [
+                  {
+                    "link_type": "candidate",
+                    "link_id": "eval-m-002-b12345563383",
+                    "relation": "asks_about",
+                    "confidence": 0.5
+                  }
+                ]
+              }
+            ]
+          },
+          "legacy": {
+            "accepted": false,
+            "valid_count": 0,
+            "requests": {},
+            "invalid": [
+              {
+                "category": "message_schema_validation",
+                "error": "semantic_v69_provider_schema_mismatch:context_links:[{'link_type': 'candidate', 'link_id': 'eval-m-002-b12345563383', 'relation': 'asks_about', 'confidence': 0.5}] is expected to be empty"
+              }
+            ],
+            "observations": []
+          },
+          "strict": {
+            "accepted": false,
+            "exception": "StructuredOutputError",
+            "error": "oneshot_entry_schema:message_results.0.context_links:[{'link_type': 'candidate', 'link_id': 'eval-m-002-b12345563383', 'relation': 'asks_about', 'confidence': 0.5}] is expected to be empty"
+          },
+          "raw_schema_errors": [
+            {
+              "path": "message_results/0/context_links",
+              "message": "[{'link_type': 'candidate', 'link_id': 'eval-m-002-b12345563383', 'relation': 'asks_about', 'confidence': 0.5}] is expected to be empty"
+            }
+          ],
+          "legacy_accepts_strict_rejects": false
+        },
+        {
+          "sequence": 109,
+          "tool": "emit_gm_agent_semantic_observation_v692",
+          "raw_sha256": "0cf1940913107cd73d804ac9ce6434034380f0f901a9cf2adfe8c7cbf342960a",
+          "schema_sha256": "3ac7c6148aa0c496ff7bbb499d034c11d7cbd68a35eaf4ea03a746e3d0ff2115",
+          "regular_schema_sha256": "3ac7c6148aa0c496ff7bbb499d034c11d7cbd68a35eaf4ea03a746e3d0ff2115",
+          "message_id": "eval-m-006-336406b067ad",
+          "branch": "regular",
+          "raw": null,
+          "legacy": {
+            "accepted": false,
+            "valid_count": 0,
+            "requests": {},
+            "invalid": [
+              {
+                "category": "message_schema_validation",
+                "error": "1 validation error for ObservedTaskDelta\n  Value error, new_intent create requires a title field operation [type=value_error, input_value={'event_type': 'create', ...hai_failed_call_review'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.11/v/value_error"
+              }
+            ],
+            "observations": []
+          },
+          "strict": {
+            "accepted": false,
+            "exception": "JSONDecodeError",
+            "error": "Extra data: line 1 column 843 (char 842)"
+          },
+          "raw_schema_errors": [],
+          "legacy_accepts_strict_rejects": false
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "OFF": {
+      "observer_responses": 67,
+      "raw_schema_invalid": 7,
+      "legacy_accepts_strict_rejects": 5,
+      "new_one_shot": 0
+    },
+    "N1": {
+      "observer_responses": 64,
+      "raw_schema_invalid": 4,
+      "legacy_accepts_strict_rejects": 3,
+      "new_one_shot": 1
+    }
+  }
+}

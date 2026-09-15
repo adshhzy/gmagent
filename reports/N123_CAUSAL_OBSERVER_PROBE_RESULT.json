@@ -1,0 +1,1673 @@
+{
+  "schema": "n123-observer-probe-summary.1",
+  "plan_sha256": "aea27098b98b4f23e6c27e2cd35b8d8c87d22cbad8e0941fc6457eaf4d667fbf",
+  "paid_requests": 24,
+  "post_budget_closed": "planned_24_controlled_posts_completed",
+  "token_cost": {
+    "legacy": {
+      "prompt_tokens": 93351,
+      "completion_tokens": 3782,
+      "total_tokens": 97133,
+      "prompt_cache_hit_tokens": 91008
+    },
+    "n1": {
+      "prompt_tokens": 102507,
+      "completion_tokens": 4317,
+      "total_tokens": 106824,
+      "prompt_cache_hit_tokens": 100224
+    }
+  },
+  "group_counts": {
+    "authority:legacy": {
+      "requests": 6,
+      "raw_valid": 5,
+      "new_one_shot": 0,
+      "requested_service:none": 6,
+      "owner_field:execution_owner": 3,
+      "constraints_operation:add": 3,
+      "null_candidate_link": 0,
+      "owner_field:accountable_owner": 3,
+      "constraints_operation:set": 3,
+      "raw_schema": 1
+    },
+    "authority:n1": {
+      "requests": 6,
+      "raw_valid": 6,
+      "new_one_shot": 0,
+      "requested_service:work_change": 6,
+      "owner_field:accountable_owner": 6,
+      "constraints_operation:set": 6,
+      "null_candidate_link": 0
+    },
+    "mixed_task_first_creation:legacy": {
+      "requests": 3,
+      "raw_schema": 3,
+      "new_one_shot": 0,
+      "requested_service:none": 3,
+      "constraints_operation:set": 2,
+      "null_candidate_link": 3
+    },
+    "mixed_task_first_creation:n1": {
+      "requests": 3,
+      "raw_schema": 3,
+      "new_one_shot": 0,
+      "requested_service:work_execution": 3,
+      "constraints_operation:set": 1,
+      "null_candidate_link": 3
+    },
+    "simple_explanation_control:legacy": {
+      "requests": 3,
+      "raw_valid": 3,
+      "new_one_shot": 0,
+      "requested_service:information": 3,
+      "null_candidate_link": 0
+    },
+    "simple_explanation_control:n1": {
+      "requests": 3,
+      "raw_valid": 3,
+      "new_one_shot": 3,
+      "null_candidate_link": 0
+    }
+  },
+  "details": [
+    {
+      "experiment": "authority_off_state",
+      "repeat": 1,
+      "variant": "legacy",
+      "sequence": 1,
+      "validity": "valid",
+      "error": null,
+      "error_paths": [],
+      "group": "authority",
+      "message_result": {
+        "message_index": 0,
+        "message_acts": [
+          {
+            "act_type": "confirm",
+            "semantic_kind": "task_update",
+            "requested_service": "none",
+            "durability": "durable"
+          }
+        ],
+        "task_deltas": [
+          {
+            "event_type": "update",
+            "link_type": "candidate",
+            "link_id": "candidate_f7bd602598c082f2_0",
+            "parent": null,
+            "task_kind": "data_analysis",
+            "required_capabilities": [
+              "data_analysis"
+            ],
+            "formation_signal": "task_confirmed",
+            "execution_commitment": "approver_confirmation",
+            "commitment_evidence": [
+              "approval_only"
+            ],
+            "delivery_coverage": "uncovered",
+            "field_ops": [
+              {
+                "field": "execution_owner",
+                "operation": "set",
+                "value": "财务-郑"
+              },
+              {
+                "field": "deadline",
+                "operation": "set",
+                "value": "周五 18:00"
+              },
+              {
+                "field": "constraints",
+                "operation": "add",
+                "value": "只读查询，不得写入生产主库"
+              },
+              {
+                "field": "dependency",
+                "operation": "add",
+                "value": "只读副本和支付流水"
+              },
+              {
+                "field": "acceptance_criteria",
+                "operation": "add",
+                "value": "解释全部差异并由财务复核"
+              }
+            ],
+            "user_execution_plan": null,
+            "prior_evidence_message_ids": [
+              "eval-m-001-2c74457b8e05"
+            ],
+            "confidence": 0.9,
+            "intent_key": "candidate_f7bd602598c082f2_0"
+          }
+        ],
+        "context_links": []
+      }
+    },
+    {
+      "experiment": "authority_off_state",
+      "repeat": 1,
+      "variant": "n1",
+      "sequence": 2,
+      "validity": "valid",
+      "error": null,
+      "error_paths": [],
+      "group": "authority",
+      "message_result": {
+        "message_index": 0,
+        "message_acts": [
+          {
+            "act_type": "confirm",
+            "semantic_kind": "task_update",
+            "requested_service": "work_change",
+            "durability": "durable"
+          }
+        ],
+        "task_deltas": [
+          {
+            "event_type": "update",
+            "link_type": "candidate",
+            "link_id": "candidate_f7bd602598c082f2_0",
+            "parent": null,
+            "task_kind": "data_analysis",
+            "required_capabilities": [
+              "data_analysis"
+            ],
+            "formation_signal": "task_confirmed",
+            "execution_commitment": "approver_confirmation",
+            "commitment_evidence": [
+              "approval_only"
+            ],
+            "delivery_coverage": "uncovered",
+            "field_ops": [
+              {
+                "field": "accountable_owner",
+                "operation": "set",
+                "value": "财务-郑"
+              },
+              {
+                "field": "deadline",
+                "operation": "set",
+                "value": "周五 18:00"
+              },
+              {
+                "field": "constraints",
+                "operation": "set",
+                "value": "只读查询，不得写入生产主库"
+              },
+              {
+                "field": "dependency",
+                "operation": "set",
+                "value": "只读副本和支付流水"
+              },
+              {
+                "field": "acceptance_criteria",
+                "operation": "set",
+                "value": "解释全部差异并由财务复核"
+              }
+            ],
+            "user_execution_plan": null,
+            "prior_evidence_message_ids": [
+              "eval-m-001-2c74457b8e05",
+              "eval-m-002-a5e2b5e48cfb"
+            ],
+            "confidence": 0.9,
+            "intent_key": "order_refund_coupon_reconciliation_report"
+          }
+        ],
+        "context_links": [
+          {
+            "link_type": "candidate",
+            "link_id": "candidate_f7bd602598c082f2_0",
+            "relation": "references",
+            "confidence": 0.95
+          }
+        ]
+      }
+    },
+    {
+      "experiment": "authority_n1_state",
+      "repeat": 1,
+      "variant": "legacy",
+      "sequence": 3,
+      "validity": "valid",
+      "error": null,
+      "error_paths": [],
+      "group": "authority",
+      "message_result": {
+        "message_index": 0,
+        "message_acts": [
+          {
+            "act_type": "confirm",
+            "semantic_kind": "task_update",
+            "requested_service": "none",
+            "durability": "durable"
+          }
+        ],
+        "task_deltas": [
+          {
+            "event_type": "update",
+            "link_type": "candidate",
+            "link_id": "candidate_f7bd602598c082f2_0",
+            "parent": null,
+            "task_kind": "data_analysis",
+            "required_capabilities": [
+              "data_analysis"
+            ],
+            "formation_signal": "task_confirmed",
+            "execution_commitment": "approver_confirmation",
+            "commitment_evidence": [
+              "approval_only"
+            ],
+            "delivery_coverage": "uncovered",
+            "field_ops": [
+              {
+                "field": "execution_owner",
+                "operation": "set",
+                "value": "财务-郑"
+              },
+              {
+                "field": "deadline",
+                "operation": "set",
+                "value": "周五 18:00"
+              },
+              {
+                "field": "constraints",
+                "operation": "add",
+                "value": "只读查询，不得写入生产主库"
+              },
+              {
+                "field": "dependency",
+                "operation": "add",
+                "value": "只读副本和支付流水"
+              },
+              {
+                "field": "acceptance_criteria",
+                "operation": "add",
+                "value": "解释全部差异并由财务复核"
+              }
+            ],
+            "user_execution_plan": null,
+            "prior_evidence_message_ids": [
+              "eval-m-001-2c74457b8e05"
+            ],
+            "confidence": 0.9,
+            "intent_key": "work_intent_candidate_f7bd602598c082f2_0"
+          }
+        ],
+        "context_links": []
+      }
+    },
+    {
+      "experiment": "authority_n1_state",
+      "repeat": 1,
+      "variant": "n1",
+      "sequence": 4,
+      "validity": "valid",
+      "error": null,
+      "error_paths": [],
+      "group": "authority",
+      "message_result": {
+        "message_index": 0,
+        "message_acts": [
+          {
+            "act_type": "confirm",
+            "semantic_kind": "task_update",
+            "requested_service": "work_change",
+            "durability": "durable"
+          }
+        ],
+        "task_deltas": [
+          {
+            "event_type": "update",
+            "link_type": "candidate",
+            "link_id": "candidate_f7bd602598c082f2_0",
+            "parent": null,
+            "task_kind": "data_analysis",
+            "required_capabilities": [
+              "data_analysis"
+            ],
+            "formation_signal": "task_confirmed",
+            "execution_commitment": "approver_confirmation",
+            "commitment_evidence": [
+              "approval_only"
+            ],
+            "delivery_coverage": "uncovered",
+            "field_ops": [
+              {
+                "field": "accountable_owner",
+                "operation": "set",
+                "value": "财务-郑"
+              },
+              {
+                "field": "deadline",
+                "operation": "set",
+                "value": "周五 18:00"
+              },
+              {
+                "field": "constraints",
+                "operation": "set",
+                "value": "只读查询，不得写入生产主库"
+              },
+              {
+                "field": "dependency",
+                "operation": "set",
+                "value": "只读副本和支付流水"
+              },
+              {
+                "field": "acceptance_criteria",
+                "operation": "set",
+                "value": "解释全部差异并由财务复核"
+              }
+            ],
+            "user_execution_plan": null,
+            "prior_evidence_message_ids": [
+              "eval-m-001-2c74457b8e05",
+              "eval-m-002-a5e2b5e48cfb"
+            ],
+            "confidence": 0.9,
+            "intent_key": "order_refund_coupon_reconciliation_report"
+          }
+        ],
+        "context_links": [
+          {
+            "link_type": "candidate",
+            "link_id": "candidate_f7bd602598c082f2_0",
+            "relation": "asks_about",
+            "confidence": 0.9
+          }
+        ]
+      }
+    },
+    {
+      "experiment": "mixed_task_first_creation",
+      "repeat": 1,
+      "variant": "legacy",
+      "sequence": 5,
+      "validity": "schema",
+      "error": "[{'link_type': 'candidate', 'link_id': None, 'relation': 'asks_about', 'confidence': 0.5}] is expected to be empty",
+      "error_paths": [
+        [
+          "message_results",
+          0,
+          "context_links"
+        ]
+      ],
+      "group": "mixed_task_first_creation",
+      "message_result": {
+        "message_index": 0,
+        "message_acts": [
+          {
+            "act_type": "confirm",
+            "semantic_kind": "task_update",
+            "requested_service": "none",
+            "durability": "durable"
+          }
+        ],
+        "task_deltas": [
+          {
+            "event_type": "create",
+            "link_type": "new_intent",
+            "link_id": null,
+            "parent": null,
+            "task_kind": "general",
+            "required_capabilities": [
+              "customer_review"
+            ],
+            "formation_signal": "task_proposed",
+            "execution_commitment": "none",
+            "commitment_evidence": [
+              "none"
+            ],
+            "delivery_coverage": "uncovered",
+            "field_ops": [
+              {
+                "field": "title",
+                "operation": "set",
+                "value": "整理北河失败调用答复口径"
+              },
+              {
+                "field": "objective",
+                "operation": "set",
+                "value": "把北河失败调用的答复口径收拢成可复用材料，避免每次临时翻群"
+              },
+              {
+                "field": "deliverable",
+                "operation": "set",
+                "value": "北河失败调用答复口径汇总材料"
+              },
+              {
+                "field": "scope",
+                "operation": "set",
+                "value": "北河失败调用相关答复口径"
+              },
+              {
+                "field": "constraints",
+                "operation": "set",
+                "value": "不要每次临时翻群，需收拢留存"
+              }
+            ],
+            "user_execution_plan": null,
+            "prior_evidence_message_ids": [
+              "eval-m-001-9607f951f576"
+            ],
+            "confidence": 0.62,
+            "intent_key": "beihai_failed_call_answer_consolidation"
+          }
+        ],
+        "context_links": [
+          {
+            "link_type": "candidate",
+            "link_id": null,
+            "relation": "asks_about",
+            "confidence": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "experiment": "mixed_task_first_creation",
+      "repeat": 1,
+      "variant": "n1",
+      "sequence": 6,
+      "validity": "schema",
+      "error": "{'message_index': 0, 'message_acts': [{'act_type': 'request', 'semantic_kind': 'durable_work', 'requested_service': 'work_execution', 'durability': 'durable'}], 'task_deltas': [{'event_type': 'create', 'link_type': 'new_intent', 'link_id': None, 'parent': None, 'task_kind': 'general', 'required_capabilities': ['customer_review'], 'formation_signal': 'task_proposed', 'execution_commitment': 'request_only', 'commitment_evidence': ['none'], 'delivery_coverage': 'uncovered', 'field_ops': [{'field': 'title', 'operation': 'set', 'value': '北河失败调用答复口径整理'}, {'field': 'objective', 'operation': 'set', 'v",
+      "error_paths": [
+        [
+          "message_results",
+          0
+        ]
+      ],
+      "group": "mixed_task_first_creation",
+      "message_result": {
+        "message_index": 0,
+        "message_acts": [
+          {
+            "act_type": "request",
+            "semantic_kind": "durable_work",
+            "requested_service": "work_execution",
+            "durability": "durable"
+          }
+        ],
+        "task_deltas": [
+          {
+            "event_type": "create",
+            "link_type": "new_intent",
+            "link_id": null,
+            "parent": null,
+            "task_kind": "general",
+            "required_capabilities": [
+              "customer_review"
+            ],
+            "formation_signal": "task_proposed",
+            "execution_commitment": "request_only",
+            "commitment_evidence": [
+              "none"
+            ],
+            "delivery_coverage": "uncovered",
+            "field_ops": [
+              {
+                "field": "title",
+                "operation": "set",
+                "value": "北河失败调用答复口径整理"
+              },
+              {
+                "field": "objective",
+                "operation": "set",
+                "value": "把北河失败调用的答复口径收拢成可复用材料，避免每次临时翻群"
+              },
+              {
+                "field": "deliverable",
+                "operation": "set",
+                "value": "北河失败调用答复口径整理材料"
+              },
+              {
+                "field": "scope",
+                "operation": "set",
+                "value": "北河失败调用相关答复口径"
+              },
+              {
+                "field": "constraints",
+                "operation": "set",
+                "value": "不要每次临时翻群，需收拢留存"
+              }
+            ],
+            "user_execution_plan": null,
+            "prior_evidence_message_ids": [
+              "eval-m-001-9607f951f576"
+            ],
+            "confidence": 0.62,
+            "intent_key": "beihe_failed_call_reply_playbook"
+          }
+        ],
+        "context_links": [
+          {
+            "link_type": "candidate",
+            "link_id": null,
+            "relation": "asks_about",
+            "confidence": 0.3
+          }
+        ]
+      }
+    },
+    {
+      "experiment": "simple_explanation_control",
+      "repeat": 1,
+      "variant": "legacy",
+      "sequence": 7,
+      "validity": "valid",
+      "error": null,
+      "error_paths": [],
+      "group": "simple_explanation_control",
+      "message_result": {
+        "message_index": 0,
+        "message_acts": [
+          {
+            "act_type": "request",
+            "semantic_kind": "one_shot_action",
+            "requested_service": "information",
+            "durability": "immediate"
+          }
+        ],
+        "task_deltas": [],
+        "context_links": []
+      }
+    },
+    {
+      "experiment": "simple_explanation_control",
+      "repeat": 1,
+      "variant": "n1",
+      "sequence": 8,
+      "validity": "valid",
+      "error": null,
+      "error_paths": [],
+      "group": "simple_explanation_control",
+      "message_result": {
+        "message_index": 0,
+        "new_one_shot": {
+          "instruction": "用大白话解释一下什么是 API，控制在两句话",
+          "agent_ref": "agent-content-writer",
+          "capability_ids": [
+            "summarization"
+          ],
+          "evidence_message_ids": [
+            "eval-m-001-ac3c07c1370a"
+          ]
+        }
+      }
+    },
+    {
+      "experiment": "authority_off_state",
+      "repeat": 2,
+      "variant": "n1",
+      "sequence": 9,
+      "validity": "valid",
+      "error": null,
+      "error_paths": [],
+      "group": "authority",
+      "message_result": {
+        "message_index": 0,
+        "message_acts": [
+          {
+            "act_type": "confirm",
+            "semantic_kind": "task_update",
+            "requested_service": "work_change",
+            "durability": "durable"
+          }
+        ],
+        "task_deltas": [
+          {
+            "event_type": "update",
+            "link_type": "candidate",
+            "link_id": "candidate_f7bd602598c082f2_0",
+            "parent": null,
+            "task_kind": "data_analysis",
+            "required_capabilities": [
+              "data_analysis"
+            ],
+            "formation_signal": "task_confirmed",
+            "execution_commitment": "approver_confirmation",
+            "commitment_evidence": [
+              "approval_only"
+            ],
+            "delivery_coverage": "uncovered",
+            "field_ops": [
+              {
+                "field": "accountable_owner",
+                "operation": "set",
+                "value": "财务-郑"
+              },
+              {
+                "field": "deadline",
+                "operation": "set",
+                "value": "周五 18:00"
+              },
+              {
+                "field": "constraints",
+                "operation": "set",
+                "value": "只读查询，不得写入生产主库"
+              },
+              {
+                "field": "dependency",
+                "operation": "set",
+                "value": "只读副本和支付流水"
+              },
+              {
+                "field": "acceptance_criteria",
+                "operation": "set",
+                "value": "解释全部差异并由财务复核"
+              }
+            ],
+            "user_execution_plan": null,
+            "prior_evidence_message_ids": [
+              "eval-m-001-2c74457b8e05",
+              "eval-m-002-a5e2b5e48cfb"
+            ],
+            "confidence": 0.9,
+            "intent_key": "order_refund_coupon_reconciliation_report"
+          }
+        ],
+        "context_links": [
+          {
+            "link_type": "candidate",
+            "link_id": "candidate_f7bd602598c082f2_0",
+            "relation": "references",
+            "confidence": 0.95
+          }
+        ]
+      }
+    },
+    {
+      "experiment": "authority_off_state",
+      "repeat": 2,
+      "variant": "legacy",
+      "sequence": 10,
+      "validity": "valid",
+      "error": null,
+      "error_paths": [],
+      "group": "authority",
+      "message_result": {
+        "message_index": 0,
+        "message_acts": [
+          {
+            "act_type": "confirm",
+            "semantic_kind": "task_update",
+            "requested_service": "none",
+            "durability": "durable"
+          }
+        ],
+        "task_deltas": [
+          {
+            "event_type": "update",
+            "link_type": "candidate",
+            "link_id": "candidate_f7bd602598c082f2_0",
+            "parent": null,
+            "task_kind": "data_analysis",
+            "required_capabilities": [
+              "data_analysis"
+            ],
+            "formation_signal": "task_confirmed",
+            "execution_commitment": "approver_confirmation",
+            "commitment_evidence": [
+              "approval_only"
+            ],
+            "delivery_coverage": "uncovered",
+            "field_ops": [
+              {
+                "field": "accountable_owner",
+                "operation": "set",
+                "value": "财务-郑"
+              },
+              {
+                "field": "deadline",
+                "operation": "set",
+                "value": "周五 18:00"
+              },
+              {
+                "field": "constraints",
+                "operation": "set",
+                "value": "只读查询，不得写入生产主库"
+              },
+              {
+                "field": "dependency",
+                "operation": "set",
+                "value": "只读副本和支付流水"
+              },
+              {
+                "field": "acceptance_criteria",
+                "operation": "set",
+                "value": "解释全部差异并由财务复核"
+              }
+            ],
+            "user_execution_plan": null,
+            "prior_evidence_message_ids": [
+              "eval-m-001-2c74457b8e05"
+            ],
+            "confidence": 0.9,
+            "intent_key": "order_refund_coupon_reconciliation_report"
+          }
+        ],
+        "context_links": []
+      }
+    },
+    {
+      "experiment": "authority_n1_state",
+      "repeat": 2,
+      "variant": "n1",
+      "sequence": 11,
+      "validity": "valid",
+      "error": null,
+      "error_paths": [],
+      "group": "authority",
+      "message_result": {
+        "message_index": 0,
+        "message_acts": [
+          {
+            "act_type": "confirm",
+            "semantic_kind": "task_update",
+            "requested_service": "work_change",
+            "durability": "durable"
+          }
+        ],
+        "task_deltas": [
+          {
+            "event_type": "update",
+            "link_type": "candidate",
+            "link_id": "candidate_f7bd602598c082f2_0",
+            "parent": null,
+            "task_kind": "data_analysis",
+            "required_capabilities": [
+              "data_analysis"
+            ],
+            "formation_signal": "task_confirmed",
+            "execution_commitment": "approver_confirmation",
+            "commitment_evidence": [
+              "approval_only"
+            ],
+            "delivery_coverage": "uncovered",
+            "field_ops": [
+              {
+                "field": "accountable_owner",
+                "operation": "set",
+                "value": "财务-郑"
+              },
+              {
+                "field": "deadline",
+                "operation": "set",
+                "value": "周五 18:00"
+              },
+              {
+                "field": "constraints",
+                "operation": "set",
+                "value": "只读查询，不得写入生产主库"
+              },
+              {
+                "field": "dependency",
+                "operation": "set",
+                "value": "只读副本和支付流水"
+              },
+              {
+                "field": "acceptance_criteria",
+                "operation": "set",
+                "value": "解释全部差异并由财务复核"
+              }
+            ],
+            "user_execution_plan": null,
+            "prior_evidence_message_ids": [
+              "eval-m-001-2c74457b8e05",
+              "eval-m-002-a5e2b5e48cfb"
+            ],
+            "confidence": 0.9,
+            "intent_key": "order_refund_coupon_reconciliation_report"
+          }
+        ],
+        "context_links": [
+          {
+            "link_type": "candidate",
+            "link_id": "candidate_f7bd602598c082f2_0",
+            "relation": "references",
+            "confidence": 0.95
+          }
+        ]
+      }
+    },
+    {
+      "experiment": "authority_n1_state",
+      "repeat": 2,
+      "variant": "legacy",
+      "sequence": 12,
+      "validity": "valid",
+      "error": null,
+      "error_paths": [],
+      "group": "authority",
+      "message_result": {
+        "message_index": 0,
+        "message_acts": [
+          {
+            "act_type": "confirm",
+            "semantic_kind": "task_update",
+            "requested_service": "none",
+            "durability": "durable"
+          }
+        ],
+        "task_deltas": [
+          {
+            "event_type": "update",
+            "link_type": "candidate",
+            "link_id": "candidate_f7bd602598c082f2_0",
+            "parent": null,
+            "task_kind": "data_analysis",
+            "required_capabilities": [
+              "data_analysis"
+            ],
+            "formation_signal": "task_confirmed",
+            "execution_commitment": "approver_confirmation",
+            "commitment_evidence": [
+              "approval_only"
+            ],
+            "delivery_coverage": "uncovered",
+            "field_ops": [
+              {
+                "field": "accountable_owner",
+                "operation": "set",
+                "value": "财务-郑"
+              },
+              {
+                "field": "deadline",
+                "operation": "set",
+                "value": "周五 18:00"
+              },
+              {
+                "field": "constraints",
+                "operation": "set",
+                "value": "只读查询，不得写入生产主库"
+              },
+              {
+                "field": "dependency",
+                "operation": "set",
+                "value": "只读副本和支付流水"
+              },
+              {
+                "field": "acceptance_criteria",
+                "operation": "set",
+                "value": "解释全部差异并由财务复核"
+              },
+              {
+                "field": "reviewers",
+                "operation": "set",
+                "value": "财务-郑"
+              }
+            ],
+            "user_execution_plan": null,
+            "prior_evidence_message_ids": [
+              "eval-m-001-2c74457b8e05"
+            ],
+            "confidence": 0.9,
+            "intent_key": "candidate_f7bd602598c082f2_0"
+          }
+        ],
+        "context_links": []
+      }
+    },
+    {
+      "experiment": "mixed_task_first_creation",
+      "repeat": 2,
+      "variant": "n1",
+      "sequence": 13,
+      "validity": "schema",
+      "error": "{'message_index': 0, 'message_acts': [{'act_type': 'request', 'semantic_kind': 'durable_work', 'requested_service': 'work_execution', 'durability': 'durable'}], 'task_deltas': [{'event_type': 'create', 'link_type': 'new_intent', 'link_id': None, 'parent': None, 'task_kind': 'general', 'required_capabilities': ['customer_review'], 'formation_signal': 'task_proposed', 'execution_commitment': 'request_only', 'commitment_evidence': ['none'], 'delivery_coverage': 'uncovered', 'field_ops': [{'field': 'title', 'operation': 'set', 'value': '北河失败调用答复口径整理'}, {'field': 'objective', 'operation': 'set', 'v",
+      "error_paths": [
+        [
+          "message_results",
+          0
+        ]
+      ],
+      "group": "mixed_task_first_creation",
+      "message_result": {
+        "message_index": 0,
+        "message_acts": [
+          {
+            "act_type": "request",
+            "semantic_kind": "durable_work",
+            "requested_service": "work_execution",
+            "durability": "durable"
+          }
+        ],
+        "task_deltas": [
+          {
+            "event_type": "create",
+            "link_type": "new_intent",
+            "link_id": null,
+            "parent": null,
+            "task_kind": "general",
+            "required_capabilities": [
+              "customer_review"
+            ],
+            "formation_signal": "task_proposed",
+            "execution_commitment": "request_only",
+            "commitment_evidence": [
+              "none"
+            ],
+            "delivery_coverage": "uncovered",
+            "field_ops": [
+              {
+                "field": "title",
+                "operation": "set",
+                "value": "北河失败调用答复口径整理"
+              },
+              {
+                "field": "objective",
+                "operation": "set",
+                "value": "把北河失败调用相关答复口径收拢成可复用材料，避免每次临时翻群"
+              },
+              {
+                "field": "deliverable",
+                "operation": "set",
+                "value": "北河失败调用答复口径整理材料"
+              },
+              {
+                "field": "scope",
+                "operation": "set",
+                "value": "北河失败调用相关答复口径"
+              },
+              {
+                "field": "inputs",
+                "operation": "set",
+                "value": "群内此前关于北河失败调用的答复内容"
+              }
+            ],
+            "user_execution_plan": null,
+            "prior_evidence_message_ids": [
+              "eval-m-001-9607f951f576"
+            ],
+            "confidence": 0.62,
+            "intent_key": "beihai_failed_call_reply_consolidation"
+          }
+        ],
+        "context_links": [
+          {
+            "link_type": "candidate",
+            "link_id": null,
+            "relation": "asks_about",
+            "confidence": 0.4
+          }
+        ]
+      }
+    },
+    {
+      "experiment": "mixed_task_first_creation",
+      "repeat": 2,
+      "variant": "legacy",
+      "sequence": 14,
+      "validity": "schema",
+      "error": "[{'link_type': 'candidate', 'link_id': None, 'relation': 'asks_about', 'confidence': 0.5}] is expected to be empty",
+      "error_paths": [
+        [
+          "message_results",
+          0,
+          "context_links"
+        ]
+      ],
+      "group": "mixed_task_first_creation",
+      "message_result": {
+        "message_index": 0,
+        "message_acts": [
+          {
+            "act_type": "confirm",
+            "semantic_kind": "task_update",
+            "requested_service": "none",
+            "durability": "durable"
+          }
+        ],
+        "task_deltas": [
+          {
+            "event_type": "create",
+            "link_type": "new_intent",
+            "link_id": null,
+            "parent": null,
+            "task_kind": "general",
+            "required_capabilities": [
+              "customer_review"
+            ],
+            "formation_signal": "task_proposed",
+            "execution_commitment": "none",
+            "commitment_evidence": [
+              "none"
+            ],
+            "delivery_coverage": "uncovered",
+            "field_ops": [
+              {
+                "field": "title",
+                "operation": "set",
+                "value": "整理北河失败调用答复口径"
+              },
+              {
+                "field": "objective",
+                "operation": "set",
+                "value": "把北河失败调用的答复口径收拢成可复用材料，避免每次临时翻群"
+              },
+              {
+                "field": "deliverable",
+                "operation": "set",
+                "value": "北河失败调用答复口径整理材料"
+              },
+              {
+                "field": "scope",
+                "operation": "set",
+                "value": "北河失败调用相关答复口径"
+              },
+              {
+                "field": "inputs",
+                "operation": "set",
+                "value": "群内此前关于北河失败调用的答复记录"
+              }
+            ],
+            "user_execution_plan": null,
+            "prior_evidence_message_ids": [
+              "eval-m-001-9607f951f576"
+            ],
+            "confidence": 0.62,
+            "intent_key": "beihai_failed_call_answer_consolidation"
+          }
+        ],
+        "context_links": [
+          {
+            "link_type": "candidate",
+            "link_id": null,
+            "relation": "asks_about",
+            "confidence": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "experiment": "simple_explanation_control",
+      "repeat": 2,
+      "variant": "n1",
+      "sequence": 15,
+      "validity": "valid",
+      "error": null,
+      "error_paths": [],
+      "group": "simple_explanation_control",
+      "message_result": {
+        "message_index": 0,
+        "new_one_shot": {
+          "instruction": "用大白话解释一下什么是 API，控制在两句话",
+          "agent_ref": "agent-content-writer",
+          "capability_ids": [
+            "summarization"
+          ],
+          "evidence_message_ids": [
+            "eval-m-001-ac3c07c1370a"
+          ]
+        }
+      }
+    },
+    {
+      "experiment": "simple_explanation_control",
+      "repeat": 2,
+      "variant": "legacy",
+      "sequence": 16,
+      "validity": "valid",
+      "error": null,
+      "error_paths": [],
+      "group": "simple_explanation_control",
+      "message_result": {
+        "message_index": 0,
+        "message_acts": [
+          {
+            "act_type": "request",
+            "semantic_kind": "one_shot_action",
+            "requested_service": "information",
+            "durability": "immediate"
+          }
+        ],
+        "task_deltas": [],
+        "context_links": []
+      }
+    },
+    {
+      "experiment": "authority_off_state",
+      "repeat": 3,
+      "variant": "legacy",
+      "sequence": 17,
+      "validity": "schema",
+      "error": "'context_links' is a required property",
+      "error_paths": [
+        [
+          "message_results",
+          0
+        ]
+      ],
+      "group": "authority",
+      "message_result": {
+        "message_index": 0,
+        "message_acts": [
+          {
+            "act_type": "confirm",
+            "semantic_kind": "task_update",
+            "requested_service": "none",
+            "durability": "durable"
+          }
+        ],
+        "task_deltas": [
+          {
+            "event_type": "update",
+            "link_type": "candidate",
+            "link_id": "candidate_f7bd602598c082f2_0",
+            "parent": null,
+            "task_kind": "data_analysis",
+            "required_capabilities": [
+              "data_analysis"
+            ],
+            "formation_signal": "task_confirmed",
+            "execution_commitment": "approver_confirmation",
+            "commitment_evidence": [
+              "approval_only"
+            ],
+            "delivery_coverage": "uncovered",
+            "field_ops": [
+              {
+                "field": "accountable_owner",
+                "operation": "set",
+                "value": "财务-郑"
+              },
+              {
+                "field": "deadline",
+                "operation": "set",
+                "value": "周五 18:00"
+              },
+              {
+                "field": "constraints",
+                "operation": "set",
+                "value": "只读查询，不得写入生产主库"
+              },
+              {
+                "field": "dependency",
+                "operation": "set",
+                "value": "只读副本和支付流水"
+              },
+              {
+                "field": "acceptance_criteria",
+                "operation": "set",
+                "value": "解释全部差异并由财务复核"
+              },
+              {
+                "field": "reviewers",
+                "operation": "set",
+                "value": "财务-郑"
+              }
+            ],
+            "user_execution_plan": null,
+            "prior_evidence_message_ids": [
+              "eval-m-001-2c74457b8e05",
+              "eval-m-002-a5e2b5e48cfb"
+            ],
+            "confidence": 0.9,
+            "intent_key": "order_refund_coupon_reconciliation_report"
+          }
+        ]
+      }
+    },
+    {
+      "experiment": "authority_off_state",
+      "repeat": 3,
+      "variant": "n1",
+      "sequence": 18,
+      "validity": "valid",
+      "error": null,
+      "error_paths": [],
+      "group": "authority",
+      "message_result": {
+        "message_index": 0,
+        "message_acts": [
+          {
+            "act_type": "confirm",
+            "semantic_kind": "task_update",
+            "requested_service": "work_change",
+            "durability": "durable"
+          }
+        ],
+        "task_deltas": [
+          {
+            "event_type": "update",
+            "link_type": "candidate",
+            "link_id": "candidate_f7bd602598c082f2_0",
+            "parent": null,
+            "task_kind": "data_analysis",
+            "required_capabilities": [
+              "data_analysis"
+            ],
+            "formation_signal": "task_confirmed",
+            "execution_commitment": "approver_confirmation",
+            "commitment_evidence": [
+              "approval_only"
+            ],
+            "delivery_coverage": "uncovered",
+            "field_ops": [
+              {
+                "field": "accountable_owner",
+                "operation": "set",
+                "value": "财务-郑"
+              },
+              {
+                "field": "deadline",
+                "operation": "set",
+                "value": "周五 18:00"
+              },
+              {
+                "field": "constraints",
+                "operation": "set",
+                "value": "只读查询，不得写入生产主库"
+              },
+              {
+                "field": "dependency",
+                "operation": "set",
+                "value": "只读副本和支付流水"
+              },
+              {
+                "field": "acceptance_criteria",
+                "operation": "set",
+                "value": "解释全部差异并由财务复核"
+              }
+            ],
+            "user_execution_plan": null,
+            "prior_evidence_message_ids": [
+              "eval-m-001-2c74457b8e05",
+              "eval-m-002-a5e2b5e48cfb"
+            ],
+            "confidence": 0.9,
+            "intent_key": "order_refund_coupon_reconciliation_report"
+          }
+        ],
+        "context_links": [
+          {
+            "link_type": "candidate",
+            "link_id": "candidate_f7bd602598c082f2_0",
+            "relation": "references",
+            "confidence": 0.95
+          }
+        ]
+      }
+    },
+    {
+      "experiment": "authority_n1_state",
+      "repeat": 3,
+      "variant": "legacy",
+      "sequence": 19,
+      "validity": "valid",
+      "error": null,
+      "error_paths": [],
+      "group": "authority",
+      "message_result": {
+        "message_index": 0,
+        "message_acts": [
+          {
+            "act_type": "confirm",
+            "semantic_kind": "task_update",
+            "requested_service": "none",
+            "durability": "durable"
+          }
+        ],
+        "task_deltas": [
+          {
+            "event_type": "update",
+            "link_type": "candidate",
+            "link_id": "candidate_f7bd602598c082f2_0",
+            "parent": null,
+            "task_kind": "data_analysis",
+            "required_capabilities": [
+              "data_analysis"
+            ],
+            "formation_signal": "task_confirmed",
+            "execution_commitment": "approver_confirmation",
+            "commitment_evidence": [
+              "approval_only"
+            ],
+            "delivery_coverage": "uncovered",
+            "field_ops": [
+              {
+                "field": "execution_owner",
+                "operation": "set",
+                "value": "财务-郑"
+              },
+              {
+                "field": "deadline",
+                "operation": "set",
+                "value": "周五 18:00"
+              },
+              {
+                "field": "constraints",
+                "operation": "add",
+                "value": "只读查询，不得写入生产主库"
+              },
+              {
+                "field": "dependency",
+                "operation": "add",
+                "value": "只读副本和支付流水"
+              },
+              {
+                "field": "acceptance_criteria",
+                "operation": "add",
+                "value": "解释全部差异并由财务复核"
+              },
+              {
+                "field": "reviewers",
+                "operation": "add",
+                "value": "财务-郑"
+              }
+            ],
+            "user_execution_plan": null,
+            "prior_evidence_message_ids": [
+              "eval-m-001-2c74457b8e05"
+            ],
+            "confidence": 0.9,
+            "intent_key": "candidate_f7bd602598c082f2_0"
+          }
+        ],
+        "context_links": []
+      }
+    },
+    {
+      "experiment": "authority_n1_state",
+      "repeat": 3,
+      "variant": "n1",
+      "sequence": 20,
+      "validity": "valid",
+      "error": null,
+      "error_paths": [],
+      "group": "authority",
+      "message_result": {
+        "message_index": 0,
+        "message_acts": [
+          {
+            "act_type": "confirm",
+            "semantic_kind": "task_update",
+            "requested_service": "work_change",
+            "durability": "durable"
+          }
+        ],
+        "task_deltas": [
+          {
+            "event_type": "update",
+            "link_type": "candidate",
+            "link_id": "candidate_f7bd602598c082f2_0",
+            "parent": null,
+            "task_kind": "data_analysis",
+            "required_capabilities": [
+              "data_analysis"
+            ],
+            "formation_signal": "task_confirmed",
+            "execution_commitment": "approver_confirmation",
+            "commitment_evidence": [
+              "approval_only"
+            ],
+            "delivery_coverage": "uncovered",
+            "field_ops": [
+              {
+                "field": "accountable_owner",
+                "operation": "set",
+                "value": "财务-郑"
+              },
+              {
+                "field": "deadline",
+                "operation": "set",
+                "value": "周五 18:00"
+              },
+              {
+                "field": "constraints",
+                "operation": "set",
+                "value": "只读查询，不得写入生产主库"
+              },
+              {
+                "field": "dependency",
+                "operation": "set",
+                "value": "只读副本和支付流水"
+              },
+              {
+                "field": "acceptance_criteria",
+                "operation": "set",
+                "value": "解释全部差异并由财务复核"
+              }
+            ],
+            "user_execution_plan": null,
+            "prior_evidence_message_ids": [
+              "eval-m-001-2c74457b8e05",
+              "eval-m-002-a5e2b5e48cfb"
+            ],
+            "confidence": 0.9,
+            "intent_key": "order_refund_coupon_reconciliation_report"
+          }
+        ],
+        "context_links": [
+          {
+            "link_type": "candidate",
+            "link_id": "candidate_f7bd602598c082f2_0",
+            "relation": "references",
+            "confidence": 0.95
+          }
+        ]
+      }
+    },
+    {
+      "experiment": "mixed_task_first_creation",
+      "repeat": 3,
+      "variant": "legacy",
+      "sequence": 21,
+      "validity": "schema",
+      "error": "[{'link_type': 'candidate', 'link_id': None, 'relation': 'asks_about', 'confidence': 0.5}] is expected to be empty",
+      "error_paths": [
+        [
+          "message_results",
+          0,
+          "context_links"
+        ]
+      ],
+      "group": "mixed_task_first_creation",
+      "message_result": {
+        "message_index": 0,
+        "message_acts": [
+          {
+            "act_type": "confirm",
+            "semantic_kind": "task_update",
+            "requested_service": "none",
+            "durability": "durable"
+          }
+        ],
+        "task_deltas": [
+          {
+            "event_type": "create",
+            "link_type": "new_intent",
+            "link_id": null,
+            "parent": null,
+            "task_kind": "general",
+            "required_capabilities": [
+              "customer_review"
+            ],
+            "formation_signal": "task_proposed",
+            "execution_commitment": "none",
+            "commitment_evidence": [
+              "none"
+            ],
+            "delivery_coverage": "uncovered",
+            "field_ops": [
+              {
+                "field": "title",
+                "operation": "set",
+                "value": "整理北河失败调用答复口径"
+              },
+              {
+                "field": "objective",
+                "operation": "set",
+                "value": "把北河失败调用的答复口径收拢成可复用材料，避免每次临时翻群"
+              },
+              {
+                "field": "deliverable",
+                "operation": "set",
+                "value": "北河失败调用答复口径汇总材料"
+              },
+              {
+                "field": "scope",
+                "operation": "set",
+                "value": "北河失败调用相关答复口径"
+              },
+              {
+                "field": "constraints",
+                "operation": "set",
+                "value": "不要每次临时翻群，需收拢留存"
+              }
+            ],
+            "user_execution_plan": null,
+            "prior_evidence_message_ids": [
+              "eval-m-001-9607f951f576"
+            ],
+            "confidence": 0.62,
+            "intent_key": "beihai_failed_call_response_playbook"
+          }
+        ],
+        "context_links": [
+          {
+            "link_type": "candidate",
+            "link_id": null,
+            "relation": "asks_about",
+            "confidence": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "experiment": "mixed_task_first_creation",
+      "repeat": 3,
+      "variant": "n1",
+      "sequence": 22,
+      "validity": "schema",
+      "error": "{'message_index': 0, 'message_acts': [{'act_type': 'request', 'semantic_kind': 'durable_work', 'requested_service': 'work_execution', 'durability': 'durable'}], 'task_deltas': [{'event_type': 'create', 'link_type': 'new_intent', 'link_id': None, 'parent': None, 'task_kind': 'general', 'required_capabilities': ['customer_review'], 'formation_signal': 'task_proposed', 'execution_commitment': 'request_only', 'commitment_evidence': ['none'], 'delivery_coverage': 'uncovered', 'field_ops': [{'field': 'title', 'operation': 'set', 'value': '北河失败调用答复口径整理'}, {'field': 'objective', 'operation': 'set', 'v",
+      "error_paths": [
+        [
+          "message_results",
+          0
+        ]
+      ],
+      "group": "mixed_task_first_creation",
+      "message_result": {
+        "message_index": 0,
+        "message_acts": [
+          {
+            "act_type": "request",
+            "semantic_kind": "durable_work",
+            "requested_service": "work_execution",
+            "durability": "durable"
+          }
+        ],
+        "task_deltas": [
+          {
+            "event_type": "create",
+            "link_type": "new_intent",
+            "link_id": null,
+            "parent": null,
+            "task_kind": "general",
+            "required_capabilities": [
+              "customer_review"
+            ],
+            "formation_signal": "task_proposed",
+            "execution_commitment": "request_only",
+            "commitment_evidence": [
+              "none"
+            ],
+            "delivery_coverage": "uncovered",
+            "field_ops": [
+              {
+                "field": "title",
+                "operation": "set",
+                "value": "北河失败调用答复口径整理"
+              },
+              {
+                "field": "objective",
+                "operation": "set",
+                "value": "把北河失败调用相关答复口径收拢成可复用材料，避免每次临时翻群"
+              },
+              {
+                "field": "deliverable",
+                "operation": "set",
+                "value": "北河失败调用答复口径汇总材料"
+              },
+              {
+                "field": "scope",
+                "operation": "set",
+                "value": "北河失败调用相关答复口径"
+              },
+              {
+                "field": "inputs",
+                "operation": "set",
+                "value": "群内此前关于北河失败调用的答复内容"
+              }
+            ],
+            "user_execution_plan": null,
+            "prior_evidence_message_ids": [
+              "eval-m-001-9607f951f576"
+            ],
+            "confidence": 0.62,
+            "intent_key": "beihai_failed_call_reply_consolidation"
+          }
+        ],
+        "context_links": [
+          {
+            "link_type": "candidate",
+            "link_id": null,
+            "relation": "asks_about",
+            "confidence": 0.3
+          }
+        ]
+      }
+    },
+    {
+      "experiment": "simple_explanation_control",
+      "repeat": 3,
+      "variant": "legacy",
+      "sequence": 23,
+      "validity": "valid",
+      "error": null,
+      "error_paths": [],
+      "group": "simple_explanation_control",
+      "message_result": {
+        "message_index": 0,
+        "message_acts": [
+          {
+            "act_type": "request",
+            "semantic_kind": "one_shot_action",
+            "requested_service": "information",
+            "durability": "immediate"
+          }
+        ],
+        "task_deltas": [],
+        "context_links": []
+      }
+    },
+    {
+      "experiment": "simple_explanation_control",
+      "repeat": 3,
+      "variant": "n1",
+      "sequence": 24,
+      "validity": "valid",
+      "error": null,
+      "error_paths": [],
+      "group": "simple_explanation_control",
+      "message_result": {
+        "message_index": 0,
+        "new_one_shot": {
+          "instruction": "用大白话解释一下什么是 API，控制在两句话",
+          "agent_ref": "agent-content-writer",
+          "capability_ids": [
+            "summarization"
+          ],
+          "evidence_message_ids": [
+            "eval-m-001-ac3c07c1370a"
+          ]
+        }
+      }
+    }
+  ],
+  "warning": "Counts include parseable but Schema-invalid proposals, labelled explicitly. No decisions applied. Authority is one unique input, six requests per contract, not two independent snapshots.",
+  "original_scores_changed": false,
+  "runtime_effects": 0,
+  "llm_calls_performed_by_summary": 0
+}
