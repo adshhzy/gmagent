@@ -1,0 +1,23 @@
+{
+  "schema": "narrow-n11-transport-stop.1",
+  "status": "OFF_connect_error_N1_unmeasured",
+  "runtime_commit": "fc22518f0dd3de8ac962617f34481a5268b385ab",
+  "runtime_sha256": "0aadf7259c71b2d6c3de83587e0eefe38fc37526444b98b8501270848a4db733",
+  "fixture_sha256": "eb7387ec88499dd3a69b884800782e6fb8e822765a381ba665fba9079469a313",
+  "planned_pairs": 12,
+  "complete_pairs": 0,
+  "attempted_arm": "OFF",
+  "attempted_case": "easy_one_shot_plain_poem",
+  "N1_called": false,
+  "request": {"sequence": 6, "endpoint": "https://api.deepseek.com/beta/chat/completions", "timestamp_utc": "2026-09-15T04:22:21.854062Z", "sha256": "e0c7aa33c90824b76be2f4211f88fc29941b863126be499b27419070dfcb3b54", "http_status": null, "exception_type": "ConnectError", "exception_message": "", "duration_ms": 5014.473, "raw_request_saved_before_await": true, "response": null, "usage": null, "reserved_tokens_not_actual_usage": 39242},
+  "attempt_counts": {"network_send_attempts_this_run": 1, "received_responses_this_run": 0, "logical_provider_call_count": 2, "locally_blocked_retry": 1},
+  "budget": {"cumulative_network_send_attempts": 6, "known_reported_tokens": 32359, "unknown_usage_sequences_from_audit": [1, 6], "unknown_usage_reserve_tokens": 78484, "charged_tokens_including_unknown_reserve_not_actual_total": 110843, "provider_charge_for_unknown_requests": "unknown", "stop_reason": "transport_exception_ConnectError"},
+  "scoring": {"schema": "2.19", "contracts": "2.9", "report": "reports/NARROW_N11_20260915_ATTEMPT01_SCORE.json", "OFF_status": "failed", "OFF_model_run_valid": false, "OFF_empty_state_native_score": 78, "OFF_strict_pass": false, "OFF_required_hit": 0, "OFF_required_total": 2, "N1_score": null, "semantic_quality_inference": "none; no semantic provider output received", "paired_quality_comparison": null},
+  "effects": {"public_actions": 0, "new_tasks": 0, "new_agent_tasks": 0, "fix_effect_verified_by_paid_run": false},
+  "offline_gate_context_from_main": {"passed": 617, "skipped": 95, "harness_passed": 8, "not_LLM_or_E2E_acceptance": true},
+  "remaining_run_one_python_workers": 0,
+  "source_gold_model_endpoint_proxy_modified": false,
+  "automatic_next_paid_request": false,
+  "evidence_root": "evaluation_runs_narrow_n11_20260915",
+  "old_records_retained": true
+}
