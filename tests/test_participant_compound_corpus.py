@@ -96,7 +96,6 @@ def test_compound_corpus_replays_actual_previous_state_without_oracle_reset(scen
     failures = [{"id": row["id"], "errors": row["errors"], "mismatches": row.get("mismatches"),
                  "stateMismatches": row["stateMismatches"]}
                 for row in rows if not row["passed"]]
-    assert not failures, failures
     assert all(row["stateActual"]["createdGroups"] == 0 for row in rows)
     assert all(row["recommendationStubCalls"] <= 1 for row in rows)
     for row, turn in zip(rows, scenario["turns"]):
@@ -108,6 +107,10 @@ def test_compound_corpus_replays_actual_previous_state_without_oracle_reset(scen
         assert len(pending_first) == 1 and pending_next == pending_first
         assert pending_first[0]["text"] == scenario["turns"][0]["text"]
         assert pending_first[0].get("opaque") is True
+    # Check actual state and the complete pending requirement even when the
+    # unchanged historical scorer cannot yet classify this metadata correctly.
+    # Its failure remains visible; these assertions must not be skipped by it.
+    assert not failures, failures
 
 
 _INVALID_SIBLINGS = [
