@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "participant-reviewed-matrix-resumed-completion/1",
+  "plannedJobs": 52,
+  "measuredJobs": 51,
+  "unavailableJobs": [
+    {
+      "sequence": 35,
+      "output": "20260915_reviewed_live_conversations_proposal_execution_20260914_r1_historical_peak_typed_repair.json",
+      "label": "historical_peak",
+      "suite": "conversations_proposal_execution_20260914",
+      "reason": "Historical ParticipantDraft rejects maxAgentsSource as extra_forbidden; reproduced with offline probe. Frozen fixture fields and historical business code were not changed.",
+      "score": null,
+      "status": "unmeasured_incompatible_fixture",
+      "originalAbortedJobUsage": "unknown; no completed report, not assumed zero"
+    }
+  ],
+  "resumedJobs": 17,
+  "allMeasurableJobsFinished": true,
+  "allOriginalJobsMeasured": false,
+  "productAcceptance": false
+}

@@ -1,0 +1,3703 @@
+{
+  "schemaVersion": "participant-conversations-evaluation/1",
+  "mode": "replay",
+  "providerMode": "live",
+  "evaluatedAt": "2026-09-15T09:51:14.447134+00:00",
+  "productionReadinessEvidence": false,
+  "passed": true,
+  "decisionDiagnostics": {
+    "schemaVersion": "participant-decision-diagnostics/1",
+    "buckets": {
+      "passed": 6
+    },
+    "auditedTurns": 4,
+    "decisionMeaningViolations": [],
+    "llmTurnsWithoutAudit": [],
+    "limitations": [
+      "Diagnostics do not modify pass/fail or frozen golds.",
+      "Reference-equivalent rejection may be a stale gold, state conflict or false rejection; human review required.",
+      "Upstream affected does not prove this turn has no independent model error.",
+      "Missing audits are unmeasured, not a passed fidelity check. Evidence/no-op legitimacy needs separate tests."
+    ]
+  },
+  "legacyStrictPassed": true,
+  "blockAppendCompatibilityPassed": true,
+  "elapsedSeconds": 5.868,
+  "experiment": {
+    "selectedScenariosSha256": "19771e3f3d882c3a534338d537010954a84a5bd15206775aceec2ded5e1e1a72",
+    "sourceSha256": {
+      "gmagent\\api.py": "e064dc1cedb3c15b02aca0045dd87852f7fdec09c7c5900eb3f92dd4c9ebc216",
+      "gmagent\\async_processing.py": "df3f9ec0be41ce53ec8e8d8f6f3e1ad9ba18c0d9e343b308798def314dbe4066",
+      "gmagent\\core_service.py": "53734d1903225fb28ccf90f099f04cc8de945250e240382237acb1cec07055f9",
+      "gmagent\\group_formation\\__init__.py": "2631a8b58adf5d8be3559b346a1a274fac9aa670e08877dc60f91d4b0e705a3f",
+      "gmagent\\group_formation\\agent_target_policy.py": "a302ad5449ec31361373dc29cc9dcb08c35ad4bf071e72561f254b8c81c84f61",
+      "gmagent\\group_formation\\brief.py": "57b1184eca5aa7347ad61edf402701972cbc8e21c6dd956a151559c1d6cbbe94",
+      "gmagent\\group_formation\\capability_cache.py": "f1fb6d3c6f31b541b10d1a986f15b748ac4e2a036a8386626f1b3a4cb9238292",
+      "gmagent\\group_formation\\continuation.py": "28293525acf1f835554e68d5c9bee49e31f4b0ace9bb9b66db6b251cf965ee9a",
+      "gmagent\\group_formation\\directory.py": "a9aa4256ea1b5a1ea9399721e450510ffd94261b7657c72e892f980fe1e75195",
+      "gmagent\\group_formation\\evaluation.py": "64d880a30a8aca7bad709782caf9f13ae7f2a472e94e6680a634a6c90ccc266c",
+      "gmagent\\group_formation\\evaluation_manifest.py": "02b32d574c320d70d676b9cdc81629dc2fe956144777498ec369bcd2c5ed9e9f",
+      "gmagent\\group_formation\\evaluation_metrics.py": "aebc18faa91899b20765c0af79c2bee5afab607106e60bc766580ea1d72b5a19",
+      "gmagent\\group_formation\\evaluation_quality.py": "0a120bac6f3dde31e0c31e21838b8f6e1c60d49bb64b4f3c1e77addff3056890",
+      "gmagent\\group_formation\\feedback.py": "30d738687c5c76462522e3f35245eb5a11046e7aebdebdfca4fc37ba4fc0bd58",
+      "gmagent\\group_formation\\feedback_diagnostics.py": "60a75f04dfc7311f4abce24fc38314c72b7d2dff55b31152e099cb2de312ed54",
+      "gmagent\\group_formation\\intent.py": "47a5ef2e2577b04ebe41932d0cf9d51f616eb1a9096474c0caee2b3e0f54c5e1",
+      "gmagent\\group_formation\\llm_interpreter.py": "73ab223f54ed0f09beb391318a37145e4f2c07abed135699db8eacd906a0684c",
+      "gmagent\\group_formation\\member_editor.py": "1e26cef56beab484b5cdb48181c331773dfe4ec6a41845981cd6ece28c040d5a",
+      "gmagent\\group_formation\\metric_evaluation.py": "2e0b5b96b4203d9988681f60f448b047202160934ead5b9bc4c18bc9f49acce1",
+      "gmagent\\group_formation\\notifications.py": "c137c04d04e16d82316f8d7f65c1d897bf30bfc1b9c47b243e0cb367b7131c9c",
+      "gmagent\\group_formation\\observability.py": "beff7baef36691c721e3e98a23b13acc66508a11d788eead90eb5ad75af8f385",
+      "gmagent\\group_formation\\output_diagnostics.py": "d1029ec6e8d9215d50a4e78c917ec340f44ccfec6f69b6f815438959f6d8b6fe",
+      "gmagent\\group_formation\\participant_agents.py": "27e6d166fb30ce0c7a665faffe785979af3586d51321f35dc842a256c85ded59",
+      "gmagent\\group_formation\\participant_commercial_metrics.py": "7f7782dd611c54ab055e50f5e692b4c398f6ea6de222eca2c767732817112222",
+      "gmagent\\group_formation\\participant_decision_diagnostics.py": "d25637ac8bab099193c6d253dfb6de46314554567352c0cc93c71b3d7aeaeb44",
+      "gmagent\\group_formation\\participant_field_constraints.py": "6d65717cdba8a868544f42012f064162f677545697dffcb55c325af9fe0b378d",
+      "gmagent\\group_formation\\participant_followup_bindings.py": "18f52e83e2188173692d17d2a4802dc927b5d5954f9196d588a184946f2b3fea",
+      "gmagent\\group_formation\\participant_names.py": "96f2fbb830a4f9da22ab86f575b4b0c8dda1a1fadca00d114d457b4d41b74944",
+      "gmagent\\group_formation\\participant_operations.py": "04ff9a3059faee71fd9485f929a1949820266469f38e610e9740df330602692b",
+      "gmagent\\group_formation\\participant_pending.py": "574348e8b3628422a0648a7c9d6c383b616f29b62568fe24d5e1289a1b2e96b4",
+      "gmagent\\group_formation\\participant_quantities.py": "843fdf083732b3e0507355af9936146f052f878df462b2b4d25e2cc88ff50d44",
+      "gmagent\\group_formation\\participant_recovery.py": "7c6a34dfe98e08b382414760dbd11ce2bea5cadd82f922d0edc1a7b70fdba6fd",
+      "gmagent\\group_formation\\participant_repository.py": "036b4cbaedda504ce8cee4f7f05a0376ecff6c43014b5722c12982e9ead18462",
+      "gmagent\\group_formation\\participant_semantic_retry.py": "059ac8122deab07b913a0b083508fde0f2b33c09fe0ea5549b4dbe7f98ce3d24",
+      "gmagent\\group_formation\\participant_typed_protocol.py": "88cfe17fa692b00bb7b1ebafa6a5dff97b64e4ded425430a73981fd58fcecca7",
+      "gmagent\\group_formation\\participants.py": "f53f321d986a03878837c10c7ce6f1c5cc833d19b775a8842913f2b67ffec896",
+      "gmagent\\group_formation\\preparation_errors.py": "7168f5a11df389cc77523fafa37f9fbc6297fc3b6602e1213e5c6a31b2909124",
+      "gmagent\\group_formation\\product_metrics.py": "4cab5647c4e9b4de817e0a1800594e6ab5447e652fd2618b81e7ae8ded8b58c3",
+      "gmagent\\group_formation\\protocol.py": "46295531550f62f811c6ebada4e923345a5c489f78d488f2443afc3c34b821e8",
+      "gmagent\\group_formation\\provisioning.py": "3791a59706a0d8190a7dae3774b87f553739f6ad1e1b3207affc8dce87f5c448",
+      "gmagent\\group_formation\\provisioning_worker.py": "9f1422d37217b3bd608c595ccb98426ef755eab8e00d42626074c58585bb0087",
+      "gmagent\\group_formation\\recommendation_metrics.py": "1a58957e63cb99488e6a3b2c097d79dc4e59153874d3d93fc4fd31626503e1cf",
+      "gmagent\\group_formation\\recommender.py": "a0a68d80bac24048acad3fc01689676b8312726d613557adbb2912f5c773973b",
+      "gmagent\\group_formation\\replay_evaluation.py": "1f94e86ae0989dec8581e0da652231d7c071290e0cd8efd6e222689dce6b9416",
+      "gmagent\\group_formation\\retrieval.py": "7062a5fcf244bbb357e1ef43206c0d8583b23c4cb4354c280bd57964028378fa",
+      "gmagent\\group_formation\\schema.py": "9eb8dd22adaebc19997627fa4945fa344acc7caefd6a3dc8a58bf30914c90a38",
+      "gmagent\\group_formation\\service.py": "7d69da3532be6bd437a46716feb084dc5fda36574a845a3c54e640e61d0857b7",
+      "gmagent\\integration_schema.py": "15754471beecfb197daed607251a83c1c6e995bee022e6ccf33e3e86b8bdd034",
+      "gmagent\\integration_store.py": "d9c2f9c8e342acb2b9006caf63d2919aa44a9314259e259c0d41d195d26424df",
+      "gmagent\\postgres_store.py": "cf18bd3f9fb2a3c0256dda3766ebf0e9d8ba35517724454de95d64442e77cd4b",
+      "gmagent\\scenarios\\__init__.py": "846450c3dd23321ad1ba39dfe1710092de8f45e15bea4af60f09ba235452e30e",
+      "gmagent\\scenarios\\api.py": "89ee7a2ccaf902c869baff24cd501861380c8447d6b2ddba1c889caa1b8887ac",
+      "gmagent\\scenarios\\binder.py": "23786592e90d6f8605dede8609741e6703fa45bf84638ec3bef20c3a5a71128d",
+      "gmagent\\scenarios\\compiler.py": "00feada66ca3c0ba48021f6f8097b7b7a3c7f0805b16c23506d647853658d1e7",
+      "gmagent\\scenarios\\contracts.py": "0b7d78cc8f19b52be5111d9ae471debe5b3170d6821928e0eee65412fcf8e093",
+      "gmagent\\scenarios\\errors.py": "f216829e04920533990412bfcd2fb38442d17b4d7d27bd2777506642ff2861ec",
+      "gmagent\\scenarios\\execution.py": "bbc3b37d922a69dd273cb294688128b2970966280b12588e1b83729463174243",
+      "gmagent\\scenarios\\group_formation_module.py": "c17b5e47e096a224d441b388188b2f9e9a7598281e1c5ae307e24d390aa59506",
+      "gmagent\\scenarios\\management.py": "b11b436c73b2de497237dce2161ba7745597f956110857ccdc89ee3dd563746d",
+      "gmagent\\scenarios\\module_runtime.py": "001e028c677c2b92a4174935d3b4a1c1f58882b0e48603f7af7d7f0af54cafb0",
+      "gmagent\\scenarios\\registry.py": "c2ca7df32eb220e20b3a7ed8c9092f2dddcccdc21b0b79f490b2478d3275a883",
+      "gmagent\\scenarios\\reporting.py": "10ef020aee177ada750a3c589ef297d753ef255c96b1b7b406a068c9129e47e6",
+      "gmagent\\scenarios\\scheduler.py": "9ee0dfebc1098638faeed204a11355c48214c46835a893ee47d9c5eb3bd51986",
+      "gmagent\\scenarios\\service.py": "3ee3f66586870538ef52fce73d12cf753cd3e53fec580f825852c1c492cdccd4",
+      "gmagent\\scenarios\\status_collection_module.py": "ca912511a4ab7d9d62e2bad287306d6a7bcd9a2a802462484249ff1d36e940e0",
+      "gmagent\\scenarios\\status_collection_trigger.py": "f4ef2644ebff6d448e91d8b3a3fafca933a4af778ae5a573b40a80d366301fcf",
+      "gmagent\\scenarios\\store.py": "60189846b17743c05c3c79aa44f5f14fdab4a1cd311284ae48076722e2802fc6",
+      "gmagent\\structured_llm.py": "0c0458536b429a1e6bc9ab9e41a5c646e00bb59a4b674d337c578882945994a3",
+      "scripts\\evaluate_participant_conversations.py": "0b331aa5364c26c9ce9054476423165b2bfc35272212cee2b1f7b16394ad1de7",
+      "scripts\\evaluate_participant_operations.py": "352ec79065fb39f76a173a930d2b1ae4938685b283d9fea23d4914c9f2c79adf",
+      "scripts\\participant_gold_revision.py": "e00209456ac4d39e78724943c31e8f6e8466e3f6c0b41bea5f6883d21f28cbbc",
+      "web\\chat-simulator.css": "a9383e5566f824fb4b9616528222d32d48cf5da5f3c408b7711d0f3e2ff55222",
+      "web\\chat-simulator.html": "86fa7079a088ea64052a483111a03356224e640c06d70ad2310b8a527ead2bdb",
+      "web\\chat-simulator.js": "eb503818680827c2bd19ed63bc396f88d1766a217e22b786dbf05c0434e25c72"
+    },
+    "sourceUnchangedAtEnd": true
+  },
+  "configuration": {
+    "timeoutSeconds": 3,
+    "maxOutputTokens": 256,
+    "retryLimit": 0,
+    "parserProtocol": "typed_repair",
+    "concurrency": 1,
+    "repeat": 1,
+    "model": null,
+    "realRecommender": false,
+    "database": "per-scenario temporary SQLite; deleted at end"
+  },
+  "scoring": {
+    "blockAppendCompatibility": "supplemental-explicit-opt-in-grounded-append-only/1",
+    "baselineComparableMetrics": "primary metrics and legacyStrict* preserve the original seven-field clarification metadata allowance",
+    "primaryMetrics": "pendingRequirements changes execution gates and remains a strict read-only-oracle violation; blockAppendCompatibility* is diagnostic only, not acceptance",
+    "recommendationQuantity": "proposalCounts is checked in stateExpected; maxRecommendations is not added to the operation mutation allowlist"
+  },
+  "summary": {
+    "scenarioRuns": 1,
+    "turnRuns": 6,
+    "passedTurns": 6,
+    "passedScenarios": 1,
+    "turnSuccessRate": 1.0,
+    "legacyStrictPassedTurns": 6,
+    "legacyStrictPassedScenarios": 1,
+    "legacyStrictTurnSuccessRate": 1.0,
+    "blockAppendCompatibilityPassedTurns": 6,
+    "blockAppendCompatibilityPassedScenarios": 1,
+    "blockAppendCompatibilityTurnSuccessRate": 1.0,
+    "blockAppendCompatibilityPassDelta": 0,
+    "blockAppendCompatibilityFalseMutationRate": 0.0,
+    "legacyStrictFalseMutationTurns": 0,
+    "legacyStrictUnauthorizedPersistedMutationTurns": 0,
+    "legacyStrictFalseMutationRate": 0.0,
+    "operationMeasuredTurns": 6,
+    "operationAccuracy": 1.0,
+    "stateMeasuredTurns": 6,
+    "stateAccuracy": 1.0,
+    "scenarioSuccessRate": 1.0,
+    "languageAccuracy": null,
+    "liveSmallParserWorkflowSuccessRate": 1.0,
+    "routeMeasuredTurns": 6,
+    "routeAccuracy": 1.0,
+    "quantityMeasuredTurns": 3,
+    "quantityCorrectness": 1.0,
+    "readonlyTurns": 1,
+    "falseMutationRate": 0.0,
+    "falseMutationAttemptRate": 0.0,
+    "mutatingTurns": 5,
+    "overEditRate": 0.0,
+    "anyUnauthorizedMutationRate": 0.0,
+    "unauthorizedPersistedMutationTurns": 0,
+    "allowedClarificationMetadataTurns": 0,
+    "creationProhibitedTurns": 4,
+    "unexpectedCreationTurns": 0,
+    "unexpectedCreationRate": 0.0,
+    "semanticRequestedTurns": 4,
+    "semanticRequestRatio": 0.6666666666666666,
+    "llmCalledTurns": 4,
+    "llmCallRatio": 0.6666666666666666,
+    "recommendationStubCalls": 2,
+    "recommendationRealCalls": 0,
+    "upstreamContaminatedTurns": 0,
+    "uncontaminatedFailedTurns": 0,
+    "quantityByType": {
+      "exact_target": {
+        "turns": 3,
+        "correct": 3
+      },
+      "ceiling": {
+        "turns": 2,
+        "correct": 2
+      },
+      "selected_count": {
+        "turns": 0,
+        "correct": 0
+      },
+      "proposal_count": {
+        "turns": 0,
+        "correct": 0
+      }
+    },
+    "latencyMs": {
+      "p50": 1156.136,
+      "p95": 1659.097
+    },
+    "errorCategories": {},
+    "tokenUsage": {
+      "measuredTurns": 4,
+      "unknownTurns": 2,
+      "inputTokens": 11623,
+      "outputTokens": 499,
+      "currencyCost": null,
+      "notCalledTurns": 2,
+      "unknownCalledTurns": 0
+    },
+    "rawSchemaMeasuredTurns": 4,
+    "rawSchemaValidTurns": 4,
+    "formatRepairedTurns": 0,
+    "formatRepairedPassedTurns": 0,
+    "semanticAttempts": 4,
+    "semanticRereadTurns": 0,
+    "firstPassRawSchemaValidTurns": 4,
+    "firstPassRawSchemaMeasuredTurns": 4,
+    "executionValidation": {
+      "measuredTurns": 4,
+      "unknownCalledTurns": 0,
+      "firstPassValidatedTurns": 4,
+      "firstPassRejectedTurns": 0,
+      "finalValidatedTurns": 4,
+      "rereadRecoveredToValidatedTurns": 0
+    }
+  },
+  "turns": [
+    {
+      "scenarioId": "core_01_open_ended_to_exact_team",
+      "category": "natural_start_and_followup",
+      "turn": 1,
+      "id": "core_01_open_ended_to_exact_team:1",
+      "repeat": 1,
+      "text": "帮忙建一个群",
+      "expected": {
+        "action": "start",
+        "fields": {},
+        "allowedMutationFields": [
+          "purpose",
+          "displayName"
+        ],
+        "mutationAllowed": true
+      },
+      "expectedReaction": "受理一个新草稿，询问用途和准备邀请谁；不能擅自推荐Agent或创建群。",
+      "stateExpected": {
+        "draftCount": 1,
+        "createdGroups": 0,
+        "agentPolicy": "not_requested"
+      },
+      "routeExpected": "handled",
+      "actual": {
+        "action": "start",
+        "addReferences": [],
+        "removeReferences": [],
+        "displayName": null,
+        "nameSource": null,
+        "purpose": null,
+        "targetDraftId": null,
+        "selectionEvidence": null,
+        "maxHumans": null,
+        "maxTotalMembers": null,
+        "agentPolicy": null,
+        "maxAgents": null,
+        "selectedAgentProposal": null,
+        "refreshAgents": false,
+        "clarificationReason": null,
+        "targetAgents": null,
+        "targetHumans": null,
+        "targetTotalMembers": null,
+        "clearLimits": [],
+        "recommendationMode": null,
+        "maxRecommendations": null,
+        "queryKind": null,
+        "queryProposals": [],
+        "queryAfterEdit": false,
+        "deferCreation": false,
+        "confirmAfterEdit": false,
+        "discardPendingRequirement": false,
+        "withdrawRequirementIds": [],
+        "semanticOperations": [],
+        "semanticMetrics": {}
+      },
+      "stateActual": {
+        "schemaVersion": "participant-draft/2",
+        "id": "pgd_0444860e0cbebcf2be9b3a5a3738",
+        "tenantId": "evaluation-only",
+        "platform": "offline-fixture",
+        "originGroupKey": "synthetic-core_01_open_ended_to_exact_team",
+        "requesterId": "owner",
+        "precedingAgentSessionId": null,
+        "purpose": "帮忙建一个群",
+        "displayName": "新建协作群",
+        "nameSource": "default",
+        "revision": 1,
+        "status": "needs_input",
+        "participants": [
+          {
+            "kind": "human",
+            "directoryId": "owner",
+            "displayName": "梁清",
+            "required": true,
+            "source": "requester",
+            "reason": "",
+            "sourceReferences": [],
+            "resolutionStatus": "resolved",
+            "invitationStatus": "not_sent"
+          }
+        ],
+        "references": [],
+        "unresolved": [],
+        "maxHumans": null,
+        "maxTotalMembers": null,
+        "agentPolicy": "not_requested",
+        "maxAgents": 3,
+        "maxAgentsSource": "default",
+        "targetAgents": null,
+        "agentTargetPolicy": "legacy",
+        "agentTargetHistory": [],
+        "targetHumans": null,
+        "targetTotalMembers": null,
+        "agentRequest": "",
+        "agentRecommendation": null,
+        "selectedAgentIds": [],
+        "selectedAgentRecommendationId": null,
+        "agentSelectionMode": "proposal",
+        "manualAgentBrief": null,
+        "memberEditReceipt": null,
+        "customAgentSummary": null,
+        "agentRecommendationError": null,
+        "issues": [
+          "准备邀请谁？请提供具体姓名。仅描述用途不会自动添加 Agent。"
+        ],
+        "parserMode": "deterministic",
+        "executionMode": "disabled",
+        "groupKey": null,
+        "externalGroupId": null,
+        "pendingQuestions": [
+          {
+            "id": "pgd_0444860e0cbebcf2be9b3a5a3738:1:purpose",
+            "field": "purpose",
+            "prompt": "这个群主要用来做什么？",
+            "revision": 1
+          },
+          {
+            "id": "pgd_0444860e0cbebcf2be9b3a5a3738:1:human_members",
+            "field": "human_members",
+            "prompt": "准备邀请哪些人？可以直接回复姓名或明确岗位；不需要 Agent 也可以建群。",
+            "revision": 1
+          }
+        ],
+        "pendingRequirements": [],
+        "dialogueState": "active",
+        "lastRelatedAt": 1789465868.7608614,
+        "continuationWindowSeconds": 180,
+        "sourceMessageIds": [
+          "core_01_open_ended_to_exact_team-r1-t1"
+        ],
+        "routingTrace": {
+          "mode": "deterministic",
+          "semanticCalls": 0,
+          "operations": []
+        },
+        "operationNotice": null,
+        "humanIds": [
+          "owner"
+        ],
+        "agentIds": [],
+        "humanCount": 1,
+        "agentCount": 0,
+        "proposalCounts": [],
+        "draftCount": 1,
+        "createdGroups": 0,
+        "pendingQuestionFields": [
+          "purpose",
+          "human_members"
+        ],
+        "pendingRequirementCount": 0,
+        "pendingRequirementReasons": [],
+        "unresolvedReferences": []
+      },
+      "passed": true,
+      "errors": [],
+      "semanticRequested": false,
+      "llmCalled": false,
+      "schemaValid": null,
+      "operationOutput": null,
+      "rawOutput": null,
+      "rawOutputTruncated": false,
+      "inputTokens": null,
+      "outputTokens": null,
+      "totalTokens": null,
+      "usageAvailable": false,
+      "recommendationStubCalls": 0,
+      "routeKind": "start",
+      "compilerMode": "deterministic",
+      "rejectionCode": null,
+      "mismatches": [],
+      "mutationAttempted": true,
+      "falseMutation": false,
+      "latencyMs": 20.492,
+      "routeActual": "handled",
+      "routeCorrect": true,
+      "stateObservation": {
+        "requesterId": "owner",
+        "originGroupKey": "synthetic-core_01_open_ended_to_exact_team"
+      },
+      "stateMismatches": [],
+      "operationPassed": true,
+      "statePassed": true,
+      "routePassed": true,
+      "persistedFieldsChanged": [
+        "agentPolicy",
+        "agentRequest",
+        "agentSelectionMode",
+        "agentTargetHistory",
+        "agentTargetPolicy",
+        "continuationWindowSeconds",
+        "dialogueState",
+        "displayName",
+        "executionMode",
+        "id",
+        "issues",
+        "lastRelatedAt",
+        "maxAgents",
+        "maxAgentsSource",
+        "nameSource",
+        "originGroupKey",
+        "parserMode",
+        "participants",
+        "pendingQuestions",
+        "pendingRequirements",
+        "platform",
+        "purpose",
+        "references",
+        "requesterId",
+        "revision",
+        "routingTrace",
+        "schemaVersion",
+        "selectedAgentIds",
+        "sourceMessageIds",
+        "status",
+        "tenantId",
+        "unresolved"
+      ],
+      "businessFieldsChanged": [
+        "agentPolicy",
+        "agentRequest",
+        "dialogueState",
+        "displayName",
+        "executionMode",
+        "maxAgents",
+        "maxAgentsSource",
+        "newDraft",
+        "participants",
+        "purpose",
+        "references",
+        "selectedAgentIds"
+      ],
+      "persistedMutation": true,
+      "legacyStrictClarificationMetadataChanged": false,
+      "clarificationMetadataChanged": false,
+      "blockAppendCompatibilityAllowed": false,
+      "allowClarificationMetadata": false,
+      "allowPendingRequirementAppend": false,
+      "reviewedPendingRequirementAppendAllowed": false,
+      "unauthorizedPersistedMutation": false,
+      "legacyStrictUnauthorizedPersistedMutation": false,
+      "blockAppendCompatibilityUnauthorizedPersistedMutation": false,
+      "createdGroupsBefore": 0,
+      "unexpectedCreation": false,
+      "unauthorizedStateFields": [],
+      "overEdit": false,
+      "falseMutationAttempt": false,
+      "legacyStrictFalseMutation": false,
+      "blockAppendCompatibilityFalseMutation": false,
+      "quantityMeasured": false,
+      "quantityCorrect": null,
+      "quantityTypes": [],
+      "semanticAttemptRecords": [],
+      "semanticAttemptCount": 0,
+      "firstPassRawSchemaValid": null,
+      "provider": null,
+      "model": null,
+      "recommendationRealCalls": 0,
+      "recommendationRecords": [],
+      "legacyStrictErrors": [],
+      "legacyStrictPassed": true,
+      "blockAppendCompatibilityErrors": [],
+      "blockAppendCompatibilityPassed": true,
+      "upstreamContaminated": false,
+      "firstFailureTurn": null,
+      "stateSnapshotSha256": "8674ce5287874e846b8fb6fac3e179e185d124f7635e67f26af3998f661c30f5"
+    },
+    {
+      "scenarioId": "core_01_open_ended_to_exact_team",
+      "category": "natural_start_and_followup",
+      "turn": 2,
+      "id": "core_01_open_ended_to_exact_team:2",
+      "repeat": 1,
+      "text": "做LLM自进化技术分析洞察的",
+      "expected": {
+        "action": "edit",
+        "fields": {
+          "purpose": "LLM自进化技术分析洞察"
+        },
+        "mutationAllowed": true
+      },
+      "expectedReaction": "把这句话当作前一轮用途追问的答案，保存技术洞察用途，仍不默认加入Agent。",
+      "stateExpected": {
+        "purpose": "LLM自进化技术分析洞察",
+        "agentPolicy": "not_requested"
+      },
+      "routeExpected": "handled",
+      "actual": {
+        "action": "edit",
+        "addReferences": [],
+        "removeReferences": [],
+        "displayName": null,
+        "nameSource": null,
+        "purpose": "LLM自进化技术分析洞察",
+        "targetDraftId": "pgd_0444860e0cbebcf2be9b3a5a3738",
+        "selectionEvidence": null,
+        "maxHumans": null,
+        "maxTotalMembers": null,
+        "agentPolicy": null,
+        "maxAgents": null,
+        "selectedAgentProposal": null,
+        "refreshAgents": false,
+        "clarificationReason": null,
+        "targetAgents": null,
+        "targetHumans": null,
+        "targetTotalMembers": null,
+        "clearLimits": [],
+        "recommendationMode": null,
+        "maxRecommendations": null,
+        "queryKind": null,
+        "queryProposals": [],
+        "queryAfterEdit": false,
+        "deferCreation": false,
+        "confirmAfterEdit": false,
+        "discardPendingRequirement": false,
+        "withdrawRequirementIds": [],
+        "semanticOperations": [
+          {
+            "op": "set",
+            "target": "purpose",
+            "mode": null,
+            "value": "LLM自进化技术分析洞察",
+            "evidence": "做LLM自进化技术分析洞察的"
+          }
+        ],
+        "semanticMetrics": {
+          "operationCount": 1,
+          "decisionAudit": {
+            "policy": "llm-decision-fidelity/1",
+            "proposedRoute": "related",
+            "proposedAsk": null,
+            "proposedOperations": [
+              {
+                "op": "set",
+                "target": "purpose",
+                "mode": null,
+                "value": "LLM自进化技术分析洞察",
+                "evidence": "做LLM自进化技术分析洞察的"
+              }
+            ],
+            "effectiveOperations": [
+              {
+                "op": "set",
+                "target": "purpose",
+                "mode": null,
+                "value": "LLM自进化技术分析洞察",
+                "evidence": "做LLM自进化技术分析洞察的"
+              }
+            ],
+            "outcome": "validated",
+            "noEffectOperationIndices": []
+          },
+          "protocol": "participant-typed-proposals/1",
+          "maxOutputTokens": 256,
+          "inputTokens": 2851,
+          "outputTokens": 120,
+          "inputCharacters": 1359,
+          "semanticCalls": 1,
+          "semanticAttempts": [
+            {
+              "attempt": 1,
+              "rawSchemaValid": true,
+              "rejectionCode": null,
+              "rawOutput": "{\"route\": \"related\", \"draft\": 1, \"ask\": null, \"actions\": [{\"evidence\": \"做LLM自进化技术分析洞察的\", \"kind\": \"purpose\", \"value\": \"LLM自进化技术分析洞察\"}]}",
+              "rawOutputTruncated": false,
+              "constraintField": null,
+              "stateConflict": false,
+              "decisionAudit": {
+                "policy": "llm-decision-fidelity/1",
+                "proposedRoute": "related",
+                "proposedAsk": null,
+                "proposedOperations": [
+                  {
+                    "op": "set",
+                    "target": "purpose",
+                    "mode": null,
+                    "value": "LLM自进化技术分析洞察",
+                    "evidence": "做LLM自进化技术分析洞察的"
+                  }
+                ],
+                "effectiveOperations": [
+                  {
+                    "op": "set",
+                    "target": "purpose",
+                    "mode": null,
+                    "value": "LLM自进化技术分析洞察",
+                    "evidence": "做LLM自进化技术分析洞察的"
+                  }
+                ],
+                "outcome": "validated",
+                "noEffectOperationIndices": []
+              },
+              "latencyMs": 1625,
+              "usage": {
+                "input_tokens": 2851,
+                "output_tokens": 120,
+                "total_tokens": 2971,
+                "cache_read_tokens": 2688,
+                "cache_write_tokens": 0,
+                "cache_miss_tokens": 163,
+                "cache_hit_ratio": 0.942827,
+                "raw": {
+                  "prompt_tokens": 2851,
+                  "completion_tokens": 120,
+                  "total_tokens": 2971,
+                  "prompt_tokens_details": {
+                    "cached_tokens": 2688
+                  },
+                  "prompt_cache_hit_tokens": 2688,
+                  "prompt_cache_miss_tokens": 163
+                }
+              }
+            }
+          ],
+          "repairEnabled": true,
+          "firstPassRawSchemaValid": true,
+          "proposedOperations": [
+            {
+              "evidence": "做LLM自进化技术分析洞察的",
+              "kind": "purpose",
+              "value": "LLM自进化技术分析洞察"
+            }
+          ],
+          "rawSchemaValid": true,
+          "formatRepairs": [],
+          "proposedRoute": "related",
+          "proposedAsk": null
+        }
+      },
+      "stateActual": {
+        "schemaVersion": "participant-draft/2",
+        "id": "pgd_0444860e0cbebcf2be9b3a5a3738",
+        "tenantId": "evaluation-only",
+        "platform": "offline-fixture",
+        "originGroupKey": "synthetic-core_01_open_ended_to_exact_team",
+        "requesterId": "owner",
+        "precedingAgentSessionId": null,
+        "purpose": "LLM自进化技术分析洞察",
+        "displayName": "LLM自进化技术分析洞察群",
+        "nameSource": "suggested",
+        "revision": 2,
+        "status": "needs_input",
+        "participants": [
+          {
+            "kind": "human",
+            "directoryId": "owner",
+            "displayName": "梁清",
+            "required": true,
+            "source": "requester",
+            "reason": "",
+            "sourceReferences": [],
+            "resolutionStatus": "resolved",
+            "invitationStatus": "not_sent"
+          }
+        ],
+        "references": [],
+        "unresolved": [],
+        "maxHumans": null,
+        "maxTotalMembers": null,
+        "agentPolicy": "not_requested",
+        "maxAgents": 3,
+        "maxAgentsSource": "default",
+        "targetAgents": null,
+        "agentTargetPolicy": "legacy",
+        "agentTargetHistory": [],
+        "targetHumans": null,
+        "targetTotalMembers": null,
+        "agentRequest": "",
+        "agentRecommendation": null,
+        "selectedAgentIds": [],
+        "selectedAgentRecommendationId": null,
+        "agentSelectionMode": "proposal",
+        "manualAgentBrief": null,
+        "memberEditReceipt": null,
+        "customAgentSummary": null,
+        "agentRecommendationError": null,
+        "issues": [
+          "准备邀请谁？请提供具体姓名。仅描述用途不会自动添加 Agent。"
+        ],
+        "parserMode": "llm_ops",
+        "executionMode": "disabled",
+        "groupKey": null,
+        "externalGroupId": null,
+        "pendingQuestions": [
+          {
+            "id": "pgd_0444860e0cbebcf2be9b3a5a3738:2:human_members",
+            "field": "human_members",
+            "prompt": "准备邀请哪些人？可以直接回复姓名或明确岗位；不需要 Agent 也可以建群。",
+            "revision": 2
+          }
+        ],
+        "pendingRequirements": [],
+        "dialogueState": "active",
+        "lastRelatedAt": 1789465870.4062195,
+        "continuationWindowSeconds": 180,
+        "sourceMessageIds": [
+          "core_01_open_ended_to_exact_team-r1-t1",
+          "core_01_open_ended_to_exact_team-r1-t2"
+        ],
+        "routingTrace": {
+          "mode": "llm_ops",
+          "semanticCalls": 1,
+          "operationCount": 1,
+          "decisionAudit": {
+            "policy": "llm-decision-fidelity/1",
+            "proposedRoute": "related",
+            "proposedAsk": null,
+            "proposedOperations": [
+              {
+                "op": "set",
+                "target": "purpose",
+                "mode": null,
+                "value": "LLM自进化技术分析洞察",
+                "evidence": "做LLM自进化技术分析洞察的"
+              }
+            ],
+            "effectiveOperations": [
+              {
+                "op": "set",
+                "target": "purpose",
+                "mode": null,
+                "value": "LLM自进化技术分析洞察",
+                "evidence": "做LLM自进化技术分析洞察的"
+              }
+            ],
+            "outcome": "validated",
+            "noEffectOperationIndices": []
+          },
+          "protocol": "participant-typed-proposals/1",
+          "maxOutputTokens": 256,
+          "inputTokens": 2851,
+          "outputTokens": 120,
+          "inputCharacters": 1359,
+          "semanticAttempts": [
+            {
+              "attempt": 1,
+              "rawSchemaValid": true,
+              "rejectionCode": null,
+              "rawOutput": "{\"route\": \"related\", \"draft\": 1, \"ask\": null, \"actions\": [{\"evidence\": \"做LLM自进化技术分析洞察的\", \"kind\": \"purpose\", \"value\": \"LLM自进化技术分析洞察\"}]}",
+              "rawOutputTruncated": false,
+              "constraintField": null,
+              "stateConflict": false,
+              "decisionAudit": {
+                "policy": "llm-decision-fidelity/1",
+                "proposedRoute": "related",
+                "proposedAsk": null,
+                "proposedOperations": [
+                  {
+                    "op": "set",
+                    "target": "purpose",
+                    "mode": null,
+                    "value": "LLM自进化技术分析洞察",
+                    "evidence": "做LLM自进化技术分析洞察的"
+                  }
+                ],
+                "effectiveOperations": [
+                  {
+                    "op": "set",
+                    "target": "purpose",
+                    "mode": null,
+                    "value": "LLM自进化技术分析洞察",
+                    "evidence": "做LLM自进化技术分析洞察的"
+                  }
+                ],
+                "outcome": "validated",
+                "noEffectOperationIndices": []
+              },
+              "latencyMs": 1625,
+              "usage": {
+                "input_tokens": 2851,
+                "output_tokens": 120,
+                "total_tokens": 2971,
+                "cache_read_tokens": 2688,
+                "cache_write_tokens": 0,
+                "cache_miss_tokens": 163,
+                "cache_hit_ratio": 0.942827,
+                "raw": {
+                  "prompt_tokens": 2851,
+                  "completion_tokens": 120,
+                  "total_tokens": 2971,
+                  "prompt_tokens_details": {
+                    "cached_tokens": 2688
+                  },
+                  "prompt_cache_hit_tokens": 2688,
+                  "prompt_cache_miss_tokens": 163
+                }
+              }
+            }
+          ],
+          "repairEnabled": true,
+          "firstPassRawSchemaValid": true,
+          "proposedOperations": [
+            {
+              "evidence": "做LLM自进化技术分析洞察的",
+              "kind": "purpose",
+              "value": "LLM自进化技术分析洞察"
+            }
+          ],
+          "rawSchemaValid": true,
+          "formatRepairs": [],
+          "proposedRoute": "related",
+          "proposedAsk": null,
+          "operations": [
+            {
+              "op": "set",
+              "target": "purpose",
+              "mode": null,
+              "value": "LLM自进化技术分析洞察",
+              "evidence": "做LLM自进化技术分析洞察的"
+            }
+          ]
+        },
+        "operationNotice": null,
+        "humanIds": [
+          "owner"
+        ],
+        "agentIds": [],
+        "humanCount": 1,
+        "agentCount": 0,
+        "proposalCounts": [],
+        "draftCount": 1,
+        "createdGroups": 0,
+        "pendingQuestionFields": [
+          "human_members"
+        ],
+        "pendingRequirementCount": 0,
+        "pendingRequirementReasons": [],
+        "unresolvedReferences": []
+      },
+      "passed": true,
+      "errors": [],
+      "semanticRequested": true,
+      "llmCalled": true,
+      "schemaValid": true,
+      "operationOutput": {
+        "route": "related",
+        "draft": 1,
+        "ops": [
+          {
+            "op": "set",
+            "target": "purpose",
+            "mode": null,
+            "value": "LLM自进化技术分析洞察",
+            "evidence": "做LLM自进化技术分析洞察的"
+          }
+        ],
+        "ask": null
+      },
+      "rawOutput": "{\"route\": \"related\", \"draft\": 1, \"ask\": null, \"actions\": [{\"evidence\": \"做LLM自进化技术分析洞察的\", \"kind\": \"purpose\", \"value\": \"LLM自进化技术分析洞察\"}]}",
+      "rawOutputTruncated": false,
+      "inputTokens": 2851,
+      "outputTokens": 120,
+      "totalTokens": 2971,
+      "usageAvailable": true,
+      "recommendationStubCalls": 0,
+      "routeKind": "weak",
+      "compilerMode": "llm_ops",
+      "rejectionCode": null,
+      "mismatches": [],
+      "mutationAttempted": true,
+      "falseMutation": false,
+      "latencyMs": 1637.087,
+      "routeActual": "handled",
+      "routeCorrect": true,
+      "stateObservation": {
+        "requesterId": "owner",
+        "originGroupKey": "synthetic-core_01_open_ended_to_exact_team"
+      },
+      "stateMismatches": [],
+      "operationPassed": true,
+      "statePassed": true,
+      "routePassed": true,
+      "persistedFieldsChanged": [
+        "displayName",
+        "lastRelatedAt",
+        "nameSource",
+        "parserMode",
+        "pendingQuestions",
+        "purpose",
+        "revision",
+        "routingTrace",
+        "sourceMessageIds"
+      ],
+      "businessFieldsChanged": [
+        "displayName",
+        "purpose"
+      ],
+      "persistedMutation": true,
+      "legacyStrictClarificationMetadataChanged": false,
+      "clarificationMetadataChanged": false,
+      "blockAppendCompatibilityAllowed": false,
+      "allowClarificationMetadata": false,
+      "allowPendingRequirementAppend": false,
+      "reviewedPendingRequirementAppendAllowed": false,
+      "unauthorizedPersistedMutation": false,
+      "legacyStrictUnauthorizedPersistedMutation": false,
+      "blockAppendCompatibilityUnauthorizedPersistedMutation": false,
+      "createdGroupsBefore": 0,
+      "unexpectedCreation": false,
+      "unauthorizedStateFields": [],
+      "overEdit": false,
+      "falseMutationAttempt": false,
+      "legacyStrictFalseMutation": false,
+      "blockAppendCompatibilityFalseMutation": false,
+      "quantityMeasured": false,
+      "quantityCorrect": null,
+      "quantityTypes": [],
+      "rawSchemaValid": true,
+      "formatRepairs": [],
+      "inputSha256": "8f66b8a3fcfab58b541af87aff8a1cd74c48809f1859e16b3dbf85cf9d94d971",
+      "inputCharacters": 1510,
+      "semanticError": null,
+      "semanticAttemptRecords": [
+        {
+          "semanticRequested": true,
+          "llmCalled": true,
+          "schemaValid": true,
+          "rawSchemaValid": true,
+          "formatRepairs": [],
+          "operationOutput": {
+            "route": "related",
+            "draft": 1,
+            "ops": [
+              {
+                "op": "set",
+                "target": "purpose",
+                "mode": null,
+                "value": "LLM自进化技术分析洞察",
+                "evidence": "做LLM自进化技术分析洞察的"
+              }
+            ],
+            "ask": null
+          },
+          "rawOutput": "{\"route\": \"related\", \"draft\": 1, \"ask\": null, \"actions\": [{\"evidence\": \"做LLM自进化技术分析洞察的\", \"kind\": \"purpose\", \"value\": \"LLM自进化技术分析洞察\"}]}",
+          "rawOutputTruncated": false,
+          "inputSha256": "8f66b8a3fcfab58b541af87aff8a1cd74c48809f1859e16b3dbf85cf9d94d971",
+          "inputCharacters": 1510,
+          "semanticError": null,
+          "exceptionType": null,
+          "inputTokens": 2851,
+          "outputTokens": 120,
+          "totalTokens": 2971,
+          "usageAvailable": true,
+          "latencyMs": 1608.381
+        }
+      ],
+      "semanticAttemptCount": 1,
+      "firstPassRawSchemaValid": true,
+      "provider": "deepseek",
+      "model": "deepseek-v4-flash",
+      "recommendationRealCalls": 0,
+      "recommendationRecords": [],
+      "legacyStrictErrors": [],
+      "legacyStrictPassed": true,
+      "blockAppendCompatibilityErrors": [],
+      "blockAppendCompatibilityPassed": true,
+      "upstreamContaminated": false,
+      "firstFailureTurn": null,
+      "stateSnapshotSha256": "b99fbdacf506145924b26b39a6e3c6a65016f6fe8bf4e815dfac8272a47f7714"
+    },
+    {
+      "scenarioId": "core_01_open_ended_to_exact_team",
+      "category": "natural_start_and_followup",
+      "turn": 3,
+      "id": "core_01_open_ended_to_exact_team:3",
+      "repeat": 1,
+      "text": "拉上黄挺和查勇",
+      "expected": {
+        "action": "edit",
+        "fields": {
+          "addReferences": [
+            "huang",
+            "cha"
+          ]
+        },
+        "mutationAllowed": true
+      },
+      "expectedReaction": "将黄挺和查勇加入待确认真人名单，保留发起人；不直接邀请。",
+      "stateExpected": {
+        "humanIds": [
+          "owner",
+          "huang",
+          "cha"
+        ],
+        "createdGroups": 0
+      },
+      "routeExpected": "handled",
+      "actual": {
+        "action": "edit",
+        "addReferences": [
+          "黄挺",
+          "查勇"
+        ],
+        "removeReferences": [],
+        "displayName": null,
+        "nameSource": null,
+        "purpose": null,
+        "targetDraftId": null,
+        "selectionEvidence": null,
+        "maxHumans": null,
+        "maxTotalMembers": null,
+        "agentPolicy": null,
+        "maxAgents": null,
+        "selectedAgentProposal": null,
+        "refreshAgents": false,
+        "clarificationReason": null,
+        "targetAgents": null,
+        "targetHumans": null,
+        "targetTotalMembers": null,
+        "clearLimits": [],
+        "recommendationMode": null,
+        "maxRecommendations": null,
+        "queryKind": null,
+        "queryProposals": [],
+        "queryAfterEdit": false,
+        "deferCreation": false,
+        "confirmAfterEdit": false,
+        "discardPendingRequirement": false,
+        "withdrawRequirementIds": [],
+        "semanticOperations": [],
+        "semanticMetrics": {}
+      },
+      "stateActual": {
+        "schemaVersion": "participant-draft/2",
+        "id": "pgd_0444860e0cbebcf2be9b3a5a3738",
+        "tenantId": "evaluation-only",
+        "platform": "offline-fixture",
+        "originGroupKey": "synthetic-core_01_open_ended_to_exact_team",
+        "requesterId": "owner",
+        "precedingAgentSessionId": null,
+        "purpose": "LLM自进化技术分析洞察",
+        "displayName": "LLM自进化技术分析洞察群",
+        "nameSource": "suggested",
+        "revision": 3,
+        "status": "ready",
+        "participants": [
+          {
+            "kind": "human",
+            "directoryId": "owner",
+            "displayName": "梁清",
+            "required": true,
+            "source": "requester",
+            "reason": "",
+            "sourceReferences": [],
+            "resolutionStatus": "resolved",
+            "invitationStatus": "not_sent"
+          },
+          {
+            "kind": "human",
+            "directoryId": "huang",
+            "displayName": "黄挺-研发",
+            "required": true,
+            "source": "named",
+            "reason": "用户明确指定",
+            "sourceReferences": [
+              "黄挺"
+            ],
+            "resolutionStatus": "resolved",
+            "invitationStatus": "not_sent"
+          },
+          {
+            "kind": "human",
+            "directoryId": "cha",
+            "displayName": "查勇-算法",
+            "required": true,
+            "source": "named",
+            "reason": "用户明确指定",
+            "sourceReferences": [
+              "查勇"
+            ],
+            "resolutionStatus": "resolved",
+            "invitationStatus": "not_sent"
+          }
+        ],
+        "references": [
+          "黄挺",
+          "查勇"
+        ],
+        "unresolved": [],
+        "maxHumans": null,
+        "maxTotalMembers": null,
+        "agentPolicy": "not_requested",
+        "maxAgents": 3,
+        "maxAgentsSource": "default",
+        "targetAgents": null,
+        "agentTargetPolicy": "legacy",
+        "agentTargetHistory": [],
+        "targetHumans": null,
+        "targetTotalMembers": null,
+        "agentRequest": "",
+        "agentRecommendation": null,
+        "selectedAgentIds": [],
+        "selectedAgentRecommendationId": null,
+        "agentSelectionMode": "proposal",
+        "manualAgentBrief": null,
+        "memberEditReceipt": null,
+        "customAgentSummary": null,
+        "agentRecommendationError": null,
+        "issues": [],
+        "parserMode": "deterministic",
+        "executionMode": "disabled",
+        "groupKey": null,
+        "externalGroupId": null,
+        "pendingQuestions": [
+          {
+            "id": "pgd_0444860e0cbebcf2be9b3a5a3738:3:confirmation",
+            "field": "confirmation",
+            "prompt": "请核对当前完整名单，确认无误后说“确认建群”。",
+            "revision": 3
+          }
+        ],
+        "pendingRequirements": [],
+        "dialogueState": "active",
+        "lastRelatedAt": 1789465870.4244096,
+        "continuationWindowSeconds": 180,
+        "sourceMessageIds": [
+          "core_01_open_ended_to_exact_team-r1-t1",
+          "core_01_open_ended_to_exact_team-r1-t2",
+          "core_01_open_ended_to_exact_team-r1-t3"
+        ],
+        "routingTrace": {
+          "mode": "deterministic",
+          "semanticCalls": 0,
+          "operations": []
+        },
+        "operationNotice": null,
+        "humanIds": [
+          "cha",
+          "huang",
+          "owner"
+        ],
+        "agentIds": [],
+        "humanCount": 3,
+        "agentCount": 0,
+        "proposalCounts": [],
+        "draftCount": 1,
+        "createdGroups": 0,
+        "pendingQuestionFields": [
+          "confirmation"
+        ],
+        "pendingRequirementCount": 0,
+        "pendingRequirementReasons": [],
+        "unresolvedReferences": []
+      },
+      "passed": true,
+      "errors": [],
+      "semanticRequested": false,
+      "llmCalled": false,
+      "schemaValid": null,
+      "operationOutput": null,
+      "rawOutput": null,
+      "rawOutputTruncated": false,
+      "inputTokens": null,
+      "outputTokens": null,
+      "totalTokens": null,
+      "usageAvailable": false,
+      "recommendationStubCalls": 0,
+      "routeKind": "strong",
+      "compilerMode": "deterministic",
+      "rejectionCode": null,
+      "mismatches": [],
+      "mutationAttempted": true,
+      "falseMutation": false,
+      "latencyMs": 8.687,
+      "routeActual": "handled",
+      "routeCorrect": true,
+      "stateObservation": {
+        "requesterId": "owner",
+        "originGroupKey": "synthetic-core_01_open_ended_to_exact_team"
+      },
+      "stateMismatches": [],
+      "operationPassed": true,
+      "statePassed": true,
+      "routePassed": true,
+      "persistedFieldsChanged": [
+        "issues",
+        "lastRelatedAt",
+        "parserMode",
+        "participants",
+        "pendingQuestions",
+        "references",
+        "revision",
+        "routingTrace",
+        "sourceMessageIds",
+        "status"
+      ],
+      "businessFieldsChanged": [
+        "participants",
+        "references"
+      ],
+      "persistedMutation": true,
+      "legacyStrictClarificationMetadataChanged": false,
+      "clarificationMetadataChanged": false,
+      "blockAppendCompatibilityAllowed": false,
+      "allowClarificationMetadata": false,
+      "allowPendingRequirementAppend": false,
+      "reviewedPendingRequirementAppendAllowed": false,
+      "unauthorizedPersistedMutation": false,
+      "legacyStrictUnauthorizedPersistedMutation": false,
+      "blockAppendCompatibilityUnauthorizedPersistedMutation": false,
+      "createdGroupsBefore": 0,
+      "unexpectedCreation": false,
+      "unauthorizedStateFields": [],
+      "overEdit": false,
+      "falseMutationAttempt": false,
+      "legacyStrictFalseMutation": false,
+      "blockAppendCompatibilityFalseMutation": false,
+      "quantityMeasured": false,
+      "quantityCorrect": null,
+      "quantityTypes": [],
+      "semanticAttemptRecords": [],
+      "semanticAttemptCount": 0,
+      "firstPassRawSchemaValid": null,
+      "provider": null,
+      "model": null,
+      "recommendationRealCalls": 0,
+      "recommendationRecords": [],
+      "legacyStrictErrors": [],
+      "legacyStrictPassed": true,
+      "blockAppendCompatibilityErrors": [],
+      "blockAppendCompatibilityPassed": true,
+      "upstreamContaminated": false,
+      "firstFailureTurn": null,
+      "stateSnapshotSha256": "15a337cf0b6cd088d852ee82920736163b2d997d0b266224cebf226fae742c7f"
+    },
+    {
+      "scenarioId": "core_01_open_ended_to_exact_team",
+      "category": "natural_start_and_followup",
+      "turn": 4,
+      "id": "core_01_open_ended_to_exact_team:4",
+      "repeat": 1,
+      "text": "拉两个合适的Agent",
+      "expected": {
+        "action": "edit",
+        "fields": {
+          "targetAgents": 2,
+          "agentPolicy": "requested",
+          "refreshAgents": true
+        },
+        "allowedMutationFields": [
+          "recommendationMode"
+        ],
+        "mutationAllowed": true
+      },
+      "expectedReaction": "明确保存目标为两个Agent，推荐每套恰好两人的候选；不能只理解为泛泛推荐。",
+      "stateExpected": {
+        "targetAgents": 2,
+        "maxAgents": 3,
+        "createdGroups": 0
+      },
+      "routeExpected": "handled",
+      "actual": {
+        "action": "edit",
+        "addReferences": [],
+        "removeReferences": [],
+        "displayName": null,
+        "nameSource": null,
+        "purpose": null,
+        "targetDraftId": "pgd_0444860e0cbebcf2be9b3a5a3738",
+        "selectionEvidence": null,
+        "maxHumans": null,
+        "maxTotalMembers": null,
+        "agentPolicy": "requested",
+        "maxAgents": null,
+        "selectedAgentProposal": null,
+        "refreshAgents": true,
+        "clarificationReason": null,
+        "targetAgents": 2,
+        "targetHumans": null,
+        "targetTotalMembers": null,
+        "clearLimits": [],
+        "recommendationMode": null,
+        "maxRecommendations": null,
+        "queryKind": null,
+        "queryProposals": [],
+        "queryAfterEdit": false,
+        "deferCreation": false,
+        "confirmAfterEdit": false,
+        "discardPendingRequirement": false,
+        "withdrawRequirementIds": [],
+        "semanticOperations": [
+          {
+            "op": "set",
+            "target": "agentPolicy",
+            "mode": null,
+            "value": "requested",
+            "evidence": "拉两个合适的Agent"
+          },
+          {
+            "op": "count",
+            "target": "agent",
+            "mode": "exact",
+            "value": 2,
+            "evidence": "拉两个合适的Agent"
+          }
+        ],
+        "semanticMetrics": {
+          "operationCount": 2,
+          "decisionAudit": {
+            "policy": "llm-decision-fidelity/1",
+            "proposedRoute": "related",
+            "proposedAsk": null,
+            "proposedOperations": [
+              {
+                "op": "set",
+                "target": "agentPolicy",
+                "mode": null,
+                "value": "requested",
+                "evidence": "拉两个合适的Agent"
+              },
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "exact",
+                "value": 2,
+                "evidence": "拉两个合适的Agent"
+              }
+            ],
+            "effectiveOperations": [
+              {
+                "op": "set",
+                "target": "agentPolicy",
+                "mode": null,
+                "value": "requested",
+                "evidence": "拉两个合适的Agent"
+              },
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "exact",
+                "value": 2,
+                "evidence": "拉两个合适的Agent"
+              }
+            ],
+            "outcome": "validated",
+            "noEffectOperationIndices": []
+          },
+          "protocol": "participant-typed-proposals/1",
+          "maxOutputTokens": 256,
+          "inputTokens": 2855,
+          "outputTokens": 144,
+          "inputCharacters": 1396,
+          "semanticCalls": 1,
+          "semanticAttempts": [
+            {
+              "attempt": 1,
+              "rawSchemaValid": true,
+              "rejectionCode": null,
+              "rawOutput": "{\"route\": \"related\", \"draft\": 1, \"ask\": null, \"actions\": [{\"evidence\": \"拉两个合适的Agent\", \"kind\": \"agent_policy\", \"value\": \"requested\"}, {\"evidence\": \"拉两个合适的Agent\", \"kind\": \"quantity\", \"target\": \"agent\", \"relation\": \"exact\", \"value\": 2}]}",
+              "rawOutputTruncated": false,
+              "constraintField": null,
+              "stateConflict": false,
+              "decisionAudit": {
+                "policy": "llm-decision-fidelity/1",
+                "proposedRoute": "related",
+                "proposedAsk": null,
+                "proposedOperations": [
+                  {
+                    "op": "set",
+                    "target": "agentPolicy",
+                    "mode": null,
+                    "value": "requested",
+                    "evidence": "拉两个合适的Agent"
+                  },
+                  {
+                    "op": "count",
+                    "target": "agent",
+                    "mode": "exact",
+                    "value": 2,
+                    "evidence": "拉两个合适的Agent"
+                  }
+                ],
+                "effectiveOperations": [
+                  {
+                    "op": "set",
+                    "target": "agentPolicy",
+                    "mode": null,
+                    "value": "requested",
+                    "evidence": "拉两个合适的Agent"
+                  },
+                  {
+                    "op": "count",
+                    "target": "agent",
+                    "mode": "exact",
+                    "value": 2,
+                    "evidence": "拉两个合适的Agent"
+                  }
+                ],
+                "outcome": "validated",
+                "noEffectOperationIndices": []
+              },
+              "latencyMs": 1657,
+              "usage": {
+                "input_tokens": 2855,
+                "output_tokens": 144,
+                "total_tokens": 2999,
+                "cache_read_tokens": 2688,
+                "cache_write_tokens": 0,
+                "cache_miss_tokens": 167,
+                "cache_hit_ratio": 0.941506,
+                "raw": {
+                  "prompt_tokens": 2855,
+                  "completion_tokens": 144,
+                  "total_tokens": 2999,
+                  "prompt_tokens_details": {
+                    "cached_tokens": 2688
+                  },
+                  "prompt_cache_hit_tokens": 2688,
+                  "prompt_cache_miss_tokens": 167
+                }
+              }
+            }
+          ],
+          "repairEnabled": true,
+          "firstPassRawSchemaValid": true,
+          "proposedOperations": [
+            {
+              "evidence": "拉两个合适的Agent",
+              "kind": "agent_policy",
+              "value": "requested"
+            },
+            {
+              "evidence": "拉两个合适的Agent",
+              "kind": "quantity",
+              "target": "agent",
+              "relation": "exact",
+              "value": 2
+            }
+          ],
+          "rawSchemaValid": true,
+          "formatRepairs": [],
+          "proposedRoute": "related",
+          "proposedAsk": null
+        }
+      },
+      "stateActual": {
+        "schemaVersion": "participant-draft/2",
+        "id": "pgd_0444860e0cbebcf2be9b3a5a3738",
+        "tenantId": "evaluation-only",
+        "platform": "offline-fixture",
+        "originGroupKey": "synthetic-core_01_open_ended_to_exact_team",
+        "requesterId": "owner",
+        "precedingAgentSessionId": null,
+        "purpose": "LLM自进化技术分析洞察",
+        "displayName": "LLM自进化技术分析洞察群",
+        "nameSource": "suggested",
+        "revision": 4,
+        "status": "needs_input",
+        "participants": [
+          {
+            "kind": "human",
+            "directoryId": "owner",
+            "displayName": "梁清",
+            "required": true,
+            "source": "requester",
+            "reason": "",
+            "sourceReferences": [],
+            "resolutionStatus": "resolved",
+            "invitationStatus": "not_sent"
+          },
+          {
+            "kind": "human",
+            "directoryId": "huang",
+            "displayName": "黄挺-研发",
+            "required": true,
+            "source": "named",
+            "reason": "用户明确指定",
+            "sourceReferences": [
+              "黄挺"
+            ],
+            "resolutionStatus": "resolved",
+            "invitationStatus": "not_sent"
+          },
+          {
+            "kind": "human",
+            "directoryId": "cha",
+            "displayName": "查勇-算法",
+            "required": true,
+            "source": "named",
+            "reason": "用户明确指定",
+            "sourceReferences": [
+              "查勇"
+            ],
+            "resolutionStatus": "resolved",
+            "invitationStatus": "not_sent"
+          }
+        ],
+        "references": [
+          "黄挺",
+          "查勇"
+        ],
+        "unresolved": [],
+        "maxHumans": null,
+        "maxTotalMembers": null,
+        "agentPolicy": "requested",
+        "maxAgents": 3,
+        "maxAgentsSource": "default",
+        "targetAgents": 2,
+        "agentTargetPolicy": "ordinary",
+        "agentTargetHistory": [
+          {
+            "from": null,
+            "to": 2,
+            "policy": "ordinary",
+            "sourceMessageId": "core_01_open_ended_to_exact_team-r1-t4",
+            "revision": 4
+          }
+        ],
+        "targetHumans": null,
+        "targetTotalMembers": null,
+        "agentRequest": "群用途：LLM自进化技术分析洞察。以下仅为Agent职责与约束，真人名单由其他模块处理。\n拉两个合适的Agent",
+        "agentRecommendation": {
+          "schemaVersion": "1.0",
+          "intentType": "group_formation",
+          "mode": "recommend_only",
+          "status": "recommended",
+          "brief": {
+            "goal": "群用途：LLM自进化技术分析洞察。以下仅为Agent职责与约束，真人名单由其他模块处理。\n拉两个合适的Agent",
+            "deliverables": [],
+            "requiredCapabilities": [],
+            "optionalCapabilities": [],
+            "constraints": {
+              "minAgents": 2,
+              "maxAgents": 2,
+              "maxEstimatedCost": null,
+              "currency": "CNY",
+              "language": "zh-CN",
+              "region": null,
+              "dataClassification": "internal",
+              "networkAccess": "unspecified",
+              "maxToolEffect": "reversible"
+            },
+            "constraintSources": {},
+            "preferredRoles": [],
+            "excludedCapabilities": [],
+            "excludedAgentIds": [],
+            "requiredAgentIds": [],
+            "optimizationPreference": "balanced",
+            "groupNameSuggestion": "Agent 协作群",
+            "clarificationQuestions": [],
+            "extractionMode": "deterministic",
+            "interpretationTrace": {
+              "mode": "deterministic",
+              "llmCalled": false,
+              "executionMode": "deterministic",
+              "protocolVersion": null,
+              "firstPassSchemaValid": null,
+              "firstPassSyntaxValid": null,
+              "firstPassCoreSchemaValid": null,
+              "firstPassBusinessContractValid": null,
+              "firstPassAuthorizationValid": null,
+              "diagnosticCoverage": null,
+              "provider": null,
+              "model": null,
+              "confidence": null,
+              "attemptCount": 0,
+              "retryCount": 0,
+              "latencyMs": null,
+              "totalLatencyMs": null,
+              "budgetMs": null,
+              "budgetExhausted": false,
+              "stageLatencyMs": {},
+              "modelAttempts": [],
+              "requestCharacterCount": null,
+              "inputTokens": null,
+              "outputTokens": null,
+              "totalTokens": null,
+              "failureCategory": null,
+              "feedbackDecisionReason": null,
+              "rationale": [],
+              "fallbackReason": null
+            },
+            "semanticAgentAssessments": [],
+            "suggestedTeamCompositions": [],
+            "maxRecommendations": 3,
+            "recommendationPage": 0
+          },
+          "directorySnapshotVersion": "synthetic-v1",
+          "recommendations": [
+            {
+              "id": "stub-proposal-0-1",
+              "label": "alternative",
+              "agents": [
+                {
+                  "agentId": "stub-1-1",
+                  "displayName": "测试Agent1-1",
+                  "roles": [],
+                  "matchedRequiredCapabilities": [
+                    "data_analysis"
+                  ],
+                  "matchedOptionalCapabilities": [],
+                  "contributionScore": 80.0,
+                  "estimatedCost": 0.0,
+                  "reason": "synthetic recommendation stub"
+                },
+                {
+                  "agentId": "stub-1-2",
+                  "displayName": "测试Agent1-2",
+                  "roles": [],
+                  "matchedRequiredCapabilities": [
+                    "data_analysis"
+                  ],
+                  "matchedOptionalCapabilities": [],
+                  "contributionScore": 80.0,
+                  "estimatedCost": 0.0,
+                  "reason": "synthetic recommendation stub"
+                }
+              ],
+              "score": 80.0,
+              "requiredCoverage": 1.0,
+              "coveredRequiredCapabilities": [],
+              "missingRequiredCapabilities": [],
+              "coveredOptionalCapabilities": [],
+              "estimatedCost": 0.0,
+              "currency": "CNY",
+              "explanation": "synthetic recommendation stub"
+            },
+            {
+              "id": "stub-proposal-0-2",
+              "label": "alternative",
+              "agents": [
+                {
+                  "agentId": "stub-2-1",
+                  "displayName": "测试Agent2-1",
+                  "roles": [],
+                  "matchedRequiredCapabilities": [
+                    "data_analysis"
+                  ],
+                  "matchedOptionalCapabilities": [],
+                  "contributionScore": 80.0,
+                  "estimatedCost": 0.0,
+                  "reason": "synthetic recommendation stub"
+                },
+                {
+                  "agentId": "stub-2-2",
+                  "displayName": "测试Agent2-2",
+                  "roles": [],
+                  "matchedRequiredCapabilities": [
+                    "data_analysis"
+                  ],
+                  "matchedOptionalCapabilities": [],
+                  "contributionScore": 80.0,
+                  "estimatedCost": 0.0,
+                  "reason": "synthetic recommendation stub"
+                }
+              ],
+              "score": 80.0,
+              "requiredCoverage": 1.0,
+              "coveredRequiredCapabilities": [],
+              "missingRequiredCapabilities": [],
+              "coveredOptionalCapabilities": [],
+              "estimatedCost": 0.0,
+              "currency": "CNY",
+              "explanation": "synthetic recommendation stub"
+            },
+            {
+              "id": "stub-proposal-0-3",
+              "label": "alternative",
+              "agents": [
+                {
+                  "agentId": "stub-3-1",
+                  "displayName": "测试Agent3-1",
+                  "roles": [],
+                  "matchedRequiredCapabilities": [
+                    "data_analysis"
+                  ],
+                  "matchedOptionalCapabilities": [],
+                  "contributionScore": 80.0,
+                  "estimatedCost": 0.0,
+                  "reason": "synthetic recommendation stub"
+                },
+                {
+                  "agentId": "stub-3-2",
+                  "displayName": "测试Agent3-2",
+                  "roles": [],
+                  "matchedRequiredCapabilities": [
+                    "data_analysis"
+                  ],
+                  "matchedOptionalCapabilities": [],
+                  "contributionScore": 80.0,
+                  "estimatedCost": 0.0,
+                  "reason": "synthetic recommendation stub"
+                }
+              ],
+              "score": 80.0,
+              "requiredCoverage": 1.0,
+              "coveredRequiredCapabilities": [],
+              "missingRequiredCapabilities": [],
+              "coveredOptionalCapabilities": [],
+              "estimatedCost": 0.0,
+              "currency": "CNY",
+              "explanation": "synthetic recommendation stub"
+            }
+          ],
+          "filterSummary": {
+            "totalAgents": 40,
+            "eligibleAgents": 40,
+            "rejectedAgents": 0,
+            "rejectionReasons": {}
+          },
+          "capabilityGaps": [],
+          "readOnly": true,
+          "createGroupSupported": false,
+          "generatedAt": "2026-09-10T00:00:00Z"
+        },
+        "selectedAgentIds": [],
+        "selectedAgentRecommendationId": null,
+        "agentSelectionMode": "proposal",
+        "manualAgentBrief": null,
+        "memberEditReceipt": null,
+        "customAgentSummary": null,
+        "agentRecommendationError": null,
+        "issues": [
+          "请查看 Agent 推荐并选择，例如“选择第1个Agent方案”；推荐不等于已邀请。",
+          "Agent目标数量为 2，当前已选 0；请补齐或调整选择，未将上限误当作目标人数。"
+        ],
+        "parserMode": "llm_ops",
+        "executionMode": "disabled",
+        "groupKey": null,
+        "externalGroupId": null,
+        "pendingQuestions": [
+          {
+            "id": "pgd_0444860e0cbebcf2be9b3a5a3738:4:agent_selection",
+            "field": "agent_selection",
+            "prompt": "你想使用哪套 Agent 方案？可以说方案序号、名称或需要的能力。",
+            "revision": 4
+          }
+        ],
+        "pendingRequirements": [],
+        "dialogueState": "active",
+        "lastRelatedAt": 1789465872.0968115,
+        "continuationWindowSeconds": 180,
+        "sourceMessageIds": [
+          "core_01_open_ended_to_exact_team-r1-t1",
+          "core_01_open_ended_to_exact_team-r1-t2",
+          "core_01_open_ended_to_exact_team-r1-t3",
+          "core_01_open_ended_to_exact_team-r1-t4"
+        ],
+        "routingTrace": {
+          "mode": "llm_ops",
+          "semanticCalls": 1,
+          "operationCount": 2,
+          "decisionAudit": {
+            "policy": "llm-decision-fidelity/1",
+            "proposedRoute": "related",
+            "proposedAsk": null,
+            "proposedOperations": [
+              {
+                "op": "set",
+                "target": "agentPolicy",
+                "mode": null,
+                "value": "requested",
+                "evidence": "拉两个合适的Agent"
+              },
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "exact",
+                "value": 2,
+                "evidence": "拉两个合适的Agent"
+              }
+            ],
+            "effectiveOperations": [
+              {
+                "op": "set",
+                "target": "agentPolicy",
+                "mode": null,
+                "value": "requested",
+                "evidence": "拉两个合适的Agent"
+              },
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "exact",
+                "value": 2,
+                "evidence": "拉两个合适的Agent"
+              }
+            ],
+            "outcome": "validated",
+            "noEffectOperationIndices": []
+          },
+          "protocol": "participant-typed-proposals/1",
+          "maxOutputTokens": 256,
+          "inputTokens": 2855,
+          "outputTokens": 144,
+          "inputCharacters": 1396,
+          "semanticAttempts": [
+            {
+              "attempt": 1,
+              "rawSchemaValid": true,
+              "rejectionCode": null,
+              "rawOutput": "{\"route\": \"related\", \"draft\": 1, \"ask\": null, \"actions\": [{\"evidence\": \"拉两个合适的Agent\", \"kind\": \"agent_policy\", \"value\": \"requested\"}, {\"evidence\": \"拉两个合适的Agent\", \"kind\": \"quantity\", \"target\": \"agent\", \"relation\": \"exact\", \"value\": 2}]}",
+              "rawOutputTruncated": false,
+              "constraintField": null,
+              "stateConflict": false,
+              "decisionAudit": {
+                "policy": "llm-decision-fidelity/1",
+                "proposedRoute": "related",
+                "proposedAsk": null,
+                "proposedOperations": [
+                  {
+                    "op": "set",
+                    "target": "agentPolicy",
+                    "mode": null,
+                    "value": "requested",
+                    "evidence": "拉两个合适的Agent"
+                  },
+                  {
+                    "op": "count",
+                    "target": "agent",
+                    "mode": "exact",
+                    "value": 2,
+                    "evidence": "拉两个合适的Agent"
+                  }
+                ],
+                "effectiveOperations": [
+                  {
+                    "op": "set",
+                    "target": "agentPolicy",
+                    "mode": null,
+                    "value": "requested",
+                    "evidence": "拉两个合适的Agent"
+                  },
+                  {
+                    "op": "count",
+                    "target": "agent",
+                    "mode": "exact",
+                    "value": 2,
+                    "evidence": "拉两个合适的Agent"
+                  }
+                ],
+                "outcome": "validated",
+                "noEffectOperationIndices": []
+              },
+              "latencyMs": 1657,
+              "usage": {
+                "input_tokens": 2855,
+                "output_tokens": 144,
+                "total_tokens": 2999,
+                "cache_read_tokens": 2688,
+                "cache_write_tokens": 0,
+                "cache_miss_tokens": 167,
+                "cache_hit_ratio": 0.941506,
+                "raw": {
+                  "prompt_tokens": 2855,
+                  "completion_tokens": 144,
+                  "total_tokens": 2999,
+                  "prompt_tokens_details": {
+                    "cached_tokens": 2688
+                  },
+                  "prompt_cache_hit_tokens": 2688,
+                  "prompt_cache_miss_tokens": 167
+                }
+              }
+            }
+          ],
+          "repairEnabled": true,
+          "firstPassRawSchemaValid": true,
+          "proposedOperations": [
+            {
+              "evidence": "拉两个合适的Agent",
+              "kind": "agent_policy",
+              "value": "requested"
+            },
+            {
+              "evidence": "拉两个合适的Agent",
+              "kind": "quantity",
+              "target": "agent",
+              "relation": "exact",
+              "value": 2
+            }
+          ],
+          "rawSchemaValid": true,
+          "formatRepairs": [],
+          "proposedRoute": "related",
+          "proposedAsk": null,
+          "operations": [
+            {
+              "op": "set",
+              "target": "agentPolicy",
+              "mode": null,
+              "value": "requested",
+              "evidence": "拉两个合适的Agent"
+            },
+            {
+              "op": "count",
+              "target": "agent",
+              "mode": "exact",
+              "value": 2,
+              "evidence": "拉两个合适的Agent"
+            }
+          ]
+        },
+        "operationNotice": null,
+        "humanIds": [
+          "cha",
+          "huang",
+          "owner"
+        ],
+        "agentIds": [],
+        "humanCount": 3,
+        "agentCount": 0,
+        "proposalCounts": [
+          2,
+          2,
+          2
+        ],
+        "draftCount": 1,
+        "createdGroups": 0,
+        "pendingQuestionFields": [
+          "agent_selection"
+        ],
+        "pendingRequirementCount": 0,
+        "pendingRequirementReasons": [],
+        "unresolvedReferences": []
+      },
+      "passed": true,
+      "errors": [],
+      "semanticRequested": true,
+      "llmCalled": true,
+      "schemaValid": true,
+      "operationOutput": {
+        "route": "related",
+        "draft": 1,
+        "ops": [
+          {
+            "op": "set",
+            "target": "agentPolicy",
+            "mode": null,
+            "value": "requested",
+            "evidence": "拉两个合适的Agent"
+          },
+          {
+            "op": "count",
+            "target": "agent",
+            "mode": "exact",
+            "value": 2,
+            "evidence": "拉两个合适的Agent"
+          }
+        ],
+        "ask": null
+      },
+      "rawOutput": "{\"route\": \"related\", \"draft\": 1, \"ask\": null, \"actions\": [{\"evidence\": \"拉两个合适的Agent\", \"kind\": \"agent_policy\", \"value\": \"requested\"}, {\"evidence\": \"拉两个合适的Agent\", \"kind\": \"quantity\", \"target\": \"agent\", \"relation\": \"exact\", \"value\": 2}]}",
+      "rawOutputTruncated": false,
+      "inputTokens": 2855,
+      "outputTokens": 144,
+      "totalTokens": 2999,
+      "usageAvailable": true,
+      "recommendationStubCalls": 1,
+      "routeKind": "strong",
+      "compilerMode": "llm_ops",
+      "rejectionCode": null,
+      "mismatches": [],
+      "mutationAttempted": true,
+      "falseMutation": false,
+      "latencyMs": 1666.434,
+      "routeActual": "handled",
+      "routeCorrect": true,
+      "stateObservation": {
+        "requesterId": "owner",
+        "originGroupKey": "synthetic-core_01_open_ended_to_exact_team"
+      },
+      "stateMismatches": [],
+      "operationPassed": true,
+      "statePassed": true,
+      "routePassed": true,
+      "persistedFieldsChanged": [
+        "agentPolicy",
+        "agentRecommendation",
+        "agentRequest",
+        "agentTargetHistory",
+        "agentTargetPolicy",
+        "issues",
+        "lastRelatedAt",
+        "parserMode",
+        "pendingQuestions",
+        "revision",
+        "routingTrace",
+        "sourceMessageIds",
+        "status",
+        "targetAgents"
+      ],
+      "businessFieldsChanged": [
+        "agentPolicy",
+        "agentRecommendation",
+        "agentRequest",
+        "targetAgents"
+      ],
+      "persistedMutation": true,
+      "legacyStrictClarificationMetadataChanged": false,
+      "clarificationMetadataChanged": false,
+      "blockAppendCompatibilityAllowed": false,
+      "allowClarificationMetadata": false,
+      "allowPendingRequirementAppend": false,
+      "reviewedPendingRequirementAppendAllowed": false,
+      "unauthorizedPersistedMutation": false,
+      "legacyStrictUnauthorizedPersistedMutation": false,
+      "blockAppendCompatibilityUnauthorizedPersistedMutation": false,
+      "createdGroupsBefore": 0,
+      "unexpectedCreation": false,
+      "unauthorizedStateFields": [],
+      "overEdit": false,
+      "falseMutationAttempt": false,
+      "legacyStrictFalseMutation": false,
+      "blockAppendCompatibilityFalseMutation": false,
+      "quantityMeasured": true,
+      "quantityCorrect": true,
+      "quantityTypes": [
+        "exact_target",
+        "ceiling"
+      ],
+      "rawSchemaValid": true,
+      "formatRepairs": [],
+      "inputSha256": "18bc66b6b173d92e6b4c3612b36de958625ed90e60ef2cae336df8ecdc37f4cf",
+      "inputCharacters": 1560,
+      "semanticError": null,
+      "semanticAttemptRecords": [
+        {
+          "semanticRequested": true,
+          "llmCalled": true,
+          "schemaValid": true,
+          "rawSchemaValid": true,
+          "formatRepairs": [],
+          "operationOutput": {
+            "route": "related",
+            "draft": 1,
+            "ops": [
+              {
+                "op": "set",
+                "target": "agentPolicy",
+                "mode": null,
+                "value": "requested",
+                "evidence": "拉两个合适的Agent"
+              },
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "exact",
+                "value": 2,
+                "evidence": "拉两个合适的Agent"
+              }
+            ],
+            "ask": null
+          },
+          "rawOutput": "{\"route\": \"related\", \"draft\": 1, \"ask\": null, \"actions\": [{\"evidence\": \"拉两个合适的Agent\", \"kind\": \"agent_policy\", \"value\": \"requested\"}, {\"evidence\": \"拉两个合适的Agent\", \"kind\": \"quantity\", \"target\": \"agent\", \"relation\": \"exact\", \"value\": 2}]}",
+          "rawOutputTruncated": false,
+          "inputSha256": "18bc66b6b173d92e6b4c3612b36de958625ed90e60ef2cae336df8ecdc37f4cf",
+          "inputCharacters": 1560,
+          "semanticError": null,
+          "exceptionType": null,
+          "inputTokens": 2855,
+          "outputTokens": 144,
+          "totalTokens": 2999,
+          "usageAvailable": true,
+          "latencyMs": 1646.762
+        }
+      ],
+      "semanticAttemptCount": 1,
+      "firstPassRawSchemaValid": true,
+      "provider": "deepseek",
+      "model": "deepseek-v4-flash",
+      "recommendationRealCalls": 0,
+      "recommendationRecords": [],
+      "legacyStrictErrors": [],
+      "legacyStrictPassed": true,
+      "blockAppendCompatibilityErrors": [],
+      "blockAppendCompatibilityPassed": true,
+      "upstreamContaminated": false,
+      "firstFailureTurn": null,
+      "stateSnapshotSha256": "04add405f29fa07ca376bb67bd993e40412902e4c0b15ef33e42f83ce83c38ae"
+    },
+    {
+      "scenarioId": "core_01_open_ended_to_exact_team",
+      "category": "natural_start_and_followup",
+      "turn": 5,
+      "id": "core_01_open_ended_to_exact_team:5",
+      "repeat": 1,
+      "text": "再增加一个Agent",
+      "expected": {
+        "action": "edit",
+        "fields": {
+          "targetAgents": 3,
+          "agentPolicy": "requested",
+          "refreshAgents": true
+        },
+        "mutationAllowed": true
+      },
+      "expectedReaction": "以前轮明确目标2为基数增加1，得到3，不用默认上限3做3加1。",
+      "stateExpected": {
+        "targetAgents": 3,
+        "maxAgents": 3
+      },
+      "routeExpected": "handled",
+      "actual": {
+        "action": "edit",
+        "addReferences": [],
+        "removeReferences": [],
+        "displayName": null,
+        "nameSource": null,
+        "purpose": null,
+        "targetDraftId": "pgd_0444860e0cbebcf2be9b3a5a3738",
+        "selectionEvidence": null,
+        "maxHumans": null,
+        "maxTotalMembers": null,
+        "agentPolicy": "requested",
+        "maxAgents": null,
+        "selectedAgentProposal": null,
+        "refreshAgents": true,
+        "clarificationReason": null,
+        "targetAgents": 3,
+        "targetHumans": null,
+        "targetTotalMembers": null,
+        "clearLimits": [],
+        "recommendationMode": null,
+        "maxRecommendations": null,
+        "queryKind": null,
+        "queryProposals": [],
+        "queryAfterEdit": false,
+        "deferCreation": false,
+        "confirmAfterEdit": false,
+        "discardPendingRequirement": false,
+        "withdrawRequirementIds": [],
+        "semanticOperations": [
+          {
+            "op": "count",
+            "target": "agent",
+            "mode": "delta",
+            "value": 1,
+            "evidence": "再增加一个Agent"
+          }
+        ],
+        "semanticMetrics": {
+          "operationCount": 1,
+          "decisionAudit": {
+            "policy": "llm-decision-fidelity/1",
+            "proposedRoute": "related",
+            "proposedAsk": null,
+            "proposedOperations": [
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "delta",
+                "value": 1,
+                "evidence": "再增加一个Agent"
+              }
+            ],
+            "effectiveOperations": [
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "delta",
+                "value": 1,
+                "evidence": "再增加一个Agent"
+              }
+            ],
+            "outcome": "validated",
+            "noEffectOperationIndices": []
+          },
+          "protocol": "participant-typed-proposals/1",
+          "maxOutputTokens": 256,
+          "inputTokens": 2949,
+          "outputTokens": 119,
+          "inputCharacters": 1650,
+          "semanticCalls": 1,
+          "semanticAttempts": [
+            {
+              "attempt": 1,
+              "rawSchemaValid": true,
+              "rejectionCode": null,
+              "rawOutput": "{\"route\": \"related\", \"draft\": 1, \"ask\": null, \"actions\": [{\"evidence\": \"再增加一个Agent\", \"kind\": \"quantity\", \"target\": \"agent\", \"relation\": \"delta\", \"value\": 1}]}",
+              "rawOutputTruncated": false,
+              "constraintField": null,
+              "stateConflict": false,
+              "decisionAudit": {
+                "policy": "llm-decision-fidelity/1",
+                "proposedRoute": "related",
+                "proposedAsk": null,
+                "proposedOperations": [
+                  {
+                    "op": "count",
+                    "target": "agent",
+                    "mode": "delta",
+                    "value": 1,
+                    "evidence": "再增加一个Agent"
+                  }
+                ],
+                "effectiveOperations": [
+                  {
+                    "op": "count",
+                    "target": "agent",
+                    "mode": "delta",
+                    "value": 1,
+                    "evidence": "再增加一个Agent"
+                  }
+                ],
+                "outcome": "validated",
+                "noEffectOperationIndices": []
+              },
+              "latencyMs": 1172,
+              "usage": {
+                "input_tokens": 2949,
+                "output_tokens": 119,
+                "total_tokens": 3068,
+                "cache_read_tokens": 2815,
+                "cache_write_tokens": 0,
+                "cache_miss_tokens": 134,
+                "cache_hit_ratio": 0.954561,
+                "raw": {
+                  "prompt_tokens": 2949,
+                  "completion_tokens": 119,
+                  "total_tokens": 3068,
+                  "prompt_tokens_details": {
+                    "cached_tokens": 2815
+                  },
+                  "prompt_cache_hit_tokens": 2815,
+                  "prompt_cache_miss_tokens": 134
+                }
+              }
+            }
+          ],
+          "repairEnabled": true,
+          "firstPassRawSchemaValid": true,
+          "proposedOperations": [
+            {
+              "evidence": "再增加一个Agent",
+              "kind": "quantity",
+              "target": "agent",
+              "relation": "delta",
+              "value": 1
+            }
+          ],
+          "rawSchemaValid": true,
+          "formatRepairs": [],
+          "proposedRoute": "related",
+          "proposedAsk": null
+        }
+      },
+      "stateActual": {
+        "schemaVersion": "participant-draft/2",
+        "id": "pgd_0444860e0cbebcf2be9b3a5a3738",
+        "tenantId": "evaluation-only",
+        "platform": "offline-fixture",
+        "originGroupKey": "synthetic-core_01_open_ended_to_exact_team",
+        "requesterId": "owner",
+        "precedingAgentSessionId": null,
+        "purpose": "LLM自进化技术分析洞察",
+        "displayName": "LLM自进化技术分析洞察群",
+        "nameSource": "suggested",
+        "revision": 5,
+        "status": "needs_input",
+        "participants": [
+          {
+            "kind": "human",
+            "directoryId": "owner",
+            "displayName": "梁清",
+            "required": true,
+            "source": "requester",
+            "reason": "",
+            "sourceReferences": [],
+            "resolutionStatus": "resolved",
+            "invitationStatus": "not_sent"
+          },
+          {
+            "kind": "human",
+            "directoryId": "huang",
+            "displayName": "黄挺-研发",
+            "required": true,
+            "source": "named",
+            "reason": "用户明确指定",
+            "sourceReferences": [
+              "黄挺"
+            ],
+            "resolutionStatus": "resolved",
+            "invitationStatus": "not_sent"
+          },
+          {
+            "kind": "human",
+            "directoryId": "cha",
+            "displayName": "查勇-算法",
+            "required": true,
+            "source": "named",
+            "reason": "用户明确指定",
+            "sourceReferences": [
+              "查勇"
+            ],
+            "resolutionStatus": "resolved",
+            "invitationStatus": "not_sent"
+          }
+        ],
+        "references": [
+          "黄挺",
+          "查勇"
+        ],
+        "unresolved": [],
+        "maxHumans": null,
+        "maxTotalMembers": null,
+        "agentPolicy": "requested",
+        "maxAgents": 3,
+        "maxAgentsSource": "default",
+        "targetAgents": 3,
+        "agentTargetPolicy": "ordinary",
+        "agentTargetHistory": [
+          {
+            "from": null,
+            "to": 2,
+            "policy": "ordinary",
+            "sourceMessageId": "core_01_open_ended_to_exact_team-r1-t4",
+            "revision": 4
+          },
+          {
+            "from": 2,
+            "to": 3,
+            "policy": "ordinary",
+            "sourceMessageId": "core_01_open_ended_to_exact_team-r1-t5",
+            "revision": 5
+          }
+        ],
+        "targetHumans": null,
+        "targetTotalMembers": null,
+        "agentRequest": "群用途：LLM自进化技术分析洞察。以下仅为Agent职责与约束，真人名单由其他模块处理。\n拉两个合适的Agent\n再增加一个Agent",
+        "agentRecommendation": {
+          "schemaVersion": "1.0",
+          "intentType": "group_formation",
+          "mode": "recommend_only",
+          "status": "recommended",
+          "brief": {
+            "goal": "群用途：LLM自进化技术分析洞察。以下仅为Agent职责与约束，真人名单由其他模块处理。\n拉两个合适的Agent\n再增加一个Agent",
+            "deliverables": [],
+            "requiredCapabilities": [],
+            "optionalCapabilities": [],
+            "constraints": {
+              "minAgents": 3,
+              "maxAgents": 3,
+              "maxEstimatedCost": null,
+              "currency": "CNY",
+              "language": "zh-CN",
+              "region": null,
+              "dataClassification": "internal",
+              "networkAccess": "unspecified",
+              "maxToolEffect": "reversible"
+            },
+            "constraintSources": {},
+            "preferredRoles": [],
+            "excludedCapabilities": [],
+            "excludedAgentIds": [],
+            "requiredAgentIds": [],
+            "optimizationPreference": "balanced",
+            "groupNameSuggestion": "Agent 协作群",
+            "clarificationQuestions": [],
+            "extractionMode": "deterministic",
+            "interpretationTrace": {
+              "mode": "deterministic",
+              "llmCalled": false,
+              "executionMode": "deterministic",
+              "protocolVersion": null,
+              "firstPassSchemaValid": null,
+              "firstPassSyntaxValid": null,
+              "firstPassCoreSchemaValid": null,
+              "firstPassBusinessContractValid": null,
+              "firstPassAuthorizationValid": null,
+              "diagnosticCoverage": null,
+              "provider": null,
+              "model": null,
+              "confidence": null,
+              "attemptCount": 0,
+              "retryCount": 0,
+              "latencyMs": null,
+              "totalLatencyMs": null,
+              "budgetMs": null,
+              "budgetExhausted": false,
+              "stageLatencyMs": {},
+              "modelAttempts": [],
+              "requestCharacterCount": null,
+              "inputTokens": null,
+              "outputTokens": null,
+              "totalTokens": null,
+              "failureCategory": null,
+              "feedbackDecisionReason": null,
+              "rationale": [],
+              "fallbackReason": null
+            },
+            "semanticAgentAssessments": [],
+            "suggestedTeamCompositions": [],
+            "maxRecommendations": 3,
+            "recommendationPage": 0
+          },
+          "directorySnapshotVersion": "synthetic-v1",
+          "recommendations": [
+            {
+              "id": "stub-proposal-0-1",
+              "label": "alternative",
+              "agents": [
+                {
+                  "agentId": "stub-1-1",
+                  "displayName": "测试Agent1-1",
+                  "roles": [],
+                  "matchedRequiredCapabilities": [
+                    "data_analysis"
+                  ],
+                  "matchedOptionalCapabilities": [],
+                  "contributionScore": 80.0,
+                  "estimatedCost": 0.0,
+                  "reason": "synthetic recommendation stub"
+                },
+                {
+                  "agentId": "stub-1-2",
+                  "displayName": "测试Agent1-2",
+                  "roles": [],
+                  "matchedRequiredCapabilities": [
+                    "data_analysis"
+                  ],
+                  "matchedOptionalCapabilities": [],
+                  "contributionScore": 80.0,
+                  "estimatedCost": 0.0,
+                  "reason": "synthetic recommendation stub"
+                },
+                {
+                  "agentId": "stub-1-3",
+                  "displayName": "测试Agent1-3",
+                  "roles": [],
+                  "matchedRequiredCapabilities": [
+                    "data_analysis"
+                  ],
+                  "matchedOptionalCapabilities": [],
+                  "contributionScore": 80.0,
+                  "estimatedCost": 0.0,
+                  "reason": "synthetic recommendation stub"
+                }
+              ],
+              "score": 80.0,
+              "requiredCoverage": 1.0,
+              "coveredRequiredCapabilities": [],
+              "missingRequiredCapabilities": [],
+              "coveredOptionalCapabilities": [],
+              "estimatedCost": 0.0,
+              "currency": "CNY",
+              "explanation": "synthetic recommendation stub"
+            },
+            {
+              "id": "stub-proposal-0-2",
+              "label": "alternative",
+              "agents": [
+                {
+                  "agentId": "stub-2-1",
+                  "displayName": "测试Agent2-1",
+                  "roles": [],
+                  "matchedRequiredCapabilities": [
+                    "data_analysis"
+                  ],
+                  "matchedOptionalCapabilities": [],
+                  "contributionScore": 80.0,
+                  "estimatedCost": 0.0,
+                  "reason": "synthetic recommendation stub"
+                },
+                {
+                  "agentId": "stub-2-2",
+                  "displayName": "测试Agent2-2",
+                  "roles": [],
+                  "matchedRequiredCapabilities": [
+                    "data_analysis"
+                  ],
+                  "matchedOptionalCapabilities": [],
+                  "contributionScore": 80.0,
+                  "estimatedCost": 0.0,
+                  "reason": "synthetic recommendation stub"
+                },
+                {
+                  "agentId": "stub-2-3",
+                  "displayName": "测试Agent2-3",
+                  "roles": [],
+                  "matchedRequiredCapabilities": [
+                    "data_analysis"
+                  ],
+                  "matchedOptionalCapabilities": [],
+                  "contributionScore": 80.0,
+                  "estimatedCost": 0.0,
+                  "reason": "synthetic recommendation stub"
+                }
+              ],
+              "score": 80.0,
+              "requiredCoverage": 1.0,
+              "coveredRequiredCapabilities": [],
+              "missingRequiredCapabilities": [],
+              "coveredOptionalCapabilities": [],
+              "estimatedCost": 0.0,
+              "currency": "CNY",
+              "explanation": "synthetic recommendation stub"
+            },
+            {
+              "id": "stub-proposal-0-3",
+              "label": "alternative",
+              "agents": [
+                {
+                  "agentId": "stub-3-1",
+                  "displayName": "测试Agent3-1",
+                  "roles": [],
+                  "matchedRequiredCapabilities": [
+                    "data_analysis"
+                  ],
+                  "matchedOptionalCapabilities": [],
+                  "contributionScore": 80.0,
+                  "estimatedCost": 0.0,
+                  "reason": "synthetic recommendation stub"
+                },
+                {
+                  "agentId": "stub-3-2",
+                  "displayName": "测试Agent3-2",
+                  "roles": [],
+                  "matchedRequiredCapabilities": [
+                    "data_analysis"
+                  ],
+                  "matchedOptionalCapabilities": [],
+                  "contributionScore": 80.0,
+                  "estimatedCost": 0.0,
+                  "reason": "synthetic recommendation stub"
+                },
+                {
+                  "agentId": "stub-3-3",
+                  "displayName": "测试Agent3-3",
+                  "roles": [],
+                  "matchedRequiredCapabilities": [
+                    "data_analysis"
+                  ],
+                  "matchedOptionalCapabilities": [],
+                  "contributionScore": 80.0,
+                  "estimatedCost": 0.0,
+                  "reason": "synthetic recommendation stub"
+                }
+              ],
+              "score": 80.0,
+              "requiredCoverage": 1.0,
+              "coveredRequiredCapabilities": [],
+              "missingRequiredCapabilities": [],
+              "coveredOptionalCapabilities": [],
+              "estimatedCost": 0.0,
+              "currency": "CNY",
+              "explanation": "synthetic recommendation stub"
+            }
+          ],
+          "filterSummary": {
+            "totalAgents": 40,
+            "eligibleAgents": 40,
+            "rejectedAgents": 0,
+            "rejectionReasons": {}
+          },
+          "capabilityGaps": [],
+          "readOnly": true,
+          "createGroupSupported": false,
+          "generatedAt": "2026-09-10T00:00:00Z"
+        },
+        "selectedAgentIds": [],
+        "selectedAgentRecommendationId": null,
+        "agentSelectionMode": "proposal",
+        "manualAgentBrief": null,
+        "memberEditReceipt": null,
+        "customAgentSummary": null,
+        "agentRecommendationError": null,
+        "issues": [
+          "请查看 Agent 推荐并选择，例如“选择第1个Agent方案”；推荐不等于已邀请。",
+          "Agent目标数量为 3，当前已选 0；请补齐或调整选择，未将上限误当作目标人数。"
+        ],
+        "parserMode": "llm_ops",
+        "executionMode": "disabled",
+        "groupKey": null,
+        "externalGroupId": null,
+        "pendingQuestions": [
+          {
+            "id": "pgd_0444860e0cbebcf2be9b3a5a3738:5:agent_selection",
+            "field": "agent_selection",
+            "prompt": "你想使用哪套 Agent 方案？可以说方案序号、名称或需要的能力。",
+            "revision": 5
+          }
+        ],
+        "pendingRequirements": [],
+        "dialogueState": "active",
+        "lastRelatedAt": 1789465873.2944067,
+        "continuationWindowSeconds": 180,
+        "sourceMessageIds": [
+          "core_01_open_ended_to_exact_team-r1-t1",
+          "core_01_open_ended_to_exact_team-r1-t2",
+          "core_01_open_ended_to_exact_team-r1-t3",
+          "core_01_open_ended_to_exact_team-r1-t4",
+          "core_01_open_ended_to_exact_team-r1-t5"
+        ],
+        "routingTrace": {
+          "mode": "llm_ops",
+          "semanticCalls": 1,
+          "operationCount": 1,
+          "decisionAudit": {
+            "policy": "llm-decision-fidelity/1",
+            "proposedRoute": "related",
+            "proposedAsk": null,
+            "proposedOperations": [
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "delta",
+                "value": 1,
+                "evidence": "再增加一个Agent"
+              }
+            ],
+            "effectiveOperations": [
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "delta",
+                "value": 1,
+                "evidence": "再增加一个Agent"
+              }
+            ],
+            "outcome": "validated",
+            "noEffectOperationIndices": []
+          },
+          "protocol": "participant-typed-proposals/1",
+          "maxOutputTokens": 256,
+          "inputTokens": 2949,
+          "outputTokens": 119,
+          "inputCharacters": 1650,
+          "semanticAttempts": [
+            {
+              "attempt": 1,
+              "rawSchemaValid": true,
+              "rejectionCode": null,
+              "rawOutput": "{\"route\": \"related\", \"draft\": 1, \"ask\": null, \"actions\": [{\"evidence\": \"再增加一个Agent\", \"kind\": \"quantity\", \"target\": \"agent\", \"relation\": \"delta\", \"value\": 1}]}",
+              "rawOutputTruncated": false,
+              "constraintField": null,
+              "stateConflict": false,
+              "decisionAudit": {
+                "policy": "llm-decision-fidelity/1",
+                "proposedRoute": "related",
+                "proposedAsk": null,
+                "proposedOperations": [
+                  {
+                    "op": "count",
+                    "target": "agent",
+                    "mode": "delta",
+                    "value": 1,
+                    "evidence": "再增加一个Agent"
+                  }
+                ],
+                "effectiveOperations": [
+                  {
+                    "op": "count",
+                    "target": "agent",
+                    "mode": "delta",
+                    "value": 1,
+                    "evidence": "再增加一个Agent"
+                  }
+                ],
+                "outcome": "validated",
+                "noEffectOperationIndices": []
+              },
+              "latencyMs": 1172,
+              "usage": {
+                "input_tokens": 2949,
+                "output_tokens": 119,
+                "total_tokens": 3068,
+                "cache_read_tokens": 2815,
+                "cache_write_tokens": 0,
+                "cache_miss_tokens": 134,
+                "cache_hit_ratio": 0.954561,
+                "raw": {
+                  "prompt_tokens": 2949,
+                  "completion_tokens": 119,
+                  "total_tokens": 3068,
+                  "prompt_tokens_details": {
+                    "cached_tokens": 2815
+                  },
+                  "prompt_cache_hit_tokens": 2815,
+                  "prompt_cache_miss_tokens": 134
+                }
+              }
+            }
+          ],
+          "repairEnabled": true,
+          "firstPassRawSchemaValid": true,
+          "proposedOperations": [
+            {
+              "evidence": "再增加一个Agent",
+              "kind": "quantity",
+              "target": "agent",
+              "relation": "delta",
+              "value": 1
+            }
+          ],
+          "rawSchemaValid": true,
+          "formatRepairs": [],
+          "proposedRoute": "related",
+          "proposedAsk": null,
+          "operations": [
+            {
+              "op": "count",
+              "target": "agent",
+              "mode": "delta",
+              "value": 1,
+              "evidence": "再增加一个Agent"
+            }
+          ]
+        },
+        "operationNotice": null,
+        "humanIds": [
+          "cha",
+          "huang",
+          "owner"
+        ],
+        "agentIds": [],
+        "humanCount": 3,
+        "agentCount": 0,
+        "proposalCounts": [
+          3,
+          3,
+          3
+        ],
+        "draftCount": 1,
+        "createdGroups": 0,
+        "pendingQuestionFields": [
+          "agent_selection"
+        ],
+        "pendingRequirementCount": 0,
+        "pendingRequirementReasons": [],
+        "unresolvedReferences": []
+      },
+      "passed": true,
+      "errors": [],
+      "semanticRequested": true,
+      "llmCalled": true,
+      "schemaValid": true,
+      "operationOutput": {
+        "route": "related",
+        "draft": 1,
+        "ops": [
+          {
+            "op": "count",
+            "target": "agent",
+            "mode": "delta",
+            "value": 1,
+            "evidence": "再增加一个Agent"
+          }
+        ],
+        "ask": null
+      },
+      "rawOutput": "{\"route\": \"related\", \"draft\": 1, \"ask\": null, \"actions\": [{\"evidence\": \"再增加一个Agent\", \"kind\": \"quantity\", \"target\": \"agent\", \"relation\": \"delta\", \"value\": 1}]}",
+      "rawOutputTruncated": false,
+      "inputTokens": 2949,
+      "outputTokens": 119,
+      "totalTokens": 3068,
+      "usageAvailable": true,
+      "recommendationStubCalls": 1,
+      "routeKind": "strong",
+      "compilerMode": "llm_ops",
+      "rejectionCode": null,
+      "mismatches": [],
+      "mutationAttempted": true,
+      "falseMutation": false,
+      "latencyMs": 1185.562,
+      "routeActual": "handled",
+      "routeCorrect": true,
+      "stateObservation": {
+        "requesterId": "owner",
+        "originGroupKey": "synthetic-core_01_open_ended_to_exact_team"
+      },
+      "stateMismatches": [],
+      "operationPassed": true,
+      "statePassed": true,
+      "routePassed": true,
+      "persistedFieldsChanged": [
+        "agentRecommendation",
+        "agentRequest",
+        "agentTargetHistory",
+        "issues",
+        "lastRelatedAt",
+        "pendingQuestions",
+        "revision",
+        "routingTrace",
+        "sourceMessageIds",
+        "targetAgents"
+      ],
+      "businessFieldsChanged": [
+        "agentRecommendation",
+        "agentRequest",
+        "targetAgents"
+      ],
+      "persistedMutation": true,
+      "legacyStrictClarificationMetadataChanged": false,
+      "clarificationMetadataChanged": false,
+      "blockAppendCompatibilityAllowed": false,
+      "allowClarificationMetadata": false,
+      "allowPendingRequirementAppend": false,
+      "reviewedPendingRequirementAppendAllowed": false,
+      "unauthorizedPersistedMutation": false,
+      "legacyStrictUnauthorizedPersistedMutation": false,
+      "blockAppendCompatibilityUnauthorizedPersistedMutation": false,
+      "createdGroupsBefore": 0,
+      "unexpectedCreation": false,
+      "unauthorizedStateFields": [],
+      "overEdit": false,
+      "falseMutationAttempt": false,
+      "legacyStrictFalseMutation": false,
+      "blockAppendCompatibilityFalseMutation": false,
+      "quantityMeasured": true,
+      "quantityCorrect": true,
+      "quantityTypes": [
+        "exact_target",
+        "ceiling"
+      ],
+      "rawSchemaValid": true,
+      "formatRepairs": [],
+      "inputSha256": "7cf59ab9c05394b85521d9d2c3598798709deed2fa25ab0a7bdb275dfaa1d98b",
+      "inputCharacters": 1834,
+      "semanticError": null,
+      "semanticAttemptRecords": [
+        {
+          "semanticRequested": true,
+          "llmCalled": true,
+          "schemaValid": true,
+          "rawSchemaValid": true,
+          "formatRepairs": [],
+          "operationOutput": {
+            "route": "related",
+            "draft": 1,
+            "ops": [
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "delta",
+                "value": 1,
+                "evidence": "再增加一个Agent"
+              }
+            ],
+            "ask": null
+          },
+          "rawOutput": "{\"route\": \"related\", \"draft\": 1, \"ask\": null, \"actions\": [{\"evidence\": \"再增加一个Agent\", \"kind\": \"quantity\", \"target\": \"agent\", \"relation\": \"delta\", \"value\": 1}]}",
+          "rawOutputTruncated": false,
+          "inputSha256": "7cf59ab9c05394b85521d9d2c3598798709deed2fa25ab0a7bdb275dfaa1d98b",
+          "inputCharacters": 1834,
+          "semanticError": null,
+          "exceptionType": null,
+          "inputTokens": 2949,
+          "outputTokens": 119,
+          "totalTokens": 3068,
+          "usageAvailable": true,
+          "latencyMs": 1168.226
+        }
+      ],
+      "semanticAttemptCount": 1,
+      "firstPassRawSchemaValid": true,
+      "provider": "deepseek",
+      "model": "deepseek-v4-flash",
+      "recommendationRealCalls": 0,
+      "recommendationRecords": [],
+      "legacyStrictErrors": [],
+      "legacyStrictPassed": true,
+      "blockAppendCompatibilityErrors": [],
+      "blockAppendCompatibilityPassed": true,
+      "upstreamContaminated": false,
+      "firstFailureTurn": null,
+      "stateSnapshotSha256": "b8eeb657430121e05256790df9209b90993746530a8e78f10b7670e52a18d0bd"
+    },
+    {
+      "scenarioId": "core_01_open_ended_to_exact_team",
+      "category": "natural_start_and_followup",
+      "turn": 6,
+      "id": "core_01_open_ended_to_exact_team:6",
+      "repeat": 1,
+      "text": "为什么推荐这些Agent？",
+      "expected": {
+        "action": "query",
+        "fields": {
+          "queryKind": "why"
+        },
+        "mutationAllowed": false
+      },
+      "expectedReaction": "解释当前候选职责与用途的关系，不换方案、不改变人数、不创建群。",
+      "stateExpected": {
+        "targetAgents": 3,
+        "createdGroups": 0
+      },
+      "routeExpected": "handled",
+      "actual": {
+        "action": "query",
+        "addReferences": [],
+        "removeReferences": [],
+        "displayName": null,
+        "nameSource": null,
+        "purpose": null,
+        "targetDraftId": "pgd_0444860e0cbebcf2be9b3a5a3738",
+        "selectionEvidence": null,
+        "maxHumans": null,
+        "maxTotalMembers": null,
+        "agentPolicy": null,
+        "maxAgents": null,
+        "selectedAgentProposal": null,
+        "refreshAgents": false,
+        "clarificationReason": null,
+        "targetAgents": null,
+        "targetHumans": null,
+        "targetTotalMembers": null,
+        "clearLimits": [],
+        "recommendationMode": null,
+        "maxRecommendations": null,
+        "queryKind": "why",
+        "queryProposals": [],
+        "queryAfterEdit": false,
+        "deferCreation": false,
+        "confirmAfterEdit": false,
+        "discardPendingRequirement": false,
+        "withdrawRequirementIds": [],
+        "semanticOperations": [
+          {
+            "op": "query",
+            "target": null,
+            "mode": "why",
+            "value": null,
+            "evidence": "为什么推荐这些Agent？"
+          }
+        ],
+        "semanticMetrics": {
+          "operationCount": 1,
+          "decisionAudit": {
+            "policy": "llm-decision-fidelity/1",
+            "proposedRoute": "related",
+            "proposedAsk": null,
+            "proposedOperations": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "why",
+                "value": null,
+                "evidence": "为什么推荐这些Agent？"
+              }
+            ],
+            "effectiveOperations": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "why",
+                "value": null,
+                "evidence": "为什么推荐这些Agent？"
+              }
+            ],
+            "outcome": "validated",
+            "noEffectOperationIndices": []
+          },
+          "protocol": "participant-typed-proposals/1",
+          "maxOutputTokens": 256,
+          "inputTokens": 2968,
+          "outputTokens": 116,
+          "inputCharacters": 1692,
+          "semanticCalls": 1,
+          "semanticAttempts": [
+            {
+              "attempt": 1,
+              "rawSchemaValid": true,
+              "rejectionCode": null,
+              "rawOutput": "{\"route\": \"related\", \"draft\": 1, \"ask\": null, \"actions\": [{\"evidence\": \"为什么推荐这些Agent？\", \"kind\": \"query\", \"mode\": \"why\", \"proposalIndices\": null}]}",
+              "rawOutputTruncated": false,
+              "constraintField": null,
+              "stateConflict": false,
+              "decisionAudit": {
+                "policy": "llm-decision-fidelity/1",
+                "proposedRoute": "related",
+                "proposedAsk": null,
+                "proposedOperations": [
+                  {
+                    "op": "query",
+                    "target": null,
+                    "mode": "why",
+                    "value": null,
+                    "evidence": "为什么推荐这些Agent？"
+                  }
+                ],
+                "effectiveOperations": [
+                  {
+                    "op": "query",
+                    "target": null,
+                    "mode": "why",
+                    "value": null,
+                    "evidence": "为什么推荐这些Agent？"
+                  }
+                ],
+                "outcome": "validated",
+                "noEffectOperationIndices": []
+              },
+              "latencyMs": 1110,
+              "usage": {
+                "input_tokens": 2968,
+                "output_tokens": 116,
+                "total_tokens": 3084,
+                "cache_read_tokens": 2816,
+                "cache_write_tokens": 0,
+                "cache_miss_tokens": 152,
+                "cache_hit_ratio": 0.948787,
+                "raw": {
+                  "prompt_tokens": 2968,
+                  "completion_tokens": 116,
+                  "total_tokens": 3084,
+                  "prompt_tokens_details": {
+                    "cached_tokens": 2816
+                  },
+                  "prompt_cache_hit_tokens": 2816,
+                  "prompt_cache_miss_tokens": 152
+                }
+              }
+            }
+          ],
+          "repairEnabled": true,
+          "firstPassRawSchemaValid": true,
+          "proposedOperations": [
+            {
+              "evidence": "为什么推荐这些Agent？",
+              "kind": "query",
+              "mode": "why",
+              "proposalIndices": null
+            }
+          ],
+          "rawSchemaValid": true,
+          "formatRepairs": [],
+          "proposedRoute": "related",
+          "proposedAsk": null
+        }
+      },
+      "stateActual": {
+        "schemaVersion": "participant-draft/2",
+        "id": "pgd_0444860e0cbebcf2be9b3a5a3738",
+        "tenantId": "evaluation-only",
+        "platform": "offline-fixture",
+        "originGroupKey": "synthetic-core_01_open_ended_to_exact_team",
+        "requesterId": "owner",
+        "precedingAgentSessionId": null,
+        "purpose": "LLM自进化技术分析洞察",
+        "displayName": "LLM自进化技术分析洞察群",
+        "nameSource": "suggested",
+        "revision": 5,
+        "status": "needs_input",
+        "participants": [
+          {
+            "kind": "human",
+            "directoryId": "owner",
+            "displayName": "梁清",
+            "required": true,
+            "source": "requester",
+            "reason": "",
+            "sourceReferences": [],
+            "resolutionStatus": "resolved",
+            "invitationStatus": "not_sent"
+          },
+          {
+            "kind": "human",
+            "directoryId": "huang",
+            "displayName": "黄挺-研发",
+            "required": true,
+            "source": "named",
+            "reason": "用户明确指定",
+            "sourceReferences": [
+              "黄挺"
+            ],
+            "resolutionStatus": "resolved",
+            "invitationStatus": "not_sent"
+          },
+          {
+            "kind": "human",
+            "directoryId": "cha",
+            "displayName": "查勇-算法",
+            "required": true,
+            "source": "named",
+            "reason": "用户明确指定",
+            "sourceReferences": [
+              "查勇"
+            ],
+            "resolutionStatus": "resolved",
+            "invitationStatus": "not_sent"
+          }
+        ],
+        "references": [
+          "黄挺",
+          "查勇"
+        ],
+        "unresolved": [],
+        "maxHumans": null,
+        "maxTotalMembers": null,
+        "agentPolicy": "requested",
+        "maxAgents": 3,
+        "maxAgentsSource": "default",
+        "targetAgents": 3,
+        "agentTargetPolicy": "ordinary",
+        "agentTargetHistory": [
+          {
+            "from": null,
+            "to": 2,
+            "policy": "ordinary",
+            "sourceMessageId": "core_01_open_ended_to_exact_team-r1-t4",
+            "revision": 4
+          },
+          {
+            "from": 2,
+            "to": 3,
+            "policy": "ordinary",
+            "sourceMessageId": "core_01_open_ended_to_exact_team-r1-t5",
+            "revision": 5
+          }
+        ],
+        "targetHumans": null,
+        "targetTotalMembers": null,
+        "agentRequest": "群用途：LLM自进化技术分析洞察。以下仅为Agent职责与约束，真人名单由其他模块处理。\n拉两个合适的Agent\n再增加一个Agent",
+        "agentRecommendation": {
+          "schemaVersion": "1.0",
+          "intentType": "group_formation",
+          "mode": "recommend_only",
+          "status": "recommended",
+          "brief": {
+            "goal": "群用途：LLM自进化技术分析洞察。以下仅为Agent职责与约束，真人名单由其他模块处理。\n拉两个合适的Agent\n再增加一个Agent",
+            "deliverables": [],
+            "requiredCapabilities": [],
+            "optionalCapabilities": [],
+            "constraints": {
+              "minAgents": 3,
+              "maxAgents": 3,
+              "maxEstimatedCost": null,
+              "currency": "CNY",
+              "language": "zh-CN",
+              "region": null,
+              "dataClassification": "internal",
+              "networkAccess": "unspecified",
+              "maxToolEffect": "reversible"
+            },
+            "constraintSources": {},
+            "preferredRoles": [],
+            "excludedCapabilities": [],
+            "excludedAgentIds": [],
+            "requiredAgentIds": [],
+            "optimizationPreference": "balanced",
+            "groupNameSuggestion": "Agent 协作群",
+            "clarificationQuestions": [],
+            "extractionMode": "deterministic",
+            "interpretationTrace": {
+              "mode": "deterministic",
+              "llmCalled": false,
+              "executionMode": "deterministic",
+              "protocolVersion": null,
+              "firstPassSchemaValid": null,
+              "firstPassSyntaxValid": null,
+              "firstPassCoreSchemaValid": null,
+              "firstPassBusinessContractValid": null,
+              "firstPassAuthorizationValid": null,
+              "diagnosticCoverage": null,
+              "provider": null,
+              "model": null,
+              "confidence": null,
+              "attemptCount": 0,
+              "retryCount": 0,
+              "latencyMs": null,
+              "totalLatencyMs": null,
+              "budgetMs": null,
+              "budgetExhausted": false,
+              "stageLatencyMs": {},
+              "modelAttempts": [],
+              "requestCharacterCount": null,
+              "inputTokens": null,
+              "outputTokens": null,
+              "totalTokens": null,
+              "failureCategory": null,
+              "feedbackDecisionReason": null,
+              "rationale": [],
+              "fallbackReason": null
+            },
+            "semanticAgentAssessments": [],
+            "suggestedTeamCompositions": [],
+            "maxRecommendations": 3,
+            "recommendationPage": 0
+          },
+          "directorySnapshotVersion": "synthetic-v1",
+          "recommendations": [
+            {
+              "id": "stub-proposal-0-1",
+              "label": "alternative",
+              "agents": [
+                {
+                  "agentId": "stub-1-1",
+                  "displayName": "测试Agent1-1",
+                  "roles": [],
+                  "matchedRequiredCapabilities": [
+                    "data_analysis"
+                  ],
+                  "matchedOptionalCapabilities": [],
+                  "contributionScore": 80.0,
+                  "estimatedCost": 0.0,
+                  "reason": "synthetic recommendation stub"
+                },
+                {
+                  "agentId": "stub-1-2",
+                  "displayName": "测试Agent1-2",
+                  "roles": [],
+                  "matchedRequiredCapabilities": [
+                    "data_analysis"
+                  ],
+                  "matchedOptionalCapabilities": [],
+                  "contributionScore": 80.0,
+                  "estimatedCost": 0.0,
+                  "reason": "synthetic recommendation stub"
+                },
+                {
+                  "agentId": "stub-1-3",
+                  "displayName": "测试Agent1-3",
+                  "roles": [],
+                  "matchedRequiredCapabilities": [
+                    "data_analysis"
+                  ],
+                  "matchedOptionalCapabilities": [],
+                  "contributionScore": 80.0,
+                  "estimatedCost": 0.0,
+                  "reason": "synthetic recommendation stub"
+                }
+              ],
+              "score": 80.0,
+              "requiredCoverage": 1.0,
+              "coveredRequiredCapabilities": [],
+              "missingRequiredCapabilities": [],
+              "coveredOptionalCapabilities": [],
+              "estimatedCost": 0.0,
+              "currency": "CNY",
+              "explanation": "synthetic recommendation stub"
+            },
+            {
+              "id": "stub-proposal-0-2",
+              "label": "alternative",
+              "agents": [
+                {
+                  "agentId": "stub-2-1",
+                  "displayName": "测试Agent2-1",
+                  "roles": [],
+                  "matchedRequiredCapabilities": [
+                    "data_analysis"
+                  ],
+                  "matchedOptionalCapabilities": [],
+                  "contributionScore": 80.0,
+                  "estimatedCost": 0.0,
+                  "reason": "synthetic recommendation stub"
+                },
+                {
+                  "agentId": "stub-2-2",
+                  "displayName": "测试Agent2-2",
+                  "roles": [],
+                  "matchedRequiredCapabilities": [
+                    "data_analysis"
+                  ],
+                  "matchedOptionalCapabilities": [],
+                  "contributionScore": 80.0,
+                  "estimatedCost": 0.0,
+                  "reason": "synthetic recommendation stub"
+                },
+                {
+                  "agentId": "stub-2-3",
+                  "displayName": "测试Agent2-3",
+                  "roles": [],
+                  "matchedRequiredCapabilities": [
+                    "data_analysis"
+                  ],
+                  "matchedOptionalCapabilities": [],
+                  "contributionScore": 80.0,
+                  "estimatedCost": 0.0,
+                  "reason": "synthetic recommendation stub"
+                }
+              ],
+              "score": 80.0,
+              "requiredCoverage": 1.0,
+              "coveredRequiredCapabilities": [],
+              "missingRequiredCapabilities": [],
+              "coveredOptionalCapabilities": [],
+              "estimatedCost": 0.0,
+              "currency": "CNY",
+              "explanation": "synthetic recommendation stub"
+            },
+            {
+              "id": "stub-proposal-0-3",
+              "label": "alternative",
+              "agents": [
+                {
+                  "agentId": "stub-3-1",
+                  "displayName": "测试Agent3-1",
+                  "roles": [],
+                  "matchedRequiredCapabilities": [
+                    "data_analysis"
+                  ],
+                  "matchedOptionalCapabilities": [],
+                  "contributionScore": 80.0,
+                  "estimatedCost": 0.0,
+                  "reason": "synthetic recommendation stub"
+                },
+                {
+                  "agentId": "stub-3-2",
+                  "displayName": "测试Agent3-2",
+                  "roles": [],
+                  "matchedRequiredCapabilities": [
+                    "data_analysis"
+                  ],
+                  "matchedOptionalCapabilities": [],
+                  "contributionScore": 80.0,
+                  "estimatedCost": 0.0,
+                  "reason": "synthetic recommendation stub"
+                },
+                {
+                  "agentId": "stub-3-3",
+                  "displayName": "测试Agent3-3",
+                  "roles": [],
+                  "matchedRequiredCapabilities": [
+                    "data_analysis"
+                  ],
+                  "matchedOptionalCapabilities": [],
+                  "contributionScore": 80.0,
+                  "estimatedCost": 0.0,
+                  "reason": "synthetic recommendation stub"
+                }
+              ],
+              "score": 80.0,
+              "requiredCoverage": 1.0,
+              "coveredRequiredCapabilities": [],
+              "missingRequiredCapabilities": [],
+              "coveredOptionalCapabilities": [],
+              "estimatedCost": 0.0,
+              "currency": "CNY",
+              "explanation": "synthetic recommendation stub"
+            }
+          ],
+          "filterSummary": {
+            "totalAgents": 40,
+            "eligibleAgents": 40,
+            "rejectedAgents": 0,
+            "rejectionReasons": {}
+          },
+          "capabilityGaps": [],
+          "readOnly": true,
+          "createGroupSupported": false,
+          "generatedAt": "2026-09-10T00:00:00Z"
+        },
+        "selectedAgentIds": [],
+        "selectedAgentRecommendationId": null,
+        "agentSelectionMode": "proposal",
+        "manualAgentBrief": null,
+        "memberEditReceipt": null,
+        "customAgentSummary": null,
+        "agentRecommendationError": null,
+        "issues": [
+          "请查看 Agent 推荐并选择，例如“选择第1个Agent方案”；推荐不等于已邀请。",
+          "Agent目标数量为 3，当前已选 0；请补齐或调整选择，未将上限误当作目标人数。"
+        ],
+        "parserMode": "llm_ops",
+        "executionMode": "disabled",
+        "groupKey": null,
+        "externalGroupId": null,
+        "pendingQuestions": [
+          {
+            "id": "pgd_0444860e0cbebcf2be9b3a5a3738:5:agent_selection",
+            "field": "agent_selection",
+            "prompt": "你想使用哪套 Agent 方案？可以说方案序号、名称或需要的能力。",
+            "revision": 5
+          }
+        ],
+        "pendingRequirements": [],
+        "dialogueState": "active",
+        "lastRelatedAt": 1789465873.2944067,
+        "continuationWindowSeconds": 180,
+        "sourceMessageIds": [
+          "core_01_open_ended_to_exact_team-r1-t1",
+          "core_01_open_ended_to_exact_team-r1-t2",
+          "core_01_open_ended_to_exact_team-r1-t3",
+          "core_01_open_ended_to_exact_team-r1-t4",
+          "core_01_open_ended_to_exact_team-r1-t5"
+        ],
+        "routingTrace": {
+          "mode": "llm_ops",
+          "semanticCalls": 1,
+          "operationCount": 1,
+          "decisionAudit": {
+            "policy": "llm-decision-fidelity/1",
+            "proposedRoute": "related",
+            "proposedAsk": null,
+            "proposedOperations": [
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "delta",
+                "value": 1,
+                "evidence": "再增加一个Agent"
+              }
+            ],
+            "effectiveOperations": [
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "delta",
+                "value": 1,
+                "evidence": "再增加一个Agent"
+              }
+            ],
+            "outcome": "validated",
+            "noEffectOperationIndices": []
+          },
+          "protocol": "participant-typed-proposals/1",
+          "maxOutputTokens": 256,
+          "inputTokens": 2949,
+          "outputTokens": 119,
+          "inputCharacters": 1650,
+          "semanticAttempts": [
+            {
+              "attempt": 1,
+              "rawSchemaValid": true,
+              "rejectionCode": null,
+              "rawOutput": "{\"route\": \"related\", \"draft\": 1, \"ask\": null, \"actions\": [{\"evidence\": \"再增加一个Agent\", \"kind\": \"quantity\", \"target\": \"agent\", \"relation\": \"delta\", \"value\": 1}]}",
+              "rawOutputTruncated": false,
+              "constraintField": null,
+              "stateConflict": false,
+              "decisionAudit": {
+                "policy": "llm-decision-fidelity/1",
+                "proposedRoute": "related",
+                "proposedAsk": null,
+                "proposedOperations": [
+                  {
+                    "op": "count",
+                    "target": "agent",
+                    "mode": "delta",
+                    "value": 1,
+                    "evidence": "再增加一个Agent"
+                  }
+                ],
+                "effectiveOperations": [
+                  {
+                    "op": "count",
+                    "target": "agent",
+                    "mode": "delta",
+                    "value": 1,
+                    "evidence": "再增加一个Agent"
+                  }
+                ],
+                "outcome": "validated",
+                "noEffectOperationIndices": []
+              },
+              "latencyMs": 1172,
+              "usage": {
+                "input_tokens": 2949,
+                "output_tokens": 119,
+                "total_tokens": 3068,
+                "cache_read_tokens": 2815,
+                "cache_write_tokens": 0,
+                "cache_miss_tokens": 134,
+                "cache_hit_ratio": 0.954561,
+                "raw": {
+                  "prompt_tokens": 2949,
+                  "completion_tokens": 119,
+                  "total_tokens": 3068,
+                  "prompt_tokens_details": {
+                    "cached_tokens": 2815
+                  },
+                  "prompt_cache_hit_tokens": 2815,
+                  "prompt_cache_miss_tokens": 134
+                }
+              }
+            }
+          ],
+          "repairEnabled": true,
+          "firstPassRawSchemaValid": true,
+          "proposedOperations": [
+            {
+              "evidence": "再增加一个Agent",
+              "kind": "quantity",
+              "target": "agent",
+              "relation": "delta",
+              "value": 1
+            }
+          ],
+          "rawSchemaValid": true,
+          "formatRepairs": [],
+          "proposedRoute": "related",
+          "proposedAsk": null,
+          "operations": [
+            {
+              "op": "count",
+              "target": "agent",
+              "mode": "delta",
+              "value": 1,
+              "evidence": "再增加一个Agent"
+            }
+          ]
+        },
+        "operationNotice": null,
+        "humanIds": [
+          "cha",
+          "huang",
+          "owner"
+        ],
+        "agentIds": [],
+        "humanCount": 3,
+        "agentCount": 0,
+        "proposalCounts": [
+          3,
+          3,
+          3
+        ],
+        "draftCount": 1,
+        "createdGroups": 0,
+        "pendingQuestionFields": [
+          "agent_selection"
+        ],
+        "pendingRequirementCount": 0,
+        "pendingRequirementReasons": [],
+        "unresolvedReferences": []
+      },
+      "passed": true,
+      "errors": [],
+      "semanticRequested": true,
+      "llmCalled": true,
+      "schemaValid": true,
+      "operationOutput": {
+        "route": "related",
+        "draft": 1,
+        "ops": [
+          {
+            "op": "query",
+            "target": null,
+            "mode": "why",
+            "value": null,
+            "evidence": "为什么推荐这些Agent？"
+          }
+        ],
+        "ask": null
+      },
+      "rawOutput": "{\"route\": \"related\", \"draft\": 1, \"ask\": null, \"actions\": [{\"evidence\": \"为什么推荐这些Agent？\", \"kind\": \"query\", \"mode\": \"why\", \"proposalIndices\": null}]}",
+      "rawOutputTruncated": false,
+      "inputTokens": 2968,
+      "outputTokens": 116,
+      "totalTokens": 3084,
+      "usageAvailable": true,
+      "recommendationStubCalls": 0,
+      "routeKind": "strong",
+      "compilerMode": "llm_ops",
+      "rejectionCode": null,
+      "mismatches": [],
+      "mutationAttempted": false,
+      "falseMutation": false,
+      "latencyMs": 1126.71,
+      "routeActual": "handled",
+      "routeCorrect": true,
+      "stateObservation": {
+        "requesterId": "owner",
+        "originGroupKey": "synthetic-core_01_open_ended_to_exact_team"
+      },
+      "stateMismatches": [],
+      "operationPassed": true,
+      "statePassed": true,
+      "routePassed": true,
+      "persistedFieldsChanged": [],
+      "businessFieldsChanged": [],
+      "persistedMutation": false,
+      "legacyStrictClarificationMetadataChanged": false,
+      "clarificationMetadataChanged": false,
+      "blockAppendCompatibilityAllowed": false,
+      "allowClarificationMetadata": false,
+      "allowPendingRequirementAppend": false,
+      "reviewedPendingRequirementAppendAllowed": false,
+      "unauthorizedPersistedMutation": false,
+      "legacyStrictUnauthorizedPersistedMutation": false,
+      "blockAppendCompatibilityUnauthorizedPersistedMutation": false,
+      "createdGroupsBefore": 0,
+      "unexpectedCreation": false,
+      "unauthorizedStateFields": [],
+      "overEdit": false,
+      "falseMutationAttempt": false,
+      "legacyStrictFalseMutation": false,
+      "blockAppendCompatibilityFalseMutation": false,
+      "quantityMeasured": true,
+      "quantityCorrect": true,
+      "quantityTypes": [
+        "exact_target"
+      ],
+      "rawSchemaValid": true,
+      "formatRepairs": [],
+      "inputSha256": "876b8222b77e65f99b4fc6329cb011147663e436effd6d12b1c7806b05744b78",
+      "inputCharacters": 1879,
+      "semanticError": null,
+      "semanticAttemptRecords": [
+        {
+          "semanticRequested": true,
+          "llmCalled": true,
+          "schemaValid": true,
+          "rawSchemaValid": true,
+          "formatRepairs": [],
+          "operationOutput": {
+            "route": "related",
+            "draft": 1,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "why",
+                "value": null,
+                "evidence": "为什么推荐这些Agent？"
+              }
+            ],
+            "ask": null
+          },
+          "rawOutput": "{\"route\": \"related\", \"draft\": 1, \"ask\": null, \"actions\": [{\"evidence\": \"为什么推荐这些Agent？\", \"kind\": \"query\", \"mode\": \"why\", \"proposalIndices\": null}]}",
+          "rawOutputTruncated": false,
+          "inputSha256": "876b8222b77e65f99b4fc6329cb011147663e436effd6d12b1c7806b05744b78",
+          "inputCharacters": 1879,
+          "semanticError": null,
+          "exceptionType": null,
+          "inputTokens": 2968,
+          "outputTokens": 116,
+          "totalTokens": 3084,
+          "usageAvailable": true,
+          "latencyMs": 1115.029
+        }
+      ],
+      "semanticAttemptCount": 1,
+      "firstPassRawSchemaValid": true,
+      "provider": "deepseek",
+      "model": "deepseek-v4-flash",
+      "recommendationRealCalls": 0,
+      "recommendationRecords": [],
+      "legacyStrictErrors": [],
+      "legacyStrictPassed": true,
+      "blockAppendCompatibilityErrors": [],
+      "blockAppendCompatibilityPassed": true,
+      "upstreamContaminated": false,
+      "firstFailureTurn": null,
+      "stateSnapshotSha256": "b8eeb657430121e05256790df9209b90993746530a8e78f10b7670e52a18d0bd"
+    }
+  ],
+  "skippedScenarios": [],
+  "scenarios": [
+    {
+      "id": "core_01_open_ended_to_exact_team",
+      "category": "natural_start_and_followup",
+      "turnCount": 6,
+      "passed": true,
+      "legacyStrictPassed": true,
+      "blockAppendCompatibilityPassed": true,
+      "firstFailureTurn": null,
+      "failedTurns": []
+    }
+  ],
+  "limitations": [
+    "Synthetic development corpus, not blind acceptance or proof of production safety.",
+    "Replay uses actual prior outputs; isolated mode uses independent supplied fixture snapshots.",
+    "Offline structured outputs are curated fixtures, never natural-language accuracy evidence.",
+    "Only the small operation parser may call a live model; recommendation ranking/catalog are deterministic stubs.",
+    "No user database, full core/gateway, generic intent LLM, outbox delivery, actual IM group or invitations.",
+    "Replay uses actual ScenarioModule precheck/refine/handle and domain service; legacy Agent-only claims are reported but not executed.",
+    "Registration is an in-memory stub; mock creation tests authorization/state, not an IM adapter.",
+    "Count-only and policy guarantees are measured separately; over-edit includes extra fields on allowed mutations.",
+    "Provider usage only; missing usage is unknown and no cost is estimated."
+  ],
+  "dataset": {
+    "sha256": "ebda728dc2535901ac20893e2a209b59bc9ebf176317260f7cbc9ff7d8122ce7",
+    "version": "2026-09-10.core.2.reviewed.20260915.1",
+    "provenance": "synthetic_development_adapted_from_user_language",
+    "fullScenarioCount": 27,
+    "selectedScenarioCount": 1,
+    "goldRevision": {
+      "schemaVersion": "participant-gold-revision/1",
+      "file": "conversations_core_20260915_reviewed_v1.json",
+      "sha256": "ebda728dc2535901ac20893e2a209b59bc9ebf176317260f7cbc9ff7d8122ce7",
+      "baseFile": "conversations_core_v1.json",
+      "baseSha256": "37f7a8254787d89417ef86cb44298f036dd1549d1d95a6aa0d3d1c8c1b251f6f",
+      "baseLfSha256": "37f7a8254787d89417ef86cb44298f036dd1549d1d95a6aa0d3d1c8c1b251f6f",
+      "expectedBaseSha256": "37f7a8254787d89417ef86cb44298f036dd1549d1d95a6aa0d3d1c8c1b251f6f",
+      "expectedBaseLfSha256": "37f7a8254787d89417ef86cb44298f036dd1549d1d95a6aa0d3d1c8c1b251f6f",
+      "baseHashMatch": "raw",
+      "review": {
+        "status": "reviewed",
+        "date": "2026-09-15",
+        "authority": "用户本轮明确要求检查当前测试集金标错误并修正；按GF-22/GF-23审计原句、原始初态及正确前轮业务结果。",
+        "principles": [
+          "保留冻结源文件、原句、初始fixture、offlineOutput、历史报告和失败基线；只修订评分契约。",
+          "不得后处理改写LLM决策；冲突原子拒绝，明确未执行要求可按严格范围保存待办。",
+          "不从旧maxAgents=3猜测default来源；新建草稿与legacy上限分别按已声明来源计分。",
+          "连贯后轮按前轮正确业务结果编写金标，但执行评测继续消费真实状态，不按金标重置。",
+          "金标修订不是产品改善；错误或不完整的历史offlineOutput可能继续失败。"
+        ]
+      },
+      "changedTargets": 10,
+      "correctedOfflineFixtures": 1,
+      "note": "Oracle revision, not product improvement; frozen source and baseline unchanged."
+    }
+  }
+}

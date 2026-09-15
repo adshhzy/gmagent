@@ -1,0 +1,4 @@
+# Immutable fresh-evaluation evidence: keep recorded bytes on every checkout.
+reports/20260915_reviewed*.json -text
+reports/20260915_reviewed*.jsonl -text
+scripts/run_participant_reviewed_snapshot.py -text
