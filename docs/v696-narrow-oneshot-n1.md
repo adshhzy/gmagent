@@ -102,3 +102,17 @@ N1 暂不支持 V6.9.3 短键 wire，配置错误会明确失败。
 最终593 passed，95 个原测试 skip；不代表语义准确率。
 冻结真实验证为 12 个完整会话，OFF/N1 各一轮，官方 DeepSeek Flash 关闭思考，
 独立 scorer2.19/contracts2.9；物理请求总上限180、token上限3M，负向或402停止扩量。
+
+## 7. N1.1 成员表示兼容修复（2026-09-15）
+
+首轮真实配对中，旧预设的授权请求人没有显式 actorType。模型目录表示将其识别为 human，
+而 N1 校验直接读取原始字段，导致 ONESHOT_EXECUTION_NOT_AUTHORIZED，任务未创建。
+N1.1 仅让作者类型检查复用既有 member_actor_type；消息类型、唯一作者匹配、auto_authorized、
+决策权、目标 Agent 精确 ID/能力和原子提交检查不变。Prompt、Schema、Arbiter 和金标不变。
+这不是由 LLM 授予权限，也不是补写模型动作；旧目录类型兼容不等于真实 IM 身份认证。
+旧角色正授权语义保持：decision_authority=false 不否决 requester 的角色授权。
+
+失败记录保留在 reports/NARROW_RESUME_20260915_RESULT.md，不能用重跑覆盖。
+新测评继续同一冻结12例，OFF/N1逐对重跑、继承原预算，结果与此前失败分开保存。
+旧一句话金标的 ephemeral/invoke_agent 与新产品的 durable Task/AgentTask 存在协议差异；
+冻结严格评分必须原样报告，另审实际任务链接、来源、权限及待发送实名回执，不将两种口径混为一谈。

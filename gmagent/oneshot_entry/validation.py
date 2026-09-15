@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from ..action_protocol.helpers import actor_member, has_decision_authority
-from ..group_member_policy import member_name
+from ..group_member_policy import member_actor_type, member_name
 
 
 def validate_request(request: dict, item: Any, store: Any, context: Any) -> str:
@@ -51,7 +51,7 @@ def validate_request(request: dict, item: Any, store: Any, context: Any) -> str:
     actor = actor_member(context.group_members, message.author_id or message.author)
     if (
         context.author_type != "human" or not actor
-        or (actor.get("actorType") or actor.get("actor_type")) != "human"
+        or member_actor_type(actor) != "human"
         or context.formation_policy != "auto_authorized"
         or not has_decision_authority(actor)
     ):
