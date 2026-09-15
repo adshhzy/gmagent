@@ -288,3 +288,37 @@ def test_denied_cap_with_bare_target_tail_remains_pending_atomically(tmp_path):
     assert saved.pending_requirements[0].get("opaque") is True
     assert saved.pending_requirements[0]["text"] == context.text
     assert not saved.external_group_id
+
+
+@pytest.mark.parametrize("polite", ["能不能", "可不可以"])
+@pytest.mark.parametrize("shape", ["direct", "ba", "jiang"])
+@pytest.mark.parametrize("full_evidence", [False, True])
+@pytest.mark.parametrize("mode,scope,clears", [
+    ("clear_max", "上限", ["max_agents"]),
+    ("clear_target", "精确目标", ["target_agents"]),
+    ("clear", "目标和上限", ["target_agents"]),
+])
+def test_polite_withdrawal_request_is_not_an_embedded_negative(compiler, polite, shape, full_evidence, mode, scope, clears):
+    if shape == "direct":
+        evidence = f"取消Agent{scope}"
+        text = f"{polite}{evidence}"
+    else:
+        evidence = f"Agent{scope}取消"
+        text = f"{polite}先{'把' if shape == 'ba' else '将'}{evidence}"
+    if full_evidence:
+        evidence = text
+    edit = compile_(compiler, text, [op("count", evidence, target="agent", mode=mode)])
+    assert edit.action == "edit" and edit.clear_limits == clears
+    assert edit.max_humans is None and edit.target_humans is None
+
+
+@pytest.mark.parametrize("text,evidence", [
+    ("我不能取消Agent上限", "取消Agent上限"),
+    ("我不可以将Agent上限取消", "Agent上限取消"),
+    ("能不能先核对名单，不能取消Agent上限", "取消Agent上限"),
+    ("可不可以先聊聊，不可以将Agent上限取消", "Agent上限取消"),
+    ("能不能别取消Agent上限", "取消Agent上限"),
+])
+def test_polite_prefix_elsewhere_does_not_erase_actual_denial(compiler, text, evidence):
+    edit = compile_(compiler, text, [op("count", evidence, target="agent", mode="clear_max")])
+    assert edit.action == "clarify" and not edit.clear_limits and edit.max_agents is None

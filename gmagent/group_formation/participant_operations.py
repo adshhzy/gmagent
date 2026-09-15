@@ -823,7 +823,10 @@ def _count_relation(op, draft, value):
 
 def _count_withdrawal_denied_in_clause(clause):
     verbs = r"取消|解除|撤回|撤掉|撤销"
-    negative = r"不要|不用|不必|无需|别|勿|不|不能|不允许|不准|不想|不是|并非|没有|不得|不可(?:以)?|禁止|严禁"
+    # A negative prefix must not start inside affirmative-negative polite
+    # requests (能不能 / 可不可以). Keep other denials in the same source;
+    # deleting a whole polite prefix globally would hide a later real denial.
+    negative = r"不要|不用|不必|无需|别|勿|不|(?<!能)不能|不允许|不准|不想|不是|并非|没有|不得|(?<!可)不可(?:以)?|禁止|严禁"
     modifiers = r"(?:(?:再|继续|直接|马上|现在|随便|擅自|给我|帮我|为我|替我|去|要|先)\s*)*"
     object_prefix = r"(?:(?:把|将|让)[^，,；;。！？!?\n]{1,24})?"
     return bool(re.search(rf"(?:{negative})\s*{modifiers}{object_prefix}(?:{verbs})", clause)
