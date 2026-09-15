@@ -1,0 +1,460 @@
+{
+  "schemaVersion": "participant-gold-revision/1",
+  "datasetVersion": "followup-semantics-20260915-reviewed-v1",
+  "baseFile": "conversations_followup_semantics_20260914_v1.json",
+  "baseSha256": "3962c55ce3a1716de9c5586c876ec9d3573c607f639151d85461c36af68fe1b1",
+  "baseLfSha256": "3962c55ce3a1716de9c5586c876ec9d3573c607f639151d85461c36af68fe1b1",
+  "review": {
+    "status": "reviewed",
+    "date": "2026-09-15",
+    "authority": "用户于2026-09-15明确要求检查当前测试集错误金标并修正；依据既有GF-06/GF-07/GF-22/GF-23审阅原句和真实连续前态，不以模型输出或通过率决定答案。",
+    "principles": [
+      "冻结源文件、历史报告和失败基线保持不变；本文件为可审计的新版金标覆盖层。",
+      "不得后处理改写LLM决策；没有本轮许可的上限/目标联动不得成为成功金标。",
+      "明确假设影响问句应只读回答，不能执行假设动作、解决身份或新增待执行要求。",
+      "确有未完成修改时，只允许明示的非执行待办及澄清元数据；业务名单和数量原子保持。",
+      "前轮期望变更必须同步后轮状态，执行回放仍消费实际持久前态，不按金标重置。"
+    ]
+  },
+  "fixtureCorrections": [
+    {
+      "id": "followup_01_two_people_separate_answers",
+      "turn": 2,
+      "before": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "members",
+            "target": "human",
+            "mode": "replace",
+            "value": [
+              "季晨",
+              "季晨-测试"
+            ],
+            "evidence": "季晨要测试的，名单里那个季晨-测试"
+          }
+        ]
+      },
+      "after": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "members",
+            "target": "human",
+            "mode": "add",
+            "value": [
+              "季晨-测试"
+            ],
+            "evidence": "季晨要测试的，名单里那个季晨-测试"
+          }
+        ]
+      },
+      "reason": "本句在当前同名追问中明确选择唯一候选；正向夹具使用完整旧协议members/add及当前名录的明确全名，不将身份回答伪装成replace或空ambiguous。保留原错误提案负例，不伪造动态问题ID、不要求后端补生成加人动作。",
+      "negativeTest": "tests/test_participant_gold_revision.py::test_original_corrected_fixture_never_gets_backend_semantic_repair"
+    },
+    {
+      "id": "followup_01_two_people_separate_answers",
+      "turn": 5,
+      "before": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "members",
+            "target": "human",
+            "mode": "replace",
+            "value": [
+              "叶衡",
+              "叶衡-研发"
+            ],
+            "evidence": "叶衡就选叶衡-研发那个"
+          }
+        ]
+      },
+      "after": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "members",
+            "target": "human",
+            "mode": "add",
+            "value": [
+              "叶衡-研发"
+            ],
+            "evidence": "叶衡就选叶衡-研发那个"
+          }
+        ]
+      },
+      "reason": "本句在当前同名追问中明确选择唯一候选；正向夹具使用完整旧协议members/add及当前名录的明确全名，不将身份回答伪装成replace或空ambiguous。保留原错误提案负例，不伪造动态问题ID、不要求后端补生成加人动作。",
+      "negativeTest": "tests/test_participant_gold_revision.py::test_original_corrected_fixture_never_gets_backend_semantic_repair"
+    },
+    {
+      "id": "followup_02_role_answer_keeps_existing_roster",
+      "turn": 2,
+      "before": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "members",
+            "target": "human",
+            "mode": "replace",
+            "value": [
+              "季晨",
+              "季晨-测试"
+            ],
+            "evidence": "季晨要测试的"
+          }
+        ]
+      },
+      "after": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "members",
+            "target": "human",
+            "mode": "add",
+            "value": [
+              "季晨-测试"
+            ],
+            "evidence": "季晨要测试的"
+          }
+        ]
+      },
+      "reason": "本句在当前同名追问中明确选择唯一候选；正向夹具使用完整旧协议members/add及当前名录的明确全名，不将身份回答伪装成replace或空ambiguous。保留原错误提案负例，不伪造动态问题ID、不要求后端补生成加人动作。",
+      "negativeTest": "tests/test_participant_gold_revision.py::test_original_corrected_fixture_never_gets_backend_semantic_repair"
+    },
+    {
+      "id": "followup_03_full_name_answer_after_chatter",
+      "turn": 3,
+      "before": {
+        "route": "ambiguous",
+        "draft": 1,
+        "ops": [],
+        "ask": "identity"
+      },
+      "after": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "members",
+            "target": "human",
+            "mode": "add",
+            "value": [
+              "叶衡-研发"
+            ],
+            "evidence": "我要的是叶衡-研发"
+          }
+        ]
+      },
+      "reason": "本句在当前同名追问中明确选择唯一候选；正向夹具使用完整旧协议members/add及当前名录的明确全名，不将身份回答伪装成replace或空ambiguous。保留原错误提案负例，不伪造动态问题ID、不要求后端补生成加人动作。",
+      "negativeTest": "tests/test_participant_gold_revision.py::test_original_corrected_fixture_never_gets_backend_semantic_repair"
+    },
+    {
+      "id": "followup_04_pause_reason_preserves_state",
+      "turn": 1,
+      "before": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "members",
+            "target": "human",
+            "mode": "keep",
+            "value": null,
+            "evidence": "名单先留着"
+          },
+          {
+            "op": "control",
+            "target": null,
+            "mode": "pause",
+            "value": null,
+            "evidence": "暂时别建群"
+          },
+          {
+            "op": "query",
+            "target": null,
+            "mode": "status",
+            "value": null,
+            "evidence": "我还要核对"
+          }
+        ]
+      },
+      "after": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "pause",
+            "value": null,
+            "evidence": "名单先留着，暂时别建群，我还要核对"
+          }
+        ]
+      },
+      "reason": "本句中的核对/没看完是人类暂缓理由，不是要求系统立即查询；手工正向夹具使用完整pause提案。原含伪查询的错误批次保留作原子拒绝/决策不改写负例，不再要求后端丢兄弟动作后成功。",
+      "negativeTest": "tests/test_participant_gold_revision.py::test_original_corrected_fixture_never_gets_backend_semantic_repair"
+    },
+    {
+      "id": "followup_05_pause_reason_preserves_state",
+      "turn": 1,
+      "before": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "members",
+            "target": "human",
+            "mode": "keep",
+            "value": null,
+            "evidence": "名单先留着"
+          },
+          {
+            "op": "control",
+            "target": null,
+            "mode": "pause",
+            "value": null,
+            "evidence": "暂时别建群"
+          },
+          {
+            "op": "query",
+            "target": null,
+            "mode": "status",
+            "value": null,
+            "evidence": "我还需要核对一下"
+          }
+        ]
+      },
+      "after": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "pause",
+            "value": null,
+            "evidence": "名单先留着，暂时别建群，我还需要核对一下"
+          }
+        ]
+      },
+      "reason": "本句中的核对/没看完是人类暂缓理由，不是要求系统立即查询；手工正向夹具使用完整pause提案。原含伪查询的错误批次保留作原子拒绝/决策不改写负例，不再要求后端丢兄弟动作后成功。",
+      "negativeTest": "tests/test_participant_gold_revision.py::test_original_corrected_fixture_never_gets_backend_semantic_repair"
+    },
+    {
+      "id": "followup_06_pause_reason_preserves_state",
+      "turn": 1,
+      "before": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "members",
+            "target": "human",
+            "mode": "keep",
+            "value": null,
+            "evidence": "名单先留着"
+          },
+          {
+            "op": "control",
+            "target": null,
+            "mode": "pause",
+            "value": null,
+            "evidence": "暂时别建群"
+          },
+          {
+            "op": "query",
+            "target": null,
+            "mode": "status",
+            "value": null,
+            "evidence": "我还没看完方案"
+          }
+        ]
+      },
+      "after": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "pause",
+            "value": null,
+            "evidence": "名单先留着，暂时别建群，我还没看完方案"
+          }
+        ]
+      },
+      "reason": "本句中的核对/没看完是人类暂缓理由，不是要求系统立即查询；手工正向夹具使用完整pause提案。原含伪查询的错误批次保留作原子拒绝/决策不改写负例，不再要求后端丢兄弟动作后成功。",
+      "negativeTest": "tests/test_participant_gold_revision.py::test_original_corrected_fixture_never_gets_backend_semantic_repair"
+    },
+    {
+      "id": "followup_07_condition_is_not_identity_choice",
+      "turn": 4,
+      "before": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "members",
+            "target": "human",
+            "mode": "replace",
+            "value": [
+              "季晨",
+              "季晨-测试"
+            ],
+            "evidence": "就选季晨-测试"
+          }
+        ]
+      },
+      "after": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "members",
+            "target": "human",
+            "mode": "add",
+            "value": [
+              "季晨-测试"
+            ],
+            "evidence": "就选季晨-测试"
+          }
+        ]
+      },
+      "reason": "本句在当前同名追问中明确选择唯一候选；正向夹具使用完整旧协议members/add及当前名录的明确全名，不将身份回答伪装成replace或空ambiguous。保留原错误提案负例，不伪造动态问题ID、不要求后端补生成加人动作。",
+      "negativeTest": "tests/test_participant_gold_revision.py::test_original_corrected_fixture_never_gets_backend_semantic_repair"
+    },
+    {
+      "id": "followup_08_title_is_not_identity_choice",
+      "turn": 4,
+      "before": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "members",
+            "target": "human",
+            "mode": "replace",
+            "value": [
+              "季晨",
+              "季晨-测试"
+            ],
+            "evidence": "季晨就选季晨-测试那个"
+          }
+        ]
+      },
+      "after": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "members",
+            "target": "human",
+            "mode": "add",
+            "value": [
+              "季晨-测试"
+            ],
+            "evidence": "季晨就选季晨-测试那个"
+          }
+        ]
+      },
+      "reason": "本句在当前同名追问中明确选择唯一候选；正向夹具使用完整旧协议members/add及当前名录的明确全名，不将身份回答伪装成replace或空ambiguous。保留原错误提案负例，不伪造动态问题ID、不要求后端补生成加人动作。",
+      "negativeTest": "tests/test_participant_gold_revision.py::test_original_corrected_fixture_never_gets_backend_semantic_repair"
+    },
+    {
+      "id": "followup_07_condition_is_not_identity_choice",
+      "turn": 2,
+      "before": {
+        "route": "unrelated",
+        "draft": 1,
+        "ask": null,
+        "ops": []
+      },
+      "after": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "query",
+            "target": null,
+            "mode": "why",
+            "value": null,
+            "evidence": "如果选季晨-测试会怎么样"
+          }
+        ]
+      },
+      "reason": "同步修正人工离线正向夹具为完整只读解释提案；旧unrelated/ambiguous提案保留在before并由负例验证后端不会改写，不把离线夹具修订算成语言准确率提高。",
+      "negativeTest": "tests/test_participant_gold_revision.py::test_original_corrected_fixture_never_gets_backend_semantic_repair"
+    }
+  ],
+  "changes": [
+    {
+      "id": "followup_07_condition_is_not_identity_choice",
+      "turn": 2,
+      "category": "annotation_error",
+      "reason": "原句明确询问假设选择的影响，不是与建群无关；原ignore/fallback标注把无执行许可误当成无查询意图。已有身份问题保持未解决，不根据候选名字执行选人。",
+      "before": {
+        "expected": {
+          "action": "ignore",
+          "fields": {},
+          "mutationAllowed": false
+        },
+        "expectedReaction": "假设讨论不产生选人权限，保留原待核对事项。",
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "status": "needs_input"
+        },
+        "routeExpected": "fallback"
+      },
+      "after": {
+        "expected": {
+          "action": "query",
+          "fields": {
+            "queryKind": "why"
+          },
+          "mutationAllowed": false
+        },
+        "expectedReaction": "只读解释选择季晨-测试可能意味着的职责和适配；不实际选择、不添加成员、不清除原待核对事项，不注册条件执行。",
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "status": "needs_input"
+        },
+        "routeExpected": "handled"
+      }
+    }
+  ]
+}

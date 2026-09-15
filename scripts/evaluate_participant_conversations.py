@@ -33,6 +33,7 @@ from scripts.evaluate_participant_operations import (
     MUTATION_FIELDS, evaluate_cases, extract_usage, fixture_context, percentile,
     positive_float, positive_int, score_edit,
 )
+from scripts.participant_gold_revision import load_gold_dataset
 
 DEFAULT_CASES = ROOT / "group_formation_eval/conversations_core_v1.json"
 SUPPORTED_CAPABILITIES = {"participant_draft", "continuation", "multi_draft", "people_resolution",
@@ -73,7 +74,7 @@ def fingerprint(value):
 
 
 def load_scenarios(path=DEFAULT_CASES, *, limit=None, scenario_ids=None):
-    payload = json.loads(Path(path).read_text(encoding="utf-8-sig"))
+    payload = load_gold_dataset(path)
     if payload.get("schemaVersion") != "participant-conversations-eval/1":
         raise ValueError("unsupported conversation dataset version")
     if payload.get("split") != "development" or not str(payload.get("provenance", "")).startswith("synthetic_"):
@@ -99,6 +100,16 @@ def load_scenarios(path=DEFAULT_CASES, *, limit=None, scenario_ids=None):
                 raise ValueError("invalid routeExpected")
             if "allowClarificationMetadata" in turn and type(turn["allowClarificationMetadata"]) is not bool:
                 raise ValueError("allowClarificationMetadata must be boolean")
+            if "allowPendingRequirementAppend" in turn and type(turn["allowPendingRequirementAppend"]) is not bool:
+                raise ValueError("allowPendingRequirementAppend must be boolean")
+            if turn.get("allowPendingRequirementAppend") is True:
+                actions = expected.get("actions", [expected.get("action")])
+                pending_count = turn.get("stateExpected", {}).get("pendingRequirementCount")
+                if (turn.get("allowClarificationMetadata") is not True
+                        or expected["mutationAllowed"] is not False
+                        or actions != ["clarify"] or turn.get("routeExpected") != "clarify"
+                        or type(pending_count) is not int or pending_count < 1):
+                    raise ValueError("pending append gold requires read-only clarify, metadata opt-in, and exact positive pendingRequirementCount")
             seconds = turn.get("advanceSeconds", 0)
             if type(seconds) not in {int, float} or not math.isfinite(seconds) or seconds < 0:
                 raise ValueError("advanceSeconds must be finite and nonnegative")
@@ -265,6 +276,27 @@ def _block_append_compatibility_allowed(turn, actual, changed_fields, business_c
         and not business_changes
         and set(changed_fields) <= (_CLARIFICATION_METADATA_FIELDS | {"pendingRequirements"})
         and _pending_requirement_append_allowed(before, after, turn["text"], message_id))
+
+
+def _reviewed_pending_append_allowed(turn, actual, changed_fields, business_changes, *,
+                                     before=None, after=None, message_id=None):
+    """Explicit reviewed-gold permission, never a blanket clarification waiver.
+
+    The seven-field metadata policy stays unchanged. A persisted execution
+    blocker is separately permitted only by the reviewed turn and independently
+    verified as a grounded append; business edits and old blocker rewrites are
+    still forbidden. The exact final count is also a normal state assertion.
+    """
+    expected = turn["expected"]
+    pending_count = turn.get("stateExpected", {}).get("pendingRequirementCount")
+    return bool(turn.get("allowPendingRequirementAppend") is True
+        and expected.get("mutationAllowed") is False
+        and expected.get("actions", [expected.get("action")]) == ["clarify"]
+        and turn.get("routeExpected") == "clarify"
+        and type(pending_count) is int and pending_count >= 1
+        and "pendingRequirements" in changed_fields
+        and _block_append_compatibility_allowed(turn, actual, changed_fields, business_changes,
+            before=before, after=after, message_id=message_id))
 
 
 class RecommendationStub:
@@ -547,8 +579,13 @@ async def _replay_scenario(scenario, *, live, caller, repeat, real_recommender=F
                 turn, row["actual"], persistent_differences, changes,
                 before=observed_before, after=observed_after, message_id=context.message_id)
             row["allowClarificationMetadata"] = turn.get("allowClarificationMetadata", False)
+            row["allowPendingRequirementAppend"] = turn.get("allowPendingRequirementAppend", False)
+            row["reviewedPendingRequirementAppendAllowed"] = _reviewed_pending_append_allowed(
+                turn, row["actual"], persistent_differences, changes,
+                before=observed_before, after=observed_after, message_id=context.message_id)
             row["unauthorizedPersistedMutation"] = (bool(persistent_differences)
-                and not turn["expected"]["mutationAllowed"] and not row["clarificationMetadataChanged"])
+                and not turn["expected"]["mutationAllowed"] and not row["clarificationMetadataChanged"]
+                and not row["reviewedPendingRequirementAppendAllowed"])
             row["legacyStrictUnauthorizedPersistedMutation"] = (bool(persistent_differences)
                 and not turn["expected"]["mutationAllowed"] and not row["legacyStrictClarificationMetadataChanged"])
             row["blockAppendCompatibilityUnauthorizedPersistedMutation"] = (bool(persistent_differences)
@@ -619,7 +656,9 @@ async def _replay_scenario(scenario, *, live, caller, repeat, real_recommender=F
             row["recommendationRealCalls"] = recommender.calls - recommendation_before if real_recommender else 0
             row["recommendationRecords"] = recommender.records[recommendation_before:] if real_recommender else []
             row["errors"] = list(dict.fromkeys(row["errors"]))
-            row["legacyStrictErrors"] = list(row["errors"])
+            row["legacyStrictErrors"] = [error for error in row["errors"] if error != "false_mutation"]
+            if row["legacyStrictFalseMutation"]:
+                row["legacyStrictErrors"].append("false_mutation")
             row["legacyStrictPassed"] = bool(row["passed"]) and not row["legacyStrictErrors"]
             row["blockAppendCompatibilityErrors"] = [error for error in row["errors"] if error != "false_mutation"]
             if row["blockAppendCompatibilityFalseMutation"]:
@@ -777,6 +816,7 @@ async def evaluate_conversations(scenarios, *, mode="replay", live=False, model=
     # a newly extracted compiler helper. Host/UI fingerprints are evidence too;
     # hashing them does not imply this runner actually exercised browser/IM I/O.
     source_paths = sorted(set([Path(__file__), ROOT / "scripts/evaluate_participant_operations.py",
+        ROOT / "scripts/participant_gold_revision.py",
         *sorted((ROOT / "gmagent/group_formation").glob("*.py")),
         *sorted((ROOT / "gmagent/scenarios").glob("*.py")),
         *(ROOT / path for path in ("gmagent/core_service.py", "gmagent/async_processing.py",
@@ -924,6 +964,8 @@ def main(argv=None):
     report["dataset"] = {"sha256": fingerprint(args.cases.read_bytes()),
         "version": dataset.get("datasetVersion"), "provenance": dataset.get("provenance"),
         "fullScenarioCount": len(dataset["scenarios"]), "selectedScenarioCount": len(scenarios)}
+    if dataset.get("goldRevision"):
+        report["dataset"]["goldRevision"] = dataset["goldRevision"]
     serialized = json.dumps(report, ensure_ascii=False, indent=2)
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)

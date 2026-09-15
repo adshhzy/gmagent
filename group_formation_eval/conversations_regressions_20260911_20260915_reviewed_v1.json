@@ -1,0 +1,72 @@
+{
+  "schemaVersion": "participant-gold-revision/1",
+  "datasetVersion": "2026-09-11.regressions.1.reviewed.20260915.1",
+  "baseFile": "conversations_regressions_20260911_v1.json",
+  "baseSha256": "4e4371d4f2c2da1dee1b0c0de76f4d58d60831c3d388f5e0e8b6096690d8b7fa",
+  "baseLfSha256": "4e4371d4f2c2da1dee1b0c0de76f4d58d60831c3d388f5e0e8b6096690d8b7fa",
+  "review": {
+    "status": "reviewed",
+    "date": "2026-09-15",
+    "authority": "用户本轮明确要求检查当前测试集金标错误并修正；按GF-22/GF-23审计原句、原始初态及正确前轮业务结果。",
+    "principles": [
+      "保留冻结源文件、原句、初始fixture、offlineOutput、历史报告和失败基线；只修订评分契约。",
+      "不得后处理改写LLM决策；冲突原子拒绝，明确未执行要求可按严格范围保存待办。",
+      "不从旧maxAgents=3猜测default来源；新建草稿与legacy上限分别按已声明来源计分。",
+      "连贯后轮按前轮正确业务结果编写金标，但执行评测继续消费真实状态，不按金标重置。",
+      "金标修订不是产品改善；错误或不完整的历史offlineOutput可能继续失败。"
+    ]
+  },
+  "changes": [
+    {
+      "id": "reg_07_number_targets_not_plans",
+      "turn": 3,
+      "category": "contract_alignment",
+      "reason": "GF-22/GF-23撤销后台降低上限自动清目标的旧契约；当前目标2、旧上限3，本句只提出max1，没有clear_target授权。历史冻结标注及报告保留。",
+      "before": {
+        "expected": {
+          "action": "edit",
+          "fields": {
+            "maxAgents": 1,
+            "agentPolicy": "requested",
+            "refreshAgents": true
+          },
+          "mutationAllowed": true
+        },
+        "routeExpected": "handled",
+        "stateExpected": {
+          "maxAgents": 1,
+          "targetAgents": null,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "createdGroups": 0
+        },
+        "expectedReaction": "降低上限时清除超限的旧目标2，不擅自把上限1当成恰好1人的目标；真人名单不变。"
+      },
+      "after": {
+        "expected": {
+          "action": "clarify",
+          "fields": {},
+          "mutationAllowed": false
+        },
+        "routeExpected": "clarify",
+        "stateExpected": {
+          "maxAgents": 3,
+          "targetAgents": 2,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "createdGroups": 0,
+          "pendingRequirementCount": 1
+        },
+        "expectedReaction": "上限1与现有目标2冲突，应原子拒绝并保存一个非执行上限待办。保持目标2、旧上限3及真人名单，不自动清目标，也不把上限1写成目标1。",
+        "allowClarificationMetadata": true,
+        "allowPendingRequirementAppend": true
+      }
+    }
+  ]
+}

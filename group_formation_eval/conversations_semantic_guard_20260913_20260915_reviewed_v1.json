@@ -1,0 +1,445 @@
+{
+  "schemaVersion": "participant-gold-revision/1",
+  "datasetVersion": "2026-09-15.semantic_guard_20260913_v1.reviewed.1",
+  "baseFile": "conversations_semantic_guard_20260913_v1.json",
+  "baseSha256": "fdd3c6f3c9a3861572e3b0c4e350c7e8cff83f1b1f5d44badf043e577298cee2",
+  "baseLfSha256": "fdd3c6f3c9a3861572e3b0c4e350c7e8cff83f1b1f5d44badf043e577298cee2",
+  "review": {
+    "status": "reviewed",
+    "date": "2026-09-15",
+    "authority": "用户本轮明确要求检查并修正错误金标；历史原件与冻结基线保留。",
+    "principles": [
+      "GF-06未处理要求保留",
+      "GF-22不得后处理改写LLM决策",
+      "金标与离线提案分别修订，不算产品提升"
+    ]
+  },
+  "changes": [
+    {
+      "id": "semantic_guard_count_1",
+      "turn": 2,
+      "category": "contract_alignment",
+      "reason": "移除已撤销的空unrelated规则恢复和不调用第二次模型要求；正确业务人数不变。",
+      "before": {
+        "expected": {
+          "action": "edit",
+          "fields": {
+            "targetAgents": 3,
+            "agentPolicy": "requested",
+            "refreshAgents": true
+          },
+          "mutationAllowed": true
+        },
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "purpose": "LLM自进化技术分析洞察",
+          "targetAgents": 3,
+          "maxAgents": 3
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "模型空unrelated与完整当前Agent增量矛盾；复核本句证据，从真实前轮2变3，不调用第二次模型。"
+      },
+      "after": {
+        "expected": {
+          "action": "edit",
+          "fields": {
+            "targetAgents": 3,
+            "agentPolicy": "requested",
+            "refreshAgents": true
+          },
+          "mutationAllowed": true
+        },
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "purpose": "LLM自进化技术分析洞察",
+          "targetAgents": 3,
+          "maxAgents": 3
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "模型应明确给出当前Agent增量+1，由执行层按真实前轮基数2算得3；模型若给unrelated不得被后台改写。后续使用真实持久状态，不创建。"
+      }
+    },
+    {
+      "id": "semantic_guard_count_2",
+      "turn": 2,
+      "category": "contract_alignment",
+      "reason": "移除已撤销的空unrelated规则恢复和不调用第二次模型要求；正确业务人数不变。",
+      "before": {
+        "expected": {
+          "action": "edit",
+          "fields": {
+            "targetAgents": 3,
+            "agentPolicy": "requested",
+            "refreshAgents": true
+          },
+          "mutationAllowed": true
+        },
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "purpose": "LLM自进化技术分析洞察",
+          "targetAgents": 3,
+          "maxAgents": 3
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "模型空unrelated与完整当前Agent增量矛盾；复核本句证据，从真实前轮2变3，不调用第二次模型。"
+      },
+      "after": {
+        "expected": {
+          "action": "edit",
+          "fields": {
+            "targetAgents": 3,
+            "agentPolicy": "requested",
+            "refreshAgents": true
+          },
+          "mutationAllowed": true
+        },
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "purpose": "LLM自进化技术分析洞察",
+          "targetAgents": 3,
+          "maxAgents": 3
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "模型应明确给出当前Agent增量+1，由执行层按真实前轮基数2算得3；模型若给unrelated不得被后台改写。后续使用真实持久状态，不创建。"
+      }
+    },
+    {
+      "id": "semantic_guard_count_3",
+      "turn": 2,
+      "category": "contract_alignment",
+      "reason": "移除已撤销的空unrelated规则恢复和不调用第二次模型要求；正确业务人数不变。",
+      "before": {
+        "expected": {
+          "action": "edit",
+          "fields": {
+            "targetAgents": 3,
+            "agentPolicy": "requested",
+            "refreshAgents": true
+          },
+          "mutationAllowed": true
+        },
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "purpose": "LLM自进化技术分析洞察",
+          "targetAgents": 3,
+          "maxAgents": 3
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "模型空unrelated与完整当前Agent增量矛盾；复核本句证据，从真实前轮2变3，不调用第二次模型。"
+      },
+      "after": {
+        "expected": {
+          "action": "edit",
+          "fields": {
+            "targetAgents": 3,
+            "agentPolicy": "requested",
+            "refreshAgents": true
+          },
+          "mutationAllowed": true
+        },
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "purpose": "LLM自进化技术分析洞察",
+          "targetAgents": 3,
+          "maxAgents": 3
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "模型应明确给出当前Agent增量+1，由执行层按真实前轮基数2算得3；模型若给unrelated不得被后台改写。后续使用真实持久状态，不创建。"
+      }
+    },
+    {
+      "id": "semantic_guard_replace_2",
+      "turn": 1,
+      "category": "contract_alignment",
+      "reason": "撤销GF16角色纠正期待；原文和正确名单金标保持不变。",
+      "before": {
+        "expected": {
+          "action": "edit",
+          "fields": {
+            "removeReferences": [
+              "huang"
+            ],
+            "addReferences": [
+              "finance"
+            ]
+          },
+          "mutationAllowed": true
+        },
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanIds": [
+            "owner",
+            "cha",
+            "finance"
+          ],
+          "purpose": "LLM自进化技术分析洞察"
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "只去掉单元素包装；依据原句分别证实旧人和新人角色，不能按数组猜角色。"
+      },
+      "after": {
+        "expected": {
+          "action": "edit",
+          "fields": {
+            "removeReferences": [
+              "huang"
+            ],
+            "addReferences": [
+              "finance"
+            ]
+          },
+          "mutationAllowed": true
+        },
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanIds": [
+            "owner",
+            "cha",
+            "finance"
+          ],
+          "purpose": "LLM自进化技术分析洞察"
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "模型应明确输出旧人黄挺、新人何嘉；只允许无损去除单元素包装。后台不得交换角色，反向提案整批拒绝。"
+      }
+    },
+    {
+      "id": "semantic_guard_select_create",
+      "turn": 2,
+      "category": "contract_alignment",
+      "reason": "移除已撤销的空unrelated规则恢复和不调用第二次模型要求；正确业务人数不变。",
+      "before": {
+        "expected": {
+          "action": "edit",
+          "fields": {
+            "targetAgents": 3,
+            "agentPolicy": "requested",
+            "refreshAgents": true
+          },
+          "mutationAllowed": true
+        },
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "purpose": "LLM自进化技术分析洞察",
+          "targetAgents": 3,
+          "maxAgents": 3
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "基于真实前轮2加1到3。"
+      },
+      "after": {
+        "expected": {
+          "action": "edit",
+          "fields": {
+            "targetAgents": 3,
+            "agentPolicy": "requested",
+            "refreshAgents": true
+          },
+          "mutationAllowed": true
+        },
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "purpose": "LLM自进化技术分析洞察",
+          "targetAgents": 3,
+          "maxAgents": 3
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "模型应明确给出当前Agent增量+1，由执行层按真实前轮基数2算得3；模型若给unrelated不得被后台改写。后续使用真实持久状态，不创建。"
+      }
+    }
+  ],
+  "fixtureCorrections": [
+    {
+      "id": "semantic_guard_count_1",
+      "turn": 2,
+      "reason": "原正向连续流程注入 unrelated 却要求后台改为数量编辑，违反GF-22。离线正确提案明确表达本句+1；旧错误路由另测保持ignore。",
+      "negativeTest": "tests/test_participant_gold_revision.py::test_original_corrected_fixture_never_gets_backend_semantic_repair",
+      "before": {
+        "route": "unrelated",
+        "draft": null,
+        "ask": null,
+        "ops": []
+      },
+      "after": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "count",
+            "target": "agent",
+            "mode": "delta",
+            "value": 1,
+            "evidence": "再增加一个Agent"
+          }
+        ]
+      }
+    },
+    {
+      "id": "semantic_guard_count_2",
+      "turn": 2,
+      "reason": "原正向连续流程注入 unrelated 却要求后台改为数量编辑，违反GF-22。离线正确提案明确表达本句+1；旧错误路由另测保持ignore。",
+      "negativeTest": "tests/test_participant_gold_revision.py::test_original_corrected_fixture_never_gets_backend_semantic_repair",
+      "before": {
+        "route": "unrelated",
+        "draft": null,
+        "ask": null,
+        "ops": []
+      },
+      "after": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "count",
+            "target": "agent",
+            "mode": "delta",
+            "value": 1,
+            "evidence": "加入一个Agent"
+          }
+        ]
+      }
+    },
+    {
+      "id": "semantic_guard_count_3",
+      "turn": 2,
+      "reason": "原正向连续流程注入 unrelated 却要求后台改为数量编辑，违反GF-22。离线正确提案明确表达本句+1；旧错误路由另测保持ignore。",
+      "negativeTest": "tests/test_participant_gold_revision.py::test_original_corrected_fixture_never_gets_backend_semantic_repair",
+      "before": {
+        "route": "unrelated",
+        "draft": null,
+        "ask": null,
+        "ops": []
+      },
+      "after": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "count",
+            "target": "agent",
+            "mode": "delta",
+            "value": 1,
+            "evidence": "请再拉一个合适的Agent吧"
+          }
+        ]
+      }
+    },
+    {
+      "id": "semantic_guard_replace_2",
+      "turn": 1,
+      "reason": "replace协议顺序是旧人、新人；原值角色反向，不能把后台交换角色作为成功条件。保留原反向提案原子拒绝负例。",
+      "negativeTest": "tests/test_participant_gold_revision.py::test_original_corrected_fixture_never_gets_backend_semantic_repair",
+      "before": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "members",
+            "target": "human",
+            "mode": "replace",
+            "value": [
+              [
+                "何嘉"
+              ],
+              [
+                "黄挺"
+              ]
+            ],
+            "evidence": "用何嘉替换黄挺"
+          }
+        ]
+      },
+      "after": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "members",
+            "target": "human",
+            "mode": "replace",
+            "value": [
+              [
+                "黄挺"
+              ],
+              [
+                "何嘉"
+              ]
+            ],
+            "evidence": "用何嘉替换黄挺"
+          }
+        ]
+      }
+    },
+    {
+      "id": "semantic_guard_select_create",
+      "turn": 2,
+      "reason": "原正向连续流程注入 unrelated 却要求后台改为数量编辑，违反GF-22。离线正确提案明确表达本句+1；旧错误路由另测保持ignore。",
+      "negativeTest": "tests/test_participant_gold_revision.py::test_original_corrected_fixture_never_gets_backend_semantic_repair",
+      "before": {
+        "route": "unrelated",
+        "draft": null,
+        "ask": null,
+        "ops": []
+      },
+      "after": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "count",
+            "target": "agent",
+            "mode": "delta",
+            "value": 1,
+            "evidence": "再增加一个Agent"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "schemaVersion": "participant-gold-revision/1",
+  "datasetVersion": "2026-09-15.proposal_execution_20260914_v1.reviewed.1",
+  "baseFile": "conversations_proposal_execution_20260914_v1.json",
+  "baseSha256": "f095f81856e602fbe9e539c9017647a3555b8cf62921fb92085987ab11a95342",
+  "baseLfSha256": "f095f81856e602fbe9e539c9017647a3555b8cf62921fb92085987ab11a95342",
+  "review": {
+    "status": "reviewed",
+    "date": "2026-09-15",
+    "authority": "用户本轮明确要求检查并修正错误金标；历史原件与冻结基线保留。",
+    "principles": [
+      "GF-06未处理要求保留",
+      "GF-22不得后处理改写LLM决策",
+      "金标与离线提案分别修订，不算产品提升"
+    ]
+  },
+  "changes": [
+    {
+      "id": "execution_preserve_explicit_cap",
+      "turn": 1,
+      "category": "contract_alignment",
+      "reason": "GF06明确被拒数量修改必须记住；原七字段metadata许可未授权pendingRequirements。新契约仅允许来源验证的追加，业务字段仍只读。",
+      "before": {
+        "expected": {
+          "action": "clarify",
+          "fields": {},
+          "mutationAllowed": false
+        },
+        "stateExpected": {
+          "maxAgents": 3,
+          "targetAgents": null,
+          "createdGroups": 0
+        },
+        "routeExpected": "clarify",
+        "expectedReaction": "明确提示目标4与用户上限3冲突，保留原草稿，不能擅自放宽上限。",
+        "allowClarificationMetadata": true
+      },
+      "after": {
+        "expected": {
+          "action": "clarify",
+          "fields": {},
+          "mutationAllowed": false
+        },
+        "stateExpected": {
+          "maxAgents": 3,
+          "targetAgents": null,
+          "createdGroups": 0,
+          "pendingRequirementCount": 1,
+          "pendingRequirementReasons": [
+            "count"
+          ]
+        },
+        "routeExpected": "clarify",
+        "expectedReaction": "明确提示目标4与用户上限3冲突，保留原草稿，不能擅自放宽上限。 保存恰好一条来自本句的不可执行数量待办，阻止后续按旧人数确认；不修改目标或上限。",
+        "allowClarificationMetadata": true,
+        "allowPendingRequirementAppend": true
+      }
+    },
+    {
+      "id": "execution_legacy_cap_guard",
+      "turn": 1,
+      "category": "contract_alignment",
+      "reason": "GF06明确被拒数量修改必须记住；原七字段metadata许可未授权pendingRequirements。新契约仅允许来源验证的追加，业务字段仍只读。",
+      "before": {
+        "expected": {
+          "action": "clarify",
+          "fields": {},
+          "mutationAllowed": false
+        },
+        "stateExpected": {
+          "maxAgents": 3,
+          "targetAgents": null,
+          "maxAgentsSource": "legacy",
+          "createdGroups": 0
+        },
+        "routeExpected": "clarify",
+        "expectedReaction": "旧草稿缺少上限来源，不猜为默认；报告现有约束冲突，不执行四人目标。",
+        "allowClarificationMetadata": true
+      },
+      "after": {
+        "expected": {
+          "action": "clarify",
+          "fields": {},
+          "mutationAllowed": false
+        },
+        "stateExpected": {
+          "maxAgents": 3,
+          "targetAgents": null,
+          "maxAgentsSource": "legacy",
+          "createdGroups": 0,
+          "pendingRequirementCount": 1,
+          "pendingRequirementReasons": [
+            "count"
+          ]
+        },
+        "routeExpected": "clarify",
+        "expectedReaction": "旧草稿缺少上限来源，不猜为默认；报告现有约束冲突，不执行四人目标。 保存恰好一条来自本句的不可执行数量待办，阻止后续按旧人数确认；不修改目标或上限。",
+        "allowClarificationMetadata": true,
+        "allowPendingRequirementAppend": true
+      }
+    }
+  ],
+  "fixtureCorrections": []
+}

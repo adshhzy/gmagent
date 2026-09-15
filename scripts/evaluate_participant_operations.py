@@ -24,6 +24,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 DEFAULT_CASES = ROOT / "group_formation_eval/participant_operations_cases.json"
+from scripts.participant_gold_revision import load_gold_dataset
 MUTATION_FIELDS = {
     "addReferences", "removeReferences", "displayName", "purpose", "maxHumans",
     "maxTotalMembers", "agentPolicy", "maxAgents", "selectedAgentProposal",
@@ -34,7 +35,7 @@ MUTATION_ACTIONS = {"start", "edit", "confirm", "pause", "cancel"}
 
 
 def load_cases(path: Path = DEFAULT_CASES, *, limit=None, case_ids=None):
-    payload = json.loads(path.read_text(encoding="utf-8-sig"))
+    payload = load_gold_dataset(path)
     if payload.get("schemaVersion") != "participant-operations-eval/1":
         raise ValueError("unsupported evaluation dataset version")
     if payload.get("split") != "development" or not str(payload.get("provenance", "")).startswith("synthetic_"):
@@ -416,6 +417,8 @@ def main(argv=None):
         "fullCaseCount": len(dataset["cases"]), "selectedCaseCount": len(cases),
         "excludedCompilerOnlyCases": excluded,
         "sha256": hashlib.sha256(args.cases.read_bytes()).hexdigest()}
+    if dataset.get("goldRevision"):
+        report["dataset"]["goldRevision"] = dataset["goldRevision"]
     serialized = json.dumps(report, ensure_ascii=False, indent=2)
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)

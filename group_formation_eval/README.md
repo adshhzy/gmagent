@@ -4,6 +4,18 @@ This evaluator calls the independent group-formation service, not general intent
 
 ## Corpora and holdout discipline
 
+### Reviewed participant gold (2026-09-15)
+
+Use the explicit `*_20260915_reviewed_v1.json` revision files for the reviewed
+participant oracle contract. They reference frozen sibling datasets by SHA-256
+and carry complete before/after decisions; both evaluators load them without
+changing the original files or any initial state. Historical defaults and the
+frozen nonregression gate remain unchanged. Run
+`scripts/evaluate_participant_gold_review.py --require-clean --output reports/my-gold-review.json`
+for offline old/reviewed comparisons. These score changes are **not** model or
+product improvements. Failures and unsupported scenarios still block clean
+acceptance. See [review scope, unresolved cases and commands](../docs/group-formation-gold-review-20260915.md).
+
 ### Permanent participant nonregression gate (2026-09-11)
 
 `conversations_regressions_20260911_v1.json` adds 8 scenarios / 28 turns from the procurement simulator incident and related name/purpose, roster, quantity and chat-continuation cases. It is a public synthetic regression corpus, not a blind split. The original core/boundaries corpora are unchanged.

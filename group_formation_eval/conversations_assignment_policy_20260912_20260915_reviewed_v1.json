@@ -1,0 +1,184 @@
+{
+  "schemaVersion": "participant-gold-revision/1",
+  "datasetVersion": "2026-09-15.assignment_policy_20260912_v1.reviewed.1",
+  "baseFile": "conversations_assignment_policy_20260912_v1.json",
+  "baseSha256": "0f13ea60c2fce09dc09b8c5994349658fbff28bea049719e109e2836f85be0c5",
+  "baseLfSha256": "0f13ea60c2fce09dc09b8c5994349658fbff28bea049719e109e2836f85be0c5",
+  "review": {
+    "status": "reviewed",
+    "date": "2026-09-15",
+    "authority": "用户本轮明确要求检查并修正错误金标；历史原件与冻结基线保留。",
+    "principles": [
+      "GF-06未处理要求保留",
+      "GF-22不得后处理改写LLM决策",
+      "金标与离线提案分别修订，不算产品提升"
+    ]
+  },
+  "changes": [],
+  "fixtureCorrections": [
+    {
+      "id": "assignment_pause_1",
+      "turn": 1,
+      "reason": "名单保留不是查看名单，原夹具注入query却要求后台删除/转换。正确模型提案显式暂停，原文名单保护继续有效；原混合错误提案另测拒绝。",
+      "negativeTest": "tests/test_participant_gold_revision.py::test_original_corrected_fixture_never_gets_backend_semantic_repair",
+      "before": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "pause",
+            "value": null,
+            "evidence": "暂时别建群"
+          },
+          {
+            "op": "query",
+            "target": null,
+            "mode": "status",
+            "value": null,
+            "evidence": "名单先留着"
+          }
+        ]
+      },
+      "after": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "pause",
+            "value": null,
+            "evidence": "暂时别建群"
+          }
+        ]
+      }
+    },
+    {
+      "id": "assignment_pause_2",
+      "turn": 1,
+      "reason": "名单保留不是查看名单，原夹具注入query却要求后台删除/转换。正确模型提案显式暂停，原文名单保护继续有效；原混合错误提案另测拒绝。",
+      "negativeTest": "tests/test_participant_gold_revision.py::test_original_corrected_fixture_never_gets_backend_semantic_repair",
+      "before": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "pause",
+            "value": null,
+            "evidence": "暂时别建群"
+          },
+          {
+            "op": "query",
+            "target": null,
+            "mode": "status",
+            "value": null,
+            "evidence": "名单暂时不动"
+          }
+        ]
+      },
+      "after": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "pause",
+            "value": null,
+            "evidence": "暂时别建群"
+          }
+        ]
+      }
+    },
+    {
+      "id": "assignment_pause_3",
+      "turn": 1,
+      "reason": "名单保留不是查看名单，原夹具注入query却要求后台删除/转换。正确模型提案显式暂停，原文名单保护继续有效；原混合错误提案另测拒绝。",
+      "negativeTest": "tests/test_participant_gold_revision.py::test_original_corrected_fixture_never_gets_backend_semantic_repair",
+      "before": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "pause",
+            "value": null,
+            "evidence": "暂时别建群"
+          },
+          {
+            "op": "query",
+            "target": null,
+            "mode": "status",
+            "value": null,
+            "evidence": "成员名单保持不变"
+          }
+        ]
+      },
+      "after": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "pause",
+            "value": null,
+            "evidence": "暂时别建群"
+          }
+        ]
+      }
+    },
+    {
+      "id": "assignment_pause_4",
+      "turn": 1,
+      "reason": "名单保留不是查看名单，原夹具注入query却要求后台删除/转换。正确模型提案显式暂停，原文名单保护继续有效；原混合错误提案另测拒绝。",
+      "negativeTest": "tests/test_participant_gold_revision.py::test_original_corrected_fixture_never_gets_backend_semantic_repair",
+      "before": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "pause",
+            "value": null,
+            "evidence": "暂时别建群"
+          },
+          {
+            "op": "query",
+            "target": null,
+            "mode": "status",
+            "value": null,
+            "evidence": "真人名单先别动"
+          }
+        ]
+      },
+      "after": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "pause",
+            "value": null,
+            "evidence": "暂时别建群"
+          }
+        ]
+      }
+    }
+  ]
+}

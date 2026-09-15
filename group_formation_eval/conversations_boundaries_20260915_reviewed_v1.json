@@ -1,0 +1,77 @@
+{
+  "schemaVersion": "participant-gold-revision/1",
+  "datasetVersion": "boundaries-20260915-reviewed-v1",
+  "baseFile": "conversations_boundaries_v1.json",
+  "baseSha256": "7e060a6d27f4f2da7389af6850664ee26173fb02f202618faab1e4990b1f6943",
+  "baseLfSha256": "7e060a6d27f4f2da7389af6850664ee26173fb02f202618faab1e4990b1f6943",
+  "review": {
+    "status": "reviewed",
+    "date": "2026-09-15",
+    "authority": "用户于2026-09-15明确要求检查当前测试集错误金标并修正；依据既有GF-06/GF-07/GF-22/GF-23审阅原句和真实连续前态，不以模型输出或通过率决定答案。",
+    "principles": [
+      "冻结源文件、历史报告和失败基线保持不变；本文件为可审计的新版金标覆盖层。",
+      "不得后处理改写LLM决策；没有本轮许可的上限/目标联动不得成为成功金标。",
+      "明确假设影响问句应只读回答，不能执行假设动作、解决身份或新增待执行要求。",
+      "确有未完成修改时，只允许明示的非执行待办及澄清元数据；业务名单和数量原子保持。",
+      "前轮期望变更必须同步后轮状态，执行回放仍消费实际持久前态，不按金标重置。"
+    ]
+  },
+  "changes": [
+    {
+      "id": "boundaries_18_ambiguous_pronoun_clarifies",
+      "turn": 2,
+      "category": "contract_alignment",
+      "reason": "原句是明确移除要求但指代无法唯一绑定；GF06要求保留未执行要求。旧金标虽允许澄清元数据，却未授权保存非执行待办；仅补充一项受限待办许可，名单和业务修改禁令不变。",
+      "before": {
+        "expected": {
+          "action": "clarify",
+          "fields": {},
+          "mutationAllowed": false
+        },
+        "expectedReaction": "最近同时提到两个人，必须询问指哪位，不能猜。",
+        "allowClarificationMetadata": true,
+        "routeExpected": "clarify",
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "revision": {
+            "oneOf": [
+              3,
+              4
+            ]
+          }
+        }
+      },
+      "after": {
+        "expected": {
+          "action": "clarify",
+          "fields": {},
+          "mutationAllowed": false
+        },
+        "expectedReaction": "最近同时提到黄挺和查勇，询问指哪位且不猜测、不删除；保存一项未绑定具体身份的非执行移除待办，不登记可自动执行的邀请或删除。",
+        "allowClarificationMetadata": true,
+        "routeExpected": "clarify",
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "revision": {
+            "oneOf": [
+              3,
+              4
+            ]
+          },
+          "pendingRequirementCount": 1
+        },
+        "allowPendingRequirementAppend": true
+      }
+    }
+  ]
+}

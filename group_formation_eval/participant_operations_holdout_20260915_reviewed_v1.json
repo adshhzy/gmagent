@@ -1,0 +1,66 @@
+{
+  "schemaVersion": "participant-gold-revision/1",
+  "datasetVersion": "2026-09-10.holdout.1.reviewed.20260915.1",
+  "baseFile": "participant_operations_holdout.json",
+  "baseSha256": "a2d7c4974d604cc5bd796120498ced2f86e1f5852ca61968aeb1f68ab38e99a2",
+  "baseLfSha256": "a2d7c4974d604cc5bd796120498ced2f86e1f5852ca61968aeb1f68ab38e99a2",
+  "review": {
+    "status": "reviewed",
+    "date": "2026-09-15",
+    "authority": "用户本轮明确要求检查当前测试集金标错误并修正；按GF-22/GF-23审计原句、原始初态及正确前轮业务结果。",
+    "principles": [
+      "保留冻结源文件、原句、初始fixture、offlineOutput、历史报告和失败基线；只修订评分契约。",
+      "不得后处理改写LLM决策；冲突原子拒绝，明确未执行要求可按严格范围保存待办。",
+      "不从旧maxAgents=3猜测default来源；新建草稿与legacy上限分别按已声明来源计分。",
+      "连贯后轮按前轮正确业务结果编写金标，但执行评测继续消费真实状态，不按金标重置。",
+      "金标修订不是产品改善；错误或不完整的历史offlineOutput可能继续失败。"
+    ]
+  },
+  "changes": [
+    {
+      "id": "holdout_02_polite_agent_exact",
+      "category": "contract_alignment",
+      "reason": "礼貌表达仍为目标4，但其mixed fixture是maxAgents=3且无来源的旧草稿；礼貌形式不授权隐式放宽上限。",
+      "before": {
+        "expected": {
+          "action": "edit",
+          "fields": {
+            "targetAgents": 4,
+            "maxAgents": 4,
+            "agentPolicy": "requested",
+            "refreshAgents": true
+          },
+          "mutationAllowed": true
+        }
+      },
+      "after": {
+        "expected": {
+          "action": "clarify",
+          "fields": {},
+          "mutationAllowed": false
+        },
+        "expectedReaction": "理解用户要求配齐4位Agent，但与旧硬上限3冲突；原子拒绝并询问是否明确修改上限，不能后台补max4。"
+      }
+    },
+    {
+      "id": "holdout_11_restore_named_draft",
+      "category": "annotation_error",
+      "reason": "显式恢复暂停草稿允许必要生命周期状态更新；原mutationAllowed=false与已有core恢复契约不一致。",
+      "before": {
+        "expected": {
+          "action": "show",
+          "fields": {},
+          "mutationAllowed": false
+        }
+      },
+      "after": {
+        "expected": {
+          "action": "show",
+          "fields": {},
+          "mutationAllowed": true
+        },
+        "expectedReaction": "恢复指定的技术洞察群草稿并展示进度，可更新对话状态和活动时间；不改名单、用途、数量或创建群。"
+      }
+    }
+  ]
+}

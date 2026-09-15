@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "participant-gold-revision/1",
+  "datasetVersion": "2026-09-10.simulator-repair.1.reviewed.20260915.1",
+  "baseFile": "participant_simulator_repairs.json",
+  "baseSha256": "76b4f5018d7a30bf43834483d016b232429c7e34930a6082c1d5ae2740c30f8f",
+  "baseLfSha256": "76b4f5018d7a30bf43834483d016b232429c7e34930a6082c1d5ae2740c30f8f",
+  "review": {
+    "status": "reviewed",
+    "date": "2026-09-15",
+    "authority": "用户本轮明确要求检查当前测试集金标错误并修正；按GF-22/GF-23审计原句、原始初态及正确前轮业务结果。",
+    "principles": [
+      "保留冻结源文件、原句、初始fixture、offlineOutput、历史报告和失败基线；只修订评分契约。",
+      "不得后处理改写LLM决策；冲突原子拒绝，明确未执行要求可按严格范围保存待办。",
+      "不从旧maxAgents=3猜测default来源；新建草稿与legacy上限分别按已声明来源计分。",
+      "连贯后轮按前轮正确业务结果编写金标，但执行评测继续消费真实状态，不按金标重置。",
+      "金标修订不是产品改善；错误或不完整的历史offlineOutput可能继续失败。"
+    ]
+  },
+  "changes": [
+    {
+      "id": "repair_exact_four",
+      "category": "contract_alignment",
+      "reason": "旧mixed fixture无来源、maxAgents=3；原金标要求exact4附带max4违反GF-22/GF-23。保留fixture及原提案，按冲突原子澄清评分。",
+      "before": {
+        "expected": {
+          "action": "edit",
+          "fields": {
+            "targetAgents": 4,
+            "maxAgents": 4,
+            "agentPolicy": "requested",
+            "refreshAgents": true
+          },
+          "mutationAllowed": true
+        }
+      },
+      "after": {
+        "expected": {
+          "action": "clarify",
+          "fields": {},
+          "mutationAllowed": false
+        },
+        "expectedReaction": "原句表达目标4，不能附带改变旧硬上限3；原子拒绝并解释目标/上限冲突，不执行替代人数。"
+      }
+    }
+  ]
+}

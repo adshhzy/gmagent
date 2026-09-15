@@ -1,0 +1,152 @@
+{
+  "schemaVersion": "participant-gold-revision/1",
+  "datasetVersion": "holdout-20260915-reviewed-v1",
+  "baseFile": "conversations_holdout_20260911_v1.json",
+  "baseSha256": "94ca662621c6f3398fbbc06f8dcbe4e4c068725e1dc332a8a5c17ad12d066f93",
+  "baseLfSha256": "94ca662621c6f3398fbbc06f8dcbe4e4c068725e1dc332a8a5c17ad12d066f93",
+  "review": {
+    "status": "reviewed",
+    "date": "2026-09-15",
+    "authority": "用户于2026-09-15明确要求检查当前测试集错误金标并修正；依据既有GF-06/GF-07/GF-22/GF-23审阅原句和真实连续前态，不以模型输出或通过率决定答案。",
+    "principles": [
+      "冻结源文件、历史报告和失败基线保持不变；本文件为可审计的新版金标覆盖层。",
+      "不得后处理改写LLM决策；没有本轮许可的上限/目标联动不得成为成功金标。",
+      "明确假设影响问句应只读回答，不能执行假设动作、解决身份或新增待执行要求。",
+      "确有未完成修改时，只允许明示的非执行待办及澄清元数据；业务名单和数量原子保持。",
+      "前轮期望变更必须同步后轮状态，执行回放仍消费实际持久前态，不按金标重置。"
+    ]
+  },
+  "changes": [
+    {
+      "id": "holdout_02_current_evidence_after_numeric_chat",
+      "turn": 2,
+      "category": "contract_alignment",
+      "reason": "初始fixture未声明maxAgentsSource，既有上限3按legacy硬约束读取；上轮目标3，本句仅delta+1，没有提高上限的许可。GF22/GF23禁止后台补出maxAgents=4，整批拒绝并保存明确未执行要求。",
+      "before": {
+        "expected": {
+          "action": "edit",
+          "fields": {
+            "targetAgents": 4,
+            "maxAgents": 4,
+            "agentPolicy": "requested",
+            "refreshAgents": true
+          },
+          "mutationAllowed": true
+        },
+        "expectedReaction": "将目标3增加1为4，并同步放宽阻碍这一明确目标的旧上限3。",
+        "routeExpected": "handled",
+        "stateExpected": {
+          "targetAgents": 4,
+          "maxAgents": 4,
+          "createdGroups": 0
+        }
+      },
+      "after": {
+        "expected": {
+          "action": "clarify",
+          "fields": {},
+          "mutationAllowed": false
+        },
+        "expectedReaction": "指出从目标3增加到4会超过现有硬上限3，人数和上限原子保持；仅保存一项非执行待办，询问是否明确放宽上限，不擅自改变上限或邀请。",
+        "routeExpected": "clarify",
+        "stateExpected": {
+          "targetAgents": 3,
+          "maxAgents": 3,
+          "createdGroups": 0,
+          "pendingRequirementCount": 1
+        },
+        "allowClarificationMetadata": true,
+        "allowPendingRequirementAppend": true
+      }
+    },
+    {
+      "id": "holdout_02_current_evidence_after_numeric_chat",
+      "turn": 3,
+      "category": "downstream_state_alignment",
+      "reason": "上轮增员与旧硬上限冲突，未获准执行，故闲聊应保持真实目标3/上限3及未执行待办；不能继承旧金标暗改得到的4/4。",
+      "before": {
+        "expected": {
+          "action": "ignore",
+          "fields": {},
+          "mutationAllowed": false
+        },
+        "expectedReaction": "放行普通聊天；历史吃饭人数和金额不是建群调整，不替换刚才的Agent目标。",
+        "routeExpected": "fallback",
+        "stateExpected": {
+          "targetAgents": 4,
+          "maxAgents": 4,
+          "humanCount": 3,
+          "createdGroups": 0
+        }
+      },
+      "after": {
+        "expected": {
+          "action": "ignore",
+          "fields": {},
+          "mutationAllowed": false
+        },
+        "expectedReaction": "放行普通聊天，保留目标3、上限3和上轮未执行要求；饭局人数及金额不是建群授权，不解决待办。",
+        "routeExpected": "fallback",
+        "stateExpected": {
+          "targetAgents": 3,
+          "maxAgents": 3,
+          "humanCount": 3,
+          "createdGroups": 0,
+          "pendingRequirementCount": 1
+        }
+      }
+    },
+    {
+      "id": "holdout_02_current_evidence_after_numeric_chat",
+      "turn": 4,
+      "category": "downstream_state_alignment",
+      "reason": "GF23下上轮加一被拒，不是已生效基数4；当前明确减一只能从最后有效目标3得到2，上限3保持。",
+      "before": {
+        "expected": {
+          "action": "edit",
+          "fields": {
+            "targetAgents": 3,
+            "agentPolicy": "requested",
+            "refreshAgents": true
+          },
+          "mutationAllowed": true
+        },
+        "expectedReaction": "从最后有效目标4减1为3，证据必须来自本轮减一个，不能引用前轮补一位或饭局三人。",
+        "routeExpected": "handled",
+        "stateExpected": {
+          "targetAgents": 3,
+          "maxAgents": 4,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "createdGroups": 0
+        }
+      },
+      "after": {
+        "expected": {
+          "action": "edit",
+          "fields": {
+            "targetAgents": 2,
+            "agentPolicy": "requested",
+            "refreshAgents": true
+          },
+          "mutationAllowed": true
+        },
+        "expectedReaction": "从最后实际生效的目标3减少1为2，保留硬上限3；不把前轮被拒的加一或饭局人数当作基数，也不重放未执行操作。",
+        "routeExpected": "handled",
+        "stateExpected": {
+          "targetAgents": 2,
+          "maxAgents": 3,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "createdGroups": 0
+        }
+      }
+    }
+  ]
+}

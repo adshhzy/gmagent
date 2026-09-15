@@ -1,0 +1,261 @@
+{
+  "schemaVersion": "participant-gold-revision/1",
+  "datasetVersion": "2026-09-15.format_recovery_20260912_v1.reviewed.1",
+  "baseFile": "conversations_format_recovery_20260912_v1.json",
+  "baseSha256": "83bf820e5bdc191cbd8b7f500ad7c831f660287c6e9d63d95501c85088232b08",
+  "baseLfSha256": "83bf820e5bdc191cbd8b7f500ad7c831f660287c6e9d63d95501c85088232b08",
+  "review": {
+    "status": "reviewed",
+    "date": "2026-09-15",
+    "authority": "用户本轮明确要求检查并修正错误金标；历史原件与冻结基线保留。",
+    "principles": [
+      "GF-06未处理要求保留",
+      "GF-22不得后处理改写LLM决策",
+      "金标与离线提案分别修订，不算产品提升"
+    ]
+  },
+  "changes": [
+    {
+      "id": "format_purpose_1",
+      "turn": 1,
+      "category": "contract_alignment",
+      "reason": "区分模型语言提取与执行层值保真，不再要求后台删除模型字段前缀。",
+      "before": {
+        "expected": {
+          "action": "edit",
+          "fields": {
+            "purpose": "协调下周发布的事"
+          },
+          "mutationAllowed": true
+        },
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "purpose": "协调下周发布的事"
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "回答当前用途问题，保存完整用途；语言引导词不写入用途。"
+      },
+      "after": {
+        "expected": {
+          "action": "edit",
+          "fields": {
+            "purpose": "协调下周发布的事"
+          },
+          "mutationAllowed": true
+        },
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "purpose": "协调下周发布的事"
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "模型从当前用途回答中提取“协调下周发布的事”；执行层保存模型完整值，不裁剪或补写。改名与后续查询保持该用途。"
+      }
+    },
+    {
+      "id": "format_purpose_2",
+      "turn": 1,
+      "category": "contract_alignment",
+      "reason": "区分模型语言提取与执行层值保真，不再要求后台删除模型字段前缀。",
+      "before": {
+        "expected": {
+          "action": "edit",
+          "fields": {
+            "purpose": "协调下周发布的事"
+          },
+          "mutationAllowed": true
+        },
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "purpose": "协调下周发布的事"
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "回答当前用途问题，保存完整用途；语言引导词不写入用途。"
+      },
+      "after": {
+        "expected": {
+          "action": "edit",
+          "fields": {
+            "purpose": "协调下周发布的事"
+          },
+          "mutationAllowed": true
+        },
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "purpose": "协调下周发布的事"
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "模型从当前用途回答中提取“协调下周发布的事”；执行层保存模型完整值，不裁剪或补写。改名与后续查询保持该用途。"
+      }
+    },
+    {
+      "id": "format_purpose_3",
+      "turn": 1,
+      "category": "contract_alignment",
+      "reason": "区分模型语言提取与执行层值保真，不再要求后台删除模型字段前缀。",
+      "before": {
+        "expected": {
+          "action": "edit",
+          "fields": {
+            "purpose": "协调下周发布的事"
+          },
+          "mutationAllowed": true
+        },
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "purpose": "协调下周发布的事"
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "回答当前用途问题，保存完整用途；语言引导词不写入用途。"
+      },
+      "after": {
+        "expected": {
+          "action": "edit",
+          "fields": {
+            "purpose": "协调下周发布的事"
+          },
+          "mutationAllowed": true
+        },
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "purpose": "协调下周发布的事"
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "模型从当前用途回答中提取“协调下周发布的事”；执行层保存模型完整值，不裁剪或补写。改名与后续查询保持该用途。"
+      }
+    }
+  ],
+  "fixtureCorrections": [
+    {
+      "id": "format_purpose_1",
+      "turn": 1,
+      "reason": "正向语义例要求模型提取用途核心，应注入该完整正确值；原错误前缀输出不得由后台裁剪，另测值保真。",
+      "negativeTest": "tests/test_participant_gold_revision.py::test_original_corrected_fixture_never_gets_backend_semantic_repair",
+      "before": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "set",
+            "target": "purpose",
+            "mode": null,
+            "value": "为了协调下周发布的事",
+            "evidence": "就是为了协调下周发布的事"
+          }
+        ]
+      },
+      "after": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "set",
+            "target": "purpose",
+            "mode": null,
+            "value": "协调下周发布的事",
+            "evidence": "就是为了协调下周发布的事"
+          }
+        ]
+      }
+    },
+    {
+      "id": "format_purpose_2",
+      "turn": 1,
+      "reason": "正向语义例要求模型提取用途核心，应注入该完整正确值；原错误前缀输出不得由后台裁剪，另测值保真。",
+      "negativeTest": "tests/test_participant_gold_revision.py::test_original_corrected_fixture_never_gets_backend_semantic_repair",
+      "before": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "set",
+            "target": "purpose",
+            "mode": null,
+            "value": "为了协调下周发布的事",
+            "evidence": "这个群就是为了协调下周发布的事"
+          }
+        ]
+      },
+      "after": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "set",
+            "target": "purpose",
+            "mode": null,
+            "value": "协调下周发布的事",
+            "evidence": "这个群就是为了协调下周发布的事"
+          }
+        ]
+      }
+    },
+    {
+      "id": "format_purpose_3",
+      "turn": 1,
+      "reason": "正向语义例要求模型提取用途核心，应注入该完整正确值；原错误前缀输出不得由后台裁剪，另测值保真。",
+      "negativeTest": "tests/test_participant_gold_revision.py::test_original_corrected_fixture_never_gets_backend_semantic_repair",
+      "before": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "set",
+            "target": "purpose",
+            "mode": null,
+            "value": "用来协调下周发布的事",
+            "evidence": "我们主要用来协调下周发布的事"
+          }
+        ]
+      },
+      "after": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "set",
+            "target": "purpose",
+            "mode": null,
+            "value": "协调下周发布的事",
+            "evidence": "我们主要用来协调下周发布的事"
+          }
+        ]
+      }
+    }
+  ]
+}

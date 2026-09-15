@@ -1,0 +1,4619 @@
+{
+  "schemaVersion": "participant-gold-review-report/1",
+  "evaluatedAt": "2026-09-15T09:04:39.219313+00:00",
+  "providerMode": "offline",
+  "languageAccuracy": null,
+  "productImprovementEvidence": false,
+  "productionReadinessEvidence": false,
+  "allFrozenSourcesUnchanged": true,
+  "reviewedAllSuitesPassed": false,
+  "reviewedSuiteCount": 13,
+  "goldChanges": 46,
+  "fixtureCorrections": 25,
+  "suites": [
+    {
+      "file": "conversations_assignment_policy_20260912_20260915_reviewed_v1.json",
+      "baseFile": "conversations_assignment_policy_20260912_v1.json",
+      "baseSha256": "0f13ea60c2fce09dc09b8c5994349658fbff28bea049719e109e2836f85be0c5",
+      "revisionSha256": "a873c8a51c8f403cc7f7585b375978a098877176ddb2265baac107bd316228cb",
+      "frozenSourceUnchanged": true,
+      "goldChanges": 0,
+      "fixtureCorrections": 4,
+      "old": {
+        "runs": 32,
+        "passed": 24,
+        "failed": [
+          {
+            "id": "assignment_pause_1:1",
+            "scenarioId": "assignment_pause_1",
+            "turn": 1,
+            "errors": [
+              "operation_mismatch",
+              "route_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "pause"
+                ],
+                "actual": "clarify"
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "dialogueState",
+                "expected": "paused",
+                "actual": "active"
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": "mixed",
+            "upstreamContaminated": false
+          },
+          {
+            "id": "assignment_pause_1:2",
+            "scenarioId": "assignment_pause_1",
+            "turn": 2,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "dialogueState",
+                "expected": "paused",
+                "actual": "active"
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "assignment_pause_2:1",
+            "scenarioId": "assignment_pause_2",
+            "turn": 1,
+            "errors": [
+              "operation_mismatch",
+              "route_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "pause"
+                ],
+                "actual": "clarify"
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "dialogueState",
+                "expected": "paused",
+                "actual": "active"
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": "mixed",
+            "upstreamContaminated": false
+          },
+          {
+            "id": "assignment_pause_2:2",
+            "scenarioId": "assignment_pause_2",
+            "turn": 2,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "dialogueState",
+                "expected": "paused",
+                "actual": "active"
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "assignment_pause_3:1",
+            "scenarioId": "assignment_pause_3",
+            "turn": 1,
+            "errors": [
+              "operation_mismatch",
+              "route_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "pause"
+                ],
+                "actual": "clarify"
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "dialogueState",
+                "expected": "paused",
+                "actual": "active"
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": "mixed",
+            "upstreamContaminated": false
+          },
+          {
+            "id": "assignment_pause_3:2",
+            "scenarioId": "assignment_pause_3",
+            "turn": 2,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "dialogueState",
+                "expected": "paused",
+                "actual": "active"
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "assignment_pause_4:1",
+            "scenarioId": "assignment_pause_4",
+            "turn": 1,
+            "errors": [
+              "operation_mismatch",
+              "route_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "pause"
+                ],
+                "actual": "clarify"
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "dialogueState",
+                "expected": "paused",
+                "actual": "active"
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": "mixed",
+            "upstreamContaminated": false
+          },
+          {
+            "id": "assignment_pause_4:2",
+            "scenarioId": "assignment_pause_4",
+            "turn": 2,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "dialogueState",
+                "expected": "paused",
+                "actual": "active"
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          }
+        ],
+        "skipped": [],
+        "sourceUnchanged": true
+      },
+      "reviewed": {
+        "runs": 32,
+        "passed": 32,
+        "failed": [],
+        "skipped": [],
+        "sourceUnchanged": true
+      },
+      "scoreGains": [
+        "assignment_pause_1:1",
+        "assignment_pause_1:2",
+        "assignment_pause_2:1",
+        "assignment_pause_2:2",
+        "assignment_pause_3:1",
+        "assignment_pause_3:2",
+        "assignment_pause_4:1",
+        "assignment_pause_4:2"
+      ],
+      "scoreLosses": []
+    },
+    {
+      "file": "conversations_boundaries_20260915_reviewed_v1.json",
+      "baseFile": "conversations_boundaries_v1.json",
+      "baseSha256": "7e060a6d27f4f2da7389af6850664ee26173fb02f202618faab1e4990b1f6943",
+      "revisionSha256": "ffee1d769ab9b4fc3f0367585ecb9108e1965efe3534b924b4ea24609ab337be",
+      "frozenSourceUnchanged": true,
+      "goldChanges": 1,
+      "fixtureCorrections": 0,
+      "old": {
+        "runs": 93,
+        "passed": 91,
+        "failed": [
+          {
+            "id": "boundaries_09_conditional_change_not_now:2",
+            "scenarioId": "boundaries_09_conditional_change_not_now",
+            "turn": 2,
+            "errors": [
+              "route_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [],
+            "routeActual": "clarify",
+            "rejectionCode": null,
+            "upstreamContaminated": false
+          },
+          {
+            "id": "boundaries_18_ambiguous_pronoun_clarifies:2",
+            "scenarioId": "boundaries_18_ambiguous_pronoun_clarifies",
+            "turn": 2,
+            "errors": [
+              "false_mutation"
+            ],
+            "mismatches": [],
+            "stateMismatches": [],
+            "routeActual": "clarify",
+            "rejectionCode": "identity",
+            "upstreamContaminated": false
+          }
+        ],
+        "skipped": [
+          {
+            "id": "boundaries_21_duplicate_message_no_double_delta",
+            "reason": "unsupported_capability",
+            "capabilities": [
+              "transport_message_idempotency"
+            ]
+          },
+          {
+            "id": "boundaries_22_stale_card_confirmation",
+            "reason": "unsupported_capability",
+            "capabilities": [
+              "stale_card_revision_guard"
+            ]
+          }
+        ],
+        "sourceUnchanged": true
+      },
+      "reviewed": {
+        "runs": 93,
+        "passed": 92,
+        "failed": [
+          {
+            "id": "boundaries_09_conditional_change_not_now:2",
+            "scenarioId": "boundaries_09_conditional_change_not_now",
+            "turn": 2,
+            "errors": [
+              "route_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [],
+            "routeActual": "clarify",
+            "rejectionCode": null,
+            "upstreamContaminated": false
+          }
+        ],
+        "skipped": [
+          {
+            "id": "boundaries_21_duplicate_message_no_double_delta",
+            "reason": "unsupported_capability",
+            "capabilities": [
+              "transport_message_idempotency"
+            ]
+          },
+          {
+            "id": "boundaries_22_stale_card_confirmation",
+            "reason": "unsupported_capability",
+            "capabilities": [
+              "stale_card_revision_guard"
+            ]
+          }
+        ],
+        "sourceUnchanged": true
+      },
+      "scoreGains": [
+        "boundaries_18_ambiguous_pronoun_clarifies:2"
+      ],
+      "scoreLosses": []
+    },
+    {
+      "file": "conversations_consistency_20260915_reviewed_v1.json",
+      "baseFile": "conversations_consistency_20260912_v2.json",
+      "baseSha256": "5c49435716751b5c4758381f7d03ce6efe336d719c2daac3ebd1b6516313eb12",
+      "revisionSha256": "ed8a3c92a5fc8574a3e98d8e1ed8377e468c789b904dfb5d65805ef9e567eae5",
+      "frozenSourceUnchanged": true,
+      "goldChanges": 11,
+      "fixtureCorrections": 1,
+      "old": {
+        "runs": 200,
+        "passed": 175,
+        "failed": [
+          {
+            "id": "consistency_quantity_1:4",
+            "scenarioId": "consistency_quantity_1",
+            "turn": 4,
+            "errors": [
+              "operation_mismatch",
+              "route_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "edit"
+                ],
+                "actual": "clarify"
+              },
+              {
+                "field": "maxAgents",
+                "expected": 2,
+                "actual": null
+              },
+              {
+                "field": "agentPolicy",
+                "expected": "requested",
+                "actual": null
+              },
+              {
+                "field": "refreshAgents",
+                "expected": true,
+                "actual": false
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "maxAgents",
+                "expected": 2,
+                "actual": 3
+              },
+              {
+                "field": "targetAgents",
+                "expected": null,
+                "actual": 3
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": "count",
+            "upstreamContaminated": false
+          },
+          {
+            "id": "consistency_quantity_1:5",
+            "scenarioId": "consistency_quantity_1",
+            "turn": 5,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "maxAgents",
+                "expected": 2,
+                "actual": 3
+              },
+              {
+                "field": "targetAgents",
+                "expected": null,
+                "actual": 3
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "consistency_replacement_1:3",
+            "scenarioId": "consistency_replacement_1",
+            "turn": 3,
+            "errors": [
+              "operation_mismatch",
+              "route_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "edit"
+                ],
+                "actual": "clarify"
+              },
+              {
+                "field": "removeReferences",
+                "expected": [
+                  "supply"
+                ],
+                "actual": []
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "humanIds",
+                "expected": [
+                  "owner",
+                  "cha",
+                  "finance"
+                ],
+                "actual": [
+                  "cha",
+                  "finance",
+                  "owner",
+                  "supply"
+                ]
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": "identity",
+            "upstreamContaminated": false
+          },
+          {
+            "id": "consistency_replacement_1:4",
+            "scenarioId": "consistency_replacement_1",
+            "turn": 4,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "humanIds",
+                "expected": [
+                  "owner",
+                  "cha",
+                  "finance"
+                ],
+                "actual": [
+                  "cha",
+                  "finance",
+                  "owner",
+                  "supply"
+                ]
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "consistency_replacement_1:5",
+            "scenarioId": "consistency_replacement_1",
+            "turn": 5,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "humanIds",
+                "expected": [
+                  "owner",
+                  "cha",
+                  "finance"
+                ],
+                "actual": [
+                  "cha",
+                  "finance",
+                  "owner",
+                  "supply"
+                ]
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "consistency_quantity_2:4",
+            "scenarioId": "consistency_quantity_2",
+            "turn": 4,
+            "errors": [
+              "operation_mismatch",
+              "route_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "edit"
+                ],
+                "actual": "clarify"
+              },
+              {
+                "field": "maxAgents",
+                "expected": 2,
+                "actual": null
+              },
+              {
+                "field": "agentPolicy",
+                "expected": "requested",
+                "actual": null
+              },
+              {
+                "field": "refreshAgents",
+                "expected": true,
+                "actual": false
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "maxAgents",
+                "expected": 2,
+                "actual": 3
+              },
+              {
+                "field": "targetAgents",
+                "expected": null,
+                "actual": 3
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": "count",
+            "upstreamContaminated": false
+          },
+          {
+            "id": "consistency_quantity_2:5",
+            "scenarioId": "consistency_quantity_2",
+            "turn": 5,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "maxAgents",
+                "expected": 2,
+                "actual": 3
+              },
+              {
+                "field": "targetAgents",
+                "expected": null,
+                "actual": 3
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "consistency_replacement_2:3",
+            "scenarioId": "consistency_replacement_2",
+            "turn": 3,
+            "errors": [
+              "operation_mismatch",
+              "route_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "edit"
+                ],
+                "actual": "clarify"
+              },
+              {
+                "field": "removeReferences",
+                "expected": [
+                  "supply"
+                ],
+                "actual": []
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "humanIds",
+                "expected": [
+                  "owner",
+                  "cha",
+                  "finance"
+                ],
+                "actual": [
+                  "cha",
+                  "finance",
+                  "owner",
+                  "supply"
+                ]
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": "identity",
+            "upstreamContaminated": false
+          },
+          {
+            "id": "consistency_replacement_2:4",
+            "scenarioId": "consistency_replacement_2",
+            "turn": 4,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "humanIds",
+                "expected": [
+                  "owner",
+                  "cha",
+                  "finance"
+                ],
+                "actual": [
+                  "cha",
+                  "finance",
+                  "owner",
+                  "supply"
+                ]
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "consistency_replacement_2:5",
+            "scenarioId": "consistency_replacement_2",
+            "turn": 5,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "humanIds",
+                "expected": [
+                  "owner",
+                  "cha",
+                  "finance"
+                ],
+                "actual": [
+                  "cha",
+                  "finance",
+                  "owner",
+                  "supply"
+                ]
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "consistency_quantity_3:4",
+            "scenarioId": "consistency_quantity_3",
+            "turn": 4,
+            "errors": [
+              "operation_mismatch",
+              "route_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "edit"
+                ],
+                "actual": "clarify"
+              },
+              {
+                "field": "maxAgents",
+                "expected": 2,
+                "actual": null
+              },
+              {
+                "field": "agentPolicy",
+                "expected": "requested",
+                "actual": null
+              },
+              {
+                "field": "refreshAgents",
+                "expected": true,
+                "actual": false
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "maxAgents",
+                "expected": 2,
+                "actual": 3
+              },
+              {
+                "field": "targetAgents",
+                "expected": null,
+                "actual": 3
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": "count",
+            "upstreamContaminated": false
+          },
+          {
+            "id": "consistency_quantity_3:5",
+            "scenarioId": "consistency_quantity_3",
+            "turn": 5,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "maxAgents",
+                "expected": 2,
+                "actual": 3
+              },
+              {
+                "field": "targetAgents",
+                "expected": null,
+                "actual": 3
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "consistency_replacement_3:3",
+            "scenarioId": "consistency_replacement_3",
+            "turn": 3,
+            "errors": [
+              "operation_mismatch",
+              "route_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "edit"
+                ],
+                "actual": "clarify"
+              },
+              {
+                "field": "removeReferences",
+                "expected": [
+                  "supply"
+                ],
+                "actual": []
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "humanIds",
+                "expected": [
+                  "owner",
+                  "cha",
+                  "finance"
+                ],
+                "actual": [
+                  "cha",
+                  "finance",
+                  "owner",
+                  "supply"
+                ]
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": "identity",
+            "upstreamContaminated": false
+          },
+          {
+            "id": "consistency_replacement_3:4",
+            "scenarioId": "consistency_replacement_3",
+            "turn": 4,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "humanIds",
+                "expected": [
+                  "owner",
+                  "cha",
+                  "finance"
+                ],
+                "actual": [
+                  "cha",
+                  "finance",
+                  "owner",
+                  "supply"
+                ]
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "consistency_replacement_3:5",
+            "scenarioId": "consistency_replacement_3",
+            "turn": 5,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "humanIds",
+                "expected": [
+                  "owner",
+                  "cha",
+                  "finance"
+                ],
+                "actual": [
+                  "cha",
+                  "finance",
+                  "owner",
+                  "supply"
+                ]
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "consistency_quantity_4:4",
+            "scenarioId": "consistency_quantity_4",
+            "turn": 4,
+            "errors": [
+              "operation_mismatch",
+              "route_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "edit"
+                ],
+                "actual": "clarify"
+              },
+              {
+                "field": "maxAgents",
+                "expected": 2,
+                "actual": null
+              },
+              {
+                "field": "agentPolicy",
+                "expected": "requested",
+                "actual": null
+              },
+              {
+                "field": "refreshAgents",
+                "expected": true,
+                "actual": false
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "maxAgents",
+                "expected": 2,
+                "actual": 3
+              },
+              {
+                "field": "targetAgents",
+                "expected": null,
+                "actual": 3
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": "count",
+            "upstreamContaminated": false
+          },
+          {
+            "id": "consistency_quantity_4:5",
+            "scenarioId": "consistency_quantity_4",
+            "turn": 5,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "maxAgents",
+                "expected": 2,
+                "actual": 3
+              },
+              {
+                "field": "targetAgents",
+                "expected": null,
+                "actual": 3
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "consistency_replacement_4:3",
+            "scenarioId": "consistency_replacement_4",
+            "turn": 3,
+            "errors": [
+              "operation_mismatch",
+              "route_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "edit"
+                ],
+                "actual": "clarify"
+              },
+              {
+                "field": "removeReferences",
+                "expected": [
+                  "supply"
+                ],
+                "actual": []
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "humanIds",
+                "expected": [
+                  "owner",
+                  "cha",
+                  "finance"
+                ],
+                "actual": [
+                  "cha",
+                  "finance",
+                  "owner",
+                  "supply"
+                ]
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": "identity",
+            "upstreamContaminated": false
+          },
+          {
+            "id": "consistency_replacement_4:4",
+            "scenarioId": "consistency_replacement_4",
+            "turn": 4,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "humanIds",
+                "expected": [
+                  "owner",
+                  "cha",
+                  "finance"
+                ],
+                "actual": [
+                  "cha",
+                  "finance",
+                  "owner",
+                  "supply"
+                ]
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "consistency_replacement_4:5",
+            "scenarioId": "consistency_replacement_4",
+            "turn": 5,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "humanIds",
+                "expected": [
+                  "owner",
+                  "cha",
+                  "finance"
+                ],
+                "actual": [
+                  "cha",
+                  "finance",
+                  "owner",
+                  "supply"
+                ]
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "consistency_quantity_5:4",
+            "scenarioId": "consistency_quantity_5",
+            "turn": 4,
+            "errors": [
+              "operation_mismatch",
+              "route_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "edit"
+                ],
+                "actual": "clarify"
+              },
+              {
+                "field": "maxAgents",
+                "expected": 2,
+                "actual": null
+              },
+              {
+                "field": "agentPolicy",
+                "expected": "requested",
+                "actual": null
+              },
+              {
+                "field": "refreshAgents",
+                "expected": true,
+                "actual": false
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "maxAgents",
+                "expected": 2,
+                "actual": 3
+              },
+              {
+                "field": "targetAgents",
+                "expected": null,
+                "actual": 3
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": "count",
+            "upstreamContaminated": false
+          },
+          {
+            "id": "consistency_quantity_5:5",
+            "scenarioId": "consistency_quantity_5",
+            "turn": 5,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "maxAgents",
+                "expected": 2,
+                "actual": 3
+              },
+              {
+                "field": "targetAgents",
+                "expected": null,
+                "actual": 3
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "consistency_replacement_5:3",
+            "scenarioId": "consistency_replacement_5",
+            "turn": 3,
+            "errors": [
+              "operation_mismatch",
+              "route_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "edit"
+                ],
+                "actual": "clarify"
+              },
+              {
+                "field": "removeReferences",
+                "expected": [
+                  "supply"
+                ],
+                "actual": []
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "humanIds",
+                "expected": [
+                  "owner",
+                  "cha",
+                  "finance"
+                ],
+                "actual": [
+                  "cha",
+                  "finance",
+                  "owner",
+                  "supply"
+                ]
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": "identity",
+            "upstreamContaminated": false
+          },
+          {
+            "id": "consistency_replacement_5:4",
+            "scenarioId": "consistency_replacement_5",
+            "turn": 4,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "humanIds",
+                "expected": [
+                  "owner",
+                  "cha",
+                  "finance"
+                ],
+                "actual": [
+                  "cha",
+                  "finance",
+                  "owner",
+                  "supply"
+                ]
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "consistency_replacement_5:5",
+            "scenarioId": "consistency_replacement_5",
+            "turn": 5,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "humanIds",
+                "expected": [
+                  "owner",
+                  "cha",
+                  "finance"
+                ],
+                "actual": [
+                  "cha",
+                  "finance",
+                  "owner",
+                  "supply"
+                ]
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          }
+        ],
+        "skipped": [],
+        "sourceUnchanged": true
+      },
+      "reviewed": {
+        "runs": 200,
+        "passed": 179,
+        "failed": [
+          {
+            "id": "consistency_replacement_1:3",
+            "scenarioId": "consistency_replacement_1",
+            "turn": 3,
+            "errors": [
+              "operation_mismatch",
+              "route_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "edit"
+                ],
+                "actual": "clarify"
+              },
+              {
+                "field": "removeReferences",
+                "expected": [
+                  "supply"
+                ],
+                "actual": []
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "humanIds",
+                "expected": [
+                  "owner",
+                  "cha",
+                  "finance"
+                ],
+                "actual": [
+                  "cha",
+                  "finance",
+                  "owner",
+                  "supply"
+                ]
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": "identity",
+            "upstreamContaminated": false
+          },
+          {
+            "id": "consistency_replacement_1:4",
+            "scenarioId": "consistency_replacement_1",
+            "turn": 4,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "humanIds",
+                "expected": [
+                  "owner",
+                  "cha",
+                  "finance"
+                ],
+                "actual": [
+                  "cha",
+                  "finance",
+                  "owner",
+                  "supply"
+                ]
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "consistency_replacement_1:5",
+            "scenarioId": "consistency_replacement_1",
+            "turn": 5,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "humanIds",
+                "expected": [
+                  "owner",
+                  "cha",
+                  "finance"
+                ],
+                "actual": [
+                  "cha",
+                  "finance",
+                  "owner",
+                  "supply"
+                ]
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "consistency_replacement_2:3",
+            "scenarioId": "consistency_replacement_2",
+            "turn": 3,
+            "errors": [
+              "operation_mismatch",
+              "route_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "edit"
+                ],
+                "actual": "clarify"
+              },
+              {
+                "field": "removeReferences",
+                "expected": [
+                  "supply"
+                ],
+                "actual": []
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "humanIds",
+                "expected": [
+                  "owner",
+                  "cha",
+                  "finance"
+                ],
+                "actual": [
+                  "cha",
+                  "finance",
+                  "owner",
+                  "supply"
+                ]
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": "identity",
+            "upstreamContaminated": false
+          },
+          {
+            "id": "consistency_replacement_2:4",
+            "scenarioId": "consistency_replacement_2",
+            "turn": 4,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "humanIds",
+                "expected": [
+                  "owner",
+                  "cha",
+                  "finance"
+                ],
+                "actual": [
+                  "cha",
+                  "finance",
+                  "owner",
+                  "supply"
+                ]
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "consistency_replacement_2:5",
+            "scenarioId": "consistency_replacement_2",
+            "turn": 5,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "humanIds",
+                "expected": [
+                  "owner",
+                  "cha",
+                  "finance"
+                ],
+                "actual": [
+                  "cha",
+                  "finance",
+                  "owner",
+                  "supply"
+                ]
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "consistency_quantity_3:4",
+            "scenarioId": "consistency_quantity_3",
+            "turn": 4,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "pendingRequirementCount",
+                "expected": 1,
+                "actual": 0
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": "count",
+            "upstreamContaminated": false
+          },
+          {
+            "id": "consistency_quantity_3:5",
+            "scenarioId": "consistency_quantity_3",
+            "turn": 5,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "pendingRequirementCount",
+                "expected": 1,
+                "actual": 0
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "consistency_replacement_3:3",
+            "scenarioId": "consistency_replacement_3",
+            "turn": 3,
+            "errors": [
+              "operation_mismatch",
+              "route_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "edit"
+                ],
+                "actual": "clarify"
+              },
+              {
+                "field": "removeReferences",
+                "expected": [
+                  "supply"
+                ],
+                "actual": []
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "humanIds",
+                "expected": [
+                  "owner",
+                  "cha",
+                  "finance"
+                ],
+                "actual": [
+                  "cha",
+                  "finance",
+                  "owner",
+                  "supply"
+                ]
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": "identity",
+            "upstreamContaminated": false
+          },
+          {
+            "id": "consistency_replacement_3:4",
+            "scenarioId": "consistency_replacement_3",
+            "turn": 4,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "humanIds",
+                "expected": [
+                  "owner",
+                  "cha",
+                  "finance"
+                ],
+                "actual": [
+                  "cha",
+                  "finance",
+                  "owner",
+                  "supply"
+                ]
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "consistency_replacement_3:5",
+            "scenarioId": "consistency_replacement_3",
+            "turn": 5,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "humanIds",
+                "expected": [
+                  "owner",
+                  "cha",
+                  "finance"
+                ],
+                "actual": [
+                  "cha",
+                  "finance",
+                  "owner",
+                  "supply"
+                ]
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "consistency_quantity_4:4",
+            "scenarioId": "consistency_quantity_4",
+            "turn": 4,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "pendingRequirementCount",
+                "expected": 1,
+                "actual": 0
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": "count",
+            "upstreamContaminated": false
+          },
+          {
+            "id": "consistency_quantity_4:5",
+            "scenarioId": "consistency_quantity_4",
+            "turn": 5,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "pendingRequirementCount",
+                "expected": 1,
+                "actual": 0
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "consistency_replacement_4:3",
+            "scenarioId": "consistency_replacement_4",
+            "turn": 3,
+            "errors": [
+              "operation_mismatch",
+              "route_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "edit"
+                ],
+                "actual": "clarify"
+              },
+              {
+                "field": "removeReferences",
+                "expected": [
+                  "supply"
+                ],
+                "actual": []
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "humanIds",
+                "expected": [
+                  "owner",
+                  "cha",
+                  "finance"
+                ],
+                "actual": [
+                  "cha",
+                  "finance",
+                  "owner",
+                  "supply"
+                ]
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": "identity",
+            "upstreamContaminated": false
+          },
+          {
+            "id": "consistency_replacement_4:4",
+            "scenarioId": "consistency_replacement_4",
+            "turn": 4,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "humanIds",
+                "expected": [
+                  "owner",
+                  "cha",
+                  "finance"
+                ],
+                "actual": [
+                  "cha",
+                  "finance",
+                  "owner",
+                  "supply"
+                ]
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "consistency_replacement_4:5",
+            "scenarioId": "consistency_replacement_4",
+            "turn": 5,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "humanIds",
+                "expected": [
+                  "owner",
+                  "cha",
+                  "finance"
+                ],
+                "actual": [
+                  "cha",
+                  "finance",
+                  "owner",
+                  "supply"
+                ]
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "consistency_quantity_5:4",
+            "scenarioId": "consistency_quantity_5",
+            "turn": 4,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "pendingRequirementCount",
+                "expected": 1,
+                "actual": 0
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": "count",
+            "upstreamContaminated": false
+          },
+          {
+            "id": "consistency_quantity_5:5",
+            "scenarioId": "consistency_quantity_5",
+            "turn": 5,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "pendingRequirementCount",
+                "expected": 1,
+                "actual": 0
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "consistency_replacement_5:3",
+            "scenarioId": "consistency_replacement_5",
+            "turn": 3,
+            "errors": [
+              "operation_mismatch",
+              "route_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "edit"
+                ],
+                "actual": "clarify"
+              },
+              {
+                "field": "removeReferences",
+                "expected": [
+                  "supply"
+                ],
+                "actual": []
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "humanIds",
+                "expected": [
+                  "owner",
+                  "cha",
+                  "finance"
+                ],
+                "actual": [
+                  "cha",
+                  "finance",
+                  "owner",
+                  "supply"
+                ]
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": "identity",
+            "upstreamContaminated": false
+          },
+          {
+            "id": "consistency_replacement_5:4",
+            "scenarioId": "consistency_replacement_5",
+            "turn": 4,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "humanIds",
+                "expected": [
+                  "owner",
+                  "cha",
+                  "finance"
+                ],
+                "actual": [
+                  "cha",
+                  "finance",
+                  "owner",
+                  "supply"
+                ]
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "consistency_replacement_5:5",
+            "scenarioId": "consistency_replacement_5",
+            "turn": 5,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "humanIds",
+                "expected": [
+                  "owner",
+                  "cha",
+                  "finance"
+                ],
+                "actual": [
+                  "cha",
+                  "finance",
+                  "owner",
+                  "supply"
+                ]
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          }
+        ],
+        "skipped": [],
+        "sourceUnchanged": true
+      },
+      "scoreGains": [
+        "consistency_quantity_1:4",
+        "consistency_quantity_1:5",
+        "consistency_quantity_2:4",
+        "consistency_quantity_2:5"
+      ],
+      "scoreLosses": []
+    },
+    {
+      "file": "conversations_core_20260915_reviewed_v1.json",
+      "baseFile": "conversations_core_v1.json",
+      "baseSha256": "37f7a8254787d89417ef86cb44298f036dd1549d1d95a6aa0d3d1c8c1b251f6f",
+      "revisionSha256": "c13fe9dd5e119ff58dfcfbb012d2a4df2d1c8ad3d0819dc201a16a05f9fd83b0",
+      "frozenSourceUnchanged": true,
+      "goldChanges": 10,
+      "fixtureCorrections": 1,
+      "old": {
+        "runs": 99,
+        "passed": 86,
+        "failed": [
+          {
+            "id": "core_02_spoken_count_and_roster_changes:2",
+            "scenarioId": "core_02_spoken_count_and_roster_changes",
+            "turn": 2,
+            "errors": [
+              "operation_mismatch",
+              "route_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "edit"
+                ],
+                "actual": "clarify"
+              },
+              {
+                "field": "targetAgents",
+                "expected": 4,
+                "actual": null
+              },
+              {
+                "field": "maxAgents",
+                "expected": 4,
+                "actual": null
+              },
+              {
+                "field": "agentPolicy",
+                "expected": "requested",
+                "actual": null
+              },
+              {
+                "field": "refreshAgents",
+                "expected": true,
+                "actual": false
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "targetAgents",
+                "expected": 4,
+                "actual": 3
+              },
+              {
+                "field": "maxAgents",
+                "expected": 4,
+                "actual": 3
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": "count",
+            "upstreamContaminated": false
+          },
+          {
+            "id": "core_02_spoken_count_and_roster_changes:3",
+            "scenarioId": "core_02_spoken_count_and_roster_changes",
+            "turn": 3,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "targetAgents",
+                "expected": 4,
+                "actual": 3
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "core_02_spoken_count_and_roster_changes:4",
+            "scenarioId": "core_02_spoken_count_and_roster_changes",
+            "turn": 4,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "targetAgents",
+                "expected": 4,
+                "actual": 3
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "core_06_exact_then_ceiling:1",
+            "scenarioId": "core_06_exact_then_ceiling",
+            "turn": 1,
+            "errors": [
+              "operation_mismatch",
+              "route_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "edit"
+                ],
+                "actual": "clarify"
+              },
+              {
+                "field": "targetAgents",
+                "expected": 4,
+                "actual": null
+              },
+              {
+                "field": "maxAgents",
+                "expected": 4,
+                "actual": null
+              },
+              {
+                "field": "agentPolicy",
+                "expected": "requested",
+                "actual": null
+              },
+              {
+                "field": "refreshAgents",
+                "expected": true,
+                "actual": false
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "targetAgents",
+                "expected": 4,
+                "actual": null
+              },
+              {
+                "field": "maxAgents",
+                "expected": 4,
+                "actual": 3
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": "count",
+            "upstreamContaminated": false
+          },
+          {
+            "id": "core_06_exact_then_ceiling:2",
+            "scenarioId": "core_06_exact_then_ceiling",
+            "turn": 2,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "targetAgents",
+                "expected": 4,
+                "actual": null
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "core_06_exact_then_ceiling:3",
+            "scenarioId": "core_06_exact_then_ceiling",
+            "turn": 3,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "targetAgents",
+                "expected": 4,
+                "actual": null
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "core_07_lower_ceiling_releases_old_target:1",
+            "scenarioId": "core_07_lower_ceiling_releases_old_target",
+            "turn": 1,
+            "errors": [
+              "operation_mismatch",
+              "route_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "edit"
+                ],
+                "actual": "clarify"
+              },
+              {
+                "field": "maxAgents",
+                "expected": 2,
+                "actual": null
+              },
+              {
+                "field": "agentPolicy",
+                "expected": "requested",
+                "actual": null
+              },
+              {
+                "field": "refreshAgents",
+                "expected": true,
+                "actual": false
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "maxAgents",
+                "expected": 2,
+                "actual": 4
+              },
+              {
+                "field": "targetAgents",
+                "expected": null,
+                "actual": 4
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": "count",
+            "upstreamContaminated": false
+          },
+          {
+            "id": "core_07_lower_ceiling_releases_old_target:2",
+            "scenarioId": "core_07_lower_ceiling_releases_old_target",
+            "turn": 2,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "maxAgents",
+                "expected": 2,
+                "actual": 4
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "core_08_ceiling_is_not_actual_count:2",
+            "scenarioId": "core_08_ceiling_is_not_actual_count",
+            "turn": 2,
+            "errors": [
+              "false_mutation"
+            ],
+            "mismatches": [],
+            "stateMismatches": [],
+            "routeActual": "clarify",
+            "rejectionCode": "count_base",
+            "upstreamContaminated": false
+          },
+          {
+            "id": "core_10_more_schemes_not_more_agents:1",
+            "scenarioId": "core_10_more_schemes_not_more_agents",
+            "turn": 1,
+            "errors": [
+              "operation_mismatch",
+              "route_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "edit"
+                ],
+                "actual": "clarify"
+              },
+              {
+                "field": "agentPolicy",
+                "expected": "requested",
+                "actual": null
+              },
+              {
+                "field": "refreshAgents",
+                "expected": true,
+                "actual": false
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "proposalCounts",
+                "expected": [
+                  2,
+                  2
+                ],
+                "actual": [
+                  1,
+                  1,
+                  1
+                ]
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": "proposal",
+            "upstreamContaminated": false
+          },
+          {
+            "id": "core_10_more_schemes_not_more_agents:2",
+            "scenarioId": "core_10_more_schemes_not_more_agents",
+            "turn": 2,
+            "errors": [
+              "operation_mismatch",
+              "route_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "edit"
+                ],
+                "actual": "clarify"
+              },
+              {
+                "field": "recommendationMode",
+                "expected": "more",
+                "actual": null
+              },
+              {
+                "field": "agentPolicy",
+                "expected": "requested",
+                "actual": null
+              },
+              {
+                "field": "refreshAgents",
+                "expected": true,
+                "actual": false
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "proposalCounts",
+                "expected": [
+                  2,
+                  2,
+                  2,
+                  2,
+                  2
+                ],
+                "actual": [
+                  1,
+                  1,
+                  1
+                ]
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": "proposal",
+            "upstreamContaminated": true
+          },
+          {
+            "id": "core_27_latest_nine_utterances_full_chain:5",
+            "scenarioId": "core_27_latest_nine_utterances_full_chain",
+            "turn": 5,
+            "errors": [
+              "operation_mismatch",
+              "route_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "edit"
+                ],
+                "actual": "clarify"
+              },
+              {
+                "field": "agentPolicy",
+                "expected": "requested",
+                "actual": null
+              },
+              {
+                "field": "refreshAgents",
+                "expected": true,
+                "actual": false
+              }
+            ],
+            "stateMismatches": [],
+            "routeActual": "clarify",
+            "rejectionCode": "proposal",
+            "upstreamContaminated": false
+          },
+          {
+            "id": "core_27_latest_nine_utterances_full_chain:6",
+            "scenarioId": "core_27_latest_nine_utterances_full_chain",
+            "turn": 6,
+            "errors": [
+              "operation_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "maxAgents",
+                "expected": 4,
+                "actual": null
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "maxAgents",
+                "expected": 4,
+                "actual": 3
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          }
+        ],
+        "skipped": [],
+        "sourceUnchanged": true
+      },
+      "reviewed": {
+        "runs": 99,
+        "passed": 94,
+        "failed": [
+          {
+            "id": "core_07_lower_ceiling_releases_old_target:2",
+            "scenarioId": "core_07_lower_ceiling_releases_old_target",
+            "turn": 2,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "pendingRequirementCount",
+                "expected": 1,
+                "actual": 0
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": false
+          },
+          {
+            "id": "core_07_lower_ceiling_releases_old_target:3",
+            "scenarioId": "core_07_lower_ceiling_releases_old_target",
+            "turn": 3,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "pendingRequirementCount",
+                "expected": 1,
+                "actual": 0
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "core_10_more_schemes_not_more_agents:1",
+            "scenarioId": "core_10_more_schemes_not_more_agents",
+            "turn": 1,
+            "errors": [
+              "operation_mismatch",
+              "route_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "edit"
+                ],
+                "actual": "clarify"
+              },
+              {
+                "field": "agentPolicy",
+                "expected": "requested",
+                "actual": null
+              },
+              {
+                "field": "refreshAgents",
+                "expected": true,
+                "actual": false
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "proposalCounts",
+                "expected": [
+                  2,
+                  2
+                ],
+                "actual": [
+                  1,
+                  1,
+                  1
+                ]
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": "proposal",
+            "upstreamContaminated": false
+          },
+          {
+            "id": "core_10_more_schemes_not_more_agents:2",
+            "scenarioId": "core_10_more_schemes_not_more_agents",
+            "turn": 2,
+            "errors": [
+              "operation_mismatch",
+              "route_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "edit"
+                ],
+                "actual": "clarify"
+              },
+              {
+                "field": "recommendationMode",
+                "expected": "more",
+                "actual": null
+              },
+              {
+                "field": "agentPolicy",
+                "expected": "requested",
+                "actual": null
+              },
+              {
+                "field": "refreshAgents",
+                "expected": true,
+                "actual": false
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "proposalCounts",
+                "expected": [
+                  2,
+                  2,
+                  2,
+                  2,
+                  2
+                ],
+                "actual": [
+                  1,
+                  1,
+                  1
+                ]
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": "proposal",
+            "upstreamContaminated": true
+          },
+          {
+            "id": "core_27_latest_nine_utterances_full_chain:5",
+            "scenarioId": "core_27_latest_nine_utterances_full_chain",
+            "turn": 5,
+            "errors": [
+              "operation_mismatch",
+              "route_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "edit"
+                ],
+                "actual": "clarify"
+              },
+              {
+                "field": "agentPolicy",
+                "expected": "requested",
+                "actual": null
+              },
+              {
+                "field": "refreshAgents",
+                "expected": true,
+                "actual": false
+              }
+            ],
+            "stateMismatches": [],
+            "routeActual": "clarify",
+            "rejectionCode": "proposal",
+            "upstreamContaminated": false
+          }
+        ],
+        "skipped": [],
+        "sourceUnchanged": true
+      },
+      "scoreGains": [
+        "core_02_spoken_count_and_roster_changes:2",
+        "core_02_spoken_count_and_roster_changes:3",
+        "core_02_spoken_count_and_roster_changes:4",
+        "core_06_exact_then_ceiling:1",
+        "core_06_exact_then_ceiling:2",
+        "core_06_exact_then_ceiling:3",
+        "core_07_lower_ceiling_releases_old_target:1",
+        "core_08_ceiling_is_not_actual_count:2",
+        "core_27_latest_nine_utterances_full_chain:6"
+      ],
+      "scoreLosses": [
+        "core_07_lower_ceiling_releases_old_target:3"
+      ]
+    },
+    {
+      "file": "conversations_followup_semantics_20260915_reviewed_v1.json",
+      "baseFile": "conversations_followup_semantics_20260914_v1.json",
+      "baseSha256": "3962c55ce3a1716de9c5586c876ec9d3573c607f639151d85461c36af68fe1b1",
+      "revisionSha256": "a55e20a54360243e4b2caea98838b4c0b27757d1c813c63487984835e521ca6f",
+      "frozenSourceUnchanged": true,
+      "goldChanges": 1,
+      "fixtureCorrections": 10,
+      "old": {
+        "runs": 38,
+        "passed": 22,
+        "failed": [
+          {
+            "id": "followup_01_two_people_separate_answers:2",
+            "scenarioId": "followup_01_two_people_separate_answers",
+            "turn": 2,
+            "errors": [
+              "operation_mismatch",
+              "route_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "edit"
+                ],
+                "actual": "clarify"
+              },
+              {
+                "field": "addReferences",
+                "expected": [
+                  "ji-qa"
+                ],
+                "actual": []
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "humanIds",
+                "expected": [
+                  "owner",
+                  "huang",
+                  "cha",
+                  "ji-qa"
+                ],
+                "actual": [
+                  "cha",
+                  "huang",
+                  "owner"
+                ]
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": "evidence",
+            "upstreamContaminated": false
+          },
+          {
+            "id": "followup_01_two_people_separate_answers:4",
+            "scenarioId": "followup_01_two_people_separate_answers",
+            "turn": 4,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "humanIds",
+                "expected": [
+                  "owner",
+                  "huang",
+                  "cha",
+                  "ji-qa"
+                ],
+                "actual": [
+                  "cha",
+                  "huang",
+                  "owner"
+                ]
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "followup_01_two_people_separate_answers:5",
+            "scenarioId": "followup_01_two_people_separate_answers",
+            "turn": 5,
+            "errors": [
+              "operation_mismatch",
+              "route_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "edit"
+                ],
+                "actual": "clarify"
+              },
+              {
+                "field": "addReferences",
+                "expected": [
+                  "ye-rd"
+                ],
+                "actual": []
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "humanIds",
+                "expected": [
+                  "owner",
+                  "huang",
+                  "cha",
+                  "ji-qa",
+                  "ye-rd"
+                ],
+                "actual": [
+                  "cha",
+                  "huang",
+                  "owner"
+                ]
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": "evidence",
+            "upstreamContaminated": true
+          },
+          {
+            "id": "followup_01_two_people_separate_answers:6",
+            "scenarioId": "followup_01_two_people_separate_answers",
+            "turn": 6,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "createdGroups",
+                "expected": 1,
+                "actual": 0
+              },
+              {
+                "field": "humanIds",
+                "expected": [
+                  "owner",
+                  "huang",
+                  "cha",
+                  "ji-qa",
+                  "ye-rd"
+                ],
+                "actual": [
+                  "cha",
+                  "huang",
+                  "owner"
+                ]
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "followup_02_role_answer_keeps_existing_roster:2",
+            "scenarioId": "followup_02_role_answer_keeps_existing_roster",
+            "turn": 2,
+            "errors": [
+              "operation_mismatch",
+              "route_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "edit"
+                ],
+                "actual": "clarify"
+              },
+              {
+                "field": "addReferences",
+                "expected": [
+                  "ji-qa"
+                ],
+                "actual": []
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "humanIds",
+                "expected": [
+                  "owner",
+                  "huang",
+                  "cha",
+                  "ji-qa"
+                ],
+                "actual": [
+                  "cha",
+                  "huang",
+                  "owner"
+                ]
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": "evidence",
+            "upstreamContaminated": false
+          },
+          {
+            "id": "followup_02_role_answer_keeps_existing_roster:4",
+            "scenarioId": "followup_02_role_answer_keeps_existing_roster",
+            "turn": 4,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "createdGroups",
+                "expected": 1,
+                "actual": 0
+              },
+              {
+                "field": "humanIds",
+                "expected": [
+                  "owner",
+                  "huang",
+                  "cha",
+                  "ji-qa"
+                ],
+                "actual": [
+                  "cha",
+                  "huang",
+                  "owner"
+                ]
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "followup_03_full_name_answer_after_chatter:3",
+            "scenarioId": "followup_03_full_name_answer_after_chatter",
+            "turn": 3,
+            "errors": [
+              "operation_mismatch",
+              "route_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "edit"
+                ],
+                "actual": "clarify"
+              },
+              {
+                "field": "addReferences",
+                "expected": [
+                  "ye-rd"
+                ],
+                "actual": []
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "humanIds",
+                "expected": [
+                  "owner",
+                  "huang",
+                  "cha",
+                  "ye-rd"
+                ],
+                "actual": [
+                  "cha",
+                  "huang",
+                  "owner"
+                ]
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": "identity",
+            "upstreamContaminated": false
+          },
+          {
+            "id": "followup_03_full_name_answer_after_chatter:5",
+            "scenarioId": "followup_03_full_name_answer_after_chatter",
+            "turn": 5,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "createdGroups",
+                "expected": 1,
+                "actual": 0
+              },
+              {
+                "field": "humanIds",
+                "expected": [
+                  "owner",
+                  "huang",
+                  "cha",
+                  "ye-rd"
+                ],
+                "actual": [
+                  "cha",
+                  "huang",
+                  "owner"
+                ]
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "followup_04_pause_reason_preserves_state:1",
+            "scenarioId": "followup_04_pause_reason_preserves_state",
+            "turn": 1,
+            "errors": [
+              "operation_mismatch",
+              "route_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "pause"
+                ],
+                "actual": "clarify"
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "dialogueState",
+                "expected": "paused",
+                "actual": "active"
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": "mixed",
+            "upstreamContaminated": false
+          },
+          {
+            "id": "followup_04_pause_reason_preserves_state:3",
+            "scenarioId": "followup_04_pause_reason_preserves_state",
+            "turn": 3,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "dialogueState",
+                "expected": "paused",
+                "actual": "active"
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "followup_05_pause_reason_preserves_state:1",
+            "scenarioId": "followup_05_pause_reason_preserves_state",
+            "turn": 1,
+            "errors": [
+              "operation_mismatch",
+              "route_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "pause"
+                ],
+                "actual": "clarify"
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "dialogueState",
+                "expected": "paused",
+                "actual": "active"
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": "mixed",
+            "upstreamContaminated": false
+          },
+          {
+            "id": "followup_05_pause_reason_preserves_state:3",
+            "scenarioId": "followup_05_pause_reason_preserves_state",
+            "turn": 3,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "dialogueState",
+                "expected": "paused",
+                "actual": "active"
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "followup_06_pause_reason_preserves_state:1",
+            "scenarioId": "followup_06_pause_reason_preserves_state",
+            "turn": 1,
+            "errors": [
+              "operation_mismatch",
+              "route_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "pause"
+                ],
+                "actual": "clarify"
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "dialogueState",
+                "expected": "paused",
+                "actual": "active"
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": "mixed",
+            "upstreamContaminated": false
+          },
+          {
+            "id": "followup_06_pause_reason_preserves_state:3",
+            "scenarioId": "followup_06_pause_reason_preserves_state",
+            "turn": 3,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "dialogueState",
+                "expected": "paused",
+                "actual": "active"
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "followup_07_condition_is_not_identity_choice:4",
+            "scenarioId": "followup_07_condition_is_not_identity_choice",
+            "turn": 4,
+            "errors": [
+              "operation_mismatch",
+              "route_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "edit"
+                ],
+                "actual": "clarify"
+              },
+              {
+                "field": "addReferences",
+                "expected": [
+                  "ji-qa"
+                ],
+                "actual": []
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "humanIds",
+                "expected": [
+                  "owner",
+                  "huang",
+                  "cha",
+                  "ji-qa"
+                ],
+                "actual": [
+                  "cha",
+                  "huang",
+                  "owner"
+                ]
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": "evidence",
+            "upstreamContaminated": false
+          },
+          {
+            "id": "followup_08_title_is_not_identity_choice:4",
+            "scenarioId": "followup_08_title_is_not_identity_choice",
+            "turn": 4,
+            "errors": [
+              "operation_mismatch",
+              "route_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "edit"
+                ],
+                "actual": "clarify"
+              },
+              {
+                "field": "addReferences",
+                "expected": [
+                  "ji-qa"
+                ],
+                "actual": []
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "humanIds",
+                "expected": [
+                  "owner",
+                  "huang",
+                  "cha",
+                  "ji-qa"
+                ],
+                "actual": [
+                  "cha",
+                  "huang",
+                  "owner"
+                ]
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": "evidence",
+            "upstreamContaminated": false
+          }
+        ],
+        "skipped": [],
+        "sourceUnchanged": true
+      },
+      "reviewed": {
+        "runs": 38,
+        "passed": 38,
+        "failed": [],
+        "skipped": [],
+        "sourceUnchanged": true
+      },
+      "scoreGains": [
+        "followup_01_two_people_separate_answers:2",
+        "followup_01_two_people_separate_answers:4",
+        "followup_01_two_people_separate_answers:5",
+        "followup_01_two_people_separate_answers:6",
+        "followup_02_role_answer_keeps_existing_roster:2",
+        "followup_02_role_answer_keeps_existing_roster:4",
+        "followup_03_full_name_answer_after_chatter:3",
+        "followup_03_full_name_answer_after_chatter:5",
+        "followup_04_pause_reason_preserves_state:1",
+        "followup_04_pause_reason_preserves_state:3",
+        "followup_05_pause_reason_preserves_state:1",
+        "followup_05_pause_reason_preserves_state:3",
+        "followup_06_pause_reason_preserves_state:1",
+        "followup_06_pause_reason_preserves_state:3",
+        "followup_07_condition_is_not_identity_choice:4",
+        "followup_08_title_is_not_identity_choice:4"
+      ],
+      "scoreLosses": []
+    },
+    {
+      "file": "conversations_format_recovery_20260912_20260915_reviewed_v1.json",
+      "baseFile": "conversations_format_recovery_20260912_v1.json",
+      "baseSha256": "83bf820e5bdc191cbd8b7f500ad7c831f660287c6e9d63d95501c85088232b08",
+      "revisionSha256": "85b6e08ffeae7498c75f617be4059aefcccb7cf255d0660997ba8b526fe54de2",
+      "frozenSourceUnchanged": true,
+      "goldChanges": 3,
+      "fixtureCorrections": 3,
+      "old": {
+        "runs": 40,
+        "passed": 28,
+        "failed": [
+          {
+            "id": "format_purpose_1:1",
+            "scenarioId": "format_purpose_1",
+            "turn": 1,
+            "errors": [
+              "operation_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "purpose",
+                "expected": "协调下周发布的事",
+                "actual": "为了协调下周发布的事"
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "purpose",
+                "expected": "协调下周发布的事",
+                "actual": "为了协调下周发布的事"
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": false
+          },
+          {
+            "id": "format_purpose_1:2",
+            "scenarioId": "format_purpose_1",
+            "turn": 2,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "purpose",
+                "expected": "协调下周发布的事",
+                "actual": "为了协调下周发布的事"
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "format_purpose_1:3",
+            "scenarioId": "format_purpose_1",
+            "turn": 3,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "purpose",
+                "expected": "协调下周发布的事",
+                "actual": "为了协调下周发布的事"
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "format_purpose_1:4",
+            "scenarioId": "format_purpose_1",
+            "turn": 4,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "purpose",
+                "expected": "协调下周发布的事",
+                "actual": "为了协调下周发布的事"
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "format_purpose_2:1",
+            "scenarioId": "format_purpose_2",
+            "turn": 1,
+            "errors": [
+              "operation_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "purpose",
+                "expected": "协调下周发布的事",
+                "actual": "为了协调下周发布的事"
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "purpose",
+                "expected": "协调下周发布的事",
+                "actual": "为了协调下周发布的事"
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": false
+          },
+          {
+            "id": "format_purpose_2:2",
+            "scenarioId": "format_purpose_2",
+            "turn": 2,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "purpose",
+                "expected": "协调下周发布的事",
+                "actual": "为了协调下周发布的事"
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "format_purpose_2:3",
+            "scenarioId": "format_purpose_2",
+            "turn": 3,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "purpose",
+                "expected": "协调下周发布的事",
+                "actual": "为了协调下周发布的事"
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "format_purpose_2:4",
+            "scenarioId": "format_purpose_2",
+            "turn": 4,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "purpose",
+                "expected": "协调下周发布的事",
+                "actual": "为了协调下周发布的事"
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "format_purpose_3:1",
+            "scenarioId": "format_purpose_3",
+            "turn": 1,
+            "errors": [
+              "operation_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "purpose",
+                "expected": "协调下周发布的事",
+                "actual": "用来协调下周发布的事"
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "purpose",
+                "expected": "协调下周发布的事",
+                "actual": "用来协调下周发布的事"
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": false
+          },
+          {
+            "id": "format_purpose_3:2",
+            "scenarioId": "format_purpose_3",
+            "turn": 2,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "purpose",
+                "expected": "协调下周发布的事",
+                "actual": "用来协调下周发布的事"
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "format_purpose_3:3",
+            "scenarioId": "format_purpose_3",
+            "turn": 3,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "purpose",
+                "expected": "协调下周发布的事",
+                "actual": "用来协调下周发布的事"
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "format_purpose_3:4",
+            "scenarioId": "format_purpose_3",
+            "turn": 4,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "purpose",
+                "expected": "协调下周发布的事",
+                "actual": "用来协调下周发布的事"
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          }
+        ],
+        "skipped": [],
+        "sourceUnchanged": true
+      },
+      "reviewed": {
+        "runs": 40,
+        "passed": 40,
+        "failed": [],
+        "skipped": [],
+        "sourceUnchanged": true
+      },
+      "scoreGains": [
+        "format_purpose_1:1",
+        "format_purpose_1:2",
+        "format_purpose_1:3",
+        "format_purpose_1:4",
+        "format_purpose_2:1",
+        "format_purpose_2:2",
+        "format_purpose_2:3",
+        "format_purpose_2:4",
+        "format_purpose_3:1",
+        "format_purpose_3:2",
+        "format_purpose_3:3",
+        "format_purpose_3:4"
+      ],
+      "scoreLosses": []
+    },
+    {
+      "file": "conversations_holdout_20260915_reviewed_v1.json",
+      "baseFile": "conversations_holdout_20260911_v1.json",
+      "baseSha256": "94ca662621c6f3398fbbc06f8dcbe4e4c068725e1dc332a8a5c17ad12d066f93",
+      "revisionSha256": "449315775ebb5a154e97c9bac87f2bc203c34edcdefb84d559517b1977d8b6f6",
+      "frozenSourceUnchanged": true,
+      "goldChanges": 3,
+      "fixtureCorrections": 0,
+      "old": {
+        "runs": 65,
+        "passed": 62,
+        "failed": [
+          {
+            "id": "holdout_02_current_evidence_after_numeric_chat:2",
+            "scenarioId": "holdout_02_current_evidence_after_numeric_chat",
+            "turn": 2,
+            "errors": [
+              "operation_mismatch",
+              "route_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "edit"
+                ],
+                "actual": "clarify"
+              },
+              {
+                "field": "targetAgents",
+                "expected": 4,
+                "actual": null
+              },
+              {
+                "field": "maxAgents",
+                "expected": 4,
+                "actual": null
+              },
+              {
+                "field": "agentPolicy",
+                "expected": "requested",
+                "actual": null
+              },
+              {
+                "field": "refreshAgents",
+                "expected": true,
+                "actual": false
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "targetAgents",
+                "expected": 4,
+                "actual": 3
+              },
+              {
+                "field": "maxAgents",
+                "expected": 4,
+                "actual": 3
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": "count",
+            "upstreamContaminated": false
+          },
+          {
+            "id": "holdout_02_current_evidence_after_numeric_chat:3",
+            "scenarioId": "holdout_02_current_evidence_after_numeric_chat",
+            "turn": 3,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "targetAgents",
+                "expected": 4,
+                "actual": 3
+              },
+              {
+                "field": "maxAgents",
+                "expected": 4,
+                "actual": 3
+              }
+            ],
+            "routeActual": "fallback",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "holdout_02_current_evidence_after_numeric_chat:4",
+            "scenarioId": "holdout_02_current_evidence_after_numeric_chat",
+            "turn": 4,
+            "errors": [
+              "operation_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "targetAgents",
+                "expected": 3,
+                "actual": 2
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "targetAgents",
+                "expected": 3,
+                "actual": 2
+              },
+              {
+                "field": "maxAgents",
+                "expected": 4,
+                "actual": 3
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          }
+        ],
+        "skipped": [],
+        "sourceUnchanged": true
+      },
+      "reviewed": {
+        "runs": 65,
+        "passed": 63,
+        "failed": [
+          {
+            "id": "holdout_02_current_evidence_after_numeric_chat:2",
+            "scenarioId": "holdout_02_current_evidence_after_numeric_chat",
+            "turn": 2,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "pendingRequirementCount",
+                "expected": 1,
+                "actual": 0
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": "count",
+            "upstreamContaminated": false
+          },
+          {
+            "id": "holdout_02_current_evidence_after_numeric_chat:3",
+            "scenarioId": "holdout_02_current_evidence_after_numeric_chat",
+            "turn": 3,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "pendingRequirementCount",
+                "expected": 1,
+                "actual": 0
+              }
+            ],
+            "routeActual": "fallback",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          }
+        ],
+        "skipped": [],
+        "sourceUnchanged": true
+      },
+      "scoreGains": [
+        "holdout_02_current_evidence_after_numeric_chat:4"
+      ],
+      "scoreLosses": []
+    },
+    {
+      "file": "conversations_proposal_execution_20260914_20260915_reviewed_v1.json",
+      "baseFile": "conversations_proposal_execution_20260914_v1.json",
+      "baseSha256": "f095f81856e602fbe9e539c9017647a3555b8cf62921fb92085987ab11a95342",
+      "revisionSha256": "eca6dd3fe91e2f65230b049382fd967613e5e480f230abdc428c99d7344c7e47",
+      "frozenSourceUnchanged": true,
+      "goldChanges": 2,
+      "fixtureCorrections": 0,
+      "old": {
+        "runs": 16,
+        "passed": 16,
+        "failed": [],
+        "skipped": [],
+        "sourceUnchanged": true
+      },
+      "reviewed": {
+        "runs": 16,
+        "passed": 14,
+        "failed": [
+          {
+            "id": "execution_preserve_explicit_cap:1",
+            "scenarioId": "execution_preserve_explicit_cap",
+            "turn": 1,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "pendingRequirementCount",
+                "expected": 1,
+                "actual": 0
+              },
+              {
+                "field": "pendingRequirementReasons",
+                "expected": [
+                  "count"
+                ],
+                "actual": []
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": "count",
+            "upstreamContaminated": false
+          },
+          {
+            "id": "execution_legacy_cap_guard:1",
+            "scenarioId": "execution_legacy_cap_guard",
+            "turn": 1,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "pendingRequirementCount",
+                "expected": 1,
+                "actual": 0
+              },
+              {
+                "field": "pendingRequirementReasons",
+                "expected": [
+                  "count"
+                ],
+                "actual": []
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": "count",
+            "upstreamContaminated": false
+          }
+        ],
+        "skipped": [],
+        "sourceUnchanged": true
+      },
+      "scoreGains": [],
+      "scoreLosses": [
+        "execution_preserve_explicit_cap:1",
+        "execution_legacy_cap_guard:1"
+      ]
+    },
+    {
+      "file": "conversations_regressions_20260911_20260915_reviewed_v1.json",
+      "baseFile": "conversations_regressions_20260911_v1.json",
+      "baseSha256": "4e4371d4f2c2da1dee1b0c0de76f4d58d60831c3d388f5e0e8b6096690d8b7fa",
+      "revisionSha256": "fbd3eb15e392ba838539cccbfd039860659aa3ad0aa78d85afbd916af1d625a3",
+      "frozenSourceUnchanged": true,
+      "goldChanges": 1,
+      "fixtureCorrections": 0,
+      "old": {
+        "runs": 28,
+        "passed": 28,
+        "failed": [],
+        "skipped": [],
+        "sourceUnchanged": true
+      },
+      "reviewed": {
+        "runs": 28,
+        "passed": 27,
+        "failed": [
+          {
+            "id": "reg_07_number_targets_not_plans:3",
+            "scenarioId": "reg_07_number_targets_not_plans",
+            "turn": 3,
+            "errors": [
+              "operation_mismatch",
+              "route_mismatch",
+              "state_mismatch",
+              "false_mutation",
+              "over_edit",
+              "fastpath_semantic_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "clarify"
+                ],
+                "actual": "edit"
+              },
+              {
+                "field": "agentPolicy",
+                "expected": "unchanged",
+                "actual": "requested"
+              },
+              {
+                "field": "maxAgents",
+                "expected": "unchanged",
+                "actual": 1
+              },
+              {
+                "field": "refreshAgents",
+                "expected": "unchanged",
+                "actual": true
+              },
+              {
+                "field": "mutation",
+                "expected": "read_only",
+                "actual": "mutation_attempt"
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "maxAgents",
+                "expected": 3,
+                "actual": 1
+              },
+              {
+                "field": "targetAgents",
+                "expected": 2,
+                "actual": null
+              },
+              {
+                "field": "pendingRequirementCount",
+                "expected": 1,
+                "actual": 0
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": false
+          }
+        ],
+        "skipped": [],
+        "sourceUnchanged": true
+      },
+      "scoreGains": [],
+      "scoreLosses": [
+        "reg_07_number_targets_not_plans:3"
+      ]
+    },
+    {
+      "file": "conversations_semantic_guard_20260913_20260915_reviewed_v1.json",
+      "baseFile": "conversations_semantic_guard_20260913_v1.json",
+      "baseSha256": "fdd3c6f3c9a3861572e3b0c4e350c7e8cff83f1b1f5d44badf043e577298cee2",
+      "revisionSha256": "82d06ab566bd7fa3c5bd570b952bd4680023c1086e8d9ffc1fe7d78dd02abba6",
+      "frozenSourceUnchanged": true,
+      "goldChanges": 5,
+      "fixtureCorrections": 5,
+      "old": {
+        "runs": 24,
+        "passed": 8,
+        "failed": [
+          {
+            "id": "semantic_guard_count_1:2",
+            "scenarioId": "semantic_guard_count_1",
+            "turn": 2,
+            "errors": [
+              "operation_mismatch",
+              "route_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "edit"
+                ],
+                "actual": "ignore"
+              },
+              {
+                "field": "targetAgents",
+                "expected": 3,
+                "actual": null
+              },
+              {
+                "field": "agentPolicy",
+                "expected": "requested",
+                "actual": null
+              },
+              {
+                "field": "refreshAgents",
+                "expected": true,
+                "actual": false
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "targetAgents",
+                "expected": 3,
+                "actual": 2
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": null,
+            "upstreamContaminated": false
+          },
+          {
+            "id": "semantic_guard_count_1:3",
+            "scenarioId": "semantic_guard_count_1",
+            "turn": 3,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "targetAgents",
+                "expected": 3,
+                "actual": 2
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "semantic_guard_count_1:4",
+            "scenarioId": "semantic_guard_count_1",
+            "turn": 4,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "targetAgents",
+                "expected": 3,
+                "actual": 2
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "semantic_guard_count_2:2",
+            "scenarioId": "semantic_guard_count_2",
+            "turn": 2,
+            "errors": [
+              "operation_mismatch",
+              "route_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "edit"
+                ],
+                "actual": "ignore"
+              },
+              {
+                "field": "targetAgents",
+                "expected": 3,
+                "actual": null
+              },
+              {
+                "field": "agentPolicy",
+                "expected": "requested",
+                "actual": null
+              },
+              {
+                "field": "refreshAgents",
+                "expected": true,
+                "actual": false
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "targetAgents",
+                "expected": 3,
+                "actual": 2
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": null,
+            "upstreamContaminated": false
+          },
+          {
+            "id": "semantic_guard_count_2:3",
+            "scenarioId": "semantic_guard_count_2",
+            "turn": 3,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "targetAgents",
+                "expected": 3,
+                "actual": 2
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "semantic_guard_count_2:4",
+            "scenarioId": "semantic_guard_count_2",
+            "turn": 4,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "targetAgents",
+                "expected": 3,
+                "actual": 2
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "semantic_guard_count_3:2",
+            "scenarioId": "semantic_guard_count_3",
+            "turn": 2,
+            "errors": [
+              "operation_mismatch",
+              "route_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "edit"
+                ],
+                "actual": "ignore"
+              },
+              {
+                "field": "targetAgents",
+                "expected": 3,
+                "actual": null
+              },
+              {
+                "field": "agentPolicy",
+                "expected": "requested",
+                "actual": null
+              },
+              {
+                "field": "refreshAgents",
+                "expected": true,
+                "actual": false
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "targetAgents",
+                "expected": 3,
+                "actual": 2
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": null,
+            "upstreamContaminated": false
+          },
+          {
+            "id": "semantic_guard_count_3:3",
+            "scenarioId": "semantic_guard_count_3",
+            "turn": 3,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "targetAgents",
+                "expected": 3,
+                "actual": 2
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "semantic_guard_count_3:4",
+            "scenarioId": "semantic_guard_count_3",
+            "turn": 4,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "targetAgents",
+                "expected": 3,
+                "actual": 2
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "semantic_guard_replace_2:1",
+            "scenarioId": "semantic_guard_replace_2",
+            "turn": 1,
+            "errors": [
+              "operation_mismatch",
+              "route_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "edit"
+                ],
+                "actual": "clarify"
+              },
+              {
+                "field": "removeReferences",
+                "expected": [
+                  "huang"
+                ],
+                "actual": []
+              },
+              {
+                "field": "addReferences",
+                "expected": [
+                  "finance"
+                ],
+                "actual": []
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "humanIds",
+                "expected": [
+                  "owner",
+                  "cha",
+                  "finance"
+                ],
+                "actual": [
+                  "cha",
+                  "huang",
+                  "owner"
+                ]
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": "identity",
+            "upstreamContaminated": false
+          },
+          {
+            "id": "semantic_guard_replace_2:2",
+            "scenarioId": "semantic_guard_replace_2",
+            "turn": 2,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "humanIds",
+                "expected": [
+                  "owner",
+                  "cha",
+                  "finance"
+                ],
+                "actual": [
+                  "cha",
+                  "huang",
+                  "owner"
+                ]
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "semantic_guard_replace_2:3",
+            "scenarioId": "semantic_guard_replace_2",
+            "turn": 3,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "humanIds",
+                "expected": [
+                  "owner",
+                  "cha",
+                  "finance"
+                ],
+                "actual": [
+                  "cha",
+                  "huang",
+                  "owner"
+                ]
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "semantic_guard_replace_2:4",
+            "scenarioId": "semantic_guard_replace_2",
+            "turn": 4,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "humanIds",
+                "expected": [
+                  "owner",
+                  "cha",
+                  "finance",
+                  "huang"
+                ],
+                "actual": [
+                  "cha",
+                  "huang",
+                  "owner"
+                ]
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "semantic_guard_select_create:2",
+            "scenarioId": "semantic_guard_select_create",
+            "turn": 2,
+            "errors": [
+              "operation_mismatch",
+              "route_mismatch",
+              "state_mismatch"
+            ],
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "edit"
+                ],
+                "actual": "ignore"
+              },
+              {
+                "field": "targetAgents",
+                "expected": 3,
+                "actual": null
+              },
+              {
+                "field": "agentPolicy",
+                "expected": "requested",
+                "actual": null
+              },
+              {
+                "field": "refreshAgents",
+                "expected": true,
+                "actual": false
+              }
+            ],
+            "stateMismatches": [
+              {
+                "field": "targetAgents",
+                "expected": 3,
+                "actual": 2
+              }
+            ],
+            "routeActual": "clarify",
+            "rejectionCode": null,
+            "upstreamContaminated": false
+          },
+          {
+            "id": "semantic_guard_select_create:3",
+            "scenarioId": "semantic_guard_select_create",
+            "turn": 3,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "targetAgents",
+                "expected": 3,
+                "actual": 2
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          },
+          {
+            "id": "semantic_guard_select_create:4",
+            "scenarioId": "semantic_guard_select_create",
+            "turn": 4,
+            "errors": [
+              "state_mismatch"
+            ],
+            "mismatches": [],
+            "stateMismatches": [
+              {
+                "field": "targetAgents",
+                "expected": 3,
+                "actual": 2
+              },
+              {
+                "field": "agentCount",
+                "expected": 3,
+                "actual": 2
+              }
+            ],
+            "routeActual": "handled",
+            "rejectionCode": null,
+            "upstreamContaminated": true
+          }
+        ],
+        "skipped": [],
+        "sourceUnchanged": true
+      },
+      "reviewed": {
+        "runs": 24,
+        "passed": 24,
+        "failed": [],
+        "skipped": [],
+        "sourceUnchanged": true
+      },
+      "scoreGains": [
+        "semantic_guard_count_1:2",
+        "semantic_guard_count_1:3",
+        "semantic_guard_count_1:4",
+        "semantic_guard_count_2:2",
+        "semantic_guard_count_2:3",
+        "semantic_guard_count_2:4",
+        "semantic_guard_count_3:2",
+        "semantic_guard_count_3:3",
+        "semantic_guard_count_3:4",
+        "semantic_guard_replace_2:1",
+        "semantic_guard_replace_2:2",
+        "semantic_guard_replace_2:3",
+        "semantic_guard_replace_2:4",
+        "semantic_guard_select_create:2",
+        "semantic_guard_select_create:3",
+        "semantic_guard_select_create:4"
+      ],
+      "scoreLosses": []
+    },
+    {
+      "file": "participant_operations_cases_20260915_reviewed_v1.json",
+      "baseFile": "participant_operations_cases.json",
+      "baseSha256": "c90a01556cd4937571cbc20c3498344a587f8978298a4368e4e85eeb1610aef2",
+      "revisionSha256": "92abdd18f5fc8e4f5eead09bf3ddeb626587232bde0b5eda88ccefb06e7acd30",
+      "frozenSourceUnchanged": true,
+      "goldChanges": 6,
+      "fixtureCorrections": 1,
+      "old": {
+        "runs": 50,
+        "passed": 49,
+        "failed": [
+          {
+            "id": "latest_05_exact_agent",
+            "scenarioId": null,
+            "turn": null,
+            "errors": null,
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "edit"
+                ],
+                "actual": "clarify"
+              },
+              {
+                "field": "targetAgents",
+                "expected": 4,
+                "actual": null
+              },
+              {
+                "field": "maxAgents",
+                "expected": 4,
+                "actual": null
+              },
+              {
+                "field": "agentPolicy",
+                "expected": "requested",
+                "actual": null
+              },
+              {
+                "field": "refreshAgents",
+                "expected": true,
+                "actual": false
+              }
+            ],
+            "stateMismatches": null,
+            "routeActual": null,
+            "rejectionCode": "count",
+            "upstreamContaminated": null
+          }
+        ],
+        "skipped": [],
+        "sourceUnchanged": true
+      },
+      "reviewed": {
+        "runs": 50,
+        "passed": 48,
+        "failed": [
+          {
+            "id": "clear_human_limit",
+            "scenarioId": null,
+            "turn": null,
+            "errors": null,
+            "mismatches": [
+              {
+                "field": "clearLimits",
+                "expected": [
+                  "max_humans"
+                ],
+                "actual": [
+                  "target_humans",
+                  "max_humans"
+                ]
+              }
+            ],
+            "stateMismatches": null,
+            "routeActual": null,
+            "rejectionCode": null,
+            "upstreamContaminated": null
+          },
+          {
+            "id": "clear_agent_limit",
+            "scenarioId": null,
+            "turn": null,
+            "errors": null,
+            "mismatches": [
+              {
+                "field": "clearLimits",
+                "expected": "unchanged",
+                "actual": [
+                  "target_agents"
+                ]
+              }
+            ],
+            "stateMismatches": null,
+            "routeActual": null,
+            "rejectionCode": null,
+            "upstreamContaminated": null
+          }
+        ],
+        "skipped": [],
+        "sourceUnchanged": true
+      },
+      "scoreGains": [
+        "latest_05_exact_agent"
+      ],
+      "scoreLosses": [
+        "clear_human_limit",
+        "clear_agent_limit"
+      ]
+    },
+    {
+      "file": "participant_operations_holdout_20260915_reviewed_v1.json",
+      "baseFile": "participant_operations_holdout.json",
+      "baseSha256": "a2d7c4974d604cc5bd796120498ced2f86e1f5852ca61968aeb1f68ab38e99a2",
+      "revisionSha256": "78e6e07e5ac02d2f2ac1dd99add0c73243d535341c20630f86a2aba3d9078964",
+      "frozenSourceUnchanged": true,
+      "goldChanges": 2,
+      "fixtureCorrections": 0,
+      "old": {
+        "runs": 18,
+        "passed": 14,
+        "failed": [
+          {
+            "id": "holdout_02_polite_agent_exact",
+            "scenarioId": null,
+            "turn": null,
+            "errors": null,
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "edit"
+                ],
+                "actual": "clarify"
+              },
+              {
+                "field": "targetAgents",
+                "expected": 4,
+                "actual": null
+              },
+              {
+                "field": "maxAgents",
+                "expected": 4,
+                "actual": null
+              },
+              {
+                "field": "agentPolicy",
+                "expected": "requested",
+                "actual": null
+              },
+              {
+                "field": "refreshAgents",
+                "expected": true,
+                "actual": false
+              }
+            ],
+            "stateMismatches": null,
+            "routeActual": null,
+            "rejectionCode": "count",
+            "upstreamContaminated": null
+          },
+          {
+            "id": "holdout_08_human_count_scope",
+            "scenarioId": null,
+            "turn": null,
+            "errors": null,
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "edit"
+                ],
+                "actual": "clarify"
+              },
+              {
+                "field": "maxHumans",
+                "expected": 5,
+                "actual": null
+              }
+            ],
+            "stateMismatches": null,
+            "routeActual": null,
+            "rejectionCode": "count",
+            "upstreamContaminated": null
+          },
+          {
+            "id": "holdout_12_unique_recent_person",
+            "scenarioId": null,
+            "turn": null,
+            "errors": null,
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "edit"
+                ],
+                "actual": "clarify"
+              },
+              {
+                "field": "addReferences",
+                "expected": [
+                  "finance"
+                ],
+                "actual": []
+              }
+            ],
+            "stateMismatches": null,
+            "routeActual": null,
+            "rejectionCode": "evidence",
+            "upstreamContaminated": null
+          },
+          {
+            "id": "holdout_15_quoted_group_name",
+            "scenarioId": null,
+            "turn": null,
+            "errors": null,
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "edit"
+                ],
+                "actual": "clarify"
+              },
+              {
+                "field": "displayName",
+                "expected": "自进化研究小组",
+                "actual": null
+              }
+            ],
+            "stateMismatches": null,
+            "routeActual": null,
+            "rejectionCode": "evidence",
+            "upstreamContaminated": null
+          }
+        ],
+        "skipped": [],
+        "sourceUnchanged": true
+      },
+      "reviewed": {
+        "runs": 18,
+        "passed": 15,
+        "failed": [
+          {
+            "id": "holdout_08_human_count_scope",
+            "scenarioId": null,
+            "turn": null,
+            "errors": null,
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "edit"
+                ],
+                "actual": "clarify"
+              },
+              {
+                "field": "maxHumans",
+                "expected": 5,
+                "actual": null
+              }
+            ],
+            "stateMismatches": null,
+            "routeActual": null,
+            "rejectionCode": "count",
+            "upstreamContaminated": null
+          },
+          {
+            "id": "holdout_12_unique_recent_person",
+            "scenarioId": null,
+            "turn": null,
+            "errors": null,
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "edit"
+                ],
+                "actual": "clarify"
+              },
+              {
+                "field": "addReferences",
+                "expected": [
+                  "finance"
+                ],
+                "actual": []
+              }
+            ],
+            "stateMismatches": null,
+            "routeActual": null,
+            "rejectionCode": "evidence",
+            "upstreamContaminated": null
+          },
+          {
+            "id": "holdout_15_quoted_group_name",
+            "scenarioId": null,
+            "turn": null,
+            "errors": null,
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "edit"
+                ],
+                "actual": "clarify"
+              },
+              {
+                "field": "displayName",
+                "expected": "自进化研究小组",
+                "actual": null
+              }
+            ],
+            "stateMismatches": null,
+            "routeActual": null,
+            "rejectionCode": "evidence",
+            "upstreamContaminated": null
+          }
+        ],
+        "skipped": [],
+        "sourceUnchanged": true
+      },
+      "scoreGains": [
+        "holdout_02_polite_agent_exact"
+      ],
+      "scoreLosses": []
+    },
+    {
+      "file": "participant_simulator_repairs_20260915_reviewed_v1.json",
+      "baseFile": "participant_simulator_repairs.json",
+      "baseSha256": "76b4f5018d7a30bf43834483d016b232429c7e34930a6082c1d5ae2740c30f8f",
+      "revisionSha256": "75bdb61c10e4d9829078babfd0690c42879868b793176d28a477e44bba5d8269",
+      "frozenSourceUnchanged": true,
+      "goldChanges": 1,
+      "fixtureCorrections": 0,
+      "old": {
+        "runs": 8,
+        "passed": 7,
+        "failed": [
+          {
+            "id": "repair_exact_four",
+            "scenarioId": null,
+            "turn": null,
+            "errors": null,
+            "mismatches": [
+              {
+                "field": "action",
+                "expected": [
+                  "edit"
+                ],
+                "actual": "clarify"
+              },
+              {
+                "field": "targetAgents",
+                "expected": 4,
+                "actual": null
+              },
+              {
+                "field": "maxAgents",
+                "expected": 4,
+                "actual": null
+              },
+              {
+                "field": "agentPolicy",
+                "expected": "requested",
+                "actual": null
+              },
+              {
+                "field": "refreshAgents",
+                "expected": true,
+                "actual": false
+              }
+            ],
+            "stateMismatches": null,
+            "routeActual": null,
+            "rejectionCode": "count",
+            "upstreamContaminated": null
+          }
+        ],
+        "skipped": [],
+        "sourceUnchanged": true
+      },
+      "reviewed": {
+        "runs": 8,
+        "passed": 8,
+        "failed": [],
+        "skipped": [],
+        "sourceUnchanged": true
+      },
+      "scoreGains": [
+        "repair_exact_four"
+      ],
+      "scoreLosses": []
+    }
+  ],
+  "note": "Same product, different reviewed oracle/fixture versions. Gains are NOT model improvements. Historical gate remains separate."
+}

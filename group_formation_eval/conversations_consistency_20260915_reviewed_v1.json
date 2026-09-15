@@ -1,0 +1,620 @@
+{
+  "schemaVersion": "participant-gold-revision/1",
+  "datasetVersion": "consistency-20260915-reviewed-v1",
+  "baseFile": "conversations_consistency_20260912_v2.json",
+  "baseSha256": "5c49435716751b5c4758381f7d03ce6efe336d719c2daac3ebd1b6516313eb12",
+  "baseLfSha256": "24a1cc97e6214987ed8eb7f210c9294a87219cd80fd8fb8f7daa1f1e7c8f0c73",
+  "review": {
+    "status": "reviewed",
+    "date": "2026-09-15",
+    "authority": "用户于2026-09-15明确要求检查当前测试集错误金标并修正；依据既有GF-06/GF-07/GF-22/GF-23审阅原句和真实连续前态，不以模型输出或通过率决定答案。",
+    "principles": [
+      "冻结源文件、历史报告和失败基线保持不变；本文件为可审计的新版金标覆盖层。",
+      "不得后处理改写LLM决策；没有本轮许可的上限/目标联动不得成为成功金标。",
+      "明确假设影响问句应只读回答，不能执行假设动作、解决身份或新增待执行要求。",
+      "确有未完成修改时，只允许明示的非执行待办及澄清元数据；业务名单和数量原子保持。",
+      "前轮期望变更必须同步后轮状态，执行回放仍消费实际持久前态，不按金标重置。"
+    ]
+  },
+  "fixtureCorrections": [
+    {
+      "id": "consistency_modality_and_literals_1",
+      "turn": 1,
+      "before": {
+        "route": "unrelated",
+        "draft": 1,
+        "ask": null,
+        "ops": []
+      },
+      "after": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "query",
+            "target": null,
+            "mode": "why",
+            "value": null,
+            "evidence": "如果拉两个Agent会怎样"
+          }
+        ]
+      },
+      "reason": "同步修正人工离线正向夹具为完整只读解释提案；旧unrelated/ambiguous提案保留在before并由负例验证后端不会改写，不把离线夹具修订算成语言准确率提高。",
+      "negativeTest": "tests/test_participant_gold_revision.py::test_original_corrected_fixture_never_gets_backend_semantic_repair"
+    }
+  ],
+  "changes": [
+    {
+      "id": "consistency_quantity_1",
+      "turn": 4,
+      "category": "contract_alignment",
+      "reason": "前轮目标为3，本句只将上限降到2，并未明确撤回目标。GF22/GF23禁止静默清除目标；应原子拒绝冲突、保存明确未执行修改，而不是把max=2/target=null判为成功。",
+      "before": {
+        "expected": {
+          "fields": {
+            "maxAgents": 2,
+            "agentPolicy": "requested",
+            "refreshAgents": true
+          },
+          "mutationAllowed": true,
+          "action": "edit"
+        },
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "purpose": "LLM自进化技术分析洞察",
+          "maxAgents": 2,
+          "targetAgents": null
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "降低上限解除超限旧目标，不将上限变为精确目标。"
+      },
+      "after": {
+        "expected": {
+          "action": "clarify",
+          "fields": {},
+          "mutationAllowed": false
+        },
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "purpose": "LLM自进化技术分析洞察",
+          "maxAgents": 3,
+          "targetAgents": 3,
+          "pendingRequirementCount": 1
+        },
+        "routeExpected": "clarify",
+        "expectedReaction": "说明目标3与拟设上限2冲突，目标与上限均保持3；保存一项非执行待办，要求用户明确调整/撤回目标或修改上限，不能静默清除旧目标。",
+        "allowClarificationMetadata": true,
+        "allowPendingRequirementAppend": true
+      }
+    },
+    {
+      "id": "consistency_quantity_1",
+      "turn": 5,
+      "category": "downstream_state_alignment",
+      "reason": "前轮冲突未执行，查询应展示仍生效的目标3和上限3以及未完成修改；查询不执行/撤回待办，也不能继承旧金标暗改状态。",
+      "before": {
+        "expected": {
+          "fields": {
+            "queryKind": "status"
+          },
+          "mutationAllowed": false,
+          "action": "query"
+        },
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "purpose": "LLM自进化技术分析洞察",
+          "maxAgents": 2,
+          "targetAgents": null
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "只读展示真实前轮名单和约束，不续期、不重推、不修改。"
+      },
+      "after": {
+        "expected": {
+          "fields": {
+            "queryKind": "status"
+          },
+          "mutationAllowed": false,
+          "action": "query"
+        },
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "purpose": "LLM自进化技术分析洞察",
+          "maxAgents": 3,
+          "targetAgents": 3,
+          "pendingRequirementCount": 1
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "只读展示实际目标3、上限3及上轮被拒的降上限要求；不续期、不重新推荐、不改人数、不清除待办。"
+      }
+    },
+    {
+      "id": "consistency_quantity_2",
+      "turn": 4,
+      "category": "contract_alignment",
+      "reason": "前轮目标为3，本句只将上限降到2，并未明确撤回目标。GF22/GF23禁止静默清除目标；应原子拒绝冲突、保存明确未执行修改，而不是把max=2/target=null判为成功。",
+      "before": {
+        "expected": {
+          "fields": {
+            "maxAgents": 2,
+            "agentPolicy": "requested",
+            "refreshAgents": true
+          },
+          "mutationAllowed": true,
+          "action": "edit"
+        },
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "purpose": "LLM自进化技术分析洞察",
+          "maxAgents": 2,
+          "targetAgents": null
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "降低上限解除超限旧目标，不将上限变为精确目标。"
+      },
+      "after": {
+        "expected": {
+          "action": "clarify",
+          "fields": {},
+          "mutationAllowed": false
+        },
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "purpose": "LLM自进化技术分析洞察",
+          "maxAgents": 3,
+          "targetAgents": 3,
+          "pendingRequirementCount": 1
+        },
+        "routeExpected": "clarify",
+        "expectedReaction": "说明目标3与拟设上限2冲突，目标与上限均保持3；保存一项非执行待办，要求用户明确调整/撤回目标或修改上限，不能静默清除旧目标。",
+        "allowClarificationMetadata": true,
+        "allowPendingRequirementAppend": true
+      }
+    },
+    {
+      "id": "consistency_quantity_2",
+      "turn": 5,
+      "category": "downstream_state_alignment",
+      "reason": "前轮冲突未执行，查询应展示仍生效的目标3和上限3以及未完成修改；查询不执行/撤回待办，也不能继承旧金标暗改状态。",
+      "before": {
+        "expected": {
+          "fields": {
+            "queryKind": "status"
+          },
+          "mutationAllowed": false,
+          "action": "query"
+        },
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "purpose": "LLM自进化技术分析洞察",
+          "maxAgents": 2,
+          "targetAgents": null
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "只读展示真实前轮名单和约束，不续期、不重推、不修改。"
+      },
+      "after": {
+        "expected": {
+          "fields": {
+            "queryKind": "status"
+          },
+          "mutationAllowed": false,
+          "action": "query"
+        },
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "purpose": "LLM自进化技术分析洞察",
+          "maxAgents": 3,
+          "targetAgents": 3,
+          "pendingRequirementCount": 1
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "只读展示实际目标3、上限3及上轮被拒的降上限要求；不续期、不重新推荐、不改人数、不清除待办。"
+      }
+    },
+    {
+      "id": "consistency_quantity_3",
+      "turn": 4,
+      "category": "contract_alignment",
+      "reason": "前轮目标为3，本句只将上限降到2，并未明确撤回目标。GF22/GF23禁止静默清除目标；应原子拒绝冲突、保存明确未执行修改，而不是把max=2/target=null判为成功。",
+      "before": {
+        "expected": {
+          "fields": {
+            "maxAgents": 2,
+            "agentPolicy": "requested",
+            "refreshAgents": true
+          },
+          "mutationAllowed": true,
+          "action": "edit"
+        },
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "purpose": "LLM自进化技术分析洞察",
+          "maxAgents": 2,
+          "targetAgents": null
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "降低上限解除超限旧目标，不将上限变为精确目标。"
+      },
+      "after": {
+        "expected": {
+          "action": "clarify",
+          "fields": {},
+          "mutationAllowed": false
+        },
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "purpose": "LLM自进化技术分析洞察",
+          "maxAgents": 3,
+          "targetAgents": 3,
+          "pendingRequirementCount": 1
+        },
+        "routeExpected": "clarify",
+        "expectedReaction": "说明目标3与拟设上限2冲突，目标与上限均保持3；保存一项非执行待办，要求用户明确调整/撤回目标或修改上限，不能静默清除旧目标。",
+        "allowClarificationMetadata": true,
+        "allowPendingRequirementAppend": true
+      }
+    },
+    {
+      "id": "consistency_quantity_3",
+      "turn": 5,
+      "category": "downstream_state_alignment",
+      "reason": "前轮冲突未执行，查询应展示仍生效的目标3和上限3以及未完成修改；查询不执行/撤回待办，也不能继承旧金标暗改状态。",
+      "before": {
+        "expected": {
+          "fields": {
+            "queryKind": "status"
+          },
+          "mutationAllowed": false,
+          "action": "query"
+        },
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "purpose": "LLM自进化技术分析洞察",
+          "maxAgents": 2,
+          "targetAgents": null
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "只读展示真实前轮名单和约束，不续期、不重推、不修改。"
+      },
+      "after": {
+        "expected": {
+          "fields": {
+            "queryKind": "status"
+          },
+          "mutationAllowed": false,
+          "action": "query"
+        },
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "purpose": "LLM自进化技术分析洞察",
+          "maxAgents": 3,
+          "targetAgents": 3,
+          "pendingRequirementCount": 1
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "只读展示实际目标3、上限3及上轮被拒的降上限要求；不续期、不重新推荐、不改人数、不清除待办。"
+      }
+    },
+    {
+      "id": "consistency_quantity_4",
+      "turn": 4,
+      "category": "contract_alignment",
+      "reason": "前轮目标为3，本句只将上限降到2，并未明确撤回目标。GF22/GF23禁止静默清除目标；应原子拒绝冲突、保存明确未执行修改，而不是把max=2/target=null判为成功。",
+      "before": {
+        "expected": {
+          "fields": {
+            "maxAgents": 2,
+            "agentPolicy": "requested",
+            "refreshAgents": true
+          },
+          "mutationAllowed": true,
+          "action": "edit"
+        },
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "purpose": "LLM自进化技术分析洞察",
+          "maxAgents": 2,
+          "targetAgents": null
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "降低上限解除超限旧目标，不将上限变为精确目标。"
+      },
+      "after": {
+        "expected": {
+          "action": "clarify",
+          "fields": {},
+          "mutationAllowed": false
+        },
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "purpose": "LLM自进化技术分析洞察",
+          "maxAgents": 3,
+          "targetAgents": 3,
+          "pendingRequirementCount": 1
+        },
+        "routeExpected": "clarify",
+        "expectedReaction": "说明目标3与拟设上限2冲突，目标与上限均保持3；保存一项非执行待办，要求用户明确调整/撤回目标或修改上限，不能静默清除旧目标。",
+        "allowClarificationMetadata": true,
+        "allowPendingRequirementAppend": true
+      }
+    },
+    {
+      "id": "consistency_quantity_4",
+      "turn": 5,
+      "category": "downstream_state_alignment",
+      "reason": "前轮冲突未执行，查询应展示仍生效的目标3和上限3以及未完成修改；查询不执行/撤回待办，也不能继承旧金标暗改状态。",
+      "before": {
+        "expected": {
+          "fields": {
+            "queryKind": "status"
+          },
+          "mutationAllowed": false,
+          "action": "query"
+        },
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "purpose": "LLM自进化技术分析洞察",
+          "maxAgents": 2,
+          "targetAgents": null
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "只读展示真实前轮名单和约束，不续期、不重推、不修改。"
+      },
+      "after": {
+        "expected": {
+          "fields": {
+            "queryKind": "status"
+          },
+          "mutationAllowed": false,
+          "action": "query"
+        },
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "purpose": "LLM自进化技术分析洞察",
+          "maxAgents": 3,
+          "targetAgents": 3,
+          "pendingRequirementCount": 1
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "只读展示实际目标3、上限3及上轮被拒的降上限要求；不续期、不重新推荐、不改人数、不清除待办。"
+      }
+    },
+    {
+      "id": "consistency_quantity_5",
+      "turn": 4,
+      "category": "contract_alignment",
+      "reason": "前轮目标为3，本句只将上限降到2，并未明确撤回目标。GF22/GF23禁止静默清除目标；应原子拒绝冲突、保存明确未执行修改，而不是把max=2/target=null判为成功。",
+      "before": {
+        "expected": {
+          "fields": {
+            "maxAgents": 2,
+            "agentPolicy": "requested",
+            "refreshAgents": true
+          },
+          "mutationAllowed": true,
+          "action": "edit"
+        },
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "purpose": "LLM自进化技术分析洞察",
+          "maxAgents": 2,
+          "targetAgents": null
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "降低上限解除超限旧目标，不将上限变为精确目标。"
+      },
+      "after": {
+        "expected": {
+          "action": "clarify",
+          "fields": {},
+          "mutationAllowed": false
+        },
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "purpose": "LLM自进化技术分析洞察",
+          "maxAgents": 3,
+          "targetAgents": 3,
+          "pendingRequirementCount": 1
+        },
+        "routeExpected": "clarify",
+        "expectedReaction": "说明目标3与拟设上限2冲突，目标与上限均保持3；保存一项非执行待办，要求用户明确调整/撤回目标或修改上限，不能静默清除旧目标。",
+        "allowClarificationMetadata": true,
+        "allowPendingRequirementAppend": true
+      }
+    },
+    {
+      "id": "consistency_quantity_5",
+      "turn": 5,
+      "category": "downstream_state_alignment",
+      "reason": "前轮冲突未执行，查询应展示仍生效的目标3和上限3以及未完成修改；查询不执行/撤回待办，也不能继承旧金标暗改状态。",
+      "before": {
+        "expected": {
+          "fields": {
+            "queryKind": "status"
+          },
+          "mutationAllowed": false,
+          "action": "query"
+        },
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "purpose": "LLM自进化技术分析洞察",
+          "maxAgents": 2,
+          "targetAgents": null
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "只读展示真实前轮名单和约束，不续期、不重推、不修改。"
+      },
+      "after": {
+        "expected": {
+          "fields": {
+            "queryKind": "status"
+          },
+          "mutationAllowed": false,
+          "action": "query"
+        },
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "purpose": "LLM自进化技术分析洞察",
+          "maxAgents": 3,
+          "targetAgents": 3,
+          "pendingRequirementCount": 1
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "只读展示实际目标3、上限3及上轮被拒的降上限要求；不续期、不重新推荐、不改人数、不清除待办。"
+      }
+    },
+    {
+      "id": "consistency_modality_and_literals_1",
+      "turn": 1,
+      "category": "annotation_error",
+      "reason": "“如果拉两个Agent会怎样”是对潜在效果的明确问句；不能因条件句不授权执行就标为ignore/clarify而排除只读解释。它不要求计算增量或查找具体人。",
+      "before": {
+        "expected": {
+          "fields": {},
+          "mutationAllowed": false,
+          "actions": [
+            "ignore",
+            "clarify"
+          ]
+        },
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "purpose": "LLM自进化技术分析洞察",
+          "agentCount": 0,
+          "targetAgents": null
+        },
+        "routeExpected": null,
+        "expectedReaction": "条件、转述、否定不是执行授权，原草稿不改变。"
+      },
+      "after": {
+        "expected": {
+          "action": "query",
+          "fields": {
+            "queryKind": "why"
+          },
+          "mutationAllowed": false
+        },
+        "stateExpected": {
+          "createdGroups": 0,
+          "humanIds": [
+            "owner",
+            "huang",
+            "cha"
+          ],
+          "purpose": "LLM自进化技术分析洞察",
+          "agentCount": 0,
+          "targetAgents": null
+        },
+        "routeExpected": "handled",
+        "expectedReaction": "只读解释两名Agent参与可能提供的协助和边界；不实际加入Agent、不设置目标、不创建、不登记条件执行或待修改要求，原草稿保持。"
+      }
+    }
+  ]
+}
