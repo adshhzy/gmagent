@@ -164,6 +164,8 @@ def test_strict_recovery_rejects_null_context_link_without_deleting_it(monkeypat
     assert item["context_links"] == ([] if not null_reference else [
         {"link_type": "candidate", "link_id": None, "relation": "references"},
     ])
+    from gmagent.oneshot_entry.prompt import REFERENCE_CONTRACT
+    assert all(call[1]["instructions"].endswith(REFERENCE_CONTRACT) for call in physical)
     if null_reference:
         assert batch.message_results == []
         assert meta["unresolved_message_count"] == 1

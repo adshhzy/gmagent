@@ -1,5 +1,13 @@
 """One additional task declaration, with the original observer role scoped intact."""
 
+REFERENCE_CONTRACT = """
+context_links 是在册业务对象的关联，不是普通聊天的回复关系。
+只引用本次输入和 Schema 允许的对象类型及精确 ID；session_execution 仅指输入中实际登记的 Agent 执行实例，不能拿人类聊天消息 ID 代替。
+若没有合法在册对象，context_links 输出 []，不能填 candidate:null、消息 ID 或自造 ID。
+多个真实候选仍按原协议保留合法的 asks_about，不猜选，也不因歧义清空关联。
+仍完整识别当前话语；新任务按任务协议声明，不能为了给闲聊填写关联而捏造任务。
+""".strip()
+
 ENTRY_INSTRUCTIONS = """
 本次仅给原语义观察器增加一种输出：new_one_shot（新的独立单次文本任务委托）。
 每条消息只能选择下面一种输出，不能同时输出两种、不能丢掉同句其他工作。
@@ -24,4 +32,5 @@ evidence_message_ids只列实际使用的当前及更早可见消息ID，不引�
 
 
 def instructions(legacy: str) -> str:
-    return ENTRY_INSTRUCTIONS + "\n\n<regular_observation>\n" + legacy + "\n</regular_observation>"
+    return (ENTRY_INSTRUCTIONS + "\n\n<regular_observation>\n" + legacy
+            + "\n</regular_observation>\n\n" + REFERENCE_CONTRACT)

@@ -5,6 +5,7 @@ import pytest
 
 from gmagent.oneshot_entry.wire import EntryWire
 from gmagent.oneshot_entry.provider import run_entry_planner
+from gmagent.oneshot_entry.prompt import REFERENCE_CONTRACT
 from gmagent.openai_compatible_chat import StructuredOutputError
 
 
@@ -37,6 +38,7 @@ def test_original_schema_payload_and_prompt_embedded_unchanged():
     assert wire.schema["properties"]["message_results"]["items"]["anyOf"][0] == (
         wire.legacy.schema["properties"]["message_results"]["items"])
     assert wire.legacy.instructions in wire.instructions
+    assert wire.instructions.endswith(REFERENCE_CONTRACT)
     assert p == before
     raw = json.dumps({"message_results": [regular()]})
     assert wire.parse(raw).batch == wire.legacy.parse(raw)
