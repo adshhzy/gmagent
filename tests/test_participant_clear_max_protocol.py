@@ -72,6 +72,48 @@ def test_withdrawal_cannot_hide_negation_or_open_question(compiler, text, eviden
     assert edit.action == "clarify" and not edit.clear_limits
 
 
+@pytest.mark.parametrize("negative", ["不", "不能", "不允许", "不准", "不想", "不用", "不得", "禁止", "不是", "并非", "没有"])
+@pytest.mark.parametrize("mode,scope", [
+    ("clear_max", "上限"), ("clear_target", "精确目标"), ("clear", "目标和上限"),
+])
+@pytest.mark.parametrize("shape", ["direct", "ba", "jiang"])
+def test_all_withdrawal_modes_reject_direct_and_preposed_negative_scope(compiler, negative, mode, scope, shape):
+    text = f"{negative}取消Agent{scope}" if shape == "direct" else f"{negative}{'把' if shape == 'ba' else '将'}Agent{scope}取消"
+    evidence = text if shape == "direct" else f"Agent{scope}取消"
+    edit = compile_(compiler, text, [op("count", evidence, target="agent", mode=mode)])
+    assert edit.action == "clarify" and not edit.clear_limits and edit.max_agents is None
+
+
+@pytest.mark.parametrize("mode,scope", [
+    ("clear_max", "上限"), ("clear_target", "精确目标"), ("clear", "目标和上限"),
+])
+def test_truncated_evidence_cannot_hide_direct_forbiddance(compiler, mode, scope):
+    evidence = f"取消Agent{scope}"
+    text = f"不允许{evidence}"
+    edit = compile_(compiler, text, [op("count", evidence, target="agent", mode=mode)])
+    assert edit.action == "clarify" and not edit.clear_limits and edit.max_agents is None
+
+
+@pytest.mark.parametrize("mode,scope,clears", [
+    ("clear_max", "上限", ["max_agents"]),
+    ("clear_target", "精确目标", ["target_agents"]),
+    ("clear", "目标和上限", ["target_agents"]),
+])
+def test_other_subject_negative_clause_does_not_block_explicit_withdrawal(compiler, mode, scope, clears):
+    evidence = f"取消Agent{scope}"
+    text = f"不能取消真人上限，{evidence}"
+    edit = compile_(compiler, text, [op("count", evidence, target="agent", mode=mode)])
+    assert edit.action == "edit" and edit.clear_limits == clears
+    assert edit.max_humans is None and edit.target_humans is None
+
+
+def test_ceiling_withdrawal_keeps_explicitly_protected_target(compiler):
+    text = "Agent精确目标不变，取消Agent上限"
+    edit = compile_(compiler, text, [op("count", "取消Agent上限", target="agent", mode="clear_max")])
+    assert edit.action == "edit" and edit.clear_limits == ["max_agents"]
+    assert edit.target_agents is None and edit.max_agents is None
+
+
 def test_wrong_clear_does_not_execute_legal_name_prefix(compiler):
     text = "群名改为采购组，取消Agent上限"
     edit = compile_(compiler, text, [op("set", "群名改为采购组", target="name", value="采购组"),
@@ -166,3 +208,83 @@ def test_ceiling_withdrawal_persists_target_and_unrelated_fields(tmp_path, targe
     assert saved.references == draft.references and not saved.external_group_id
     if target == "agent":
         assert saved.max_agents_source == "default"
+
+
+@pytest.mark.parametrize("negative", ["不能", "不允许", "不准"])
+@pytest.mark.parametrize("target,word,mode,scope", [
+    ("agent", "Agent", "clear_max", "上限"),
+    ("human", "真人", "clear_target", "精确目标"),
+    ("total", "总成员", "clear", "目标和上限"),
+])
+@pytest.mark.parametrize("rename_prefix", [False, True])
+def test_denied_withdrawal_persistence_is_atomic_with_legal_sibling(tmp_path, negative, target, word, mode, scope, rename_prefix):
+    context, seeds, resolver = fixture_context(dict(id="deny-withdrawal", text="", fixture="mixed"))
+    service = ParticipantFormationService(IntegrationStore(tmp_path / "denied-withdrawal.sqlite3"), resolver=resolver)
+    draft = seeds[0]
+    draft.max_agents, draft.target_agents, draft.max_agents_source = 4, 2, "explicit"
+    draft.max_humans, draft.target_humans = 4, 3
+    draft.max_total_members, draft.target_total_members = 7, 5
+    service.repository.mutate(replace(context, message_id="seed-denial"), lambda prior: draft)
+    before = service.repository.load(context).model_dump()
+    evidence = f"取消{word}{scope}"
+    text = f"{negative}{evidence}"
+    operations = [op("count", evidence, target=target, mode=mode)]
+    if rename_prefix:
+        text = "群名改为采购组，" + text
+        operations.insert(0, op("set", "群名改为采购组", target="name", value="采购组"))
+    context = replace(context, text=text, message_id="denied-withdrawal")
+    edit = compile_((context, draft, resolver), text, operations)
+    assert edit.action == "clarify" and edit.semantic_metrics["decisionAudit"]["effectiveOperations"] == []
+    result = service.apply(context, edit, expected_revision=draft.revision)
+    saved = service.repository.load(context).model_dump()
+    for field in ("max_agents", "target_agents", "max_agents_source", "max_humans", "target_humans",
+                  "max_total_members", "target_total_members", "display_name", "purpose", "references", "participants"):
+        assert saved[field] == before[field], field
+    assert result.routing_trace["decisionAudit"]["effectiveOperations"] == []
+    assert result.routing_trace.get("operations", []) == []
+    assert not result.external_group_id and not saved["external_group_id"]
+    if not rename_prefix:
+        assert saved["pending_requirements"] == before["pending_requirements"]
+    else:
+        assert len(saved["pending_requirements"]) == 1
+        assert saved["pending_requirements"][0].get("opaque") is True
+        assert "群名改为采购组" in saved["pending_requirements"][0]["text"]
+
+
+def test_denied_withdrawal_keeps_unexecuted_purpose_sibling_opaque(tmp_path):
+    context, seeds, resolver = fixture_context(dict(id="deny-purpose", text="", fixture="mixed"))
+    service = ParticipantFormationService(IntegrationStore(tmp_path / "denied-purpose.sqlite3"), resolver=resolver)
+    draft = seeds[0]
+    service.repository.mutate(replace(context, message_id="seed-purpose"), lambda prior: draft)
+    before = service.repository.load(context).model_dump()
+    context = replace(context, text="用途改为采购复盘，不能取消Agent上限", message_id="denied-purpose")
+    edit = compile_((context, draft, resolver), context.text, [
+        op("set", "用途改为采购复盘", target="purpose", value="采购复盘"),
+        op("count", "取消Agent上限", target="agent", mode="clear_max")])
+    assert edit.action == "clarify"
+    service.apply(context, edit, expected_revision=draft.revision)
+    saved = service.repository.load(context).model_dump()
+    assert saved["purpose"] == before["purpose"] and saved["max_agents"] == before["max_agents"]
+    assert len(saved["pending_requirements"]) == 1
+    assert saved["pending_requirements"][0].get("opaque") is True
+    assert "用途改为采购复盘" in saved["pending_requirements"][0]["text"]
+
+
+def test_denied_cap_with_bare_target_tail_remains_pending_atomically(tmp_path):
+    context, seeds, resolver = fixture_context(dict(id="deny-target-tail", text="", fixture="mixed"))
+    service = ParticipantFormationService(IntegrationStore(tmp_path / "denied-target-tail.sqlite3"), resolver=resolver)
+    draft = seeds[0]
+    draft.max_agents, draft.target_agents = 4, 3
+    service.repository.mutate(replace(context, message_id="seed-target-tail"), lambda prior: draft)
+    context = replace(context, text="不能取消Agent上限但目标2个", message_id="denied-target-tail")
+    edit = compile_((context, draft, resolver), context.text, [
+        op("count", "取消Agent上限", target="agent", mode="clear_max"),
+        op("count", "目标2个", target="agent", mode="exact", value=2)])
+    assert edit.action == "clarify" and not edit.semantic_operations
+    service.apply(context, edit, expected_revision=draft.revision)
+    saved = service.repository.load(context)
+    assert saved.max_agents == 4 and saved.target_agents == 3
+    assert len(saved.pending_requirements) == 1
+    assert saved.pending_requirements[0].get("opaque") is True
+    assert saved.pending_requirements[0]["text"] == context.text
+    assert not saved.external_group_id

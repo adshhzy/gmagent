@@ -14,6 +14,9 @@ _POLITE_PREFIX = r"(?:(?:能不能|可不可以|可以|能|麻烦|请|帮我|帮
 
 
 def _keep_unchanged(clause):
+    from .participant_operations import _denied_quantity_withdrawal_only
+    if _denied_quantity_withdrawal_only(clause):
+        return True
     match = re.search(
         r"保持.{0,12}不变|维持.{0,12}不变|照旧|不调整|不动|不用换|"
         r"(?:不要|不用|不必|无需|别|不需要).{0,4}(?:改|调整|增加|减少)|"
@@ -147,6 +150,17 @@ def pending_requirement(context, edit):
     if code not in {"identity", "count", "count_base", "proposal", "evidence"} and not edit.semantic_metrics.get("failureCategory"):
         return None
     clauses = _assertive_clauses(context.text.strip())
+    from .participant_operations import _count_withdrawal_denied_in_clause
+    if code == "count" and any(_count_withdrawal_denied_in_clause(clause.strip())
+            for clause in re.split(r"[，,；;。！？!?\n]", context.text)):
+        if not clauses:
+            return None
+        if any(re.search(_MEMBER_VERB + r"|改|调|配|设|建|推荐|用途|群名|上限|目标", clause) for clause in clauses):
+            # The denied withdrawal is not a request. A distinct positive
+            # sibling still failed atomically, so keep the complete source as
+            # opaque nonexecuting context; do not apply or silently lose it.
+            return {"text": context.text.strip()[:1600], "reason": "count", "messageId": context.message_id,
+                    "quantityTargets": sorted(_quantity_targets("，".join(clauses))), "opaque": True}
     if code in {"proposal", "evidence"} or edit.semantic_metrics.get("failureCategory"):
         # Preserve an explicit failed request, not a guess about its execution.
         # An evidence rejection must not erase a literal pending amendment and

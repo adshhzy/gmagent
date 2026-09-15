@@ -821,6 +821,43 @@ def _count_relation(op, draft, value):
                     for q in current_quantity_questions(draft, op.target)))
 
 
+def _count_withdrawal_denied_in_clause(clause):
+    verbs = r"取消|解除|撤回|撤掉|撤销"
+    negative = r"不要|不用|不必|无需|别|勿|不|不能|不允许|不准|不想|不是|并非|没有|不得|不可(?:以)?|禁止|严禁"
+    modifiers = r"(?:(?:再|继续|直接|马上|现在|随便|擅自|给我|帮我|为我|替我|去|要|先)\s*)*"
+    object_prefix = r"(?:(?:把|将|让)[^，,；;。！？!?\n]{1,24})?"
+    return bool(re.search(rf"(?:{negative})\s*{modifiers}{object_prefix}(?:{verbs})", clause)
+                or re.search(r"要不要|取消了没有|是否已", clause))
+
+
+def _denied_quantity_withdrawal_only(clause):
+    """Prove the entire clause is a denied withdrawal, not an unknown tail.
+
+    Only these closed quantity/noun and denial frames are discardable from
+    pending *source permission*. Any extra compound text stays unresolved.
+    """
+    subject = r"(?:agent|智能体|机器人|助手|真人|人类|同事|总成员|总人数|全部成员|全群|成员|人数)"
+    scope = r"(?:(?:精确|确切|固定)?目标(?:人数|数量)?(?:和上限)?|(?:人数|数量)?上限(?:和(?:精确)?目标)?)"
+    quantity = rf"{subject}\s*(?:的)?\s*{scope}"
+    negative = r"(?:不要|不用|不必|无需|别|勿|不|不能|不允许|不准|不想|不是|并非|没有|不得|不可(?:以)?|禁止|严禁)"
+    modifiers = r"(?:(?:再|继续|直接|马上|现在|随便|擅自|给我|帮我|为我|替我|去|要|先)\s*)*"
+    verbs = r"(?:取消|解除|撤回|撤掉|撤销)"
+    before_negative = r"(?:(?:千万|万万|都|先|暂时|暂且)\s*)*"
+    prefix = r"(?:(?:请|麻烦|拜托)\s*)*"
+    suffix = r"(?:了|吧|啊|呀|呢|哦|哈|喔|哟|呐)*"
+    return bool(re.fullmatch(rf"{prefix}(?:"
+        rf"{before_negative}{negative}\s*{modifiers}{verbs}\s*{quantity}|"
+        rf"{before_negative}{negative}\s*{modifiers}(?:把|将|让)\s*{quantity}\s*{verbs}|"
+        rf"{quantity}\s*{before_negative}{negative}\s*{modifiers}{verbs}"
+        rf"){suffix}", clause.strip(), re.I))
+
+
+def _count_withdrawal_denied(operation, context):
+    """Only deny permission; never replace an operation or borrow another clause."""
+    return any(_count_withdrawal_denied_in_clause(clause)
+               for clause in _operation_clauses(context, operation.evidence))
+
+
 def _clear_count_scopes(operation, context):
     """Validate withdrawal scope; never replace a broad model operation.
 
@@ -828,13 +865,8 @@ def _clear_count_scopes(operation, context):
     clause to its explicit subject so another roster kind cannot donate it
     either. Unscoped '取消数量限制' retains the existing clear-all contract.
     """
-    verbs = r"取消|解除|撤回|撤掉|撤销"
-    for clause in _operation_clauses(context, operation.evidence):
-        if (_negates_operation(clause, verbs)
-                or re.search(rf"(?:不要|不用|不必|无需|别|勿|不准|不能)(?:把|将)"
-                             rf"[^，,；;。！？!?\n]{{0,24}}(?:{verbs})", clause)
-                or re.search(r"要不要|取消了没有|是否已", clause)):
-            return set()
+    if _count_withdrawal_denied(operation, context):
+        return set()
     scopes = set()
     for clause in re.split(r"[，,；;。！？!?\n]", operation.evidence):
         if (operation.target not in _explicit_count_targets(clause)
@@ -1312,6 +1344,8 @@ def _compile_operations(result, context, drafts, resolver):
             elif op.op == "count":
                 mutations += 1
                 if op.target not in {"agent", "human", "total"} or op.mode not in {"max", "exact", "delta", "clear", "clear_max", "clear_target"}:
+                    _fail("count")
+                if op.mode in {"clear", "clear_max", "clear_target"} and _count_withdrawal_denied(op, context):
                     _fail("count")
                 target = op.target
                 maximum = {"agent": "max_agents", "human": "max_humans", "total": "max_total_members"}[target]
