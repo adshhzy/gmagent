@@ -8,6 +8,7 @@ from typing import Any
 from ..openai_compatible_chat import normalize_json_output
 from ..structured_llm import run_structured_skill
 from ..structured_output_normalizer import repair_common_structured_json_syntax
+from ..protocol_compat.journal import invoke_with_compatibility
 from .action_envelope import (
     ActionDecisionEnvelope,
     mock_action_envelope,
@@ -117,8 +118,9 @@ async def arbitrate_action(
         )
         return result
 
-    result, meta = await run_structured_skill(
-        provider_payload,
+    result, meta = await invoke_with_compatibility(
+        run_structured_skill, compat_kind="action", compat_delta_count=len(observation.task_deltas),
+        payload=provider_payload,
         instructions=instructions,
         output_name={
             "6.9.4": "gm_agent_action_arbiter_v694",

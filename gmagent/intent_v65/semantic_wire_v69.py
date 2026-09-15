@@ -14,6 +14,7 @@ from pydantic import ValidationError
 from ..domain_contracts import SemanticObservation
 from ..openai_compatible_chat import StructuredOutputError, normalize_json_output
 from ..structured_output_normalizer import repair_common_structured_json_syntax
+from ..protocol_compat import normalize_protocol_output, protocol_compat_enabled
 from .contracts import UnifiedIntentBatchV65
 from .observation_evidence import validate_observation_evidence
 from .schema_validation import validate_schema_data
@@ -29,21 +30,17 @@ def parse_sparse_semantic_output(
     """Parse messages independently so one invalid item can retry alone."""
 
     try:
-        text = normalize_json_output(raw)
-    except (json.JSONDecodeError, ValueError):
-        text = repair_common_structured_json_syntax(
-            raw, repair_missing_property_separators=True,
-        )
-    try:
-        data = json.loads(text)
-    except json.JSONDecodeError as exc:
-        raise StructuredOutputError(
-            f"invalid V6.9 JSON: {exc}",
-            category="invalid_json",
-            response_meta={},
-            output_text=raw,
-            error_position=exc.pos,
-        ) from exc
+        if protocol_compat_enabled():
+            data = normalize_protocol_output(raw, kind="observation").data
+        else:
+            try:
+                text = normalize_json_output(raw)
+            except (json.JSONDecodeError, ValueError):
+                text = repair_common_structured_json_syntax(raw, repair_missing_property_separators=True)
+            data = json.loads(text)
+    except ValueError as exc:
+        raise StructuredOutputError(f"invalid V6.9 JSON: {exc}", category="invalid_json",
+            response_meta={}, output_text=raw, error_position=getattr(exc, "pos", None)) from exc
     if not isinstance(data, dict):
         raise _schema_error("expected object", raw)
     raw_items = data.get("message_results")
@@ -67,7 +64,8 @@ def parse_sparse_semantic_output(
         try:
             if not isinstance(raw_item, dict):
                 raise ValueError("message observation must be an object")
-            raw_item = _normalize_transport_item(raw_item)
+            if not protocol_compat_enabled():
+                raw_item = _normalize_transport_item(raw_item)
             validate_schema_data(
                 raw_item,
                 item_schema,

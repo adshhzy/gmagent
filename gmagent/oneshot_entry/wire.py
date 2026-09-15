@@ -8,6 +8,7 @@ from ..intent_v65.schema_validation import validate_schema_data
 from ..intent_v65.semantic_wire_runtime import semantic_wire_runtime
 from ..intent_v65.semantic_wire_schema_v69 import object_schema, array_schema
 from ..openai_compatible_chat import StructuredOutputError
+from ..protocol_compat import normalize_protocol_output, protocol_compat_enabled
 from .prompt import instructions
 
 
@@ -47,7 +48,8 @@ class EntryWire:
 
     def parse(self, raw: str) -> EntryResult:
         try:
-            data = json.loads(raw)
+            data = (normalize_protocol_output(raw, kind="observation").data
+                    if protocol_compat_enabled() else json.loads(raw))
             validate_schema_data(data, self.schema, error_prefix="oneshot_entry_schema")
             messages = self.payload["messages"]
             indexes = [v["message_index"] for v in data["message_results"]]

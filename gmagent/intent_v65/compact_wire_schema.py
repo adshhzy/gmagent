@@ -40,12 +40,18 @@ def cloned_with_renamed_keys(
 
 
 def decode_object_keys(value: Any, aliases: dict[str, str]) -> Any:
-    """Expand known aliases while preserving unknown keys for validation."""
+    """Expand aliases without ever overwriting a second spelling of a field."""
 
     if not isinstance(value, dict):
         return value
     reverse = {short: long for long, short in aliases.items()}
-    return {reverse.get(key, key): item for key, item in value.items()}
+    result = {}
+    for key, item in value.items():
+        decoded_key = reverse.get(key, key)
+        if decoded_key in result:
+            raise ValueError(f"compact_wire_alias_collision:{decoded_key}")
+        result[decoded_key] = item
+    return result
 
 
 def _rename_references(value: Any, aliases: dict[str, str]) -> None:

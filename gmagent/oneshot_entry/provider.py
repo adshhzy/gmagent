@@ -10,6 +10,9 @@ from ..intent_v65.retry_guidance import build_contract_retry_feedback
 from ..intent_v65.semantic_identity_recovery import identity_options
 from ..openai_compatible_chat import StructuredOutputError
 from ..structured_llm import run_structured_skill
+from ..protocol_compat.journal import invoke_with_compatibility
+from ..protocol_compat import protocol_compat_enabled
+from ..protocol_compat.recovery_context import rejected_proposal_context
 from .wire import EntryResult, EntryWire
 from .recovery import invoke_regular_recovery
 
@@ -21,9 +24,11 @@ async def run_entry_planner(payload: dict, *, force_mock: bool, model: str):
         return await run_v65_intent_planner(payload, force_mock=force_mock, model=model)
     metas = []
     initial_diagnostics = []
+    rejected_output = None
     try:
-        result, meta = await run_structured_skill(
-            wire.legacy.provider_payload, instructions=wire.instructions,
+        result, meta = await invoke_with_compatibility(
+            run_structured_skill, compat_kind="observation",
+            payload=wire.legacy.provider_payload, instructions=wire.instructions,
             output_name="gm_agent_observer_narrow_n1", output_schema=wire.schema,
             parse_output=wire.parse, model=model, force_mock=force_mock,
             mock_factory=lambda p: EntryResult(_mock_v65_result(payload), {}),
@@ -32,7 +37,10 @@ async def run_entry_planner(payload: dict, *, force_mock: bool, model: str):
             max_output_tokens=wire.legacy.max_output_tokens,
         )
         initial_diagnostics = deepcopy(result.batch.invalid_message_results)
+        if initial_diagnostics and (audit := (meta.get("protocol_compatibility") or {}).get("attempts")):
+            rejected_output = audit[-1].get("original_output")
     except StructuredOutputError as exc:
+        rejected_output = getattr(exc, "protocol_original_output", exc.output_text)
         result = EntryResult(UnifiedIntentBatchV65(message_results=[]), {})
         meta = failure_meta(exc, model)
         initial_diagnostics = [{"message_id": v["message_id"], "category": exc.category,
@@ -52,6 +60,9 @@ async def run_entry_planner(payload: dict, *, force_mock: bool, model: str):
                           {"message_id": msg_id, "error": "missing_observation"})
         single["structured_retry_feedback"] = build_contract_retry_feedback(
             msg_id, diagnostic, identity_options=identity_options(payload))
+        if protocol_compat_enabled():
+            single["structured_retry_feedback"].update(rejected_proposal_context(
+                rejected_output, payload["messages"], msg_id))
         try:
             recovered, retry_meta = await invoke_regular_recovery(
                 single, force_mock=force_mock, model=model, retry_limit=0)

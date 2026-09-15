@@ -16,6 +16,13 @@ The 2026-09-15 terminal Arbiter failure diagnostic hook is separately allowed be
 It only records failed calls and their available physical-call metadata; no
 Prompt, decision, retry, or scheduling changes are permitted. Its exact bytes
 are stripped before verifying the SAME original action_deliberation blob.
+
+The 2026-09-15 user-authorized PC-1 protocol compatibility contract permits only
+the three exact hooks below: Arbiter/revision calls gain lossless wire adaptation
+and audit, while enabled PC-1 stops the legacy zero-delta readiness overwrite.
+This deliberately changes malformed-output acceptance, not model decisions or
+frozen gold labels. Removing these reviewed hooks must recover the SAME original
+blobs; these exceptions do not authorize any Prompt, routing or action rewrite.
 """
 
 import hashlib
@@ -124,6 +131,30 @@ CALL_FAILURE_DIAGNOSTIC_HOOKS = {
 }
 
 
+PROTOCOL_COMPATIBILITY_HOOKS = {
+    "intent_v65/action_arbiter.py": [
+        ("from ..protocol_compat.journal import invoke_with_compatibility\n", ""),
+        ("    result, meta = await invoke_with_compatibility(\n"
+         '        run_structured_skill, compat_kind="action", compat_delta_count=len(observation.task_deltas),\n'
+         "        payload=provider_payload,\n",
+         "    result, meta = await run_structured_skill(\n"
+         "        provider_payload,\n"),
+    ],
+    "intent_v65/action_revision_v65.py": [
+        ("from ..protocol_compat.journal import invoke_with_compatibility\n", ""),
+        ("    result, meta = await invoke_with_compatibility(\n"
+         '        run_structured_skill, compat_kind="action", compat_delta_count=len(observation.task_deltas), payload=payload,\n',
+         "    result, meta = await run_structured_skill(\n"
+         "        payload,\n"),
+    ],
+    "intent_v65/action_wire_normalizer.py": [
+        ("from ..protocol_compat import protocol_compat_enabled\n", ""),
+        ("    if task_delta_count == 0 and not protocol_compat_enabled():\n",
+         "    if task_delta_count == 0:\n"),
+    ],
+}
+
+
 @pytest.mark.parametrize("relative_path,expected_blob", FROZEN_LEGACY_BLOBS.items())
 def test_n1_keeps_legacy_action_and_context_contracts_at_baseline(
     relative_path: str, expected_blob: str,
@@ -134,6 +165,9 @@ def test_n1_keeps_legacy_action_and_context_contracts_at_baseline(
         data = data.replace(hook.encode(), original.encode(), 1)
     for hook, original in CALL_FAILURE_DIAGNOSTIC_HOOKS.get(relative_path, []):
         assert data.count(hook.encode()) == 1, "Call failure diagnostic hook changed; explicit review required"
+        data = data.replace(hook.encode(), original.encode(), 1)
+    for hook, original in PROTOCOL_COMPATIBILITY_HOOKS.get(relative_path, []):
+        assert data.count(hook.encode()) == 1, "PC-1 compatibility hook changed; explicit review required"
         data = data.replace(hook.encode(), original.encode(), 1)
     header = f"blob {len(data)}\0".encode("ascii")
     actual_blob = hashlib.sha1(header + data).hexdigest()

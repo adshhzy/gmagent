@@ -45,6 +45,13 @@ def combine_call_meta(metas: list[dict[str, Any]]) -> dict[str, Any]:
         "completed_at": metas[-1].get("completed_at"),
         "response_id": metas[-1].get("response_id"),
     })
+    compatibility = []
+    for call_index, meta in enumerate(metas):
+        for entry in (meta.get("protocol_compatibility") or {}).get("attempts", []):
+            compatibility.append({**deepcopy(entry), "call_index": call_index})
+    if compatibility:
+        combined["protocol_compatibility"] = {"contract": "PC-1", "attempts": compatibility,
+            "adapted_attempts": sum(bool(v.get("changed")) for v in compatibility)}
     return combined
 
 

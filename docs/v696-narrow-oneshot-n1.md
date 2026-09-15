@@ -205,3 +205,17 @@ N1.2 只在 `GM_AGENT_ONESHOT_ENTRY_VERSION=n1` 下启用共享的
 仅诊断补丁未重新产生上述真实测评；原日志及分数不追溯改写。N1仍是开发候选，
 主动协作同8例召回6/6但准确率6/8；续改回执和执行生命周期问题仍在。
 详细分层对照及实测局限见`reports/NARROW_N123_PROTOCOL_20260915_RESULT.md`。
+
+## PC-1：协议兼容与完整提案恢复（2026-09-15）
+
+新增独立的 `gmagent/protocol_compat/`，仅兼容无损表示和协议明确蕴含的冗余缺省，
+不改业务 Prompt、Schema、路由、Agent 目标、权限或重试次数。原提案、转换及拒绝记录分开保留；
+无法无损解决的问题交回现有 LLM 修订，Observer 与 Action 的恢复现在携带原始完整提案。
+同时停止旧入口删除无 ID 关联、猜空关联、清空非空 readiness 的行为，明确披露旧接受策略差异。
+`GM_AGENT_PROTOCOL_COMPAT_ENABLED=0` 仅供隔离对照既有路径，不推荐生产使用。
+
+265 条历史输出结构合规 222→226；12 次真实官方 DeepSeek 恢复输入 A/B中，
+携带原提案的4次Observer恢复均领域合规，并保留了原任务，但重复阻塞提醒依然不合理。
+这是协议层和恢复输入改进，不能称主动协作指标达到历史最佳，也未全量重测连续状态。
+详细合同见 [PC-1说明](protocol-compatibility-pc1.md)，效果与局限见
+[本轮报告](../reports/PC1_PROTOCOL_COMPAT_RESULT_20260915.md)。未部署、重启或实际执行任务。

@@ -6,6 +6,7 @@ from ..intent_v65.schema_validation import validate_schema_data
 from ..intent_v65.semantic_wire_runtime import semantic_wire_runtime
 from ..openai_compatible_chat import StructuredOutputError
 from ..structured_llm import run_structured_skill
+from ..protocol_compat.journal import invoke_with_compatibility
 from .prompt import REFERENCE_CONTRACT
 
 
@@ -25,8 +26,9 @@ async def invoke_regular_recovery(payload, *, force_mock, model, retry_limit=0):
                                         output_text=raw, response_meta={}) from exc
         return wire.parse(raw)
 
-    return await run_structured_skill(
-        wire.provider_payload, instructions=wire.instructions + "\n\n" + REFERENCE_CONTRACT,
+    return await invoke_with_compatibility(
+        run_structured_skill, compat_kind="observation",
+        payload=wire.provider_payload, instructions=wire.instructions + "\n\n" + REFERENCE_CONTRACT,
         output_name=wire.output_name, output_schema=wire.schema,
         parse_output=parse, model=model, force_mock=force_mock,
         mock_factory=_mock_v65_result,

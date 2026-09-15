@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from typing import Any
+from ..protocol_compat import protocol_compat_enabled
 
 
 def normalize_action_wire_shape(
@@ -26,7 +27,7 @@ def normalize_action_wire_shape(
         and isinstance(interaction[0], dict)
     ):
         normalized["interaction"] = interaction[0]
-    if task_delta_count == 0:
+    if task_delta_count == 0 and not protocol_compat_enabled():
         # Readiness has no referent when Observer emitted no TaskDelta.  The
         # scoped schema fixes this array to empty, so discarding provider noise
         # cannot select or alter an outward action.

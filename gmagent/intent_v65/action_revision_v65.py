@@ -8,6 +8,7 @@ from typing import Any
 from ..openai_compatible_chat import normalize_json_output
 from ..structured_llm import run_structured_skill
 from ..structured_output_normalizer import repair_common_structured_json_syntax
+from ..protocol_compat.journal import invoke_with_compatibility
 from .action_decision_validation import validate_action_decision
 from .action_envelope import ActionDecisionEnvelope, parse_action_envelope_data
 from .action_grounding import action_evidence_ids
@@ -61,8 +62,8 @@ async def revise_action_decision(
         )
         return result
 
-    result, meta = await run_structured_skill(
-        payload,
+    result, meta = await invoke_with_compatibility(
+        run_structured_skill, compat_kind="action", compat_delta_count=len(observation.task_deltas), payload=payload,
         instructions=INSTRUCTIONS,
         output_name="gm_agent_action_revision_v65",
         output_schema=output_schema,

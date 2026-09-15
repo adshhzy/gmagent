@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import pytest
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
@@ -1355,7 +1356,11 @@ def test_explicit_agent_update_reuses_active_execution_envelope() -> None:
     assert schema["properties"]["execution"]["maxItems"] == 0
 
 
-def test_action_wire_normalizer_repairs_only_unambiguous_containers() -> None:
+@pytest.mark.parametrize("compat_enabled", [True, False])
+def test_action_wire_normalizer_repairs_only_unambiguous_containers(monkeypatch, compat_enabled) -> None:
+    # PC-1 explicitly stops erasing supplied readiness; keep the historical
+    # disabled contract as a separate assertion, not a rewritten baseline.
+    monkeypatch.setenv("GM_AGENT_PROTOCOL_COMPAT_ENABLED", "1" if compat_enabled else "0")
     interaction = {"action": "request_authorization"}
     normalized = normalize_action_wire_shape({
         "message_id": "m1", "interaction": [interaction], "execution": [],
@@ -1375,7 +1380,7 @@ def test_action_wire_normalizer_repairs_only_unambiguous_containers() -> None:
         "work_readiness": [{"source_delta_index": 0}],
         }, task_delta_count=0) == {
             "participation": {"disposition": "silent"},
-            "work_readiness": [],
+            "work_readiness": [{"source_delta_index": 0}] if compat_enabled else [],
         }
     assert normalize_action_wire_shape({
         "participation": "not-json",

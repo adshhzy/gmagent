@@ -13,6 +13,7 @@ from typing import Any
 
 from ..schema import MessageAct
 from ..structured_llm import run_structured_skill
+from ..protocol_compat.journal import invoke_with_compatibility
 from .contracts import (
     SemanticObservation,
     UnifiedIntentBatchV65,
@@ -31,8 +32,8 @@ async def invoke_v65_provider(
 
     wire = semantic_wire_runtime(payload)
 
-    result, meta = await run_structured_skill(
-        wire.provider_payload,
+    result, meta = await invoke_with_compatibility(
+        run_structured_skill, compat_kind="observation", payload=wire.provider_payload,
         instructions=wire.instructions,
         output_name=wire.output_name,
         output_schema=wire.schema,
