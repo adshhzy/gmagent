@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="10" skipped="0" tests="12" time="0.901" timestamp="2026-09-15T20:06:13.209652+08:00" hostname="DESKTOP-JQ7E817"><testcase classname="tests.test_participant_quantity_pending_scope" name="test_target_answer_does_not_erase_rejected_cap_and_query_is_read_only" time="0.063"><failure message="KeyError: 'quantityRequirements'">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x0000025205878530&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+
+    def test_target_answer_does_not_erase_rejected_cap_and_query_is_read_only(setup):
+        service, context, groups = setup
+        draft = initial(service, context)
+        current, rejected, parser = compiled(service, context, draft, "Agent上限降到2个")
+        assert rejected.action == "clarify"
+        saved = service.apply(current, rejected, parser, draft_id=draft.id, expected_revision=draft.revision)
+        assert saved.target_agents == saved.max_agents == 4
+        record = saved.pending_requirements[0]
+&gt;       assert record["quantityRequirements"] == [{"field": "max_agents", "relation": "max", "value": 2,
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                                   "evidence": current.text}]
+E       KeyError: 'quantityRequirements'
+
+tests\test_participant_quantity_pending_scope.py:36: KeyError</failure></testcase><testcase classname="tests.test_participant_quantity_pending_scope" name="test_grounded_rejected_quantity_is_preserved_without_verb_whitelist[Agent\u603b\u5171\u4e94\u4e2a-exact-5-target_agents]" time="0.038"><failure message="assert (None)">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x000002520587AC00&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+text = 'Agent总共五个', mode = 'exact', value = 5, field = 'target_agents'
+
+    @pytest.mark.parametrize("text,mode,value,field", [
+        ("Agent总共五个", "exact", 5, "target_agents"),
+        ("Agent顶多两个", "max", 2, "max_agents"),
+        ("Agent不能超过两个", "max", 2, "max_agents"),
+        ("Agent别超过两个", "max", 2, "max_agents"),
+    ])
+    def test_grounded_rejected_quantity_is_preserved_without_verb_whitelist(setup, text, mode, value, field):
+        service, context, _ = setup
+        draft = initial(service, context)
+        current, rejected, _ = compiled(service, context, draft, text, mode=mode, value=value)
+        assert rejected.action == "clarify" and rejected.semantic_metrics["stateConflict"]
+        requirement = pending_requirement(current, rejected)
+&gt;       assert requirement and requirement["quantityRequirements"][0]["field"] == field
+E       assert (None)
+
+tests\test_participant_quantity_pending_scope.py:68: AssertionError</failure></testcase><testcase classname="tests.test_participant_quantity_pending_scope" name="test_grounded_rejected_quantity_is_preserved_without_verb_whitelist[Agent\u9876\u591a\u4e24\u4e2a-max-2-max_agents]" time="0.036"><failure message="assert (None)">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x000002520587BD40&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+text = 'Agent顶多两个', mode = 'max', value = 2, field = 'max_agents'
+
+    @pytest.mark.parametrize("text,mode,value,field", [
+        ("Agent总共五个", "exact", 5, "target_agents"),
+        ("Agent顶多两个", "max", 2, "max_agents"),
+        ("Agent不能超过两个", "max", 2, "max_agents"),
+        ("Agent别超过两个", "max", 2, "max_agents"),
+    ])
+    def test_grounded_rejected_quantity_is_preserved_without_verb_whitelist(setup, text, mode, value, field):
+        service, context, _ = setup
+        draft = initial(service, context)
+        current, rejected, _ = compiled(service, context, draft, text, mode=mode, value=value)
+        assert rejected.action == "clarify" and rejected.semantic_metrics["stateConflict"]
+        requirement = pending_requirement(current, rejected)
+&gt;       assert requirement and requirement["quantityRequirements"][0]["field"] == field
+E       assert (None)
+
+tests\test_participant_quantity_pending_scope.py:68: AssertionError</failure></testcase><testcase classname="tests.test_participant_quantity_pending_scope" name="test_grounded_rejected_quantity_is_preserved_without_verb_whitelist[Agent\u4e0d\u80fd\u8d85\u8fc7\u4e24\u4e2a-max-2-max_agents]" time="0.036"><failure message="assert (None)">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x00000252058FE5A0&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+text = 'Agent不能超过两个', mode = 'max', value = 2, field = 'max_agents'
+
+    @pytest.mark.parametrize("text,mode,value,field", [
+        ("Agent总共五个", "exact", 5, "target_agents"),
+        ("Agent顶多两个", "max", 2, "max_agents"),
+        ("Agent不能超过两个", "max", 2, "max_agents"),
+        ("Agent别超过两个", "max", 2, "max_agents"),
+    ])
+    def test_grounded_rejected_quantity_is_preserved_without_verb_whitelist(setup, text, mode, value, field):
+        service, context, _ = setup
+        draft = initial(service, context)
+        current, rejected, _ = compiled(service, context, draft, text, mode=mode, value=value)
+        assert rejected.action == "clarify" and rejected.semantic_metrics["stateConflict"]
+        requirement = pending_requirement(current, rejected)
+&gt;       assert requirement and requirement["quantityRequirements"][0]["field"] == field
+E       assert (None)
+
+tests\test_participant_quantity_pending_scope.py:68: AssertionError</failure></testcase><testcase classname="tests.test_participant_quantity_pending_scope" name="test_grounded_rejected_quantity_is_preserved_without_verb_whitelist[Agent\u522b\u8d85\u8fc7\u4e24\u4e2a-max-2-max_agents]" time="0.037"><failure message="assert (None)">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x00000252058FCCB0&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+text = 'Agent别超过两个', mode = 'max', value = 2, field = 'max_agents'
+
+    @pytest.mark.parametrize("text,mode,value,field", [
+        ("Agent总共五个", "exact", 5, "target_agents"),
+        ("Agent顶多两个", "max", 2, "max_agents"),
+        ("Agent不能超过两个", "max", 2, "max_agents"),
+        ("Agent别超过两个", "max", 2, "max_agents"),
+    ])
+    def test_grounded_rejected_quantity_is_preserved_without_verb_whitelist(setup, text, mode, value, field):
+        service, context, _ = setup
+        draft = initial(service, context)
+        current, rejected, _ = compiled(service, context, draft, text, mode=mode, value=value)
+        assert rejected.action == "clarify" and rejected.semantic_metrics["stateConflict"]
+        requirement = pending_requirement(current, rejected)
+&gt;       assert requirement and requirement["quantityRequirements"][0]["field"] == field
+E       assert (None)
+
+tests\test_participant_quantity_pending_scope.py:68: AssertionError</failure></testcase><testcase classname="tests.test_participant_quantity_pending_scope" name="test_two_subjects_release_only_the_field_actually_addressed" time="0.032"><failure message="AssertionError: assert [{'field': 'm...e': '真人上限3位'}] == [{'field': 'm...e': '真人上限3位'}]&#10;  &#10;  At index 0 diff: {'field': 'max_agents', 'relation': 'max', 'value': 2, 'evidence': 'Agent上限2个'} != {'field': 'max_humans', 'relation': 'max', 'value': 3, 'evidence': '真人上限3位'}&#10;  Left contains one more item: {'field': 'max_humans', 'relation': 'max', 'value': 3, 'evidence': '真人上限3位'}&#10;  Use -v to get more diff">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x00000252058FDEE0&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+
+    def test_two_subjects_release_only_the_field_actually_addressed(setup):
+        service, context, _ = setup
+        requirement = {"id": "old", "text": "Agent上限2个，真人上限3位", "reason": "count", "messageId": "old",
+            "quantityTargets": ["agent", "human"], "quantityRequirements": [
+                {"field": "max_agents", "relation": "max", "value": 2, "evidence": "Agent上限2个"},
+                {"field": "max_humans", "relation": "max", "value": 3, "evidence": "真人上限3位"}]}
+        remaining = resolve_requirements([requirement], context,
+            ParticipantEdit(action="edit", max_agents=2), service.resolver)
+        assert remaining[0]["quantityTargets"] == ["human"]
+&gt;       assert remaining[0]["quantityRequirements"] == requirement["quantityRequirements"][1:]
+E       AssertionError: assert [{'field': 'm...e': '真人上限3位'}] == [{'field': 'm...e': '真人上限3位'}]
+E         
+E         At index 0 diff: {'field': 'max_agents', 'relation': 'max', 'value': 2, 'evidence': 'Agent上限2个'} != {'field': 'max_humans', 'relation': 'max', 'value': 3, 'evidence': '真人上限3位'}
+E         Left contains one more item: {'field': 'max_humans', 'relation': 'max', 'value': 3, 'evidence': '真人上限3位'}
+E         Use -v to get more diff
+
+tests\test_participant_quantity_pending_scope.py:81: AssertionError</failure></testcase><testcase classname="tests.test_participant_quantity_pending_scope" name="test_legacy_cap_is_not_cleared_by_unrelated_field[edit0]" time="0.031"><failure message="AssertionError: assert [] == [{'text': 'Ag...': ['agent']}]&#10;  &#10;  Right contains one more item: {'text': 'Agent上限减少到2个', 'reason': 'count', 'quantityTargets': ['agent']}&#10;  Use -v to get more diff">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x00000252058FE810&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+edit = ParticipantEdit(action='edit', add_references=[], remove_references=[], display_name=None, name_source=None, purpose=N...dit=False, discard_pending_requirement=False, withdraw_requirement_ids=[], semantic_operations=[], semantic_metrics={})
+
+    @pytest.mark.parametrize("edit", [ParticipantEdit(action="edit", target_agents=2),
+                                     ParticipantEdit(action="edit", clear_limits=["target_agents"]),
+                                     ParticipantEdit(action="edit", display_name="新名字")])
+    def test_legacy_cap_is_not_cleared_by_unrelated_field(setup, edit):
+        service, context, _ = setup
+        old = {"text": "Agent上限减少到2个", "reason": "count", "quantityTargets": ["agent"]}
+&gt;       assert resolve_requirements([old], context, edit, service.resolver) == [old]
+E       AssertionError: assert [] == [{'text': 'Ag...': ['agent']}]
+E         
+E         Right contains one more item: {'text': 'Agent上限减少到2个', 'reason': 'count', 'quantityTargets': ['agent']}
+E         Use -v to get more diff
+
+tests\test_participant_quantity_pending_scope.py:94: AssertionError</failure></testcase><testcase classname="tests.test_participant_quantity_pending_scope" name="test_legacy_cap_is_not_cleared_by_unrelated_field[edit1]" time="0.032"><failure message="AssertionError: assert [] == [{'text': 'Ag...': ['agent']}]&#10;  &#10;  Right contains one more item: {'text': 'Agent上限减少到2个', 'reason': 'count', 'quantityTargets': ['agent']}&#10;  Use -v to get more diff">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x00000252058FF7A0&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+edit = ParticipantEdit(action='edit', add_references=[], remove_references=[], display_name=None, name_source=None, purpose=N...dit=False, discard_pending_requirement=False, withdraw_requirement_ids=[], semantic_operations=[], semantic_metrics={})
+
+    @pytest.mark.parametrize("edit", [ParticipantEdit(action="edit", target_agents=2),
+                                     ParticipantEdit(action="edit", clear_limits=["target_agents"]),
+                                     ParticipantEdit(action="edit", display_name="新名字")])
+    def test_legacy_cap_is_not_cleared_by_unrelated_field(setup, edit):
+        service, context, _ = setup
+        old = {"text": "Agent上限减少到2个", "reason": "count", "quantityTargets": ["agent"]}
+&gt;       assert resolve_requirements([old], context, edit, service.resolver) == [old]
+E       AssertionError: assert [] == [{'text': 'Ag...': ['agent']}]
+E         
+E         Right contains one more item: {'text': 'Agent上限减少到2个', 'reason': 'count', 'quantityTargets': ['agent']}
+E         Use -v to get more diff
+
+tests\test_participant_quantity_pending_scope.py:94: AssertionError</failure></testcase><testcase classname="tests.test_participant_quantity_pending_scope" name="test_legacy_cap_is_not_cleared_by_unrelated_field[edit2]" time="0.031" /><testcase classname="tests.test_participant_quantity_pending_scope" name="test_legacy_cap_can_be_resolved_by_same_field_without_migrating_other_records" time="0.032"><failure message="AssertionError: assert [] == [{'text': '按之...': ['agent']}]&#10;  &#10;  Right contains one more item: {'text': '按之前说的配Agent并通知小组', 'reason': 'count', 'quantityTargets': ['agent']}&#10;  Use -v to get more diff">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x0000025205934770&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+
+    def test_legacy_cap_can_be_resolved_by_same_field_without_migrating_other_records(setup):
+        service, context, _ = setup
+        old = {"text": "Agent上限减少到2个", "reason": "count", "quantityTargets": ["agent"]}
+        opaque = {"text": "按之前说的配Agent并通知小组", "reason": "count", "quantityTargets": ["agent"]}
+&gt;       assert resolve_requirements([old, opaque], context,
+            ParticipantEdit(action="edit", max_agents=2), service.resolver) == [opaque]
+E       AssertionError: assert [] == [{'text': '按之...': ['agent']}]
+E         
+E         Right contains one more item: {'text': '按之前说的配Agent并通知小组', 'reason': 'count', 'quantityTargets': ['agent']}
+E         Use -v to get more diff
+
+tests\test_participant_quantity_pending_scope.py:101: AssertionError</failure></testcase><testcase classname="tests.test_participant_quantity_pending_scope" name="test_rejected_wrong_number_never_becomes_structured_requirement" time="0.035" /><testcase classname="tests.test_participant_quantity_pending_scope" name="test_invalid_or_unknown_structured_scope_cannot_be_silently_released" time="0.031"><failure message="AssertionError: assert [] == [{'text': 'Ag...rements': []}]&#10;  &#10;  Right contains one more item: {'text': 'Agent上限2个', 'reason': 'count', 'quantityTargets': ['agent'], 'quantityRequirements': []}&#10;  Use -v to get more diff">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x00000252059344D0&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+
+    def test_invalid_or_unknown_structured_scope_cannot_be_silently_released(setup):
+        service, context, _ = setup
+        for value in ([], None, [{"field": "max_agents"}], [{"field": "purpose", "relation": "exact", "value": 2}]):
+            old = {"text": "Agent上限2个", "reason": "count", "quantityTargets": ["agent"],
+                   "quantityRequirements": value}
+&gt;           assert resolve_requirements([old], context,
+                ParticipantEdit(action="edit", max_agents=2), service.resolver) == [old]
+E           AssertionError: assert [] == [{'text': 'Ag...rements': []}]
+E             
+E             Right contains one more item: {'text': 'Agent上限2个', 'reason': 'count', 'quantityTargets': ['agent'], 'quantityRequirements': []}
+E             Use -v to get more diff
+
+tests\test_participant_quantity_pending_scope.py:119: AssertionError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.495" timestamp="2026-09-15T20:09:10.131096+08:00" hostname="DESKTOP-JQ7E817"><testcase classname="tests.test_participant_quantity_missing_base_retry" name="test_missing_base_preserves_first_valid_delta_and_asks_without_second_call" time="0.007"><failure message="pydantic_core._pydantic_core.ValidationError: 4 validation errors for TypedResult&#10;route&#10;  Field required [type=missing, input_value={}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;draft&#10;  Field required [type=missing, input_value={}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;ask&#10;  Field required [type=missing, input_value={}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions&#10;  Field required [type=missing, input_value={}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing">fixture = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='secret-owner-id', requester...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001CB9001B500&gt;)
+
+    def test_missing_base_preserves_first_valid_delta_and_asks_without_second_call(fixture):
+        context, draft, resolver = fixture
+        context = replace(context, text="再增加一个Agent")
+        assert draft.target_agents is None and draft.agent_policy == "requested"
+        calls = []
+        async def caller(payload, **kwargs):
+            calls.append(payload)
+            # A second read would produce an invalid shape; it must never occur.
+            raw = json.dumps({"route": "related", "draft": 1, "ask": None, "actions": [
+                {"kind": "quantity", "subject": "agent", "mode": "delta", "value": 1,
+                 "evidence": context.text}]}) if len(calls) == 1 else "{}"
+            return kwargs["parse_output"](raw), {"usage": {"input_tokens": 100, "output_tokens": 40}}
+&gt;       parsed, meta = asyncio.run(bounded_typed_proposal({"text": context.text}, caller=caller,
+            compile_proposal=lambda p: compile_operations(p, context, [draft], resolver),
+            model="synthetic", timeout=3, budget=256, repair=True))
+
+tests\test_participant_quantity_missing_base_retry.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Users\DWG\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Users\DWG\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\DWG\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+gmagent\group_formation\participant_semantic_retry.py:62: in bounded_typed_proposal
+    result, meta = await asyncio.wait_for(caller(
+C:\Users\DWG\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\tasks.py:520: in wait_for
+    return await fut
+           ^^^^^^^^^
+tests\test_participant_quantity_missing_base_retry.py:23: in caller
+    return kwargs["parse_output"](raw), {"usage": {"input_tokens": 100, "output_tokens": 40}}
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+gmagent\group_formation\participant_semantic_retry.py:54: in parse
+    parsed = parse_typed_result(raw)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+raw = '{}'
+
+    def parse_typed_result(raw):
+        original = json.loads(raw)
+&gt;       parsed = TypedResult.model_validate(original)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 4 validation errors for TypedResult
+E       route
+E         Field required [type=missing, input_value={}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       draft
+E         Field required [type=missing, input_value={}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       ask
+E         Field required [type=missing, input_value={}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions
+E         Field required [type=missing, input_value={}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+
+gmagent\group_formation\participant_typed_protocol.py:176: ValidationError</failure></testcase></testsuite></testsuites>
