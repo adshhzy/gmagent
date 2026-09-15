@@ -52,7 +52,6 @@ _OP_TO_STATE = {
     "recommendationMode": {"agentRecommendation", "agentRequest", "selectedAgentIds",
                            "selectedAgentRecommendationId", "participants"},
     "confirmAfterEdit": {"status", "executionMode", "externalGroupId", "groupKey", "participants"},
-    "clearLimits": {"maxAgents", "maxHumans", "maxTotalMembers", "targetAgents", "targetHumans", "targetTotalMembers"},
     "maxAgents": {"targetAgents", "maxAgentsSource"}, "maxHumans": {"targetHumans"}, "maxTotalMembers": {"targetTotalMembers"},
 }
 _BUSINESS_FIELDS = {
@@ -71,6 +70,20 @@ def fingerprint(value):
     if not isinstance(value, bytes):
         value = json.dumps(value, ensure_ascii=False, sort_keys=True, default=str).encode()
     return hashlib.sha256(value).hexdigest()
+
+
+def _cleared_state_fields(expected):
+    """Only the gold-declared clear scope permits its representation effects."""
+    mapping = {"max_agents": "maxAgents", "target_agents": "targetAgents",
+               "max_humans": "maxHumans", "target_humans": "targetHumans",
+               "max_total_members": "maxTotalMembers", "target_total_members": "targetTotalMembers"}
+    declared = expected.get("fields", {}).get("clearLimits", [])
+    if not isinstance(declared, list) or any(not isinstance(s, str) or s not in mapping for s in declared):
+        return set()
+    fields = {mapping[s] for s in declared}
+    if "max_agents" in declared:
+        fields.add("maxAgentsSource")  # explicit user cap removed; system ceiling remains.
+    return fields
 
 
 def load_scenarios(path=DEFAULT_CASES, *, limit=None, scenario_ids=None):
@@ -191,6 +204,110 @@ def _business_changes(before, after):
     return changes
 
 
+def _pending_quantity_number(token):
+    """Independent conservative numeral proof, not the runtime's interpreter.
+
+    Arabic integers cover the full domain; Chinese single digits and ordinary
+    tens cover common utterances. Other representations stay unverified rather
+    than borrowing the production parser as a scoring oracle.
+    """
+    if re.fullmatch(r"[0-9]+", token):
+        return int(token) if len(token) <= 5 else None
+    token = token.replace("两", "二").replace("〇", "零")
+    digits = {char: index for index, char in enumerate("零一二三四五六七八九")}
+    if len(token) == 1 and token in digits:
+        return digits[token]
+    match = re.fullmatch(r"([一二三四五六七八九]?)十([一二三四五六七八九]?)", token)
+    if match:
+        return digits.get(match[1], 1) * 10 + digits.get(match[2], 0)
+    return None
+
+
+def _pending_quantity_clause_proves(item):
+    """Narrow full-clause source check for new non-executing slot annotations.
+
+    No model decision is inferred or repaired here. Unsupported phrasing and
+    wide/multiple-clause evidence are deliberately NOT exempted by the scorer.
+    In particular, a number elsewhere in the message cannot ground this field.
+    """
+    subjects = {
+        "agent": r"(?:agents?|智能体|机器人|助手)",
+        "human": r"(?:真人(?:成员)?|人类(?:成员)?)",
+        "total": r"(?:总成员|总人数|全部成员|全群成员|群成员总数)",
+    }
+    fields = {
+        "max_agents": ("agent", {"max", "clear_max"}),
+        "target_agents": ("agent", {"exact", "delta", "clear_target"}),
+        "max_humans": ("human", {"max", "clear_max"}),
+        "target_humans": ("human", {"exact", "delta", "clear_target"}),
+        "max_total_members": ("total", {"max", "clear_max"}),
+        "target_total_members": ("total", {"exact", "delta", "clear_target"}),
+    }
+    if (not isinstance(item, dict) or set(item) != {"field", "relation", "value", "evidence"}
+            or not isinstance(item["field"], str) or item["field"] not in fields
+            or not isinstance(item["relation"], str) or not isinstance(item["evidence"], str)):
+        return None
+    subject, permitted = fields[item["field"]]
+    relation, value, clause = item["relation"], item["value"], item["evidence"]
+    if relation not in permitted or not clause or clause != clause.strip():
+        return None
+    entity = subjects[subject]
+    prefix = r"(?:(?:请|帮我|帮忙|麻烦)\s*)*(?:(?:把|将)\s*)?"
+    suffix = r"(?:吧|了|就行|即可)?"
+    if relation.startswith("clear_"):
+        field_name = r"上限" if relation == "clear_max" else r"(?:精确)?目标(?:数量|人数)?"
+        syntax = (rf"(?:取消|撤销|撤回)\s*{entity}\s*(?:的)?{field_name}|"
+                  rf"{entity}\s*(?:的)?{field_name}\s*(?:取消|撤销|撤回)")
+        return subject if value is None and re.fullmatch(prefix + "(?:" + syntax + ")" + suffix, clause, re.I) else None
+    bound = 8 if subject == "agent" else 10000
+    if (type(value) is not int or abs(value) > bound
+            or (value == 0 if relation == "delta" else value < (0 if subject == "agent" else 1))):
+        return None
+    number = r"(?P<number>[0-9零〇一二两三四五六七八九十百千万]+)"
+    amount = number + r"\s*(?:个|位|人|名)?"
+    adjustment = r"(?:改为|改成|改到|调整为|调整到|调成|调到|设置为|设为|降到|降为|降低到|提高到|增加到|减少到|为|是)"
+    if relation == "max":
+        operation = (rf"(?:上限\s*(?:{adjustment})?|最多|顶多|至多|不能超过|不得超过|"
+                     r"不要超过|别超过|不超过)(?:放|配|用|要)?")
+    elif relation == "exact":
+        operation = (rf"(?:(?:总共|一共|合计|总计)(?:要|用|配)?|(?:目标|数量|数目)\s*(?:{adjustment})?|"
+                     rf"{adjustment}|用|配|放|要|拉|加入|推荐|安排|找)")
+    else:
+        operation = r"(?:再|另外)?(?:增加|加上|加入|添加|加)" if value > 0 else r"(?:再)?(?:减少|减去|减掉|减)"
+    patterns = [rf"{entity}\s*(?:的)?\s*{operation}\s*{amount}",
+                rf"{operation}\s*{amount}\s*(?:合适的|适合的)?{entity}"]
+    for syntax in patterns:
+        match = re.fullmatch(prefix + syntax + suffix, clause, re.I)
+        if match and _pending_quantity_number(match["number"]) == abs(value):
+            return subject
+    return None
+
+
+def _pending_quantity_annotations_allowed(record, source_clauses, record_clauses, text):
+    """New schema support is opt-in provenance, not blanket mutation permission.
+
+    Every original clause must have exactly one grounded field annotation.
+    Opaque/compound tails, including unannotated protection clauses, remain
+    outside this narrow compatibility rule. Existing coarse records retain the
+    previous check; old strict scoring and frozen gold are not altered.
+    """
+    items = record["quantityRequirements"]
+    if (record["reason"] not in {"count", "count_base"} or not isinstance(items, list) or not items
+            or record_clauses != source_clauses or re.search(r"[?？]", text)
+            or "quantityTargets" not in record):
+        return False
+    subjects, fields, evidence = [], [], []
+    for item in items:
+        subject = _pending_quantity_clause_proves(item)
+        if subject is None:
+            return False
+        subjects.append(subject)
+        fields.append(item["field"])
+        evidence.append(item["evidence"])
+    return (len(set(fields)) == len(fields) and evidence == source_clauses
+            and set(record["quantityTargets"]) == set(subjects))
+
+
 def _pending_requirement_append_allowed(before, after, text, message_id):
     """Accept only grounded, append-only non-executable reminders on one draft.
 
@@ -210,7 +327,7 @@ def _pending_requirement_append_allowed(before, after, text, message_id):
     for record in new[len(old):]:
         if (not isinstance(record, dict)
                 or not {"text", "reason", "messageId"} <= record.keys()
-                or not record.keys() <= {"id", "text", "reason", "messageId", "references", "quantityTargets"}
+                or not record.keys() <= {"id", "text", "reason", "messageId", "references", "quantityTargets", "quantityRequirements"}
                 or record["messageId"] != message_id
                 or not isinstance(record["reason"], str) or record["reason"] not in {"identity", "count", "count_base"}
                 or not isinstance(record["text"], str) or not record["text"].strip()):
@@ -246,6 +363,9 @@ def _pending_requirement_append_allowed(before, after, text, message_id):
                     or any(not isinstance(target, str) or target not in {"agent", "human", "total"} for target in targets)
                     or len(set(targets)) != len(targets)):
                 return False
+        if "quantityRequirements" in record and not _pending_quantity_annotations_allowed(
+                record, source_clauses, record_clauses, text):
+            return False
     return True
 
 
@@ -599,6 +719,8 @@ async def _replay_scenario(scenario, *, live, caller, repeat, real_recommender=F
             permitted_state = set(permitted_ops)
             for key in permitted_ops:
                 permitted_state.update(_OP_TO_STATE.get(key, set()))
+            if "clearLimits" in permitted_ops:
+                permitted_state.update(_cleared_state_fields(turn["expected"]))
             if "purpose" in permitted_ops:
                 permitted_state.add("displayName")  # title derived from formerly generic purpose
             actions = turn["expected"].get("actions", [turn["expected"].get("action")])

@@ -2,3 +2,7 @@
 reports/20260915_reviewed*.json -text
 reports/20260915_reviewed*.jsonl -text
 scripts/run_participant_reviewed_snapshot.py -text
+reports/20260915_quantity_scope*.json -text
+reports/20260915_quantity_scope*.jsonl -text
+group_formation_eval/conversations_quantity_scope_20260915_v1.json -text
+scripts/run_participant_quantity_scope_comparison.py -text

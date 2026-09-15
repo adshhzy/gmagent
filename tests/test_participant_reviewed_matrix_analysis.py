@@ -306,3 +306,11 @@ def test_output_is_exclusive_and_cannot_leave_report_directory(tmp_path):
     assert output.read_bytes() == before
     with pytest.raises(SystemExit):
         main(["--plan", str(path), "--output", str(tmp_path / "elsewhere.json")])
+
+
+def test_explicit_paired_baseline_label_is_compared_not_silently_omitted(tmp_path):
+    path = matrix(tmp_path, labels=("baseline", "current"))
+    result = analyze(path)
+    assert len(result["comparisons"]) == 1
+    assert result["comparisons"][0]["baseline"] == "baseline"
+    assert result["comparisons"][0]["candidate"] == "current"

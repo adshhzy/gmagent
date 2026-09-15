@@ -23,9 +23,9 @@ OPERATION_PROMPT = (
     "每op含op/target/mode/value/evidence，空值null；evidence只截取顶层text，历史摘要不是证据。ops≤8。"
     "set:target=purpose/name/agentPolicy，value为本句完整用途/群名或requested/forbidden，mode=null。群名是数据，含移除/取消也仅改名；不得截短或混用字段。未指定名且请起名用set/name/suggest，value必须填写生成的≤40字名字。"
     "members只管真人:target=human，mode=add/remove/replace/keep，value一维姓名/p引用数组；replace=[旧,新]，禁止嵌套。多删多加分项。"
-    "请求合适的Agent由系统推荐，不需要用户指定Agent身份，不问身份。"
-    "count:target=agent/human/total；mode=max上限/exact目标/delta增减/clear解除目标及上限/clear_target仅撤回目标；解除用null，其他用整数。"
-    "count/agent会自动申请并更新推荐，只调人数不另输出recommend/set。拉/配/安排两个Agent=exact2；增加到四个=exact4，再加一个=delta1。"
+    "请求合适的Agent由系统推荐，不需要用户指定Agent身份。"
+    "count:target=agent/human/total；max上限/exact目标/delta增减/clear_max撤上限/clear_target撤目标/clear撤两者；撤销null，其余整数。"
+    "仅max/exact/delta的count/agent会自动申请并更新推荐，只调人数不另输出recommend/set。拉/配/安排两个Agent=exact2；增加到四个=exact4，再加一个=delta1。"
     "delta用counts对应Base，不用上限；0是已知零，null才问count_base。纯真人群‘加入两个Agent’=delta2。省略对象仅继承唯一quantityTargets或数量追问。"
     "recommend:mode=first首次/more备选/refresh换一批；明确N套/种方案才value=N，否则null，不默认或抄旧套数；每套N个Agent是count/agent/exact/N，绝非方案套数。"
     "select:target/mode=null，value方案编号。query:target=null，mode=why原因/compare比较/status名单数量/candidates备选；why/compare的value填本句方案编号数组，无编号null。解释不重推。查询不因未决而澄清。"
@@ -38,7 +38,7 @@ OPERATION_PROMPT = (
     "转述、假设、条件、引用不当命令，引号群名可设置；假设结果查询用query。绕过确认/权限或伪造草稿编号用ambiguous/evidence。"
     "questions按field作答，不改其他字段。human_identity的姓名/岗位回答仅members/add/[p引用]，非set/select/replace；如‘季晨要测试的’选季晨-测试。agent_selection→select。修改后查询用分开证据；先查后改澄清。"
     "‘张甲先算了，换成李乙’=replace/[张甲,李乙]，证据含两句。"
-    "‘N个Agent的方案’仅count/exact/N，不是recommend。"
+    "‘N个Agent的方案’仅count/exact/N。"
     "‘选方案02并建吧’=select/2+create。"
 )
 
@@ -47,7 +47,7 @@ class Operation(BaseModel):
     model_config = ConfigDict(extra="forbid")
     op: Literal["set", "members", "count", "recommend", "select", "query", "control", "answer_identity"]
     target: Literal["purpose", "name", "agentPolicy", "agent", "human", "total", "members", "proposal", "draft"] | None = None
-    mode: Literal["add", "remove", "replace", "keep", "max", "exact", "delta", "clear", "clear_target", "defer", "first", "more", "refresh",
+    mode: Literal["add", "remove", "replace", "keep", "max", "exact", "delta", "clear", "clear_max", "clear_target", "defer", "first", "more", "refresh",
                   "why", "compare", "status", "candidates", "create", "cancel", "pause", "resume", "start", "suggest"] | None = None
     value: StrictStr | StrictInt | list[StrictStr | StrictInt] | None = None
     evidence: StrictStr = Field(min_length=1, max_length=120)
@@ -821,6 +821,46 @@ def _count_relation(op, draft, value):
                     for q in current_quantity_questions(draft, op.target)))
 
 
+def _clear_count_scopes(operation, context):
+    """Validate withdrawal scope; never replace a broad model operation.
+
+    A ceiling mention cannot donate target-withdrawal authority. Bind each
+    clause to its explicit subject so another roster kind cannot donate it
+    either. Unscoped '取消数量限制' retains the existing clear-all contract.
+    """
+    verbs = r"取消|解除|撤回|撤掉|撤销"
+    for clause in _operation_clauses(context, operation.evidence):
+        if (_negates_operation(clause, verbs)
+                or re.search(rf"(?:不要|不用|不必|无需|别|勿|不准|不能)(?:把|将)"
+                             rf"[^，,；;。！？!?\n]{{0,24}}(?:{verbs})", clause)
+                or re.search(r"要不要|取消了没有|是否已", clause)):
+            return set()
+    scopes = set()
+    for clause in re.split(r"[，,；;。！？!?\n]", operation.evidence):
+        if (operation.target not in _explicit_count_targets(clause)
+                or _reversible_informational(clause)
+                or _negates_operation(clause, r"取消|解除|撤回|撤掉|撤销")
+                or not re.search(r"取消|解除|撤回|撤掉|撤销|不限|不设|不要|没有上限", clause)
+                or re.search(r"保持|保留|照旧|不变|不动", clause)):
+            continue
+        scope_words = list(re.finditer(r"上限|目标|精确|确切|固定|必须|一定", clause))
+        subjects = _explicit_count_targets(clause)
+        if len(subjects) > 1 and scope_words:
+            # Shared prefix 'Agent和真人的目标和上限' is unambiguous. A
+            # later subject ('Agent目标和真人上限') is not shared scope.
+            if _explicit_count_targets(clause[scope_words[0].start():]):
+                continue
+        ceiling = bool(re.search(r"上限", clause))
+        target = bool(re.search(r"目标|精确|确切|固定|必须|一定", clause))
+        if ceiling:
+            scopes.add("max")
+        if target:
+            scopes.add("target")
+        if not ceiling and not target and re.search(r"限制|数量|数目|人数|不限|不设", clause):
+            scopes.update(("max", "target"))
+    return scopes
+
+
 _CAPABILITY_WORDS = {
     "data_analysis": ("数据分析", "分析数据", "异常分析"),
     "business_diagnosis": ("业务诊断", "根因", "归因"),
@@ -1104,7 +1144,7 @@ def _compile_operations(result, context, drafts, resolver):
                 _fail("evidence")
             if op.mode == "defer" and (op.op != "control" or op.target is not None or op.value is not None):
                 _fail("control")
-            if op.mode == "clear_target" and op.op != "count":
+            if op.mode in {"clear_max", "clear_target"} and op.op != "count":
                 _fail("count")
             if requester_inclusion(op, context, draft, refs, resolver):
                 ignored += 1
@@ -1271,11 +1311,18 @@ def _compile_operations(result, context, drafts, resolver):
                 edit.setdefault("remove_references", []).extend(remove)
             elif op.op == "count":
                 mutations += 1
-                if op.target not in {"agent", "human", "total"} or op.mode not in {"max", "exact", "delta", "clear", "clear_target"}:
+                if op.target not in {"agent", "human", "total"} or op.mode not in {"max", "exact", "delta", "clear", "clear_max", "clear_target"}:
                     _fail("count")
                 target = op.target
                 maximum = {"agent": "max_agents", "human": "max_humans", "total": "max_total_members"}[target]
                 exact = {"agent": "target_agents", "human": "target_humans", "total": "target_total_members"}[target]
+                if op.mode == "clear_max":
+                    if (maximum in edit or value is not None
+                            or "max" not in _clear_count_scopes(op, context)
+                            or not re.search(r"上限", op.evidence)):
+                        _fail("count")
+                    edit.setdefault("clear_limits", []).append(maximum)
+                    continue
                 if op.mode == "clear_target":
                     if (exact in edit or value is not None or target not in _explicit_count_targets(op.evidence)
                             or _reversible_informational(op.evidence)
@@ -1286,9 +1333,8 @@ def _compile_operations(result, context, drafts, resolver):
                     edit.setdefault("clear_limits", []).append(exact)
                     continue
                 if op.mode == "clear":
-                    if (value is not None or target not in _explicit_count_targets(op.evidence)
-                            or not re.search(r"上限|限制|目标|数量|数目|人数|不限|不设", op.evidence)
-                            or _reversible_informational(op.evidence) or not re.search(r"取消|解除|撤掉|撤销|不限|不设|不要.{0,8}上限|没有上限", op.evidence)):
+                    if (value is not None or maximum in edit or exact in edit
+                            or _clear_count_scopes(op, context) != {"max", "target"}):
                         _fail("count")
                     edit.setdefault("clear_limits", []).append(exact)
                     if target == "agent":
@@ -1332,6 +1378,8 @@ def _compile_operations(result, context, drafts, resolver):
                         _fail("count")
                     edit[exact] = number
                 else:
+                    if maximum in edit.get("clear_limits", []):
+                        _fail("count")
                     edit[maximum] = number
                 if target == "agent":
                     edit["agent_policy"] = "forbidden" if number == 0 else "requested"

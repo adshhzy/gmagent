@@ -6,6 +6,7 @@ It never treats an LLM-produced identifier as a platform identity.
 from __future__ import annotations
 
 import asyncio
+from copy import deepcopy
 import hashlib
 import json
 import os
@@ -123,6 +124,79 @@ class ParticipantEdit(FormationModel):
     withdraw_requirement_ids: list[str] = Field(default_factory=list)
     semantic_operations: list[dict[str, Any]] = Field(default_factory=list)
     semantic_metrics: dict[str, Any] = Field(default_factory=dict)
+
+
+_QUANTITY_FIELDS = (("max_agents", "target_agents"), ("max_humans", "target_humans"),
+                    ("max_total_members", "target_total_members"))
+
+
+class _QuantityConflict(ValueError):
+    """A complete declared edit cannot satisfy the persisted quantity contract."""
+
+    def __init__(self, target, goal, cap):
+        super().__init__("participant_quantity_conflict")
+        self.details = {"target": target, "goal": goal, "cap": cap}
+
+
+def _project_quantities(prior, edit):
+    """Project fields exactly as declared; clearing a ceiling never clears a goal."""
+    allowed = {field for pair in _QUANTITY_FIELDS for field in pair}
+    if any(field not in allowed or getattr(edit, field) is not None for field in edit.clear_limits):
+        # There is no protocol ordering that permits clear-and-set on the same
+        # edit field. Reject unknown or conflicting fields, never ignore them.
+        raise ValueError("participant_quantity_edit_conflict")
+    if edit.action == "start":
+        prior = None
+    projected = {}
+    for maximum, target in _QUANTITY_FIELDS:
+        cap = getattr(edit, maximum)
+        if cap is None:
+            cap = (prior.agent_limit if prior else 8) if maximum == "max_agents" else getattr(prior, maximum, None)
+        if maximum in edit.clear_limits:
+            cap = 8 if maximum == "max_agents" else None
+        goal = getattr(edit, target)
+        if goal is None:
+            goal = getattr(prior, target, None)
+        if target in edit.clear_limits:
+            goal = None
+        projected[maximum], projected[target] = cap, goal
+    return projected
+
+
+def _validate_quantities(projected):
+    for maximum, target in _QUANTITY_FIELDS:
+        cap, goal = projected[maximum], projected[target]
+        if cap is not None and goal is not None and goal > cap:
+            raise _QuantityConflict(target, goal, cap)
+
+
+def _quantity_rejection(edit, conflict):
+    """Record rejection, not a replacement success; the input edit stays intact."""
+    details = conflict.details
+    label = {"target_agents": "Agent", "target_humans": "真人", "target_total_members": "总成员"}[details["target"]]
+    metrics = deepcopy(edit.semantic_metrics)
+    metrics.update(rejectionCode="count", stateConflict=True, quantityConflict=details)
+    audit = metrics.get("decisionAudit")
+    if isinstance(audit, dict):
+        audit.update(outcome="rejected", effectiveOperations=[])
+    else:
+        # Direct API/card/shortcut fields are not an LLM proposal. Preserve only
+        # explicit quantities as nonexecuting diagnostics; pending tracking must
+        # still prove the source text before retaining a natural-language request.
+        fields = {field for pair in _QUANTITY_FIELDS for field in pair}
+        rejected = {field: getattr(edit, field) for field in sorted(fields)
+                    if getattr(edit, field) is not None}
+        if edit.clear_limits:
+            rejected["clear_limits"] = list(edit.clear_limits)
+        metrics["quantityStateRejectedEdit"] = rejected
+        excluded = fields | {"action", "clear_limits", "target_draft_id", "semantic_metrics", "semantic_operations",
+                             "refresh_agents"}
+        metrics["quantityStateRejectedEditHasOtherChanges"] = (
+            edit.action not in {"edit"}
+            or edit.model_dump(exclude=excluded) != ParticipantEdit(action="edit").model_dump(exclude=excluded))
+    return ParticipantEdit(action="clarify", semantic_metrics=metrics,
+        clarification_reason=(f"{label}目标为{details['goal']}，上限为{details['cap']}，两项要求冲突。"
+            "请明确调整目标或上限；如不再要求精确人数，请明确撤回该目标。本轮未修改或建群。"))
 
 
 def participant_edit_output_schema():
@@ -458,9 +532,10 @@ class ParticipantFormationService:
             return ParticipantEdit(action="pause"), True
         if draft and _LIFECYCLE.search(text):
             return ParticipantEdit(action="edit"), False
-        if draft and re.search(r"取消|解除|撤回|撤销", text) and re.search(r"目标|精确|确切|固定|必须|一定", text):
-            # Target withdrawal needs the complete semantic proposal, not a
-            # partially recognized cap update from the fast path.
+        if draft and re.search(r"取消|解除|撤回|撤销", text) and re.search(r"目标|上限|精确|确切|固定|必须|一定", text):
+            # Quantity withdrawal needs the complete semantic proposal. A
+            # ceiling withdrawal (including negation/reporting/compound tails)
+            # is not an Agent presence-only request and must not refresh teams.
             return ParticipantEdit(action="edit"), False
         if draft and re.search(r'[?？"“「]|能否|可否|是否|可以|不要改|先不|暂时不|不急', text):
             # Questions, quoted values and negation need semantic scope, not a
@@ -685,19 +760,24 @@ class ParticipantFormationService:
     async def prepare_agent_recommendation(self, context, prior, edit, *, force_mock=False):
         if edit.action == "start":
             prior = None
+        quantities = _project_quantities(prior, edit)
+        try:
+            _validate_quantities(quantities)
+        except _QuantityConflict:
+            # apply() rechecks the actual persisted state and emits the atomic
+            # rejection. Do not pay for a recommendation with an erased target.
+            return None
         if (prior and edit.purpose is not None and edit.purpose != prior.purpose
                 and (edit.agent_policy or prior.agent_policy) == "requested"):
             edit.refresh_agents = True
         if not self.agent_resolver or edit.agent_policy == "forbidden" or not edit.refresh_agents:
             return None
         purpose = self.agent_purpose(context, prior, edit)
-        maximum = edit.max_agents if edit.max_agents is not None else (prior.agent_limit if prior else 8)
-        target = edit.target_agents if edit.target_agents is not None else (prior.target_agents if prior else None)
-        if "target_agents" in edit.clear_limits or (target is not None and target > maximum):
-            target = None
+        maximum, target = quantities["max_agents"], quantities["target_agents"]
         # A default recommendation size is not a user constraint. Exact targets
         # are executed as proposed; only unconstrained recommendations default to 3.
-        if edit.max_agents is None and (prior is None or prior.max_agents_source == "default"):
+        if (edit.max_agents is None and "max_agents" not in edit.clear_limits
+                and (prior is None or prior.max_agents_source == "default")):
             maximum = min(maximum, target if target is not None else (prior.max_agents if prior else 3))
         count = 3
         page = 0
@@ -713,8 +793,7 @@ class ParticipantFormationService:
                 page = min(100, page + 1)
         elif edit.recommendation_mode == "refresh":
             page = min(100, page + 1)
-        total = (None if "max_total_members" in edit.clear_limits else
-                 edit.max_total_members if edit.max_total_members is not None else (prior.max_total_members if prior else None))
+        total = quantities["max_total_members"]
         if total is not None:
             removed_ids = {p["id"] for ref in edit.remove_references
                            for matches in [self.resolver.resolve(ref, context)] if len(matches) == 1 for p in matches}
@@ -727,7 +806,7 @@ class ParticipantFormationService:
                 if len(candidates) == 1:
                     people.add(candidates[0]["id"])
             maximum = max(0, min(maximum, total - len(people)))
-        if maximum == 0:
+        if maximum == 0 or (target is not None and target > maximum):
             return None
         # A validated count-only delta changes roster constraints, not the
         # purpose/capability interpretation. Re-rank the cached brief with the
@@ -736,7 +815,7 @@ class ParticipantFormationService:
         # changes must still pass through the recommender's interpreter.
         count_or_page_only = bool(edit.semantic_operations) and all(
             (op.get("op") == "count" and op.get("target") in {"agent", "human", "total"}
-             and op.get("mode") in {"max", "exact", "delta", "clear", "clear_target", "keep"})
+             and op.get("mode") in {"max", "exact", "delta", "clear", "clear_target", "clear_max", "keep"})
             or (op.get("op") == "recommend" and op.get("mode") in {"more", "refresh", "first"})
             for op in edit.semantic_operations
         )
@@ -976,21 +1055,12 @@ class ParticipantFormationService:
                 if validate_identity_answer(answer.get("questionId"), answer.get("candidateId"),
                         answer.get("evidence"), context, prior, self.resolver) != answer:
                     raise ValueError("draft_revision_conflict")
-            if prior is not None and edit.semantic_metrics.get("decisionAudit"):
-                # Revalidate cross-field constraints at the persistence boundary;
-                # a lower ceiling cannot silently erase another model field.
-                for maximum, target in (("max_agents", "target_agents"), ("max_humans", "target_humans"),
-                                        ("max_total_members", "target_total_members")):
-                    cap = getattr(edit, maximum)
-                    if cap is None:
-                        cap = prior.agent_limit if maximum == "max_agents" else getattr(prior, maximum)
-                    if maximum in edit.clear_limits:
-                        cap = 8 if maximum == "max_agents" else None
-                    goal = None if target in edit.clear_limits else getattr(edit, target)
-                    if goal is None and target not in edit.clear_limits:
-                        goal = getattr(prior, target)
-                    if cap is not None and goal is not None and goal > cap:
-                        raise ValueError("participant_quantity_conflict")
+            if (edit.action in {"start", "edit", "confirm"}
+                    and (edit.action == "start" or prior is None or prior.status not in {"created", "cancelled"})):
+                # All execution entries share the same final-field invariant.
+                # Audit metadata cannot grant a shortcut permission to silently
+                # drop a target, nor can a fresh request borrow an old cap.
+                _validate_quantities(_project_quantities(prior, edit))
             if edit.withdraw_requirement_ids:
                 excluded = {"action", "target_draft_id", "withdraw_requirement_ids", "semantic_metrics", "semantic_operations"}
                 if (edit.action != "edit" or prior is None
@@ -1082,11 +1152,6 @@ class ParticipantFormationService:
                     draft.max_agents_source = "explicit"
                 if edit.display_name is not None:
                     draft.name_source = edit.name_source or "explicit"
-                for maximum, target in (("max_agents", "target_agents"), ("max_humans", "target_humans"),
-                                        ("max_total_members", "target_total_members")):
-                    if getattr(edit, maximum) is not None and getattr(edit, target) is None:
-                        if getattr(draft, target) is not None and getattr(draft, target) > getattr(draft, maximum):
-                            setattr(draft, target, None)
                 if (edit.purpose and draft.name_source == "default"
                         and not any("display_name" in guard.fields for guard in field_guards)):
                     draft.display_name = suggested_name(edit.purpose) or draft.display_name
@@ -1166,8 +1231,17 @@ class ParticipantFormationService:
             return draft
         try:
             result = self.repository.mutate(context, change, expected_revision=expected_revision, draft_id=draft_id)
+        except _QuantityConflict as exc:
+            return self.apply(context, _quantity_rejection(edit, exc), mode,
+                              expected_revision=expected_revision, draft_id=draft_id)
         except FieldConstraintViolation as exc:
-            return self.apply(context, rejection_edit(exc), mode, expected_revision=expected_revision, draft_id=draft_id)
+            rejected = rejection_edit(exc)
+            metrics = deepcopy(edit.semantic_metrics)
+            metrics.update(rejected.semantic_metrics)
+            if isinstance(metrics.get("decisionAudit"), dict):
+                metrics["decisionAudit"].update(outcome="rejected", effectiveOperations=[])
+            rejected.semantic_metrics = metrics
+            return self.apply(context, rejected, mode, expected_revision=expected_revision, draft_id=draft_id)
         # Deterministic registration is replay-safe. A crash here is recoverable
         # by replaying the same event; no external invitation/delete operation.
         if result.status == "created" and result.execution_mode == "mock":
@@ -1182,7 +1256,7 @@ class ParticipantFormationService:
         draft = prior.model_copy(deep=True)
         draft.parser_mode = mode
         draft.routing_trace = {"mode": mode, "semanticCalls": int(mode.startswith("llm")),
-                               **edit.semantic_metrics, "readOnly": True}
+                               **edit.semantic_metrics, "operations": edit.semantic_operations, "readOnly": True}
         proposals = prior.agent_recommendation.recommendations if prior.agent_recommendation else []
         requested = edit.query_proposals or list(range(1, min(3, len(proposals)) + 1))
         human_candidates = edit.query_kind == "candidates" and any(

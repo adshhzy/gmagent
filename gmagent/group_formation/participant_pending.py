@@ -127,6 +127,20 @@ def pending_requirement(context, edit):
     if edit.semantic_metrics.get("constraintField"):
         from .participant_field_constraints import pending_constraint
         return pending_constraint(context, edit.semantic_metrics["constraintField"])
+    from .participant_quantity_requirements import from_state_rejection
+    structured_quantity = from_state_rejection(context, edit)
+    if structured_quantity is not None:
+        return structured_quantity
+    audit = edit.semantic_metrics.get("decisionAudit", {})
+    if (isinstance(audit, dict) and edit.semantic_metrics.get("stateConflict") is True
+            and audit.get("outcome") == "rejected" and audit.get("proposedRoute") == "related"
+            and audit.get("proposedAsk") is None and audit.get("proposedOperations")
+            and audit.get("effectiveOperations") == []):
+        # The complete batch was authorized but could not execute. If its
+        # scope cannot be represented completely, never keep only the numeric
+        # clause and lose a purpose/person/withdrawal sibling. No replay occurs.
+        return {"text": context.text.strip()[:1600], "reason": "count", "messageId": context.message_id,
+                "quantityTargets": sorted(_quantity_targets(context.text)), "opaque": True}
     code = edit.semantic_metrics.get("rejectionCode")
     if code == "name":
         return _name_requirement(context)
@@ -232,6 +246,15 @@ def resolve_requirements(requirements, context, edit, resolver):
                 resolved = not remaining
                 requirement["references"] = remaining
         elif reason in {"count", "count_base"}:
+            from .participant_quantity_requirements import resolve_scoped, changed_fields, legacy_fields
+            if requirement.get("opaque") is True:
+                retained.append(requirement)
+                continue
+            if "quantityRequirements" in requirement:
+                requirement, resolved = resolve_scoped(requirement, edit)
+                if not resolved:
+                    retained.append(requirement)
+                continue
             from .participant_quantities import literal_agent_count_operation
             from .participant_operations import _integer
             pending_delta = literal_agent_count_operation(text, _integer) if reason == "count_base" else None
@@ -250,17 +273,12 @@ def resolve_requirements(requirements, context, edit, resolver):
                 if len(related) != 1 or not answered:
                     retained.append(requirement)
                     continue
-            targets = set(requirement.get("quantityTargets") or _quantity_targets(text))
-            changed = {op.get("target") for op in edit.semantic_operations if op.get("op") == "count"}
-            for target, fields in {"agent": ("max_agents", "target_agents"),
-                                   "human": ("max_humans", "target_humans"),
-                                   "total": ("max_total_members", "target_total_members")}.items():
-                if any(getattr(edit, field) is not None or field in edit.clear_limits for field in fields):
-                    changed.add(target)
-            if targets:
-                remaining = targets - changed
-                resolved = not remaining
-                requirement["quantityTargets"] = sorted(remaining)
+            # Legacy subjects do not identify whether the outstanding request
+            # was a target or a cap. Release only a provable complete field
+            # scope, without rewriting old records into guessed typed slots.
+            fields = ({"target_agents"} if requirement.get("repair", {}).get("missing") == "relation"
+                      else legacy_fields(text))
+            resolved = bool(fields) and fields <= changed_fields(edit)
         if not resolved:
             retained.append(requirement)
     return retained

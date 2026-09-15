@@ -290,7 +290,7 @@ def compare_groups(groups):
     for current in groups:
         if current["label"] != "current":
             continue
-        for baseline in ("faithful_best", "historical_peak"):
+        for baseline in sorted({g["label"] for g in groups if g["label"] != "current"}):
             other = index.get((baseline, current["suite"], current["protocol"]))
             if other is None:
                 continue

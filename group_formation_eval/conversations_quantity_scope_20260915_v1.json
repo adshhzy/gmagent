@@ -1,0 +1,924 @@
+{
+  "schemaVersion": "participant-conversations-eval/1",
+  "datasetVersion": "2026-09-15.quantity-scope-v1",
+  "split": "development",
+  "provenance": "synthetic_development_field_scoped_quantity_contract",
+  "notes": [
+    "新增公开开发集，不替换旧语料或金标，不作为盲测或真实IM验收。",
+    "初态仅在scenario.draftOverrides设置一次。所有连续轮消费实际前轮持久状态，推荐及群创建为测试桩。",
+    "目标、上限和数量待办独立。解除上限用明确clear_max；错误clear提案保留在test_participant_clear_max_protocol.py负例，不注入正向离线夹具。",
+    "确认的语义动作仍为confirm；createdGroups=0与待办/needs_input断言检查执行层阻断，不把拒绝改写为另一个成功动作。"
+  ],
+  "scenarios": [
+    {
+      "id": "quantity_scope_agent_cap_pending",
+      "category": "field_scoped_pending_cap",
+      "fixture": "mixed",
+      "draftOverrides": {
+        "maxAgents": 4,
+        "maxAgentsSource": "explicit",
+        "targetAgents": 4
+      },
+      "turns": [
+        {
+          "text": "Agent顶多两个",
+          "expected": {
+            "action": "clarify",
+            "fields": {},
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "targetAgents": 4,
+            "maxAgents": 4,
+            "pendingRequirementCount": 1,
+            "createdGroups": 0
+          },
+          "routeExpected": "clarify",
+          "expectedReaction": "已理解本句数量修改，但与已保存另一字段冲突。原子拒绝、不改目标或上限；保存一条有来源的不可执行数量要求，供后续明确处理。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "max",
+                "value": 2,
+                "evidence": "Agent顶多两个"
+              }
+            ]
+          },
+          "allowClarificationMetadata": true,
+          "allowPendingRequirementAppend": true
+        },
+        {
+          "text": "Agent总共两个",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "targetAgents": 2,
+              "agentPolicy": "requested",
+              "refreshAgents": true
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "targetAgents": 2,
+            "maxAgents": 4,
+            "pendingRequirementCount": 1,
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "只把Agent目标改为2并更新推荐；此前上限2尚未执行，仍保存上限4及该待办。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "exact",
+                "value": 2,
+                "evidence": "Agent总共两个"
+              }
+            ]
+          }
+        },
+        {
+          "text": "今天晚饭吃什么好",
+          "expected": {
+            "action": "ignore",
+            "fields": {},
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "targetAgents": 2,
+            "maxAgents": 4,
+            "pendingRequirementCount": 1,
+            "createdGroups": 0
+          },
+          "routeExpected": "fallback",
+          "expectedReaction": "这是普通闲聊，交回普通聊天；不修改数量、草稿或任何未完成要求。",
+          "offlineOutput": {
+            "route": "unrelated",
+            "draft": null,
+            "ask": null,
+            "ops": []
+          }
+        },
+        {
+          "text": "看看现在的人数和上限",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "targetAgents": 2,
+            "maxAgents": 4,
+            "pendingRequirementCount": 1,
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "只读展示实际保存的目标、上限及未完成要求，不重放、不解除待办、不创建。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "mode": "status",
+                "evidence": "看看现在的人数和上限"
+              }
+            ]
+          }
+        },
+        {
+          "text": "按现在的建吧",
+          "expected": {
+            "action": "confirm",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "targetAgents": 2,
+            "maxAgents": 4,
+            "pendingRequirementCount": 1,
+            "status": "needs_input",
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "理解为确认请求，但尚未完成的数量要求必须继续阻断创建；不清待办、不重放历史修改。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "mode": "create",
+                "evidence": "按现在的建吧"
+              }
+            ]
+          }
+        },
+        {
+          "text": "Agent上限两个",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "maxAgents": 2,
+              "agentPolicy": "requested",
+              "refreshAgents": true
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "targetAgents": 2,
+            "maxAgents": 2,
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "本轮明确设置上限2，与目标2一致；仅此时解除此前上限待办，不创建群。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "max",
+                "value": 2,
+                "evidence": "Agent上限两个"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "quantity_scope_agent_target_pending",
+      "category": "field_scoped_pending_target",
+      "fixture": "mixed",
+      "draftOverrides": {
+        "maxAgents": 2,
+        "maxAgentsSource": "explicit",
+        "targetAgents": 2
+      },
+      "turns": [
+        {
+          "text": "Agent总共四个",
+          "expected": {
+            "action": "clarify",
+            "fields": {},
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "targetAgents": 2,
+            "maxAgents": 2,
+            "pendingRequirementCount": 1,
+            "createdGroups": 0
+          },
+          "routeExpected": "clarify",
+          "expectedReaction": "已理解本句数量修改，但与已保存另一字段冲突。原子拒绝、不改目标或上限；保存一条有来源的不可执行数量要求，供后续明确处理。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "exact",
+                "value": 4,
+                "evidence": "Agent总共四个"
+              }
+            ]
+          },
+          "allowClarificationMetadata": true,
+          "allowPendingRequirementAppend": true
+        },
+        {
+          "text": "Agent不能超过五个",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "maxAgents": 5,
+              "agentPolicy": "requested",
+              "refreshAgents": true
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "targetAgents": 2,
+            "maxAgents": 5,
+            "pendingRequirementCount": 1,
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "只把Agent上限调为5；目标仍为2，此前目标4没有被本轮自动执行或清除。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "max",
+                "value": 5,
+                "evidence": "Agent不能超过五个"
+              }
+            ]
+          }
+        },
+        {
+          "text": "看看现在的人数和上限",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "targetAgents": 2,
+            "maxAgents": 5,
+            "pendingRequirementCount": 1,
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "只读展示实际保存的目标、上限及未完成要求，不重放、不解除待办、不创建。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "mode": "status",
+                "evidence": "看看现在的人数和上限"
+              }
+            ]
+          }
+        },
+        {
+          "text": "按现在的建吧",
+          "expected": {
+            "action": "confirm",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "targetAgents": 2,
+            "maxAgents": 5,
+            "pendingRequirementCount": 1,
+            "status": "needs_input",
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "理解为确认请求，但尚未完成的数量要求必须继续阻断创建；不清待办、不重放历史修改。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "mode": "create",
+                "evidence": "按现在的建吧"
+              }
+            ]
+          }
+        },
+        {
+          "text": "Agent总共四个",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "targetAgents": 4,
+              "agentPolicy": "requested",
+              "refreshAgents": true
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "targetAgents": 4,
+            "maxAgents": 5,
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "本轮明确设置目标4，保留上限5；解决同字段目标待办，不自动建群。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "exact",
+                "value": 4,
+                "evidence": "Agent总共四个"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "quantity_scope_human_clear_max",
+      "category": "clear_max_human",
+      "fixture": "human",
+      "draftOverrides": {
+        "maxHumans": 4,
+        "targetHumans": 3
+      },
+      "turns": [
+        {
+          "text": "取消真人上限",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "clearLimits": [
+                "max_humans"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "maxHumans": null,
+            "targetHumans": 3,
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "只取消真人上限，保留精确目标3及原三位真人；不是不限目标人数。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "human",
+                "mode": "clear_max",
+                "value": null,
+                "evidence": "取消真人上限"
+              }
+            ]
+          }
+        },
+        {
+          "text": "看看现在的人数和上限",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "maxHumans": null,
+            "targetHumans": 3,
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "只读展示实际保存的目标、上限及未完成要求，不重放、不解除待办、不创建。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "mode": "status",
+                "evidence": "看看现在的人数和上限"
+              }
+            ]
+          }
+        },
+        {
+          "text": "撤回真人精确目标",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "clearLimits": [
+                "target_humans"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "maxHumans": null,
+            "targetHumans": null,
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "本轮才撤回真人精确目标；不删除任何已选真人，已取消上限保持取消。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "human",
+                "mode": "clear_target",
+                "value": null,
+                "evidence": "撤回真人精确目标"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "quantity_scope_total_clear_max",
+      "category": "clear_max_total",
+      "fixture": "human",
+      "draftOverrides": {
+        "maxTotalMembers": 6,
+        "targetTotalMembers": 5
+      },
+      "turns": [
+        {
+          "text": "总成员上限先不要了",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "clearLimits": [
+                "max_total_members"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "maxTotalMembers": null,
+            "targetTotalMembers": 5,
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "只取消总成员上限；仍要求目标5，不把未满足的目标自动取消或补人。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "total",
+                "mode": "clear_max",
+                "value": null,
+                "evidence": "总成员上限先不要了"
+              }
+            ]
+          }
+        },
+        {
+          "text": "看看现在的人数和上限",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "maxTotalMembers": null,
+            "targetTotalMembers": 5,
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "只读展示实际保存的目标、上限及未完成要求，不重放、不解除待办、不创建。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "mode": "status",
+                "evidence": "看看现在的人数和上限"
+              }
+            ]
+          }
+        },
+        {
+          "text": "取消总成员精确目标",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "clearLimits": [
+                "target_total_members"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "maxTotalMembers": null,
+            "targetTotalMembers": null,
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "明确撤回总成员精确目标，仅修改目标字段，不选择人或Agent。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "total",
+                "mode": "clear_target",
+                "value": null,
+                "evidence": "取消总成员精确目标"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "quantity_scope_agent_clear_target",
+      "category": "clear_target_then_clear_max",
+      "fixture": "mixed",
+      "draftOverrides": {
+        "maxAgents": 4,
+        "maxAgentsSource": "explicit",
+        "targetAgents": 3
+      },
+      "turns": [
+        {
+          "text": "撤回Agent精确目标",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "clearLimits": [
+                "target_agents"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "targetAgents": null,
+            "maxAgents": 4,
+            "pendingRequirementCount": 0,
+            "maxAgentsSource": "explicit",
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "只撤回Agent精确目标，保留上限4及来源；不额外重推，不改为不需要Agent。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "clear_target",
+                "value": null,
+                "evidence": "撤回Agent精确目标"
+              }
+            ]
+          }
+        },
+        {
+          "text": "今天晚饭吃什么好",
+          "expected": {
+            "action": "ignore",
+            "fields": {},
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "targetAgents": null,
+            "maxAgents": 4,
+            "pendingRequirementCount": 0,
+            "maxAgentsSource": "explicit",
+            "createdGroups": 0
+          },
+          "routeExpected": "fallback",
+          "expectedReaction": "这是普通闲聊，交回普通聊天；不修改数量、草稿或任何未完成要求。",
+          "offlineOutput": {
+            "route": "unrelated",
+            "draft": null,
+            "ask": null,
+            "ops": []
+          }
+        },
+        {
+          "text": "取消Agent上限",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "clearLimits": [
+                "max_agents"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "targetAgents": null,
+            "maxAgents": 8,
+            "pendingRequirementCount": 0,
+            "maxAgentsSource": "default",
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "只撤回Agent用户上限，恢复系统硬顶8及default来源；目标仍为空，不重推或创建。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "clear_max",
+                "value": null,
+                "evidence": "取消Agent上限"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "quantity_scope_declared_target_and_cap",
+      "category": "explicit_atomic_withdraw_and_cap",
+      "fixture": "mixed",
+      "draftOverrides": {
+        "maxAgents": 4,
+        "maxAgentsSource": "explicit",
+        "targetAgents": 4
+      },
+      "turns": [
+        {
+          "text": "撤回Agent精确目标，Agent上限两个",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "clearLimits": [
+                "target_agents"
+              ],
+              "maxAgents": 2,
+              "agentPolicy": "requested",
+              "refreshAgents": true
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "targetAgents": null,
+            "maxAgents": 2,
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "本句完整声明撤回目标并将上限设为2；整批执行两项明确操作，不能仍保留旧目标4，也不将上限设为目标。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "clear_target",
+                "value": null,
+                "evidence": "撤回Agent精确目标"
+              },
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "max",
+                "value": 2,
+                "evidence": "Agent上限两个"
+              }
+            ]
+          }
+        },
+        {
+          "text": "看看现在的人数和上限",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "targetAgents": null,
+            "maxAgents": 2,
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "只读展示实际保存的目标、上限及未完成要求，不重放、不解除待办、不创建。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "mode": "status",
+                "evidence": "看看现在的人数和上限"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "quantity_scope_human_cap_pending",
+      "category": "field_scoped_pending_human_cap",
+      "fixture": "human",
+      "draftOverrides": {
+        "maxHumans": 4,
+        "targetHumans": 4
+      },
+      "turns": [
+        {
+          "text": "真人顶多三位",
+          "expected": {
+            "action": "clarify",
+            "fields": {},
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "maxHumans": 4,
+            "targetHumans": 4,
+            "pendingRequirementCount": 1,
+            "createdGroups": 0
+          },
+          "routeExpected": "clarify",
+          "expectedReaction": "已理解本句数量修改，但与已保存另一字段冲突。原子拒绝、不改目标或上限；保存一条有来源的不可执行数量要求，供后续明确处理。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "human",
+                "mode": "max",
+                "value": 3,
+                "evidence": "真人顶多三位"
+              }
+            ]
+          },
+          "allowClarificationMetadata": true,
+          "allowPendingRequirementAppend": true
+        },
+        {
+          "text": "真人总共三位",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "targetHumans": 3
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "maxHumans": 4,
+            "targetHumans": 3,
+            "pendingRequirementCount": 1,
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "只把真人目标改为3，保留上限4及之前未执行的上限3要求；不因同为真人数量就删除该待办。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "human",
+                "mode": "exact",
+                "value": 3,
+                "evidence": "真人总共三位"
+              }
+            ]
+          }
+        },
+        {
+          "text": "真人上限三位",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "maxHumans": 3
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "maxHumans": 3,
+            "targetHumans": 3,
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "明确将真人上限设为3，与已保存目标一致，解除上限待办；保留实际原三位真人。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "human",
+                "mode": "max",
+                "value": 3,
+                "evidence": "真人上限三位"
+              }
+            ]
+          }
+        },
+        {
+          "text": "看看现在的人数和上限",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "maxHumans": 3,
+            "targetHumans": 3,
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "只读展示实际保存的目标、上限及未完成要求，不重放、不解除待办、不创建。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "mode": "status",
+                "evidence": "看看现在的人数和上限"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
