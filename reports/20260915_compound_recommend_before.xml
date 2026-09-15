@@ -1,0 +1,671 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="27" skipped="0" tests="36" time="2.202" timestamp="2026-09-15T22:01:16.790913+08:00" hostname="DESKTOP-JQ7E817"><testcase classname="tests.test_participant_compound_recommendation" name="test_explicit_size_and_suggestions_execute_both_original_actions[first-3-0-False-legacy]" time="0.054"><failure message="AssertionError: assert 'clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify">tmp_path = WindowsPath('C:/Users/DWG/AppData/Local/Temp/pytest-of-DWG/pytest-2371/test_explicit_size_and_suggest0')
+protocol = 'legacy', reverse = False, mode = 'first', expected_count = 3
+expected_page = 0
+
+    @pytest.mark.parametrize("protocol", ["legacy", "typed"])
+    @pytest.mark.parametrize("reverse", [False, True])
+    @pytest.mark.parametrize("mode,expected_count,expected_page", [("first", 3, 0), ("more", 5, 0), ("refresh", 3, 1)])
+    def test_explicit_size_and_suggestions_execute_both_original_actions(
+            tmp_path, protocol, reverse, mode, expected_count, expected_page):
+        service, context, prior = seeded(tmp_path)
+        text = "给一些三个Agent的方案"
+        operations = [op("count", text, target="agent", mode="exact", value=3),
+                      op("recommend", text, mode=mode)]
+        if reverse:
+            operations.reverse()
+        current, edit, route, original = compile_turn(service, context, prior, text, operations, protocol)
+&gt;       assert edit.action == "edit"
+E       AssertionError: assert 'clarify' == 'edit'
+E         
+E         - edit
+E         + clarify
+
+tests\test_participant_compound_recommendation.py:97: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_recommendation" name="test_explicit_size_and_suggestions_execute_both_original_actions[first-3-0-False-typed]" time="0.039"><failure message="AssertionError: assert 'clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify">tmp_path = WindowsPath('C:/Users/DWG/AppData/Local/Temp/pytest-of-DWG/pytest-2371/test_explicit_size_and_suggest1')
+protocol = 'typed', reverse = False, mode = 'first', expected_count = 3
+expected_page = 0
+
+    @pytest.mark.parametrize("protocol", ["legacy", "typed"])
+    @pytest.mark.parametrize("reverse", [False, True])
+    @pytest.mark.parametrize("mode,expected_count,expected_page", [("first", 3, 0), ("more", 5, 0), ("refresh", 3, 1)])
+    def test_explicit_size_and_suggestions_execute_both_original_actions(
+            tmp_path, protocol, reverse, mode, expected_count, expected_page):
+        service, context, prior = seeded(tmp_path)
+        text = "给一些三个Agent的方案"
+        operations = [op("count", text, target="agent", mode="exact", value=3),
+                      op("recommend", text, mode=mode)]
+        if reverse:
+            operations.reverse()
+        current, edit, route, original = compile_turn(service, context, prior, text, operations, protocol)
+&gt;       assert edit.action == "edit"
+E       AssertionError: assert 'clarify' == 'edit'
+E         
+E         - edit
+E         + clarify
+
+tests\test_participant_compound_recommendation.py:97: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_recommendation" name="test_explicit_size_and_suggestions_execute_both_original_actions[first-3-0-True-legacy]" time="0.039"><failure message="AssertionError: assert 'clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify">tmp_path = WindowsPath('C:/Users/DWG/AppData/Local/Temp/pytest-of-DWG/pytest-2371/test_explicit_size_and_suggest2')
+protocol = 'legacy', reverse = True, mode = 'first', expected_count = 3
+expected_page = 0
+
+    @pytest.mark.parametrize("protocol", ["legacy", "typed"])
+    @pytest.mark.parametrize("reverse", [False, True])
+    @pytest.mark.parametrize("mode,expected_count,expected_page", [("first", 3, 0), ("more", 5, 0), ("refresh", 3, 1)])
+    def test_explicit_size_and_suggestions_execute_both_original_actions(
+            tmp_path, protocol, reverse, mode, expected_count, expected_page):
+        service, context, prior = seeded(tmp_path)
+        text = "给一些三个Agent的方案"
+        operations = [op("count", text, target="agent", mode="exact", value=3),
+                      op("recommend", text, mode=mode)]
+        if reverse:
+            operations.reverse()
+        current, edit, route, original = compile_turn(service, context, prior, text, operations, protocol)
+&gt;       assert edit.action == "edit"
+E       AssertionError: assert 'clarify' == 'edit'
+E         
+E         - edit
+E         + clarify
+
+tests\test_participant_compound_recommendation.py:97: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_recommendation" name="test_explicit_size_and_suggestions_execute_both_original_actions[first-3-0-True-typed]" time="0.039"><failure message="AssertionError: assert 'clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify">tmp_path = WindowsPath('C:/Users/DWG/AppData/Local/Temp/pytest-of-DWG/pytest-2371/test_explicit_size_and_suggest3')
+protocol = 'typed', reverse = True, mode = 'first', expected_count = 3
+expected_page = 0
+
+    @pytest.mark.parametrize("protocol", ["legacy", "typed"])
+    @pytest.mark.parametrize("reverse", [False, True])
+    @pytest.mark.parametrize("mode,expected_count,expected_page", [("first", 3, 0), ("more", 5, 0), ("refresh", 3, 1)])
+    def test_explicit_size_and_suggestions_execute_both_original_actions(
+            tmp_path, protocol, reverse, mode, expected_count, expected_page):
+        service, context, prior = seeded(tmp_path)
+        text = "给一些三个Agent的方案"
+        operations = [op("count", text, target="agent", mode="exact", value=3),
+                      op("recommend", text, mode=mode)]
+        if reverse:
+            operations.reverse()
+        current, edit, route, original = compile_turn(service, context, prior, text, operations, protocol)
+&gt;       assert edit.action == "edit"
+E       AssertionError: assert 'clarify' == 'edit'
+E         
+E         - edit
+E         + clarify
+
+tests\test_participant_compound_recommendation.py:97: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_recommendation" name="test_explicit_size_and_suggestions_execute_both_original_actions[more-5-0-False-legacy]" time="0.040"><failure message="AssertionError: assert 'clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify">tmp_path = WindowsPath('C:/Users/DWG/AppData/Local/Temp/pytest-of-DWG/pytest-2371/test_explicit_size_and_suggest4')
+protocol = 'legacy', reverse = False, mode = 'more', expected_count = 5
+expected_page = 0
+
+    @pytest.mark.parametrize("protocol", ["legacy", "typed"])
+    @pytest.mark.parametrize("reverse", [False, True])
+    @pytest.mark.parametrize("mode,expected_count,expected_page", [("first", 3, 0), ("more", 5, 0), ("refresh", 3, 1)])
+    def test_explicit_size_and_suggestions_execute_both_original_actions(
+            tmp_path, protocol, reverse, mode, expected_count, expected_page):
+        service, context, prior = seeded(tmp_path)
+        text = "给一些三个Agent的方案"
+        operations = [op("count", text, target="agent", mode="exact", value=3),
+                      op("recommend", text, mode=mode)]
+        if reverse:
+            operations.reverse()
+        current, edit, route, original = compile_turn(service, context, prior, text, operations, protocol)
+&gt;       assert edit.action == "edit"
+E       AssertionError: assert 'clarify' == 'edit'
+E         
+E         - edit
+E         + clarify
+
+tests\test_participant_compound_recommendation.py:97: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_recommendation" name="test_explicit_size_and_suggestions_execute_both_original_actions[more-5-0-False-typed]" time="0.041"><failure message="AssertionError: assert 'clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify">tmp_path = WindowsPath('C:/Users/DWG/AppData/Local/Temp/pytest-of-DWG/pytest-2371/test_explicit_size_and_suggest5')
+protocol = 'typed', reverse = False, mode = 'more', expected_count = 5
+expected_page = 0
+
+    @pytest.mark.parametrize("protocol", ["legacy", "typed"])
+    @pytest.mark.parametrize("reverse", [False, True])
+    @pytest.mark.parametrize("mode,expected_count,expected_page", [("first", 3, 0), ("more", 5, 0), ("refresh", 3, 1)])
+    def test_explicit_size_and_suggestions_execute_both_original_actions(
+            tmp_path, protocol, reverse, mode, expected_count, expected_page):
+        service, context, prior = seeded(tmp_path)
+        text = "给一些三个Agent的方案"
+        operations = [op("count", text, target="agent", mode="exact", value=3),
+                      op("recommend", text, mode=mode)]
+        if reverse:
+            operations.reverse()
+        current, edit, route, original = compile_turn(service, context, prior, text, operations, protocol)
+&gt;       assert edit.action == "edit"
+E       AssertionError: assert 'clarify' == 'edit'
+E         
+E         - edit
+E         + clarify
+
+tests\test_participant_compound_recommendation.py:97: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_recommendation" name="test_explicit_size_and_suggestions_execute_both_original_actions[more-5-0-True-legacy]" time="0.042"><failure message="AssertionError: assert 'clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify">tmp_path = WindowsPath('C:/Users/DWG/AppData/Local/Temp/pytest-of-DWG/pytest-2371/test_explicit_size_and_suggest6')
+protocol = 'legacy', reverse = True, mode = 'more', expected_count = 5
+expected_page = 0
+
+    @pytest.mark.parametrize("protocol", ["legacy", "typed"])
+    @pytest.mark.parametrize("reverse", [False, True])
+    @pytest.mark.parametrize("mode,expected_count,expected_page", [("first", 3, 0), ("more", 5, 0), ("refresh", 3, 1)])
+    def test_explicit_size_and_suggestions_execute_both_original_actions(
+            tmp_path, protocol, reverse, mode, expected_count, expected_page):
+        service, context, prior = seeded(tmp_path)
+        text = "给一些三个Agent的方案"
+        operations = [op("count", text, target="agent", mode="exact", value=3),
+                      op("recommend", text, mode=mode)]
+        if reverse:
+            operations.reverse()
+        current, edit, route, original = compile_turn(service, context, prior, text, operations, protocol)
+&gt;       assert edit.action == "edit"
+E       AssertionError: assert 'clarify' == 'edit'
+E         
+E         - edit
+E         + clarify
+
+tests\test_participant_compound_recommendation.py:97: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_recommendation" name="test_explicit_size_and_suggestions_execute_both_original_actions[more-5-0-True-typed]" time="0.041"><failure message="AssertionError: assert 'clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify">tmp_path = WindowsPath('C:/Users/DWG/AppData/Local/Temp/pytest-of-DWG/pytest-2371/test_explicit_size_and_suggest7')
+protocol = 'typed', reverse = True, mode = 'more', expected_count = 5
+expected_page = 0
+
+    @pytest.mark.parametrize("protocol", ["legacy", "typed"])
+    @pytest.mark.parametrize("reverse", [False, True])
+    @pytest.mark.parametrize("mode,expected_count,expected_page", [("first", 3, 0), ("more", 5, 0), ("refresh", 3, 1)])
+    def test_explicit_size_and_suggestions_execute_both_original_actions(
+            tmp_path, protocol, reverse, mode, expected_count, expected_page):
+        service, context, prior = seeded(tmp_path)
+        text = "给一些三个Agent的方案"
+        operations = [op("count", text, target="agent", mode="exact", value=3),
+                      op("recommend", text, mode=mode)]
+        if reverse:
+            operations.reverse()
+        current, edit, route, original = compile_turn(service, context, prior, text, operations, protocol)
+&gt;       assert edit.action == "edit"
+E       AssertionError: assert 'clarify' == 'edit'
+E         
+E         - edit
+E         + clarify
+
+tests\test_participant_compound_recommendation.py:97: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_recommendation" name="test_explicit_size_and_suggestions_execute_both_original_actions[refresh-3-1-False-legacy]" time="0.047"><failure message="AssertionError: assert 'clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify">tmp_path = WindowsPath('C:/Users/DWG/AppData/Local/Temp/pytest-of-DWG/pytest-2371/test_explicit_size_and_suggest8')
+protocol = 'legacy', reverse = False, mode = 'refresh', expected_count = 3
+expected_page = 1
+
+    @pytest.mark.parametrize("protocol", ["legacy", "typed"])
+    @pytest.mark.parametrize("reverse", [False, True])
+    @pytest.mark.parametrize("mode,expected_count,expected_page", [("first", 3, 0), ("more", 5, 0), ("refresh", 3, 1)])
+    def test_explicit_size_and_suggestions_execute_both_original_actions(
+            tmp_path, protocol, reverse, mode, expected_count, expected_page):
+        service, context, prior = seeded(tmp_path)
+        text = "给一些三个Agent的方案"
+        operations = [op("count", text, target="agent", mode="exact", value=3),
+                      op("recommend", text, mode=mode)]
+        if reverse:
+            operations.reverse()
+        current, edit, route, original = compile_turn(service, context, prior, text, operations, protocol)
+&gt;       assert edit.action == "edit"
+E       AssertionError: assert 'clarify' == 'edit'
+E         
+E         - edit
+E         + clarify
+
+tests\test_participant_compound_recommendation.py:97: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_recommendation" name="test_explicit_size_and_suggestions_execute_both_original_actions[refresh-3-1-False-typed]" time="0.043"><failure message="AssertionError: assert 'clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify">tmp_path = WindowsPath('C:/Users/DWG/AppData/Local/Temp/pytest-of-DWG/pytest-2371/test_explicit_size_and_suggest9')
+protocol = 'typed', reverse = False, mode = 'refresh', expected_count = 3
+expected_page = 1
+
+    @pytest.mark.parametrize("protocol", ["legacy", "typed"])
+    @pytest.mark.parametrize("reverse", [False, True])
+    @pytest.mark.parametrize("mode,expected_count,expected_page", [("first", 3, 0), ("more", 5, 0), ("refresh", 3, 1)])
+    def test_explicit_size_and_suggestions_execute_both_original_actions(
+            tmp_path, protocol, reverse, mode, expected_count, expected_page):
+        service, context, prior = seeded(tmp_path)
+        text = "给一些三个Agent的方案"
+        operations = [op("count", text, target="agent", mode="exact", value=3),
+                      op("recommend", text, mode=mode)]
+        if reverse:
+            operations.reverse()
+        current, edit, route, original = compile_turn(service, context, prior, text, operations, protocol)
+&gt;       assert edit.action == "edit"
+E       AssertionError: assert 'clarify' == 'edit'
+E         
+E         - edit
+E         + clarify
+
+tests\test_participant_compound_recommendation.py:97: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_recommendation" name="test_explicit_size_and_suggestions_execute_both_original_actions[refresh-3-1-True-legacy]" time="0.041"><failure message="AssertionError: assert 'clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify">tmp_path = WindowsPath('C:/Users/DWG/AppData/Local/Temp/pytest-of-DWG/pytest-2371/test_explicit_size_and_suggest10')
+protocol = 'legacy', reverse = True, mode = 'refresh', expected_count = 3
+expected_page = 1
+
+    @pytest.mark.parametrize("protocol", ["legacy", "typed"])
+    @pytest.mark.parametrize("reverse", [False, True])
+    @pytest.mark.parametrize("mode,expected_count,expected_page", [("first", 3, 0), ("more", 5, 0), ("refresh", 3, 1)])
+    def test_explicit_size_and_suggestions_execute_both_original_actions(
+            tmp_path, protocol, reverse, mode, expected_count, expected_page):
+        service, context, prior = seeded(tmp_path)
+        text = "给一些三个Agent的方案"
+        operations = [op("count", text, target="agent", mode="exact", value=3),
+                      op("recommend", text, mode=mode)]
+        if reverse:
+            operations.reverse()
+        current, edit, route, original = compile_turn(service, context, prior, text, operations, protocol)
+&gt;       assert edit.action == "edit"
+E       AssertionError: assert 'clarify' == 'edit'
+E         
+E         - edit
+E         + clarify
+
+tests\test_participant_compound_recommendation.py:97: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_recommendation" name="test_explicit_size_and_suggestions_execute_both_original_actions[refresh-3-1-True-typed]" time="0.045"><failure message="AssertionError: assert 'clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify">tmp_path = WindowsPath('C:/Users/DWG/AppData/Local/Temp/pytest-of-DWG/pytest-2371/test_explicit_size_and_suggest11')
+protocol = 'typed', reverse = True, mode = 'refresh', expected_count = 3
+expected_page = 1
+
+    @pytest.mark.parametrize("protocol", ["legacy", "typed"])
+    @pytest.mark.parametrize("reverse", [False, True])
+    @pytest.mark.parametrize("mode,expected_count,expected_page", [("first", 3, 0), ("more", 5, 0), ("refresh", 3, 1)])
+    def test_explicit_size_and_suggestions_execute_both_original_actions(
+            tmp_path, protocol, reverse, mode, expected_count, expected_page):
+        service, context, prior = seeded(tmp_path)
+        text = "给一些三个Agent的方案"
+        operations = [op("count", text, target="agent", mode="exact", value=3),
+                      op("recommend", text, mode=mode)]
+        if reverse:
+            operations.reverse()
+        current, edit, route, original = compile_turn(service, context, prior, text, operations, protocol)
+&gt;       assert edit.action == "edit"
+E       AssertionError: assert 'clarify' == 'edit'
+E         
+E         - edit
+E         + clarify
+
+tests\test_participant_compound_recommendation.py:97: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_recommendation" name="test_person_count_and_plan_count_have_separate_execution_parameters[False-legacy]" time="0.054" /><testcase classname="tests.test_participant_compound_recommendation" name="test_person_count_and_plan_count_have_separate_execution_parameters[False-typed]" time="0.051" /><testcase classname="tests.test_participant_compound_recommendation" name="test_person_count_and_plan_count_have_separate_execution_parameters[True-legacy]" time="0.046" /><testcase classname="tests.test_participant_compound_recommendation" name="test_person_count_and_plan_count_have_separate_execution_parameters[True-typed]" time="0.054" /><testcase classname="tests.test_participant_compound_recommendation" name="test_cap_and_recommendation_do_not_turn_the_cap_into_a_target[False]" time="0.049" /><testcase classname="tests.test_participant_compound_recommendation" name="test_cap_and_recommendation_do_not_turn_the_cap_into_a_target[True]" time="0.049" /><testcase classname="tests.test_participant_compound_recommendation" name="test_conflicting_target_and_cap_reject_entire_recommendation_batch[False]" time="0.050"><failure message="KeyError: 'decisionAudit'">tmp_path = WindowsPath('C:/Users/DWG/AppData/Local/Temp/pytest-of-DWG/pytest-2371/test_conflicting_target_and_ca0')
+reverse = False
+
+    @pytest.mark.parametrize("reverse", [False, True])
+    def test_conflicting_target_and_cap_reject_entire_recommendation_batch(tmp_path, reverse):
+        service, context, prior = seeded(tmp_path, cap=2)
+        text = "给一些三个Agent的方案"
+        operations = [op("count", text, target="agent", mode="exact", value=3),
+                      op("recommend", text, mode="more")]
+        if reverse:
+            operations.reverse()
+        current, edit, route, original = compile_turn(service, context, prior, text, operations)
+        assert edit.action == "clarify" and not edit.refresh_agents
+        assert edit.semantic_metrics["decisionAudit"]["effectiveOperations"] == []
+        assert recommendation_call(service, current, prior, edit) == []
+        service.apply(current, edit, route, expected_revision=prior.revision)
+        saved = service.repository.load(context)
+        assert business(saved) == business(prior)
+&gt;       assert saved.routing_trace["decisionAudit"]["proposedOperations"] == original
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'decisionAudit'
+
+tests\test_participant_compound_recommendation.py:166: KeyError</failure></testcase><testcase classname="tests.test_participant_compound_recommendation" name="test_conflicting_target_and_cap_reject_entire_recommendation_batch[True]" time="0.046"><failure message="KeyError: 'decisionAudit'">tmp_path = WindowsPath('C:/Users/DWG/AppData/Local/Temp/pytest-of-DWG/pytest-2371/test_conflicting_target_and_ca1')
+reverse = True
+
+    @pytest.mark.parametrize("reverse", [False, True])
+    def test_conflicting_target_and_cap_reject_entire_recommendation_batch(tmp_path, reverse):
+        service, context, prior = seeded(tmp_path, cap=2)
+        text = "给一些三个Agent的方案"
+        operations = [op("count", text, target="agent", mode="exact", value=3),
+                      op("recommend", text, mode="more")]
+        if reverse:
+            operations.reverse()
+        current, edit, route, original = compile_turn(service, context, prior, text, operations)
+        assert edit.action == "clarify" and not edit.refresh_agents
+        assert edit.semantic_metrics["decisionAudit"]["effectiveOperations"] == []
+        assert recommendation_call(service, current, prior, edit) == []
+        service.apply(current, edit, route, expected_revision=prior.revision)
+        saved = service.repository.load(context)
+        assert business(saved) == business(prior)
+&gt;       assert saved.routing_trace["decisionAudit"]["proposedOperations"] == original
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'decisionAudit'
+
+tests\test_participant_compound_recommendation.py:166: KeyError</failure></testcase><testcase classname="tests.test_participant_compound_recommendation" name="test_wrong_or_unauthorized_sibling_does_not_execute_legal_prefix[False-\u7ed9\u4e00\u4e9b\u4e09\u4e2aAgent\u7684\u65b9\u6848-exact-3-3]" time="0.047"><failure message="KeyError: 'decisionAudit'">tmp_path = WindowsPath('C:/Users/DWG/AppData/Local/Temp/pytest-of-DWG/pytest-2371/test_wrong_or_unauthorized_sib0')
+text = '给一些三个Agent的方案', count_mode = 'exact', count_value = 3
+recommend_value = 3, reverse = False
+
+    @pytest.mark.parametrize("text,count_mode,count_value,recommend_value", [
+        ("给一些三个Agent的方案", "exact", 3, 3),  # Agent人数不是方案套数。
+        ("给一些三个Agent的方案", "delta", 3, None),  # 不准纠正delta为exact。
+        ("再加入一个Agent", "delta", 1, None),  # 人数增加不是请求更多套方案。
+        ("如果给一些三个Agent的方案呢", "exact", 3, None),
+        ("不要给一些三个Agent的方案", "exact", 3, None),
+        ("他说给一些三个Agent的方案", "exact", 3, None),
+    ])
+    @pytest.mark.parametrize("reverse", [False, True])
+    def test_wrong_or_unauthorized_sibling_does_not_execute_legal_prefix(
+            tmp_path, text, count_mode, count_value, recommend_value, reverse):
+        service, context, prior = seeded(tmp_path)
+        operations = [op("count", text, target="agent", mode=count_mode, value=count_value),
+                      op("recommend", text, mode="more", value=recommend_value)]
+        if reverse:
+            operations.reverse()
+        current, edit, route, original = compile_turn(service, context, prior, text, operations)
+        assert edit.action == "clarify" and not edit.semantic_operations
+        assert edit.target_agents is None and edit.max_recommendations is None and not edit.refresh_agents
+        assert recommendation_call(service, current, prior, edit) == []
+        service.apply(current, edit, route, expected_revision=prior.revision)
+        saved = service.repository.load(context)
+        assert business(saved) == business(prior)
+&gt;       assert saved.routing_trace["decisionAudit"]["proposedOperations"] == original
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'decisionAudit'
+
+tests\test_participant_compound_recommendation.py:193: KeyError</failure></testcase><testcase classname="tests.test_participant_compound_recommendation" name="test_wrong_or_unauthorized_sibling_does_not_execute_legal_prefix[False-\u7ed9\u4e00\u4e9b\u4e09\u4e2aAgent\u7684\u65b9\u6848-delta-3-None]" time="0.047"><failure message="KeyError: 'decisionAudit'">tmp_path = WindowsPath('C:/Users/DWG/AppData/Local/Temp/pytest-of-DWG/pytest-2371/test_wrong_or_unauthorized_sib1')
+text = '给一些三个Agent的方案', count_mode = 'delta', count_value = 3
+recommend_value = None, reverse = False
+
+    @pytest.mark.parametrize("text,count_mode,count_value,recommend_value", [
+        ("给一些三个Agent的方案", "exact", 3, 3),  # Agent人数不是方案套数。
+        ("给一些三个Agent的方案", "delta", 3, None),  # 不准纠正delta为exact。
+        ("再加入一个Agent", "delta", 1, None),  # 人数增加不是请求更多套方案。
+        ("如果给一些三个Agent的方案呢", "exact", 3, None),
+        ("不要给一些三个Agent的方案", "exact", 3, None),
+        ("他说给一些三个Agent的方案", "exact", 3, None),
+    ])
+    @pytest.mark.parametrize("reverse", [False, True])
+    def test_wrong_or_unauthorized_sibling_does_not_execute_legal_prefix(
+            tmp_path, text, count_mode, count_value, recommend_value, reverse):
+        service, context, prior = seeded(tmp_path)
+        operations = [op("count", text, target="agent", mode=count_mode, value=count_value),
+                      op("recommend", text, mode="more", value=recommend_value)]
+        if reverse:
+            operations.reverse()
+        current, edit, route, original = compile_turn(service, context, prior, text, operations)
+        assert edit.action == "clarify" and not edit.semantic_operations
+        assert edit.target_agents is None and edit.max_recommendations is None and not edit.refresh_agents
+        assert recommendation_call(service, current, prior, edit) == []
+        service.apply(current, edit, route, expected_revision=prior.revision)
+        saved = service.repository.load(context)
+        assert business(saved) == business(prior)
+&gt;       assert saved.routing_trace["decisionAudit"]["proposedOperations"] == original
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'decisionAudit'
+
+tests\test_participant_compound_recommendation.py:193: KeyError</failure></testcase><testcase classname="tests.test_participant_compound_recommendation" name="test_wrong_or_unauthorized_sibling_does_not_execute_legal_prefix[False-\u518d\u52a0\u5165\u4e00\u4e2aAgent-delta-1-None]" time="0.048" /><testcase classname="tests.test_participant_compound_recommendation" name="test_wrong_or_unauthorized_sibling_does_not_execute_legal_prefix[False-\u5982\u679c\u7ed9\u4e00\u4e9b\u4e09\u4e2aAgent\u7684\u65b9\u6848\u5462-exact-3-None]" time="0.043"><failure message="KeyError: 'decisionAudit'">tmp_path = WindowsPath('C:/Users/DWG/AppData/Local/Temp/pytest-of-DWG/pytest-2371/test_wrong_or_unauthorized_sib3')
+text = '如果给一些三个Agent的方案呢', count_mode = 'exact', count_value = 3
+recommend_value = None, reverse = False
+
+    @pytest.mark.parametrize("text,count_mode,count_value,recommend_value", [
+        ("给一些三个Agent的方案", "exact", 3, 3),  # Agent人数不是方案套数。
+        ("给一些三个Agent的方案", "delta", 3, None),  # 不准纠正delta为exact。
+        ("再加入一个Agent", "delta", 1, None),  # 人数增加不是请求更多套方案。
+        ("如果给一些三个Agent的方案呢", "exact", 3, None),
+        ("不要给一些三个Agent的方案", "exact", 3, None),
+        ("他说给一些三个Agent的方案", "exact", 3, None),
+    ])
+    @pytest.mark.parametrize("reverse", [False, True])
+    def test_wrong_or_unauthorized_sibling_does_not_execute_legal_prefix(
+            tmp_path, text, count_mode, count_value, recommend_value, reverse):
+        service, context, prior = seeded(tmp_path)
+        operations = [op("count", text, target="agent", mode=count_mode, value=count_value),
+                      op("recommend", text, mode="more", value=recommend_value)]
+        if reverse:
+            operations.reverse()
+        current, edit, route, original = compile_turn(service, context, prior, text, operations)
+        assert edit.action == "clarify" and not edit.semantic_operations
+        assert edit.target_agents is None and edit.max_recommendations is None and not edit.refresh_agents
+        assert recommendation_call(service, current, prior, edit) == []
+        service.apply(current, edit, route, expected_revision=prior.revision)
+        saved = service.repository.load(context)
+        assert business(saved) == business(prior)
+&gt;       assert saved.routing_trace["decisionAudit"]["proposedOperations"] == original
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'decisionAudit'
+
+tests\test_participant_compound_recommendation.py:193: KeyError</failure></testcase><testcase classname="tests.test_participant_compound_recommendation" name="test_wrong_or_unauthorized_sibling_does_not_execute_legal_prefix[False-\u4e0d\u8981\u7ed9\u4e00\u4e9b\u4e09\u4e2aAgent\u7684\u65b9\u6848-exact-3-None]" time="0.049"><failure message="KeyError: 'decisionAudit'">tmp_path = WindowsPath('C:/Users/DWG/AppData/Local/Temp/pytest-of-DWG/pytest-2371/test_wrong_or_unauthorized_sib4')
+text = '不要给一些三个Agent的方案', count_mode = 'exact', count_value = 3
+recommend_value = None, reverse = False
+
+    @pytest.mark.parametrize("text,count_mode,count_value,recommend_value", [
+        ("给一些三个Agent的方案", "exact", 3, 3),  # Agent人数不是方案套数。
+        ("给一些三个Agent的方案", "delta", 3, None),  # 不准纠正delta为exact。
+        ("再加入一个Agent", "delta", 1, None),  # 人数增加不是请求更多套方案。
+        ("如果给一些三个Agent的方案呢", "exact", 3, None),
+        ("不要给一些三个Agent的方案", "exact", 3, None),
+        ("他说给一些三个Agent的方案", "exact", 3, None),
+    ])
+    @pytest.mark.parametrize("reverse", [False, True])
+    def test_wrong_or_unauthorized_sibling_does_not_execute_legal_prefix(
+            tmp_path, text, count_mode, count_value, recommend_value, reverse):
+        service, context, prior = seeded(tmp_path)
+        operations = [op("count", text, target="agent", mode=count_mode, value=count_value),
+                      op("recommend", text, mode="more", value=recommend_value)]
+        if reverse:
+            operations.reverse()
+        current, edit, route, original = compile_turn(service, context, prior, text, operations)
+        assert edit.action == "clarify" and not edit.semantic_operations
+        assert edit.target_agents is None and edit.max_recommendations is None and not edit.refresh_agents
+        assert recommendation_call(service, current, prior, edit) == []
+        service.apply(current, edit, route, expected_revision=prior.revision)
+        saved = service.repository.load(context)
+        assert business(saved) == business(prior)
+&gt;       assert saved.routing_trace["decisionAudit"]["proposedOperations"] == original
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'decisionAudit'
+
+tests\test_participant_compound_recommendation.py:193: KeyError</failure></testcase><testcase classname="tests.test_participant_compound_recommendation" name="test_wrong_or_unauthorized_sibling_does_not_execute_legal_prefix[False-\u4ed6\u8bf4\u7ed9\u4e00\u4e9b\u4e09\u4e2aAgent\u7684\u65b9\u6848-exact-3-None]" time="0.046"><failure message="KeyError: 'decisionAudit'">tmp_path = WindowsPath('C:/Users/DWG/AppData/Local/Temp/pytest-of-DWG/pytest-2371/test_wrong_or_unauthorized_sib5')
+text = '他说给一些三个Agent的方案', count_mode = 'exact', count_value = 3
+recommend_value = None, reverse = False
+
+    @pytest.mark.parametrize("text,count_mode,count_value,recommend_value", [
+        ("给一些三个Agent的方案", "exact", 3, 3),  # Agent人数不是方案套数。
+        ("给一些三个Agent的方案", "delta", 3, None),  # 不准纠正delta为exact。
+        ("再加入一个Agent", "delta", 1, None),  # 人数增加不是请求更多套方案。
+        ("如果给一些三个Agent的方案呢", "exact", 3, None),
+        ("不要给一些三个Agent的方案", "exact", 3, None),
+        ("他说给一些三个Agent的方案", "exact", 3, None),
+    ])
+    @pytest.mark.parametrize("reverse", [False, True])
+    def test_wrong_or_unauthorized_sibling_does_not_execute_legal_prefix(
+            tmp_path, text, count_mode, count_value, recommend_value, reverse):
+        service, context, prior = seeded(tmp_path)
+        operations = [op("count", text, target="agent", mode=count_mode, value=count_value),
+                      op("recommend", text, mode="more", value=recommend_value)]
+        if reverse:
+            operations.reverse()
+        current, edit, route, original = compile_turn(service, context, prior, text, operations)
+        assert edit.action == "clarify" and not edit.semantic_operations
+        assert edit.target_agents is None and edit.max_recommendations is None and not edit.refresh_agents
+        assert recommendation_call(service, current, prior, edit) == []
+        service.apply(current, edit, route, expected_revision=prior.revision)
+        saved = service.repository.load(context)
+        assert business(saved) == business(prior)
+&gt;       assert saved.routing_trace["decisionAudit"]["proposedOperations"] == original
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'decisionAudit'
+
+tests\test_participant_compound_recommendation.py:193: KeyError</failure></testcase><testcase classname="tests.test_participant_compound_recommendation" name="test_wrong_or_unauthorized_sibling_does_not_execute_legal_prefix[True-\u7ed9\u4e00\u4e9b\u4e09\u4e2aAgent\u7684\u65b9\u6848-exact-3-3]" time="0.043"><failure message="KeyError: 'decisionAudit'">tmp_path = WindowsPath('C:/Users/DWG/AppData/Local/Temp/pytest-of-DWG/pytest-2371/test_wrong_or_unauthorized_sib6')
+text = '给一些三个Agent的方案', count_mode = 'exact', count_value = 3
+recommend_value = 3, reverse = True
+
+    @pytest.mark.parametrize("text,count_mode,count_value,recommend_value", [
+        ("给一些三个Agent的方案", "exact", 3, 3),  # Agent人数不是方案套数。
+        ("给一些三个Agent的方案", "delta", 3, None),  # 不准纠正delta为exact。
+        ("再加入一个Agent", "delta", 1, None),  # 人数增加不是请求更多套方案。
+        ("如果给一些三个Agent的方案呢", "exact", 3, None),
+        ("不要给一些三个Agent的方案", "exact", 3, None),
+        ("他说给一些三个Agent的方案", "exact", 3, None),
+    ])
+    @pytest.mark.parametrize("reverse", [False, True])
+    def test_wrong_or_unauthorized_sibling_does_not_execute_legal_prefix(
+            tmp_path, text, count_mode, count_value, recommend_value, reverse):
+        service, context, prior = seeded(tmp_path)
+        operations = [op("count", text, target="agent", mode=count_mode, value=count_value),
+                      op("recommend", text, mode="more", value=recommend_value)]
+        if reverse:
+            operations.reverse()
+        current, edit, route, original = compile_turn(service, context, prior, text, operations)
+        assert edit.action == "clarify" and not edit.semantic_operations
+        assert edit.target_agents is None and edit.max_recommendations is None and not edit.refresh_agents
+        assert recommendation_call(service, current, prior, edit) == []
+        service.apply(current, edit, route, expected_revision=prior.revision)
+        saved = service.repository.load(context)
+        assert business(saved) == business(prior)
+&gt;       assert saved.routing_trace["decisionAudit"]["proposedOperations"] == original
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'decisionAudit'
+
+tests\test_participant_compound_recommendation.py:193: KeyError</failure></testcase><testcase classname="tests.test_participant_compound_recommendation" name="test_wrong_or_unauthorized_sibling_does_not_execute_legal_prefix[True-\u7ed9\u4e00\u4e9b\u4e09\u4e2aAgent\u7684\u65b9\u6848-delta-3-None]" time="0.045"><failure message="KeyError: 'decisionAudit'">tmp_path = WindowsPath('C:/Users/DWG/AppData/Local/Temp/pytest-of-DWG/pytest-2371/test_wrong_or_unauthorized_sib7')
+text = '给一些三个Agent的方案', count_mode = 'delta', count_value = 3
+recommend_value = None, reverse = True
+
+    @pytest.mark.parametrize("text,count_mode,count_value,recommend_value", [
+        ("给一些三个Agent的方案", "exact", 3, 3),  # Agent人数不是方案套数。
+        ("给一些三个Agent的方案", "delta", 3, None),  # 不准纠正delta为exact。
+        ("再加入一个Agent", "delta", 1, None),  # 人数增加不是请求更多套方案。
+        ("如果给一些三个Agent的方案呢", "exact", 3, None),
+        ("不要给一些三个Agent的方案", "exact", 3, None),
+        ("他说给一些三个Agent的方案", "exact", 3, None),
+    ])
+    @pytest.mark.parametrize("reverse", [False, True])
+    def test_wrong_or_unauthorized_sibling_does_not_execute_legal_prefix(
+            tmp_path, text, count_mode, count_value, recommend_value, reverse):
+        service, context, prior = seeded(tmp_path)
+        operations = [op("count", text, target="agent", mode=count_mode, value=count_value),
+                      op("recommend", text, mode="more", value=recommend_value)]
+        if reverse:
+            operations.reverse()
+        current, edit, route, original = compile_turn(service, context, prior, text, operations)
+        assert edit.action == "clarify" and not edit.semantic_operations
+        assert edit.target_agents is None and edit.max_recommendations is None and not edit.refresh_agents
+        assert recommendation_call(service, current, prior, edit) == []
+        service.apply(current, edit, route, expected_revision=prior.revision)
+        saved = service.repository.load(context)
+        assert business(saved) == business(prior)
+&gt;       assert saved.routing_trace["decisionAudit"]["proposedOperations"] == original
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'decisionAudit'
+
+tests\test_participant_compound_recommendation.py:193: KeyError</failure></testcase><testcase classname="tests.test_participant_compound_recommendation" name="test_wrong_or_unauthorized_sibling_does_not_execute_legal_prefix[True-\u518d\u52a0\u5165\u4e00\u4e2aAgent-delta-1-None]" time="0.047" /><testcase classname="tests.test_participant_compound_recommendation" name="test_wrong_or_unauthorized_sibling_does_not_execute_legal_prefix[True-\u5982\u679c\u7ed9\u4e00\u4e9b\u4e09\u4e2aAgent\u7684\u65b9\u6848\u5462-exact-3-None]" time="0.043"><failure message="KeyError: 'decisionAudit'">tmp_path = WindowsPath('C:/Users/DWG/AppData/Local/Temp/pytest-of-DWG/pytest-2371/test_wrong_or_unauthorized_sib9')
+text = '如果给一些三个Agent的方案呢', count_mode = 'exact', count_value = 3
+recommend_value = None, reverse = True
+
+    @pytest.mark.parametrize("text,count_mode,count_value,recommend_value", [
+        ("给一些三个Agent的方案", "exact", 3, 3),  # Agent人数不是方案套数。
+        ("给一些三个Agent的方案", "delta", 3, None),  # 不准纠正delta为exact。
+        ("再加入一个Agent", "delta", 1, None),  # 人数增加不是请求更多套方案。
+        ("如果给一些三个Agent的方案呢", "exact", 3, None),
+        ("不要给一些三个Agent的方案", "exact", 3, None),
+        ("他说给一些三个Agent的方案", "exact", 3, None),
+    ])
+    @pytest.mark.parametrize("reverse", [False, True])
+    def test_wrong_or_unauthorized_sibling_does_not_execute_legal_prefix(
+            tmp_path, text, count_mode, count_value, recommend_value, reverse):
+        service, context, prior = seeded(tmp_path)
+        operations = [op("count", text, target="agent", mode=count_mode, value=count_value),
+                      op("recommend", text, mode="more", value=recommend_value)]
+        if reverse:
+            operations.reverse()
+        current, edit, route, original = compile_turn(service, context, prior, text, operations)
+        assert edit.action == "clarify" and not edit.semantic_operations
+        assert edit.target_agents is None and edit.max_recommendations is None and not edit.refresh_agents
+        assert recommendation_call(service, current, prior, edit) == []
+        service.apply(current, edit, route, expected_revision=prior.revision)
+        saved = service.repository.load(context)
+        assert business(saved) == business(prior)
+&gt;       assert saved.routing_trace["decisionAudit"]["proposedOperations"] == original
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'decisionAudit'
+
+tests\test_participant_compound_recommendation.py:193: KeyError</failure></testcase><testcase classname="tests.test_participant_compound_recommendation" name="test_wrong_or_unauthorized_sibling_does_not_execute_legal_prefix[True-\u4e0d\u8981\u7ed9\u4e00\u4e9b\u4e09\u4e2aAgent\u7684\u65b9\u6848-exact-3-None]" time="0.045"><failure message="KeyError: 'decisionAudit'">tmp_path = WindowsPath('C:/Users/DWG/AppData/Local/Temp/pytest-of-DWG/pytest-2371/test_wrong_or_unauthorized_sib10')
+text = '不要给一些三个Agent的方案', count_mode = 'exact', count_value = 3
+recommend_value = None, reverse = True
+
+    @pytest.mark.parametrize("text,count_mode,count_value,recommend_value", [
+        ("给一些三个Agent的方案", "exact", 3, 3),  # Agent人数不是方案套数。
+        ("给一些三个Agent的方案", "delta", 3, None),  # 不准纠正delta为exact。
+        ("再加入一个Agent", "delta", 1, None),  # 人数增加不是请求更多套方案。
+        ("如果给一些三个Agent的方案呢", "exact", 3, None),
+        ("不要给一些三个Agent的方案", "exact", 3, None),
+        ("他说给一些三个Agent的方案", "exact", 3, None),
+    ])
+    @pytest.mark.parametrize("reverse", [False, True])
+    def test_wrong_or_unauthorized_sibling_does_not_execute_legal_prefix(
+            tmp_path, text, count_mode, count_value, recommend_value, reverse):
+        service, context, prior = seeded(tmp_path)
+        operations = [op("count", text, target="agent", mode=count_mode, value=count_value),
+                      op("recommend", text, mode="more", value=recommend_value)]
+        if reverse:
+            operations.reverse()
+        current, edit, route, original = compile_turn(service, context, prior, text, operations)
+        assert edit.action == "clarify" and not edit.semantic_operations
+        assert edit.target_agents is None and edit.max_recommendations is None and not edit.refresh_agents
+        assert recommendation_call(service, current, prior, edit) == []
+        service.apply(current, edit, route, expected_revision=prior.revision)
+        saved = service.repository.load(context)
+        assert business(saved) == business(prior)
+&gt;       assert saved.routing_trace["decisionAudit"]["proposedOperations"] == original
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'decisionAudit'
+
+tests\test_participant_compound_recommendation.py:193: KeyError</failure></testcase><testcase classname="tests.test_participant_compound_recommendation" name="test_wrong_or_unauthorized_sibling_does_not_execute_legal_prefix[True-\u4ed6\u8bf4\u7ed9\u4e00\u4e9b\u4e09\u4e2aAgent\u7684\u65b9\u6848-exact-3-None]" time="0.043"><failure message="KeyError: 'decisionAudit'">tmp_path = WindowsPath('C:/Users/DWG/AppData/Local/Temp/pytest-of-DWG/pytest-2371/test_wrong_or_unauthorized_sib11')
+text = '他说给一些三个Agent的方案', count_mode = 'exact', count_value = 3
+recommend_value = None, reverse = True
+
+    @pytest.mark.parametrize("text,count_mode,count_value,recommend_value", [
+        ("给一些三个Agent的方案", "exact", 3, 3),  # Agent人数不是方案套数。
+        ("给一些三个Agent的方案", "delta", 3, None),  # 不准纠正delta为exact。
+        ("再加入一个Agent", "delta", 1, None),  # 人数增加不是请求更多套方案。
+        ("如果给一些三个Agent的方案呢", "exact", 3, None),
+        ("不要给一些三个Agent的方案", "exact", 3, None),
+        ("他说给一些三个Agent的方案", "exact", 3, None),
+    ])
+    @pytest.mark.parametrize("reverse", [False, True])
+    def test_wrong_or_unauthorized_sibling_does_not_execute_legal_prefix(
+            tmp_path, text, count_mode, count_value, recommend_value, reverse):
+        service, context, prior = seeded(tmp_path)
+        operations = [op("count", text, target="agent", mode=count_mode, value=count_value),
+                      op("recommend", text, mode="more", value=recommend_value)]
+        if reverse:
+            operations.reverse()
+        current, edit, route, original = compile_turn(service, context, prior, text, operations)
+        assert edit.action == "clarify" and not edit.semantic_operations
+        assert edit.target_agents is None and edit.max_recommendations is None and not edit.refresh_agents
+        assert recommendation_call(service, current, prior, edit) == []
+        service.apply(current, edit, route, expected_revision=prior.revision)
+        saved = service.repository.load(context)
+        assert business(saved) == business(prior)
+&gt;       assert saved.routing_trace["decisionAudit"]["proposedOperations"] == original
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'decisionAudit'
+
+tests\test_participant_compound_recommendation.py:193: KeyError</failure></testcase><testcase classname="tests.test_participant_compound_recommendation" name="test_recommendation_cannot_borrow_a_numeric_plan_limit_from_history" time="0.045" /><testcase classname="tests.test_participant_compound_recommendation" name="test_zero_target_and_requesting_agent_recommendations_are_atomic_conflict[False]" time="0.038"><failure message="AssertionError: order must not choose between forbidden and requested&#10;assert 'edit' == 'clarify'&#10;  &#10;  - clarify&#10;  + edit">tmp_path = WindowsPath('C:/Users/DWG/AppData/Local/Temp/pytest-of-DWG/pytest-2371/test_zero_target_and_requestin0')
+reverse = False
+
+    @pytest.mark.parametrize("reverse", [False, True])
+    def test_zero_target_and_requesting_agent_recommendations_are_atomic_conflict(tmp_path, reverse):
+        service, context, prior = seeded(tmp_path)
+        text = "Agent总共零个，给更多Agent方案"
+        operations = [op("count", "Agent总共零个", target="agent", mode="exact", value=0),
+                      op("recommend", "给更多Agent方案", mode="more")]
+        if reverse:
+            operations.reverse()
+        current, edit, route, original = compile_turn(service, context, prior, text, operations)
+&gt;       assert edit.action == "clarify", "order must not choose between forbidden and requested"
+E       AssertionError: order must not choose between forbidden and requested
+E       assert 'edit' == 'clarify'
+E         
+E         - clarify
+E         + edit
+
+tests\test_participant_compound_recommendation.py:217: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_recommendation" name="test_zero_target_and_requesting_agent_recommendations_are_atomic_conflict[True]" time="0.039"><failure message="AssertionError: order must not choose between forbidden and requested&#10;assert 'edit' == 'clarify'&#10;  &#10;  - clarify&#10;  + edit">tmp_path = WindowsPath('C:/Users/DWG/AppData/Local/Temp/pytest-of-DWG/pytest-2371/test_zero_target_and_requestin1')
+reverse = True
+
+    @pytest.mark.parametrize("reverse", [False, True])
+    def test_zero_target_and_requesting_agent_recommendations_are_atomic_conflict(tmp_path, reverse):
+        service, context, prior = seeded(tmp_path)
+        text = "Agent总共零个，给更多Agent方案"
+        operations = [op("count", "Agent总共零个", target="agent", mode="exact", value=0),
+                      op("recommend", "给更多Agent方案", mode="more")]
+        if reverse:
+            operations.reverse()
+        current, edit, route, original = compile_turn(service, context, prior, text, operations)
+&gt;       assert edit.action == "clarify", "order must not choose between forbidden and requested"
+E       AssertionError: order must not choose between forbidden and requested
+E       assert 'edit' == 'clarify'
+E         
+E         - clarify
+E         + edit
+
+tests\test_participant_compound_recommendation.py:217: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_recommendation" name="test_following_delta_uses_the_successfully_persisted_size_without_reset" time="0.038"><failure message="AssertionError: assert 'clarify' == 'edit'&#10;  &#10;  - edit&#10;  + clarify">tmp_path = WindowsPath('C:/Users/DWG/AppData/Local/Temp/pytest-of-DWG/pytest-2371/test_following_delta_uses_the_0')
+
+    def test_following_delta_uses_the_successfully_persisted_size_without_reset(tmp_path):
+        service, context, prior = seeded(tmp_path, cap=4)
+        first = "给一些三个Agent的方案"
+        current, edit, route, _ = compile_turn(service, context, prior, first, [
+            op("count", first, target="agent", mode="exact", value=3),
+            op("recommend", first, mode="more")])
+&gt;       assert edit.action == "edit"
+E       AssertionError: assert 'clarify' == 'edit'
+E         
+E         - edit
+E         + clarify
+
+tests\test_participant_compound_recommendation.py:230: AssertionError</failure></testcase></testsuite></testsuites>

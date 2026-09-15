@@ -1,0 +1,608 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="26" skipped="0" tests="51" time="0.651" timestamp="2026-09-15T22:01:41.786329+08:00" hostname="DESKTOP-JQ7E817"><testcase classname="tests.test_participant_compound_preservation" name="test_declared_preservation_plus_query_keeps_field_and_audit[\u4e0d\u80fd\u53d6\u6d88{field}-\u4e0a\u9650-max_-agent-Agent-agents]" time="0.006"><failure message="AssertionError: assert ('llm_ops_ambiguous' == 'llm_ops'&#10;  &#10;  - llm_ops&#10;  + llm_ops_ambiguous)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000016CFFC142C0&gt;)
+target = 'agent', label = 'Agent', stem = 'agents', scope = '上限'
+prefix = 'max_', shape = '不能取消{field}'
+
+    @pytest.mark.parametrize("target,label,stem", SUBJECTS)
+    @pytest.mark.parametrize("scope,prefix", [("上限", "max_"), ("目标", "target_")])
+    @pytest.mark.parametrize("shape", ["不能取消{field}", "不要把{field}取消", "{field}不允许撤销"])
+    def test_declared_preservation_plus_query_keeps_field_and_audit(compiler, target, label, stem, scope, prefix, shape):
+        protection = shape.format(field=label + scope)
+        query = "看看当前设置"
+        operations = [op("count", protection, target=target, mode="keep"), op("query", query, mode="status")]
+        edit, mode = compile_proposal(compiler, protection + "，" + query, operations)
+&gt;       assert mode == "llm_ops" and edit.action == "query" and edit.query_kind == "status"
+E       AssertionError: assert ('llm_ops_ambiguous' == 'llm_ops'
+E         
+E         - llm_ops
+E         + llm_ops_ambiguous)
+
+tests\test_participant_compound_preservation.py:51: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_preservation" name="test_declared_preservation_plus_query_keeps_field_and_audit[\u4e0d\u80fd\u53d6\u6d88{field}-\u4e0a\u9650-max_-human-\u771f\u4eba-humans]" time="0.001"><failure message="AssertionError: assert ('llm_ops_ambiguous' == 'llm_ops'&#10;  &#10;  - llm_ops&#10;  + llm_ops_ambiguous)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000016CFFC14560&gt;)
+target = 'human', label = '真人', stem = 'humans', scope = '上限', prefix = 'max_'
+shape = '不能取消{field}'
+
+    @pytest.mark.parametrize("target,label,stem", SUBJECTS)
+    @pytest.mark.parametrize("scope,prefix", [("上限", "max_"), ("目标", "target_")])
+    @pytest.mark.parametrize("shape", ["不能取消{field}", "不要把{field}取消", "{field}不允许撤销"])
+    def test_declared_preservation_plus_query_keeps_field_and_audit(compiler, target, label, stem, scope, prefix, shape):
+        protection = shape.format(field=label + scope)
+        query = "看看当前设置"
+        operations = [op("count", protection, target=target, mode="keep"), op("query", query, mode="status")]
+        edit, mode = compile_proposal(compiler, protection + "，" + query, operations)
+&gt;       assert mode == "llm_ops" and edit.action == "query" and edit.query_kind == "status"
+E       AssertionError: assert ('llm_ops_ambiguous' == 'llm_ops'
+E         
+E         - llm_ops
+E         + llm_ops_ambiguous)
+
+tests\test_participant_compound_preservation.py:51: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_preservation" name="test_declared_preservation_plus_query_keeps_field_and_audit[\u4e0d\u80fd\u53d6\u6d88{field}-\u4e0a\u9650-max_-total-\u603b\u6210\u5458-total_members]" time="0.001"><failure message="AssertionError: assert ('llm_ops_ambiguous' == 'llm_ops'&#10;  &#10;  - llm_ops&#10;  + llm_ops_ambiguous)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000016CFFC16990&gt;)
+target = 'total', label = '总成员', stem = 'total_members', scope = '上限'
+prefix = 'max_', shape = '不能取消{field}'
+
+    @pytest.mark.parametrize("target,label,stem", SUBJECTS)
+    @pytest.mark.parametrize("scope,prefix", [("上限", "max_"), ("目标", "target_")])
+    @pytest.mark.parametrize("shape", ["不能取消{field}", "不要把{field}取消", "{field}不允许撤销"])
+    def test_declared_preservation_plus_query_keeps_field_and_audit(compiler, target, label, stem, scope, prefix, shape):
+        protection = shape.format(field=label + scope)
+        query = "看看当前设置"
+        operations = [op("count", protection, target=target, mode="keep"), op("query", query, mode="status")]
+        edit, mode = compile_proposal(compiler, protection + "，" + query, operations)
+&gt;       assert mode == "llm_ops" and edit.action == "query" and edit.query_kind == "status"
+E       AssertionError: assert ('llm_ops_ambiguous' == 'llm_ops'
+E         
+E         - llm_ops
+E         + llm_ops_ambiguous)
+
+tests\test_participant_compound_preservation.py:51: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_preservation" name="test_declared_preservation_plus_query_keeps_field_and_audit[\u4e0d\u80fd\u53d6\u6d88{field}-\u76ee\u6807-target_-agent-Agent-agents]" time="0.001"><failure message="AssertionError: assert ('llm_ops_ambiguous' == 'llm_ops'&#10;  &#10;  - llm_ops&#10;  + llm_ops_ambiguous)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000016CFFC14530&gt;)
+target = 'agent', label = 'Agent', stem = 'agents', scope = '目标'
+prefix = 'target_', shape = '不能取消{field}'
+
+    @pytest.mark.parametrize("target,label,stem", SUBJECTS)
+    @pytest.mark.parametrize("scope,prefix", [("上限", "max_"), ("目标", "target_")])
+    @pytest.mark.parametrize("shape", ["不能取消{field}", "不要把{field}取消", "{field}不允许撤销"])
+    def test_declared_preservation_plus_query_keeps_field_and_audit(compiler, target, label, stem, scope, prefix, shape):
+        protection = shape.format(field=label + scope)
+        query = "看看当前设置"
+        operations = [op("count", protection, target=target, mode="keep"), op("query", query, mode="status")]
+        edit, mode = compile_proposal(compiler, protection + "，" + query, operations)
+&gt;       assert mode == "llm_ops" and edit.action == "query" and edit.query_kind == "status"
+E       AssertionError: assert ('llm_ops_ambiguous' == 'llm_ops'
+E         
+E         - llm_ops
+E         + llm_ops_ambiguous)
+
+tests\test_participant_compound_preservation.py:51: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_preservation" name="test_declared_preservation_plus_query_keeps_field_and_audit[\u4e0d\u80fd\u53d6\u6d88{field}-\u76ee\u6807-target_-human-\u771f\u4eba-humans]" time="0.001"><failure message="AssertionError: assert ('llm_ops_ambiguous' == 'llm_ops'&#10;  &#10;  - llm_ops&#10;  + llm_ops_ambiguous)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000016CFFC14A40&gt;)
+target = 'human', label = '真人', stem = 'humans', scope = '目标'
+prefix = 'target_', shape = '不能取消{field}'
+
+    @pytest.mark.parametrize("target,label,stem", SUBJECTS)
+    @pytest.mark.parametrize("scope,prefix", [("上限", "max_"), ("目标", "target_")])
+    @pytest.mark.parametrize("shape", ["不能取消{field}", "不要把{field}取消", "{field}不允许撤销"])
+    def test_declared_preservation_plus_query_keeps_field_and_audit(compiler, target, label, stem, scope, prefix, shape):
+        protection = shape.format(field=label + scope)
+        query = "看看当前设置"
+        operations = [op("count", protection, target=target, mode="keep"), op("query", query, mode="status")]
+        edit, mode = compile_proposal(compiler, protection + "，" + query, operations)
+&gt;       assert mode == "llm_ops" and edit.action == "query" and edit.query_kind == "status"
+E       AssertionError: assert ('llm_ops_ambiguous' == 'llm_ops'
+E         
+E         - llm_ops
+E         + llm_ops_ambiguous)
+
+tests\test_participant_compound_preservation.py:51: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_preservation" name="test_declared_preservation_plus_query_keeps_field_and_audit[\u4e0d\u80fd\u53d6\u6d88{field}-\u76ee\u6807-target_-total-\u603b\u6210\u5458-total_members]" time="0.001"><failure message="AssertionError: assert ('llm_ops_ambiguous' == 'llm_ops'&#10;  &#10;  - llm_ops&#10;  + llm_ops_ambiguous)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000016CFFC16840&gt;)
+target = 'total', label = '总成员', stem = 'total_members', scope = '目标'
+prefix = 'target_', shape = '不能取消{field}'
+
+    @pytest.mark.parametrize("target,label,stem", SUBJECTS)
+    @pytest.mark.parametrize("scope,prefix", [("上限", "max_"), ("目标", "target_")])
+    @pytest.mark.parametrize("shape", ["不能取消{field}", "不要把{field}取消", "{field}不允许撤销"])
+    def test_declared_preservation_plus_query_keeps_field_and_audit(compiler, target, label, stem, scope, prefix, shape):
+        protection = shape.format(field=label + scope)
+        query = "看看当前设置"
+        operations = [op("count", protection, target=target, mode="keep"), op("query", query, mode="status")]
+        edit, mode = compile_proposal(compiler, protection + "，" + query, operations)
+&gt;       assert mode == "llm_ops" and edit.action == "query" and edit.query_kind == "status"
+E       AssertionError: assert ('llm_ops_ambiguous' == 'llm_ops'
+E         
+E         - llm_ops
+E         + llm_ops_ambiguous)
+
+tests\test_participant_compound_preservation.py:51: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_preservation" name="test_declared_preservation_plus_query_keeps_field_and_audit[\u4e0d\u8981\u628a{field}\u53d6\u6d88-\u4e0a\u9650-max_-agent-Agent-agents]" time="0.001"><failure message="AssertionError: assert ('llm_ops_ambiguous' == 'llm_ops'&#10;  &#10;  - llm_ops&#10;  + llm_ops_ambiguous)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000016CFFC99D60&gt;)
+target = 'agent', label = 'Agent', stem = 'agents', scope = '上限'
+prefix = 'max_', shape = '不要把{field}取消'
+
+    @pytest.mark.parametrize("target,label,stem", SUBJECTS)
+    @pytest.mark.parametrize("scope,prefix", [("上限", "max_"), ("目标", "target_")])
+    @pytest.mark.parametrize("shape", ["不能取消{field}", "不要把{field}取消", "{field}不允许撤销"])
+    def test_declared_preservation_plus_query_keeps_field_and_audit(compiler, target, label, stem, scope, prefix, shape):
+        protection = shape.format(field=label + scope)
+        query = "看看当前设置"
+        operations = [op("count", protection, target=target, mode="keep"), op("query", query, mode="status")]
+        edit, mode = compile_proposal(compiler, protection + "，" + query, operations)
+&gt;       assert mode == "llm_ops" and edit.action == "query" and edit.query_kind == "status"
+E       AssertionError: assert ('llm_ops_ambiguous' == 'llm_ops'
+E         
+E         - llm_ops
+E         + llm_ops_ambiguous)
+
+tests\test_participant_compound_preservation.py:51: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_preservation" name="test_declared_preservation_plus_query_keeps_field_and_audit[\u4e0d\u8981\u628a{field}\u53d6\u6d88-\u4e0a\u9650-max_-human-\u771f\u4eba-humans]" time="0.001"><failure message="AssertionError: assert ('llm_ops_ambiguous' == 'llm_ops'&#10;  &#10;  - llm_ops&#10;  + llm_ops_ambiguous)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000016CFFC9AD80&gt;)
+target = 'human', label = '真人', stem = 'humans', scope = '上限', prefix = 'max_'
+shape = '不要把{field}取消'
+
+    @pytest.mark.parametrize("target,label,stem", SUBJECTS)
+    @pytest.mark.parametrize("scope,prefix", [("上限", "max_"), ("目标", "target_")])
+    @pytest.mark.parametrize("shape", ["不能取消{field}", "不要把{field}取消", "{field}不允许撤销"])
+    def test_declared_preservation_plus_query_keeps_field_and_audit(compiler, target, label, stem, scope, prefix, shape):
+        protection = shape.format(field=label + scope)
+        query = "看看当前设置"
+        operations = [op("count", protection, target=target, mode="keep"), op("query", query, mode="status")]
+        edit, mode = compile_proposal(compiler, protection + "，" + query, operations)
+&gt;       assert mode == "llm_ops" and edit.action == "query" and edit.query_kind == "status"
+E       AssertionError: assert ('llm_ops_ambiguous' == 'llm_ops'
+E         
+E         - llm_ops
+E         + llm_ops_ambiguous)
+
+tests\test_participant_compound_preservation.py:51: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_preservation" name="test_declared_preservation_plus_query_keeps_field_and_audit[\u4e0d\u8981\u628a{field}\u53d6\u6d88-\u4e0a\u9650-max_-total-\u603b\u6210\u5458-total_members]" time="0.001"><failure message="AssertionError: assert ('llm_ops_ambiguous' == 'llm_ops'&#10;  &#10;  - llm_ops&#10;  + llm_ops_ambiguous)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000016CFFC9BA70&gt;)
+target = 'total', label = '总成员', stem = 'total_members', scope = '上限'
+prefix = 'max_', shape = '不要把{field}取消'
+
+    @pytest.mark.parametrize("target,label,stem", SUBJECTS)
+    @pytest.mark.parametrize("scope,prefix", [("上限", "max_"), ("目标", "target_")])
+    @pytest.mark.parametrize("shape", ["不能取消{field}", "不要把{field}取消", "{field}不允许撤销"])
+    def test_declared_preservation_plus_query_keeps_field_and_audit(compiler, target, label, stem, scope, prefix, shape):
+        protection = shape.format(field=label + scope)
+        query = "看看当前设置"
+        operations = [op("count", protection, target=target, mode="keep"), op("query", query, mode="status")]
+        edit, mode = compile_proposal(compiler, protection + "，" + query, operations)
+&gt;       assert mode == "llm_ops" and edit.action == "query" and edit.query_kind == "status"
+E       AssertionError: assert ('llm_ops_ambiguous' == 'llm_ops'
+E         
+E         - llm_ops
+E         + llm_ops_ambiguous)
+
+tests\test_participant_compound_preservation.py:51: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_preservation" name="test_declared_preservation_plus_query_keeps_field_and_audit[\u4e0d\u8981\u628a{field}\u53d6\u6d88-\u76ee\u6807-target_-agent-Agent-agents]" time="0.001"><failure message="AssertionError: assert ('llm_ops_ambiguous' == 'llm_ops'&#10;  &#10;  - llm_ops&#10;  + llm_ops_ambiguous)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000016CFFC99220&gt;)
+target = 'agent', label = 'Agent', stem = 'agents', scope = '目标'
+prefix = 'target_', shape = '不要把{field}取消'
+
+    @pytest.mark.parametrize("target,label,stem", SUBJECTS)
+    @pytest.mark.parametrize("scope,prefix", [("上限", "max_"), ("目标", "target_")])
+    @pytest.mark.parametrize("shape", ["不能取消{field}", "不要把{field}取消", "{field}不允许撤销"])
+    def test_declared_preservation_plus_query_keeps_field_and_audit(compiler, target, label, stem, scope, prefix, shape):
+        protection = shape.format(field=label + scope)
+        query = "看看当前设置"
+        operations = [op("count", protection, target=target, mode="keep"), op("query", query, mode="status")]
+        edit, mode = compile_proposal(compiler, protection + "，" + query, operations)
+&gt;       assert mode == "llm_ops" and edit.action == "query" and edit.query_kind == "status"
+E       AssertionError: assert ('llm_ops_ambiguous' == 'llm_ops'
+E         
+E         - llm_ops
+E         + llm_ops_ambiguous)
+
+tests\test_participant_compound_preservation.py:51: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_preservation" name="test_declared_preservation_plus_query_keeps_field_and_audit[\u4e0d\u8981\u628a{field}\u53d6\u6d88-\u76ee\u6807-target_-human-\u771f\u4eba-humans]" time="0.001"><failure message="AssertionError: assert ('llm_ops_ambiguous' == 'llm_ops'&#10;  &#10;  - llm_ops&#10;  + llm_ops_ambiguous)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000016CFFC9B7D0&gt;)
+target = 'human', label = '真人', stem = 'humans', scope = '目标'
+prefix = 'target_', shape = '不要把{field}取消'
+
+    @pytest.mark.parametrize("target,label,stem", SUBJECTS)
+    @pytest.mark.parametrize("scope,prefix", [("上限", "max_"), ("目标", "target_")])
+    @pytest.mark.parametrize("shape", ["不能取消{field}", "不要把{field}取消", "{field}不允许撤销"])
+    def test_declared_preservation_plus_query_keeps_field_and_audit(compiler, target, label, stem, scope, prefix, shape):
+        protection = shape.format(field=label + scope)
+        query = "看看当前设置"
+        operations = [op("count", protection, target=target, mode="keep"), op("query", query, mode="status")]
+        edit, mode = compile_proposal(compiler, protection + "，" + query, operations)
+&gt;       assert mode == "llm_ops" and edit.action == "query" and edit.query_kind == "status"
+E       AssertionError: assert ('llm_ops_ambiguous' == 'llm_ops'
+E         
+E         - llm_ops
+E         + llm_ops_ambiguous)
+
+tests\test_participant_compound_preservation.py:51: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_preservation" name="test_declared_preservation_plus_query_keeps_field_and_audit[\u4e0d\u8981\u628a{field}\u53d6\u6d88-\u76ee\u6807-target_-total-\u603b\u6210\u5458-total_members]" time="0.001"><failure message="AssertionError: assert ('llm_ops_ambiguous' == 'llm_ops'&#10;  &#10;  - llm_ops&#10;  + llm_ops_ambiguous)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000016CFFC84D40&gt;)
+target = 'total', label = '总成员', stem = 'total_members', scope = '目标'
+prefix = 'target_', shape = '不要把{field}取消'
+
+    @pytest.mark.parametrize("target,label,stem", SUBJECTS)
+    @pytest.mark.parametrize("scope,prefix", [("上限", "max_"), ("目标", "target_")])
+    @pytest.mark.parametrize("shape", ["不能取消{field}", "不要把{field}取消", "{field}不允许撤销"])
+    def test_declared_preservation_plus_query_keeps_field_and_audit(compiler, target, label, stem, scope, prefix, shape):
+        protection = shape.format(field=label + scope)
+        query = "看看当前设置"
+        operations = [op("count", protection, target=target, mode="keep"), op("query", query, mode="status")]
+        edit, mode = compile_proposal(compiler, protection + "，" + query, operations)
+&gt;       assert mode == "llm_ops" and edit.action == "query" and edit.query_kind == "status"
+E       AssertionError: assert ('llm_ops_ambiguous' == 'llm_ops'
+E         
+E         - llm_ops
+E         + llm_ops_ambiguous)
+
+tests\test_participant_compound_preservation.py:51: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_preservation" name="test_declared_preservation_plus_query_keeps_field_and_audit[{field}\u4e0d\u5141\u8bb8\u64a4\u9500-\u4e0a\u9650-max_-agent-Agent-agents]" time="0.001"><failure message="AssertionError: assert ('llm_ops_ambiguous' == 'llm_ops'&#10;  &#10;  - llm_ops&#10;  + llm_ops_ambiguous)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000016CFFC86990&gt;)
+target = 'agent', label = 'Agent', stem = 'agents', scope = '上限'
+prefix = 'max_', shape = '{field}不允许撤销'
+
+    @pytest.mark.parametrize("target,label,stem", SUBJECTS)
+    @pytest.mark.parametrize("scope,prefix", [("上限", "max_"), ("目标", "target_")])
+    @pytest.mark.parametrize("shape", ["不能取消{field}", "不要把{field}取消", "{field}不允许撤销"])
+    def test_declared_preservation_plus_query_keeps_field_and_audit(compiler, target, label, stem, scope, prefix, shape):
+        protection = shape.format(field=label + scope)
+        query = "看看当前设置"
+        operations = [op("count", protection, target=target, mode="keep"), op("query", query, mode="status")]
+        edit, mode = compile_proposal(compiler, protection + "，" + query, operations)
+&gt;       assert mode == "llm_ops" and edit.action == "query" and edit.query_kind == "status"
+E       AssertionError: assert ('llm_ops_ambiguous' == 'llm_ops'
+E         
+E         - llm_ops
+E         + llm_ops_ambiguous)
+
+tests\test_participant_compound_preservation.py:51: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_preservation" name="test_declared_preservation_plus_query_keeps_field_and_audit[{field}\u4e0d\u5141\u8bb8\u64a4\u9500-\u4e0a\u9650-max_-human-\u771f\u4eba-humans]" time="0.001"><failure message="AssertionError: assert ('llm_ops_ambiguous' == 'llm_ops'&#10;  &#10;  - llm_ops&#10;  + llm_ops_ambiguous)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000016CFFC87350&gt;)
+target = 'human', label = '真人', stem = 'humans', scope = '上限', prefix = 'max_'
+shape = '{field}不允许撤销'
+
+    @pytest.mark.parametrize("target,label,stem", SUBJECTS)
+    @pytest.mark.parametrize("scope,prefix", [("上限", "max_"), ("目标", "target_")])
+    @pytest.mark.parametrize("shape", ["不能取消{field}", "不要把{field}取消", "{field}不允许撤销"])
+    def test_declared_preservation_plus_query_keeps_field_and_audit(compiler, target, label, stem, scope, prefix, shape):
+        protection = shape.format(field=label + scope)
+        query = "看看当前设置"
+        operations = [op("count", protection, target=target, mode="keep"), op("query", query, mode="status")]
+        edit, mode = compile_proposal(compiler, protection + "，" + query, operations)
+&gt;       assert mode == "llm_ops" and edit.action == "query" and edit.query_kind == "status"
+E       AssertionError: assert ('llm_ops_ambiguous' == 'llm_ops'
+E         
+E         - llm_ops
+E         + llm_ops_ambiguous)
+
+tests\test_participant_compound_preservation.py:51: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_preservation" name="test_declared_preservation_plus_query_keeps_field_and_audit[{field}\u4e0d\u5141\u8bb8\u64a4\u9500-\u4e0a\u9650-max_-total-\u603b\u6210\u5458-total_members]" time="0.001"><failure message="AssertionError: assert ('llm_ops_ambiguous' == 'llm_ops'&#10;  &#10;  - llm_ops&#10;  + llm_ops_ambiguous)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000016CFFC852B0&gt;)
+target = 'total', label = '总成员', stem = 'total_members', scope = '上限'
+prefix = 'max_', shape = '{field}不允许撤销'
+
+    @pytest.mark.parametrize("target,label,stem", SUBJECTS)
+    @pytest.mark.parametrize("scope,prefix", [("上限", "max_"), ("目标", "target_")])
+    @pytest.mark.parametrize("shape", ["不能取消{field}", "不要把{field}取消", "{field}不允许撤销"])
+    def test_declared_preservation_plus_query_keeps_field_and_audit(compiler, target, label, stem, scope, prefix, shape):
+        protection = shape.format(field=label + scope)
+        query = "看看当前设置"
+        operations = [op("count", protection, target=target, mode="keep"), op("query", query, mode="status")]
+        edit, mode = compile_proposal(compiler, protection + "，" + query, operations)
+&gt;       assert mode == "llm_ops" and edit.action == "query" and edit.query_kind == "status"
+E       AssertionError: assert ('llm_ops_ambiguous' == 'llm_ops'
+E         
+E         - llm_ops
+E         + llm_ops_ambiguous)
+
+tests\test_participant_compound_preservation.py:51: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_preservation" name="test_declared_preservation_plus_query_keeps_field_and_audit[{field}\u4e0d\u5141\u8bb8\u64a4\u9500-\u76ee\u6807-target_-agent-Agent-agents]" time="0.001"><failure message="AssertionError: assert ('llm_ops_ambiguous' == 'llm_ops'&#10;  &#10;  - llm_ops&#10;  + llm_ops_ambiguous)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000016CFFC9A930&gt;)
+target = 'agent', label = 'Agent', stem = 'agents', scope = '目标'
+prefix = 'target_', shape = '{field}不允许撤销'
+
+    @pytest.mark.parametrize("target,label,stem", SUBJECTS)
+    @pytest.mark.parametrize("scope,prefix", [("上限", "max_"), ("目标", "target_")])
+    @pytest.mark.parametrize("shape", ["不能取消{field}", "不要把{field}取消", "{field}不允许撤销"])
+    def test_declared_preservation_plus_query_keeps_field_and_audit(compiler, target, label, stem, scope, prefix, shape):
+        protection = shape.format(field=label + scope)
+        query = "看看当前设置"
+        operations = [op("count", protection, target=target, mode="keep"), op("query", query, mode="status")]
+        edit, mode = compile_proposal(compiler, protection + "，" + query, operations)
+&gt;       assert mode == "llm_ops" and edit.action == "query" and edit.query_kind == "status"
+E       AssertionError: assert ('llm_ops_ambiguous' == 'llm_ops'
+E         
+E         - llm_ops
+E         + llm_ops_ambiguous)
+
+tests\test_participant_compound_preservation.py:51: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_preservation" name="test_declared_preservation_plus_query_keeps_field_and_audit[{field}\u4e0d\u5141\u8bb8\u64a4\u9500-\u76ee\u6807-target_-human-\u771f\u4eba-humans]" time="0.001"><failure message="AssertionError: assert ('llm_ops_ambiguous' == 'llm_ops'&#10;  &#10;  - llm_ops&#10;  + llm_ops_ambiguous)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000016CFFC99C10&gt;)
+target = 'human', label = '真人', stem = 'humans', scope = '目标'
+prefix = 'target_', shape = '{field}不允许撤销'
+
+    @pytest.mark.parametrize("target,label,stem", SUBJECTS)
+    @pytest.mark.parametrize("scope,prefix", [("上限", "max_"), ("目标", "target_")])
+    @pytest.mark.parametrize("shape", ["不能取消{field}", "不要把{field}取消", "{field}不允许撤销"])
+    def test_declared_preservation_plus_query_keeps_field_and_audit(compiler, target, label, stem, scope, prefix, shape):
+        protection = shape.format(field=label + scope)
+        query = "看看当前设置"
+        operations = [op("count", protection, target=target, mode="keep"), op("query", query, mode="status")]
+        edit, mode = compile_proposal(compiler, protection + "，" + query, operations)
+&gt;       assert mode == "llm_ops" and edit.action == "query" and edit.query_kind == "status"
+E       AssertionError: assert ('llm_ops_ambiguous' == 'llm_ops'
+E         
+E         - llm_ops
+E         + llm_ops_ambiguous)
+
+tests\test_participant_compound_preservation.py:51: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_preservation" name="test_declared_preservation_plus_query_keeps_field_and_audit[{field}\u4e0d\u5141\u8bb8\u64a4\u9500-\u76ee\u6807-target_-total-\u603b\u6210\u5458-total_members]" time="0.001"><failure message="AssertionError: assert ('llm_ops_ambiguous' == 'llm_ops'&#10;  &#10;  - llm_ops&#10;  + llm_ops_ambiguous)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000016CFFC14980&gt;)
+target = 'total', label = '总成员', stem = 'total_members', scope = '目标'
+prefix = 'target_', shape = '{field}不允许撤销'
+
+    @pytest.mark.parametrize("target,label,stem", SUBJECTS)
+    @pytest.mark.parametrize("scope,prefix", [("上限", "max_"), ("目标", "target_")])
+    @pytest.mark.parametrize("shape", ["不能取消{field}", "不要把{field}取消", "{field}不允许撤销"])
+    def test_declared_preservation_plus_query_keeps_field_and_audit(compiler, target, label, stem, scope, prefix, shape):
+        protection = shape.format(field=label + scope)
+        query = "看看当前设置"
+        operations = [op("count", protection, target=target, mode="keep"), op("query", query, mode="status")]
+        edit, mode = compile_proposal(compiler, protection + "，" + query, operations)
+&gt;       assert mode == "llm_ops" and edit.action == "query" and edit.query_kind == "status"
+E       AssertionError: assert ('llm_ops_ambiguous' == 'llm_ops'
+E         
+E         - llm_ops
+E         + llm_ops_ambiguous)
+
+tests\test_participant_compound_preservation.py:51: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_preservation" name="test_keep_cap_does_not_protect_target_or_reverse_model_order[agent-Agent-agents]" time="0.002"><failure message="AssertionError: assert ('llm_ops_ambiguous' == 'llm_ops'&#10;  &#10;  - llm_ops&#10;  + llm_ops_ambiguous)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000016CFFBE7A40&gt;)
+target = 'agent', label = 'Agent', stem = 'agents'
+
+    @pytest.mark.parametrize("target,label,stem", SUBJECTS)
+    def test_keep_cap_does_not_protect_target_or_reverse_model_order(compiler, target, label, stem):
+        protection, change = f"不能取消{label}上限", f"{label}目标改为4个"
+        operations = [op("count", change, target=target, mode="exact", value=4),
+                      op("count", protection, target=target, mode="keep")]
+        edit, mode = compile_proposal(compiler, protection + "，" + change, operations)
+&gt;       assert mode == "llm_ops" and edit.action == "edit"
+E       AssertionError: assert ('llm_ops_ambiguous' == 'llm_ops'
+E         
+E         - llm_ops
+E         + llm_ops_ambiguous)
+
+tests\test_participant_compound_preservation.py:65: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_preservation" name="test_keep_cap_does_not_protect_target_or_reverse_model_order[human-\u771f\u4eba-humans]" time="0.001"><failure message="AssertionError: assert ('llm_ops_ambiguous' == 'llm_ops'&#10;  &#10;  - llm_ops&#10;  + llm_ops_ambiguous)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000016CFFC86600&gt;)
+target = 'human', label = '真人', stem = 'humans'
+
+    @pytest.mark.parametrize("target,label,stem", SUBJECTS)
+    def test_keep_cap_does_not_protect_target_or_reverse_model_order(compiler, target, label, stem):
+        protection, change = f"不能取消{label}上限", f"{label}目标改为4个"
+        operations = [op("count", change, target=target, mode="exact", value=4),
+                      op("count", protection, target=target, mode="keep")]
+        edit, mode = compile_proposal(compiler, protection + "，" + change, operations)
+&gt;       assert mode == "llm_ops" and edit.action == "edit"
+E       AssertionError: assert ('llm_ops_ambiguous' == 'llm_ops'
+E         
+E         - llm_ops
+E         + llm_ops_ambiguous)
+
+tests\test_participant_compound_preservation.py:65: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_preservation" name="test_keep_cap_does_not_protect_target_or_reverse_model_order[total-\u603b\u6210\u5458-total_members]" time="0.001"><failure message="AssertionError: assert ('llm_ops_ambiguous' == 'llm_ops'&#10;  &#10;  - llm_ops&#10;  + llm_ops_ambiguous)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000016CFFC86E40&gt;)
+target = 'total', label = '总成员', stem = 'total_members'
+
+    @pytest.mark.parametrize("target,label,stem", SUBJECTS)
+    def test_keep_cap_does_not_protect_target_or_reverse_model_order(compiler, target, label, stem):
+        protection, change = f"不能取消{label}上限", f"{label}目标改为4个"
+        operations = [op("count", change, target=target, mode="exact", value=4),
+                      op("count", protection, target=target, mode="keep")]
+        edit, mode = compile_proposal(compiler, protection + "，" + change, operations)
+&gt;       assert mode == "llm_ops" and edit.action == "edit"
+E       AssertionError: assert ('llm_ops_ambiguous' == 'llm_ops'
+E         
+E         - llm_ops
+E         + llm_ops_ambiguous)
+
+tests\test_participant_compound_preservation.py:65: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_preservation" name="test_declared_keep_conflicting_same_field_mutation_is_atomic[False-agent-Agent-agents]" time="0.001" /><testcase classname="tests.test_participant_compound_preservation" name="test_declared_keep_conflicting_same_field_mutation_is_atomic[False-human-\u771f\u4eba-humans]" time="0.001" /><testcase classname="tests.test_participant_compound_preservation" name="test_declared_keep_conflicting_same_field_mutation_is_atomic[False-total-\u603b\u6210\u5458-total_members]" time="0.001" /><testcase classname="tests.test_participant_compound_preservation" name="test_declared_keep_conflicting_same_field_mutation_is_atomic[True-agent-Agent-agents]" time="0.001" /><testcase classname="tests.test_participant_compound_preservation" name="test_declared_keep_conflicting_same_field_mutation_is_atomic[True-human-\u771f\u4eba-humans]" time="0.001" /><testcase classname="tests.test_participant_compound_preservation" name="test_declared_keep_conflicting_same_field_mutation_is_atomic[True-total-\u603b\u6210\u5458-total_members]" time="0.001" /><testcase classname="tests.test_participant_compound_preservation" name="test_denied_withdrawal_without_keep_does_not_forbid_independent_cap_adjustment[agent-Agent-agents]" time="0.001" /><testcase classname="tests.test_participant_compound_preservation" name="test_denied_withdrawal_without_keep_does_not_forbid_independent_cap_adjustment[human-\u771f\u4eba-humans]" time="0.001" /><testcase classname="tests.test_participant_compound_preservation" name="test_denied_withdrawal_without_keep_does_not_forbid_independent_cap_adjustment[total-\u603b\u6210\u5458-total_members]" time="0.001" /><testcase classname="tests.test_participant_compound_preservation" name="test_incomplete_polite_nonassertive_or_wrong_scope_keep_does_not_turn_into_query[\u80fd\u4e0d\u80fd\u53d6\u6d88Agent\u4e0a\u9650-\u80fd\u4e0d\u80fd\u53d6\u6d88Agent\u4e0a\u9650]" time="0.001" /><testcase classname="tests.test_participant_compound_preservation" name="test_incomplete_polite_nonassertive_or_wrong_scope_keep_does_not_turn_into_query[\u53ef\u4e0d\u53ef\u4ee5\u53d6\u6d88Agent\u4e0a\u9650-\u53ef\u4e0d\u53ef\u4ee5\u53d6\u6d88Agent\u4e0a\u9650]" time="0.001" /><testcase classname="tests.test_participant_compound_preservation" name="test_incomplete_polite_nonassertive_or_wrong_scope_keep_does_not_turn_into_query[\u5982\u679c\u4e0d\u80fd\u53d6\u6d88Agent\u4e0a\u9650\u5462-\u4e0d\u80fd\u53d6\u6d88Agent\u4e0a\u9650]" time="0.001" /><testcase classname="tests.test_participant_compound_preservation" name="test_incomplete_polite_nonassertive_or_wrong_scope_keep_does_not_turn_into_query[\u540c\u4e8b\u8bf4\u4e0d\u80fd\u53d6\u6d88Agent\u4e0a\u9650-\u4e0d\u80fd\u53d6\u6d88Agent\u4e0a\u9650]" time="0.001" /><testcase classname="tests.test_participant_compound_preservation" name="test_incomplete_polite_nonassertive_or_wrong_scope_keep_does_not_turn_into_query[\u4e0d\u80fd\u53d6\u6d88Agent\u4e0a\u9650-\u53d6\u6d88Agent\u4e0a\u9650]" time="0.001" /><testcase classname="tests.test_participant_compound_preservation" name="test_incomplete_polite_nonassertive_or_wrong_scope_keep_does_not_turn_into_query[\u4e0d\u80fd\u53d6\u6d88Agent\u4e0a\u9650\u4f46\u540d\u5b57\u6539\u4e3a\u91c7\u8d2d\u7ec4-\u4e0d\u80fd\u53d6\u6d88Agent\u4e0a\u9650\u4f46\u540d\u5b57\u6539\u4e3a\u91c7\u8d2d\u7ec4]" time="0.001" /><testcase classname="tests.test_participant_compound_preservation" name="test_incomplete_polite_nonassertive_or_wrong_scope_keep_does_not_turn_into_query[\u4e0d\u80fd\u53d6\u6d88\u771f\u4eba\u4e0a\u9650-\u4e0d\u80fd\u53d6\u6d88\u771f\u4eba\u4e0a\u9650]" time="0.001" /><testcase classname="tests.test_participant_compound_preservation" name="test_incomplete_polite_nonassertive_or_wrong_scope_keep_does_not_turn_into_query[\u4e0d\u80fd\u53d6\u6d88Agent\u653f\u7b56-\u4e0d\u80fd\u53d6\u6d88Agent\u653f\u7b56]" time="0.001" /><testcase classname="tests.test_participant_compound_preservation" name="test_keep_cannot_guess_or_repurpose_a_quantity_literal[0]" time="0.001" /><testcase classname="tests.test_participant_compound_preservation" name="test_keep_cannot_guess_or_repurpose_a_quantity_literal[3_0]" time="0.001" /><testcase classname="tests.test_participant_compound_preservation" name="test_keep_cannot_guess_or_repurpose_a_quantity_literal[5]" time="0.001" /><testcase classname="tests.test_participant_compound_preservation" name="test_keep_cannot_guess_or_repurpose_a_quantity_literal[3_1]" time="0.001" /><testcase classname="tests.test_participant_compound_preservation" name="test_keep_cannot_guess_or_repurpose_a_quantity_literal[True]" time="0.001" /><testcase classname="tests.test_participant_compound_preservation" name="test_other_fields_cannot_be_arbitrarily_relabelled_as_one_quantity[agent]" time="0.002"><failure message="AssertionError: assert 'query' == 'clarify'&#10;  &#10;  - clarify&#10;  + query">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000016CFFD20350&gt;)
+target = 'agent'
+
+    @pytest.mark.parametrize("target", ["agent", "human", "total"])
+    def test_other_fields_cannot_be_arbitrarily_relabelled_as_one_quantity(compiler, target):
+        edit, _ = compile_proposal(compiler, "其他不变，看看名单", [
+            op("count", "其他不变", target=target, mode="keep"), op("query", "看看名单", mode="status")])
+&gt;       assert edit.action == "clarify"
+E       AssertionError: assert 'query' == 'clarify'
+E         
+E         - clarify
+E         + query
+
+tests\test_participant_compound_preservation.py:120: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_preservation" name="test_other_fields_cannot_be_arbitrarily_relabelled_as_one_quantity[human]" time="0.001"><failure message="AssertionError: assert 'query' == 'clarify'&#10;  &#10;  - clarify&#10;  + query">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000016CFFD272C0&gt;)
+target = 'human'
+
+    @pytest.mark.parametrize("target", ["agent", "human", "total"])
+    def test_other_fields_cannot_be_arbitrarily_relabelled_as_one_quantity(compiler, target):
+        edit, _ = compile_proposal(compiler, "其他不变，看看名单", [
+            op("count", "其他不变", target=target, mode="keep"), op("query", "看看名单", mode="status")])
+&gt;       assert edit.action == "clarify"
+E       AssertionError: assert 'query' == 'clarify'
+E         
+E         - clarify
+E         + query
+
+tests\test_participant_compound_preservation.py:120: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_preservation" name="test_other_fields_cannot_be_arbitrarily_relabelled_as_one_quantity[total]" time="0.001"><failure message="AssertionError: assert 'query' == 'clarify'&#10;  &#10;  - clarify&#10;  + query">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000016CFFD27350&gt;)
+target = 'total'
+
+    @pytest.mark.parametrize("target", ["agent", "human", "total"])
+    def test_other_fields_cannot_be_arbitrarily_relabelled_as_one_quantity(compiler, target):
+        edit, _ = compile_proposal(compiler, "其他不变，看看名单", [
+            op("count", "其他不变", target=target, mode="keep"), op("query", "看看名单", mode="status")])
+&gt;       assert edit.action == "clarify"
+E       AssertionError: assert 'query' == 'clarify'
+E         
+E         - clarify
+E         + query
+
+tests\test_participant_compound_preservation.py:120: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_preservation" name="test_valid_keep_cannot_hide_wrong_clear_or_apply_name_prefix" time="0.001" /><testcase classname="tests.test_participant_compound_preservation" name="test_positive_polite_clear_remains_an_explicit_clear_not_preservation[\u80fd\u4e0d\u80fd]" time="0.002" /><testcase classname="tests.test_participant_compound_preservation" name="test_positive_polite_clear_remains_an_explicit_clear_not_preservation[\u53ef\u4e0d\u53ef\u4ee5]" time="0.001" /><testcase classname="tests.test_participant_compound_preservation" name="test_typed_keep_quantity_has_the_same_nonmutating_protocol" time="0.001"><failure message="pydantic_core._pydantic_core.ValidationError: 50 validation errors for TypedResult&#10;actions.1.FieldAction.kind&#10;  Input should be 'name', 'purpose' or 'suggest_name' [type=literal_error, input_value='query', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/literal_error&#10;actions.1.FieldAction.value&#10;  Field required [type=missing, input_value={'kind': 'query', 'mode':...idence': '看看名单'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.1.FieldAction.mode&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='status', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.1.FieldAction.proposals&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.1.PeopleAction.kind&#10;  Input should be 'people' [type=literal_error, input_value='query', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/literal_error&#10;actions.1.PeopleAction.mode&#10;  Input should be 'add' or 'remove' [type=literal_error, input_value='status', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/literal_error&#10;actions.1.PeopleAction.people&#10;  Field required [type=missing, input_value={'kind': 'query', 'mode':...idence': '看看名单'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.1.PeopleAction.proposals&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.1.ReplaceAction.kind&#10;  Input should be 'replace_person' [type=literal_error, input_value='query', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/literal_error&#10;actions.1.ReplaceAction.old&#10;  Field required [type=missing, input_value={'kind': 'query', 'mode':...idence': '看看名单'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.1.ReplaceAction.new&#10;  Field required [type=missing, input_value={'kind': 'query', 'mode':...idence': '看看名单'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.1.ReplaceAction.mode&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='status', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.1.ReplaceAction.proposals&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.1.AnswerIdentityAction.kind&#10;  Input should be 'answer_identity' [type=literal_error, input_value='query', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/literal_error&#10;actions.1.AnswerIdentityAction.question&#10;  Field required [type=missing, input_value={'kind': 'query', 'mode':...idence': '看看名单'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.1.AnswerIdentityAction.candidate&#10;  Field required [type=missing, input_value={'kind': 'query', 'mode':...idence': '看看名单'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.1.AnswerIdentityAction.mode&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='status', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.1.AnswerIdentityAction.proposals&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.1.PreserveAction.kind&#10;  Input should be 'preserve_people' [type=literal_error, input_value='query', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/literal_error&#10;actions.1.PreserveAction.people&#10;  Field required [type=missing, input_value={'kind': 'query', 'mode':...idence': '看看名单'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.1.PreserveAction.mode&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='status', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.1.PreserveAction.proposals&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.1.KeepOnlyAction.kind&#10;  Input should be 'keep_only_people' [type=literal_error, input_value='query', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/literal_error&#10;actions.1.KeepOnlyAction.people&#10;  Field required [type=missing, input_value={'kind': 'query', 'mode':...idence': '看看名单'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.1.KeepOnlyAction.mode&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='status', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.1.KeepOnlyAction.proposals&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.1.PolicyAction.kind&#10;  Input should be 'agent_policy' [type=literal_error, input_value='query', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/literal_error&#10;actions.1.PolicyAction.value&#10;  Field required [type=missing, input_value={'kind': 'query', 'mode':...idence': '看看名单'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.1.PolicyAction.mode&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='status', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.1.PolicyAction.proposals&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.1.function-after[quantity_shape(), QuantityAction].kind&#10;  Input should be 'quantity' [type=literal_error, input_value='query', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/literal_error&#10;actions.1.function-after[quantity_shape(), QuantityAction].target&#10;  Field required [type=missing, input_value={'kind': 'query', 'mode':...idence': '看看名单'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.1.function-after[quantity_shape(), QuantityAction].relation&#10;  Field required [type=missing, input_value={'kind': 'query', 'mode':...idence': '看看名单'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.1.function-after[quantity_shape(), QuantityAction].value&#10;  Field required [type=missing, input_value={'kind': 'query', 'mode':...idence': '看看名单'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.1.function-after[quantity_shape(), QuantityAction].mode&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='status', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.1.function-after[quantity_shape(), QuantityAction].proposals&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.1.RecommendAction.kind&#10;  Input should be 'recommend' [type=literal_error, input_value='query', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/literal_error&#10;actions.1.RecommendAction.mode&#10;  Input should be 'first', 'more' or 'refresh' [type=literal_error, input_value='status', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/literal_error&#10;actions.1.RecommendAction.count&#10;  Field required [type=missing, input_value={'kind': 'query', 'mode':...idence': '看看名单'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.1.RecommendAction.proposals&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.1.SelectAction.kind&#10;  Input should be 'select' [type=literal_error, input_value='query', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/literal_error&#10;actions.1.SelectAction.index&#10;  Field required [type=missing, input_value={'kind': 'query', 'mode':...idence': '看看名单'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.1.SelectAction.create&#10;  Field required [type=missing, input_value={'kind': 'query', 'mode':...idence': '看看名单'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.1.SelectAction.mode&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='status', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.1.SelectAction.proposals&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.1.QueryAction.proposalIndices&#10;  Field required [type=missing, input_value={'kind': 'query', 'mode':...idence': '看看名单'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.1.QueryAction.proposals&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.1.ControlAction.kind&#10;  Input should be 'control' [type=literal_error, input_value='query', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/literal_error&#10;actions.1.ControlAction.mode&#10;  Input should be 'start', 'resume', 'pause', 'cancel', 'create' or 'defer' [type=literal_error, input_value='status', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/literal_error&#10;actions.1.ControlAction.proposals&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x0000016CFFD25850&gt;)
+
+    def test_typed_keep_quantity_has_the_same_nonmutating_protocol(compiler):
+        context, draft, resolver = compiler
+        text = "不能取消Agent上限，看看名单"
+        raw = dict(route="related", draft=1, ask=None, actions=[
+            dict(kind="quantity", target="agent", relation="keep", value=None, evidence="不能取消Agent上限"),
+            dict(kind="query", mode="status", proposals=None, evidence="看看名单")])
+        original = deepcopy(raw)
+&gt;       parsed = parse_typed_result(json.dumps(raw, ensure_ascii=False))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_participant_compound_preservation.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+raw = '{"route": "related", "draft": 1, "ask": null, "actions": [{"kind": "quantity", "target": "agent", "relation": "keep", "value": null, "evidence": "不能取消Agent上限"}, {"kind": "query", "mode": "status", "proposals": null, "evidence": "看看名单"}]}'
+
+    def parse_typed_result(raw):
+        original = json.loads(raw)
+&gt;       parsed = TypedResult.model_validate(original)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 50 validation errors for TypedResult
+E       actions.1.FieldAction.kind
+E         Input should be 'name', 'purpose' or 'suggest_name' [type=literal_error, input_value='query', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/literal_error
+E       actions.1.FieldAction.value
+E         Field required [type=missing, input_value={'kind': 'query', 'mode':...idence': '看看名单'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.1.FieldAction.mode
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='status', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.1.FieldAction.proposals
+E         Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.1.PeopleAction.kind
+E         Input should be 'people' [type=literal_error, input_value='query', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/literal_error
+E       actions.1.PeopleAction.mode
+E         Input should be 'add' or 'remove' [type=literal_error, input_value='status', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/literal_error
+E       actions.1.PeopleAction.people
+E         Field required [type=missing, input_value={'kind': 'query', 'mode':...idence': '看看名单'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.1.PeopleAction.proposals
+E         Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.1.ReplaceAction.kind
+E         Input should be 'replace_person' [type=literal_error, input_value='query', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/literal_error
+E       actions.1.ReplaceAction.old
+E         Field required [type=missing, input_value={'kind': 'query', 'mode':...idence': '看看名单'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.1.ReplaceAction.new
+E         Field required [type=missing, input_value={'kind': 'query', 'mode':...idence': '看看名单'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.1.ReplaceAction.mode
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='status', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.1.ReplaceAction.proposals
+E         Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.1.AnswerIdentityAction.kind
+E         Input should be 'answer_identity' [type=literal_error, input_value='query', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/literal_error
+E       actions.1.AnswerIdentityAction.question
+E         Field required [type=missing, input_value={'kind': 'query', 'mode':...idence': '看看名单'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.1.AnswerIdentityAction.candidate
+E         Field required [type=missing, input_value={'kind': 'query', 'mode':...idence': '看看名单'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.1.AnswerIdentityAction.mode
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='status', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.1.AnswerIdentityAction.proposals
+E         Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.1.PreserveAction.kind
+E         Input should be 'preserve_people' [type=literal_error, input_value='query', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/literal_error
+E       actions.1.PreserveAction.people
+E         Field required [type=missing, input_value={'kind': 'query', 'mode':...idence': '看看名单'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.1.PreserveAction.mode
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='status', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.1.PreserveAction.proposals
+E         Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.1.KeepOnlyAction.kind
+E         Input should be 'keep_only_people' [type=literal_error, input_value='query', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/literal_error
+E       actions.1.KeepOnlyAction.people
+E         Field required [type=missing, input_value={'kind': 'query', 'mode':...idence': '看看名单'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.1.KeepOnlyAction.mode
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='status', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.1.KeepOnlyAction.proposals
+E         Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.1.PolicyAction.kind
+E         Input should be 'agent_policy' [type=literal_error, input_value='query', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/literal_error
+E       actions.1.PolicyAction.value
+E         Field required [type=missing, input_value={'kind': 'query', 'mode':...idence': '看看名单'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.1.PolicyAction.mode
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='status', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.1.PolicyAction.proposals
+E         Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.1.function-after[quantity_shape(), QuantityAction].kind
+E         Input should be 'quantity' [type=literal_error, input_value='query', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/literal_error
+E       actions.1.function-after[quantity_shape(), QuantityAction].target
+E         Field required [type=missing, input_value={'kind': 'query', 'mode':...idence': '看看名单'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.1.function-after[quantity_shape(), QuantityAction].relation
+E         Field required [type=missing, input_value={'kind': 'query', 'mode':...idence': '看看名单'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.1.function-after[quantity_shape(), QuantityAction].value
+E         Field required [type=missing, input_value={'kind': 'query', 'mode':...idence': '看看名单'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.1.function-after[quantity_shape(), QuantityAction].mode
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='status', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.1.function-after[quantity_shape(), QuantityAction].proposals
+E         Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.1.RecommendAction.kind
+E         Input should be 'recommend' [type=literal_error, input_value='query', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/literal_error
+E       actions.1.RecommendAction.mode
+E         Input should be 'first', 'more' or 'refresh' [type=literal_error, input_value='status', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/literal_error
+E       actions.1.RecommendAction.count
+E         Field required [type=missing, input_value={'kind': 'query', 'mode':...idence': '看看名单'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.1.RecommendAction.proposals
+E         Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.1.SelectAction.kind
+E         Input should be 'select' [type=literal_error, input_value='query', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/literal_error
+E       actions.1.SelectAction.index
+E         Field required [type=missing, input_value={'kind': 'query', 'mode':...idence': '看看名单'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.1.SelectAction.create
+E         Field required [type=missing, input_value={'kind': 'query', 'mode':...idence': '看看名单'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.1.SelectAction.mode
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='status', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.1.SelectAction.proposals
+E         Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.1.QueryAction.proposalIndices
+E         Field required [type=missing, input_value={'kind': 'query', 'mode':...idence': '看看名单'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.1.QueryAction.proposals
+E         Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.1.ControlAction.kind
+E         Input should be 'control' [type=literal_error, input_value='query', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/literal_error
+E       actions.1.ControlAction.mode
+E         Input should be 'start', 'resume', 'pause', 'cancel', 'create' or 'defer' [type=literal_error, input_value='status', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/literal_error
+E       actions.1.ControlAction.proposals
+E         Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+
+gmagent\group_formation\participant_typed_protocol.py:176: ValidationError</failure></testcase><testcase classname="tests.test_participant_compound_preservation" name="test_keep_query_interruption_then_polite_clear_uses_persisted_state" time="0.046"><failure message="AssertionError: assert 'clarify' == 'query'&#10;  &#10;  - query&#10;  + clarify">setup = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x0000016CFFC85010&gt;, ScenarioDispatchCont...e': 'human'}, {'id': 'qa', 'displayName': '杜妍-品控', 'actorType': 'human'}), group_metadata={}, external_context={}), {})
+
+    def test_keep_query_interruption_then_polite_clear_uses_persisted_state(setup):
+        service, context, groups = setup
+        prior = service.apply(context, ParticipantEdit(action="start", purpose="评审", add_references=["韩舟"],
+            max_humans=4, target_humans=2))
+        assert prior.max_humans == 4 and prior.target_humans == 2
+        for index, (text, operations, expected_cap) in enumerate([
+            ("不能取消真人上限，看看名单", [op("count", "不能取消真人上限", target="human", mode="keep"),
+             op("query", "看看名单", mode="status")], 4),
+            ("可不可以取消真人上限", [op("count", "可不可以取消真人上限", target="human", mode="clear_max")], None),
+            ("看看当前设置", [op("query", "看看当前设置", mode="status")], None),
+        ]):
+            chat = replace(context, text="中午吃什么", message_id=f"interruption-{index}")
+            assert not service.claims(chat)
+            assert service.repository.load(chat).model_dump() == prior.model_dump()
+            current = replace(context, text=text, message_id=f"preservation-{index}")
+            before = prior.model_dump()
+            proposal = dict(route="related", draft=1, ask=None, ops=operations)
+            edit, mode = compile_operations(proposal, current, [prior], service.resolver)
+&gt;           assert edit.action == ("edit" if index == 1 else "query")
+E           AssertionError: assert 'clarify' == 'query'
+E             
+E             - query
+E             + clarify
+
+tests\test_participant_compound_preservation.py:176: AssertionError</failure></testcase></testsuite></testsuites>

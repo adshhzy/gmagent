@@ -1,0 +1,379 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="18" skipped="0" tests="24" time="0.501" timestamp="2026-09-15T22:09:58.531486+08:00" hostname="DESKTOP-JQ7E817"><testcase classname="tests.test_participant_compound_defer" name="test_defer_and_separate_explanation_keep_both_operations[False-\u89e3\u91ca\u4e0b\u7b2c\u4e8c\u4e2a\u65b9\u6848\u4e3a\u4ec0\u4e48\u5408\u9002-\u522b\u6025\u7740\u5efa]" time="0.007"><failure message="AssertionError: assert ('clarify' == 'query'&#10;  &#10;  - query&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001BDFFAF1E50&gt;)
+control = '别急着建', question = '解释下第二个方案为什么合适', reverse = False
+
+    @pytest.mark.parametrize("control", ["别急着建", "先别建群", "先不要邀请"])
+    @pytest.mark.parametrize("question", ["解释下第二个方案为什么合适", "第二套方案为何合适", "怎么理解第二套方案的优势"])
+    @pytest.mark.parametrize("reverse", [False, True])
+    def test_defer_and_separate_explanation_keep_both_operations(compiler, control, question, reverse):
+        context, draft, resolver = compiler
+        operations = [op("control", control, mode="defer"), op("query", question, mode="why", value=[2])]
+        if reverse:
+            operations.reverse()
+        proposal = dict(route="related", draft=1, ask=None, ops=operations)
+        original, before = deepcopy(proposal), draft.model_dump()
+        edit, _ = compile_operations(proposal, replace(context, text=control + "，" + question), [draft], resolver)
+        assert proposal == original and draft.model_dump() == before
+&gt;       assert edit.action == "query" and edit.query_kind == "why" and edit.query_proposals == [2]
+E       AssertionError: assert ('clarify' == 'query'
+E         
+E         - query
+E         + clarify)
+
+tests\test_participant_compound_defer.py:23: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_defer" name="test_defer_and_separate_explanation_keep_both_operations[False-\u89e3\u91ca\u4e0b\u7b2c\u4e8c\u4e2a\u65b9\u6848\u4e3a\u4ec0\u4e48\u5408\u9002-\u5148\u522b\u5efa\u7fa4]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'query'&#10;  &#10;  - query&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001BDFFB1A4B0&gt;)
+control = '先别建群', question = '解释下第二个方案为什么合适', reverse = False
+
+    @pytest.mark.parametrize("control", ["别急着建", "先别建群", "先不要邀请"])
+    @pytest.mark.parametrize("question", ["解释下第二个方案为什么合适", "第二套方案为何合适", "怎么理解第二套方案的优势"])
+    @pytest.mark.parametrize("reverse", [False, True])
+    def test_defer_and_separate_explanation_keep_both_operations(compiler, control, question, reverse):
+        context, draft, resolver = compiler
+        operations = [op("control", control, mode="defer"), op("query", question, mode="why", value=[2])]
+        if reverse:
+            operations.reverse()
+        proposal = dict(route="related", draft=1, ask=None, ops=operations)
+        original, before = deepcopy(proposal), draft.model_dump()
+        edit, _ = compile_operations(proposal, replace(context, text=control + "，" + question), [draft], resolver)
+        assert proposal == original and draft.model_dump() == before
+&gt;       assert edit.action == "query" and edit.query_kind == "why" and edit.query_proposals == [2]
+E       AssertionError: assert ('clarify' == 'query'
+E         
+E         - query
+E         + clarify)
+
+tests\test_participant_compound_defer.py:23: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_defer" name="test_defer_and_separate_explanation_keep_both_operations[False-\u89e3\u91ca\u4e0b\u7b2c\u4e8c\u4e2a\u65b9\u6848\u4e3a\u4ec0\u4e48\u5408\u9002-\u5148\u4e0d\u8981\u9080\u8bf7]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'query'&#10;  &#10;  - query&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001BDFFB1AFF0&gt;)
+control = '先不要邀请', question = '解释下第二个方案为什么合适', reverse = False
+
+    @pytest.mark.parametrize("control", ["别急着建", "先别建群", "先不要邀请"])
+    @pytest.mark.parametrize("question", ["解释下第二个方案为什么合适", "第二套方案为何合适", "怎么理解第二套方案的优势"])
+    @pytest.mark.parametrize("reverse", [False, True])
+    def test_defer_and_separate_explanation_keep_both_operations(compiler, control, question, reverse):
+        context, draft, resolver = compiler
+        operations = [op("control", control, mode="defer"), op("query", question, mode="why", value=[2])]
+        if reverse:
+            operations.reverse()
+        proposal = dict(route="related", draft=1, ask=None, ops=operations)
+        original, before = deepcopy(proposal), draft.model_dump()
+        edit, _ = compile_operations(proposal, replace(context, text=control + "，" + question), [draft], resolver)
+        assert proposal == original and draft.model_dump() == before
+&gt;       assert edit.action == "query" and edit.query_kind == "why" and edit.query_proposals == [2]
+E       AssertionError: assert ('clarify' == 'query'
+E         
+E         - query
+E         + clarify)
+
+tests\test_participant_compound_defer.py:23: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_defer" name="test_defer_and_separate_explanation_keep_both_operations[False-\u7b2c\u4e8c\u5957\u65b9\u6848\u4e3a\u4f55\u5408\u9002-\u522b\u6025\u7740\u5efa]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'query'&#10;  &#10;  - query&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001BDFFB1BB30&gt;)
+control = '别急着建', question = '第二套方案为何合适', reverse = False
+
+    @pytest.mark.parametrize("control", ["别急着建", "先别建群", "先不要邀请"])
+    @pytest.mark.parametrize("question", ["解释下第二个方案为什么合适", "第二套方案为何合适", "怎么理解第二套方案的优势"])
+    @pytest.mark.parametrize("reverse", [False, True])
+    def test_defer_and_separate_explanation_keep_both_operations(compiler, control, question, reverse):
+        context, draft, resolver = compiler
+        operations = [op("control", control, mode="defer"), op("query", question, mode="why", value=[2])]
+        if reverse:
+            operations.reverse()
+        proposal = dict(route="related", draft=1, ask=None, ops=operations)
+        original, before = deepcopy(proposal), draft.model_dump()
+        edit, _ = compile_operations(proposal, replace(context, text=control + "，" + question), [draft], resolver)
+        assert proposal == original and draft.model_dump() == before
+&gt;       assert edit.action == "query" and edit.query_kind == "why" and edit.query_proposals == [2]
+E       AssertionError: assert ('clarify' == 'query'
+E         
+E         - query
+E         + clarify)
+
+tests\test_participant_compound_defer.py:23: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_defer" name="test_defer_and_separate_explanation_keep_both_operations[False-\u7b2c\u4e8c\u5957\u65b9\u6848\u4e3a\u4f55\u5408\u9002-\u5148\u522b\u5efa\u7fa4]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'query'&#10;  &#10;  - query&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001BDFFB19E80&gt;)
+control = '先别建群', question = '第二套方案为何合适', reverse = False
+
+    @pytest.mark.parametrize("control", ["别急着建", "先别建群", "先不要邀请"])
+    @pytest.mark.parametrize("question", ["解释下第二个方案为什么合适", "第二套方案为何合适", "怎么理解第二套方案的优势"])
+    @pytest.mark.parametrize("reverse", [False, True])
+    def test_defer_and_separate_explanation_keep_both_operations(compiler, control, question, reverse):
+        context, draft, resolver = compiler
+        operations = [op("control", control, mode="defer"), op("query", question, mode="why", value=[2])]
+        if reverse:
+            operations.reverse()
+        proposal = dict(route="related", draft=1, ask=None, ops=operations)
+        original, before = deepcopy(proposal), draft.model_dump()
+        edit, _ = compile_operations(proposal, replace(context, text=control + "，" + question), [draft], resolver)
+        assert proposal == original and draft.model_dump() == before
+&gt;       assert edit.action == "query" and edit.query_kind == "why" and edit.query_proposals == [2]
+E       AssertionError: assert ('clarify' == 'query'
+E         
+E         - query
+E         + clarify)
+
+tests\test_participant_compound_defer.py:23: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_defer" name="test_defer_and_separate_explanation_keep_both_operations[False-\u7b2c\u4e8c\u5957\u65b9\u6848\u4e3a\u4f55\u5408\u9002-\u5148\u4e0d\u8981\u9080\u8bf7]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'query'&#10;  &#10;  - query&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001BDFFB1A840&gt;)
+control = '先不要邀请', question = '第二套方案为何合适', reverse = False
+
+    @pytest.mark.parametrize("control", ["别急着建", "先别建群", "先不要邀请"])
+    @pytest.mark.parametrize("question", ["解释下第二个方案为什么合适", "第二套方案为何合适", "怎么理解第二套方案的优势"])
+    @pytest.mark.parametrize("reverse", [False, True])
+    def test_defer_and_separate_explanation_keep_both_operations(compiler, control, question, reverse):
+        context, draft, resolver = compiler
+        operations = [op("control", control, mode="defer"), op("query", question, mode="why", value=[2])]
+        if reverse:
+            operations.reverse()
+        proposal = dict(route="related", draft=1, ask=None, ops=operations)
+        original, before = deepcopy(proposal), draft.model_dump()
+        edit, _ = compile_operations(proposal, replace(context, text=control + "，" + question), [draft], resolver)
+        assert proposal == original and draft.model_dump() == before
+&gt;       assert edit.action == "query" and edit.query_kind == "why" and edit.query_proposals == [2]
+E       AssertionError: assert ('clarify' == 'query'
+E         
+E         - query
+E         + clarify)
+
+tests\test_participant_compound_defer.py:23: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_defer" name="test_defer_and_separate_explanation_keep_both_operations[False-\u600e\u4e48\u7406\u89e3\u7b2c\u4e8c\u5957\u65b9\u6848\u7684\u4f18\u52bf-\u522b\u6025\u7740\u5efa]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'query'&#10;  &#10;  - query&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001BDFFAF2720&gt;)
+control = '别急着建', question = '怎么理解第二套方案的优势', reverse = False
+
+    @pytest.mark.parametrize("control", ["别急着建", "先别建群", "先不要邀请"])
+    @pytest.mark.parametrize("question", ["解释下第二个方案为什么合适", "第二套方案为何合适", "怎么理解第二套方案的优势"])
+    @pytest.mark.parametrize("reverse", [False, True])
+    def test_defer_and_separate_explanation_keep_both_operations(compiler, control, question, reverse):
+        context, draft, resolver = compiler
+        operations = [op("control", control, mode="defer"), op("query", question, mode="why", value=[2])]
+        if reverse:
+            operations.reverse()
+        proposal = dict(route="related", draft=1, ask=None, ops=operations)
+        original, before = deepcopy(proposal), draft.model_dump()
+        edit, _ = compile_operations(proposal, replace(context, text=control + "，" + question), [draft], resolver)
+        assert proposal == original and draft.model_dump() == before
+&gt;       assert edit.action == "query" and edit.query_kind == "why" and edit.query_proposals == [2]
+E       AssertionError: assert ('clarify' == 'query'
+E         
+E         - query
+E         + clarify)
+
+tests\test_participant_compound_defer.py:23: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_defer" name="test_defer_and_separate_explanation_keep_both_operations[False-\u600e\u4e48\u7406\u89e3\u7b2c\u4e8c\u5957\u65b9\u6848\u7684\u4f18\u52bf-\u5148\u522b\u5efa\u7fa4]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'query'&#10;  &#10;  - query&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001BDFFB1B7A0&gt;)
+control = '先别建群', question = '怎么理解第二套方案的优势', reverse = False
+
+    @pytest.mark.parametrize("control", ["别急着建", "先别建群", "先不要邀请"])
+    @pytest.mark.parametrize("question", ["解释下第二个方案为什么合适", "第二套方案为何合适", "怎么理解第二套方案的优势"])
+    @pytest.mark.parametrize("reverse", [False, True])
+    def test_defer_and_separate_explanation_keep_both_operations(compiler, control, question, reverse):
+        context, draft, resolver = compiler
+        operations = [op("control", control, mode="defer"), op("query", question, mode="why", value=[2])]
+        if reverse:
+            operations.reverse()
+        proposal = dict(route="related", draft=1, ask=None, ops=operations)
+        original, before = deepcopy(proposal), draft.model_dump()
+        edit, _ = compile_operations(proposal, replace(context, text=control + "，" + question), [draft], resolver)
+        assert proposal == original and draft.model_dump() == before
+&gt;       assert edit.action == "query" and edit.query_kind == "why" and edit.query_proposals == [2]
+E       AssertionError: assert ('clarify' == 'query'
+E         
+E         - query
+E         + clarify)
+
+tests\test_participant_compound_defer.py:23: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_defer" name="test_defer_and_separate_explanation_keep_both_operations[False-\u600e\u4e48\u7406\u89e3\u7b2c\u4e8c\u5957\u65b9\u6848\u7684\u4f18\u52bf-\u5148\u4e0d\u8981\u9080\u8bf7]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'query'&#10;  &#10;  - query&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001BDFFB1A420&gt;)
+control = '先不要邀请', question = '怎么理解第二套方案的优势', reverse = False
+
+    @pytest.mark.parametrize("control", ["别急着建", "先别建群", "先不要邀请"])
+    @pytest.mark.parametrize("question", ["解释下第二个方案为什么合适", "第二套方案为何合适", "怎么理解第二套方案的优势"])
+    @pytest.mark.parametrize("reverse", [False, True])
+    def test_defer_and_separate_explanation_keep_both_operations(compiler, control, question, reverse):
+        context, draft, resolver = compiler
+        operations = [op("control", control, mode="defer"), op("query", question, mode="why", value=[2])]
+        if reverse:
+            operations.reverse()
+        proposal = dict(route="related", draft=1, ask=None, ops=operations)
+        original, before = deepcopy(proposal), draft.model_dump()
+        edit, _ = compile_operations(proposal, replace(context, text=control + "，" + question), [draft], resolver)
+        assert proposal == original and draft.model_dump() == before
+&gt;       assert edit.action == "query" and edit.query_kind == "why" and edit.query_proposals == [2]
+E       AssertionError: assert ('clarify' == 'query'
+E         
+E         - query
+E         + clarify)
+
+tests\test_participant_compound_defer.py:23: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_defer" name="test_defer_and_separate_explanation_keep_both_operations[True-\u89e3\u91ca\u4e0b\u7b2c\u4e8c\u4e2a\u65b9\u6848\u4e3a\u4ec0\u4e48\u5408\u9002-\u522b\u6025\u7740\u5efa]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'query'&#10;  &#10;  - query&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001BDFFB1BA10&gt;)
+control = '别急着建', question = '解释下第二个方案为什么合适', reverse = True
+
+    @pytest.mark.parametrize("control", ["别急着建", "先别建群", "先不要邀请"])
+    @pytest.mark.parametrize("question", ["解释下第二个方案为什么合适", "第二套方案为何合适", "怎么理解第二套方案的优势"])
+    @pytest.mark.parametrize("reverse", [False, True])
+    def test_defer_and_separate_explanation_keep_both_operations(compiler, control, question, reverse):
+        context, draft, resolver = compiler
+        operations = [op("control", control, mode="defer"), op("query", question, mode="why", value=[2])]
+        if reverse:
+            operations.reverse()
+        proposal = dict(route="related", draft=1, ask=None, ops=operations)
+        original, before = deepcopy(proposal), draft.model_dump()
+        edit, _ = compile_operations(proposal, replace(context, text=control + "，" + question), [draft], resolver)
+        assert proposal == original and draft.model_dump() == before
+&gt;       assert edit.action == "query" and edit.query_kind == "why" and edit.query_proposals == [2]
+E       AssertionError: assert ('clarify' == 'query'
+E         
+E         - query
+E         + clarify)
+
+tests\test_participant_compound_defer.py:23: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_defer" name="test_defer_and_separate_explanation_keep_both_operations[True-\u89e3\u91ca\u4e0b\u7b2c\u4e8c\u4e2a\u65b9\u6848\u4e3a\u4ec0\u4e48\u5408\u9002-\u5148\u522b\u5efa\u7fa4]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'query'&#10;  &#10;  - query&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001BDFFB95DC0&gt;)
+control = '先别建群', question = '解释下第二个方案为什么合适', reverse = True
+
+    @pytest.mark.parametrize("control", ["别急着建", "先别建群", "先不要邀请"])
+    @pytest.mark.parametrize("question", ["解释下第二个方案为什么合适", "第二套方案为何合适", "怎么理解第二套方案的优势"])
+    @pytest.mark.parametrize("reverse", [False, True])
+    def test_defer_and_separate_explanation_keep_both_operations(compiler, control, question, reverse):
+        context, draft, resolver = compiler
+        operations = [op("control", control, mode="defer"), op("query", question, mode="why", value=[2])]
+        if reverse:
+            operations.reverse()
+        proposal = dict(route="related", draft=1, ask=None, ops=operations)
+        original, before = deepcopy(proposal), draft.model_dump()
+        edit, _ = compile_operations(proposal, replace(context, text=control + "，" + question), [draft], resolver)
+        assert proposal == original and draft.model_dump() == before
+&gt;       assert edit.action == "query" and edit.query_kind == "why" and edit.query_proposals == [2]
+E       AssertionError: assert ('clarify' == 'query'
+E         
+E         - query
+E         + clarify)
+
+tests\test_participant_compound_defer.py:23: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_defer" name="test_defer_and_separate_explanation_keep_both_operations[True-\u89e3\u91ca\u4e0b\u7b2c\u4e8c\u4e2a\u65b9\u6848\u4e3a\u4ec0\u4e48\u5408\u9002-\u5148\u4e0d\u8981\u9080\u8bf7]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'query'&#10;  &#10;  - query&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001BDFFB96780&gt;)
+control = '先不要邀请', question = '解释下第二个方案为什么合适', reverse = True
+
+    @pytest.mark.parametrize("control", ["别急着建", "先别建群", "先不要邀请"])
+    @pytest.mark.parametrize("question", ["解释下第二个方案为什么合适", "第二套方案为何合适", "怎么理解第二套方案的优势"])
+    @pytest.mark.parametrize("reverse", [False, True])
+    def test_defer_and_separate_explanation_keep_both_operations(compiler, control, question, reverse):
+        context, draft, resolver = compiler
+        operations = [op("control", control, mode="defer"), op("query", question, mode="why", value=[2])]
+        if reverse:
+            operations.reverse()
+        proposal = dict(route="related", draft=1, ask=None, ops=operations)
+        original, before = deepcopy(proposal), draft.model_dump()
+        edit, _ = compile_operations(proposal, replace(context, text=control + "，" + question), [draft], resolver)
+        assert proposal == original and draft.model_dump() == before
+&gt;       assert edit.action == "query" and edit.query_kind == "why" and edit.query_proposals == [2]
+E       AssertionError: assert ('clarify' == 'query'
+E         
+E         - query
+E         + clarify)
+
+tests\test_participant_compound_defer.py:23: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_defer" name="test_defer_and_separate_explanation_keep_both_operations[True-\u7b2c\u4e8c\u5957\u65b9\u6848\u4e3a\u4f55\u5408\u9002-\u522b\u6025\u7740\u5efa]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'query'&#10;  &#10;  - query&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001BDFFB97440&gt;)
+control = '别急着建', question = '第二套方案为何合适', reverse = True
+
+    @pytest.mark.parametrize("control", ["别急着建", "先别建群", "先不要邀请"])
+    @pytest.mark.parametrize("question", ["解释下第二个方案为什么合适", "第二套方案为何合适", "怎么理解第二套方案的优势"])
+    @pytest.mark.parametrize("reverse", [False, True])
+    def test_defer_and_separate_explanation_keep_both_operations(compiler, control, question, reverse):
+        context, draft, resolver = compiler
+        operations = [op("control", control, mode="defer"), op("query", question, mode="why", value=[2])]
+        if reverse:
+            operations.reverse()
+        proposal = dict(route="related", draft=1, ask=None, ops=operations)
+        original, before = deepcopy(proposal), draft.model_dump()
+        edit, _ = compile_operations(proposal, replace(context, text=control + "，" + question), [draft], resolver)
+        assert proposal == original and draft.model_dump() == before
+&gt;       assert edit.action == "query" and edit.query_kind == "why" and edit.query_proposals == [2]
+E       AssertionError: assert ('clarify' == 'query'
+E         
+E         - query
+E         + clarify)
+
+tests\test_participant_compound_defer.py:23: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_defer" name="test_defer_and_separate_explanation_keep_both_operations[True-\u7b2c\u4e8c\u5957\u65b9\u6848\u4e3a\u4f55\u5408\u9002-\u5148\u522b\u5efa\u7fa4]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'query'&#10;  &#10;  - query&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001BDFFB97E30&gt;)
+control = '先别建群', question = '第二套方案为何合适', reverse = True
+
+    @pytest.mark.parametrize("control", ["别急着建", "先别建群", "先不要邀请"])
+    @pytest.mark.parametrize("question", ["解释下第二个方案为什么合适", "第二套方案为何合适", "怎么理解第二套方案的优势"])
+    @pytest.mark.parametrize("reverse", [False, True])
+    def test_defer_and_separate_explanation_keep_both_operations(compiler, control, question, reverse):
+        context, draft, resolver = compiler
+        operations = [op("control", control, mode="defer"), op("query", question, mode="why", value=[2])]
+        if reverse:
+            operations.reverse()
+        proposal = dict(route="related", draft=1, ask=None, ops=operations)
+        original, before = deepcopy(proposal), draft.model_dump()
+        edit, _ = compile_operations(proposal, replace(context, text=control + "，" + question), [draft], resolver)
+        assert proposal == original and draft.model_dump() == before
+&gt;       assert edit.action == "query" and edit.query_kind == "why" and edit.query_proposals == [2]
+E       AssertionError: assert ('clarify' == 'query'
+E         
+E         - query
+E         + clarify)
+
+tests\test_participant_compound_defer.py:23: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_defer" name="test_defer_and_separate_explanation_keep_both_operations[True-\u7b2c\u4e8c\u5957\u65b9\u6848\u4e3a\u4f55\u5408\u9002-\u5148\u4e0d\u8981\u9080\u8bf7]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'query'&#10;  &#10;  - query&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001BDFFB95BB0&gt;)
+control = '先不要邀请', question = '第二套方案为何合适', reverse = True
+
+    @pytest.mark.parametrize("control", ["别急着建", "先别建群", "先不要邀请"])
+    @pytest.mark.parametrize("question", ["解释下第二个方案为什么合适", "第二套方案为何合适", "怎么理解第二套方案的优势"])
+    @pytest.mark.parametrize("reverse", [False, True])
+    def test_defer_and_separate_explanation_keep_both_operations(compiler, control, question, reverse):
+        context, draft, resolver = compiler
+        operations = [op("control", control, mode="defer"), op("query", question, mode="why", value=[2])]
+        if reverse:
+            operations.reverse()
+        proposal = dict(route="related", draft=1, ask=None, ops=operations)
+        original, before = deepcopy(proposal), draft.model_dump()
+        edit, _ = compile_operations(proposal, replace(context, text=control + "，" + question), [draft], resolver)
+        assert proposal == original and draft.model_dump() == before
+&gt;       assert edit.action == "query" and edit.query_kind == "why" and edit.query_proposals == [2]
+E       AssertionError: assert ('clarify' == 'query'
+E         
+E         - query
+E         + clarify)
+
+tests\test_participant_compound_defer.py:23: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_defer" name="test_defer_and_separate_explanation_keep_both_operations[True-\u600e\u4e48\u7406\u89e3\u7b2c\u4e8c\u5957\u65b9\u6848\u7684\u4f18\u52bf-\u522b\u6025\u7740\u5efa]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'query'&#10;  &#10;  - query&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001BDFFB974A0&gt;)
+control = '别急着建', question = '怎么理解第二套方案的优势', reverse = True
+
+    @pytest.mark.parametrize("control", ["别急着建", "先别建群", "先不要邀请"])
+    @pytest.mark.parametrize("question", ["解释下第二个方案为什么合适", "第二套方案为何合适", "怎么理解第二套方案的优势"])
+    @pytest.mark.parametrize("reverse", [False, True])
+    def test_defer_and_separate_explanation_keep_both_operations(compiler, control, question, reverse):
+        context, draft, resolver = compiler
+        operations = [op("control", control, mode="defer"), op("query", question, mode="why", value=[2])]
+        if reverse:
+            operations.reverse()
+        proposal = dict(route="related", draft=1, ask=None, ops=operations)
+        original, before = deepcopy(proposal), draft.model_dump()
+        edit, _ = compile_operations(proposal, replace(context, text=control + "，" + question), [draft], resolver)
+        assert proposal == original and draft.model_dump() == before
+&gt;       assert edit.action == "query" and edit.query_kind == "why" and edit.query_proposals == [2]
+E       AssertionError: assert ('clarify' == 'query'
+E         
+E         - query
+E         + clarify)
+
+tests\test_participant_compound_defer.py:23: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_defer" name="test_defer_and_separate_explanation_keep_both_operations[True-\u600e\u4e48\u7406\u89e3\u7b2c\u4e8c\u5957\u65b9\u6848\u7684\u4f18\u52bf-\u5148\u522b\u5efa\u7fa4]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'query'&#10;  &#10;  - query&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001BDFFBD2090&gt;)
+control = '先别建群', question = '怎么理解第二套方案的优势', reverse = True
+
+    @pytest.mark.parametrize("control", ["别急着建", "先别建群", "先不要邀请"])
+    @pytest.mark.parametrize("question", ["解释下第二个方案为什么合适", "第二套方案为何合适", "怎么理解第二套方案的优势"])
+    @pytest.mark.parametrize("reverse", [False, True])
+    def test_defer_and_separate_explanation_keep_both_operations(compiler, control, question, reverse):
+        context, draft, resolver = compiler
+        operations = [op("control", control, mode="defer"), op("query", question, mode="why", value=[2])]
+        if reverse:
+            operations.reverse()
+        proposal = dict(route="related", draft=1, ask=None, ops=operations)
+        original, before = deepcopy(proposal), draft.model_dump()
+        edit, _ = compile_operations(proposal, replace(context, text=control + "，" + question), [draft], resolver)
+        assert proposal == original and draft.model_dump() == before
+&gt;       assert edit.action == "query" and edit.query_kind == "why" and edit.query_proposals == [2]
+E       AssertionError: assert ('clarify' == 'query'
+E         
+E         - query
+E         + clarify)
+
+tests\test_participant_compound_defer.py:23: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_defer" name="test_defer_and_separate_explanation_keep_both_operations[True-\u600e\u4e48\u7406\u89e3\u7b2c\u4e8c\u5957\u65b9\u6848\u7684\u4f18\u52bf-\u5148\u4e0d\u8981\u9080\u8bf7]" time="0.001"><failure message="AssertionError: assert ('clarify' == 'query'&#10;  &#10;  - query&#10;  + clarify)">compiler = (ScenarioDispatchContext(tenant_id='t', platform='im', origin_group_key='g', requester_id='owner', requester_name='梁清'...e={}, operation_notice=None), &lt;gmagent.group_formation.participants.RosterPeopleResolver object at 0x000001BDFFBD2840&gt;)
+control = '先不要邀请', question = '怎么理解第二套方案的优势', reverse = True
+
+    @pytest.mark.parametrize("control", ["别急着建", "先别建群", "先不要邀请"])
+    @pytest.mark.parametrize("question", ["解释下第二个方案为什么合适", "第二套方案为何合适", "怎么理解第二套方案的优势"])
+    @pytest.mark.parametrize("reverse", [False, True])
+    def test_defer_and_separate_explanation_keep_both_operations(compiler, control, question, reverse):
+        context, draft, resolver = compiler
+        operations = [op("control", control, mode="defer"), op("query", question, mode="why", value=[2])]
+        if reverse:
+            operations.reverse()
+        proposal = dict(route="related", draft=1, ask=None, ops=operations)
+        original, before = deepcopy(proposal), draft.model_dump()
+        edit, _ = compile_operations(proposal, replace(context, text=control + "，" + question), [draft], resolver)
+        assert proposal == original and draft.model_dump() == before
+&gt;       assert edit.action == "query" and edit.query_kind == "why" and edit.query_proposals == [2]
+E       AssertionError: assert ('clarify' == 'query'
+E         
+E         - query
+E         + clarify)
+
+tests\test_participant_compound_defer.py:23: AssertionError</failure></testcase><testcase classname="tests.test_participant_compound_defer" name="test_defer_never_discards_conditional_reported_or_own_question_qualifiers[\u5982\u679c\u8001\u677f\u6279\u51c6\uff0c\u5148\u522b\u5efa\u7fa4\uff0c\u89e3\u91ca\u4e0b\u7b2c\u4e8c\u4e2a\u65b9\u6848\u4e3a\u4ec0\u4e48\u5408\u9002-\u5148\u522b\u5efa\u7fa4]" time="0.001" /><testcase classname="tests.test_participant_compound_defer" name="test_defer_never_discards_conditional_reported_or_own_question_qualifiers[\u8001\u677f\u8bf4\uff0c\u5148\u522b\u5efa\u7fa4\uff0c\u89e3\u91ca\u4e0b\u7b2c\u4e8c\u4e2a\u65b9\u6848\u4e3a\u4ec0\u4e48\u5408\u9002-\u5148\u522b\u5efa\u7fa4]" time="0.001" /><testcase classname="tests.test_participant_compound_defer" name="test_defer_never_discards_conditional_reported_or_own_question_qualifiers[\u5047\u8bbe\u5148\u522b\u5efa\u7fa4\uff0c\u89e3\u91ca\u4e0b\u7b2c\u4e8c\u4e2a\u65b9\u6848\u4e3a\u4ec0\u4e48\u5408\u9002-\u5148\u522b\u5efa\u7fa4]" time="0.001" /><testcase classname="tests.test_participant_compound_defer" name="test_defer_never_discards_conditional_reported_or_own_question_qualifiers[\u662f\u5426\u5148\u522b\u5efa\u7fa4\uff0c\u89e3\u91ca\u4e0b\u7b2c\u4e8c\u4e2a\u65b9\u6848\u4e3a\u4ec0\u4e48\u5408\u9002-\u5148\u522b\u5efa\u7fa4]" time="0.001" /><testcase classname="tests.test_participant_compound_defer" name="test_defer_never_discards_conditional_reported_or_own_question_qualifiers[\u8f6c\u8ff0\u5148\u522b\u5efa\u7fa4\uff0c\u89e3\u91ca\u4e0b\u7b2c\u4e8c\u4e2a\u65b9\u6848\u4e3a\u4ec0\u4e48\u5408\u9002-\u5148\u522b\u5efa\u7fa4]" time="0.001" /><testcase classname="tests.test_participant_compound_defer" name="test_explanation_cannot_authorize_create_or_replace_defer" time="0.001" /></testsuite></testsuites>
