@@ -162,10 +162,18 @@ def constraint_operation(op, guards, draft):
     matching = [g for g in guards if op.evidence == g.evidence]
     if not matching:
         return False
+    fields = set().union(*(g.fields for g in matching))
     if op.op == "members" and op.mode == "keep" and op.target in {"human", "members", None} and op.value is None:
-        return True
+        # A quantity keep assertion must not make an unrelated roster action
+        # valid just because the two operations reuse the same evidence. Only
+        # explicit roster preservation has this no-write member representation;
+        # "other fields" remains a source guard, not a guessed member action.
+        named = _NAMED.fullmatch(op.evidence)
+        roster = (_ROSTER_UNCHANGED.fullmatch(op.evidence)
+                  or (named and named["field"] == "真人名单"))
+        return bool(roster and "human_roster" in fields
+                    and fields <= {"human_roster", "agent_roster", "agent_policy"})
     if op.op == "count" and op.mode in {"keep", "max"} and op.target in {"agent", "human", "total"}:
-        fields = set().union(*(g.fields for g in matching))
         own = {"agent": {"max_agents", "target_agents"}, "human": {"max_humans", "target_humans"},
                "total": {"max_total_members", "target_total_members"}}[op.target]
         if op.mode == "keep" and op.value is None:

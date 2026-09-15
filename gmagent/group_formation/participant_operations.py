@@ -1572,10 +1572,12 @@ def _compile_operations(result, context, drafts, resolver):
         if "defer" in controls:
             if any(command != "defer" for command in controls):
                 _fail("mixed")
+            if not mutations and not queries:
+                # Defer constrains an actual companion action. An omitted
+                # query/edit is not permission to synthesize a status query.
+                _fail("control")
             edit["defer_creation"] = True
             controls = []  # Effect is represented by defer_creation; proposal stays intact.
-            if not mutations and not queries:
-                edit.update(action="query", query_kind="status")
         if queries:
             if controls or len(set(queries)) != 1:
                 _fail("mixed")

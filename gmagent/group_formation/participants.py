@@ -743,7 +743,13 @@ class ParticipantFormationService:
             for reference in sorted(human_refs, key=len, reverse=True):
                 fragment = fragment.replace(reference, "")
             fragments[index] = fragment.strip()
-        title = edit.purpose or edit.display_name or (prior.purpose if prior else "协作群")
+        # A name-only edit cannot redefine the recommendation's purpose. Prefer
+        # the explicit purpose proposal, then the actual saved purpose; use a
+        # name only if both are absent. Preserve values, not a semantic rewrite.
+        title = next((value for value in (
+            edit.purpose, prior.purpose if prior else None,
+            edit.display_name, prior.display_name if prior else None,
+        ) if isinstance(value, str) and value.strip()), "协作群")
         prefix = prior_request or f"群用途：{title}。以下仅为Agent职责与约束，真人名单由其他模块处理。"
         if edit.purpose and prior and edit.purpose != prior.purpose:
             # Old goal prose is not a current requirement. Preserve validated

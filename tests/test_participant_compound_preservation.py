@@ -307,3 +307,36 @@ def test_unverified_audit_cannot_forge_a_field_constraint_pending(compiler, chan
         audit["effectiveOperations"] = [op("count", "真人目标改为3个", target="human", mode="exact", value=3)]
     current = replace(compiler[0], text="不能取消真人上限，真人目标改为3个")
     assert pending_constraint(current, "max_humans", audit) is None
+
+
+@pytest.mark.parametrize("target,label,stem", SUBJECTS)
+@pytest.mark.parametrize("reverse", [False, True])
+def test_quantity_keep_cannot_validate_unrelated_member_keep_sibling(compiler, target, label, stem, reverse):
+    protection = f"不能取消{label}上限"
+    operations = [op("count", protection, target=target, mode="keep"),
+                  op("members", protection, target="human", mode="keep")]
+    if reverse:
+        operations.reverse()
+    operations.append(op("query", "看看名单", mode="status"))
+    edit, _ = compile_proposal(compiler, protection + "，看看名单", operations)
+    assert edit.action == "clarify" and edit.semantic_metrics["decisionAudit"]["noEffectOperationIndices"] == []
+    assert not edit.add_references and not edit.remove_references
+
+
+@pytest.mark.parametrize("guard", ["Agent上限保持不变", "真人目标保持不变", "群名保持不变", "其他不变"])
+def test_nonroster_source_guard_cannot_relabel_invalid_member_keep_as_no_effect(compiler, guard):
+    edit, _ = compile_proposal(compiler, guard + "，看看名单", [
+        op("members", guard, target="human", mode="keep"), op("query", "看看名单", mode="status")])
+    assert edit.action == "clarify"
+
+
+@pytest.mark.parametrize("roster", ["真人名单保持不变", "真人名单也保持不变", "名单保持不变"])
+def test_explicit_roster_keep_remains_valid_alongside_quantity_keep_and_query(compiler, roster):
+    protection = "不能取消Agent上限"
+    operations = [op("count", protection, target="agent", mode="keep"),
+                  op("members", roster, target="human", mode="keep"), op("query", "看看名单", mode="status")]
+    edit, mode = compile_proposal(compiler, protection + "，" + roster + "，看看名单", operations)
+    assert mode == "llm_ops" and edit.action == "query"
+    assert edit.semantic_metrics["decisionAudit"]["noEffectOperationIndices"] == [0, 1]
+    assert edit.semantic_metrics["decisionAudit"]["effectiveOperations"] == [operations[2]]
+    assert not edit.add_references and not edit.remove_references and not edit.refresh_agents
