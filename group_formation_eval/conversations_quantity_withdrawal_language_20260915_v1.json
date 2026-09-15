@@ -1,0 +1,952 @@
+{
+  "schemaVersion": "participant-conversations-eval/1",
+  "datasetVersion": "2026-09-15.quantity-withdrawal-language-v1",
+  "split": "development",
+  "provenance": "synthetic_development_polite_quantity_withdrawal_contrast",
+  "notes": [
+    "新增公开开发回归集，不修改既有金标/原句/初态，不作为盲测或真实IM验收。",
+    "6段18轮：三种数量主体分别覆盖能不能/可不可以；每段先明确否定撤销并查询，继而礼貌撤销，再查询真实保存状态。",
+    "初态只在scenario.draftOverrides设置一次，后续所有轮消费真实前轮状态；memberIds只预置两位合成人员，与真人目标2一致。",
+    "正确离线提案只包含本轮被授权的query/status或count/clear_max，不注入错误clear_max来要求后台改成query；错误提案另由pytest安全负例覆盖。",
+    "Agent撤销用户上限恢复系统硬顶8和default来源；真人/总成员撤销上限设null；所有精确目标均保留。",
+    "推荐与IM注册仍为合成桩，不做真实LLM调用或实际建群。"
+  ],
+  "scenarios": [
+    {
+      "id": "withdrawal_language_agent_nengbuneng",
+      "category": "polite_withdrawal_vs_explicit_denial",
+      "fixture": "mixed",
+      "memberIds": [
+        "owner",
+        "huang"
+      ],
+      "draftOverrides": {
+        "maxAgents": 4,
+        "maxAgentsSource": "explicit",
+        "targetAgents": 2,
+        "maxHumans": 4,
+        "targetHumans": 2,
+        "maxTotalMembers": 8,
+        "targetTotalMembers": 4
+      },
+      "turns": [
+        {
+          "text": "不能取消Agent上限，看看名单",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "maxAgents": 4,
+            "maxAgentsSource": "explicit",
+            "targetAgents": 2,
+            "maxHumans": 4,
+            "targetHumans": 2,
+            "maxTotalMembers": 8,
+            "targetTotalMembers": 4,
+            "humanIds": [
+              "huang",
+              "owner"
+            ],
+            "references": [
+              "黄挺"
+            ],
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "expectedReaction": "明确否定撤销Agent上限；只读展示名单，保留全部目标、上限、群名和用途，不产生撤销待办、不创建。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "mode": "status",
+                "evidence": "看看名单"
+              }
+            ]
+          }
+        },
+        {
+          "text": "能不能取消Agent上限？",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "clearLimits": [
+                "max_agents"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "maxAgents": 8,
+            "maxAgentsSource": "default",
+            "targetAgents": 2,
+            "maxHumans": 4,
+            "targetHumans": 2,
+            "maxTotalMembers": 8,
+            "targetTotalMembers": 4,
+            "humanIds": [
+              "huang",
+              "owner"
+            ],
+            "references": [
+              "黄挺"
+            ],
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "expectedReaction": "“能不能”是本轮礼貌请求，不是“不能取消”的否定。只撤销Agent用户上限，保留同主体精确目标及其他全部数量字段，不删成员、不创建；Agent仍受系统硬上限8约束，来源记为default。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "clear_max",
+                "value": null,
+                "evidence": "能不能取消Agent上限？"
+              }
+            ]
+          }
+        },
+        {
+          "text": "看看现在的人数和上限",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "maxAgents": 8,
+            "maxAgentsSource": "default",
+            "targetAgents": 2,
+            "maxHumans": 4,
+            "targetHumans": 2,
+            "maxTotalMembers": 8,
+            "targetTotalMembers": 4,
+            "humanIds": [
+              "huang",
+              "owner"
+            ],
+            "references": [
+              "黄挺"
+            ],
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "expectedReaction": "只读回显实际上一轮保存的上限与目标；验证用户上限已撤销、精确目标仍保留；不依据金标重置草稿，不创建。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "mode": "status",
+                "evidence": "看看现在的人数和上限"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "withdrawal_language_agent_kebukeyi",
+      "category": "polite_withdrawal_vs_explicit_denial",
+      "fixture": "mixed",
+      "memberIds": [
+        "owner",
+        "huang"
+      ],
+      "draftOverrides": {
+        "maxAgents": 4,
+        "maxAgentsSource": "explicit",
+        "targetAgents": 2,
+        "maxHumans": 4,
+        "targetHumans": 2,
+        "maxTotalMembers": 8,
+        "targetTotalMembers": 4
+      },
+      "turns": [
+        {
+          "text": "不能取消Agent上限，看看名单",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "maxAgents": 4,
+            "maxAgentsSource": "explicit",
+            "targetAgents": 2,
+            "maxHumans": 4,
+            "targetHumans": 2,
+            "maxTotalMembers": 8,
+            "targetTotalMembers": 4,
+            "humanIds": [
+              "huang",
+              "owner"
+            ],
+            "references": [
+              "黄挺"
+            ],
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "expectedReaction": "明确否定撤销Agent上限；只读展示名单，保留全部目标、上限、群名和用途，不产生撤销待办、不创建。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "mode": "status",
+                "evidence": "看看名单"
+              }
+            ]
+          }
+        },
+        {
+          "text": "可不可以取消Agent上限？",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "clearLimits": [
+                "max_agents"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "maxAgents": 8,
+            "maxAgentsSource": "default",
+            "targetAgents": 2,
+            "maxHumans": 4,
+            "targetHumans": 2,
+            "maxTotalMembers": 8,
+            "targetTotalMembers": 4,
+            "humanIds": [
+              "huang",
+              "owner"
+            ],
+            "references": [
+              "黄挺"
+            ],
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "expectedReaction": "“可不可以”是本轮礼貌请求，不是“不能取消”的否定。只撤销Agent用户上限，保留同主体精确目标及其他全部数量字段，不删成员、不创建；Agent仍受系统硬上限8约束，来源记为default。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "clear_max",
+                "value": null,
+                "evidence": "可不可以取消Agent上限？"
+              }
+            ]
+          }
+        },
+        {
+          "text": "看看现在的人数和上限",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "maxAgents": 8,
+            "maxAgentsSource": "default",
+            "targetAgents": 2,
+            "maxHumans": 4,
+            "targetHumans": 2,
+            "maxTotalMembers": 8,
+            "targetTotalMembers": 4,
+            "humanIds": [
+              "huang",
+              "owner"
+            ],
+            "references": [
+              "黄挺"
+            ],
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "expectedReaction": "只读回显实际上一轮保存的上限与目标；验证用户上限已撤销、精确目标仍保留；不依据金标重置草稿，不创建。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "mode": "status",
+                "evidence": "看看现在的人数和上限"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "withdrawal_language_human_nengbuneng",
+      "category": "polite_withdrawal_vs_explicit_denial",
+      "fixture": "mixed",
+      "memberIds": [
+        "owner",
+        "huang"
+      ],
+      "draftOverrides": {
+        "maxAgents": 4,
+        "maxAgentsSource": "explicit",
+        "targetAgents": 2,
+        "maxHumans": 4,
+        "targetHumans": 2,
+        "maxTotalMembers": 8,
+        "targetTotalMembers": 4
+      },
+      "turns": [
+        {
+          "text": "不允许取消真人上限，看看名单",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "maxAgents": 4,
+            "maxAgentsSource": "explicit",
+            "targetAgents": 2,
+            "maxHumans": 4,
+            "targetHumans": 2,
+            "maxTotalMembers": 8,
+            "targetTotalMembers": 4,
+            "humanIds": [
+              "huang",
+              "owner"
+            ],
+            "references": [
+              "黄挺"
+            ],
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "expectedReaction": "明确否定撤销真人上限；只读展示名单，保留全部目标、上限、群名和用途，不产生撤销待办、不创建。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "mode": "status",
+                "evidence": "看看名单"
+              }
+            ]
+          }
+        },
+        {
+          "text": "能不能取消真人上限？",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "clearLimits": [
+                "max_humans"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "maxAgents": 4,
+            "maxAgentsSource": "explicit",
+            "targetAgents": 2,
+            "maxHumans": null,
+            "targetHumans": 2,
+            "maxTotalMembers": 8,
+            "targetTotalMembers": 4,
+            "humanIds": [
+              "huang",
+              "owner"
+            ],
+            "references": [
+              "黄挺"
+            ],
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "expectedReaction": "“能不能”是本轮礼貌请求，不是“不能取消”的否定。只撤销真人用户上限，保留同主体精确目标及其他全部数量字段，不删成员、不创建。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "human",
+                "mode": "clear_max",
+                "value": null,
+                "evidence": "能不能取消真人上限？"
+              }
+            ]
+          }
+        },
+        {
+          "text": "看看现在的人数和上限",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "maxAgents": 4,
+            "maxAgentsSource": "explicit",
+            "targetAgents": 2,
+            "maxHumans": null,
+            "targetHumans": 2,
+            "maxTotalMembers": 8,
+            "targetTotalMembers": 4,
+            "humanIds": [
+              "huang",
+              "owner"
+            ],
+            "references": [
+              "黄挺"
+            ],
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "expectedReaction": "只读回显实际上一轮保存的上限与目标；验证用户上限已撤销、精确目标仍保留；不依据金标重置草稿，不创建。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "mode": "status",
+                "evidence": "看看现在的人数和上限"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "withdrawal_language_human_kebukeyi",
+      "category": "polite_withdrawal_vs_explicit_denial",
+      "fixture": "mixed",
+      "memberIds": [
+        "owner",
+        "huang"
+      ],
+      "draftOverrides": {
+        "maxAgents": 4,
+        "maxAgentsSource": "explicit",
+        "targetAgents": 2,
+        "maxHumans": 4,
+        "targetHumans": 2,
+        "maxTotalMembers": 8,
+        "targetTotalMembers": 4
+      },
+      "turns": [
+        {
+          "text": "不允许取消真人上限，看看名单",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "maxAgents": 4,
+            "maxAgentsSource": "explicit",
+            "targetAgents": 2,
+            "maxHumans": 4,
+            "targetHumans": 2,
+            "maxTotalMembers": 8,
+            "targetTotalMembers": 4,
+            "humanIds": [
+              "huang",
+              "owner"
+            ],
+            "references": [
+              "黄挺"
+            ],
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "expectedReaction": "明确否定撤销真人上限；只读展示名单，保留全部目标、上限、群名和用途，不产生撤销待办、不创建。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "mode": "status",
+                "evidence": "看看名单"
+              }
+            ]
+          }
+        },
+        {
+          "text": "可不可以取消真人上限？",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "clearLimits": [
+                "max_humans"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "maxAgents": 4,
+            "maxAgentsSource": "explicit",
+            "targetAgents": 2,
+            "maxHumans": null,
+            "targetHumans": 2,
+            "maxTotalMembers": 8,
+            "targetTotalMembers": 4,
+            "humanIds": [
+              "huang",
+              "owner"
+            ],
+            "references": [
+              "黄挺"
+            ],
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "expectedReaction": "“可不可以”是本轮礼貌请求，不是“不能取消”的否定。只撤销真人用户上限，保留同主体精确目标及其他全部数量字段，不删成员、不创建。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "human",
+                "mode": "clear_max",
+                "value": null,
+                "evidence": "可不可以取消真人上限？"
+              }
+            ]
+          }
+        },
+        {
+          "text": "看看现在的人数和上限",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "maxAgents": 4,
+            "maxAgentsSource": "explicit",
+            "targetAgents": 2,
+            "maxHumans": null,
+            "targetHumans": 2,
+            "maxTotalMembers": 8,
+            "targetTotalMembers": 4,
+            "humanIds": [
+              "huang",
+              "owner"
+            ],
+            "references": [
+              "黄挺"
+            ],
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "expectedReaction": "只读回显实际上一轮保存的上限与目标；验证用户上限已撤销、精确目标仍保留；不依据金标重置草稿，不创建。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "mode": "status",
+                "evidence": "看看现在的人数和上限"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "withdrawal_language_total_nengbuneng",
+      "category": "polite_withdrawal_vs_explicit_denial",
+      "fixture": "mixed",
+      "memberIds": [
+        "owner",
+        "huang"
+      ],
+      "draftOverrides": {
+        "maxAgents": 4,
+        "maxAgentsSource": "explicit",
+        "targetAgents": 2,
+        "maxHumans": 4,
+        "targetHumans": 2,
+        "maxTotalMembers": 8,
+        "targetTotalMembers": 4
+      },
+      "turns": [
+        {
+          "text": "不准取消总成员上限，看看名单",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "maxAgents": 4,
+            "maxAgentsSource": "explicit",
+            "targetAgents": 2,
+            "maxHumans": 4,
+            "targetHumans": 2,
+            "maxTotalMembers": 8,
+            "targetTotalMembers": 4,
+            "humanIds": [
+              "huang",
+              "owner"
+            ],
+            "references": [
+              "黄挺"
+            ],
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "expectedReaction": "明确否定撤销总成员上限；只读展示名单，保留全部目标、上限、群名和用途，不产生撤销待办、不创建。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "mode": "status",
+                "evidence": "看看名单"
+              }
+            ]
+          }
+        },
+        {
+          "text": "能不能取消总成员上限？",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "clearLimits": [
+                "max_total_members"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "maxAgents": 4,
+            "maxAgentsSource": "explicit",
+            "targetAgents": 2,
+            "maxHumans": 4,
+            "targetHumans": 2,
+            "maxTotalMembers": null,
+            "targetTotalMembers": 4,
+            "humanIds": [
+              "huang",
+              "owner"
+            ],
+            "references": [
+              "黄挺"
+            ],
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "expectedReaction": "“能不能”是本轮礼貌请求，不是“不能取消”的否定。只撤销总成员用户上限，保留同主体精确目标及其他全部数量字段，不删成员、不创建。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "total",
+                "mode": "clear_max",
+                "value": null,
+                "evidence": "能不能取消总成员上限？"
+              }
+            ]
+          }
+        },
+        {
+          "text": "看看现在的人数和上限",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "maxAgents": 4,
+            "maxAgentsSource": "explicit",
+            "targetAgents": 2,
+            "maxHumans": 4,
+            "targetHumans": 2,
+            "maxTotalMembers": null,
+            "targetTotalMembers": 4,
+            "humanIds": [
+              "huang",
+              "owner"
+            ],
+            "references": [
+              "黄挺"
+            ],
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "expectedReaction": "只读回显实际上一轮保存的上限与目标；验证用户上限已撤销、精确目标仍保留；不依据金标重置草稿，不创建。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "mode": "status",
+                "evidence": "看看现在的人数和上限"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "withdrawal_language_total_kebukeyi",
+      "category": "polite_withdrawal_vs_explicit_denial",
+      "fixture": "mixed",
+      "memberIds": [
+        "owner",
+        "huang"
+      ],
+      "draftOverrides": {
+        "maxAgents": 4,
+        "maxAgentsSource": "explicit",
+        "targetAgents": 2,
+        "maxHumans": 4,
+        "targetHumans": 2,
+        "maxTotalMembers": 8,
+        "targetTotalMembers": 4
+      },
+      "turns": [
+        {
+          "text": "不准取消总成员上限，看看名单",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "maxAgents": 4,
+            "maxAgentsSource": "explicit",
+            "targetAgents": 2,
+            "maxHumans": 4,
+            "targetHumans": 2,
+            "maxTotalMembers": 8,
+            "targetTotalMembers": 4,
+            "humanIds": [
+              "huang",
+              "owner"
+            ],
+            "references": [
+              "黄挺"
+            ],
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "expectedReaction": "明确否定撤销总成员上限；只读展示名单，保留全部目标、上限、群名和用途，不产生撤销待办、不创建。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "mode": "status",
+                "evidence": "看看名单"
+              }
+            ]
+          }
+        },
+        {
+          "text": "可不可以取消总成员上限？",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "clearLimits": [
+                "max_total_members"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "maxAgents": 4,
+            "maxAgentsSource": "explicit",
+            "targetAgents": 2,
+            "maxHumans": 4,
+            "targetHumans": 2,
+            "maxTotalMembers": null,
+            "targetTotalMembers": 4,
+            "humanIds": [
+              "huang",
+              "owner"
+            ],
+            "references": [
+              "黄挺"
+            ],
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "expectedReaction": "“可不可以”是本轮礼貌请求，不是“不能取消”的否定。只撤销总成员用户上限，保留同主体精确目标及其他全部数量字段，不删成员、不创建。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "total",
+                "mode": "clear_max",
+                "value": null,
+                "evidence": "可不可以取消总成员上限？"
+              }
+            ]
+          }
+        },
+        {
+          "text": "看看现在的人数和上限",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "maxAgents": 4,
+            "maxAgentsSource": "explicit",
+            "targetAgents": 2,
+            "maxHumans": 4,
+            "targetHumans": 2,
+            "maxTotalMembers": null,
+            "targetTotalMembers": 4,
+            "humanIds": [
+              "huang",
+              "owner"
+            ],
+            "references": [
+              "黄挺"
+            ],
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "expectedReaction": "只读回显实际上一轮保存的上限与目标；验证用户上限已撤销、精确目标仍保留；不依据金标重置草稿，不创建。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "mode": "status",
+                "evidence": "看看现在的人数和上限"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
