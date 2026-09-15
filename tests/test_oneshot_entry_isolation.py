@@ -6,6 +6,11 @@ The legacy semantic/action contract is frozen at fb1451c1. These object IDs
 are evidence, not a baseline to regenerate when a check fails. Git blob hashes
 allow the same test to run from a source archive without a Git subprocess;
 only platform line endings are normalized.
+
+N1.2 explicitly changes two opt-in scheduling/schema hooks. Their exact diff
+is removed below before checking the SAME original blobs; this is not a new
+accepted baseline. All remaining bytes and every original Prompt stay frozen.
+OFF equivalence and N1 behavior are tested in test_oneshot_entry_action_boundary.
 """
 
 import hashlib
@@ -80,12 +85,32 @@ FROZEN_LEGACY_BLOBS = {
     "intent_v65/semantic_wire_schema_v69.py": "6f53a55f3083184506b8314a2116b25e02a4a061",
 }
 
+N12_OPT_IN_HOOKS = {
+    "intent_v65/action_arbitration_gate.py": [
+        ("from ..oneshot_entry.action_boundary import agent_interaction_reason\n", ""),
+        ("    if action_payload and (reason := agent_interaction_reason(observation, action_payload)):\n"
+         "        return reason\n", ""),
+    ],
+    "intent_v65/action_schema_scope.py": [
+        ("from ..oneshot_entry.action_boundary import agent_interaction_reason\n", ""),
+        ("    agent_interaction = agent_interaction_reason(observation, payload)\n", ""),
+        ('        if agent_interaction != "agent_execution_request":\n'
+         '            allowed_interaction.discard("request_authorization")\n',
+         '        allowed_interaction.discard("request_authorization")\n'),
+        ("    if not agent_interaction and is_covered_active_update(observation, payload):\n",
+         "    if is_covered_active_update(observation, payload):\n"),
+    ],
+}
+
 
 @pytest.mark.parametrize("relative_path,expected_blob", FROZEN_LEGACY_BLOBS.items())
 def test_n1_keeps_legacy_action_and_context_contracts_at_baseline(
     relative_path: str, expected_blob: str,
 ) -> None:
     data = (ROOT / "gmagent" / relative_path).read_bytes().replace(b"\r\n", b"\n")
+    for hook, original in N12_OPT_IN_HOOKS.get(relative_path, []):
+        assert data.count(hook.encode()) == 1, "N1.2 hook changed; explicit review required"
+        data = data.replace(hook.encode(), original.encode(), 1)
     header = f"blob {len(data)}\0".encode("ascii")
     actual_blob = hashlib.sha1(header + data).hexdigest()
     assert actual_blob == expected_blob, (

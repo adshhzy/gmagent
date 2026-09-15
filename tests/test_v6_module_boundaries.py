@@ -71,12 +71,15 @@ def test_split_orchestrators_remain_bounded() -> None:
         ROOT / "gmagent" / "intent_v65" / "action_provider_schema.py": 160,
         ROOT / "gmagent" / "intent_v65" / "action_interaction_schema.py": 40,
         ROOT / "gmagent" / "intent_v65" / "action_schema_access.py": 30,
-        ROOT / "gmagent" / "intent_v65" / "action_arbitration_gate.py": 100,
+        # N1.2: exactly three opt-in hook lines, no extra action-selection rules.
+        ROOT / "gmagent" / "intent_v65" / "action_arbitration_gate.py": 103,
+        ROOT / "gmagent" / "oneshot_entry" / "action_boundary.py": 40,
         ROOT / "gmagent" / "intent_v65" / "action_ambiguous_execution_scope.py": 35,
         ROOT / "gmagent" / "intent_v65" / "action_noop_scope.py": 55,
         ROOT / "gmagent" / "intent_v65" / "action_human_coverage_scope.py": 50,
         ROOT / "gmagent" / "intent_v65" / "action_no_agent_scope.py": 50,
-        ROOT / "gmagent" / "intent_v65" / "action_schema_scope.py": 135,
+        # Shared N1.2 boundary: remove a silent-only affordance, never force speech.
+        ROOT / "gmagent" / "intent_v65" / "action_schema_scope.py": 140,
         ROOT / "gmagent" / "intent_v65" / "action_revision_schema.py": 140,
         ROOT / "gmagent" / "intent_v65" / "action_revision_authorization.py": 60,
         ROOT / "gmagent" / "intent_v65" / "action_revision_suggestion.py": 80,

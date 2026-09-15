@@ -23,6 +23,7 @@ from .explicit_agent_service import (
 )
 from .action_lifecycle_schema import constrain_execution_followup
 from .action_lifecycle_interaction_scope import constrain_authorized_lifecycle_interaction
+from ..oneshot_entry.action_boundary import agent_interaction_reason
 
 def scoped_action_schema(
     observation: SemanticObservation,
@@ -37,6 +38,7 @@ def scoped_action_schema(
     schema = deepcopy(ACTION_ENVELOPE_SCHEMA)
     has_runtime_context = payload is not None
     payload = payload or {}
+    agent_interaction = agent_interaction_reason(observation, payload)
     directory = payload.get("group_directory") or []
     has_directory_context = "group_directory" in payload
     has_agent = any(item.get("actor_type") == "agent" for item in directory)
@@ -54,7 +56,8 @@ def scoped_action_schema(
     if has_runtime_context and not explicit_agent_refs:
         allowed_execution.discard("invoke_agent")
     if has_runtime_context and not (explicit_agent_refs or gm_addressed):
-        allowed_interaction.discard("request_authorization")
+        if agent_interaction != "agent_execution_request":
+            allowed_interaction.discard("request_authorization")
         allowed_execution.discard("request_approval")
     if explicit_agent_refs:
         schema["properties"]["participation"]["properties"][
@@ -95,7 +98,7 @@ def scoped_action_schema(
     constrain_execution_followup(schema, observation)
     constrain_authorized_lifecycle_interaction(schema, observation, payload)
     constrain_mixed_active_updates(schema, observation, payload)
-    if is_covered_active_update(observation, payload):
+    if not agent_interaction and is_covered_active_update(observation, payload):
         constrain_covered_active_update(schema)
     return schema
 

@@ -128,3 +128,27 @@ N1.1 仅让作者类型检查复用既有 member_actor_type；消息类型、唯
 该例没有进入新增请求的作者校验，所以不能归因于本次两行兼容修复；但N1整体也未证明保住旧能力。
 保留修复和失败证据，不将N1升级为默认入口；不在本轮改写提案、扩大Prompt或修改评分来消除失败。
 详细结果见reports/NARROW_N11_20260915_RESULT.md和reports/NARROW_N11_20260915_AUDIT.md。
+# N1.2 调度边界补充（2026-09-15，开发候选）
+
+N1.1 的实测发现：同一明确 Agent 执行请求被 Observer 标成
+`work_execution` 而非 `agent_execution` 时，`fully_covered` 的调用门禁会
+跳过 Arbiter；已有 Agent 任务的 `compatible_update` 也会被硬限制为静默。
+
+N1.2 只在 `GM_AGENT_ONESHOT_ENTRY_VERSION=n1` 下启用共享的
+`oneshot_entry/action_boundary.py`，不增加模型阶段：
+
+- Observer 的 `agent_handoff` 承诺或 `explicit_agent_handoff` 证据，优先进入原 Arbiter。
+- `compatible_update` 必须与真实活跃 Agent 执行的精确工作引用匹配，才开放仲裁。
+- 同一边界应用到模型调用前的 Schema：不再强制这些更新只能静默；明确 Agent 执行请求可选择请求人类授权，即使没有结构化 @ 引用。
+- 不把 `fully_covered` 或 `work_execution` 改写成其他字段；不生成遗漏动作；仍保留模型选择静默的空间和原执行权限、重复派发、安全校验。
+
+这是对原“旧文件全部逐字不变”隔离合同的显式最小例外：旧 gate 与 schema
+各加入 opt-in hook；冻结测试剥离精确 hook 后仍校验原 Git blob，不重置原基线。
+其余原 Observer/Arbiter Prompt、契约、投影与校验保持冻结。关闭 N1 时原调用
+和 Schema 行为不变。新共享模块不读取自然语言、不掌握执行权限。
+
+原 Arbiter Prompt 仍倾向对兼容更新静默，所以“恢复真实仲裁机会”不等于
+“续改必有可见回执”。测评分别报告原始提案、是否实际调用、最终动作、
+真实同任务约束/封套和回执；不把保存更新当成外部 Agent 已重新执行。
+
+本轮不部署、不重启其他工作区服务、不调用真实执行 Agent 或投递 IM。

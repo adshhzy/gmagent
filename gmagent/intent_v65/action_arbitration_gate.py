@@ -6,6 +6,7 @@ from typing import Any
 
 from .action_noop_scope import no_action_scope_reason
 from .action_ambiguous_execution_scope import has_ambiguous_active_execution_reference
+from ..oneshot_entry.action_boundary import agent_interaction_reason
 
 
 _START_EVIDENCE = {
@@ -32,6 +33,8 @@ def action_arbitration_reason(
         return f"execution_followup:{observation.execution_followup}"
     if action_payload and has_ambiguous_active_execution_reference(observation, action_payload):
         return "ambiguous_active_execution_reference"
+    if action_payload and (reason := agent_interaction_reason(observation, action_payload)):
+        return reason
     if action_payload and no_action_scope_reason(observation, action_payload):
         return None
     deltas = observation.task_deltas
