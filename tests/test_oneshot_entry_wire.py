@@ -105,11 +105,14 @@ async def test_invalid_entry_reunderstands_raw_input_once(monkeypatch):
         return UnifiedIntentBatchV65(message_results=[]), {"attempt_count": 1, "usedMock": False}
 
     monkeypatch.setattr(provider, "run_structured_skill", fail)
-    monkeypatch.setattr(provider, "invoke_v65_provider", recover)
+    monkeypatch.setattr(provider, "invoke_regular_recovery", recover)
     p = payload()
     batch, meta = await run_entry_planner(p, force_mock=False, model="test")
     assert batch.message_results == []
-    assert len(seen) == 1 and seen[0][0] == p
+    assert len(seen) == 1
+    # N1.2.1 passes the diagnostic to the LLM, not an edited conversation.
+    assert {k: v for k, v in seen[0][0].items() if k != "structured_retry_feedback"} == p
+    assert seen[0][0]["structured_retry_feedback"]["validation_error"] == "test"
     assert seen[0][1]["retry_limit"] == 0
     assert meta["unresolved_message_count"] == 1
     assert meta["provider_call_count"] == 2

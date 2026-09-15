@@ -4,11 +4,14 @@ import json
 
 from ..intent_v65.call_aggregation import combine_call_meta
 from ..intent_v65.contracts import UnifiedIntentBatchV65
-from ..intent_v65.provider_transport import _mock_v65_result, invoke_v65_provider
-from ..intent_v65.transport_recovery import failure_meta
+from ..intent_v65.provider_transport import _mock_v65_result
+from ..intent_v65.transport_recovery import failure_meta, transport_diagnostic
+from ..intent_v65.retry_guidance import build_contract_retry_feedback
+from ..intent_v65.semantic_identity_recovery import identity_options
 from ..openai_compatible_chat import StructuredOutputError
 from ..structured_llm import run_structured_skill
 from .wire import EntryResult, EntryWire
+from .recovery import invoke_regular_recovery
 
 
 async def run_entry_planner(payload: dict, *, force_mock: bool, model: str):
@@ -45,16 +48,24 @@ async def run_entry_planner(payload: dict, *, force_mock: bool, model: str):
         if msg_id in observations or msg_id in result.requests:
             continue
         single = {**deepcopy(payload), "messages": [deepcopy(source)]}
+        diagnostic = next((v for v in initial_diagnostics if v.get("message_id") == msg_id),
+                          {"message_id": msg_id, "error": "missing_observation"})
+        single["structured_retry_feedback"] = build_contract_retry_feedback(
+            msg_id, diagnostic, identity_options=identity_options(payload))
         try:
-            recovered, retry_meta = await invoke_v65_provider(
+            recovered, retry_meta = await invoke_regular_recovery(
                 single, force_mock=force_mock, model=model, retry_limit=0)
             observations.update({v.message_id: v for v in recovered.message_results})
+            diagnostic = next((v for v in recovered.invalid_message_results
+                               if v.get("message_id") == msg_id), diagnostic)
         except StructuredOutputError as exc:
             retry_meta = failure_meta(exc, model)
+            diagnostic = transport_diagnostic(msg_id, exc)
         retry_meta["serial_fallback_for_message_id"] = msg_id
         metas.append(retry_meta)
         if msg_id not in observations:
-            unresolved.append({"message_id": msg_id, "category": "narrow_entry_recovery_failed"})
+            unresolved.append({**deepcopy(diagnostic), "message_id": msg_id,
+                               "recovery_status": "narrow_entry_recovery_failed"})
     combined = combine_call_meta(metas)
     actual = 0 if combined.get("usedMock") or combined.get("used_mock") else sum(
         int(m.get("attempt_count") or 1) for m in metas)

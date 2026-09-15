@@ -74,6 +74,8 @@ def test_split_orchestrators_remain_bounded() -> None:
         # N1.2: exactly three opt-in hook lines, no extra action-selection rules.
         ROOT / "gmagent" / "intent_v65" / "action_arbitration_gate.py": 103,
         ROOT / "gmagent" / "oneshot_entry" / "action_boundary.py": 40,
+        ROOT / "gmagent" / "oneshot_entry" / "recovery.py": 40,
+        ROOT / "gmagent" / "oneshot_entry" / "provider.py": 100,
         ROOT / "gmagent" / "intent_v65" / "action_ambiguous_execution_scope.py": 35,
         ROOT / "gmagent" / "intent_v65" / "action_noop_scope.py": 55,
         ROOT / "gmagent" / "intent_v65" / "action_human_coverage_scope.py": 50,

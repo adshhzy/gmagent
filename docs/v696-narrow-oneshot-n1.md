@@ -130,6 +130,22 @@ N1.1 仅让作者类型检查复用既有 member_actor_type；消息类型、唯
 详细结果见reports/NARROW_N11_20260915_RESULT.md和reports/NARROW_N11_20260915_AUDIT.md。
 # N1.2 调度边界补充（2026-09-15，开发候选）
 
+### N1.2.1：恢复调用的错误反馈与原始输出校验
+
+N1.2 的完整办公室负控中有 4 条结构失败；零公开动作不代表正确静默。
+失败主要是把普通消息当成不存在的 candidate/session_execution 引用。
+原 N1 的唯一恢复调用没有收到具体错误，又把最终原因汇总为泛化失败。
+此外，旧 sparse parser 会过滤 null context link，不能将这种接受称为模型修复。
+
+N1.2.1 复用已有 `build_contract_retry_feedback`，把诊断随原始完整上下文传给
+唯一的 fact-only 恢复调用；由 LLM 重新给出完整 Observation。新增小型
+`oneshot_entry/recovery.py` 在旧投影前严格校验原始 JSON/Schema，不让非法
+链接通过旧宽松归一化。仍未解决时保留详细错误；不删除链接、编造工作或回复，
+也不增加恢复次数。原 Prompt 文件未改；恢复请求新增诊断字段，会启用既有
+retry instructions，因此不能声称恢复请求的 Prompt 输入逐字不变。
+
+此前失败报告与模型原文只读保留；修复后另开运行目录，不重评分为成功。
+
 N1.1 的实测发现：同一明确 Agent 执行请求被 Observer 标成
 `work_execution` 而非 `agent_execution` 时，`fully_covered` 的调用门禁会
 跳过 Arbiter；已有 Agent 任务的 `compatible_update` 也会被硬限制为静默。

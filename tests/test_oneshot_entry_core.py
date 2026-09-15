@@ -68,7 +68,7 @@ def _install_model_boundary(monkeypatch):
         raise AssertionError("This NEW one-shot fixture must not call another model boundary")
 
     monkeypatch.setattr("gmagent.oneshot_entry.provider.run_structured_skill", observer)
-    monkeypatch.setattr("gmagent.oneshot_entry.provider.invoke_v65_provider", unexpected)
+    monkeypatch.setattr("gmagent.oneshot_entry.provider.invoke_regular_recovery", unexpected)
     monkeypatch.setattr("gmagent.intent_v65.action_arbiter.run_structured_skill", unexpected)
     monkeypatch.setattr("gmagent.intent_v65.action_revision_v65.run_structured_skill", unexpected)
     monkeypatch.setattr("httpx.AsyncClient.send", unexpected)
