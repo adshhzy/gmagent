@@ -14,6 +14,7 @@ from .action_context import (
 from .collaboration_context import build_collaboration_context
 from .contracts import SemanticObservation
 from .execution_envelope_scope import scoped_runtime_facts
+from ..lifecycle_contract.facts import attach_lifecycle_facts
 
 
 def build_action_arbiter_payload(
@@ -37,7 +38,7 @@ def build_action_arbiter_payload(
             getattr(message, "author_id", None),
         ))),
     )
-    return {
+    return attach_lifecycle_facts({
         "current_message": message.model_dump(by_alias=True),
         "recent_messages": compact_recent_messages(recent_messages),
         "recent_interventions": compact_recent_interventions(
@@ -54,7 +55,7 @@ def build_action_arbiter_payload(
             observation, work_items, runtime_facts, directory,
         ),
         "semantic_observation": semantic_observation_payload(observation),
-    }
+    }, observation)
 
 
 def _open_obligations(values: list[dict[str, Any]]) -> list[dict[str, Any]]:

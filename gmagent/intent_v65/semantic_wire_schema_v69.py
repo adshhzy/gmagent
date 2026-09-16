@@ -73,7 +73,7 @@ def build_sparse_semantic_schema(payload: dict[str, Any]) -> dict[str, Any]:
                 "without an owner for final integration are integration_uncovered."
             ),
         },
-        "field_ops": array_schema(_field_operation_schema(), max_items=24),
+        "field_ops": array_schema(_field_operation_schema(payload), max_items=24),
         "user_execution_plan": copy.deepcopy(rich_delta["properties"]["user_execution_plan"]),
         "prior_evidence_message_ids": array_schema({"type": "string"}, max_items=12),
         "confidence": copy.deepcopy(rich_delta["properties"]["confidence"]),
@@ -110,7 +110,7 @@ def build_sparse_semantic_schema(payload: dict[str, Any]) -> dict[str, Any]:
     return schema
 
 
-def _field_operation_schema() -> dict[str, Any]:
+def _field_operation_schema(payload: dict[str, Any] | None = None) -> dict[str, Any]:
     # One shape is more reliable than nested scalar/collection anyOf on
     # DeepSeek's strict tool path. Derived evidence/conflict keys stay out.
     result = object_schema({
@@ -122,7 +122,8 @@ def _field_operation_schema() -> dict[str, Any]:
         "if": {"properties": {"field": {"enum": _SCALAR_FIELDS}}, "required": ["field"]},
         "then": {"properties": {"operation": {"enum": ["set", "supersede", "remove"]}}},
     }]
-    return result
+    from ..lifecycle_contract.observation import field_operation_schema
+    return field_operation_schema(result, payload or {}, _SCALAR_FIELDS, _COLLECTION_FIELDS)
 
 
 def _message_act_schema(observation: dict[str, Any]) -> dict[str, Any]:

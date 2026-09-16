@@ -5,15 +5,16 @@ from __future__ import annotations
 from ..domain_contracts import ActionProposalSet
 
 
-def validate_effect_exclusivity(proposals: ActionProposalSet) -> None:
+def validate_effect_exclusivity(
+    proposals: ActionProposalSet, *, acknowledgement_delta_indexes=frozenset(),
+) -> None:
     interaction = proposals.interaction
     if interaction is None:
         return
     interaction_work = set(interaction.source_delta_indexes)
     for execution in proposals.execution:
-        overlaps = bool(
-            interaction_work.intersection(execution.source_delta_indexes)
-        )
+        overlap_indexes = interaction_work.intersection(execution.source_delta_indexes)
+        overlaps = bool(overlap_indexes)
         if interaction.action in {
             "suggest_agent_task", "propose_execution_plan",
         } and (
@@ -25,6 +26,12 @@ def validate_effect_exclusivity(proposals: ActionProposalSet) -> None:
         if overlaps and execution.action in {
             "dispatch_agent", "decompose_task", "dispatch_execution_graph",
         }:
+            if (
+                interaction.action == "direct_answer"
+                and interaction.purpose == "answer_request"
+                and overlap_indexes.issubset(acknowledgement_delta_indexes)
+            ):
+                continue
             raise ValueError(
                 "one work cannot be both outwardly discussed and executed now"
             )

@@ -8,6 +8,8 @@ from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from typing import Any, Iterator
 
+from .dispatch_safety import validate_dispatch_commit
+
 from .integration_store import (
     FormationRevisionConflictError,
     OutboxLeaseConflictError,
@@ -440,11 +442,28 @@ class PostgresIntegrationStore:
         outbox_items: list[dict[str, Any]],
         processing_job_id: str | None = None,
         processing_worker_id: str | None = None,
+        dispatch_guard: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         now = _now()
         outbox_ids = [f"out_{uuid.uuid4().hex}" for _ in outbox_items]
         response = response_factory(outbox_ids)
         with self._connection() as connection:
+            if dispatch_guard is not None:
+                # Shared with submit_im_event: no new pending job can appear
+                # between this check and the local state/outbox commit.
+                connection.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))",
+                                   (f"gmagent-dispatch:{group_record['group_key']}",))
+                row = connection.execute(
+                    """SELECT snapshot_json, updated_at,
+                        (SELECT COUNT(*) FROM processing_job p
+                         WHERE p.group_key=g.group_key AND p.status IN ('queued','processing')) AS pending_total
+                       FROM group_state g WHERE g.group_key=%s FOR UPDATE OF g""",
+                    (group_record["group_key"],),
+                ).fetchone()
+                context = ({"snapshot": _decode(row["snapshot_json"], {}),
+                            "updated_at": row["updated_at"], "pending_total": int(row["pending_total"])}
+                           if row else None)
+                validate_dispatch_commit(context, dispatch_guard)
             if processing_job_id:
                 current = connection.execute(
                     """
@@ -644,6 +663,19 @@ class PostgresIntegrationStore:
                 (group_key,),
             ).fetchone()
         return self._group_row(row) if row else None
+
+    def read_dispatch_context(self, group_key: str) -> dict[str, Any] | None:
+        """One MVCC statement snapshot, not a cross-service reservation."""
+        with self._connection() as connection:
+            row = connection.execute(
+                """SELECT snapshot_json,
+                    (SELECT COUNT(*) FROM processing_job p
+                     WHERE p.group_key=g.group_key AND p.status IN ('queued','processing')) AS pending_total
+                   FROM group_state g WHERE g.group_key=%s""",
+                (group_key,),
+            ).fetchone()
+        return {"snapshot": _decode(row["snapshot_json"], {}),
+                "pending_total": int(row["pending_total"])} if row else None
 
     def find_group(
         self,
@@ -1846,6 +1878,10 @@ class PostgresIntegrationStore:
         lifecycle_status = "recalled" if event_type == "message.recalled" else "active"
         with self._connection() as connection:
             # A projection row does not exist for the first event, so SELECT
+            # Share this group fence with guarded plan-event commits. The
+            # following message-level lock still handles connector retries.
+            connection.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))",
+                               (f"gmagent-dispatch:{group_key}",))
             # FOR UPDATE alone cannot serialize concurrent connector retries.
             connection.execute(
                 "SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))",

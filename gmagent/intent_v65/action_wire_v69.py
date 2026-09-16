@@ -58,6 +58,7 @@ def scoped_sparse_action_schema(
 def project_sparse_action(
     raw: dict[str, Any],
     observation: SemanticObservation,
+    *, acknowledgement_delta_indexes=frozenset(),
 ) -> ActionDecisionEnvelope:
     """Expand technical audit mirrors without selecting or changing an action."""
 
@@ -103,7 +104,7 @@ def project_sparse_action(
         "work_readiness": readiness,
         "interaction": interaction,
         "execution": execution,
-    })
+    }, acknowledgement_delta_indexes=acknowledgement_delta_indexes)
 
 
 def _retain(schema: dict[str, Any], allowed: set[str]) -> None:

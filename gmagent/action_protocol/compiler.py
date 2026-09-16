@@ -19,6 +19,8 @@ from .state_compiler import (
 )
 from .validators.concurrency import validate_concurrency
 from .verdicts import effective_plan_status
+from ..lifecycle_contract.atomicity import reject_incomplete_lifecycle_action
+from ..lifecycle_contract import enabled as lifecycle_contract_enabled
 
 ACTION_POLICY_VERSION = "v6.5-single-action-authority-1.2-i11"
 
@@ -32,6 +34,10 @@ def compile_action_plan(
     """Validate proposals and preserve each proposed action byte-for-byte."""
 
     legacy_mode = decision is None
+    policy_version = (
+        ACTION_POLICY_VERSION + "-lifecycle-i12"
+        if lifecycle_contract_enabled() else ACTION_POLICY_VERSION
+    )
     effective_observation = (
         _legacy_observation(observation) if legacy_mode else observation
     )
@@ -61,6 +67,12 @@ def compile_action_plan(
         concurrency,
     )
     verdicts = [interaction_verdict, *state_verdicts, *execution_verdicts]
+    atomic_rejection = reject_incomplete_lifecycle_action(
+        effective_observation, effective_decision, context, verdicts,
+    )
+    if atomic_rejection is not None:
+        verdicts = atomic_rejection
+        accepted_interaction, accepted_state, accepted_execution = None, [], []
     status = effective_plan_status(
         verdicts,
         interaction_action=(
@@ -75,7 +87,7 @@ def compile_action_plan(
         "observation": observation.model_dump(mode="json"),
         "decision": effective_decision.model_dump(mode="json"),
         "verdicts": [item.model_dump(mode="json") for item in verdicts],
-        "policy_version": ACTION_POLICY_VERSION,
+        "policy_version": policy_version,
     }
     encoded = json.dumps(
         digest_input,
@@ -90,7 +102,7 @@ def compile_action_plan(
         group_id=context.group_id,
         source_message_revision=context.message_revision,
         expected_group_sequence=context.group_sequence,
-        policy_version=ACTION_POLICY_VERSION,
+        policy_version=policy_version,
         status=status,
         interaction=accepted_interaction,
         state_actions=tuple(accepted_state),

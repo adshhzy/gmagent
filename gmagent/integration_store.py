@@ -10,6 +10,8 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+from .dispatch_safety import validate_dispatch_commit
+
 
 def _now() -> str:
     return datetime.now(UTC).isoformat()
@@ -466,6 +468,7 @@ class IntegrationStore:
         outbox_items: list[dict[str, Any]],
         processing_job_id: str | None = None,
         processing_worker_id: str | None = None,
+        dispatch_guard: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         """Atomically persist state, outbox rows, and the replayable API response."""
         now = _now()
@@ -473,6 +476,18 @@ class IntegrationStore:
         response = response_factory(outbox_ids)
         with self._write_lock, self._connection() as connection:
             connection.execute("BEGIN IMMEDIATE")
+            if dispatch_guard is not None:
+                row = connection.execute(
+                    """SELECT snapshot_json, updated_at,
+                        (SELECT COUNT(*) FROM processing_job p
+                         WHERE p.group_key=g.group_key AND p.status IN ('queued','processing')) AS pending_total
+                       FROM group_state g WHERE g.group_key=?""",
+                    (group_record["group_key"],),
+                ).fetchone()
+                context = ({"snapshot": _decode(row["snapshot_json"], {}),
+                            "updated_at": row["updated_at"], "pending_total": int(row["pending_total"])}
+                           if row else None)
+                validate_dispatch_commit(context, dispatch_guard)
             if processing_job_id and not self._processing_job_current_in_connection(
                 connection,
                 processing_job_id,
@@ -766,6 +781,22 @@ class IntegrationStore:
                 (group_key,),
             ).fetchone()
         return self._group_row(row) if row else None
+
+    def read_dispatch_context(self, group_key: str) -> dict[str, Any] | None:
+        """One SQL snapshot of committed state and outstanding IM processing.
+
+        This is not a lock or a reservation across a subsequent remote POST.
+        """
+        with self._connection() as connection:
+            row = connection.execute(
+                """SELECT snapshot_json,
+                    (SELECT COUNT(*) FROM processing_job p
+                     WHERE p.group_key=g.group_key AND p.status IN ('queued','processing')) AS pending_total
+                   FROM group_state g WHERE g.group_key=?""",
+                (group_key,),
+            ).fetchone()
+        return {"snapshot": _decode(row["snapshot_json"], {}),
+                "pending_total": int(row["pending_total"])} if row else None
 
     def find_group(self, tenant_id: str, platform: str, group_id: str) -> dict[str, Any] | None:
         with self._connection() as connection:

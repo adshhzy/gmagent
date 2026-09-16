@@ -222,6 +222,7 @@ class MicroserviceCoreTest(unittest.TestCase):
         runtime = self.core.get_runtime()
         runtime.engine.store.agent_tasks.append({
             "id": "agent-plan-event",
+            "execution_kind": "ephemeral", "formal_task_required": False,
             "status": "planning_blocked",
             "planning_ready": True,
             "planning_error": "stale planner validation error",
@@ -268,6 +269,7 @@ class MicroserviceCoreTest(unittest.TestCase):
         runtime = self.core.get_runtime()
         runtime.engine.store.agent_tasks.append({
             "id": "agent-manual-dispatch",
+            "execution_kind": "ephemeral", "formal_task_required": False,
             "status": "ready_to_plan",
             "planning_ready": True,
         })

@@ -14,9 +14,12 @@ from .action_effect_coherence import validate_effect_exclusivity
 def validate_action_decision_coherence(
     assessment: ParticipationAssessment,
     proposals: ActionProposalSet,
+    *, acknowledgement_delta_indexes=frozenset(),
 ) -> None:
     interaction = proposals.interaction
-    validate_effect_exclusivity(proposals)
+    validate_effect_exclusivity(
+        proposals, acknowledgement_delta_indexes=acknowledgement_delta_indexes,
+    )
     actions = {
         *((interaction.action,) if interaction is not None else ()),
         *(item.action for item in proposals.execution),

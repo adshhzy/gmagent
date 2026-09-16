@@ -18,6 +18,9 @@ from .action_arbiter_prompt_v65 import ACTION_ARBITER_V65_INSTRUCTIONS
 from .action_revision_schema import scoped_revision_schema
 from .action_wire_normalizer import normalize_action_wire_shape
 from .schema_validation import validate_schema_data
+from ..lifecycle_contract.prompt import lifecycle_instructions
+from ..lifecycle_contract.facts import acknowledgement_delta_indexes
+from ..lifecycle_contract.atomicity import is_atomic_lifecycle_rejection
 
 
 INSTRUCTIONS = ACTION_ARBITER_V65_INSTRUCTIONS + """
@@ -51,7 +54,9 @@ async def revise_action_decision(
         validate_schema_data(
             data, output_schema, error_prefix="action_provider_schema_mismatch",
         )
-        result = parse_action_envelope_data(data)
+        result = parse_action_envelope_data(
+            data, acknowledgement_delta_indexes=acknowledgement_delta_indexes(observation, payload),
+        )
         if result.message_id != observation.message_id:
             raise ValueError("action_revision_message_id_mismatch")
         validate_action_decision(
@@ -64,7 +69,7 @@ async def revise_action_decision(
 
     result, meta = await invoke_with_compatibility(
         run_structured_skill, compat_kind="action", compat_delta_count=len(observation.task_deltas), payload=payload,
-        instructions=INSTRUCTIONS,
+        instructions=lifecycle_instructions(INSTRUCTIONS, observation, payload),
         output_name="gm_agent_action_revision_v65",
         output_schema=output_schema,
         parse_output=parse,
@@ -113,8 +118,10 @@ def action_rejection_count(plan: Any) -> int:
 
 
 def needs_action_revision(plan: Any) -> bool:
-    if plan.status in {"STALE", "REJECT"}:
+    if plan.status == "STALE":
         return False
+    if plan.status == "REJECT":
+        return is_atomic_lifecycle_rejection(plan)
     rejected = [
         verdict
         for verdict in plan.verdicts

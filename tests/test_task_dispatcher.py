@@ -29,6 +29,16 @@ def _sha(graph: dict) -> str:
     ).hexdigest()
 
 
+def _save_ephemeral(integration, agent_id, status):
+    integration.save_group({
+        "group_key": "group-a", "tenant_id": "test", "platform": "test",
+        "group_id": "a", "snapshot": {"agentTasks": [{
+            "id": agent_id, "status": status,
+            "execution_kind": "ephemeral", "formal_task_required": False,
+        }]},
+    })
+
+
 def test_chat_simulator_dispatch_is_plan_only_without_real_runtime_binding(
     tmp_path: Path,
 ) -> None:
@@ -417,6 +427,7 @@ async def _dispatcher_plans_submits_and_tracks_execution(
     digest = _sha(graph)
     calls: list[tuple[str, str]] = []
     execution_polls = 0
+    _save_ephemeral(integration, "agent-task-1", "ready_to_plan")
 
     def handler(request: httpx.Request) -> httpx.Response:
         nonlocal execution_polls
@@ -452,6 +463,7 @@ async def _dispatcher_plans_submits_and_tracks_execution(
                 },
             )
         if request.url.path.endswith("/plan-events"):
+            _save_ephemeral(integration, "agent-task-1", "ready_to_dispatch")
             integration.enqueue(
                 "group-a",
                 "task",
@@ -559,6 +571,10 @@ async def _dispatcher_defers_planning_while_group_messages_are_active(
     integration = IntegrationStore(db_path)
     dispatches = TaskDispatchStore(sqlite_path=db_path)
     calls: list[str] = []
+    _save_ephemeral(integration, "agent-task-1", "ready_to_plan")
+    integration.submit_im_event(group_key="group-a", payload={
+        "eventId": "e1", "messageId": "m1", "eventType": "message.created",
+    })
 
     def handler(request: httpx.Request) -> httpx.Response:
         calls.append(request.url.path)
@@ -590,10 +606,8 @@ async def _dispatcher_defers_planning_while_group_messages_are_active(
     assert await dispatcher.process_once(0)
     item = dispatches.list()[0]
     assert item["status"] == "received"
-    assert item["last_error"] == (
-        "waiting for group message processing to become idle"
-    )
-    assert calls == ["/api/v1/groups/group-a/processing-overview"]
+    assert item["last_error"] == "dispatch_group_messages_pending"
+    assert calls == []  # Reads durable state + jobs, not a cached HTTP view.
     assert dispatcher.metrics["plansDeferredForGroupActivity"] == 1
     await client.aclose()
 
@@ -612,6 +626,7 @@ async def _execution_submission_retry_reuses_idempotency_key(
     db_path = tmp_path / "gmagent.db"
     integration = IntegrationStore(db_path)
     dispatches = TaskDispatchStore(sqlite_path=db_path)
+    _save_ephemeral(integration, "agent-task-retry", "ready_to_dispatch")
     graph = {"id": "graph-retry"}
     digest = _sha(graph)
     item = dispatches.record_outbox({

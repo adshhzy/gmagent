@@ -4,7 +4,7 @@
 
 ## 当前开发线（2026-09-16）
 
-工作目录：`D:/dev/MAOS/gmagent-v696-narrow-20260915`。当前开发分支：`codex/v696-independent-entry-i11-20260916`；I1原分支及标签保留。
+工作目录：`D:/dev/MAOS/gmagent-v696-narrow-20260915`。当前开发分支：`codex/v696-independent-entry-i12-20260916`；I1/I1.1原分支及标签保留。
 
 | 版本 | 源码定位 | 文档与证据 | 状态 |
 |---|---|---|---|
@@ -14,6 +14,7 @@
 | Shadow P1 | `experiments/service_lane_shadow_v1/`，随 `be650f6a` 保存 | [测评](../reports/SERVICE_LANE_SHADOW_RESULT_20260916.md)、[复核](../reports/SERVICE_LANE_SHADOW_REVIEW_20260916.md) | 真人误接等负向，拒绝晋级；冻结 |
 | I1 A/B | `cb92b5d1`，新 `independent_entry/` | [技术合同](v696-independent-entry-i1.md)、[原停门报告](../reports/INDEPENDENT_ENTRY_I1_RESULT_20260916.md)、[完整19例对照](../reports/INDEPENDENT_ENTRY_I1_COMPLETION19_20260916.md) | 控制24/24通过；按用户要求续完19例×2、75消息×2，仍不晋级、默认关闭 |
 | I1.1 | 冻结`0187ce1c`；父快照`75e1489f` | [技术合同](v696-independent-entry-i11.md)、[完整测评](../reports/INDEPENDENT_ENTRY_I11_COMPLETION19_20260916.md)、[授权边界](I11_EXECUTION_AUTHORITY_CONTRACT.md)、[运行态一致性](I11_EXECUTION_CONSISTENCY_CONTRACT.md) | 8控制＋19例×2完整完成；4/4短任务正规受理，同8例协作F1 92.31%与当日off一致；仍有生命周期/时延欠账，候选默认off，不部署 |
+| I1.2 | 父快照`19e2cdcc`；候选标签`candidate/independent-entry-i12-20260916` | [技术合同与测试范围](v696-independent-entry-i12.md) | 生命周期合同默认legacy，独立入口默认off；真实对照结果待完成，不宣称晋级 |
 
 S1、O1.1、V7 等更早尝试的具体 SHA、职责与测评口径详见[历史方案审计](../reports/SERVICE_ENTRY_HISTORY_AND_DELTA_20260916.md)，不将其失败经验抹去或重新命名为新方案。
 

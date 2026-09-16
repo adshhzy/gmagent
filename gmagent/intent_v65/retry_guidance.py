@@ -15,6 +15,7 @@ def build_contract_retry_feedback(
     recovery_attempt: int = 1,
     repeated_error_count: int = 1,
     identity_options: list[dict[str, str]] | None = None,
+    payload: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     error = str(diagnostic.get("error") or "")
     normalized = error.casefold()
@@ -224,7 +225,8 @@ def build_contract_retry_feedback(
         feedback["rejected_observation"] = rejected
     if error_code == "invalid_work_identity" and identity_options:
         feedback["identity_options"] = identity_options
-    return feedback
+    from ..lifecycle_contract.observation import retry_feedback
+    return retry_feedback(feedback, payload or {})
 
 
 def diagnostic_fingerprint(diagnostic: dict[str, Any]) -> str:

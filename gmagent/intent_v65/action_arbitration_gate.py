@@ -7,6 +7,7 @@ from typing import Any
 from .action_noop_scope import no_action_scope_reason
 from .action_ambiguous_execution_scope import has_ambiguous_active_execution_reference
 from ..oneshot_entry.action_boundary import agent_interaction_reason
+from ..lifecycle_contract.facts import lifecycle_action_scope
 
 
 _START_EVIDENCE = {
@@ -29,6 +30,8 @@ def action_arbitration_reason(
     open_obligations: list[dict[str, Any]] | None = None,
     action_payload: dict[str, Any] | None = None,
 ) -> str | None:
+    if action_payload and lifecycle_action_scope(observation, action_payload):
+        return "i12_linked_execution_followup"
     if observation.execution_followup in _ACTIONABLE_EXECUTION_FOLLOWUPS:
         return f"execution_followup:{observation.execution_followup}"
     if action_payload and has_ambiguous_active_execution_reference(observation, action_payload):

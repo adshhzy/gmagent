@@ -24,6 +24,7 @@ from .explicit_agent_service import (
 from .action_lifecycle_schema import constrain_execution_followup
 from .action_lifecycle_interaction_scope import constrain_authorized_lifecycle_interaction
 from ..oneshot_entry.action_boundary import agent_interaction_reason
+from ..lifecycle_contract.facts import lifecycle_action_scope
 
 def scoped_action_schema(
     observation: SemanticObservation,
@@ -98,7 +99,11 @@ def scoped_action_schema(
     constrain_execution_followup(schema, observation)
     constrain_authorized_lifecycle_interaction(schema, observation, payload)
     constrain_mixed_active_updates(schema, observation, payload)
-    if not agent_interaction and is_covered_active_update(observation, payload):
+    if (
+        not agent_interaction
+        and is_covered_active_update(observation, payload)
+        and not lifecycle_action_scope(observation, payload)
+    ):
         constrain_covered_active_update(schema)
     return schema
 

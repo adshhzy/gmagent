@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response,
 
 from .async_processing import AsyncIMProcessingService
 from .core_service import GMAgentCoreService, OutOfOrderEventError
+from .dispatch_safety import DispatchSafetyError
 from .group_formation.schema import GroupRecommendationRequest
 from .group_formation.schema import (
     GroupFormationFeedbackRequest,
@@ -906,6 +907,11 @@ def create_integration_router(
         event = request.model_copy(update={"group_key": group_key})
         try:
             return await core.apply_agent_task_plan_event(event)
+        except DispatchSafetyError as exc:
+            raise HTTPException(status_code=409, detail={
+                "code": "dispatch_safety_rejected", "reason": str(exc),
+                "superseded": exc.superseded, "terminal": exc.terminal,
+            }) from None
         except KeyError as exc:
             detail = (
                 "group_not_found"

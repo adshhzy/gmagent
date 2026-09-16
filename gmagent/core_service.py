@@ -14,6 +14,7 @@ from typing import Any, Callable
 import httpx
 
 from .agent_task_revision import agent_task_revision
+from .dispatch_safety import DispatchSafetyError, validate_dispatch_context
 from .engine import GMAgentEngine
 from .group_formation.provisioning import (
     GroupProvisioningService,
@@ -1561,6 +1562,24 @@ class GMAgentCoreService:
                 replay = copy.deepcopy(replay)
                 replay["duplicate"] = True
                 return replay
+            # Read durable data even for SQLite API/worker processes. A process
+            # cache is not the precondition of a plan publication transaction.
+            persisted = self.store.load_group(runtime.group_key)
+            if persisted is None:
+                raise KeyError(runtime.group_key)
+            persisted_snapshot = copy.deepcopy(persisted.get("snapshot") or {})
+            persisted_agent = next((entry for entry in (
+                persisted_snapshot.get("agentTasks") or persisted_snapshot.get("agent_tasks") or []
+            ) if entry.get("id") == event.agent_task_id), None)
+            if persisted_agent is None:
+                raise KeyError(event.agent_task_id)
+            guard_item = {"agent_task_id": event.agent_task_id, "source_revision": str(
+                event.metadata.get("sourceRevision") or agent_task_revision(persisted_agent)
+            )}
+            validate_dispatch_context(
+                {"snapshot": persisted_snapshot, "pending_total": 0}, guard_item, submitting=False,
+            )
+            runtime.engine.store.restore(persisted_snapshot)
             agent_task = next(
                 (
                     item
@@ -1678,13 +1697,21 @@ class GMAgentCoreService:
                     "processedAt": _now(),
                 }
 
-            return self.store.commit_processing_result(
-                group_record=self._group_record(runtime),
-                idempotency_key=idempotency_key,
-                message_id=None,
-                response_factory=build_response,
-                outbox_items=outbox_items,
-            )
+            try:
+                return self.store.commit_processing_result(
+                    group_record={**persisted, "snapshot": runtime.engine.snapshot()},
+                    idempotency_key=idempotency_key,
+                    message_id=None,
+                    response_factory=build_response,
+                    outbox_items=outbox_items,
+                    dispatch_guard={"item": guard_item, "expected_snapshot": persisted_snapshot,
+                                    "expected_updated_at": persisted.get("updated_at")},
+                )
+            except DispatchSafetyError:
+                # Do not leave a rejected tentative plan in the API cache.
+                latest = self.store.load_group(runtime.group_key) or persisted
+                runtime.engine.store.restore(latest.get("snapshot") or {})
+                raise
 
     def set_model(self, model: str) -> dict[str, Any]:
         config = self.default_engine.set_model(model)

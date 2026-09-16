@@ -94,6 +94,7 @@ async def _run_intent_planner(
                     recovery_attempt=1,
                     repeated_error_count=repeated_error_count,
                     identity_options=identity_options(payload),
+                    payload=single_payload,
                 )
             )
         for recovery_attempt in range(SERIAL_RECOVERY_LIMIT):
@@ -149,6 +150,7 @@ async def _run_intent_planner(
                     recovery_attempt=recovery_attempt + 2,
                     repeated_error_count=repeated_error_count,
                     identity_options=identity_options(payload),
+                    payload=single_payload,
                 )
             )
 

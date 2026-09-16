@@ -13,5 +13,6 @@ __pycache__/
 evaluation_runs/
 evaluation_runs*/
 eval_i11_*/
+eval_i12_*/
 .codex_tmp/
 node_modules/

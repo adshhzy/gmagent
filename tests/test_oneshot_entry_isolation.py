@@ -23,12 +23,19 @@ and audit, while enabled PC-1 stops the legacy zero-delta readiness overwrite.
 This deliberately changes malformed-output acceptance, not model decisions or
 frozen gold labels. Removing these reviewed hooks must recover the SAME original
 blobs; these exceptions do not authorize any Prompt, routing or action rewrite.
+
+I1.2 lifecycle contracts add explicit, opt-in pre-inference hooks and pass trusted
+exact-reference acknowledgement context to validation. Their reviewed inverses
+live in separate files below; no historical blob or Prompt constant is replaced.
+Legacy/inapplicable behavioral equivalence is separately covered by I1.2 tests.
 """
 
 import hashlib
 from pathlib import Path
 
 import pytest
+from i12_action_isolation_hooks import I12_ACTION_HOOKS
+from i12_observation_isolation_hooks import I12_OBSERVATION_HOOKS
 
 
 BASELINE_COMMIT = "fb1451c1ecf4270c7d9c849205a56a458d9febad"
@@ -160,6 +167,10 @@ def test_n1_keeps_legacy_action_and_context_contracts_at_baseline(
     relative_path: str, expected_blob: str,
 ) -> None:
     data = (ROOT / "gmagent" / relative_path).read_bytes().replace(b"\r\n", b"\n")
+    for hooks in (I12_ACTION_HOOKS, I12_OBSERVATION_HOOKS):
+        for hook, original in hooks.get(relative_path, []):
+            assert data.count(hook.encode()) == 1, "I1.2 reviewed hook changed; explicit review required"
+            data = data.replace(hook.encode(), original.encode(), 1)
     for hook, original in N12_OPT_IN_HOOKS.get(relative_path, []):
         assert data.count(hook.encode()) == 1, "N1.2 hook changed; explicit review required"
         data = data.replace(hook.encode(), original.encode(), 1)

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 """Wire envelope for an auditable participation and action decision."""
 
-from pydantic import BaseModel, ConfigDict, model_validator
+from pydantic import BaseModel, ConfigDict, ValidationInfo, model_validator
 
 from ..domain_contracts import (
     ActionDecision,
@@ -22,8 +22,13 @@ class ActionDecisionEnvelope(ActionDecision):
     model_config = ConfigDict(extra="forbid")
 
     @model_validator(mode="after")
-    def require_coherent_participation(self) -> "ActionDecisionEnvelope":
-        validate_action_decision_coherence(self.participation, self.proposals)
+    def require_coherent_participation(self, info: ValidationInfo) -> "ActionDecisionEnvelope":
+        validate_action_decision_coherence(
+            self.participation, self.proposals,
+            acknowledgement_delta_indexes=(info.context or {}).get(
+                "acknowledgement_delta_indexes", frozenset(),
+            ),
+        )
         return self
 
     @property
@@ -79,11 +84,14 @@ def mock_action_envelope(
     )
 
 
-def parse_action_envelope_data(data: dict) -> ActionDecisionEnvelope:
+def parse_action_envelope_data(
+    data: dict, *, acknowledgement_delta_indexes=frozenset(),
+) -> ActionDecisionEnvelope:
     """Map the flat provider wire contract to the nested domain contract."""
 
+    context = {"acknowledgement_delta_indexes": acknowledgement_delta_indexes}
     if "proposals" in data:
-        return ActionDecisionEnvelope.model_validate(data)
+        return ActionDecisionEnvelope.model_validate(data, context=context)
     v64_keys = {"message_id", "participation", "interaction", "execution"}
     v65_keys = {
         "message_id", "participation", "work_readiness", "interaction",
@@ -112,5 +120,5 @@ def parse_action_envelope_data(data: dict) -> ActionDecisionEnvelope:
             "state": [],
             "execution": execution,
         },
-    })
+    }, context=context)
 __all__ = ["ActionDecisionEnvelope", "mock_action_envelope", "parse_action_envelope_data"]

@@ -43,6 +43,8 @@ from .action_wire_normalizer import normalize_action_wire_shape
 from .output_budget import action_output_budget
 from .schema_validation import validate_schema_data
 from .wire_version import action_wire_version
+from ..lifecycle_contract.prompt import lifecycle_instructions
+from ..lifecycle_contract.facts import acknowledgement_delta_indexes
 
 
 ActionArbiterDecision = ActionDecisionEnvelope
@@ -79,6 +81,7 @@ async def arbitrate_action(
         "6.9.3": ACTION_ARBITER_V693_INSTRUCTIONS,
         "6.9": ACTION_ARBITER_V69_INSTRUCTIONS,
     }.get(wire_version, ACTION_ARBITER_V65_INSTRUCTIONS)
+    instructions = lifecycle_instructions(instructions, observation, payload)
     provider_payload = (
         compact_action_provider_payload(payload)
         if sparse_wire else payload
@@ -104,9 +107,14 @@ async def arbitrate_action(
             error_prefix="action_provider_schema_mismatch",
         )
         result = (
-            project_sparse_action(data, observation)
+            project_sparse_action(
+                data, observation,
+                acknowledgement_delta_indexes=acknowledgement_delta_indexes(observation, payload),
+            )
             if sparse_wire
-            else parse_action_envelope_data(data)
+            else parse_action_envelope_data(
+                data, acknowledgement_delta_indexes=acknowledgement_delta_indexes(observation, payload),
+            )
         )
         if result.message_id != observation.message_id:
             raise ValueError("action_arbiter_message_id_mismatch")

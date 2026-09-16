@@ -52,7 +52,8 @@ def compact_semantic_schema(domain_schema: dict[str, Any]) -> dict[str, Any]:
     context_link = result["properties"]["context_links"]["items"]
     rename_object_keys(act, ACT_KEYS)
     rename_object_keys(parent, PARENT_KEYS)
-    rename_object_keys(field_op, FIELD_OPERATION_KEYS)
+    for operation_shape in field_op.get("anyOf", [field_op]):
+        rename_object_keys(operation_shape, FIELD_OPERATION_KEYS)
     rename_object_keys(delta, DELTA_KEYS)
     rename_object_keys(context_link, CONTEXT_LINK_KEYS)
     rename_object_keys(result, RESULT_KEYS)

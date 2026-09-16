@@ -228,6 +228,9 @@ def semantic_instructions(version: str, payload: dict[str, Any]) -> str:
         base = "\n\n".join(part for part in parts if part)
     else:
         base = V65_INTENT_INSTRUCTIONS
+    from ..lifecycle_contract.observation import UPDATE_INSTRUCTIONS, applies
+    if applies(payload):
+        base = f"{base}\n\n{UPDATE_INSTRUCTIONS}"
     if payload.get("structured_retry_feedback") or payload.get("identity_repair_context"):
         return f"{base}\n\n{SEMANTIC_RETRY_INSTRUCTIONS}"
     return base

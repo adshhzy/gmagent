@@ -17,6 +17,7 @@ import httpx
 
 from .agent_task_revision import agent_task_revision
 from .agent_registry import build_agent_catalog
+from .dispatch_safety import DispatchSafetyError, validate_dispatch_context
 from .maos_task_graph import (
     build_maos_task_graph,
     graph_sha256,
@@ -85,6 +86,8 @@ class TaskDispatcherConfig:
     retry_max_seconds: float = 120.0
     auto_submit: bool = True
     validate_remote: bool = True
+    # Retained for configuration compatibility. Regular AgentTask safety now
+    # always waits for pending IM processing, including immediately pre-submit.
     defer_planning_until_group_idle: bool = False
     planning_idle_retry_seconds: float = 3.0
 
@@ -750,44 +753,7 @@ class TaskExecutionDispatcher:
         *,
         consumer: str,
     ) -> None:
-        if self.config.defer_planning_until_group_idle:
-            overview = await self._request(
-                "GET",
-                (
-                    f"{self.config.gm_api_base}/api/v1/groups/"
-                    f"{quote(str(item['group_key']), safe='')}/"
-                    "processing-overview"
-                ),
-            )
-            if int(overview.get("pendingTotal") or 0) > 0:
-                self.dispatch_store.update(
-                    str(item["id"]),
-                    consumer=consumer,
-                    status="received",
-                    error="waiting for group message processing to become idle",
-                    next_attempt_seconds=(
-                        self.config.planning_idle_retry_seconds
-                    ),
-                )
-                self.metrics["plansDeferredForGroupActivity"] += 1
-                return
-        agent_task = await self._current_agent_task(item)
-        current_status = str(agent_task.get("status") or "")
-        if current_status in AGENT_TASK_TERMINAL_STATUSES:
-            self.dispatch_store.update(
-                str(item["id"]),
-                consumer=consumer,
-                status=(
-                    "cancelled"
-                    if current_status in {"cancelled", "canceled"}
-                    else "completed"
-                    if current_status == "completed"
-                    else "blocked"
-                ),
-                error=f"agent task is already {current_status}",
-                completed=True,
-            )
-            return
+        agent_task = self._dispatch_preflight(item, consumer=consumer)
         try:
             result = await self._request(
                 "POST",
@@ -798,6 +764,9 @@ class TaskExecutionDispatcher:
                 ),
                 json={
                     "agentTaskId": item["agent_task_id"],
+                    # Plan this exact checked snapshot, not an API replica's
+                    # potentially newer/older cached AgentTask with the same ID.
+                    "task": agent_task,
                     "persist": True,
                     "validateRemote": self.config.validate_remote,
                     "forceMock": False,
@@ -866,7 +835,7 @@ class TaskExecutionDispatcher:
         *,
         consumer: str,
     ) -> None:
-        await self._current_agent_task(item)
+        self._dispatch_preflight(item, consumer=consumer)
         plan = item.get("plan") or {}
         plan_status = str(
             plan.get("_dispatcher_plan_status") or "planned"
@@ -927,6 +896,13 @@ class TaskExecutionDispatcher:
                 json=event,
             )
         except DispatcherHTTPError as exc:
+            detail = exc.body.get("detail") if isinstance(exc.body, dict) else None
+            if exc.status_code == 409 and isinstance(detail, dict) and detail.get("code") == "dispatch_safety_rejected":
+                raise DispatchSafetyError(
+                    str(detail.get("reason") or "dispatch_state_conflict"),
+                    superseded=detail.get("superseded") is True,
+                    terminal=detail.get("terminal") is True,
+                ) from exc
             if (
                 exc.status_code == 409
                 and _error_detail(exc.body) == "stale_agent_task_revision"
@@ -993,17 +969,7 @@ class TaskExecutionDispatcher:
         if _is_goal_dispatch(item):
             await self._current_goal(item)
         elif not _is_scenario_dispatch(item):
-            current_task = await self._current_agent_task(item)
-            current_status = str(current_task.get("status") or "")
-            if current_status in {"cancelled", "canceled", "rejected"}:
-                self.dispatch_store.update(
-                    str(item["id"]),
-                    consumer=consumer,
-                    status="cancelled",
-                    error=f"submission suppressed: agent task is {current_status}",
-                    completed=True,
-                )
-                return
+            self._dispatch_preflight(item, consumer=consumer, submitting=True)
         plan = item.get("plan") or {}
         graph = plan.get("graph")
         if not isinstance(graph, dict):
@@ -1038,6 +1004,8 @@ class TaskExecutionDispatcher:
                     f"{quote(replaces_execution_id, safe='')}/cancel"
                 ),
             )
+            if not _is_goal_dispatch(item) and not _is_scenario_dispatch(item):
+                self._dispatch_preflight(item, consumer=consumer, submitting=True)
         result = await self._request(
             "POST",
             f"{self.config.execution_api_base}/api/tasks",
@@ -1171,6 +1139,17 @@ class TaskExecutionDispatcher:
             next_attempt_seconds=self.config.execution_poll_seconds,
             error=None,
         )
+
+    def _dispatch_preflight(self, item, *, consumer, submitting=False):
+        envelope = validate_dispatch_context(
+            self.integration_store.read_dispatch_context(str(item["group_key"])),
+            item, submitting=submitting,
+        )
+        if not self.dispatch_store.renew(
+            str(item["id"]), consumer=consumer, lease_seconds=self.config.lease_seconds,
+        ):
+            raise DispatchLeaseConflictError(str(item["id"]))
+        return envelope
 
     async def _current_agent_task(
         self,
@@ -1581,6 +1560,19 @@ class TaskExecutionDispatcher:
         consumer: str,
         exc: Exception,
     ) -> None:
+        if isinstance(exc, DispatchSafetyError):
+            # A structural hold is not model failure, execution failure or a
+            # newly invented cancellation. Preserve stage/plan without charging
+            # retry attempts; retire only superseded dispatch fingerprints.
+            self.dispatch_store.update(
+                str(item["id"]), consumer=consumer,
+                status="cancelled" if exc.superseded else "blocked" if exc.terminal else str(item["status"]),
+                error=str(exc), completed=exc.superseded or exc.terminal,
+                next_attempt_seconds=self.config.planning_idle_retry_seconds,
+            )
+            if str(exc) == "dispatch_group_messages_pending" and item["status"] == "received":
+                self.metrics["plansDeferredForGroupActivity"] += 1
+            return
         if isinstance(exc, StaleDispatchError):
             if item.get("execution_id"):
                 with suppress(Exception):
