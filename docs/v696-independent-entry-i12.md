@@ -3,6 +3,7 @@
 日期：2026-09-16。父基线`19e2cdcc`，安全标签`safety/pre-independent-entry-i12-20260916`。
 开发分支`codex/v696-independent-entry-i12-20260916`，隔离目录`gmagent-v696-narrow-20260915`。
 本版是候选，不自动改变其他工作树、默认配置或任何运行服务。
+已完成冻结源码`812172ec`的全部预登记对照；[结果报告](../reports/INDEPENDENT_ENTRY_I12_COMPLETION_20260916.md)。生命周期行为候选因长聊过度确认与状态幻觉不晋级，默认开关未变。
 模块职责及边界门禁评审见[代码边界审查](I12_MODULE_BOUNDARY_REVIEW.md)。
 
 ## 目标与权限边界

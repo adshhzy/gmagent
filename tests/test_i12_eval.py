@@ -200,3 +200,18 @@ def test_acceptance_claim_requires_semantic_review_even_when_structure_passes():
     assert result["semantic_review_status"].startswith("pending")
     assert result["evidence"]["acceptance_criteria_are_requirements"] == ["负责人确认交付物可用"]
     assert "Machine checks do not prove" in result["text_review"][0]
+
+
+def test_batch_report_projects_semantics_without_recursive_provider_traces():
+    record = {"batch_return": {"items": [{"messageId": "m1", "sequence": 1,
+        "analysis": {"action_decision": {"proposals": {"interaction": {"message": "原回复"}}},
+                     "model": {"provider_trace": "must_not_publish"}},
+        "after": {"tasks": [{"id": "t1", "constraints": ["不外发"], "history": ["large"]}],
+                  "decisions": [{"message_id": "m1", "message_draft": "原回复", "should_speak": True}]}}]}}
+    before = deepcopy(record)
+    result = audit.batch_projection(record)
+    assert result[0]["decision"] == record["batch_return"]["items"][0]["analysis"]["action_decision"]
+    assert result[0]["state_after"]["tasks"] == [{"id": "t1", "constraints": ["不外发"]}]
+    assert result[0]["public_decisions"][0]["message_draft"] == "原回复"
+    assert "must_not_publish" not in str(result)
+    assert record == before

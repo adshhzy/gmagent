@@ -33,6 +33,35 @@ def leaves(value):
     return [value]
 
 
+def batch_projection(record):
+    """Publish semantic evidence, not recursively duplicated provider traces.
+
+    Full ordered projections remain in the receipt-hashed local batch artifact.
+    This is report-only selection, never runtime decision modification.
+    """
+    result = []
+    for item in (record.get("batch_return") or {}).get("items") or []:
+        analysis = item.get("analysis") or {}
+        after = item.get("after") or {}
+        state = {}
+        for collection in ("tasks", "agentTasks"):
+            state[collection] = [{key: value for key, value in entity.items() if key in {
+                "id", "revision", "status", "title", "objective", "deliverable", "constraints",
+                "reviewers", "source_task_id", "source_task_revision", "source_update_sync",
+                "pending_source_revision", "execution_id", "execution_status", "target_agent_id",
+            }} for entity in after.get(collection, [])]
+        result.append({"message_id": item.get("messageId"), "sequence": item.get("sequence"),
+            "observation": analysis.get("semantic_observation"),
+            "decision": analysis.get("action_decision"),
+            "validated_plan": analysis.get("validated_plan"),
+            "state_after": state,
+            "public_decisions": [{key: action.get(key) for key in (
+                "message_id", "action", "should_speak", "message_draft", "action_plan_status",
+            )} for action in after.get("decisions", [])
+                if action.get("message_id") == item.get("messageId")]})
+    return result
+
+
 def checks_for(case, effects, transport):
     cid = case["id"]
     identity = EvaluationIdentityMap.for_case(cid, case["messages"], opaque_ids=evaluation_fixture_identifiers(case))
@@ -122,7 +151,8 @@ def audit(plan):
             case = next(case for case in plan["diagnostic_cases"] if case["id"] == row["case_id"])
             record = read(Path(row["output"]) / "batch_result.json")
             value = {"receipt": receipt["audit"], "diagnostic_expectations": case["expectations"],
-                "actual_projection": (record.get("batch_return") or {}).get("items"),
+                "actual_projection": batch_projection(record),
+                "projection_scope": "Selected semantic/state fields; complete original batch_result.json is retained locally and covered by the receipt hashes. Provider prompts/traces are not repeated in this report.",
                 "semantic_review_status": "pending_code_assistant_review_not_auto_pass"}
         else:
             source = Path(row["output"])

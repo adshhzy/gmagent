@@ -79,4 +79,4 @@ I1.2 ActionPlan 的政策版本及摘要使用 `v6.5-single-action-authority-1.2
 - Action Revision 的同一精确验证上下文；依赖拒绝、重决策异常后的零实际效果。
 - `tests/i12_action_isolation_hooks.py` 只登记可移除的精确接入差异，剥离后仍核对原冻结 blob，未更新旧基线。
 
-不新增固定 LLM 阶段，但以前被跳过的必要后续请求现在会消耗一次已有 Arbiter 调用；原子拒绝可能触发现有一次修订。真实输出质量、主动协作负向影响、调用次数、时延和费用以冻结源码后的配对测评为准。本实现没有启动真实 IM、Dispatcher 或付费模型调用。
+不新增固定 LLM 阶段，但以前被跳过的必要后续请求现在会消耗一次已有 Arbiter 调用；原子拒绝可能触发现有一次修订。上述离线实施验证不调用付费模型。随后已完成冻结源码的真实模型配对测评，出现过度确认与状态误述，行为候选不晋级，详见[完整报告](../reports/INDEPENDENT_ENTRY_I12_COMPLETION_20260916.md)。本轮没有启动真实 IM 或 Dispatcher。
