@@ -1,0 +1,88 @@
+{
+  "schemaVersion": "participant-runtime-recommendation-diagnostic/1",
+  "model": "deepseek:deepseek-v4-flash",
+  "businessRoot": "D:\\dev\\MAOS\\gmagent\\.tmp\\group-formation-integration-20260911",
+  "realImExercised": false,
+  "productionReadinessEvidence": false,
+  "cases": [
+    {
+      "id": "technical_latency",
+      "purpose": "讨论一句话建群的时延瓶颈，定位接口和模型调用的性能问题",
+      "expectedRequiredCapability": "software_development",
+      "passed": true,
+      "requiredCapabilities": [
+        "business_diagnosis",
+        "software_development",
+        "data_analysis"
+      ],
+      "teams": [
+        [
+          "agent-data",
+          "agent-engineer"
+        ]
+      ],
+      "modelCalls": [
+        {
+          "model": "deepseek-v4-flash",
+          "provider": "deepseek",
+          "returned": true,
+          "usedMock": false,
+          "errorType": null,
+          "inputTokens": 3156,
+          "outputTokens": 1027,
+          "totalTokens": 4183,
+          "usageAvailable": true,
+          "latencyMs": 4575.525
+        }
+      ]
+    },
+    {
+      "id": "business_conversion",
+      "purpose": "分析门店销售转化率下降的原因，改进经营策略",
+      "expectedRequiredCapability": "business_diagnosis",
+      "passed": true,
+      "requiredCapabilities": [
+        "data_analysis",
+        "business_diagnosis"
+      ],
+      "teams": [
+        [
+          "agent-data",
+          "agent-business-insight"
+        ],
+        [
+          "agent-data",
+          "agent-writer"
+        ],
+        [
+          "agent-data",
+          "agent-design"
+        ]
+      ],
+      "modelCalls": [
+        {
+          "model": "deepseek-v4-flash",
+          "provider": "deepseek",
+          "returned": true,
+          "usedMock": false,
+          "errorType": null,
+          "inputTokens": 3069,
+          "outputTokens": 1027,
+          "totalTokens": 4096,
+          "usageAvailable": true,
+          "latencyMs": 4024.42
+        }
+      ]
+    }
+  ],
+  "passed": true,
+  "limitations": [
+    "Two exposed synthetic examples, one call each; not a stability or acceptance estimate."
+  ],
+  "sourceHashes": {
+    "gmagent\\group_formation\\llm_interpreter.py": "42f8063cae861034811ee0098c2de77deab8a2ef66b55a5cc23756c798b7ab48",
+    "gmagent\\group_formation\\participant_agents.py": "34187f1ba42ec8efe1201219bf6a072c3dae23cc7ea98dbbd38ab54bf4d068eb",
+    "agent_directory\\agents.json": "dd5039a6508a6ccc03612512b4d872298ab67be31a11f5ba6a3c84053bc004de"
+  },
+  "sourceUnchanged": true
+}

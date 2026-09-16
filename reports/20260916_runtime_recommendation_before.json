@@ -1,0 +1,95 @@
+{
+  "schemaVersion": "participant-runtime-recommendation-diagnostic/1",
+  "model": "deepseek:deepseek-v4-flash",
+  "businessRoot": "D:\\dev\\MAOS\\gmagent\\.tmp\\group-formation-integration-20260911\\.tmp\\runtime-ae58f892-before",
+  "realImExercised": false,
+  "productionReadinessEvidence": false,
+  "cases": [
+    {
+      "id": "technical_latency",
+      "purpose": "讨论一句话建群的时延瓶颈，定位接口和模型调用的性能问题",
+      "expectedRequiredCapability": "software_development",
+      "passed": true,
+      "requiredCapabilities": [
+        "business_diagnosis",
+        "software_development"
+      ],
+      "teams": [
+        [
+          "agent-engineer",
+          "agent-business-insight"
+        ],
+        [
+          "agent-engineer",
+          "agent-data"
+        ],
+        [
+          "agent-engineer",
+          "agent-support"
+        ]
+      ],
+      "modelCalls": [
+        {
+          "model": "deepseek-v4-flash",
+          "provider": "deepseek",
+          "returned": true,
+          "usedMock": false,
+          "errorType": null,
+          "inputTokens": 3074,
+          "outputTokens": 1034,
+          "totalTokens": 4108,
+          "usageAvailable": true,
+          "latencyMs": 4236.236
+        }
+      ]
+    },
+    {
+      "id": "business_conversion",
+      "purpose": "分析门店销售转化率下降的原因，改进经营策略",
+      "expectedRequiredCapability": "business_diagnosis",
+      "passed": true,
+      "requiredCapabilities": [
+        "data_analysis",
+        "business_diagnosis"
+      ],
+      "teams": [
+        [
+          "agent-data",
+          "agent-writer"
+        ],
+        [
+          "agent-data",
+          "agent-business-insight"
+        ],
+        [
+          "agent-data",
+          "agent-reviewer"
+        ]
+      ],
+      "modelCalls": [
+        {
+          "model": "deepseek-v4-flash",
+          "provider": "deepseek",
+          "returned": true,
+          "usedMock": false,
+          "errorType": null,
+          "inputTokens": 3069,
+          "outputTokens": 972,
+          "totalTokens": 4041,
+          "usageAvailable": true,
+          "latencyMs": 3918.106
+        }
+      ]
+    }
+  ],
+  "passed": true,
+  "limitations": [
+    "Two exposed synthetic examples, one call each; not a stability or acceptance estimate."
+  ],
+  "sourceHashes": {
+    "gmagent\\group_formation\\llm_interpreter.py": "c6ace0970e10ed984735c78ff64a40288443c298837ffccc755a247d091265fc",
+    "gmagent\\group_formation\\participant_agents.py": "0210c7dfc18c4accaeba3266b20c1b6ef4c899919c45ecb74f22b70762f9c03a",
+    "agent_directory\\agents.json": "dd5039a6508a6ccc03612512b4d872298ab67be31a11f5ba6a3c84053bc004de"
+  },
+  "sourceUnchanged": true
+}
