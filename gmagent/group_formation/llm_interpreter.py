@@ -79,6 +79,19 @@ Security and grounding rules:
 """.strip()
 
 
+def recommendation_instructions(base: str, message: str) -> str:
+    if not re.search(r"时延|延迟|响应(?:变)?慢|性能瓶颈|latency|performance bottleneck", message, re.I):
+        return base
+    # Input-only guidance: the model still chooses catalog IDs and relevance.
+    # No capability, score, team or action is changed after its proposal.
+    return base + (
+        "\n先区分技术性能与业务经营：软件、接口、LLM链路的时延/性能排障应考察目录中"
+        "software_development等工程能力，不能仅因‘诊断’归为business_diagnosis；"
+        "物流延误、经营效率不自动等于软件问题。结合原目的与目录描述由模型判断，"
+        "只选目录实际存在的能力和Agent；不自动添加报告职责。"
+    )
+
+
 class LLMFormationConstraints(FormationModel):
     min_agents: int | None = Field(default=None, ge=1, le=8)
     max_agents: int | None = Field(default=None, ge=1, le=8)
@@ -372,6 +385,7 @@ class GroupFormationLLMInterpreter:
         protocol_version = configured_protocol()
         mode = str(payload.get("mode") or "initial_request")
         instructions = V2_INSTRUCTIONS if protocol_version == "v2" else GROUP_FORMATION_LLM_INSTRUCTIONS
+        instructions = recommendation_instructions(instructions, str(payload.get("message") or ""))
         output_schema = protocol_schema(mode) if protocol_version == "v2" else group_formation_analysis_output_schema()
         request_character_count = len(instructions) + len(json.dumps(output_schema, ensure_ascii=False, separators=(",", ":"))) + len(json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
         context = payload.get("dialogue_context") or {}
@@ -1323,7 +1337,7 @@ def _compact_recommendation_context(
 def _request_character_count(payload: dict[str, Any]) -> int:
     compact = {"ensure_ascii": False, "separators": (",", ":")}
     return sum([
-        len(GROUP_FORMATION_LLM_INSTRUCTIONS),
+        len(recommendation_instructions(GROUP_FORMATION_LLM_INSTRUCTIONS, str(payload.get("message") or ""))),
         len(json.dumps(group_formation_analysis_output_schema(), **compact)),
         len(json.dumps(payload, **compact)),
     ])

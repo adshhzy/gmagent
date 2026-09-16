@@ -8,8 +8,10 @@ from __future__ import annotations
 
 import re
 
+from .participant_member_evidence import MEMBER_OBJECT_VERBS, member_data_or_fact, removal_denied
 
-_MEMBER_VERB = r"拉上|拉|加上|加入|加进来|加进群|邀请|带上|加|去掉|移除|删除|删掉|排除"
+
+_MEMBER_VERB = MEMBER_OBJECT_VERBS
 _POLITE_PREFIX = r"(?:(?:能不能|可不可以|可以|能|麻烦|请|帮我|帮忙|还要|再|也|顺便|另外)\s*)*"
 
 
@@ -57,6 +59,8 @@ def _literal_member_objects(clause):
     """Extract only wholly covered list syntax; never resolve an identity here."""
     from .participant_names import mask_name_values
     clause = mask_name_values(clause)
+    if member_data_or_fact(clause) or removal_denied(clause):
+        return None
     purpose_frame = re.sub(r'[“「"]([^”」"]+)[”」"]', "[literal reference]", clause)
     if re.search(r"(?:群的用途|群用途|用途|建群目的|目的)(?:也|先|就|主要)?"
                  r"(?:改为|改成|换成|还是|仍是|是|为|[：:])", purpose_frame):
@@ -70,7 +74,7 @@ def _literal_member_objects(clause):
     text = re.sub(r'[“”「」"]', "", clause).strip()
     text = re.sub(r"(?:吗|么|呢|吧|好吗|好么|可以吗)+$", "", text).strip()
     text = re.sub(r"^" + _POLITE_PREFIX, "", text)
-    match = re.fullmatch(r"把(.+?)(?:也|先|都)?(?:" + _MEMBER_VERB + r")(?:进群|了)?", text)
+    match = re.fullmatch(r"(?:把|将)(.+?)(?:也|先|都)?(?:" + _MEMBER_VERB + r")(?:进群|了)?", text)
     if not match:
         match = re.fullmatch(r"(?:" + _MEMBER_VERB + r")(.+?)(?:进群|入群|了)?", text)
     if not match:
@@ -174,7 +178,7 @@ def pending_requirement(context, edit):
     code = edit.semantic_metrics.get("rejectionCode")
     if code == "name":
         return _name_requirement(context)
-    if code not in {"identity", "count", "count_base", "proposal", "evidence"} and not edit.semantic_metrics.get("failureCategory"):
+    if code not in {"identity", "count", "count_base", "proposal", "evidence", "protocol"} and not edit.semantic_metrics.get("failureCategory"):
         return None
     clauses = _assertive_clauses(context.text.strip())
     from .participant_operations import _count_withdrawal_denied_in_clause
@@ -188,7 +192,7 @@ def pending_requirement(context, edit):
             # opaque nonexecuting context; do not apply or silently lose it.
             return {"text": context.text.strip()[:1600], "reason": "count", "messageId": context.message_id,
                     "quantityTargets": sorted(_quantity_targets("，".join(clauses))), "opaque": True}
-    if code in {"proposal", "evidence"} or edit.semantic_metrics.get("failureCategory"):
+    if code in {"proposal", "evidence", "protocol"} or edit.semantic_metrics.get("failureCategory"):
         # Preserve an explicit failed request, not a guess about its execution.
         # An evidence rejection must not erase a literal pending amendment and
         # leave the preceding card eligible to create an incomplete roster.

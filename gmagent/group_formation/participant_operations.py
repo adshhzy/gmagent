@@ -15,6 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, StrictInt, Stric
 
 from .participant_names import extract_name, field_value_authorized, mask_name_values, name_suggestion_requested
 from .participant_quantities import relation, current_quantity_questions, preserved_limit
+from .participant_member_evidence import MEMBER_REMOVE_VERBS, member_data_or_fact, removal_denied
 
 
 OPERATION_PROMPT = (
@@ -51,6 +52,29 @@ class Operation(BaseModel):
                   "why", "compare", "status", "candidates", "create", "cancel", "pause", "resume", "start", "suggest"] | None = None
     value: StrictStr | StrictInt | list[StrictStr | StrictInt] | None = None
     evidence: StrictStr = Field(min_length=1, max_length=120)
+
+    def protocol_errors(self):
+        """Check field combinations separately from compact wire-shape validity.
+
+        Keep legacy null/subject aliases already accepted by the compiler. No
+        coercion, default, alternative action, or dropped sibling is produced.
+        """
+        targets, modes = {
+            "set": ({"purpose", "name", "agentPolicy"}, {None, "suggest"}),
+            "members": ({None, "human", "members"}, {"add", "remove", "replace", "keep"}),
+            "count": ({"agent", "human", "total"}, {"max", "exact", "delta", "clear", "clear_max", "clear_target", "keep"}),
+            "recommend": ({None, "agent", "proposal"}, {"first", "more", "refresh"}),
+            "select": ({None, "agent", "proposal"}, {None}),
+            "query": ({None, "human", "members", "agent", "total", "proposal", "draft"}, {"why", "compare", "status", "candidates"}),
+            "control": ({None, "draft"}, {"start", "create", "cancel", "pause", "resume", "defer"}),
+            "answer_identity": ({"human"}, {None}),
+        }[self.op]
+        errors = []
+        if self.target not in targets:
+            errors.append("target")
+        if self.mode not in modes or (self.op == "set" and self.mode == "suggest" and self.target != "name"):
+            errors.append("mode")
+        return errors
 
 
 class OperationResult(BaseModel):
@@ -269,6 +293,7 @@ def build_operation_context(context, drafts, resolver):
 
 
 _ASK = {
+    "protocol": "本次解析结果的操作字段组合不符合协议，未执行任何修改；原草稿已保留，请重试。",
     "draft": "请引用对应建群卡片或说明群名，避免修改错误的草稿。",
     "identity": "人选尚不唯一，请补充姓名或引用具体候选；未修改名单。",
     "count": "请说明调整真人、Agent还是总人数，以及上限、确切数量或增减量。",
@@ -530,10 +555,10 @@ def _recommendation_implied_by_count(op, operations, context):
     # An explicit request for proposals may share evidence with a team-size
     # operation. Both original operations must survive; only a quantity-only
     # source lacks authority for a separate recommendation mode/page change.
-    explicit = r"推荐|重推|刷新|换一批|(?:给|提供|看看|看|换|来|找|更多|其他|别的).{0,12}(?:方案|组合|候选|备选)"
+    explicit = r"推荐|重推|刷新|换一批|(?:生成|给|提供|看看|看|换|来|找|更多|其他|别的).{0,12}(?:方案|组合|候选|备选)"
     for clause in re.split(r"[，,；;。！？!?\n]", context.text):
         if (re.search(explicit, clause) and not _reversible_informational(clause)
-                and not _negates_operation(clause, r"推荐|重推|刷新|提供|给|找|换")):
+                and not _negates_operation(clause, r"推荐|重推|刷新|生成|提供|给|找|换")):
             return False
     owned = set(_operation_clauses(context, op.evidence))
     return any(item.op == "count" and item.target == "agent" and item.mode in {"max", "exact", "delta"}
@@ -617,7 +642,7 @@ def _independent_first_clause(op, clause):
     A quantity-only source needs the complete shared count proposal. This
     validation neither supplies that missing operation nor changes its value.
     """
-    if re.search(r"推荐|重推|刷新|换一批|(?:给|提供|看看|看|换|来|找|更多|其他|别的).{0,12}"
+    if re.search(r"推荐|重推|刷新|换一批|(?:生成|给|提供|看看|看|换|来|找|更多|其他|别的).{0,12}"
                  r"(?:方案|组合|候选|备选)", clause):
         return True
     if not re.search(r"agent|智能体|机器人|助手", clause, re.I):
@@ -712,6 +737,8 @@ def _evidence_sentence(context, evidence):
 
 def _member_authorized(op, draft):
     text = op.evidence
+    if member_data_or_fact(text) or removal_denied(text):
+        return False
     if re.search(r"(?:不要|别|不用)(?:让|叫).{1,30}(?:不来|不带|不拉|不加)", text):
         return False
     if _reversible_informational(text) or re.search(r"(?:不要|不用|别|不必)[^，,；;。！？!?\n]{0,3}(?:去掉|移除|删除|删掉|踢|换|替)", text):
@@ -722,7 +749,7 @@ def _member_authorized(op, draft):
         return False
     patterns = {
         "add": r"拉|加|邀请|进群|入群|参加|参与|一起|带上|叫上|也来|算上|也算一个|算我一个|纳入|补进|补上|放进名单",
-        "remove": r"去掉|移除|删除|删掉|踢出|排除|去除|不拉|不加|不来了|不带了|不邀请|(?:不用|无需|不必)(?:再|继续)?(?:拉|加|邀请|进来)|别拉|不要|不需要|退出",
+        "remove": MEMBER_REMOVE_VERBS + r"|不拉|不加|不来了|不带了|不邀请|(?:不用|无需|不必)(?:再|继续)?(?:拉|加|邀请|进来)|别拉|不要|不需要|退出",
         "replace": r"换|替换|替代|接替|改成|改为",
         "keep": r"只|仅|就.{0,12}(?:这些|这几|他|她)|其余.{0,8}(?:不要|去掉|移除)",
     }
@@ -1211,6 +1238,13 @@ def _compile_operations(result, context, drafts, resolver):
         return rejected(result.ask)
     if len(context.text) > 1600 or len(drafts) > 5 or not result.ops:
         return rejected("too_complex" if len(context.text) > 1600 else result.ask or "evidence")
+    protocol_errors = [{"operationIndex": index, "op": operation.op, "fields": errors}
+                       for index, operation in enumerate(result.ops)
+                       if (errors := operation.protocol_errors())]
+    if protocol_errors:
+        edit, mode = rejected("protocol", True)
+        edit.semantic_metrics.update(protocolValid=False, protocolErrors=protocol_errors)
+        return edit, mode
     if extract_name(source_context.text).error == "name_length":
         return rejected("name_length", True)
     if result.draft is None:
@@ -1555,8 +1589,8 @@ def _compile_operations(result, context, drafts, resolver):
                     _fail()
                 clauses = [clause for clause in _operation_clauses(context, op.evidence)
                     if not _reversible_informational(clause)
-                    and not _negates_operation(clause, r"推荐|重推|刷新|提供|给|找|换")
-                    and re.search(r"推荐|给|出|提供|来|再|更多|其他|换|重|找|需要", clause)
+                    and not _negates_operation(clause, r"推荐|重推|刷新|生成|提供|给|找|换")
+                    and re.search(r"推荐|生成|给|出|提供|来|再|更多|其他|换|重|找|需要", clause)
                     and ((draft and draft.agent_policy == "requested")
                          or re.search(r"agent|智能体|机器人|助手", clause, re.I))]
                 if op.mode == "first" and value is None:

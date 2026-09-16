@@ -123,7 +123,7 @@ def name_suggestion_requested(text: str) -> bool:
 def suggested_name(purpose: str) -> str | None:
     """Bounded local fallback; no invented people, identifiers, or new LLM hop."""
     topic = purpose.strip()
-    topic = re.sub(r"^.*?(?:建|创建|组建)(?:一个|个)?群\s*(?:去|来|用于|用来|为了)?", "", topic)
+    topic = re.sub(r"^(?:(?:帮我|帮忙|请|麻烦|我想|我要|给我)\s*)*(?:建|创建|组建)(?:一个|个)?群\s*(?:去|来|用于|用来|为了)?", "", topic)
     topic = re.sub(r"^(?:(?:主要|一起)?(?:用于|用来|为了))?(?:讨论|研讨|研究|聊聊|聊)(?:一下|下)?", "", topic).strip()
     topic = re.sub(r"(?:的事情|这件事|的事)[。！! ]*$", "", topic).strip()
     topic = re.split(r"[，,。；;\r\n]", topic)[0].strip()

@@ -14,7 +14,7 @@ import re
 import time
 from typing import Any, Literal
 
-from pydantic import Field
+from pydantic import Field, PrivateAttr
 
 from ..model_catalog import DEFAULT_GM_MODEL
 from ..structured_llm import run_structured_skill
@@ -94,6 +94,9 @@ class ParticipantDraft(FormationModel):
 
 
 class ParticipantEdit(FormationModel):
+    # Execution preparation diagnostics are not part of the semantic proposal.
+    # Keep model_dump() and decisionAudit immutable across recommendation work.
+    _recommendation_failure: dict[str, Any] | None = PrivateAttr(default=None)
     action: Literal["start", "edit", "show", "pause", "clarify", "cancel", "confirm", "ignore", "query"]
     add_references: list[str] = Field(default_factory=list, max_length=30)
     remove_references: list[str] = Field(default_factory=list, max_length=30)
@@ -473,6 +476,11 @@ class ParticipantFormationService:
             return ParticipantEdit(action="clarify", clarification_reason="未找到指定的待处理要求，请核对最新卡片的编号；未撤回其他要求。"), True
         names = extract_name(context.text)
         text = mask_name_values(context.text).strip()
+        from .participant_member_evidence import removal_denied
+        if removal_denied(text):
+            # A negated deletion is not the literal name after '不要'. Leave
+            # the complete utterance to the existing semantic parser.
+            return ParticipantEdit(action="edit"), False
         if names.explicit and name_command_blocked(context.text):
             return ParticipantEdit(action="edit"), False
         if names.error == "name_length":
@@ -619,10 +627,14 @@ class ParticipantFormationService:
             title = (names.values[0].prefix, names.value)
             edit.display_name = names.value
             edit.name_source = "explicit"
-        elif fresh:
+        elif fresh and not any(_initial_purpose(clause.strip()) for clause in re.split(r"[，,。；;！!\r\n]", text)):
+            # A bare group followed by a purpose is not an implicit title.
+            # In particular a second '建群' inside that purpose must not become
+            # the closing delimiter of a fabricated user-specified name.
             title = re.search(r"(?:建|创建|组建)(?:一个|个)?([^，。；;]{1,20}?群)", text)
             if title and re.sub(r"[.…\s]", "", title[1]) not in {"群", "个群", "一个群"}:
                 edit.display_name = title[1]
+                edit.name_source = "explicit"
         complete = True
         purpose_clauses, unparsed_clauses = [], []
         # Parse explicit name-list spans, including unknown names. Matching only
@@ -764,6 +776,14 @@ class ParticipantFormationService:
         return (prefix + "\n" + "\n".join(fragments))[-4000:]
 
     async def prepare_agent_recommendation(self, context, prior, edit, *, force_mock=False):
+        from .participant_agents import ParticipantRecommendationError
+        started = time.monotonic()
+        edit._recommendation_failure = None
+
+        def failed(error):
+            edit._recommendation_failure = error.public_detail()
+            return None
+
         if edit.action == "start":
             prior = None
         quantities = _project_quantities(prior, edit)
@@ -813,7 +833,7 @@ class ParticipantFormationService:
                     people.add(candidates[0]["id"])
             maximum = max(0, min(maximum, total - len(people)))
         if maximum == 0 or (target is not None and target > maximum):
-            return None
+            return failed(ParticipantRecommendationError("request", "quantity_conflict"))
         # A validated count-only delta changes roster constraints, not the
         # purpose/capability interpretation. Re-rank the cached brief with the
         # current directory and authoritative counts; do not pay for a second
@@ -840,14 +860,21 @@ class ParticipantFormationService:
             # determines whether those already-computed parameters survive.
             if (target is not None or edit.recommendation_mode or edit.max_recommendations is not None
                     or reuse_brief or (prior and prior.agent_recommendation)):
-                return await self.agent_resolver.recommend(context, purpose, maximum,
+                recommendation = await self.agent_resolver.recommend(context, purpose, maximum,
                     target_count=target, max_recommendations=count, recommendation_page=page,
                     prior_recommendation=prior.agent_recommendation if prior else None,
                     reuse_brief=reuse_brief,
                     force_mock=force_mock)
-            return await self.agent_resolver.recommend(context, purpose, maximum, force_mock=force_mock)
-        except Exception:
-            return None
+            else:
+                recommendation = await self.agent_resolver.recommend(context, purpose, maximum, force_mock=force_mock)
+            if recommendation is None:
+                return failed(ParticipantRecommendationError("ranking", "recommendation_unavailable", retryable=True))
+            return recommendation
+        except ParticipantRecommendationError as exc:
+            return failed(exc)
+        except Exception as exc:
+            return failed(ParticipantRecommendationError.from_exception(
+                exc, stage="preparation", latency_ms=round((time.monotonic() - started) * 1000)))
 
     async def interpret(self, context, draft, *, force_mock=False, route_candidates=None):
         from .continuation import timeout_seconds, setting
@@ -1000,7 +1027,10 @@ class ParticipantFormationService:
         except Exception as exc:
             # No credentials/timeouts/provider failures must not trigger generic
             # intent fallback or a side effect. Preserve the existing draft.
-            self.continuation_metrics["timeouts" if isinstance(exc, TimeoutError) else "errors"] += 1
+            from httpx import ConnectError, ConnectTimeout, TimeoutException
+            is_timeout = isinstance(exc, (TimeoutError, TimeoutException))
+            connection_failure = isinstance(exc, (ConnectError, ConnectTimeout))
+            self.continuation_metrics["timeouts" if is_timeout else "errors"] += 1
             self.continuation_metrics["lastFailureType"] = type(exc).__name__
             failure = getattr(exc, "category", type(exc).__name__)
             attempts = getattr(exc, "semantic_attempts", [])
@@ -1017,9 +1047,12 @@ class ParticipantFormationService:
                 self.continuation_metrics["outputTokens"] += int(output_tokens)
             return ParticipantEdit(action="clarify",
                 semantic_metrics={"failureCategory": failure, "inputTokens": input_tokens, "outputTokens": output_tokens,
+                                  "failureStage": "connection" if connection_failure else "interpretation",
                                   **({"semanticAttempts": attempts, "semanticCalls": len(attempts)} if attempts else {})},
                 clarification_reason=(
                     "本条操作超出解析输出预算，请分两句描述；原草稿未修改。" if failure == "output_truncated"
+                    else "暂时无法连接建群解析服务，本条修改未执行，原草稿已保留；请稍后重试。" if connection_failure
+                    else "建群解析服务响应超时，本条修改未执行，原草稿已保留；请稍后重试。" if is_timeout
                     else "本次建群修改解析暂不可用，原草稿已保留；请稍后重试。")), "llm_unavailable"
         finally:
             self.continuation_metrics["llmMs"] += round((time.monotonic() - started) * 1000)
@@ -1120,6 +1153,8 @@ class ParticipantFormationService:
             draft.parser_mode = mode
             draft.routing_trace = {"mode": mode, "semanticCalls": 1 if mode.startswith("llm") else 0,
                                    **edit.semantic_metrics}
+            if edit._recommendation_failure is not None:
+                draft.routing_trace["recommendationFailure"] = deepcopy(edit._recommendation_failure)
             draft.routing_trace["operations"] = edit.semantic_operations
             draft.operation_notice = None
             draft.schema_version = "participant-draft/2"
@@ -1200,7 +1235,20 @@ class ParticipantFormationService:
                     if draft.agent_selection_mode != "custom":
                         draft.selected_agent_ids = []
                     draft.selected_agent_recommendation_id = None
-                    draft.agent_recommendation_error = None if agent_recommendation else "未生成可用 Agent 方案：请检查总成员名额，或稍后说“重新推荐Agent”；真人名单已保留。"
+                    failure = edit._recommendation_failure or {}
+                    reason = {
+                        "semantic_timeout": "Agent 推荐服务超时",
+                        "semantic_transport_error": "暂时无法连接 Agent 推荐服务",
+                        "invalid_model_proposal": "Agent 推荐结果未通过格式校验",
+                        "semantic_contract_rejected": "Agent 推荐结果未通过约束校验",
+                        "quantity_conflict": "当前总成员名额不足以容纳要求的 Agent 数量",
+                    }.get(failure.get("code"), "Agent 推荐暂未完成")
+                    remembered = (f"已记住当前需要 {draft.target_agents} 个 Agent；"
+                                  if draft.target_agents is not None else "Agent 需求已保留；")
+                    recovery = ("请明确调整人数或上限。" if failure.get("code") == "quantity_conflict"
+                                else "可稍后说“重新推荐Agent”，不会重复增加人数。")
+                    draft.agent_recommendation_error = (None if agent_recommendation else
+                        remembered + reason + "。" + recovery + "真人名单已保留。")
                 if edit.selected_agent_proposal is not None:
                     proposals = draft.agent_recommendation.recommendations if draft.agent_recommendation else []
                     index = edit.selected_agent_proposal - 1

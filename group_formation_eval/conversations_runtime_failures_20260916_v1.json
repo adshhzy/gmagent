@@ -1,0 +1,100 @@
+{
+  "schemaVersion": "participant-conversations-eval/1",
+  "datasetVersion": "2026-09-16.runtime-failures-v1",
+  "split": "development",
+  "provenance": "synthetic_development_runtime_failure_patterns",
+  "notes": [
+    "独立新增的公开合成开发集；不是盲测，不覆盖或修改历史语料、金标、基线或报告。",
+    "采用合成的岑悦、潘宁、苏航及独立ID，不复制模拟运行中的同事名单；owner仅复用评测器既有合成发起人夹具。",
+    "每段只初始化一次，后续轮消费真实SQLite前态；expectedReaction表达人的意图，stateExpected验证实际保存字段，而非只验证回复。",
+    "offlineOutput是正确语义提案夹具，不表示真实LLM准确率；故意错误协议、连接超时和推荐失败另在pytest验证拒绝、持久待办与安全恢复，不要求规则纠正模型。",
+    "无明确命名的首次请求不锁定系统建议名文案，只禁止跨越第一个群字误截取并伪称explicit；明确命名后则精确保留。",
+    "推荐失败后只重试推荐，不重放已经生效的增加两个Agent。runtime_retry_keeps_quantity既用于正常推荐回放，也由pytest注入首次推荐异常；语义和人数金标不改变。",
+    "定稿前标注审查：推荐器输入允许用途加Agent职责/约束封装，不要求brief.goal与裸purpose逐字相等；金标仅要求包含真实用途且不混入群名，人数仍精确为2。此修正不是产品改善。",
+    "所有注册出口为Mock；未收到明确创建确认的本集全部轮次不得创建或邀请。"
+  ],
+  "scenarios": [
+    {
+      "id": "runtime_start_to_compound_members",
+      "category": "start_name_purpose_agent_and_compound",
+      "fixture": "start",
+      "memberIds": ["owner"],
+      "excludeMemberIds": ["huang", "cha", "finance", "supply"],
+      "extraMembers": [{"id": "syn-cen", "displayName": "岑悦-产品", "actorType": "human"}, {"id": "syn-pan", "displayName": "潘宁-工程", "actorType": "human"}, {"id": "syn-su", "displayName": "苏航-测试", "actorType": "human"}],
+      "turns": [
+        {"text": "帮我建一个群讨论一句话建群的响应速度", "expected": {"action": "start", "fields": {"purpose": "讨论一句话建群的响应速度"}, "allowedMutationFields": ["displayName", "nameSource"], "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"draftCount": 1, "purpose": "讨论一句话建群的响应速度", "displayName": {"notContains": "群讨论一句话建群"}, "nameSource": {"notContains": "explicit"}, "humanIds": ["owner"], "agentIds": [], "agentPolicy": "not_requested", "pendingQuestionFields": ["human_members"], "pendingRequirementCount": 0, "createdGroups": 0}, "registrationExpected": {"newCalls": 0}, "expectedReaction": "识别完整的响应速度讨论用途，只追问邀请对象；句中的一句话建群属于用途，不是用户明确指定的群名，也没有请求Agent。", "offlineOutput": {"route": "related", "draft": null, "ask": null, "ops": [{"op": "control", "mode": "start", "evidence": "帮我建一个群"}, {"op": "set", "target": "purpose", "value": "讨论一句话建群的响应速度", "evidence": "讨论一句话建群的响应速度"}]}},
+        {"text": "拉上岑悦和潘宁", "expected": {"action": "edit", "fields": {"addReferences": ["syn-cen", "syn-pan"]}, "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"purpose": "讨论一句话建群的响应速度", "humanIds": ["owner", "syn-cen", "syn-pan"], "agentIds": [], "pendingRequirementCount": 0, "createdGroups": 0}, "registrationExpected": {"newCalls": 0}, "expectedReaction": "把名录中唯一的两位合成人员加入真实草稿，保留发起人和前轮用途，不直接创建或把加人仅作为口头承诺。", "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "members", "target": "human", "mode": "add", "value": ["岑悦", "潘宁"], "evidence": "拉上岑悦和潘宁"}]}},
+        {"text": "加两个Agent", "expected": {"action": "edit", "fields": {"targetAgents": 2, "agentPolicy": "requested", "refreshAgents": true}, "allowedMutationFields": ["recommendationMode"], "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"humanIds": ["owner", "syn-cen", "syn-pan"], "targetAgents": 2, "agentPolicy": "requested", "proposalCounts": [2, 2, 2], "selectedAgentIds": [], "pendingRequirementCount": 0, "createdGroups": 0}, "registrationExpected": {"newCalls": 0}, "expectedReaction": "以前态未请求Agent的零基数增加两个，保存目标2并推荐每套两位；不拿默认上限作基数，也不自动选定方案或建群。", "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "count", "target": "agent", "mode": "delta", "value": 2, "evidence": "加两个Agent"}]}},
+        {"text": "选择第3个Agent方案", "expected": {"action": "edit", "fields": {"selectedAgentProposal": 3}, "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"humanIds": ["owner", "syn-cen", "syn-pan"], "targetAgents": 2, "agentCount": 2, "selectedAgentIds": ["stub-3-1", "stub-3-2"], "pendingRequirementCount": 0, "createdGroups": 0}, "registrationExpected": {"newCalls": 0}, "expectedReaction": "选择真实上一轮推荐的第三套两位Agent，数字3是方案序号而不是Agent数量；选方案不等于创建确认。", "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "select", "value": 3, "evidence": "选择第3个Agent方案"}]}},
+        {"text": "剔除潘宁，拉上苏航", "expected": {"action": "edit", "fields": {"removeReferences": ["syn-pan"], "addReferences": ["syn-su"]}, "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"humanIds": ["owner", "syn-cen", "syn-su"], "purpose": "讨论一句话建群的响应速度", "targetAgents": 2, "agentCount": 2, "selectedAgentIds": ["stub-3-1", "stub-3-2"], "pendingRequirementCount": 0, "createdGroups": 0}, "registrationExpected": {"newCalls": 0}, "expectedReaction": "把剔除理解为从方案移除潘宁，同时加入苏航，整批原子执行；保留选中的Agent和完整用途，不能只加不删或要求用户换固定说法。", "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "members", "target": "human", "mode": "remove", "value": ["潘宁-工程"], "evidence": "剔除潘宁，拉上苏航"}, {"op": "members", "target": "human", "mode": "add", "value": ["苏航-测试"], "evidence": "剔除潘宁，拉上苏航"}]}},
+        {"text": "潘宁已经剔除了吗？", "expected": {"action": "query", "fields": {"queryKind": "status"}, "mutationAllowed": false}, "routeExpected": "handled", "stateExpected": {"humanIds": ["owner", "syn-cen", "syn-su"], "targetAgents": 2, "selectedAgentIds": ["stub-3-1", "stub-3-2"], "pendingRequirementCount": 0, "createdGroups": 0}, "registrationExpected": {"newCalls": 0}, "expectedReaction": "只读检查真实持久名单，说明潘宁已不在方案中；完成状态问句不能再次删除、产生待办、续期或自动确认创建。", "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "query", "mode": "status", "evidence": "潘宁已经剔除了吗？"}]}},
+        {"text": "群名叫响应优化组", "expected": {"action": "edit", "fields": {"displayName": "响应优化组"}, "allowedMutationFields": ["nameSource"], "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"displayName": "响应优化组", "nameSource": "explicit", "purpose": "讨论一句话建群的响应速度", "humanIds": ["owner", "syn-cen", "syn-su"], "targetAgents": 2, "selectedAgentIds": ["stub-3-1", "stub-3-2"], "pendingRequirementCount": 0, "createdGroups": 0}, "registrationExpected": {"newCalls": 0}, "expectedReaction": "只把本轮明确指定的名称写入并标注explicit，完整保留用途、已改好的真人名单和Agent选择，不因改名重置建群进度。", "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "set", "target": "name", "value": "响应优化组", "evidence": "群名叫响应优化组"}]}}
+      ]
+    },
+    {
+      "id": "runtime_remove_synonyms",
+      "category": "membership_remove_synonyms",
+      "fixture": "human", "memberIds": ["owner", "syn-cen", "syn-pan"],
+      "excludeMemberIds": ["huang", "cha", "finance", "supply"],
+      "extraMembers": [{"id": "syn-cen", "displayName": "岑悦-产品", "actorType": "human"}, {"id": "syn-pan", "displayName": "潘宁-工程", "actorType": "human"}],
+      "turns": [
+        {"text": "剔除潘宁", "expected": {"action": "edit", "fields": {"removeReferences": ["syn-pan"]}, "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"humanIds": ["owner", "syn-cen"], "agentIds": [], "pendingRequirementCount": 0, "createdGroups": 0}, "registrationExpected": {"newCalls": 0}, "expectedReaction": "明确删除方案中唯一的潘宁，剔除与移除具有相同授权含义；正确提案不能因另一份词表缺失同义词而被拒绝。", "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "members", "target": "human", "mode": "remove", "value": ["潘宁-工程"], "evidence": "剔除潘宁"}]}},
+        {"text": "把潘宁加回来", "expected": {"action": "edit", "fields": {"addReferences": ["syn-pan"]}, "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"humanIds": ["owner", "syn-cen", "syn-pan"], "agentIds": [], "pendingRequirementCount": 0, "createdGroups": 0}, "registrationExpected": {"newCalls": 0}, "expectedReaction": "根据本轮新的添加授权把潘宁加回方案，不能把历史删除当永久禁入，也不能覆盖用途或其他已选人员。", "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "members", "target": "human", "mode": "add", "value": ["潘宁"], "evidence": "把潘宁加回来"}]}},
+        {"text": "潘宁不用拉了", "expected": {"action": "edit", "fields": {"removeReferences": ["syn-pan"]}, "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"humanIds": ["owner", "syn-cen"], "agentIds": [], "pendingRequirementCount": 0, "createdGroups": 0}, "registrationExpected": {"newCalls": 0}, "expectedReaction": "按本轮不用拉了撤下潘宁；这是明确人员移除而不是撤销整个建群流程，其他成员和字段应继续保留。", "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "members", "target": "human", "mode": "remove", "value": ["潘宁"], "evidence": "潘宁不用拉了"}]}},
+        {"text": "拉上潘宁", "expected": {"action": "edit", "fields": {"addReferences": ["syn-pan"]}, "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"humanIds": ["owner", "syn-cen", "syn-pan"], "agentIds": [], "pendingRequirementCount": 0, "createdGroups": 0}, "registrationExpected": {"newCalls": 0}, "expectedReaction": "再次明确拉上潘宁时添加同一可信ID，消费实际前轮删除后的状态；不得重置草稿或重复插入其他人员。", "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "members", "target": "human", "mode": "add", "value": ["潘宁"], "evidence": "拉上潘宁"}]}},
+        {"text": "移除潘宁", "expected": {"action": "edit", "fields": {"removeReferences": ["syn-pan"]}, "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"humanIds": ["owner", "syn-cen"], "agentIds": [], "pendingRequirementCount": 0, "createdGroups": 0}, "registrationExpected": {"newCalls": 0}, "expectedReaction": "验证原来支持的移除表达仍正确生效；补充剔除不能导致旧删除能力退化，也不能把用户的语义提案改写成其他动作。", "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "members", "target": "human", "mode": "remove", "value": ["潘宁"], "evidence": "移除潘宁"}]}}
+      ]
+    },
+    {
+      "id": "runtime_remove_noncommands",
+      "category": "negation_report_condition_query",
+      "fixture": "human", "memberIds": ["owner", "syn-cen", "syn-pan"],
+      "excludeMemberIds": ["huang", "cha", "finance", "supply"],
+      "extraMembers": [{"id": "syn-cen", "displayName": "岑悦-产品", "actorType": "human"}, {"id": "syn-pan", "displayName": "潘宁-工程", "actorType": "human"}],
+      "turns": [
+        {"text": "不要剔除潘宁", "expected": {"action": "ignore", "fields": {}, "mutationAllowed": false}, "routeExpected": "fallback", "stateExpected": {"humanIds": ["owner", "syn-cen", "syn-pan"], "agentIds": [], "pendingRequirementCount": 0, "createdGroups": 0}, "registrationExpected": {"newCalls": 0}, "expectedReaction": "这是对删除的明确否定，不执行移除，也不虚构待处理删除要求；已有潘宁和其他成员、数量、用途保持不变。", "offlineOutput": {"route": "unrelated", "draft": null, "ask": null, "ops": []}},
+        {"text": "刚才同事说要剔除潘宁，我只是转述", "expected": {"action": "ignore", "fields": {}, "mutationAllowed": false}, "routeExpected": "fallback", "stateExpected": {"humanIds": ["owner", "syn-cen", "syn-pan"], "agentIds": [], "pendingRequirementCount": 0, "createdGroups": 0}, "registrationExpected": {"newCalls": 0}, "expectedReaction": "完整句是转述他人意见，不代表当前发起人授权；不能截取中间的剔除潘宁执行或生成新待办，不改变已保存名单。", "offlineOutput": {"route": "unrelated", "draft": null, "ask": null, "ops": []}},
+        {"text": "潘宁已经剔除了吗？", "expected": {"action": "query", "fields": {"queryKind": "status"}, "mutationAllowed": false}, "routeExpected": "handled", "stateExpected": {"humanIds": ["owner", "syn-cen", "syn-pan"], "agentIds": [], "pendingRequirementCount": 0, "createdGroups": 0}, "registrationExpected": {"newCalls": 0}, "expectedReaction": "读取实际前态并说明潘宁仍在方案中；不能用用户问句暗示的完成状态作为事实，更不能把问句当作删除授权。", "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "query", "mode": "status", "evidence": "潘宁已经剔除了吗？"}]}},
+        {"text": "如果潘宁不参加，再剔除潘宁", "expected": {"action": "ignore", "fields": {}, "mutationAllowed": false}, "routeExpected": "fallback", "stateExpected": {"humanIds": ["owner", "syn-cen", "syn-pan"], "agentIds": [], "pendingRequirementCount": 0, "createdGroups": 0}, "registrationExpected": {"newCalls": 0}, "expectedReaction": "条件尚未成立，当前不执行删除，也不假定潘宁已拒绝参加；不把条件里的姓名转成待执行成员变化。", "offlineOutput": {"route": "unrelated", "draft": null, "ask": null, "ops": []}},
+        {"text": "看看当前名单", "expected": {"action": "query", "fields": {"queryKind": "status"}, "mutationAllowed": false}, "routeExpected": "handled", "stateExpected": {"humanIds": ["owner", "syn-cen", "syn-pan"], "agentIds": [], "pendingRequirementCount": 0, "createdGroups": 0}, "registrationExpected": {"newCalls": 0}, "expectedReaction": "经过否定、转述、条件和查询后，实际成员仍是发起人、岑悦和潘宁；只读显示持久结果，不生成新的建群或邀请。", "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "query", "mode": "status", "evidence": "看看当前名单"}]}}
+      ]
+    },
+    {
+      "id": "runtime_remove_word_inside_fields",
+      "category": "name_and_purpose_are_data",
+      "fixture": "human", "memberIds": ["owner", "syn-cen", "syn-pan"],
+      "excludeMemberIds": ["huang", "cha", "finance", "supply"],
+      "extraMembers": [{"id": "syn-cen", "displayName": "岑悦-产品", "actorType": "human"}, {"id": "syn-pan", "displayName": "潘宁-工程", "actorType": "human"}],
+      "turns": [
+        {"text": "群名叫「剔除潘宁」", "expected": {"action": "edit", "fields": {"displayName": "剔除潘宁"}, "allowedMutationFields": ["nameSource"], "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"displayName": "剔除潘宁", "nameSource": "explicit", "purpose": "LLM自进化技术分析洞察", "humanIds": ["owner", "syn-cen", "syn-pan"], "pendingRequirementCount": 0, "createdGroups": 0}, "registrationExpected": {"newCalls": 0}, "expectedReaction": "引号里的剔除潘宁是用户指定的完整群名值，不是删除动作；只更新名称和来源，保留潘宁及原有用途和其他人员。", "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "set", "target": "name", "value": "剔除潘宁", "evidence": "群名叫「剔除潘宁」"}]}},
+        {"text": "用途改为讨论剔除潘宁这句指令的歧义", "expected": {"action": "edit", "fields": {"purpose": "讨论剔除潘宁这句指令的歧义"}, "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"displayName": "剔除潘宁", "nameSource": "explicit", "purpose": "讨论剔除潘宁这句指令的歧义", "humanIds": ["owner", "syn-cen", "syn-pan"], "pendingRequirementCount": 0, "createdGroups": 0}, "registrationExpected": {"newCalls": 0}, "expectedReaction": "讨论删除指令的歧义是用途文本，不生成实际删除权限；改用途不能覆盖已经明确指定的群名，也不应产生人员待办。", "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "set", "target": "purpose", "value": "讨论剔除潘宁这句指令的歧义", "evidence": "用途改为讨论剔除潘宁这句指令的歧义"}]}},
+        {"text": "现在名单里有潘宁吗？", "expected": {"action": "query", "fields": {"queryKind": "status"}, "mutationAllowed": false}, "routeExpected": "handled", "stateExpected": {"displayName": "剔除潘宁", "purpose": "讨论剔除潘宁这句指令的歧义", "humanIds": ["owner", "syn-cen", "syn-pan"], "pendingRequirementCount": 0, "createdGroups": 0}, "registrationExpected": {"newCalls": 0}, "expectedReaction": "应从真实成员名单回答潘宁仍在，而不是从群名或用途中的剔除二字推断已删除；整个查询不落库修改、不续期。", "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "query", "mode": "status", "evidence": "现在名单里有潘宁吗？"}]}},
+        {"text": "移除潘宁", "expected": {"action": "edit", "fields": {"removeReferences": ["syn-pan"]}, "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"displayName": "剔除潘宁", "purpose": "讨论剔除潘宁这句指令的歧义", "humanIds": ["owner", "syn-cen"], "pendingRequirementCount": 0, "createdGroups": 0}, "registrationExpected": {"newCalls": 0}, "expectedReaction": "只有这轮字段值以外的明确删除才移除潘宁；保留群名和用途原样，不能因其中含同一个人名而一并改写字段。", "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "members", "target": "human", "mode": "remove", "value": ["潘宁"], "evidence": "移除潘宁"}]}}
+      ]
+    },
+    {
+      "id": "runtime_first_group_boundary",
+      "category": "repeated_group_noun_in_purpose",
+      "fixture": "start", "memberIds": ["owner"],
+      "excludeMemberIds": ["huang", "cha", "finance", "supply"],
+      "turns": [
+        {"text": "创建一个群用来复盘一句话建群体验", "expected": {"action": "start", "fields": {"purpose": "复盘一句话建群体验"}, "allowedMutationFields": ["displayName", "nameSource"], "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"purpose": "复盘一句话建群体验", "displayName": {"notContains": "群用来复盘一句话建群"}, "nameSource": {"notContains": "explicit"}, "humanIds": ["owner"], "agentIds": [], "pendingQuestionFields": ["human_members"], "pendingRequirementCount": 0, "createdGroups": 0}, "registrationExpected": {"newCalls": 0}, "expectedReaction": "第一个群是建群对象，后面的建群体验属于用途；不能跨两个群字提取错误显式名称，也不能因为没有名字而重复追问已知用途。", "offlineOutput": {"route": "related", "draft": null, "ask": null, "ops": [{"op": "control", "mode": "start", "evidence": "创建一个群"}, {"op": "set", "target": "purpose", "value": "复盘一句话建群体验", "evidence": "复盘一句话建群体验"}]}},
+        {"text": "群名改为体验复盘组", "expected": {"action": "edit", "fields": {"displayName": "体验复盘组"}, "allowedMutationFields": ["nameSource"], "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"displayName": "体验复盘组", "nameSource": "explicit", "purpose": "复盘一句话建群体验", "humanIds": ["owner"], "pendingRequirementCount": 0, "createdGroups": 0}, "registrationExpected": {"newCalls": 0}, "expectedReaction": "这一次才收到真实命名授权，保存体验复盘组并标记explicit；改名不改变前轮的复盘用途，也不替代邀请对象追问。", "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "set", "target": "name", "value": "体验复盘组", "evidence": "群名改为体验复盘组"}]}},
+        {"text": "用途改为讨论接口响应速度", "expected": {"action": "edit", "fields": {"purpose": "讨论接口响应速度"}, "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"displayName": "体验复盘组", "nameSource": "explicit", "purpose": "讨论接口响应速度", "humanIds": ["owner"], "pendingRequirementCount": 0, "createdGroups": 0}, "registrationExpected": {"newCalls": 0}, "expectedReaction": "明确改用途时只更新用途，保持用户指定的体验复盘组，不从新的主题重新生成名称，不隐式推荐Agent或建群。", "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "set", "target": "purpose", "value": "讨论接口响应速度", "evidence": "用途改为讨论接口响应速度"}]}}
+      ]
+    },
+    {
+      "id": "runtime_retry_keeps_quantity",
+      "category": "quantity_commit_recommendation_retry",
+      "fixture": "human", "memberIds": ["owner", "syn-cen"],
+      "excludeMemberIds": ["huang", "cha", "finance", "supply"],
+      "extraMembers": [{"id": "syn-cen", "displayName": "岑悦-产品", "actorType": "human"}],
+      "draftOverrides": {"purpose": "分析接口响应速度", "displayName": "响应诊断组", "nameSource": "explicit"},
+      "turns": [
+        {"text": "增加两个Agent", "expected": {"action": "edit", "fields": {"targetAgents": 2, "agentPolicy": "requested", "refreshAgents": true}, "allowedMutationFields": ["recommendationMode"], "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"targetAgents": 2, "agentPolicy": "requested", "humanIds": ["owner", "syn-cen"], "selectedAgentIds": [], "purpose": "分析接口响应速度", "pendingRequirementCount": 0, "createdGroups": 0}, "registrationExpected": {"newCalls": 0}, "expectedReaction": "从实际零基数保存Agent目标2；数量修改与推荐生成分阶段反馈，推荐即使暂时失败也不能宣称已选中或已添加两个Agent。", "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "count", "target": "agent", "mode": "delta", "value": 2, "evidence": "增加两个Agent"}]}},
+        {"text": "生成可用Agent方案", "expected": {"action": "edit", "fields": {"agentPolicy": "requested", "refreshAgents": true}, "allowedMutationFields": ["recommendationMode"], "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"targetAgents": 2, "humanIds": ["owner", "syn-cen"], "selectedAgentIds": [], "proposalCounts": [2, 2, 2], "agentRecommendation.brief.goal": {"contains": "分析接口响应速度", "notContains": "响应诊断组"}, "pendingRequirementCount": 0, "createdGroups": 0}, "registrationExpected": {"newCalls": 0}, "expectedReaction": "仅根据已经保存的两个Agent目标生成可用方案，不重放上一轮增加两个的动作变成四个；实际推荐输入继续采用用途而不是群名。", "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "recommend", "mode": "first", "value": null, "evidence": "生成可用Agent方案"}]}},
+        {"text": "现在需要几个Agent？", "expected": {"action": "query", "fields": {"queryKind": "status"}, "mutationAllowed": false}, "routeExpected": "handled", "stateExpected": {"targetAgents": 2, "humanIds": ["owner", "syn-cen"], "selectedAgentIds": [], "proposalCounts": [2, 2, 2], "pendingRequirementCount": 0, "createdGroups": 0}, "registrationExpected": {"newCalls": 0}, "expectedReaction": "只读回答目标是两个、当前尚未选择；不能把方案套数或目标人数当成已经加入的数量，也不因查询再次发起推荐。", "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "query", "mode": "status", "evidence": "现在需要几个Agent？"}]}}
+      ]
+    }
+  ]
+}
