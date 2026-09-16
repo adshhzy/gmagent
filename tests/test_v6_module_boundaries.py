@@ -172,6 +172,15 @@ def test_split_orchestrators_remain_bounded() -> None:
         "lifecycle_contract/prompt.py": 75,
         "lifecycle_contract/atomicity.py": 65,
         "dispatch_safety.py": 110,
+        # I1.3: reviewed exact lifecycle identity hooks, not reply selection.
+        # Original limits remain above. See docs/I13_MODULE_BOUNDARY_REVIEW.md.
+        "intent_v65/answer_grounding.py": 46,
+        "intent_v65/explicit_agent_service.py": 94,
+        "intent_v65/action_history_retrieval.py": 40,
+        "lifecycle_contract/facts_v13.py": 60,
+        "lifecycle_contract/prompt_v13.py": 100,
+        "lifecycle_contract/history_refs.py": 40,
+        "lifecycle_contract/answer_scope.py": 60,
     }
     bounded.update({ROOT / "gmagent" / name: limit for name, limit in reviewed_limits.items()})
     actual = {

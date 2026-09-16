@@ -14,5 +14,6 @@ evaluation_runs/
 evaluation_runs*/
 eval_i11_*/
 eval_i12_*/
+eval_i13_*/
 .codex_tmp/
 node_modules/

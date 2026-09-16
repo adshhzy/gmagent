@@ -1,7 +1,7 @@
 """Scope a lifecycle contract by typed references, never by message wording."""
 from copy import deepcopy
 
-from . import enabled
+from . import enabled, selected_version
 
 
 def lifecycle_action_scope(observation, payload):
@@ -36,7 +36,7 @@ def lifecycle_action_scope(observation, payload):
     if followup == "none" and not requested_update:
         return None
     return {
-        "version": "i12", "phase": "before_plan_commit",
+        "version": selected_version(), "phase": "before_plan_commit",
         "execution_followup": followup,
         "source_work_refs": sorted(refs.intersection({
             ref for item in envelopes for ref in item.get("source_work_refs") or []
@@ -66,6 +66,9 @@ def acknowledgement_delta_indexes(observation, payload):
 
 
 def _receipt(envelope, facts):
+    if selected_version() == "i13":
+        from .facts_v13 import receipt
+        return receipt(envelope, facts)
     refreshable = bool(set(envelope.get("source_work_refs") or []).intersection(
         facts.get("refreshable_execution_work_refs") or []
     ))

@@ -8,6 +8,7 @@ from typing import Any
 from ..action_protocol.contracts import ActionOutcome, ActionPlan
 from ..domain_contracts import ActionDecision, UnifiedMessageObservation
 from ..domain_contracts.work_lineage import canonical_work_ref
+from ..lifecycle_contract.history_refs import query_context_work_refs
 from ..schema import ChatMessage, IntentResult
 from .work_ref_projection import agent_task_work_refs
 from .state_store import RuntimeStateStore, new_id, now_iso
@@ -184,7 +185,7 @@ def _source_work_refs(
         *({"type": "candidate", **item} for item in store.candidates),
         *({"type": "goal", **item} for item in store.goal_tracks),
     ]
-    refs: list[str] = []
+    refs: list[str] = query_context_work_refs(observation, work_items)
     for index in indexes:
         delta = observation.task_deltas[index]
         refs.append(canonical_work_ref(

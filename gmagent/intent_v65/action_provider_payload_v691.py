@@ -26,7 +26,7 @@ def compact_action_provider_payload(payload: dict[str, Any]) -> dict[str, Any]:
         payload.get("semantic_observation") or {}
     )
     for key in (
-        "open_participation_obligations", "recent_interventions",
+        "open_participation_obligations", "recent_interventions", "task_interaction_history",
         "recent_messages",
     ):
         _copy(result, payload, key)

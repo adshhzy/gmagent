@@ -15,6 +15,8 @@ from .collaboration_context import build_collaboration_context
 from .contracts import SemanticObservation
 from .execution_envelope_scope import scoped_runtime_facts
 from ..lifecycle_contract.facts import attach_lifecycle_facts
+from ..lifecycle_contract import selected_version
+from .action_history_retrieval import attach_task_interaction_history
 
 
 def build_action_arbiter_payload(
@@ -38,7 +40,7 @@ def build_action_arbiter_payload(
             getattr(message, "author_id", None),
         ))),
     )
-    return attach_lifecycle_facts({
+    return attach_task_interaction_history(attach_lifecycle_facts({
         "current_message": message.model_dump(by_alias=True),
         "recent_messages": compact_recent_messages(recent_messages),
         "recent_interventions": compact_recent_interventions(
@@ -55,10 +57,12 @@ def build_action_arbiter_payload(
             observation, work_items, runtime_facts, directory,
         ),
         "semantic_observation": semantic_observation_payload(observation),
-    }, observation)
+    }, observation), observation, work_items, recent_interventions or [])
 
 
 def _open_obligations(values: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    if selected_version() == "i13":
+        values = [item for item in values if item.get("status") == "open"]
     fields = (
         "id", "kind", "work_intent_id", "topic", "acceptable_actions",
         "evidence_message_ids",

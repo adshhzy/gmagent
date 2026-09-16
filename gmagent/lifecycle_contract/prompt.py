@@ -58,6 +58,10 @@ ACTION_INSTRUCTIONS = """
 
 
 def lifecycle_instructions(base, observation, payload):
+    from . import selected_version
+    if selected_version() == "i13":
+        from .prompt_v13 import instructions
+        return instructions(base, observation, payload)
     if lifecycle_action_scope(observation, payload) is None:
         return base
     for old, new in _LEGACY_FRAGMENTS:

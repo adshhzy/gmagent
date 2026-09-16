@@ -7,6 +7,7 @@ from typing import Any
 from .action_envelope import ActionDecisionEnvelope
 from .ambiguous_reference_contract import has_blocking_reference_ambiguity
 from .contracts import SemanticObservation
+from ..lifecycle_contract.answer_scope import permits_lifecycle_answer
 
 
 _SERVICE_KINDS = {
@@ -21,6 +22,8 @@ def requires_explicit_agent_service(
 ) -> bool:
     """Return a trusted, typed obligation without interpreting message text."""
 
+    if permits_lifecycle_answer(observation, payload, explicit_target=True):
+        return False
     if has_blocking_reference_ambiguity(observation) or not (
         payload.get("trusted_action_facts") or {}
     ).get(
