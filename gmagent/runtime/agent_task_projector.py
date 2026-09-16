@@ -9,6 +9,7 @@ from ..action_protocol.contracts import ActionPlan, ProposalVerdict
 from ..domain_contracts import ExecutionProposal, UnifiedMessageObservation
 from ..schema import ChatMessage
 from .state_store import RuntimeStateStore, now_iso
+from .retry_projection import project_queued_retry
 
 
 def project_agent_tasks(
@@ -192,6 +193,10 @@ def _project_proposal(
             task["execution_owner"] = agent
             task["execution_owner_source_agent_task_id"] = envelope_id
             task["updated_at"] = now
+            project_queued_retry(
+                store, task, envelope, followup=observation.execution_followup,
+                message_id=message.id, at=now,
+            )
         result.append(envelope)
     return result
 

@@ -138,6 +138,7 @@ async def run_structured_skill(
                 "attempt": attempt,
                 "status": "succeeded",
                 "response_id": response_meta.get("response_id"),
+                "usage_available": response_meta.get("usage_available", True),
             })
             if failed_usage:
                 response_meta = {
@@ -146,8 +147,7 @@ async def run_structured_skill(
                         failed_usage, response_meta.get("usage") or {},
                     ),
                 }
-            response_meta = {**response_meta, **protocol_attempt_meta(
-                attempts, response_meta.get("usage_available", True))}
+            response_meta = {**response_meta, **_attempt_usage_meta(attempts)}
             completed_at_utc = _utc_now_iso()
             return result, {
                 "provider": provider,
@@ -177,6 +177,7 @@ async def run_structured_skill(
                 "error_position": exc.error_position,
                 "error_context_excerpt": exc.error_context_excerpt,
                 "usage": attempt_usage,
+                "usage_available": exc.response_meta.get("usage_available", bool(attempt_usage)),
             })
             if not retry_structured_output or attempt > effective_retry_limit:
                 _attach_failure_meta(
@@ -190,6 +191,7 @@ async def run_structured_skill(
                     response_meta={
                         **exc.response_meta,
                         "usage": failed_usage,
+                        **_attempt_usage_meta(attempts),
                     },
                 )
                 raise
@@ -212,6 +214,7 @@ async def run_structured_skill(
                 "status": "failed",
                 "failure_category": exc.category if protocol_meta else type(exc).__name__,
                 "error": str(exc),
+                "usage_available": protocol_meta.get("usage_available", False),
                 **({"provider_protocol": protocol_meta} if protocol_meta else {}),
             })
             if (
@@ -228,8 +231,11 @@ async def run_structured_skill(
                 started_at_utc=started_at_utc,
                 attempt=attempt,
                 attempts=attempts,
+                # A timeout has no known usage, not zero usage. Preserve the
+                # billed counters already observed on earlier failed attempts.
                 response_meta={**protocol_meta, "usage": failed_usage,
-                               **protocol_attempt_meta(attempts)} if protocol_meta else {},
+                               "usage_available": protocol_meta.get("usage_available", False),
+                               **_attempt_usage_meta(attempts)},
             )
             raise
 
@@ -366,6 +372,15 @@ def _structured_retry_limit() -> int:
     except ValueError:
         value = 1
     return max(0, min(value, 3))
+
+
+def _attempt_usage_meta(attempts: list[dict[str, Any]]) -> dict[str, Any]:
+    unknown = [row["attempt"] for row in attempts if not row.get("usage_available", False)]
+    return {
+        **protocol_attempt_meta(attempts),
+        "usage_complete": not unknown,
+        "usage_unknown_attempts": unknown,
+    }
 
 
 def _combine_usage(

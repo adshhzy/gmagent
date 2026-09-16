@@ -4,7 +4,7 @@
 
 ## 当前开发线（2026-09-16）
 
-工作目录：`D:/dev/MAOS/gmagent-v696-narrow-20260915`。开发分支：`codex/v696-independent-entry-i1-20260916`。
+工作目录：`D:/dev/MAOS/gmagent-v696-narrow-20260915`。当前开发分支：`codex/v696-independent-entry-i11-20260916`；I1原分支及标签保留。
 
 | 版本 | 源码定位 | 文档与证据 | 状态 |
 |---|---|---|---|
@@ -13,6 +13,7 @@
 | N1 窄入口 | 初版 `65c78553`；后续至 `ef489d9c` | [技术合同](v696-narrow-oneshot-n1.md)、[N1.2.3 测评](../reports/NARROW_N123_PROTOCOL_20260915_RESULT.md) | 共享 Observer 输出的既有实验；保留 |
 | Shadow P1 | `experiments/service_lane_shadow_v1/`，随 `be650f6a` 保存 | [测评](../reports/SERVICE_LANE_SHADOW_RESULT_20260916.md)、[复核](../reports/SERVICE_LANE_SHADOW_REVIEW_20260916.md) | 真人误接等负向，拒绝晋级；冻结 |
 | I1 A/B | `cb92b5d1`，新 `independent_entry/` | [技术合同](v696-independent-entry-i1.md)、[原停门报告](../reports/INDEPENDENT_ENTRY_I1_RESULT_20260916.md)、[完整19例对照](../reports/INDEPENDENT_ENTRY_I1_COMPLETION19_20260916.md) | 控制24/24通过；按用户要求续完19例×2、75消息×2，仍不晋级、默认关闭 |
+| I1.1 | 从`75e1489f`安全快照迭代 | [技术合同](v696-independent-entry-i11.md)、[授权边界](I11_EXECUTION_AUTHORITY_CONTRACT.md)、[运行态一致性](I11_EXECUTION_CONSISTENCY_CONTRACT.md) | 候选开发与验证；旧Prompt不改，共有安全修复单列，不自动部署 |
 
 S1、O1.1、V7 等更早尝试的具体 SHA、职责与测评口径详见[历史方案审计](../reports/SERVICE_ENTRY_HISTORY_AND_DELTA_20260916.md)，不将其失败经验抹去或重新命名为新方案。
 

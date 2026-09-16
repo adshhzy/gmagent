@@ -37,6 +37,7 @@ from .integration_schema import (
 )
 from .integration_store import IntegrationStore
 from .runtime_policy import ensure_mock_allowed
+from .runtime.agent_task_revision import is_unapplied_source_metadata_only_change
 from .scenarios.group_formation_module import GroupFormationScenarioModule
 from .scenarios.module_runtime import (
     ScenarioDispatchContext,
@@ -2112,6 +2113,8 @@ class GMAgentCoreService:
         for agent_task in after.get("agentTasks", []):
             old = old_agent_tasks.get(agent_task.get("id"))
             if old == agent_task:
+                continue
+            if is_unapplied_source_metadata_only_change(old, agent_task):
                 continue
             status = str(agent_task.get("status") or "")
             event_type = (

@@ -19,6 +19,26 @@ _PENDING = {
     "ready_to_plan", "ready_to_dispatch", "pending_approval",
     "waiting_dependency",
 }
+_IN_FLIGHT = {"dispatching", "dispatched", "running"}
+_SOURCE_SYNC_METADATA = frozenset({
+    "source_update_sync", "pending_source_revision",
+    "pending_source_message_id", "pending_source_updated_at",
+})
+
+
+def is_unapplied_source_metadata_only_change(previous, current) -> bool:
+    """A local sync diagnostic is not a new outbound Agent command.
+
+    Compare the complete envelope except this closed metadata allowlist;
+    never ignore a business field, status, revision or new execution request.
+    """
+    return bool(
+        isinstance(previous, dict)
+        and isinstance(current, dict)
+        and current.get("source_update_sync") == "not_applied"
+        and {key: value for key, value in previous.items() if key not in _SOURCE_SYNC_METADATA}
+        == {key: value for key, value in current.items() if key not in _SOURCE_SYNC_METADATA}
+    )
 
 
 def reconcile_agent_task_revisions(
@@ -30,7 +50,11 @@ def reconcile_agent_task_revisions(
     message_id: str,
     updated_at: str,
 ) -> None:
-    """Refresh undispatched envelopes; suspend or supersede in-flight ones."""
+    """Refresh only undispatched envelopes; record unapplied in-flight changes.
+
+    A source edit is not an execution-engine acknowledgement. In-flight
+    contracts, revisions and status remain as last observed from execution.
+    """
 
     id_field = "source_track_id" if source_kind == "candidate" else "source_task_id"
     revision_field = (
@@ -43,6 +67,18 @@ def reconcile_agent_task_revisions(
             continue
         status = str(item.get("status") or "")
         if status in _TERMINAL or int(item.get(revision_field) or 0) == current_revision:
+            continue
+        if (
+            status in _IN_FLIGHT
+            or str(item.get("execution_status") or "") in _IN_FLIGHT
+            or item.get("execution_id")
+        ):
+            item["source_update_sync"] = "not_applied"
+            item["pending_source_revision"] = current_revision
+            item["pending_source_message_id"] = message_id
+            item["pending_source_updated_at"] = updated_at
+            # Do not invent a suspend/update operation or overwrite the
+            # execution snapshot with data its executor has never received.
             continue
         if status in _PENDING:
             for field in _SNAPSHOT_FIELDS:
@@ -58,11 +94,7 @@ def reconcile_agent_task_revisions(
                 item["dispatch_ready"] = True
                 item["waiting_for_dependency"] = False
             continue
-        item["status"] = (
-            "suspended"
-            if status in {"dispatching", "dispatched", "running"}
-            else "superseded"
-        )
+        item["status"] = "superseded"
         item["dispatch_ready"] = False
         item["planning_ready"] = False
         item["superseded_reason"] = "source_revision_changed"
@@ -71,4 +103,4 @@ def reconcile_agent_task_revisions(
         item["updated_at"] = updated_at
 
 
-__all__ = ["reconcile_agent_task_revisions"]
+__all__ = ["reconcile_agent_task_revisions", "is_unapplied_source_metadata_only_change"]

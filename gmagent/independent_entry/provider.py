@@ -1,4 +1,4 @@
-"""Exactly one configured provider invocation; failures are not handoff success."""
+"""I1 single call / I1.1 at most one model re-decision, never synthetic handoff."""
 from copy import deepcopy
 import json
 
@@ -17,6 +17,10 @@ async def run_intake(payload: dict, *, force_mock: bool, model: str, version: st
     if version == "off":
         raise ValueError("independent_entry_disabled")
     wire = IntakeWire(payload, version)
+    retry_options = {}
+    if version == "i11":
+        from .recovery_i11 import retry_payload
+        retry_options["retry_payload_builder"] = retry_payload
     try:
         result, meta = await invoke_with_compatibility(
             run_structured_skill, compat_kind="observation", payload=wire.payload,
@@ -26,7 +30,9 @@ async def run_intake(payload: dict, *, force_mock: bool, model: str, version: st
                 {"message_index": index, "handoff": True} for index in range(len(payload["messages"]))
             ]})),
             tool_description=TOOL_DESCRIPTION,
-            retry_limit=0, retry_structured_output=False, max_output_tokens=MAX_OUTPUT_TOKENS,
+            retry_limit=1 if version == "i11" else 0,
+            retry_structured_output=version == "i11", max_output_tokens=MAX_OUTPUT_TOKENS,
+            **retry_options,
         )
     except Exception as exc:
         failure = {**deepcopy(getattr(exc, "response_meta", None) or {}),
@@ -47,9 +53,11 @@ def _audit(meta, wire, *, status):
     attempts = (meta.get("protocol_compatibility") or {}).get("attempts") or []
     original = attempts[-1].get("original_output") if attempts else wire.last_raw
     meta["independent_entry"] = {
-        "contract": CONTRACT, "version": wire.version, "status": status,
+        "contract": "independent_new_text_request.i1.1" if wire.version == "i11" else CONTRACT,
+        "version": wire.version, "status": status,
         "original_output": original, "parsed_proposal": deepcopy(wire.last_proposal),
         "output_token_budget": MAX_OUTPUT_TOKENS, "semantic_repairs": 0,
+        "model_redecision_limit": 1 if wire.version == "i11" else 0,
     }
     calls = (0 if meta.get("usedMock") or meta.get("used_mock") else
              int(meta.get("attempt_count") or (1 if status == "accepted" or meta.get("llm_called") else 0)))

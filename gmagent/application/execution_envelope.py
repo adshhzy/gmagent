@@ -67,6 +67,15 @@ def _project(
     _put(projected, "failure", _bounded(
         item.get("execution_error") or item.get("planning_error"), 500,
     ))
+    if item.get("source_update_sync") == "not_applied":
+        # A task edit is visible to GM but has not been acknowledged by the
+        # executor. Expose the divergence without claiming any update action.
+        projected["source_update_sync"] = "not_applied"
+        projected["source_revision"] = int(
+            item.get("source_task_revision") or item.get("source_track_revision") or 0
+        )
+        projected["pending_source_revision"] = int(item.get("pending_source_revision") or 0)
+        _put(projected, "pending_source_message_id", item.get("pending_source_message_id"))
     if isinstance(result, dict):
         compact = {
             key: _bounded(result.get(key), 500)

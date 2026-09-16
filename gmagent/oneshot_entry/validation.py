@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from ..action_protocol.helpers import actor_member, has_decision_authority
+from ..action_protocol.helpers import actor_member
+from ..action_protocol.execution_permissions import can_start_new_own_request
 from ..group_member_policy import member_actor_type, member_name
 
 
@@ -53,7 +54,7 @@ def validate_request(request: dict, item: Any, store: Any, context: Any) -> str:
         context.author_type != "human" or not actor
         or member_actor_type(actor) != "human"
         or context.formation_policy != "auto_authorized"
-        or not has_decision_authority(actor)
+        or not can_start_new_own_request(actor)
     ):
         raise ValueError("ONESHOT_EXECUTION_NOT_AUTHORIZED")
     matches = [member for member in context.group_members if member.get("id") == reference]

@@ -117,6 +117,9 @@ class SemanticObservationPipelineV65:
             elif independent_version != "off":
                 from ..independent_entry.planner import run_independent_planner
                 planner = run_independent_planner
+                if independent_version == "i11":
+                    from functools import partial
+                    planner = partial(run_independent_planner, group_members=group_members)
             extracted, provider_meta = await planner(
                 payload,
                 force_mock=force_mock,

@@ -54,6 +54,9 @@ class IntakeWire:
         self.schema = object_schema({"message_results": {
             "type": "array", "minItems": len(ids), "maxItems": len(ids), "items": item_schema,
         }})
+        if version == "i11":
+            from .contract_i11 import build_schema
+            self.schema = build_schema(self.payload, self.schema, self.agents)
 
     def parse(self, raw: str) -> IntakeResult:
         self.last_raw = raw

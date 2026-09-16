@@ -39,6 +39,9 @@ policy_context和group_directory中的权限是执行权限上限，不是任务
 
 
 def instructions(version: str) -> str:
+    if version == "i11":
+        from .contract_i11 import INSTRUCTIONS
+        return INSTRUCTIONS
     if version not in {"i1a", "i1b"}:
         raise ValueError("independent_entry_prompt_version_required")
     return NARROW_INSTRUCTIONS + ("\n\n" + RECIPIENT_PRIORITY if version == "i1b" else "")

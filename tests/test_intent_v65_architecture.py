@@ -424,7 +424,10 @@ def test_v65_compiles_explicit_state_and_execution_without_rewriting() -> None:
         author="张三",
         formation_policy="auto_authorized",
         group_members=(
-            {"id": "u1", "name": "张三", "actorType": "human"},
+            # I1.1 requires a trusted positive grant for new work; a model's
+            # new_intent label is no longer treated as proof of ownership.
+            {"id": "u1", "name": "张三", "actorType": "human",
+             "metadata": {"execution_authority": "own_requests"}},
             {
                 "id": "a1", "name": "报告助手", "actorType": "agent",
                 "metadata": {"capabilities": [{"id": "report_writing"}]},
@@ -1946,7 +1949,9 @@ def test_calendar_execution_does_not_require_formal_task_promotion() -> None:
         message_id="m1", group_id="g1", author="张三",
         formation_policy="auto_authorized",
         group_members=(
-            {"id": "u1", "name": "张三", "actorType": "human"},
+            # External scheduling still needs execution authority even when
+            # the independently tested lifecycle remains a candidate.
+            {"id": "u1", "name": "张三", "actorType": "human", "decision_authority": True},
             {"id": "a1", "name": "日程助手", "actorType": "agent"},
         ),
     )
@@ -1975,7 +1980,10 @@ def test_authorized_start_is_independent_from_candidate_lifecycle() -> None:
         message_id="m1", group_id="g1", author="张三",
         formation_policy="auto_authorized",
         group_members=(
-            {"id": "u1", "name": "张三", "actorType": "human"},
+            # Positive own-request permission replaces implicit new-intent
+            # authorization without changing the lifecycle assertion.
+            {"id": "u1", "name": "张三", "actorType": "human",
+             "metadata": {"execution_authority": "own_requests"}},
             {
                 "id": "a1", "name": "报告助手", "actorType": "agent",
                 "metadata": {"capabilities": [{"id": "report_writing"}]},

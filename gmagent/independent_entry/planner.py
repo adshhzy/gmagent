@@ -13,8 +13,13 @@ from ..intent_v65.recovery import run_v65_intent_planner
 from .provider import run_intake
 
 
-async def run_independent_planner(payload: dict, *, force_mock: bool, model: str):
-    result, intake_meta = await run_intake(payload, force_mock=force_mock, model=model)
+async def run_independent_planner(payload: dict, *, force_mock: bool, model: str, group_members=None):
+    from . import selected_version
+    intake_payload = payload
+    if selected_version() == "i11":
+        from .authorization_i11 import authorized_payload
+        intake_payload = authorized_payload(payload, group_members)
+    result, intake_meta = await run_intake(intake_payload, force_mock=force_mock, model=model)
     handed = set(result.handoff_ids)
     observations = UnifiedIntentBatchV65(message_results=[])
     observer_meta = None

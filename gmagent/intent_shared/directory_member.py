@@ -17,7 +17,7 @@ def member_view(member: dict[str, Any]) -> dict[str, Any]:
     roles = [str(value) for value in member.get("roles") or []]
     role = str(member.get("role") or (roles[0] if roles else "member"))
     capabilities = _capabilities(member)
-    return {
+    result = {
         "id": member_id or name,
         "name": name,
         "actor_type": actor_type,
@@ -34,6 +34,12 @@ def member_view(member: dict[str, Any]) -> dict[str, Any]:
             }
         ),
     }
+    metadata = member.get("metadata")
+    if isinstance(metadata, dict) and "execution_authority" in metadata:
+        # Preserve the exact trusted policy, including invalid values so the
+        # consumer can fail closed. Absence adds no field to legacy payloads.
+        result["execution_authority"] = metadata["execution_authority"]
+    return result
 
 
 def _capabilities(member: dict[str, Any]) -> list[dict[str, str]]:

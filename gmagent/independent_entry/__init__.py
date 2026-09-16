@@ -1,7 +1,7 @@
 """Opt-in independent narrow intake; never enables N1's legacy-chain hooks."""
 import os
 
-VERSIONS = ("off", "i1a", "i1b")
+VERSIONS = ("off", "i1a", "i1b", "i11")
 
 
 def selected_version(value: str | None = None) -> str:
