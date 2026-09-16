@@ -8,7 +8,7 @@ from typing import Literal
 
 from pydantic import Field, model_serializer
 
-from .schema import FormationModel, GroupRecommendationRequest
+from .schema import FormationModel, GroupBrief, GroupRecommendationRequest
 from .brief import build_group_brief
 from .recommender import agent_hard_filter_reason
 
@@ -42,6 +42,14 @@ def editor_brief(draft):
         return draft.agent_recommendation.brief.model_copy(deep=True)
     if draft.manual_agent_brief and draft.manual_agent_brief.goal == draft.purpose:
         return draft.manual_agent_brief.model_copy(deep=True)
+    if len(draft.purpose.strip()) < 2:
+        # Catalog browsing is allowed before a purpose is supplied. This is a
+        # neutral internal retrieval brief, not a guessed user goal or model
+        # recommendation. Keep default visibility/permission/security filters;
+        # no semantic capability requirement or draft-purpose write is created.
+        return GroupBrief(goal=draft.purpose.strip() or "手动目录浏览（群用途尚未设置）",
+            constraint_sources={"goal": "literal_user_purpose" if draft.purpose.strip()
+                                else "system_manual_directory_without_purpose"})
     # Explicit directory selection is not an LLM recommendation. Reuse the
     # established deterministic constraints, and label coverage as such in UI.
     return build_group_brief(GroupRecommendationRequest(purpose=draft.purpose,

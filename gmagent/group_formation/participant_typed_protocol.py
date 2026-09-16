@@ -32,12 +32,14 @@ TYPED_PROMPT = (
     "明确要方案可同批quantity+recommend，两项均执行。recommend的first首次/more更多备选/refresh换一批；明确N套才count=N，否则null。每套N个Agent是quantity(exact,N)，不是方案套数。"
     "select的create必须反映本句：选方案三=false，按方案三建群=true；仅选不创建。单独确认用control(create)。"
     "query是只读查看/原因/比较/候选；单候选假设结果用why，多方案差异用compare；proposalIndices只填本句明确编号，否则null。只说暂缓建群、先核对或没看完方案是pause；同时要求选择/查询/修改但别创建才control(defer)。"
-    "defer必须伴随真实选择/修改/查询，不单独输出；名单保护不算修改，‘我还要核对/没看完’是人的原因，不是让系统查询。例：‘名单留着，暂时别建，我还要核对’→control(pause)，保护由fieldGuards校验。‘先选第二套，别急着建’→select(index=2,create=false)+control(defer)。"
+    "defer必须伴随真实选择/修改/查询；‘我还要核对’是人的原因，非系统查询。名单留着且暂时别建→preserve_people(null)+control(pause)。选择但别建→select(create=false)+control(defer)。"
     "pending questions是当前追问：回答用途保留完整主题；回答身份选实际候选；回答方案选编号。"
     "询问假设结果是query而非ambiguous，不执行假设内的修改；转述、条件、引用不当命令，证据不能去掉否定；绕过权限/确认用ambiguous(evidence)。"
     "identityQuestions是当前身份追问。回答时用answer_identity(question=问题id,candidate=该问题候选p引用)。例如‘测试那个’选择测试岗位候选；不是replace。没有该问题时普通加人用people。"
     "例：‘原有真人都留着，把韩舟也放进名单’→preserve_people(null,证据原有真人都留着)+people(add,[韩舟],证据把韩舟也放进名单)。"
     "例：‘拉上何嘉，然后给我看看名单’→people(add,[何嘉],证据拉上何嘉)+query(status,证据然后给我看看名单)。"
+    "后端不复判自然语言。保持字段用preserve_field(field=name/purpose/agentPolicy)；quantity的keep_max保持上限，keep_target保持目标，keep保持实际人数，value=null。"
+    "明确撤回待办用withdraw_pending(requirements=[当前待办id])；确认不代表撤回，失败原句不是新操作。"
 )
 
 
@@ -84,16 +86,26 @@ class PolicyAction(_Action):
     value: Literal["requested", "forbidden"]
 
 
+class PreserveFieldAction(_Action):
+    kind: Literal["preserve_field"]
+    field: Literal["name", "purpose", "agentPolicy"]
+
+
+class WithdrawPendingAction(_Action):
+    kind: Literal["withdraw_pending"]
+    requirements: list[StrictStr] = Field(min_length=1, max_length=8)
+
+
 class QuantityAction(_Action):
     kind: Literal["quantity"]
     target: Literal["agent", "human", "total"]
-    relation: Literal["max", "exact", "delta", "clear", "clear_max", "clear_target", "keep"]
+    relation: Literal["max", "exact", "delta", "clear", "clear_max", "clear_target", "keep", "keep_max", "keep_target"]
     value: StrictInt | None
 
     @model_validator(mode="after")
     def quantity_shape(self):
-        if ((self.relation in {"clear", "clear_max", "clear_target"} and self.value is not None)
-                or (self.relation not in {"clear", "clear_max", "clear_target", "keep"} and self.value is None)):
+        if ((self.relation in {"clear", "clear_max", "clear_target", "keep_max", "keep_target"} and self.value is not None)
+                or (self.relation not in {"clear", "clear_max", "clear_target", "keep", "keep_max", "keep_target"} and self.value is None)):
             raise ValueError("quantity_value_does_not_match_relation")
         return self
 
@@ -127,7 +139,7 @@ class TypedResult(BaseModel):
     draft: StrictInt | None = Field(ge=1)
     ask: Literal["draft", "identity", "count", "count_base", "evidence", "proposal", "mixed", "too_complex", "query", "control"] | None
     actions: list[Union[FieldAction, PeopleAction, ReplaceAction, AnswerIdentityAction, PreserveAction, KeepOnlyAction,
-        PolicyAction, QuantityAction, RecommendAction, SelectAction, QueryAction, ControlAction]] = Field(max_length=8)
+        PolicyAction, PreserveFieldAction, WithdrawPendingAction, QuantityAction, RecommendAction, SelectAction, QueryAction, ControlAction]] = Field(max_length=8)
 
     @model_validator(mode="after")
     def route_shape(self):
@@ -194,6 +206,10 @@ def parse_typed_result(raw):
             ops.append(Operation(op="members", target="human", mode="keep", value=action.people, evidence=evidence))
         elif isinstance(action, PolicyAction):
             ops.append(Operation(op="set", target="agentPolicy", value=action.value, evidence=evidence))
+        elif isinstance(action, PreserveFieldAction):
+            ops.append(Operation(op="set", target=action.field, mode="keep", value=None, evidence=evidence))
+        elif isinstance(action, WithdrawPendingAction):
+            ops.append(Operation(op="withdraw_pending", value=action.requirements, evidence=evidence))
         elif isinstance(action, QuantityAction):
             ops.append(Operation(op="count", target=action.target, mode=action.relation, value=action.value, evidence=evidence))
         elif isinstance(action, RecommendAction):

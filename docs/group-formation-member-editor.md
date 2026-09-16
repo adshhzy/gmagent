@@ -1,5 +1,7 @@
 # 建群草稿成员编辑 v1
 
+2026-09-16 增量：用途尚空也允许打开 Agent 候选目录。仅使用标记为 `system_manual_directory_without_purpose` 的内部中性 brief 进行权限/安全过滤，不推断用户用途、不落库假用途、不展示虚构覆盖率。自然语言后处理遵循 [GF-31](group-formation-objective-boundary-20260916.md)，手动成员命令仍走结构化 ID、版本与幂等校验。
+
 更新日期：2026-09-11。面向真人群、Agent 群和混合群的统一 participant 草稿；不修改通用意图识别，也不恢复旧 Agent-only 卡片入口。
 
 ## 使用方式

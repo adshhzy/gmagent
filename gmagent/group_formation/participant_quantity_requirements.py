@@ -2,9 +2,8 @@
 from __future__ import annotations
 
 from copy import deepcopy
-import re
 
-from .participant_quantities import FIELDS, relation
+from .participant_quantities import FIELDS
 
 
 FIELD_SUBJECT = {field: subject for subject, fields in FIELDS.items() for field in fields}
@@ -30,8 +29,8 @@ def from_state_rejection(context, edit):
     """Project only a fully validated but state-rejected *original* proposal.
 
     A schema/evidence rejection supplies no typed facts. Mixed batches stay in
-    the existing opaque-text channel: keeping their numeric prefix would lose
-    the other unexecuted requests. Stored slots cannot be executed on confirm.
+    the opaque-text channel. GF-31: the source is data, not a second language
+    parser; only the already validated operation fields establish scope.
     """
     metrics = edit.semantic_metrics
     audit = metrics.get("decisionAudit", {})
@@ -42,31 +41,25 @@ def from_state_rejection(context, edit):
     operations = audit.get("proposedOperations")
     if not isinstance(operations, list) or not operations or len(context.text) > 1600:
         return None
-    from .participant_pending import _assertive_clauses
     from .participant_operations import _integer
-    clauses = _assertive_clauses(context.text)
-    source_clauses = [s.strip() for s in re.split(r"[，,；;。！？!?\n]", context.text) if s.strip()]
-    if not clauses or clauses != source_clauses:
-        return None
-    slots, covered = [], set()
+    slots = []
     for op in operations:
         if (not isinstance(op, dict) or op.get("op") != "count" or op.get("target") not in FIELDS
-                or op.get("mode") not in {"exact", "delta", "max"}):
+                or op.get("mode") not in {"exact", "delta", "max", "clear_max", "clear_target"}):
             return None
         evidence = op.get("evidence")
         if not isinstance(evidence, str) or evidence not in context.text:
             return None
-        evidence_clauses = [s.strip() for s in re.split(r"[，,；;。！？!?\n]", evidence) if s.strip()]
-        if not evidence_clauses or any(s not in clauses for s in evidence_clauses):
-            return None
         mode = op["mode"]
-        field = FIELDS[op["target"]][1 if mode == "max" else 0]
-        slot = {"field": field, "relation": mode, "value": _integer(op.get("value")), "evidence": evidence}
+        field = FIELDS[op["target"]][1 if mode in {"max", "clear_max"} else 0]
+        if mode.startswith("clear_") and op.get("value") is not None:
+            return None
+        value = None if mode.startswith("clear_") else _integer(op.get("value"))
+        slot = {"field": field, "relation": mode, "value": value, "evidence": evidence}
         if not valid_slot(slot):
             return None
         slots.append(slot)
-        covered.update(evidence_clauses)
-    if covered != set(clauses) or len({s["field"] for s in slots}) != len(slots):
+    if len({s["field"] for s in slots}) != len(slots):
         return None
     return {"text": context.text.strip(), "reason": "count", "messageId": context.message_id,
             "quantityTargets": sorted({FIELD_SUBJECT[s["field"]] for s in slots}),
@@ -96,28 +89,9 @@ def resolve_scoped(requirement, edit):
 
 
 def legacy_fields(text):
-    """Read a provable legacy field boundary without migrating or replaying it.
+    """Legacy text has no machine-declared field scope (GF-31).
 
-    Unknown history and compound tails remain pending; a same-subject edit is
-    insufficient. This is solely a release restriction, not an action parser.
+    Kept as an inert compatibility helper. Resolving such a record requires an
+    explicitly addressed pending ID; historical prose is never parsed here.
     """
-    from .participant_pending import _assertive_clauses, _quantity_targets
-    fields = set()
-    clauses = _assertive_clauses(text)
-    if not clauses:
-        return set()
-    for clause in clauses:
-        if re.search(r"通知|建群|创建|方案|用途|群名|预算|之前|历史|按.+要求|并|然后|顺便", clause):
-            return set()
-        subjects = _quantity_targets(clause)
-        meaning = relation(clause)
-        if len(subjects) != 1 or meaning.blocked:
-            return set()
-        target, maximum = FIELDS[next(iter(subjects))]
-        if meaning.ceiling:
-            fields.add(maximum)
-        elif meaning.absolute or meaning.assignment or meaning.increase != meaning.decrease:
-            fields.add(target)
-        else:
-            return set()
-    return fields
+    return set()

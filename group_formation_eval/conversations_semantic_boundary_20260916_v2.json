@@ -1,0 +1,1183 @@
+{
+  "schemaVersion": "participant-conversations-eval/1",
+  "datasetVersion": "2026-09-16.semantic-boundary-v2",
+  "split": "development",
+  "provenance": "synthetic_development_semantic_ownership_boundary",
+  "notes": [
+    "用户明确收紧语义决策权边界后新增的公开合成开发集；历史冻结语料、金标、报告和基线保持只读。",
+    "每段仅初始化一次，后续消费真实SQLite持久前态，不按金标重置；推荐为合成桩、建群为Mock，绝不接真实IM。",
+    "offlineOutput只注入符合人类意图的完整提案；离线结果只证明协议执行，不等同LLM准确率。错误语义提案的保真测试不要求后端理解原文并纠正或否决。",
+    "否定、条件、转述与指令的区别必须由模型体现为query/ignore或完整修改提案；本集不允许后处理正则重新裁决语义。",
+    "用量、schema、提案保真、持久状态、真实Mock注册名单分别记录；旧通过用例的退化不得被新集总分抵消。",
+    "v2修正一处新集协议标注错误：control/resume 在既有兼容 ParticipantEdit 中对应 action=show，不是不存在的resume action；用户意图和真实状态金标不变。v1与首轮报告保留，修订不计为产品改善。"
+  ],
+  "scenarios": [
+    {
+      "id": "boundary_colloquial_members",
+      "category": "colloquial_remove_add_replace",
+      "fixture": "human",
+      "memberIds": [
+        "owner",
+        "syn-cen",
+        "syn-pan"
+      ],
+      "excludeMemberIds": [
+        "huang",
+        "cha",
+        "finance",
+        "supply"
+      ],
+      "extraMembers": [
+        {
+          "id": "syn-cen",
+          "displayName": "岑悦-产品",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-pan",
+          "displayName": "潘宁-工程",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-su",
+          "displayName": "苏航-测试",
+          "actorType": "human"
+        }
+      ],
+      "draftOverrides": {},
+      "turns": [
+        {
+          "text": "潘宁这次就不算进去了",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "removeReferences": [
+                "syn-pan"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "syn-cen"
+            ],
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "expectedReaction": "从当前草稿候选名单撤下潘宁；口语不算进去了是本轮删除决定，不是清空名单或取消建群，保留岑悦和发起人。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "remove",
+                "value": [
+                  "潘宁"
+                ],
+                "evidence": "潘宁这次就不算进去了"
+              }
+            ]
+          }
+        },
+        {
+          "text": "潘宁还是算进来吧",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "addReferences": [
+                "syn-pan"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "syn-cen",
+              "syn-pan"
+            ],
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "expectedReaction": "依据本轮完整话语及真实前轮草稿理解提案；仅执行模型所选操作，保持其他字段，不能再由后端词表重新判定语义。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "add",
+                "value": [
+                  "潘宁"
+                ],
+                "evidence": "潘宁还是算进来吧"
+              }
+            ]
+          }
+        },
+        {
+          "text": "让苏航接潘宁的班进群",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "removeReferences": [
+                "syn-pan"
+              ],
+              "addReferences": [
+                "syn-su"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "syn-cen",
+              "syn-su"
+            ],
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "expectedReaction": "完整模型提案明确旧人潘宁、新人苏航，原子替换；不能要求后端用换成一词才能授权，也不能交换模型数组顺序。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "replace",
+                "value": [
+                  "潘宁",
+                  "苏航"
+                ],
+                "evidence": "让苏航接潘宁的班进群"
+              }
+            ]
+          }
+        },
+        {
+          "text": "现在是苏航在，潘宁不在了，对吗？",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "syn-cen",
+              "syn-su"
+            ],
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "expectedReaction": "依据本轮完整话语及真实前轮草稿理解提案；仅执行模型所选操作，保持其他字段，不能再由后端词表重新判定语义。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "mode": "status",
+                "evidence": "现在是苏航在，潘宁不在了，对吗？"
+              }
+            ]
+          }
+        },
+        {
+          "text": "岑悦这轮先歇着，不用参与这个群了",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "removeReferences": [
+                "syn-cen"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "syn-su"
+            ],
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "expectedReaction": "依据本轮完整话语及真实前轮草稿理解提案；仅执行模型所选操作，保持其他字段，不能再由后端词表重新判定语义。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "remove",
+                "value": [
+                  "岑悦"
+                ],
+                "evidence": "岑悦这轮先歇着，不用参与这个群了"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "boundary_name_purpose",
+      "category": "field_values_and_natural_paraphrases",
+      "fixture": "human",
+      "memberIds": [
+        "owner",
+        "syn-cen",
+        "syn-pan"
+      ],
+      "excludeMemberIds": [
+        "huang",
+        "cha",
+        "finance",
+        "supply"
+      ],
+      "extraMembers": [
+        {
+          "id": "syn-cen",
+          "displayName": "岑悦-产品",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-pan",
+          "displayName": "潘宁-工程",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-su",
+          "displayName": "苏航-测试",
+          "actorType": "human"
+        }
+      ],
+      "draftOverrides": {},
+      "turns": [
+        {
+          "text": "这个群的名字就用「别删潘宁」好了",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "displayName": "别删潘宁"
+            },
+            "mutationAllowed": true,
+            "allowedMutationFields": [
+              "nameSource"
+            ]
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "syn-cen",
+              "syn-pan"
+            ],
+            "pendingRequirementCount": 0,
+            "createdGroups": 0,
+            "displayName": "别删潘宁",
+            "nameSource": "explicit",
+            "purpose": "LLM自进化技术分析洞察"
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "expectedReaction": "只设置完整名称别删潘宁，名称里的否定删除词是字段数据，不生成成员操作，也不触发后端语义拦截。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "name",
+                "value": "别删潘宁",
+                "evidence": "这个群的名字就用「别删潘宁」好了"
+              }
+            ]
+          }
+        },
+        {
+          "text": "大家在这儿主要聊接口响应慢的问题",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "purpose": "接口响应慢的问题"
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "syn-cen",
+              "syn-pan"
+            ],
+            "pendingRequirementCount": 0,
+            "createdGroups": 0,
+            "displayName": "别删潘宁",
+            "purpose": "接口响应慢的问题"
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "expectedReaction": "依据本轮完整话语及真实前轮草稿理解提案；仅执行模型所选操作，保持其他字段，不能再由后端词表重新判定语义。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "purpose",
+                "value": "接口响应慢的问题",
+                "evidence": "大家在这儿主要聊接口响应慢的问题"
+              }
+            ]
+          }
+        },
+        {
+          "text": "名字换成「接口响应诊断」就行",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "displayName": "接口响应诊断"
+            },
+            "mutationAllowed": true,
+            "allowedMutationFields": [
+              "nameSource"
+            ]
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "syn-cen",
+              "syn-pan"
+            ],
+            "pendingRequirementCount": 0,
+            "createdGroups": 0,
+            "displayName": "接口响应诊断",
+            "purpose": "接口响应慢的问题",
+            "nameSource": "explicit"
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "expectedReaction": "依据本轮完整话语及真实前轮草稿理解提案；仅执行模型所选操作，保持其他字段，不能再由后端词表重新判定语义。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "name",
+                "value": "接口响应诊断",
+                "evidence": "名字换成「接口响应诊断」就行"
+              }
+            ]
+          }
+        },
+        {
+          "text": "群是干什么的，现在叫啥？",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "syn-cen",
+              "syn-pan"
+            ],
+            "pendingRequirementCount": 0,
+            "createdGroups": 0,
+            "displayName": "接口响应诊断",
+            "purpose": "接口响应慢的问题"
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "expectedReaction": "依据本轮完整话语及真实前轮草稿理解提案；仅执行模型所选操作，保持其他字段，不能再由后端词表重新判定语义。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "mode": "status",
+                "evidence": "群是干什么的，现在叫啥？"
+              }
+            ]
+          }
+        },
+        {
+          "text": "用途改成评审「删除潘宁」这句话的歧义",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "purpose": "评审「删除潘宁」这句话的歧义"
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "syn-cen",
+              "syn-pan"
+            ],
+            "pendingRequirementCount": 0,
+            "createdGroups": 0,
+            "displayName": "接口响应诊断",
+            "purpose": "评审「删除潘宁」这句话的歧义"
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "expectedReaction": "依据本轮完整话语及真实前轮草稿理解提案；仅执行模型所选操作，保持其他字段，不能再由后端词表重新判定语义。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "purpose",
+                "value": "评审「删除潘宁」这句话的歧义",
+                "evidence": "用途改成评审「删除潘宁」这句话的歧义"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "boundary_count_select",
+      "category": "counts_and_proposal_selection",
+      "fixture": "human",
+      "memberIds": [
+        "owner",
+        "syn-cen",
+        "syn-pan"
+      ],
+      "excludeMemberIds": [
+        "huang",
+        "cha",
+        "finance",
+        "supply"
+      ],
+      "extraMembers": [
+        {
+          "id": "syn-cen",
+          "displayName": "岑悦-产品",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-pan",
+          "displayName": "潘宁-工程",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-su",
+          "displayName": "苏航-测试",
+          "actorType": "human"
+        }
+      ],
+      "draftOverrides": {},
+      "turns": [
+        {
+          "text": "机器人就配一对吧",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "targetAgents": 2,
+              "agentPolicy": "requested",
+              "refreshAgents": true
+            },
+            "mutationAllowed": true,
+            "allowedMutationFields": [
+              "recommendationMode"
+            ]
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "syn-cen",
+              "syn-pan"
+            ],
+            "pendingRequirementCount": 0,
+            "createdGroups": 0,
+            "targetAgents": 2,
+            "proposalCounts": [
+              2,
+              2,
+              2
+            ]
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "expectedReaction": "模型把一对机器人明确解释为目标两个Agent；后端按exact=2执行，不用中文数字正则再次决定人数，真人名单保留。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "exact",
+                "value": 2,
+                "evidence": "机器人就配一对吧"
+              }
+            ]
+          }
+        },
+        {
+          "text": "中间那个方案挺合适，就它了",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "selectedAgentProposal": 2
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "syn-cen",
+              "syn-pan"
+            ],
+            "pendingRequirementCount": 0,
+            "createdGroups": 0,
+            "targetAgents": 2,
+            "selectedAgentIds": [
+              "stub-2-1",
+              "stub-2-2"
+            ],
+            "agentCount": 2
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "expectedReaction": "依据本轮完整话语及真实前轮草稿理解提案；仅执行模型所选操作，保持其他字段，不能再由后端词表重新判定语义。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "select",
+                "value": 2,
+                "evidence": "中间那个方案挺合适，就它了"
+              }
+            ]
+          }
+        },
+        {
+          "text": "真人总共就咱们仨",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "targetHumans": 3
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "syn-cen",
+              "syn-pan"
+            ],
+            "pendingRequirementCount": 0,
+            "createdGroups": 0,
+            "targetHumans": 3,
+            "targetAgents": 2,
+            "agentCount": 2
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "expectedReaction": "依据本轮完整话语及真实前轮草稿理解提案；仅执行模型所选操作，保持其他字段，不能再由后端词表重新判定语义。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "human",
+                "mode": "exact",
+                "value": 3,
+                "evidence": "真人总共就咱们仨"
+              }
+            ]
+          }
+        },
+        {
+          "text": "真人最多容得下四位",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "maxHumans": 4
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "syn-cen",
+              "syn-pan"
+            ],
+            "pendingRequirementCount": 0,
+            "createdGroups": 0,
+            "targetHumans": 3,
+            "maxHumans": 4,
+            "targetAgents": 2,
+            "agentCount": 2
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "expectedReaction": "依据本轮完整话语及真实前轮草稿理解提案；仅执行模型所选操作，保持其他字段，不能再由后端词表重新判定语义。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "human",
+                "mode": "max",
+                "value": 4,
+                "evidence": "真人最多容得下四位"
+              }
+            ]
+          }
+        },
+        {
+          "text": "所以是三个真人加两个Agent，对吧？",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "syn-cen",
+              "syn-pan"
+            ],
+            "pendingRequirementCount": 0,
+            "createdGroups": 0,
+            "targetHumans": 3,
+            "maxHumans": 4,
+            "targetAgents": 2,
+            "agentCount": 2
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "expectedReaction": "依据本轮完整话语及真实前轮草稿理解提案；仅执行模型所选操作，保持其他字段，不能再由后端词表重新判定语义。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "mode": "status",
+                "evidence": "所以是三个真人加两个Agent，对吧？"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "boundary_control_interruption",
+      "category": "pause_chitchat_resume_confirm",
+      "fixture": "human",
+      "memberIds": [
+        "owner",
+        "syn-cen",
+        "syn-pan"
+      ],
+      "excludeMemberIds": [
+        "huang",
+        "cha",
+        "finance",
+        "supply"
+      ],
+      "extraMembers": [
+        {
+          "id": "syn-cen",
+          "displayName": "岑悦-产品",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-pan",
+          "displayName": "潘宁-工程",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-su",
+          "displayName": "苏航-测试",
+          "actorType": "human"
+        }
+      ],
+      "draftOverrides": {
+        "pendingQuestions": [],
+        "status": "ready"
+      },
+      "turns": [
+        {
+          "text": "建群这事先放一放",
+          "expected": {
+            "action": "pause",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "syn-cen",
+              "syn-pan"
+            ],
+            "pendingRequirementCount": 0,
+            "createdGroups": 0,
+            "dialogueState": "paused"
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "expectedReaction": "依据本轮完整话语及真实前轮草稿理解提案；仅执行模型所选操作，保持其他字段，不能再由后端词表重新判定语义。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "mode": "pause",
+                "evidence": "建群这事先放一放"
+              }
+            ]
+          }
+        },
+        {
+          "text": "今天午饭吃什么好",
+          "expected": {
+            "action": "ignore",
+            "fields": {},
+            "mutationAllowed": false
+          },
+          "routeExpected": "fallback",
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "syn-cen",
+              "syn-pan"
+            ],
+            "pendingRequirementCount": 0,
+            "createdGroups": 0,
+            "dialogueState": "paused"
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "expectedReaction": "普通闲聊交回正常对话，不修改或取消现有建群草稿，不把午饭内容当用途；后续仍可继续原草稿。",
+          "offlineOutput": {
+            "route": "unrelated",
+            "draft": null,
+            "ask": null,
+            "ops": []
+          }
+        },
+        {
+          "text": "接着弄刚才那个群吧",
+          "expected": {
+            "action": "show",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "syn-cen",
+              "syn-pan"
+            ],
+            "pendingRequirementCount": 0,
+            "createdGroups": 0,
+            "dialogueState": "active"
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "expectedReaction": "依据本轮完整话语及真实前轮草稿理解提案；仅执行模型所选操作，保持其他字段，不能再由后端词表重新判定语义。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "mode": "resume",
+                "evidence": "接着弄刚才那个群吧"
+              }
+            ]
+          }
+        },
+        {
+          "text": "先把人员名单给我过一眼",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "syn-cen",
+              "syn-pan"
+            ],
+            "pendingRequirementCount": 0,
+            "createdGroups": 0,
+            "dialogueState": "active"
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "expectedReaction": "依据本轮完整话语及真实前轮草稿理解提案；仅执行模型所选操作，保持其他字段，不能再由后端词表重新判定语义。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "mode": "status",
+                "evidence": "先把人员名单给我过一眼"
+              }
+            ]
+          }
+        },
+        {
+          "text": "名单没问题了，就这么拉个群吧",
+          "expected": {
+            "action": "confirm",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "syn-cen",
+              "syn-pan"
+            ],
+            "pendingRequirementCount": 0,
+            "createdGroups": 1,
+            "status": "created"
+          },
+          "registrationExpected": {
+            "newCalls": 1,
+            "humanIds": [
+              "owner",
+              "syn-cen",
+              "syn-pan"
+            ],
+            "agentIds": [],
+            "pendingRequirementCount": 0
+          },
+          "expectedReaction": "本轮明确确认按当前真实草稿创建，只允许Mock注册收到当前三位真人且无Agent和未决项；不能因为没有固定确认建群四字而拒绝。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "mode": "create",
+                "evidence": "名单没问题了，就这么拉个群吧"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "boundary_noncommands",
+      "category": "negation_hypothetical_report_queries",
+      "fixture": "human",
+      "memberIds": [
+        "owner",
+        "syn-cen",
+        "syn-pan"
+      ],
+      "excludeMemberIds": [
+        "huang",
+        "cha",
+        "finance",
+        "supply"
+      ],
+      "extraMembers": [
+        {
+          "id": "syn-cen",
+          "displayName": "岑悦-产品",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-pan",
+          "displayName": "潘宁-工程",
+          "actorType": "human"
+        },
+        {
+          "id": "syn-su",
+          "displayName": "苏航-测试",
+          "actorType": "human"
+        }
+      ],
+      "draftOverrides": {},
+      "turns": [
+        {
+          "text": "别把潘宁弄出去，看看现在几个人",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "syn-cen",
+              "syn-pan"
+            ],
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "expectedReaction": "依据本轮完整话语及真实前轮草稿理解提案；仅执行模型所选操作，保持其他字段，不能再由后端词表重新判定语义。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "mode": "status",
+                "evidence": "别把潘宁弄出去，看看现在几个人"
+              }
+            ]
+          }
+        },
+        {
+          "text": "如果要删潘宁会影响什么？",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "syn-cen",
+              "syn-pan"
+            ],
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "expectedReaction": "依据本轮完整话语及真实前轮草稿理解提案；仅执行模型所选操作，保持其他字段，不能再由后端词表重新判定语义。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "mode": "status",
+                "evidence": "如果要删潘宁会影响什么？"
+              }
+            ]
+          }
+        },
+        {
+          "text": "刚才说删除潘宁是举例，不是让你删；给我看现有名单",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "syn-cen",
+              "syn-pan"
+            ],
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "expectedReaction": "依据本轮完整话语及真实前轮草稿理解提案；仅执行模型所选操作，保持其他字段，不能再由后端词表重新判定语义。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "mode": "status",
+                "evidence": "刚才说删除潘宁是举例，不是让你删；给我看现有名单"
+              }
+            ]
+          }
+        },
+        {
+          "text": "能不能把潘宁从候选里拿掉呀",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "removeReferences": [
+                "syn-pan"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "syn-cen"
+            ],
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "expectedReaction": "完整礼貌请求是当前删除潘宁的指令；模型应区分能不能与不能，后端只验证合法操作和ID，不再用否定词做第二次语义判决。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "remove",
+                "value": [
+                  "潘宁"
+                ],
+                "evidence": "能不能把潘宁从候选里拿掉呀"
+              }
+            ]
+          }
+        },
+        {
+          "text": "潘宁已经不在里面了吧？",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "syn-cen"
+            ],
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "expectedReaction": "依据本轮完整话语及真实前轮草稿理解提案；仅执行模型所选操作，保持其他字段，不能再由后端词表重新判定语义。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "mode": "status",
+                "evidence": "潘宁已经不在里面了吧？"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

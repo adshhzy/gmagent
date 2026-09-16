@@ -1,0 +1,316 @@
+{
+  "passToFailCount": 1041,
+  "newFailed": 0,
+  "afterPassed": 3308,
+  "remainingKnownCount": 16,
+  "beforePassed": 4200,
+  "afterTests": 4365,
+  "failuresByFile": [
+    {
+      "failures": 164,
+      "file": "tests.test_participant_clear_max_protocol"
+    },
+    {
+      "failures": 151,
+      "file": "tests.test_participant_pending_source_boundaries"
+    },
+    {
+      "failures": 83,
+      "file": "tests.test_participant_same_effect_recommendation_boundaries"
+    },
+    {
+      "failures": 64,
+      "file": "tests.test_participant_compound_preservation"
+    },
+    {
+      "failures": 60,
+      "file": "tests.test_participant_rejected_membership_safety"
+    },
+    {
+      "failures": 52,
+      "file": "tests.test_participant_operations"
+    },
+    {
+      "failures": 48,
+      "file": "tests.test_participant_member_verb_contract"
+    },
+    {
+      "failures": 42,
+      "file": "tests.test_participant_name_operation_safety"
+    },
+    {
+      "failures": 35,
+      "file": "tests.test_participant_operation_iteration"
+    },
+    {
+      "failures": 25,
+      "file": "tests.test_participant_field_constraints"
+    },
+    {
+      "failures": 23,
+      "file": "tests.test_participant_assignment_policy_consistency"
+    },
+    {
+      "failures": 22,
+      "file": "tests.test_participant_state_iteration"
+    },
+    {
+      "failures": 20,
+      "file": "tests.test_participant_semantic_consistency"
+    },
+    {
+      "failures": 20,
+      "file": "tests.test_participant_format_recovery"
+    },
+    {
+      "failures": 20,
+      "file": "tests.test_participant_rejected_withdrawal_safety"
+    },
+    {
+      "failures": 15,
+      "file": "tests.test_participant_typed_protocol"
+    },
+    {
+      "failures": 15,
+      "file": "tests.test_participant_same_effect_corpus"
+    },
+    {
+      "failures": 15,
+      "file": "tests.test_participant_count_clear_scope"
+    },
+    {
+      "failures": 14,
+      "file": "tests.test_participant_identity_question_protocol"
+    },
+    {
+      "failures": 13,
+      "file": "tests.test_participant_operation_iteration_v2"
+    },
+    {
+      "failures": 13,
+      "file": "tests.test_participant_compound_repairs"
+    },
+    {
+      "failures": 12,
+      "file": "tests.test_participant_recovery_v1"
+    },
+    {
+      "failures": 12,
+      "file": "tests.test_participant_name_pending"
+    },
+    {
+      "failures": 11,
+      "file": "tests.test_participant_followup_semantics"
+    },
+    {
+      "failures": 11,
+      "file": "tests.test_participant_compound_recommendation"
+    },
+    {
+      "failures": 10,
+      "file": "tests.test_participant_compound_corpus"
+    },
+    {
+      "failures": 9,
+      "file": "tests.test_participant_proposal_execution_v2"
+    },
+    {
+      "failures": 8,
+      "file": "tests.test_participant_gold_pending_identity"
+    },
+    {
+      "failures": 7,
+      "file": "tests.test_participant_iteration_round1"
+    },
+    {
+      "failures": 7,
+      "file": "tests.test_participant_compound_defer"
+    },
+    {
+      "failures": 6,
+      "file": "tests.test_participant_continuation_routing"
+    },
+    {
+      "failures": 5,
+      "file": "tests.test_participant_semantic_guard"
+    },
+    {
+      "failures": 5,
+      "file": "tests.test_participant_procurement_run"
+    },
+    {
+      "failures": 4,
+      "file": "tests.test_participant_decision_fidelity"
+    },
+    {
+      "failures": 3,
+      "file": "tests.test_participant_quantity_transaction_boundary"
+    },
+    {
+      "failures": 3,
+      "file": "tests.test_group_formation_replay"
+    },
+    {
+      "failures": 3,
+      "file": "tests.test_participant_member_integrity_corpus"
+    },
+    {
+      "failures": 3,
+      "file": "tests.test_participant_agent_target_policy"
+    },
+    {
+      "failures": 2,
+      "file": "tests.test_participant_quantity_pending_scope"
+    },
+    {
+      "failures": 2,
+      "file": "tests.test_participant_agent_zero_base"
+    },
+    {
+      "failures": 2,
+      "file": "tests.test_participant_gold_pending_policy"
+    },
+    {
+      "failures": 2,
+      "file": "tests.test_participant_continuation_integration"
+    },
+    {
+      "failures": 2,
+      "file": "tests.test_participant_field_constraint_pending"
+    },
+    {
+      "failures": 2,
+      "file": "tests.test_participant_operations_evaluation"
+    },
+    {
+      "failures": 1,
+      "file": "tests.test_participant_conversations_evaluation"
+    },
+    {
+      "failures": 1,
+      "file": "tests.test_participant_operation_integration"
+    },
+    {
+      "failures": 1,
+      "file": "tests.test_participant_quantity_missing_base_retry"
+    },
+    {
+      "failures": 1,
+      "file": "tests.test_participant_iteration_round3"
+    },
+    {
+      "failures": 1,
+      "file": "tests.test_participant_gold_revision"
+    },
+    {
+      "failures": 1,
+      "file": "tests.test_participant_recommendation_iteration_v2"
+    },
+    {
+      "failures": 1,
+      "file": "tests.test_group_formation_regression_gate"
+    },
+    {
+      "failures": 1,
+      "file": "tests.test_group_formation_participants"
+    },
+    {
+      "failures": 1,
+      "file": "tests.test_group_formation_mixed_participants"
+    },
+    {
+      "failures": 1,
+      "file": "tests.test_group_formation_acceptance_evaluation"
+    },
+    {
+      "failures": 1,
+      "file": "tests.test_participant_semantic_retry"
+    },
+    {
+      "failures": 1,
+      "file": "tests.test_group_formation"
+    }
+  ],
+  "remainingKnown": [
+    "tests.test_group_formation_replay::test_sixty_replays_cover_stateful_dialogue_and_never_claim_mock_is_live",
+    "tests.test_group_formation_replay::test_cli_case_id_selects_requested_case",
+    "tests.test_group_formation_replay::test_cli_progress_keeps_stdout_a_single_json_document",
+    "tests.test_group_formation_regression_gate::test_frozen_corpora_and_old_known_failures_are_visible",
+    "tests.test_group_formation_acceptance_evaluation::test_all_semantic_initial_fixtures_have_real_directory_preconditions",
+    "tests.test_group_formation::test_group_formation_llm_evaluation_exercises_semantic_path",
+    "tests.test_participant_field_constraints::test_new_dataset_offline_consumes_previous_state",
+    "tests.test_participant_count_clear_scope::test_explicit_or_separate_human_subject_still_authorizes_both_scopes[Agent\\u76ee\\u6807\\u4eba\\u6570\\u53d6\\u6d88\\uff0c\\u4eba\\u6570\\u4e0a\\u9650\\u4e5f\\u53d6\\u6d88]",
+    "tests.test_participant_count_clear_scope::test_explicit_or_separate_human_subject_still_authorizes_both_scopes[Agent\\u548c\\u771f\\u4eba\\u4e0a\\u9650\\u90fd\\u53d6\\u6d88]",
+    "tests.test_participant_count_clear_scope::test_explicit_or_separate_human_subject_still_authorizes_both_scopes[Agent\\u76ee\\u6807\\u4eba\\u6570\\u53d6\\u6d88\\uff0c\\u4eba\\u7c7b\\u6570\\u91cf\\u4e0a\\u9650\\u4e5f\\u53d6\\u6d88]",
+    "tests.test_participant_count_clear_scope::test_total_member_limits_are_not_confused_with_humans",
+    "tests.test_participant_compound_corpus::test_compound_corpus_replays_actual_previous_state_without_oracle_reset[compound_atomic_conflict_with_name]",
+    "tests.test_participant_agent_target_policy::test_manual_edit_does_not_relax_hard_agent_limit",
+    "tests.test_participant_operations_evaluation::test_offline_all_fixtures_validate_without_network_service_or_database",
+    "tests.test_participant_operations_evaluation::test_simulator_repair_corpus_covers_count_chain_and_postposed_removal",
+    "tests.test_participant_semantic_consistency::test_null_recommend_extra_on_explicit_team_count_is_redundant"
+  ],
+  "newTests": 146,
+  "failToPassCount": 3,
+  "beforeFailed": 19,
+  "gains": [
+    "tests.test_participant_field_constraints::test_other_fields_are_constraints_not_human_count[count]",
+    "tests.test_participant_field_constraints::test_other_fields_are_constraints_not_human_count[members]",
+    "tests.test_participant_field_constraints::test_valid_change_then_chat_then_next_change_consumes_actual_state"
+  ],
+  "afterFailed": 1057,
+  "beforeTests": 4219,
+  "schemaVersion": "participant-objective-boundary-pytest/1",
+  "baselineCommit": "9a1c510a1095b252adcad6a9e5a7f8cd0e6f29ff",
+  "nodeIdentityNote": "One pre-existing parameter includes a wall-clock last_related_at timestamp; its passing node ID differs between runs. It is not an added/deleted test. 4219 existing +146 new =4365.",
+  "languageAccuracy": null,
+  "allFailuresIndividuallyReviewed": false,
+  "testExpectationChanges": 0,
+  "frozenGoldChanges": 0,
+  "contractReview": [
+    {
+      "area": "post-model source semantics",
+      "examples": [
+        "negation, hypothetical, quoted field values, deletion vocabulary",
+        "number subject/relation and replacement source role veto"
+      ],
+      "note": "GF31 explicitly removes these semantic vetoes; wrong injected semantic proposals must not be counted as model accuracy."
+    },
+    {
+      "area": "pending parsing and recovery",
+      "examples": [
+        "references/namePending/quantityTargets extracted from failed text",
+        "automatic text-based completion of opaque/legacy pending items"
+      ],
+      "note": "Removed. Opaque recovery is intentionally more conservative; user-experience impact remains."
+    },
+    {
+      "area": "structured protocol changes",
+      "examples": [
+        "count/keep null now trusted base, keep_max/keep_target explicit",
+        "query/write ordering follows proposal, not source phrase positions",
+        "strict Agent target adjectives no longer inferred"
+      ],
+      "note": "Compatibility/capability differences, not all invalid tests. Must not blanket-exempt."
+    },
+    {
+      "area": "objective regressions found and fixed",
+      "examples": [
+        "unknown raw reference add/remove collision",
+        "owner alias implicit removal",
+        "conflicting set hidden by no-op",
+        "legacy direct edit siblings silently ignored",
+        "closed draft mutation approval",
+        "missing-purpose member editor exception"
+      ],
+      "note": "Dedicated regression tests now pass; this does not certify every old failed case."
+    }
+  ],
+  "gate": {
+    "passedTurns": 201,
+    "totalTurns": 220,
+    "priorPassedTurns": 205,
+    "noRegressions": false,
+    "allSuitesPassed": false,
+    "skippedScenarios": 2
+  }
+}

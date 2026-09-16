@@ -1,5 +1,7 @@
 # 自然语言建群：最新版本交付与 IM 集成手册
 
+2026-09-16 **最新决策边界修订 GF-31**：[客观执行校验与协议增量](group-formation-objective-boundary-20260916.md)。撤销下文历史“原句保护/删除保护/数量或角色来源复判”的授权：只拒绝也不能成为后端第二次语义决策。新增内部 preserve/keep_max/keep_target/withdraw_pending，失败原句 opaque 保存；HTTP/SQL 与默认解析配置不变。语义错误不再靠规则掩盖，旧测试契约差异、真实退化和发布限制见[对照测评](../reports/20260916_semantic_boundary_evaluation.md)。不可视为商用验收通过。
+
 2026-09-16 模拟运行修复（最新增量）：[成员误拒、失败待办、群名与推荐诊断](group-formation-runtime-fixes-20260916.md)。新增可选 `protocol` 拒绝及 `recommendationFailure` 诊断，内部推荐桥接失败抛出脱敏类型化异常；数量已保存但推荐失败要分别展示，重试推荐不重复增加人数。不改 HTTP/SQL/默认解析协议，不覆盖历史会话，不改写 LLM 决策。历史 P0 与冻结门禁欠账未因此消除；详见[本轮验证](../reports/20260916_runtime_fixes_validation.md)。
 
 2026-09-16 成员安全增量（本轮优先入口）：[被拒成员要求保留与实际创建名单审计](group-formation-rejected-membership-20260916.md)。修复“带上某人”以及“某人这次先不带”解析失败后要求丢失、继续按错误旧名单创建的问题；失败仅保留非执行待办，不改写 LLM 决策。HTTP、数据库、卡片和默认协议不变，宿主不能把待办当邀请命令。**仍有“换回成员”重读超时后按错名单创建的P0，不能上线。** 默认路径实测有退化；结果、逐轮差异及已知欠账见[最终验证报告](../reports/20260916_member_pending_validation.md)，同步开发候选不代表运行服务已加载。

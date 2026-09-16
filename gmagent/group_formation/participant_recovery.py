@@ -60,45 +60,15 @@ def withdraw_items(draft, identifiers):
 
 
 def query_follows_edits(operations, text):
-    """Prove write-then-read from separate current-message evidence spans.
-
-    Model array order is not authority. Overlap, repeated/ambiguous spans and
-    read-before-write are rejected rather than silently reordered.
-    """
-    reads, writes = [], []
-    for operation in operations:
-        if operation.op == "control" and operation.mode == "defer":
-            # This turn-level creation guard has no roster/write ordering.
-            # The compiler validates it independently and retains the operation.
-            continue
-        if text.count(operation.evidence) != 1:
-            return False
-        start = text.index(operation.evidence)
-        (reads if operation.op == "query" else writes).append((start, start + len(operation.evidence)))
-    return bool(reads and writes and max(end for _, end in writes) <= min(start for start, _ in reads))
+    """Protocol order only; source wording cannot reorder the proposal."""
+    reads = [i for i, op in enumerate(operations) if op.op == "query"]
+    writes = [i for i, op in enumerate(operations) if op.op not in {"query", "control"}]
+    return bool(reads and writes and max(writes) < min(reads))
 
 
 def separate_query_suffix(operations, text):
-    """Trim a uniquely located trailing query out of over-wide write evidence.
-
-    The resulting shorter evidence is revalidated by the ordinary compiler,
-    including identity/value grounding. Query-only names cannot authorize writes.
-    """
-    queries = [op for op in operations if op.op == "query"]
-    if not queries or any(text.count(op.evidence) != 1 for op in queries):
-        return operations
-    boundary = min(text.index(op.evidence) for op in queries)
-    result = []
-    for op in operations:
-        start = text.find(op.evidence)
-        if (op.op != "query" and text.count(op.evidence) == 1
-                and start < boundary < start + len(op.evidence)):
-            prefix = text[start:boundary].rstrip(" ，,。；;\n")
-            # An actual clause delimiter is required; don't split inside a name.
-            if prefix and re.search(r"[，,。；;\n]\s*(?:然后|随后|再)?\s*$", text[start:boundary]):
-                op = op.model_copy(update={"evidence": prefix})
-        result.append(op)
-    return result
+    """Compatibility API: never alter the model's original evidence spans."""
+    return operations
 
 
 def current_questions(draft, field):
@@ -107,64 +77,18 @@ def current_questions(draft, field):
 
 
 def identity_answer(draft, evidence, people):
-    """A role/name can answer a current disambiguation, never a global guess."""
-    if not current_questions(draft, "human_identity"):
-        return None
-    candidates = {str(p.get("id")) for item in draft.unresolved for p in item.get("candidates", [])}
-    matches = []
-    for person in people:
-        if person.get("id") not in candidates:
-            continue
-        names = [str(a) for a in person.get("aliases", []) if a != person.get("id") and len(str(a)) >= 2]
-        roles = [str(r) for r in person.get("roleLabels", []) if len(str(r)) >= 2]
-        named = any(name in evidence for name in names)
-        role = any(r in evidence for r in roles)
-        if role or named:
-            # If a name is supplied, require both that name and any supplied
-            # role. A role alone is unique only across ALL unresolved choices.
-            other_names = {str(a) for p in people if p.get("id") in candidates
-                           for a in p.get("aliases", []) if a != p.get("id") and len(str(a)) >= 2}
-            other_roles = {str(r) for p in people if p.get("id") in candidates for r in p.get("roleLabels", [])}
-            if any(n in evidence for n in other_names) and not named:
-                continue
-            if any(r and r in evidence for r in other_roles) and not role:
-                continue
-            matches.append(person["id"])
-    return matches[0] if len(matches) == 1 else None
+    """Retired language inference; answers require model-chosen question/ID."""
+    return None
 
 
 def purpose_answer(draft, text, evidence, value):
-    return normalized_purpose_answer(draft, text, evidence, value) is not None
+    """Literal data provenance only; no purpose-frame interpretation."""
+    return isinstance(value, str) and evidence in text and value in text
 
 
 def normalized_purpose_answer(draft, text, evidence, value):
-    if not current_questions(draft, "purpose") or evidence not in text or not isinstance(value, str):
-        return None
-    from .participant_names import mask_name_values
-    from .participant_operations import _non_assertive
-    protected = mask_name_values(text)
-    if _non_assertive(protected) or value not in protected:
-        return None
-    answer = re.fullmatch(r"\s*(?:(?:这个群|我们)?(?:主要是|主要用来|就是为了|用来|为了))(.+?)[。！! ]*", protected)
-    if not answer:
-        answer = re.fullmatch(r"\s*(?:我们|这个群)?(?:主要|就是)?(?:聊|做)(.+?)(?:的)?[。！! ]*", protected)
-    if answer and value + "的事" == answer[1].strip() and value in evidence:
-        # Restore the full source topic when the model omits a generic suffix;
-        # never accept an arbitrary truncated business requirement.
-        value = answer[1].strip()
-    if (answer and value in evidence and any(value == frame + answer[1].strip()
-            for frame in ("为了", "用来", "主要是", "主要用来", "就是为了"))):
-        # The model may keep part of the introductory frame, but it must retain
-        # the COMPLETE verbatim topic; partial business content is not repaired.
-        value = answer[1].strip()
-    if (answer and value in {answer[1].strip(), text.strip()} and value in evidence
-            and not re.search(r"[，,；;\n]|群名|上限|拉上|邀请|改成|改为|确认建群", value)):
-        return answer[1].strip()
-    # Some models omit the trailing 的 but retain the introductory 做/聊.
-    if (answer and text.strip().endswith("的") and value == text.strip()[:-1]
-            and value in evidence and not re.search(r"[，,；;\n]|群名|上限|拉上|邀请|改成|改为|确认建群", value)):
-        return answer[1].strip()
-    return None
+    """Never trim or restore a model-proposed field."""
+    return value if purpose_answer(draft, text, evidence, value) else None
 
 
 def focused_pending(draft, text, limit=3):
