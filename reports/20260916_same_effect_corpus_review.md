@@ -66,4 +66,3 @@ Command:
 These are offline workflow/safety checks, not language accuracy, actual recommendation quality, token cost, commercial latency, or live-IM acceptance evidence. The fixed correct proposals cannot establish that a real model will choose them. This dataset is public development material, not a blind holdout.
 
 The parent task must pair the frozen corpus with the finalized source revision for live comparison and the complete old-suite nonregression matrix. Old pass→fail turns, old failures, known scorer limitations, and provider/network errors must remain separately disclosed. The compiler hash above is a provenance check for this limited offline run, not a substitute for final candidate provenance.
-

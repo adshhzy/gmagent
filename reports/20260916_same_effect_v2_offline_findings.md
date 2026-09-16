@@ -144,4 +144,3 @@ The final XML includes 30 corpus tests, 68 direct same-effect tests and 126 boun
 All matrix semantic outputs are fixed offline proposals; recommendation and creation are isolated stubs. No live LLM call, real Agent quality judgment, actual invitation or IM integration acceptance is measured here. Language accuracy remains null. Offline timing and absent provider usage cannot establish commercial latency or token cost.
 
 Only one offline repetition was run. Final live parser quality, repeated stability, transport idempotency and stale-card integration evidence must be reported separately against final commit 84342ea8. In particular, neither the interrupted v1 live result nor this complete v2 offline matrix can substitute for the final v2 live evaluation.
-
