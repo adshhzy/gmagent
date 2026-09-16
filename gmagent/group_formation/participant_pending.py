@@ -57,8 +57,9 @@ def _literal_member_objects(clause):
     """Extract only wholly covered list syntax; never resolve an identity here."""
     from .participant_names import mask_name_values
     clause = mask_name_values(clause)
-    if re.match(r"\s*(?:群用途|用途|建群目的|目的)(?:也|先|就|主要)?"
-                r"(?:改为|改成|换成|还是|仍是|是|为|[：:])", clause):
+    purpose_frame = re.sub(r'[“「"]([^”」"]+)[”」"]', "[literal reference]", clause)
+    if re.search(r"(?:群的用途|群用途|用途|建群目的|目的)(?:也|先|就|主要)?"
+                 r"(?:改为|改成|换成|还是|仍是|是|为|[：:])", purpose_frame):
         return None
     # Completed-action checks are not polite edit requests. Do this before
     # stripping 吗/吧, which would otherwise turn 带上了吗 into 带上了.

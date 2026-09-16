@@ -186,3 +186,30 @@ def test_explicit_postposed_omission_is_retained_after_rejection(text, rejection
 ])
 def test_postposed_omission_question_or_double_negation_is_not_removal_request(text, rejection):
     assert _rejected(text, rejection) is None
+
+
+@pytest.mark.parametrize("text", [
+    "请把用途改为韩舟不带了",
+    "请把目的改成韩舟不带了",
+    "群的用途改成韩舟不带了",
+])
+def test_postposed_omission_inside_purpose_assignment_cannot_become_a_person(text):
+    assert _literal_member_objects(text) is None
+    for rejection in ("proposal", "evidence", "identity"):
+        requirement = _rejected(text, rejection)
+        # Preserve the old handling of an identity question about another
+        # field; the new source guard must not invent a literal person name.
+        assert requirement is None or not requirement.get("references")
+
+
+@pytest.mark.parametrize("rejection", ["proposal", "evidence", "identity"])
+@pytest.mark.parametrize("text,reference", [
+    ("把负责用途解释的石磊带上", "负责用途解释的石磊"),
+    ("把“用途是石磊”带上", "用途是石磊"),
+    ("把「用途是石磊」带上", "用途是石磊"),
+])
+def test_purpose_words_in_complete_person_reference_are_not_field_assignments(text, reference, rejection):
+    assert _literal_member_objects(text) == [reference]
+    requirement = _rejected(text, rejection)
+    assert requirement is not None
+    assert requirement["references"] == [reference]
