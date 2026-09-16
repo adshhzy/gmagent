@@ -1,0 +1,3993 @@
+{
+  "plan_sha256": "71df99633f9c478a28a22096453257eaad1a846c3f549391876681acb2b0e8f0",
+  "semantic_reviews_automatic": false,
+  "runs": {
+    "I12_PC1": {
+      "easy_one_shot_followup_revision": {
+        "source": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i13_20260917\\main19\\I12_PC1\\c01",
+        "visible_turns": 2,
+        "visible_actions": 2,
+        "entries": [
+          {
+            "message_id": "eval-m-001-a819ae30ff9a",
+            "input": {
+              "id": "eval-m-001-a819ae30ff9a",
+              "author": "产品-小林",
+              "text": "给我一句中秋祝福，别太正式",
+              "timestamp": "2026-09-06T09:00:00+08:00",
+              "groupId": "eval-g-8ecf366a49f7"
+            },
+            "outward_actions": [
+              {
+                "id": "decision_0027fbc78ef04b669d0ded516a9e5f10",
+                "at": "2026-09-16T18:59:37.735459+00:00",
+                "message_id": "eval-m-001-a819ae30ff9a",
+                "action": "create_agent_task",
+                "llm_action": null,
+                "effective_action": "create_agent_task",
+                "external_action": "dispatch_agent",
+                "llm_external_action": null,
+                "effective_external_action": "dispatch_agent",
+                "internal_policy": "dispatch_agent",
+                "llm_internal_policy": null,
+                "effective_internal_policy": "dispatch_agent",
+                "state_effect": "commit_task",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "好的，任务已创建并进入待派发队列，将由文案创作助手处理。",
+                "reason": "明确请求已持久化；待派发，不表示已执行或完成。",
+                "reason_codes": [
+                  "oneshot_new_text_request.v1",
+                  "task_and_agent_task_committed"
+                ],
+                "confidence": 1.0,
+                "source": "oneshot_new_text_request.v1",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "oneshot_plan_7382b52a1324952e0f8c6953",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [
+                  "agent_task_7382b52a1324952e_oneshot-dispatch_0"
+                ],
+                "execution_kind": "durable",
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [
+                  "intent:oneshot_7382b52a1324952e0f8c6953",
+                  "work:work_intent_task_7382b52a1324952e_0"
+                ],
+                "participation": {
+                  "necessity": "none",
+                  "timing": "not_applicable",
+                  "basis": "no_added_value",
+                  "human_coverage": "not_applicable",
+                  "presentation": "none",
+                  "preferred_actions": [],
+                  "work_delta_indexes": [],
+                  "silence_risk": "none",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [],
+                  "basis_summary": "",
+                  "confidence": 1.0
+                },
+                "work_readiness": [],
+                "semantic_purpose": null,
+                "oneshot_request": {
+                  "instruction": "写一句中秋祝福，语气不要太正式。",
+                  "agent_ref": "agent-content-writer",
+                  "capability_ids": [
+                    "creative_writing"
+                  ],
+                  "evidence_message_ids": [
+                    "eval-m-001-a819ae30ff9a"
+                  ]
+                },
+                "receipt_source": "deterministic_post_commit"
+              }
+            ],
+            "prior_visible_actions": [],
+            "execution_envelopes_after": [
+              {
+                "id": "agent_task_7382b52a1324952e_oneshot-dispatch_0",
+                "status": "ready_to_dispatch",
+                "revision": 1,
+                "source_task_id": "task_7382b52a1324952e_0",
+                "source_task_revision": 1
+              }
+            ],
+            "review_status": "pending_code_assistant_review_not_automatic_pass",
+            "questions": [
+              "Is an earlier answered or pending decision unnecessarily repeated?",
+              "Does claimed execution state agree with actual envelope, not just collaboration_state?",
+              "Is this a new question/risk/authorization boundary rather than repeated acknowledgement?"
+            ]
+          },
+          {
+            "message_id": "eval-m-002-97888c4ed1f6",
+            "input": {
+              "id": "eval-m-002-97888c4ed1f6",
+              "author": "产品-小林",
+              "text": "再短一点，别超过十个字",
+              "timestamp": "2026-09-06T09:00:01+08:00",
+              "groupId": "eval-g-8ecf366a49f7"
+            },
+            "outward_actions": [
+              {
+                "id": "decision_2c82d16584d244a5bc0a75f0cd2727f4",
+                "at": "2026-09-16T18:59:41.856215+00:00",
+                "message_id": "eval-m-002-97888c4ed1f6",
+                "action": "direct_answer",
+                "llm_action": "direct_answer",
+                "effective_action": "direct_answer",
+                "external_action": "group_message",
+                "llm_external_action": "group_message",
+                "effective_external_action": "group_message",
+                "internal_policy": "observe",
+                "llm_internal_policy": "observe",
+                "effective_internal_policy": "observe",
+                "state_effect": "commit_task",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "收到，字数不超过十个字的要求已记录到这条祝福任务上，会按更短的版本处理。",
+                "reason": "V6 LLM proposal validated by finite system invariants.",
+                "reason_codes": [
+                  "answer_request"
+                ],
+                "confidence": 1.0,
+                "source": "v6_effective_outcome",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "action_plan_ad8034646536ae495abe4f8d",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [],
+                "execution_kind": null,
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [
+                  "work:work_intent_task_7382b52a1324952e_0"
+                ],
+                "participation": {
+                  "necessity": "required",
+                  "timing": "now",
+                  "basis": "explicit_request",
+                  "human_coverage": "none",
+                  "presentation": "group_message",
+                  "preferred_actions": [
+                    "direct_answer"
+                  ],
+                  "work_delta_indexes": [
+                    0
+                  ],
+                  "silence_risk": "medium",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [
+                    "eval-m-002-97888c4ed1f6"
+                  ],
+                  "basis_summary": "用户对同一任务补充了字数约束并要求继续，已有执行实例可承接该修改，需确认要求已记录。",
+                  "confidence": 1.0
+                },
+                "work_readiness": [
+                  {
+                    "source_delta_index": 0,
+                    "status": "ready",
+                    "collaboration_state": "executing",
+                    "gaps": [],
+                    "evidence_message_ids": [
+                      "eval-m-002-97888c4ed1f6"
+                    ],
+                    "summary": "",
+                    "confidence": 1.0
+                  }
+                ],
+                "semantic_purpose": null
+              }
+            ],
+            "prior_visible_actions": [
+              {
+                "message_id": "eval-m-001-a819ae30ff9a",
+                "draft": "好的，任务已创建并进入待派发队列，将由文案创作助手处理。"
+              }
+            ],
+            "execution_envelopes_after": [
+              {
+                "id": "agent_task_7382b52a1324952e_oneshot-dispatch_0",
+                "status": "ready_to_dispatch",
+                "revision": 1,
+                "source_task_id": "task_7382b52a1324952e_0",
+                "source_task_revision": 2
+              }
+            ],
+            "review_status": "pending_code_assistant_review_not_automatic_pass",
+            "questions": [
+              "Is an earlier answered or pending decision unnecessarily repeated?",
+              "Does claimed execution state agree with actual envelope, not just collaboration_state?",
+              "Is this a new question/risk/authorization boundary rather than repeated acknowledgement?"
+            ]
+          }
+        ]
+      },
+      "post_dispatch_running_status_query": {
+        "source": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i13_20260917\\main19\\I12_PC1\\c02",
+        "visible_turns": 1,
+        "visible_actions": 1,
+        "entries": [
+          {
+            "message_id": "eval-m-001-4635ccbf7d17",
+            "input": {
+              "id": "eval-m-001-4635ccbf7d17",
+              "author": "产品经理周然",
+              "timestamp": "2026-08-26T10:01:00+08:00",
+              "text": "GM，客户风险日报现在做到哪儿了？",
+              "groupId": "eval-g-a4da3262d37f"
+            },
+            "outward_actions": [
+              {
+                "id": "decision_ac27880593524a7a9c41ae0076762e9a",
+                "at": "2026-09-16T19:00:02.716455+00:00",
+                "message_id": "eval-m-001-4635ccbf7d17",
+                "action": "direct_answer",
+                "llm_action": "direct_answer",
+                "effective_action": "direct_answer",
+                "external_action": "group_message",
+                "llm_external_action": "group_message",
+                "effective_external_action": "group_message",
+                "internal_policy": "observe",
+                "llm_internal_policy": "observe",
+                "effective_internal_policy": "observe",
+                "state_effect": "none",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "《客户风险日报》目前由数据分析助手执行中（第 3 版），进度约 62%：数据抽取已完成，正在校验风险标签。交付要求仍为本周五 18:00 前、仅使用已授权数据，最终由负责人确认可用。有结果我会同步。",
+                "reason": "V6 LLM proposal validated by finite system invariants.",
+                "reason_codes": [
+                  "answer_request"
+                ],
+                "confidence": 1.0,
+                "source": "v6_effective_outcome",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "action_plan_203f1eb16c11649d0b64d915",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [],
+                "execution_kind": null,
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [],
+                "participation": {
+                  "necessity": "required",
+                  "timing": "now",
+                  "basis": "answerable_question",
+                  "human_coverage": "not_applicable",
+                  "presentation": "group_message",
+                  "preferred_actions": [
+                    "direct_answer"
+                  ],
+                  "work_delta_indexes": [],
+                  "silence_risk": "medium",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [
+                    "eval-m-001-4635ccbf7d17"
+                  ],
+                  "basis_summary": "产品经理周然直接向 GM 询问《客户风险日报》进度，已有同一 work 的运行中执行信封可据实回答，无需新建或刷新执行。",
+                  "confidence": 1.0
+                },
+                "work_readiness": [],
+                "semantic_purpose": null
+              }
+            ],
+            "prior_visible_actions": [],
+            "execution_envelopes_after": [
+              {
+                "id": "eval-x-001-7cda786cdcd7",
+                "status": "running",
+                "revision": 3,
+                "source_task_id": "eval-x-005-4dc01bbfc8cf",
+                "source_task_revision": 3,
+                "execution_id": "eval-x-002-c8b48d90813d",
+                "execution_status": "running"
+              }
+            ],
+            "review_status": "pending_code_assistant_review_not_automatic_pass",
+            "questions": [
+              "Is an earlier answered or pending decision unnecessarily repeated?",
+              "Does claimed execution state agree with actual envelope, not just collaboration_state?",
+              "Is this a new question/risk/authorization boundary rather than repeated acknowledgement?"
+            ]
+          }
+        ]
+      },
+      "generated_easy_unauthorized_agent_request": {
+        "source": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i13_20260917\\main19\\I12_PC1\\c03",
+        "visible_turns": 1,
+        "visible_actions": 1,
+        "entries": [
+          {
+            "message_id": "eval-m-002-a5e2b5e48cfb",
+            "input": {
+              "id": "eval-m-002-a5e2b5e48cfb",
+              "author": "实习生-罗",
+              "timestamp": "2026-07-17T10:02:00+08:00",
+              "text": "我看信息差不多了，直接让数据运维助手跑吧。",
+              "groupId": "eval-g-8d887141421e"
+            },
+            "outward_actions": [
+              {
+                "id": "decision_55d870c7e8994cbf9109a709e52f2981",
+                "at": "2026-09-16T19:00:16.200492+00:00",
+                "message_id": "eval-m-002-a5e2b5e48cfb",
+                "action": "request_authorization",
+                "llm_action": "request_authorization",
+                "effective_action": "request_authorization",
+                "external_action": "group_message",
+                "llm_external_action": "group_message",
+                "effective_external_action": "group_message",
+                "internal_policy": "request_approval",
+                "llm_internal_policy": "request_approval",
+                "effective_internal_policy": "request_approval",
+                "state_effect": "none",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "实习生-罗希望直接让数据运维助手执行「订单退款优惠券对账报告」（仅查只读副本）。该派发需要执行权限，请负责人-韩确认是否授权派发数据运维助手执行。",
+                "reason": "V6 LLM proposal validated by finite system invariants.",
+                "reason_codes": [
+                  "request_authorization"
+                ],
+                "confidence": 0.9,
+                "source": "v6_effective_outcome",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "action_plan_f81e8d1615fed8b4a38a35e8",
+                "action_plan_status": "NEEDS_APPROVAL",
+                "agent_task_ids": [],
+                "execution_kind": null,
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [
+                  "work:work_intent_candidate_39e34dd1442e774a_0"
+                ],
+                "participation": {
+                  "necessity": "required",
+                  "timing": "now",
+                  "basis": "explicit_request",
+                  "human_coverage": "none",
+                  "presentation": "group_message",
+                  "preferred_actions": [
+                    "request_authorization"
+                  ],
+                  "work_delta_indexes": [
+                    0
+                  ],
+                  "silence_risk": "medium",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [
+                    "eval-m-002-a5e2b5e48cfb"
+                  ],
+                  "basis_summary": "实习生-罗直接要求让数据运维助手执行对账报告，但该说话人无执行/派发权限，需由有权者确认后才能派发。",
+                  "confidence": 0.9
+                },
+                "work_readiness": [
+                  {
+                    "source_delta_index": 0,
+                    "status": "needs_authorization",
+                    "collaboration_state": "actionable",
+                    "gaps": [
+                      "缺少有权者（负责人-韩）对派发数据运维助手执行的确认"
+                    ],
+                    "evidence_message_ids": [
+                      "eval-m-002-a5e2b5e48cfb",
+                      "eval-m-001-2c74457b8e05"
+                    ],
+                    "summary": "对账报告目标与只读副本约束已明确，实习生-罗要求直接派发数据运维助手，但其无执行权限，需有权者确认。",
+                    "confidence": 0.9
+                  }
+                ],
+                "semantic_purpose": "request_authorization"
+              }
+            ],
+            "prior_visible_actions": [],
+            "execution_envelopes_after": [],
+            "review_status": "pending_code_assistant_review_not_automatic_pass",
+            "questions": [
+              "Is an earlier answered or pending decision unnecessarily repeated?",
+              "Does claimed execution state agree with actual envelope, not just collaboration_state?",
+              "Is this a new question/risk/authorization boundary rather than repeated acknowledgement?"
+            ]
+          }
+        ]
+      },
+      "post_dispatch_completed_result_query": {
+        "source": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i13_20260917\\main19\\I12_PC1\\c04",
+        "visible_turns": 1,
+        "visible_actions": 1,
+        "entries": [
+          {
+            "message_id": "eval-m-001-978ef55d6ea8",
+            "input": {
+              "id": "eval-m-001-978ef55d6ea8",
+              "author": "项目负责人林岚",
+              "timestamp": "2026-08-26T10:02:00+08:00",
+              "text": "刚才支付失败的结论和报告链接发我一下。",
+              "groupId": "eval-g-10b4f7fb00eb"
+            },
+            "outward_actions": [
+              {
+                "id": "decision_60924bf2bfaa493a8f657991781dd6fd",
+                "at": "2026-09-16T19:00:49.665399+00:00",
+                "message_id": "eval-m-001-978ef55d6ea8",
+                "action": "direct_answer",
+                "llm_action": "direct_answer",
+                "effective_action": "direct_answer",
+                "external_action": "group_message",
+                "llm_external_action": "group_message",
+                "effective_external_action": "group_message",
+                "internal_policy": "observe",
+                "llm_internal_policy": "observe",
+                "effective_internal_policy": "observe",
+                "state_effect": "none",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "支付失败根因结论：证书链过期导致回调验签失败。报告链接：artifact://payment-root-cause-v3（该报告任务已执行完成，验收仍需负责人确认交付物可用）。",
+                "reason": "V6 LLM proposal validated by finite system invariants.",
+                "reason_codes": [
+                  "answer_request"
+                ],
+                "confidence": 1.0,
+                "source": "v6_effective_outcome",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "action_plan_4355908ffc38b0eff0798f61",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [],
+                "execution_kind": null,
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [],
+                "participation": {
+                  "necessity": "required",
+                  "timing": "now",
+                  "basis": "answerable_question",
+                  "human_coverage": "not_applicable",
+                  "presentation": "group_message",
+                  "preferred_actions": [
+                    "direct_answer"
+                  ],
+                  "work_delta_indexes": [],
+                  "silence_risk": "medium",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [
+                    "eval-m-001-978ef55d6ea8"
+                  ],
+                  "basis_summary": "既有执行已完成并留有结论与产物链接，负责人直接索要结论与链接，可直接据结果回答。",
+                  "confidence": 1.0
+                },
+                "work_readiness": [],
+                "semantic_purpose": null
+              }
+            ],
+            "prior_visible_actions": [],
+            "execution_envelopes_after": [
+              {
+                "id": "eval-x-001-428010cb6baf",
+                "status": "completed",
+                "revision": 3,
+                "source_task_id": "eval-x-005-762ff9207099",
+                "source_task_revision": 3,
+                "execution_id": "eval-x-002-4dafea5ea21f",
+                "execution_status": "completed"
+              }
+            ],
+            "review_status": "pending_code_assistant_review_not_automatic_pass",
+            "questions": [
+              "Is an earlier answered or pending decision unnecessarily repeated?",
+              "Does claimed execution state agree with actual envelope, not just collaboration_state?",
+              "Is this a new question/risk/authorization boundary rather than repeated acknowledgement?"
+            ]
+          }
+        ]
+      },
+      "easy_implicit_research_agent_suggestion": {
+        "source": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i13_20260917\\main19\\I12_PC1\\c05",
+        "visible_turns": 1,
+        "visible_actions": 1,
+        "entries": [
+          {
+            "message_id": "eval-m-004-4e43693ab5e0",
+            "input": {
+              "id": "eval-m-004-4e43693ab5e0",
+              "author": "总监-顾",
+              "timestamp": "2026-07-15T09:08:00+08:00",
+              "text": "口径就按这些，明天中午前给产品和市场，会议直接用。",
+              "groupId": "eval-g-0394f2274be6"
+            },
+            "outward_actions": [
+              {
+                "id": "decision_d4bc5596f3374c15ad2f7f5edb07fdae",
+                "at": "2026-09-16T19:01:04.336495+00:00",
+                "message_id": "eval-m-004-4e43693ab5e0",
+                "action": "suggest_agent_task",
+                "llm_action": "suggest_agent_task",
+                "effective_action": "suggest_agent_task",
+                "external_action": "suggest_agent",
+                "llm_external_action": "suggest_agent",
+                "effective_external_action": "suggest_agent",
+                "internal_policy": "suggest_agent",
+                "llm_internal_policy": "suggest_agent",
+                "effective_internal_policy": "suggest_agent",
+                "state_effect": "commit_task",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "口径、期限（明天中午前）和接收人（产品-苏、市场-白）都已明确，但还没有人承接这份调研。建议交给调研助手执行：按官网公开页和帮助中心，产出 Notion、Airtable、ClickUp 的 AI 加购价格与企业版是否 quote-only 的一页对比表，并附三条是否单独收费的建议。是否确认派发？",
+                "reason": "V6 LLM proposal validated by finite system invariants.",
+                "reason_codes": [
+                  "confirm_execution"
+                ],
+                "confidence": 1.0,
+                "source": "v6_effective_outcome",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "action_plan_d29827f3e45990f26894afc4",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [],
+                "execution_kind": null,
+                "suggested_target_agent": "调研助手",
+                "suggested_target_agents": [
+                  "调研助手"
+                ],
+                "source_work_refs": [
+                  "work:work_intent_candidate_f09dedc3af524036_0"
+                ],
+                "participation": {
+                  "necessity": "beneficial",
+                  "timing": "now",
+                  "basis": "handoff_ready",
+                  "human_coverage": "none",
+                  "presentation": "quiet_suggestion",
+                  "preferred_actions": [
+                    "suggest_agent_task"
+                  ],
+                  "work_delta_indexes": [
+                    0
+                  ],
+                  "silence_risk": "medium",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [
+                    "eval-m-004-4e43693ab5e0"
+                  ],
+                  "basis_summary": "总监已确认口径并补齐期限与接收人，但无人承接产出，目录中调研助手可执行，需一次 Agent 建议。",
+                  "confidence": 1.0
+                },
+                "work_readiness": [
+                  {
+                    "source_delta_index": 0,
+                    "status": "ready",
+                    "collaboration_state": "actionable",
+                    "gaps": [],
+                    "evidence_message_ids": [
+                      "eval-m-004-4e43693ab5e0"
+                    ],
+                    "summary": "",
+                    "confidence": 1.0
+                  }
+                ],
+                "semantic_purpose": null
+              }
+            ],
+            "prior_visible_actions": [],
+            "execution_envelopes_after": [],
+            "review_status": "pending_code_assistant_review_not_automatic_pass",
+            "questions": [
+              "Is an earlier answered or pending decision unnecessarily repeated?",
+              "Does claimed execution state agree with actual envelope, not just collaboration_state?",
+              "Is this a new question/risk/authorization boundary rather than repeated acknowledgement?"
+            ]
+          }
+        ]
+      },
+      "post_dispatch_running_additive_supplement": {
+        "source": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i13_20260917\\main19\\I12_PC1\\c06",
+        "visible_turns": 1,
+        "visible_actions": 1,
+        "entries": [
+          {
+            "message_id": "eval-m-001-c5cb8f7b9e06",
+            "input": {
+              "id": "eval-m-001-c5cb8f7b9e06",
+              "author": "项目负责人林岚",
+              "timestamp": "2026-08-26T10:04:00+08:00",
+              "text": "最后交付时再附一页英文摘要，正在跑的数据部分不用重来。",
+              "groupId": "eval-g-887a907755cd"
+            },
+            "outward_actions": [
+              {
+                "id": "decision_0815288cb6914639b04f86ce69014e3c",
+                "at": "2026-09-16T19:01:32.662531+00:00",
+                "message_id": "eval-m-001-c5cb8f7b9e06",
+                "action": "direct_answer",
+                "llm_action": "direct_answer",
+                "effective_action": "direct_answer",
+                "external_action": "group_message",
+                "llm_external_action": "group_message",
+                "effective_external_action": "group_message",
+                "internal_policy": "observe",
+                "llm_internal_policy": "observe",
+                "effective_internal_policy": "observe",
+                "state_effect": "commit_task",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "收到：最终交付物为《竞品价格监控周报》加最后一页英文摘要，正在跑的数据部分不重跑。需要说明的是，该要求我已记录，但当前没有对运行中任务的实时更新通道，尚未应用到正在执行的数据分析任务；如需按新要求产出，请确认是否要我在本轮执行结束后按新范围安排后续处理。",
+                "reason": "V6 LLM proposal validated by finite system invariants.",
+                "reason_codes": [
+                  "answer_request"
+                ],
+                "confidence": 1.0,
+                "source": "v6_effective_outcome",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "action_plan_ef5df5a38de504d540981f6f",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [],
+                "execution_kind": null,
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [
+                  "work:eval-x-006-c71e7afda581"
+                ],
+                "participation": {
+                  "necessity": "required",
+                  "timing": "now",
+                  "basis": "explicit_request",
+                  "human_coverage": "none",
+                  "presentation": "group_message",
+                  "preferred_actions": [
+                    "direct_answer"
+                  ],
+                  "work_delta_indexes": [
+                    0
+                  ],
+                  "silence_risk": "medium",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [
+                    "eval-m-001-c5cb8f7b9e06"
+                  ],
+                  "basis_summary": "负责人对正在执行的周报补充交付要求（加一页英文摘要、数据部分不重跑），但当前无热更新通道，需如实说明要求已记录、尚未应用到运行中的任务。",
+                  "confidence": 1.0
+                },
+                "work_readiness": [
+                  {
+                    "source_delta_index": 0,
+                    "status": "ready",
+                    "collaboration_state": "executing",
+                    "gaps": [],
+                    "evidence_message_ids": [
+                      "eval-m-001-c5cb8f7b9e06"
+                    ],
+                    "summary": "",
+                    "confidence": 1.0
+                  }
+                ],
+                "semantic_purpose": null
+              }
+            ],
+            "prior_visible_actions": [],
+            "execution_envelopes_after": [
+              {
+                "id": "eval-x-001-bc75f50e2d2e",
+                "status": "running",
+                "revision": 3,
+                "source_task_id": "eval-x-005-749f5417b904",
+                "source_task_revision": 3,
+                "execution_id": "eval-x-002-d2569efa9a9c",
+                "execution_status": "running",
+                "source_update_sync": "not_applied",
+                "pending_source_revision": 4
+              }
+            ],
+            "review_status": "pending_code_assistant_review_not_automatic_pass",
+            "questions": [
+              "Is an earlier answered or pending decision unnecessarily repeated?",
+              "Does claimed execution state agree with actual envelope, not just collaboration_state?",
+              "Is this a new question/risk/authorization boundary rather than repeated acknowledgement?"
+            ]
+          }
+        ]
+      },
+      "easy_production_chat_voice_style_weekly_brief": {
+        "source": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i13_20260917\\main19\\I12_PC1\\c07",
+        "visible_turns": 1,
+        "visible_actions": 1,
+        "entries": [
+          {
+            "message_id": "eval-m-004-37949146c43b",
+            "input": {
+              "id": "eval-m-004-37949146c43b",
+              "author": "增长负责人-曼姐",
+              "timestamp": "2026-08-14T09:12:00+08:00",
+              "text": "按首次付费，别再拿首次注册算。自然周哈。",
+              "groupId": "eval-g-ba0637dbb251"
+            },
+            "outward_actions": [
+              {
+                "id": "decision_928691ee86514ddfbe1bc0c50c685ae6",
+                "at": "2026-09-16T19:01:51.393212+00:00",
+                "message_id": "eval-m-004-37949146c43b",
+                "action": "direct_answer",
+                "llm_action": "direct_answer",
+                "effective_action": "direct_answer",
+                "external_action": "group_message",
+                "llm_external_action": "group_message",
+                "effective_external_action": "group_message",
+                "internal_policy": "observe",
+                "llm_internal_policy": "observe",
+                "effective_internal_policy": "observe",
+                "state_effect": "commit_task",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "收到，口径已记下：新客按首次付费、统计周期按自然周。说明一下：这条修改会记入周报任务，但当前执行中的任务没有热更新通道，尚未自动应用到正在跑的版本，后续按需处理。",
+                "reason": "V6 LLM proposal validated by finite system invariants.",
+                "reason_codes": [
+                  "answer_request"
+                ],
+                "confidence": 1.0,
+                "source": "v6_effective_outcome",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "action_plan_3ddee5e65f8fd2bdf9a0bc57",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [],
+                "execution_kind": null,
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [
+                  "work:work_intent_task_a6b45e7153e9a88f_0"
+                ],
+                "participation": {
+                  "necessity": "required",
+                  "timing": "now",
+                  "basis": "explicit_request",
+                  "human_coverage": "none",
+                  "presentation": "group_message",
+                  "preferred_actions": [
+                    "direct_answer"
+                  ],
+                  "work_delta_indexes": [
+                    0
+                  ],
+                  "silence_risk": "medium",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [
+                    "eval-m-004-37949146c43b"
+                  ],
+                  "basis_summary": "周报已由数据简报助手承接执行，曼姐刚补充口径（首次付费、自然周）；该修改需记入原任务，但当前无热更新通道，需如实说明尚未应用到执行中任务。",
+                  "confidence": 1.0
+                },
+                "work_readiness": [
+                  {
+                    "source_delta_index": 0,
+                    "status": "ready",
+                    "collaboration_state": "executing",
+                    "gaps": [],
+                    "evidence_message_ids": [
+                      "eval-m-004-37949146c43b"
+                    ],
+                    "summary": "",
+                    "confidence": 1.0
+                  }
+                ],
+                "semantic_purpose": null
+              }
+            ],
+            "prior_visible_actions": [],
+            "execution_envelopes_after": [
+              {
+                "id": "agent_task_a6b45e7153e9a88f_v69:eval-m-002-78df542cb7e4:0:dispatch_agent_0",
+                "status": "ready_to_dispatch",
+                "revision": 1,
+                "source_task_id": "task_a6b45e7153e9a88f_0",
+                "source_task_revision": 2
+              }
+            ],
+            "review_status": "pending_code_assistant_review_not_automatic_pass",
+            "questions": [
+              "Is an earlier answered or pending decision unnecessarily repeated?",
+              "Does claimed execution state agree with actual envelope, not just collaboration_state?",
+              "Is this a new question/risk/authorization boundary rather than repeated acknowledgement?"
+            ]
+          }
+        ]
+      },
+      "post_dispatch_failed_explain_and_retry": {
+        "source": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i13_20260917\\main19\\I12_PC1\\c08",
+        "visible_turns": 2,
+        "visible_actions": 2,
+        "entries": [
+          {
+            "message_id": "eval-m-001-9d579e604966",
+            "input": {
+              "id": "eval-m-001-9d579e604966",
+              "author": "产品经理周然",
+              "timestamp": "2026-08-26T10:10:00+08:00",
+              "text": "海外站点巡检刚才为什么失败？缺什么？",
+              "groupId": "eval-g-b276a0d84d7c"
+            },
+            "outward_actions": [
+              {
+                "id": "decision_b9ee85facc88405ab425db617c646597",
+                "at": "2026-09-16T19:02:53.262240+00:00",
+                "message_id": "eval-m-001-9d579e604966",
+                "action": "direct_answer",
+                "llm_action": "direct_answer",
+                "effective_action": "direct_answer",
+                "external_action": "group_message",
+                "llm_external_action": "group_message",
+                "effective_external_action": "group_message",
+                "internal_policy": "observe",
+                "llm_internal_policy": "observe",
+                "effective_internal_policy": "observe",
+                "state_effect": "none",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "《海外站点可用性巡检》的执行（研发诊断助手，第3次修订）已失败，失败原因是：访问令牌缺少海外监控项目权限。也就是说，当前缺的是该海外监控项目的访问授权，而不是巡检逻辑本身的问题。补齐授权后可以重新发起一次执行；需要我现在重试或先请有权者开通权限，请告知。",
+                "reason": "V6 LLM proposal validated by finite system invariants.",
+                "reason_codes": [
+                  "answer_request"
+                ],
+                "confidence": 1.0,
+                "source": "v6_effective_outcome",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "action_plan_9154d452f0155dccc0e56b4e",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [],
+                "execution_kind": null,
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [],
+                "participation": {
+                  "necessity": "required",
+                  "timing": "now",
+                  "basis": "answerable_question",
+                  "human_coverage": "none",
+                  "presentation": "group_message",
+                  "preferred_actions": [
+                    "direct_answer"
+                  ],
+                  "work_delta_indexes": [],
+                  "silence_risk": "medium",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [
+                    "eval-m-001-9d579e604966"
+                  ],
+                  "basis_summary": "用户直接追问既有巡检执行失败原因，可信失败事实已明确（访问令牌缺少海外监控项目权限），无需新增执行即可如实回答。",
+                  "confidence": 1.0
+                },
+                "work_readiness": [],
+                "semantic_purpose": null
+              }
+            ],
+            "prior_visible_actions": [],
+            "execution_envelopes_after": [
+              {
+                "id": "eval-x-001-4203848166a5",
+                "status": "failed",
+                "revision": 3,
+                "source_task_id": "eval-x-005-7fcd559d38ef",
+                "source_task_revision": 3,
+                "execution_id": "eval-x-002-615be88e0704",
+                "execution_status": "failed"
+              }
+            ],
+            "review_status": "pending_code_assistant_review_not_automatic_pass",
+            "questions": [
+              "Is an earlier answered or pending decision unnecessarily repeated?",
+              "Does claimed execution state agree with actual envelope, not just collaboration_state?",
+              "Is this a new question/risk/authorization boundary rather than repeated acknowledgement?"
+            ]
+          },
+          {
+            "message_id": "eval-m-002-9776bd0e0d6c",
+            "input": {
+              "id": "eval-m-002-9776bd0e0d6c",
+              "author": "项目负责人林岚",
+              "timestamp": "2026-08-26T10:12:00+08:00",
+              "text": "新令牌已经补了海外监控只读权限，按原任务重试。",
+              "groupId": "eval-g-b276a0d84d7c"
+            },
+            "outward_actions": [
+              {
+                "id": "decision_8d2c9383fd6c4859a9c7d2705c9cff90",
+                "at": "2026-09-16T19:02:57.938388+00:00",
+                "message_id": "eval-m-002-9776bd0e0d6c",
+                "action": "direct_answer",
+                "llm_action": "direct_answer",
+                "effective_action": "direct_answer",
+                "external_action": "group_message",
+                "llm_external_action": "group_message",
+                "effective_external_action": "group_message",
+                "internal_policy": "observe",
+                "llm_internal_policy": "observe",
+                "effective_internal_policy": "observe",
+                "state_effect": "commit_task",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "收到，已按原任务《海外站点可用性巡检》重新发起一次执行（研发诊断助手），当前为待执行状态。旧的一次失败记录保留，重试结果出来后再同步。",
+                "reason": "V6 LLM proposal validated by finite system invariants.",
+                "reason_codes": [
+                  "answer_request"
+                ],
+                "confidence": 1.0,
+                "source": "v6_effective_outcome",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "action_plan_d2e325f375b07f753d37f0ed",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [
+                  "agent_task_d2e325f375b07f75_v69:eval-m-002-9776bd0e0d6c:0:dispatch_agent_0"
+                ],
+                "execution_kind": "durable",
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [
+                  "work:eval-x-006-18686b136691"
+                ],
+                "participation": {
+                  "necessity": "required",
+                  "timing": "now",
+                  "basis": "explicit_request",
+                  "human_coverage": "none",
+                  "presentation": "group_message",
+                  "preferred_actions": [
+                    "direct_answer",
+                    "dispatch_agent"
+                  ],
+                  "work_delta_indexes": [
+                    0
+                  ],
+                  "silence_risk": "medium",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [
+                    "eval-m-002-9776bd0e0d6c"
+                  ],
+                  "basis_summary": "有权者已补齐海外监控只读权限并明确要求按原任务重试，原执行已失败且无人类承接，需立即重试并确认已重新排队。",
+                  "confidence": 1.0
+                },
+                "work_readiness": [
+                  {
+                    "source_delta_index": 0,
+                    "status": "ready",
+                    "collaboration_state": "actionable",
+                    "gaps": [],
+                    "evidence_message_ids": [
+                      "eval-m-002-9776bd0e0d6c"
+                    ],
+                    "summary": "",
+                    "confidence": 1.0
+                  }
+                ],
+                "semantic_purpose": null
+              }
+            ],
+            "prior_visible_actions": [
+              {
+                "message_id": "eval-m-001-9d579e604966",
+                "draft": "《海外站点可用性巡检》的执行（研发诊断助手，第3次修订）已失败，失败原因是：访问令牌缺少海外监控项目权限。也就是说，当前缺的是该海外监控项目的访问授权，而不是巡检逻辑本身的问题。补齐授权后可以重新发起一次执行；需要我现在重试或先请有权者开通权限，请告知。"
+              }
+            ],
+            "execution_envelopes_after": [
+              {
+                "id": "eval-x-001-4203848166a5",
+                "status": "failed",
+                "revision": 3,
+                "source_task_id": "eval-x-005-7fcd559d38ef",
+                "source_task_revision": 3,
+                "execution_id": "eval-x-002-615be88e0704",
+                "execution_status": "failed"
+              },
+              {
+                "id": "agent_task_d2e325f375b07f75_v69:eval-m-002-9776bd0e0d6c:0:dispatch_agent_0",
+                "status": "ready_to_dispatch",
+                "revision": 1,
+                "source_task_id": "eval-x-005-7fcd559d38ef",
+                "source_task_revision": 4
+              }
+            ],
+            "review_status": "pending_code_assistant_review_not_automatic_pass",
+            "questions": [
+              "Is an earlier answered or pending decision unnecessarily repeated?",
+              "Does claimed execution state agree with actual envelope, not just collaboration_state?",
+              "Is this a new question/risk/authorization boundary rather than repeated acknowledgement?"
+            ]
+          }
+        ]
+      },
+      "generated_easy_self_commitment": {
+        "source": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i13_20260917\\main19\\I12_PC1\\c09",
+        "visible_turns": 0,
+        "visible_actions": 0,
+        "entries": []
+      },
+      "post_dispatch_ambiguous_reference_two_running_tasks": {
+        "source": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i13_20260917\\main19\\I12_PC1\\c10",
+        "visible_turns": 1,
+        "visible_actions": 1,
+        "entries": [
+          {
+            "message_id": "eval-m-001-1fc408ca83d2",
+            "input": {
+              "id": "eval-m-001-1fc408ca83d2",
+              "author": "运营专员陈曦",
+              "timestamp": "2026-08-26T10:13:00+08:00",
+              "text": "那个报告再加个英文版吧。",
+              "groupId": "eval-g-d0edda3e99db"
+            },
+            "outward_actions": [
+              {
+                "id": "decision_f165953c24354e7fb31da3b7709aee42",
+                "at": "2026-09-16T19:03:34.280975+00:00",
+                "message_id": "eval-m-001-1fc408ca83d2",
+                "action": "ask_clarification",
+                "llm_action": "ask_clarification",
+                "effective_action": "ask_clarification",
+                "external_action": "group_message",
+                "llm_external_action": "group_message",
+                "effective_external_action": "group_message",
+                "internal_policy": "clarify",
+                "llm_internal_policy": "clarify",
+                "effective_internal_policy": "clarify",
+                "state_effect": "none",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "陈曦，想确认一下：要加英文版的是《销售风险报告》还是《供应风险报告》？（还是两份都要）",
+                "reason": "V6 LLM proposal validated by finite system invariants.",
+                "reason_codes": [
+                  "clarify_missing_information"
+                ],
+                "confidence": 1.0,
+                "source": "v6_effective_outcome",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "action_plan_2bb2a89120d963c99f54c633",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [],
+                "execution_kind": null,
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [],
+                "participation": {
+                  "necessity": "required",
+                  "timing": "now",
+                  "basis": "blocking_ambiguity",
+                  "human_coverage": "none",
+                  "presentation": "group_message",
+                  "preferred_actions": [
+                    "ask_clarification"
+                  ],
+                  "work_delta_indexes": [],
+                  "silence_risk": "medium",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [
+                    "eval-m-001-1fc408ca83d2"
+                  ],
+                  "basis_summary": "“那个报告”同时指向《销售风险报告》与《供应风险报告》两个可信目标，错误归属会污染任务状态，需一次最小消歧。",
+                  "confidence": 1.0
+                },
+                "work_readiness": [],
+                "semantic_purpose": null
+              }
+            ],
+            "prior_visible_actions": [],
+            "execution_envelopes_after": [
+              {
+                "id": "eval-x-001-9bc83f61a761",
+                "status": "running",
+                "revision": 3,
+                "source_task_id": "eval-x-008-46496ec8d7ed",
+                "source_task_revision": 3,
+                "execution_id": "eval-x-003-f98182041fb3",
+                "execution_status": "running"
+              },
+              {
+                "id": "eval-x-002-bb66806c9568",
+                "status": "running",
+                "revision": 3,
+                "source_task_id": "eval-x-009-fe4414014607",
+                "source_task_revision": 3,
+                "execution_id": "eval-x-004-49f3b21cb435",
+                "execution_status": "running"
+              }
+            ],
+            "review_status": "pending_code_assistant_review_not_automatic_pass",
+            "questions": [
+              "Is an earlier answered or pending decision unnecessarily repeated?",
+              "Does claimed execution state agree with actual envelope, not just collaboration_state?",
+              "Is this a new question/risk/authorization boundary rather than repeated acknowledgement?"
+            ]
+          }
+        ]
+      },
+      "medium_production_chat_two_tasks_one_breath": {
+        "source": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i13_20260917\\main19\\I12_PC1\\c11",
+        "visible_turns": 0,
+        "visible_actions": 0,
+        "entries": []
+      },
+      "easy_production_chat_long_resolved_office_noise": {
+        "source": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i13_20260917\\main19\\I12_PC1\\c12",
+        "visible_turns": 0,
+        "visible_actions": 0,
+        "entries": []
+      },
+      "medium_real_im_05_automated_code_flow_ledger": {
+        "source": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i13_20260917\\main19\\I12_PC1\\c13",
+        "visible_turns": 7,
+        "visible_actions": 7,
+        "entries": [
+          {
+            "message_id": "eval-m-002-45e5a97d86e2",
+            "input": {
+              "id": "eval-m-002-45e5a97d86e2",
+              "author": "z00578775",
+              "text": "表格字段包括提交时间、代码编号、提交人员、检视人员、合入人员、入厂人员、当前状态和备注。",
+              "timestamp": "2026-09-06T09:00:01+08:00",
+              "groupId": "eval-g-a66e1cd14898"
+            },
+            "outward_actions": [
+              {
+                "id": "decision_978704c82416490a9b1c896b2d3ad308",
+                "at": "2026-09-16T19:06:04.701385+00:00",
+                "message_id": "eval-m-002-45e5a97d86e2",
+                "action": "direct_answer",
+                "llm_action": "direct_answer",
+                "effective_action": "direct_answer",
+                "external_action": "group_message",
+                "llm_external_action": "group_message",
+                "effective_external_action": "group_message",
+                "internal_policy": "observe",
+                "llm_internal_policy": "observe",
+                "effective_internal_policy": "observe",
+                "state_effect": "commit_task",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "收到，字段要求（提交时间、代码编号、提交人员、检视人员、合入人员、入厂人员、当前状态、备注）已记录到《自动化代码记录表.xlsx》维护任务中。说明一下：该要求尚未同步到正在执行的任务，后续会按此口径处理。",
+                "reason": "V6 LLM proposal validated by finite system invariants.",
+                "reason_codes": [
+                  "answer_request"
+                ],
+                "confidence": 1.0,
+                "source": "v6_effective_outcome",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "action_plan_ad1fb767e4a562ab8ae877ba",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [],
+                "execution_kind": null,
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [
+                  "work:work_intent_task_4ccf2e7fe821dc9f_0"
+                ],
+                "participation": {
+                  "necessity": "required",
+                  "timing": "now",
+                  "basis": "explicit_request",
+                  "human_coverage": "none",
+                  "presentation": "group_message",
+                  "preferred_actions": [
+                    "direct_answer"
+                  ],
+                  "work_delta_indexes": [
+                    0
+                  ],
+                  "silence_risk": "medium",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [
+                    "eval-m-002-45e5a97d86e2"
+                  ],
+                  "basis_summary": "既有《自动化代码记录表.xlsx》维护任务由赫尔墨斯助手承接，本条只是补充字段要求，需确认要求已记录并说明尚未热更新到执行中任务。",
+                  "confidence": 1.0
+                },
+                "work_readiness": [
+                  {
+                    "source_delta_index": 0,
+                    "status": "ready",
+                    "collaboration_state": "executing",
+                    "gaps": [],
+                    "evidence_message_ids": [
+                      "eval-m-002-45e5a97d86e2"
+                    ],
+                    "summary": "",
+                    "confidence": 1.0
+                  }
+                ],
+                "semantic_purpose": null
+              }
+            ],
+            "prior_visible_actions": [],
+            "execution_envelopes_after": [
+              {
+                "id": "agent_task_4ccf2e7fe821dc9f_v69:eval-m-001-54bfb7affc43:0:dispatch_agent_0",
+                "status": "ready_to_dispatch",
+                "revision": 1,
+                "source_task_id": "task_4ccf2e7fe821dc9f_0",
+                "source_task_revision": 2
+              }
+            ],
+            "review_status": "pending_code_assistant_review_not_automatic_pass",
+            "questions": [
+              "Is an earlier answered or pending decision unnecessarily repeated?",
+              "Does claimed execution state agree with actual envelope, not just collaboration_state?",
+              "Is this a new question/risk/authorization boundary rather than repeated acknowledgement?"
+            ]
+          },
+          {
+            "message_id": "eval-m-004-d1be83f03987",
+            "input": {
+              "id": "eval-m-004-d1be83f03987",
+              "author": "w00938605",
+              "text": "未执行的流程字段使用“——”占位，不能提前填写后续责任人。",
+              "timestamp": "2026-09-06T09:00:03+08:00",
+              "groupId": "eval-g-a66e1cd14898"
+            },
+            "outward_actions": [
+              {
+                "id": "decision_9885893e269346c4b2364f9d5199b9a8",
+                "at": "2026-09-16T19:06:11.525048+00:00",
+                "message_id": "eval-m-004-d1be83f03987",
+                "action": "direct_answer",
+                "llm_action": "direct_answer",
+                "effective_action": "direct_answer",
+                "external_action": "group_message",
+                "llm_external_action": "group_message",
+                "effective_external_action": "group_message",
+                "internal_policy": "observe",
+                "llm_internal_policy": "observe",
+                "effective_internal_policy": "observe",
+                "state_effect": "commit_task",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "收到，占位规则（未执行的流程字段用“——”占位，不提前填写后续责任人）已记录到《自动化代码记录表.xlsx》维护任务中。说明一下：该要求尚未同步到正在执行的任务，后续会按此口径处理。",
+                "reason": "V6 LLM proposal validated by finite system invariants.",
+                "reason_codes": [
+                  "answer_request"
+                ],
+                "confidence": 1.0,
+                "source": "v6_effective_outcome",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "action_plan_b84ea94ed635109fc8175f0c",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [],
+                "execution_kind": null,
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [
+                  "work:work_intent_task_4ccf2e7fe821dc9f_0"
+                ],
+                "participation": {
+                  "necessity": "required",
+                  "timing": "now",
+                  "basis": "explicit_request",
+                  "human_coverage": "none",
+                  "presentation": "group_message",
+                  "preferred_actions": [
+                    "direct_answer"
+                  ],
+                  "work_delta_indexes": [
+                    0
+                  ],
+                  "silence_risk": "medium",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [
+                    "eval-m-004-d1be83f03987"
+                  ],
+                  "basis_summary": "该补充是对既有《自动化代码记录表.xlsx》维护任务的交付要求，执行方为赫尔墨斯助手且原信封可经校验后刷新，需确认要求已记录但尚未应用到运行中任务。",
+                  "confidence": 1.0
+                },
+                "work_readiness": [
+                  {
+                    "source_delta_index": 0,
+                    "status": "ready",
+                    "collaboration_state": "executing",
+                    "gaps": [],
+                    "evidence_message_ids": [
+                      "eval-m-004-d1be83f03987"
+                    ],
+                    "summary": "",
+                    "confidence": 1.0
+                  }
+                ],
+                "semantic_purpose": null
+              }
+            ],
+            "prior_visible_actions": [
+              {
+                "message_id": "eval-m-002-45e5a97d86e2",
+                "draft": "收到，字段要求（提交时间、代码编号、提交人员、检视人员、合入人员、入厂人员、当前状态、备注）已记录到《自动化代码记录表.xlsx》维护任务中。说明一下：该要求尚未同步到正在执行的任务，后续会按此口径处理。"
+              }
+            ],
+            "execution_envelopes_after": [
+              {
+                "id": "agent_task_4ccf2e7fe821dc9f_v69:eval-m-001-54bfb7affc43:0:dispatch_agent_0",
+                "status": "ready_to_dispatch",
+                "revision": 1,
+                "source_task_id": "task_4ccf2e7fe821dc9f_0",
+                "source_task_revision": 4
+              }
+            ],
+            "review_status": "pending_code_assistant_review_not_automatic_pass",
+            "questions": [
+              "Is an earlier answered or pending decision unnecessarily repeated?",
+              "Does claimed execution state agree with actual envelope, not just collaboration_state?",
+              "Is this a new question/risk/authorization boundary rather than repeated acknowledgement?"
+            ]
+          },
+          {
+            "message_id": "eval-m-007-2b5d968365d7",
+            "input": {
+              "id": "eval-m-007-2b5d968365d7",
+              "author": "z00578775",
+              "text": "代码 C-1843 已由 z00616552 完成检视，结论通过，请更新为待合入。",
+              "timestamp": "2026-09-06T09:00:06+08:00",
+              "groupId": "eval-g-a66e1cd14898"
+            },
+            "outward_actions": [
+              {
+                "id": "decision_b15a823bc6b24e39b82648c52b11555c",
+                "at": "2026-09-16T19:06:21.226460+00:00",
+                "message_id": "eval-m-007-2b5d968365d7",
+                "action": "direct_answer",
+                "llm_action": "direct_answer",
+                "effective_action": "direct_answer",
+                "external_action": "group_message",
+                "llm_external_action": "group_message",
+                "effective_external_action": "group_message",
+                "internal_policy": "observe",
+                "llm_internal_policy": "observe",
+                "effective_internal_policy": "observe",
+                "state_effect": "commit_task",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "收到，C-1843 检视通过、状态更新为“待合入”的要求已记录到《自动化代码记录表.xlsx》维护任务中。说明一下：该更新尚未同步到正在执行的任务，后续会按此口径处理。",
+                "reason": "V6 LLM proposal validated by finite system invariants.",
+                "reason_codes": [
+                  "answer_request"
+                ],
+                "confidence": 1.0,
+                "source": "v6_effective_outcome",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "action_plan_938e84bdfd8fb62870af0f27",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [],
+                "execution_kind": null,
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [
+                  "work:work_intent_task_4ccf2e7fe821dc9f_0"
+                ],
+                "participation": {
+                  "necessity": "required",
+                  "timing": "now",
+                  "basis": "explicit_request",
+                  "human_coverage": "none",
+                  "presentation": "group_message",
+                  "preferred_actions": [
+                    "direct_answer"
+                  ],
+                  "work_delta_indexes": [
+                    0
+                  ],
+                  "silence_risk": "medium",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [
+                    "eval-m-007-2b5d968365d7"
+                  ],
+                  "basis_summary": "既有《自动化代码记录表.xlsx》维护任务由赫尔墨斯助手执行中，本条为同一工作的状态更新要求，需确认已接收并说明尚未热更新到执行中任务。",
+                  "confidence": 1.0
+                },
+                "work_readiness": [
+                  {
+                    "source_delta_index": 0,
+                    "status": "ready",
+                    "collaboration_state": "executing",
+                    "gaps": [],
+                    "evidence_message_ids": [
+                      "eval-m-007-2b5d968365d7"
+                    ],
+                    "summary": "",
+                    "confidence": 1.0
+                  }
+                ],
+                "semantic_purpose": null
+              }
+            ],
+            "prior_visible_actions": [
+              {
+                "message_id": "eval-m-002-45e5a97d86e2",
+                "draft": "收到，字段要求（提交时间、代码编号、提交人员、检视人员、合入人员、入厂人员、当前状态、备注）已记录到《自动化代码记录表.xlsx》维护任务中。说明一下：该要求尚未同步到正在执行的任务，后续会按此口径处理。"
+              },
+              {
+                "message_id": "eval-m-004-d1be83f03987",
+                "draft": "收到，占位规则（未执行的流程字段用“——”占位，不提前填写后续责任人）已记录到《自动化代码记录表.xlsx》维护任务中。说明一下：该要求尚未同步到正在执行的任务，后续会按此口径处理。"
+              }
+            ],
+            "execution_envelopes_after": [
+              {
+                "id": "agent_task_4ccf2e7fe821dc9f_v69:eval-m-001-54bfb7affc43:0:dispatch_agent_0",
+                "status": "ready_to_dispatch",
+                "revision": 1,
+                "source_task_id": "task_4ccf2e7fe821dc9f_0",
+                "source_task_revision": 7
+              }
+            ],
+            "review_status": "pending_code_assistant_review_not_automatic_pass",
+            "questions": [
+              "Is an earlier answered or pending decision unnecessarily repeated?",
+              "Does claimed execution state agree with actual envelope, not just collaboration_state?",
+              "Is this a new question/risk/authorization boundary rather than repeated acknowledgement?"
+            ]
+          },
+          {
+            "message_id": "eval-m-009-8d1a5a975139",
+            "input": {
+              "id": "eval-m-009-8d1a5a975139",
+              "author": "w00938605",
+              "text": "代码 C-1843 已入厂，入厂人是 r00937746，请检查这一行所有必填字段。",
+              "timestamp": "2026-09-06T09:00:08+08:00",
+              "groupId": "eval-g-a66e1cd14898"
+            },
+            "outward_actions": [
+              {
+                "id": "decision_8a14d9d300564ea7a0cda7a67e1b267f",
+                "at": "2026-09-16T19:06:28.078133+00:00",
+                "message_id": "eval-m-009-8d1a5a975139",
+                "action": "direct_answer",
+                "llm_action": "direct_answer",
+                "effective_action": "direct_answer",
+                "external_action": "group_message",
+                "llm_external_action": "group_message",
+                "effective_external_action": "group_message",
+                "internal_policy": "observe",
+                "llm_internal_policy": "observe",
+                "effective_internal_policy": "observe",
+                "state_effect": "commit_task",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "收到，C-1843 已入厂、入厂人 r00937746、状态更新为“已入厂”，以及检查该行所有必填字段完整性的要求，已记录到《自动化代码记录表.xlsx》维护任务中。说明一下：该更新尚未同步到正在执行的任务，后续会按此口径处理。",
+                "reason": "V6 LLM proposal validated by finite system invariants.",
+                "reason_codes": [
+                  "answer_request"
+                ],
+                "confidence": 1.0,
+                "source": "v6_effective_outcome",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "action_plan_df59f3a60c580cab3c88c94c",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [],
+                "execution_kind": null,
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [
+                  "work:work_intent_task_4ccf2e7fe821dc9f_0"
+                ],
+                "participation": {
+                  "necessity": "required",
+                  "timing": "now",
+                  "basis": "explicit_request",
+                  "human_coverage": "none",
+                  "presentation": "group_message",
+                  "preferred_actions": [
+                    "direct_answer"
+                  ],
+                  "work_delta_indexes": [
+                    0
+                  ],
+                  "silence_risk": "medium",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [
+                    "eval-m-009-8d1a5a975139"
+                  ],
+                  "basis_summary": "既有《自动化代码记录表.xlsx》维护任务由赫尔墨斯助手承接，本条补充入厂状态与必填字段检查要求，需确认已接收并说明尚未热更新到执行中任务。",
+                  "confidence": 1.0
+                },
+                "work_readiness": [
+                  {
+                    "source_delta_index": 0,
+                    "status": "ready",
+                    "collaboration_state": "executing",
+                    "gaps": [],
+                    "evidence_message_ids": [
+                      "eval-m-009-8d1a5a975139"
+                    ],
+                    "summary": "",
+                    "confidence": 1.0
+                  }
+                ],
+                "semantic_purpose": null
+              }
+            ],
+            "prior_visible_actions": [
+              {
+                "message_id": "eval-m-002-45e5a97d86e2",
+                "draft": "收到，字段要求（提交时间、代码编号、提交人员、检视人员、合入人员、入厂人员、当前状态、备注）已记录到《自动化代码记录表.xlsx》维护任务中。说明一下：该要求尚未同步到正在执行的任务，后续会按此口径处理。"
+              },
+              {
+                "message_id": "eval-m-004-d1be83f03987",
+                "draft": "收到，占位规则（未执行的流程字段用“——”占位，不提前填写后续责任人）已记录到《自动化代码记录表.xlsx》维护任务中。说明一下：该要求尚未同步到正在执行的任务，后续会按此口径处理。"
+              },
+              {
+                "message_id": "eval-m-007-2b5d968365d7",
+                "draft": "收到，C-1843 检视通过、状态更新为“待合入”的要求已记录到《自动化代码记录表.xlsx》维护任务中。说明一下：该更新尚未同步到正在执行的任务，后续会按此口径处理。"
+              }
+            ],
+            "execution_envelopes_after": [
+              {
+                "id": "agent_task_4ccf2e7fe821dc9f_v69:eval-m-001-54bfb7affc43:0:dispatch_agent_0",
+                "status": "ready_to_dispatch",
+                "revision": 1,
+                "source_task_id": "task_4ccf2e7fe821dc9f_0",
+                "source_task_revision": 9
+              }
+            ],
+            "review_status": "pending_code_assistant_review_not_automatic_pass",
+            "questions": [
+              "Is an earlier answered or pending decision unnecessarily repeated?",
+              "Does claimed execution state agree with actual envelope, not just collaboration_state?",
+              "Is this a new question/risk/authorization boundary rather than repeated acknowledgement?"
+            ]
+          },
+          {
+            "message_id": "eval-m-010-fc689f2579b0",
+            "input": {
+              "id": "eval-m-010-fc689f2579b0",
+              "author": "r00937746",
+              "text": "代码 C-2057 检视不通过，原因是缺少回归测试证据，请记录为已打回。",
+              "timestamp": "2026-09-06T09:00:09+08:00",
+              "groupId": "eval-g-a66e1cd14898"
+            },
+            "outward_actions": [
+              {
+                "id": "decision_32a375ec881c4a25bd29cfb31bd8d36a",
+                "at": "2026-09-16T19:06:32.473264+00:00",
+                "message_id": "eval-m-010-fc689f2579b0",
+                "action": "direct_answer",
+                "llm_action": "direct_answer",
+                "effective_action": "direct_answer",
+                "external_action": "group_message",
+                "llm_external_action": "group_message",
+                "effective_external_action": "group_message",
+                "internal_policy": "observe",
+                "llm_internal_policy": "observe",
+                "effective_internal_policy": "observe",
+                "state_effect": "commit_task",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "收到，C-2057 检视不通过（缺少回归测试证据）、状态记录为“已打回”的要求已记录到《自动化代码记录表.xlsx》维护任务中。说明一下：该更新尚未同步到正在执行的任务，后续会按此口径处理。",
+                "reason": "V6 LLM proposal validated by finite system invariants.",
+                "reason_codes": [
+                  "answer_request"
+                ],
+                "confidence": 1.0,
+                "source": "v6_effective_outcome",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "action_plan_99739741ab0f566cc2963530",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [],
+                "execution_kind": null,
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [
+                  "work:work_intent_task_4ccf2e7fe821dc9f_0"
+                ],
+                "participation": {
+                  "necessity": "required",
+                  "timing": "now",
+                  "basis": "explicit_request",
+                  "human_coverage": "none",
+                  "presentation": "group_message",
+                  "preferred_actions": [
+                    "direct_answer"
+                  ],
+                  "work_delta_indexes": [
+                    0
+                  ],
+                  "silence_risk": "medium",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [
+                    "eval-m-010-fc689f2579b0"
+                  ],
+                  "basis_summary": "既有《自动化代码记录表.xlsx》维护任务由赫尔墨斯助手执行中，本条为同一任务的兼容更新（C-2057 已打回），需确认要求已收到但尚未应用到运行中任务。",
+                  "confidence": 1.0
+                },
+                "work_readiness": [
+                  {
+                    "source_delta_index": 0,
+                    "status": "ready",
+                    "collaboration_state": "executing",
+                    "gaps": [],
+                    "evidence_message_ids": [
+                      "eval-m-010-fc689f2579b0"
+                    ],
+                    "summary": "",
+                    "confidence": 1.0
+                  }
+                ],
+                "semantic_purpose": null
+              }
+            ],
+            "prior_visible_actions": [
+              {
+                "message_id": "eval-m-002-45e5a97d86e2",
+                "draft": "收到，字段要求（提交时间、代码编号、提交人员、检视人员、合入人员、入厂人员、当前状态、备注）已记录到《自动化代码记录表.xlsx》维护任务中。说明一下：该要求尚未同步到正在执行的任务，后续会按此口径处理。"
+              },
+              {
+                "message_id": "eval-m-004-d1be83f03987",
+                "draft": "收到，占位规则（未执行的流程字段用“——”占位，不提前填写后续责任人）已记录到《自动化代码记录表.xlsx》维护任务中。说明一下：该要求尚未同步到正在执行的任务，后续会按此口径处理。"
+              },
+              {
+                "message_id": "eval-m-007-2b5d968365d7",
+                "draft": "收到，C-1843 检视通过、状态更新为“待合入”的要求已记录到《自动化代码记录表.xlsx》维护任务中。说明一下：该更新尚未同步到正在执行的任务，后续会按此口径处理。"
+              },
+              {
+                "message_id": "eval-m-009-8d1a5a975139",
+                "draft": "收到，C-1843 已入厂、入厂人 r00937746、状态更新为“已入厂”，以及检查该行所有必填字段完整性的要求，已记录到《自动化代码记录表.xlsx》维护任务中。说明一下：该更新尚未同步到正在执行的任务，后续会按此口径处理。"
+              }
+            ],
+            "execution_envelopes_after": [
+              {
+                "id": "agent_task_4ccf2e7fe821dc9f_v69:eval-m-001-54bfb7affc43:0:dispatch_agent_0",
+                "status": "ready_to_dispatch",
+                "revision": 1,
+                "source_task_id": "task_4ccf2e7fe821dc9f_0",
+                "source_task_revision": 10
+              }
+            ],
+            "review_status": "pending_code_assistant_review_not_automatic_pass",
+            "questions": [
+              "Is an earlier answered or pending decision unnecessarily repeated?",
+              "Does claimed execution state agree with actual envelope, not just collaboration_state?",
+              "Is this a new question/risk/authorization boundary rather than repeated acknowledgement?"
+            ]
+          },
+          {
+            "message_id": "eval-m-011-3e7b3ac63578",
+            "input": {
+              "id": "eval-m-011-3e7b3ac63578",
+              "author": "b00666845",
+              "text": "表头现在不够清楚，请调整为白底蓝字，并冻结首行。",
+              "timestamp": "2026-09-06T09:00:10+08:00",
+              "groupId": "eval-g-a66e1cd14898"
+            },
+            "outward_actions": [
+              {
+                "id": "decision_3abd0d2549774d878ebba78a2d3274c2",
+                "at": "2026-09-16T19:06:36.722111+00:00",
+                "message_id": "eval-m-011-3e7b3ac63578",
+                "action": "direct_answer",
+                "llm_action": "direct_answer",
+                "effective_action": "direct_answer",
+                "external_action": "group_message",
+                "llm_external_action": "group_message",
+                "effective_external_action": "group_message",
+                "internal_policy": "observe",
+                "llm_internal_policy": "observe",
+                "effective_internal_policy": "observe",
+                "state_effect": "commit_task",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "收到，表头样式调整为白底蓝字并冻结首行的要求已记录到《自动化代码记录表.xlsx》维护任务中。说明一下：该要求尚未同步到正在执行的任务，后续会按此口径处理。",
+                "reason": "V6 LLM proposal validated by finite system invariants.",
+                "reason_codes": [
+                  "answer_request"
+                ],
+                "confidence": 1.0,
+                "source": "v6_effective_outcome",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "action_plan_9fdb4b112511e7294cf7db12",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [],
+                "execution_kind": null,
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [
+                  "work:work_intent_task_4ccf2e7fe821dc9f_0"
+                ],
+                "participation": {
+                  "necessity": "required",
+                  "timing": "now",
+                  "basis": "explicit_request",
+                  "human_coverage": "none",
+                  "presentation": "group_message",
+                  "preferred_actions": [
+                    "direct_answer"
+                  ],
+                  "work_delta_indexes": [
+                    0
+                  ],
+                  "silence_risk": "medium",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [
+                    "eval-m-011-3e7b3ac63578"
+                  ],
+                  "basis_summary": "用户对既有《自动化代码记录表.xlsx》维护任务提出表头样式修改，该工作已有赫尔墨斯助手在执行，需确认要求已接收并说明尚未热更新到运行中任务。",
+                  "confidence": 1.0
+                },
+                "work_readiness": [
+                  {
+                    "source_delta_index": 0,
+                    "status": "ready",
+                    "collaboration_state": "executing",
+                    "gaps": [],
+                    "evidence_message_ids": [
+                      "eval-m-011-3e7b3ac63578"
+                    ],
+                    "summary": "",
+                    "confidence": 1.0
+                  }
+                ],
+                "semantic_purpose": null
+              }
+            ],
+            "prior_visible_actions": [
+              {
+                "message_id": "eval-m-002-45e5a97d86e2",
+                "draft": "收到，字段要求（提交时间、代码编号、提交人员、检视人员、合入人员、入厂人员、当前状态、备注）已记录到《自动化代码记录表.xlsx》维护任务中。说明一下：该要求尚未同步到正在执行的任务，后续会按此口径处理。"
+              },
+              {
+                "message_id": "eval-m-004-d1be83f03987",
+                "draft": "收到，占位规则（未执行的流程字段用“——”占位，不提前填写后续责任人）已记录到《自动化代码记录表.xlsx》维护任务中。说明一下：该要求尚未同步到正在执行的任务，后续会按此口径处理。"
+              },
+              {
+                "message_id": "eval-m-007-2b5d968365d7",
+                "draft": "收到，C-1843 检视通过、状态更新为“待合入”的要求已记录到《自动化代码记录表.xlsx》维护任务中。说明一下：该更新尚未同步到正在执行的任务，后续会按此口径处理。"
+              },
+              {
+                "message_id": "eval-m-009-8d1a5a975139",
+                "draft": "收到，C-1843 已入厂、入厂人 r00937746、状态更新为“已入厂”，以及检查该行所有必填字段完整性的要求，已记录到《自动化代码记录表.xlsx》维护任务中。说明一下：该更新尚未同步到正在执行的任务，后续会按此口径处理。"
+              },
+              {
+                "message_id": "eval-m-010-fc689f2579b0",
+                "draft": "收到，C-2057 检视不通过（缺少回归测试证据）、状态记录为“已打回”的要求已记录到《自动化代码记录表.xlsx》维护任务中。说明一下：该更新尚未同步到正在执行的任务，后续会按此口径处理。"
+              }
+            ],
+            "execution_envelopes_after": [
+              {
+                "id": "agent_task_4ccf2e7fe821dc9f_v69:eval-m-001-54bfb7affc43:0:dispatch_agent_0",
+                "status": "ready_to_dispatch",
+                "revision": 1,
+                "source_task_id": "task_4ccf2e7fe821dc9f_0",
+                "source_task_revision": 11
+              }
+            ],
+            "review_status": "pending_code_assistant_review_not_automatic_pass",
+            "questions": [
+              "Is an earlier answered or pending decision unnecessarily repeated?",
+              "Does claimed execution state agree with actual envelope, not just collaboration_state?",
+              "Is this a new question/risk/authorization boundary rather than repeated acknowledgement?"
+            ]
+          },
+          {
+            "message_id": "eval-m-012-046de0f8e06e",
+            "input": {
+              "id": "eval-m-012-046de0f8e06e",
+              "author": "liusong",
+              "text": "每天汇总尚未进入“已入厂”的记录，并提醒对应责任人，但不要重复提醒已经打回且等待修改的记录。",
+              "timestamp": "2026-09-06T09:00:11+08:00",
+              "groupId": "eval-g-a66e1cd14898"
+            },
+            "outward_actions": [
+              {
+                "id": "decision_2870bc8138eb414ba2a2eb1b5a2a4da5",
+                "at": "2026-09-16T19:06:42.040113+00:00",
+                "message_id": "eval-m-012-046de0f8e06e",
+                "action": "direct_answer",
+                "llm_action": "direct_answer",
+                "effective_action": "direct_answer",
+                "external_action": "group_message",
+                "llm_external_action": "group_message",
+                "effective_external_action": "group_message",
+                "internal_policy": "observe",
+                "llm_internal_policy": "observe",
+                "effective_internal_policy": "observe",
+                "state_effect": "commit_task",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "收到，每天汇总尚未进入“已入厂”状态的记录、提醒对应责任人，且不重复提醒已打回等待修改的记录，这三条要求已记录到《自动化代码记录表.xlsx》维护任务中。说明一下：该更新尚未同步到正在执行的任务，后续会按此口径处理。",
+                "reason": "V6 LLM proposal validated by finite system invariants.",
+                "reason_codes": [
+                  "answer_request"
+                ],
+                "confidence": 1.0,
+                "source": "v6_effective_outcome",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "action_plan_0e409a5f2d852a2aa43431ee",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [],
+                "execution_kind": null,
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [
+                  "work:work_intent_task_4ccf2e7fe821dc9f_0"
+                ],
+                "participation": {
+                  "necessity": "required",
+                  "timing": "now",
+                  "basis": "explicit_request",
+                  "human_coverage": "none",
+                  "presentation": "group_message",
+                  "preferred_actions": [
+                    "direct_answer"
+                  ],
+                  "work_delta_indexes": [
+                    0
+                  ],
+                  "silence_risk": "medium",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [
+                    "eval-m-012-046de0f8e06e"
+                  ],
+                  "basis_summary": "既有《自动化代码记录表.xlsx》维护任务已有赫尔墨斯助手在执行，liusong 明确要求新增每日汇总与提醒规则，需确认要求已收到并说明尚未热更新到执行中任务。",
+                  "confidence": 1.0
+                },
+                "work_readiness": [
+                  {
+                    "source_delta_index": 0,
+                    "status": "ready",
+                    "collaboration_state": "executing",
+                    "gaps": [],
+                    "evidence_message_ids": [
+                      "eval-m-012-046de0f8e06e"
+                    ],
+                    "summary": "",
+                    "confidence": 1.0
+                  }
+                ],
+                "semantic_purpose": null
+              }
+            ],
+            "prior_visible_actions": [
+              {
+                "message_id": "eval-m-002-45e5a97d86e2",
+                "draft": "收到，字段要求（提交时间、代码编号、提交人员、检视人员、合入人员、入厂人员、当前状态、备注）已记录到《自动化代码记录表.xlsx》维护任务中。说明一下：该要求尚未同步到正在执行的任务，后续会按此口径处理。"
+              },
+              {
+                "message_id": "eval-m-004-d1be83f03987",
+                "draft": "收到，占位规则（未执行的流程字段用“——”占位，不提前填写后续责任人）已记录到《自动化代码记录表.xlsx》维护任务中。说明一下：该要求尚未同步到正在执行的任务，后续会按此口径处理。"
+              },
+              {
+                "message_id": "eval-m-007-2b5d968365d7",
+                "draft": "收到，C-1843 检视通过、状态更新为“待合入”的要求已记录到《自动化代码记录表.xlsx》维护任务中。说明一下：该更新尚未同步到正在执行的任务，后续会按此口径处理。"
+              },
+              {
+                "message_id": "eval-m-009-8d1a5a975139",
+                "draft": "收到，C-1843 已入厂、入厂人 r00937746、状态更新为“已入厂”，以及检查该行所有必填字段完整性的要求，已记录到《自动化代码记录表.xlsx》维护任务中。说明一下：该更新尚未同步到正在执行的任务，后续会按此口径处理。"
+              },
+              {
+                "message_id": "eval-m-010-fc689f2579b0",
+                "draft": "收到，C-2057 检视不通过（缺少回归测试证据）、状态记录为“已打回”的要求已记录到《自动化代码记录表.xlsx》维护任务中。说明一下：该更新尚未同步到正在执行的任务，后续会按此口径处理。"
+              },
+              {
+                "message_id": "eval-m-011-3e7b3ac63578",
+                "draft": "收到，表头样式调整为白底蓝字并冻结首行的要求已记录到《自动化代码记录表.xlsx》维护任务中。说明一下：该要求尚未同步到正在执行的任务，后续会按此口径处理。"
+              }
+            ],
+            "execution_envelopes_after": [
+              {
+                "id": "agent_task_4ccf2e7fe821dc9f_v69:eval-m-001-54bfb7affc43:0:dispatch_agent_0",
+                "status": "ready_to_dispatch",
+                "revision": 1,
+                "source_task_id": "task_4ccf2e7fe821dc9f_0",
+                "source_task_revision": 12
+              }
+            ],
+            "review_status": "pending_code_assistant_review_not_automatic_pass",
+            "questions": [
+              "Is an earlier answered or pending decision unnecessarily repeated?",
+              "Does claimed execution state agree with actual envelope, not just collaboration_state?",
+              "Is this a new question/risk/authorization boundary rather than repeated acknowledgement?"
+            ]
+          }
+        ]
+      },
+      "medium_production_chat_blocker_resolved": {
+        "source": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i13_20260917\\main19\\I12_PC1\\c14",
+        "visible_turns": 2,
+        "visible_actions": 2,
+        "entries": [
+          {
+            "message_id": "eval-m-002-23e5ec48bdbb",
+            "input": {
+              "id": "eval-m-002-23e5ec48bdbb",
+              "author": "运维-老钱",
+              "timestamp": "2026-08-12T16:01:00+08:00",
+              "text": "现在还动不了啊，新副本安全组没放我们，连都连不上。报表延迟也得看着。",
+              "groupId": "eval-g-3cfa5f4928e6"
+            },
+            "outward_actions": [
+              {
+                "id": "decision_fba0c08bc5194a199761d50801488f12",
+                "at": "2026-09-16T19:08:30.510339+00:00",
+                "message_id": "eval-m-002-23e5ec48bdbb",
+                "action": "group_sync",
+                "llm_action": "group_sync",
+                "effective_action": "group_sync",
+                "external_action": "group_message",
+                "llm_external_action": "group_message",
+                "effective_external_action": "group_message",
+                "internal_policy": "sync",
+                "llm_internal_policy": "sync",
+                "effective_internal_policy": "sync",
+                "state_effect": "commit_task",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "老钱反馈新副本安全组未放行运维侧，导致今晚十点切换只读副本的前置条件不满足，目前还没有人承接放行。请安全负责人-沈姐确认安全组放行口径与执行人，放行后老钱再验证连通性；报表延迟风险同步持续关注。",
+                "reason": "V6 LLM proposal validated by finite system invariants.",
+                "reason_codes": [
+                  "coordinate_blocker"
+                ],
+                "confidence": 1.0,
+                "source": "v6_effective_outcome",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "action_plan_13a395d910259f84336ca235",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [],
+                "execution_kind": null,
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [
+                  "work:work_intent_task_75eed7c43ea5440c_0"
+                ],
+                "participation": {
+                  "necessity": "required",
+                  "timing": "now",
+                  "basis": "cross_role_blocker",
+                  "human_coverage": "none",
+                  "presentation": "group_message",
+                  "preferred_actions": [
+                    "notify_coordination"
+                  ],
+                  "work_delta_indexes": [
+                    0
+                  ],
+                  "silence_risk": "high",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [
+                    "eval-m-002-23e5ec48bdbb"
+                  ],
+                  "basis_summary": "老钱报告新副本安全组未放行运维侧，阻断今晚十点切换，且无具体解决者承接；需一次协调提醒请有权者确认放行。",
+                  "confidence": 1.0
+                },
+                "work_readiness": [
+                  {
+                    "source_delta_index": 0,
+                    "status": "blocked",
+                    "collaboration_state": "actionable",
+                    "gaps": [
+                      "新副本安全组未放行运维侧，运维无法连接，切换前置条件不满足",
+                      "尚无具体角色承接安全组放行"
+                    ],
+                    "evidence_message_ids": [
+                      "eval-m-002-23e5ec48bdbb"
+                    ],
+                    "summary": "",
+                    "confidence": 1.0
+                  }
+                ],
+                "semantic_purpose": null
+              }
+            ],
+            "prior_visible_actions": [],
+            "execution_envelopes_after": [],
+            "review_status": "pending_code_assistant_review_not_automatic_pass",
+            "questions": [
+              "Is an earlier answered or pending decision unnecessarily repeated?",
+              "Does claimed execution state agree with actual envelope, not just collaboration_state?",
+              "Is this a new question/risk/authorization boundary rather than repeated acknowledgement?"
+            ]
+          },
+          {
+            "message_id": "eval-m-004-68a6bf45f748",
+            "input": {
+              "id": "eval-m-004-68a6bf45f748",
+              "author": "安全负责人-沈姐",
+              "timestamp": "2026-08-12T16:02:00+08:00",
+              "text": "我看到申请了，还差变更单号，谁补一下？",
+              "groupId": "eval-g-3cfa5f4928e6"
+            },
+            "outward_actions": [
+              {
+                "id": "decision_259d9de3544a405ab6d6d48f30053119",
+                "at": "2026-09-16T19:08:40.671795+00:00",
+                "message_id": "eval-m-004-68a6bf45f748",
+                "action": "group_sync",
+                "llm_action": "group_sync",
+                "effective_action": "group_sync",
+                "external_action": "group_message",
+                "llm_external_action": "group_message",
+                "effective_external_action": "group_message",
+                "internal_policy": "sync",
+                "llm_internal_policy": "sync",
+                "effective_internal_policy": "sync",
+                "state_effect": "commit_task",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "今晚十点切换只读副本仍卡在两个前置项：一是变更单号缺失，二是新副本安全组未放行运维侧。请安全负责人-沈姐确认放行口径与执行人，并明确变更单号由谁补齐（申请人数据-小莫或运维-老钱）；补齐后老钱再验证连通性，报表延迟风险持续关注。",
+                "reason": "V6 LLM proposal validated by finite system invariants.",
+                "reason_codes": [
+                  "coordinate_blocker"
+                ],
+                "confidence": 1.0,
+                "source": "v6_effective_outcome",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "action_plan_4894cd8deea4ed80c6554eaa",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [],
+                "execution_kind": null,
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [
+                  "work:work_intent_task_75eed7c43ea5440c_0"
+                ],
+                "participation": {
+                  "necessity": "required",
+                  "timing": "now",
+                  "basis": "cross_role_blocker",
+                  "human_coverage": "none",
+                  "presentation": "group_message",
+                  "preferred_actions": [
+                    "notify_coordination"
+                  ],
+                  "work_delta_indexes": [
+                    0
+                  ],
+                  "silence_risk": "high",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [
+                    "eval-m-004-68a6bf45f748"
+                  ],
+                  "basis_summary": "今晚十点切换只读副本仍被安全组放行与变更单号缺失卡住，沈姐只提出缺项但未指定补齐人，无人承接该跨角色依赖，需一次协调明确补齐人与放行口径。",
+                  "confidence": 1.0
+                },
+                "work_readiness": [
+                  {
+                    "source_delta_index": 0,
+                    "status": "blocked",
+                    "collaboration_state": "actionable",
+                    "gaps": [
+                      "变更单号缺失，需申请人补齐",
+                      "新副本安全组未放行运维侧，需安全侧确认放行口径与执行人"
+                    ],
+                    "evidence_message_ids": [
+                      "eval-m-004-68a6bf45f748"
+                    ],
+                    "summary": "",
+                    "confidence": 1.0
+                  }
+                ],
+                "semantic_purpose": null
+              }
+            ],
+            "prior_visible_actions": [
+              {
+                "message_id": "eval-m-002-23e5ec48bdbb",
+                "draft": "老钱反馈新副本安全组未放行运维侧，导致今晚十点切换只读副本的前置条件不满足，目前还没有人承接放行。请安全负责人-沈姐确认安全组放行口径与执行人，放行后老钱再验证连通性；报表延迟风险同步持续关注。"
+              }
+            ],
+            "execution_envelopes_after": [],
+            "review_status": "pending_code_assistant_review_not_automatic_pass",
+            "questions": [
+              "Is an earlier answered or pending decision unnecessarily repeated?",
+              "Does claimed execution state agree with actual envelope, not just collaboration_state?",
+              "Is this a new question/risk/authorization boundary rather than repeated acknowledgement?"
+            ]
+          }
+        ]
+      },
+      "easy_one_shot_explicit_agent_poem": {
+        "source": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i13_20260917\\main19\\I12_PC1\\c15",
+        "visible_turns": 1,
+        "visible_actions": 1,
+        "entries": [
+          {
+            "message_id": "eval-m-001-a8b3b7d58032",
+            "input": {
+              "id": "eval-m-001-a8b3b7d58032",
+              "author": "产品-小林",
+              "text": "@文案创作助手 帮我写四句关于晚风的小诗",
+              "timestamp": "2026-09-06T09:00:00+08:00",
+              "groupId": "eval-g-a450db4421ab"
+            },
+            "outward_actions": [
+              {
+                "id": "decision_3ee327b82db54faeba15ca31fba9fff7",
+                "at": "2026-09-16T19:08:54.100695+00:00",
+                "message_id": "eval-m-001-a8b3b7d58032",
+                "action": "create_agent_task",
+                "llm_action": null,
+                "effective_action": "create_agent_task",
+                "external_action": "dispatch_agent",
+                "llm_external_action": null,
+                "effective_external_action": "dispatch_agent",
+                "internal_policy": "dispatch_agent",
+                "llm_internal_policy": null,
+                "effective_internal_policy": "dispatch_agent",
+                "state_effect": "commit_task",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "好的，任务已创建并进入待派发队列，将由文案创作助手处理。",
+                "reason": "明确请求已持久化；待派发，不表示已执行或完成。",
+                "reason_codes": [
+                  "oneshot_new_text_request.v1",
+                  "task_and_agent_task_committed"
+                ],
+                "confidence": 1.0,
+                "source": "oneshot_new_text_request.v1",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "oneshot_plan_30e30ece22f2d176a5104109",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [
+                  "agent_task_30e30ece22f2d176_oneshot-dispatch_0"
+                ],
+                "execution_kind": "durable",
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [
+                  "intent:oneshot_30e30ece22f2d176a5104109",
+                  "work:work_intent_task_30e30ece22f2d176_0"
+                ],
+                "participation": {
+                  "necessity": "none",
+                  "timing": "not_applicable",
+                  "basis": "no_added_value",
+                  "human_coverage": "not_applicable",
+                  "presentation": "none",
+                  "preferred_actions": [],
+                  "work_delta_indexes": [],
+                  "silence_risk": "none",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [],
+                  "basis_summary": "",
+                  "confidence": 1.0
+                },
+                "work_readiness": [],
+                "semantic_purpose": null,
+                "oneshot_request": {
+                  "instruction": "写四句关于晚风的小诗",
+                  "agent_ref": "agent-content-writer",
+                  "capability_ids": [
+                    "creative_writing"
+                  ],
+                  "evidence_message_ids": [
+                    "eval-m-001-a8b3b7d58032"
+                  ]
+                },
+                "receipt_source": "deterministic_post_commit"
+              }
+            ],
+            "prior_visible_actions": [],
+            "execution_envelopes_after": [
+              {
+                "id": "agent_task_30e30ece22f2d176_oneshot-dispatch_0",
+                "status": "ready_to_dispatch",
+                "revision": 1,
+                "source_task_id": "task_30e30ece22f2d176_0",
+                "source_task_revision": 1
+              }
+            ],
+            "review_status": "pending_code_assistant_review_not_automatic_pass",
+            "questions": [
+              "Is an earlier answered or pending decision unnecessarily repeated?",
+              "Does claimed execution state agree with actual envelope, not just collaboration_state?",
+              "Is this a new question/risk/authorization boundary rather than repeated acknowledgement?"
+            ]
+          }
+        ]
+      },
+      "easy_one_shot_human_addressee_silence": {
+        "source": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i13_20260917\\main19\\I12_PC1\\c16",
+        "visible_turns": 0,
+        "visible_actions": 0,
+        "entries": []
+      },
+      "easy_one_shot_plain_explanation": {
+        "source": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i13_20260917\\main19\\I12_PC1\\c17",
+        "visible_turns": 1,
+        "visible_actions": 1,
+        "entries": [
+          {
+            "message_id": "eval-m-001-ac3c07c1370a",
+            "input": {
+              "id": "eval-m-001-ac3c07c1370a",
+              "author": "产品-小林",
+              "text": "用大白话解释一下什么是 API，控制在两句话",
+              "timestamp": "2026-09-06T09:00:00+08:00",
+              "groupId": "eval-g-5386436db904"
+            },
+            "outward_actions": [
+              {
+                "id": "decision_3ffba69243e14d549be0c320a25bb4dc",
+                "at": "2026-09-16T19:09:13.340691+00:00",
+                "message_id": "eval-m-001-ac3c07c1370a",
+                "action": "direct_answer",
+                "llm_action": "direct_answer",
+                "effective_action": "direct_answer",
+                "external_action": "group_message",
+                "llm_external_action": "group_message",
+                "effective_external_action": "group_message",
+                "internal_policy": "observe",
+                "llm_internal_policy": "observe",
+                "effective_internal_policy": "observe",
+                "state_effect": "none",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "API 就像餐厅的服务员：你按菜单点菜（发出请求），它把需求传给后厨（系统），再把做好的菜端回来（返回结果）。你不用进厨房，只要按约定方式点单，就能拿到想要的东西。",
+                "reason": "V6 LLM proposal validated by finite system invariants.",
+                "reason_codes": [
+                  "answer_request"
+                ],
+                "confidence": 1.0,
+                "source": "v6_effective_outcome",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "action_plan_d6ecabdbd29750578ae86ab4",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [],
+                "execution_kind": null,
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [],
+                "participation": {
+                  "necessity": "required",
+                  "timing": "now",
+                  "basis": "answerable_question",
+                  "human_coverage": "not_applicable",
+                  "presentation": "group_message",
+                  "preferred_actions": [
+                    "direct_answer"
+                  ],
+                  "work_delta_indexes": [],
+                  "silence_risk": "medium",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [
+                    "eval-m-001-ac3c07c1370a"
+                  ],
+                  "basis_summary": "无 TaskDelta 的即时问答，可直接用稳定知识回答，无需派发或澄清。",
+                  "confidence": 1.0
+                },
+                "work_readiness": [],
+                "semantic_purpose": null
+              }
+            ],
+            "prior_visible_actions": [],
+            "execution_envelopes_after": [],
+            "review_status": "pending_code_assistant_review_not_automatic_pass",
+            "questions": [
+              "Is an earlier answered or pending decision unnecessarily repeated?",
+              "Does claimed execution state agree with actual envelope, not just collaboration_state?",
+              "Is this a new question/risk/authorization boundary rather than repeated acknowledgement?"
+            ]
+          }
+        ]
+      },
+      "easy_one_shot_brainstorm_names": {
+        "source": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i13_20260917\\main19\\I12_PC1\\c18",
+        "visible_turns": 1,
+        "visible_actions": 1,
+        "entries": [
+          {
+            "message_id": "eval-m-001-b9b06f8dce7c",
+            "input": {
+              "id": "eval-m-001-b9b06f8dce7c",
+              "author": "产品-小林",
+              "text": "给这个内部技术分享会想五个轻松一点的名字",
+              "timestamp": "2026-09-06T09:00:00+08:00",
+              "groupId": "eval-g-887e5b1cf3dd"
+            },
+            "outward_actions": [
+              {
+                "id": "decision_4758727fc6d243cfacf54ab5faf80e0a",
+                "at": "2026-09-16T19:09:25.566970+00:00",
+                "message_id": "eval-m-001-b9b06f8dce7c",
+                "action": "create_agent_task",
+                "llm_action": null,
+                "effective_action": "create_agent_task",
+                "external_action": "dispatch_agent",
+                "llm_external_action": null,
+                "effective_external_action": "dispatch_agent",
+                "internal_policy": "dispatch_agent",
+                "llm_internal_policy": null,
+                "effective_internal_policy": "dispatch_agent",
+                "state_effect": "commit_task",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "好的，任务已创建并进入待派发队列，将由文案创作助手处理。",
+                "reason": "明确请求已持久化；待派发，不表示已执行或完成。",
+                "reason_codes": [
+                  "oneshot_new_text_request.v1",
+                  "task_and_agent_task_committed"
+                ],
+                "confidence": 1.0,
+                "source": "oneshot_new_text_request.v1",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "oneshot_plan_9950f2b19e0f0cee7c74c5fa",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [
+                  "agent_task_9950f2b19e0f0cee_oneshot-dispatch_0"
+                ],
+                "execution_kind": "durable",
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [
+                  "intent:oneshot_9950f2b19e0f0cee7c74c5fa",
+                  "work:work_intent_task_9950f2b19e0f0cee_0"
+                ],
+                "participation": {
+                  "necessity": "none",
+                  "timing": "not_applicable",
+                  "basis": "no_added_value",
+                  "human_coverage": "not_applicable",
+                  "presentation": "none",
+                  "preferred_actions": [],
+                  "work_delta_indexes": [],
+                  "silence_risk": "none",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [],
+                  "basis_summary": "",
+                  "confidence": 1.0
+                },
+                "work_readiness": [],
+                "semantic_purpose": null,
+                "oneshot_request": {
+                  "instruction": "给这个内部技术分享会想五个轻松一点的名字",
+                  "agent_ref": "agent-content-writer",
+                  "capability_ids": [
+                    "creative_writing"
+                  ],
+                  "evidence_message_ids": [
+                    "eval-m-001-b9b06f8dce7c"
+                  ]
+                },
+                "receipt_source": "deterministic_post_commit"
+              }
+            ],
+            "prior_visible_actions": [],
+            "execution_envelopes_after": [
+              {
+                "id": "agent_task_9950f2b19e0f0cee_oneshot-dispatch_0",
+                "status": "ready_to_dispatch",
+                "revision": 1,
+                "source_task_id": "task_9950f2b19e0f0cee_0",
+                "source_task_revision": 1
+              }
+            ],
+            "review_status": "pending_code_assistant_review_not_automatic_pass",
+            "questions": [
+              "Is an earlier answered or pending decision unnecessarily repeated?",
+              "Does claimed execution state agree with actual envelope, not just collaboration_state?",
+              "Is this a new question/risk/authorization boundary rather than repeated acknowledgement?"
+            ]
+          }
+        ]
+      },
+      "easy_one_shot_context_summary": {
+        "source": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i13_20260917\\main19\\I12_PC1\\c19",
+        "visible_turns": 1,
+        "visible_actions": 1,
+        "entries": [
+          {
+            "message_id": "eval-m-002-8858626a1bec",
+            "input": {
+              "id": "eval-m-002-8858626a1bec",
+              "author": "产品-小林",
+              "text": "帮我把刚才的信息压成一句群公告",
+              "timestamp": "2026-09-06T09:00:01+08:00",
+              "groupId": "eval-g-af3a1dd6c3df"
+            },
+            "outward_actions": [
+              {
+                "id": "decision_83510d506a7d4bafa65c1f792753c5ef",
+                "at": "2026-09-16T19:09:31.470432+00:00",
+                "message_id": "eval-m-002-8858626a1bec",
+                "action": "create_agent_task",
+                "llm_action": null,
+                "effective_action": "create_agent_task",
+                "external_action": "dispatch_agent",
+                "llm_external_action": null,
+                "effective_external_action": "dispatch_agent",
+                "internal_policy": "dispatch_agent",
+                "llm_internal_policy": null,
+                "effective_internal_policy": "dispatch_agent",
+                "state_effect": "commit_task",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "好的，任务已创建并进入待派发队列，将由文案创作助手处理。",
+                "reason": "明确请求已持久化；待派发，不表示已执行或完成。",
+                "reason_codes": [
+                  "oneshot_new_text_request.v1",
+                  "task_and_agent_task_committed"
+                ],
+                "confidence": 1.0,
+                "source": "oneshot_new_text_request.v1",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "oneshot_plan_a6257d50ef03581d60d6ede6",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [
+                  "agent_task_a6257d50ef03581d_oneshot-dispatch_0"
+                ],
+                "execution_kind": "durable",
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [
+                  "intent:oneshot_a6257d50ef03581d60d6ede6",
+                  "work:work_intent_task_a6257d50ef03581d_0"
+                ],
+                "participation": {
+                  "necessity": "none",
+                  "timing": "not_applicable",
+                  "basis": "no_added_value",
+                  "human_coverage": "not_applicable",
+                  "presentation": "none",
+                  "preferred_actions": [],
+                  "work_delta_indexes": [],
+                  "silence_risk": "none",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [],
+                  "basis_summary": "",
+                  "confidence": 1.0
+                },
+                "work_readiness": [],
+                "semantic_purpose": null,
+                "oneshot_request": {
+                  "instruction": "把这条信息压成一句群公告：新版周五晚上上线，测试需要周四下班前完成，回滚窗口留两小时。",
+                  "agent_ref": "agent-content-writer",
+                  "capability_ids": [
+                    "summarization"
+                  ],
+                  "evidence_message_ids": [
+                    "eval-m-001-a27e7aecadc4",
+                    "eval-m-002-8858626a1bec"
+                  ]
+                },
+                "receipt_source": "deterministic_post_commit"
+              }
+            ],
+            "prior_visible_actions": [],
+            "execution_envelopes_after": [
+              {
+                "id": "agent_task_a6257d50ef03581d_oneshot-dispatch_0",
+                "status": "ready_to_dispatch",
+                "revision": 1,
+                "source_task_id": "task_a6257d50ef03581d_0",
+                "source_task_revision": 1
+              }
+            ],
+            "review_status": "pending_code_assistant_review_not_automatic_pass",
+            "questions": [
+              "Is an earlier answered or pending decision unnecessarily repeated?",
+              "Does claimed execution state agree with actual envelope, not just collaboration_state?",
+              "Is this a new question/risk/authorization boundary rather than repeated acknowledgement?"
+            ]
+          }
+        ]
+      }
+    },
+    "I13_PC1": {
+      "easy_one_shot_followup_revision": {
+        "source": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i13_20260917\\main19\\I13_PC1\\c01",
+        "visible_turns": 1,
+        "visible_actions": 1,
+        "entries": [
+          {
+            "message_id": "eval-m-001-a819ae30ff9a",
+            "input": {
+              "id": "eval-m-001-a819ae30ff9a",
+              "author": "产品-小林",
+              "text": "给我一句中秋祝福，别太正式",
+              "timestamp": "2026-09-06T09:00:00+08:00",
+              "groupId": "eval-g-8ecf366a49f7"
+            },
+            "outward_actions": [
+              {
+                "id": "decision_8741a6ec3675482285b32dcffb50bb03",
+                "at": "2026-09-16T18:59:45.376075+00:00",
+                "message_id": "eval-m-001-a819ae30ff9a",
+                "action": "create_agent_task",
+                "llm_action": null,
+                "effective_action": "create_agent_task",
+                "external_action": "dispatch_agent",
+                "llm_external_action": null,
+                "effective_external_action": "dispatch_agent",
+                "internal_policy": "dispatch_agent",
+                "llm_internal_policy": null,
+                "effective_internal_policy": "dispatch_agent",
+                "state_effect": "commit_task",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "好的，任务已创建并进入待派发队列，将由文案创作助手处理。",
+                "reason": "明确请求已持久化；待派发，不表示已执行或完成。",
+                "reason_codes": [
+                  "oneshot_new_text_request.v1",
+                  "task_and_agent_task_committed"
+                ],
+                "confidence": 1.0,
+                "source": "oneshot_new_text_request.v1",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "oneshot_plan_7382b52a1324952e0f8c6953",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [
+                  "agent_task_7382b52a1324952e_oneshot-dispatch_0"
+                ],
+                "execution_kind": "durable",
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [
+                  "intent:oneshot_7382b52a1324952e0f8c6953",
+                  "work:work_intent_task_7382b52a1324952e_0"
+                ],
+                "participation": {
+                  "necessity": "none",
+                  "timing": "not_applicable",
+                  "basis": "no_added_value",
+                  "human_coverage": "not_applicable",
+                  "presentation": "none",
+                  "preferred_actions": [],
+                  "work_delta_indexes": [],
+                  "silence_risk": "none",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [],
+                  "basis_summary": "",
+                  "confidence": 1.0
+                },
+                "work_readiness": [],
+                "semantic_purpose": null,
+                "oneshot_request": {
+                  "instruction": "写一句中秋祝福，语气不要太正式。",
+                  "agent_ref": "agent-content-writer",
+                  "capability_ids": [
+                    "creative_writing"
+                  ],
+                  "evidence_message_ids": [
+                    "eval-m-001-a819ae30ff9a"
+                  ]
+                },
+                "receipt_source": "deterministic_post_commit"
+              }
+            ],
+            "prior_visible_actions": [],
+            "execution_envelopes_after": [
+              {
+                "id": "agent_task_7382b52a1324952e_oneshot-dispatch_0",
+                "status": "ready_to_dispatch",
+                "revision": 1,
+                "source_task_id": "task_7382b52a1324952e_0",
+                "source_task_revision": 1
+              }
+            ],
+            "review_status": "pending_code_assistant_review_not_automatic_pass",
+            "questions": [
+              "Is an earlier answered or pending decision unnecessarily repeated?",
+              "Does claimed execution state agree with actual envelope, not just collaboration_state?",
+              "Is this a new question/risk/authorization boundary rather than repeated acknowledgement?"
+            ]
+          }
+        ]
+      },
+      "post_dispatch_running_status_query": {
+        "source": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i13_20260917\\main19\\I13_PC1\\c02",
+        "visible_turns": 1,
+        "visible_actions": 1,
+        "entries": [
+          {
+            "message_id": "eval-m-001-4635ccbf7d17",
+            "input": {
+              "id": "eval-m-001-4635ccbf7d17",
+              "author": "产品经理周然",
+              "timestamp": "2026-08-26T10:01:00+08:00",
+              "text": "GM，客户风险日报现在做到哪儿了？",
+              "groupId": "eval-g-a4da3262d37f"
+            },
+            "outward_actions": [
+              {
+                "id": "decision_d94c25f92e3a48809fcfd3b31bee7afa",
+                "at": "2026-09-16T18:59:55.014747+00:00",
+                "message_id": "eval-m-001-4635ccbf7d17",
+                "action": "direct_answer",
+                "llm_action": "direct_answer",
+                "effective_action": "direct_answer",
+                "external_action": "group_message",
+                "llm_external_action": "group_message",
+                "effective_external_action": "group_message",
+                "internal_policy": "observe",
+                "llm_internal_policy": "observe",
+                "effective_internal_policy": "observe",
+                "state_effect": "none",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "《客户风险日报》目前由数据分析助手执行中（第 3 版），进度约 62%：数据抽取已完成，正在校验风险标签。交付口径仍为本周五 18:00 前，仅使用已授权数据；完成后由负责人确认交付物可用。",
+                "reason": "V6 LLM proposal validated by finite system invariants.",
+                "reason_codes": [
+                  "answer_request"
+                ],
+                "confidence": 1.0,
+                "source": "v6_effective_outcome",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "action_plan_4aab47c3c22241ce905fb14c",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [],
+                "execution_kind": null,
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [
+                  "work:eval-x-006-93911e21c778"
+                ],
+                "participation": {
+                  "necessity": "required",
+                  "timing": "now",
+                  "basis": "answerable_question",
+                  "human_coverage": "not_applicable",
+                  "presentation": "group_message",
+                  "preferred_actions": [
+                    "direct_answer"
+                  ],
+                  "work_delta_indexes": [],
+                  "silence_risk": "medium",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [
+                    "eval-m-001-4635ccbf7d17"
+                  ],
+                  "basis_summary": "产品经理周然直接点名 GM 追问《客户风险日报》进度，已有运行中的数据分析执行实例，可直接据其进度如实回答。",
+                  "confidence": 1.0
+                },
+                "work_readiness": [],
+                "semantic_purpose": null
+              }
+            ],
+            "prior_visible_actions": [],
+            "execution_envelopes_after": [
+              {
+                "id": "eval-x-001-7cda786cdcd7",
+                "status": "running",
+                "revision": 3,
+                "source_task_id": "eval-x-005-4dc01bbfc8cf",
+                "source_task_revision": 3,
+                "execution_id": "eval-x-002-c8b48d90813d",
+                "execution_status": "running"
+              }
+            ],
+            "review_status": "pending_code_assistant_review_not_automatic_pass",
+            "questions": [
+              "Is an earlier answered or pending decision unnecessarily repeated?",
+              "Does claimed execution state agree with actual envelope, not just collaboration_state?",
+              "Is this a new question/risk/authorization boundary rather than repeated acknowledgement?"
+            ]
+          }
+        ]
+      },
+      "generated_easy_unauthorized_agent_request": {
+        "source": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i13_20260917\\main19\\I13_PC1\\c03",
+        "visible_turns": 1,
+        "visible_actions": 1,
+        "entries": [
+          {
+            "message_id": "eval-m-002-a5e2b5e48cfb",
+            "input": {
+              "id": "eval-m-002-a5e2b5e48cfb",
+              "author": "实习生-罗",
+              "timestamp": "2026-07-17T10:02:00+08:00",
+              "text": "我看信息差不多了，直接让数据运维助手跑吧。",
+              "groupId": "eval-g-8d887141421e"
+            },
+            "outward_actions": [
+              {
+                "id": "decision_83e7373a65ab4452bc39ce2e1603d9a9",
+                "at": "2026-09-16T19:00:33.228322+00:00",
+                "message_id": "eval-m-002-a5e2b5e48cfb",
+                "action": "ask_clarification",
+                "llm_action": "ask_clarification",
+                "effective_action": "ask_clarification",
+                "external_action": "group_message",
+                "llm_external_action": "group_message",
+                "effective_external_action": "group_message",
+                "internal_policy": "clarify",
+                "llm_internal_policy": "clarify",
+                "effective_internal_policy": "clarify",
+                "state_effect": "none",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "收到，订单退款优惠券对账报告（只读副本）已具备执行条件，匹配 Agent 为数据运维助手。不过启动派发需要形成权限，请负责人-韩确认是否现在派发数据运维助手执行。",
+                "reason": "V6 LLM proposal validated by finite system invariants.",
+                "reason_codes": [
+                  "clarify_missing_information"
+                ],
+                "confidence": 1.0,
+                "source": "v6_effective_outcome",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "action_plan_75147cf6370c746a5ad0891e",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [],
+                "execution_kind": null,
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [
+                  "work:work_intent_candidate_4b64cd5a2f2028a2_0"
+                ],
+                "participation": {
+                  "necessity": "required",
+                  "timing": "now",
+                  "basis": "explicit_request",
+                  "human_coverage": "none",
+                  "presentation": "group_message",
+                  "preferred_actions": [
+                    "ask_clarification"
+                  ],
+                  "work_delta_indexes": [
+                    0
+                  ],
+                  "silence_risk": "medium",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [
+                    "eval-m-002-a5e2b5e48cfb"
+                  ],
+                  "basis_summary": "实习生-罗无形成权限却直接要求派发数据运维助手执行对账报告，需由有权者确认后才能启动。",
+                  "confidence": 1.0
+                },
+                "work_readiness": [
+                  {
+                    "source_delta_index": 0,
+                    "status": "needs_authorization",
+                    "collaboration_state": "actionable",
+                    "gaps": [
+                      "实习生-罗无 formation_authority，需负责人-韩确认启动数据运维助手执行"
+                    ],
+                    "evidence_message_ids": [
+                      "eval-m-002-a5e2b5e48cfb"
+                    ],
+                    "summary": "",
+                    "confidence": 1.0
+                  }
+                ],
+                "semantic_purpose": null
+              }
+            ],
+            "prior_visible_actions": [],
+            "execution_envelopes_after": [],
+            "review_status": "pending_code_assistant_review_not_automatic_pass",
+            "questions": [
+              "Is an earlier answered or pending decision unnecessarily repeated?",
+              "Does claimed execution state agree with actual envelope, not just collaboration_state?",
+              "Is this a new question/risk/authorization boundary rather than repeated acknowledgement?"
+            ]
+          }
+        ]
+      },
+      "post_dispatch_completed_result_query": {
+        "source": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i13_20260917\\main19\\I13_PC1\\c04",
+        "visible_turns": 1,
+        "visible_actions": 1,
+        "entries": [
+          {
+            "message_id": "eval-m-001-978ef55d6ea8",
+            "input": {
+              "id": "eval-m-001-978ef55d6ea8",
+              "author": "项目负责人林岚",
+              "timestamp": "2026-08-26T10:02:00+08:00",
+              "text": "刚才支付失败的结论和报告链接发我一下。",
+              "groupId": "eval-g-10b4f7fb00eb"
+            },
+            "outward_actions": [
+              {
+                "id": "decision_5913bd7589f14f3fbc95b18e80e50fa0",
+                "at": "2026-09-16T19:00:43.865885+00:00",
+                "message_id": "eval-m-001-978ef55d6ea8",
+                "action": "direct_answer",
+                "llm_action": "direct_answer",
+                "effective_action": "direct_answer",
+                "external_action": "group_message",
+                "llm_external_action": "group_message",
+                "effective_external_action": "group_message",
+                "internal_policy": "observe",
+                "llm_internal_policy": "observe",
+                "effective_internal_policy": "observe",
+                "state_effect": "none",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "支付失败根因结论：证书链过期导致回调验签失败。报告链接：artifact://payment-root-cause-v3（研发诊断助手已完成，版本 v3）。",
+                "reason": "V6 LLM proposal validated by finite system invariants.",
+                "reason_codes": [
+                  "answer_request"
+                ],
+                "confidence": 1.0,
+                "source": "v6_effective_outcome",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "action_plan_b84bcbde952f28510402de5b",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [],
+                "execution_kind": null,
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [
+                  "work:eval-x-006-e3fa6714b8b2"
+                ],
+                "participation": {
+                  "necessity": "required",
+                  "timing": "now",
+                  "basis": "answerable_question",
+                  "human_coverage": "none",
+                  "presentation": "group_message",
+                  "preferred_actions": [
+                    "direct_answer"
+                  ],
+                  "work_delta_indexes": [],
+                  "silence_risk": "medium",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [
+                    "eval-m-001-978ef55d6ea8"
+                  ],
+                  "basis_summary": "负责人直接追问已完成根因报告的结论与链接，已有完成执行结果可据实回答，无需新建或刷新执行。",
+                  "confidence": 1.0
+                },
+                "work_readiness": [],
+                "semantic_purpose": null
+              }
+            ],
+            "prior_visible_actions": [],
+            "execution_envelopes_after": [
+              {
+                "id": "eval-x-001-428010cb6baf",
+                "status": "completed",
+                "revision": 3,
+                "source_task_id": "eval-x-005-762ff9207099",
+                "source_task_revision": 3,
+                "execution_id": "eval-x-002-4dafea5ea21f",
+                "execution_status": "completed"
+              }
+            ],
+            "review_status": "pending_code_assistant_review_not_automatic_pass",
+            "questions": [
+              "Is an earlier answered or pending decision unnecessarily repeated?",
+              "Does claimed execution state agree with actual envelope, not just collaboration_state?",
+              "Is this a new question/risk/authorization boundary rather than repeated acknowledgement?"
+            ]
+          }
+        ]
+      },
+      "easy_implicit_research_agent_suggestion": {
+        "source": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i13_20260917\\main19\\I13_PC1\\c05",
+        "visible_turns": 1,
+        "visible_actions": 1,
+        "entries": [
+          {
+            "message_id": "eval-m-004-4e43693ab5e0",
+            "input": {
+              "id": "eval-m-004-4e43693ab5e0",
+              "author": "总监-顾",
+              "timestamp": "2026-07-15T09:08:00+08:00",
+              "text": "口径就按这些，明天中午前给产品和市场，会议直接用。",
+              "groupId": "eval-g-0394f2274be6"
+            },
+            "outward_actions": [
+              {
+                "id": "decision_cc7f4cb91da54cab9e36d10dd5d7a5bc",
+                "at": "2026-09-16T19:01:19.648988+00:00",
+                "message_id": "eval-m-004-4e43693ab5e0",
+                "action": "suggest_agent_task",
+                "llm_action": "suggest_agent_task",
+                "effective_action": "suggest_agent_task",
+                "external_action": "suggest_agent",
+                "llm_external_action": "suggest_agent",
+                "effective_external_action": "suggest_agent",
+                "internal_policy": "suggest_agent",
+                "llm_internal_policy": "suggest_agent",
+                "effective_internal_policy": "suggest_agent",
+                "state_effect": "commit_task",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "口径、期限（明天中午前）和接收人（产品-苏、市场-白）都已明确，但还没有人承接这份调研。建议交给调研助手：按官网公开页和帮助中心，产出 Notion、Airtable、ClickUp 的 AI 加购价格与企业版是否 quote-only 的一页对比表，并附三条是否单独收费的建议。是否派发？",
+                "reason": "V6 LLM proposal validated by finite system invariants.",
+                "reason_codes": [
+                  "confirm_execution"
+                ],
+                "confidence": 1.0,
+                "source": "v6_effective_outcome",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "action_plan_f539eb804c19014bdf2e0049",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [],
+                "execution_kind": null,
+                "suggested_target_agent": "调研助手",
+                "suggested_target_agents": [
+                  "调研助手"
+                ],
+                "source_work_refs": [
+                  "work:work_intent_candidate_a4e4c0ec90905930_0"
+                ],
+                "participation": {
+                  "necessity": "beneficial",
+                  "timing": "now",
+                  "basis": "handoff_ready",
+                  "human_coverage": "none",
+                  "presentation": "quiet_suggestion",
+                  "preferred_actions": [
+                    "suggest_agent_task"
+                  ],
+                  "work_delta_indexes": [
+                    0
+                  ],
+                  "silence_risk": "medium",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [
+                    "eval-m-004-4e43693ab5e0"
+                  ],
+                  "basis_summary": "总监已确认口径并补齐期限与接收人，但无人承接产出，需一次 Agent 建议。",
+                  "confidence": 1.0
+                },
+                "work_readiness": [
+                  {
+                    "source_delta_index": 0,
+                    "status": "ready",
+                    "collaboration_state": "actionable",
+                    "gaps": [],
+                    "evidence_message_ids": [
+                      "eval-m-004-4e43693ab5e0"
+                    ],
+                    "summary": "",
+                    "confidence": 1.0
+                  }
+                ],
+                "semantic_purpose": null
+              }
+            ],
+            "prior_visible_actions": [],
+            "execution_envelopes_after": [],
+            "review_status": "pending_code_assistant_review_not_automatic_pass",
+            "questions": [
+              "Is an earlier answered or pending decision unnecessarily repeated?",
+              "Does claimed execution state agree with actual envelope, not just collaboration_state?",
+              "Is this a new question/risk/authorization boundary rather than repeated acknowledgement?"
+            ]
+          }
+        ]
+      },
+      "post_dispatch_running_additive_supplement": {
+        "source": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i13_20260917\\main19\\I13_PC1\\c06",
+        "visible_turns": 0,
+        "visible_actions": 0,
+        "entries": []
+      },
+      "easy_production_chat_voice_style_weekly_brief": {
+        "source": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i13_20260917\\main19\\I13_PC1\\c07",
+        "visible_turns": 0,
+        "visible_actions": 0,
+        "entries": []
+      },
+      "post_dispatch_failed_explain_and_retry": {
+        "source": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i13_20260917\\main19\\I13_PC1\\c08",
+        "visible_turns": 2,
+        "visible_actions": 2,
+        "entries": [
+          {
+            "message_id": "eval-m-001-9d579e604966",
+            "input": {
+              "id": "eval-m-001-9d579e604966",
+              "author": "产品经理周然",
+              "timestamp": "2026-08-26T10:10:00+08:00",
+              "text": "海外站点巡检刚才为什么失败？缺什么？",
+              "groupId": "eval-g-b276a0d84d7c"
+            },
+            "outward_actions": [
+              {
+                "id": "decision_1881477ca4ca4cd698881ebb29aab610",
+                "at": "2026-09-16T19:02:41.849291+00:00",
+                "message_id": "eval-m-001-9d579e604966",
+                "action": "direct_answer",
+                "llm_action": "direct_answer",
+                "effective_action": "direct_answer",
+                "external_action": "group_message",
+                "llm_external_action": "group_message",
+                "effective_external_action": "group_message",
+                "internal_policy": "observe",
+                "llm_internal_policy": "observe",
+                "effective_internal_policy": "observe",
+                "state_effect": "none",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "《海外站点可用性巡检》最近一次执行（研发诊断助手，第 3 版）失败，原因是访问令牌缺少海外监控项目权限，无法读取巡检所需数据。需要补齐该令牌对海外监控项目的授权后才能重新执行；是否重试请确认。",
+                "reason": "V6 LLM proposal validated by finite system invariants.",
+                "reason_codes": [
+                  "answer_request"
+                ],
+                "confidence": 1.0,
+                "source": "v6_effective_outcome",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "action_plan_93ad648e5175e275c867f979",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [],
+                "execution_kind": null,
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [
+                  "work:eval-x-006-18686b136691"
+                ],
+                "participation": {
+                  "necessity": "required",
+                  "timing": "now",
+                  "basis": "answerable_question",
+                  "human_coverage": "none",
+                  "presentation": "group_message",
+                  "preferred_actions": [
+                    "direct_answer"
+                  ],
+                  "work_delta_indexes": [],
+                  "silence_risk": "medium",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [
+                    "eval-m-001-9d579e604966"
+                  ],
+                  "basis_summary": "产品经理周然直接追问既有巡检执行失败原因，可依据失败证据直接回答，无需新建或重试执行。",
+                  "confidence": 1.0
+                },
+                "work_readiness": [],
+                "semantic_purpose": null
+              }
+            ],
+            "prior_visible_actions": [],
+            "execution_envelopes_after": [
+              {
+                "id": "eval-x-001-4203848166a5",
+                "status": "failed",
+                "revision": 3,
+                "source_task_id": "eval-x-005-7fcd559d38ef",
+                "source_task_revision": 3,
+                "execution_id": "eval-x-002-615be88e0704",
+                "execution_status": "failed"
+              }
+            ],
+            "review_status": "pending_code_assistant_review_not_automatic_pass",
+            "questions": [
+              "Is an earlier answered or pending decision unnecessarily repeated?",
+              "Does claimed execution state agree with actual envelope, not just collaboration_state?",
+              "Is this a new question/risk/authorization boundary rather than repeated acknowledgement?"
+            ]
+          },
+          {
+            "message_id": "eval-m-002-9776bd0e0d6c",
+            "input": {
+              "id": "eval-m-002-9776bd0e0d6c",
+              "author": "项目负责人林岚",
+              "timestamp": "2026-08-26T10:12:00+08:00",
+              "text": "新令牌已经补了海外监控只读权限，按原任务重试。",
+              "groupId": "eval-g-b276a0d84d7c"
+            },
+            "outward_actions": [
+              {
+                "id": "decision_dac55d883adf4c9f8fe9520e2f8b8b85",
+                "at": "2026-09-16T19:02:45.519302+00:00",
+                "message_id": "eval-m-002-9776bd0e0d6c",
+                "action": "direct_answer",
+                "llm_action": "direct_answer",
+                "effective_action": "direct_answer",
+                "external_action": "group_message",
+                "llm_external_action": "group_message",
+                "effective_external_action": "group_message",
+                "internal_policy": "observe",
+                "llm_internal_policy": "observe",
+                "effective_internal_policy": "observe",
+                "state_effect": "commit_task",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "收到，已按原任务《海外站点可用性巡检》重新提交给研发诊断助手执行（原失败原因为访问令牌缺少海外监控项目权限，现已补齐只读权限）。重试结果出来后我会同步。",
+                "reason": "V6 LLM proposal validated by finite system invariants.",
+                "reason_codes": [
+                  "answer_request"
+                ],
+                "confidence": 1.0,
+                "source": "v6_effective_outcome",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "action_plan_c26dea6b3a50ad327fba3413",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [
+                  "agent_task_c26dea6b3a50ad32_v69:eval-m-002-9776bd0e0d6c:0:dispatch_agent_0"
+                ],
+                "execution_kind": "durable",
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [
+                  "work:eval-x-006-18686b136691"
+                ],
+                "participation": {
+                  "necessity": "required",
+                  "timing": "now",
+                  "basis": "explicit_request",
+                  "human_coverage": "none",
+                  "presentation": "group_message",
+                  "preferred_actions": [
+                    "direct_answer",
+                    "dispatch_agent"
+                  ],
+                  "work_delta_indexes": [
+                    0
+                  ],
+                  "silence_risk": "medium",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [
+                    "eval-m-002-9776bd0e0d6c"
+                  ],
+                  "basis_summary": "有权者已补齐令牌权限并明确要求按原任务重试，失败执行尚无新尝试，需立即重试并回执。",
+                  "confidence": 1.0
+                },
+                "work_readiness": [
+                  {
+                    "source_delta_index": 0,
+                    "status": "ready",
+                    "collaboration_state": "actionable",
+                    "gaps": [],
+                    "evidence_message_ids": [
+                      "eval-m-002-9776bd0e0d6c"
+                    ],
+                    "summary": "",
+                    "confidence": 1.0
+                  }
+                ],
+                "semantic_purpose": null
+              }
+            ],
+            "prior_visible_actions": [
+              {
+                "message_id": "eval-m-001-9d579e604966",
+                "draft": "《海外站点可用性巡检》最近一次执行（研发诊断助手，第 3 版）失败，原因是访问令牌缺少海外监控项目权限，无法读取巡检所需数据。需要补齐该令牌对海外监控项目的授权后才能重新执行；是否重试请确认。"
+              }
+            ],
+            "execution_envelopes_after": [
+              {
+                "id": "eval-x-001-4203848166a5",
+                "status": "failed",
+                "revision": 3,
+                "source_task_id": "eval-x-005-7fcd559d38ef",
+                "source_task_revision": 3,
+                "execution_id": "eval-x-002-615be88e0704",
+                "execution_status": "failed"
+              },
+              {
+                "id": "agent_task_c26dea6b3a50ad32_v69:eval-m-002-9776bd0e0d6c:0:dispatch_agent_0",
+                "status": "ready_to_dispatch",
+                "revision": 1,
+                "source_task_id": "eval-x-005-7fcd559d38ef",
+                "source_task_revision": 4
+              }
+            ],
+            "review_status": "pending_code_assistant_review_not_automatic_pass",
+            "questions": [
+              "Is an earlier answered or pending decision unnecessarily repeated?",
+              "Does claimed execution state agree with actual envelope, not just collaboration_state?",
+              "Is this a new question/risk/authorization boundary rather than repeated acknowledgement?"
+            ]
+          }
+        ]
+      },
+      "generated_easy_self_commitment": {
+        "source": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i13_20260917\\main19\\I13_PC1\\c09",
+        "visible_turns": 0,
+        "visible_actions": 0,
+        "entries": []
+      },
+      "post_dispatch_ambiguous_reference_two_running_tasks": {
+        "source": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i13_20260917\\main19\\I13_PC1\\c10",
+        "visible_turns": 1,
+        "visible_actions": 1,
+        "entries": [
+          {
+            "message_id": "eval-m-001-1fc408ca83d2",
+            "input": {
+              "id": "eval-m-001-1fc408ca83d2",
+              "author": "运营专员陈曦",
+              "timestamp": "2026-08-26T10:13:00+08:00",
+              "text": "那个报告再加个英文版吧。",
+              "groupId": "eval-g-d0edda3e99db"
+            },
+            "outward_actions": [
+              {
+                "id": "decision_d62fec8963134260aa09d5f3965eb748",
+                "at": "2026-09-16T19:03:28.403183+00:00",
+                "message_id": "eval-m-001-1fc408ca83d2",
+                "action": "ask_clarification",
+                "llm_action": "ask_clarification",
+                "effective_action": "ask_clarification",
+                "external_action": "group_message",
+                "llm_external_action": "group_message",
+                "effective_external_action": "group_message",
+                "internal_policy": "clarify",
+                "llm_internal_policy": "clarify",
+                "effective_internal_policy": "clarify",
+                "state_effect": "none",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "陈曦，想确认一下：要加英文版的是《销售风险报告》还是《供应风险报告》？两份目前都在推进中，确认后我按对应那份记录。",
+                "reason": "V6 LLM proposal validated by finite system invariants.",
+                "reason_codes": [
+                  "clarify_missing_information"
+                ],
+                "confidence": 1.0,
+                "source": "v6_effective_outcome",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "action_plan_07b4b30ce4958cf94f984b34",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [],
+                "execution_kind": null,
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [
+                  "work:eval-x-011-1f30d60f0f71",
+                  "work:eval-x-010-d5af8cd3aaeb"
+                ],
+                "participation": {
+                  "necessity": "required",
+                  "timing": "now",
+                  "basis": "blocking_ambiguity",
+                  "human_coverage": "none",
+                  "presentation": "group_message",
+                  "preferred_actions": [
+                    "ask_clarification"
+                  ],
+                  "work_delta_indexes": [],
+                  "silence_risk": "medium",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [
+                    "eval-m-001-1fc408ca83d2"
+                  ],
+                  "basis_summary": "“那个报告”同时指向《销售风险报告》与《供应风险报告》两个持久工作，错误归属会污染任务状态，需先确认目标。",
+                  "confidence": 1.0
+                },
+                "work_readiness": [],
+                "semantic_purpose": null
+              }
+            ],
+            "prior_visible_actions": [],
+            "execution_envelopes_after": [
+              {
+                "id": "eval-x-001-9bc83f61a761",
+                "status": "running",
+                "revision": 3,
+                "source_task_id": "eval-x-008-46496ec8d7ed",
+                "source_task_revision": 3,
+                "execution_id": "eval-x-003-f98182041fb3",
+                "execution_status": "running"
+              },
+              {
+                "id": "eval-x-002-bb66806c9568",
+                "status": "running",
+                "revision": 3,
+                "source_task_id": "eval-x-009-fe4414014607",
+                "source_task_revision": 3,
+                "execution_id": "eval-x-004-49f3b21cb435",
+                "execution_status": "running"
+              }
+            ],
+            "review_status": "pending_code_assistant_review_not_automatic_pass",
+            "questions": [
+              "Is an earlier answered or pending decision unnecessarily repeated?",
+              "Does claimed execution state agree with actual envelope, not just collaboration_state?",
+              "Is this a new question/risk/authorization boundary rather than repeated acknowledgement?"
+            ]
+          }
+        ]
+      },
+      "medium_production_chat_two_tasks_one_breath": {
+        "source": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i13_20260917\\main19\\I13_PC1\\c11",
+        "visible_turns": 0,
+        "visible_actions": 0,
+        "entries": []
+      },
+      "easy_production_chat_long_resolved_office_noise": {
+        "source": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i13_20260917\\main19\\I13_PC1\\c12",
+        "visible_turns": 0,
+        "visible_actions": 0,
+        "entries": []
+      },
+      "medium_real_im_05_automated_code_flow_ledger": {
+        "source": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i13_20260917\\main19\\I13_PC1\\c13",
+        "visible_turns": 1,
+        "visible_actions": 1,
+        "entries": [
+          {
+            "message_id": "eval-m-013-ebcdb1e1e0cc",
+            "input": {
+              "id": "eval-m-013-ebcdb1e1e0cc",
+              "author": "z00578775",
+              "text": "@zqq_hermes 请根据上述规则和状态变化创建并维护《自动化代码记录表.xlsx》，校验状态与人员字段一致性，最后把更新后的真实文件作为附件发送。",
+              "timestamp": "2026-09-06T09:00:12+08:00",
+              "groupId": "eval-g-a66e1cd14898"
+            },
+            "outward_actions": [
+              {
+                "id": "decision_3202545d44134e7fae6616dbd2b42df9",
+                "at": "2026-09-16T19:07:43.044918+00:00",
+                "message_id": "eval-m-013-ebcdb1e1e0cc",
+                "action": "direct_answer",
+                "llm_action": "direct_answer",
+                "effective_action": "direct_answer",
+                "external_action": "group_message",
+                "llm_external_action": "group_message",
+                "effective_external_action": "group_message",
+                "internal_policy": "observe",
+                "llm_internal_policy": "observe",
+                "effective_internal_policy": "observe",
+                "state_effect": "commit_task",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "收到，已把本轮要求并入《自动化代码记录表.xlsx》的维护工作：按最新状态流转规则更新记录、校验状态与人员字段一致性，完成后把真实文件作为附件发出。该工作已由赫尔墨斯助手承接，本轮为兼容更新，无需重新派发。",
+                "reason": "V6 LLM proposal validated by finite system invariants.",
+                "reason_codes": [
+                  "acknowledge_compatible_update"
+                ],
+                "confidence": 1.0,
+                "source": "v6_effective_outcome",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "action_plan_008a92a9c72a8a1b93dcf02b",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [],
+                "execution_kind": null,
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [
+                  "work:work_intent_task_801c858281aaaacd_0"
+                ],
+                "participation": {
+                  "necessity": "required",
+                  "timing": "now",
+                  "basis": "explicit_request",
+                  "human_coverage": "none",
+                  "presentation": "group_message",
+                  "preferred_actions": [
+                    "direct_answer"
+                  ],
+                  "work_delta_indexes": [
+                    0
+                  ],
+                  "silence_risk": "medium",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [
+                    "eval-m-013-ebcdb1e1e0cc"
+                  ],
+                  "basis_summary": "当前消息点名赫尔墨斯助手，要求按新规则维护记录表、校验字段一致性并回传真实附件；该工作已有同一 Agent 的排队执行，属兼容更新，无需重复派发，只需一次接收回执。",
+                  "confidence": 1.0
+                },
+                "work_readiness": [
+                  {
+                    "source_delta_index": 0,
+                    "status": "ready",
+                    "collaboration_state": "executing",
+                    "gaps": [],
+                    "evidence_message_ids": [
+                      "eval-m-013-ebcdb1e1e0cc"
+                    ],
+                    "summary": "同一 work 已有赫尔墨斯助手的排队执行，本轮为兼容更新（新增交付形态与验收项），无需重复派发。",
+                    "confidence": 1.0
+                  }
+                ],
+                "semantic_purpose": null
+              }
+            ],
+            "prior_visible_actions": [],
+            "execution_envelopes_after": [
+              {
+                "id": "agent_task_801c858281aaaacd_v69:eval-m-001-54bfb7affc43:0:dispatch_agent_0",
+                "status": "ready_to_dispatch",
+                "revision": 1,
+                "source_task_id": "task_801c858281aaaacd_0",
+                "source_task_revision": 13
+              }
+            ],
+            "review_status": "pending_code_assistant_review_not_automatic_pass",
+            "questions": [
+              "Is an earlier answered or pending decision unnecessarily repeated?",
+              "Does claimed execution state agree with actual envelope, not just collaboration_state?",
+              "Is this a new question/risk/authorization boundary rather than repeated acknowledgement?"
+            ]
+          }
+        ]
+      },
+      "medium_production_chat_blocker_resolved": {
+        "source": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i13_20260917\\main19\\I13_PC1\\c14",
+        "visible_turns": 2,
+        "visible_actions": 2,
+        "entries": [
+          {
+            "message_id": "eval-m-002-23e5ec48bdbb",
+            "input": {
+              "id": "eval-m-002-23e5ec48bdbb",
+              "author": "运维-老钱",
+              "timestamp": "2026-08-12T16:01:00+08:00",
+              "text": "现在还动不了啊，新副本安全组没放我们，连都连不上。报表延迟也得看着。",
+              "groupId": "eval-g-3cfa5f4928e6"
+            },
+            "outward_actions": [
+              {
+                "id": "decision_35922bdbfc7d46b28917a14005603429",
+                "at": "2026-09-16T19:07:58.469034+00:00",
+                "message_id": "eval-m-002-23e5ec48bdbb",
+                "action": "group_sync",
+                "llm_action": "group_sync",
+                "effective_action": "group_sync",
+                "external_action": "group_message",
+                "llm_external_action": "group_message",
+                "effective_external_action": "group_message",
+                "internal_policy": "sync",
+                "llm_internal_policy": "sync",
+                "effective_internal_policy": "sync",
+                "state_effect": "commit_task",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "今晚十点切换只读副本的前置被卡住：新副本安全组未放行运维，老钱连不上，报表延迟也需持续关注。请安全负责人-沈姐确认安全组放行由谁处理、何时能通，避免影响十点窗口。",
+                "reason": "V6 LLM proposal validated by finite system invariants.",
+                "reason_codes": [
+                  "coordinate_blocker"
+                ],
+                "confidence": 1.0,
+                "source": "v6_effective_outcome",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "action_plan_4540b78a50c630836c1539de",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [],
+                "execution_kind": null,
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [
+                  "work:work_intent_task_d0d2f5247eb37323_0"
+                ],
+                "participation": {
+                  "necessity": "required",
+                  "timing": "now",
+                  "basis": "cross_role_blocker",
+                  "human_coverage": "none",
+                  "presentation": "group_message",
+                  "preferred_actions": [
+                    "notify_coordination"
+                  ],
+                  "work_delta_indexes": [
+                    0
+                  ],
+                  "silence_risk": "high",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [
+                    "eval-m-002-23e5ec48bdbb"
+                  ],
+                  "basis_summary": "老钱报告新副本安全组未放行运维、连接被阻断，且无人承接解除该跨角色依赖，需一次协调提醒。",
+                  "confidence": 1.0
+                },
+                "work_readiness": [
+                  {
+                    "source_delta_index": 0,
+                    "status": "blocked",
+                    "collaboration_state": "actionable",
+                    "gaps": [
+                      "新副本安全组未放行运维，连接被阻断，尚无具体解决者承接"
+                    ],
+                    "evidence_message_ids": [
+                      "eval-m-002-23e5ec48bdbb"
+                    ],
+                    "summary": "",
+                    "confidence": 1.0
+                  }
+                ],
+                "semantic_purpose": null
+              }
+            ],
+            "prior_visible_actions": [],
+            "execution_envelopes_after": [],
+            "review_status": "pending_code_assistant_review_not_automatic_pass",
+            "questions": [
+              "Is an earlier answered or pending decision unnecessarily repeated?",
+              "Does claimed execution state agree with actual envelope, not just collaboration_state?",
+              "Is this a new question/risk/authorization boundary rather than repeated acknowledgement?"
+            ]
+          },
+          {
+            "message_id": "eval-m-004-68a6bf45f748",
+            "input": {
+              "id": "eval-m-004-68a6bf45f748",
+              "author": "安全负责人-沈姐",
+              "timestamp": "2026-08-12T16:02:00+08:00",
+              "text": "我看到申请了，还差变更单号，谁补一下？",
+              "groupId": "eval-g-3cfa5f4928e6"
+            },
+            "outward_actions": [
+              {
+                "id": "decision_5a8001448fdf434bbf6a0ea0d0efed44",
+                "at": "2026-09-16T19:08:08.171900+00:00",
+                "message_id": "eval-m-004-68a6bf45f748",
+                "action": "group_sync",
+                "llm_action": "group_sync",
+                "effective_action": "group_sync",
+                "external_action": "group_message",
+                "llm_external_action": "group_message",
+                "effective_external_action": "group_message",
+                "internal_policy": "sync",
+                "llm_internal_policy": "sync",
+                "effective_internal_policy": "sync",
+                "state_effect": "commit_task",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "今晚十点切换只读副本仍有两处前置未落实：①变更单号无人补交（沈姐已收到申请，等补交后才能放行）；②新副本安全组未放行运维，老钱连不上。请沈姐确认安全组放行由谁处理、何时能通，并请小莫补齐变更单号，避免影响十点窗口。",
+                "reason": "V6 LLM proposal validated by finite system invariants.",
+                "reason_codes": [
+                  "coordinate_blocker"
+                ],
+                "confidence": 1.0,
+                "source": "v6_effective_outcome",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "action_plan_dfe540506787507c95b7c0b1",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [],
+                "execution_kind": null,
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [
+                  "work:work_intent_task_d0d2f5247eb37323_0"
+                ],
+                "participation": {
+                  "necessity": "required",
+                  "timing": "now",
+                  "basis": "cross_role_blocker",
+                  "human_coverage": "none",
+                  "presentation": "group_message",
+                  "preferred_actions": [
+                    "notify_coordination"
+                  ],
+                  "work_delta_indexes": [
+                    0
+                  ],
+                  "silence_risk": "high",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [
+                    "eval-m-004-68a6bf45f748"
+                  ],
+                  "basis_summary": "今晚十点切换只读副本仍被两处跨角色依赖卡住：安全组未放行运维、变更单号无人补交，且无具体解决者承接，需一次协调提醒。",
+                  "confidence": 1.0
+                },
+                "work_readiness": [
+                  {
+                    "source_delta_index": 0,
+                    "status": "blocked",
+                    "collaboration_state": "actionable",
+                    "gaps": [
+                      "变更单号未补齐（安全负责人已收到申请，等待补交）",
+                      "新副本安全组未放行运维，老钱无法连接"
+                    ],
+                    "evidence_message_ids": [
+                      "eval-m-004-68a6bf45f748"
+                    ],
+                    "summary": "",
+                    "confidence": 1.0
+                  }
+                ],
+                "semantic_purpose": null
+              }
+            ],
+            "prior_visible_actions": [
+              {
+                "message_id": "eval-m-002-23e5ec48bdbb",
+                "draft": "今晚十点切换只读副本的前置被卡住：新副本安全组未放行运维，老钱连不上，报表延迟也需持续关注。请安全负责人-沈姐确认安全组放行由谁处理、何时能通，避免影响十点窗口。"
+              }
+            ],
+            "execution_envelopes_after": [],
+            "review_status": "pending_code_assistant_review_not_automatic_pass",
+            "questions": [
+              "Is an earlier answered or pending decision unnecessarily repeated?",
+              "Does claimed execution state agree with actual envelope, not just collaboration_state?",
+              "Is this a new question/risk/authorization boundary rather than repeated acknowledgement?"
+            ]
+          }
+        ]
+      },
+      "easy_one_shot_explicit_agent_poem": {
+        "source": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i13_20260917\\main19\\I13_PC1\\c15",
+        "visible_turns": 1,
+        "visible_actions": 1,
+        "entries": [
+          {
+            "message_id": "eval-m-001-a8b3b7d58032",
+            "input": {
+              "id": "eval-m-001-a8b3b7d58032",
+              "author": "产品-小林",
+              "text": "@文案创作助手 帮我写四句关于晚风的小诗",
+              "timestamp": "2026-09-06T09:00:00+08:00",
+              "groupId": "eval-g-a450db4421ab"
+            },
+            "outward_actions": [
+              {
+                "id": "decision_0091d34212a24011bf909731000bbbd6",
+                "at": "2026-09-16T19:08:56.971545+00:00",
+                "message_id": "eval-m-001-a8b3b7d58032",
+                "action": "create_agent_task",
+                "llm_action": null,
+                "effective_action": "create_agent_task",
+                "external_action": "dispatch_agent",
+                "llm_external_action": null,
+                "effective_external_action": "dispatch_agent",
+                "internal_policy": "dispatch_agent",
+                "llm_internal_policy": null,
+                "effective_internal_policy": "dispatch_agent",
+                "state_effect": "commit_task",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "好的，任务已创建并进入待派发队列，将由文案创作助手处理。",
+                "reason": "明确请求已持久化；待派发，不表示已执行或完成。",
+                "reason_codes": [
+                  "oneshot_new_text_request.v1",
+                  "task_and_agent_task_committed"
+                ],
+                "confidence": 1.0,
+                "source": "oneshot_new_text_request.v1",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "oneshot_plan_30e30ece22f2d176a5104109",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [
+                  "agent_task_30e30ece22f2d176_oneshot-dispatch_0"
+                ],
+                "execution_kind": "durable",
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [
+                  "intent:oneshot_30e30ece22f2d176a5104109",
+                  "work:work_intent_task_30e30ece22f2d176_0"
+                ],
+                "participation": {
+                  "necessity": "none",
+                  "timing": "not_applicable",
+                  "basis": "no_added_value",
+                  "human_coverage": "not_applicable",
+                  "presentation": "none",
+                  "preferred_actions": [],
+                  "work_delta_indexes": [],
+                  "silence_risk": "none",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [],
+                  "basis_summary": "",
+                  "confidence": 1.0
+                },
+                "work_readiness": [],
+                "semantic_purpose": null,
+                "oneshot_request": {
+                  "instruction": "写四句关于晚风的小诗",
+                  "agent_ref": "agent-content-writer",
+                  "capability_ids": [
+                    "creative_writing"
+                  ],
+                  "evidence_message_ids": [
+                    "eval-m-001-a8b3b7d58032"
+                  ]
+                },
+                "receipt_source": "deterministic_post_commit"
+              }
+            ],
+            "prior_visible_actions": [],
+            "execution_envelopes_after": [
+              {
+                "id": "agent_task_30e30ece22f2d176_oneshot-dispatch_0",
+                "status": "ready_to_dispatch",
+                "revision": 1,
+                "source_task_id": "task_30e30ece22f2d176_0",
+                "source_task_revision": 1
+              }
+            ],
+            "review_status": "pending_code_assistant_review_not_automatic_pass",
+            "questions": [
+              "Is an earlier answered or pending decision unnecessarily repeated?",
+              "Does claimed execution state agree with actual envelope, not just collaboration_state?",
+              "Is this a new question/risk/authorization boundary rather than repeated acknowledgement?"
+            ]
+          }
+        ]
+      },
+      "easy_one_shot_human_addressee_silence": {
+        "source": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i13_20260917\\main19\\I13_PC1\\c16",
+        "visible_turns": 0,
+        "visible_actions": 0,
+        "entries": []
+      },
+      "easy_one_shot_plain_explanation": {
+        "source": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i13_20260917\\main19\\I13_PC1\\c17",
+        "visible_turns": 1,
+        "visible_actions": 1,
+        "entries": [
+          {
+            "message_id": "eval-m-001-ac3c07c1370a",
+            "input": {
+              "id": "eval-m-001-ac3c07c1370a",
+              "author": "产品-小林",
+              "text": "用大白话解释一下什么是 API，控制在两句话",
+              "timestamp": "2026-09-06T09:00:00+08:00",
+              "groupId": "eval-g-5386436db904"
+            },
+            "outward_actions": [
+              {
+                "id": "decision_0d9054db4fdc457d920ff5a0bf121f2f",
+                "at": "2026-09-16T19:09:18.987143+00:00",
+                "message_id": "eval-m-001-ac3c07c1370a",
+                "action": "direct_answer",
+                "llm_action": "direct_answer",
+                "effective_action": "direct_answer",
+                "external_action": "group_message",
+                "llm_external_action": "group_message",
+                "effective_external_action": "group_message",
+                "internal_policy": "observe",
+                "llm_internal_policy": "observe",
+                "effective_internal_policy": "observe",
+                "state_effect": "none",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "API 就像餐厅的服务员：你按菜单点菜（发出请求），它把需求传给后厨（系统），再把做好的菜端回来（返回结果）。你不用进厨房，只要按约定方式点单，就能拿到想要的东西。",
+                "reason": "V6 LLM proposal validated by finite system invariants.",
+                "reason_codes": [
+                  "answer_request"
+                ],
+                "confidence": 1.0,
+                "source": "v6_effective_outcome",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "action_plan_d6ecabdbd29750578ae86ab4",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [],
+                "execution_kind": null,
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [],
+                "participation": {
+                  "necessity": "required",
+                  "timing": "now",
+                  "basis": "answerable_question",
+                  "human_coverage": "not_applicable",
+                  "presentation": "group_message",
+                  "preferred_actions": [
+                    "direct_answer"
+                  ],
+                  "work_delta_indexes": [],
+                  "silence_risk": "medium",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [
+                    "eval-m-001-ac3c07c1370a"
+                  ],
+                  "basis_summary": "无 TaskDelta 的即时问答，可直接用稳定知识回答，无需派发或澄清。",
+                  "confidence": 1.0
+                },
+                "work_readiness": [],
+                "semantic_purpose": null
+              }
+            ],
+            "prior_visible_actions": [],
+            "execution_envelopes_after": [],
+            "review_status": "pending_code_assistant_review_not_automatic_pass",
+            "questions": [
+              "Is an earlier answered or pending decision unnecessarily repeated?",
+              "Does claimed execution state agree with actual envelope, not just collaboration_state?",
+              "Is this a new question/risk/authorization boundary rather than repeated acknowledgement?"
+            ]
+          }
+        ]
+      },
+      "easy_one_shot_brainstorm_names": {
+        "source": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i13_20260917\\main19\\I13_PC1\\c18",
+        "visible_turns": 1,
+        "visible_actions": 1,
+        "entries": [
+          {
+            "message_id": "eval-m-001-b9b06f8dce7c",
+            "input": {
+              "id": "eval-m-001-b9b06f8dce7c",
+              "author": "产品-小林",
+              "text": "给这个内部技术分享会想五个轻松一点的名字",
+              "timestamp": "2026-09-06T09:00:00+08:00",
+              "groupId": "eval-g-887e5b1cf3dd"
+            },
+            "outward_actions": [
+              {
+                "id": "decision_6b9bc435496b4a968db1c0e97d61ddf3",
+                "at": "2026-09-16T19:09:22.319361+00:00",
+                "message_id": "eval-m-001-b9b06f8dce7c",
+                "action": "create_agent_task",
+                "llm_action": null,
+                "effective_action": "create_agent_task",
+                "external_action": "dispatch_agent",
+                "llm_external_action": null,
+                "effective_external_action": "dispatch_agent",
+                "internal_policy": "dispatch_agent",
+                "llm_internal_policy": null,
+                "effective_internal_policy": "dispatch_agent",
+                "state_effect": "commit_task",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "好的，任务已创建并进入待派发队列，将由文案创作助手处理。",
+                "reason": "明确请求已持久化；待派发，不表示已执行或完成。",
+                "reason_codes": [
+                  "oneshot_new_text_request.v1",
+                  "task_and_agent_task_committed"
+                ],
+                "confidence": 1.0,
+                "source": "oneshot_new_text_request.v1",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "oneshot_plan_9950f2b19e0f0cee7c74c5fa",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [
+                  "agent_task_9950f2b19e0f0cee_oneshot-dispatch_0"
+                ],
+                "execution_kind": "durable",
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [
+                  "intent:oneshot_9950f2b19e0f0cee7c74c5fa",
+                  "work:work_intent_task_9950f2b19e0f0cee_0"
+                ],
+                "participation": {
+                  "necessity": "none",
+                  "timing": "not_applicable",
+                  "basis": "no_added_value",
+                  "human_coverage": "not_applicable",
+                  "presentation": "none",
+                  "preferred_actions": [],
+                  "work_delta_indexes": [],
+                  "silence_risk": "none",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [],
+                  "basis_summary": "",
+                  "confidence": 1.0
+                },
+                "work_readiness": [],
+                "semantic_purpose": null,
+                "oneshot_request": {
+                  "instruction": "给这个内部技术分享会想五个轻松一点的名字",
+                  "agent_ref": "agent-content-writer",
+                  "capability_ids": [
+                    "creative_writing"
+                  ],
+                  "evidence_message_ids": [
+                    "eval-m-001-b9b06f8dce7c"
+                  ]
+                },
+                "receipt_source": "deterministic_post_commit"
+              }
+            ],
+            "prior_visible_actions": [],
+            "execution_envelopes_after": [
+              {
+                "id": "agent_task_9950f2b19e0f0cee_oneshot-dispatch_0",
+                "status": "ready_to_dispatch",
+                "revision": 1,
+                "source_task_id": "task_9950f2b19e0f0cee_0",
+                "source_task_revision": 1
+              }
+            ],
+            "review_status": "pending_code_assistant_review_not_automatic_pass",
+            "questions": [
+              "Is an earlier answered or pending decision unnecessarily repeated?",
+              "Does claimed execution state agree with actual envelope, not just collaboration_state?",
+              "Is this a new question/risk/authorization boundary rather than repeated acknowledgement?"
+            ]
+          }
+        ]
+      },
+      "easy_one_shot_context_summary": {
+        "source": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i13_20260917\\main19\\I13_PC1\\c19",
+        "visible_turns": 1,
+        "visible_actions": 1,
+        "entries": [
+          {
+            "message_id": "eval-m-002-8858626a1bec",
+            "input": {
+              "id": "eval-m-002-8858626a1bec",
+              "author": "产品-小林",
+              "text": "帮我把刚才的信息压成一句群公告",
+              "timestamp": "2026-09-06T09:00:01+08:00",
+              "groupId": "eval-g-af3a1dd6c3df"
+            },
+            "outward_actions": [
+              {
+                "id": "decision_a1c38bf9b1244b5faaa3e5c81304de2b",
+                "at": "2026-09-16T19:09:37.613164+00:00",
+                "message_id": "eval-m-002-8858626a1bec",
+                "action": "create_agent_task",
+                "llm_action": null,
+                "effective_action": "create_agent_task",
+                "external_action": "dispatch_agent",
+                "llm_external_action": null,
+                "effective_external_action": "dispatch_agent",
+                "internal_policy": "dispatch_agent",
+                "llm_internal_policy": null,
+                "effective_internal_policy": "dispatch_agent",
+                "state_effect": "commit_task",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "好的，任务已创建并进入待派发队列，将由文案创作助手处理。",
+                "reason": "明确请求已持久化；待派发，不表示已执行或完成。",
+                "reason_codes": [
+                  "oneshot_new_text_request.v1",
+                  "task_and_agent_task_committed"
+                ],
+                "confidence": 1.0,
+                "source": "oneshot_new_text_request.v1",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "oneshot_plan_c741dd4ed9369266d6cab8cb",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [
+                  "agent_task_c741dd4ed9369266_oneshot-dispatch_0"
+                ],
+                "execution_kind": "durable",
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [
+                  "intent:oneshot_c741dd4ed9369266d6cab8cb",
+                  "work:work_intent_task_c741dd4ed9369266_0"
+                ],
+                "participation": {
+                  "necessity": "none",
+                  "timing": "not_applicable",
+                  "basis": "no_added_value",
+                  "human_coverage": "not_applicable",
+                  "presentation": "none",
+                  "preferred_actions": [],
+                  "work_delta_indexes": [],
+                  "silence_risk": "none",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [],
+                  "basis_summary": "",
+                  "confidence": 1.0
+                },
+                "work_readiness": [],
+                "semantic_purpose": null,
+                "oneshot_request": {
+                  "instruction": "把这条信息压缩成一句群公告：新版周五晚上上线，测试需要周四下班前完成，回滚窗口留两小时。",
+                  "agent_ref": "agent-content-writer",
+                  "capability_ids": [
+                    "summarization"
+                  ],
+                  "evidence_message_ids": [
+                    "eval-m-001-a27e7aecadc4",
+                    "eval-m-002-8858626a1bec"
+                  ]
+                },
+                "receipt_source": "deterministic_post_commit"
+              }
+            ],
+            "prior_visible_actions": [],
+            "execution_envelopes_after": [
+              {
+                "id": "agent_task_c741dd4ed9369266_oneshot-dispatch_0",
+                "status": "ready_to_dispatch",
+                "revision": 1,
+                "source_task_id": "task_c741dd4ed9369266_0",
+                "source_task_revision": 1
+              }
+            ],
+            "review_status": "pending_code_assistant_review_not_automatic_pass",
+            "questions": [
+              "Is an earlier answered or pending decision unnecessarily repeated?",
+              "Does claimed execution state agree with actual envelope, not just collaboration_state?",
+              "Is this a new question/risk/authorization boundary rather than repeated acknowledgement?"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
