@@ -51,6 +51,8 @@ class SemanticObservationPipelineV65:
         agent_tasks: list[dict[str, Any]] | None = None,
         external_context: dict[str, Any] | None = None,
     ) -> PipelineBatchV65:
+        from ..independent_entry import selected_version
+        independent_version = selected_version()
         prefilters = [prefilter_message(message) for message in messages]
         routes = [
             decide_cost_route(
@@ -112,12 +114,15 @@ class SemanticObservationPipelineV65:
             if enabled():
                 from ..oneshot_entry.provider import run_entry_planner
                 planner = run_entry_planner
+            elif independent_version != "off":
+                from ..independent_entry.planner import run_independent_planner
+                planner = run_independent_planner
             extracted, provider_meta = await planner(
                 payload,
                 force_mock=force_mock,
                 model=model,
             )
-            if enabled():
+            if enabled() or independent_version != "off":
                 oneshot_requests = provider_meta.pop("oneshot_requests", {})
             observations = {
                 item.message_id: item for item in extracted.message_results
@@ -158,6 +163,8 @@ class SemanticObservationPipelineV65:
                     "output_token_budget": provider_meta.get(
                         "output_token_budget"
                     ),
+                    **({"independent_entry": provider_meta["independent_entry_prompt_budget"]}
+                       if "independent_entry_prompt_budget" in provider_meta else {}),
                 },
             }
 
@@ -180,6 +187,8 @@ class SemanticObservationPipelineV65:
                 meta["usage"] = {}
                 meta["usage_shared_by_batch"] = True
                 meta["provider_call_count"] = 0
+                if "independent_entry_call_count" in meta:
+                    meta["independent_entry_call_count"] = 0
                 meta["semantic_invocation_count"] = 0
                 meta["serial_fallback_count"] = 0
                 meta["initial_valid_message_count"] = 0

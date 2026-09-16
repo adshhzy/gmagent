@@ -1,0 +1,30 @@
+# 意图识别版本与证据登记
+
+维护规则：实现、行为合同、模型评测结果分别版本化；候选不自动成为默认。历史报告与冻结金标只读，负向结果不覆盖。模型/供应商/运行日期不同的成绩不冒充严格因果对照。
+
+## 当前开发线（2026-09-16）
+
+工作目录：`D:/dev/MAOS/gmagent-v696-narrow-20260915`。开发分支：`codex/v696-independent-entry-i1-20260916`。
+
+| 版本 | 源码定位 | 文档与证据 | 状态 |
+|---|---|---|---|
+| V6.9.6 历史行为基线 | `fb1451c1` | [历史比较及来源](../reports/SERVICE_ENTRY_HISTORY_AND_DELTA_20260916.md) | 历史参考，不是当日模型复测 |
+| 当前 legacy＋PC1 | `ef489d9c`，N1 关闭 | [PC1 与历史差异审计](../reports/SERVICE_ENTRY_HISTORY_AND_DELTA_20260916.md) | 本轮旧链对照；不等同历史源码 |
+| N1 窄入口 | 初版 `65c78553`；后续至 `ef489d9c` | [技术合同](v696-narrow-oneshot-n1.md)、[N1.2.3 测评](../reports/NARROW_N123_PROTOCOL_20260915_RESULT.md) | 共享 Observer 输出的既有实验；保留 |
+| Shadow P1 | `experiments/service_lane_shadow_v1/`，随 `be650f6a` 保存 | [测评](../reports/SERVICE_LANE_SHADOW_RESULT_20260916.md)、[复核](../reports/SERVICE_LANE_SHADOW_REVIEW_20260916.md) | 真人误接等负向，拒绝晋级；冻结 |
+| I1 A/B | 本开发分支，新 `independent_entry/` | [技术合同](v696-independent-entry-i1.md) | 独立入口候选，默认关闭；成绩以本轮结果报告为准 |
+
+S1、O1.1、V7 等更早尝试的具体 SHA、职责与测评口径详见[历史方案审计](../reports/SERVICE_ENTRY_HISTORY_AND_DELTA_20260916.md)，不将其失败经验抹去或重新命名为新方案。
+
+## 快照与回退
+
+- 本轮改动前运行时代码：`ef489d9c`。
+- 包含此前未跟踪实验、报告、脚本和测试的完整本地安全提交：`be650f6a`。
+- 对应本地标签：`safety/pre-independent-entry-i1-20260916`。
+- 业务开关回退：`GM_AGENT_INDEPENDENT_ENTRY_VERSION=off`，并明确 `GM_AGENT_ONESHOT_ENTRY_VERSION=legacy`。这恢复本轮 legacy＋PC1 对照路径，不恢复历史 V6.9.6 的所有源码。
+- 源码回退：在新工作树检出安全标签，不对当前工作区执行强制 reset/checkout，不删除实验记录，不影响其他目录服务。
+- Git 标签/提交只表示可重现状态，不代表模型效果达标、GitHub 已同步或已部署。远端交付须另外核对实际 push 结果。
+
+## 每轮证据要求
+
+冻结前登记源码指纹、Prompt/Schema/输入差异、模型参数、案例来源、预算与停门。运行后记录已调用次数、有效样本、首发/追问/主动协作分项、tokens、时延和未测项。源码冻结后若修正影响模型行为，建立新候选与计划，不覆盖已跑结果。
