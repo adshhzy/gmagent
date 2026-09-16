@@ -55,9 +55,16 @@ def _assertive_clauses(text):
 
 def _literal_member_objects(clause):
     """Extract only wholly covered list syntax; never resolve an identity here."""
+    from .participant_names import mask_name_values
+    clause = mask_name_values(clause)
+    if re.match(r"\s*(?:群用途|用途|建群目的|目的)(?:也|先|就|主要)?"
+                r"(?:改为|改成|换成|还是|仍是|是|为|[：:])", clause):
+        return None
     # Completed-action checks are not polite edit requests. Do this before
     # stripping 吗/吧, which would otherwise turn 带上了吗 into 带上了.
     if re.search(r"(?:了(?:吗|么|没|没有|吧)|过(?:吗|么|没|没有)|对吧|对不对)[?？。！! ]*$", clause):
+        return None
+    if re.search(r"(?:不拉|不加|不带|不用拉|不用加|不用带)(?:吗|么|呢)[?？。！! ]*$", clause):
         return None
     text = re.sub(r'[“”「」"]', "", clause).strip()
     text = re.sub(r"(?:吗|么|呢|吧|好吗|好么|可以吗)+$", "", text).strip()
@@ -66,7 +73,13 @@ def _literal_member_objects(clause):
     if not match:
         match = re.fullmatch(r"(?:" + _MEMBER_VERB + r")(.+?)(?:进群|入群|了)?", text)
     if not match:
-        match = re.fullmatch(r"(.+?)(?:先|也|都)?(?:不拉|不加|不用拉|不用加)(?:了)?", text)
+        # A postposed withdrawal is an outstanding member requirement too.
+        # Temporal/discourse modifiers must not become part of the person's
+        # reference; double negation is not an authorization to withdraw.
+        if re.search(r"(?:别|不要|不能|不用|不必|不可)(?:再|又)?不(?:带|拉|加)", text):
+            return None
+        match = re.fullmatch(r"(.+?)(?:这次|这回|本次)?(?:先|也|都|就)?"
+                             r"(?:不拉|不加|不带|不用拉|不用加|不用带)(?:了)?", text)
     if not match:
         return None
     refs = [r.strip().lstrip("@") for r in re.split(r"、|以及|还有|和|与|及", match[1])]

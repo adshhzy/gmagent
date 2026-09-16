@@ -152,3 +152,37 @@ def test_nonassertion_words_in_distinct_or_negated_clause_do_not_erase_member_re
     assert requirement is not None
     assert requirement.get("opaque") is True
     assert "石磊" in requirement["text"]
+
+
+@pytest.mark.parametrize("rejection", ["proposal", "evidence", "identity"])
+@pytest.mark.parametrize("text", [
+    "韩舟不带了",
+    "韩舟这次先不带",
+    "韩舟先不带了",
+    "韩舟这次不用带",
+    "韩舟先不用带了",
+    "韩舟和何嘉这次先不带",
+])
+def test_explicit_postposed_omission_is_retained_after_rejection(text, rejection):
+    requirement = _rejected(text, rejection)
+    assert requirement is not None
+    assert requirement["reason"] == "identity"
+    expected = ["韩舟", "何嘉"] if "何嘉" in text else ["韩舟"]
+    assert requirement["references"] == expected
+
+
+@pytest.mark.parametrize("rejection", ["proposal", "evidence", "identity"])
+@pytest.mark.parametrize("text", [
+    "韩舟不带了吗？",
+    "韩舟不用带了吗？",
+    "韩舟不带吗？",
+    "韩舟不用带吗？",
+    "韩舟不带了对吧？",
+    "韩舟是不是不带了？",
+    "韩舟不要不带",
+    "韩舟别不带",
+    "韩舟不能不带",
+    "韩舟不用不带",
+])
+def test_postposed_omission_question_or_double_negation_is_not_removal_request(text, rejection):
+    assert _rejected(text, rejection) is None
