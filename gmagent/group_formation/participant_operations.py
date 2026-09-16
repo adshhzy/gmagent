@@ -541,6 +541,45 @@ def _recommendation_implied_by_count(op, operations, context):
                and owned.intersection(_operation_clauses(context, item.evidence)) for item in operations)
 
 
+def _agent_quantity_values(evidence):
+    """Local Agent-count bindings, excluding skill versions/capacity numbers.
+
+    This is an authorization proof only. It never fills an omitted count or
+    changes a proposed value. '2个懂Python3的Agent' binds 2, not version 3;
+    '需要能处理2个项目的Agent' has no Agent-count binding.
+    """
+    agent = r"(?:agent|智能体|机器人|助手)(?![a-z])"
+    request = (r"(?:^|拉|加|加入|增加|减少|多|少|减|减掉|删掉|去掉|移除|要|需要|安排|配|配上|设置|设为|"
+               r"改成|改为|调成|保留|控制在|最多|最少|总共|一共|至少|至多|找)\s*$")
+    topic = (rf"{agent}\s*(?:的)?\s*(?:(?:人数|数量|数目|个数|目标|上限|最多|最少|总共|"
+             r"一共|总计|合计|是|为|要|需要|改为|改成|调成|设为|变成|保持|维持|"
+             r"控制在|不超过|不多于|只要|收紧到|放宽到|再|增加|减少|减掉|删掉|去掉|"
+             r"先|配|多|少|加|减|共|[:：])\s*)*$")
+    values = set()
+    for match in _NUMBERS.finditer(evidence):
+        if match.start() and re.match(r"[a-zA-Z0-9_.]", evidence[match.start() - 1]):
+            continue
+        before, after = evidence[:match.start()], evidence[match.end():]
+        if re.match(r"[0-9.]", after):
+            continue
+        number = _integer(match[0])
+        # A direct requested head noun may have a descriptive modifier. The
+        # request must immediately govern this number, not a capacity verb
+        # such as '能处理/熟悉' nested inside an Agent's capabilities.
+        head = bool(re.search(request, before) and re.match(
+            rf"\s*(?:(?:个|位|名)\s*(?:(?:合适|不同|新|专业|优秀|额外|相关|擅长|"
+            rf"懂|会|能|负责|支持|适合|做)[^，,；;。！？!?\n]{{0,32}}?)?)?{agent}", after, re.I))
+        subject = re.search(topic, before, re.I)
+        topic_count = bool(subject and re.match(
+            r"\s*(?:个|位|名)?(?:了|吧|呀|啊|呢|就|可以|即可|不变|够了)*(?:$|[，,；;。！？!?])", after)
+            and (re.match(r"\s*(?:个|位|名)", after)
+                 or re.search(r"人数|数量|数目|个数|目标|上限|最多|最少|总共|一共|总计|合计|"
+                              r"是|为|要|改|调|设|变|保持|维持|控制|超过|多于|只|共|[:：]", subject[0])))
+        if number is not None and (head or topic_count):
+            values.add(number)
+    return values
+
+
 def _shared_first_count_indices(op, operations, context):
     """Find source-equivalent quantity proposals, not permission to invent one.
 
@@ -565,6 +604,7 @@ def _shared_first_count_indices(op, operations, context):
         number = _integer(item.value)
         same_source = item.model_copy(update={"evidence": op.evidence})
         if (number is not None and number != 0
+                and any(abs(number) == abs(bound) for bound in _agent_quantity_values(op.evidence))
                 and _count_grounded(same_source, None, "agent", number)
                 and _count_relation(same_source, None, number)):
             indices.append(index)
@@ -582,11 +622,7 @@ def _independent_first_clause(op, clause):
         return True
     if not re.search(r"agent|智能体|机器人|助手", clause, re.I):
         return False
-    source = op.model_copy(update={"evidence": clause})
-    return not any(_count_grounded(source, None, target, number)
-                   for target in _explicit_count_targets(clause)
-                   for match in _NUMBERS.finditer(clause)
-                   for number in [_integer(match[0])] if number is not None)
+    return not _agent_quantity_values(clause)
 
 
 def _split_replacement_clause(op, operations, context):

@@ -13,10 +13,10 @@ from gmagent.group_formation.participant_operations import compile_operations
 from test_participant_operation_iteration import compiler, op
 
 
-def checked(compiler, text, operations, *, unknown_base=False):
+def checked(compiler, text, operations, *, unknown_base=False, initial_target=3):
     context, draft, resolver = compiler
     # One initial fixture, not a reset between conversation turns.
-    draft.max_agents, draft.max_agents_source, draft.target_agents = 8, "explicit", 3
+    draft.max_agents, draft.max_agents_source, draft.target_agents = 8, "explicit", initial_target
     draft.max_humans, draft.max_total_members = 8, 12
     if unknown_base:
         draft.target_agents = None
@@ -206,3 +206,113 @@ def test_independent_target_and_cap_can_share_one_first_refresh(compiler, revers
     assert edit.target_agents == 4 and edit.max_agents == 5 and edit.refresh_agents
     assert edit.recommendation_mode == "first" and edit.max_recommendations is None
     assert edit.semantic_metrics["decisionAudit"]["effectiveOperations"] == operations
+
+
+@pytest.mark.parametrize("text", [
+    "需要熟悉Python3的Agent",
+    "需要能处理2026年采购数据的Agent",
+    "需要能处理3D模型的Agent",
+    "需要懂v2版本数据格式的Agent",
+    "需要处理数据版本2的Agent",
+    "需要Agent分析2026年数据",
+    "需要支持HTTP2的Agent",
+    "需要懂ISO9001的Agent",
+])
+def test_domain_version_year_or_skill_digit_is_not_an_agent_quantity(compiler, text):
+    operations = [op("recommend", text, mode="first")]
+    edit, route = checked(compiler, text, operations)
+    assert route == "llm_ops" and edit.action == "edit" and edit.refresh_agents
+    assert edit.target_agents is None and edit.max_agents is None and edit.max_recommendations is None
+    assert edit.recommendation_mode == "first"
+    assert edit.semantic_metrics["decisionAudit"]["effectiveOperations"] == operations
+
+
+@pytest.mark.parametrize("text", [
+    "需要2个合适的Agent",
+    "需要三个懂Python3的Agent",
+    "Agent总共需要4个",
+    "Agent目标设为4个",
+    "Agent上限4个",
+])
+def test_real_local_quantity_still_requires_a_declared_count(compiler, text):
+    edit, _ = checked(compiler, text, [op("recommend", text, mode="first")])
+    assert_rejected(edit)
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize("text,wrong_number", [
+    ("需要熟悉Python3的Agent", 3),
+    ("需要能处理3D模型的Agent", 3),
+    ("需要懂v2版本数据格式的Agent", 2),
+    ("需要处理数据版本2的Agent", 2),
+    ("需要支持HTTP2的Agent", 2),
+])
+def test_shared_first_does_not_validate_a_count_borrowed_from_capability_digits(compiler, reverse, text, wrong_number):
+    operations = [op("count", text, target="agent", mode="exact", value=wrong_number),
+                  op("recommend", text, mode="first")]
+    if reverse:
+        operations.reverse()
+    edit, _ = checked(compiler, text, operations)
+    assert_rejected(edit)
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize("number", [2, 3])
+def test_shared_first_uses_the_real_quantity_not_a_skill_version(compiler, reverse, number):
+    text = "需要2个懂Python3的Agent"
+    operations = [op("count", text, target="agent", mode="exact", value=number),
+                  op("recommend", text, mode="first")]
+    if reverse:
+        operations.reverse()
+    edit, route = checked(compiler, text, operations)
+    if number == 3:
+        assert_rejected(edit)
+    else:
+        assert route == "llm_ops" and edit.action == "edit" and edit.target_agents == 2
+        assert edit.recommendation_mode == "first" and edit.max_recommendations is None
+        assert edit.semantic_metrics["decisionAudit"]["effectiveOperations"] == operations
+
+
+@pytest.mark.parametrize("text", [
+    "需要能处理2个项目的Agent", "需要两个项目的Agent",
+    "需要有2年经验的Agent", "需要支持4路视频的Agent",
+])
+def test_capacity_or_project_possessive_number_is_not_requested_agent_count(compiler, text):
+    operations = [op("recommend", text, mode="first")]
+    edit, route = checked(compiler, text, operations)
+    assert route == "llm_ops" and edit.action == "edit" and edit.refresh_agents
+    assert edit.target_agents is None and edit.max_agents is None and edit.max_recommendations is None
+    assert edit.semantic_metrics["decisionAudit"]["effectiveOperations"] == operations
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize("text,number", [
+    ("需要能处理2个项目的Agent", 2), ("需要两个项目的Agent", 2),
+    ("Agent需要两个项目", 2), ("需要有2年经验的Agent", 2),
+    ("需要支持4路视频的Agent", 4),
+])
+def test_capacity_and_other_head_nouns_cannot_donate_shared_count_values(compiler, reverse, text, number):
+    operations = [op("count", text, target="agent", mode="exact", value=number),
+                  op("recommend", text, mode="first")]
+    if reverse:
+        operations.reverse()
+    edit, _ = checked(compiler, text, operations)
+    assert_rejected(edit)
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize("delta", [-1, 1])
+def test_shared_first_preserves_signed_negative_delta_without_reversing_it(compiler, reverse, delta):
+    text = "减少一个Agent"
+    operations = [op("count", text, target="agent", mode="delta", value=delta),
+                  op("recommend", text, mode="first")]
+    if reverse:
+        operations.reverse()
+    edit, route = checked(compiler, text, operations, initial_target=2)
+    if delta == 1:
+        assert_rejected(edit)
+    else:
+        assert route == "llm_ops" and edit.action == "edit" and edit.target_agents == 1
+        assert edit.refresh_agents and edit.recommendation_mode == "first"
+        assert edit.semantic_metrics["decisionAudit"]["effectiveOperations"] == operations
+        assert next(item["value"] for item in edit.semantic_operations if item["op"] == "count") == -1
