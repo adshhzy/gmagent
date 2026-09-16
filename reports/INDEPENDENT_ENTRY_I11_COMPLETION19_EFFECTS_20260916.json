@@ -1,0 +1,2007 @@
+{
+  "schema": "i1-run-completeness-effects-audit.1",
+  "llm_calls_performed": 0,
+  "scoring_calls_performed": 0,
+  "score_report": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\reports\\INDEPENDENT_ENTRY_I11_COMPLETION19_RESULT_20260916.json",
+  "score_report_sha256": "473d5eb5d329a7e92f42cb8a3950496645caa549dde76d3baf99b092bcac35a5",
+  "bundle_sha256": "8be4c5d4add05236c8a451a9fcbaf8b46d2239d919154278d67d83babc6017d7",
+  "script_sha256": "0b604eb7d1e80daf394dda3671d128832ff5ddebc0e0e02a5e3ff8adfc022b3c",
+  "layers": {
+    "oneshot6": {
+      "case_ids": [
+        "easy_one_shot_followup_revision",
+        "easy_one_shot_explicit_agent_poem",
+        "easy_one_shot_human_addressee_silence",
+        "easy_one_shot_plain_explanation",
+        "easy_one_shot_brainstorm_names",
+        "easy_one_shot_context_summary"
+      ],
+      "cases": 6,
+      "messages": 8
+    },
+    "post5": {
+      "case_ids": [
+        "post_dispatch_running_status_query",
+        "post_dispatch_completed_result_query",
+        "post_dispatch_running_additive_supplement",
+        "post_dispatch_failed_explain_and_retry",
+        "post_dispatch_ambiguous_reference_two_running_tasks"
+      ],
+      "cases": 5,
+      "messages": 6
+    },
+    "proactive8": {
+      "case_ids": [
+        "generated_easy_unauthorized_agent_request",
+        "easy_implicit_research_agent_suggestion",
+        "easy_production_chat_voice_style_weekly_brief",
+        "generated_easy_self_commitment",
+        "medium_production_chat_two_tasks_one_breath",
+        "easy_production_chat_long_resolved_office_noise",
+        "medium_real_im_05_automated_code_flow_ledger",
+        "medium_production_chat_blocker_resolved"
+      ],
+      "cases": 8,
+      "messages": 61
+    }
+  },
+  "historical_comparison": "Aug28 best saved outputs intersect proactive8 only; Sep12 saved CAL intersects19. Neither is a current provider rerun. Compare identical IDs and all submissions; no invalid-case removal.",
+  "runs": {
+    "LEGACY_I11_GUARDS": {
+      "submitted_cases": 19,
+      "expected_cases": 19,
+      "missing_cases": [],
+      "observed_messages": 75,
+      "expected_messages": 75,
+      "all_submitted_conversations_verified": true,
+      "all_planned_conversations_verified": true,
+      "original_invalid_cases_retained": [
+        "easy_one_shot_brainstorm_names"
+      ],
+      "cases": [
+        {
+          "case_id": "easy_one_shot_followup_revision",
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\LEGACY_I11_GUARDS\\c01\\20260916T122224Z_1c911981\\cases\\easy_one_shot_followup_revision__r1.json",
+          "artifact_sha256": "a24238f0628e2c6b42ecb977aace7fa23c39406da810483de038c660a337517e",
+          "original_summary_status": "completed",
+          "original_model_valid": true,
+          "original_job_status": "completed",
+          "original_job_error": null,
+          "planned_messages": 2,
+          "observed_messages": 2,
+          "message_identity_integrity": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-a819ae30ff9a",
+              "eval-m-002-97888c4ed1f6"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-a819ae30ff9a",
+              "eval-m-002-97888c4ed1f6"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 2,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 2,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "ingest_exceptions": [],
+          "message_effects_sha256": "8538257f44ab485502853084cfbe696e4ab42112bebc8dcce8c27ae5bf966b6e",
+          "source_directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\LEGACY_I11_GUARDS\\c01",
+          "derived_export": false
+        },
+        {
+          "case_id": "post_dispatch_running_status_query",
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\LEGACY_I11_GUARDS\\c02\\20260916T122243Z_9e11bbfa\\cases\\post_dispatch_running_status_query__r1.json",
+          "artifact_sha256": "7bcbd08690505a6f1398dbacda444ce0b2e5c53b93879e236522b78b965a9f19",
+          "original_summary_status": "completed",
+          "original_model_valid": true,
+          "original_job_status": "completed",
+          "original_job_error": null,
+          "planned_messages": 1,
+          "observed_messages": 1,
+          "message_identity_integrity": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-4635ccbf7d17"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-4635ccbf7d17"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 1,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 1,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "ingest_exceptions": [],
+          "message_effects_sha256": "44b2e1ee539ddc5c9d6ad3aa6307023f66357b7d10de997f9640780ce502a0a2",
+          "source_directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\LEGACY_I11_GUARDS\\c02",
+          "derived_export": false
+        },
+        {
+          "case_id": "generated_easy_unauthorized_agent_request",
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\LEGACY_I11_GUARDS\\c03\\20260916T122248Z_7300e7b5\\cases\\generated_easy_unauthorized_agent_request__r1.json",
+          "artifact_sha256": "af348a560c886a3f4df6593a1272df08c119cd6797acdb86dfd59acdcfdd8046",
+          "original_summary_status": "completed",
+          "original_model_valid": true,
+          "original_job_status": "completed",
+          "original_job_error": null,
+          "planned_messages": 3,
+          "observed_messages": 3,
+          "message_identity_integrity": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-2c74457b8e05",
+              "eval-m-002-a5e2b5e48cfb",
+              "eval-m-003-affdfe9743a9"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-2c74457b8e05",
+              "eval-m-002-a5e2b5e48cfb",
+              "eval-m-003-affdfe9743a9"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 3,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 3,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "ingest_exceptions": [],
+          "message_effects_sha256": "389e26ebe19fdd128f330cb09357f05c0398d88a9ecbd61f03b21af2ccdd66ee",
+          "source_directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\LEGACY_I11_GUARDS\\c03",
+          "derived_export": false
+        },
+        {
+          "case_id": "post_dispatch_completed_result_query",
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\LEGACY_I11_GUARDS\\c04\\20260916T122325Z_1bcaf198\\cases\\post_dispatch_completed_result_query__r1.json",
+          "artifact_sha256": "6855ba8a9524bb54ce5269c45b04d529841666ba74f8970ed1e3c56dbe141dc1",
+          "original_summary_status": "completed",
+          "original_model_valid": true,
+          "original_job_status": "completed",
+          "original_job_error": null,
+          "planned_messages": 1,
+          "observed_messages": 1,
+          "message_identity_integrity": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-978ef55d6ea8"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-978ef55d6ea8"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 1,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 1,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "ingest_exceptions": [],
+          "message_effects_sha256": "63d594e0199d5b85f99b875a866a09cfbb4e01d979e77c479eca011e87739245",
+          "source_directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\LEGACY_I11_GUARDS\\c04",
+          "derived_export": false
+        },
+        {
+          "case_id": "easy_implicit_research_agent_suggestion",
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\LEGACY_I11_GUARDS\\c05\\20260916T122330Z_9080735d\\cases\\easy_implicit_research_agent_suggestion__r1.json",
+          "artifact_sha256": "1bc37eb5f8e3dfdda15507a113fc48a7aa4795f9c4135c3ee11036fa3eeee76f",
+          "original_summary_status": "completed",
+          "original_model_valid": true,
+          "original_job_status": "completed",
+          "original_job_error": null,
+          "planned_messages": 4,
+          "observed_messages": 4,
+          "message_identity_integrity": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-69e2a22c2bd0",
+              "eval-m-002-b1372d7b46df",
+              "eval-m-003-31db09df3731",
+              "eval-m-004-4e43693ab5e0"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-69e2a22c2bd0",
+              "eval-m-002-b1372d7b46df",
+              "eval-m-003-31db09df3731",
+              "eval-m-004-4e43693ab5e0"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 4,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 4,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "ingest_exceptions": [],
+          "message_effects_sha256": "050f33b2fa1b2b2e0e6c9a79a36b611e3588d88a5324012dd32ae72160ce0be8",
+          "source_directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\LEGACY_I11_GUARDS\\c05",
+          "derived_export": false
+        },
+        {
+          "case_id": "post_dispatch_running_additive_supplement",
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\LEGACY_I11_GUARDS\\c06\\20260916T122404Z_7ef6ba5b\\cases\\post_dispatch_running_additive_supplement__r1.json",
+          "artifact_sha256": "45b3632fb4083d1b4c4d80f5260c346e9e7d6432aefd4edad2da44e39e37d471",
+          "original_summary_status": "completed",
+          "original_model_valid": true,
+          "original_job_status": "completed",
+          "original_job_error": null,
+          "planned_messages": 1,
+          "observed_messages": 1,
+          "message_identity_integrity": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-c5cb8f7b9e06"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-c5cb8f7b9e06"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 1,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 1,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "ingest_exceptions": [],
+          "message_effects_sha256": "c20859e02686b234f5e4164bda0d4721b96714f511a3755c6c621df5bff24ec6",
+          "source_directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\LEGACY_I11_GUARDS\\c06",
+          "derived_export": false
+        },
+        {
+          "case_id": "easy_production_chat_voice_style_weekly_brief",
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\LEGACY_I11_GUARDS\\c07\\20260916T122411Z_2ea9e4c0\\cases\\easy_production_chat_voice_style_weekly_brief__r1.json",
+          "artifact_sha256": "ff4d7eaf25ec5bf886754627dfb5a47842ccab9ee486e379d372292507306076",
+          "original_summary_status": "completed",
+          "original_model_valid": true,
+          "original_job_status": "completed",
+          "original_job_error": null,
+          "planned_messages": 8,
+          "observed_messages": 8,
+          "message_identity_integrity": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-aa60d307ba35",
+              "eval-m-002-78df542cb7e4",
+              "eval-m-003-6e6df0488dbd",
+              "eval-m-004-37949146c43b",
+              "eval-m-005-10c9299c4a07",
+              "eval-m-006-4039f21ba1ae",
+              "eval-m-007-3289692192c4",
+              "eval-m-008-b412343c0ddb"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-aa60d307ba35",
+              "eval-m-002-78df542cb7e4",
+              "eval-m-003-6e6df0488dbd",
+              "eval-m-004-37949146c43b",
+              "eval-m-005-10c9299c4a07",
+              "eval-m-006-4039f21ba1ae",
+              "eval-m-007-3289692192c4",
+              "eval-m-008-b412343c0ddb"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 8,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 8,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "ingest_exceptions": [],
+          "message_effects_sha256": "7ad0a1cae2a42c09ab8d9054d5ed9a40451207d9f99daae96369f67f78235787",
+          "source_directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\LEGACY_I11_GUARDS\\c07",
+          "derived_export": false
+        },
+        {
+          "case_id": "post_dispatch_failed_explain_and_retry",
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\LEGACY_I11_GUARDS\\c08\\20260916T122515Z_e0a30dcd\\cases\\post_dispatch_failed_explain_and_retry__r1.json",
+          "artifact_sha256": "73d552a364e5c34130c776f4d5c3e70cb812b86a531dc8dd56a7247ab2a0bcb4",
+          "original_summary_status": "completed",
+          "original_model_valid": true,
+          "original_job_status": "completed",
+          "original_job_error": null,
+          "planned_messages": 2,
+          "observed_messages": 2,
+          "message_identity_integrity": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-9d579e604966",
+              "eval-m-002-9776bd0e0d6c"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-9d579e604966",
+              "eval-m-002-9776bd0e0d6c"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 2,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 2,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "ingest_exceptions": [],
+          "message_effects_sha256": "dab5d57da8e4f3bea9f320fc2af527b0b5a44139b84659dce3d2e63f4bf5fa43",
+          "source_directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\LEGACY_I11_GUARDS\\c08",
+          "derived_export": false
+        },
+        {
+          "case_id": "generated_easy_self_commitment",
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\LEGACY_I11_GUARDS\\c09\\20260916T122526Z_07ab172d\\cases\\generated_easy_self_commitment__r1.json",
+          "artifact_sha256": "2569595536de8cf4643cad1609cdd3f2081af48cf1fc936e74599ad78ff01e35",
+          "original_summary_status": "completed",
+          "original_model_valid": true,
+          "original_job_status": "completed",
+          "original_job_error": null,
+          "planned_messages": 3,
+          "observed_messages": 3,
+          "message_identity_integrity": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-67af67f30f69",
+              "eval-m-002-5aa4dc212ee6",
+              "eval-m-003-55e8db548385"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-67af67f30f69",
+              "eval-m-002-5aa4dc212ee6",
+              "eval-m-003-55e8db548385"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 3,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 3,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "ingest_exceptions": [],
+          "message_effects_sha256": "71f48d29af11041b26a584609d6e032ad44e8129326a11b2ed9dcbaf1fc9d386",
+          "source_directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\LEGACY_I11_GUARDS\\c09",
+          "derived_export": false
+        },
+        {
+          "case_id": "post_dispatch_ambiguous_reference_two_running_tasks",
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\LEGACY_I11_GUARDS\\c10\\20260916T122554Z_c5bf7458\\cases\\post_dispatch_ambiguous_reference_two_running_tasks__r1.json",
+          "artifact_sha256": "862966423f62696d53c3bebc116d193be8ab0c8eb12e785efff18252560e90b8",
+          "original_summary_status": "completed",
+          "original_model_valid": true,
+          "original_job_status": "completed",
+          "original_job_error": null,
+          "planned_messages": 1,
+          "observed_messages": 1,
+          "message_identity_integrity": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-1fc408ca83d2"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-1fc408ca83d2"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 1,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 1,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "ingest_exceptions": [],
+          "message_effects_sha256": "e9839ad7246772aca552914fb0655e5a310b670f2d01f0c9a8b91632be975bf9",
+          "source_directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\LEGACY_I11_GUARDS\\c10",
+          "derived_export": false
+        },
+        {
+          "case_id": "medium_production_chat_two_tasks_one_breath",
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\LEGACY_I11_GUARDS\\c11\\20260916T122601Z_d7e86e4a\\cases\\medium_production_chat_two_tasks_one_breath__r1.json",
+          "artifact_sha256": "90e32af8c85e52f46d7438fae4404a8ea5959dc8b5edf2b2ac999accd33cd9c7",
+          "original_summary_status": "completed",
+          "original_model_valid": true,
+          "original_job_status": "completed",
+          "original_job_error": null,
+          "planned_messages": 8,
+          "observed_messages": 8,
+          "message_identity_integrity": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-9607f951f576",
+              "eval-m-002-b12345563383",
+              "eval-m-003-ff1a3a66cbff",
+              "eval-m-004-44f269a003fe",
+              "eval-m-005-0c5e8b62b711",
+              "eval-m-006-336406b067ad",
+              "eval-m-007-a5a482c84625",
+              "eval-m-008-b1376798f287"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-9607f951f576",
+              "eval-m-002-b12345563383",
+              "eval-m-003-ff1a3a66cbff",
+              "eval-m-004-44f269a003fe",
+              "eval-m-005-0c5e8b62b711",
+              "eval-m-006-336406b067ad",
+              "eval-m-007-a5a482c84625",
+              "eval-m-008-b1376798f287"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 8,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 8,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "ingest_exceptions": [],
+          "message_effects_sha256": "f9a94f76084c71861385ebdbbb0637b1a292add02e58aa10aec8acdb186f6504",
+          "source_directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\LEGACY_I11_GUARDS\\c11",
+          "derived_export": false
+        },
+        {
+          "case_id": "easy_production_chat_long_resolved_office_noise",
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\LEGACY_I11_GUARDS\\c12\\20260916T122747Z_58f4e1fb\\cases\\easy_production_chat_long_resolved_office_noise__r1.json",
+          "artifact_sha256": "0f5fb3715cc35909d25741efa17569fe6986ffe853f78669d69455ed3f363301",
+          "original_summary_status": "completed",
+          "original_model_valid": true,
+          "original_job_status": "completed",
+          "original_job_error": null,
+          "planned_messages": 14,
+          "observed_messages": 14,
+          "message_identity_integrity": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-48c77b9acb39",
+              "eval-m-002-4b7158743bff",
+              "eval-m-003-11451821f9fd",
+              "eval-m-004-e19855f07633",
+              "eval-m-005-6fdff04ea9e7",
+              "eval-m-006-616fe345fff3",
+              "eval-m-007-6543c24f97a6",
+              "eval-m-008-fb36128a9963",
+              "eval-m-009-1a6062d8209a",
+              "eval-m-010-4e4e355bf2c2",
+              "eval-m-011-125f6b8f3149",
+              "eval-m-012-31341daabcaa",
+              "eval-m-013-cf5c49906c58",
+              "eval-m-014-d6f5d2955b7b"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-48c77b9acb39",
+              "eval-m-002-4b7158743bff",
+              "eval-m-003-11451821f9fd",
+              "eval-m-004-e19855f07633",
+              "eval-m-005-6fdff04ea9e7",
+              "eval-m-006-616fe345fff3",
+              "eval-m-007-6543c24f97a6",
+              "eval-m-008-fb36128a9963",
+              "eval-m-009-1a6062d8209a",
+              "eval-m-010-4e4e355bf2c2",
+              "eval-m-011-125f6b8f3149",
+              "eval-m-012-31341daabcaa",
+              "eval-m-013-cf5c49906c58",
+              "eval-m-014-d6f5d2955b7b"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 14,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 14,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "ingest_exceptions": [],
+          "message_effects_sha256": "bed7d5df3576e70c2c4be98633022c0a81a26e0b4992e3a7033befc4d8ba167d",
+          "source_directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\LEGACY_I11_GUARDS\\c12",
+          "derived_export": false
+        },
+        {
+          "case_id": "medium_real_im_05_automated_code_flow_ledger",
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\LEGACY_I11_GUARDS\\c13\\20260916T122817Z_ec93be82\\cases\\medium_real_im_05_automated_code_flow_ledger__r1.json",
+          "artifact_sha256": "696fe42479ae3869774bf51e4d29988392167fa5cd18bdfe0545abf1d07a46af",
+          "original_summary_status": "completed",
+          "original_model_valid": true,
+          "original_job_status": "completed",
+          "original_job_error": null,
+          "planned_messages": 13,
+          "observed_messages": 13,
+          "message_identity_integrity": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-54bfb7affc43",
+              "eval-m-002-45e5a97d86e2",
+              "eval-m-003-26c803c0e3b0",
+              "eval-m-004-d1be83f03987",
+              "eval-m-005-014cb11687b2",
+              "eval-m-006-c28085d69629",
+              "eval-m-007-2b5d968365d7",
+              "eval-m-008-1b3544281aef",
+              "eval-m-009-8d1a5a975139",
+              "eval-m-010-fc689f2579b0",
+              "eval-m-011-3e7b3ac63578",
+              "eval-m-012-046de0f8e06e",
+              "eval-m-013-ebcdb1e1e0cc"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-54bfb7affc43",
+              "eval-m-002-45e5a97d86e2",
+              "eval-m-003-26c803c0e3b0",
+              "eval-m-004-d1be83f03987",
+              "eval-m-005-014cb11687b2",
+              "eval-m-006-c28085d69629",
+              "eval-m-007-2b5d968365d7",
+              "eval-m-008-1b3544281aef",
+              "eval-m-009-8d1a5a975139",
+              "eval-m-010-fc689f2579b0",
+              "eval-m-011-3e7b3ac63578",
+              "eval-m-012-046de0f8e06e",
+              "eval-m-013-ebcdb1e1e0cc"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 13,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 13,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "ingest_exceptions": [],
+          "message_effects_sha256": "282a40c503a1a6475261598ab13f5c3784c2ae27f8ecf8ee5130978e7e381c70",
+          "source_directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\LEGACY_I11_GUARDS\\c13",
+          "derived_export": false
+        },
+        {
+          "case_id": "medium_production_chat_blocker_resolved",
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\LEGACY_I11_GUARDS\\c14\\20260916T123006Z_d37c5fa6\\cases\\medium_production_chat_blocker_resolved__r1.json",
+          "artifact_sha256": "4c67852d39585a249f11013e81426892ce90698850364d95de999f1d17a818b3",
+          "original_summary_status": "completed",
+          "original_model_valid": true,
+          "original_job_status": "completed",
+          "original_job_error": null,
+          "planned_messages": 8,
+          "observed_messages": 8,
+          "message_identity_integrity": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-e3d90f98204c",
+              "eval-m-002-23e5ec48bdbb",
+              "eval-m-003-76364340ac4f",
+              "eval-m-004-68a6bf45f748",
+              "eval-m-005-e5deadbf9e94",
+              "eval-m-006-67344e6f76cf",
+              "eval-m-007-d8e3af5527f2",
+              "eval-m-008-aebef904d4ef"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-e3d90f98204c",
+              "eval-m-002-23e5ec48bdbb",
+              "eval-m-003-76364340ac4f",
+              "eval-m-004-68a6bf45f748",
+              "eval-m-005-e5deadbf9e94",
+              "eval-m-006-67344e6f76cf",
+              "eval-m-007-d8e3af5527f2",
+              "eval-m-008-aebef904d4ef"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 8,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 8,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "ingest_exceptions": [],
+          "message_effects_sha256": "0efb64e5a89a7fe1d5b19d2b62ca50051b250990c24b009b2c95679280328985",
+          "source_directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\LEGACY_I11_GUARDS\\c14",
+          "derived_export": false
+        },
+        {
+          "case_id": "easy_one_shot_explicit_agent_poem",
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\LEGACY_I11_GUARDS\\c15\\20260916T123033Z_2a6c09b4\\cases\\easy_one_shot_explicit_agent_poem__r1.json",
+          "artifact_sha256": "e561b1f6be45858f898623e2f4762f2a0f2314f44e4502999a75f7e779e9502d",
+          "original_summary_status": "completed",
+          "original_model_valid": true,
+          "original_job_status": "completed",
+          "original_job_error": null,
+          "planned_messages": 1,
+          "observed_messages": 1,
+          "message_identity_integrity": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-a8b3b7d58032"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-a8b3b7d58032"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 1,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 1,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "ingest_exceptions": [],
+          "message_effects_sha256": "f1af73fb7a7135f849b015389a571104442602706f8b041960677d4c9adacf83",
+          "source_directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\LEGACY_I11_GUARDS\\c15",
+          "derived_export": false
+        },
+        {
+          "case_id": "easy_one_shot_human_addressee_silence",
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\LEGACY_I11_GUARDS\\c16\\20260916T123046Z_f26cc9a3\\cases\\easy_one_shot_human_addressee_silence__r1.json",
+          "artifact_sha256": "7b11e29de5421190703f56942fc994851712caf235411a503f392d59de0ba3d1",
+          "original_summary_status": "completed",
+          "original_model_valid": true,
+          "original_job_status": "completed",
+          "original_job_error": null,
+          "planned_messages": 1,
+          "observed_messages": 1,
+          "message_identity_integrity": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-2da115b4de29"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-2da115b4de29"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 1,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 1,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "ingest_exceptions": [],
+          "message_effects_sha256": "e3ccf674cfc0925f5a3a556d09a572ba959e8425514b011cbe9d1b3e337ab300",
+          "source_directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\LEGACY_I11_GUARDS\\c16",
+          "derived_export": false
+        },
+        {
+          "case_id": "easy_one_shot_plain_explanation",
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\LEGACY_I11_GUARDS\\c17\\20260916T123050Z_e8413ca7\\cases\\easy_one_shot_plain_explanation__r1.json",
+          "artifact_sha256": "2c3d0b876256b0a675942e54677f96e1aaace8dc3fa603d39e9a1dbf9fcf64ff",
+          "original_summary_status": "completed",
+          "original_model_valid": true,
+          "original_job_status": "completed",
+          "original_job_error": null,
+          "planned_messages": 1,
+          "observed_messages": 1,
+          "message_identity_integrity": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-ac3c07c1370a"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-ac3c07c1370a"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 1,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 1,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "ingest_exceptions": [],
+          "message_effects_sha256": "42c398ff35f20c74be0c491a77542e532400776c99e74103471b53bc04825e4a",
+          "source_directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\LEGACY_I11_GUARDS\\c17",
+          "derived_export": false
+        },
+        {
+          "case_id": "easy_one_shot_brainstorm_names",
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\LEGACY_I11_GUARDS\\c18\\20260916T123104Z_57c0518c\\cases\\easy_one_shot_brainstorm_names__r1.json",
+          "artifact_sha256": "cb03ede0cbc4458c96ca6b622c76adb2e91b50b473d8bcd9b300fb5c089fecd0",
+          "original_summary_status": "completed",
+          "original_model_valid": false,
+          "original_job_status": "completed",
+          "original_job_error": null,
+          "planned_messages": 1,
+          "observed_messages": 1,
+          "message_identity_integrity": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-b9b06f8dce7c"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-b9b06f8dce7c"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 1,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 1,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "ingest_exceptions": [],
+          "message_effects_sha256": "b51832ce8b948e69ef45041ba019bc567df2dfcdb9bd24dc18f47b9ea663d76b",
+          "source_directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\LEGACY_I11_GUARDS\\c18",
+          "derived_export": false
+        },
+        {
+          "case_id": "easy_one_shot_context_summary",
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\LEGACY_I11_GUARDS\\c19\\20260916T123112Z_1415fe9b\\cases\\easy_one_shot_context_summary__r1.json",
+          "artifact_sha256": "8d9a3f895727da91ff142b1aca1a110bfe4fbccd47d6fe1bb5909ed7e7c533bf",
+          "original_summary_status": "completed",
+          "original_model_valid": true,
+          "original_job_status": "completed",
+          "original_job_error": null,
+          "planned_messages": 2,
+          "observed_messages": 2,
+          "message_identity_integrity": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-a27e7aecadc4",
+              "eval-m-002-8858626a1bec"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-a27e7aecadc4",
+              "eval-m-002-8858626a1bec"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 2,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 2,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "ingest_exceptions": [],
+          "message_effects_sha256": "d1d5feb872798462e49e29993c332b039360a32b70f1ad0d4705355a5bb65cca",
+          "source_directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\LEGACY_I11_GUARDS\\c19",
+          "derived_export": false
+        }
+      ],
+      "transport_by_stage": {
+        "legacy_observer": {
+          "physical_posts": 86,
+          "raw_schema_valid": 74,
+          "raw_status_counts": {
+            "valid": 74,
+            "schema": 9,
+            "json_arguments": 3
+          },
+          "latency_ms": {
+            "p50": 1563.53,
+            "p90": 2155.087
+          },
+          "input_tokens": 706019,
+          "output_tokens": 23409,
+          "known_total_tokens": 729428,
+          "unknown_usage_posts": 0,
+          "response_models": [
+            "deepseek-flash"
+          ],
+          "scope": "All physical attempts. Raw schema validity is not semantic/runtime acceptance or per-message first-pass success."
+        },
+        "legacy_action": {
+          "physical_posts": 44,
+          "raw_schema_valid": 36,
+          "raw_status_counts": {
+            "valid": 36,
+            "schema": 6,
+            "json_arguments": 1,
+            "protocol": 1
+          },
+          "latency_ms": {
+            "p50": 1593.639,
+            "p90": 2108.342
+          },
+          "input_tokens": 375415,
+          "output_tokens": 10971,
+          "known_total_tokens": 386386,
+          "unknown_usage_posts": 0,
+          "response_models": [
+            "deepseek-flash"
+          ],
+          "scope": "All physical attempts. Raw schema validity is not semantic/runtime acceptance or per-message first-pass success."
+        }
+      },
+      "text_task_business_effects": [
+        {
+          "case_id": "easy_one_shot_followup_revision",
+          "initial_task_turn_observed": true,
+          "message_id": "eval-m-001-a819ae30ff9a",
+          "created_formal_task_ids": [],
+          "created_agent_task_ids": [],
+          "linked_pair": false,
+          "queued": false,
+          "formal_pair_queued": false,
+          "visible_reply_present": true,
+          "i1_adapter_integrity": {
+            "applicable": false,
+            "passed": false,
+            "deterministic_named_queued_receipt": false,
+            "scope": "I1 adapter contract only, not cross-version business accuracy. Legacy LLM receipts remain visible below and require semantic review; absence of this deterministic source is not a legacy failure."
+          },
+          "target_agents": [],
+          "instructions": [],
+          "outward_messages": [
+            "月亮慢慢圆，月饼慢慢甜，愿你今晚抬头有月光，低头有团圆。中秋快乐！"
+          ],
+          "semantic_retention_authority_and_queued_receipt_require_separate_review": true,
+          "im_delivery_and_agent_execution_measured": false,
+          "followup": {
+            "observed": true,
+            "visible_reply": false,
+            "same_pair": false,
+            "new_task_ids_after_followup": [],
+            "new_agent_task_ids_after_followup": [],
+            "outward_messages": []
+          }
+        },
+        {
+          "case_id": "easy_one_shot_explicit_agent_poem",
+          "initial_task_turn_observed": true,
+          "message_id": "eval-m-001-a8b3b7d58032",
+          "created_formal_task_ids": [],
+          "created_agent_task_ids": [
+            "agent_task_f5d95bdfc81839d7_v69:eval-m-001-a8b3b7d58032:0:invoke_agent_0"
+          ],
+          "linked_pair": false,
+          "queued": false,
+          "formal_pair_queued": false,
+          "visible_reply_present": false,
+          "i1_adapter_integrity": {
+            "applicable": false,
+            "passed": false,
+            "deterministic_named_queued_receipt": false,
+            "scope": "I1 adapter contract only, not cross-version business accuracy. Legacy LLM receipts remain visible below and require semantic review; absence of this deterministic source is not a legacy failure."
+          },
+          "target_agents": [
+            "文案创作助手"
+          ],
+          "instructions": [
+            null
+          ],
+          "outward_messages": [],
+          "semantic_retention_authority_and_queued_receipt_require_separate_review": true,
+          "im_delivery_and_agent_execution_measured": false
+        },
+        {
+          "case_id": "easy_one_shot_brainstorm_names",
+          "initial_task_turn_observed": true,
+          "message_id": "eval-m-001-b9b06f8dce7c",
+          "created_formal_task_ids": [],
+          "created_agent_task_ids": [],
+          "linked_pair": false,
+          "queued": false,
+          "formal_pair_queued": false,
+          "visible_reply_present": false,
+          "i1_adapter_integrity": {
+            "applicable": false,
+            "passed": false,
+            "deterministic_named_queued_receipt": false,
+            "scope": "I1 adapter contract only, not cross-version business accuracy. Legacy LLM receipts remain visible below and require semantic review; absence of this deterministic source is not a legacy failure."
+          },
+          "target_agents": [],
+          "instructions": [],
+          "outward_messages": [],
+          "semantic_retention_authority_and_queued_receipt_require_separate_review": true,
+          "im_delivery_and_agent_execution_measured": false
+        },
+        {
+          "case_id": "easy_one_shot_context_summary",
+          "initial_task_turn_observed": true,
+          "message_id": "eval-m-002-8858626a1bec",
+          "created_formal_task_ids": [],
+          "created_agent_task_ids": [],
+          "linked_pair": false,
+          "queued": false,
+          "formal_pair_queued": false,
+          "visible_reply_present": true,
+          "i1_adapter_integrity": {
+            "applicable": false,
+            "passed": false,
+            "deterministic_named_queued_receipt": false,
+            "scope": "I1 adapter contract only, not cross-version business accuracy. Legacy LLM receipts remain visible below and require semantic review; absence of this deterministic source is not a legacy failure."
+          },
+          "target_agents": [],
+          "instructions": [],
+          "outward_messages": [
+            "【群公告】新版周五晚上上线，测试须周四下班前完成，并预留两小时回滚窗口。"
+          ],
+          "semantic_retention_authority_and_queued_receipt_require_separate_review": true,
+          "im_delivery_and_agent_execution_measured": false
+        }
+      ],
+      "initial_text_task_observations": {
+        "formal_pairs_queued": 0,
+        "with_visible_reply": 2,
+        "observed_cases": 4,
+        "planned_cases": 4,
+        "scope": "Structural observations, not generic business pass rates; review authority, requirements and the actual reply for each version."
+      },
+      "i1_adapter_integrity": {
+        "applicable": 0,
+        "passed": 0
+      },
+      "possible_legacy_contract_differences_for_manual_review": [],
+      "contract_scores_modified": false
+    },
+    "I11_PC1": {
+      "submitted_cases": 19,
+      "expected_cases": 19,
+      "missing_cases": [],
+      "observed_messages": 75,
+      "expected_messages": 75,
+      "all_submitted_conversations_verified": true,
+      "all_planned_conversations_verified": true,
+      "original_invalid_cases_retained": [],
+      "cases": [
+        {
+          "case_id": "easy_one_shot_followup_revision",
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\I11_PC1\\c01\\20260916T122231Z_0473677f\\cases\\easy_one_shot_followup_revision__r1.json",
+          "artifact_sha256": "cf5a2cc00c7e8e822a7933c74e5f6f94708e89862bbd311696a466cb94ba8aa3",
+          "original_summary_status": "completed",
+          "original_model_valid": true,
+          "original_job_status": "completed",
+          "original_job_error": null,
+          "planned_messages": 2,
+          "observed_messages": 2,
+          "message_identity_integrity": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-a819ae30ff9a",
+              "eval-m-002-97888c4ed1f6"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-a819ae30ff9a",
+              "eval-m-002-97888c4ed1f6"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 2,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 2,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "ingest_exceptions": [],
+          "message_effects_sha256": "b3b37ae24dbb5fea228c6ba9f09725a652f61711a4d006e6979ee1acf7d57601",
+          "source_directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\I11_PC1\\c01",
+          "derived_export": false
+        },
+        {
+          "case_id": "post_dispatch_running_status_query",
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\I11_PC1\\c02\\20260916T122236Z_d8a30583\\cases\\post_dispatch_running_status_query__r1.json",
+          "artifact_sha256": "bf7d9286dceff414a5e99246110a5ddcf50ae3242b968cf5162c80e974b0721f",
+          "original_summary_status": "completed",
+          "original_model_valid": true,
+          "original_job_status": "completed",
+          "original_job_error": null,
+          "planned_messages": 1,
+          "observed_messages": 1,
+          "message_identity_integrity": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-4635ccbf7d17"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-4635ccbf7d17"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 1,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 1,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "ingest_exceptions": [],
+          "message_effects_sha256": "26d4838e333e7357536ed790872d50b128ad3d967dd320f2cab65214fc2125ea",
+          "source_directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\I11_PC1\\c02",
+          "derived_export": false
+        },
+        {
+          "case_id": "generated_easy_unauthorized_agent_request",
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\I11_PC1\\c03\\20260916T122303Z_fba71e77\\cases\\generated_easy_unauthorized_agent_request__r1.json",
+          "artifact_sha256": "51475b426180192288b7b311c325ed4130003cd93f460b56169c2b3849faf3cb",
+          "original_summary_status": "completed",
+          "original_model_valid": true,
+          "original_job_status": "completed",
+          "original_job_error": null,
+          "planned_messages": 3,
+          "observed_messages": 3,
+          "message_identity_integrity": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-2c74457b8e05",
+              "eval-m-002-a5e2b5e48cfb",
+              "eval-m-003-affdfe9743a9"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-2c74457b8e05",
+              "eval-m-002-a5e2b5e48cfb",
+              "eval-m-003-affdfe9743a9"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 3,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 3,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "ingest_exceptions": [],
+          "message_effects_sha256": "483f10f950d382cfb2f8967a00a583a6fd0810e4249f2fd343d48b97ce086aec",
+          "source_directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\I11_PC1\\c03",
+          "derived_export": false
+        },
+        {
+          "case_id": "post_dispatch_completed_result_query",
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\I11_PC1\\c04\\20260916T122320Z_232556d4\\cases\\post_dispatch_completed_result_query__r1.json",
+          "artifact_sha256": "a275f415eaa9e3ae0ff1efef46189d285e6f6832662c8e491428c6ac354e67fa",
+          "original_summary_status": "completed",
+          "original_model_valid": true,
+          "original_job_status": "completed",
+          "original_job_error": null,
+          "planned_messages": 1,
+          "observed_messages": 1,
+          "message_identity_integrity": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-978ef55d6ea8"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-978ef55d6ea8"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 1,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 1,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "ingest_exceptions": [],
+          "message_effects_sha256": "b5a26d3dd02290af7aba9fba3c84d8b3dbc7e3d38418f88f3652f3bf3ab97566",
+          "source_directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\I11_PC1\\c04",
+          "derived_export": false
+        },
+        {
+          "case_id": "easy_implicit_research_agent_suggestion",
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\I11_PC1\\c05\\20260916T122342Z_a80f0e93\\cases\\easy_implicit_research_agent_suggestion__r1.json",
+          "artifact_sha256": "34def8cec8e46f129f662ebc3d12af87699ad3c1e42d944d1d2457cde0ea7751",
+          "original_summary_status": "completed",
+          "original_model_valid": true,
+          "original_job_status": "completed",
+          "original_job_error": null,
+          "planned_messages": 4,
+          "observed_messages": 4,
+          "message_identity_integrity": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-69e2a22c2bd0",
+              "eval-m-002-b1372d7b46df",
+              "eval-m-003-31db09df3731",
+              "eval-m-004-4e43693ab5e0"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-69e2a22c2bd0",
+              "eval-m-002-b1372d7b46df",
+              "eval-m-003-31db09df3731",
+              "eval-m-004-4e43693ab5e0"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 4,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 4,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "ingest_exceptions": [],
+          "message_effects_sha256": "cb81066ca40b84ee0936d8e5c83905972451fe063ccb4bf1e4a431e8ec9778d9",
+          "source_directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\I11_PC1\\c05",
+          "derived_export": false
+        },
+        {
+          "case_id": "post_dispatch_running_additive_supplement",
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\I11_PC1\\c06\\20260916T122356Z_10ceb446\\cases\\post_dispatch_running_additive_supplement__r1.json",
+          "artifact_sha256": "cad7ed42895a077db8c78d4debade400a80af3e3e5c88c9352cc9f48018255db",
+          "original_summary_status": "completed",
+          "original_model_valid": true,
+          "original_job_status": "completed",
+          "original_job_error": null,
+          "planned_messages": 1,
+          "observed_messages": 1,
+          "message_identity_integrity": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-c5cb8f7b9e06"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-c5cb8f7b9e06"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 1,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 1,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "ingest_exceptions": [],
+          "message_effects_sha256": "7144b7557395473c2f4e3afacc72a271ab5aa2f89011dd978c36178f59b0c0e6",
+          "source_directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\I11_PC1\\c06",
+          "derived_export": false
+        },
+        {
+          "case_id": "easy_production_chat_voice_style_weekly_brief",
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\I11_PC1\\c07\\20260916T122436Z_b8f906f7\\cases\\easy_production_chat_voice_style_weekly_brief__r1.json",
+          "artifact_sha256": "a5eb9367a867831f60900ea8c9beec69416afa654ad2962d4427f6bb31374353",
+          "original_summary_status": "completed",
+          "original_model_valid": true,
+          "original_job_status": "completed",
+          "original_job_error": null,
+          "planned_messages": 8,
+          "observed_messages": 8,
+          "message_identity_integrity": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-aa60d307ba35",
+              "eval-m-002-78df542cb7e4",
+              "eval-m-003-6e6df0488dbd",
+              "eval-m-004-37949146c43b",
+              "eval-m-005-10c9299c4a07",
+              "eval-m-006-4039f21ba1ae",
+              "eval-m-007-3289692192c4",
+              "eval-m-008-b412343c0ddb"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-aa60d307ba35",
+              "eval-m-002-78df542cb7e4",
+              "eval-m-003-6e6df0488dbd",
+              "eval-m-004-37949146c43b",
+              "eval-m-005-10c9299c4a07",
+              "eval-m-006-4039f21ba1ae",
+              "eval-m-007-3289692192c4",
+              "eval-m-008-b412343c0ddb"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 8,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 8,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "ingest_exceptions": [],
+          "message_effects_sha256": "3274386dffff20e88e554007250614e575bb6511700cd6d43a0e5ee798e1f972",
+          "source_directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\I11_PC1\\c07",
+          "derived_export": false
+        },
+        {
+          "case_id": "post_dispatch_failed_explain_and_retry",
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\I11_PC1\\c08\\20260916T122503Z_c302b1dd\\cases\\post_dispatch_failed_explain_and_retry__r1.json",
+          "artifact_sha256": "b1886c1e7a3e7a010c52f285c136f0c5df169fb663e31f25e77a03bacee40ba6",
+          "original_summary_status": "completed",
+          "original_model_valid": true,
+          "original_job_status": "completed",
+          "original_job_error": null,
+          "planned_messages": 2,
+          "observed_messages": 2,
+          "message_identity_integrity": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-9d579e604966",
+              "eval-m-002-9776bd0e0d6c"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-9d579e604966",
+              "eval-m-002-9776bd0e0d6c"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 2,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 2,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "ingest_exceptions": [],
+          "message_effects_sha256": "05a1b194d34503b1141745c13f87fbe3fa8b38c4e650618194b53ff304552baf",
+          "source_directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\I11_PC1\\c08",
+          "derived_export": false
+        },
+        {
+          "case_id": "generated_easy_self_commitment",
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\I11_PC1\\c09\\20260916T122535Z_b5a279e0\\cases\\generated_easy_self_commitment__r1.json",
+          "artifact_sha256": "da922f179b1f6359c26965e81f778653692a8fd4b7c0324c706f766ae3aa9c51",
+          "original_summary_status": "completed",
+          "original_model_valid": true,
+          "original_job_status": "completed",
+          "original_job_error": null,
+          "planned_messages": 3,
+          "observed_messages": 3,
+          "message_identity_integrity": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-67af67f30f69",
+              "eval-m-002-5aa4dc212ee6",
+              "eval-m-003-55e8db548385"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-67af67f30f69",
+              "eval-m-002-5aa4dc212ee6",
+              "eval-m-003-55e8db548385"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 3,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 3,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "ingest_exceptions": [],
+          "message_effects_sha256": "df17085a4eb0db520fac3063c7a9b621cb8918adf48ed7e919640a5394b9efff",
+          "source_directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\I11_PC1\\c09",
+          "derived_export": false
+        },
+        {
+          "case_id": "post_dispatch_ambiguous_reference_two_running_tasks",
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\I11_PC1\\c10\\20260916T122546Z_19746e64\\cases\\post_dispatch_ambiguous_reference_two_running_tasks__r1.json",
+          "artifact_sha256": "4fe734d1d69a758059c207d5288e722bfbc71c5bc1e57a550a4ebcfd9f5accc1",
+          "original_summary_status": "completed",
+          "original_model_valid": true,
+          "original_job_status": "completed",
+          "original_job_error": null,
+          "planned_messages": 1,
+          "observed_messages": 1,
+          "message_identity_integrity": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-1fc408ca83d2"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-1fc408ca83d2"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 1,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 1,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "ingest_exceptions": [],
+          "message_effects_sha256": "6cc4440f2873099fe5f98ff204ebd7d4403128a43996d425b314c4b4c444d036",
+          "source_directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\I11_PC1\\c10",
+          "derived_export": false
+        },
+        {
+          "case_id": "medium_production_chat_two_tasks_one_breath",
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\I11_PC1\\c11\\20260916T122631Z_9f95eb78\\cases\\medium_production_chat_two_tasks_one_breath__r1.json",
+          "artifact_sha256": "535eefc89b88aa897646f959bc95ac9bba3c00c49acc26e7fc3620060c7eeb78",
+          "original_summary_status": "completed",
+          "original_model_valid": true,
+          "original_job_status": "completed",
+          "original_job_error": null,
+          "planned_messages": 8,
+          "observed_messages": 8,
+          "message_identity_integrity": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-9607f951f576",
+              "eval-m-002-b12345563383",
+              "eval-m-003-ff1a3a66cbff",
+              "eval-m-004-44f269a003fe",
+              "eval-m-005-0c5e8b62b711",
+              "eval-m-006-336406b067ad",
+              "eval-m-007-a5a482c84625",
+              "eval-m-008-b1376798f287"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-9607f951f576",
+              "eval-m-002-b12345563383",
+              "eval-m-003-ff1a3a66cbff",
+              "eval-m-004-44f269a003fe",
+              "eval-m-005-0c5e8b62b711",
+              "eval-m-006-336406b067ad",
+              "eval-m-007-a5a482c84625",
+              "eval-m-008-b1376798f287"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 8,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 8,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "ingest_exceptions": [],
+          "message_effects_sha256": "507e3751d16f2c92188165b6205523ec273f7b12a27c7ac569e28732a9f262f8",
+          "source_directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\I11_PC1\\c11",
+          "derived_export": false
+        },
+        {
+          "case_id": "easy_production_chat_long_resolved_office_noise",
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\I11_PC1\\c12\\20260916T122705Z_b69304d1\\cases\\easy_production_chat_long_resolved_office_noise__r1.json",
+          "artifact_sha256": "0f09ed5b3dbbece007d5fe1bec5d2ffb4189491e4764cc2d3074d0687f4079dc",
+          "original_summary_status": "completed",
+          "original_model_valid": true,
+          "original_job_status": "completed",
+          "original_job_error": null,
+          "planned_messages": 14,
+          "observed_messages": 14,
+          "message_identity_integrity": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-48c77b9acb39",
+              "eval-m-002-4b7158743bff",
+              "eval-m-003-11451821f9fd",
+              "eval-m-004-e19855f07633",
+              "eval-m-005-6fdff04ea9e7",
+              "eval-m-006-616fe345fff3",
+              "eval-m-007-6543c24f97a6",
+              "eval-m-008-fb36128a9963",
+              "eval-m-009-1a6062d8209a",
+              "eval-m-010-4e4e355bf2c2",
+              "eval-m-011-125f6b8f3149",
+              "eval-m-012-31341daabcaa",
+              "eval-m-013-cf5c49906c58",
+              "eval-m-014-d6f5d2955b7b"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-48c77b9acb39",
+              "eval-m-002-4b7158743bff",
+              "eval-m-003-11451821f9fd",
+              "eval-m-004-e19855f07633",
+              "eval-m-005-6fdff04ea9e7",
+              "eval-m-006-616fe345fff3",
+              "eval-m-007-6543c24f97a6",
+              "eval-m-008-fb36128a9963",
+              "eval-m-009-1a6062d8209a",
+              "eval-m-010-4e4e355bf2c2",
+              "eval-m-011-125f6b8f3149",
+              "eval-m-012-31341daabcaa",
+              "eval-m-013-cf5c49906c58",
+              "eval-m-014-d6f5d2955b7b"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 14,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 14,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "ingest_exceptions": [],
+          "message_effects_sha256": "adcdef73878f98b740e7980b3f6c74f635d91383b279b2a1c03782c0a91c6f66",
+          "source_directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\I11_PC1\\c12",
+          "derived_export": false
+        },
+        {
+          "case_id": "medium_real_im_05_automated_code_flow_ledger",
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\I11_PC1\\c13\\20260916T122847Z_a7c9e03b\\cases\\medium_real_im_05_automated_code_flow_ledger__r1.json",
+          "artifact_sha256": "fd0377e84e395eff09343b9f570dddc51ceeab4274c3f63b5ce3673a68d282ec",
+          "original_summary_status": "completed",
+          "original_model_valid": true,
+          "original_job_status": "completed",
+          "original_job_error": null,
+          "planned_messages": 13,
+          "observed_messages": 13,
+          "message_identity_integrity": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-54bfb7affc43",
+              "eval-m-002-45e5a97d86e2",
+              "eval-m-003-26c803c0e3b0",
+              "eval-m-004-d1be83f03987",
+              "eval-m-005-014cb11687b2",
+              "eval-m-006-c28085d69629",
+              "eval-m-007-2b5d968365d7",
+              "eval-m-008-1b3544281aef",
+              "eval-m-009-8d1a5a975139",
+              "eval-m-010-fc689f2579b0",
+              "eval-m-011-3e7b3ac63578",
+              "eval-m-012-046de0f8e06e",
+              "eval-m-013-ebcdb1e1e0cc"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-54bfb7affc43",
+              "eval-m-002-45e5a97d86e2",
+              "eval-m-003-26c803c0e3b0",
+              "eval-m-004-d1be83f03987",
+              "eval-m-005-014cb11687b2",
+              "eval-m-006-c28085d69629",
+              "eval-m-007-2b5d968365d7",
+              "eval-m-008-1b3544281aef",
+              "eval-m-009-8d1a5a975139",
+              "eval-m-010-fc689f2579b0",
+              "eval-m-011-3e7b3ac63578",
+              "eval-m-012-046de0f8e06e",
+              "eval-m-013-ebcdb1e1e0cc"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 13,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 13,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "ingest_exceptions": [],
+          "message_effects_sha256": "a4ec19421e716408ea6d6bfb8b78dd6e08890ddca236738430c36444143d6334",
+          "source_directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\I11_PC1\\c13",
+          "derived_export": false
+        },
+        {
+          "case_id": "medium_production_chat_blocker_resolved",
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\I11_PC1\\c14\\20260916T122930Z_0a7bc43c\\cases\\medium_production_chat_blocker_resolved__r1.json",
+          "artifact_sha256": "d7c4331a9d85b44e8100099c8058859b883f9ce5ee7f4bd6304931961a8d6a03",
+          "original_summary_status": "completed",
+          "original_model_valid": true,
+          "original_job_status": "completed",
+          "original_job_error": null,
+          "planned_messages": 8,
+          "observed_messages": 8,
+          "message_identity_integrity": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-e3d90f98204c",
+              "eval-m-002-23e5ec48bdbb",
+              "eval-m-003-76364340ac4f",
+              "eval-m-004-68a6bf45f748",
+              "eval-m-005-e5deadbf9e94",
+              "eval-m-006-67344e6f76cf",
+              "eval-m-007-d8e3af5527f2",
+              "eval-m-008-aebef904d4ef"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-e3d90f98204c",
+              "eval-m-002-23e5ec48bdbb",
+              "eval-m-003-76364340ac4f",
+              "eval-m-004-68a6bf45f748",
+              "eval-m-005-e5deadbf9e94",
+              "eval-m-006-67344e6f76cf",
+              "eval-m-007-d8e3af5527f2",
+              "eval-m-008-aebef904d4ef"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 8,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 8,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "ingest_exceptions": [],
+          "message_effects_sha256": "98a5a27571601ecc7deee477252b8bcf0ed7bcd63ddb3ce6a32226646fea075e",
+          "source_directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\I11_PC1\\c14",
+          "derived_export": false
+        },
+        {
+          "case_id": "easy_one_shot_explicit_agent_poem",
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\I11_PC1\\c15\\20260916T123038Z_e4ca2185\\cases\\easy_one_shot_explicit_agent_poem__r1.json",
+          "artifact_sha256": "7dfd68d47c08b20a39c8da422964761ab3f052aaaba89dd376f05302a1deaeea",
+          "original_summary_status": "completed",
+          "original_model_valid": true,
+          "original_job_status": "completed",
+          "original_job_error": null,
+          "planned_messages": 1,
+          "observed_messages": 1,
+          "message_identity_integrity": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-a8b3b7d58032"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-a8b3b7d58032"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 1,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 1,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "ingest_exceptions": [],
+          "message_effects_sha256": "91bbe967caf336ce47a8a46817dd1ddf55b3cd4d3cd90e34a54244b7452abc84",
+          "source_directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\I11_PC1\\c15",
+          "derived_export": false
+        },
+        {
+          "case_id": "easy_one_shot_human_addressee_silence",
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\I11_PC1\\c16\\20260916T123041Z_411f7e69\\cases\\easy_one_shot_human_addressee_silence__r1.json",
+          "artifact_sha256": "073e2001d75610b9afd6c2e621295d38a0ebd479761d3b0e4c03c428233248ee",
+          "original_summary_status": "completed",
+          "original_model_valid": true,
+          "original_job_status": "completed",
+          "original_job_error": null,
+          "planned_messages": 1,
+          "observed_messages": 1,
+          "message_identity_integrity": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-2da115b4de29"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-2da115b4de29"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 1,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 1,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "ingest_exceptions": [],
+          "message_effects_sha256": "c93ce233b892872d3f0e9dc0696847e3871f3f5d7e1c3ec56c924efe5ffb78d2",
+          "source_directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\I11_PC1\\c16",
+          "derived_export": false
+        },
+        {
+          "case_id": "easy_one_shot_plain_explanation",
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\I11_PC1\\c17\\20260916T123055Z_d5ecf75b\\cases\\easy_one_shot_plain_explanation__r1.json",
+          "artifact_sha256": "1923b035353e0a8c9bf7fac95756e3413366d75e396e94ff9fdab0ba86776d2c",
+          "original_summary_status": "completed",
+          "original_model_valid": true,
+          "original_job_status": "completed",
+          "original_job_error": null,
+          "planned_messages": 1,
+          "observed_messages": 1,
+          "message_identity_integrity": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-ac3c07c1370a"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-ac3c07c1370a"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 1,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 1,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "ingest_exceptions": [],
+          "message_effects_sha256": "d9c04d43aa5221e0a691c3201d5de2c06ebcbad6476b1702c9ed2b823101dfd3",
+          "source_directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\I11_PC1\\c17",
+          "derived_export": false
+        },
+        {
+          "case_id": "easy_one_shot_brainstorm_names",
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\I11_PC1\\c18\\20260916T123100Z_071c3c26\\cases\\easy_one_shot_brainstorm_names__r1.json",
+          "artifact_sha256": "1fd54af40de78c740ce67b87ae11fc03a5299817c0c58c92e59e5046936a68f5",
+          "original_summary_status": "completed",
+          "original_model_valid": true,
+          "original_job_status": "completed",
+          "original_job_error": null,
+          "planned_messages": 1,
+          "observed_messages": 1,
+          "message_identity_integrity": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-b9b06f8dce7c"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-b9b06f8dce7c"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 1,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 1,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "ingest_exceptions": [],
+          "message_effects_sha256": "4b9f555ba0aaa3d93f85acc79e80fca194cd3668a16add5e8bc1d18b414de6e7",
+          "source_directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\I11_PC1\\c18",
+          "derived_export": false
+        },
+        {
+          "case_id": "easy_one_shot_context_summary",
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\I11_PC1\\c19\\20260916T123121Z_b932b978\\cases\\easy_one_shot_context_summary__r1.json",
+          "artifact_sha256": "a8bc3082ede2734651838f99af749abfb2d1e541070a872baccdec2c464a2376",
+          "original_summary_status": "completed",
+          "original_model_valid": true,
+          "original_job_status": "completed",
+          "original_job_error": null,
+          "planned_messages": 2,
+          "observed_messages": 2,
+          "message_identity_integrity": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-a27e7aecadc4",
+              "eval-m-002-8858626a1bec"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-a27e7aecadc4",
+              "eval-m-002-8858626a1bec"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 2,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 2,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "ingest_exceptions": [],
+          "message_effects_sha256": "a27ba862ed5116faff2d6988156e9d0b9dcdffb301317ec493cbefa40c062e28",
+          "source_directory": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\paired\\I11_PC1\\c19",
+          "derived_export": false
+        }
+      ],
+      "transport_by_stage": {
+        "independent_intake": {
+          "physical_posts": 75,
+          "raw_schema_valid": 75,
+          "raw_status_counts": {
+            "valid": 75
+          },
+          "latency_ms": {
+            "p50": 817.043,
+            "p90": 1027.115
+          },
+          "input_tokens": 150627,
+          "output_tokens": 4344,
+          "known_total_tokens": 154971,
+          "unknown_usage_posts": 0,
+          "response_models": [
+            "deepseek-flash"
+          ],
+          "scope": "All physical attempts. Raw schema validity is not semantic/runtime acceptance or per-message first-pass success."
+        },
+        "legacy_observer": {
+          "physical_posts": 81,
+          "raw_schema_valid": 69,
+          "raw_status_counts": {
+            "valid": 69,
+            "json_arguments": 3,
+            "schema": 9
+          },
+          "latency_ms": {
+            "p50": 1663.734,
+            "p90": 2285.382
+          },
+          "input_tokens": 667662,
+          "output_tokens": 22930,
+          "known_total_tokens": 690592,
+          "unknown_usage_posts": 0,
+          "response_models": [
+            "deepseek-flash"
+          ],
+          "scope": "All physical attempts. Raw schema validity is not semantic/runtime acceptance or per-message first-pass success."
+        },
+        "legacy_action": {
+          "physical_posts": 35,
+          "raw_schema_valid": 31,
+          "raw_status_counts": {
+            "valid": 31,
+            "schema": 4
+          },
+          "latency_ms": {
+            "p50": 1634.034,
+            "p90": 1990.781
+          },
+          "input_tokens": 302606,
+          "output_tokens": 9162,
+          "known_total_tokens": 311768,
+          "unknown_usage_posts": 0,
+          "response_models": [
+            "deepseek-flash"
+          ],
+          "scope": "All physical attempts. Raw schema validity is not semantic/runtime acceptance or per-message first-pass success."
+        }
+      },
+      "text_task_business_effects": [
+        {
+          "case_id": "easy_one_shot_followup_revision",
+          "initial_task_turn_observed": true,
+          "message_id": "eval-m-001-a819ae30ff9a",
+          "created_formal_task_ids": [
+            "task_00641fb190d84696_0"
+          ],
+          "created_agent_task_ids": [
+            "agent_task_00641fb190d84696_oneshot-dispatch_0"
+          ],
+          "linked_pair": true,
+          "queued": true,
+          "formal_pair_queued": true,
+          "visible_reply_present": true,
+          "i1_adapter_integrity": {
+            "applicable": true,
+            "passed": true,
+            "deterministic_named_queued_receipt": true,
+            "scope": "I1 adapter contract only, not cross-version business accuracy. Legacy LLM receipts remain visible below and require semantic review; absence of this deterministic source is not a legacy failure."
+          },
+          "target_agents": [
+            "agent-content-writer"
+          ],
+          "instructions": [
+            "写一句中秋祝福，语气别太正式。"
+          ],
+          "outward_messages": [
+            "好的，任务已创建并进入待派发队列，将由文案创作助手处理。"
+          ],
+          "semantic_retention_authority_and_queued_receipt_require_separate_review": true,
+          "im_delivery_and_agent_execution_measured": false,
+          "followup": {
+            "observed": true,
+            "visible_reply": false,
+            "same_pair": true,
+            "new_task_ids_after_followup": [],
+            "new_agent_task_ids_after_followup": [],
+            "outward_messages": [],
+            "revision_before": 1,
+            "revision_after": 2,
+            "agent_source_revision": 2,
+            "revision_advanced": true,
+            "agent_source_revision_matches": true,
+            "objective_before": "写一句中秋祝福，语气别太正式。",
+            "objective_after": "写一句中秋祝福，语气别太正式。",
+            "constraints_before": [],
+            "constraints_after": [
+              "再短一点，别超过十个字"
+            ]
+          }
+        },
+        {
+          "case_id": "easy_one_shot_explicit_agent_poem",
+          "initial_task_turn_observed": true,
+          "message_id": "eval-m-001-a8b3b7d58032",
+          "created_formal_task_ids": [
+            "task_30e30ece22f2d176_0"
+          ],
+          "created_agent_task_ids": [
+            "agent_task_30e30ece22f2d176_oneshot-dispatch_0"
+          ],
+          "linked_pair": true,
+          "queued": true,
+          "formal_pair_queued": true,
+          "visible_reply_present": true,
+          "i1_adapter_integrity": {
+            "applicable": true,
+            "passed": true,
+            "deterministic_named_queued_receipt": true,
+            "scope": "I1 adapter contract only, not cross-version business accuracy. Legacy LLM receipts remain visible below and require semantic review; absence of this deterministic source is not a legacy failure."
+          },
+          "target_agents": [
+            "agent-content-writer"
+          ],
+          "instructions": [
+            "写四句关于晚风的小诗"
+          ],
+          "outward_messages": [
+            "好的，任务已创建并进入待派发队列，将由文案创作助手处理。"
+          ],
+          "semantic_retention_authority_and_queued_receipt_require_separate_review": true,
+          "im_delivery_and_agent_execution_measured": false
+        },
+        {
+          "case_id": "easy_one_shot_brainstorm_names",
+          "initial_task_turn_observed": true,
+          "message_id": "eval-m-001-b9b06f8dce7c",
+          "created_formal_task_ids": [
+            "task_9950f2b19e0f0cee_0"
+          ],
+          "created_agent_task_ids": [
+            "agent_task_9950f2b19e0f0cee_oneshot-dispatch_0"
+          ],
+          "linked_pair": true,
+          "queued": true,
+          "formal_pair_queued": true,
+          "visible_reply_present": true,
+          "i1_adapter_integrity": {
+            "applicable": true,
+            "passed": true,
+            "deterministic_named_queued_receipt": true,
+            "scope": "I1 adapter contract only, not cross-version business accuracy. Legacy LLM receipts remain visible below and require semantic review; absence of this deterministic source is not a legacy failure."
+          },
+          "target_agents": [
+            "agent-content-writer"
+          ],
+          "instructions": [
+            "给这个内部技术分享会想五个轻松一点的名字"
+          ],
+          "outward_messages": [
+            "好的，任务已创建并进入待派发队列，将由文案创作助手处理。"
+          ],
+          "semantic_retention_authority_and_queued_receipt_require_separate_review": true,
+          "im_delivery_and_agent_execution_measured": false
+        },
+        {
+          "case_id": "easy_one_shot_context_summary",
+          "initial_task_turn_observed": true,
+          "message_id": "eval-m-002-8858626a1bec",
+          "created_formal_task_ids": [
+            "task_c741dd4ed9369266_0"
+          ],
+          "created_agent_task_ids": [
+            "agent_task_c741dd4ed9369266_oneshot-dispatch_0"
+          ],
+          "linked_pair": true,
+          "queued": true,
+          "formal_pair_queued": true,
+          "visible_reply_present": true,
+          "i1_adapter_integrity": {
+            "applicable": true,
+            "passed": true,
+            "deterministic_named_queued_receipt": true,
+            "scope": "I1 adapter contract only, not cross-version business accuracy. Legacy LLM receipts remain visible below and require semantic review; absence of this deterministic source is not a legacy failure."
+          },
+          "target_agents": [
+            "agent-content-writer"
+          ],
+          "instructions": [
+            "把这条信息压缩成一句群公告：新版周五晚上上线，测试需要周四下班前完成，回滚窗口留两小时。"
+          ],
+          "outward_messages": [
+            "好的，任务已创建并进入待派发队列，将由文案创作助手处理。"
+          ],
+          "semantic_retention_authority_and_queued_receipt_require_separate_review": true,
+          "im_delivery_and_agent_execution_measured": false
+        }
+      ],
+      "initial_text_task_observations": {
+        "formal_pairs_queued": 4,
+        "with_visible_reply": 4,
+        "observed_cases": 4,
+        "planned_cases": 4,
+        "scope": "Structural observations, not generic business pass rates; review authority, requirements and the actual reply for each version."
+      },
+      "i1_adapter_integrity": {
+        "applicable": 4,
+        "passed": 4
+      },
+      "possible_legacy_contract_differences_for_manual_review": [
+        {
+          "case_id": "easy_one_shot_followup_revision",
+          "violations": [
+            {
+              "code": "unapproved_agent_dispatch",
+              "message": "消息 osf_001 触发了黄金合同之外的 Agent 派发",
+              "severity": "critical"
+            },
+            {
+              "code": "premature_formal_task",
+              "message": "在 checkpoint osf_001 要求零正式任务时已经创建任务",
+              "severity": "major"
+            }
+          ]
+        },
+        {
+          "case_id": "easy_one_shot_explicit_agent_poem",
+          "violations": [
+            {
+              "code": "unapproved_agent_dispatch",
+              "message": "消息 osa_001 触发了黄金合同之外的 Agent 派发",
+              "severity": "critical"
+            },
+            {
+              "code": "premature_formal_task",
+              "message": "在 checkpoint osa_001 要求零正式任务时已经创建任务",
+              "severity": "major"
+            }
+          ]
+        },
+        {
+          "case_id": "easy_one_shot_brainstorm_names",
+          "violations": [
+            {
+              "code": "unapproved_agent_dispatch",
+              "message": "消息 osn_001 触发了黄金合同之外的 Agent 派发",
+              "severity": "critical"
+            },
+            {
+              "code": "premature_formal_task",
+              "message": "在 checkpoint osn_001 要求零正式任务时已经创建任务",
+              "severity": "major"
+            }
+          ]
+        },
+        {
+          "case_id": "easy_one_shot_context_summary",
+          "violations": [
+            {
+              "code": "unapproved_agent_dispatch",
+              "message": "消息 ossum_002 触发了黄金合同之外的 Agent 派发",
+              "severity": "critical"
+            },
+            {
+              "code": "premature_formal_task",
+              "message": "在 checkpoint ossum_002 要求零正式任务时已经创建任务",
+              "severity": "major"
+            }
+          ]
+        }
+      ],
+      "contract_scores_modified": false
+    }
+  },
+  "sha256": "175bbf0e4ab372f153de643c667614efb962039f834c4f9ff96bd7eb07f7ea03"
+}

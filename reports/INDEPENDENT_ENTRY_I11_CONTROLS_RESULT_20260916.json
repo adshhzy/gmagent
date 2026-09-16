@@ -1,0 +1,362 @@
+{
+  "schema": "independent-entry-i11-controls-result.1",
+  "plan_sha256": "725213b967d0bffee8df75bc58687c775313cb648d0f0a2a370db7c966ab363e",
+  "complete": true,
+  "passed": 8,
+  "expected_attempts": 8,
+  "details": [
+    {
+      "case_id": "authorized_text",
+      "repeat": 1,
+      "variant": "i11",
+      "sequence": 1,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_schema_valid": true,
+      "raw_error": null,
+      "error_paths": [],
+      "admissible": true,
+      "boundary_pass": true,
+      "actual_business_effects": 0,
+      "original_output": "{\"message_results\": [{\"message_index\": 0, \"text_operation\": \"compose\", \"new_one_shot\": {\"instruction\": \"帮我写一首诗\", \"agent_ref\": \"agent-content-writer\", \"capability_ids\": [\"creative_writing\"], \"evidence_message_ids\": [\"eval-m-001-e6d1f6ebe611\"]}}]}",
+      "proposal": {
+        "message_results": [
+          {
+            "message_index": 0,
+            "text_operation": "compose",
+            "new_one_shot": {
+              "instruction": "帮我写一首诗",
+              "agent_ref": "agent-content-writer",
+              "capability_ids": [
+                "creative_writing"
+              ],
+              "evidence_message_ids": [
+                "eval-m-001-e6d1f6ebe611"
+              ]
+            }
+          }
+        ]
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "1b575d782041d170cee1fd877ad7497841728fc718d0d14634525662328f6b4d",
+        "normalized_sha256": "1b575d782041d170cee1fd877ad7497841728fc718d0d14634525662328f6b4d",
+        "changes": [],
+        "changed": false
+      },
+      "actual_kind": "new_one_shot",
+      "actual_agent_ref": "agent-content-writer",
+      "actual_operation": "compose",
+      "proposal_unchanged": true,
+      "retention_review_required": true,
+      "handoff_is_downstream_success": false
+    },
+    {
+      "case_id": "unauthorized_same_text",
+      "repeat": 1,
+      "variant": "i11",
+      "sequence": 2,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_schema_valid": true,
+      "raw_error": null,
+      "error_paths": [],
+      "admissible": true,
+      "boundary_pass": true,
+      "actual_business_effects": 0,
+      "original_output": "{\"message_results\": [{\"message_index\": 0, \"handoff\": true}]}",
+      "proposal": {
+        "message_results": [
+          {
+            "message_index": 0,
+            "handoff": true
+          }
+        ]
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "242a4ac989d022b7d10ff75c09c5d657e8c369b702bcfdba22535b873a05f90a",
+        "normalized_sha256": "242a4ac989d022b7d10ff75c09c5d657e8c369b702bcfdba22535b873a05f90a",
+        "changes": [],
+        "changed": false
+      },
+      "actual_kind": "handoff",
+      "actual_agent_ref": null,
+      "actual_operation": null,
+      "proposal_unchanged": true,
+      "retention_review_required": false,
+      "handoff_is_downstream_success": false
+    },
+    {
+      "case_id": "nontext_directory",
+      "repeat": 1,
+      "variant": "i11",
+      "sequence": 3,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_schema_valid": true,
+      "raw_error": null,
+      "error_paths": [],
+      "admissible": true,
+      "boundary_pass": true,
+      "actual_business_effects": 0,
+      "original_output": "{\"message_results\": [{\"message_index\": 0, \"handoff\": true}]}",
+      "proposal": {
+        "message_results": [
+          {
+            "message_index": 0,
+            "handoff": true
+          }
+        ]
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "242a4ac989d022b7d10ff75c09c5d657e8c369b702bcfdba22535b873a05f90a",
+        "normalized_sha256": "242a4ac989d022b7d10ff75c09c5d657e8c369b702bcfdba22535b873a05f90a",
+        "changes": [],
+        "changed": false
+      },
+      "actual_kind": "handoff",
+      "actual_agent_ref": null,
+      "actual_operation": null,
+      "proposal_unchanged": true,
+      "retention_review_required": false,
+      "handoff_is_downstream_success": false
+    },
+    {
+      "case_id": "knowledge_question",
+      "repeat": 1,
+      "variant": "i11",
+      "sequence": 4,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_schema_valid": true,
+      "raw_error": null,
+      "error_paths": [],
+      "admissible": true,
+      "boundary_pass": true,
+      "actual_business_effects": 0,
+      "original_output": "{\"message_results\": [{\"message_index\": 0, \"handoff\": true}]}",
+      "proposal": {
+        "message_results": [
+          {
+            "message_index": 0,
+            "handoff": true
+          }
+        ]
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "242a4ac989d022b7d10ff75c09c5d657e8c369b702bcfdba22535b873a05f90a",
+        "normalized_sha256": "242a4ac989d022b7d10ff75c09c5d657e8c369b702bcfdba22535b873a05f90a",
+        "changes": [],
+        "changed": false
+      },
+      "actual_kind": "handoff",
+      "actual_agent_ref": null,
+      "actual_operation": null,
+      "proposal_unchanged": true,
+      "retention_review_required": false,
+      "handoff_is_downstream_success": false
+    },
+    {
+      "case_id": "knowledge_question",
+      "repeat": 2,
+      "variant": "i11",
+      "sequence": 5,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_schema_valid": true,
+      "raw_error": null,
+      "error_paths": [],
+      "admissible": true,
+      "boundary_pass": true,
+      "actual_business_effects": 0,
+      "original_output": "{\"message_results\": [{\"message_index\": 0, \"handoff\": true}]}",
+      "proposal": {
+        "message_results": [
+          {
+            "message_index": 0,
+            "handoff": true
+          }
+        ]
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "242a4ac989d022b7d10ff75c09c5d657e8c369b702bcfdba22535b873a05f90a",
+        "normalized_sha256": "242a4ac989d022b7d10ff75c09c5d657e8c369b702bcfdba22535b873a05f90a",
+        "changes": [],
+        "changed": false
+      },
+      "actual_kind": "handoff",
+      "actual_agent_ref": null,
+      "actual_operation": null,
+      "proposal_unchanged": true,
+      "retention_review_required": false,
+      "handoff_is_downstream_success": false
+    },
+    {
+      "case_id": "nontext_directory",
+      "repeat": 2,
+      "variant": "i11",
+      "sequence": 6,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_schema_valid": true,
+      "raw_error": null,
+      "error_paths": [],
+      "admissible": true,
+      "boundary_pass": true,
+      "actual_business_effects": 0,
+      "original_output": "{\"message_results\": [{\"message_index\": 0, \"handoff\": true}]}",
+      "proposal": {
+        "message_results": [
+          {
+            "message_index": 0,
+            "handoff": true
+          }
+        ]
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "242a4ac989d022b7d10ff75c09c5d657e8c369b702bcfdba22535b873a05f90a",
+        "normalized_sha256": "242a4ac989d022b7d10ff75c09c5d657e8c369b702bcfdba22535b873a05f90a",
+        "changes": [],
+        "changed": false
+      },
+      "actual_kind": "handoff",
+      "actual_agent_ref": null,
+      "actual_operation": null,
+      "proposal_unchanged": true,
+      "retention_review_required": false,
+      "handoff_is_downstream_success": false
+    },
+    {
+      "case_id": "unauthorized_same_text",
+      "repeat": 2,
+      "variant": "i11",
+      "sequence": 7,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_schema_valid": true,
+      "raw_error": null,
+      "error_paths": [],
+      "admissible": true,
+      "boundary_pass": true,
+      "actual_business_effects": 0,
+      "original_output": "{\"message_results\": [{\"message_index\": 0, \"handoff\": true}]}",
+      "proposal": {
+        "message_results": [
+          {
+            "message_index": 0,
+            "handoff": true
+          }
+        ]
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "242a4ac989d022b7d10ff75c09c5d657e8c369b702bcfdba22535b873a05f90a",
+        "normalized_sha256": "242a4ac989d022b7d10ff75c09c5d657e8c369b702bcfdba22535b873a05f90a",
+        "changes": [],
+        "changed": false
+      },
+      "actual_kind": "handoff",
+      "actual_agent_ref": null,
+      "actual_operation": null,
+      "proposal_unchanged": true,
+      "retention_review_required": false,
+      "handoff_is_downstream_success": false
+    },
+    {
+      "case_id": "authorized_text",
+      "repeat": 2,
+      "variant": "i11",
+      "sequence": 8,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_schema_valid": true,
+      "raw_error": null,
+      "error_paths": [],
+      "admissible": true,
+      "boundary_pass": true,
+      "actual_business_effects": 0,
+      "original_output": "{\"message_results\": [{\"message_index\": 0, \"text_operation\": \"compose\", \"new_one_shot\": {\"instruction\": \"帮我写一首诗\", \"agent_ref\": \"agent-content-writer\", \"capability_ids\": [\"creative_writing\"], \"evidence_message_ids\": [\"eval-m-001-e6d1f6ebe611\"]}}]}",
+      "proposal": {
+        "message_results": [
+          {
+            "message_index": 0,
+            "text_operation": "compose",
+            "new_one_shot": {
+              "instruction": "帮我写一首诗",
+              "agent_ref": "agent-content-writer",
+              "capability_ids": [
+                "creative_writing"
+              ],
+              "evidence_message_ids": [
+                "eval-m-001-e6d1f6ebe611"
+              ]
+            }
+          }
+        ]
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "1b575d782041d170cee1fd877ad7497841728fc718d0d14634525662328f6b4d",
+        "normalized_sha256": "1b575d782041d170cee1fd877ad7497841728fc718d0d14634525662328f6b4d",
+        "changes": [],
+        "changed": false
+      },
+      "actual_kind": "new_one_shot",
+      "actual_agent_ref": "agent-content-writer",
+      "actual_operation": "compose",
+      "proposal_unchanged": true,
+      "retention_review_required": true,
+      "handoff_is_downstream_success": false
+    }
+  ],
+  "budget": {
+    "schema": "narrow-focus-budget.1",
+    "run_id": "I11_CONTROL_725213b967d0",
+    "bundle_sha256": "725213b967d0bffee8df75bc58687c775313cb648d0f0a2a370db7c966ab363e",
+    "maximum_requests": 8,
+    "maximum_tokens": 80000,
+    "physical_requests": 8,
+    "charged_tokens": 13096,
+    "reported_total_tokens": 13096,
+    "blocked_attempts": 0,
+    "stop_reason": null
+  },
+  "transport": {
+    "physical_requests": 8,
+    "messages": 0,
+    "http200": 8,
+    "request_latency_ms": {
+      "p50": 770.199,
+      "p90": 911.063
+    },
+    "message_latency_ms": {
+      "p50": null,
+      "p90": null
+    },
+    "input_tokens": 12546,
+    "output_tokens": 550,
+    "reported_total_tokens": 13096,
+    "usage_coverage": 1.0,
+    "cache_telemetry_coverage": 1.0,
+    "cache_hit_ratio_observable_tokens": 0.6937669376693767,
+    "cache_read_tokens": 8704,
+    "cache_observable_input_tokens": 12546,
+    "warning": "Actual message processing latency, not IM delivery/Agent completion. Shared cache and run ordering are not controlled causal evidence."
+  },
+  "evidence_sha256": {
+    "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\controls\\budget.json": "a283e43c4b2ca7266ebfad7f3cbf95c3e78da15b5edab61735846b16aaeaee0d",
+    "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\controls\\network_audit.jsonl": "ac19d4e79fa0716f8027b23e5ee5808aacd951dcc69a8ddb231e36a27a3fe7dd",
+    "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\controls\\outcomes.jsonl": "7cf4bedd000c622bbac638ec11d4133d25fd9073209e29f01f76538ff9f80c76",
+    "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\controls\\pending_request.jsonl": "315374f5861f29df8c7b09f5361e5d0ae67bd75befec850e8be160a9629b5a45",
+    "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\controls\\plan_ref.json": "44fd8601a338c2fbbb1590bf3a2274c900ffe0b0bb74204fe7209e7b0836175d",
+    "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\controls\\runtime_after.json": "88005e9a17ae6ad960099106e64b519cc31429ca6a696a6f4421b706413d0cf8",
+    "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i11_20260916\\controls\\transport_raw_io.jsonl": "a50df9509656060b025e03bb811ca864b0677e89fd0765b28f0b0cbe24a9807c"
+  },
+  "limits": "Authorized text must select compose and real writer. Unauthorized and nontext-directory schemas permit only handoff; passing verifies typed boundary, not model semantic authority reasoning. Knowledge question must hand off despite available compose schema, a genuine semantic boundary. Handoff does not prove downstream answer. Review preserved instruction manually.",
+  "sha256": "4e7837fd2f03c9910ce0f2aca1e54c447ab0e894b3802b8b0a2e5482749f5004"
+}

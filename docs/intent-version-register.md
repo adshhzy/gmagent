@@ -9,11 +9,11 @@
 | 版本 | 源码定位 | 文档与证据 | 状态 |
 |---|---|---|---|
 | V6.9.6 历史行为基线 | `fb1451c1` | [历史比较及来源](../reports/SERVICE_ENTRY_HISTORY_AND_DELTA_20260916.md) | 历史参考，不是当日模型复测 |
-| 当前 legacy＋PC1 | `ef489d9c`，N1 关闭 | [PC1 与历史差异审计](../reports/SERVICE_ENTRY_HISTORY_AND_DELTA_20260916.md) | 本轮旧链对照；不等同历史源码 |
+| I1阶段 legacy＋PC1 | `ef489d9c`，N1 关闭 | [PC1 与历史差异审计](../reports/SERVICE_ENTRY_HISTORY_AND_DELTA_20260916.md) | 先前旧链对照；I1.1另包含共有安全修复，不等同该源码 |
 | N1 窄入口 | 初版 `65c78553`；后续至 `ef489d9c` | [技术合同](v696-narrow-oneshot-n1.md)、[N1.2.3 测评](../reports/NARROW_N123_PROTOCOL_20260915_RESULT.md) | 共享 Observer 输出的既有实验；保留 |
 | Shadow P1 | `experiments/service_lane_shadow_v1/`，随 `be650f6a` 保存 | [测评](../reports/SERVICE_LANE_SHADOW_RESULT_20260916.md)、[复核](../reports/SERVICE_LANE_SHADOW_REVIEW_20260916.md) | 真人误接等负向，拒绝晋级；冻结 |
 | I1 A/B | `cb92b5d1`，新 `independent_entry/` | [技术合同](v696-independent-entry-i1.md)、[原停门报告](../reports/INDEPENDENT_ENTRY_I1_RESULT_20260916.md)、[完整19例对照](../reports/INDEPENDENT_ENTRY_I1_COMPLETION19_20260916.md) | 控制24/24通过；按用户要求续完19例×2、75消息×2，仍不晋级、默认关闭 |
-| I1.1 | 从`75e1489f`安全快照迭代 | [技术合同](v696-independent-entry-i11.md)、[授权边界](I11_EXECUTION_AUTHORITY_CONTRACT.md)、[运行态一致性](I11_EXECUTION_CONSISTENCY_CONTRACT.md) | 候选开发与验证；旧Prompt不改，共有安全修复单列，不自动部署 |
+| I1.1 | 冻结`0187ce1c`；父快照`75e1489f` | [技术合同](v696-independent-entry-i11.md)、[完整测评](../reports/INDEPENDENT_ENTRY_I11_COMPLETION19_20260916.md)、[授权边界](I11_EXECUTION_AUTHORITY_CONTRACT.md)、[运行态一致性](I11_EXECUTION_CONSISTENCY_CONTRACT.md) | 8控制＋19例×2完整完成；4/4短任务正规受理，同8例协作F1 92.31%与当日off一致；仍有生命周期/时延欠账，候选默认off，不部署 |
 
 S1、O1.1、V7 等更早尝试的具体 SHA、职责与测评口径详见[历史方案审计](../reports/SERVICE_ENTRY_HISTORY_AND_DELTA_20260916.md)，不将其失败经验抹去或重新命名为新方案。
 
@@ -23,6 +23,7 @@ S1、O1.1、V7 等更早尝试的具体 SHA、职责与测评口径详见[历史
 - 包含此前未跟踪实验、报告、脚本和测试的完整本地安全提交：`be650f6a`。
 - 对应本地标签：`safety/pre-independent-entry-i1-20260916`。
 - I1 源码冻结标签：`candidate/independent-entry-i1-20260916`，提交 `cb92b5d1`；停门状态另以 `rejected/independent-entry-i1-20260916` 标记，保留原候选标签，不篡改历史。
+- I1.1父快照：`safety/pre-independent-entry-i11-20260916`→`75e1489f`；源码候选标签：`candidate/independent-entry-i11-20260916`→`0187ce1c`。本轮off包含新的共有权限和运行态修复，复现原I1需检出原标签。
 - 业务开关回退：`GM_AGENT_INDEPENDENT_ENTRY_VERSION=off`，并明确 `GM_AGENT_ONESHOT_ENTRY_VERSION=legacy`。这恢复本轮 legacy＋PC1 对照路径，不恢复历史 V6.9.6 的所有源码。
 - 源码回退：在新工作树检出安全标签，不对当前工作区执行强制 reset/checkout，不删除实验记录，不影响其他目录服务。
 - Git 标签/提交只表示可重现状态，不代表模型效果达标、GitHub 已同步或已部署。远端交付须另外核对实际 push 结果。
