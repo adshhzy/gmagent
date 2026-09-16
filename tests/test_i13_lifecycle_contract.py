@@ -170,6 +170,19 @@ def test_no_exact_lifecycle_binding_does_not_change_prompt_bytes():
     assert lifecycle_instructions(ACTION_ARBITER_V69_INSTRUCTIONS, obs, context) is ACTION_ARBITER_V69_INSTRUCTIONS
 
 
+def test_r1_integrates_exact_measured_running_prompt_without_other_phase_changes():
+    from experiments.independent_entry_i13_notice.profile import NEW_RUNNING, old_guidance
+    from gmagent.lifecycle_contract import prompt_v13
+    original = old_guidance()
+    assert prompt_v13._PHASE_GUIDANCE["running"] == NEW_RUNNING
+    assert {key for key in original if original[key] != prompt_v13._PHASE_GUIDANCE[key]} == {"running"}
+    text = lifecycle_instructions(ACTION_ARBITER_V69_INSTRUCTIONS, observation(), payload(status="running"))
+    assert text.count(NEW_RUNNING) == 1
+    assert "用户明确追问仍应如实回答" in text
+    assert "不承诺已安排补做" in text
+    assert "已获准告知不等于IM送达" in text
+
+
 def test_i12_prompt_and_receipt_remain_identical_to_frozen_i12(monkeypatch):
     monkeypatch.setenv("GM_AGENT_LIFECYCLE_CONTRACT_VERSION", "i12")
     modules = {}

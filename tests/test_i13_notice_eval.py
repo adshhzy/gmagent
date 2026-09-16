@@ -25,6 +25,16 @@ def no_network(monkeypatch):
     monkeypatch.setattr(httpx.AsyncClient, "send", forbidden)
 
 
+@pytest.fixture(autouse=True)
+def frozen_experiment_runtime():
+    # This preregistered experiment ran on aa65f702/0df3aa77, before B was
+    # integrated. Preserve its A/B contract; production integration is tested
+    # independently in test_i13_lifecycle_contract, without this fixture.
+    from gmagent.lifecycle_contract import prompt_v13
+    with patch.dict(prompt_v13._PHASE_GUIDANCE, profile.old_guidance(), clear=True):
+        yield
+
+
 def test_gold_boundaries_unchanged_and_diagnostic_continuity_declared():
     old = profile.checked(profile.BUNDLE)
     new = profile.bundle()
