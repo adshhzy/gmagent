@@ -835,7 +835,11 @@ class ParticipantFormationService:
             and edit.agent_policy in {None, prior.agent_policy}
             and (count_or_page_only or legacy_page_only))
         try:
-            if target is not None or edit.recommendation_mode or edit.max_recommendations is not None or reuse_brief:
+            # Reinterpreting a mixed edit (e.g. name + cap) does not reset the
+            # existing proposal count/page. Passing first must not be what
+            # determines whether those already-computed parameters survive.
+            if (target is not None or edit.recommendation_mode or edit.max_recommendations is not None
+                    or reuse_brief or (prior and prior.agent_recommendation)):
                 return await self.agent_resolver.recommend(context, purpose, maximum,
                     target_count=target, max_recommendations=count, recommendation_page=page,
                     prior_recommendation=prior.agent_recommendation if prior else None,

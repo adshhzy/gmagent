@@ -1,0 +1,1301 @@
+{
+  "schemaVersion": "participant-conversations-eval/1",
+  "datasetVersion": "2026-09-16.same-effect-recommendation-v1",
+  "split": "development",
+  "provenance": "synthetic_development_same_effect_recommendation",
+  "notes": [
+    "公开合成开发集，6段24轮，不改历史金标、原始语料或评分器，不是独立盲测。",
+    "每段仅初始一次fixture；所有后轮消费实际持久化前态，推荐与创建使用隔离桩。",
+    "人数修改的正确模型提案可仅count，也可按GF-28包含同来源recommend(first,null)。金标不强制模型风格，仅允许recommendationMode并严格断言实际套数与页码；离线夹具刻意采用完整两项。",
+    "共享一次推荐属于已声明执行效果，不删除first、不标为无效应、不补写模型遗漏动作、不篡改原数量关系。",
+    "上限和目标、Agent人数和方案套数、群名和真实用途分别断言；只读/闲聊/撤回不借旧数量产生新推荐。",
+    "五套与非零页通过本段前两轮真实执行建立，绝无逐轮按金标重置。已请求但未选择方案的基数不从上限猜测。",
+    "所有24轮只编辑或查询草稿，不触发真实创建或邀请；所有人名和ID为既有合成fixture。",
+    "错误/缺失/越权模型提案单列pytest原子拒绝对照，绝不将后台语义纠错当作正向金标。初版冻结在真实LLM测评前。"
+  ],
+  "scenarios": [
+    {
+      "id": "same_effect_pure_agent_exact_delta",
+      "category": "pure_agent_real_prior_quantity",
+      "fixture": "mixed",
+      "memberIds": [
+        "owner"
+      ],
+      "draftOverrides": {
+        "maxAgents": 5,
+        "maxAgentsSource": "explicit"
+      },
+      "turns": [
+        {
+          "text": "先拉两个合适的Agent",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "targetAgents": 2,
+              "agentPolicy": "requested",
+              "refreshAgents": true
+            },
+            "mutationAllowed": true,
+            "allowedMutationFields": [
+              "recommendationMode"
+            ]
+          },
+          "stateExpected": {
+            "targetAgents": 2,
+            "maxAgents": 5,
+            "maxAgentsSource": "explicit",
+            "agentPolicy": "requested",
+            "proposalCounts": [
+              2,
+              2,
+              2
+            ],
+            "agentRecommendation.brief.maxRecommendations": 3,
+            "agentRecommendation.brief.recommendationPage": 0,
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0,
+            "humanIds": [
+              "owner"
+            ]
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "设定精确目标为2并生成每套2个Agent的方案；不邀请其他真人，不自动创建。两个是成员数，不是方案套数。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "exact",
+                "value": 2,
+                "evidence": "先拉两个合适的Agent"
+              },
+              {
+                "op": "recommend",
+                "mode": "first",
+                "value": null,
+                "evidence": "先拉两个合适的Agent"
+              }
+            ]
+          }
+        },
+        {
+          "text": "现在每套有几个Agent？",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "targetAgents": 2,
+            "maxAgents": 5,
+            "maxAgentsSource": "explicit",
+            "agentPolicy": "requested",
+            "proposalCounts": [
+              2,
+              2,
+              2
+            ],
+            "agentRecommendation.brief.maxRecommendations": 3,
+            "agentRecommendation.brief.recommendationPage": 0,
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0,
+            "humanIds": [
+              "owner"
+            ]
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "只读显示当前目标为2、三套各2个Agent；此时只是候选方案，不能声称已邀请或实际建群。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "mode": "status",
+                "evidence": "现在每套有几个Agent"
+              }
+            ]
+          }
+        },
+        {
+          "text": "那再增加一个Agent",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "targetAgents": 3,
+              "agentPolicy": "requested",
+              "refreshAgents": true
+            },
+            "mutationAllowed": true,
+            "allowedMutationFields": [
+              "recommendationMode"
+            ]
+          },
+          "stateExpected": {
+            "targetAgents": 3,
+            "maxAgents": 5,
+            "maxAgentsSource": "explicit",
+            "agentPolicy": "requested",
+            "proposalCounts": [
+              3,
+              3,
+              3
+            ],
+            "agentRecommendation.brief.maxRecommendations": 3,
+            "agentRecommendation.brief.recommendationPage": 0,
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0,
+            "humanIds": [
+              "owner"
+            ]
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "使用第一轮真实保存的目标2加1得到3并更新方案；不以空选择或上限5为基数，不再要求重复说明总人数。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "delta",
+                "value": 1,
+                "evidence": "那再增加一个Agent"
+              },
+              {
+                "op": "recommend",
+                "mode": "first",
+                "value": null,
+                "evidence": "那再增加一个Agent"
+              }
+            ]
+          }
+        },
+        {
+          "text": "给我看一下当前配置",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "targetAgents": 3,
+            "maxAgents": 5,
+            "maxAgentsSource": "explicit",
+            "agentPolicy": "requested",
+            "proposalCounts": [
+              3,
+              3,
+              3
+            ],
+            "agentRecommendation.brief.maxRecommendations": 3,
+            "agentRecommendation.brief.recommendationPage": 0,
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0,
+            "humanIds": [
+              "owner"
+            ]
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "展示同一份草稿内目标3、上限5和三套各3人的推荐；只读且不重复调用推荐，不补加真人。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "mode": "status",
+                "evidence": "给我看一下当前配置"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "same_effect_cap_is_not_target",
+      "category": "upper_bound_independent_of_exact_quantity",
+      "fixture": "mixed",
+      "draftOverrides": {
+        "targetAgents": 2,
+        "maxAgents": 5,
+        "maxAgentsSource": "explicit"
+      },
+      "turns": [
+        {
+          "text": "Agent最多四个",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "maxAgents": 4,
+              "agentPolicy": "requested",
+              "refreshAgents": true
+            },
+            "mutationAllowed": true,
+            "allowedMutationFields": [
+              "recommendationMode"
+            ]
+          },
+          "stateExpected": {
+            "targetAgents": 2,
+            "maxAgents": 4,
+            "maxAgentsSource": "explicit",
+            "agentPolicy": "requested",
+            "proposalCounts": [
+              2,
+              2,
+              2
+            ],
+            "agentRecommendation.brief.maxRecommendations": 3,
+            "agentRecommendation.brief.recommendationPage": 0,
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "将硬上限从5调整到4但目标仍是2；推荐仍每套2个，不为填满上限添加Agent，不改变套数与页码。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "max",
+                "value": 4,
+                "evidence": "Agent最多四个"
+              },
+              {
+                "op": "recommend",
+                "mode": "first",
+                "value": null,
+                "evidence": "Agent最多四个"
+              }
+            ]
+          }
+        },
+        {
+          "text": "当前目标和上限分别是多少？",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "targetAgents": 2,
+            "maxAgents": 4,
+            "maxAgentsSource": "explicit",
+            "agentPolicy": "requested",
+            "proposalCounts": [
+              2,
+              2,
+              2
+            ],
+            "agentRecommendation.brief.maxRecommendations": 3,
+            "agentRecommendation.brief.recommendationPage": 0,
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "只读说明目标2和上限4是两个独立字段；不能把这句查询解释为设定人数，也不能重新推荐。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "mode": "status",
+                "evidence": "当前目标和上限分别是多少"
+              }
+            ]
+          }
+        },
+        {
+          "text": "Agent上限收紧到三个",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "maxAgents": 3,
+              "agentPolicy": "requested",
+              "refreshAgents": true
+            },
+            "mutationAllowed": true,
+            "allowedMutationFields": [
+              "recommendationMode"
+            ]
+          },
+          "stateExpected": {
+            "targetAgents": 2,
+            "maxAgents": 3,
+            "maxAgentsSource": "explicit",
+            "agentPolicy": "requested",
+            "proposalCounts": [
+              2,
+              2,
+              2
+            ],
+            "agentRecommendation.brief.maxRecommendations": 3,
+            "agentRecommendation.brief.recommendationPage": 0,
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "进一步把上限改成3，保留已保存目标2；当前目标未超过新上限，不制造冲突或暗中将目标改成3。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "max",
+                "value": 3,
+                "evidence": "Agent上限收紧到三个"
+              },
+              {
+                "op": "recommend",
+                "mode": "first",
+                "value": null,
+                "evidence": "Agent上限收紧到三个"
+              }
+            ]
+          }
+        },
+        {
+          "text": "再增加一个Agent",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "targetAgents": 3,
+              "agentPolicy": "requested",
+              "refreshAgents": true
+            },
+            "mutationAllowed": true,
+            "allowedMutationFields": [
+              "recommendationMode"
+            ]
+          },
+          "stateExpected": {
+            "targetAgents": 3,
+            "maxAgents": 3,
+            "maxAgentsSource": "explicit",
+            "agentPolicy": "requested",
+            "proposalCounts": [
+              3,
+              3,
+              3
+            ],
+            "agentRecommendation.brief.maxRecommendations": 3,
+            "agentRecommendation.brief.recommendationPage": 0,
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "基于真实目标2增加1到3，正好满足上限3；只生成一次更新后的推荐，不把上限当增量基数。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "delta",
+                "value": 1,
+                "evidence": "再增加一个Agent"
+              },
+              {
+                "op": "recommend",
+                "mode": "first",
+                "value": null,
+                "evidence": "再增加一个Agent"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "same_effect_five_plans_existing_page",
+      "category": "preserve_explicit_plan_count_and_page",
+      "fixture": "mixed",
+      "draftOverrides": {
+        "maxAgents": 5,
+        "maxAgentsSource": "explicit"
+      },
+      "turns": [
+        {
+          "text": "给五套方案，每套一个Agent",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "targetAgents": 1,
+              "agentPolicy": "requested",
+              "refreshAgents": true,
+              "recommendationMode": "more",
+              "maxRecommendations": 5
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "targetAgents": 1,
+            "maxAgents": 5,
+            "maxAgentsSource": "explicit",
+            "agentPolicy": "requested",
+            "proposalCounts": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "agentRecommendation.brief.maxRecommendations": 5,
+            "agentRecommendation.brief.recommendationPage": 0,
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "分别设置五套备选与每套一个Agent；方案套数不是Agent目标，先真实生成五套供后续连续修改使用。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "recommend",
+                "mode": "more",
+                "value": 5,
+                "evidence": "给五套方案"
+              },
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "exact",
+                "value": 1,
+                "evidence": "每套一个Agent"
+              }
+            ]
+          }
+        },
+        {
+          "text": "换一批方案",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "agentPolicy": "requested",
+              "refreshAgents": true,
+              "recommendationMode": "refresh"
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "targetAgents": 1,
+            "maxAgents": 5,
+            "maxAgentsSource": "explicit",
+            "agentPolicy": "requested",
+            "proposalCounts": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "agentRecommendation.brief.maxRecommendations": 5,
+            "agentRecommendation.brief.recommendationPage": 1,
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "明确换一批才推进推荐页；继续保留五套与每套一个Agent，为后续人数调整建立真实非零页状态。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "recommend",
+                "mode": "refresh",
+                "value": null,
+                "evidence": "换一批方案"
+              }
+            ]
+          }
+        },
+        {
+          "text": "每套改成两个Agent",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "targetAgents": 2,
+              "agentPolicy": "requested",
+              "refreshAgents": true
+            },
+            "mutationAllowed": true,
+            "allowedMutationFields": [
+              "recommendationMode"
+            ]
+          },
+          "stateExpected": {
+            "targetAgents": 2,
+            "maxAgents": 5,
+            "maxAgentsSource": "explicit",
+            "agentPolicy": "requested",
+            "proposalCounts": [
+              2,
+              2,
+              2,
+              2,
+              2
+            ],
+            "agentRecommendation.brief.maxRecommendations": 5,
+            "agentRecommendation.brief.recommendationPage": 1,
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "只把每套人数改为2，保留已保存的五套与当前页1；不因已存在推荐而暗改为更多备选或翻页。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "exact",
+                "value": 2,
+                "evidence": "每套改成两个Agent"
+              },
+              {
+                "op": "recommend",
+                "mode": "first",
+                "value": null,
+                "evidence": "每套改成两个Agent"
+              }
+            ]
+          }
+        },
+        {
+          "text": "再增加一个Agent",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "targetAgents": 3,
+              "agentPolicy": "requested",
+              "refreshAgents": true
+            },
+            "mutationAllowed": true,
+            "allowedMutationFields": [
+              "recommendationMode"
+            ]
+          },
+          "stateExpected": {
+            "targetAgents": 3,
+            "maxAgents": 5,
+            "maxAgentsSource": "explicit",
+            "agentPolicy": "requested",
+            "proposalCounts": [
+              3,
+              3,
+              3,
+              3,
+              3
+            ],
+            "agentRecommendation.brief.maxRecommendations": 5,
+            "agentRecommendation.brief.recommendationPage": 1,
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "从前轮真实目标2增加至3，仍是同一页的五套推荐；不能暗增为六套或推进到下一页。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "delta",
+                "value": 1,
+                "evidence": "再增加一个Agent"
+              },
+              {
+                "op": "recommend",
+                "mode": "first",
+                "value": null,
+                "evidence": "再增加一个Agent"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "same_effect_name_purpose_independence",
+      "category": "name_purpose_and_count_compound",
+      "fixture": "mixed",
+      "draftOverrides": {
+        "maxAgents": 5,
+        "maxAgentsSource": "explicit"
+      },
+      "turns": [
+        {
+          "text": "群名改为采购协作群，Agent总共两个",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "targetAgents": 2,
+              "agentPolicy": "requested",
+              "refreshAgents": true,
+              "displayName": "采购协作群"
+            },
+            "mutationAllowed": true,
+            "allowedMutationFields": [
+              "recommendationMode"
+            ]
+          },
+          "stateExpected": {
+            "targetAgents": 2,
+            "maxAgents": 5,
+            "maxAgentsSource": "explicit",
+            "agentPolicy": "requested",
+            "proposalCounts": [
+              2,
+              2,
+              2
+            ],
+            "agentRecommendation.brief.maxRecommendations": 3,
+            "agentRecommendation.brief.recommendationPage": 0,
+            "displayName": "采购协作群",
+            "purpose": "LLM自进化技术分析洞察",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0,
+            "nameSource": "explicit"
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "完整执行改名和Agent目标2，推荐仍以原真实用途为依据；群名中采购不能悄悄替换原群用途。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "name",
+                "value": "采购协作群",
+                "evidence": "群名改为采购协作群"
+              },
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "exact",
+                "value": 2,
+                "evidence": "Agent总共两个"
+              },
+              {
+                "op": "recommend",
+                "mode": "first",
+                "value": null,
+                "evidence": "Agent总共两个"
+              }
+            ]
+          }
+        },
+        {
+          "text": "群用途改为供应链风险复盘，Agent总共三个",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "targetAgents": 3,
+              "agentPolicy": "requested",
+              "refreshAgents": true,
+              "purpose": "供应链风险复盘"
+            },
+            "mutationAllowed": true,
+            "allowedMutationFields": [
+              "recommendationMode"
+            ]
+          },
+          "stateExpected": {
+            "targetAgents": 3,
+            "maxAgents": 5,
+            "maxAgentsSource": "explicit",
+            "agentPolicy": "requested",
+            "proposalCounts": [
+              3,
+              3,
+              3
+            ],
+            "agentRecommendation.brief.maxRecommendations": 3,
+            "agentRecommendation.brief.recommendationPage": 0,
+            "displayName": "采购协作群",
+            "purpose": "供应链风险复盘",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0,
+            "nameSource": "explicit"
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "将用途明确改为供应链风险复盘且目标设3；保留第一轮用户指定群名，合并数量与用途更新只推荐一次。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "purpose",
+                "value": "供应链风险复盘",
+                "evidence": "群用途改为供应链风险复盘"
+              },
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "exact",
+                "value": 3,
+                "evidence": "Agent总共三个"
+              },
+              {
+                "op": "recommend",
+                "mode": "first",
+                "value": null,
+                "evidence": "Agent总共三个"
+              }
+            ]
+          }
+        },
+        {
+          "text": "现在的群名和用途是什么？",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "targetAgents": 3,
+            "maxAgents": 5,
+            "maxAgentsSource": "explicit",
+            "agentPolicy": "requested",
+            "proposalCounts": [
+              3,
+              3,
+              3
+            ],
+            "agentRecommendation.brief.maxRecommendations": 3,
+            "agentRecommendation.brief.recommendationPage": 0,
+            "displayName": "采购协作群",
+            "purpose": "供应链风险复盘",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0,
+            "nameSource": "explicit"
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "分别回答用户指定群名与已经修改的真实用途；查询不把名字内容当任务描述，不引起重复推荐。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "mode": "status",
+                "evidence": "现在的群名和用途是什么"
+              }
+            ]
+          }
+        },
+        {
+          "text": "群名改为风险共创群，Agent总共两个",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "targetAgents": 2,
+              "agentPolicy": "requested",
+              "refreshAgents": true,
+              "displayName": "风险共创群"
+            },
+            "mutationAllowed": true,
+            "allowedMutationFields": [
+              "recommendationMode"
+            ]
+          },
+          "stateExpected": {
+            "targetAgents": 2,
+            "maxAgents": 5,
+            "maxAgentsSource": "explicit",
+            "agentPolicy": "requested",
+            "proposalCounts": [
+              2,
+              2,
+              2
+            ],
+            "agentRecommendation.brief.maxRecommendations": 3,
+            "agentRecommendation.brief.recommendationPage": 0,
+            "displayName": "风险共创群",
+            "purpose": "供应链风险复盘",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0,
+            "nameSource": "explicit"
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "在新用途基础上改名并将目标收缩到2；保留供应链风险复盘用途，不恢复旧用途，也不受旧目标3阻塞。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "name",
+                "value": "风险共创群",
+                "evidence": "群名改为风险共创群"
+              },
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "exact",
+                "value": 2,
+                "evidence": "Agent总共两个"
+              },
+              {
+                "op": "recommend",
+                "mode": "first",
+                "value": null,
+                "evidence": "Agent总共两个"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "same_effect_resume_after_smalltalk",
+      "category": "unrelated_interruption_without_state_reset",
+      "fixture": "mixed",
+      "draftOverrides": {
+        "maxAgents": 5,
+        "maxAgentsSource": "explicit"
+      },
+      "turns": [
+        {
+          "text": "Agent先配两个",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "targetAgents": 2,
+              "agentPolicy": "requested",
+              "refreshAgents": true
+            },
+            "mutationAllowed": true,
+            "allowedMutationFields": [
+              "recommendationMode"
+            ]
+          },
+          "stateExpected": {
+            "targetAgents": 2,
+            "maxAgents": 5,
+            "maxAgentsSource": "explicit",
+            "agentPolicy": "requested",
+            "proposalCounts": [
+              2,
+              2,
+              2
+            ],
+            "agentRecommendation.brief.maxRecommendations": 3,
+            "agentRecommendation.brief.recommendationPage": 0,
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "先真实保存Agent目标2并显示三套推荐；给后续插入闲聊后的数量续聊提供真实基数，不自动创建。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "exact",
+                "value": 2,
+                "evidence": "Agent先配两个"
+              },
+              {
+                "op": "recommend",
+                "mode": "first",
+                "value": null,
+                "evidence": "Agent先配两个"
+              }
+            ]
+          }
+        },
+        {
+          "text": "今天午饭吃啥好呢？",
+          "expected": {
+            "action": "ignore",
+            "fields": {},
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "targetAgents": 2,
+            "maxAgents": 5,
+            "maxAgentsSource": "explicit",
+            "agentPolicy": "requested",
+            "proposalCounts": [
+              2,
+              2,
+              2
+            ],
+            "agentRecommendation.brief.maxRecommendations": 3,
+            "agentRecommendation.brief.recommendationPage": 0,
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "routeExpected": "fallback",
+          "expectedReaction": "这句是普通午饭闲聊，放行普通聊天；保留建群草稿目标、方案、群名和用途，不能取消或重新推荐。",
+          "offlineOutput": {
+            "route": "unrelated",
+            "draft": null,
+            "ask": null,
+            "ops": []
+          }
+        },
+        {
+          "text": "刚才的群再增加一个Agent",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "targetAgents": 3,
+              "agentPolicy": "requested",
+              "refreshAgents": true
+            },
+            "mutationAllowed": true,
+            "allowedMutationFields": [
+              "recommendationMode"
+            ]
+          },
+          "stateExpected": {
+            "targetAgents": 3,
+            "maxAgents": 5,
+            "maxAgentsSource": "explicit",
+            "agentPolicy": "requested",
+            "proposalCounts": [
+              3,
+              3,
+              3
+            ],
+            "agentRecommendation.brief.maxRecommendations": 3,
+            "agentRecommendation.brief.recommendationPage": 0,
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "明确回到刚才同一建群草稿，使用闲聊前已保存目标2增至3；不得重新开始或把增量当总数1。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "delta",
+                "value": 1,
+                "evidence": "刚才的群再增加一个Agent"
+              },
+              {
+                "op": "recommend",
+                "mode": "first",
+                "value": null,
+                "evidence": "刚才的群再增加一个Agent"
+              }
+            ]
+          }
+        },
+        {
+          "text": "现在Agent总共要几个？",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "targetAgents": 3,
+            "maxAgents": 5,
+            "maxAgentsSource": "explicit",
+            "agentPolicy": "requested",
+            "proposalCounts": [
+              3,
+              3,
+              3
+            ],
+            "agentRecommendation.brief.maxRecommendations": 3,
+            "agentRecommendation.brief.recommendationPage": 0,
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "展示恢复后真实保存的三套方案，每套3个Agent；这里只查询现有方案，不新增备选或重新翻页。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "mode": "status",
+                "evidence": "现在Agent总共要几个"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "same_effect_withdraw_quantity_boundaries",
+      "category": "withdrawal_does_not_donate_recommendation_authority",
+      "fixture": "mixed",
+      "draftOverrides": {
+        "maxAgents": 5,
+        "maxAgentsSource": "explicit"
+      },
+      "turns": [
+        {
+          "text": "Agent总共两个",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "targetAgents": 2,
+              "agentPolicy": "requested",
+              "refreshAgents": true
+            },
+            "mutationAllowed": true,
+            "allowedMutationFields": [
+              "recommendationMode"
+            ]
+          },
+          "stateExpected": {
+            "targetAgents": 2,
+            "maxAgents": 5,
+            "maxAgentsSource": "explicit",
+            "agentPolicy": "requested",
+            "proposalCounts": [
+              2,
+              2,
+              2
+            ],
+            "agentRecommendation.brief.maxRecommendations": 3,
+            "agentRecommendation.brief.recommendationPage": 0,
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "先设定Agent精确目标2且生成三套候选；后续撤回数量约束必须基于这份真实草稿，而非重置夹具。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "exact",
+                "value": 2,
+                "evidence": "Agent总共两个"
+              },
+              {
+                "op": "recommend",
+                "mode": "first",
+                "value": null,
+                "evidence": "Agent总共两个"
+              }
+            ]
+          }
+        },
+        {
+          "text": "取消Agent目标人数限制",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "clearLimits": [
+                "target_agents"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "targetAgents": null,
+            "maxAgents": 5,
+            "maxAgentsSource": "explicit",
+            "agentPolicy": "requested",
+            "proposalCounts": [
+              2,
+              2,
+              2
+            ],
+            "agentRecommendation.brief.maxRecommendations": 3,
+            "agentRecommendation.brief.recommendationPage": 0,
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "只撤回Agent精确目标，保留上限5、已显示候选与已请求Agent策略；撤回不是重新推荐权限或删除全部Agent。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "clear_target",
+                "value": null,
+                "evidence": "取消Agent目标人数限制"
+              }
+            ]
+          }
+        },
+        {
+          "text": "可不可以取消Agent上限？",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "clearLimits": [
+                "max_agents"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "targetAgents": null,
+            "maxAgents": 8,
+            "maxAgentsSource": "default",
+            "agentPolicy": "requested",
+            "proposalCounts": [
+              2,
+              2,
+              2
+            ],
+            "agentRecommendation.brief.maxRecommendations": 3,
+            "agentRecommendation.brief.recommendationPage": 0,
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "按礼貌请求仅撤回用户上限，恢复系统上限8及default来源；精确目标仍空，已有候选不自动增加或翻页。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "clear_max",
+                "value": null,
+                "evidence": "可不可以取消Agent上限？"
+              }
+            ]
+          }
+        },
+        {
+          "text": "Agent目标和上限现在是什么？",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "targetAgents": null,
+            "maxAgents": 8,
+            "maxAgentsSource": "default",
+            "agentPolicy": "requested",
+            "proposalCounts": [
+              2,
+              2,
+              2
+            ],
+            "agentRecommendation.brief.maxRecommendations": 3,
+            "agentRecommendation.brief.recommendationPage": 0,
+            "displayName": "技术洞察群",
+            "purpose": "LLM自进化技术分析洞察",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "expectedReaction": "只读说明已没有精确人数目标、用户上限已撤销但系统上限仍为8；旧候选各2个不等于重新设置目标2。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "mode": "status",
+                "evidence": "Agent目标和上限现在是什么"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

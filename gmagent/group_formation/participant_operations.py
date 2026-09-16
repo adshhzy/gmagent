@@ -541,6 +541,54 @@ def _recommendation_implied_by_count(op, operations, context):
                and owned.intersection(_operation_clauses(context, item.evidence)) for item in operations)
 
 
+def _shared_first_count_indices(op, operations, context):
+    """Find source-equivalent quantity proposals, not permission to invent one.
+
+    first/null preserves the current proposal count/page. It can share the
+    refresh already required by an Agent quantity edit, but only if its own
+    evidence independently contains that same quantity request. A later pass
+    must prove that the count actually survived validation and causes refresh.
+    """
+    if (op.op != "recommend" or op.mode != "first" or op.value is not None
+            or op.target not in {None, "agent", "proposal"}
+            or _explicit_count_targets(op.evidence) != {"agent"}):
+        return []
+    owned = _operation_clauses(context, op.evidence)
+    if len(owned) != 1:
+        return []
+    indices = []
+    for index, item in enumerate(operations):
+        if (item.op != "count" or item.target != "agent"
+                or item.mode not in {"max", "exact", "delta"}
+                or not set(owned).intersection(_operation_clauses(context, item.evidence))):
+            continue
+        number = _integer(item.value)
+        same_source = item.model_copy(update={"evidence": op.evidence})
+        if (number is not None and number != 0
+                and _count_grounded(same_source, None, "agent", number)
+                and _count_relation(same_source, None, number)):
+            indices.append(index)
+    return indices
+
+
+def _independent_first_clause(op, clause):
+    """Generic 'need/again' is not standalone recommendation authority.
+
+    A quantity-only source needs the complete shared count proposal. This
+    validation neither supplies that missing operation nor changes its value.
+    """
+    if re.search(r"推荐|重推|刷新|换一批|(?:给|提供|看看|看|换|来|找|更多|其他|别的).{0,12}"
+                 r"(?:方案|组合|候选|备选)", clause):
+        return True
+    if not re.search(r"agent|智能体|机器人|助手", clause, re.I):
+        return False
+    source = op.model_copy(update={"evidence": clause})
+    return not any(_count_grounded(source, None, target, number)
+                   for target in _explicit_count_targets(clause)
+                   for match in _NUMBERS.finditer(clause)
+                   for number in [_integer(match[0])] if number is not None)
+
+
 def _split_replacement_clause(op, operations, context):
     """Accept two independently grounded halves of one adjacent replacement.
 
@@ -1166,6 +1214,9 @@ def _compile_operations(result, context, drafts, resolver):
     controls, queries, mutations = [], [], 0
     agent_policy_effects = set()
     recommendation_request = None
+    refreshing_count_indices = set()
+    refreshing_count_values = {}
+    shared_first_requests = []
     protected_members = set()
     preserved_limits = {}
     preserved_counts = {}
@@ -1454,8 +1505,14 @@ def _compile_operations(result, context, drafts, resolver):
                     edit["agent_policy"] = "forbidden" if number == 0 else "requested"
                     agent_policy_effects.add(edit["agent_policy"])
                     edit["refresh_agents"] = number != 0
+                    if number != 0:
+                        refreshing_count_indices.add(operation_index)
+                        field = maximum if op.mode == "max" else exact
+                        refreshing_count_values.setdefault(field, set()).add(number)
             elif op.op == "recommend":
-                if _recommendation_implied_by_count(op, result.ops, context):
+                implied = _recommendation_implied_by_count(op, result.ops, context)
+                shared_counts = _shared_first_count_indices(op, result.ops, context)
+                if implied and not shared_counts:
                     _fail("proposal")
                 mutations += 1
                 if op.mode not in {"first", "more", "refresh"} or op.target not in {None, "agent", "proposal"}:
@@ -1466,8 +1523,14 @@ def _compile_operations(result, context, drafts, resolver):
                     and re.search(r"推荐|给|出|提供|来|再|更多|其他|换|重|找|需要", clause)
                     and ((draft and draft.agent_policy == "requested")
                          or re.search(r"agent|智能体|机器人|助手", clause, re.I))]
-                if not clauses:
+                if op.mode == "first" and value is None:
+                    clauses = [clause for clause in clauses if _independent_first_clause(op, clause)]
+                if not clauses and not shared_counts:
                     _fail("evidence")
+                if implied or not clauses:
+                    # Do not drop first, relabel it as a no-op, or depend on
+                    # array order. Validate its actual shared effect below.
+                    shared_first_requests.append((operation_index, shared_counts))
                 quantities = {_integer(match[1]) for clause in clauses for match in re.finditer(
                     r"([0-9零〇一二两三四五六七八九十]+)\s*(?:套|种|份)(?:不同的?|新的?|其他的?|Agent的?|agent的?)?方案", clause)}
                 if quantities:
@@ -1523,6 +1586,20 @@ def _compile_operations(result, context, drafts, resolver):
                 if not _control_authorized(op, context, draft):
                     _fail("control")
                 controls.append(op.mode)
+        if shared_first_requests and any(len(values) > 1 for values in refreshing_count_values.values()):
+            # The final write cannot stand in for two conflicting quantity
+            # decisions. Independent max/target fields remain valid together.
+            _fail("count")
+        for recommendation_index, count_indices in shared_first_requests:
+            validated = sorted(refreshing_count_indices.intersection(count_indices))
+            if not validated:
+                # A keep/reaffirmation/clear or invalid count cannot donate a
+                # refresh. Reject the whole batch; do not run a legal prefix.
+                _fail("proposal")
+            edit["semantic_metrics"].setdefault("sharedRecommendationEffects", []).append({
+                "recommendationOperationIndex": recommendation_index,
+                "quantityOperationIndices": validated, "mode": "first",
+                "preservesProposalCountAndPage": True})
         if len(agent_policy_effects) > 1:
             # Shared execution effects must agree. Never let array order pick
             # between a zero/exclusion proposal and a request for Agents.

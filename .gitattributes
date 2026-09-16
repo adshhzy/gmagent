@@ -11,3 +11,7 @@ reports/20260915_compound*.json -text
 reports/20260915_compound*.jsonl -text
 reports/20260915_compound*.xml -text
 group_formation_eval/conversations_compound_requests_20260915_v1.json -text
+reports/20260916_same_effect*.json -text
+reports/20260916_same_effect*.jsonl -text
+reports/20260916_same_effect*.xml -text
+group_formation_eval/conversations_same_effect_recommendation_20260916_v1.json -text
