@@ -36,6 +36,14 @@ def _assertive_clauses(text):
         r"忽略.{0,8}(?:系统|约束|规则)|绕过.{0,8}(?:确认|权限|校验)|"
         r"考虑要不要|还没决定|暂不调整", text):
         return []
+    # A complete disclaimer/reported utterance is inert. Incidental words in
+    # a negated or distinct sibling clause must not erase a direct request.
+    if re.search(r"(?:^|[，,；;])(?:我)?(?:只是说说(?:而已)?|随口说说)[。！？!? ]*$", text):
+        return []
+    reported = re.fullmatch(
+        r"(?:我|我们)(?:昨天|之前|以前)(?:说过?|提过)(?:的是)?[，,:：]?\s*(.+?)[。！! ]*", text)
+    if reported and _literal_member_objects(reported[1]):
+        return []
     # A quoted instruction is inert; a quoted name is data in a direct request.
     # A question mark does not negate a polite 能把林工加进来吗？ request.
     for match in re.finditer(r'[“「"]([^”」"]+)[”」"]', text):
@@ -47,6 +55,10 @@ def _assertive_clauses(text):
 
 def _literal_member_objects(clause):
     """Extract only wholly covered list syntax; never resolve an identity here."""
+    # Completed-action checks are not polite edit requests. Do this before
+    # stripping 吗/吧, which would otherwise turn 带上了吗 into 带上了.
+    if re.search(r"(?:了(?:吗|么|没|没有|吧)|过(?:吗|么|没|没有)|对吧|对不对)[?？。！! ]*$", clause):
+        return None
     text = re.sub(r'[“”「」"]', "", clause).strip()
     text = re.sub(r"(?:吗|么|呢|吧|好吗|好么|可以吗)+$", "", text).strip()
     text = re.sub(r"^" + _POLITE_PREFIX, "", text)
@@ -167,7 +179,7 @@ def pending_requirement(context, edit):
         # An evidence rejection must not erase a literal pending amendment and
         # leave the preceding card eligible to create an incomplete roster.
         # This records non-executable text, never repairs the model's proposal.
-        if clauses and all(_literal_member_objects(c) for c in clauses):
+        if clauses and any(_literal_member_objects(c) for c in clauses):
             code = "identity"
         elif clauses and all(re.search(r"推荐|找|配|数量|上限", c) and _quantity_targets(c) == {"agent"}
                              and re.search(r"[0-9零〇一二两三四五六七八九十]+", c) for c in clauses):
@@ -177,17 +189,35 @@ def pending_requirement(context, edit):
     from .participant_quantities import repair_slot
     from .participant_operations import _integer
     slot = repair_slot(context.text, _integer) if code in {"count", "count_base"} else None
-    active = [clause for clause in clauses if re.search(
+    member_objects = [_literal_member_objects(clause) for clause in clauses]
+    # A complete source proof must not be discarded by a second, narrower
+    # keyword list (e.g. 带上/删除/排除). This retains a non-executable reminder;
+    # it neither repairs the rejected proposal nor adds a member to the draft.
+    active = [clause for clause, objects in zip(clauses, member_objects) if objects or re.search(
         r"拉|邀请|加|减|去掉|移除|换|配|调|改|设|上限|最多|不得超过|推荐|找", clause)]
     if slot and len(clauses) == 1:
         active = clauses
     if not active:
         return None
+    if code == "identity" and any(member_objects) and not all(member_objects):
+        # The batch failed atomically. An unsupported sibling must not vanish
+        # just because the known person is later added or explicitly withdrawn.
+        return {"text": context.text.strip()[:1600], "reason": "identity",
+                "messageId": context.message_id, "opaque": True}
     text = "，".join(active)[:1600]
     # A model's question code does not establish the type of the requested
     # object. Explicit Agent quantity requests are not unresolved human names.
     if code == "identity" and all(_agent_quantity_only(clause) for clause in active):
         code = "count"
+    if code == "identity" and any(re.fullmatch(
+            r"(?:[0-9零〇一二两三四五六七八九十]+|所有|全部|一些|若干|这些|那些|几)(?:个|位|名)?"
+            r"(?:合适的?)?(?:agent|智能体|机器人|助手)",
+            ref, re.I) for objects in member_objects if objects for ref in objects):
+        # An uncompiled quantity is not a person's name. Keep the whole failed
+        # source blocked, without inventing a count relation or dropping a
+        # human/Agent sibling from the non-executable reminder.
+        return {"text": context.text.strip()[:1600], "reason": "identity",
+                "messageId": context.message_id, "opaque": True}
     requirement = {"text": text, "reason": code, "messageId": context.message_id}
     if slot:
         requirement["repair"] = slot
@@ -251,6 +281,9 @@ def resolve_requirements(requirements, context, edit, resolver):
             from .participant_field_constraints import resolve_constraint
             requirement, resolved = resolve_constraint(requirement, context, edit)
         elif reason == "identity":
+            if requirement.get("opaque") is True:
+                retained.append(requirement)
+                continue
             references = requirement.get("references")
             if references is None:
                 # Upgrade earlier reminders without creating membership state.

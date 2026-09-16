@@ -761,3 +761,5 @@ Precision@3、首选方案命中率、无关成员、被支配方案、LLM 覆�
 2026-09-15复合请求修复：明确数量与推荐可在同一完整提案执行；字段保持与查询、暂不创建与原因解释保持各自语义，拒绝后保留实际未完成字段。API端点、默认协议和草稿作用域不变，审计与集成边界见[复合请求说明](group-formation-compound-requests-20260915.md)。
 
 2026-09-16同效推荐修复：模型明确提出的Agent数量修改与`recommend(first,null)`可在严格同源、完整验证后共享一次推荐，两个原动作均保留，不暗增方案套数/页码。新增可选`sharedRecommendationEffects`诊断；API、默认协议及创建权限不变，详见[执行契约与接入影响](group-formation-same-effect-recommendation-20260916.md)。
+
+2026-09-16成员失败保留修复：明确加人要求被模型解析/schema/编译拒绝后，保留非执行待办并阻止缺人确认；不能由宿主把待办转成邀请操作。新增实际Mock创建名单审计，不改变旧评分或API，详见[连续交互、待办与接入边界](group-formation-rejected-membership-20260916.md)。

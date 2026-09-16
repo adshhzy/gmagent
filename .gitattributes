@@ -15,3 +15,8 @@ reports/20260916_same_effect*.json -text
 reports/20260916_same_effect*.jsonl -text
 reports/20260916_same_effect*.xml -text
 group_formation_eval/conversations_same_effect_recommendation_20260916_v1.json -text
+reports/20260916_member_pending*.json -text
+reports/20260916_member_pending*.jsonl -text
+reports/20260916_member_pending*.xml -text
+reports/20260916_rejected_membership*.xml -text
+group_formation_eval/conversations_member_request_integrity_20260916_v1.json -text

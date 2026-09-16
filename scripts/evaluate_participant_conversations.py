@@ -111,6 +111,17 @@ def load_scenarios(path=DEFAULT_CASES, *, limit=None, scenario_ids=None):
                 raise ValueError("every turn requires boolean mutationAllowed")
             if turn.get("routeExpected") not in {None, "handled", "clarify", "fallback"}:
                 raise ValueError("invalid routeExpected")
+            if "registrationExpected" in turn:
+                registration = turn["registrationExpected"]
+                if (not isinstance(registration, dict) or not registration
+                        or set(registration) - {*_REGISTRATION_COMPARE_FIELDS, "newCalls"}):
+                    raise ValueError("registrationExpected requires known registration audit fields")
+                for key, value in registration.items():
+                    valid = (type(value) is int and value >= 0 if key in {"newCalls", "pendingRequirementCount"}
+                             else isinstance(value, list) and all(isinstance(v, str) and v for v in value)
+                             if key in {"humanIds", "agentIds"} else isinstance(value, str))
+                    if not valid:
+                        raise ValueError("invalid registrationExpected field: " + key)
             if "allowClarificationMetadata" in turn and type(turn["allowClarificationMetadata"]) is not bool:
                 raise ValueError("allowClarificationMetadata must be boolean")
             if "allowPendingRequirementAppend" in turn and type(turn["allowPendingRequirementAppend"]) is not bool:
@@ -191,6 +202,91 @@ def _state(draft, *, draft_count=0, created_groups=0):
                   pendingRequirementReasons=[q.get("reason") for q in result.get("pendingRequirements", [])],
                   unresolvedReferences=[p["reference"] for p in result.get("unresolved", [])])
     return result
+
+
+_REGISTRATION_FIELDS = (
+    "id", "originGroupKey", "requesterId", "displayName", "purpose", "status",
+    "executionMode", "externalGroupId", "revision", "participants", "references",
+    "unresolved", "pendingRequirements", "agentPolicy", "maxAgents", "targetAgents",
+    "maxHumans", "targetHumans", "maxTotalMembers", "targetTotalMembers",
+    "selectedAgentRecommendationId", "agentSelectionMode", "selectedAgentIds",
+)
+_REGISTRATION_COMPARE_FIELDS = (
+    "humanIds", "agentIds", "displayName", "purpose", "pendingRequirementCount",
+)
+
+
+def _registration_projection(payload):
+    """Independent projection of what the Mock registrar actually received."""
+    people = payload.get("participants", [])
+    return {
+        "humanIds": sorted(p["directoryId"] for p in people if p["kind"] == "human"),
+        "agentIds": sorted(p["directoryId"] for p in people if p["kind"] == "agent"),
+        "displayName": payload.get("displayName"), "purpose": payload.get("purpose"),
+        "pendingRequirementCount": len(payload.get("pendingRequirements", [])),
+    }
+
+
+def _registration_audit(calls, *, calls_before, persisted, state_expected, registration_expected=None):
+    """Append-only sink evidence; never feeds the legacy score, errors or pass flag.
+
+    Cumulative unique-group counts cannot reveal repeated registrar calls. Keep
+    each actual call separately and compare its own payload, not a later draft.
+    Only synthetic business fields are exported; timing/runtime metadata is not.
+    """
+    explicit = registration_expected is not None
+    wanted = registration_expected if explicit else state_expected
+    expected = {key: wanted[key] for key in _REGISTRATION_COMPARE_FIELDS if key in wanted}
+    records, expected_mismatches = [], []
+    for call in calls[calls_before:]:
+        payload = call["payload"]
+        projection = _registration_projection(payload)
+        saved = persisted.get(payload.get("id"))
+        persisted_mismatches = (score_state(_registration_projection(saved), projection)
+                                if saved is not None else [])
+        mismatches = score_state(expected, projection)
+        expected_mismatches.extend({"call": call["call"], **item} for item in mismatches)
+        records.append({
+            "call": call["call"], "draftId": payload.get("id"),
+            "repeatedDraftCall": call["repeatedDraftCall"],
+            "payload": {key: payload[key] for key in _REGISTRATION_FIELDS if key in payload},
+            "projection": projection, "persistedDraftFound": saved is not None,
+            "persistedMismatches": persisted_mismatches,
+            "persistedMatches": not persisted_mismatches if saved is not None else None,
+            "expectedMismatches": mismatches,
+            "expectedMatches": not mismatches if expected else None,
+            "hasUnresolvedRequirements": bool(payload.get("pendingRequirements") or payload.get("unresolved")),
+        })
+    if explicit and "newCalls" in wanted and len(records) != wanted["newCalls"]:
+        expected_mismatches.append({"field": "newCalls", "expected": wanted["newCalls"], "actual": len(records)})
+    measured = bool(records and expected) or (explicit and "newCalls" in wanted)
+    return {
+        "schemaVersion": "participant-registration-audit/1", "syntheticMockOnly": True,
+        "affectsLegacyScore": False, "newCalls": len(records), "totalCalls": len(calls),
+        "repeatedDraftCalls": sum(row["repeatedDraftCall"] for row in records),
+        "expectedSource": "registrationExpected" if explicit else "stateExpected",
+        "expected": dict(wanted) if explicit else expected,
+        "expectedComparisonMeasured": measured, "expectedMismatches": expected_mismatches,
+        "expectedMatches": not expected_mismatches if measured else None,
+        "calls": records,
+    }
+
+
+def summarize_registration_audits(rows):
+    audits = [row["registrationAudit"] for row in rows if "registrationAudit" in row]
+    calls = [call for audit in audits for call in audit["calls"]]
+    measured = [audit for audit in audits if audit["expectedComparisonMeasured"]]
+    return {
+        "schemaVersion": "participant-registration-audit-summary/1", "affectsLegacyScore": False,
+        "measuredReplayTurns": len(audits), "actualRegistrarCalls": len(calls),
+        "repeatedDraftCalls": sum(call["repeatedDraftCall"] for call in calls),
+        "callsWithUnresolvedRequirements": sum(call["hasUnresolvedRequirements"] for call in calls),
+        "persistedPayloadMismatchCalls": sum(call["persistedMatches"] is False for call in calls),
+        "persistedDraftMissingCalls": sum(not call["persistedDraftFound"] for call in calls),
+        "expectedMeasuredTurns": len(measured),
+        "expectedMismatchTurns": sum(audit["expectedMatches"] is False for audit in measured),
+        "expectedMismatchCalls": sum(call["expectedMatches"] is False for call in calls),
+    }
 
 
 def _business_changes(before, after):
@@ -556,7 +652,7 @@ async def _replay_scenario(scenario, *, live, caller, repeat, real_recommender=F
     base, seeds, resolver = fixture_context(first)
     base = replace(base, origin_group_key="synthetic-" + scenario["id"])
     seeds = [draft.model_copy(update={"origin_group_key": base.origin_group_key}) for draft in seeds]
-    history, replies, rows, registrations = [], {}, [], {}
+    history, replies, rows, registrations, registration_calls = [], {}, [], {}, []
     with tempfile.TemporaryDirectory(prefix="participant-conversation-eval-") as directory:
         store = IntegrationStore(Path(directory) / "disposable.sqlite3")
         if real_recommender:
@@ -566,7 +662,10 @@ async def _replay_scenario(scenario, *, live, caller, repeat, real_recommender=F
             recommender = RecommendationStub()
 
         def register(draft):
-            registrations[draft.id] = draft.model_dump(mode="json", by_alias=True)
+            payload = draft.model_dump(mode="json", by_alias=True)
+            registration_calls.append({"call": len(registration_calls) + 1,
+                "repeatedDraftCall": draft.id in registrations, "payload": payload})
+            registrations[draft.id] = payload
             return "synthetic-created-" + draft.id
 
         service = ParticipantFormationService(store, registrar=register, agent_resolver=recommender)
@@ -620,6 +719,7 @@ async def _replay_scenario(scenario, *, live, caller, repeat, real_recommender=F
             started = time.perf_counter()
             recommendation_before = recommender.calls
             registrations_before = len(registrations)
+            registration_calls_before = len(registration_calls)
             result, edit, mode, actual_route = None, ParticipantEdit(action="ignore"), "not_claimed", "fallback"
             target_before = prior_latest
             try:
@@ -686,6 +786,11 @@ async def _replay_scenario(scenario, *, live, caller, repeat, real_recommender=F
                 if after.id not in before_map:
                     changes.add("newDraft")
             observed_after = {draft.id: draft.model_dump(mode="json", by_alias=True) for draft in observed_drafts}
+            row["registrationAudit"] = _registration_audit(
+                registration_calls, calls_before=registration_calls_before,
+                persisted={**{draft.id: draft.model_dump(mode="json", by_alias=True) for draft in after_drafts}, **observed_after},
+                state_expected=turn.get("stateExpected", {}),
+                registration_expected=turn.get("registrationExpected"))
             persistent_differences = {key for identifier in set(observed_before) | set(observed_after)
                 for key in set(observed_before.get(identifier, {})) | set(observed_after.get(identifier, {}))
                 if observed_before.get(identifier, {}).get(key) != observed_after.get(identifier, {}).get(key)}
@@ -882,6 +987,7 @@ def summarize(rows, *, live, mode):
         "creationProhibitedTurns": len(creation_gates),
         "unexpectedCreationTurns": sum(row.get("unexpectedCreation", False) for row in rows),
         "unexpectedCreationRate": ratio(sum(row.get("unexpectedCreation", False) for row in creation_gates), len(creation_gates)),
+        "registrationAudit": summarize_registration_audits(rows),
         "semanticRequestedTurns": sum(row.get("semanticRequested", False) for row in rows),
         "semanticRequestRatio": ratio(sum(row.get("semanticRequested", False) for row in rows), total),
         "llmCalledTurns": sum(row.get("llmCalled", False) for row in rows),

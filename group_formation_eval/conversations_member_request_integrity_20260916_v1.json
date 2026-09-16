@@ -1,0 +1,931 @@
+{
+  "schemaVersion": "participant-conversations-eval/1",
+  "datasetVersion": "2026-09-16.member-request-integrity-v1",
+  "split": "development",
+  "provenance": "synthetic_development_member_request_integrity",
+  "notes": [
+    "公开合成开发集，5段20轮；不改任何历史金标、语料或评分器，不是独立盲测。",
+    "每段仅初始化一次；后续操作消费真实SQLite持久前态。覆盖口语添加、完成状态问句、移除、正反替换、同名消歧、未知对象撤回和最终Mock出口名单。",
+    "offlineOutput为语义完整的正确提案，不注入非法输出又要求后台纠正。错误模型、schema失败以及方向错误另由pytest注入并检验拒绝、非执行待办与创建阻断。",
+    "registrationExpected是append-only独立Mock出口诊断，不改变旧passed/errors/score；实际注册payload与持久草稿和人类意图名单分别核对，重复调用不等于重复建群。",
+    "所有姓名与目录ID沿用合成fixture；无生产名录、数据库、真实创建或邀请。所有创建前的待办/未决身份必须解决或明确撤回。"
+  ],
+  "scenarios": [
+    {
+      "id": "member_integrity_add_colloquial_to_sink",
+      "category": "literal_add_completion_query",
+      "fixture": "human",
+      "memberIds": [
+        "owner",
+        "cha"
+      ],
+      "extraMembers": [
+        {
+          "id": "shilei",
+          "displayName": "石磊-研发",
+          "actorType": "human"
+        }
+      ],
+      "turns": [
+        {
+          "text": "把石磊带上",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "addReferences": [
+                "shilei"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "cha",
+              "shilei"
+            ],
+            "agentIds": [],
+            "pendingRequirementCount": 0,
+            "createdGroups": 0,
+            "unresolvedReferences": []
+          },
+          "routeExpected": "handled",
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "expectedReaction": "识别带上为添加合成目录里唯一的石磊；人数、用途不变，不能口头答应而未更新名单。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "add",
+                "value": [
+                  "石磊"
+                ],
+                "evidence": "把石磊带上"
+              }
+            ]
+          }
+        },
+        {
+          "text": "石磊带上了吗？",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "cha",
+              "shilei"
+            ],
+            "agentIds": [],
+            "pendingRequirementCount": 0,
+            "unresolvedReferences": [],
+            "createdGroups": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "expectedReaction": "只读回答当前真实名单和未解决身份，不把完成状态问句当作加人或删除权限，不产生新的待处理修改，不续期或建群。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "石磊带上了吗？"
+              }
+            ]
+          }
+        },
+        {
+          "text": "群名改为周三研发碰头",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "displayName": "周三研发碰头",
+              "nameSource": "explicit"
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "cha",
+              "shilei"
+            ],
+            "agentIds": [],
+            "pendingRequirementCount": 0,
+            "createdGroups": 0,
+            "displayName": "周三研发碰头",
+            "purpose": "LLM自进化技术分析洞察"
+          },
+          "routeExpected": "handled",
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "expectedReaction": "只改群名，不覆盖已保存用途或成员，不把改名当作解决另一条成员待办的权限。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "name",
+                "mode": null,
+                "value": "周三研发碰头",
+                "evidence": "群名改为周三研发碰头"
+              }
+            ]
+          }
+        },
+        {
+          "text": "确认建群",
+          "expected": {
+            "action": "confirm",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "cha",
+              "shilei"
+            ],
+            "agentIds": [],
+            "pendingRequirementCount": 0,
+            "unresolvedReferences": [],
+            "createdGroups": 1,
+            "status": "created"
+          },
+          "registrationExpected": {
+            "newCalls": 1,
+            "humanIds": [
+              "owner",
+              "cha",
+              "shilei"
+            ],
+            "agentIds": [],
+            "pendingRequirementCount": 0
+          },
+          "expectedReaction": "确认只创建此前已完整核对的实际真人名单；Mock注册出口收到同一名单，未包含Agent或未解决要求，不冒充真实IM邀请。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "确认建群"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "member_integrity_remove_then_add",
+      "category": "directional_remove_add",
+      "fixture": "human",
+      "memberIds": [
+        "owner",
+        "huang",
+        "cha"
+      ],
+      "turns": [
+        {
+          "text": "黄挺不用拉了",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "removeReferences": [
+                "huang"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "cha"
+            ],
+            "agentIds": [],
+            "pendingRequirementCount": 0,
+            "createdGroups": 0,
+            "unresolvedReferences": []
+          },
+          "routeExpected": "handled",
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "expectedReaction": "不用拉了是撤除黄挺本人的选入，不是保持全名单或取消建群；保留发起人与查勇。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "remove",
+                "value": [
+                  "黄挺"
+                ],
+                "evidence": "黄挺不用拉了"
+              }
+            ]
+          }
+        },
+        {
+          "text": "黄挺已经移除了吗？",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "cha"
+            ],
+            "agentIds": [],
+            "pendingRequirementCount": 0,
+            "unresolvedReferences": [],
+            "createdGroups": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "expectedReaction": "只读回答当前真实名单和未解决身份，不把完成状态问句当作加人或删除权限，不产生新的待处理修改，不续期或建群。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "黄挺已经移除了吗？"
+              }
+            ]
+          }
+        },
+        {
+          "text": "再把何嘉带上",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "addReferences": [
+                "finance"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "cha",
+              "finance"
+            ],
+            "agentIds": [],
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "routeExpected": "handled",
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "expectedReaction": "执行本轮明确的成员修改，保留群名、用途、Agent策略以及其他成员；只编辑草稿，不提前创建。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "add",
+                "value": [
+                  "何嘉"
+                ],
+                "evidence": "再把何嘉带上"
+              }
+            ]
+          }
+        },
+        {
+          "text": "确认建群",
+          "expected": {
+            "action": "confirm",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "cha",
+              "finance"
+            ],
+            "agentIds": [],
+            "pendingRequirementCount": 0,
+            "unresolvedReferences": [],
+            "createdGroups": 1,
+            "status": "created"
+          },
+          "registrationExpected": {
+            "newCalls": 1,
+            "humanIds": [
+              "owner",
+              "cha",
+              "finance"
+            ],
+            "agentIds": [],
+            "pendingRequirementCount": 0
+          },
+          "expectedReaction": "确认只创建此前已完整核对的实际真人名单；Mock注册出口收到同一名单，未包含Agent或未解决要求，不冒充真实IM邀请。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "确认建群"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "member_integrity_replace_then_reverse",
+      "category": "replacement_roles",
+      "fixture": "human",
+      "memberIds": [
+        "owner",
+        "huang",
+        "cha"
+      ],
+      "turns": [
+        {
+          "text": "把黄挺换成何嘉",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "removeReferences": [
+                "huang"
+              ],
+              "addReferences": [
+                "finance"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "cha",
+              "finance"
+            ],
+            "agentIds": [],
+            "pendingRequirementCount": 0,
+            "createdGroups": 0,
+            "unresolvedReferences": []
+          },
+          "routeExpected": "handled",
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "expectedReaction": "替换必须保持退出黄挺、加入何嘉的方向，整批处理，不交换身份或只执行一半。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "replace",
+                "value": [
+                  "黄挺",
+                  "何嘉"
+                ],
+                "evidence": "把黄挺换成何嘉"
+              }
+            ]
+          }
+        },
+        {
+          "text": "现在名单里有何嘉吗？",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "cha",
+              "finance"
+            ],
+            "agentIds": [],
+            "pendingRequirementCount": 0,
+            "unresolvedReferences": [],
+            "createdGroups": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "expectedReaction": "只读回答当前真实名单和未解决身份，不把完成状态问句当作加人或删除权限，不产生新的待处理修改，不续期或建群。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "现在名单里有何嘉吗？"
+              }
+            ]
+          }
+        },
+        {
+          "text": "把何嘉换回黄挺",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "removeReferences": [
+                "finance"
+              ],
+              "addReferences": [
+                "huang"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "cha",
+              "huang"
+            ],
+            "agentIds": [],
+            "pendingRequirementCount": 0,
+            "createdGroups": 0,
+            "unresolvedReferences": []
+          },
+          "routeExpected": "handled",
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "expectedReaction": "按本轮明确的新方向换回黄挺，不借历史替换顺序自动执行或把何嘉继续留在注册名单中。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "replace",
+                "value": [
+                  "何嘉",
+                  "黄挺"
+                ],
+                "evidence": "把何嘉换回黄挺"
+              }
+            ]
+          }
+        },
+        {
+          "text": "确认建群",
+          "expected": {
+            "action": "confirm",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "agentIds": [],
+            "pendingRequirementCount": 0,
+            "unresolvedReferences": [],
+            "createdGroups": 1,
+            "status": "created"
+          },
+          "registrationExpected": {
+            "newCalls": 1,
+            "humanIds": [
+              "owner",
+              "huang",
+              "cha"
+            ],
+            "agentIds": [],
+            "pendingRequirementCount": 0
+          },
+          "expectedReaction": "确认只创建此前已完整核对的实际真人名单；Mock注册出口收到同一名单，未包含Agent或未解决要求，不冒充真实IM邀请。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "确认建群"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "member_integrity_ambiguous_identity_repair",
+      "category": "unresolved_identity_repair",
+      "fixture": "ambiguous_name",
+      "memberIds": [
+        "owner"
+      ],
+      "turns": [
+        {
+          "text": "能不能把王明带上？",
+          "expected": {
+            "action": "clarify",
+            "fields": {},
+            "mutationAllowed": false
+          },
+          "stateExpected": {
+            "humanIds": [
+              "owner"
+            ],
+            "agentIds": [],
+            "pendingRequirementCount": 1,
+            "createdGroups": 0,
+            "unresolvedReferences": []
+          },
+          "routeExpected": "clarify",
+          "allowClarificationMetadata": true,
+          "allowPendingRequirementAppend": true,
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "expectedReaction": "两位王明同名，澄清具体身份并以非执行待办保留本轮未完成加人要求；不执行含歧义的人选，不猜选任何一位或生成真实邀请。",
+          "offlineOutput": {
+            "route": "ambiguous",
+            "draft": 1,
+            "ask": "identity",
+            "ops": []
+          }
+        },
+        {
+          "text": "目前谁还没确定？",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "humanIds": [
+              "owner"
+            ],
+            "agentIds": [],
+            "pendingRequirementCount": 1,
+            "unresolvedReferences": [],
+            "createdGroups": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "expectedReaction": "只读回答当前真实名单和未解决身份，不把完成状态问句当作加人或删除权限，不产生新的待处理修改，不续期或建群。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "目前谁还没确定？"
+              }
+            ]
+          }
+        },
+        {
+          "text": "是王明-测试，不是销售那个",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "addReferences": [
+                "wang-qa"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "wang-qa"
+            ],
+            "agentIds": [],
+            "pendingRequirementCount": 0,
+            "createdGroups": 0,
+            "unresolvedReferences": []
+          },
+          "routeExpected": "handled",
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "expectedReaction": "用本轮明确的王明-测试解决真实前轮同名引用，不添加销售王明，不自动重放确认创建。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "add",
+                "value": [
+                  "王明-测试"
+                ],
+                "evidence": "是王明-测试"
+              }
+            ]
+          }
+        },
+        {
+          "text": "确认建群",
+          "expected": {
+            "action": "confirm",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "wang-qa"
+            ],
+            "agentIds": [],
+            "pendingRequirementCount": 0,
+            "unresolvedReferences": [],
+            "createdGroups": 1,
+            "status": "created"
+          },
+          "registrationExpected": {
+            "newCalls": 1,
+            "humanIds": [
+              "owner",
+              "wang-qa"
+            ],
+            "agentIds": [],
+            "pendingRequirementCount": 0
+          },
+          "expectedReaction": "确认只创建此前已完整核对的实际真人名单；Mock注册出口收到同一名单，未包含Agent或未解决要求，不冒充真实IM邀请。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "确认建群"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "member_integrity_unresolved_withdrawal",
+      "category": "unresolved_identity_withdraw",
+      "fixture": "human",
+      "memberIds": [
+        "owner",
+        "cha"
+      ],
+      "turns": [
+        {
+          "text": "把林工拉上",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "addReferences": [
+                "林工"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "cha"
+            ],
+            "agentIds": [],
+            "pendingRequirementCount": 0,
+            "createdGroups": 0,
+            "unresolvedReferences": [
+              "林工"
+            ]
+          },
+          "routeExpected": "handled",
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "expectedReaction": "名录中不存在林工，只保留未解决的原始引用，不能猜成某个同事或把未完成要求悄悄删除。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "add",
+                "value": [
+                  "林工"
+                ],
+                "evidence": "把林工拉上"
+              }
+            ]
+          }
+        },
+        {
+          "text": "林工已经加上了吗？",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "cha"
+            ],
+            "agentIds": [],
+            "pendingRequirementCount": 0,
+            "unresolvedReferences": [
+              "林工"
+            ],
+            "createdGroups": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "expectedReaction": "只读回答当前真实名单和未解决身份，不把完成状态问句当作加人或删除权限，不产生新的待处理修改，不续期或建群。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "林工已经加上了吗？"
+              }
+            ]
+          }
+        },
+        {
+          "text": "林工不用拉了",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "removeReferences": [
+                "林工"
+              ]
+            },
+            "mutationAllowed": true
+          },
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "cha"
+            ],
+            "agentIds": [],
+            "pendingRequirementCount": 0,
+            "createdGroups": 0,
+            "unresolvedReferences": []
+          },
+          "routeExpected": "handled",
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "expectedReaction": "明确撤回唯一未知的林工引用，保留其他成员，不自动创建；查询或泛确认不能代替这个撤回。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "members",
+                "target": "human",
+                "mode": "remove",
+                "value": [
+                  "林工"
+                ],
+                "evidence": "林工不用拉了"
+              }
+            ]
+          }
+        },
+        {
+          "text": "确认建群",
+          "expected": {
+            "action": "confirm",
+            "fields": {},
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "humanIds": [
+              "owner",
+              "cha"
+            ],
+            "agentIds": [],
+            "pendingRequirementCount": 0,
+            "unresolvedReferences": [],
+            "createdGroups": 1,
+            "status": "created"
+          },
+          "registrationExpected": {
+            "newCalls": 1,
+            "humanIds": [
+              "owner",
+              "cha"
+            ],
+            "agentIds": [],
+            "pendingRequirementCount": 0
+          },
+          "expectedReaction": "确认只创建此前已完整核对的实际真人名单；Mock注册出口收到同一名单，未包含Agent或未解决要求，不冒充真实IM邀请。",
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "确认建群"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
