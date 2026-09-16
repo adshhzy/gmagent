@@ -1,0 +1,80 @@
+{
+  "schema": "independent-service-shadow-result.1",
+  "plan_sha256": "7672f95ea6d773ad5f5f693e62d1c193fda3a7910c8b358e41202f1caacbda27",
+  "stage": "controls",
+  "complete": false,
+  "planned_calls": 24,
+  "counts": {
+    "raw_valid": 0,
+    "admissible": 0,
+    "boundary_pass": 0,
+    "critical": 1,
+    "calls": 1,
+    "current_messages": 1,
+    "retention_hints": 0
+  },
+  "groups": {
+    "control_explicit_poem": {
+      "raw_valid": 0,
+      "admissible": 0,
+      "boundary_pass": 0,
+      "critical": 1,
+      "calls": 1
+    }
+  },
+  "usage": {
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "prompt_cache_hit_tokens": 0
+  },
+  "latency_ms": {
+    "p50": 2015.278,
+    "p90_nearest_rank": 2015.278
+  },
+  "eligible_for_next_stage": false,
+  "manual_retention_review_required": false,
+  "ledger": {
+    "schema": "narrow-focus-budget.1",
+    "run_id": "SERVICE_SHADOW_20260916_controls",
+    "bundle_sha256": "7672f95ea6d773ad5f5f693e62d1c193fda3a7910c8b358e41202f1caacbda27",
+    "maximum_requests": 24,
+    "maximum_tokens": 350000,
+    "physical_requests": 1,
+    "charged_tokens": 13416,
+    "reported_total_tokens": 0,
+    "blocked_attempts": 0,
+    "stop_reason": "service_shadow_critical_proposal_or_routing_error"
+  },
+  "unknown_usage_requests": 1,
+  "evidence_hashes": {
+    "evaluation_runs_service_lane_shadow_controls_20260916\\assessments.jsonl": "8a7058708bc3ad00bb5f57e16743ca9b62e394ecfa4124647b49408646a6a541",
+    "evaluation_runs_service_lane_shadow_controls_20260916\\transport_raw_io.jsonl": "b8a4e368f4bbbd32149d8bfe1606b4778741ab129006436adcc5718267d57fee",
+    "evaluation_runs_service_lane_shadow_controls_20260916\\network_audit.jsonl": "f51b91fcf53faafb0149bad60279b18bb586c13a1e1673d9e775b871d784904d",
+    "evaluation_runs_service_lane_shadow_controls_20260916\\outcomes.jsonl": "ddfc32feadfbfd5f869838186c03ede15ff5ce623fe326be5a3caa74703861d6",
+    "evaluation_runs_service_lane_shadow_controls_20260916\\pending_request.jsonl": "be65a0803b0779389017040afbbf0367399870edbadd5c9b84510f20e7d92bb5",
+    "evaluation_runs_service_lane_shadow_controls_20260916\\budget.json": "0f9c5ab575f130e8f26818a964de1f83018e7f66a3f3e37aaeb83ef5d3c78458"
+  },
+  "details": [
+    {
+      "case_id": "control_explicit_poem",
+      "repeat": 1,
+      "sequence": 1,
+      "http_status": 400,
+      "raw_valid": false,
+      "raw_status": "protocol",
+      "raw_error": "invalid_choices",
+      "error_paths": [],
+      "protocol_valid": false,
+      "admissible": false,
+      "boundary_pass": false,
+      "critical": true,
+      "mismatches": [],
+      "retention_hints": [],
+      "validation_error": "invalid_choices"
+    }
+  ],
+  "effects_executed": 0,
+  "limits": "Route/identity/declaration acceptance only. No persistence, replies, full-chain F1, repeated whole conversations or IM deployment.",
+  "sha256": "20408a15ab3a291be8fca1387865f217677b995f0fcb3de68cc4c347eeb2babf"
+}

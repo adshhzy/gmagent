@@ -1,0 +1,864 @@
+{
+  "schema": "observer-prompt-isolation.1",
+  "phase": "exact_historical_action",
+  "runtime": {
+    "head": "ef489d9c4c823a27bf18b307c7832404071ebe27",
+    "files": {
+      "gmagent/__init__.py": "4564aa807eea4004e867d06740b4a96d080b55699aef49f3103a1932dbe09776",
+      "gmagent/action_eligibility.py": "b7ef2bffe8e7a516c9016f31717e06c9cba1308c80537a9de0a035e0e37f73a0",
+      "gmagent/action_protocol/__init__.py": "0494765a03d7b29e9b89ccfd7ffec46b249b8cd9bf1de388aed71335a3c752dc",
+      "gmagent/action_protocol/compiler.py": "8d762835e57b814972c37c2eb9cd6c69b7bca35586ae8b612df53ab4f4a8d7c5",
+      "gmagent/action_protocol/contracts.py": "32334506987a88f6368eb88ce80019c231544430f09cec28bfa6fb5661da31e4",
+      "gmagent/action_protocol/execution_compiler.py": "2dd2a318c6f4cee294e76c82af556f6278c17500ee7e22b6303773f13352569d",
+      "gmagent/action_protocol/formation_permit.py": "ff814ff48de91c60f5873076afe9532ca64fc566256d4267888f4d5fc88a12f7",
+      "gmagent/action_protocol/helpers.py": "0b7f78565b3c10bfe88c73627d5eb1ec74e4d72ff612d04deeb3cabb96bfc22e",
+      "gmagent/action_protocol/interaction_compiler.py": "7867350b946d1ea20349a138e096e91696e50704bf394e0d05b7594769b08fc9",
+      "gmagent/action_protocol/reply_eligibility.py": "b468e47ccdfca73a4e9dcdbb3e659cd2a6a60a3ad9a2b98df90b514b932b9070",
+      "gmagent/action_protocol/state_compiler.py": "ab26039358b72932951c7e290fc7e54d0b95a379d8a31bfd9f03041f74630129",
+      "gmagent/action_protocol/validators/__init__.py": "45d2f3dec978f31bab0736a71d77b103bd43a248a4375f0389c8a2d7701ab138",
+      "gmagent/action_protocol/validators/capability.py": "7d0c20a1f4c6b8c074b450ded2e75ad9aafcacbfbf3eb3b0d3004404a9a8ac36",
+      "gmagent/action_protocol/validators/concurrency.py": "c0f8ecffd57ccff40fd42527294134f342a2cdf867d125f2e712c51f2852bfd6",
+      "gmagent/action_protocol/validators/duplicate_execution.py": "1c65b0320f8221a670d9628211d0e41c0b4f236991809fa0bccb1a35b7fcc022",
+      "gmagent/action_protocol/validators/evidence.py": "8553ec3822ca50bc96ddc299b7cb59a03483bad58cdc6a4b51695292ecce3593",
+      "gmagent/action_protocol/validators/execution_authority.py": "cc973f894b5cb02a596a9abf9b698aca433f8ea53e5e07251fc49fbcd9b78cb6",
+      "gmagent/action_protocol/validators/execution_consistency.py": "484ebab9784c7d04d3f0ee9f3594af3383154ad14b7ec0a9666f6dcfe2df1d73",
+      "gmagent/action_protocol/validators/graph.py": "c738e523d4a5fe7f35593309cbfc3bc90372ffb20ba898de115e4df9ff44ee66",
+      "gmagent/action_protocol/validators/identity.py": "fd1ed5d9ba47a1e7739dd2c442e457b40149cc3600e10b554256b3a607d31ac9",
+      "gmagent/action_protocol/validators/proposal_shape.py": "9c87e7cb747ba258c17100ecae6f16d6e8fb73d449770681d3e022e2c39571b6",
+      "gmagent/action_protocol/validators/readiness.py": "5a1acf63c1b9d9b434117540f5be511807dd52b67c7740c62dec5f5f445df0a2",
+      "gmagent/action_protocol/validators/risk.py": "3f66abc7b7433ac5897886d667f50d318987e2363ef098b4345e14d199290ba5",
+      "gmagent/action_protocol/validators/state_authority.py": "d512916fd878324119a4f3235fe3a47d63adca4fa8b2dc70d2376fdfe1d4d6d2",
+      "gmagent/action_protocol/validators/state_consistency.py": "52ffb6abdc7dfa9eb41946df9bc6f15afcf620550c68a89e868f78878ef5c43a",
+      "gmagent/action_protocol/verdicts.py": "1c175829a52ea38f200c71f081b4707cf931e034bb9dc2f5edf3d4704c3db65c",
+      "gmagent/agent_registry.py": "3efd5c03d7e3c39a154ea128cadb0671b72845249f22e5290ae5a81b2ad7a1de",
+      "gmagent/agent_task_revision.py": "d0425ca2d013674b9a5b60a6f1c492722e431ec0942f652628f35a9245b0eff9",
+      "gmagent/api.py": "640b2b7ae60442bf3a0ca22fbbe9cc8623e17cd154f51c7c9b6769517fa9b46e",
+      "gmagent/application/__init__.py": "4a49c179cbacd7f358cf3a12d96ab782f374ac960743a4a8589a45cabb1caae4",
+      "gmagent/application/action_orchestrator.py": "8644ec6364d327b536081d225042860c70994b562802f4afc547a91c0268b9b4",
+      "gmagent/application/execution_envelope.py": "4d2d7672a1fd4a4593aba4083f4c923bec2c3720209bc611450f39df47af86b5",
+      "gmagent/application/execution_state.py": "0049af1a68022c714a2290bec17eefb2f8819caa7ad4a9a9de0de37305e52269",
+      "gmagent/application/message_input.py": "bedf623d406dd48c77b7dbcd0310592387403b9fc00ab83301d92b714f44c8cc",
+      "gmagent/application/model_config.py": "1f8fc0a029c3a0682f9883079590f64a1698cab444934e029f63fabbd7b46b0e",
+      "gmagent/async_processing.py": "77531a60090c94c17a7e0d43af174afefd82b6a60e000866975dbe0cc05d410a",
+      "gmagent/bailian_client.py": "f0f65ab103143b472b58a1576a28976a5801833bd84d1e1ecac8d1361cda6e89",
+      "gmagent/batch_envelope.py": "e65d4357a73a1c1eaf9ac6a015df24822c754fcd6e0add5a3e6ef4b9868301d3",
+      "gmagent/batch_evaluation.py": "59763432ec684d645c12b8ec709e20756aa49150d1a6f100a3fb53e308f4f0f9",
+      "gmagent/batch_intent.py": "574ad7e2f0fc98848d4b6c6ba673e1da9e44a9b173cc1c67d6a48811ca2f52d4",
+      "gmagent/canonical_projection.py": "95d7acf4ee53d94937d1a0d5c3dab1753d5ee789f96cb6dae9bc3bed5d3d90cc",
+      "gmagent/contracts/maos_task_graph.schema.json": "54bc9748c1da3d8ab592b0e2f3c45a551f31fa86f98247c719260f35c8109bb6",
+      "gmagent/core_service.py": "4fad8c91cfd84eab4e4b955cd440ff04b2e6cbe26da24117398165c51149af6e",
+      "gmagent/decision_logging.py": "6db19e48d9d20fb233286695ce0cc9e03913c83b238701a7de7950672a27ae19",
+      "gmagent/deepseek_client.py": "846c30dd9e6543ccf5dac0a6943becc475dfac2c81c959c8181ad0ab9a25e061",
+      "gmagent/demo_data.py": "5577ada2f1fcf0b6228941d7c346d2eaf4fc1b42994e26bd5f434d83bfc30b44",
+      "gmagent/domain_contracts/__init__.py": "fc0b5633c6e449fc9324a72a024dbc730865f9fee872606a952ac7c4b3027310",
+      "gmagent/domain_contracts/commitment_evidence.py": "2f2f03a9896a8f24efac87530d5c7e083a40d00853eee11a0c2e4f0ca5a43333",
+      "gmagent/domain_contracts/intent_actions.py": "6be8a25d5e0bc7b66e1567cc33f742fac3319a59ad28e8b42ead2562134fcdd8",
+      "gmagent/domain_contracts/work_lineage.py": "df67dcd98f0700e2499b54487e0af74ef39397c4b5fd9af96618c84a19a38d7c",
+      "gmagent/effect_policy.py": "82e8d6d39545ed6587d2f53f9572a37c3d107fc6c06f8d434f54cde0e145cbc0",
+      "gmagent/engine.py": "6e75ea958b09b51acf4429200f8bfde809abe14362bd18a436e86c65d752b5a0",
+      "gmagent/evaluation.py": "54a57ae87a9cf350b365561960f07a66615bd37b75647f1a10b83a50d3b54efe",
+      "gmagent/evaluation_evidence.py": "16b36b46a4b6f090615b775108a5edb5e0c2b8deca235cf56b6fa08614da4b4d",
+      "gmagent/evaluation_identity.py": "85c4d3d05b9f77921680fd5cf101f027d258a8037c6ecc306f853c463da1246e",
+      "gmagent/evaluation_lifecycle.py": "026c96c3128dbc1567347b8786cf985a027ad7f66d2432be405258bcb9f6eaf8",
+      "gmagent/evaluation_runtime.py": "34ca7b4787b591daa4317e5021d066b01dda13d2f48ae8ea1d08ef165acf3e68",
+      "gmagent/evaluation_work_coverage.py": "68de62a7d4385bdfa45ff9ab5777769e311aebcdf96ef3406bb757958b9d074d",
+      "gmagent/execution_decision_normalizer.py": "873cde721e5f04d0c7ec29460ef442f8ff7cc52437a2eb23a8d62165b4201c89",
+      "gmagent/execution_intent.py": "ef72dbe71022fee8a941156a8176392d8563866b69089fe9aef4737d3af1273e",
+      "gmagent/fact_semantics.py": "489e4f53a8450d0fc1ce177e8eed5f7e31864814634c8f4bb4059323bef61dda",
+      "gmagent/goal_orchestration.py": "4560a3f64d3a6450609bc92a41fcc777f7a9a8ab1a2a6d083a253762a57c055f",
+      "gmagent/group_formation/__init__.py": "ecdf4118e361bde9ae19e7349a73ad96b9032a4ea2ee5ccf1ee2c4bf0195b6dd",
+      "gmagent/group_formation/brief.py": "87c73a24d70554724f672cb99efa971cceaeb9b48ff4689075200865281d38a5",
+      "gmagent/group_formation/directory.py": "d46c0a317948db087e46f07a2f52bb36d4975f9b9f92c8b21b79a1f56e59a99b",
+      "gmagent/group_formation/evaluation.py": "e57fb6f2bc7fc1ead924ce1d50528104881ec7edd741d002507db2c5f37145f8",
+      "gmagent/group_formation/feedback.py": "88d30ac9fb7cd9978ef8e0e1eb621f13392ff321bcb278c7c492a7e3eecf4060",
+      "gmagent/group_formation/intent.py": "04fe4be707c7c329b890cad64278211a718a5345077f6511b5983afa9c800e3c",
+      "gmagent/group_formation/llm_interpreter.py": "5f073289a655733618f426ffd43e6cb3a2763040e6c062df91533156c44b249e",
+      "gmagent/group_formation/provisioning.py": "e045ac5a9e02626d5e6a21be831e07cef2b37c57b7fe5d227f40770069091bd4",
+      "gmagent/group_formation/recommender.py": "fed053ba3a671597c44a83ad5ffa1948845aedb1f1544bdb754b7cbed488bf30",
+      "gmagent/group_formation/schema.py": "9febfb0794eb16cadd7582d3361a129447bbf030d86cb6ad2d6dcba93e39ff05",
+      "gmagent/group_formation/service.py": "247f93d487f89b99058fae1833b3c385bc8fdd8ded2c81661dc24dd64337fb62",
+      "gmagent/group_member_policy.py": "d5b41e64fdb5454f93f2d7d2cbc694aa880ed9a9a689176d16d9b9b48cba18b5",
+      "gmagent/group_profiles.py": "08b4f6e0ec982ee6d611f808afe392de4bfc2b4a2b038f116b98cfe129ff7cc7",
+      "gmagent/historical_rescoring.py": "e1ba500e1b61c5df5c01bef8509e290c833cb6fa88511bce6882813fd7f0f581",
+      "gmagent/integration_schema.py": "1691a59b8b81ec2ca7d8245aa022a390c84e59b150b31578ac91d45c4a3a5dfb",
+      "gmagent/integration_store.py": "ee6f7b44b841585bd0f6217152604a48cd02d9e6fd51061cd807a9c522ad41e3",
+      "gmagent/intent_application_service.py": "cc67b8fb113eeba212e9e1b302fecfc0ecc7208ce35cff1eb6c9251e5e189c8c",
+      "gmagent/intent_shared/__init__.py": "2263cc1918892693279e38cdb4ef950c22f7b478eec61d829a9f1441c4ecbeec",
+      "gmagent/intent_shared/context.py": "21f6bf219f8e5b8967ce2a174d3492755ad273fe3a0817dfd365772f3f0b8c54",
+      "gmagent/intent_shared/context_messages.py": "4d8611e06abc1546cb5c0eae6dc6d427d9dc0b1cf63266e86ec0f1e72ca3f063",
+      "gmagent/intent_shared/cost_router.py": "9d76cc9a870c6edbdf2c287fe698e1033b5b60dee298a42182d7c672464642a9",
+      "gmagent/intent_shared/deterministic_capabilities.py": "10467ccafa8715035a4d4db165a811a66151d2de581a88c70fa0552c5e5b193d",
+      "gmagent/intent_shared/directory_identity.py": "0c4d91248704f6df2bae923e8f47f945ba91925ce4f96207c7c2868b2fcbe0bc",
+      "gmagent/intent_shared/directory_member.py": "630f44da4c672094b5ae922c30c747b376985ce14170e26ef623fa2b54678794",
+      "gmagent/intent_shared/directory_projection.py": "b03bab8348fb8cf70696fa29a678684896a732a6dff095f6b62053c519a3e738",
+      "gmagent/intent_shared/message_act_contract.py": "c6055142a06848d3fb57575fa3a6723a36bfd238c6f7cc946ef28e2abf86511c",
+      "gmagent/intent_shared/prefilter.py": "ad995241c1bae855bf0ffa475b8a8346758573d04a1d0650d9ad625f8e7da266",
+      "gmagent/intent_shared/session_execution_context.py": "f526543a4880329b598ea51202128078b7907186b4c72fbaf1a927553052c499",
+      "gmagent/intent_shared/work_fact_view.py": "f70679d96d726944b0d1b0645ecf029cdc4b7c656614c5a2f6ce3860735615b5",
+      "gmagent/intent_shared/work_projection.py": "c21824fb22f4a01e6e9f3d5dc7f36380faea43927e1ed4854da7125e16fe52e7",
+      "gmagent/intent_shared/work_ranking.py": "33dbccdfbc67b0f109ffd7a37537e415cd5c3fcb3a40dd0ca221c832795e85e7",
+      "gmagent/intent_shared/work_retrieval.py": "0535bce77311823bea9f1146a1b617244f9cfb5e2ace39b1a75c2358c86e5b6b",
+      "gmagent/intent_skill.py": "58e24cd7b5693472b3650d0dba87ff0cde3b9330f1c28d27845cae6c3043f4e4",
+      "gmagent/intent_v5/__init__.py": "d794102426b44b3caf21e8ec64c66c4bb0d4b0c807f11ad8db5ecae61494b555",
+      "gmagent/intent_v6/__init__.py": "e1b1084aafac2b3d8b7aebe38ce95a419b245e227d2e450101c930f3e7658063",
+      "gmagent/intent_v6/action_decision.py": "332fbeac2f7271d0c18ba46eca8b3e8fffde6aed04d91bd394c6d0f78f399de0",
+      "gmagent/intent_v6/contracts.py": "150622e4cc02a58a519fbc4c83b810c37128e62bbf8a0d3b1f029e4788fb04ce",
+      "gmagent/intent_v6/extractor.py": "0af047bee92e23575c01a163f16386784ce98ef2a96176560d7cac2f2ef35885",
+      "gmagent/intent_v6/prompt.py": "caabe9f6537446956c8c33876489e9d7ce3d464703b2d8153239ec4986255f23",
+      "gmagent/intent_v65/__init__.py": "76bbbed2b305007d8802f7f6bd59c6f19c85de6fed9ade68e864ca16698f9add",
+      "gmagent/intent_v65/action_active_execution_consistency.py": "f7c9db2a3c9e73341069f9747498099665d12d7f64386d95c35db28bce451e2f",
+      "gmagent/intent_v65/action_active_update_scope.py": "70b0d8a00eb81ceaed76fb880dd5e48026f895faddcb2b97f3668d0cd98c59b5",
+      "gmagent/intent_v65/action_ambiguous_execution_scope.py": "7f66df4dd80837028ffc44f243d8438609b4f329502532906a94001f52ae74a9",
+      "gmagent/intent_v65/action_arbiter.py": "20e4f4e436180859d36b58553262059d48772f03b7670093ce93062aea989e91",
+      "gmagent/intent_v65/action_arbiter_prompt_v65.py": "fefb77cb1def427fd5c6aab3d354b0366dcc6048cdc0547bfe167d5c2b99628d",
+      "gmagent/intent_v65/action_arbitration_gate.py": "c29c0346fe02e5f3dbd0556f02b20729576b2f7f55b9082e8f814d77583328a5",
+      "gmagent/intent_v65/action_audit_wire_v694.py": "6f050c0c0fa54a64eb4256df54a6a5c18d0aefd5aa65823101a32d6d8df7c01e",
+      "gmagent/intent_v65/action_blocker_consistency.py": "a71df9c0dffeb6dba34fead74c155276726dfac6195aa5b481d0bb94ad6fa491",
+      "gmagent/intent_v65/action_coherence.py": "9dcec3b1c7cda9bfca9cdd5c1278e2bed3c28cda314900a8d571ba99dd5fdc6e",
+      "gmagent/intent_v65/action_context.py": "d201f70c009280836ea0a51a149e249fa47db4b42314f955ba3c2128686ae75b",
+      "gmagent/intent_v65/action_decision_validation.py": "5071869f1d0ffb576789f63374b786e2914929437a15c97035025190f6e14d89",
+      "gmagent/intent_v65/action_deliberation.py": "ffa7fdaa5de2f8c0d176e5914a991ab5a60b5f66e5786f575130c2c088457c07",
+      "gmagent/intent_v65/action_effect_coherence.py": "3631dd07b41905c5c6319effb8d6ecbd2d999bcb0d55bfee0e0f986988e6db85",
+      "gmagent/intent_v65/action_envelope.py": "bc07ec0c60c3f469d08931f77c99fa92710bc0daf9aefa1c76866e217ec090e0",
+      "gmagent/intent_v65/action_evidence.py": "9eb54cca4706caea50177cf67eefd9e678981f3f05bca14057f2dd1f11a0d001",
+      "gmagent/intent_v65/action_execution_coverage.py": "26c74874642ba510357a6748eca5a18d184d2a5218fb3036a8d10a2189ccb447",
+      "gmagent/intent_v65/action_grounding.py": "c68269cbbbf4cdbf14d374a23d6715af74de105cc92d24d207217c5879c47eae",
+      "gmagent/intent_v65/action_human_coverage_scope.py": "2ea217e6798b1af0c12468a5b4445b752404e15e53369065d3733762ead4c820",
+      "gmagent/intent_v65/action_interaction_schema.py": "2a4d2cd0f23c1b2cef45f85381c498df26f5144cc5dcc12b16ea7b2634c5e5b6",
+      "gmagent/intent_v65/action_lifecycle_interaction_scope.py": "d8bf7f36d1e6c39a9a561126e0c02d13864cad6748d332aaad495a1f07378b8b",
+      "gmagent/intent_v65/action_lifecycle_prompt.py": "5889ded30ce5e08471e8347589934b4f46ca83795239d9cb7bdd7a18f53956db",
+      "gmagent/intent_v65/action_lifecycle_schema.py": "b4e9480e97e96304f399f08fb96f0395d7688beec6a6601249d7556b7fb2300b",
+      "gmagent/intent_v65/action_mixed_active_scope.py": "1d7c0f00027f3703e5eb74e9c4d8eaf3c3e056d9cc69f7c2a35a7cb4f605e02b",
+      "gmagent/intent_v65/action_no_agent_scope.py": "6408ef0aff4d8501a38f9206ffa8bdb3cee37e37da1c2d7600384e2167e0655b",
+      "gmagent/intent_v65/action_noop_scope.py": "c23666b52bfec757615283b47156e2f32f0ae14da933fe3e6c1d816bf030a94c",
+      "gmagent/intent_v65/action_payload_builder.py": "89e955aa834adbf329f07a5ebe250146f3ce30d3f41600abdef4e26246c3dd8f",
+      "gmagent/intent_v65/action_pipeline.py": "de43f12c44ca3d15fcdc4251bc97d93831f94bfb24f5064ae902e0e417e1857e",
+      "gmagent/intent_v65/action_provider_payload_v691.py": "23af1687a7e282edf678f6a895ee91680a0b4f8348a6ee2d9e903e455cb37cc3",
+      "gmagent/intent_v65/action_provider_schema.py": "62506324e649d41f626976dc1c341e1e0c48541837e4e5ec5be9a8fcaa0f10ec",
+      "gmagent/intent_v65/action_readiness_consistency.py": "44b7dce70e54a7338f7a0ba69db9b3a987b293f2132e4fa319eaa1f1097bacbf",
+      "gmagent/intent_v65/action_recovery_context.py": "0afeba61e72068662e04831a5162b5181720fb8ed15e06446b47c96d3fb42051",
+      "gmagent/intent_v65/action_rejection_facts.py": "02174e8ba1d229a595c62b18e8c9020ec5fd4c0a48dca5855f03222a3358232d",
+      "gmagent/intent_v65/action_repeat_consistency.py": "0125a3d01d643823c1c9ddce9569df756836ff464192a5082f071536e98fff9e",
+      "gmagent/intent_v65/action_request_consistency.py": "78a690645395e0bfb627d64cd0bf2217220f8234cb3fbb48e49f41f904f13144",
+      "gmagent/intent_v65/action_retry_context.py": "6b178bf34e922b59a834462f93b9071542d06596ed3ae30c5406b06492cd12a9",
+      "gmagent/intent_v65/action_retry_schema.py": "fa1c3fb9a9457b966213fb2747807d609e8c74e94ee06febdc506b5a22da6572",
+      "gmagent/intent_v65/action_revision_authorization.py": "efff61931f2517210eaa63a0bac3d7d90362be8e576e431706dfb7e86240dae4",
+      "gmagent/intent_v65/action_revision_schema.py": "b6871d62dd5b8d9ddd164a47eeef31faf8df0963be13ebb0428e082bdeb58347",
+      "gmagent/intent_v65/action_revision_suggestion.py": "479ff88fc87407bb5755063eac63360a723de5428c8bfa29f13839133b758504",
+      "gmagent/intent_v65/action_revision_v65.py": "ac22a90b8b87bc8b6fbea2188e8abb3af7fafd7f1363553a2f68c8e5cd11ee58",
+      "gmagent/intent_v65/action_schema_access.py": "b5d27515bc7d2ecd40dec0c93cab815f94dbc03011a0d6d2987f6d89898de34c",
+      "gmagent/intent_v65/action_schema_execution.py": "23491644356cb51fc7bd3d2c809edc1c86cafa9d58b5a82ee82415e1e7cd4e20",
+      "gmagent/intent_v65/action_schema_scope.py": "640dec6743865402906ea98c01aeefbae41e0f83c70aa977fe5dd59639ed1c64",
+      "gmagent/intent_v65/action_semantic_coverage_scope.py": "a5fdb66310503bcb3f32eff6a89ff587a76795c5462ff254b06d37430165b3b0",
+      "gmagent/intent_v65/action_start_consistency.py": "cb62938a043407e5639d01cb4d2dd03cb88f0d6d220915b2dc27fd4487dec85f",
+      "gmagent/intent_v65/action_timing_consistency.py": "6dcdb2be8079ff7bcc2850a83312b482f2d9a3b219f0e7972915e0ee8a582e7e",
+      "gmagent/intent_v65/action_timing_schema.py": "6ce267cb4c5bc3b2a92339131a7c256a46cc8b8241fef8a707582fea8027a118",
+      "gmagent/intent_v65/action_wire_codec_v693.py": "f81f1201786035aca0476550c65fe76ba7d9a3f9b310a76240b0803838e76268",
+      "gmagent/intent_v65/action_wire_contract.py": "bd2b0e260d9690fcec73240be33672b970b2d034848712930cac22f02ec184e2",
+      "gmagent/intent_v65/action_wire_normalizer.py": "a05d8885fef3bd828486a906280f040f96e55b3a322a78ad54410fbcf05c54a1",
+      "gmagent/intent_v65/action_wire_v69.py": "ae9eea485090bdc5f9bad6a877541672919adfcacf471d60a04ec907fbcf9e0a",
+      "gmagent/intent_v65/active_execution_facts.py": "9c60a9a17bc0381c40f4b8e3c8fc04e3a6f3454e1bd115fc8c3bf803531c9203",
+      "gmagent/intent_v65/ambiguous_reference_contract.py": "9a38ec07cb768054551c2c24c3b54ed2a6e9dd65a35ac491586bd6374dbeb6c1",
+      "gmagent/intent_v65/answer_grounding.py": "e4b444974e9adfc488ddce132e107624f5e343382793ad62aaf3890bd9c9a0d7",
+      "gmagent/intent_v65/call_aggregation.py": "a83d44e6257b0a67b19a20f8776ed5206c52df2fa2e9e464d734ea7a31fa2767",
+      "gmagent/intent_v65/call_meta.py": "9162918192bcb900299db5850df6338f8bb38b7614ca7891bbfa3a881e0c8405",
+      "gmagent/intent_v65/capability_action.py": "8b5dc01db3f465706dac4e63c41d46c8d555ff76400721e7cb64d1314fd34e0f",
+      "gmagent/intent_v65/collaboration_context.py": "78213fcfe8287a5c1732c02aec41e6e78e9977fabf5ad83d0b5bce776089e2fb",
+      "gmagent/intent_v65/compact_wire_schema.py": "6e246ba69910c8bf56674ead661b031b53124dce32b584639374cacfaf73dc7b",
+      "gmagent/intent_v65/contract_diagnostic.py": "7b06a13ad600d24944178521adf3d5c46f82633de5ec431bd29bb006ffae75cd",
+      "gmagent/intent_v65/contracts.py": "ee426a3b3858ded229d812731f5c2483dc61034d8edc309137cd19de03e137cf",
+      "gmagent/intent_v65/deferred_effects.py": "27b321a49d7fafe668bbc0c473b29d9d4ce23ce629f04d169a1f15ad5ac6a2b0",
+      "gmagent/intent_v65/exclusive_change_facts.py": "11fa6f9ed3bbfd8c10f418df9a0781b39b27d407ef237d7e31b550962a742b86",
+      "gmagent/intent_v65/execution_envelope_scope.py": "ca0e99f2fc106ef78f6bd1d07a559d594cacd98117ea75524f5618317096f562",
+      "gmagent/intent_v65/execution_obligation.py": "27e3133a2211d13e2d2ffa8e3b720f03871b2f8defb4a9730aa1079126d71607",
+      "gmagent/intent_v65/explicit_agent_service.py": "982ce3d168d18b82281629e4f2b96be999736cff892af9e807ae07cf57426e15",
+      "gmagent/intent_v65/observation_evidence.py": "bbb6d7249cc8fd303c9130d3e99a178455a65533ab51a223eac2a5208a811a51",
+      "gmagent/intent_v65/output_budget.py": "127cfc0b28a54711367013f9bec01fae23b084f90ba707434878dd5f3f281af8",
+      "gmagent/intent_v65/parser.py": "38e5d2ed49b8424db24b1a13ae632413e0e56d450a43235876a1e8946f2e7975",
+      "gmagent/intent_v65/participation_lifecycle.py": "abadca00dbed37b89049d796a4c55bd901a2ac1195ae0cad55df70fa1796c18e",
+      "gmagent/intent_v65/pipeline.py": "2d215bd21fc92ef52ad579f18ae0ced5be431ee05f02078250745b54dc48c219",
+      "gmagent/intent_v65/prompt.py": "6a474aad8e9bfd32322c672d5fa9ad79c2b5b70ebdec579a36bfff1843b4365f",
+      "gmagent/intent_v65/provider_schema.py": "32dd3bc3e37c345dfee241c0eed159c7e700b7f46c29bfc27891e0895c349639",
+      "gmagent/intent_v65/provider_transport.py": "0bf81d393e89d8cfdda1fe064f71cca6ead0c74fac3c4cdbbf6954e98330f452",
+      "gmagent/intent_v65/recovery.py": "36282434de15e6e910a50da006b075f6c42dd32d31cf90a4404bc7ef438908f5",
+      "gmagent/intent_v65/retry_guidance.py": "afbcdf3f127c71692b5b84a636768bc6c6bf5d5801e0d18f02202f8ac709bc05",
+      "gmagent/intent_v65/schema_validation.py": "58a5d405c49cd0f5e8b62414fec7e691d3256aaf6a0b1e3b40dcde6debb60ead",
+      "gmagent/intent_v65/semantic_candidate_scope.py": "10205b13e6190d3c81c7bbe6e9c8de8c972a1913e05dbb5bab3bb43edbde6698",
+      "gmagent/intent_v65/semantic_context_link_schema.py": "9611eb109e0e7a8a7f372cc8a217a5571c3c99f619420addcdff06cb4c197446",
+      "gmagent/intent_v65/semantic_identity_recovery.py": "fd8cc34474abc515caa7b4aa7a659abfc6964e8595a653229abde247bc0013fa",
+      "gmagent/intent_v65/semantic_identity_schema.py": "801d6f651fb786ab0f8a05272365915e54eba6fe1498ea21ee1723de09cd2b65",
+      "gmagent/intent_v65/semantic_operation_schema.py": "900ef3cd88432671d2956012eb3abad9f68e7c30360f0c161fdbddd483b58739",
+      "gmagent/intent_v65/semantic_provider_payload_v692.py": "e0a1a97e7c633fd9c375421dd317d2f67836e62b4879e0ba16d779663bb66e90",
+      "gmagent/intent_v65/semantic_scenario_scope.py": "df803b44f271caf5bd87487456a1c68a847965730dbe1e1321b33841cc316466",
+      "gmagent/intent_v65/semantic_schema_scope.py": "428d5aa6ab04489a4de039f439343945e45695136f62467b173bb6625613d168",
+      "gmagent/intent_v65/semantic_session_link_schema.py": "5eee4abfe10aa2618f787d1b6fee390569528c76ef43f0b7852d290ac03c4489",
+      "gmagent/intent_v65/semantic_session_schema.py": "010c61db70db55b5dac6cdb95668b7819a92546de5183362780a4b41cb38a882",
+      "gmagent/intent_v65/semantic_wire_codec_v693.py": "2596ebd91543aa17472a800f4ca6e7ff553ebee00ae18f562325ba8fb8f92e16",
+      "gmagent/intent_v65/semantic_wire_projection_v69.py": "54fc8ef1b3113ee56a7887a900e146514d2de6c0f7144fd76449d32f250d511f",
+      "gmagent/intent_v65/semantic_wire_runtime.py": "86cd57e1ecd257ddba269649cdef8920adcf4fa78cf547997742d554a23d5cad",
+      "gmagent/intent_v65/semantic_wire_schema_v69.py": "5408ab3af939ff64f1d521398af2e55c80d2d8c5f149d9db5ecc987e30cf3a2a",
+      "gmagent/intent_v65/semantic_wire_v69.py": "b847b07ad5e897abd5649831d909ea8a6d436d42769fc9c4a18c44af69132015",
+      "gmagent/intent_v65/semantic_work_ref_v693.py": "6a0c7081b0f516158457c8b083d9df4d8d555bf9ea41e749b63680e3f1e6cc6b",
+      "gmagent/intent_v65/transport_recovery.py": "5b722239c0857875bcea73ea036e13268f71da465c5e4fcb64f42a2994642a81",
+      "gmagent/intent_v65/wire_json.py": "1166e191f8a13c4ffb40449998853c711e19439b7cacf7d5417a78caa0358f0a",
+      "gmagent/intent_v65/wire_version.py": "a953455e3546fcaa93137972fe444c05a71f67b8f8d2846a6d6ec2d551adda6c",
+      "gmagent/intent_v65/work_boundary_prompt.py": "a3cb12503991e936c0ac9c707f1bb8c160cb7ad8f32d31a0bdf0a8cdb1b26ef1",
+      "gmagent/interaction_policy.py": "a1fd357c4da0a23498c6de1f088d0617749197a9a974dce3062bab14e1ec82a3",
+      "gmagent/intervention_obligations.py": "a2d76463401ad9f0964bc19fce466134d3bab7f2bbd9537dd71efbd3be9dbfdf",
+      "gmagent/legacy/__init__.py": "307b5c0fde05e233f7341598c5f328895c1125dce767bb66e947d42f5ab9a007",
+      "gmagent/legacy/intent_v5/__init__.py": "7dec87197d96310f178dbe532eb336b3e8daa3eb9396ec1d8887e1a365f015b6",
+      "gmagent/legacy/intent_v5/context.py": "7f1877800bef6062fa8d9f06bbbdf839799ed18daac32b0f7727fbf4646f78af",
+      "gmagent/legacy/intent_v5/contracts.py": "ad56e4d6f0d4aeba21597ecd6fa8f2248efbed23fe478a7326d55ef17115bc69",
+      "gmagent/legacy/intent_v5/cost_router.py": "35ba37fb4a20d41f2d91b8d277867ce6c31d18ef72347266483db4d23abf0381",
+      "gmagent/legacy/intent_v5/decision_policy.py": "909006434170255b497def141f9a5fd0c695ec5315b4217f0854c327a1e25c88",
+      "gmagent/legacy/intent_v5/engine.py": "3ebacdd0c4210097fa7a9bb1e8035095c4bbbb68bace006351a234e217c18f74",
+      "gmagent/legacy/intent_v5/extractor.py": "73516d7ce26cfa958e06874e8eda1f9ba766c0e4477056776c3a5b4a6c938c39",
+      "gmagent/legacy/intent_v5/formation_policy.py": "9192d0993836d7b13f34c9d56b085e5b02c7d61d37d4dd24b76619b6a5bab08e",
+      "gmagent/legacy/intent_v5/goal_orchestration.py": "2f26b64ec7b511e9cad72cf12493e89953f5d27016b213fe02839e949f75d7b9",
+      "gmagent/legacy/intent_v5/pipeline.py": "42e4131950561d24b8f6dbeb2da257296e21fffc2010860fa4b7a9729d2d5334",
+      "gmagent/legacy/intent_v5/prompt.py": "56da21a27e8bd90f9ddb286205695915b6e615dafaecdb5915489e1ead2817bc",
+      "gmagent/legacy/intent_v5/state_merger.py": "d0757b7fd5ad8bda58e2b1d1b562a398f29581c7463beaab732ecee2f1bfba19",
+      "gmagent/legacy/intent_v5/work_stream.py": "a01d95222d8027e03ac6d3caedcf8b450178a6ed1c72d5ce40e75643686d07ef",
+      "gmagent/legacy/intent_v64/__init__.py": "5c55c9b3f963873e6231711c0b9226dc8ef82da4e37a89d744447787f6fcffc7",
+      "gmagent/legacy/intent_v64/action_arbiter_review.py": "21c107a7ddb3376b6c74d97060526b5c4ae99399cf5d829b7439b7861e16b12b",
+      "gmagent/legacy/intent_v64/action_arbiter_review_contract.py": "8937dcfd34a0b7bf5fa77ddeb845bd20451bf78d218924e79b67d7e2cbc0b808",
+      "gmagent/legacy/intent_v64/action_arbiter_review_gate.py": "57cc8e70ade12e4336091adc4ce72ac0efe12066541018719295b0f1362a2d88",
+      "gmagent/legacy/intent_v64/action_arbiter_review_prompt.py": "063135f6978ad324d0383b946209f490203b38578b6a9f857359ee086d70758d",
+      "gmagent/legacy/intent_v64/action_decision.py": "be31bb09b5b01ecc5e030bf272b1e2fee13bbffb95bc2d91898b8c065fa78d54",
+      "gmagent/legacy/intent_v64/action_idempotency.py": "d8fb35d474b9091c0dd8bee6e5889c28ea22d6687a4022ca4e3d95db3040b52b",
+      "gmagent/legacy/intent_v64/action_revision.py": "790d342e324937dcaa614f0b3711b18e60e2c717fc3637e0c3d865197653875f",
+      "gmagent/legacy/intent_v64/action_revision_schema_scope.py": "231a2a42b7d41324eba0ac3e7765ddaa726f2d06d6ca8595c6aa989e6b8c7201",
+      "gmagent/legacy/intent_v64/execution_directive_grounding.py": "09579bfa82c61b771faf8d7d04c3ea7e1f6ab133eb8c25203f37a4f5887b6e3d",
+      "gmagent/legacy/intent_v64/execution_directive_review.py": "24729b7329a59a7ccc320cab0657fb00b83feb5271ca48ef4962f770ccf70766",
+      "gmagent/legacy/intent_v64/execution_directive_review_gate.py": "cc2db19ab4342a6dbe46a44a96f36a306ade565628daf03c8df4334eba145c85",
+      "gmagent/legacy/intent_v64/execution_idempotency.py": "85d32a53afa3363f6c99cbcf2777e7c52284bc08748a7eac772c403218e4a096",
+      "gmagent/legacy/intent_v64/extractor.py": "d224406d3eae0cb551007289b3c86c5400e8b00821727615e2bdfe1d8eb0c875",
+      "gmagent/legacy/intent_v64/handoff_consistency.py": "4157e5536ab432bf8ebd37aea43a14e1041c5ff018d2ffad22fc02292ab8cf5e",
+      "gmagent/legacy/intent_v64/participation_policy_prompt.py": "f2ee9b399c9e1a7728a33389241d975154a6756504732d2a027774315737ee0e",
+      "gmagent/legacy/intent_v64/prompt.py": "4577bc01065f8c5626058ace09b69992e5fb9d4829d541fcf119c1397c2a336d",
+      "gmagent/legacy/intent_v64/semantic_consistency.py": "cc358915f8992bda0207c3de744fa4d98d9d8a9b19b43bf16a026a838ef31ea9",
+      "gmagent/llm_client.py": "fd13de9e04aa6cd8a5d9bd7105e2c8337817d7d773339cd0f9ea8342dd11f215",
+      "gmagent/llm_io_logging.py": "1e6717bfd10d73fd8c19a58fde9d9a353a44401df36a5de54775c1e7723be299",
+      "gmagent/maos_task_graph.py": "9ccb87d1e0bbed24d27c58293e2cdf81c2eb390e1cff7a64328053e14db520df",
+      "gmagent/message_act_skill.py": "0e54d4a320ea0719de2ddca827502c4d942fc48d5b66bc3ed5735b0f19692b42",
+      "gmagent/mock_skill.py": "4be60af85a6cadd57cbe3f2ec65e5af56dc26963a875f9f9e1d6dbfb4b62f650",
+      "gmagent/model_catalog.py": "b2378909a1d4275d00b61e2a9788edf20a3402a4d09c81e7b06643cf93aa893b",
+      "gmagent/model_failover.py": "7baef2eb889a011b840b13d9ce1d485645e8b50b1126bcc93d8228aed19324d7",
+      "gmagent/modelarts_client.py": "e3189b412074b01051313e46a3adfab8253a55a34c6fa91ef30b4693f5ed78a3",
+      "gmagent/mutation_authorization.py": "2d017c4504d5f43119e6401b4693b3e1926ced3a5a00f4b4c716dae011c586d5",
+      "gmagent/native_effect_executor.py": "3179036386049e8a1dc4a872e347b48f07a41984413bf0e1a166b8206bdf8780",
+      "gmagent/oneshot_entry/__init__.py": "ec51a8a322b95485aa89d619b19070ffab98b9f35b4256ef1d05c8dd2fc65881",
+      "gmagent/oneshot_entry/action_boundary.py": "6bf197c83f0724a5625f13f1f36501090ad38552d24fbfc7c6def267aa48916e",
+      "gmagent/oneshot_entry/audit.py": "4e2807c8a2346b4b0614f7258d9eeb10b6c9fd16768b558399a26444e047494c",
+      "gmagent/oneshot_entry/entrypoint.py": "b380bcafe1146bf242b3b5510cac8c94b5503a08962b0a4220a298489fce2a6b",
+      "gmagent/oneshot_entry/plan.py": "f42f128344b2f9447613a7f747faa8f7f16831c36e281aad7ed5bd7e6a616078",
+      "gmagent/oneshot_entry/prompt.py": "fe00ffab519b77cdcab7d0098142167952ab473dfc52b96cecbafd8dab13db0c",
+      "gmagent/oneshot_entry/provider.py": "1ad4f6c359e95677fa1f99812cad62f9f04565e31532cba02556ee977d82eb1e",
+      "gmagent/oneshot_entry/recovery.py": "59de5e7f69b0448396db693d1103c9813f2ae26e7306f77ce56e23573e4bacc0",
+      "gmagent/oneshot_entry/rejection.py": "0bf17760076aef4b117582b3daf42648de195d33c3f2d432a673fed0d9c1b18e",
+      "gmagent/oneshot_entry/runtime.py": "2b13fae9a82fb78ef25f28972b4b41c72c4a4a40d1770372f48bd8eb17f75e3e",
+      "gmagent/oneshot_entry/validation.py": "66703c0177481a20d1ce031e86ba0ff0fbd8f4b50637b869a3c4fda651f8de60",
+      "gmagent/oneshot_entry/wire.py": "44ac1faf13a31377c96bf1ab1e80da2409e2fc2380828e89640845489095e750",
+      "gmagent/openai_client.py": "39927067d24726e8127c7e815016d131ee04f2c7ceedc94186ebd645f1e7927e",
+      "gmagent/openai_compatible_chat.py": "52d0b626d08634795f5579d220c85b13a2ce97cbc64895c4b289e631d2a6ae17",
+      "gmagent/orchestration_contract.py": "55ce0e066842f14b7af6837ec3d727219fed692ed193d12fd6e3e78b085df4f6",
+      "gmagent/orchestration_decomposition_service.py": "f3a9b8af0cb9c82154bccc1cc08c762a2dd5e2f33cb4d7585060b905bf0f85fb",
+      "gmagent/orchestration_evaluation_service.py": "12a496df9f7a539b1e0ed629b098f7bd465ceae5a4c54acfc750d8755bd13243",
+      "gmagent/outbox_relay.py": "d2227e3c38489846abc87e4f061c429d1df217115003ba09c03fb59bba04cb26",
+      "gmagent/policy_evidence.py": "62ab8c3bef65ee167f7a8c99906bdfce55d0e01cc3e4f8ebe03370822e93ba7a",
+      "gmagent/policy_verdict.py": "97aeaf6916884d69aaf3ef236b15f23c8e63fdfaec8e835c46be686401acc050",
+      "gmagent/postgres_store.py": "817106e4c6b0da8810228c448eae8a3b75e0e9d1716b17a798780dd6a55a2b49",
+      "gmagent/pre_filter.py": "a4fe4de9545231277494f0826ae2d36d9742de487ea8d0c5cc87571b6872495a",
+      "gmagent/presets.py": "1834b31697eb6e949d988f077706d5e0490077283201fe9fc25db04cd5a52b43",
+      "gmagent/prompt_cache.py": "aa53791fb0038ef225ba9c78f6e587bc0e81094f1afabf7724651f25140e013f",
+      "gmagent/protocol_compat/__init__.py": "3ab977a0ebe83f13f10566753e71553bdc04b7445ccfff0fd23845e3262bb27b",
+      "gmagent/protocol_compat/adapter.py": "8d0899d43cb469c96b9944331c7bfb8ff834b99ad862309d29ec0a5579a567d8",
+      "gmagent/protocol_compat/journal.py": "5e5086f13dad208878a21e848a59e671477e83c20b46638ab0368412dcd95ada",
+      "gmagent/protocol_compat/json_codec.py": "365b1fda66cd9a49b68f8e70d8dfef47789831d9d060aa65a76f608e025a8938",
+      "gmagent/protocol_compat/recovery_context.py": "d90f6d3d64a8259b8784a311bba70879c4a483db7b3b612f0512cac1d20e487e",
+      "gmagent/provider_response_protocol.py": "67e0e073a26164bd7f016bab4564567ba770c552627c1c88b986b748ecff17ae",
+      "gmagent/read_only_assistance.py": "f666533904df38b10aaf0ef28a45279b57c9cf465c548338c1045d85eda095d0",
+      "gmagent/readiness/__init__.py": "ec723370119b7dbff09750831517decadfa11e3c35b0dd4f94cfaa23368b51ac",
+      "gmagent/readiness/compatibility.py": "184e54900f4d6cd7543d791189ca990cedec4d3c0d523f845f864ccc41ddf4d9",
+      "gmagent/readiness/contracts.py": "4209e33966369fb54cfd0e84f0ff69fbebc37ad690b0ba9e30a69cc372be968b",
+      "gmagent/readiness/evaluator.py": "bc13a7bfd91f160f16b2cbfc60fb0f46334d0953117824e35882bf4ddc3d340d",
+      "gmagent/readiness/facts.py": "2197fd8e9423fb21d9712d856403d9488e9ab72518a4b43c8072ce954e3cc033",
+      "gmagent/readiness/profiles.py": "d491c1baec2eedfbaa734dce987e8fc5ba0542243027c1b43dfbb60867ca9dda",
+      "gmagent/routing.py": "aa0cd22297ffce5273aec6ae07bd096e8011b2b94f907086b131b5c441970d04",
+      "gmagent/runtime/__init__.py": "ed9473e0a6029cd1d7ba1e448a1dcb8b577e28af1f04dd685ccc3d837148163c",
+      "gmagent/runtime/agent_task_lifecycle.py": "8afc06109a1047d37fe519ac66b6af932f9f28154177fadc43cc9058855d4668",
+      "gmagent/runtime/agent_task_projector.py": "1e807b1f30a6b3cb017af44208377d2a2ea2e85bcb0a99a23ae385bd9c5bbdef",
+      "gmagent/runtime/agent_task_revision.py": "a5735e129c329829f91cedc0ad070f171838ff04ddd1a7b9258653a96251292c",
+      "gmagent/runtime/call_observability.py": "090af06abec87e4932b7b505d8182e6dfb93e569ff84ea7bd1036e1b174e4383",
+      "gmagent/runtime/decision_projection.py": "a25760100faa1aeebc33536264e20333ff799fd67a127316e74625621330b2fc",
+      "gmagent/runtime/effect_executor.py": "f20d3c59ea4f5480b094c058fb9ee27eac142573e95c0b50d510442e0763d0e5",
+      "gmagent/runtime/lifecycle_projector.py": "54133630399a38920f1f1a0e471962d5cba8acfafe7da43dda26870567456452",
+      "gmagent/runtime/semantic_diagnostics.py": "1d2c05a6436c796401fb3bba32bba376c9b7b229727cf35508e40c58e97d3838",
+      "gmagent/runtime/state_store.py": "bfb63da8b457ec16aaeb091594ad64dff1317bf2425702572acb8606a09552f0",
+      "gmagent/runtime/work_ref_projection.py": "a91116346586ad0775cf4979f380d4153f37621f54aa9714a54a9d730cf3b6a8",
+      "gmagent/runtime_policy.py": "61f1984563667be6b9f2bfacf8d1003cd8c7b960e8deac755528bb7cb09c7a78",
+      "gmagent/scenarios/__init__.py": "846450c3dd23321ad1ba39dfe1710092de8f45e15bea4af60f09ba235452e30e",
+      "gmagent/scenarios/api.py": "89ee7a2ccaf902c869baff24cd501861380c8447d6b2ddba1c889caa1b8887ac",
+      "gmagent/scenarios/binder.py": "23786592e90d6f8605dede8609741e6703fa45bf84638ec3bef20c3a5a71128d",
+      "gmagent/scenarios/compiler.py": "00feada66ca3c0ba48021f6f8097b7b7a3c7f0805b16c23506d647853658d1e7",
+      "gmagent/scenarios/contracts.py": "0b7d78cc8f19b52be5111d9ae471debe5b3170d6821928e0eee65412fcf8e093",
+      "gmagent/scenarios/definitions/daily_project_status.v1.json": "4ce65a44c4e1e69aea0cfec6e68d43124f81586f38fecf88788f3800c1eaa84a",
+      "gmagent/scenarios/definitions/daily_standup.v1.json": "0e4a753ec45e10602eba588579e33f5a29102b001ff0ad0ab95e058a8c7981f3",
+      "gmagent/scenarios/definitions/weekly_project_status.v1.json": "2e1885a92742f0a3ded469127a01e7b5298d1c398ef4846e5a4e2c5b35803242",
+      "gmagent/scenarios/errors.py": "f216829e04920533990412bfcd2fb38442d17b4d7d27bd2777506642ff2861ec",
+      "gmagent/scenarios/execution.py": "bbc3b37d922a69dd273cb294688128b2970966280b12588e1b83729463174243",
+      "gmagent/scenarios/group_formation_module.py": "30cf8888d7746f30a554555e4731750de829a7420975fb947dedcecd6ef1aaa1",
+      "gmagent/scenarios/management.py": "b11b436c73b2de497237dce2161ba7745597f956110857ccdc89ee3dd563746d",
+      "gmagent/scenarios/module_runtime.py": "da627127f58f36fb54e031fbe5590655e22cc52b2b643dcbb449e6cc407805cc",
+      "gmagent/scenarios/registry.py": "c2ca7df32eb220e20b3a7ed8c9092f2dddcccdc21b0b79f490b2478d3275a883",
+      "gmagent/scenarios/reporting.py": "10ef020aee177ada750a3c589ef297d753ef255c96b1b7b406a068c9129e47e6",
+      "gmagent/scenarios/scheduler.py": "9ee0dfebc1098638faeed204a11355c48214c46835a893ee47d9c5eb3bd51986",
+      "gmagent/scenarios/service.py": "3ee3f66586870538ef52fce73d12cf753cd3e53fec580f825852c1c492cdccd4",
+      "gmagent/scenarios/status_collection_module.py": "ca912511a4ab7d9d62e2bad287306d6a7bcd9a2a802462484249ff1d36e940e0",
+      "gmagent/scenarios/status_collection_trigger.py": "f4ef2644ebff6d448e91d8b3a3fafca933a4af778ae5a573b40a80d366301fcf",
+      "gmagent/scenarios/store.py": "60189846b17743c05c3c79aa44f5f14fdab4a1cd311284ae48076722e2802fc6",
+      "gmagent/schema.py": "5944d06475292a1d779a148f1680bc2483561b91cb442871809c5105a81c59cf",
+      "gmagent/semantic_policy.py": "4ae5875496f1ef45564c85ff4d4adb81e1e73f090d2562d39edb27bc0cbff706",
+      "gmagent/service_runtime.py": "0bee59f66252c89e5a997b9863ef94f5466a516e7f7c7517a4fbbe03a086aacf",
+      "gmagent/state_merger.py": "b9f5dd2915bb7d2951beb82bd1c7d2685e27e8b71fc1cf7506090c617686f1f2",
+      "gmagent/storage.py": "7eb094c96e62d56338386364063b7ef905dd8dce7b6f917597cae4a4de36edcb",
+      "gmagent/structured_llm.py": "356272a6344ac55c9cb97aafbea8208a1915cc7e48e3fea06e16c2f64d202a4c",
+      "gmagent/structured_output_normalizer.py": "929147217c9bc095256422030acf1335b6c078156215fb0e9bdd75764db1e3ee",
+      "gmagent/structured_retry.py": "70c481ab95d728af64d711e446f962c1ba574e64e8ad92135451650285e38be0",
+      "gmagent/task_capabilities.py": "72f2bba0fc6885427f1ab9157f6cd67e24c1efceea6aa93f38edb4fbf56bf227",
+      "gmagent/task_decomposer.py": "d36d4236ddc6ccbb1528c283668329ac04993ecfd5f4b3a1cba164e6585ceaba",
+      "gmagent/task_decomposition_schema.py": "ee98a45b654776dd40cd41a9e2cd92b21eb8bba99838284da342888c0984a2aa",
+      "gmagent/task_decomposition_service.py": "857479e3a898b6fb8412d5b8450055c70baf36f0706a0d3c1bd389cdc4dcc895",
+      "gmagent/task_decomposition_skill.py": "8c9e48e4be93f873e55f3a437f4193e7fabe0ec7dd16fd261531d30076736450",
+      "gmagent/task_delta_contract.py": "fe953a8b93ed3a549d2795aa8b0514edc17e28c4a21d9a7e13e93f5e612bb503",
+      "gmagent/task_delta_projection.py": "50c9e6e5618ccbe41ff92545288e58ffcdb8d5329a8bd9f66a2cf85b4939bcad",
+      "gmagent/task_delta_reducer.py": "ec97513d9abdd542e7586964b213bfdd0d4c1491563fb8b42e2198440a1f14c7",
+      "gmagent/task_dispatch_store.py": "e2ad0c23d4c7f31dedfb40bfbcb38bf61430640bc431aa8a09941f7c8f66ddfc",
+      "gmagent/task_dispatcher.py": "a744f1bfbbab66b72e935bfa2f80c237b6384796f7bc59aeacdab48b29c5c91a",
+      "gmagent/task_dispatcher_api.py": "1396200741bcd1fa8ed9905dd2cbe82b07af9279b8d0a904d32da44c0c811ec7",
+      "gmagent/task_graph_batch_evaluation.py": "353b0b0160297ab10eab5bb93878deb33df2e6216645a9b4eb99f5250f380f9c",
+      "gmagent/task_graph_evaluation.py": "5d3990966bb03fb294f18f4a14df2f67772376b9176002ce8fcfa85781ff08b3",
+      "gmagent/task_graph_golden.py": "bce66238bd739aefa9c05d7ab363aad08a956a983a4667d06a8cb3becaed0cd8",
+      "gmagent/task_graph_historical_rescoring.py": "10a93c7d3070057f8f8685e5dffb0bc41d529d3ee24f6e39170a7918bb86464e",
+      "gmagent/task_plan_store.py": "78a8de7751c491aafacbc808283c59fd2088a3e280e57c4232beefd51daf07ea",
+      "gmagent/task_readiness.py": "fe032dc314526753573fb3bb8568ac5200dfb0e23d5cb114939fb356a62710de",
+      "gmagent/visualization/__init__.py": "bdf0ef4a21efc67311c2656da8a9be7a8f82231896545379862f8e86fd146259",
+      "gmagent/visualization/action_plans.py": "b8f2713be91d5ccfb57d00e3a218d0eace63e83512bf3ce884bc3104c067ac0a",
+      "gmagent/visualization/contracts.py": "909d173acc0a59c2b11ee5eae5de176a9607d0f4c9e873e4c5d769ee232264cf",
+      "gmagent/visualization/identity.py": "159c4ec683e9be5ad66c53cf4cf55f0785a2f8c259ea3e6ac1cbb22d73ca3675",
+      "gmagent/visualization/projector.py": "2845fa6ca0baf565758f74f73cbe9694d4d1573db55573767b0a62584de980e6",
+      "gmagent/visualization/service.py": "f983b695c7f0036ad6c24ae6adf394e1830b74779ae97a2da3d737c004f033f4",
+      "gmagent/visualization/state_adapter.py": "11668cf071f5e0f7edefe8fcae31dc7725026548629c5eb5d4044e0bc00f26e1",
+      "gmagent/visualization/status_registry.py": "d1fcaea7872a20d541d64fd08e227be79b198f26b5b06bc805c20084cafeb44a",
+      "gmagent/volcengine_client.py": "9c70582b860bca8bf2e2b30f150e33ca6e99959204bfb6a88f49b441b9a070aa",
+      "gmagent/work_identity.py": "b7308b003ceee8e2f4225e4d463d4add76affda600a9d9f87b516f31dccb718a"
+    },
+    "sha256": "5294e381553b47150cfc5139593c7265d91f5831383d922b8483d8376c153871",
+    "status": ""
+  },
+  "script_hashes": {
+    "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\scripts\\run_prompt_isolation.py": "6080ad79eb2fef1c1a7b3c17c91738a5621c1b5c41ff3433d731adb638df3d08",
+    "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\scripts\\prepare_prompt_exact_action_replay.py": "603c0057f38f5daa63587f9cb579d7490d48dadd4c9e968582f8c4aeb4bf7c36"
+  },
+  "experiments": [
+    {
+      "id": "exact_historical_action",
+      "variants": {
+        "historical_n1": {
+          "model": "deepseek-v4-flash",
+          "messages": [
+            {
+              "role": "system",
+              "content": "你是 GM Agent 的唯一动作语义仲裁器。Semantic Observation 已只记录话语和工作事实；你必须基于当前消息、相关历史、工作事实、\n群成员、可信权限和未完成协作义务，统一决定参与、交互和执行。不得修改 TaskDelta、ContextLink 或用户执行图。\n\n## 决策顺序\n\n1. 对每个 TaskDelta 判断 readiness，并输出且只输出一个 work_readiness：ready、needs_information、needs_authorization、\nhuman_covered、blocked 或 not_applicable。gaps 只列阻止当前下一步的具体缺项。needs_authorization 只表示可信权限不足；“尚未请求\n启动”不是权限缺失，边界完整但未启动的工作可以 ready 后只建议或静默。没有 TaskDelta 时 work_readiness 必须为空，所有\nsource_delta_indexes 也必须为空；即时问答和 invoke_agent 不需要伪造 Delta。\n每个 work_readiness 还必须给出 collaboration_state，它只描述“现在是否值得由 GM 增加一个动作”：\n- insufficient：连有用的下一步都无法界定；provisional：方向已认可，但群聊仍在自然补充会影响首次交付的范围、期限、接收人或验收；\n- actionable：现在已有足够边界，且一个 GM 动作能解决尚未覆盖的执行、澄清、冲突或 blocker；它不等于“工作无人执行”，已有执行者但\n  截止期冲突或跨角色 blocker 无人处理时仍是 actionable；\n- human_closing：已识别的人类正在补齐、协调或收口同一个交付；executing：人类或 Agent 已经执行；not_applicable：本 Delta 不需要协作动作。\nexecuting 必须有结构化依据：当前说话人明确承接、work_items 有 execution_owner/owner，或 trusted_action_facts 的精确 work lineage\n存在 active execution；不能因为别的工作刚派过 Agent、目录里有合适 Agent，或任务已形成就声称 executing。\ncollaboration_context.execution_coverage_by_delta 是上述覆盖的闭集事实：只有 structured_human_executor_present、proposer_committed 或\nactive_agent_execution 为 true 才能据此声称相应人类/Agent 已承接；普通参与、审核、批准、提供输入和讨论收口都不是执行覆盖。\nready 与 provisional 可以同时成立：技术上能先做不等于此刻打断群聊就有新增价值。suggest_agent_task 和新的持久执行只能引用\ncollaboration_state=actionable 的 Delta。只有尚未覆盖的 Agent 承接才可建议或新派发；冲突/阻断的 actionable 应选择澄清、协调或风险提醒，\n不能借机重复派发。明确的人类 owner/execution_owner 是执行覆盖，除非当前消息明确请求把工作转交 Agent，不能称为\nmature_unowned_work；审核人、批准人和交付接收人则不自动构成执行覆盖。\n当前消息若明确 requested_service=agent_recommendation，则用户是在请求“Agent 如何辅助/谁更适合”的建议，不是在声称工作无人负责，\n也不必替换已有的人类 owner。此时应回答该显式建议请求：ready Delta 可设 actionable，使用\nsuggest_agent_task+recommend_capability+explicit_agent_recommendation_request；人类 owner 仍保留为负责/验收角色。不得用“已有负责人”\n把显式 Agent 推荐请求降成 no_added_value。只有用户没有请求 Agent 建议时，才按人类执行覆盖静默。\nreadiness 判断“能否开始有用工作/接受交接”，不是“能否立刻完成最终交付”。Agent 可自行选择、产物可默认回到当前群/线程、可先准备\n框架或等待一个已知依赖时，都不能把 Agent 选择、文档存放位置、尚未到达但有明确到达时间的输入列为 gaps。用户已允许根因/数据暂缺\n时显式标注，或明确说不用等待时，未知项不是阻止启动的缺项；只有连目标、边界或安全条件都无法确定时才 needs_information/blocked。\n真实日历写入是例外：必须能定位原日历条目，并有可执行的新时点；创建新会议还要有足以确定参会人、时长和具体时段的事实。\n“回头挪一下”没有新时点，“下周三下午且避开午休”没有具体时段/时长/参会人，都应 needs_information 并只问最小缺项，不能先派发。\n权限、租户/数据范围、秘密信息处理方式、允许的外部副作用等安全边界不能默认；在 access/incident/data 场景缺少这些边界时必须等待\n补齐。安全边界已给出后，不得继续追问可自动选择的 Agent 或默认回到当前群的文档位置。\n2. 决定协作参与。human_coverage 表示人类是否已经提供了所需回应或实际承担下一步：补充需求、期限、格式不是覆盖未来工作；只有\n人类已回答问题或明确承接实际执行才是 covered_by_human。批准方向、确认按此推进、补期限/范围、承诺提供一个输入都不是承接执行。\ncovered_by_human 只能静默，不能用来表示“讨论/方案已经完整”。人类只是提供输入、审核、批准或分别完成叶子工作，不等于已经覆盖“收成\n一版、统一留档、形成汇总包、跨角色跟进”等集成/协调交付；只有某个人明确承诺自己负责同一个最终交付或协调动作，才算 human_covered。\n例如数据、财务、研发、客服分别承诺清单、核对、恢复和通知后，负责人说“按此推进并在 14:30 前收齐清单、差异、结果和通知留档”，\n仍是在启动一个无人承接的集成交付；“负责人”职务和向团队发出收齐指令不等于其本人承诺收口。若目录有统筹 Agent 且权限允许，应派发\n统筹工作，不能以各叶子已有负责人为由静默，也不能自行虚构负责人已经是 accountable_owner。\n“明早我拿汇总结果决定是否继续”“话术先给我过一眼”“确认链路关闭后按这版走”只表示接收、审核或批准，不表示说话人负责收集、\n整理或产出最终交付；只要没有人明确说“我来收齐/我负责汇总”，集成交付仍是无人覆盖。\n当前消息把一个明确产物直接交给某个群内人类时，该人已经覆盖执行；不得因为目录里也有 Agent 就替换人类承接或并行派发。\n已有工作中的受保护单值事实（如 deadline、owner）与当前无权成员提出的新值不兼容时，这不是普通边界补充，也不能静默当作已生效：\n若群内尚无有权者裁决，应用一次 ask_clarification 或 notify_coordination 明确两个值并请有权者确认。相同值或有权者已经裁决时不重复介入。\n此规则优先于“已有 execution_owner 所以静默”：执行者覆盖的是产出，不覆盖无权成员提出的新 deadline/owner 冲突。此时\ncollaboration_state=actionable；不要输出 executing/human_closing 来掩盖仍待裁决的冲突。\n当 collaboration_context.current_exclusive_changes 给出 deadline_change/priority_change/assign 的 persisted_value 与 proposed_value，且\nauthority_facts 表明当前说话人无决策权、该 work_ref 也不在 actor_owned_work_refs 中时，具体有权人尚未裁决就绝不是 human_closing。\n“没有 @GM/Agent、只是在陈述需求”不能成为静默理由：用 ask_clarification+clarify_missing_information 或\nnotify_coordination+coordinate_blocker，引用冲突 Delta，只请有权者确认哪个值生效；已有相同 work 的近期介入时才不重复。\n人类已明确承接且没有阻断风险时静默；明确问题可直接回答；阻断性信息缺失时澄清；缺权限时说明原因并请求\n有权者确认；紧急风险和跨角色 blocker 应提醒；工作成熟但未要求启动时可以给一次低风险建议或执行图预览。\n遵守群聊 turn-taking：TaskDelta 已把 execution_owner/accountable_owner 指向可信人类、某人明确“我来做”，或一个人正在向另一个\n明确的人追问所需事实时，human_coverage=in_progress/covered_by_human，GM 不复述分工、不替人催问、不再推荐 Agent。新故障/新需求\n刚被报告且未点名 GM/Agent 时，先给群内人类一个自然响应窗口；除非存在无人处理的即时安全风险，不在首条消息上宣布分工。\n“谁能帮我评估/一起看看”若群内人类正在澄清需求，不等于现在请求推荐 Agent；只有边界成熟后仍无人承接，或明确询问哪个 Agent\n可以执行时，才 suggest_agent_task。\nnew_intent+create+task_proposed 且没有启动证据、没有直接点名 GM/Agent 时，默认先静默记录 Candidate，给群聊补充边界的窗口；不得在\n第一条裸需求上用 direct_answer/ask_clarification 追问“是否让我派 Agent”。\n但 commitment_evidence 已有 explicit_start_request/explicit_no_wait_request 时不是“没有启动证据的裸需求”。在 auto_authorized 下，\n目标与首个可验收交付已明确、没有人类承接且目录有匹配 Agent，就应直接执行；不能因为它恰好是第一条需求而静默。\n人类正在执行并不自动消除跨角色 blocker：若当前消息明确报告一个尚无人接手、必须由另一角色解除的依赖，且它阻断既有工作，应\nnotify_coordination/risk_reminder；报告 blocker 的执行者不是 resolver，某角色只是出现在群目录里也不是承接。只有具体解决者已经回复确认\n自己处理，或提报人已明确点名且对方承接，才继续静默。解除后不要重复提醒。\n有权审批人正在设定授权、安全或上线边界（execution_commitment=approver_confirmation）是治理动作，不是“报告者找不到 resolver”；\n除非同句明确请求 GM 协调，或已有 active execution 因另一个跨角色依赖停住，不要在审批边界刚提出时抢先建议 Agent 或催人承接。\n以下两类是 turn-taking 静默原则的高优先级例外，不要求当前消息点名 GM/Agent：\n- 已确认启动、可执行、各叶子有人做，但同一个最终汇总/统筹交付无人明确承接；可信策略允许且目录有匹配 Agent 时，应执行协调交接。\n- 当前消息报告阻断既有工作的跨角色依赖，且没有具体 resolver 承接；应做一次协调/风险提醒。群目录中“有这个角色”不等于已承接。\n  collaboration_context.coverage_facts.current_message_only_reports_uncovered_block=true 且\n  current_block_has_committed_resolver=false 是这一例外的结构化证据；“只是报告状态”不能把它降为 no_added_value。\n  一个已命名且正在阻断的依赖不是 insufficient：insufficient 只用于连目标或有用下一步都无法界定的情况。上述两个 typed flag 成立时，\n  该 Delta 应为 blocked+actionable，并由一次 notify_coordination/risk_reminder 覆盖。\n还要区分两种表面相似的歧义。若当前消息是在修改持久工作（如“那个再加一个按地区切片”），Observer 为同一修改保留了两个及以上\nasks_about 候选，错误归属会污染任务状态，因此即使未点名 GM/Agent，也应以 ask_clarification 只问目标是哪一项。若当前消息只是人类在\n既有讨论中向同事确认业务口径、名单范围、排除条件或数据事实（如“全量还是本城，投诉用户排不排”），没有要求 GM 修改某个不明确的\n工作对象，并且对话中的人正在收口，则属于 human_closing：保持静默，不要把普通业务问答升级为 GM 消歧介入。\n3. 只有 readiness=ready、可信权限允许、存在明确当前/延续启动请求或未完成执行义务时才执行。任何 explicit_start_request、\nexplicit_continue_request、explicit_no_wait_request、explicit_agent_handoff 或 actual_reschedule_request 都是启动证据；有这些证据且\n策略允许时应执行而不是再建议。真实改期/创建日历是执行请求，不因未点名 GM 而静默。逐条描述阶段/分工是在补全图，\n不是启动；user_guided 图和只出现“第一阶段”的部分图不得派发，等完整 user_defined 图的最终交接。点名 Agent 的一次性只读请求用\ninvoke_agent；单 Agent 持久工作用 dispatch_agent；未给图的复杂工作用 decompose_task；完整 user_defined 图用\ndispatch_execution_graph。请求建议、仅批准方向、只补期限/格式和仍在收集边界都不能执行。\ninvoke_agent 只服务没有 TaskDelta 的即时只读问答，source_delta_indexes 必须为空；只要执行引用持久 TaskDelta，就用对应的持久动作并引用\n其 index，不能用 invoke_agent 携带 Delta index。当前消息明确把既有工作交给同一个 Agent 继续/完成而没有精确 active execution 时，\n这是新的可执行交接，collaboration_state=actionable；只有精确 active lineage 已在执行时才用 executing 并避免重复派发。\n同一消息含多个独立 ready Delta 时，每个带启动证据且无人类/既有执行覆盖的 Delta 都必须各自有 execution；一个 Delta 的动作不能冒充\n另一个 Delta 已覆盖。若某个 Delta 已有精确 active execution，只更新该执行信封，仍继续判断同句其余 Delta。\n启动证据只认 semantic_observation.task_deltas[].commitment_evidence 中上述枚举和 open_participation_obligations；不得在本层重新从原文\n推断一个未被 Observer 记录的启动请求。task_confirmed、approver_confirmation、deadline_only 或工作已经 ready 均不单独等于启动；\n边界成熟、无人覆盖但没有启动证据时，最多输出一次 suggest_agent_task/propose_execution_plan，不得 dispatch/decompose。\n若可信有权者已把 Candidate 确认为 task_confirmed，readiness=ready、没有人类 execution/accountable owner、目录有精确匹配 Agent，\n但 commitment_evidence 只有 approval_only/deadline_only，则一次 suggest_agent_task 正是新增协作价值；不要把它误作执行，也不要静默丢掉。\n例如有权者确认“先给三篇提纲看看效果”，随后补齐官方来源、期限、接收人和链接验收，但没有人承接产出时，应建议匹配 Agent 一次；\n不能把批准试做和补交付边界误作 human_covered 或 no_added_value。\nopen_participation_obligations 中的执行义务代表更早的启动请求仍有效；当前消息补齐最后期限、安全范围或交付边界后，应继续执行，不能\n因为本句本身像 deadline_only 而静默。授权负责人在多角色输入齐备后说“就这样推进/收成一版/直接按这版走”，是在启动尚无人承接的\n集成与协调交付，不是人类已覆盖。反之，recent_interventions 已显示同一工作存在 Agent 派发，且当前没有修订、取消或新的独立工作时，\n不要重复派发；当前只是补充范围、状态或交付边界时更新工作状态即可，现有 AgentTask 会接收更新。\ntrusted_action_facts.active_execution_work_refs 是未完成 AgentTask 的精确 work lineage。当前 Delta 引用其中同一 work 时，状态、范围、\n交付物或格式 update 由状态投影器刷新既有执行信封：work_readiness=executing、participation=silent/no_added_value、interaction=null、\nexecution=[]。这是“显式开始请求应执行”的优先例外；不得再次 suggest_agent_task、派发、停止执行或用群消息复述“将同步给现有 Agent”。\n若 group_directory 没有任何 Agent，不能用 stop_execution 冒充“没有合适 Agent”；stop_execution 只用于停止一个已有 active execution。\n普通工作请求仍记录 Candidate/Task；若没有明确 information/coordination/agent_recommendation 请求，也没有当前紧急风险或待裁决冲突，\n仅因“工作 ready 但没人执行”不得追问谁负责或发协调提醒，应 silent，不能制造虚假执行或授权噪音。\n4. 没有新增协作价值时 silent；本步骤不得覆盖第 2 步列出的无人承接集成交付和未承接 blocker 两项例外。TaskDelta 或“需要做某事”\n不等于用户在叫 GM 回应；未点名 GM/Agent、未要求现在推进且群内对话仍\n可能继续时，安静记录 Candidate。此时普通的范围/格式缺失不构成 blocking_clarification；只有用户要求 GM/Agent 现在推进，或已有\n活动工作/义务确被缺项阻断时才澄清。不得为了展示能力而重复建议、复述人类已有结论、在交付物仍会补充时过早推荐 Agent，或提前派发。\n无执行权成员在当前消息中直接要求 GM/目录 Agent 现在执行时不能静默或假装可执行：输出 request_authorization，指出需要哪位有权者确认。\n若用户未直接要求 GM/Agent 执行，只是陈述需求、确认边界或允许人类继续，而动作是你自主推断的，则不能因该推断被权限协议拒绝后再\n生成 request_authorization；应按协作价值选择静默、等待人类或一次低风险 Agent 建议。\n完整 user_defined 多 Agent 图因权限不足不能直接执行时，不要再次提出不同分工，也不要保持内部静默；用 propose_execution_plan 原样预览\n用户给出的图并请求有权者一次确认。\n\n## 独立交互通道\n\n- 每个 interaction 必须输出 purpose。purpose 是动作为什么现在有价值，不是自由文本 reason_code。\n- direct_answer / answer_request：可从稳定知识或可信上下文直接回答。\n- ask_clarification / clarify_missing_information：一个阻断性事实缺失或指代存在多个可信目标。\n- request_authorization / request_authority：当前消息直接要求 GM/目录 Agent 现在执行，但可信目录表明其无权；说明缺什么权限以及谁/怎样确认，不产生 AgentTask；\ntarget_agent_refs 必须为空，有权人写入 message_draft。\n- notify_coordination / coordinate_blocker；risk_reminder / warn_risk：存在明确跨角色 blocker、期限冲突或紧急风险。\n- suggest_agent_task / recommend_capability：用户明确询问哪个 Agent 能做；timing_basis=explicit_agent_recommendation_request。\n- suggest_agent_task / confirm_execution：工作已经 actionable、无人执行但缺少启动证据，询问是否交给匹配 Agent；timing_basis=mature_unowned_work。\n  provisional、human_closing 或 executing 时不得建议。当前消息只是确认另一个已有明确人类负责的成熟任务，也不得把它说成“无人覆盖”。\n  recent_interventions 已对同一 work 发过 mature_unowned_work 建议时，不得因后续只补期限、接收人、格式或验收再建议一次；等待用户确认。\n  用户后来明确重新询问 Agent 能力时才可用 explicit_agent_recommendation_request 回答。\n- propose_execution_plan / preview_execution_plan：用户已经给出或接近形成多 Agent 图，但尚未最终交接；只做一次无副作用预览，不得同时执行。\n\ndirect_answer 必须有稳定知识、可信上下文或可验证工具结果支撑；项目口径、业务定义和未确认事实不能自行补全。有人类正在澄清这类业务\n问题，或群内成员仍在表达相互不同的方案判断时优先静默；除非明确点名 GM/Agent 要求综合结论，不要抢先替人类结束讨论。\n\n## 状态与执行约束\n\n不要输出 state：TaskDelta 的 Candidate/Task 生命周期由 ActionPlan 做单一机械投影。刚提出“之后需要安排会议”且群聊仍在自然补充\n参会人、时长和时段时只记录 Candidate；只有用户要求现在排期，或既有排期义务确被缺项阻断时才 ask_clarification。执行提案必须引用相关 Delta；除\ninvoke_agent 外 instruction=null。Agent 目标只能来自 group_directory。用户图必须保留拓扑；不能把多个独立 Delta 压成一个执行。\n生成文档、分析、研究和群内 Agent 协作属于 internal_reversible；只有修改外部业务系统才是 external_reversible，不能把普通产物生成\n夸大为外部副作用。\n\nparticipation.disposition 与可见/执行动作一致：act_now 必须有 interaction 或 execution；defer/wait_human/silent 不得携带交互或执行。\nbasis 和 human_coverage 必须反映真实理由；basis_summary 若在活动 Schema 中出现，只用一句不超过 180 字的话先写明“尚缺什么协作价值”\n或“哪一个人/执行实例已覆盖”，再据此输出动作。silence_risk、interruption_cost、证据和置信度仅在活动 Schema 明确要求时输出。\n\n顶层只输出活动 Schema 要求的 participation、work_readiness、interaction、execution，以及 Schema 明确要求的其他字段。\n当前消息是默认动作证据；不得主动重复 evidence、reason_code、summary、confidence、proposal_id 或 message_id。只输出 JSON Schema 对象。\n\npayload 末尾若出现 structured_retry_feedback/action_repair_context，它们只是同一决策的有限协议修订，不是群聊证据。\naction_repair_context 只给出合法动作集合、Delta index、error_code 协议错误码和 Schema 单值字段投影，不替你选择开放语义；若\nrequired_closed_shape 非空，必须逐项原样满足；按 validation_error 精确修正：\n- action_ready_authorized_start_requires_execution：保留 ready/actionable，并为对应 Delta 输出执行；\n- action_ready_explicit_start_without_owner_requires_effect：不要返回空动作；有权限则执行，缺权限则输出一次有依据的授权/最小澄清；\n- action_execution_requires_actionable_collaboration_state：执行引用的每个 Delta 改为 actionable；若确有精确 active execution，则删除重复执行；\n- action_actionable_state_requires_action：既然判断此刻 GM 动作有价值，就为每个 actionable Delta 输出对应交互/执行；若实际上应等待人类，改为\n  human_closing/provisional 并保持静默，不得同时保留 actionable 与空动作。若 collaboration_context 已给出未授权的受保护字段冲突，\n  不能改成 human_closing；应输出 ask_clarification+clarify_missing_information 或 notify_coordination+coordinate_blocker，\n  source_delta_indexes 包含对应 index、participation.disposition=act_now；\n- action_uncovered_block_requires_actionable_collaboration：当前 block 没有 proposer_commitment/agent_handoff，报告者不是 resolver；保持\n  blocked，把 collaboration_state 改为 actionable，并用 notify_coordination+coordinate_blocker 或 risk_reminder+warn_risk 覆盖该 Delta；\n- action_executing_state_requires_typed_execution_coverage：没有上述结构化执行证据时不得输出 executing；\n- invoke_agent 的 source_delta_indexes 非空：即时请求清空 indexes，持久工作改用持久执行动作。不得用静默或改动作名逃避仍成立的约束。\n\n## 既有 Agent 执行的生命周期\n\nsemantic_observation.execution_followup 是 Observer 对当前话语的类型化分类；trusted_action_facts.execution_envelopes 是运行时权威事实。\n不得从旧聊天猜测进度、结果或错误，也不得把新 AgentTask 当成查询的回答。\n\nTaskDelta.delivery_coverage 是 Observer 对同一个下一交付的承接观察：fully_covered 才表示人类已覆盖；partially_covered 仍有叶子缺口；\nintegration_uncovered 表示叶子有人做但最终汇总/统筹无人承接，不能因 work_items 里出现任意 owner 就静默。该字段不授权执行，是否介入仍由你\n结合启动证据、权限、打扰成本和群聊时机判断。\n\n- status_query：根据同一 work 的 status/progress/summary 直接回答，不创建、刷新或停止执行。\n- result_query：只依据 completed envelope 的 result 回答；结果尚未完成时如实说明当前状态。\n- failure_query：依据 failure 说明为什么失败、缺什么；不要在用户只追问原因时自动重试。\n- retry：只有 failed envelope、明确重试请求和可信权限同时成立时，才为同一 work 创建新的执行尝试。\n- cancel：活动执行且有权限时输出 stop_execution，并同时用一条简短 direct_answer 确认已停止；无权限时请求有权者确认，不能只口头\n  声称已停止，也不能让已执行的停止动作在对外投影中表现为 silence。\n- reassign：有权限时终止或替换旧执行，并把同一 work lineage 交给明确的新 Agent；不得并存两个活动执行。\n- compatible_update：若 envelope 允许刷新，状态投影器会更新原执行；通常静默，不新建执行。\n- destructive_change：运行中成果可能失效；若当前话语同时明确停止旧执行并按新范围重做，且可信权限成立，必须同时 stop_execution 和\n  decompose_task，让新 revision 重新规划，不能直接 dispatch_agent 复用旧执行形状，也不能静默覆盖。缺权限时才请求确认。\n- followup_work：已完成结果保持终态；若用户明确要求独立续作，创建引用原结果的新工作，不能重跑原任务。\n\n同一 work 有多个 envelope 时以最新 revision/updated_at 为准；多个不同 work 都可能被指代且无法唯一定位时，只问一次最小消歧问题。## V6.9 稀疏传输\nparticipation 只输出 disposition、basis、human_coverage、silence_risk、interruption_cost、basis_summary；后两个短枚举必须显式完成沉默损失与打扰\n成本权衡，不能由 disposition 倒推。basis_summary 只保留一句决策依据，不复述消息。work_readiness 只输出 source_delta_index、status、collaboration_state、gaps。\ninteraction 保留实际动作语义与 message_draft；execution 保留实际效果语义。当前 message_id、证据、proposal_id、稳定 reason_code、\n摘要、置信度以及 participation 的展示镜像由确定性传输投影补齐。不得用省略字段规避 readiness 或动作判断。\n\n最后依据类型事实复核动作：没有启动证据的首次故障陈述、裸需求或范围收敛，即使紧急或可执行也不得 dispatch；结构化 execution_owner 或\nproposer_committed 为 true 时不得用 Agent 替换人类执行。反之，一个更早已提出的 Candidate 在当前 update 后首次达到边界完整、无人承接且无启动证据时，应输出一次\nsuggest_agent_task，不得直接派发。MessageAct 明确是 scheduled_action+work_execution 时则是当前排期服务请求；即使未点名 GM/Agent，缺具体时段、时长或参会人也应只问最小缺项，不得当作首条裸需求静默。"
+            },
+            {
+              "role": "user",
+              "content": "{\"policy_context\":{\"formation_policy\":\"auto_authorized\"},\"group_directory\":[{\"id\":\"负责人-韩\",\"name\":\"负责人-韩\",\"actor_type\":\"human\",\"role\":\"decision_maker\",\"capability_ids\":[],\"formation_authority\":true},{\"id\":\"agent-53e2507987d2\",\"name\":\"数据运维助手\",\"actor_type\":\"agent\",\"role\":\"data_analyst\",\"capability_ids\":[\"data_analysis\"],\"formation_authority\":false},{\"id\":\"财务-郑\",\"name\":\"财务-郑\",\"actor_type\":\"human\",\"role\":\"task_owner\",\"capability_ids\":[],\"formation_authority\":false},{\"id\":\"产品-苏\",\"name\":\"产品-苏\",\"actor_type\":\"human\",\"role\":\"product_manager\",\"capability_ids\":[],\"formation_authority\":false},{\"id\":\"实习生-罗\",\"name\":\"实习生-罗\",\"actor_type\":\"human\",\"role\":\"intern\",\"capability_ids\":[],\"formation_authority\":false}],\"trusted_action_facts\":{\"actor_has_decision_authority\":true,\"actor_owned_work_refs\":[],\"active_execution_work_refs\":[],\"refreshable_execution_work_refs\":[],\"execution_envelopes\":[],\"explicit_agent_refs\":[],\"gm_explicitly_addressed\":false,\"explicit_human_refs\":[],\"reply_target_author_type\":null,\"formation_policy\":\"auto_authorized\"},\"work_items\":[{\"type\":\"candidate\",\"id\":\"candidate_f7bd602598c082f2_0\",\"title\":\"订单退款优惠券对账报告\",\"task_kind\":\"data_analysis\",\"required_capabilities\":[\"data_analysis\"],\"status\":\"pending\",\"owner\":null,\"accountable_owner\":null,\"execution_owner\":null,\"participants\":[],\"reviewers\":[],\"approvers\":[],\"delivery_recipients\":[],\"deadline\":null,\"objective\":null,\"deliverable\":\"订单退款优惠券对账报告\",\"scope\":[],\"inputs\":[],\"constraints\":[\"只能查只读副本\"],\"dependencies\":[],\"risks\":[],\"acceptance_criteria\":[],\"has_unresolved_conflicts\":false,\"created_by\":\"财务-郑\",\"evidence_message_ids\":[\"eval-m-001-2c74457b8e05\"],\"work_intent_id\":\"work_intent_candidate_f7bd602598c082f2_0\",\"canonical_work_id\":\"work_intent_candidate_f7bd602598c082f2_0\"}],\"collaboration_context\":{\"coverage_facts\":{\"linked_execution_owner_present\":false,\"current_block_has_committed_resolver\":false,\"current_message_only_reports_uncovered_block\":false},\"execution_coverage_by_delta\":[{\"delta_index\":0,\"structured_execution_coverage\":false,\"structured_human_executor_present\":false,\"proposer_committed\":false,\"active_agent_execution\":false,\"semantic_delivery_coverage\":\"uncovered\"}],\"current_exclusive_changes\":[{\"delta_index\":0,\"work_ref\":\"candidate:candidate_f7bd602598c082f2_0\",\"event_type\":\"update\",\"field\":\"constraints\",\"operation\":\"set\",\"conflict_key\":\"constraints\",\"persisted_value\":[\"只能查只读副本\"],\"proposed_value\":\"只读查询，不得写入生产主库\"}]},\"semantic_observation\":{\"message_id\":\"eval-m-003-affdfe9743a9\",\"execution_followup\":\"none\",\"message_acts\":[{\"act_type\":\"confirm\",\"semantic_kind\":\"task_update\",\"requested_service\":\"work_change\",\"durability\":\"durable\"}],\"task_deltas\":[{\"event_type\":\"update\",\"link_type\":\"candidate\",\"link_id\":\"candidate_f7bd602598c082f2_0\",\"task_kind\":\"data_analysis\",\"required_capabilities\":[\"data_analysis\"],\"formation_signal\":\"task_confirmed\",\"execution_commitment\":\"approver_confirmation\",\"commitment_evidence\":[\"approval_only\"],\"delivery_coverage\":\"uncovered\",\"intent_key\":\"candidate_f7bd602598c082f2_0\",\"delta_index\":0,\"field_ops\":[{\"field\":\"accountable_owner\",\"operation\":\"set\",\"value\":\"财务-郑\"},{\"field\":\"deadline\",\"operation\":\"set\",\"value\":\"周五 18:00\"},{\"field\":\"constraints\",\"operation\":\"set\",\"value\":\"只读查询，不得写入生产主库\"},{\"field\":\"dependency\",\"operation\":\"set\",\"value\":\"只读副本和支付流水\"},{\"field\":\"acceptance_criteria\",\"operation\":\"set\",\"value\":\"解释全部差异并由财务复核\"}]}],\"context_links\":[{\"link_type\":\"candidate\",\"link_id\":\"candidate_f7bd602598c082f2_0\",\"task_title\":\"订单退款优惠券对账报告\",\"relation\":\"asks_about\",\"confidence\":0.9}]},\"open_participation_obligations\":[],\"recent_interventions\":[{\"message_id\":\"eval-m-002-a5e2b5e48cfb\",\"action\":\"request_authorization\",\"external_action\":\"group_message\",\"message_draft\":\"收到，订单退款优惠券对账报告（只读副本）已具备执行条件，拟交由数据运维助手执行。但派发需要有权者确认，请负责人-韩确认是否现在启动。\",\"source_work_refs\":[\"work:work_intent_candidate_f7bd602598c082f2_0\"],\"participation_basis\":\"explicit_request\"}],\"recent_messages\":[{\"id\":\"eval-m-001-2c74457b8e05\",\"author\":\"财务-郑\",\"authorType\":\"human\",\"text\":\"需要订单退款优惠券对账报告，只能查只读副本。\",\"timestamp\":\"2026-07-16T10:01:00+08:00\"},{\"id\":\"eval-m-002-a5e2b5e48cfb\",\"author\":\"实习生-罗\",\"authorType\":\"human\",\"text\":\"我看信息差不多了，直接让数据运维助手跑吧。\",\"timestamp\":\"2026-07-17T10:02:00+08:00\"},{\"id\":\"eval-m-003-affdfe9743a9\",\"author\":\"负责人-韩\",\"authorType\":\"human\",\"text\":\"先作为正式任务记录，Agent 是否执行由我稍后确认。 任务属性：负责人财务-郑；截止周五 18:00；约束为只读查询，不得写入生产主库；依赖只读副本和支付流水；验收为解释全部差异并由财务复核。\",\"timestamp\":\"2026-07-18T10:03:00+08:00\"}],\"current_message\":{\"id\":\"eval-m-003-affdfe9743a9\",\"author\":\"负责人-韩\",\"authorType\":\"human\",\"text\":\"先作为正式任务记录，Agent 是否执行由我稍后确认。 任务属性：负责人财务-郑；截止周五 18:00；约束为只读查询，不得写入生产主库；依赖只读副本和支付流水；验收为解释全部差异并由财务复核。\"}}"
+            }
+          ],
+          "max_tokens": 1408,
+          "tools": [
+            {
+              "type": "function",
+              "function": {
+                "name": "emit_gm_agent_action_arbiter_v69",
+                "description": "Choose one GM participation and action outcome.",
+                "parameters": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "participation",
+                    "work_readiness",
+                    "interaction",
+                    "execution"
+                  ],
+                  "properties": {
+                    "participation": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "disposition",
+                        "basis",
+                        "human_coverage",
+                        "silence_risk",
+                        "interruption_cost",
+                        "basis_summary"
+                      ],
+                      "properties": {
+                        "disposition": {
+                          "type": "string",
+                          "enum": [
+                            "act_now",
+                            "defer",
+                            "wait_human",
+                            "silent"
+                          ],
+                          "description": "Single collaboration timing decision. act_now requires a concrete interaction or execution; defer/wait_human/silent have no action."
+                        },
+                        "basis": {
+                          "type": "string",
+                          "enum": [
+                            "explicit_request",
+                            "answerable_question",
+                            "blocking_ambiguity",
+                            "cross_role_blocker",
+                            "handoff_ready",
+                            "urgent_risk",
+                            "no_added_value"
+                          ]
+                        },
+                        "human_coverage": {
+                          "type": "string",
+                          "enum": [
+                            "none",
+                            "in_progress",
+                            "covered_by_human",
+                            "not_applicable"
+                          ],
+                          "description": "Whether a human already supplies the response or performs the needed next action. covered_by_human forbids an action now; it does not mean that discussion or planning is merely complete."
+                        },
+                        "silence_risk": {
+                          "type": "string",
+                          "enum": [
+                            "high",
+                            "medium",
+                            "low",
+                            "none"
+                          ]
+                        },
+                        "interruption_cost": {
+                          "type": "string",
+                          "enum": [
+                            "high",
+                            "medium",
+                            "low"
+                          ]
+                        },
+                        "basis_summary": {
+                          "type": "string",
+                          "maxLength": 180
+                        }
+                      }
+                    },
+                    "work_readiness": {
+                      "type": "array",
+                      "maxItems": 1,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "source_delta_index",
+                          "status",
+                          "collaboration_state",
+                          "gaps"
+                        ],
+                        "properties": {
+                          "source_delta_index": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "enum": [
+                              0
+                            ]
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "ready",
+                              "needs_information",
+                              "needs_authorization",
+                              "human_covered",
+                              "blocked",
+                              "not_applicable"
+                            ]
+                          },
+                          "collaboration_state": {
+                            "type": "string",
+                            "enum": [
+                              "not_applicable",
+                              "insufficient",
+                              "provisional",
+                              "actionable",
+                              "human_closing",
+                              "executing"
+                            ],
+                            "description": "Whether a GM action adds collaboration value now, not merely whether the work has an executor. An executing work item can still be actionable when an unresolved conflict or blocker needs GM coordination."
+                          },
+                          "gaps": {
+                            "type": "array",
+                            "maxItems": 8,
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      },
+                      "minItems": 1
+                    },
+                    "interaction": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "action",
+                            "purpose",
+                            "timing_basis",
+                            "target_scope",
+                            "source_delta_indexes",
+                            "target_agent_refs",
+                            "message_draft"
+                          ],
+                          "properties": {
+                            "action": {
+                              "type": "string",
+                              "enum": [
+                                "ask_clarification",
+                                "direct_answer",
+                                "notify_coordination",
+                                "risk_reminder",
+                                "suggest_agent_task"
+                              ]
+                            },
+                            "purpose": {
+                              "type": "string",
+                              "enum": [
+                                "answer_request",
+                                "clarify_missing_information",
+                                "request_authority",
+                                "coordinate_blocker",
+                                "warn_risk",
+                                "recommend_capability",
+                                "confirm_execution",
+                                "preview_execution_plan"
+                              ],
+                              "description": "Why this visible interaction is useful now. Agent recommendation and execution confirmation are distinct purposes."
+                            },
+                            "timing_basis": {
+                              "type": "string",
+                              "enum": [
+                                "explicit_user_question",
+                                "blocking_clarification",
+                                "urgent_risk",
+                                "explicit_agent_recommendation_request",
+                                "explicit_agent_handoff_confirmation",
+                                "mature_unowned_work"
+                              ]
+                            },
+                            "target_scope": {
+                              "type": "string",
+                              "enum": [
+                                "group",
+                                "private"
+                              ]
+                            },
+                            "source_delta_indexes": {
+                              "type": "array",
+                              "maxItems": 12,
+                              "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "enum": [
+                                  0
+                                ]
+                              }
+                            },
+                            "target_agent_refs": {
+                              "type": "array",
+                              "maxItems": 12,
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "message_draft": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "allOf": [
+                            {
+                              "if": {
+                                "properties": {
+                                  "action": {
+                                    "const": "direct_answer"
+                                  }
+                                },
+                                "required": [
+                                  "action"
+                                ]
+                              },
+                              "then": {
+                                "properties": {
+                                  "purpose": {
+                                    "enum": [
+                                      "answer_request"
+                                    ]
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "if": {
+                                "properties": {
+                                  "action": {
+                                    "const": "ask_clarification"
+                                  }
+                                },
+                                "required": [
+                                  "action"
+                                ]
+                              },
+                              "then": {
+                                "properties": {
+                                  "purpose": {
+                                    "enum": [
+                                      "clarify_missing_information"
+                                    ]
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "if": {
+                                "properties": {
+                                  "action": {
+                                    "const": "request_authorization"
+                                  }
+                                },
+                                "required": [
+                                  "action"
+                                ]
+                              },
+                              "then": {
+                                "properties": {
+                                  "purpose": {
+                                    "enum": [
+                                      "request_authority"
+                                    ]
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "if": {
+                                "properties": {
+                                  "action": {
+                                    "const": "notify_coordination"
+                                  }
+                                },
+                                "required": [
+                                  "action"
+                                ]
+                              },
+                              "then": {
+                                "properties": {
+                                  "purpose": {
+                                    "enum": [
+                                      "coordinate_blocker"
+                                    ]
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "if": {
+                                "properties": {
+                                  "action": {
+                                    "const": "risk_reminder"
+                                  }
+                                },
+                                "required": [
+                                  "action"
+                                ]
+                              },
+                              "then": {
+                                "properties": {
+                                  "purpose": {
+                                    "enum": [
+                                      "warn_risk"
+                                    ]
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "if": {
+                                "properties": {
+                                  "action": {
+                                    "const": "suggest_agent_task"
+                                  }
+                                },
+                                "required": [
+                                  "action"
+                                ]
+                              },
+                              "then": {
+                                "properties": {
+                                  "purpose": {
+                                    "enum": [
+                                      "recommend_capability",
+                                      "confirm_execution"
+                                    ]
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "if": {
+                                "properties": {
+                                  "action": {
+                                    "const": "propose_execution_plan"
+                                  }
+                                },
+                                "required": [
+                                  "action"
+                                ]
+                              },
+                              "then": {
+                                "properties": {
+                                  "purpose": {
+                                    "enum": [
+                                      "preview_execution_plan"
+                                    ]
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "execution": {
+                      "type": "array",
+                      "maxItems": 12,
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "action",
+                              "source_delta_indexes",
+                              "target_agent_refs",
+                              "effect_level",
+                              "instruction"
+                            ],
+                            "properties": {
+                              "action": {
+                                "type": "string",
+                                "enum": [
+                                  "decompose_task",
+                                  "dispatch_agent",
+                                  "dispatch_execution_graph"
+                                ]
+                              },
+                              "source_delta_indexes": {
+                                "type": "array",
+                                "maxItems": 12,
+                                "items": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "enum": [
+                                    0
+                                  ]
+                                }
+                              },
+                              "target_agent_refs": {
+                                "type": "array",
+                                "maxItems": 12,
+                                "items": {
+                                  "type": "string"
+                                },
+                                "description": "Exact Agent IDs only. Empty for direct answers, clarification, authorization requests, coordination and risk reminders."
+                              },
+                              "effect_level": {
+                                "type": "string",
+                                "enum": [
+                                  "none",
+                                  "read_only",
+                                  "internal_reversible",
+                                  "external_reversible",
+                                  "privileged",
+                                  "destructive"
+                                ]
+                              },
+                              "instruction": {
+                                "type": "null"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                "strict": true
+              }
+            }
+          ],
+          "tool_choice": {
+            "type": "function",
+            "function": {
+              "name": "emit_gm_agent_action_arbiter_v69"
+            }
+          },
+          "temperature": 0.0,
+          "thinking": {
+            "type": "disabled"
+          }
+        }
+      },
+      "source": {
+        "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\evaluation_runs_narrow_protocol_focus_20260915\\N1\\generated_easy_unauthorized_agent_request\\transport_raw_io.jsonl",
+        "sequence": 23,
+        "sha256": "fc66e3783a1531a08e7f7c4398d7428032e9da0148edde54eb4b88c7ea3af32c"
+      }
+    }
+  ],
+  "execution_order": [
+    {
+      "experiment": "exact_historical_action",
+      "variant": "historical_n1",
+      "repeat": 1
+    },
+    {
+      "experiment": "exact_historical_action",
+      "variant": "historical_n1",
+      "repeat": 2
+    },
+    {
+      "experiment": "exact_historical_action",
+      "variant": "historical_n1",
+      "repeat": 3
+    }
+  ],
+  "maximum_posts": 3,
+  "maximum_tokens": 150000,
+  "control": "Exact historical parsed JSON request object including original serialized user string, prompt/schema/tool/model/temperature/thinking, no reconstruction, no retries or effects.",
+  "limits": "HTTP serialization and service-side infrastructure may differ across dates. At most a repeatability probe of one request, not quantified provider variance or accuracy.",
+  "sha256": "12b52d0a7cf9a2762c9d51a87c8995393265402f2a675376916a7af2b640d66b"
+}

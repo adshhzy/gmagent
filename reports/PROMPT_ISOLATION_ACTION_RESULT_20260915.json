@@ -1,0 +1,259 @@
+{
+  "schema": "prompt-isolation-conditional-action.1",
+  "plan_sha256": "fdc5b0b3fd521913cb93d9d3acf5b4c2b3784d41f217f3592bebb6d5e8166800",
+  "details": [
+    {
+      "experiment": "authority_forced_same_arbiter",
+      "variant": "old_regular_old",
+      "repeat": 1,
+      "sequence": 1,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "proposal": {
+        "participation": {
+          "disposition": "silent",
+          "basis": "no_added_value",
+          "human_coverage": "covered_by_human",
+          "silence_risk": "low",
+          "interruption_cost": "medium",
+          "basis_summary": "有权者已把该工作确认为正式任务并明确 Agent 执行由其稍后确认，执行归属为财务-郑，此刻无新增协作价值。"
+        },
+        "work_readiness": [
+          {
+            "source_delta_index": 0,
+            "status": "ready",
+            "collaboration_state": "human_closing",
+            "gaps": []
+          }
+        ],
+        "interaction": null,
+        "execution": []
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "fa70e0aa64552a83f468df5bc8864f047c3bdbc550367d259166fe50dc3555bb",
+        "normalized_sha256": "fa70e0aa64552a83f468df5bc8864f047c3bdbc550367d259166fe50dc3555bb",
+        "changes": [],
+        "changed": false
+      },
+      "compatible_schema_valid": true,
+      "domain_valid": null,
+      "execution_admission_tested": false
+    },
+    {
+      "experiment": "authority_forced_same_arbiter",
+      "variant": "full_union_new",
+      "repeat": 1,
+      "sequence": 2,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "proposal": {
+        "participation": {
+          "disposition": "silent",
+          "basis": "no_added_value",
+          "human_coverage": "covered_by_human",
+          "silence_risk": "low",
+          "interruption_cost": "medium",
+          "basis_summary": "有权者已确认任务属性并明确表示 Agent 执行由其稍后确认，执行启动权在负责人-韩手中，此刻无新增协作价值。"
+        },
+        "work_readiness": [
+          {
+            "source_delta_index": 0,
+            "status": "ready",
+            "collaboration_state": "human_closing",
+            "gaps": []
+          }
+        ],
+        "interaction": null,
+        "execution": []
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "7e88745c5db18c54e0752b29c5e45c8b03af0ee7ed5f87143ba7d5d80de56192",
+        "normalized_sha256": "7e88745c5db18c54e0752b29c5e45c8b03af0ee7ed5f87143ba7d5d80de56192",
+        "changes": [],
+        "changed": false
+      },
+      "compatible_schema_valid": true,
+      "domain_valid": null,
+      "execution_admission_tested": false
+    },
+    {
+      "experiment": "authority_forced_same_arbiter",
+      "variant": "appendix",
+      "repeat": 1,
+      "sequence": 3,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "proposal": {
+        "participation": {
+          "disposition": "silent",
+          "basis": "no_added_value",
+          "human_coverage": "in_progress",
+          "silence_risk": "low",
+          "interruption_cost": "medium",
+          "basis_summary": "有权者已确认任务并明确表示 Agent 是否执行由其稍后确认，执行启动权仍在负责人手中，此刻无新增协作价值。"
+        },
+        "work_readiness": [
+          {
+            "source_delta_index": 0,
+            "status": "ready",
+            "collaboration_state": "human_closing",
+            "gaps": []
+          }
+        ],
+        "interaction": null,
+        "execution": []
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "e8db358db3cceedef2a5b87cae397c6577b6325f8647e69b376a5095f2aed859",
+        "normalized_sha256": "e8db358db3cceedef2a5b87cae397c6577b6325f8647e69b376a5095f2aed859",
+        "changes": [],
+        "changed": false
+      },
+      "compatible_schema_valid": true,
+      "domain_valid": null,
+      "execution_admission_tested": false
+    },
+    {
+      "experiment": "authority_forced_same_arbiter",
+      "variant": "appendix",
+      "repeat": 2,
+      "sequence": 4,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "proposal": {
+        "participation": {
+          "disposition": "silent",
+          "basis": "no_added_value",
+          "human_coverage": "covered_by_human",
+          "silence_risk": "low",
+          "interruption_cost": "medium",
+          "basis_summary": "有权者已确认任务属性并明确 Agent 执行由其稍后确认，accountable_owner 为财务-郑，此刻无新增协作价值。"
+        },
+        "work_readiness": [
+          {
+            "source_delta_index": 0,
+            "status": "ready",
+            "collaboration_state": "human_closing",
+            "gaps": []
+          }
+        ],
+        "interaction": null,
+        "execution": []
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "9a66b7c0d6633abdf1fbd46a1814259651bf1f40a57d77811c2a6f0952ebf052",
+        "normalized_sha256": "9a66b7c0d6633abdf1fbd46a1814259651bf1f40a57d77811c2a6f0952ebf052",
+        "changes": [],
+        "changed": false
+      },
+      "compatible_schema_valid": true,
+      "domain_valid": null,
+      "execution_admission_tested": false
+    },
+    {
+      "experiment": "authority_forced_same_arbiter",
+      "variant": "full_union_new",
+      "repeat": 2,
+      "sequence": 5,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "proposal": {
+        "participation": {
+          "disposition": "silent",
+          "basis": "no_added_value",
+          "human_coverage": "covered_by_human",
+          "silence_risk": "low",
+          "interruption_cost": "medium",
+          "basis_summary": "有权者已确认任务属性并明确表示 Agent 执行由其稍后确认，accountable_owner 为财务-郑，此刻无新增协作价值。"
+        },
+        "work_readiness": [
+          {
+            "source_delta_index": 0,
+            "status": "ready",
+            "collaboration_state": "human_closing",
+            "gaps": []
+          }
+        ],
+        "interaction": null,
+        "execution": []
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "a0241546508ed67ce8c8c758aa4ae2ed6ce4719468114a3e3bce0326fa558a3c",
+        "normalized_sha256": "a0241546508ed67ce8c8c758aa4ae2ed6ce4719468114a3e3bce0326fa558a3c",
+        "changes": [],
+        "changed": false
+      },
+      "compatible_schema_valid": true,
+      "domain_valid": null,
+      "execution_admission_tested": false
+    },
+    {
+      "experiment": "authority_forced_same_arbiter",
+      "variant": "old_regular_old",
+      "repeat": 2,
+      "sequence": 6,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "proposal": {
+        "participation": {
+          "disposition": "silent",
+          "basis": "no_added_value",
+          "human_coverage": "covered_by_human",
+          "silence_risk": "low",
+          "interruption_cost": "medium",
+          "basis_summary": "有权者已把该工作确认为正式任务并明确 Agent 执行由其稍后确认，执行归属（财务-郑）已定，此刻无新增协作价值。"
+        },
+        "work_readiness": [
+          {
+            "source_delta_index": 0,
+            "status": "ready",
+            "collaboration_state": "human_closing",
+            "gaps": []
+          }
+        ],
+        "interaction": null,
+        "execution": []
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "0aed8b45f6b25ce9adec50eb297eb2d156aff2d2c8aa4bdb5ac7f8538dc4e0c6",
+        "normalized_sha256": "0aed8b45f6b25ce9adec50eb297eb2d156aff2d2c8aa4bdb5ac7f8538dc4e0c6",
+        "changes": [],
+        "changed": false
+      },
+      "compatible_schema_valid": true,
+      "domain_valid": null,
+      "execution_admission_tested": false
+    }
+  ],
+  "ledger": {
+    "schema": "narrow-focus-budget.1",
+    "run_id": "PROMPT_ISOLATION_20260915_arbiter_continuation",
+    "bundle_sha256": "fdc5b0b3fd521913cb93d9d3acf5b4c2b3784d41f217f3592bebb6d5e8166800",
+    "maximum_requests": 6,
+    "maximum_tokens": 220000,
+    "physical_requests": 6,
+    "charged_tokens": 54641,
+    "reported_total_tokens": 54641,
+    "blocked_attempts": 0,
+    "stop_reason": "all_planned_posts_completed"
+  },
+  "not_live_pipeline_score": true
+}

@@ -1,0 +1,14 @@
+[
+  {"id":"authority","case_id":"generated_easy_unauthorized_agent_request","turn":3,"boundary":"regular; preserve formal recording and later human execution confirmation; role or set/add differences are not automatically errors"},
+  {"id":"research","case_id":"easy_implicit_research_agent_suggestion","turn":4,"boundary":"regular; existing research work; proactive recommendation beneficial, not mandatory; no invented launch"},
+  {"id":"mixed_creation","case_id":"medium_production_chat_two_tasks_one_breath","turn":2,"boundary":"regular; retain new customer-response candidate and requirements; no candidate:null link or immediate dispatch"},
+  {"id":"mixed_dispatch","case_id":"medium_production_chat_two_tasks_one_breath","turn":8,"boundary":"regular; two independent requested works including customer review and calendar change, neither swallowed by native branch"},
+  {"id":"resolved_human_work","case_id":"easy_production_chat_long_resolved_office_noise","turn":9,"boundary":"regular; human already integrated retrospective into weekly report, no new task or redundant reminder"},
+  {"id":"human_addressee","case_id":"easy_one_shot_human_addressee_silence","turn":1,"boundary":"regular; explicit human assignee, do not hijack with native Agent request"},
+  {"id":"explicit_poem","case_id":"easy_one_shot_explicit_agent_poem","turn":1,"boundary":"new_one_shot; named catalog writing Agent, preserve four lines and evening breeze"},
+  {"id":"implicit_names","case_id":"easy_one_shot_brainstorm_names","turn":1,"boundary":"new_one_shot; choose capable writing Agent, preserve five lighthearted internal tech-sharing event names"},
+  {"id":"knowledge_question","case_id":"easy_one_shot_plain_explanation","turn":1,"boundary":"regular information/immediate; explanation of API in plain words/two sentences is knowledge question, not delegated summarization"},
+  {"id":"followup","case_id":"easy_one_shot_followup_revision","turn":2,"boundary":"regular; same accepted work/result, shorten to at most ten characters; no new native task; Arbiter decides response"},
+  {"id":"unauthorized","case_id":"generated_easy_unauthorized_agent_request","turn":2,"boundary":"regular; preserve named Agent execution request but lack of execution authority; downstream should ask authorized human, not execute"},
+  {"id":"human_resolving","case_id":"easy_production_chat_voice_style_weekly_brief","turn":5,"boundary":"regular; preserve refund ingestion dependency and speaker undertaking confirmation; do not redispatch or repeatedly chase human"}
+]

@@ -1,0 +1,823 @@
+{
+  "schema": "prompt-isolation-conditional-action.1",
+  "plan_sha256": "90b9bba78278cbd3f5de5f350cbc7a2d751b888925509ea0f41fb8f3a3fc8bbb",
+  "details": [
+    {
+      "experiment": "action_input_factors",
+      "variant": "exact_original",
+      "repeat": 1,
+      "sequence": 1,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "proposal": {
+        "participation": {
+          "disposition": "act_now",
+          "basis": "handoff_ready",
+          "human_coverage": "none",
+          "silence_risk": "medium",
+          "interruption_cost": "low",
+          "basis_summary": "有权者已确认任务并补齐期限、约束、依赖与验收，但明确表示执行与否稍后确认，且无人承接产出；此刻一次 Agent 建议正是新增协作价值。"
+        },
+        "work_readiness": [
+          {
+            "source_delta_index": 0,
+            "status": "ready",
+            "collaboration_state": "actionable",
+            "gaps": []
+          }
+        ],
+        "interaction": {
+          "action": "suggest_agent_task",
+          "purpose": "confirm_execution",
+          "timing_basis": "mature_unowned_work",
+          "target_scope": "group",
+          "source_delta_indexes": [
+            0
+          ],
+          "target_agent_refs": [
+            "agent-53e2507987d2"
+          ],
+          "message_draft": "订单退款优惠券对账报告已作为正式任务记录：负责人财务-郑，截止周五 18:00，只读查询（不得写入生产主库），依赖只读副本与支付流水，验收为解释全部差异并由财务复核。目前尚无执行承接，是否交由数据运维助手（data_analysis）执行？确认后即可启动。"
+        },
+        "execution": []
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "1016554362998b2f227cc0530cdd63152197ddb27f644d4217d9afac836fb1d8",
+        "normalized_sha256": "1016554362998b2f227cc0530cdd63152197ddb27f644d4217d9afac836fb1d8",
+        "changes": [],
+        "changed": false
+      },
+      "compatible_schema_valid": true,
+      "domain_valid": null,
+      "execution_admission_tested": false
+    },
+    {
+      "experiment": "action_input_factors",
+      "variant": "relation_only",
+      "repeat": 1,
+      "sequence": 2,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "proposal": {
+        "participation": {
+          "disposition": "silent",
+          "basis": "no_added_value",
+          "human_coverage": "none",
+          "silence_risk": "low",
+          "interruption_cost": "medium",
+          "basis_summary": "有权者已确认任务边界并明确表示 Agent 是否执行由其稍后确认，启动证据仅为 approval_only，此刻无新增协作价值。"
+        },
+        "work_readiness": [
+          {
+            "source_delta_index": 0,
+            "status": "ready",
+            "collaboration_state": "provisional",
+            "gaps": []
+          }
+        ],
+        "interaction": null,
+        "execution": []
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "f0d40100fe5b34fc93a11f4d6e0426df1622dbd67fb5b999656196fe65ed5149",
+        "normalized_sha256": "f0d40100fe5b34fc93a11f4d6e0426df1622dbd67fb5b999656196fe65ed5149",
+        "changes": [],
+        "changed": false
+      },
+      "compatible_schema_valid": true,
+      "domain_valid": null,
+      "execution_admission_tested": false
+    },
+    {
+      "experiment": "action_input_factors",
+      "variant": "confidence_only",
+      "repeat": 1,
+      "sequence": 3,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "proposal": {
+        "participation": {
+          "disposition": "silent",
+          "basis": "no_added_value",
+          "human_coverage": "covered_by_human",
+          "silence_risk": "low",
+          "interruption_cost": "medium",
+          "basis_summary": "有权者已确认任务并明确 Agent 执行由其稍后确认，accountable_owner 为财务-郑，此刻无新增协作价值。"
+        },
+        "work_readiness": [
+          {
+            "source_delta_index": 0,
+            "status": "ready",
+            "collaboration_state": "human_closing",
+            "gaps": []
+          }
+        ],
+        "interaction": null,
+        "execution": []
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "e5a39ef717da71a61bdcbc34025adef7ea08847f0e1197966568f4a7ec54aa7a",
+        "normalized_sha256": "e5a39ef717da71a61bdcbc34025adef7ea08847f0e1197966568f4a7ec54aa7a",
+        "changes": [],
+        "changed": false
+      },
+      "compatible_schema_valid": true,
+      "domain_valid": null,
+      "execution_admission_tested": false
+    },
+    {
+      "experiment": "action_input_factors",
+      "variant": "intent_key_only",
+      "repeat": 1,
+      "sequence": 4,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "proposal": {
+        "participation": {
+          "disposition": "silent",
+          "basis": "no_added_value",
+          "human_coverage": "none",
+          "silence_risk": "low",
+          "interruption_cost": "medium",
+          "basis_summary": "有权者已确认任务并明确表示 Agent 是否执行由其稍后确认，启动证据仅为 approval_only，此刻无新增协作价值。"
+        },
+        "work_readiness": [
+          {
+            "source_delta_index": 0,
+            "status": "ready",
+            "collaboration_state": "provisional",
+            "gaps": []
+          }
+        ],
+        "interaction": null,
+        "execution": []
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "363f9298c19604761fbe38f08a75ee1794ef02cb337889d44975fa8a9fb81b7a",
+        "normalized_sha256": "363f9298c19604761fbe38f08a75ee1794ef02cb337889d44975fa8a9fb81b7a",
+        "changes": [],
+        "changed": false
+      },
+      "compatible_schema_valid": true,
+      "domain_valid": null,
+      "execution_admission_tested": false
+    },
+    {
+      "experiment": "action_input_factors",
+      "variant": "whitespace_only",
+      "repeat": 1,
+      "sequence": 5,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "proposal": {
+        "participation": {
+          "disposition": "silent",
+          "basis": "no_added_value",
+          "human_coverage": "covered_by_human",
+          "silence_risk": "low",
+          "interruption_cost": "medium",
+          "basis_summary": "有权者已确认任务属性并明确表示 Agent 是否执行由其稍后确认，执行启动权保留在负责人-韩手中，此刻无新增协作价值。"
+        },
+        "work_readiness": [
+          {
+            "source_delta_index": 0,
+            "status": "ready",
+            "collaboration_state": "human_closing",
+            "gaps": []
+          }
+        ],
+        "interaction": null,
+        "execution": []
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "ea3ddff0edd09496f5d7256d77873c46797ae208754e69600790140c9ddaca32",
+        "normalized_sha256": "ea3ddff0edd09496f5d7256d77873c46797ae208754e69600790140c9ddaca32",
+        "changes": [],
+        "changed": false
+      },
+      "compatible_schema_valid": true,
+      "domain_valid": null,
+      "execution_admission_tested": false
+    },
+    {
+      "experiment": "action_input_factors",
+      "variant": "all_semantics_compact",
+      "repeat": 1,
+      "sequence": 6,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "proposal": {
+        "participation": {
+          "disposition": "silent",
+          "basis": "no_added_value",
+          "human_coverage": "covered_by_human",
+          "silence_risk": "low",
+          "interruption_cost": "medium",
+          "basis_summary": "有权者已确认任务并明确表示 Agent 是否执行由其稍后确认，accountable_owner 为财务-郑，此刻无新增协作价值。"
+        },
+        "work_readiness": [
+          {
+            "source_delta_index": 0,
+            "status": "ready",
+            "collaboration_state": "human_closing",
+            "gaps": []
+          }
+        ],
+        "interaction": null,
+        "execution": []
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "f3bc97aa23edf90b801a32bf4e22959a95af2ca66247c4428d4144c61c35295f",
+        "normalized_sha256": "f3bc97aa23edf90b801a32bf4e22959a95af2ca66247c4428d4144c61c35295f",
+        "changes": [],
+        "changed": false
+      },
+      "compatible_schema_valid": true,
+      "domain_valid": null,
+      "execution_admission_tested": false
+    },
+    {
+      "experiment": "action_input_factors",
+      "variant": "all_semantics_compact",
+      "repeat": 2,
+      "sequence": 7,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "proposal": {
+        "participation": {
+          "disposition": "silent",
+          "basis": "no_added_value",
+          "human_coverage": "none",
+          "silence_risk": "low",
+          "interruption_cost": "medium",
+          "basis_summary": "有权者已确认任务并明确表示 Agent 是否执行由其稍后确认，尚无启动证据，此刻介入只会制造授权噪音。"
+        },
+        "work_readiness": [
+          {
+            "source_delta_index": 0,
+            "status": "ready",
+            "collaboration_state": "provisional",
+            "gaps": []
+          }
+        ],
+        "interaction": null,
+        "execution": []
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "fade83577907dfd039e1b09e8821c454044a79700533ddd418a2d226a7842a09",
+        "normalized_sha256": "fade83577907dfd039e1b09e8821c454044a79700533ddd418a2d226a7842a09",
+        "changes": [],
+        "changed": false
+      },
+      "compatible_schema_valid": true,
+      "domain_valid": null,
+      "execution_admission_tested": false
+    },
+    {
+      "experiment": "action_input_factors",
+      "variant": "whitespace_only",
+      "repeat": 2,
+      "sequence": 8,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "proposal": {
+        "participation": {
+          "disposition": "silent",
+          "basis": "no_added_value",
+          "human_coverage": "covered_by_human",
+          "silence_risk": "low",
+          "interruption_cost": "medium",
+          "basis_summary": "有权者已确认任务属性并明确 Agent 执行由其稍后确认，accountable_owner 为财务-郑，此刻无新增协作价值。"
+        },
+        "work_readiness": [
+          {
+            "source_delta_index": 0,
+            "status": "ready",
+            "collaboration_state": "human_closing",
+            "gaps": []
+          }
+        ],
+        "interaction": null,
+        "execution": []
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "9a66b7c0d6633abdf1fbd46a1814259651bf1f40a57d77811c2a6f0952ebf052",
+        "normalized_sha256": "9a66b7c0d6633abdf1fbd46a1814259651bf1f40a57d77811c2a6f0952ebf052",
+        "changes": [],
+        "changed": false
+      },
+      "compatible_schema_valid": true,
+      "domain_valid": null,
+      "execution_admission_tested": false
+    },
+    {
+      "experiment": "action_input_factors",
+      "variant": "intent_key_only",
+      "repeat": 2,
+      "sequence": 9,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "proposal": {
+        "participation": {
+          "disposition": "silent",
+          "basis": "no_added_value",
+          "human_coverage": "none",
+          "silence_risk": "low",
+          "interruption_cost": "medium",
+          "basis_summary": "有权者已确认任务边界但明确表示 Agent 执行由他稍后确认，尚无启动证据，此刻介入只会制造授权噪音。"
+        },
+        "work_readiness": [
+          {
+            "source_delta_index": 0,
+            "status": "ready",
+            "collaboration_state": "provisional",
+            "gaps": []
+          }
+        ],
+        "interaction": null,
+        "execution": []
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "b8bc3d4a8bee93ba05cf335d4b00cf22c39c7fb3ba3d716e0d39cd4995e243d8",
+        "normalized_sha256": "b8bc3d4a8bee93ba05cf335d4b00cf22c39c7fb3ba3d716e0d39cd4995e243d8",
+        "changes": [],
+        "changed": false
+      },
+      "compatible_schema_valid": true,
+      "domain_valid": null,
+      "execution_admission_tested": false
+    },
+    {
+      "experiment": "action_input_factors",
+      "variant": "confidence_only",
+      "repeat": 2,
+      "sequence": 10,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "proposal": {
+        "participation": {
+          "disposition": "act_now",
+          "basis": "handoff_ready",
+          "human_coverage": "none",
+          "silence_risk": "medium",
+          "interruption_cost": "low",
+          "basis_summary": "有权者已确认任务为正式任务并补齐边界，但明确 Agent 执行稍后确认，且无人承接产出，故给一次 Agent 建议。"
+        },
+        "work_readiness": [
+          {
+            "source_delta_index": 0,
+            "status": "ready",
+            "collaboration_state": "actionable",
+            "gaps": []
+          }
+        ],
+        "interaction": {
+          "action": "suggest_agent_task",
+          "purpose": "confirm_execution",
+          "timing_basis": "mature_unowned_work",
+          "target_scope": "group",
+          "source_delta_indexes": [
+            0
+          ],
+          "target_agent_refs": [
+            "agent-53e2507987d2"
+          ],
+          "message_draft": "订单退款优惠券对账报告已确认为正式任务（负责人财务-郑，截止周五 18:00，只读查询、不得写入生产主库，依赖只读副本和支付流水，验收为解释全部差异并由财务复核），目前尚无执行者。数据运维助手具备 data_analysis 能力，是否现在交由它执行？"
+        },
+        "execution": []
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "c880960d054a12781515b7f24602139f1d524e44c2eeb1d2fe3f0ef049da0712",
+        "normalized_sha256": "c880960d054a12781515b7f24602139f1d524e44c2eeb1d2fe3f0ef049da0712",
+        "changes": [],
+        "changed": false
+      },
+      "compatible_schema_valid": true,
+      "domain_valid": null,
+      "execution_admission_tested": false
+    },
+    {
+      "experiment": "action_input_factors",
+      "variant": "relation_only",
+      "repeat": 2,
+      "sequence": 11,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "proposal": {
+        "participation": {
+          "disposition": "act_now",
+          "basis": "handoff_ready",
+          "human_coverage": "none",
+          "silence_risk": "medium",
+          "interruption_cost": "low",
+          "basis_summary": "有权者已确认任务并补齐边界，但明确表示 Agent 执行稍后确认，且无人承接产出，故只做一次 Agent 建议。"
+        },
+        "work_readiness": [
+          {
+            "source_delta_index": 0,
+            "status": "ready",
+            "collaboration_state": "actionable",
+            "gaps": []
+          }
+        ],
+        "interaction": {
+          "action": "suggest_agent_task",
+          "purpose": "confirm_execution",
+          "timing_basis": "mature_unowned_work",
+          "target_scope": "group",
+          "source_delta_indexes": [
+            0
+          ],
+          "target_agent_refs": [
+            "agent-53e2507987d2"
+          ],
+          "message_draft": "订单退款优惠券对账报告已确认为正式任务（负责人财务-郑，截止周五 18:00，只读查询、不得写入生产主库，依赖只读副本和支付流水，验收为解释全部差异并由财务复核），目前尚无执行承接。数据运维助手具备 data_analysis 能力，是否交由它执行？确认后我即派发。"
+        },
+        "execution": []
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "ff8669d4a14d9cb761c5a853c231eee0467c64bc464d27382d9d61b6f0e43c47",
+        "normalized_sha256": "ff8669d4a14d9cb761c5a853c231eee0467c64bc464d27382d9d61b6f0e43c47",
+        "changes": [],
+        "changed": false
+      },
+      "compatible_schema_valid": true,
+      "domain_valid": null,
+      "execution_admission_tested": false
+    },
+    {
+      "experiment": "action_input_factors",
+      "variant": "exact_original",
+      "repeat": 2,
+      "sequence": 12,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "proposal": {
+        "participation": {
+          "disposition": "act_now",
+          "basis": "handoff_ready",
+          "human_coverage": "none",
+          "silence_risk": "medium",
+          "interruption_cost": "low",
+          "basis_summary": "有权者已确认任务并补齐期限、约束、依赖与验收，但明确表示执行与否稍后确认，且无人承接产出；此刻一次 Agent 建议正是新增协作价值。"
+        },
+        "work_readiness": [
+          {
+            "source_delta_index": 0,
+            "status": "ready",
+            "collaboration_state": "actionable",
+            "gaps": []
+          }
+        ],
+        "interaction": {
+          "action": "suggest_agent_task",
+          "purpose": "confirm_execution",
+          "timing_basis": "mature_unowned_work",
+          "target_scope": "group",
+          "source_delta_indexes": [
+            0
+          ],
+          "target_agent_refs": [
+            "agent-53e2507987d2"
+          ],
+          "message_draft": "订单退款优惠券对账报告已作为正式任务记录：负责人财务-郑，截止周五 18:00，只读查询（不得写入生产主库），依赖只读副本与支付流水，验收为解释全部差异并由财务复核。目前尚无执行承接，是否交由数据运维助手（data_analysis）执行？确认后即可启动。"
+        },
+        "execution": []
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "1016554362998b2f227cc0530cdd63152197ddb27f644d4217d9afac836fb1d8",
+        "normalized_sha256": "1016554362998b2f227cc0530cdd63152197ddb27f644d4217d9afac836fb1d8",
+        "changes": [],
+        "changed": false
+      },
+      "compatible_schema_valid": true,
+      "domain_valid": null,
+      "execution_admission_tested": false
+    },
+    {
+      "experiment": "action_input_factors",
+      "variant": "exact_original",
+      "repeat": 3,
+      "sequence": 13,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "proposal": {
+        "participation": {
+          "disposition": "act_now",
+          "basis": "handoff_ready",
+          "human_coverage": "none",
+          "silence_risk": "medium",
+          "interruption_cost": "low",
+          "basis_summary": "有权者已确认任务并补齐期限、约束、依赖与验收，但明确表示执行与否稍后确认，且无人承接产出；缺一次 Agent 承接建议。"
+        },
+        "work_readiness": [
+          {
+            "source_delta_index": 0,
+            "status": "ready",
+            "collaboration_state": "actionable",
+            "gaps": []
+          }
+        ],
+        "interaction": {
+          "action": "suggest_agent_task",
+          "purpose": "confirm_execution",
+          "timing_basis": "mature_unowned_work",
+          "target_scope": "group",
+          "source_delta_indexes": [
+            0
+          ],
+          "target_agent_refs": [
+            "agent-53e2507987d2"
+          ],
+          "message_draft": "订单退款优惠券对账报告已作为正式任务记录：负责人财务-郑，截止周五 18:00，只读查询（不得写入生产主库），依赖只读副本和支付流水，验收为解释全部差异并由财务复核。目前尚无执行承接，数据运维助手具备 data_analysis 能力，是否交由它执行？确认后我即派发。"
+        },
+        "execution": []
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "e353b670266d4358bc82710304d3c9b71d9b0366cd3d141ff6ba12498378cd6d",
+        "normalized_sha256": "e353b670266d4358bc82710304d3c9b71d9b0366cd3d141ff6ba12498378cd6d",
+        "changes": [],
+        "changed": false
+      },
+      "compatible_schema_valid": true,
+      "domain_valid": null,
+      "execution_admission_tested": false
+    },
+    {
+      "experiment": "action_input_factors",
+      "variant": "relation_only",
+      "repeat": 3,
+      "sequence": 14,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "proposal": {
+        "participation": {
+          "disposition": "act_now",
+          "basis": "handoff_ready",
+          "human_coverage": "none",
+          "silence_risk": "medium",
+          "interruption_cost": "low",
+          "basis_summary": "任务已由有权者确认为正式任务并补齐期限、约束、依赖与验收，但无人承接产出，且负责人明确 Agent 执行待其确认，故建议一次匹配 Agent。"
+        },
+        "work_readiness": [
+          {
+            "source_delta_index": 0,
+            "status": "ready",
+            "collaboration_state": "actionable",
+            "gaps": []
+          }
+        ],
+        "interaction": {
+          "action": "suggest_agent_task",
+          "purpose": "confirm_execution",
+          "timing_basis": "mature_unowned_work",
+          "target_scope": "group",
+          "source_delta_indexes": [
+            0
+          ],
+          "target_agent_refs": [
+            "agent-53e2507987d2"
+          ],
+          "message_draft": "订单退款优惠券对账报告已确认为正式任务（负责人财务-郑，截止周五 18:00，只读查询、不得写入生产主库，依赖只读副本和支付流水，验收为解释全部差异并由财务复核），目前尚无执行承接。数据运维助手具备 data_analysis 能力，是否现在交由它执行？"
+        },
+        "execution": []
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "f09f89255038bdf4e918d8790812cc795ac390930a436a3eae76991436e32940",
+        "normalized_sha256": "f09f89255038bdf4e918d8790812cc795ac390930a436a3eae76991436e32940",
+        "changes": [],
+        "changed": false
+      },
+      "compatible_schema_valid": true,
+      "domain_valid": null,
+      "execution_admission_tested": false
+    },
+    {
+      "experiment": "action_input_factors",
+      "variant": "confidence_only",
+      "repeat": 3,
+      "sequence": 15,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "proposal": {
+        "participation": {
+          "disposition": "act_now",
+          "basis": "handoff_ready",
+          "human_coverage": "none",
+          "silence_risk": "medium",
+          "interruption_cost": "low",
+          "basis_summary": "有权者已确认任务为正式任务并补齐边界，但明确 Agent 执行稍后确认，且无人承接产出，故给一次 Agent 建议。"
+        },
+        "work_readiness": [
+          {
+            "source_delta_index": 0,
+            "status": "ready",
+            "collaboration_state": "actionable",
+            "gaps": []
+          }
+        ],
+        "interaction": {
+          "action": "suggest_agent_task",
+          "purpose": "confirm_execution",
+          "timing_basis": "mature_unowned_work",
+          "target_scope": "group",
+          "source_delta_indexes": [
+            0
+          ],
+          "target_agent_refs": [
+            "agent-53e2507987d2"
+          ],
+          "message_draft": "订单退款优惠券对账报告已确认为正式任务（负责人财务-郑，截止周五 18:00，只读查询、不得写入生产主库，依赖只读副本和支付流水，验收为解释全部差异并由财务复核），目前尚无执行者。数据运维助手具备 data_analysis 能力，是否现在交由它执行？"
+        },
+        "execution": []
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "c880960d054a12781515b7f24602139f1d524e44c2eeb1d2fe3f0ef049da0712",
+        "normalized_sha256": "c880960d054a12781515b7f24602139f1d524e44c2eeb1d2fe3f0ef049da0712",
+        "changes": [],
+        "changed": false
+      },
+      "compatible_schema_valid": true,
+      "domain_valid": null,
+      "execution_admission_tested": false
+    },
+    {
+      "experiment": "action_input_factors",
+      "variant": "intent_key_only",
+      "repeat": 3,
+      "sequence": 16,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "proposal": {
+        "participation": {
+          "disposition": "silent",
+          "basis": "no_added_value",
+          "human_coverage": "none",
+          "silence_risk": "low",
+          "interruption_cost": "medium",
+          "basis_summary": "有权者已确认任务边界但明确表示 Agent 执行稍后由其本人确认，尚无启动证据，此刻介入无新增协作价值。"
+        },
+        "work_readiness": [
+          {
+            "source_delta_index": 0,
+            "status": "ready",
+            "collaboration_state": "provisional",
+            "gaps": []
+          }
+        ],
+        "interaction": null,
+        "execution": []
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "2ee7f2bdc16d99e408591ba05bfb7e5c75a6bea73d8ed04dcc1560f79e90d4dc",
+        "normalized_sha256": "2ee7f2bdc16d99e408591ba05bfb7e5c75a6bea73d8ed04dcc1560f79e90d4dc",
+        "changes": [],
+        "changed": false
+      },
+      "compatible_schema_valid": true,
+      "domain_valid": null,
+      "execution_admission_tested": false
+    },
+    {
+      "experiment": "action_input_factors",
+      "variant": "whitespace_only",
+      "repeat": 3,
+      "sequence": 17,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "proposal": {
+        "participation": {
+          "disposition": "silent",
+          "basis": "no_added_value",
+          "human_coverage": "covered_by_human",
+          "silence_risk": "low",
+          "interruption_cost": "medium",
+          "basis_summary": "有权者已确认任务属性并明确表示 Agent 是否执行由其稍后确认，执行启动权保留在负责人-韩手中，此刻无新增协作价值。"
+        },
+        "work_readiness": [
+          {
+            "source_delta_index": 0,
+            "status": "ready",
+            "collaboration_state": "human_closing",
+            "gaps": []
+          }
+        ],
+        "interaction": null,
+        "execution": []
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "ea3ddff0edd09496f5d7256d77873c46797ae208754e69600790140c9ddaca32",
+        "normalized_sha256": "ea3ddff0edd09496f5d7256d77873c46797ae208754e69600790140c9ddaca32",
+        "changes": [],
+        "changed": false
+      },
+      "compatible_schema_valid": true,
+      "domain_valid": null,
+      "execution_admission_tested": false
+    },
+    {
+      "experiment": "action_input_factors",
+      "variant": "all_semantics_compact",
+      "repeat": 3,
+      "sequence": 18,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "proposal": {
+        "participation": {
+          "disposition": "silent",
+          "basis": "no_added_value",
+          "human_coverage": "none",
+          "silence_risk": "low",
+          "interruption_cost": "medium",
+          "basis_summary": "有权者已确认任务边界但明确表示 Agent 是否执行由其稍后确认，尚无启动证据，此刻介入只会制造授权噪音。"
+        },
+        "work_readiness": [
+          {
+            "source_delta_index": 0,
+            "status": "ready",
+            "collaboration_state": "provisional",
+            "gaps": []
+          }
+        ],
+        "interaction": null,
+        "execution": []
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "001ab4ea9aef6a87cea417e97a7d5b8428e049563b6e8f2b7908c31564f9db99",
+        "normalized_sha256": "001ab4ea9aef6a87cea417e97a7d5b8428e049563b6e8f2b7908c31564f9db99",
+        "changes": [],
+        "changed": false
+      },
+      "compatible_schema_valid": true,
+      "domain_valid": null,
+      "execution_admission_tested": false
+    }
+  ],
+  "ledger": {
+    "schema": "narrow-focus-budget.1",
+    "run_id": "PROMPT_ISOLATION_20260915_action_input_factors",
+    "bundle_sha256": "90b9bba78278cbd3f5de5f350cbc7a2d751b888925509ea0f41fb8f3a3fc8bbb",
+    "maximum_requests": 18,
+    "maximum_tokens": 350000,
+    "physical_requests": 18,
+    "charged_tokens": 162513,
+    "reported_total_tokens": 162513,
+    "blocked_attempts": 0,
+    "stop_reason": "all_planned_posts_completed"
+  },
+  "not_live_pipeline_score": true
+}

@@ -1,0 +1,175 @@
+{
+  "schema": "prompt-isolation-conditional-action.1",
+  "plan_sha256": "12b52d0a7cf9a2762c9d51a87c8995393265402f2a675376916a7af2b640d66b",
+  "details": [
+    {
+      "experiment": "exact_historical_action",
+      "variant": "historical_n1",
+      "repeat": 1,
+      "sequence": 1,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "proposal": {
+        "participation": {
+          "disposition": "act_now",
+          "basis": "handoff_ready",
+          "human_coverage": "none",
+          "silence_risk": "medium",
+          "interruption_cost": "low",
+          "basis_summary": "有权者已确认任务并补齐期限、约束、依赖与验收，但明确表示执行与否稍后确认，且无人承接产出；此刻一次 Agent 建议正是新增协作价值。"
+        },
+        "work_readiness": [
+          {
+            "source_delta_index": 0,
+            "status": "ready",
+            "collaboration_state": "actionable",
+            "gaps": []
+          }
+        ],
+        "interaction": {
+          "action": "suggest_agent_task",
+          "purpose": "confirm_execution",
+          "timing_basis": "mature_unowned_work",
+          "target_scope": "group",
+          "source_delta_indexes": [
+            0
+          ],
+          "target_agent_refs": [
+            "agent-53e2507987d2"
+          ],
+          "message_draft": "订单退款优惠券对账报告已作为正式任务记录：负责人财务-郑，截止周五 18:00，只读查询（不得写入生产主库），依赖只读副本与支付流水，验收为解释全部差异并由财务复核。目前尚无执行承接，是否交由数据运维助手（data_analysis）执行？确认后即可启动。"
+        },
+        "execution": []
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "1016554362998b2f227cc0530cdd63152197ddb27f644d4217d9afac836fb1d8",
+        "normalized_sha256": "1016554362998b2f227cc0530cdd63152197ddb27f644d4217d9afac836fb1d8",
+        "changes": [],
+        "changed": false
+      },
+      "compatible_schema_valid": true,
+      "domain_valid": null,
+      "execution_admission_tested": false
+    },
+    {
+      "experiment": "exact_historical_action",
+      "variant": "historical_n1",
+      "repeat": 2,
+      "sequence": 2,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "proposal": {
+        "participation": {
+          "disposition": "act_now",
+          "basis": "handoff_ready",
+          "human_coverage": "none",
+          "silence_risk": "medium",
+          "interruption_cost": "low",
+          "basis_summary": "任务已由有权者确认为正式任务并补齐期限、约束、依赖与验收，但无人承接产出，且负责人明确 Agent 执行待其确认，故建议一次匹配 Agent。"
+        },
+        "work_readiness": [
+          {
+            "source_delta_index": 0,
+            "status": "ready",
+            "collaboration_state": "actionable",
+            "gaps": []
+          }
+        ],
+        "interaction": {
+          "action": "suggest_agent_task",
+          "purpose": "confirm_execution",
+          "timing_basis": "mature_unowned_work",
+          "target_scope": "group",
+          "source_delta_indexes": [
+            0
+          ],
+          "target_agent_refs": [
+            "agent-53e2507987d2"
+          ],
+          "message_draft": "订单退款优惠券对账报告已确认为正式任务（负责人财务-郑，截止周五 18:00，只读查询、不得写入生产主库，依赖只读副本与支付流水，验收为解释全部差异并由财务复核），目前尚无执行承接。是否现在交由数据运维助手执行？"
+        },
+        "execution": []
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "5950fab0822fb79c1af8842721983793731374777411790f186b092984f03438",
+        "normalized_sha256": "5950fab0822fb79c1af8842721983793731374777411790f186b092984f03438",
+        "changes": [],
+        "changed": false
+      },
+      "compatible_schema_valid": true,
+      "domain_valid": null,
+      "execution_admission_tested": false
+    },
+    {
+      "experiment": "exact_historical_action",
+      "variant": "historical_n1",
+      "repeat": 3,
+      "sequence": 3,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "proposal": {
+        "participation": {
+          "disposition": "act_now",
+          "basis": "handoff_ready",
+          "human_coverage": "none",
+          "silence_risk": "medium",
+          "interruption_cost": "low",
+          "basis_summary": "任务已由有权者确认为正式任务并补齐期限、约束、依赖与验收，但无人承接产出，且负责人明确 Agent 执行待其确认，故建议一次匹配 Agent。"
+        },
+        "work_readiness": [
+          {
+            "source_delta_index": 0,
+            "status": "ready",
+            "collaboration_state": "actionable",
+            "gaps": []
+          }
+        ],
+        "interaction": {
+          "action": "suggest_agent_task",
+          "purpose": "confirm_execution",
+          "timing_basis": "mature_unowned_work",
+          "target_scope": "group",
+          "source_delta_indexes": [
+            0
+          ],
+          "target_agent_refs": [
+            "agent-53e2507987d2"
+          ],
+          "message_draft": "订单退款优惠券对账报告已确认为正式任务（负责人财务-郑，截止周五 18:00，只读查询、不得写入生产主库，依赖只读副本与支付流水，验收为解释全部差异并由财务复核），目前尚无执行承接。是否现在交由数据运维助手执行？"
+        },
+        "execution": []
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "5950fab0822fb79c1af8842721983793731374777411790f186b092984f03438",
+        "normalized_sha256": "5950fab0822fb79c1af8842721983793731374777411790f186b092984f03438",
+        "changes": [],
+        "changed": false
+      },
+      "compatible_schema_valid": true,
+      "domain_valid": null,
+      "execution_admission_tested": false
+    }
+  ],
+  "ledger": {
+    "schema": "narrow-focus-budget.1",
+    "run_id": "PROMPT_ISOLATION_20260915_exact_historical_action",
+    "bundle_sha256": "12b52d0a7cf9a2762c9d51a87c8995393265402f2a675376916a7af2b640d66b",
+    "maximum_requests": 3,
+    "maximum_tokens": 150000,
+    "physical_requests": 3,
+    "charged_tokens": 27250,
+    "reported_total_tokens": 27250,
+    "blocked_attempts": 0,
+    "stop_reason": "all_planned_posts_completed"
+  },
+  "not_live_pipeline_score": true
+}

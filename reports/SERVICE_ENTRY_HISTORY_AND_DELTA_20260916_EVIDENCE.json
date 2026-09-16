@@ -1,0 +1,209 @@
+{
+  "cwd": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915",
+  "branch": "codex/v696-narrow-oneshot-20260915",
+  "head": "ef489d9c4c823a27bf18b307c7832404071ebe27",
+  "runtime_tree_sha256": "3513b1c63cbe590a47316d9927bf45803b4c93755e2c8e5e84f38fd078037a4e",
+  "runtime_file_count": 348,
+  "source_files": [
+    {
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\docs\\v696-narrow-oneshot-n1.md",
+      "sha256": "75c439710fb034df66419a101afd9a1bb14bca91506c2dc62ca0285399e065df"
+    },
+    {
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\reports\\NARROW_N11_20260915_RESULT.md",
+      "sha256": "d4c72e12a3333b4027c14410f9db4c4ce838745b323d478f2cb495f221c60da7"
+    },
+    {
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\reports\\NARROW_N123_PROTOCOL_20260915_RESULT.md",
+      "sha256": "5879d760b85f55a35f726fa9ee5afab85124916e5973d9f6098468d8b5b8b9f4"
+    },
+    {
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\reports\\PROMPT_ISOLATION_DIAGNOSIS_20260915.md",
+      "sha256": "4c2574d64cbf6fbbd15d2f100bdc6fbb26b33a51d9bee92028716f367e1a4145"
+    },
+    {
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\reports\\SERVICE_LANE_SHADOW_RESULT_20260916.md",
+      "sha256": "e18189a0a7030014430dc49bb8be991f1727fc3fd7b2769b71ab67567c67b87e"
+    },
+    {
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\reports\\SERVICE_LANE_SHADOW_REVIEW_20260916.md",
+      "sha256": "2facd6abefd520a2a19abe0fc9fee8bed8a0d67960497751d19e786d6c6e18db"
+    },
+    {
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\reports\\SERVICE_LANE_SHADOW_PLAN_20260916_P1.json",
+      "sha256": "6d40ba41add7b3f2fa998a8daf2871484022c4461a17fbd1a9e6d8e7a7f1b45d"
+    },
+    {
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\gmagent\\oneshot_entry\\prompt.py",
+      "sha256": "fe00ffab519b77cdcab7d0098142167952ab473dfc52b96cecbafd8dab13db0c"
+    },
+    {
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\gmagent\\oneshot_entry\\wire.py",
+      "sha256": "44ac1faf13a31377c96bf1ab1e80da2409e2fc2380828e89640845489095e750"
+    },
+    {
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\gmagent\\oneshot_entry\\provider.py",
+      "sha256": "1ad4f6c359e95677fa1f99812cad62f9f04565e31532cba02556ee977d82eb1e"
+    },
+    {
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\gmagent\\oneshot_entry\\validation.py",
+      "sha256": "66703c0177481a20d1ce031e86ba0ff0fbd8f4b50637b869a3c4fda651f8de60"
+    },
+    {
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\gmagent\\oneshot_entry\\plan.py",
+      "sha256": "f42f128344b2f9447613a7f747faa8f7f16831c36e281aad7ed5bd7e6a616078"
+    },
+    {
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\gmagent\\oneshot_entry\\runtime.py",
+      "sha256": "2b13fae9a82fb78ef25f28972b4b41c72c4a4a40d1770372f48bd8eb17f75e3e"
+    },
+    {
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\gmagent\\oneshot_entry\\entrypoint.py",
+      "sha256": "b380bcafe1146bf242b3b5510cac8c94b5503a08962b0a4220a298489fce2a6b"
+    },
+    {
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\gmagent\\oneshot_entry\\action_boundary.py",
+      "sha256": "6bf197c83f0724a5625f13f1f36501090ad38552d24fbfc7c6def267aa48916e"
+    },
+    {
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\gmagent\\oneshot_entry\\audit.py",
+      "sha256": "4e2807c8a2346b4b0614f7258d9eeb10b6c9fd16768b558399a26444e047494c"
+    },
+    {
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\gmagent\\oneshot_entry\\rejection.py",
+      "sha256": "0bf17760076aef4b117582b3daf42648de195d33c3f2d432a673fed0d9c1b18e"
+    },
+    {
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\gmagent\\intent_application_service.py",
+      "sha256": "cc67b8fb113eeba212e9e1b302fecfc0ecc7208ce35cff1eb6c9251e5e189c8c"
+    },
+    {
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\gmagent\\intent_v65\\pipeline.py",
+      "sha256": "2d215bd21fc92ef52ad579f18ae0ced5be431ee05f02078250745b54dc48c219"
+    },
+    {
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\gmagent\\intent_v65\\action_arbitration_gate.py",
+      "sha256": "c29c0346fe02e5f3dbd0556f02b20729576b2f7f55b9082e8f814d77583328a5"
+    },
+    {
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\gmagent\\intent_v65\\action_schema_scope.py",
+      "sha256": "640dec6743865402906ea98c01aeefbae41e0f83c70aa977fe5dd59639ed1c64"
+    },
+    {
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\gmagent\\protocol_compat\\journal.py",
+      "sha256": "5e5086f13dad208878a21e848a59e671477e83c20b46638ab0368412dcd95ada"
+    },
+    {
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\experiments\\service_lane_shadow_v1\\contract.py",
+      "sha256": "92abccc46bff6849fd977e498c39b37f669e9c78212516d143b0844568c24337"
+    },
+    {
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\experiments\\service_lane_shadow_v1\\adapter.py",
+      "sha256": "4bd628f8d0c42bbdd1228059ab04c8e28d79f4425f67c8fbda069592037eabb6"
+    },
+    {
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\experiments\\service_lane_shadow_v1\\controls_selection.json",
+      "sha256": "3a4b667afdfdfe9f739c9b6e6ad7a8d84853c3dbaf5855e849d8013cb330404a"
+    },
+    {
+      "path": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\experiments\\service_lane_shadow_v1\\holdout.json",
+      "sha256": "52d95ca07cea1d2d541447b07461ea547ea6d0f4db041e40cdf1cd0e4d07d4eb"
+    },
+    {
+      "path": "D:\\dev\\MAOS\\gmagent-v696-o1\\reports\\O11_20260908_real_evaluation.md",
+      "sha256": "9c7d2e052f30a4f283b04df915dde1415b292212ac00f3a5887a5c4fffb7835c"
+    },
+    {
+      "path": "D:\\dev\\MAOS\\gmagent-v696-o1\\reports\\O13_20260909_AGENT_FIRST_RESULT.md",
+      "sha256": "6a6de07f635abf369ff4284ca7316de833d2612a3ca1f94185cbe579ad6bbeab"
+    },
+    {
+      "path": "D:\\dev\\MAOS\\gmagent-v696-s1\\docs\\V696_S1_SERVICE_ACTION.md",
+      "sha256": "20fe992d088d46ade6a66491cae54e3219c1499de96dcb613945340eb95ab9be"
+    },
+    {
+      "path": "D:\\dev\\MAOS\\gmagent-v696-s1\\reports\\S11_20260908_real_evaluation.md",
+      "sha256": "5328d618fc757025916abc4eac39ff8ae7cd16a826a6b5fd052cc3e32d910f4c"
+    },
+    {
+      "path": "D:\\dev\\MAOS\\gmagent-v7-native\\docs\\goal-orchestration.md",
+      "sha256": "d47ed7b7d89ab9652d0fa41bbc92cda0b1192a7b8c90b8decaea647ea92b6e1b"
+    },
+    {
+      "path": "D:\\dev\\MAOS\\gmagent-v7-native\\reports\\20260908_v78_r104_plan.md",
+      "sha256": "456afb274d7bd2c58732a4f7bd7f815823788738efecbb340af3cc21a8cc628f"
+    },
+    {
+      "path": "D:\\dev\\MAOS\\gmagent-v7-native\\reports\\20260908_v78_r104_evaluation.md",
+      "sha256": "3a3866f3670eabb873216f38200b142774216dbe5538eadec2c5c3e1ec82fa07"
+    }
+  ],
+  "schema": "service-entry-history-audit.1",
+  "date": "2026-09-16",
+  "scope": "Read-only historical and source audit; documentation artifacts only. No candidate implemented, no provider call, no task or IM effects.",
+  "runtime_digest_method": "rg --files gmagent; PowerShell Sort-Object paths; lines normalized-slash-path:lowercase-SHA256; join LF, UTF8, SHA256",
+  "pinned_git_sources": [
+    {
+      "label": "historical_v696",
+      "revision": "fb1451c1",
+      "path": "gmagent/intent_v65/action_arbiter_prompt_v65.py",
+      "commit": "fb1451c1ecf4270c7d9c849205a56a458d9febad",
+      "blob": "e4e97e6cc1c9fd7f24bb3587381ca25b96105159"
+    },
+    {
+      "label": "messageact_initial",
+      "revision": "901cc899",
+      "path": "gmagent/engine.py",
+      "commit": "901cc89997d724266badbf6c8a94b0c080fa7450",
+      "blob": "767fb53318e413e682d1d58a3a5fa268a153b582"
+    },
+    {
+      "label": "o11_recipient_prompt",
+      "revision": "1b152de1",
+      "path": "gmagent/intent_v65/observer_action/prompt.py",
+      "commit": "1b152de1a60ec5811a5c0e12a7f261275d8c9eb1",
+      "blob": "b1f7d418aa9ee1d9edeac0570faed0a55af2ebf3"
+    },
+    {
+      "label": "s11_recipient_change",
+      "revision": "7f3c7fec",
+      "path": "gmagent/intent_v65/service_action/provider.py",
+      "commit": "7f3c7feca9b2b937d440401125b0f7c5b57bfdae",
+      "blob": "c0072e838e47e242a929d9e30611450abf93b9e7"
+    },
+    {
+      "label": "n1_initial_prompt",
+      "revision": "65c78553",
+      "path": "gmagent/oneshot_entry/prompt.py",
+      "commit": "65c78553ec7af72e93663c18ef738cf4ba0eda0a",
+      "blob": "735104511156c888d4fbc6fe952cafa11ce436cb"
+    },
+    {
+      "label": "r104b_experiment",
+      "revision": "f909985c",
+      "path": "scripts/service_action_prompt_experiment.py",
+      "commit": "f909985c1a08555a3bc639bf4814bcecc214c6f1",
+      "blob": "f3f2dac1249f797cd5fabd228700c2e2fefecef5"
+    }
+  ],
+  "verification": {
+    "offline_tests_passed": 196,
+    "offline_tests_seconds": 1.96,
+    "source_hashes_checked": 33,
+    "historical_git_blobs_checked": 6,
+    "runtime_files_checked": 348,
+    "runtime_unchanged": true,
+    "local_report_links_checked": 17,
+    "validation_failures": [],
+    "new_provider_requests": 0,
+    "new_runtime_candidate_implemented": false
+  },
+  "decision": {
+    "historical_ideas_repeated": true,
+    "shadow_is_single_variable_isolation_experiment": false,
+    "production_ready": false,
+    "paid_evaluation": "HOLD",
+    "next_candidate": "not implemented",
+    "recommended_next_step": "Reuse N1 narrow contract and effect adapters; freeze complete request-difference ledger before a separately scoped paired transfer test."
+  }
+}

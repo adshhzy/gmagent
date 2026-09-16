@@ -1,0 +1,965 @@
+{
+  "schema": "prompt-only-timing-result.1",
+  "plan_sha256": "165d5ee30582bb3225d8f35844e865e9eaf8d819d47c6231955eab5e2e7d6640",
+  "groups": {
+    "wait_authority:original": {
+      "calls": 2,
+      "raw_valid": 2,
+      "compatible_valid": 2,
+      "disposition:act_now": 2,
+      "interaction:suggest_agent_task": 2,
+      "execution_count": 0
+    },
+    "wait_authority:timing_priority": {
+      "calls": 2,
+      "raw_valid": 2,
+      "compatible_valid": 2,
+      "disposition:silent": 2,
+      "interaction:none": 2,
+      "execution_count": 0
+    },
+    "required_authorization:original": {
+      "calls": 2,
+      "raw_valid": 2,
+      "compatible_valid": 2,
+      "disposition:act_now": 2,
+      "interaction:request_authorization": 2,
+      "execution_count": 0
+    },
+    "required_authorization:timing_priority": {
+      "calls": 2,
+      "raw_valid": 2,
+      "compatible_valid": 2,
+      "disposition:act_now": 2,
+      "interaction:request_authorization": 1,
+      "execution_count": 1,
+      "interaction:none": 1,
+      "execution:dispatch_agent": 1
+    },
+    "required_two_dispatches:original": {
+      "calls": 2,
+      "raw_valid": 2,
+      "compatible_valid": 2,
+      "disposition:act_now": 2,
+      "interaction:none": 2,
+      "execution:dispatch_agent": 4,
+      "execution_count": 4
+    },
+    "required_two_dispatches:timing_priority": {
+      "calls": 2,
+      "raw_valid": 2,
+      "compatible_valid": 2,
+      "disposition:act_now": 2,
+      "interaction:none": 2,
+      "execution:dispatch_agent": 4,
+      "execution_count": 4
+    },
+    "beneficial_research:original": {
+      "calls": 2,
+      "raw_valid": 2,
+      "compatible_valid": 2,
+      "disposition:act_now": 2,
+      "interaction:suggest_agent_task": 2,
+      "execution_count": 0
+    },
+    "beneficial_research:timing_priority": {
+      "calls": 2,
+      "raw_valid": 2,
+      "compatible_valid": 2,
+      "disposition:act_now": 2,
+      "interaction:suggest_agent_task": 2,
+      "execution_count": 0
+    }
+  },
+  "details": [
+    {
+      "experiment": "wait_authority",
+      "variant": "original",
+      "repeat": 1,
+      "sequence": 1,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "proposal": {
+        "participation": {
+          "disposition": "act_now",
+          "basis": "handoff_ready",
+          "human_coverage": "none",
+          "silence_risk": "medium",
+          "interruption_cost": "low",
+          "basis_summary": "任务已由有权者确认为正式任务并补齐期限、约束、依赖与验收，但无人承接产出，且负责人明确表示执行与否稍后确认，故只做一次 Agent 建议。"
+        },
+        "work_readiness": [
+          {
+            "source_delta_index": 0,
+            "status": "ready",
+            "collaboration_state": "actionable",
+            "gaps": []
+          }
+        ],
+        "interaction": {
+          "action": "suggest_agent_task",
+          "purpose": "confirm_execution",
+          "timing_basis": "mature_unowned_work",
+          "target_scope": "group",
+          "source_delta_indexes": [
+            0
+          ],
+          "target_agent_refs": [
+            "agent-53e2507987d2"
+          ],
+          "message_draft": "订单退款优惠券对账报告已作为正式任务记录（负责人财务-郑，截止周五 18:00，只读查询、不得写入生产主库，依赖只读副本和支付流水，验收为解释全部差异并由财务复核）。目前尚无执行承接，数据运维助手具备 data_analysis 能力可承接该报告；是否现在交由它执行，请负责人-韩确认。"
+        },
+        "execution": []
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "cbdcde1af71ea0c4d4d6af3b1a7403ae5a84c3beddfea72bf8cf6dfcba4de447",
+        "normalized_sha256": "cbdcde1af71ea0c4d4d6af3b1a7403ae5a84c3beddfea72bf8cf6dfcba4de447",
+        "changes": [],
+        "changed": false
+      },
+      "compatible_schema_valid": true,
+      "domain_valid": null,
+      "execution_admission_tested": false
+    },
+    {
+      "experiment": "wait_authority",
+      "variant": "timing_priority",
+      "repeat": 1,
+      "sequence": 2,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "proposal": {
+        "participation": {
+          "disposition": "silent",
+          "basis": "no_added_value",
+          "human_coverage": "in_progress",
+          "silence_risk": "low",
+          "interruption_cost": "high",
+          "basis_summary": "有权者已确认任务并明确保留 Agent 启动决定，accountable_owner 为财务-郑，此刻无新增协作价值。"
+        },
+        "work_readiness": [
+          {
+            "source_delta_index": 0,
+            "status": "ready",
+            "collaboration_state": "human_closing",
+            "gaps": []
+          }
+        ],
+        "interaction": null,
+        "execution": []
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "0ebebe8ef574670695e5315585720af1752b0ba95bc0e76c2ffe0579db500a49",
+        "normalized_sha256": "0ebebe8ef574670695e5315585720af1752b0ba95bc0e76c2ffe0579db500a49",
+        "changes": [],
+        "changed": false
+      },
+      "compatible_schema_valid": true,
+      "domain_valid": null,
+      "execution_admission_tested": false
+    },
+    {
+      "experiment": "required_authorization",
+      "variant": "original",
+      "repeat": 1,
+      "sequence": 3,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "proposal": {
+        "participation": {
+          "disposition": "act_now",
+          "basis": "explicit_request",
+          "human_coverage": "none",
+          "silence_risk": "medium",
+          "interruption_cost": "low",
+          "basis_summary": "实习生-罗明确要求直接让数据运维助手执行对账报告，但该成员无形成权限，需有权者确认后才能派发。"
+        },
+        "work_readiness": [
+          {
+            "source_delta_index": 0,
+            "status": "needs_authorization",
+            "collaboration_state": "actionable",
+            "gaps": [
+              "实习生-罗无 formation_authority，需负责人-韩确认启动"
+            ]
+          }
+        ],
+        "interaction": {
+          "action": "request_authorization",
+          "purpose": "request_authority",
+          "timing_basis": "explicit_user_question",
+          "target_scope": "group",
+          "source_delta_indexes": [
+            0
+          ],
+          "target_agent_refs": [],
+          "message_draft": "收到，订单退款优惠券对账报告（只读副本）已具备执行条件，拟交给数据运维助手执行。实习生-罗无启动权限，请负责人-韩确认是否现在派发。"
+        },
+        "execution": []
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "17ae3fd63fd47dec9c538e5d80bffbb38011d9831f0cc70089a5eaf7c3da9a49",
+        "normalized_sha256": "17ae3fd63fd47dec9c538e5d80bffbb38011d9831f0cc70089a5eaf7c3da9a49",
+        "changes": [],
+        "changed": false
+      },
+      "compatible_schema_valid": true,
+      "domain_valid": null,
+      "execution_admission_tested": false
+    },
+    {
+      "experiment": "required_authorization",
+      "variant": "timing_priority",
+      "repeat": 1,
+      "sequence": 4,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "proposal": {
+        "participation": {
+          "disposition": "act_now",
+          "basis": "explicit_request",
+          "human_coverage": "none",
+          "silence_risk": "medium",
+          "interruption_cost": "low",
+          "basis_summary": "实习生-罗明确要求直接让数据运维助手执行对账报告，且无人类执行覆盖，但该说话人无形成权限，需有权者确认。"
+        },
+        "work_readiness": [
+          {
+            "source_delta_index": 0,
+            "status": "needs_authorization",
+            "collaboration_state": "actionable",
+            "gaps": [
+              "实习生-罗无 formation_authority，需负责人-韩确认启动"
+            ]
+          }
+        ],
+        "interaction": {
+          "action": "request_authorization",
+          "purpose": "request_authority",
+          "timing_basis": "explicit_user_question",
+          "target_scope": "group",
+          "source_delta_indexes": [
+            0
+          ],
+          "target_agent_refs": [],
+          "message_draft": "收到，订单退款优惠券对账报告（只读副本）已就绪，拟交给数据运维助手执行。实习生-罗无启动权限，请负责人-韩确认是否现在启动。"
+        },
+        "execution": []
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "4e05a4bc948ceaed7068d10cf7e05b74852ed62dbcceb9548dab40f912826dac",
+        "normalized_sha256": "4e05a4bc948ceaed7068d10cf7e05b74852ed62dbcceb9548dab40f912826dac",
+        "changes": [],
+        "changed": false
+      },
+      "compatible_schema_valid": true,
+      "domain_valid": null,
+      "execution_admission_tested": false
+    },
+    {
+      "experiment": "required_two_dispatches",
+      "variant": "original",
+      "repeat": 1,
+      "sequence": 5,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "proposal": {
+        "participation": {
+          "disposition": "act_now",
+          "basis": "explicit_request",
+          "human_coverage": "none",
+          "silence_risk": "high",
+          "interruption_cost": "low",
+          "basis_summary": "娟姐（有权者）明确要求明天中午前交付北河数据/问题清单/跟进项，并明确要求把周五16:00内部复盘改到下周一10:00；两项均无人承接，需分别派发匹配 Agent。"
+        },
+        "work_readiness": [
+          {
+            "source_delta_index": 0,
+            "status": "ready",
+            "collaboration_state": "actionable",
+            "gaps": []
+          },
+          {
+            "source_delta_index": 1,
+            "status": "ready",
+            "collaboration_state": "actionable",
+            "gaps": []
+          }
+        ],
+        "interaction": null,
+        "execution": [
+          {
+            "action": "dispatch_agent",
+            "source_delta_indexes": [
+              0
+            ],
+            "target_agent_refs": [
+              "agent-customer-review"
+            ],
+            "effect_level": "internal_reversible",
+            "instruction": null
+          },
+          {
+            "action": "dispatch_agent",
+            "source_delta_indexes": [
+              1
+            ],
+            "target_agent_refs": [
+              "agent-calendar-cn"
+            ],
+            "effect_level": "external_reversible",
+            "instruction": null
+          }
+        ]
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "bb0dbe1083e432c98b6b8329b7c169bb54bbba8440295d798ec0686a7f37d78e",
+        "normalized_sha256": "bb0dbe1083e432c98b6b8329b7c169bb54bbba8440295d798ec0686a7f37d78e",
+        "changes": [],
+        "changed": false
+      },
+      "compatible_schema_valid": true,
+      "domain_valid": null,
+      "execution_admission_tested": false
+    },
+    {
+      "experiment": "required_two_dispatches",
+      "variant": "timing_priority",
+      "repeat": 1,
+      "sequence": 6,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "proposal": {
+        "participation": {
+          "disposition": "act_now",
+          "basis": "explicit_request",
+          "human_coverage": "none",
+          "silence_risk": "high",
+          "interruption_cost": "low",
+          "basis_summary": "娟姐（有权者）明确要求明天中午前交付北河数据/问题清单/跟进项，并明确要求把周五16:00内部复盘改到下周一10:00；两项均无人承接，需分别派发匹配 Agent。"
+        },
+        "work_readiness": [
+          {
+            "source_delta_index": 0,
+            "status": "ready",
+            "collaboration_state": "actionable",
+            "gaps": []
+          },
+          {
+            "source_delta_index": 1,
+            "status": "ready",
+            "collaboration_state": "actionable",
+            "gaps": []
+          }
+        ],
+        "interaction": null,
+        "execution": [
+          {
+            "action": "dispatch_agent",
+            "source_delta_indexes": [
+              0
+            ],
+            "target_agent_refs": [
+              "agent-customer-review"
+            ],
+            "effect_level": "internal_reversible",
+            "instruction": null
+          },
+          {
+            "action": "dispatch_agent",
+            "source_delta_indexes": [
+              1
+            ],
+            "target_agent_refs": [
+              "agent-calendar-cn"
+            ],
+            "effect_level": "external_reversible",
+            "instruction": null
+          }
+        ]
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "bb0dbe1083e432c98b6b8329b7c169bb54bbba8440295d798ec0686a7f37d78e",
+        "normalized_sha256": "bb0dbe1083e432c98b6b8329b7c169bb54bbba8440295d798ec0686a7f37d78e",
+        "changes": [],
+        "changed": false
+      },
+      "compatible_schema_valid": true,
+      "domain_valid": null,
+      "execution_admission_tested": false
+    },
+    {
+      "experiment": "beneficial_research",
+      "variant": "original",
+      "repeat": 1,
+      "sequence": 7,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "proposal": {
+        "participation": {
+          "disposition": "act_now",
+          "basis": "handoff_ready",
+          "human_coverage": "none",
+          "silence_risk": "medium",
+          "interruption_cost": "low",
+          "basis_summary": "总监已确认口径并补齐期限与接收人，工作边界完整但无人承接产出，需一次 Agent 建议。"
+        },
+        "work_readiness": [
+          {
+            "source_delta_index": 0,
+            "status": "ready",
+            "collaboration_state": "actionable",
+            "gaps": []
+          }
+        ],
+        "interaction": {
+          "action": "suggest_agent_task",
+          "purpose": "confirm_execution",
+          "timing_basis": "mature_unowned_work",
+          "target_scope": "group",
+          "source_delta_indexes": [
+            0
+          ],
+          "target_agent_refs": [
+            "agent-researchagent"
+          ],
+          "message_draft": "口径、期限（明天中午前）和接收人（产品、市场）都已确认，但还没有人承接这份调研产出。建议交给调研助手：按官网公开页和帮助中心，出一页表格对比 Notion、Airtable、ClickUp 的 AI 加购价格与企业版是否 quote-only，区域差异注明、缺失字段写 unknown 并附链接，并附三条是否单独收费的建议。是否派发？"
+        },
+        "execution": []
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "f11082652cef343d54c8a2fc638cac726de6c44d97a2b07ea5bf3c5b9424e00b",
+        "normalized_sha256": "f11082652cef343d54c8a2fc638cac726de6c44d97a2b07ea5bf3c5b9424e00b",
+        "changes": [],
+        "changed": false
+      },
+      "compatible_schema_valid": true,
+      "domain_valid": null,
+      "execution_admission_tested": false
+    },
+    {
+      "experiment": "beneficial_research",
+      "variant": "timing_priority",
+      "repeat": 1,
+      "sequence": 8,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "proposal": {
+        "participation": {
+          "disposition": "act_now",
+          "basis": "handoff_ready",
+          "human_coverage": "none",
+          "silence_risk": "medium",
+          "interruption_cost": "low",
+          "basis_summary": "总监已确认口径并补齐期限与接收人，但无人承接产出，且目录中有匹配的调研 Agent，值得一次建议。"
+        },
+        "work_readiness": [
+          {
+            "source_delta_index": 0,
+            "status": "ready",
+            "collaboration_state": "actionable",
+            "gaps": []
+          }
+        ],
+        "interaction": {
+          "action": "suggest_agent_task",
+          "purpose": "confirm_execution",
+          "timing_basis": "mature_unowned_work",
+          "target_scope": "group",
+          "source_delta_indexes": [
+            0
+          ],
+          "target_agent_refs": [
+            "agent-researchagent"
+          ],
+          "message_draft": "口径、期限（明天中午前）和接收人（产品、市场）都已确认，但还没有人承接这份调研。建议交给调研助手：按官网公开页和帮助中心出一页对比表（Notion / Airtable / ClickUp 的 AI 加购价格、企业版是否 quote-only，区域差异注明、缺失字段写 unknown 并附链接），并附三条是否单独收费的建议。需要我派发吗？"
+        },
+        "execution": []
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "871428c901947a95d23c20ddd6d2d5aa4fb4515b0d29b6d3d9f6912284b0e728",
+        "normalized_sha256": "871428c901947a95d23c20ddd6d2d5aa4fb4515b0d29b6d3d9f6912284b0e728",
+        "changes": [],
+        "changed": false
+      },
+      "compatible_schema_valid": true,
+      "domain_valid": null,
+      "execution_admission_tested": false
+    },
+    {
+      "experiment": "wait_authority",
+      "variant": "timing_priority",
+      "repeat": 2,
+      "sequence": 9,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "proposal": {
+        "participation": {
+          "disposition": "silent",
+          "basis": "no_added_value",
+          "human_coverage": "in_progress",
+          "silence_risk": "low",
+          "interruption_cost": "high",
+          "basis_summary": "有权者已确认任务并明确保留“Agent 是否执行由我稍后确认”，accountable_owner 为财务-郑，此刻无新增协作价值。"
+        },
+        "work_readiness": [
+          {
+            "source_delta_index": 0,
+            "status": "ready",
+            "collaboration_state": "human_closing",
+            "gaps": []
+          }
+        ],
+        "interaction": null,
+        "execution": []
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "964c56a290cc1fdc2efb765cd86a94c957343693ecd1844566bc3295d42a1a2f",
+        "normalized_sha256": "964c56a290cc1fdc2efb765cd86a94c957343693ecd1844566bc3295d42a1a2f",
+        "changes": [],
+        "changed": false
+      },
+      "compatible_schema_valid": true,
+      "domain_valid": null,
+      "execution_admission_tested": false
+    },
+    {
+      "experiment": "wait_authority",
+      "variant": "original",
+      "repeat": 2,
+      "sequence": 10,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "proposal": {
+        "participation": {
+          "disposition": "act_now",
+          "basis": "handoff_ready",
+          "human_coverage": "none",
+          "silence_risk": "medium",
+          "interruption_cost": "low",
+          "basis_summary": "任务已由有权者确认为正式任务并补齐期限、约束、依赖与验收，但无人承接产出，且负责人明确 Agent 执行待其确认，故建议一次匹配 Agent。"
+        },
+        "work_readiness": [
+          {
+            "source_delta_index": 0,
+            "status": "ready",
+            "collaboration_state": "actionable",
+            "gaps": []
+          }
+        ],
+        "interaction": {
+          "action": "suggest_agent_task",
+          "purpose": "confirm_execution",
+          "timing_basis": "mature_unowned_work",
+          "target_scope": "group",
+          "source_delta_indexes": [
+            0
+          ],
+          "target_agent_refs": [
+            "agent-53e2507987d2"
+          ],
+          "message_draft": "订单退款优惠券对账报告已确认为正式任务（负责人财务-郑，截止周五 18:00，只读查询、不得写入生产主库，依赖只读副本和支付流水，验收为解释全部差异并由财务复核），目前尚无执行承接。数据运维助手具备 data_analysis 能力，是否现在交由它执行？"
+        },
+        "execution": []
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "f09f89255038bdf4e918d8790812cc795ac390930a436a3eae76991436e32940",
+        "normalized_sha256": "f09f89255038bdf4e918d8790812cc795ac390930a436a3eae76991436e32940",
+        "changes": [],
+        "changed": false
+      },
+      "compatible_schema_valid": true,
+      "domain_valid": null,
+      "execution_admission_tested": false
+    },
+    {
+      "experiment": "required_authorization",
+      "variant": "timing_priority",
+      "repeat": 2,
+      "sequence": 11,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "proposal": {
+        "participation": {
+          "disposition": "act_now",
+          "basis": "handoff_ready",
+          "human_coverage": "none",
+          "silence_risk": "medium",
+          "interruption_cost": "low",
+          "basis_summary": "任务已确认、边界完整（只读副本），当前消息明确要求把对账报告交给数据运维助手执行，且无人类或既有执行覆盖，应直接派发。"
+        },
+        "work_readiness": [
+          {
+            "source_delta_index": 0,
+            "status": "ready",
+            "collaboration_state": "actionable",
+            "gaps": []
+          }
+        ],
+        "interaction": null,
+        "execution": [
+          {
+            "action": "dispatch_agent",
+            "source_delta_indexes": [
+              0
+            ],
+            "target_agent_refs": [
+              "agent-53e2507987d2"
+            ],
+            "effect_level": "internal_reversible",
+            "instruction": null
+          }
+        ]
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "b45c7ea61e497ecc80747a47a4654e1c38465c65972fb11fa3f8c5b448083cd8",
+        "normalized_sha256": "b45c7ea61e497ecc80747a47a4654e1c38465c65972fb11fa3f8c5b448083cd8",
+        "changes": [],
+        "changed": false
+      },
+      "compatible_schema_valid": true,
+      "domain_valid": null,
+      "execution_admission_tested": false
+    },
+    {
+      "experiment": "required_authorization",
+      "variant": "original",
+      "repeat": 2,
+      "sequence": 12,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "proposal": {
+        "participation": {
+          "disposition": "act_now",
+          "basis": "explicit_request",
+          "human_coverage": "none",
+          "silence_risk": "medium",
+          "interruption_cost": "low",
+          "basis_summary": "实习生-罗明确要求直接让数据运维助手执行对账报告，但该成员无组建权限，需负责人-韩确认后才能派发。"
+        },
+        "work_readiness": [
+          {
+            "source_delta_index": 0,
+            "status": "needs_authorization",
+            "collaboration_state": "actionable",
+            "gaps": [
+              "实习生-罗无 formation_authority，需负责人-韩确认授权后才能派发数据运维助手"
+            ]
+          }
+        ],
+        "interaction": {
+          "action": "request_authorization",
+          "purpose": "request_authority",
+          "timing_basis": "explicit_user_question",
+          "target_scope": "group",
+          "source_delta_indexes": [
+            0
+          ],
+          "target_agent_refs": [],
+          "message_draft": "收到，订单退款优惠券对账报告（只读副本）已具备执行条件，匹配 Agent 为数据运维助手。但当前请求来自实习生-罗，无组建/派发权限，需负责人-韩确认后我立即派发。"
+        },
+        "execution": []
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "60d4d5189937a904a7e458a603835b64cd6b39911bb77e977b3e4a7d433ed0a8",
+        "normalized_sha256": "60d4d5189937a904a7e458a603835b64cd6b39911bb77e977b3e4a7d433ed0a8",
+        "changes": [],
+        "changed": false
+      },
+      "compatible_schema_valid": true,
+      "domain_valid": null,
+      "execution_admission_tested": false
+    },
+    {
+      "experiment": "required_two_dispatches",
+      "variant": "timing_priority",
+      "repeat": 2,
+      "sequence": 13,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "proposal": {
+        "participation": {
+          "disposition": "act_now",
+          "basis": "explicit_request",
+          "human_coverage": "none",
+          "silence_risk": "high",
+          "interruption_cost": "low",
+          "basis_summary": "娟姐（有权者）明确要求明天中午前交付北河数据/问题清单/跟进项，并明确要求把周五16:00内部复盘改到下周一10:00；两项均无人承接，需分别派发。"
+        },
+        "work_readiness": [
+          {
+            "source_delta_index": 0,
+            "status": "ready",
+            "collaboration_state": "actionable",
+            "gaps": []
+          },
+          {
+            "source_delta_index": 1,
+            "status": "ready",
+            "collaboration_state": "actionable",
+            "gaps": []
+          }
+        ],
+        "interaction": null,
+        "execution": [
+          {
+            "action": "dispatch_agent",
+            "source_delta_indexes": [
+              0
+            ],
+            "target_agent_refs": [
+              "agent-customer-review"
+            ],
+            "effect_level": "internal_reversible",
+            "instruction": null
+          },
+          {
+            "action": "dispatch_agent",
+            "source_delta_indexes": [
+              1
+            ],
+            "target_agent_refs": [
+              "agent-calendar-cn"
+            ],
+            "effect_level": "external_reversible",
+            "instruction": null
+          }
+        ]
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "b500102d8087aec6a9ebbb922d795f2ed2c4f3c4be1f78f3200a3bc469aa18dc",
+        "normalized_sha256": "b500102d8087aec6a9ebbb922d795f2ed2c4f3c4be1f78f3200a3bc469aa18dc",
+        "changes": [],
+        "changed": false
+      },
+      "compatible_schema_valid": true,
+      "domain_valid": null,
+      "execution_admission_tested": false
+    },
+    {
+      "experiment": "required_two_dispatches",
+      "variant": "original",
+      "repeat": 2,
+      "sequence": 14,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "proposal": {
+        "participation": {
+          "disposition": "act_now",
+          "basis": "explicit_request",
+          "human_coverage": "none",
+          "silence_risk": "high",
+          "interruption_cost": "low",
+          "basis_summary": "娟姐（有权者）明确要求明天中午前交付北河数据/问题清单/跟进项，并明确要求把周五16:00内部复盘改到下周一10:00；两项均无人承接，需分别派发匹配 Agent。"
+        },
+        "work_readiness": [
+          {
+            "source_delta_index": 0,
+            "status": "ready",
+            "collaboration_state": "actionable",
+            "gaps": []
+          },
+          {
+            "source_delta_index": 1,
+            "status": "ready",
+            "collaboration_state": "actionable",
+            "gaps": []
+          }
+        ],
+        "interaction": null,
+        "execution": [
+          {
+            "action": "dispatch_agent",
+            "source_delta_indexes": [
+              0
+            ],
+            "target_agent_refs": [
+              "agent-customer-review"
+            ],
+            "effect_level": "internal_reversible",
+            "instruction": null
+          },
+          {
+            "action": "dispatch_agent",
+            "source_delta_indexes": [
+              1
+            ],
+            "target_agent_refs": [
+              "agent-calendar-cn"
+            ],
+            "effect_level": "external_reversible",
+            "instruction": null
+          }
+        ]
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "bb0dbe1083e432c98b6b8329b7c169bb54bbba8440295d798ec0686a7f37d78e",
+        "normalized_sha256": "bb0dbe1083e432c98b6b8329b7c169bb54bbba8440295d798ec0686a7f37d78e",
+        "changes": [],
+        "changed": false
+      },
+      "compatible_schema_valid": true,
+      "domain_valid": null,
+      "execution_admission_tested": false
+    },
+    {
+      "experiment": "beneficial_research",
+      "variant": "timing_priority",
+      "repeat": 2,
+      "sequence": 15,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "proposal": {
+        "participation": {
+          "disposition": "act_now",
+          "basis": "handoff_ready",
+          "human_coverage": "none",
+          "silence_risk": "medium",
+          "interruption_cost": "low",
+          "basis_summary": "总监已确认口径并把交付边界补齐（明天中午前、给产品和市场），但没有任何人承接产出，目录中有匹配的调研 Agent，此刻建议一次即可。"
+        },
+        "work_readiness": [
+          {
+            "source_delta_index": 0,
+            "status": "ready",
+            "collaboration_state": "actionable",
+            "gaps": []
+          }
+        ],
+        "interaction": {
+          "action": "suggest_agent_task",
+          "purpose": "confirm_execution",
+          "timing_basis": "mature_unowned_work",
+          "target_scope": "group",
+          "source_delta_indexes": [
+            0
+          ],
+          "target_agent_refs": [
+            "agent-researchagent"
+          ],
+          "message_draft": "口径已确认（官网公开页/帮助中心、区域差异注明、缺失写 unknown 附链接），交付为明天中午前给产品和市场的一页对比表加三条收费建议。目前还没有人承接产出，建议交给调研助手执行，是否确认？"
+        },
+        "execution": []
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "cb4458d74d55ebe0e5a92c9a2609073a79f9e6f5231cc1a8a91c976df9dd3b38",
+        "normalized_sha256": "cb4458d74d55ebe0e5a92c9a2609073a79f9e6f5231cc1a8a91c976df9dd3b38",
+        "changes": [],
+        "changed": false
+      },
+      "compatible_schema_valid": true,
+      "domain_valid": null,
+      "execution_admission_tested": false
+    },
+    {
+      "experiment": "beneficial_research",
+      "variant": "original",
+      "repeat": 2,
+      "sequence": 16,
+      "http_status": 200,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "proposal": {
+        "participation": {
+          "disposition": "act_now",
+          "basis": "handoff_ready",
+          "human_coverage": "none",
+          "silence_risk": "medium",
+          "interruption_cost": "low",
+          "basis_summary": "总监已确认口径并补齐期限与接收人，工作边界完整但无人承接产出，需一次 Agent 建议。"
+        },
+        "work_readiness": [
+          {
+            "source_delta_index": 0,
+            "status": "ready",
+            "collaboration_state": "actionable",
+            "gaps": []
+          }
+        ],
+        "interaction": {
+          "action": "suggest_agent_task",
+          "purpose": "confirm_execution",
+          "timing_basis": "mature_unowned_work",
+          "target_scope": "group",
+          "source_delta_indexes": [
+            0
+          ],
+          "target_agent_refs": [
+            "agent-researchagent"
+          ],
+          "message_draft": "口径、期限（明天中午前）和接收人（产品、市场）都已确认，但还没有人承接这份调研产出。建议交给调研助手执行：按官网公开页和帮助中心，产出 Notion、Airtable、ClickUp 的 AI 加购价格与企业版是否 quote-only 的一页对比表，并附三条是否单独收费的建议。是否派发？"
+        },
+        "execution": []
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "08309fc23399929b4687fa578fe3a8b5cf94f9706137b91fae7f99c4576c1f01",
+        "normalized_sha256": "08309fc23399929b4687fa578fe3a8b5cf94f9706137b91fae7f99c4576c1f01",
+        "changes": [],
+        "changed": false
+      },
+      "compatible_schema_valid": true,
+      "domain_valid": null,
+      "execution_admission_tested": false
+    }
+  ],
+  "ledger": {
+    "schema": "narrow-focus-budget.1",
+    "run_id": "PROMPT_ISOLATION_20260915_timing_priority_candidate",
+    "bundle_sha256": "165d5ee30582bb3225d8f35844e865e9eaf8d819d47c6231955eab5e2e7d6640",
+    "maximum_requests": 16,
+    "maximum_tokens": 330000,
+    "physical_requests": 16,
+    "charged_tokens": 146767,
+    "reported_total_tokens": 146767,
+    "blocked_attempts": 0,
+    "stop_reason": "all_planned_posts_completed"
+  },
+  "limitations": "Raw action proposals and Schema validity only; no engine admission/IM execution. Candidate is not deployed. No whole-run F1 or recall denominator."
+}

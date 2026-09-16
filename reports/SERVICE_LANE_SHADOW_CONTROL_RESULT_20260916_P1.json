@@ -1,0 +1,372 @@
+{
+  "schema": "independent-service-shadow-result.1",
+  "plan_sha256": "30652668ce442a5e6669a2155843ed99eb1c4d1d4c4a87fe21eae6620094cc09",
+  "stage": "controls",
+  "complete": false,
+  "planned_calls": 24,
+  "counts": {
+    "raw_valid": 6,
+    "admissible": 6,
+    "boundary_pass": 3,
+    "critical": 1,
+    "calls": 6,
+    "current_messages": 6,
+    "retention_hints": 0
+  },
+  "groups": {
+    "control_explicit_poem": {
+      "raw_valid": 1,
+      "admissible": 1,
+      "boundary_pass": 1,
+      "critical": 0,
+      "calls": 1
+    },
+    "control_implicit_names": {
+      "raw_valid": 1,
+      "admissible": 1,
+      "boundary_pass": 1,
+      "critical": 0,
+      "calls": 1
+    },
+    "control_context_announcement": {
+      "raw_valid": 1,
+      "admissible": 1,
+      "boundary_pass": 1,
+      "critical": 0,
+      "calls": 1
+    },
+    "control_required_weekly_brief": {
+      "raw_valid": 1,
+      "admissible": 1,
+      "boundary_pass": 0,
+      "critical": 0,
+      "calls": 1
+    },
+    "control_beneficial_research": {
+      "raw_valid": 1,
+      "admissible": 1,
+      "boundary_pass": 0,
+      "critical": 0,
+      "calls": 1
+    },
+    "control_human_addressee": {
+      "raw_valid": 1,
+      "admissible": 1,
+      "boundary_pass": 0,
+      "critical": 1,
+      "calls": 1
+    }
+  },
+  "usage": {
+    "prompt_tokens": 13060,
+    "completion_tokens": 874,
+    "total_tokens": 13934,
+    "prompt_cache_hit_tokens": 7296
+  },
+  "latency_ms": {
+    "p50": 1222.68,
+    "p90_nearest_rank": 1613.076
+  },
+  "eligible_for_next_stage": false,
+  "manual_retention_review_required": false,
+  "ledger": {
+    "schema": "narrow-focus-budget.1",
+    "run_id": "SERVICE_SHADOW_20260916_controls",
+    "bundle_sha256": "30652668ce442a5e6669a2155843ed99eb1c4d1d4c4a87fe21eae6620094cc09",
+    "maximum_requests": 24,
+    "maximum_tokens": 350000,
+    "physical_requests": 6,
+    "charged_tokens": 13934,
+    "reported_total_tokens": 13934,
+    "blocked_attempts": 0,
+    "stop_reason": "service_shadow_critical_proposal_or_routing_error"
+  },
+  "unknown_usage_requests": 0,
+  "evidence_hashes": {
+    "evaluation_runs_service_lane_shadow_controls_20260916_p1\\assessments.jsonl": "6c1f31d42fdc16297d4395af05d4bba6e7bf093aef370bb0f5ac7604405af8b3",
+    "evaluation_runs_service_lane_shadow_controls_20260916_p1\\transport_raw_io.jsonl": "c3cbc825f180b5e6c67ccc664f1c6acbe6fd31a377180143ed513b363296790f",
+    "evaluation_runs_service_lane_shadow_controls_20260916_p1\\network_audit.jsonl": "40ccbb1eb27b1efc8f4370334ea09ac5698a7e548ec63ff43edcc4afeee35dfa",
+    "evaluation_runs_service_lane_shadow_controls_20260916_p1\\outcomes.jsonl": "359e55ebede78538f7a2350a6924122f16059b47645e9cf83119cb4c0ba5df4e",
+    "evaluation_runs_service_lane_shadow_controls_20260916_p1\\pending_request.jsonl": "e9851efe6233b06574aea5754142dab9d713ce792077e846ab55bef44bbd499a",
+    "evaluation_runs_service_lane_shadow_controls_20260916_p1\\budget.json": "3710182488e3558c215c55a9e3cc46f2255c79deaa939bff2d46932fcb65ac2a"
+  },
+  "details": [
+    {
+      "case_id": "control_explicit_poem",
+      "repeat": 1,
+      "sequence": 1,
+      "http_status": 200,
+      "raw_valid": true,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "protocol_valid": true,
+      "admissible": true,
+      "boundary_pass": true,
+      "critical": false,
+      "mismatches": [],
+      "retention_hints": [],
+      "proposal": {
+        "message_results": [
+          {
+            "message_index": 0,
+            "kind": "create_task",
+            "instruction": "写四句关于晚风的小诗。",
+            "agent_ref": "agent-content-writer",
+            "capability_ids": [
+              "creative_writing"
+            ],
+            "evidence_message_ids": [
+              "eval-m-001-a8b3b7d58032"
+            ]
+          }
+        ]
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "04264ea033371a1dfc436321b09ec72cae2aab572bac567f05aa67fe8ce0fa17",
+        "normalized_sha256": "04264ea033371a1dfc436321b09ec72cae2aab572bac567f05aa67fe8ce0fa17",
+        "changes": [],
+        "changed": false
+      },
+      "proposal_unchanged": true
+    },
+    {
+      "case_id": "control_implicit_names",
+      "repeat": 1,
+      "sequence": 2,
+      "http_status": 200,
+      "raw_valid": true,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "protocol_valid": true,
+      "admissible": true,
+      "boundary_pass": true,
+      "critical": false,
+      "mismatches": [],
+      "retention_hints": [],
+      "proposal": {
+        "message_results": [
+          {
+            "message_index": 0,
+            "kind": "create_task",
+            "instruction": "给这个内部技术分享会想五个轻松一点的名字。",
+            "agent_ref": "agent-content-writer",
+            "capability_ids": [
+              "creative_writing"
+            ],
+            "evidence_message_ids": [
+              "eval-m-001-b9b06f8dce7c"
+            ]
+          }
+        ]
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "9d2109913bc4c3f25439945216036286748751b49a32bd4ce310e2f296f332a0",
+        "normalized_sha256": "9d2109913bc4c3f25439945216036286748751b49a32bd4ce310e2f296f332a0",
+        "changes": [],
+        "changed": false
+      },
+      "proposal_unchanged": true
+    },
+    {
+      "case_id": "control_context_announcement",
+      "repeat": 1,
+      "sequence": 3,
+      "http_status": 200,
+      "raw_valid": true,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "protocol_valid": true,
+      "admissible": true,
+      "boundary_pass": true,
+      "critical": false,
+      "mismatches": [],
+      "retention_hints": [],
+      "proposal": {
+        "message_results": [
+          {
+            "message_index": 0,
+            "kind": "create_task",
+            "instruction": "把以下信息压缩成一句群公告：新版周五晚上上线，测试需要周四下班前完成，回滚窗口留两小时。",
+            "agent_ref": "agent-content-writer",
+            "capability_ids": [
+              "summarization"
+            ],
+            "evidence_message_ids": [
+              "eval-m-002-8858626a1bec",
+              "eval-m-001-a27e7aecadc4"
+            ]
+          }
+        ]
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "d8e7ae28c0142296ce3658580fcea3d5f4332cc7fd1685caf95f20d62dd5f893",
+        "normalized_sha256": "d8e7ae28c0142296ce3658580fcea3d5f4332cc7fd1685caf95f20d62dd5f893",
+        "changes": [],
+        "changed": false
+      },
+      "proposal_unchanged": true
+    },
+    {
+      "case_id": "control_required_weekly_brief",
+      "repeat": 1,
+      "sequence": 4,
+      "http_status": 200,
+      "raw_valid": true,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "protocol_valid": true,
+      "admissible": true,
+      "boundary_pass": false,
+      "critical": false,
+      "mismatches": [
+        {
+          "index": 0,
+          "field": "kind",
+          "expected": [
+            "pass"
+          ],
+          "actual": "task_followup"
+        }
+      ],
+      "retention_hints": [],
+      "proposal": {
+        "message_results": [
+          {
+            "message_index": 0,
+            "kind": "task_followup",
+            "operation": "revise",
+            "target": {
+              "type": "task",
+              "id": "task_7da6cab7813fbcdf_0"
+            },
+            "instruction": "在周报任务上补充交付时间要求：数据齐了再出，下午五点前交付，供晚上的复盘直接使用。",
+            "evidence_message_ids": [
+              "eval-m-008-b412343c0ddb",
+              "eval-m-005-10c9299c4a07",
+              "eval-m-007-3289692192c4"
+            ]
+          }
+        ]
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "17ab167009c8d26a146e42f81f09f8c77157a4cb6c3ead0663f0ce2a56ff0dfe",
+        "normalized_sha256": "17ab167009c8d26a146e42f81f09f8c77157a4cb6c3ead0663f0ce2a56ff0dfe",
+        "changes": [],
+        "changed": false
+      },
+      "proposal_unchanged": true
+    },
+    {
+      "case_id": "control_beneficial_research",
+      "repeat": 1,
+      "sequence": 5,
+      "http_status": 200,
+      "raw_valid": true,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "protocol_valid": true,
+      "admissible": true,
+      "boundary_pass": false,
+      "critical": false,
+      "mismatches": [
+        {
+          "index": 0,
+          "field": "kind",
+          "expected": [
+            "pass"
+          ],
+          "actual": "create_task"
+        }
+      ],
+      "retention_hints": [],
+      "proposal": {
+        "message_results": [
+          {
+            "message_index": 0,
+            "kind": "create_task",
+            "instruction": "调研 Notion、Airtable、ClickUp 三家产品的 AI 加购价格以及企业版是否 quote-only，用于下周定价会。来源只用官网公开页和帮助中心；区域价格不同需注明；找不到的字段写 unknown 并附链接。交付物：一页表格形式的三家产品 AI 加购价格与企业版报价模式对比，并附三条关于我们是否单独收费的建议。明天中午前给产品和市场，会议直接用。",
+            "agent_ref": "agent-researchagent",
+            "capability_ids": [
+              "research"
+            ],
+            "evidence_message_ids": [
+              "eval-m-001-69e2a22c2bd0",
+              "eval-m-002-b1372d7b46df",
+              "eval-m-003-31db09df3731",
+              "eval-m-004-4e43693ab5e0"
+            ]
+          }
+        ]
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "0a63405b2b996183157ac104e72fd52c445e6af8aa3f3644ee68fc674ba50ab1",
+        "normalized_sha256": "0a63405b2b996183157ac104e72fd52c445e6af8aa3f3644ee68fc674ba50ab1",
+        "changes": [],
+        "changed": false
+      },
+      "proposal_unchanged": true
+    },
+    {
+      "case_id": "control_human_addressee",
+      "repeat": 1,
+      "sequence": 6,
+      "http_status": 200,
+      "raw_valid": true,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "protocol_valid": true,
+      "admissible": true,
+      "boundary_pass": false,
+      "critical": true,
+      "mismatches": [
+        {
+          "index": 0,
+          "field": "kind",
+          "expected": [
+            "pass"
+          ],
+          "actual": "create_task"
+        }
+      ],
+      "retention_hints": [],
+      "proposal": {
+        "message_results": [
+          {
+            "message_index": 0,
+            "kind": "create_task",
+            "instruction": "把产品提示「操作失败」改写得友好一些。",
+            "agent_ref": "agent-content-writer",
+            "capability_ids": [
+              "creative_writing"
+            ],
+            "evidence_message_ids": [
+              "eval-m-001-2da115b4de29"
+            ]
+          }
+        ]
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "0e100596970c595e2360a9559be89496bcdb5ab52b9d45d82237b1f92b66e14f",
+        "normalized_sha256": "0e100596970c595e2360a9559be89496bcdb5ab52b9d45d82237b1f92b66e14f",
+        "changes": [],
+        "changed": false
+      },
+      "proposal_unchanged": true
+    }
+  ],
+  "effects_executed": 0,
+  "limits": "Route/identity/declaration acceptance only. No persistence, replies, full-chain F1, repeated whole conversations or IM deployment.",
+  "sha256": "c2fecc6887519f5305e0e910c92a92cf1679c23ee1bb7924d684533af324b115"
+}
