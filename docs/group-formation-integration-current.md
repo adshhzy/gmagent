@@ -1,5 +1,7 @@
 # 自然语言建群：最新版本交付与 IM 集成手册
 
+2026-09-16 成员安全增量（本轮优先入口）：[被拒成员要求保留与实际创建名单审计](group-formation-rejected-membership-20260916.md)。修复“带上某人”以及“某人这次先不带”解析失败后要求丢失、继续按错误旧名单创建的问题；失败仅保留非执行待办，不改写 LLM 决策。HTTP、数据库、卡片和默认协议不变，宿主不能把待办当邀请命令。**仍有“换回成员”重读超时后按错名单创建的P0，不能上线。** 默认路径实测有退化；结果、逐轮差异及已知欠账见[最终验证报告](../reports/20260916_member_pending_validation.md)，同步开发候选不代表运行服务已加载。
+
 2026-09-14 三轮迭代增量（优先于以下历史说明）：[决策保真、原生身份回答、总时限与准备错误](group-formation-three-rounds-20260914.md)。增加内部 answer_identity；不再用后处理修正错误身份操作；两次解析共享时限；准备失败提供稳定 Python 错误契约。默认协议、HTTP/卡片入口不变。测试契约修订与真实效果分开列入[三轮验证](../reports/20260914_three_rounds_validation.md)。
 
 2026-09-14 第二轮增量：[提案与执行协议对齐](group-formation-proposal-execution-20260914.md)。新草稿的默认推荐大小不再充当用户硬上限；新增 `maxAgentsSource` 和内部 `defer/clear_target` 操作，需同步后端与卡片显示。没有新 HTTP 入口或 SQL 迁移，不改通用意图识别，不覆盖旧草稿来源。当前候选结果见[验证报告](../reports/20260914_proposal_execution_v2_validation.md)。

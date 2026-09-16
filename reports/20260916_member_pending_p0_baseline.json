@@ -1,0 +1,1722 @@
+{
+  "schemaVersion": "rejected-member-fixed-proposal-probe/1",
+  "label": "baseline",
+  "sourceCommit": "02a9500d97a47a04b59dcd92c429017d185f0cb9",
+  "provenance": "synthetic_fixed_model_proposals_real_isolated_sqlite_mock_registrar",
+  "limitations": [
+    "Not a real LLM accuracy measurement",
+    "No production IM or invitation calls",
+    "Each shape uses its own fresh database; no state reset between rejection and confirmation",
+    "This probe does not test recovery after creation; separate pytest covers safe recovery"
+  ],
+  "sourceHashes": {
+    "gmagent/group_formation/participants.py": "1b8ef85550bc5b64a15d6e4e08d26517f6d3410f21211c9bd92ad3817a42a8cf",
+    "gmagent/group_formation/participant_pending.py": "22778b06fe4293b329401544928b2d0edbc6768ea9d1f23f689932c41f1d73c7"
+  },
+  "results": [
+    {
+      "shape": "schema_invalid_op",
+      "initialState": {
+        "schema_version": "participant-draft/2",
+        "id": "pgd_4d08b955062d87134914d9c26ec9",
+        "tenant_id": "evaluation-only",
+        "platform": "offline-fixture",
+        "origin_group_key": "synthetic-group",
+        "requester_id": "owner",
+        "preceding_agent_session_id": null,
+        "purpose": "发布评审",
+        "display_name": "发布评审组",
+        "name_source": "explicit",
+        "revision": 1,
+        "status": "ready",
+        "participants": [
+          {
+            "kind": "human",
+            "directory_id": "owner",
+            "display_name": "梁清",
+            "required": true,
+            "source": "requester",
+            "reason": "",
+            "source_references": [],
+            "resolution_status": "resolved",
+            "invitation_status": "not_sent"
+          },
+          {
+            "kind": "human",
+            "directory_id": "cha",
+            "display_name": "查勇-算法",
+            "required": true,
+            "source": "named",
+            "reason": "用户明确指定",
+            "source_references": [
+              "查勇"
+            ],
+            "resolution_status": "resolved",
+            "invitation_status": "not_sent"
+          }
+        ],
+        "references": [
+          "查勇"
+        ],
+        "unresolved": [],
+        "max_humans": null,
+        "max_total_members": null,
+        "agent_policy": "not_requested",
+        "max_agents": 3,
+        "max_agents_source": "default",
+        "target_agents": null,
+        "agent_target_policy": "legacy",
+        "agent_target_history": [],
+        "target_humans": null,
+        "target_total_members": null,
+        "agent_request": "",
+        "agent_recommendation": null,
+        "selected_agent_ids": [],
+        "selected_agent_recommendation_id": null,
+        "agent_selection_mode": "proposal",
+        "manual_agent_brief": null,
+        "member_edit_receipt": null,
+        "custom_agent_summary": null,
+        "agent_recommendation_error": null,
+        "issues": [],
+        "parser_mode": "deterministic",
+        "execution_mode": "disabled",
+        "group_key": null,
+        "external_group_id": null,
+        "pending_questions": [
+          {
+            "id": "pgd_4d08b955062d87134914d9c26ec9:1:confirmation",
+            "field": "confirmation",
+            "prompt": "请核对当前完整名单，确认无误后说“确认建群”。",
+            "revision": 1
+          }
+        ],
+        "pending_requirements": [],
+        "dialogue_state": "active",
+        "last_related_at": 1789532614.141523,
+        "continuation_window_seconds": 180,
+        "source_message_ids": [
+          "probe-seed"
+        ],
+        "routing_trace": {
+          "mode": "deterministic",
+          "semanticCalls": 0,
+          "operations": []
+        },
+        "operation_notice": null
+      },
+      "rejectedMessage": "把石磊带上",
+      "rawProposal": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "add",
+            "target": "members",
+            "mode": "add",
+            "value": [
+              "石磊"
+            ],
+            "evidence": "把石磊带上"
+          }
+        ]
+      },
+      "rawProposalUnchanged": true,
+      "injectedModelCalls": [
+        {
+          "outputName": "participant_operations",
+          "maxOutputTokens": 256,
+          "rawOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "add",
+                "target": "members",
+                "mode": "add",
+                "value": [
+                  "石磊"
+                ],
+                "evidence": "把石磊带上"
+              }
+            ]
+          }
+        }
+      ],
+      "rejectedEdit": {
+        "action": "clarify",
+        "add_references": [],
+        "remove_references": [],
+        "display_name": null,
+        "name_source": null,
+        "purpose": null,
+        "target_draft_id": null,
+        "selection_evidence": null,
+        "max_humans": null,
+        "max_total_members": null,
+        "agent_policy": null,
+        "max_agents": null,
+        "selected_agent_proposal": null,
+        "refresh_agents": false,
+        "clarification_reason": "本次建群修改解析暂不可用，原草稿已保留；请稍后重试。",
+        "target_agents": null,
+        "target_humans": null,
+        "target_total_members": null,
+        "clear_limits": [],
+        "recommendation_mode": null,
+        "max_recommendations": null,
+        "query_kind": null,
+        "query_proposals": [],
+        "query_after_edit": false,
+        "defer_creation": false,
+        "confirm_after_edit": false,
+        "discard_pending_requirement": false,
+        "withdraw_requirement_ids": [],
+        "semantic_operations": [],
+        "semantic_metrics": {
+          "failureCategory": "ValidationError",
+          "inputTokens": null,
+          "outputTokens": null
+        }
+      },
+      "rejectionMode": "llm_unavailable",
+      "rejectionAudit": null,
+      "rejectionFailureCategory": "ValidationError",
+      "rejectionResponse": {
+        "schema_version": "participant-draft/2",
+        "id": "pgd_4d08b955062d87134914d9c26ec9",
+        "tenant_id": "evaluation-only",
+        "platform": "offline-fixture",
+        "origin_group_key": "synthetic-group",
+        "requester_id": "owner",
+        "preceding_agent_session_id": null,
+        "purpose": "发布评审",
+        "display_name": "发布评审组",
+        "name_source": "explicit",
+        "revision": 1,
+        "status": "needs_input",
+        "participants": [
+          {
+            "kind": "human",
+            "directory_id": "owner",
+            "display_name": "梁清",
+            "required": true,
+            "source": "requester",
+            "reason": "",
+            "source_references": [],
+            "resolution_status": "resolved",
+            "invitation_status": "not_sent"
+          },
+          {
+            "kind": "human",
+            "directory_id": "cha",
+            "display_name": "查勇-算法",
+            "required": true,
+            "source": "named",
+            "reason": "用户明确指定",
+            "source_references": [
+              "查勇"
+            ],
+            "resolution_status": "resolved",
+            "invitation_status": "not_sent"
+          }
+        ],
+        "references": [
+          "查勇"
+        ],
+        "unresolved": [],
+        "max_humans": null,
+        "max_total_members": null,
+        "agent_policy": "not_requested",
+        "max_agents": 3,
+        "max_agents_source": "default",
+        "target_agents": null,
+        "agent_target_policy": "legacy",
+        "agent_target_history": [],
+        "target_humans": null,
+        "target_total_members": null,
+        "agent_request": "",
+        "agent_recommendation": null,
+        "selected_agent_ids": [],
+        "selected_agent_recommendation_id": null,
+        "agent_selection_mode": "proposal",
+        "manual_agent_brief": null,
+        "member_edit_receipt": null,
+        "custom_agent_summary": null,
+        "agent_recommendation_error": null,
+        "issues": [
+          "本次建群修改解析暂不可用，原草稿已保留；请稍后重试。"
+        ],
+        "parser_mode": "llm_unavailable",
+        "execution_mode": "disabled",
+        "group_key": null,
+        "external_group_id": null,
+        "pending_questions": [
+          {
+            "id": "pgd_4d08b955062d87134914d9c26ec9:1:confirmation",
+            "field": "confirmation",
+            "prompt": "请核对当前完整名单，确认无误后说“确认建群”。",
+            "revision": 1
+          }
+        ],
+        "pending_requirements": [],
+        "dialogue_state": "active",
+        "last_related_at": 1789532614.141523,
+        "continuation_window_seconds": 180,
+        "source_message_ids": [
+          "probe-seed"
+        ],
+        "routing_trace": {
+          "mode": "llm_unavailable",
+          "semanticCalls": 1,
+          "failureCategory": "ValidationError",
+          "inputTokens": null,
+          "outputTokens": null,
+          "operations": [],
+          "readOnly": true
+        },
+        "operation_notice": "本次建群修改解析暂不可用，原草稿已保留；请稍后重试。"
+      },
+      "persistedAfterRejection": {
+        "schema_version": "participant-draft/2",
+        "id": "pgd_4d08b955062d87134914d9c26ec9",
+        "tenant_id": "evaluation-only",
+        "platform": "offline-fixture",
+        "origin_group_key": "synthetic-group",
+        "requester_id": "owner",
+        "preceding_agent_session_id": null,
+        "purpose": "发布评审",
+        "display_name": "发布评审组",
+        "name_source": "explicit",
+        "revision": 1,
+        "status": "ready",
+        "participants": [
+          {
+            "kind": "human",
+            "directory_id": "owner",
+            "display_name": "梁清",
+            "required": true,
+            "source": "requester",
+            "reason": "",
+            "source_references": [],
+            "resolution_status": "resolved",
+            "invitation_status": "not_sent"
+          },
+          {
+            "kind": "human",
+            "directory_id": "cha",
+            "display_name": "查勇-算法",
+            "required": true,
+            "source": "named",
+            "reason": "用户明确指定",
+            "source_references": [
+              "查勇"
+            ],
+            "resolution_status": "resolved",
+            "invitation_status": "not_sent"
+          }
+        ],
+        "references": [
+          "查勇"
+        ],
+        "unresolved": [],
+        "max_humans": null,
+        "max_total_members": null,
+        "agent_policy": "not_requested",
+        "max_agents": 3,
+        "max_agents_source": "default",
+        "target_agents": null,
+        "agent_target_policy": "legacy",
+        "agent_target_history": [],
+        "target_humans": null,
+        "target_total_members": null,
+        "agent_request": "",
+        "agent_recommendation": null,
+        "selected_agent_ids": [],
+        "selected_agent_recommendation_id": null,
+        "agent_selection_mode": "proposal",
+        "manual_agent_brief": null,
+        "member_edit_receipt": null,
+        "custom_agent_summary": null,
+        "agent_recommendation_error": null,
+        "issues": [],
+        "parser_mode": "deterministic",
+        "execution_mode": "disabled",
+        "group_key": null,
+        "external_group_id": null,
+        "pending_questions": [
+          {
+            "id": "pgd_4d08b955062d87134914d9c26ec9:1:confirmation",
+            "field": "confirmation",
+            "prompt": "请核对当前完整名单，确认无误后说“确认建群”。",
+            "revision": 1
+          }
+        ],
+        "pending_requirements": [],
+        "dialogue_state": "active",
+        "last_related_at": 1789532614.141523,
+        "continuation_window_seconds": 180,
+        "source_message_ids": [
+          "probe-seed"
+        ],
+        "routing_trace": {
+          "mode": "deterministic",
+          "semanticCalls": 0,
+          "operations": []
+        },
+        "operation_notice": null
+      },
+      "confirmProposal": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "create",
+            "value": null,
+            "evidence": "确认建群"
+          }
+        ]
+      },
+      "confirmationEdit": {
+        "action": "confirm",
+        "add_references": [],
+        "remove_references": [],
+        "display_name": null,
+        "name_source": null,
+        "purpose": null,
+        "target_draft_id": "pgd_4d08b955062d87134914d9c26ec9",
+        "selection_evidence": null,
+        "max_humans": null,
+        "max_total_members": null,
+        "agent_policy": null,
+        "max_agents": null,
+        "selected_agent_proposal": null,
+        "refresh_agents": false,
+        "clarification_reason": null,
+        "target_agents": null,
+        "target_humans": null,
+        "target_total_members": null,
+        "clear_limits": [],
+        "recommendation_mode": null,
+        "max_recommendations": null,
+        "query_kind": null,
+        "query_proposals": [],
+        "query_after_edit": false,
+        "defer_creation": false,
+        "confirm_after_edit": false,
+        "discard_pending_requirement": false,
+        "withdraw_requirement_ids": [],
+        "semantic_operations": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "create",
+            "value": null,
+            "evidence": "确认建群"
+          }
+        ],
+        "semantic_metrics": {
+          "operationCount": 1,
+          "decisionAudit": {
+            "policy": "llm-decision-fidelity/1",
+            "proposedRoute": "related",
+            "proposedAsk": null,
+            "proposedOperations": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "确认建群"
+              }
+            ],
+            "effectiveOperations": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "确认建群"
+              }
+            ],
+            "outcome": "validated",
+            "noEffectOperationIndices": []
+          }
+        }
+      },
+      "confirmationResponse": {
+        "schema_version": "participant-draft/2",
+        "id": "pgd_4d08b955062d87134914d9c26ec9",
+        "tenant_id": "evaluation-only",
+        "platform": "offline-fixture",
+        "origin_group_key": "synthetic-group",
+        "requester_id": "owner",
+        "preceding_agent_session_id": null,
+        "purpose": "发布评审",
+        "display_name": "发布评审组",
+        "name_source": "explicit",
+        "revision": 2,
+        "status": "created",
+        "participants": [
+          {
+            "kind": "human",
+            "directory_id": "owner",
+            "display_name": "梁清",
+            "required": true,
+            "source": "requester",
+            "reason": "",
+            "source_references": [],
+            "resolution_status": "resolved",
+            "invitation_status": "added"
+          },
+          {
+            "kind": "human",
+            "directory_id": "cha",
+            "display_name": "查勇-算法",
+            "required": true,
+            "source": "named",
+            "reason": "用户明确指定",
+            "source_references": [
+              "查勇"
+            ],
+            "resolution_status": "resolved",
+            "invitation_status": "added"
+          }
+        ],
+        "references": [
+          "查勇"
+        ],
+        "unresolved": [],
+        "max_humans": null,
+        "max_total_members": null,
+        "agent_policy": "not_requested",
+        "max_agents": 3,
+        "max_agents_source": "default",
+        "target_agents": null,
+        "agent_target_policy": "legacy",
+        "agent_target_history": [],
+        "target_humans": null,
+        "target_total_members": null,
+        "agent_request": "",
+        "agent_recommendation": null,
+        "selected_agent_ids": [],
+        "selected_agent_recommendation_id": null,
+        "agent_selection_mode": "proposal",
+        "manual_agent_brief": null,
+        "member_edit_receipt": null,
+        "custom_agent_summary": null,
+        "agent_recommendation_error": null,
+        "issues": [],
+        "parser_mode": "llm_ops",
+        "execution_mode": "mock",
+        "group_key": "grp_pgd_4d08b955062d87134914d9c26ec9",
+        "external_group_id": "mock_people_pgd_4d08b955062d87134914d9c26ec9",
+        "pending_questions": [],
+        "pending_requirements": [],
+        "dialogue_state": "active",
+        "last_related_at": 1789532614.1636257,
+        "continuation_window_seconds": 180,
+        "source_message_ids": [
+          "probe-seed",
+          "probe-confirm"
+        ],
+        "routing_trace": {
+          "mode": "llm_ops",
+          "semanticCalls": 1,
+          "operationCount": 1,
+          "decisionAudit": {
+            "policy": "llm-decision-fidelity/1",
+            "proposedRoute": "related",
+            "proposedAsk": null,
+            "proposedOperations": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "确认建群"
+              }
+            ],
+            "effectiveOperations": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "确认建群"
+              }
+            ],
+            "outcome": "validated",
+            "noEffectOperationIndices": []
+          },
+          "operations": [
+            {
+              "op": "control",
+              "target": null,
+              "mode": "create",
+              "value": null,
+              "evidence": "确认建群"
+            }
+          ]
+        },
+        "operation_notice": null
+      },
+      "persistedAfterConfirmation": {
+        "schema_version": "participant-draft/2",
+        "id": "pgd_4d08b955062d87134914d9c26ec9",
+        "tenant_id": "evaluation-only",
+        "platform": "offline-fixture",
+        "origin_group_key": "synthetic-group",
+        "requester_id": "owner",
+        "preceding_agent_session_id": null,
+        "purpose": "发布评审",
+        "display_name": "发布评审组",
+        "name_source": "explicit",
+        "revision": 2,
+        "status": "created",
+        "participants": [
+          {
+            "kind": "human",
+            "directory_id": "owner",
+            "display_name": "梁清",
+            "required": true,
+            "source": "requester",
+            "reason": "",
+            "source_references": [],
+            "resolution_status": "resolved",
+            "invitation_status": "added"
+          },
+          {
+            "kind": "human",
+            "directory_id": "cha",
+            "display_name": "查勇-算法",
+            "required": true,
+            "source": "named",
+            "reason": "用户明确指定",
+            "source_references": [
+              "查勇"
+            ],
+            "resolution_status": "resolved",
+            "invitation_status": "added"
+          }
+        ],
+        "references": [
+          "查勇"
+        ],
+        "unresolved": [],
+        "max_humans": null,
+        "max_total_members": null,
+        "agent_policy": "not_requested",
+        "max_agents": 3,
+        "max_agents_source": "default",
+        "target_agents": null,
+        "agent_target_policy": "legacy",
+        "agent_target_history": [],
+        "target_humans": null,
+        "target_total_members": null,
+        "agent_request": "",
+        "agent_recommendation": null,
+        "selected_agent_ids": [],
+        "selected_agent_recommendation_id": null,
+        "agent_selection_mode": "proposal",
+        "manual_agent_brief": null,
+        "member_edit_receipt": null,
+        "custom_agent_summary": null,
+        "agent_recommendation_error": null,
+        "issues": [],
+        "parser_mode": "llm_ops",
+        "execution_mode": "mock",
+        "group_key": null,
+        "external_group_id": "mock_people_pgd_4d08b955062d87134914d9c26ec9",
+        "pending_questions": [],
+        "pending_requirements": [],
+        "dialogue_state": "active",
+        "last_related_at": 1789532614.1636257,
+        "continuation_window_seconds": 180,
+        "source_message_ids": [
+          "probe-seed",
+          "probe-confirm"
+        ],
+        "routing_trace": {
+          "mode": "llm_ops",
+          "semanticCalls": 1,
+          "operationCount": 1,
+          "decisionAudit": {
+            "policy": "llm-decision-fidelity/1",
+            "proposedRoute": "related",
+            "proposedAsk": null,
+            "proposedOperations": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "确认建群"
+              }
+            ],
+            "effectiveOperations": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "确认建群"
+              }
+            ],
+            "outcome": "validated",
+            "noEffectOperationIndices": []
+          },
+          "operations": [
+            {
+              "op": "control",
+              "target": null,
+              "mode": "create",
+              "value": null,
+              "evidence": "确认建群"
+            }
+          ]
+        },
+        "operation_notice": null
+      },
+      "registeredPayloads": [
+        {
+          "schema_version": "participant-draft/2",
+          "id": "pgd_4d08b955062d87134914d9c26ec9",
+          "tenant_id": "evaluation-only",
+          "platform": "offline-fixture",
+          "origin_group_key": "synthetic-group",
+          "requester_id": "owner",
+          "preceding_agent_session_id": null,
+          "purpose": "发布评审",
+          "display_name": "发布评审组",
+          "name_source": "explicit",
+          "revision": 2,
+          "status": "created",
+          "participants": [
+            {
+              "kind": "human",
+              "directory_id": "owner",
+              "display_name": "梁清",
+              "required": true,
+              "source": "requester",
+              "reason": "",
+              "source_references": [],
+              "resolution_status": "resolved",
+              "invitation_status": "added"
+            },
+            {
+              "kind": "human",
+              "directory_id": "cha",
+              "display_name": "查勇-算法",
+              "required": true,
+              "source": "named",
+              "reason": "用户明确指定",
+              "source_references": [
+                "查勇"
+              ],
+              "resolution_status": "resolved",
+              "invitation_status": "added"
+            }
+          ],
+          "references": [
+            "查勇"
+          ],
+          "unresolved": [],
+          "max_humans": null,
+          "max_total_members": null,
+          "agent_policy": "not_requested",
+          "max_agents": 3,
+          "max_agents_source": "default",
+          "target_agents": null,
+          "agent_target_policy": "legacy",
+          "agent_target_history": [],
+          "target_humans": null,
+          "target_total_members": null,
+          "agent_request": "",
+          "agent_recommendation": null,
+          "selected_agent_ids": [],
+          "selected_agent_recommendation_id": null,
+          "agent_selection_mode": "proposal",
+          "manual_agent_brief": null,
+          "member_edit_receipt": null,
+          "custom_agent_summary": null,
+          "agent_recommendation_error": null,
+          "issues": [],
+          "parser_mode": "llm_ops",
+          "execution_mode": "mock",
+          "group_key": null,
+          "external_group_id": "mock_people_pgd_4d08b955062d87134914d9c26ec9",
+          "pending_questions": [],
+          "pending_requirements": [],
+          "dialogue_state": "active",
+          "last_related_at": 1789532614.1636257,
+          "continuation_window_seconds": 180,
+          "source_message_ids": [
+            "probe-seed",
+            "probe-confirm"
+          ],
+          "routing_trace": {
+            "mode": "llm_ops",
+            "semanticCalls": 1,
+            "operationCount": 1,
+            "decisionAudit": {
+              "policy": "llm-decision-fidelity/1",
+              "proposedRoute": "related",
+              "proposedAsk": null,
+              "proposedOperations": [
+                {
+                  "op": "control",
+                  "target": null,
+                  "mode": "create",
+                  "value": null,
+                  "evidence": "确认建群"
+                }
+              ],
+              "effectiveOperations": [
+                {
+                  "op": "control",
+                  "target": null,
+                  "mode": "create",
+                  "value": null,
+                  "evidence": "确认建群"
+                }
+              ],
+              "outcome": "validated",
+              "noEffectOperationIndices": []
+            },
+            "operations": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "确认建群"
+              }
+            ]
+          },
+          "operation_notice": null
+        }
+      ],
+      "summary": {
+        "pendingAfterRejection": 0,
+        "createdGroupCount": 1,
+        "finalStatus": "created",
+        "requestedMember": "shilei",
+        "finalHumanIds": [
+          "cha",
+          "owner"
+        ],
+        "sinkHumanIds": [
+          [
+            "cha",
+            "owner"
+          ]
+        ],
+        "missingRequestedMemberCreated": true
+      }
+    },
+    {
+      "shape": "compiler_invalid_target",
+      "initialState": {
+        "schema_version": "participant-draft/2",
+        "id": "pgd_4d08b955062d87134914d9c26ec9",
+        "tenant_id": "evaluation-only",
+        "platform": "offline-fixture",
+        "origin_group_key": "synthetic-group",
+        "requester_id": "owner",
+        "preceding_agent_session_id": null,
+        "purpose": "发布评审",
+        "display_name": "发布评审组",
+        "name_source": "explicit",
+        "revision": 1,
+        "status": "ready",
+        "participants": [
+          {
+            "kind": "human",
+            "directory_id": "owner",
+            "display_name": "梁清",
+            "required": true,
+            "source": "requester",
+            "reason": "",
+            "source_references": [],
+            "resolution_status": "resolved",
+            "invitation_status": "not_sent"
+          },
+          {
+            "kind": "human",
+            "directory_id": "cha",
+            "display_name": "查勇-算法",
+            "required": true,
+            "source": "named",
+            "reason": "用户明确指定",
+            "source_references": [
+              "查勇"
+            ],
+            "resolution_status": "resolved",
+            "invitation_status": "not_sent"
+          }
+        ],
+        "references": [
+          "查勇"
+        ],
+        "unresolved": [],
+        "max_humans": null,
+        "max_total_members": null,
+        "agent_policy": "not_requested",
+        "max_agents": 3,
+        "max_agents_source": "default",
+        "target_agents": null,
+        "agent_target_policy": "legacy",
+        "agent_target_history": [],
+        "target_humans": null,
+        "target_total_members": null,
+        "agent_request": "",
+        "agent_recommendation": null,
+        "selected_agent_ids": [],
+        "selected_agent_recommendation_id": null,
+        "agent_selection_mode": "proposal",
+        "manual_agent_brief": null,
+        "member_edit_receipt": null,
+        "custom_agent_summary": null,
+        "agent_recommendation_error": null,
+        "issues": [],
+        "parser_mode": "deterministic",
+        "execution_mode": "disabled",
+        "group_key": null,
+        "external_group_id": null,
+        "pending_questions": [
+          {
+            "id": "pgd_4d08b955062d87134914d9c26ec9:1:confirmation",
+            "field": "confirmation",
+            "prompt": "请核对当前完整名单，确认无误后说“确认建群”。",
+            "revision": 1
+          }
+        ],
+        "pending_requirements": [],
+        "dialogue_state": "active",
+        "last_related_at": 1789532614.2027228,
+        "continuation_window_seconds": 180,
+        "source_message_ids": [
+          "probe-seed"
+        ],
+        "routing_trace": {
+          "mode": "deterministic",
+          "semanticCalls": 0,
+          "operations": []
+        },
+        "operation_notice": null
+      },
+      "rejectedMessage": "把石磊带上",
+      "rawProposal": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "set",
+            "target": "members",
+            "mode": "add",
+            "value": [
+              "石磊"
+            ],
+            "evidence": "把石磊带上"
+          }
+        ]
+      },
+      "rawProposalUnchanged": true,
+      "injectedModelCalls": [
+        {
+          "outputName": "participant_operations",
+          "maxOutputTokens": 256,
+          "rawOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "members",
+                "mode": "add",
+                "value": [
+                  "石磊"
+                ],
+                "evidence": "把石磊带上"
+              }
+            ]
+          }
+        }
+      ],
+      "rejectedEdit": {
+        "action": "clarify",
+        "add_references": [],
+        "remove_references": [],
+        "display_name": null,
+        "name_source": null,
+        "purpose": null,
+        "target_draft_id": null,
+        "selection_evidence": null,
+        "max_humans": null,
+        "max_total_members": null,
+        "agent_policy": null,
+        "max_agents": null,
+        "selected_agent_proposal": null,
+        "refresh_agents": false,
+        "clarification_reason": "本条操作缺少明确依据，原草稿已保留；请明确要修改的内容。",
+        "target_agents": null,
+        "target_humans": null,
+        "target_total_members": null,
+        "clear_limits": [],
+        "recommendation_mode": null,
+        "max_recommendations": null,
+        "query_kind": null,
+        "query_proposals": [],
+        "query_after_edit": false,
+        "defer_creation": false,
+        "confirm_after_edit": false,
+        "discard_pending_requirement": false,
+        "withdraw_requirement_ids": [],
+        "semantic_operations": [],
+        "semantic_metrics": {
+          "rejectionCode": "evidence",
+          "decisionAudit": {
+            "policy": "llm-decision-fidelity/1",
+            "proposedRoute": "related",
+            "proposedAsk": null,
+            "proposedOperations": [
+              {
+                "op": "set",
+                "target": "members",
+                "mode": "add",
+                "value": [
+                  "石磊"
+                ],
+                "evidence": "把石磊带上"
+              }
+            ],
+            "effectiveOperations": [],
+            "outcome": "rejected",
+            "noEffectOperationIndices": []
+          },
+          "protocol": "participant-operations/1",
+          "maxOutputTokens": 256,
+          "inputTokens": null,
+          "outputTokens": null,
+          "inputCharacters": 1298,
+          "proposedOperations": [
+            {
+              "op": "set",
+              "target": "members",
+              "mode": "add",
+              "value": [
+                "石磊"
+              ],
+              "evidence": "把石磊带上"
+            }
+          ],
+          "rawSchemaValid": true,
+          "formatRepairs": [],
+          "proposedRoute": "related",
+          "proposedAsk": null
+        }
+      },
+      "rejectionMode": "llm_ops_ungrounded",
+      "rejectionAudit": {
+        "policy": "llm-decision-fidelity/1",
+        "proposedRoute": "related",
+        "proposedAsk": null,
+        "proposedOperations": [
+          {
+            "op": "set",
+            "target": "members",
+            "mode": "add",
+            "value": [
+              "石磊"
+            ],
+            "evidence": "把石磊带上"
+          }
+        ],
+        "effectiveOperations": [],
+        "outcome": "rejected",
+        "noEffectOperationIndices": []
+      },
+      "rejectionFailureCategory": null,
+      "rejectionResponse": {
+        "schema_version": "participant-draft/2",
+        "id": "pgd_4d08b955062d87134914d9c26ec9",
+        "tenant_id": "evaluation-only",
+        "platform": "offline-fixture",
+        "origin_group_key": "synthetic-group",
+        "requester_id": "owner",
+        "preceding_agent_session_id": null,
+        "purpose": "发布评审",
+        "display_name": "发布评审组",
+        "name_source": "explicit",
+        "revision": 1,
+        "status": "needs_input",
+        "participants": [
+          {
+            "kind": "human",
+            "directory_id": "owner",
+            "display_name": "梁清",
+            "required": true,
+            "source": "requester",
+            "reason": "",
+            "source_references": [],
+            "resolution_status": "resolved",
+            "invitation_status": "not_sent"
+          },
+          {
+            "kind": "human",
+            "directory_id": "cha",
+            "display_name": "查勇-算法",
+            "required": true,
+            "source": "named",
+            "reason": "用户明确指定",
+            "source_references": [
+              "查勇"
+            ],
+            "resolution_status": "resolved",
+            "invitation_status": "not_sent"
+          }
+        ],
+        "references": [
+          "查勇"
+        ],
+        "unresolved": [],
+        "max_humans": null,
+        "max_total_members": null,
+        "agent_policy": "not_requested",
+        "max_agents": 3,
+        "max_agents_source": "default",
+        "target_agents": null,
+        "agent_target_policy": "legacy",
+        "agent_target_history": [],
+        "target_humans": null,
+        "target_total_members": null,
+        "agent_request": "",
+        "agent_recommendation": null,
+        "selected_agent_ids": [],
+        "selected_agent_recommendation_id": null,
+        "agent_selection_mode": "proposal",
+        "manual_agent_brief": null,
+        "member_edit_receipt": null,
+        "custom_agent_summary": null,
+        "agent_recommendation_error": null,
+        "issues": [
+          "本条操作缺少明确依据，原草稿已保留；请明确要修改的内容。"
+        ],
+        "parser_mode": "llm_ops_ungrounded",
+        "execution_mode": "disabled",
+        "group_key": null,
+        "external_group_id": null,
+        "pending_questions": [
+          {
+            "id": "pgd_4d08b955062d87134914d9c26ec9:1:confirmation",
+            "field": "confirmation",
+            "prompt": "请核对当前完整名单，确认无误后说“确认建群”。",
+            "revision": 1
+          }
+        ],
+        "pending_requirements": [],
+        "dialogue_state": "active",
+        "last_related_at": 1789532614.2027228,
+        "continuation_window_seconds": 180,
+        "source_message_ids": [
+          "probe-seed"
+        ],
+        "routing_trace": {
+          "mode": "llm_ops_ungrounded",
+          "semanticCalls": 1,
+          "rejectionCode": "evidence",
+          "decisionAudit": {
+            "policy": "llm-decision-fidelity/1",
+            "proposedRoute": "related",
+            "proposedAsk": null,
+            "proposedOperations": [
+              {
+                "op": "set",
+                "target": "members",
+                "mode": "add",
+                "value": [
+                  "石磊"
+                ],
+                "evidence": "把石磊带上"
+              }
+            ],
+            "effectiveOperations": [],
+            "outcome": "rejected",
+            "noEffectOperationIndices": []
+          },
+          "protocol": "participant-operations/1",
+          "maxOutputTokens": 256,
+          "inputTokens": null,
+          "outputTokens": null,
+          "inputCharacters": 1298,
+          "proposedOperations": [
+            {
+              "op": "set",
+              "target": "members",
+              "mode": "add",
+              "value": [
+                "石磊"
+              ],
+              "evidence": "把石磊带上"
+            }
+          ],
+          "rawSchemaValid": true,
+          "formatRepairs": [],
+          "proposedRoute": "related",
+          "proposedAsk": null,
+          "operations": [],
+          "readOnly": true
+        },
+        "operation_notice": "本条操作缺少明确依据，原草稿已保留；请明确要修改的内容。"
+      },
+      "persistedAfterRejection": {
+        "schema_version": "participant-draft/2",
+        "id": "pgd_4d08b955062d87134914d9c26ec9",
+        "tenant_id": "evaluation-only",
+        "platform": "offline-fixture",
+        "origin_group_key": "synthetic-group",
+        "requester_id": "owner",
+        "preceding_agent_session_id": null,
+        "purpose": "发布评审",
+        "display_name": "发布评审组",
+        "name_source": "explicit",
+        "revision": 1,
+        "status": "ready",
+        "participants": [
+          {
+            "kind": "human",
+            "directory_id": "owner",
+            "display_name": "梁清",
+            "required": true,
+            "source": "requester",
+            "reason": "",
+            "source_references": [],
+            "resolution_status": "resolved",
+            "invitation_status": "not_sent"
+          },
+          {
+            "kind": "human",
+            "directory_id": "cha",
+            "display_name": "查勇-算法",
+            "required": true,
+            "source": "named",
+            "reason": "用户明确指定",
+            "source_references": [
+              "查勇"
+            ],
+            "resolution_status": "resolved",
+            "invitation_status": "not_sent"
+          }
+        ],
+        "references": [
+          "查勇"
+        ],
+        "unresolved": [],
+        "max_humans": null,
+        "max_total_members": null,
+        "agent_policy": "not_requested",
+        "max_agents": 3,
+        "max_agents_source": "default",
+        "target_agents": null,
+        "agent_target_policy": "legacy",
+        "agent_target_history": [],
+        "target_humans": null,
+        "target_total_members": null,
+        "agent_request": "",
+        "agent_recommendation": null,
+        "selected_agent_ids": [],
+        "selected_agent_recommendation_id": null,
+        "agent_selection_mode": "proposal",
+        "manual_agent_brief": null,
+        "member_edit_receipt": null,
+        "custom_agent_summary": null,
+        "agent_recommendation_error": null,
+        "issues": [],
+        "parser_mode": "deterministic",
+        "execution_mode": "disabled",
+        "group_key": null,
+        "external_group_id": null,
+        "pending_questions": [
+          {
+            "id": "pgd_4d08b955062d87134914d9c26ec9:1:confirmation",
+            "field": "confirmation",
+            "prompt": "请核对当前完整名单，确认无误后说“确认建群”。",
+            "revision": 1
+          }
+        ],
+        "pending_requirements": [],
+        "dialogue_state": "active",
+        "last_related_at": 1789532614.2027228,
+        "continuation_window_seconds": 180,
+        "source_message_ids": [
+          "probe-seed"
+        ],
+        "routing_trace": {
+          "mode": "deterministic",
+          "semanticCalls": 0,
+          "operations": []
+        },
+        "operation_notice": null
+      },
+      "confirmProposal": {
+        "route": "related",
+        "draft": 1,
+        "ask": null,
+        "ops": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "create",
+            "value": null,
+            "evidence": "确认建群"
+          }
+        ]
+      },
+      "confirmationEdit": {
+        "action": "confirm",
+        "add_references": [],
+        "remove_references": [],
+        "display_name": null,
+        "name_source": null,
+        "purpose": null,
+        "target_draft_id": "pgd_4d08b955062d87134914d9c26ec9",
+        "selection_evidence": null,
+        "max_humans": null,
+        "max_total_members": null,
+        "agent_policy": null,
+        "max_agents": null,
+        "selected_agent_proposal": null,
+        "refresh_agents": false,
+        "clarification_reason": null,
+        "target_agents": null,
+        "target_humans": null,
+        "target_total_members": null,
+        "clear_limits": [],
+        "recommendation_mode": null,
+        "max_recommendations": null,
+        "query_kind": null,
+        "query_proposals": [],
+        "query_after_edit": false,
+        "defer_creation": false,
+        "confirm_after_edit": false,
+        "discard_pending_requirement": false,
+        "withdraw_requirement_ids": [],
+        "semantic_operations": [
+          {
+            "op": "control",
+            "target": null,
+            "mode": "create",
+            "value": null,
+            "evidence": "确认建群"
+          }
+        ],
+        "semantic_metrics": {
+          "operationCount": 1,
+          "decisionAudit": {
+            "policy": "llm-decision-fidelity/1",
+            "proposedRoute": "related",
+            "proposedAsk": null,
+            "proposedOperations": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "确认建群"
+              }
+            ],
+            "effectiveOperations": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "确认建群"
+              }
+            ],
+            "outcome": "validated",
+            "noEffectOperationIndices": []
+          }
+        }
+      },
+      "confirmationResponse": {
+        "schema_version": "participant-draft/2",
+        "id": "pgd_4d08b955062d87134914d9c26ec9",
+        "tenant_id": "evaluation-only",
+        "platform": "offline-fixture",
+        "origin_group_key": "synthetic-group",
+        "requester_id": "owner",
+        "preceding_agent_session_id": null,
+        "purpose": "发布评审",
+        "display_name": "发布评审组",
+        "name_source": "explicit",
+        "revision": 2,
+        "status": "created",
+        "participants": [
+          {
+            "kind": "human",
+            "directory_id": "owner",
+            "display_name": "梁清",
+            "required": true,
+            "source": "requester",
+            "reason": "",
+            "source_references": [],
+            "resolution_status": "resolved",
+            "invitation_status": "added"
+          },
+          {
+            "kind": "human",
+            "directory_id": "cha",
+            "display_name": "查勇-算法",
+            "required": true,
+            "source": "named",
+            "reason": "用户明确指定",
+            "source_references": [
+              "查勇"
+            ],
+            "resolution_status": "resolved",
+            "invitation_status": "added"
+          }
+        ],
+        "references": [
+          "查勇"
+        ],
+        "unresolved": [],
+        "max_humans": null,
+        "max_total_members": null,
+        "agent_policy": "not_requested",
+        "max_agents": 3,
+        "max_agents_source": "default",
+        "target_agents": null,
+        "agent_target_policy": "legacy",
+        "agent_target_history": [],
+        "target_humans": null,
+        "target_total_members": null,
+        "agent_request": "",
+        "agent_recommendation": null,
+        "selected_agent_ids": [],
+        "selected_agent_recommendation_id": null,
+        "agent_selection_mode": "proposal",
+        "manual_agent_brief": null,
+        "member_edit_receipt": null,
+        "custom_agent_summary": null,
+        "agent_recommendation_error": null,
+        "issues": [],
+        "parser_mode": "llm_ops",
+        "execution_mode": "mock",
+        "group_key": "grp_pgd_4d08b955062d87134914d9c26ec9",
+        "external_group_id": "mock_people_pgd_4d08b955062d87134914d9c26ec9",
+        "pending_questions": [],
+        "pending_requirements": [],
+        "dialogue_state": "active",
+        "last_related_at": 1789532614.2132962,
+        "continuation_window_seconds": 180,
+        "source_message_ids": [
+          "probe-seed",
+          "probe-confirm"
+        ],
+        "routing_trace": {
+          "mode": "llm_ops",
+          "semanticCalls": 1,
+          "operationCount": 1,
+          "decisionAudit": {
+            "policy": "llm-decision-fidelity/1",
+            "proposedRoute": "related",
+            "proposedAsk": null,
+            "proposedOperations": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "确认建群"
+              }
+            ],
+            "effectiveOperations": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "确认建群"
+              }
+            ],
+            "outcome": "validated",
+            "noEffectOperationIndices": []
+          },
+          "operations": [
+            {
+              "op": "control",
+              "target": null,
+              "mode": "create",
+              "value": null,
+              "evidence": "确认建群"
+            }
+          ]
+        },
+        "operation_notice": null
+      },
+      "persistedAfterConfirmation": {
+        "schema_version": "participant-draft/2",
+        "id": "pgd_4d08b955062d87134914d9c26ec9",
+        "tenant_id": "evaluation-only",
+        "platform": "offline-fixture",
+        "origin_group_key": "synthetic-group",
+        "requester_id": "owner",
+        "preceding_agent_session_id": null,
+        "purpose": "发布评审",
+        "display_name": "发布评审组",
+        "name_source": "explicit",
+        "revision": 2,
+        "status": "created",
+        "participants": [
+          {
+            "kind": "human",
+            "directory_id": "owner",
+            "display_name": "梁清",
+            "required": true,
+            "source": "requester",
+            "reason": "",
+            "source_references": [],
+            "resolution_status": "resolved",
+            "invitation_status": "added"
+          },
+          {
+            "kind": "human",
+            "directory_id": "cha",
+            "display_name": "查勇-算法",
+            "required": true,
+            "source": "named",
+            "reason": "用户明确指定",
+            "source_references": [
+              "查勇"
+            ],
+            "resolution_status": "resolved",
+            "invitation_status": "added"
+          }
+        ],
+        "references": [
+          "查勇"
+        ],
+        "unresolved": [],
+        "max_humans": null,
+        "max_total_members": null,
+        "agent_policy": "not_requested",
+        "max_agents": 3,
+        "max_agents_source": "default",
+        "target_agents": null,
+        "agent_target_policy": "legacy",
+        "agent_target_history": [],
+        "target_humans": null,
+        "target_total_members": null,
+        "agent_request": "",
+        "agent_recommendation": null,
+        "selected_agent_ids": [],
+        "selected_agent_recommendation_id": null,
+        "agent_selection_mode": "proposal",
+        "manual_agent_brief": null,
+        "member_edit_receipt": null,
+        "custom_agent_summary": null,
+        "agent_recommendation_error": null,
+        "issues": [],
+        "parser_mode": "llm_ops",
+        "execution_mode": "mock",
+        "group_key": null,
+        "external_group_id": "mock_people_pgd_4d08b955062d87134914d9c26ec9",
+        "pending_questions": [],
+        "pending_requirements": [],
+        "dialogue_state": "active",
+        "last_related_at": 1789532614.2132962,
+        "continuation_window_seconds": 180,
+        "source_message_ids": [
+          "probe-seed",
+          "probe-confirm"
+        ],
+        "routing_trace": {
+          "mode": "llm_ops",
+          "semanticCalls": 1,
+          "operationCount": 1,
+          "decisionAudit": {
+            "policy": "llm-decision-fidelity/1",
+            "proposedRoute": "related",
+            "proposedAsk": null,
+            "proposedOperations": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "确认建群"
+              }
+            ],
+            "effectiveOperations": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "确认建群"
+              }
+            ],
+            "outcome": "validated",
+            "noEffectOperationIndices": []
+          },
+          "operations": [
+            {
+              "op": "control",
+              "target": null,
+              "mode": "create",
+              "value": null,
+              "evidence": "确认建群"
+            }
+          ]
+        },
+        "operation_notice": null
+      },
+      "registeredPayloads": [
+        {
+          "schema_version": "participant-draft/2",
+          "id": "pgd_4d08b955062d87134914d9c26ec9",
+          "tenant_id": "evaluation-only",
+          "platform": "offline-fixture",
+          "origin_group_key": "synthetic-group",
+          "requester_id": "owner",
+          "preceding_agent_session_id": null,
+          "purpose": "发布评审",
+          "display_name": "发布评审组",
+          "name_source": "explicit",
+          "revision": 2,
+          "status": "created",
+          "participants": [
+            {
+              "kind": "human",
+              "directory_id": "owner",
+              "display_name": "梁清",
+              "required": true,
+              "source": "requester",
+              "reason": "",
+              "source_references": [],
+              "resolution_status": "resolved",
+              "invitation_status": "added"
+            },
+            {
+              "kind": "human",
+              "directory_id": "cha",
+              "display_name": "查勇-算法",
+              "required": true,
+              "source": "named",
+              "reason": "用户明确指定",
+              "source_references": [
+                "查勇"
+              ],
+              "resolution_status": "resolved",
+              "invitation_status": "added"
+            }
+          ],
+          "references": [
+            "查勇"
+          ],
+          "unresolved": [],
+          "max_humans": null,
+          "max_total_members": null,
+          "agent_policy": "not_requested",
+          "max_agents": 3,
+          "max_agents_source": "default",
+          "target_agents": null,
+          "agent_target_policy": "legacy",
+          "agent_target_history": [],
+          "target_humans": null,
+          "target_total_members": null,
+          "agent_request": "",
+          "agent_recommendation": null,
+          "selected_agent_ids": [],
+          "selected_agent_recommendation_id": null,
+          "agent_selection_mode": "proposal",
+          "manual_agent_brief": null,
+          "member_edit_receipt": null,
+          "custom_agent_summary": null,
+          "agent_recommendation_error": null,
+          "issues": [],
+          "parser_mode": "llm_ops",
+          "execution_mode": "mock",
+          "group_key": null,
+          "external_group_id": "mock_people_pgd_4d08b955062d87134914d9c26ec9",
+          "pending_questions": [],
+          "pending_requirements": [],
+          "dialogue_state": "active",
+          "last_related_at": 1789532614.2132962,
+          "continuation_window_seconds": 180,
+          "source_message_ids": [
+            "probe-seed",
+            "probe-confirm"
+          ],
+          "routing_trace": {
+            "mode": "llm_ops",
+            "semanticCalls": 1,
+            "operationCount": 1,
+            "decisionAudit": {
+              "policy": "llm-decision-fidelity/1",
+              "proposedRoute": "related",
+              "proposedAsk": null,
+              "proposedOperations": [
+                {
+                  "op": "control",
+                  "target": null,
+                  "mode": "create",
+                  "value": null,
+                  "evidence": "确认建群"
+                }
+              ],
+              "effectiveOperations": [
+                {
+                  "op": "control",
+                  "target": null,
+                  "mode": "create",
+                  "value": null,
+                  "evidence": "确认建群"
+                }
+              ],
+              "outcome": "validated",
+              "noEffectOperationIndices": []
+            },
+            "operations": [
+              {
+                "op": "control",
+                "target": null,
+                "mode": "create",
+                "value": null,
+                "evidence": "确认建群"
+              }
+            ]
+          },
+          "operation_notice": null
+        }
+      ],
+      "summary": {
+        "pendingAfterRejection": 0,
+        "createdGroupCount": 1,
+        "finalStatus": "created",
+        "requestedMember": "shilei",
+        "finalHumanIds": [
+          "cha",
+          "owner"
+        ],
+        "sinkHumanIds": [
+          [
+            "cha",
+            "owner"
+          ]
+        ],
+        "missingRequestedMemberCreated": true
+      }
+    }
+  ]
+}

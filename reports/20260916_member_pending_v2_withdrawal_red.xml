@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="10" skipped="0" tests="16" time="1.035" timestamp="2026-09-16T12:29:37.604669+08:00" hostname="DESKTOP-JQ7E817"><testcase classname="tests.test_participant_rejected_withdrawal_safety" name="test_rejected_keep_and_remove_never_registers_the_stale_roster[\u97e9\u821f\u8fd9\u6b21\u5148\u4e0d\u5e26\u4e86]" time="0.111"><failure message="AssertionError: The actual registrar must not receive the still-present withdrawn person.&#10;assert [{'schema_ver...ixture', ...}] == []&#10;  &#10;  Left contains one more item: {'schema_version': 'participant-draft/2', 'id': 'pgd_b13e9b00419a7ca2451c088ef2ca', 'tenant_id': 'evaluation-only', 'platform': 'offline-fixture', ...}&#10;  Use -v to get more diff">scenario = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x000001ECFE299850&gt;, ScenarioDispatchCont...aft/2', 'id': 'pgd_b13e9b00419a7ca2451c088ef2ca', 'tenant_id': 'evaluation-only', 'platform': 'offline-fixture', ...}])
+removal = '韩舟这次先不带了'
+
+    @pytest.mark.parametrize("removal", ["韩舟这次先不带了", "韩舟不带了", "韩舟不用带了", "韩舟先不带了"])
+    def test_rejected_keep_and_remove_never_registers_the_stale_roster(scenario, removal):
+        service, _, registrations = scenario
+        rejected, context = reject_compound(scenario, removal)
+        # Exercise the sink even if retention is broken, so an early assertion
+        # cannot mask the exact missing-blocker -&gt; wrong creation vulnerability.
+        final = confirm(scenario, "confirm-after-failed-withdrawal")
+&gt;       assert registrations == [], "The actual registrar must not receive the still-present withdrawn person."
+E       AssertionError: The actual registrar must not receive the still-present withdrawn person.
+E       assert [{'schema_ver...ixture', ...}] == []
+E         
+E         Left contains one more item: {'schema_version': 'participant-draft/2', 'id': 'pgd_b13e9b00419a7ca2451c088ef2ca', 'tenant_id': 'evaluation-only', 'platform': 'offline-fixture', ...}
+E         Use -v to get more diff
+
+tests\test_participant_rejected_withdrawal_safety.py:44: AssertionError</failure></testcase><testcase classname="tests.test_participant_rejected_withdrawal_safety" name="test_rejected_keep_and_remove_never_registers_the_stale_roster[\u97e9\u821f\u4e0d\u5e26\u4e86]" time="0.053"><failure message="AssertionError: The actual registrar must not receive the still-present withdrawn person.&#10;assert [{'schema_ver...ixture', ...}] == []&#10;  &#10;  Left contains one more item: {'schema_version': 'participant-draft/2', 'id': 'pgd_b13e9b00419a7ca2451c088ef2ca', 'tenant_id': 'evaluation-only', 'platform': 'offline-fixture', ...}&#10;  Use -v to get more diff">scenario = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x000001ECFE4410D0&gt;, ScenarioDispatchCont...aft/2', 'id': 'pgd_b13e9b00419a7ca2451c088ef2ca', 'tenant_id': 'evaluation-only', 'platform': 'offline-fixture', ...}])
+removal = '韩舟不带了'
+
+    @pytest.mark.parametrize("removal", ["韩舟这次先不带了", "韩舟不带了", "韩舟不用带了", "韩舟先不带了"])
+    def test_rejected_keep_and_remove_never_registers_the_stale_roster(scenario, removal):
+        service, _, registrations = scenario
+        rejected, context = reject_compound(scenario, removal)
+        # Exercise the sink even if retention is broken, so an early assertion
+        # cannot mask the exact missing-blocker -&gt; wrong creation vulnerability.
+        final = confirm(scenario, "confirm-after-failed-withdrawal")
+&gt;       assert registrations == [], "The actual registrar must not receive the still-present withdrawn person."
+E       AssertionError: The actual registrar must not receive the still-present withdrawn person.
+E       assert [{'schema_ver...ixture', ...}] == []
+E         
+E         Left contains one more item: {'schema_version': 'participant-draft/2', 'id': 'pgd_b13e9b00419a7ca2451c088ef2ca', 'tenant_id': 'evaluation-only', 'platform': 'offline-fixture', ...}
+E         Use -v to get more diff
+
+tests\test_participant_rejected_withdrawal_safety.py:44: AssertionError</failure></testcase><testcase classname="tests.test_participant_rejected_withdrawal_safety" name="test_rejected_keep_and_remove_never_registers_the_stale_roster[\u97e9\u821f\u4e0d\u7528\u5e26\u4e86]" time="0.051"><failure message="AssertionError: The actual registrar must not receive the still-present withdrawn person.&#10;assert [{'schema_ver...ixture', ...}] == []&#10;  &#10;  Left contains one more item: {'schema_version': 'participant-draft/2', 'id': 'pgd_b13e9b00419a7ca2451c088ef2ca', 'tenant_id': 'evaluation-only', 'platform': 'offline-fixture', ...}&#10;  Use -v to get more diff">scenario = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x000001ECFE442330&gt;, ScenarioDispatchCont...aft/2', 'id': 'pgd_b13e9b00419a7ca2451c088ef2ca', 'tenant_id': 'evaluation-only', 'platform': 'offline-fixture', ...}])
+removal = '韩舟不用带了'
+
+    @pytest.mark.parametrize("removal", ["韩舟这次先不带了", "韩舟不带了", "韩舟不用带了", "韩舟先不带了"])
+    def test_rejected_keep_and_remove_never_registers_the_stale_roster(scenario, removal):
+        service, _, registrations = scenario
+        rejected, context = reject_compound(scenario, removal)
+        # Exercise the sink even if retention is broken, so an early assertion
+        # cannot mask the exact missing-blocker -&gt; wrong creation vulnerability.
+        final = confirm(scenario, "confirm-after-failed-withdrawal")
+&gt;       assert registrations == [], "The actual registrar must not receive the still-present withdrawn person."
+E       AssertionError: The actual registrar must not receive the still-present withdrawn person.
+E       assert [{'schema_ver...ixture', ...}] == []
+E         
+E         Left contains one more item: {'schema_version': 'participant-draft/2', 'id': 'pgd_b13e9b00419a7ca2451c088ef2ca', 'tenant_id': 'evaluation-only', 'platform': 'offline-fixture', ...}
+E         Use -v to get more diff
+
+tests\test_participant_rejected_withdrawal_safety.py:44: AssertionError</failure></testcase><testcase classname="tests.test_participant_rejected_withdrawal_safety" name="test_rejected_keep_and_remove_never_registers_the_stale_roster[\u97e9\u821f\u5148\u4e0d\u5e26\u4e86]" time="0.053"><failure message="AssertionError: The actual registrar must not receive the still-present withdrawn person.&#10;assert [{'schema_ver...ixture', ...}] == []&#10;  &#10;  Left contains one more item: {'schema_version': 'participant-draft/2', 'id': 'pgd_b13e9b00419a7ca2451c088ef2ca', 'tenant_id': 'evaluation-only', 'platform': 'offline-fixture', ...}&#10;  Use -v to get more diff">scenario = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x000001ECFE443380&gt;, ScenarioDispatchCont...aft/2', 'id': 'pgd_b13e9b00419a7ca2451c088ef2ca', 'tenant_id': 'evaluation-only', 'platform': 'offline-fixture', ...}])
+removal = '韩舟先不带了'
+
+    @pytest.mark.parametrize("removal", ["韩舟这次先不带了", "韩舟不带了", "韩舟不用带了", "韩舟先不带了"])
+    def test_rejected_keep_and_remove_never_registers_the_stale_roster(scenario, removal):
+        service, _, registrations = scenario
+        rejected, context = reject_compound(scenario, removal)
+        # Exercise the sink even if retention is broken, so an early assertion
+        # cannot mask the exact missing-blocker -&gt; wrong creation vulnerability.
+        final = confirm(scenario, "confirm-after-failed-withdrawal")
+&gt;       assert registrations == [], "The actual registrar must not receive the still-present withdrawn person."
+E       AssertionError: The actual registrar must not receive the still-present withdrawn person.
+E       assert [{'schema_ver...ixture', ...}] == []
+E         
+E         Left contains one more item: {'schema_version': 'participant-draft/2', 'id': 'pgd_b13e9b00419a7ca2451c088ef2ca', 'tenant_id': 'evaluation-only', 'platform': 'offline-fixture', ...}
+E         Use -v to get more diff
+
+tests\test_participant_rejected_withdrawal_safety.py:44: AssertionError</failure></testcase><testcase classname="tests.test_participant_rejected_withdrawal_safety" name="test_correct_remove_cannot_silently_clear_unrepresented_preservation_sibling" time="0.048"><failure message="AssertionError: assert ([])&#10; +  where [] = ParticipantDraft(schema_version='participant-draft/2', id='pgd_b13e9b00419a7ca2451c088ef2ca', tenant_id='evaluation-on...', 'noEffectOperationIndices': []}, 'operations': [], 'readOnly': True}, operation_notice='人选尚不唯一，请补充姓名或引用具体候选；未修改名单。').pending_requirements">scenario = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x000001ECFE49B710&gt;, ScenarioDispatchCont...: 'human'}, {'id': 'wang', 'displayName': '王工-测试', 'actorType': 'human'}), group_metadata={}, external_context={}), [])
+
+    def test_correct_remove_cannot_silently_clear_unrepresented_preservation_sibling(scenario):
+        service, _, registrations = scenario
+        rejected, context = reject_compound(scenario, "韩舟这次先不带了")
+&gt;       assert rejected.pending_requirements and rejected.pending_requirements[0]["opaque"]
+E       AssertionError: assert ([])
+E        +  where [] = ParticipantDraft(schema_version='participant-draft/2', id='pgd_b13e9b00419a7ca2451c088ef2ca', tenant_id='evaluation-on...', 'noEffectOperationIndices': []}, 'operations': [], 'readOnly': True}, operation_notice='人选尚不唯一，请补充姓名或引用具体候选；未修改名单。').pending_requirements
+
+tests\test_participant_rejected_withdrawal_safety.py:55: AssertionError</failure></testcase><testcase classname="tests.test_participant_rejected_withdrawal_safety" name="test_explicit_opaque_withdrawal_does_not_replay_prior_remove" time="0.045"><failure message="AssertionError: assert []&#10; +  where [] = ParticipantDraft(schema_version='participant-draft/2', id='pgd_b13e9b00419a7ca2451c088ef2ca', tenant_id='evaluation-on...', 'noEffectOperationIndices': []}, 'operations': [], 'readOnly': True}, operation_notice='人选尚不唯一，请补充姓名或引用具体候选；未修改名单。').pending_requirements">scenario = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x000001ECFE498EC0&gt;, ScenarioDispatchCont...: 'human'}, {'id': 'wang', 'displayName': '王工-测试', 'actorType': 'human'}), group_metadata={}, external_context={}), [])
+
+    def test_explicit_opaque_withdrawal_does_not_replay_prior_remove(scenario):
+        service, context, registrations = scenario
+        rejected, _ = reject_compound(scenario, "韩舟这次先不带了")
+&gt;       assert rejected.pending_requirements
+E       AssertionError: assert []
+E        +  where [] = ParticipantDraft(schema_version='participant-draft/2', id='pgd_b13e9b00419a7ca2451c088ef2ca', tenant_id='evaluation-on...', 'noEffectOperationIndices': []}, 'operations': [], 'readOnly': True}, operation_notice='人选尚不唯一，请补充姓名或引用具体候选；未修改名单。').pending_requirements
+
+tests\test_participant_rejected_withdrawal_safety.py:69: AssertionError</failure></testcase><testcase classname="tests.test_participant_rejected_withdrawal_safety" name="test_single_rejected_withdrawal_can_be_fixed_by_a_new_valid_remove[\u97e9\u821f\u8fd9\u6b21\u5148\u4e0d\u5e26\u4e86]" time="0.046"><failure message="AssertionError: assert ([])&#10; +  where [] = ParticipantDraft(schema_version='participant-draft/2', id='pgd_b13e9b00419a7ca2451c088ef2ca', tenant_id='evaluation-on... 'noEffectOperationIndices': []}, 'operations': [], 'readOnly': True}, operation_notice='本条操作缺少明确依据，原草稿已保留；请明确要修改的内容。').pending_requirements">scenario = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x000001ECFE499B50&gt;, ScenarioDispatchCont...: 'human'}, {'id': 'wang', 'displayName': '王工-测试', 'actorType': 'human'}), group_metadata={}, external_context={}), [])
+removal = '韩舟这次先不带了'
+
+    @pytest.mark.parametrize("removal", ["韩舟这次先不带了", "韩舟不带了", "韩舟不用带了", "韩舟先不带了"])
+    def test_single_rejected_withdrawal_can_be_fixed_by_a_new_valid_remove(scenario, removal):
+        _, _, registrations = scenario
+        original = seed_existing_roster(scenario)
+        rejected, edit, _ = apply_proposal(scenario, removal, [op(
+            "set", removal, target="members", mode="remove", value=["韩舟"])], "wrong-shape-remove")
+        assert edit.action == "clarify" and edit.semantic_operations == []
+&gt;       assert rejected.pending_requirements and rejected.pending_requirements[0]["references"] == ["韩舟"]
+E       AssertionError: assert ([])
+E        +  where [] = ParticipantDraft(schema_version='participant-draft/2', id='pgd_b13e9b00419a7ca2451c088ef2ca', tenant_id='evaluation-on... 'noEffectOperationIndices': []}, 'operations': [], 'readOnly': True}, operation_notice='本条操作缺少明确依据，原草稿已保留；请明确要修改的内容。').pending_requirements
+
+tests\test_participant_rejected_withdrawal_safety.py:91: AssertionError</failure></testcase><testcase classname="tests.test_participant_rejected_withdrawal_safety" name="test_single_rejected_withdrawal_can_be_fixed_by_a_new_valid_remove[\u97e9\u821f\u4e0d\u5e26\u4e86]" time="0.047"><failure message="AssertionError: assert ([])&#10; +  where [] = ParticipantDraft(schema_version='participant-draft/2', id='pgd_b13e9b00419a7ca2451c088ef2ca', tenant_id='evaluation-on... 'noEffectOperationIndices': []}, 'operations': [], 'readOnly': True}, operation_notice='本条操作缺少明确依据，原草稿已保留；请明确要修改的内容。').pending_requirements">scenario = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x000001ECFE40B0B0&gt;, ScenarioDispatchCont...: 'human'}, {'id': 'wang', 'displayName': '王工-测试', 'actorType': 'human'}), group_metadata={}, external_context={}), [])
+removal = '韩舟不带了'
+
+    @pytest.mark.parametrize("removal", ["韩舟这次先不带了", "韩舟不带了", "韩舟不用带了", "韩舟先不带了"])
+    def test_single_rejected_withdrawal_can_be_fixed_by_a_new_valid_remove(scenario, removal):
+        _, _, registrations = scenario
+        original = seed_existing_roster(scenario)
+        rejected, edit, _ = apply_proposal(scenario, removal, [op(
+            "set", removal, target="members", mode="remove", value=["韩舟"])], "wrong-shape-remove")
+        assert edit.action == "clarify" and edit.semantic_operations == []
+&gt;       assert rejected.pending_requirements and rejected.pending_requirements[0]["references"] == ["韩舟"]
+E       AssertionError: assert ([])
+E        +  where [] = ParticipantDraft(schema_version='participant-draft/2', id='pgd_b13e9b00419a7ca2451c088ef2ca', tenant_id='evaluation-on... 'noEffectOperationIndices': []}, 'operations': [], 'readOnly': True}, operation_notice='本条操作缺少明确依据，原草稿已保留；请明确要修改的内容。').pending_requirements
+
+tests\test_participant_rejected_withdrawal_safety.py:91: AssertionError</failure></testcase><testcase classname="tests.test_participant_rejected_withdrawal_safety" name="test_single_rejected_withdrawal_can_be_fixed_by_a_new_valid_remove[\u97e9\u821f\u4e0d\u7528\u5e26\u4e86]" time="0.047"><failure message="AssertionError: assert ([])&#10; +  where [] = ParticipantDraft(schema_version='participant-draft/2', id='pgd_b13e9b00419a7ca2451c088ef2ca', tenant_id='evaluation-on... 'noEffectOperationIndices': []}, 'operations': [], 'readOnly': True}, operation_notice='本条操作缺少明确依据，原草稿已保留；请明确要修改的内容。').pending_requirements">scenario = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x000001ECFE498C20&gt;, ScenarioDispatchCont...: 'human'}, {'id': 'wang', 'displayName': '王工-测试', 'actorType': 'human'}), group_metadata={}, external_context={}), [])
+removal = '韩舟不用带了'
+
+    @pytest.mark.parametrize("removal", ["韩舟这次先不带了", "韩舟不带了", "韩舟不用带了", "韩舟先不带了"])
+    def test_single_rejected_withdrawal_can_be_fixed_by_a_new_valid_remove(scenario, removal):
+        _, _, registrations = scenario
+        original = seed_existing_roster(scenario)
+        rejected, edit, _ = apply_proposal(scenario, removal, [op(
+            "set", removal, target="members", mode="remove", value=["韩舟"])], "wrong-shape-remove")
+        assert edit.action == "clarify" and edit.semantic_operations == []
+&gt;       assert rejected.pending_requirements and rejected.pending_requirements[0]["references"] == ["韩舟"]
+E       AssertionError: assert ([])
+E        +  where [] = ParticipantDraft(schema_version='participant-draft/2', id='pgd_b13e9b00419a7ca2451c088ef2ca', tenant_id='evaluation-on... 'noEffectOperationIndices': []}, 'operations': [], 'readOnly': True}, operation_notice='本条操作缺少明确依据，原草稿已保留；请明确要修改的内容。').pending_requirements
+
+tests\test_participant_rejected_withdrawal_safety.py:91: AssertionError</failure></testcase><testcase classname="tests.test_participant_rejected_withdrawal_safety" name="test_single_rejected_withdrawal_can_be_fixed_by_a_new_valid_remove[\u97e9\u821f\u5148\u4e0d\u5e26\u4e86]" time="0.046"><failure message="AssertionError: assert ([])&#10; +  where [] = ParticipantDraft(schema_version='participant-draft/2', id='pgd_b13e9b00419a7ca2451c088ef2ca', tenant_id='evaluation-on... 'noEffectOperationIndices': []}, 'operations': [], 'readOnly': True}, operation_notice='本条操作缺少明确依据，原草稿已保留；请明确要修改的内容。').pending_requirements">scenario = (&lt;gmagent.group_formation.participants.ParticipantFormationService object at 0x000001ECFE443BC0&gt;, ScenarioDispatchCont...: 'human'}, {'id': 'wang', 'displayName': '王工-测试', 'actorType': 'human'}), group_metadata={}, external_context={}), [])
+removal = '韩舟先不带了'
+
+    @pytest.mark.parametrize("removal", ["韩舟这次先不带了", "韩舟不带了", "韩舟不用带了", "韩舟先不带了"])
+    def test_single_rejected_withdrawal_can_be_fixed_by_a_new_valid_remove(scenario, removal):
+        _, _, registrations = scenario
+        original = seed_existing_roster(scenario)
+        rejected, edit, _ = apply_proposal(scenario, removal, [op(
+            "set", removal, target="members", mode="remove", value=["韩舟"])], "wrong-shape-remove")
+        assert edit.action == "clarify" and edit.semantic_operations == []
+&gt;       assert rejected.pending_requirements and rejected.pending_requirements[0]["references"] == ["韩舟"]
+E       AssertionError: assert ([])
+E        +  where [] = ParticipantDraft(schema_version='participant-draft/2', id='pgd_b13e9b00419a7ca2451c088ef2ca', tenant_id='evaluation-on... 'noEffectOperationIndices': []}, 'operations': [], 'readOnly': True}, operation_notice='本条操作缺少明确依据，原草稿已保留；请明确要修改的内容。').pending_requirements
+
+tests\test_participant_rejected_withdrawal_safety.py:91: AssertionError</failure></testcase><testcase classname="tests.test_participant_rejected_withdrawal_safety" name="test_withdrawal_question_report_condition_or_title_is_not_an_outstanding_edit[\u97e9\u821f\u8fd9\u6b21\u5148\u4e0d\u5e26\u4e86\u5417\uff1f]" time="0.048" /><testcase classname="tests.test_participant_rejected_withdrawal_safety" name="test_withdrawal_question_report_condition_or_title_is_not_an_outstanding_edit[\u97e9\u821f\u4e0d\u7528\u5e26\u4e86\u5417\uff1f]" time="0.049" /><testcase classname="tests.test_participant_rejected_withdrawal_safety" name="test_withdrawal_question_report_condition_or_title_is_not_an_outstanding_edit[\u662f\u4e0d\u662f\u97e9\u821f\u8fd9\u6b21\u5148\u4e0d\u5e26\u4e86\uff1f]" time="0.048" /><testcase classname="tests.test_participant_rejected_withdrawal_safety" name="test_withdrawal_question_report_condition_or_title_is_not_an_outstanding_edit[\u4ed6\u8bf4\u97e9\u821f\u8fd9\u6b21\u5148\u4e0d\u5e26\u4e86]" time="0.048" /><testcase classname="tests.test_participant_rejected_withdrawal_safety" name="test_withdrawal_question_report_condition_or_title_is_not_an_outstanding_edit[\u5982\u679c\u97e9\u821f\u8fd9\u6b21\u5148\u4e0d\u5e26\u4e86]" time="0.051" /><testcase classname="tests.test_participant_rejected_withdrawal_safety" name="test_withdrawal_question_report_condition_or_title_is_not_an_outstanding_edit[\u7fa4\u540d\u53eb\u97e9\u821f\u8fd9\u6b21\u5148\u4e0d\u5e26\u4e86]" time="0.049" /></testsuite></testsuites>
