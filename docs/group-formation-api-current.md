@@ -1,5 +1,7 @@
 # 自然语言建群：当前 API 参考
 
+2026-09-16 GF-32：[待办恢复协议](group-formation-pending-lifecycle-gf32.md)。HTTP 路径、草稿 schemaVersion 与 SQL 不变。内部新增 `resolve_pending/null/complete|partial/[待办ID,本批1起始操作序号...]`；typed 为 `kind=resolve_pending,requirement,mode,actionIndices`。`pendingAmendments` 增加 `textComplete`，原文最多展示 400 字；不完整来源不能声明完整完成。`pendingResolutionAudit` / `resolutionProgress` 是审计，不是执行指令。后端持有的版本、摘要和人选绑定不能由客户端生成；完整恢复必须与所关联修改同事务，创建另行确认。旧 opaque 记录不自动迁移、解析或解除。
+
 2026-09-16 最新：[GF-31 客观执行边界](group-formation-objective-boundary-20260916.md)。HTTP 路径不变；内部模型协议新增成员 preserve、字段 keep、数量 keep_max/keep_target、精确 ID 的 withdraw_pending。Python 嵌入须同步 compiler/host/schema；客户端须保留 opaque 待办，不假定相似续聊可自动消除。历史“原句保护”不再授权后处理语义判断。
 
 2026-09-14 三轮增量：[准备错误与内部身份回答契约](group-formation-three-rounds-20260914.md)。没有新增 HTTP 路径。Python 调用方须识别 FormationPreparationError，HTTP 适配仍由宿主映射；不得把超时/非法提案替换成规则推荐成功。内部 question/p 引用不可当作公开邀请权限。

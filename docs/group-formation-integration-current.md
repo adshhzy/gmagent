@@ -1,5 +1,7 @@
 # 自然语言建群：最新版本交付与 IM 集成手册
 
+2026-09-16 **GF-32 待办闭环与生成协议修正**：[设计与接入增量](group-formation-pending-lifecycle-gf32.md)。不恢复后端语言裁决；完整只读提案的执行失败不再新增阻塞待办，模型可用 `resolve_pending` 显式关联本轮完整/部分重述。必须一起更新 schema、compiler、host、typed adapter；HTTP 端点与 SQL 不变。默认仍 legacy / 3 秒 / 256 输出 token / 不自动重读；仅有待办的业务修改让模型决策是否完成，查询和控制快捷入口不增加调用。候选效果、逐轮退化及未测项见[真实对照](../reports/20260916_gf32_evaluation.md)与[回归结果](../reports/20260916_gf32_validation.md)；同步不代表已部署或商用通过。
+
 2026-09-16 **最新决策边界修订 GF-31**：[客观执行校验与协议增量](group-formation-objective-boundary-20260916.md)。撤销下文历史“原句保护/删除保护/数量或角色来源复判”的授权：只拒绝也不能成为后端第二次语义决策。新增内部 preserve/keep_max/keep_target/withdraw_pending，失败原句 opaque 保存；HTTP/SQL 与默认解析配置不变。语义错误不再靠规则掩盖，旧测试契约差异、真实退化和发布限制见[对照测评](../reports/20260916_semantic_boundary_evaluation.md)。不可视为商用验收通过。
 
 2026-09-16 模拟运行修复（最新增量）：[成员误拒、失败待办、群名与推荐诊断](group-formation-runtime-fixes-20260916.md)。新增可选 `protocol` 拒绝及 `recommendationFailure` 诊断，内部推荐桥接失败抛出脱敏类型化异常；数量已保存但推荐失败要分别展示，重试推荐不重复增加人数。不改 HTTP/SQL/默认解析协议，不覆盖历史会话，不改写 LLM 决策。历史 P0 与冻结门禁欠账未因此消除；详见[本轮验证](../reports/20260916_runtime_fixes_validation.md)。

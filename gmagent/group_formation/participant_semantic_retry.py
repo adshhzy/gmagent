@@ -9,7 +9,7 @@ from __future__ import annotations
 import asyncio
 import time
 
-from .participant_typed_protocol import TYPED_PROMPT, parse_typed_result, typed_output_schema
+from .participant_typed_protocol import TYPED_PROMPT, parse_typed_result, typed_output_schema, typed_instructions
 from .participant_field_constraints import FIELD_GUARD_PROMPT
 
 
@@ -60,7 +60,7 @@ async def bounded_typed_proposal(payload, *, caller, compile_proposal, model, ti
 
         try:
             result, meta = await asyncio.wait_for(caller(
-                current_payload, instructions=TYPED_PROMPT + (FIELD_GUARD_PROMPT if payload.get("fieldGuards") else "")
+                current_payload, instructions=typed_instructions(payload) + (FIELD_GUARD_PROMPT if payload.get("fieldGuards") else "")
                     + (REPAIR_INSTRUCTION if number == 2 else ""),
                 output_name="participant_operations", output_schema=typed_output_schema(),
                 parse_output=parse, max_output_tokens=budget, model=model,

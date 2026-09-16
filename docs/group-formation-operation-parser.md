@@ -1,5 +1,7 @@
 # 一句话建群：紧凑语义操作解析器
 
+2026-09-16 GF-32 最终 V2：基础提示词 1,794 字符、紧凑生成 schema 1,410 字符；默认输出预算仍 256 token。限定规范 target/ask 生成值，旧别名继续读取但不纠正模型错误；补充完整 query JSON、非空证据、remove/preserve/add 对照，以及真人目标不改变 Agent 策略、未满足条件不执行的示例。仅出现待办时追加 431 字符恢复指令，明确查询顺序和暂留其他待办不等于暂停；输入还包含真实草稿，字符数不等于实测 token 用量。新 `resolve_pending` 与版本/ID/执行结果绑定见[协议说明](group-formation-pending-lifecycle-gf32.md)；V1 与 V2 的真实结果均保留在[测评](../reports/20260916_gf32_evaluation.md)。typed 的 preserve_people 机械映射为 members/preserve，不再依赖隐藏 keep 标志。
+
 2026-09-16 当前生效边界：[GF-31](group-formation-objective-boundary-20260916.md)。不再按原句动词、否定、数量关系、角色或选择词复判模型；保留客观协议/身份/状态校验。members/preserve 与 keep-only 分开，字段保持必须模型显式表达，失败文本不解析为动作。以下旧文中的授权词表、证据语义重判与恢复逻辑只作历史背景。
 
 2026-09-14 第二轮：[提案与执行协议对齐](group-formation-proposal-execution-20260914.md)同步 legacy/typed 的 `control/defer`、`count/clear_target` 与来源上下文；原始提案仍不可改写。legacy 提示词 1,799 字符，输出预算 256 token 不变。旧文中“先别建=pause”被本轮定义取代。

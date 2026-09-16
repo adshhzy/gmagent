@@ -96,6 +96,13 @@ class WithdrawPendingAction(_Action):
     requirements: list[StrictStr] = Field(min_length=1, max_length=8)
 
 
+class ResolvePendingAction(_Action):
+    kind: Literal["resolve_pending"]
+    requirement: StrictStr
+    mode: Literal["complete", "partial"]
+    actionIndices: list[StrictInt] = Field(min_length=1, max_length=8)
+
+
 class QuantityAction(_Action):
     kind: Literal["quantity"]
     target: Literal["agent", "human", "total"]
@@ -139,7 +146,7 @@ class TypedResult(BaseModel):
     draft: StrictInt | None = Field(ge=1)
     ask: Literal["draft", "identity", "count", "count_base", "evidence", "proposal", "mixed", "too_complex", "query", "control"] | None
     actions: list[Union[FieldAction, PeopleAction, ReplaceAction, AnswerIdentityAction, PreserveAction, KeepOnlyAction,
-        PolicyAction, PreserveFieldAction, WithdrawPendingAction, QuantityAction, RecommendAction, SelectAction, QueryAction, ControlAction]] = Field(max_length=8)
+        PolicyAction, PreserveFieldAction, WithdrawPendingAction, ResolvePendingAction, QuantityAction, RecommendAction, SelectAction, QueryAction, ControlAction]] = Field(max_length=8)
 
     @model_validator(mode="after")
     def route_shape(self):
@@ -159,6 +166,9 @@ class TypedResult(BaseModel):
 
 def typed_output_schema():
     schema = TypedResult.model_json_schema()
+    for branch in schema["properties"]["ask"]["anyOf"]:
+        if "enum" in branch:
+            branch["enum"] = [v for v in branch["enum"] if v != "query"]
     definitions = schema.pop("$defs", {})
     def strict(node):
         if isinstance(node, dict):
@@ -188,6 +198,14 @@ def parse_typed_result(raw):
     parsed = TypedResult.model_validate(original)
     ops = []
     preserve_only = set()
+    # Typed select(create=true) expands to two wire ops. Bind indices through
+    # that explicit expansion, never treating action numbers as op numbers.
+    action_op_indices = {}
+    next_op = 1
+    for index, action in enumerate(parsed.actions, 1):
+        count = 2 if isinstance(action, SelectAction) and action.create else 1
+        action_op_indices[index] = list(range(next_op, next_op + count))
+        next_op += count
     for action in parsed.actions:
         evidence = action.evidence
         if isinstance(action, FieldAction):
@@ -201,15 +219,22 @@ def parse_typed_result(raw):
             ops.append(Operation(op="answer_identity", target="human",
                 value=[action.question, action.candidate], evidence=evidence))
         elif isinstance(action, (PreserveAction, KeepOnlyAction)):
-            if isinstance(action, PreserveAction):
-                preserve_only.add(len(ops))
-            ops.append(Operation(op="members", target="human", mode="keep", value=action.people, evidence=evidence))
+            ops.append(Operation(op="members", target="human",
+                mode="preserve" if isinstance(action, PreserveAction) else "keep",
+                value=action.people, evidence=evidence))
         elif isinstance(action, PolicyAction):
             ops.append(Operation(op="set", target="agentPolicy", value=action.value, evidence=evidence))
         elif isinstance(action, PreserveFieldAction):
             ops.append(Operation(op="set", target=action.field, mode="keep", value=None, evidence=evidence))
         elif isinstance(action, WithdrawPendingAction):
             ops.append(Operation(op="withdraw_pending", value=action.requirements, evidence=evidence))
+        elif isinstance(action, ResolvePendingAction):
+            if (len(set(action.actionIndices)) != len(action.actionIndices)
+                    or any(i not in action_op_indices for i in action.actionIndices)):
+                raise ValueError("pending_action_index_invalid")
+            indices = [op_index for i in action.actionIndices for op_index in action_op_indices[i]]
+            ops.append(Operation(op="resolve_pending", mode=action.mode,
+                value=[action.requirement, *indices], evidence=evidence))
         elif isinstance(action, QuantityAction):
             ops.append(Operation(op="count", target=action.target, mode=action.relation, value=action.value, evidence=evidence))
         elif isinstance(action, RecommendAction):
@@ -227,3 +252,14 @@ def parse_typed_result(raw):
     result._raw_operations = original["actions"]
     result._preserve_only_indices = preserve_only
     return result
+
+
+def typed_instructions(payload):
+    if not any(d.get("pendingAmendments") for d in payload.get("drafts", [])):
+        return TYPED_PROMPT
+    return TYPED_PROMPT + (
+        "待办不是历史操作许可。本句重新提出旧要求时，先给出本句业务actions，另加kind=resolve_pending、requirement=待办id、"
+        "mode=complete或partial、actionIndices=[关联action的1起始序号]。完整覆盖整条且textComplete=true才complete；"
+        "只处理部分用partial保留未知余项。仅链接业务写入，不链接保持/query/control/recommend；证据取本句，不重放历史。"
+        "恢复待办不得同批create；查询/确认不解除待办。同批query放在resolve_pending后；另一条待办暂不处理仅保留它，不输出pause/defer。"
+    )

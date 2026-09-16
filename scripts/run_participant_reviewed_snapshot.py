@@ -21,6 +21,7 @@ HARNESS_FILES = (
     "scripts/evaluate_participant_conversations.py",
     "scripts/evaluate_participant_operations.py",
     "scripts/participant_gold_revision.py",
+    "scripts/participant_raw_proposal_metrics.py",
 )
 DIAGNOSTIC_FILE = "gmagent/group_formation/participant_decision_diagnostics.py"
 DIAGNOSTIC_MODULE = "gmagent.group_formation.participant_decision_diagnostics"

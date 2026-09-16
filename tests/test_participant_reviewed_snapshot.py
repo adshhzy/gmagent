@@ -34,7 +34,7 @@ def test_validates_exact_harness_without_writing_business(layout):
     before = business_hashes(snapshot)
     result = validate_paths(snapshot, harness, cases, output)
     assert result[:4] == layout
-    assert len(result[4]) == 4
+    assert set(result[4]) == {*HARNESS_FILES, DIAGNOSTIC_FILE}
     assert business_hashes(snapshot) == before
     assert not output.exists()
 

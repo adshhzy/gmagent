@@ -34,6 +34,7 @@ from scripts.evaluate_participant_operations import (
     positive_float, positive_int, score_edit,
 )
 from scripts.participant_gold_revision import load_gold_dataset
+from scripts.participant_raw_proposal_metrics import diagnose_turn, summarize_raw_proposals
 
 DEFAULT_CASES = ROOT / "group_formation_eval/conversations_core_v1.json"
 SUPPORTED_CAPABILITIES = {"participant_draft", "continuation", "multi_draft", "people_resolution",
@@ -1045,6 +1046,7 @@ async def evaluate_conversations(scenarios, *, mode="replay", live=False, model=
     # hashing them does not imply this runner actually exercised browser/IM I/O.
     source_paths = sorted(set([Path(__file__), ROOT / "scripts/evaluate_participant_operations.py",
         ROOT / "scripts/participant_gold_revision.py",
+        ROOT / "scripts/participant_raw_proposal_metrics.py",
         *sorted((ROOT / "gmagent/group_formation").glob("*.py")),
         *sorted((ROOT / "gmagent/scenarios").glob("*.py")),
         *(ROOT / path for path in ("gmagent/core_service.py", "gmagent/async_processing.py",
@@ -1122,6 +1124,9 @@ async def evaluate_conversations(scenarios, *, mode="replay", live=False, model=
         notCalledTurns=sum(not row.get("llmCalled") for row in rows),
         unknownCalledTurns=sum(bool(row.get("llmCalled")) and not row.get("usageAvailable") for row in rows))
     summary["executionValidation"] = summarize_execution_validation(rows)
+    for row in rows:
+        row["rawProposalDiagnostics"] = diagnose_turn(row, protocol=parser_protocol)
+    summary["rawProposalQuality"] = summarize_raw_proposals(rows, protocol=parser_protocol, live=live)
     return {"schemaVersion": "participant-conversations-evaluation/1", "mode": mode,
         "providerMode": "live" if live else "offline", "evaluatedAt": datetime.now(timezone.utc).isoformat(),
         "productionReadinessEvidence": False, "passed": bool(rows) and all(row["passed"] for row in rows) and unchanged,

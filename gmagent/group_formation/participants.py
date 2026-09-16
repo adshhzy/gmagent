@@ -14,7 +14,7 @@ import re
 import time
 from typing import Any, Literal
 
-from pydantic import Field, PrivateAttr
+from pydantic import Field, PrivateAttr, StrictInt
 
 from ..model_catalog import DEFAULT_GM_MODEL
 from ..structured_llm import run_structured_skill
@@ -93,6 +93,15 @@ class ParticipantDraft(FormationModel):
         return 8 if self.max_agents_source == "default" else self.max_agents
 
 
+class PendingResolution(FormationModel):
+    requirement_id: str = Field(min_length=1, max_length=100)
+    operation_indices: list[StrictInt] = Field(min_length=1, max_length=8)
+    mode: Literal["complete", "partial"]
+    revision: StrictInt = Field(ge=1)
+    source_digest: str = Field(min_length=64, max_length=64)
+    evidence: str = Field(min_length=1, max_length=120)
+
+
 class ParticipantEdit(FormationModel):
     # Execution preparation diagnostics are not part of the semantic proposal.
     # Keep model_dump() and decisionAudit immutable across recommendation work.
@@ -125,6 +134,7 @@ class ParticipantEdit(FormationModel):
     confirm_after_edit: bool = False
     discard_pending_requirement: bool = False
     withdraw_requirement_ids: list[str] = Field(default_factory=list)
+    pending_resolutions: list[PendingResolution] = Field(default_factory=list, max_length=8)
     semantic_operations: list[dict[str, Any]] = Field(default_factory=list)
     semantic_metrics: dict[str, Any] = Field(default_factory=dict)
 
@@ -138,7 +148,8 @@ def _edit_shape_valid(edit):
     writes = ("add_references", "remove_references", "display_name", "name_source", "purpose",
               "max_humans", "max_total_members", "agent_policy", "max_agents", "selected_agent_proposal",
               "refresh_agents", "target_agents", "target_humans", "target_total_members", "clear_limits",
-              "recommendation_mode", "max_recommendations", "discard_pending_requirement", "withdraw_requirement_ids")
+              "recommendation_mode", "max_recommendations", "discard_pending_requirement", "withdraw_requirement_ids",
+              "pending_resolutions")
     defaults = ParticipantEdit(action="edit")
     changed = {field for field in writes if getattr(edit, field) != getattr(defaults, field)}
     if edit.action not in {"edit", "start"} and changed:
@@ -154,6 +165,10 @@ def _edit_shape_valid(edit):
         return False
     if edit.withdraw_requirement_ids and (changed != {"withdraw_requirement_ids"}
                                           or edit.confirm_after_edit or edit.query_after_edit):
+        return False
+    if edit.pending_resolutions and (edit.action != "edit" or edit.confirm_after_edit
+                                    or edit.defer_creation or edit.withdraw_requirement_ids
+                                    or edit.discard_pending_requirement):
         return False
     return True
 
@@ -899,8 +914,14 @@ class ParticipantFormationService:
         from .continuation import timeout_seconds, setting
         from .participant_operations import (OPERATION_PROMPT, OperationResult,
             build_operation_context, operation_output_schema, parse_operation_result,
-            compile_operations)
+            compile_operations, operation_instructions)
         edit, complete = self.parse(context, draft)
+        if (complete and draft is not None and draft.pending_requirements and edit.action == "edit"
+                and not edit.withdraw_requirement_ids and not edit.discard_pending_requirement):
+            # A pre-LLM shortcut cannot decide whether this fresh edit completes
+            # an older opaque request. Give the model the current pending IDs
+            # and let it explicitly declare linkage/completeness in this batch.
+            complete = False
         if complete and route_candidates is None:
             self.continuation_metrics["fastPath"] += 1
             return edit, "deterministic"
@@ -916,7 +937,7 @@ class ParticipantFormationService:
             if protocol not in {"legacy", "typed", "typed_repair"}:
                 raise ValueError("unsupported_participant_operation_protocol")
             typed = protocol in {"typed", "typed_repair"}
-            instructions, schema, parser = OPERATION_PROMPT, operation_output_schema(), parse_operation_result
+            instructions, schema, parser = operation_instructions(payload), operation_output_schema(), parse_operation_result
             if typed:
                 from .participant_semantic_retry import bounded_typed_proposal
                 parsed, meta = await bounded_typed_proposal(payload, caller=run_structured_skill,
@@ -1048,7 +1069,8 @@ class ParticipantFormationService:
         from .participant_field_constraints import (proposal_guards, check_guards, FieldConstraintViolation,
             rejection_edit)
         from .continuation import window_seconds
-        from .participant_pending import pending_requirement, resolve_requirements
+        from .participant_pending import (pending_requirement, resolve_requirements,
+            validate_pending_resolutions, finish_pending_resolutions)
         from .participant_recovery import identify_requirement, withdraw_items
         if not _edit_shape_valid(edit):
             raise ValueError("participant_edit_protocol_conflict")
@@ -1075,6 +1097,7 @@ class ParticipantFormationService:
                 draft.issues = [draft.operation_notice, *prior.issues]
                 return draft
         def change(prior):
+            resolution_originals = validate_pending_resolutions(context, prior, edit, self.resolver)
             # Rebind only the model's explicit assertions, including no-effect
             # operations. Never infer an omitted protection from current text.
             audit = edit.semantic_metrics.get("decisionAudit")
@@ -1266,6 +1289,11 @@ class ParticipantFormationService:
                     draft.operation_notice = f"已按你手动选择的名单更新 Agent 数量为 {len(draft.selected_agent_ids)}；原数量要求已保留在历史中。"
             old_ids = {p.directory_id for p in draft.participants}
             self._resolve(draft, context)
+            if edit.pending_resolutions:
+                draft.pending_requirements, resolution_audit = finish_pending_resolutions(
+                    context, prior, draft, edit, self.resolver, resolution_originals)
+                draft.routing_trace["pendingResolutionAudit"] = resolution_audit
+                self._resolve(draft, context)
             new_ids = {p.directory_id for p in draft.participants}
             if edit.action == "confirm" and new_ids != old_ids:
                 draft.issues.append("可用成员名单已变化，请核对新版名单后再次确认建群。")
