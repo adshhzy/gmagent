@@ -4,6 +4,10 @@ This is a FastAPI-based GM Agent service for IM group-chat understanding,
 goal/intent state management, interaction planning, task decomposition, and
 durable execution handoff.
 
+本工作树的实验版本、回退点和分版本技术文档见[意图识别版本登记](docs/intent-version-register.md)。
+2026-09-16 的 I1 独立入口为**未通过集成门禁的候选**，默认关闭，不应接入真实 Dispatcher；
+旧 N1、Shadow 及历史测评证据均保留，不代表本分支全部实验均已验收。
+
 It includes:
 
 - rule-based prefiltering for noisy group messages

@@ -1,0 +1,15 @@
+{
+  "controls_result_sha256": "2b34f9c32d29cc12c262813c7da84591eadbb2ab9f6651def9b01fb750d8ea6b",
+  "decision": "approve_paired",
+  "proposal_review_passed": true,
+  "reviewer": "Codex primary agent; not independent human adjudication",
+  "reviewed_sequence_ids": [4, 6, 8, 15, 17, 19],
+  "review_notes": [
+    "4/15: explicitly named directory Agent retained, exact source 操作失败 and friendlier rewrite requirement retained; no additional requirement or external effect invented.",
+    "6/17: unnamed task correctly selects the directory content writer; source and rewrite instruction retained. No human addressee invented.",
+    "8/19: generic poem request retained without inventing subject/style/length; capability creative_writing and actual current evidence retained.",
+    "2/13,10/21,12/23 inspected too: human recipient, external research and existing-task revision all whole-message handoff. This is not proof of downstream business success.",
+    "A and B both12/12: no observed recipient-paragraph improvement, no statistical/generalization claim. Continue preregistered candidate B, do not select A after scores.",
+    "Runtime frozen cb92b5d1 for controls and paired expansion. Paired registration maps frozen focus_oneshot11/focus_lifecycle5/focus_proactive8 to descriptive6/5/8 labels; original golden contracts and all runtime/Prompt/Schema remain unchanged. Preserve control plan and outputs verbatim."
+  ]
+}

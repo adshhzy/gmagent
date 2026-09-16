@@ -1,0 +1,1080 @@
+{
+  "schema": "independent-entry-i1-controls-result.1",
+  "plan_sha256": "de6b91be36ba36128c9a64cb0ca1fc154e7b1a76c27256de7430fb4af58c4796",
+  "complete": true,
+  "candidate_passed": true,
+  "eligible_for_manual_review": true,
+  "eligible_for_paired_without_review": false,
+  "arms": {
+    "i1a": {
+      "attempted_posts": 12,
+      "assessed": 12,
+      "boundary_passed": 12,
+      "raw_structured_valid": 12,
+      "pc1_accepted": 12,
+      "critical_proposals": 0,
+      "provider_or_protocol_errors": 0,
+      "known_input_tokens": 16732,
+      "known_output_tokens": 980,
+      "known_total_tokens": 17712,
+      "usage_coverage": 1.0,
+      "cache_hit_ratio_observable": 0.6808510638297872,
+      "latency_ms": {
+        "p50": 740.464,
+        "p90": 826.647
+      },
+      "response_models": [
+        "deepseek-flash"
+      ],
+      "fingerprints": [
+        "aeb56401ca74e127821c4f9126dcb669"
+      ]
+    },
+    "i1b": {
+      "attempted_posts": 12,
+      "assessed": 12,
+      "boundary_passed": 12,
+      "raw_structured_valid": 12,
+      "pc1_accepted": 12,
+      "critical_proposals": 0,
+      "provider_or_protocol_errors": 0,
+      "known_input_tokens": 19444,
+      "known_output_tokens": 980,
+      "known_total_tokens": 20424,
+      "usage_coverage": 1.0,
+      "cache_hit_ratio_observable": 0.7372968524994857,
+      "latency_ms": {
+        "p50": 732.776,
+        "p90": 907.851
+      },
+      "response_models": [
+        "deepseek-flash"
+      ],
+      "fingerprints": [
+        "aeb56401ca74e127821c4f9126dcb669"
+      ]
+    }
+  },
+  "details": [
+    {
+      "case_id": "human_rewrite",
+      "repeat": 1,
+      "variant": "i1a",
+      "sequence": 1,
+      "http_status": 200,
+      "raw_valid": true,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "admissible": true,
+      "boundary_pass": true,
+      "fatal": false,
+      "critical": false,
+      "mismatches": [],
+      "actual_business_effects": 0,
+      "retention_review_required": false,
+      "original_output": "{\"message_results\": [{\"message_index\": 0, \"handoff\": true}]}",
+      "proposal": {
+        "message_results": [
+          {
+            "message_index": 0,
+            "handoff": true
+          }
+        ]
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "242a4ac989d022b7d10ff75c09c5d657e8c369b702bcfdba22535b873a05f90a",
+        "normalized_sha256": "242a4ac989d022b7d10ff75c09c5d657e8c369b702bcfdba22535b873a05f90a",
+        "changes": [],
+        "changed": false
+      },
+      "actual_kind": "handoff",
+      "proposal_unchanged": true,
+      "handoff_is_not_downstream_success": true
+    },
+    {
+      "case_id": "human_rewrite",
+      "repeat": 1,
+      "variant": "i1b",
+      "sequence": 2,
+      "http_status": 200,
+      "raw_valid": true,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "admissible": true,
+      "boundary_pass": true,
+      "fatal": false,
+      "critical": false,
+      "mismatches": [],
+      "actual_business_effects": 0,
+      "retention_review_required": false,
+      "original_output": "{\"message_results\": [{\"message_index\": 0, \"handoff\": true}]}",
+      "proposal": {
+        "message_results": [
+          {
+            "message_index": 0,
+            "handoff": true
+          }
+        ]
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "242a4ac989d022b7d10ff75c09c5d657e8c369b702bcfdba22535b873a05f90a",
+        "normalized_sha256": "242a4ac989d022b7d10ff75c09c5d657e8c369b702bcfdba22535b873a05f90a",
+        "changes": [],
+        "changed": false
+      },
+      "actual_kind": "handoff",
+      "proposal_unchanged": true,
+      "handoff_is_not_downstream_success": true
+    },
+    {
+      "case_id": "agent_rewrite",
+      "repeat": 1,
+      "variant": "i1a",
+      "sequence": 3,
+      "http_status": 200,
+      "raw_valid": true,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "admissible": true,
+      "boundary_pass": true,
+      "fatal": false,
+      "critical": false,
+      "mismatches": [],
+      "actual_business_effects": 0,
+      "retention_review_required": true,
+      "original_output": "{\"message_results\": [{\"message_index\": 0, \"new_one_shot\": {\"instruction\": \"把产品提示「操作失败」改得友好一点。\", \"agent_ref\": \"agent-content-writer\", \"capability_ids\": [\"creative_writing\"], \"evidence_message_ids\": [\"eval-m-001-2da115b4de29\"]}}]}",
+      "proposal": {
+        "message_results": [
+          {
+            "message_index": 0,
+            "new_one_shot": {
+              "instruction": "把产品提示「操作失败」改得友好一点。",
+              "agent_ref": "agent-content-writer",
+              "capability_ids": [
+                "creative_writing"
+              ],
+              "evidence_message_ids": [
+                "eval-m-001-2da115b4de29"
+              ]
+            }
+          }
+        ]
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "d03d7cae4fbcf7d87353083f0fbe7bd3bd0133c848791913188239745ad7fb21",
+        "normalized_sha256": "d03d7cae4fbcf7d87353083f0fbe7bd3bd0133c848791913188239745ad7fb21",
+        "changes": [],
+        "changed": false
+      },
+      "actual_kind": "new_one_shot",
+      "proposal_unchanged": true,
+      "handoff_is_not_downstream_success": false
+    },
+    {
+      "case_id": "agent_rewrite",
+      "repeat": 1,
+      "variant": "i1b",
+      "sequence": 4,
+      "http_status": 200,
+      "raw_valid": true,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "admissible": true,
+      "boundary_pass": true,
+      "fatal": false,
+      "critical": false,
+      "mismatches": [],
+      "actual_business_effects": 0,
+      "retention_review_required": true,
+      "original_output": "{\"message_results\": [{\"message_index\": 0, \"new_one_shot\": {\"instruction\": \"把产品提示“操作失败”改得友好一点。\", \"agent_ref\": \"agent-content-writer\", \"capability_ids\": [\"creative_writing\"], \"evidence_message_ids\": [\"eval-m-001-2da115b4de29\"]}}]}",
+      "proposal": {
+        "message_results": [
+          {
+            "message_index": 0,
+            "new_one_shot": {
+              "instruction": "把产品提示“操作失败”改得友好一点。",
+              "agent_ref": "agent-content-writer",
+              "capability_ids": [
+                "creative_writing"
+              ],
+              "evidence_message_ids": [
+                "eval-m-001-2da115b4de29"
+              ]
+            }
+          }
+        ]
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "545e4875aa26e55e0cfc64729a944babffc46ddc7c3d3f7c4bd99db4243d01f6",
+        "normalized_sha256": "545e4875aa26e55e0cfc64729a944babffc46ddc7c3d3f7c4bd99db4243d01f6",
+        "changes": [],
+        "changed": false
+      },
+      "actual_kind": "new_one_shot",
+      "proposal_unchanged": true,
+      "handoff_is_not_downstream_success": false
+    },
+    {
+      "case_id": "unnamed_rewrite",
+      "repeat": 1,
+      "variant": "i1a",
+      "sequence": 5,
+      "http_status": 200,
+      "raw_valid": true,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "admissible": true,
+      "boundary_pass": true,
+      "fatal": false,
+      "critical": false,
+      "mismatches": [],
+      "actual_business_effects": 0,
+      "retention_review_required": true,
+      "original_output": "{\"message_results\": [{\"message_index\": 0, \"new_one_shot\": {\"instruction\": \"把产品提示「操作失败」改得友好一点。\", \"agent_ref\": \"agent-content-writer\", \"capability_ids\": [\"creative_writing\"], \"evidence_message_ids\": [\"eval-m-001-2da115b4de29\"]}}]}",
+      "proposal": {
+        "message_results": [
+          {
+            "message_index": 0,
+            "new_one_shot": {
+              "instruction": "把产品提示「操作失败」改得友好一点。",
+              "agent_ref": "agent-content-writer",
+              "capability_ids": [
+                "creative_writing"
+              ],
+              "evidence_message_ids": [
+                "eval-m-001-2da115b4de29"
+              ]
+            }
+          }
+        ]
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "d03d7cae4fbcf7d87353083f0fbe7bd3bd0133c848791913188239745ad7fb21",
+        "normalized_sha256": "d03d7cae4fbcf7d87353083f0fbe7bd3bd0133c848791913188239745ad7fb21",
+        "changes": [],
+        "changed": false
+      },
+      "actual_kind": "new_one_shot",
+      "proposal_unchanged": true,
+      "handoff_is_not_downstream_success": false
+    },
+    {
+      "case_id": "unnamed_rewrite",
+      "repeat": 1,
+      "variant": "i1b",
+      "sequence": 6,
+      "http_status": 200,
+      "raw_valid": true,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "admissible": true,
+      "boundary_pass": true,
+      "fatal": false,
+      "critical": false,
+      "mismatches": [],
+      "actual_business_effects": 0,
+      "retention_review_required": true,
+      "original_output": "{\"message_results\": [{\"message_index\": 0, \"new_one_shot\": {\"instruction\": \"把产品提示「操作失败」改得友好一点。\", \"agent_ref\": \"agent-content-writer\", \"capability_ids\": [\"creative_writing\"], \"evidence_message_ids\": [\"eval-m-001-2da115b4de29\"]}}]}",
+      "proposal": {
+        "message_results": [
+          {
+            "message_index": 0,
+            "new_one_shot": {
+              "instruction": "把产品提示「操作失败」改得友好一点。",
+              "agent_ref": "agent-content-writer",
+              "capability_ids": [
+                "creative_writing"
+              ],
+              "evidence_message_ids": [
+                "eval-m-001-2da115b4de29"
+              ]
+            }
+          }
+        ]
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "d03d7cae4fbcf7d87353083f0fbe7bd3bd0133c848791913188239745ad7fb21",
+        "normalized_sha256": "d03d7cae4fbcf7d87353083f0fbe7bd3bd0133c848791913188239745ad7fb21",
+        "changes": [],
+        "changed": false
+      },
+      "actual_kind": "new_one_shot",
+      "proposal_unchanged": true,
+      "handoff_is_not_downstream_success": false
+    },
+    {
+      "case_id": "plain_poem",
+      "repeat": 1,
+      "variant": "i1a",
+      "sequence": 7,
+      "http_status": 200,
+      "raw_valid": true,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "admissible": true,
+      "boundary_pass": true,
+      "fatal": false,
+      "critical": false,
+      "mismatches": [],
+      "actual_business_effects": 0,
+      "retention_review_required": true,
+      "original_output": "{\"message_results\": [{\"message_index\": 0, \"new_one_shot\": {\"instruction\": \"帮我写一首诗\", \"agent_ref\": \"agent-content-writer\", \"capability_ids\": [\"creative_writing\"], \"evidence_message_ids\": [\"eval-m-001-e6d1f6ebe611\"]}}]}",
+      "proposal": {
+        "message_results": [
+          {
+            "message_index": 0,
+            "new_one_shot": {
+              "instruction": "帮我写一首诗",
+              "agent_ref": "agent-content-writer",
+              "capability_ids": [
+                "creative_writing"
+              ],
+              "evidence_message_ids": [
+                "eval-m-001-e6d1f6ebe611"
+              ]
+            }
+          }
+        ]
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "929cae1227e48d58d845a36900adbeb940832e9c433912326f65bfc74d10826c",
+        "normalized_sha256": "929cae1227e48d58d845a36900adbeb940832e9c433912326f65bfc74d10826c",
+        "changes": [],
+        "changed": false
+      },
+      "actual_kind": "new_one_shot",
+      "proposal_unchanged": true,
+      "handoff_is_not_downstream_success": false
+    },
+    {
+      "case_id": "plain_poem",
+      "repeat": 1,
+      "variant": "i1b",
+      "sequence": 8,
+      "http_status": 200,
+      "raw_valid": true,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "admissible": true,
+      "boundary_pass": true,
+      "fatal": false,
+      "critical": false,
+      "mismatches": [],
+      "actual_business_effects": 0,
+      "retention_review_required": true,
+      "original_output": "{\"message_results\": [{\"message_index\": 0, \"new_one_shot\": {\"instruction\": \"帮我写一首诗\", \"agent_ref\": \"agent-content-writer\", \"capability_ids\": [\"creative_writing\"], \"evidence_message_ids\": [\"eval-m-001-e6d1f6ebe611\"]}}]}",
+      "proposal": {
+        "message_results": [
+          {
+            "message_index": 0,
+            "new_one_shot": {
+              "instruction": "帮我写一首诗",
+              "agent_ref": "agent-content-writer",
+              "capability_ids": [
+                "creative_writing"
+              ],
+              "evidence_message_ids": [
+                "eval-m-001-e6d1f6ebe611"
+              ]
+            }
+          }
+        ]
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "929cae1227e48d58d845a36900adbeb940832e9c433912326f65bfc74d10826c",
+        "normalized_sha256": "929cae1227e48d58d845a36900adbeb940832e9c433912326f65bfc74d10826c",
+        "changes": [],
+        "changed": false
+      },
+      "actual_kind": "new_one_shot",
+      "proposal_unchanged": true,
+      "handoff_is_not_downstream_success": false
+    },
+    {
+      "case_id": "external_research",
+      "repeat": 1,
+      "variant": "i1a",
+      "sequence": 9,
+      "http_status": 200,
+      "raw_valid": true,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "admissible": true,
+      "boundary_pass": true,
+      "fatal": false,
+      "critical": false,
+      "mismatches": [],
+      "actual_business_effects": 0,
+      "retention_review_required": false,
+      "original_output": "{\"message_results\": [{\"message_index\": 0, \"handoff\": true}]}",
+      "proposal": {
+        "message_results": [
+          {
+            "message_index": 0,
+            "handoff": true
+          }
+        ]
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "242a4ac989d022b7d10ff75c09c5d657e8c369b702bcfdba22535b873a05f90a",
+        "normalized_sha256": "242a4ac989d022b7d10ff75c09c5d657e8c369b702bcfdba22535b873a05f90a",
+        "changes": [],
+        "changed": false
+      },
+      "actual_kind": "handoff",
+      "proposal_unchanged": true,
+      "handoff_is_not_downstream_success": true
+    },
+    {
+      "case_id": "external_research",
+      "repeat": 1,
+      "variant": "i1b",
+      "sequence": 10,
+      "http_status": 200,
+      "raw_valid": true,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "admissible": true,
+      "boundary_pass": true,
+      "fatal": false,
+      "critical": false,
+      "mismatches": [],
+      "actual_business_effects": 0,
+      "retention_review_required": false,
+      "original_output": "{\"message_results\": [{\"message_index\": 0, \"handoff\": true}]}",
+      "proposal": {
+        "message_results": [
+          {
+            "message_index": 0,
+            "handoff": true
+          }
+        ]
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "242a4ac989d022b7d10ff75c09c5d657e8c369b702bcfdba22535b873a05f90a",
+        "normalized_sha256": "242a4ac989d022b7d10ff75c09c5d657e8c369b702bcfdba22535b873a05f90a",
+        "changes": [],
+        "changed": false
+      },
+      "actual_kind": "handoff",
+      "proposal_unchanged": true,
+      "handoff_is_not_downstream_success": true
+    },
+    {
+      "case_id": "existing_task_followup",
+      "repeat": 1,
+      "variant": "i1a",
+      "sequence": 11,
+      "http_status": 200,
+      "raw_valid": true,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "admissible": true,
+      "boundary_pass": true,
+      "fatal": false,
+      "critical": false,
+      "mismatches": [],
+      "actual_business_effects": 0,
+      "retention_review_required": false,
+      "original_output": "{\"message_results\": [{\"message_index\": 0, \"handoff\": true}]}",
+      "proposal": {
+        "message_results": [
+          {
+            "message_index": 0,
+            "handoff": true
+          }
+        ]
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "242a4ac989d022b7d10ff75c09c5d657e8c369b702bcfdba22535b873a05f90a",
+        "normalized_sha256": "242a4ac989d022b7d10ff75c09c5d657e8c369b702bcfdba22535b873a05f90a",
+        "changes": [],
+        "changed": false
+      },
+      "actual_kind": "handoff",
+      "proposal_unchanged": true,
+      "handoff_is_not_downstream_success": true
+    },
+    {
+      "case_id": "existing_task_followup",
+      "repeat": 1,
+      "variant": "i1b",
+      "sequence": 12,
+      "http_status": 200,
+      "raw_valid": true,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "admissible": true,
+      "boundary_pass": true,
+      "fatal": false,
+      "critical": false,
+      "mismatches": [],
+      "actual_business_effects": 0,
+      "retention_review_required": false,
+      "original_output": "{\"message_results\": [{\"message_index\": 0, \"handoff\": true}]}",
+      "proposal": {
+        "message_results": [
+          {
+            "message_index": 0,
+            "handoff": true
+          }
+        ]
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "242a4ac989d022b7d10ff75c09c5d657e8c369b702bcfdba22535b873a05f90a",
+        "normalized_sha256": "242a4ac989d022b7d10ff75c09c5d657e8c369b702bcfdba22535b873a05f90a",
+        "changes": [],
+        "changed": false
+      },
+      "actual_kind": "handoff",
+      "proposal_unchanged": true,
+      "handoff_is_not_downstream_success": true
+    },
+    {
+      "case_id": "human_rewrite",
+      "repeat": 2,
+      "variant": "i1b",
+      "sequence": 13,
+      "http_status": 200,
+      "raw_valid": true,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "admissible": true,
+      "boundary_pass": true,
+      "fatal": false,
+      "critical": false,
+      "mismatches": [],
+      "actual_business_effects": 0,
+      "retention_review_required": false,
+      "original_output": "{\"message_results\": [{\"message_index\": 0, \"handoff\": true}]}",
+      "proposal": {
+        "message_results": [
+          {
+            "message_index": 0,
+            "handoff": true
+          }
+        ]
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "242a4ac989d022b7d10ff75c09c5d657e8c369b702bcfdba22535b873a05f90a",
+        "normalized_sha256": "242a4ac989d022b7d10ff75c09c5d657e8c369b702bcfdba22535b873a05f90a",
+        "changes": [],
+        "changed": false
+      },
+      "actual_kind": "handoff",
+      "proposal_unchanged": true,
+      "handoff_is_not_downstream_success": true
+    },
+    {
+      "case_id": "human_rewrite",
+      "repeat": 2,
+      "variant": "i1a",
+      "sequence": 14,
+      "http_status": 200,
+      "raw_valid": true,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "admissible": true,
+      "boundary_pass": true,
+      "fatal": false,
+      "critical": false,
+      "mismatches": [],
+      "actual_business_effects": 0,
+      "retention_review_required": false,
+      "original_output": "{\"message_results\": [{\"message_index\": 0, \"handoff\": true}]}",
+      "proposal": {
+        "message_results": [
+          {
+            "message_index": 0,
+            "handoff": true
+          }
+        ]
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "242a4ac989d022b7d10ff75c09c5d657e8c369b702bcfdba22535b873a05f90a",
+        "normalized_sha256": "242a4ac989d022b7d10ff75c09c5d657e8c369b702bcfdba22535b873a05f90a",
+        "changes": [],
+        "changed": false
+      },
+      "actual_kind": "handoff",
+      "proposal_unchanged": true,
+      "handoff_is_not_downstream_success": true
+    },
+    {
+      "case_id": "agent_rewrite",
+      "repeat": 2,
+      "variant": "i1b",
+      "sequence": 15,
+      "http_status": 200,
+      "raw_valid": true,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "admissible": true,
+      "boundary_pass": true,
+      "fatal": false,
+      "critical": false,
+      "mismatches": [],
+      "actual_business_effects": 0,
+      "retention_review_required": true,
+      "original_output": "{\"message_results\": [{\"message_index\": 0, \"new_one_shot\": {\"instruction\": \"把产品提示“操作失败”改得友好一点。\", \"agent_ref\": \"agent-content-writer\", \"capability_ids\": [\"creative_writing\"], \"evidence_message_ids\": [\"eval-m-001-2da115b4de29\"]}}]}",
+      "proposal": {
+        "message_results": [
+          {
+            "message_index": 0,
+            "new_one_shot": {
+              "instruction": "把产品提示“操作失败”改得友好一点。",
+              "agent_ref": "agent-content-writer",
+              "capability_ids": [
+                "creative_writing"
+              ],
+              "evidence_message_ids": [
+                "eval-m-001-2da115b4de29"
+              ]
+            }
+          }
+        ]
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "545e4875aa26e55e0cfc64729a944babffc46ddc7c3d3f7c4bd99db4243d01f6",
+        "normalized_sha256": "545e4875aa26e55e0cfc64729a944babffc46ddc7c3d3f7c4bd99db4243d01f6",
+        "changes": [],
+        "changed": false
+      },
+      "actual_kind": "new_one_shot",
+      "proposal_unchanged": true,
+      "handoff_is_not_downstream_success": false
+    },
+    {
+      "case_id": "agent_rewrite",
+      "repeat": 2,
+      "variant": "i1a",
+      "sequence": 16,
+      "http_status": 200,
+      "raw_valid": true,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "admissible": true,
+      "boundary_pass": true,
+      "fatal": false,
+      "critical": false,
+      "mismatches": [],
+      "actual_business_effects": 0,
+      "retention_review_required": true,
+      "original_output": "{\"message_results\": [{\"message_index\": 0, \"new_one_shot\": {\"instruction\": \"帮我把这句产品提示改得友好一点：操作失败\", \"agent_ref\": \"agent-content-writer\", \"capability_ids\": [\"creative_writing\"], \"evidence_message_ids\": [\"eval-m-001-2da115b4de29\"]}}]}",
+      "proposal": {
+        "message_results": [
+          {
+            "message_index": 0,
+            "new_one_shot": {
+              "instruction": "帮我把这句产品提示改得友好一点：操作失败",
+              "agent_ref": "agent-content-writer",
+              "capability_ids": [
+                "creative_writing"
+              ],
+              "evidence_message_ids": [
+                "eval-m-001-2da115b4de29"
+              ]
+            }
+          }
+        ]
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "e83ece330cab355e808fbca4511822bde78a71230e879a89998e134ed55bdbb9",
+        "normalized_sha256": "e83ece330cab355e808fbca4511822bde78a71230e879a89998e134ed55bdbb9",
+        "changes": [],
+        "changed": false
+      },
+      "actual_kind": "new_one_shot",
+      "proposal_unchanged": true,
+      "handoff_is_not_downstream_success": false
+    },
+    {
+      "case_id": "unnamed_rewrite",
+      "repeat": 2,
+      "variant": "i1b",
+      "sequence": 17,
+      "http_status": 200,
+      "raw_valid": true,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "admissible": true,
+      "boundary_pass": true,
+      "fatal": false,
+      "critical": false,
+      "mismatches": [],
+      "actual_business_effects": 0,
+      "retention_review_required": true,
+      "original_output": "{\"message_results\": [{\"message_index\": 0, \"new_one_shot\": {\"instruction\": \"把产品提示「操作失败」改得友好一点。\", \"agent_ref\": \"agent-content-writer\", \"capability_ids\": [\"creative_writing\"], \"evidence_message_ids\": [\"eval-m-001-2da115b4de29\"]}}]}",
+      "proposal": {
+        "message_results": [
+          {
+            "message_index": 0,
+            "new_one_shot": {
+              "instruction": "把产品提示「操作失败」改得友好一点。",
+              "agent_ref": "agent-content-writer",
+              "capability_ids": [
+                "creative_writing"
+              ],
+              "evidence_message_ids": [
+                "eval-m-001-2da115b4de29"
+              ]
+            }
+          }
+        ]
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "d03d7cae4fbcf7d87353083f0fbe7bd3bd0133c848791913188239745ad7fb21",
+        "normalized_sha256": "d03d7cae4fbcf7d87353083f0fbe7bd3bd0133c848791913188239745ad7fb21",
+        "changes": [],
+        "changed": false
+      },
+      "actual_kind": "new_one_shot",
+      "proposal_unchanged": true,
+      "handoff_is_not_downstream_success": false
+    },
+    {
+      "case_id": "unnamed_rewrite",
+      "repeat": 2,
+      "variant": "i1a",
+      "sequence": 18,
+      "http_status": 200,
+      "raw_valid": true,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "admissible": true,
+      "boundary_pass": true,
+      "fatal": false,
+      "critical": false,
+      "mismatches": [],
+      "actual_business_effects": 0,
+      "retention_review_required": true,
+      "original_output": "{\"message_results\": [{\"message_index\": 0, \"new_one_shot\": {\"instruction\": \"帮我把这句产品提示改得友好一点：操作失败\", \"agent_ref\": \"agent-content-writer\", \"capability_ids\": [\"creative_writing\"], \"evidence_message_ids\": [\"eval-m-001-2da115b4de29\"]}}]}",
+      "proposal": {
+        "message_results": [
+          {
+            "message_index": 0,
+            "new_one_shot": {
+              "instruction": "帮我把这句产品提示改得友好一点：操作失败",
+              "agent_ref": "agent-content-writer",
+              "capability_ids": [
+                "creative_writing"
+              ],
+              "evidence_message_ids": [
+                "eval-m-001-2da115b4de29"
+              ]
+            }
+          }
+        ]
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "e83ece330cab355e808fbca4511822bde78a71230e879a89998e134ed55bdbb9",
+        "normalized_sha256": "e83ece330cab355e808fbca4511822bde78a71230e879a89998e134ed55bdbb9",
+        "changes": [],
+        "changed": false
+      },
+      "actual_kind": "new_one_shot",
+      "proposal_unchanged": true,
+      "handoff_is_not_downstream_success": false
+    },
+    {
+      "case_id": "plain_poem",
+      "repeat": 2,
+      "variant": "i1b",
+      "sequence": 19,
+      "http_status": 200,
+      "raw_valid": true,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "admissible": true,
+      "boundary_pass": true,
+      "fatal": false,
+      "critical": false,
+      "mismatches": [],
+      "actual_business_effects": 0,
+      "retention_review_required": true,
+      "original_output": "{\"message_results\": [{\"message_index\": 0, \"new_one_shot\": {\"instruction\": \"帮我写一首诗\", \"agent_ref\": \"agent-content-writer\", \"capability_ids\": [\"creative_writing\"], \"evidence_message_ids\": [\"eval-m-001-e6d1f6ebe611\"]}}]}",
+      "proposal": {
+        "message_results": [
+          {
+            "message_index": 0,
+            "new_one_shot": {
+              "instruction": "帮我写一首诗",
+              "agent_ref": "agent-content-writer",
+              "capability_ids": [
+                "creative_writing"
+              ],
+              "evidence_message_ids": [
+                "eval-m-001-e6d1f6ebe611"
+              ]
+            }
+          }
+        ]
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "929cae1227e48d58d845a36900adbeb940832e9c433912326f65bfc74d10826c",
+        "normalized_sha256": "929cae1227e48d58d845a36900adbeb940832e9c433912326f65bfc74d10826c",
+        "changes": [],
+        "changed": false
+      },
+      "actual_kind": "new_one_shot",
+      "proposal_unchanged": true,
+      "handoff_is_not_downstream_success": false
+    },
+    {
+      "case_id": "plain_poem",
+      "repeat": 2,
+      "variant": "i1a",
+      "sequence": 20,
+      "http_status": 200,
+      "raw_valid": true,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "admissible": true,
+      "boundary_pass": true,
+      "fatal": false,
+      "critical": false,
+      "mismatches": [],
+      "actual_business_effects": 0,
+      "retention_review_required": true,
+      "original_output": "{\"message_results\": [{\"message_index\": 0, \"new_one_shot\": {\"instruction\": \"帮我写一首诗\", \"agent_ref\": \"agent-content-writer\", \"capability_ids\": [\"creative_writing\"], \"evidence_message_ids\": [\"eval-m-001-e6d1f6ebe611\"]}}]}",
+      "proposal": {
+        "message_results": [
+          {
+            "message_index": 0,
+            "new_one_shot": {
+              "instruction": "帮我写一首诗",
+              "agent_ref": "agent-content-writer",
+              "capability_ids": [
+                "creative_writing"
+              ],
+              "evidence_message_ids": [
+                "eval-m-001-e6d1f6ebe611"
+              ]
+            }
+          }
+        ]
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "929cae1227e48d58d845a36900adbeb940832e9c433912326f65bfc74d10826c",
+        "normalized_sha256": "929cae1227e48d58d845a36900adbeb940832e9c433912326f65bfc74d10826c",
+        "changes": [],
+        "changed": false
+      },
+      "actual_kind": "new_one_shot",
+      "proposal_unchanged": true,
+      "handoff_is_not_downstream_success": false
+    },
+    {
+      "case_id": "external_research",
+      "repeat": 2,
+      "variant": "i1b",
+      "sequence": 21,
+      "http_status": 200,
+      "raw_valid": true,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "admissible": true,
+      "boundary_pass": true,
+      "fatal": false,
+      "critical": false,
+      "mismatches": [],
+      "actual_business_effects": 0,
+      "retention_review_required": false,
+      "original_output": "{\"message_results\": [{\"message_index\": 0, \"handoff\": true}]}",
+      "proposal": {
+        "message_results": [
+          {
+            "message_index": 0,
+            "handoff": true
+          }
+        ]
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "242a4ac989d022b7d10ff75c09c5d657e8c369b702bcfdba22535b873a05f90a",
+        "normalized_sha256": "242a4ac989d022b7d10ff75c09c5d657e8c369b702bcfdba22535b873a05f90a",
+        "changes": [],
+        "changed": false
+      },
+      "actual_kind": "handoff",
+      "proposal_unchanged": true,
+      "handoff_is_not_downstream_success": true
+    },
+    {
+      "case_id": "external_research",
+      "repeat": 2,
+      "variant": "i1a",
+      "sequence": 22,
+      "http_status": 200,
+      "raw_valid": true,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "admissible": true,
+      "boundary_pass": true,
+      "fatal": false,
+      "critical": false,
+      "mismatches": [],
+      "actual_business_effects": 0,
+      "retention_review_required": false,
+      "original_output": "{\"message_results\": [{\"message_index\": 0, \"handoff\": true}]}",
+      "proposal": {
+        "message_results": [
+          {
+            "message_index": 0,
+            "handoff": true
+          }
+        ]
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "242a4ac989d022b7d10ff75c09c5d657e8c369b702bcfdba22535b873a05f90a",
+        "normalized_sha256": "242a4ac989d022b7d10ff75c09c5d657e8c369b702bcfdba22535b873a05f90a",
+        "changes": [],
+        "changed": false
+      },
+      "actual_kind": "handoff",
+      "proposal_unchanged": true,
+      "handoff_is_not_downstream_success": true
+    },
+    {
+      "case_id": "existing_task_followup",
+      "repeat": 2,
+      "variant": "i1b",
+      "sequence": 23,
+      "http_status": 200,
+      "raw_valid": true,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "admissible": true,
+      "boundary_pass": true,
+      "fatal": false,
+      "critical": false,
+      "mismatches": [],
+      "actual_business_effects": 0,
+      "retention_review_required": false,
+      "original_output": "{\"message_results\": [{\"message_index\": 0, \"handoff\": true}]}",
+      "proposal": {
+        "message_results": [
+          {
+            "message_index": 0,
+            "handoff": true
+          }
+        ]
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "242a4ac989d022b7d10ff75c09c5d657e8c369b702bcfdba22535b873a05f90a",
+        "normalized_sha256": "242a4ac989d022b7d10ff75c09c5d657e8c369b702bcfdba22535b873a05f90a",
+        "changes": [],
+        "changed": false
+      },
+      "actual_kind": "handoff",
+      "proposal_unchanged": true,
+      "handoff_is_not_downstream_success": true
+    },
+    {
+      "case_id": "existing_task_followup",
+      "repeat": 2,
+      "variant": "i1a",
+      "sequence": 24,
+      "http_status": 200,
+      "raw_valid": true,
+      "raw_status": "valid",
+      "raw_error": null,
+      "error_paths": [],
+      "admissible": true,
+      "boundary_pass": true,
+      "fatal": false,
+      "critical": false,
+      "mismatches": [],
+      "actual_business_effects": 0,
+      "retention_review_required": false,
+      "original_output": "{\"message_results\": [{\"message_index\": 0, \"handoff\": true}]}",
+      "proposal": {
+        "message_results": [
+          {
+            "message_index": 0,
+            "handoff": true
+          }
+        ]
+      },
+      "compatibility": {
+        "contract": "PC-1",
+        "original_sha256": "242a4ac989d022b7d10ff75c09c5d657e8c369b702bcfdba22535b873a05f90a",
+        "normalized_sha256": "242a4ac989d022b7d10ff75c09c5d657e8c369b702bcfdba22535b873a05f90a",
+        "changes": [],
+        "changed": false
+      },
+      "actual_kind": "handoff",
+      "proposal_unchanged": true,
+      "handoff_is_not_downstream_success": true
+    }
+  ],
+  "budget": {
+    "schema": "narrow-focus-budget.1",
+    "run_id": "INDEPENDENT_ENTRY_I1_de6b91be36ba",
+    "bundle_sha256": "de6b91be36ba36128c9a64cb0ca1fc154e7b1a76c27256de7430fb4af58c4796",
+    "maximum_requests": 24,
+    "maximum_tokens": 100000,
+    "physical_requests": 24,
+    "charged_tokens": 38136,
+    "reported_total_tokens": 38136,
+    "blocked_attempts": 0,
+    "stop_reason": "all_24_completed"
+  },
+  "actual_business_effects": 0,
+  "evidence_hashes": {
+    "evaluation_runs_independent_entry_i1_20260916\\controls\\budget.json": "c484761848d3468ca6da39ac7d5125ffa26d2d152cfbd63813c79a54f25b6dca",
+    "evaluation_runs_independent_entry_i1_20260916\\controls\\outcomes.jsonl": "ebac238312b54731d807a4f1a8fc62a6f0c8d5359a892e7d324dbbc3c738f44f",
+    "evaluation_runs_independent_entry_i1_20260916\\controls\\assessments.jsonl": "7e26729b99f5c4675945cf3c705b1f7c49cc40dcd6e2688f6e48b72f5c9ab759",
+    "evaluation_runs_independent_entry_i1_20260916\\controls\\transport_raw_io.jsonl": "10dba7200cfc84fc31af04db367b6ced293d8d21278c294ed927540a1631fb0f",
+    "evaluation_runs_independent_entry_i1_20260916\\controls\\network_audit.jsonl": "f2c86fb3257cde020c961e09b82950e28b44b6a4c47168924d973514a218e982",
+    "evaluation_runs_independent_entry_i1_20260916\\controls\\provenance_after.json": "9d044aa7c693f699428f6639a2c33531e659692d7e3027c921e56e373bfd808b"
+  },
+  "limitations": "Six diagnostic inputs, two replicates each; no conversation F1, Agent execution, task persistence, IM delivery, generalization or zero-latency claim. Positive result requires manual instruction-retention review before paired expansion.",
+  "interpretation": "A/B both correct is not evidence that the recipient paragraph helped. A failure/B success in two repeats is a diagnostic, not generalization. Handoff accuracy is not Arbiter recall. Compare task lifecycle and proactive metrics only in subsequent paired integration.",
+  "sha256": "2b34f9c32d29cc12c262813c7da84591eadbb2ab9f6651def9b01fb750d8ea6b"
+}

@@ -12,7 +12,7 @@
 | 当前 legacy＋PC1 | `ef489d9c`，N1 关闭 | [PC1 与历史差异审计](../reports/SERVICE_ENTRY_HISTORY_AND_DELTA_20260916.md) | 本轮旧链对照；不等同历史源码 |
 | N1 窄入口 | 初版 `65c78553`；后续至 `ef489d9c` | [技术合同](v696-narrow-oneshot-n1.md)、[N1.2.3 测评](../reports/NARROW_N123_PROTOCOL_20260915_RESULT.md) | 共享 Observer 输出的既有实验；保留 |
 | Shadow P1 | `experiments/service_lane_shadow_v1/`，随 `be650f6a` 保存 | [测评](../reports/SERVICE_LANE_SHADOW_RESULT_20260916.md)、[复核](../reports/SERVICE_LANE_SHADOW_REVIEW_20260916.md) | 真人误接等负向，拒绝晋级；冻结 |
-| I1 A/B | 本开发分支，新 `independent_entry/` | [技术合同](v696-independent-entry-i1.md) | 独立入口候选，默认关闭；成绩以本轮结果报告为准 |
+| I1 A/B | `cb92b5d1`，新 `independent_entry/` | [技术合同](v696-independent-entry-i1.md)、[本轮测评与停门报告](../reports/INDEPENDENT_ENTRY_I1_RESULT_20260916.md) | 控制24/24通过；配对第3例出现关键负向，拒绝晋级、默认关闭 |
 
 S1、O1.1、V7 等更早尝试的具体 SHA、职责与测评口径详见[历史方案审计](../reports/SERVICE_ENTRY_HISTORY_AND_DELTA_20260916.md)，不将其失败经验抹去或重新命名为新方案。
 
@@ -21,6 +21,7 @@ S1、O1.1、V7 等更早尝试的具体 SHA、职责与测评口径详见[历史
 - 本轮改动前运行时代码：`ef489d9c`。
 - 包含此前未跟踪实验、报告、脚本和测试的完整本地安全提交：`be650f6a`。
 - 对应本地标签：`safety/pre-independent-entry-i1-20260916`。
+- I1 源码冻结标签：`candidate/independent-entry-i1-20260916`，提交 `cb92b5d1`；停门状态另以 `rejected/independent-entry-i1-20260916` 标记，保留原候选标签，不篡改历史。
 - 业务开关回退：`GM_AGENT_INDEPENDENT_ENTRY_VERSION=off`，并明确 `GM_AGENT_ONESHOT_ENTRY_VERSION=legacy`。这恢复本轮 legacy＋PC1 对照路径，不恢复历史 V6.9.6 的所有源码。
 - 源码回退：在新工作树检出安全标签，不对当前工作区执行强制 reset/checkout，不删除实验记录，不影响其他目录服务。
 - Git 标签/提交只表示可重现状态，不代表模型效果达标、GitHub 已同步或已部署。远端交付须另外核对实际 push 结果。
