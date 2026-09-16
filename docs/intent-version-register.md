@@ -12,7 +12,7 @@
 | 当前 legacy＋PC1 | `ef489d9c`，N1 关闭 | [PC1 与历史差异审计](../reports/SERVICE_ENTRY_HISTORY_AND_DELTA_20260916.md) | 本轮旧链对照；不等同历史源码 |
 | N1 窄入口 | 初版 `65c78553`；后续至 `ef489d9c` | [技术合同](v696-narrow-oneshot-n1.md)、[N1.2.3 测评](../reports/NARROW_N123_PROTOCOL_20260915_RESULT.md) | 共享 Observer 输出的既有实验；保留 |
 | Shadow P1 | `experiments/service_lane_shadow_v1/`，随 `be650f6a` 保存 | [测评](../reports/SERVICE_LANE_SHADOW_RESULT_20260916.md)、[复核](../reports/SERVICE_LANE_SHADOW_REVIEW_20260916.md) | 真人误接等负向，拒绝晋级；冻结 |
-| I1 A/B | `cb92b5d1`，新 `independent_entry/` | [技术合同](v696-independent-entry-i1.md)、[本轮测评与停门报告](../reports/INDEPENDENT_ENTRY_I1_RESULT_20260916.md) | 控制24/24通过；配对第3例出现关键负向，拒绝晋级、默认关闭 |
+| I1 A/B | `cb92b5d1`，新 `independent_entry/` | [技术合同](v696-independent-entry-i1.md)、[原停门报告](../reports/INDEPENDENT_ENTRY_I1_RESULT_20260916.md)、[完整19例对照](../reports/INDEPENDENT_ENTRY_I1_COMPLETION19_20260916.md) | 控制24/24通过；按用户要求续完19例×2、75消息×2，仍不晋级、默认关闭 |
 
 S1、O1.1、V7 等更早尝试的具体 SHA、职责与测评口径详见[历史方案审计](../reports/SERVICE_ENTRY_HISTORY_AND_DELTA_20260916.md)，不将其失败经验抹去或重新命名为新方案。
 
@@ -29,3 +29,5 @@ S1、O1.1、V7 等更早尝试的具体 SHA、职责与测评口径详见[历史
 ## 每轮证据要求
 
 冻结前登记源码指纹、Prompt/Schema/输入差异、模型参数、案例来源、预算与停门。运行后记录已调用次数、有效样本、首发/追问/主动协作分项、tokens、时延和未测项。源码冻结后若修正影响模型行为，建立新候选与计划，不覆盖已跑结果。
+
+用户于2026-09-16要求诊断测试做完，不因隔离的模型负向过早停止。I1续测器提交`d497458f`只调整评测，不改变`cb92b5d1`业务源码；新计划链接旧证据及剩余预算，复用原3例、补16例，每臂单次。原停止记录不可抹去。实际已完成、语义正确、可部署分别统计；安全隔离或真实费用/环境故障仍需处理，不能为了“跑完”解除安全校验或接通真实执行器。
