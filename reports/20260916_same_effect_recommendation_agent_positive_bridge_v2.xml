@@ -1,0 +1,387 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="68" time="5.857" timestamp="2026-09-16T10:04:50.536739+08:00" hostname="DESKTOP-JQ7E817"><testcase classname="tests.test_participant_same_effect_recommendation" name="test_shared_first_preserves_each_original_action_and_existing_page[\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent-exact-2-2-5-3-0-False-legacy]" time="0.110" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_shared_first_preserves_each_original_action_and_existing_page[\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent-exact-2-2-5-3-0-False-typed]" time="0.050" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_shared_first_preserves_each_original_action_and_existing_page[\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent-exact-2-2-5-3-0-True-legacy]" time="0.053" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_shared_first_preserves_each_original_action_and_existing_page[\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent-exact-2-2-5-3-0-True-typed]" time="0.062" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_shared_first_preserves_each_original_action_and_existing_page[\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent-exact-2-2-5-5-3-False-legacy]" time="0.053" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_shared_first_preserves_each_original_action_and_existing_page[\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent-exact-2-2-5-5-3-False-typed]" time="0.062" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_shared_first_preserves_each_original_action_and_existing_page[\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent-exact-2-2-5-5-3-True-legacy]" time="0.053" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_shared_first_preserves_each_original_action_and_existing_page[\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent-exact-2-2-5-5-3-True-typed]" time="0.062" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_shared_first_preserves_each_original_action_and_existing_page[\u518d\u589e\u52a0\u4e00\u4e2aAgent-delta-1-2-5-3-0-False-legacy]" time="0.052" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_shared_first_preserves_each_original_action_and_existing_page[\u518d\u589e\u52a0\u4e00\u4e2aAgent-delta-1-2-5-3-0-False-typed]" time="0.060" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_shared_first_preserves_each_original_action_and_existing_page[\u518d\u589e\u52a0\u4e00\u4e2aAgent-delta-1-2-5-3-0-True-legacy]" time="0.058" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_shared_first_preserves_each_original_action_and_existing_page[\u518d\u589e\u52a0\u4e00\u4e2aAgent-delta-1-2-5-3-0-True-typed]" time="0.064" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_shared_first_preserves_each_original_action_and_existing_page[\u518d\u589e\u52a0\u4e00\u4e2aAgent-delta-1-2-5-5-3-False-legacy]" time="0.059" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_shared_first_preserves_each_original_action_and_existing_page[\u518d\u589e\u52a0\u4e00\u4e2aAgent-delta-1-2-5-5-3-False-typed]" time="0.054" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_shared_first_preserves_each_original_action_and_existing_page[\u518d\u589e\u52a0\u4e00\u4e2aAgent-delta-1-2-5-5-3-True-legacy]" time="0.058" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_shared_first_preserves_each_original_action_and_existing_page[\u518d\u589e\u52a0\u4e00\u4e2aAgent-delta-1-2-5-5-3-True-typed]" time="0.056" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_shared_first_preserves_each_original_action_and_existing_page[Agent\u6700\u591a\u56db\u4e2a-max-4-1-4-3-0-False-legacy]" time="0.055" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_shared_first_preserves_each_original_action_and_existing_page[Agent\u6700\u591a\u56db\u4e2a-max-4-1-4-3-0-False-typed]" time="0.066" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_shared_first_preserves_each_original_action_and_existing_page[Agent\u6700\u591a\u56db\u4e2a-max-4-1-4-3-0-True-legacy]" time="0.060" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_shared_first_preserves_each_original_action_and_existing_page[Agent\u6700\u591a\u56db\u4e2a-max-4-1-4-3-0-True-typed]" time="0.059" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_shared_first_preserves_each_original_action_and_existing_page[Agent\u6700\u591a\u56db\u4e2a-max-4-1-4-5-3-False-legacy]" time="0.072" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_shared_first_preserves_each_original_action_and_existing_page[Agent\u6700\u591a\u56db\u4e2a-max-4-1-4-5-3-False-typed]" time="0.059" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_shared_first_preserves_each_original_action_and_existing_page[Agent\u6700\u591a\u56db\u4e2a-max-4-1-4-5-3-True-legacy]" time="0.063" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_shared_first_preserves_each_original_action_and_existing_page[Agent\u6700\u591a\u56db\u4e2a-max-4-1-4-5-3-True-typed]" time="0.060" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_actual_two_turn_chain_establishes_then_increments_target[False-False-legacy]" time="0.068" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_actual_two_turn_chain_establishes_then_increments_target[False-False-typed]" time="0.069" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_actual_two_turn_chain_establishes_then_increments_target[False-True-legacy]" time="0.068" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_actual_two_turn_chain_establishes_then_increments_target[False-True-typed]" time="0.071" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_actual_two_turn_chain_establishes_then_increments_target[True-False-legacy]" time="0.988" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_actual_two_turn_chain_establishes_then_increments_target[True-False-typed]" time="0.065" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_actual_two_turn_chain_establishes_then_increments_target[True-True-legacy]" time="0.065" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_actual_two_turn_chain_establishes_then_increments_target[True-True-typed]" time="0.066" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_real_bridge_count_only_and_shared_first_have_identical_execution_parameters[Agent\u6700\u591a\u56db\u4e2a-max-4-None-False-False-legacy]" time="0.053" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_real_bridge_count_only_and_shared_first_have_identical_execution_parameters[Agent\u6700\u591a\u56db\u4e2a-max-4-None-False-False-typed]" time="0.053" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_real_bridge_count_only_and_shared_first_have_identical_execution_parameters[Agent\u6700\u591a\u56db\u4e2a-max-4-None-False-True-legacy]" time="0.059" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_real_bridge_count_only_and_shared_first_have_identical_execution_parameters[Agent\u6700\u591a\u56db\u4e2a-max-4-None-False-True-typed]" time="0.054" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_real_bridge_count_only_and_shared_first_have_identical_execution_parameters[Agent\u6700\u591a\u56db\u4e2a-max-4-None-True-False-legacy]" time="0.052" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_real_bridge_count_only_and_shared_first_have_identical_execution_parameters[Agent\u6700\u591a\u56db\u4e2a-max-4-None-True-False-typed]" time="0.056" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_real_bridge_count_only_and_shared_first_have_identical_execution_parameters[Agent\u6700\u591a\u56db\u4e2a-max-4-None-True-True-legacy]" time="0.054" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_real_bridge_count_only_and_shared_first_have_identical_execution_parameters[Agent\u6700\u591a\u56db\u4e2a-max-4-None-True-True-typed]" time="0.053" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_real_bridge_count_only_and_shared_first_have_identical_execution_parameters[Agent\u6700\u591a\u56db\u4e2a-max-4-2-False-False-legacy]" time="0.052" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_real_bridge_count_only_and_shared_first_have_identical_execution_parameters[Agent\u6700\u591a\u56db\u4e2a-max-4-2-False-False-typed]" time="0.055" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_real_bridge_count_only_and_shared_first_have_identical_execution_parameters[Agent\u6700\u591a\u56db\u4e2a-max-4-2-False-True-legacy]" time="0.058" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_real_bridge_count_only_and_shared_first_have_identical_execution_parameters[Agent\u6700\u591a\u56db\u4e2a-max-4-2-False-True-typed]" time="0.050" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_real_bridge_count_only_and_shared_first_have_identical_execution_parameters[Agent\u6700\u591a\u56db\u4e2a-max-4-2-True-False-legacy]" time="0.056" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_real_bridge_count_only_and_shared_first_have_identical_execution_parameters[Agent\u6700\u591a\u56db\u4e2a-max-4-2-True-False-typed]" time="0.050" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_real_bridge_count_only_and_shared_first_have_identical_execution_parameters[Agent\u6700\u591a\u56db\u4e2a-max-4-2-True-True-legacy]" time="0.073" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_real_bridge_count_only_and_shared_first_have_identical_execution_parameters[Agent\u6700\u591a\u56db\u4e2a-max-4-2-True-True-typed]" time="0.049" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_real_bridge_count_only_and_shared_first_have_identical_execution_parameters[\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent-exact-2-None-False-False-legacy]" time="0.049" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_real_bridge_count_only_and_shared_first_have_identical_execution_parameters[\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent-exact-2-None-False-False-typed]" time="0.065" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_real_bridge_count_only_and_shared_first_have_identical_execution_parameters[\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent-exact-2-None-False-True-legacy]" time="0.049" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_real_bridge_count_only_and_shared_first_have_identical_execution_parameters[\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent-exact-2-None-False-True-typed]" time="0.047" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_real_bridge_count_only_and_shared_first_have_identical_execution_parameters[\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent-exact-2-None-True-False-legacy]" time="0.057" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_real_bridge_count_only_and_shared_first_have_identical_execution_parameters[\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent-exact-2-None-True-False-typed]" time="0.045" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_real_bridge_count_only_and_shared_first_have_identical_execution_parameters[\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent-exact-2-None-True-True-legacy]" time="0.072" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_real_bridge_count_only_and_shared_first_have_identical_execution_parameters[\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent-exact-2-None-True-True-typed]" time="0.054" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_real_bridge_count_only_and_shared_first_have_identical_execution_parameters[\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent-exact-2-2-False-False-legacy]" time="0.046" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_real_bridge_count_only_and_shared_first_have_identical_execution_parameters[\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent-exact-2-2-False-False-typed]" time="0.052" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_real_bridge_count_only_and_shared_first_have_identical_execution_parameters[\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent-exact-2-2-False-True-legacy]" time="0.050" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_real_bridge_count_only_and_shared_first_have_identical_execution_parameters[\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent-exact-2-2-False-True-typed]" time="0.050" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_real_bridge_count_only_and_shared_first_have_identical_execution_parameters[\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent-exact-2-2-True-False-legacy]" time="0.484" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_real_bridge_count_only_and_shared_first_have_identical_execution_parameters[\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent-exact-2-2-True-False-typed]" time="0.049" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_real_bridge_count_only_and_shared_first_have_identical_execution_parameters[\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent-exact-2-2-True-True-legacy]" time="0.052" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_real_bridge_count_only_and_shared_first_have_identical_execution_parameters[\u62c9\u4e24\u4e2a\u5408\u9002\u7684Agent-exact-2-2-True-True-typed]" time="0.051" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_mixed_name_and_max_only_preserve_existing_plan_count_without_first[False-legacy]" time="0.105" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_mixed_name_and_max_only_preserve_existing_plan_count_without_first[False-typed]" time="0.044"><failure message="pydantic_core._pydantic_core.ValidationError: 51 validation errors for TypedResult&#10;actions.0.FieldAction.kind&#10;  Input should be 'name', 'purpose' or 'suggest_name' [type=literal_error, input_value='set', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/literal_error&#10;actions.0.FieldAction.target&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='name', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.0.PeopleAction.kind&#10;  Input should be 'people' [type=literal_error, input_value='set', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/literal_error&#10;actions.0.PeopleAction.mode&#10;  Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.0.PeopleAction.people&#10;  Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.0.PeopleAction.target&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='name', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.0.PeopleAction.value&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='评审组', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.0.ReplaceAction.kind&#10;  Input should be 'replace_person' [type=literal_error, input_value='set', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/literal_error&#10;actions.0.ReplaceAction.old&#10;  Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.0.ReplaceAction.new&#10;  Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.0.ReplaceAction.target&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='name', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.0.ReplaceAction.value&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='评审组', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.0.AnswerIdentityAction.kind&#10;  Input should be 'answer_identity' [type=literal_error, input_value='set', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/literal_error&#10;actions.0.AnswerIdentityAction.question&#10;  Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.0.AnswerIdentityAction.candidate&#10;  Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.0.AnswerIdentityAction.target&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='name', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.0.AnswerIdentityAction.value&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='评审组', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.0.PreserveAction.kind&#10;  Input should be 'preserve_people' [type=literal_error, input_value='set', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/literal_error&#10;actions.0.PreserveAction.people&#10;  Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.0.PreserveAction.target&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='name', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.0.PreserveAction.value&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='评审组', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.0.KeepOnlyAction.kind&#10;  Input should be 'keep_only_people' [type=literal_error, input_value='set', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/literal_error&#10;actions.0.KeepOnlyAction.people&#10;  Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.0.KeepOnlyAction.target&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='name', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.0.KeepOnlyAction.value&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='评审组', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.0.PolicyAction.kind&#10;  Input should be 'agent_policy' [type=literal_error, input_value='set', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/literal_error&#10;actions.0.PolicyAction.value&#10;  Input should be 'requested' or 'forbidden' [type=literal_error, input_value='评审组', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/literal_error&#10;actions.0.PolicyAction.target&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='name', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.0.function-after[quantity_shape(), QuantityAction].kind&#10;  Input should be 'quantity' [type=literal_error, input_value='set', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/literal_error&#10;actions.0.function-after[quantity_shape(), QuantityAction].target&#10;  Input should be 'agent', 'human' or 'total' [type=literal_error, input_value='name', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/literal_error&#10;actions.0.function-after[quantity_shape(), QuantityAction].relation&#10;  Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.0.function-after[quantity_shape(), QuantityAction].value&#10;  Input should be a valid integer [type=int_type, input_value='评审组', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/int_type&#10;actions.0.RecommendAction.kind&#10;  Input should be 'recommend' [type=literal_error, input_value='set', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/literal_error&#10;actions.0.RecommendAction.mode&#10;  Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.0.RecommendAction.count&#10;  Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.0.RecommendAction.target&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='name', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.0.RecommendAction.value&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='评审组', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.0.SelectAction.kind&#10;  Input should be 'select' [type=literal_error, input_value='set', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/literal_error&#10;actions.0.SelectAction.index&#10;  Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.0.SelectAction.create&#10;  Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.0.SelectAction.target&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='name', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.0.SelectAction.value&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='评审组', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.0.QueryAction.kind&#10;  Input should be 'query' [type=literal_error, input_value='set', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/literal_error&#10;actions.0.QueryAction.mode&#10;  Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.0.QueryAction.proposalIndices&#10;  Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.0.QueryAction.target&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='name', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.0.QueryAction.value&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='评审组', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.0.ControlAction.kind&#10;  Input should be 'control' [type=literal_error, input_value='set', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/literal_error&#10;actions.0.ControlAction.mode&#10;  Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.0.ControlAction.target&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='name', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.0.ControlAction.value&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='评审组', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden">tmp_path = WindowsPath('C:/Users/DWG/AppData/Local/Temp/pytest-of-DWG/pytest-2408/test_mixed_name_and_max_only_p1')
+protocol = 'typed', reverse = False
+
+    @pytest.mark.parametrize("protocol", ["legacy", "typed"])
+    @pytest.mark.parametrize("reverse", [False, True])
+    def test_mixed_name_and_max_only_preserve_existing_plan_count_without_first(
+            tmp_path, protocol, reverse):
+        outcomes = []
+        for include_first in (False, True):
+            # Separate actual stores let each equivalent proposal execute from an
+            # identical real initial state, without resetting any conversation.
+            service, context, prior, recorder = seed(tmp_path / str(include_first), target=None)
+            text = "群名改为评审组，Agent最多四个"
+            current = replace(context, text=text, message_id="mixed-name-count")
+            count = dict(op="count", target="agent", mode="max", value=4, evidence="Agent最多四个")
+            operations = [dict(op="set", target="name", mode=None, value="评审组", evidence="群名改为评审组"), count]
+            if include_first:
+                operations.append(dict(op="recommend", target=None, mode="first", value=None, evidence="Agent最多四个"))
+            if reverse:
+                operations.reverse()
+            if protocol == "typed":
+                actions = [dict(kind="set", target="name", value="评审组", evidence=item["evidence"])
+                    if item["op"] == "set" else dict(kind="quantity", target="agent", relation="max",
+                        value=4, evidence=item["evidence"]) if item["op"] == "count" else
+                    dict(kind="recommend", mode="first", count=None, evidence=item["evidence"])
+                    for item in operations]
+&gt;               proposed = parse_typed_result(json.dumps(dict(route="related", draft=1, ask=None,
+                    actions=actions), ensure_ascii=False))
+
+tests\test_participant_same_effect_recommendation.py:281: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+raw = '{"route": "related", "draft": 1, "ask": null, "actions": [{"kind": "set", "target": "name", "value": "评审组", "evidence": "群名改为评审组"}, {"kind": "quantity", "target": "agent", "relation": "max", "value": 4, "evidence": "Agent最多四个"}]}'
+
+    def parse_typed_result(raw):
+        original = json.loads(raw)
+&gt;       parsed = TypedResult.model_validate(original)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 51 validation errors for TypedResult
+E       actions.0.FieldAction.kind
+E         Input should be 'name', 'purpose' or 'suggest_name' [type=literal_error, input_value='set', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/literal_error
+E       actions.0.FieldAction.target
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='name', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.0.PeopleAction.kind
+E         Input should be 'people' [type=literal_error, input_value='set', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/literal_error
+E       actions.0.PeopleAction.mode
+E         Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.0.PeopleAction.people
+E         Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.0.PeopleAction.target
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='name', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.0.PeopleAction.value
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='评审组', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.0.ReplaceAction.kind
+E         Input should be 'replace_person' [type=literal_error, input_value='set', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/literal_error
+E       actions.0.ReplaceAction.old
+E         Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.0.ReplaceAction.new
+E         Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.0.ReplaceAction.target
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='name', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.0.ReplaceAction.value
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='评审组', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.0.AnswerIdentityAction.kind
+E         Input should be 'answer_identity' [type=literal_error, input_value='set', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/literal_error
+E       actions.0.AnswerIdentityAction.question
+E         Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.0.AnswerIdentityAction.candidate
+E         Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.0.AnswerIdentityAction.target
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='name', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.0.AnswerIdentityAction.value
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='评审组', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.0.PreserveAction.kind
+E         Input should be 'preserve_people' [type=literal_error, input_value='set', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/literal_error
+E       actions.0.PreserveAction.people
+E         Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.0.PreserveAction.target
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='name', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.0.PreserveAction.value
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='评审组', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.0.KeepOnlyAction.kind
+E         Input should be 'keep_only_people' [type=literal_error, input_value='set', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/literal_error
+E       actions.0.KeepOnlyAction.people
+E         Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.0.KeepOnlyAction.target
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='name', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.0.KeepOnlyAction.value
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='评审组', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.0.PolicyAction.kind
+E         Input should be 'agent_policy' [type=literal_error, input_value='set', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/literal_error
+E       actions.0.PolicyAction.value
+E         Input should be 'requested' or 'forbidden' [type=literal_error, input_value='评审组', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/literal_error
+E       actions.0.PolicyAction.target
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='name', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.0.function-after[quantity_shape(), QuantityAction].kind
+E         Input should be 'quantity' [type=literal_error, input_value='set', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/literal_error
+E       actions.0.function-after[quantity_shape(), QuantityAction].target
+E         Input should be 'agent', 'human' or 'total' [type=literal_error, input_value='name', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/literal_error
+E       actions.0.function-after[quantity_shape(), QuantityAction].relation
+E         Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.0.function-after[quantity_shape(), QuantityAction].value
+E         Input should be a valid integer [type=int_type, input_value='评审组', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/int_type
+E       actions.0.RecommendAction.kind
+E         Input should be 'recommend' [type=literal_error, input_value='set', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/literal_error
+E       actions.0.RecommendAction.mode
+E         Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.0.RecommendAction.count
+E         Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.0.RecommendAction.target
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='name', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.0.RecommendAction.value
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='评审组', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.0.SelectAction.kind
+E         Input should be 'select' [type=literal_error, input_value='set', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/literal_error
+E       actions.0.SelectAction.index
+E         Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.0.SelectAction.create
+E         Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.0.SelectAction.target
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='name', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.0.SelectAction.value
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='评审组', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.0.QueryAction.kind
+E         Input should be 'query' [type=literal_error, input_value='set', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/literal_error
+E       actions.0.QueryAction.mode
+E         Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.0.QueryAction.proposalIndices
+E         Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.0.QueryAction.target
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='name', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.0.QueryAction.value
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='评审组', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.0.ControlAction.kind
+E         Input should be 'control' [type=literal_error, input_value='set', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/literal_error
+E       actions.0.ControlAction.mode
+E         Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.0.ControlAction.target
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='name', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.0.ControlAction.value
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='评审组', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+
+gmagent\group_formation\participant_typed_protocol.py:176: ValidationError</failure></testcase><testcase classname="tests.test_participant_same_effect_recommendation" name="test_mixed_name_and_max_only_preserve_existing_plan_count_without_first[True-legacy]" time="0.116" /><testcase classname="tests.test_participant_same_effect_recommendation" name="test_mixed_name_and_max_only_preserve_existing_plan_count_without_first[True-typed]" time="0.044"><failure message="pydantic_core._pydantic_core.ValidationError: 51 validation errors for TypedResult&#10;actions.1.FieldAction.kind&#10;  Input should be 'name', 'purpose' or 'suggest_name' [type=literal_error, input_value='set', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/literal_error&#10;actions.1.FieldAction.target&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='name', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.1.PeopleAction.kind&#10;  Input should be 'people' [type=literal_error, input_value='set', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/literal_error&#10;actions.1.PeopleAction.mode&#10;  Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.1.PeopleAction.people&#10;  Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.1.PeopleAction.target&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='name', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.1.PeopleAction.value&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='评审组', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.1.ReplaceAction.kind&#10;  Input should be 'replace_person' [type=literal_error, input_value='set', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/literal_error&#10;actions.1.ReplaceAction.old&#10;  Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.1.ReplaceAction.new&#10;  Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.1.ReplaceAction.target&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='name', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.1.ReplaceAction.value&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='评审组', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.1.AnswerIdentityAction.kind&#10;  Input should be 'answer_identity' [type=literal_error, input_value='set', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/literal_error&#10;actions.1.AnswerIdentityAction.question&#10;  Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.1.AnswerIdentityAction.candidate&#10;  Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.1.AnswerIdentityAction.target&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='name', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.1.AnswerIdentityAction.value&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='评审组', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.1.PreserveAction.kind&#10;  Input should be 'preserve_people' [type=literal_error, input_value='set', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/literal_error&#10;actions.1.PreserveAction.people&#10;  Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.1.PreserveAction.target&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='name', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.1.PreserveAction.value&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='评审组', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.1.KeepOnlyAction.kind&#10;  Input should be 'keep_only_people' [type=literal_error, input_value='set', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/literal_error&#10;actions.1.KeepOnlyAction.people&#10;  Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.1.KeepOnlyAction.target&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='name', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.1.KeepOnlyAction.value&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='评审组', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.1.PolicyAction.kind&#10;  Input should be 'agent_policy' [type=literal_error, input_value='set', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/literal_error&#10;actions.1.PolicyAction.value&#10;  Input should be 'requested' or 'forbidden' [type=literal_error, input_value='评审组', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/literal_error&#10;actions.1.PolicyAction.target&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='name', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.1.function-after[quantity_shape(), QuantityAction].kind&#10;  Input should be 'quantity' [type=literal_error, input_value='set', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/literal_error&#10;actions.1.function-after[quantity_shape(), QuantityAction].target&#10;  Input should be 'agent', 'human' or 'total' [type=literal_error, input_value='name', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/literal_error&#10;actions.1.function-after[quantity_shape(), QuantityAction].relation&#10;  Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.1.function-after[quantity_shape(), QuantityAction].value&#10;  Input should be a valid integer [type=int_type, input_value='评审组', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/int_type&#10;actions.1.RecommendAction.kind&#10;  Input should be 'recommend' [type=literal_error, input_value='set', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/literal_error&#10;actions.1.RecommendAction.mode&#10;  Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.1.RecommendAction.count&#10;  Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.1.RecommendAction.target&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='name', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.1.RecommendAction.value&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='评审组', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.1.SelectAction.kind&#10;  Input should be 'select' [type=literal_error, input_value='set', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/literal_error&#10;actions.1.SelectAction.index&#10;  Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.1.SelectAction.create&#10;  Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.1.SelectAction.target&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='name', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.1.SelectAction.value&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='评审组', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.1.QueryAction.kind&#10;  Input should be 'query' [type=literal_error, input_value='set', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/literal_error&#10;actions.1.QueryAction.mode&#10;  Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.1.QueryAction.proposalIndices&#10;  Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.1.QueryAction.target&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='name', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.1.QueryAction.value&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='评审组', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.1.ControlAction.kind&#10;  Input should be 'control' [type=literal_error, input_value='set', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/literal_error&#10;actions.1.ControlAction.mode&#10;  Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/missing&#10;actions.1.ControlAction.target&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='name', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden&#10;actions.1.ControlAction.value&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='评审组', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden">tmp_path = WindowsPath('C:/Users/DWG/AppData/Local/Temp/pytest-of-DWG/pytest-2408/test_mixed_name_and_max_only_p3')
+protocol = 'typed', reverse = True
+
+    @pytest.mark.parametrize("protocol", ["legacy", "typed"])
+    @pytest.mark.parametrize("reverse", [False, True])
+    def test_mixed_name_and_max_only_preserve_existing_plan_count_without_first(
+            tmp_path, protocol, reverse):
+        outcomes = []
+        for include_first in (False, True):
+            # Separate actual stores let each equivalent proposal execute from an
+            # identical real initial state, without resetting any conversation.
+            service, context, prior, recorder = seed(tmp_path / str(include_first), target=None)
+            text = "群名改为评审组，Agent最多四个"
+            current = replace(context, text=text, message_id="mixed-name-count")
+            count = dict(op="count", target="agent", mode="max", value=4, evidence="Agent最多四个")
+            operations = [dict(op="set", target="name", mode=None, value="评审组", evidence="群名改为评审组"), count]
+            if include_first:
+                operations.append(dict(op="recommend", target=None, mode="first", value=None, evidence="Agent最多四个"))
+            if reverse:
+                operations.reverse()
+            if protocol == "typed":
+                actions = [dict(kind="set", target="name", value="评审组", evidence=item["evidence"])
+                    if item["op"] == "set" else dict(kind="quantity", target="agent", relation="max",
+                        value=4, evidence=item["evidence"]) if item["op"] == "count" else
+                    dict(kind="recommend", mode="first", count=None, evidence=item["evidence"])
+                    for item in operations]
+&gt;               proposed = parse_typed_result(json.dumps(dict(route="related", draft=1, ask=None,
+                    actions=actions), ensure_ascii=False))
+
+tests\test_participant_same_effect_recommendation.py:281: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+raw = '{"route": "related", "draft": 1, "ask": null, "actions": [{"kind": "quantity", "target": "agent", "relation": "max", "value": 4, "evidence": "Agent最多四个"}, {"kind": "set", "target": "name", "value": "评审组", "evidence": "群名改为评审组"}]}'
+
+    def parse_typed_result(raw):
+        original = json.loads(raw)
+&gt;       parsed = TypedResult.model_validate(original)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 51 validation errors for TypedResult
+E       actions.1.FieldAction.kind
+E         Input should be 'name', 'purpose' or 'suggest_name' [type=literal_error, input_value='set', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/literal_error
+E       actions.1.FieldAction.target
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='name', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.1.PeopleAction.kind
+E         Input should be 'people' [type=literal_error, input_value='set', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/literal_error
+E       actions.1.PeopleAction.mode
+E         Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.1.PeopleAction.people
+E         Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.1.PeopleAction.target
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='name', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.1.PeopleAction.value
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='评审组', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.1.ReplaceAction.kind
+E         Input should be 'replace_person' [type=literal_error, input_value='set', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/literal_error
+E       actions.1.ReplaceAction.old
+E         Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.1.ReplaceAction.new
+E         Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.1.ReplaceAction.target
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='name', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.1.ReplaceAction.value
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='评审组', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.1.AnswerIdentityAction.kind
+E         Input should be 'answer_identity' [type=literal_error, input_value='set', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/literal_error
+E       actions.1.AnswerIdentityAction.question
+E         Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.1.AnswerIdentityAction.candidate
+E         Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.1.AnswerIdentityAction.target
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='name', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.1.AnswerIdentityAction.value
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='评审组', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.1.PreserveAction.kind
+E         Input should be 'preserve_people' [type=literal_error, input_value='set', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/literal_error
+E       actions.1.PreserveAction.people
+E         Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.1.PreserveAction.target
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='name', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.1.PreserveAction.value
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='评审组', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.1.KeepOnlyAction.kind
+E         Input should be 'keep_only_people' [type=literal_error, input_value='set', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/literal_error
+E       actions.1.KeepOnlyAction.people
+E         Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.1.KeepOnlyAction.target
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='name', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.1.KeepOnlyAction.value
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='评审组', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.1.PolicyAction.kind
+E         Input should be 'agent_policy' [type=literal_error, input_value='set', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/literal_error
+E       actions.1.PolicyAction.value
+E         Input should be 'requested' or 'forbidden' [type=literal_error, input_value='评审组', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/literal_error
+E       actions.1.PolicyAction.target
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='name', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.1.function-after[quantity_shape(), QuantityAction].kind
+E         Input should be 'quantity' [type=literal_error, input_value='set', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/literal_error
+E       actions.1.function-after[quantity_shape(), QuantityAction].target
+E         Input should be 'agent', 'human' or 'total' [type=literal_error, input_value='name', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/literal_error
+E       actions.1.function-after[quantity_shape(), QuantityAction].relation
+E         Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.1.function-after[quantity_shape(), QuantityAction].value
+E         Input should be a valid integer [type=int_type, input_value='评审组', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/int_type
+E       actions.1.RecommendAction.kind
+E         Input should be 'recommend' [type=literal_error, input_value='set', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/literal_error
+E       actions.1.RecommendAction.mode
+E         Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.1.RecommendAction.count
+E         Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.1.RecommendAction.target
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='name', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.1.RecommendAction.value
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='评审组', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.1.SelectAction.kind
+E         Input should be 'select' [type=literal_error, input_value='set', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/literal_error
+E       actions.1.SelectAction.index
+E         Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.1.SelectAction.create
+E         Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.1.SelectAction.target
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='name', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.1.SelectAction.value
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='评审组', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.1.QueryAction.kind
+E         Input should be 'query' [type=literal_error, input_value='set', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/literal_error
+E       actions.1.QueryAction.mode
+E         Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.1.QueryAction.proposalIndices
+E         Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.1.QueryAction.target
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='name', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.1.QueryAction.value
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='评审组', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.1.ControlAction.kind
+E         Input should be 'control' [type=literal_error, input_value='set', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/literal_error
+E       actions.1.ControlAction.mode
+E         Field required [type=missing, input_value={'kind': 'set', 'target':...'群名改为评审组'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.11/v/missing
+E       actions.1.ControlAction.target
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='name', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+E       actions.1.ControlAction.value
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='评审组', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden
+
+gmagent\group_formation\participant_typed_protocol.py:176: ValidationError</failure></testcase></testsuite></testsuites>
