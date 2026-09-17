@@ -26,7 +26,7 @@ def validate_answer_grounding(
         }
         bound_query = (
             permits_lifecycle_answer(observation, payload or {}, interaction.source_delta_indexes)
-            if selected_version() == "i13" else bool(envelopes)
+            if selected_version() in {"i13", "i14"} else bool(envelopes)
         )
         if not (lifecycle_query and bound_query):
             raise ValueError("realtime_query_requires_live_tool_or_agent")

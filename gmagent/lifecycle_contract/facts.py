@@ -66,6 +66,9 @@ def acknowledgement_delta_indexes(observation, payload):
 
 
 def _receipt(envelope, facts):
+    if selected_version() == "i14":
+        from .facts_v14 import receipt
+        return receipt(envelope, facts)
     if selected_version() == "i13":
         from .facts_v13 import receipt
         return receipt(envelope, facts)

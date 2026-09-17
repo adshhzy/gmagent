@@ -61,7 +61,7 @@ def build_action_arbiter_payload(
 
 
 def _open_obligations(values: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    if selected_version() == "i13":
+    if selected_version() in {"i13", "i14"}:
         values = [item for item in values if item.get("status") == "open"]
     fields = (
         "id", "kind", "work_intent_id", "topic", "acceptable_actions",

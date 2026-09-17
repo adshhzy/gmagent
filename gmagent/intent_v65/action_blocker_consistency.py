@@ -4,8 +4,13 @@ from __future__ import annotations
 
 from typing import Any
 
+from ..lifecycle_contract import selected_version
+
 
 def validate_uncovered_blocker_state(decision: Any, observation: Any) -> None:
+    if selected_version() == "i14":
+        # A block event does not establish the absence of human coordination.
+        return
     readiness = {
         item.source_delta_index: item for item in decision.work_readiness
     }

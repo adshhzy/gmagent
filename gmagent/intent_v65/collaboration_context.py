@@ -17,6 +17,7 @@ from .action_execution_coverage import (
 from .active_execution_facts import execution_refs_for_delta
 from .contracts import SemanticObservation
 from .exclusive_change_facts import project_exclusive_changes
+from .collaboration_contract_i14 import coverage_facts
 
 
 def build_collaboration_context(
@@ -76,7 +77,7 @@ def build_collaboration_context(
             }
             for item in linked
         ],
-        "coverage_facts": {
+        "coverage_facts": coverage_facts(observation, {
             "linked_execution_owner_present": any(
                 item.get("execution_owner") for item in linked
             ),
@@ -91,7 +92,7 @@ def build_collaboration_context(
                 not in {"proposer_commitment", "agent_handoff"}
                 for delta in observation.task_deltas
             ),
-        },
+        }),
         "execution_coverage_by_delta": [
             {
                 "delta_index": index,

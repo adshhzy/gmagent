@@ -22,7 +22,7 @@ def query_context_work_refs(observation, work_items):
     These refs locate conversational context. They do not mark linked questions
     answered, close obligations or attest to message delivery.
     """
-    if selected_version() != "i13" or observation.task_deltas:
+    if selected_version() not in {"i13", "i14"} or observation.task_deltas:
         return []
     known = {(str(item.get("type")), str(item.get("id"))) for item in work_items}
     return list(dict.fromkeys(

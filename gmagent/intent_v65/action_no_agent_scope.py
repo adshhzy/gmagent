@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from ..lifecycle_contract import selected_version
+
 
 _VISIBLE_EVENTS = {"block", "cancel", "approval_required"}
 
@@ -34,6 +36,9 @@ def is_human_only_state_update(observation: Any, payload: dict[str, Any]) -> boo
         "actor_has_decision_authority"
     ):
         return False
+    if selected_version() == "i14":
+        # Typed visible events above already exclude blockers from silent-only.
+        return True
     coverage = context.get("coverage_facts") or {}
     return not bool(
         coverage.get("current_message_only_reports_uncovered_block")

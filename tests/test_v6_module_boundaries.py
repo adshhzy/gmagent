@@ -181,6 +181,11 @@ def test_split_orchestrators_remain_bounded() -> None:
         "lifecycle_contract/prompt_v13.py": 100,
         "lifecycle_contract/history_refs.py": 40,
         "lifecycle_contract/answer_scope.py": 60,
+        # I1.4 scoped decision contracts; see docs/I14_MODULE_BOUNDARY_REVIEW.md.
+        "lifecycle_contract/prompt.py": 82,
+        "lifecycle_contract/facts_v14.py": 40,
+        "lifecycle_contract/prompt_v14.py": 40,
+        "intent_v65/collaboration_contract_i14.py": 75,
     }
     bounded.update({ROOT / "gmagent" / name: limit for name, limit in reviewed_limits.items()})
     actual = {
