@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -19,6 +20,7 @@ import sqlite3
 import subprocess
 import sys
 import time
+import zipfile
 
 import httpx
 
@@ -54,6 +56,20 @@ def available_port():
         return sock.getsockname()[1]
 
 
+def snapshot_product(destination):
+    """Freeze committed product bytes so concurrent prompt edits cannot leak in."""
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    archive = subprocess.check_output(["git", "archive", "--format=zip", revision, "gmagent"], cwd=ROOT)
+    destination.mkdir(parents=True)
+    with zipfile.ZipFile(io.BytesIO(archive)) as bundle:
+        for item in bundle.infolist():
+            target = (destination / item.filename).resolve()
+            if not target.is_relative_to(destination.resolve()):
+                raise RuntimeError("product_snapshot_path_outside_destination")
+        bundle.extractall(destination)
+    return revision
+
+
 def credential(path):
     value = os.environ.get("DEEPSEEK_API_KEY")
     if not value and path:
@@ -67,7 +83,9 @@ def credential(path):
     return value
 
 
-def environment(output, key, token):
+def environment(output, key, token, *, max_output_tokens=None):
+    if max_output_tokens is not None and not 128 <= max_output_tokens <= 1024:
+        raise ValueError("max_output_tokens must be within 128..1024")
     output.mkdir(parents=True)
     catalog = output / "synthetic-catalog.json"
     # New participant recommendations read their trusted directory independently
@@ -92,8 +110,10 @@ def environment(output, key, token):
         "GM_GROUP_PROVISIONING_ASYNC_ENABLED": "false", "GM_TASK_GRAPH_DIR": str(output / "graphs"),
         "GM_TASK_GRAPH_S3_BUCKET": "", "GM_AGENT_DECISION_LOG": str(output / "decisions.jsonl"),
         "GM_AGENT_LLM_IO_LOG": str(output / "llm-metadata.jsonl"), "GM_AGENT_LLM_IO_MODE": "metadata",
-        "GM_AGENT_LOG_PAYLOAD_MODE": "metadata",
-        "GM_PARTICIPANT_OPERATION_MAX_OUTPUT_TOKENS": "256"})
+        "GM_AGENT_LOG_PAYLOAD_MODE": "metadata"})
+    # Follow the loaded product default unless explicitly running a budget control.
+    if max_output_tokens is not None:
+        env["GM_PARTICIPANT_OPERATION_MAX_OUTPUT_TOKENS"] = str(max_output_tokens)
     return env
 
 
@@ -190,6 +210,8 @@ def main():
     parser.add_argument("--out", required=True)
     parser.add_argument("--env-file")
     parser.add_argument("--legacy-checkout")
+    parser.add_argument("--max-output-tokens", type=int, choices=range(128, 1025), metavar="128..1024",
+                        help="Explicit parser budget control; omitted uses the loaded product default")
     parser.add_argument("--supplemental", action="store_true", help="Additional diagnostic utterances; kept separate from the paired suite")
     parser.add_argument("--serve", action="store_true", help="Keep the local card UI running until Ctrl+C; no automatic suite")
     args = parser.parse_args()
@@ -200,7 +222,9 @@ def main():
     processes = []
     try:
         new_output = output / "new"
-        env = environment(new_output, key, token)
+        env = environment(new_output, key, token, max_output_tokens=args.max_output_tokens)
+        product_root = output / "product-source"
+        product_revision = snapshot_product(product_root)
         backend_port, host_port = available_port(), available_port()
         while host_port == backend_port:
             host_port = available_port()
@@ -208,13 +232,17 @@ def main():
         manifest = {"model": "deepseek-v4-flash", "realRecommender": True, "realIM": False,
                     "backendWorkers": 2, "debounceMs": 0, "database": "isolated SQLite",
                     "rosterSha256": hashlib.sha256(json.dumps(roster(), sort_keys=True).encode()).hexdigest(),
-                    "newCommit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
+                    "newCommit": product_revision, "productSourceMode": "immutable-git-archive",
                     "harnessSha256": {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in (
                         "scripts/group_formation_local_lab.py", "scripts/run_group_formation_im_benchmark.py",
                         "gmagent/group_formation/im_client.py", "web/participant-im-card.mjs", "web/participant-im-lab.html")},
                     "hostURL": env["GF_LAB_HOST"], "backendURL": env["GF_LAB_BACKEND"]}
         (output / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-        launch("backend", ROOT, env, backend_port, processes)
+        launch("backend", product_root, env, backend_port, processes)
+        with httpx.Client(trust_env=False, timeout=5) as probe:
+            manifest["backendRuntime"] = probe.get(env["GF_LAB_BACKEND"] + "/healthz").json()
+        manifest["parserBudgetOverride"] = args.max_output_tokens
+        (output / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
         launch("host", ROOT, env, host_port, processes)
         print(json.dumps({"ready": env["GF_LAB_HOST"], "pids": [p.pid for p, _, _ in processes]}), flush=True)
         if args.serve:

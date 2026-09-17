@@ -33,6 +33,11 @@ def summarize(path):
             # Older captures lack per-HTTP time windows; same message ID alone
             # cannot attribute a provider call to original delivery vs replay.
             model_calls = None
+        observed_stages = [r for r in traces if r.get("traceId") == row["case"] and r["stage"] != "provider"]
+        if "startedUnix" in row:
+            observed_stages = [r for r in observed_stages if row["startedUnix"] <= r["timestamp"] <= row["completedUnix"]]
+        elif row.get("duplicate"):
+            observed_stages = []
         cards = [d for d in state.get("deliveries", []) if d["payload"].get("groupDraft")]
         case = {"case": row["case"], "duplicate": row.get("duplicate", False), "disposition": state["disposition"],
                 "observedMs": row["observedMs"], "acceptanceMs": round(row["acceptanceMs"], 3),
@@ -51,6 +56,14 @@ def summarize(path):
                 "modelCalls": len(model_calls) if model_calls is not None else None,
                 "providerMs": [r["elapsedMs"] for r in model_calls] if model_calls is not None else None,
                 "finishReasons": [r.get("finishReason") for r in model_calls] if model_calls is not None else None}
+        case["serverTimings"] = state.get("receipt", {}).get("formationTimings", {})
+        case["stageObservations"] = [{k: r.get(k) for k in ("stage", "elapsedMs", "errorType", "reasonCode")}
+                                     for r in observed_stages]
+        case["providerStages"] = [{"stage": r.get("parentStage"), "elapsedMs": r["elapsedMs"],
+                                   "inputTokens": (r.get("usage") or {}).get("prompt_tokens"),
+                                   "outputTokens": (r.get("usage") or {}).get("completion_tokens"),
+                                   "maxOutputTokens": r.get("maxTokens"), "finishReason": r.get("finishReason")}
+                                  for r in model_calls] if model_calls is not None else None
         if draft and row.get("persistedDraft"):
             fields = ["id", "revision", "status", "purpose", "displayName", "participants", "targetAgents", "maxAgents", "pendingRequirements"]
             case["persistedStateMatches"] = all(draft.get(k) == row["persistedDraft"].get(k) for k in fields)
@@ -73,6 +86,28 @@ def summarize(path):
         "requestsWithUnknownUsage": sum(r.get("usage") is None for r in provider),
         "stageFailureCodes": dict(Counter(r["reasonCode"] for r in traces if r.get("reasonCode"))),
         "cases": cases}
+    manifest_file = path / "manifest.json"
+    if manifest_file.exists():
+        manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
+        report["testedCommit"] = manifest.get("newCommit")
+        report["backendRuntime"] = manifest.get("backendRuntime")
+    report["stageTimingNote"] = "Stages are nested observations; do not add provider, parser, recommendation and worker times together. Missing observations are unknown, not zero."
+    report["providerByStage"] = {}
+    for stage in sorted({r.get("parentStage") or "unknown" for r in provider}):
+        calls = [r for r in provider if (r.get("parentStage") or "unknown") == stage]
+        report["providerByStage"][stage] = {
+            "httpLatency": distribution([r["elapsedMs"] for r in calls]),
+            "inputTokens": sum((r.get("usage") or {}).get("prompt_tokens", 0) for r in calls),
+            "outputTokens": sum((r.get("usage") or {}).get("completion_tokens", 0) for r in calls),
+            "usageUnknown": sum(r.get("usage") is None for r in calls),
+            "finishReasons": dict(Counter(str(r.get("finishReason")) for r in calls)),
+        }
+    report["validationObservations"] = {
+        stage: {"calls": len(items), "failed": sum(bool(r.get("errorType")) for r in items),
+                "latency": distribution([r["elapsedMs"] for r in items])}
+        for stage in ("operation_validation", "recommendation_validation")
+        if (items := [r for r in traces if r["stage"] == stage])
+    }
     old_file = path / "old" / "results.json"
     if old_file.exists():
         old = json.loads(old_file.read_text(encoding="utf-8"))

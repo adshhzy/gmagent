@@ -1,0 +1,1396 @@
+{
+  "schemaVersion": "local-im-integration-evidence/1",
+  "realModel": true,
+  "realRecommender": true,
+  "realIM": false,
+  "realExternalGroupCreated": false,
+  "semanticAccuracy": null,
+  "semanticAccuracyNote": "Diagnostic cases, no independent blind gold. Inspect each failure; handled/card is not semantic success.",
+  "samplesAreSmall": true,
+  "uniqueTurns": 15,
+  "repeatRequests": 1,
+  "dispositions": {
+    "handled": 15
+  },
+  "cardTurns": 13,
+  "recommendationTurns": 3,
+  "successfulAgentCardLatency": {
+    "n": 1,
+    "p50Ms": 4229.236,
+    "p95Ms": 4229.236,
+    "maxMs": 4229.236
+  },
+  "allResponseLatency": {
+    "n": 15,
+    "p50Ms": 1690.645,
+    "p95Ms": 7728.159,
+    "maxMs": 7728.159
+  },
+  "acceptanceLatency": {
+    "n": 15,
+    "p50Ms": 15.998,
+    "p95Ms": 22.752,
+    "maxMs": 22.752
+  },
+  "providerRequests": 17,
+  "providerStatuses": {
+    "200": 17
+  },
+  "providerInputTokens": 32618,
+  "providerOutputTokens": 9500,
+  "requestsWithUnknownUsage": 0,
+  "stageFailureCodes": {
+    "unknown_model_reference": 3,
+    "llm_constraint_conflicts_with_explicit_source": 1
+  },
+  "cases": [
+    {
+      "case": "first-1",
+      "duplicate": false,
+      "disposition": "handled",
+      "observedMs": 7728.159,
+      "acceptanceMs": 21.447,
+      "queueMs": 5,
+      "deliveryMs": 7665.973,
+      "browserRenderMs": null,
+      "hasCard": true,
+      "hasRecommendation": false,
+      "recommendationStatus": null,
+      "recommendationFailure": {
+        "schemaVersion": "participant-recommendation-failure/1",
+        "stage": "interpretation",
+        "code": "semantic_contract_rejected",
+        "retryable": false,
+        "exceptionType": "FormationPreparationError",
+        "latencyMs": 6389
+      },
+      "decisionText": "建群草稿「数据库迁移调研群」：测试发起人。\n真人 1 位（包含你），Agent 0 个。\n已记住当前需要 2 个 Agent；Agent 推荐结果未通过约束校验。可稍后说“重新推荐Agent”，不会重复增加人数。真人名单已保留。\n请查看 Agent 推荐并选择，例如“选择第1个Agent方案”；推荐不等于已邀请。\nAgent目标数量为 2，当前已选 0；请补齐或调整选择，未将上限误当作目标人数。",
+      "draftId": "pgd_83c4474963798fa68118f306323f",
+      "revision": 1,
+      "purpose": "调研数据库迁移方案",
+      "displayName": "数据库迁移调研群",
+      "targetAgents": 2,
+      "maxAgents": 3,
+      "participants": [
+        "lab-owner"
+      ],
+      "persistedStateMatches": true,
+      "modelCalls": 3,
+      "providerMs": [
+        1041.597,
+        3435.738,
+        2716.789
+      ],
+      "finishReasons": [
+        "tool_calls",
+        "tool_calls",
+        "tool_calls"
+      ],
+      "serverTimings": {
+        "queueMs": 5,
+        "latestAttemptMs": 7535,
+        "serverTotalMs": 7540,
+        "processingAttempts": 1,
+        "cardDeliveryMs": null
+      },
+      "stageObservations": [
+        {
+          "stage": "operation_validation",
+          "elapsedMs": 0.099,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "participant_parse",
+          "elapsedMs": 1096.409,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "recommendation_validation",
+          "elapsedMs": 0.201,
+          "errorType": "ValidationError",
+          "reasonCode": null
+        },
+        {
+          "stage": "recommendation_validation",
+          "elapsedMs": 0.115,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "recommendation_parse",
+          "elapsedMs": 6387.912,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "recommendation_service",
+          "elapsedMs": 6393.61,
+          "errorType": "FormationPreparationError",
+          "reasonCode": "unknown_model_reference"
+        },
+        {
+          "stage": "agent_recommendation",
+          "elapsedMs": 6393.762,
+          "errorType": "ParticipantRecommendationError",
+          "reasonCode": null
+        },
+        {
+          "stage": "draft_transaction",
+          "elapsedMs": 10.549,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "worker_processing",
+          "elapsedMs": 7625.194,
+          "errorType": null,
+          "reasonCode": null
+        }
+      ],
+      "providerStages": [
+        {
+          "stage": "participant_parse",
+          "elapsedMs": 1041.597,
+          "inputTokens": 1394,
+          "outputTokens": 233,
+          "maxOutputTokens": 1024,
+          "finishReason": "tool_calls"
+        },
+        {
+          "stage": "recommendation_parse",
+          "elapsedMs": 3435.738,
+          "inputTokens": 2435,
+          "outputTokens": 1094,
+          "maxOutputTokens": null,
+          "finishReason": "tool_calls"
+        },
+        {
+          "stage": "recommendation_parse",
+          "elapsedMs": 2716.789,
+          "inputTokens": 2624,
+          "outputTokens": 812,
+          "maxOutputTokens": null,
+          "finishReason": "tool_calls"
+        }
+      ]
+    },
+    {
+      "case": "first-2",
+      "duplicate": false,
+      "disposition": "handled",
+      "observedMs": 4671.148,
+      "acceptanceMs": 22.752,
+      "queueMs": 9,
+      "deliveryMs": 4635.926,
+      "browserRenderMs": null,
+      "hasCard": true,
+      "hasRecommendation": false,
+      "recommendationStatus": null,
+      "recommendationFailure": {
+        "schemaVersion": "participant-recommendation-failure/1",
+        "stage": "interpretation",
+        "code": "semantic_contract_rejected",
+        "retryable": false,
+        "exceptionType": "FormationPreparationError",
+        "latencyMs": 3171
+      },
+      "decisionText": "建群草稿「调研数据库迁移方案群」：测试发起人。\n真人 1 位（包含你），Agent 0 个。\n已记住当前需要 2 个 Agent；Agent 推荐结果未通过约束校验。可稍后说“重新推荐Agent”，不会重复增加人数。真人名单已保留。\n请查看 Agent 推荐并选择，例如“选择第1个Agent方案”；推荐不等于已邀请。\nAgent目标数量为 2，当前已选 0；请补齐或调整选择，未将上限误当作目标人数。",
+      "draftId": "pgd_787ef08f3462da0ffb3b1acdaaf5",
+      "revision": 1,
+      "purpose": "调研数据库迁移方案",
+      "displayName": "调研数据库迁移方案群",
+      "targetAgents": 2,
+      "maxAgents": 3,
+      "participants": [
+        "lab-owner"
+      ],
+      "persistedStateMatches": true,
+      "modelCalls": 2,
+      "providerMs": [
+        1333.936,
+        3150.861
+      ],
+      "finishReasons": [
+        "tool_calls",
+        "tool_calls"
+      ],
+      "serverTimings": {
+        "queueMs": 9,
+        "latestAttemptMs": 4576,
+        "serverTotalMs": 4586,
+        "processingAttempts": 1,
+        "cardDeliveryMs": null
+      },
+      "stageObservations": [
+        {
+          "stage": "operation_validation",
+          "elapsedMs": 0.079,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "participant_parse",
+          "elapsedMs": 1361.346,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "recommendation_validation",
+          "elapsedMs": 0.123,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "recommendation_parse",
+          "elapsedMs": 3181.493,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "recommendation_service",
+          "elapsedMs": 3182.196,
+          "errorType": "FormationPreparationError",
+          "reasonCode": "unknown_model_reference"
+        },
+        {
+          "stage": "agent_recommendation",
+          "elapsedMs": 3182.343,
+          "errorType": "ParticipantRecommendationError",
+          "reasonCode": null
+        },
+        {
+          "stage": "draft_transaction",
+          "elapsedMs": 6.543,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "worker_processing",
+          "elapsedMs": 4585.747,
+          "errorType": null,
+          "reasonCode": null
+        }
+      ],
+      "providerStages": [
+        {
+          "stage": "participant_parse",
+          "elapsedMs": 1333.936,
+          "inputTokens": 1394,
+          "outputTokens": 220,
+          "maxOutputTokens": 1024,
+          "finishReason": "tool_calls"
+        },
+        {
+          "stage": "recommendation_parse",
+          "elapsedMs": 3150.861,
+          "inputTokens": 2435,
+          "outputTokens": 923,
+          "maxOutputTokens": null,
+          "finishReason": "tool_calls"
+        }
+      ]
+    },
+    {
+      "case": "first-3",
+      "duplicate": false,
+      "disposition": "handled",
+      "observedMs": 4261.475,
+      "acceptanceMs": 17.631,
+      "queueMs": 10,
+      "deliveryMs": 4229.236,
+      "browserRenderMs": null,
+      "hasCard": true,
+      "hasRecommendation": true,
+      "recommendationStatus": "recommended",
+      "recommendationFailure": null,
+      "decisionText": "建群草稿「调研数据库迁移方案群」：测试发起人。\n真人 1 位（包含你），Agent 0 个。\n请查看 Agent 推荐并选择，例如“选择第1个Agent方案”；推荐不等于已邀请。\nAgent目标数量为 2，当前已选 0；请补齐或调整选择，未将上限误当作目标人数。",
+      "draftId": "pgd_202aec80c28a5b6c99a663145d17",
+      "revision": 1,
+      "purpose": "调研数据库迁移方案",
+      "displayName": "调研数据库迁移方案群",
+      "targetAgents": 2,
+      "maxAgents": 3,
+      "participants": [
+        "lab-owner"
+      ],
+      "persistedStateMatches": true,
+      "modelCalls": 2,
+      "providerMs": [
+        837.972,
+        3248.547
+      ],
+      "finishReasons": [
+        "tool_calls",
+        "tool_calls"
+      ],
+      "serverTimings": {
+        "queueMs": 10,
+        "latestAttemptMs": 4194,
+        "serverTotalMs": 4203,
+        "processingAttempts": 1,
+        "cardDeliveryMs": null
+      },
+      "stageObservations": [
+        {
+          "stage": "operation_validation",
+          "elapsedMs": 0.092,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "participant_parse",
+          "elapsedMs": 865.186,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "recommendation_validation",
+          "elapsedMs": 0.126,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "recommendation_parse",
+          "elapsedMs": 3280.232,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "recommendation_service",
+          "elapsedMs": 3282.812,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "agent_recommendation",
+          "elapsedMs": 3284.433,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "draft_transaction",
+          "elapsedMs": 17.998,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "worker_processing",
+          "elapsedMs": 4203.19,
+          "errorType": null,
+          "reasonCode": null
+        }
+      ],
+      "providerStages": [
+        {
+          "stage": "participant_parse",
+          "elapsedMs": 837.972,
+          "inputTokens": 1394,
+          "outputTokens": 222,
+          "maxOutputTokens": 1024,
+          "finishReason": "tool_calls"
+        },
+        {
+          "stage": "recommendation_parse",
+          "elapsedMs": 3248.547,
+          "inputTokens": 2435,
+          "outputTokens": 979,
+          "maxOutputTokens": null,
+          "finishReason": "tool_calls"
+        }
+      ]
+    },
+    {
+      "case": "complex-1",
+      "duplicate": false,
+      "disposition": "handled",
+      "observedMs": 1128.538,
+      "acceptanceMs": 17.66,
+      "queueMs": 12,
+      "deliveryMs": null,
+      "browserRenderMs": null,
+      "hasCard": false,
+      "hasRecommendation": false,
+      "recommendationStatus": null,
+      "recommendationFailure": null,
+      "decisionText": "本条操作缺少明确依据，原草稿已保留；请明确要修改的内容。",
+      "draftId": null,
+      "revision": null,
+      "purpose": null,
+      "displayName": null,
+      "targetAgents": null,
+      "maxAgents": null,
+      "participants": [],
+      "persistedStateMatches": null,
+      "modelCalls": 1,
+      "providerMs": [
+        1031.778
+      ],
+      "finishReasons": [
+        "tool_calls"
+      ],
+      "serverTimings": {
+        "queueMs": 12,
+        "latestAttemptMs": 1079,
+        "serverTotalMs": 1092,
+        "processingAttempts": 1,
+        "cardDeliveryMs": null
+      },
+      "stageObservations": [
+        {
+          "stage": "operation_validation",
+          "elapsedMs": 0.074,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "participant_parse",
+          "elapsedMs": 1058.39,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "worker_processing",
+          "elapsedMs": 1089.807,
+          "errorType": null,
+          "reasonCode": null
+        }
+      ],
+      "providerStages": [
+        {
+          "stage": "participant_parse",
+          "elapsedMs": 1031.778,
+          "inputTokens": 1426,
+          "outputTokens": 266,
+          "maxOutputTokens": 1024,
+          "finishReason": "tool_calls"
+        }
+      ]
+    },
+    {
+      "case": "complex-2",
+      "duplicate": false,
+      "disposition": "handled",
+      "observedMs": 1690.645,
+      "acceptanceMs": 20.704,
+      "queueMs": 11,
+      "deliveryMs": null,
+      "browserRenderMs": null,
+      "hasCard": false,
+      "hasRecommendation": false,
+      "recommendationStatus": null,
+      "recommendationFailure": null,
+      "decisionText": "本条操作缺少明确依据，原草稿已保留；请明确要修改的内容。",
+      "draftId": null,
+      "revision": null,
+      "purpose": null,
+      "displayName": null,
+      "targetAgents": null,
+      "maxAgents": null,
+      "participants": [],
+      "persistedStateMatches": null,
+      "modelCalls": 1,
+      "providerMs": [
+        1521.145
+      ],
+      "finishReasons": [
+        "tool_calls"
+      ],
+      "serverTimings": {
+        "queueMs": 11,
+        "latestAttemptMs": 1566,
+        "serverTotalMs": 1577,
+        "processingAttempts": 1,
+        "cardDeliveryMs": null
+      },
+      "stageObservations": [
+        {
+          "stage": "operation_validation",
+          "elapsedMs": 0.079,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "participant_parse",
+          "elapsedMs": 1547.681,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "worker_processing",
+          "elapsedMs": 1575.135,
+          "errorType": null,
+          "reasonCode": null
+        }
+      ],
+      "providerStages": [
+        {
+          "stage": "participant_parse",
+          "elapsedMs": 1521.145,
+          "inputTokens": 1426,
+          "outputTokens": 299,
+          "maxOutputTokens": 1024,
+          "finishReason": "tool_calls"
+        }
+      ]
+    },
+    {
+      "case": "flow-1",
+      "duplicate": false,
+      "disposition": "handled",
+      "observedMs": 4198.612,
+      "acceptanceMs": 15.998,
+      "queueMs": 11,
+      "deliveryMs": 4138.089,
+      "browserRenderMs": null,
+      "hasCard": true,
+      "hasRecommendation": false,
+      "recommendationStatus": null,
+      "recommendationFailure": {
+        "schemaVersion": "participant-recommendation-failure/1",
+        "stage": "interpretation",
+        "code": "semantic_contract_rejected",
+        "retryable": false,
+        "exceptionType": "FormationPreparationError",
+        "latencyMs": 2937
+      },
+      "decisionText": "建群草稿「调研数据库迁移方案群」：测试发起人。\n真人 1 位（包含你），Agent 0 个。\n已记住当前需要 2 个 Agent；Agent 推荐结果未通过约束校验。可稍后说“重新推荐Agent”，不会重复增加人数。真人名单已保留。\n请查看 Agent 推荐并选择，例如“选择第1个Agent方案”；推荐不等于已邀请。\nAgent目标数量为 2，当前已选 0；请补齐或调整选择，未将上限误当作目标人数。",
+      "draftId": "pgd_cf8df524b5acc385f15c4bc7c893",
+      "revision": 1,
+      "purpose": "调研数据库迁移方案",
+      "displayName": "调研数据库迁移方案群",
+      "targetAgents": 2,
+      "maxAgents": 3,
+      "participants": [
+        "lab-owner"
+      ],
+      "persistedStateMatches": true,
+      "modelCalls": 2,
+      "providerMs": [
+        1089.692,
+        2899.008
+      ],
+      "finishReasons": [
+        "tool_calls",
+        "tool_calls"
+      ],
+      "serverTimings": {
+        "queueMs": 11,
+        "latestAttemptMs": 4077,
+        "serverTotalMs": 4087,
+        "processingAttempts": 1,
+        "cardDeliveryMs": null
+      },
+      "stageObservations": [
+        {
+          "stage": "operation_validation",
+          "elapsedMs": 0.069,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "participant_parse",
+          "elapsedMs": 1115.669,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "recommendation_validation",
+          "elapsedMs": 0.111,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "recommendation_parse",
+          "elapsedMs": 2929.94,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "recommendation_service",
+          "elapsedMs": 2930.733,
+          "errorType": "FormationPreparationError",
+          "reasonCode": "unknown_model_reference"
+        },
+        {
+          "stage": "agent_recommendation",
+          "elapsedMs": 2930.925,
+          "errorType": "ParticipantRecommendationError",
+          "reasonCode": null
+        },
+        {
+          "stage": "draft_transaction",
+          "elapsedMs": 6.164,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "worker_processing",
+          "elapsedMs": 4087.452,
+          "errorType": null,
+          "reasonCode": null
+        }
+      ],
+      "providerStages": [
+        {
+          "stage": "participant_parse",
+          "elapsedMs": 1089.692,
+          "inputTokens": 1394,
+          "outputTokens": 234,
+          "maxOutputTokens": 1024,
+          "finishReason": "tool_calls"
+        },
+        {
+          "stage": "recommendation_parse",
+          "elapsedMs": 2899.008,
+          "inputTokens": 2435,
+          "outputTokens": 811,
+          "maxOutputTokens": null,
+          "finishReason": "tool_calls"
+        }
+      ]
+    },
+    {
+      "case": "flow-2",
+      "duplicate": false,
+      "disposition": "handled",
+      "observedMs": 140.115,
+      "acceptanceMs": 8.993,
+      "queueMs": 8,
+      "deliveryMs": 78.767,
+      "browserRenderMs": null,
+      "hasCard": true,
+      "hasRecommendation": false,
+      "recommendationStatus": null,
+      "recommendationFailure": null,
+      "decisionText": "建群草稿「调研数据库迁移方案群」：测试发起人、韩舟。\n真人 2 位（包含你），Agent 0 个。\n已记住当前需要 2 个 Agent；Agent 推荐结果未通过约束校验。可稍后说“重新推荐Agent”，不会重复增加人数。真人名单已保留。\n请查看 Agent 推荐并选择，例如“选择第1个Agent方案”；推荐不等于已邀请。\nAgent目标数量为 2，当前已选 0；请补齐或调整选择，未将上限误当作目标人数。",
+      "draftId": "pgd_cf8df524b5acc385f15c4bc7c893",
+      "revision": 2,
+      "purpose": "调研数据库迁移方案",
+      "displayName": "调研数据库迁移方案群",
+      "targetAgents": 2,
+      "maxAgents": 3,
+      "participants": [
+        "lab-owner",
+        "lab-han"
+      ],
+      "persistedStateMatches": true,
+      "modelCalls": 0,
+      "providerMs": [],
+      "finishReasons": [],
+      "serverTimings": {
+        "queueMs": 8,
+        "latestAttemptMs": 51,
+        "serverTotalMs": 59,
+        "processingAttempts": 1,
+        "cardDeliveryMs": null
+      },
+      "stageObservations": [
+        {
+          "stage": "participant_parse",
+          "elapsedMs": 0.135,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "draft_transaction",
+          "elapsedMs": 6.195,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "worker_processing",
+          "elapsedMs": 64.67,
+          "errorType": null,
+          "reasonCode": null
+        }
+      ],
+      "providerStages": []
+    },
+    {
+      "case": "flow-3",
+      "duplicate": false,
+      "disposition": "handled",
+      "observedMs": 125.44,
+      "acceptanceMs": 13.746,
+      "queueMs": 11,
+      "deliveryMs": 87.646,
+      "browserRenderMs": null,
+      "hasCard": true,
+      "hasRecommendation": false,
+      "recommendationStatus": null,
+      "recommendationFailure": null,
+      "decisionText": "建群草稿「迁移评审组」：测试发起人、韩舟。\n真人 2 位（包含你），Agent 0 个。\n已记住当前需要 2 个 Agent；Agent 推荐结果未通过约束校验。可稍后说“重新推荐Agent”，不会重复增加人数。真人名单已保留。\n请查看 Agent 推荐并选择，例如“选择第1个Agent方案”；推荐不等于已邀请。\nAgent目标数量为 2，当前已选 0；请补齐或调整选择，未将上限误当作目标人数。",
+      "draftId": "pgd_cf8df524b5acc385f15c4bc7c893",
+      "revision": 3,
+      "purpose": "调研数据库迁移方案",
+      "displayName": "迁移评审组",
+      "targetAgents": 2,
+      "maxAgents": 3,
+      "participants": [
+        "lab-owner",
+        "lab-han"
+      ],
+      "persistedStateMatches": true,
+      "modelCalls": 0,
+      "providerMs": [],
+      "finishReasons": [],
+      "serverTimings": {
+        "queueMs": 11,
+        "latestAttemptMs": 47,
+        "serverTotalMs": 58,
+        "processingAttempts": 1,
+        "cardDeliveryMs": null
+      },
+      "stageObservations": [
+        {
+          "stage": "participant_parse",
+          "elapsedMs": 0.14,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "draft_transaction",
+          "elapsedMs": 1.951,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "worker_processing",
+          "elapsedMs": 57.502,
+          "errorType": null,
+          "reasonCode": null
+        }
+      ],
+      "providerStages": []
+    },
+    {
+      "case": "flow-4",
+      "duplicate": false,
+      "disposition": "handled",
+      "observedMs": 1023.552,
+      "acceptanceMs": 8.873,
+      "queueMs": 6,
+      "deliveryMs": 963.228,
+      "browserRenderMs": null,
+      "hasCard": true,
+      "hasRecommendation": false,
+      "recommendationStatus": null,
+      "recommendationFailure": null,
+      "decisionText": "建群草稿「迁移评审组」：测试发起人、韩舟。\n真人 2 位（包含你），Agent 0 个。\n请指定当前方案编号，或说明要选哪一套；没有自动选择。",
+      "draftId": "pgd_cf8df524b5acc385f15c4bc7c893",
+      "revision": 4,
+      "purpose": "调研数据库迁移方案",
+      "displayName": "迁移评审组",
+      "targetAgents": 2,
+      "maxAgents": 3,
+      "participants": [
+        "lab-owner",
+        "lab-han"
+      ],
+      "persistedStateMatches": true,
+      "modelCalls": 1,
+      "providerMs": [
+        860.058
+      ],
+      "finishReasons": [
+        "tool_calls"
+      ],
+      "serverTimings": {
+        "queueMs": 6,
+        "latestAttemptMs": 912,
+        "serverTotalMs": 918,
+        "processingAttempts": 1,
+        "cardDeliveryMs": null
+      },
+      "stageObservations": [
+        {
+          "stage": "operation_validation",
+          "elapsedMs": 0.055,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "participant_parse",
+          "elapsedMs": 886.154,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "draft_transaction",
+          "elapsedMs": 2.473,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "worker_processing",
+          "elapsedMs": 930.587,
+          "errorType": null,
+          "reasonCode": null
+        }
+      ],
+      "providerStages": [
+        {
+          "stage": "participant_parse",
+          "elapsedMs": 860.058,
+          "inputTokens": 1607,
+          "outputTokens": 120,
+          "maxOutputTokens": 1024,
+          "finishReason": "tool_calls"
+        }
+      ]
+    },
+    {
+      "case": "flow-5",
+      "duplicate": false,
+      "disposition": "handled",
+      "observedMs": 106.825,
+      "acceptanceMs": 13.361,
+      "queueMs": 10,
+      "deliveryMs": 91.019,
+      "browserRenderMs": null,
+      "hasCard": true,
+      "hasRecommendation": false,
+      "recommendationStatus": null,
+      "recommendationFailure": null,
+      "decisionText": "当前草稿「迁移评审组」：\n真人成员：测试发起人、韩舟\nAgent成员：暂无\n已解析成员共 2 位（真人 2 位、Agent 0 个），0 位真人待核对。未修改名单。\n真人：目标 未指定，上限 未指定；Agent系统：目标 2，上限 8；总成员：目标 未指定，上限 未指定。真人与总成员均包含发起人。\n待处理要求：选择第1个Agent方案\n建群草稿「迁移评审组」：测试发起人、韩舟。\n真人 2 位（包含你），Agent 0 个。\n请指定当前方案编号，或说明要选哪一套；没有自动选择。",
+      "draftId": "pgd_cf8df524b5acc385f15c4bc7c893",
+      "revision": 4,
+      "purpose": "调研数据库迁移方案",
+      "displayName": "迁移评审组",
+      "targetAgents": 2,
+      "maxAgents": 3,
+      "participants": [
+        "lab-owner",
+        "lab-han"
+      ],
+      "persistedStateMatches": true,
+      "modelCalls": 0,
+      "providerMs": [],
+      "finishReasons": [],
+      "serverTimings": {
+        "queueMs": 10,
+        "latestAttemptMs": 19,
+        "serverTotalMs": 30,
+        "processingAttempts": 1,
+        "cardDeliveryMs": null
+      },
+      "stageObservations": [
+        {
+          "stage": "participant_parse",
+          "elapsedMs": 0.082,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "worker_processing",
+          "elapsedMs": 28.664,
+          "errorType": null,
+          "reasonCode": null
+        }
+      ],
+      "providerStages": []
+    },
+    {
+      "case": "human-1",
+      "duplicate": false,
+      "disposition": "handled",
+      "observedMs": 103.947,
+      "acceptanceMs": 16.113,
+      "queueMs": 9,
+      "deliveryMs": 70.335,
+      "browserRenderMs": null,
+      "hasCard": true,
+      "hasRecommendation": false,
+      "recommendationStatus": null,
+      "recommendationFailure": null,
+      "decisionText": "建群草稿「销售复盘群」：测试发起人、韩舟、何嘉。\n真人 3 位（包含你），Agent 0 个。\n请核对名单；可以继续说“加入某人”“去掉某人”，或“确认建群”。",
+      "draftId": "pgd_a46c9b13fc001952cdadfa395b89",
+      "revision": 1,
+      "purpose": "分析销售数据",
+      "displayName": "销售复盘群",
+      "targetAgents": null,
+      "maxAgents": 3,
+      "participants": [
+        "lab-owner",
+        "lab-han",
+        "lab-he"
+      ],
+      "persistedStateMatches": true,
+      "modelCalls": 0,
+      "providerMs": [],
+      "finishReasons": [],
+      "serverTimings": {
+        "queueMs": 9,
+        "latestAttemptMs": 23,
+        "serverTotalMs": 32,
+        "processingAttempts": 1,
+        "cardDeliveryMs": null
+      },
+      "stageObservations": [
+        {
+          "stage": "participant_parse",
+          "elapsedMs": 0.105,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "draft_transaction",
+          "elapsedMs": 1.291,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "worker_processing",
+          "elapsedMs": 33.674,
+          "errorType": null,
+          "reasonCode": null
+        }
+      ],
+      "providerStages": []
+    },
+    {
+      "case": "human-2",
+      "duplicate": false,
+      "disposition": "handled",
+      "observedMs": 4433.182,
+      "acceptanceMs": 11.236,
+      "queueMs": 6,
+      "deliveryMs": 4402.89,
+      "browserRenderMs": null,
+      "hasCard": true,
+      "hasRecommendation": true,
+      "recommendationStatus": "insufficient_coverage",
+      "recommendationFailure": null,
+      "decisionText": "建群草稿「销售复盘群」：测试发起人、韩舟、何嘉。\n真人 3 位（包含你），Agent 0 个。\n请查看 Agent 推荐并选择，例如“选择第1个Agent方案”；推荐不等于已邀请。\nAgent目标数量为 2，当前已选 0；请补齐或调整选择，未将上限误当作目标人数。",
+      "draftId": "pgd_a46c9b13fc001952cdadfa395b89",
+      "revision": 2,
+      "purpose": "分析销售数据",
+      "displayName": "销售复盘群",
+      "targetAgents": 2,
+      "maxAgents": 3,
+      "participants": [
+        "lab-owner",
+        "lab-han",
+        "lab-he"
+      ],
+      "persistedStateMatches": true,
+      "modelCalls": 2,
+      "providerMs": [
+        917.081,
+        3369.008
+      ],
+      "finishReasons": [
+        "tool_calls",
+        "tool_calls"
+      ],
+      "serverTimings": {
+        "queueMs": 6,
+        "latestAttemptMs": 4373,
+        "serverTotalMs": 4380,
+        "processingAttempts": 1,
+        "cardDeliveryMs": null
+      },
+      "stageObservations": [
+        {
+          "stage": "operation_validation",
+          "elapsedMs": 0.055,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "participant_parse",
+          "elapsedMs": 943.255,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "recommendation_validation",
+          "elapsedMs": 0.129,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "recommendation_parse",
+          "elapsedMs": 3400.444,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "recommendation_service",
+          "elapsedMs": 3402.761,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "agent_recommendation",
+          "elapsedMs": 3404.428,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "draft_transaction",
+          "elapsedMs": 2.002,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "worker_processing",
+          "elapsedMs": 4385.947,
+          "errorType": null,
+          "reasonCode": null
+        }
+      ],
+      "providerStages": [
+        {
+          "stage": "participant_parse",
+          "elapsedMs": 917.081,
+          "inputTokens": 1595,
+          "outputTokens": 119,
+          "maxOutputTokens": 1024,
+          "finishReason": "tool_calls"
+        },
+        {
+          "stage": "recommendation_parse",
+          "elapsedMs": 3369.008,
+          "inputTokens": 2410,
+          "outputTokens": 946,
+          "maxOutputTokens": null,
+          "finishReason": "tool_calls"
+        }
+      ]
+    },
+    {
+      "case": "mixed-1",
+      "duplicate": false,
+      "disposition": "handled",
+      "observedMs": 4668.844,
+      "acceptanceMs": 17.709,
+      "queueMs": 9,
+      "deliveryMs": 4649.133,
+      "browserRenderMs": null,
+      "hasCard": true,
+      "hasRecommendation": false,
+      "recommendationStatus": null,
+      "recommendationFailure": {
+        "schemaVersion": "participant-recommendation-failure/1",
+        "stage": "interpretation",
+        "code": "semantic_contract_rejected",
+        "retryable": false,
+        "exceptionType": "FormationPreparationError",
+        "latencyMs": 3641
+      },
+      "decisionText": "建群草稿「数据库迁移群」：测试发起人、韩舟。\n真人 2 位（包含你），Agent 0 个。\n已记住当前需要 2 个 Agent；Agent 推荐结果未通过约束校验。可稍后说“重新推荐Agent”，不会重复增加人数。真人名单已保留。\n请查看 Agent 推荐并选择，例如“选择第1个Agent方案”；推荐不等于已邀请。\nAgent目标数量为 2，当前已选 0；请补齐或调整选择，未将上限误当作目标人数。",
+      "draftId": "pgd_0d2df58dad7befc9637daf8a8d91",
+      "revision": 1,
+      "purpose": "讨论数据库迁移",
+      "displayName": "数据库迁移群",
+      "targetAgents": 2,
+      "maxAgents": 3,
+      "participants": [
+        "lab-owner",
+        "lab-han"
+      ],
+      "persistedStateMatches": true,
+      "modelCalls": 2,
+      "providerMs": [
+        921.234,
+        3611.624
+      ],
+      "finishReasons": [
+        "tool_calls",
+        "tool_calls"
+      ],
+      "serverTimings": {
+        "queueMs": 9,
+        "latestAttemptMs": 4617,
+        "serverTotalMs": 4626,
+        "processingAttempts": 1,
+        "cardDeliveryMs": null
+      },
+      "stageObservations": [
+        {
+          "stage": "operation_validation",
+          "elapsedMs": 0.091,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "participant_parse",
+          "elapsedMs": 948.405,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "recommendation_validation",
+          "elapsedMs": 0.152,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "recommendation_parse",
+          "elapsedMs": 3641.764,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "recommendation_service",
+          "elapsedMs": 3642.517,
+          "errorType": "FormationPreparationError",
+          "reasonCode": "llm_constraint_conflicts_with_explicit_source"
+        },
+        {
+          "stage": "agent_recommendation",
+          "elapsedMs": 3642.7,
+          "errorType": "ParticipantRecommendationError",
+          "reasonCode": null
+        },
+        {
+          "stage": "draft_transaction",
+          "elapsedMs": 1.811,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "worker_processing",
+          "elapsedMs": 4627.892,
+          "errorType": null,
+          "reasonCode": null
+        }
+      ],
+      "providerStages": [
+        {
+          "stage": "participant_parse",
+          "elapsedMs": 921.234,
+          "inputTokens": 1393,
+          "outputTokens": 232,
+          "maxOutputTokens": 1024,
+          "finishReason": "tool_calls"
+        },
+        {
+          "stage": "recommendation_parse",
+          "elapsedMs": 3611.624,
+          "inputTokens": 2416,
+          "outputTokens": 1016,
+          "maxOutputTokens": null,
+          "finishReason": "tool_calls"
+        }
+      ]
+    },
+    {
+      "case": "mixed-2",
+      "duplicate": false,
+      "disposition": "handled",
+      "observedMs": 93.338,
+      "acceptanceMs": 8.289,
+      "queueMs": 7,
+      "deliveryMs": 57.858,
+      "browserRenderMs": null,
+      "hasCard": true,
+      "hasRecommendation": false,
+      "recommendationStatus": null,
+      "recommendationFailure": null,
+      "decisionText": "建群草稿「数据库迁移群」：测试发起人、韩舟、何嘉。\n真人 3 位（包含你），Agent 0 个。\n已记住当前需要 2 个 Agent；Agent 推荐结果未通过约束校验。可稍后说“重新推荐Agent”，不会重复增加人数。真人名单已保留。\n请查看 Agent 推荐并选择，例如“选择第1个Agent方案”；推荐不等于已邀请。\nAgent目标数量为 2，当前已选 0；请补齐或调整选择，未将上限误当作目标人数。",
+      "draftId": "pgd_0d2df58dad7befc9637daf8a8d91",
+      "revision": 2,
+      "purpose": "讨论数据库迁移",
+      "displayName": "数据库迁移群",
+      "targetAgents": 2,
+      "maxAgents": 3,
+      "participants": [
+        "lab-owner",
+        "lab-han",
+        "lab-he"
+      ],
+      "persistedStateMatches": true,
+      "modelCalls": 0,
+      "providerMs": [],
+      "finishReasons": [],
+      "serverTimings": {
+        "queueMs": 7,
+        "latestAttemptMs": 25,
+        "serverTotalMs": 32,
+        "processingAttempts": 1,
+        "cardDeliveryMs": null
+      },
+      "stageObservations": [
+        {
+          "stage": "participant_parse",
+          "elapsedMs": 0.125,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "draft_transaction",
+          "elapsedMs": 1.502,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "worker_processing",
+          "elapsedMs": 35.524,
+          "errorType": null,
+          "reasonCode": null
+        }
+      ],
+      "providerStages": []
+    },
+    {
+      "case": "mixed-3",
+      "duplicate": false,
+      "disposition": "handled",
+      "observedMs": 3652.584,
+      "acceptanceMs": 9.07,
+      "queueMs": 7,
+      "deliveryMs": 3592.66,
+      "browserRenderMs": null,
+      "hasCard": true,
+      "hasRecommendation": true,
+      "recommendationStatus": "insufficient_coverage",
+      "recommendationFailure": null,
+      "decisionText": "建群草稿「数据库迁移群」：测试发起人、韩舟、何嘉。\n真人 3 位（包含你），Agent 0 个。\n请查看 Agent 推荐并选择，例如“选择第1个Agent方案”；推荐不等于已邀请。\nAgent目标数量为 2，当前已选 0；请补齐或调整选择，未将上限误当作目标人数。",
+      "draftId": "pgd_0d2df58dad7befc9637daf8a8d91",
+      "revision": 3,
+      "purpose": "讨论服务迁移",
+      "displayName": "数据库迁移群",
+      "targetAgents": 2,
+      "maxAgents": 3,
+      "participants": [
+        "lab-owner",
+        "lab-han",
+        "lab-he"
+      ],
+      "persistedStateMatches": true,
+      "modelCalls": 1,
+      "providerMs": [
+        3499.76
+      ],
+      "finishReasons": [
+        "tool_calls"
+      ],
+      "serverTimings": {
+        "queueMs": 7,
+        "latestAttemptMs": 3566,
+        "serverTotalMs": 3573,
+        "processingAttempts": 1,
+        "cardDeliveryMs": null
+      },
+      "stageObservations": [
+        {
+          "stage": "participant_parse",
+          "elapsedMs": 0.108,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "recommendation_validation",
+          "elapsedMs": 0.28,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "recommendation_parse",
+          "elapsedMs": 3531.536,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "recommendation_service",
+          "elapsedMs": 3534.153,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "agent_recommendation",
+          "elapsedMs": 3536.068,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "draft_transaction",
+          "elapsedMs": 6.041,
+          "errorType": null,
+          "reasonCode": null
+        },
+        {
+          "stage": "worker_processing",
+          "elapsedMs": 3578.085,
+          "errorType": null,
+          "reasonCode": null
+        }
+      ],
+      "providerStages": [
+        {
+          "stage": "recommendation_parse",
+          "elapsedMs": 3499.76,
+          "inputTokens": 2405,
+          "outputTokens": 974,
+          "maxOutputTokens": null,
+          "finishReason": "tool_calls"
+        }
+      ]
+    },
+    {
+      "case": "first-1",
+      "duplicate": true,
+      "disposition": "handled",
+      "observedMs": 20.895,
+      "acceptanceMs": 7.464,
+      "queueMs": 5,
+      "deliveryMs": 7665.973,
+      "browserRenderMs": null,
+      "hasCard": true,
+      "hasRecommendation": false,
+      "recommendationStatus": null,
+      "recommendationFailure": {
+        "schemaVersion": "participant-recommendation-failure/1",
+        "stage": "interpretation",
+        "code": "semantic_contract_rejected",
+        "retryable": false,
+        "exceptionType": "FormationPreparationError",
+        "latencyMs": 6389
+      },
+      "decisionText": "建群草稿「数据库迁移调研群」：测试发起人。\n真人 1 位（包含你），Agent 0 个。\n已记住当前需要 2 个 Agent；Agent 推荐结果未通过约束校验。可稍后说“重新推荐Agent”，不会重复增加人数。真人名单已保留。\n请查看 Agent 推荐并选择，例如“选择第1个Agent方案”；推荐不等于已邀请。\nAgent目标数量为 2，当前已选 0；请补齐或调整选择，未将上限误当作目标人数。",
+      "draftId": "pgd_83c4474963798fa68118f306323f",
+      "revision": 1,
+      "purpose": "调研数据库迁移方案",
+      "displayName": "数据库迁移调研群",
+      "targetAgents": 2,
+      "maxAgents": 3,
+      "participants": [
+        "lab-owner"
+      ],
+      "persistedStateMatches": true,
+      "modelCalls": 0,
+      "providerMs": [],
+      "finishReasons": [],
+      "serverTimings": {
+        "queueMs": 5,
+        "latestAttemptMs": 7535,
+        "serverTotalMs": 7540,
+        "processingAttempts": 1,
+        "cardDeliveryMs": null,
+        "acceptanceMs": 1
+      },
+      "stageObservations": [],
+      "providerStages": []
+    }
+  ],
+  "testedCommit": "5b733041d944bbbd69ffcb21f8d173ac5efb878b",
+  "backendRuntime": {
+    "ok": true,
+    "realModel": true,
+    "realRecommender": true,
+    "realIMExecutor": false,
+    "parserMaxOutputTokens": 1024,
+    "parserTimeoutSeconds": 3,
+    "parserProtocol": "legacy",
+    "productSourceSha256": {
+      "gmagent.group_formation.participants": "99cc15335e48f7d8d183cd6ec7ffe18a0f01570eb06abae6b84af45e7a6841f4",
+      "gmagent.group_formation.participant_operations": "3928249ab55a013cfb13792385eee7c4518b0a260dd8acf87b953069652145bd",
+      "gmagent.group_formation.participant_pending": "5624723470454cc675ab6b02f8e14c6bc7a30fcabd2e7d5699a8162158a72bd5"
+    }
+  },
+  "stageTimingNote": "Stages are nested observations; do not add provider, parser, recommendation and worker times together. Missing observations are unknown, not zero."
+}

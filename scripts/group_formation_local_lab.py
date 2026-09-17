@@ -10,6 +10,7 @@ from contextlib import asynccontextmanager, contextmanager, suppress
 from contextvars import ContextVar
 from datetime import datetime, timezone
 import functools
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -134,9 +135,11 @@ def instrument(*, legacy=False):
 
     async def process_job(self, job, worker_id):
         token = TRACE.set(job["payload"].get("traceId") or job["payload"].get("messageId"))
+        started = time.perf_counter()
         try:
             return await original_job(self, job, worker_id)
         finally:
+            record("worker_processing", elapsedMs=round((time.perf_counter() - started) * 1000, 3))
             TRACE.reset(token)
     AsyncIMProcessingService._process_job = process_job
     watch(ParticipantFormationService, "interpret", "participant_parse")
@@ -144,6 +147,28 @@ def instrument(*, legacy=False):
     watch(GroupFormationLLMInterpreter, "interpret_request", "recommendation_parse")
     from gmagent.group_formation.service import GroupFormationService
     watch(GroupFormationService, "recommend_async", "recommendation_service")
+
+    def watch_sync(owner, name, stage):
+        original = getattr(owner, name)
+
+        @functools.wraps(original)
+        def wrapped(*args, **kwargs):
+            started = time.perf_counter()
+            error = None
+            try:
+                return original(*args, **kwargs)
+            except BaseException as exc:
+                error = type(exc).__name__
+                raise
+            finally:
+                record(stage, elapsedMs=round((time.perf_counter() - started) * 1000, 3), errorType=error)
+        setattr(owner, name, wrapped)
+
+    from gmagent.group_formation import participant_operations, llm_interpreter
+    from gmagent.group_formation.participant_repository import ParticipantDraftRepository
+    watch_sync(participant_operations, "parse_operation_result", "operation_validation")
+    watch_sync(llm_interpreter, "parse_group_formation_analysis", "recommendation_validation")
+    watch_sync(ParticipantDraftRepository, "mutate", "draft_transaction")
 
 
 def backend_app():
@@ -168,7 +193,26 @@ def backend_app():
 
     @app.get("/healthz")
     def health():
-        return {"ok": True, "realModel": True, "realRecommender": True, "realIMExecutor": False}
+        import inspect
+        from gmagent.group_formation import participants, participant_operations, participant_pending
+        from gmagent.group_formation.continuation import setting, timeout_seconds
+        # Read the actual default from the loaded implementation, avoiding another
+        # stale harness constant that could disagree with the provider request.
+        import ast
+        source = inspect.getsource(participants)
+        defaults = [node.args[1].value for node in ast.walk(ast.parse(source))
+                    if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+                    and node.func.id == "setting" and len(node.args) >= 2
+                    and isinstance(node.args[0], ast.Constant)
+                    and node.args[0].value == "GM_PARTICIPANT_OPERATION_MAX_OUTPUT_TOKENS"]
+        default = defaults[0] if len(defaults) == 1 else None
+        return {"ok": True, "realModel": True, "realRecommender": True, "realIMExecutor": False,
+                "parserMaxOutputTokens": setting("GM_PARTICIPANT_OPERATION_MAX_OUTPUT_TOKENS", default, 128, 1024)
+                    if default is not None else None,
+                "parserTimeoutSeconds": timeout_seconds(),
+                "parserProtocol": os.getenv("GM_PARTICIPANT_OPERATION_PROTOCOL", "legacy"),
+                "productSourceSha256": {module.__name__: hashlib.sha256(Path(module.__file__).read_bytes()).hexdigest()
+                                        for module in (participants, participant_operations, participant_pending)}}
     return app
 
 
