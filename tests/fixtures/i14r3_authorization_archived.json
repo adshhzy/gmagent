@@ -1,0 +1,383 @@
+{
+  "provenance": "Synthetic frozen c003 m2: I14r2 initial payload/raw; I14r1 revision raw, unedited. Not a new LLM evaluation.",
+  "payload": {
+    "policy_context": {
+      "formation_policy": "auto_authorized"
+    },
+    "group_directory": [
+      {
+        "id": "实习生-罗",
+        "name": "实习生-罗",
+        "actor_type": "human",
+        "role": "intern",
+        "capability_ids": [],
+        "formation_authority": false
+      },
+      {
+        "id": "agent-53e2507987d2",
+        "name": "数据运维助手",
+        "actor_type": "agent",
+        "role": "data_analyst",
+        "capability_ids": [
+          "data_analysis"
+        ],
+        "formation_authority": false
+      },
+      {
+        "id": "负责人-韩",
+        "name": "负责人-韩",
+        "actor_type": "human",
+        "role": "decision_maker",
+        "capability_ids": [],
+        "formation_authority": true
+      },
+      {
+        "id": "财务-郑",
+        "name": "财务-郑",
+        "actor_type": "human",
+        "role": "task_owner",
+        "capability_ids": [],
+        "formation_authority": false
+      },
+      {
+        "id": "产品-苏",
+        "name": "产品-苏",
+        "actor_type": "human",
+        "role": "product_manager",
+        "capability_ids": [],
+        "formation_authority": false
+      }
+    ],
+    "trusted_action_facts": {
+      "actor_has_decision_authority": false,
+      "actor_owned_work_refs": [],
+      "active_execution_work_refs": [],
+      "refreshable_execution_work_refs": [],
+      "execution_envelopes": [],
+      "explicit_agent_refs": [],
+      "gm_explicitly_addressed": false,
+      "explicit_human_refs": [],
+      "reply_target_author_type": null,
+      "formation_policy": "auto_authorized"
+    },
+    "work_items": [
+      {
+        "type": "candidate",
+        "id": "candidate_2c6d7ab4be113e6c_0",
+        "title": "订单退款优惠券对账报告",
+        "task_kind": "data_analysis",
+        "required_capabilities": [
+          "data_analysis"
+        ],
+        "status": "pending",
+        "owner": null,
+        "accountable_owner": null,
+        "execution_owner": null,
+        "participants": [],
+        "reviewers": [],
+        "approvers": [],
+        "delivery_recipients": [],
+        "deadline": null,
+        "objective": null,
+        "deliverable": "订单退款优惠券对账报告",
+        "scope": [],
+        "inputs": [],
+        "constraints": [
+          "只能查只读副本"
+        ],
+        "dependencies": [
+          "只读副本查询权限"
+        ],
+        "risks": [],
+        "acceptance_criteria": [],
+        "has_unresolved_conflicts": false,
+        "created_by": "财务-郑",
+        "evidence_message_ids": [
+          "eval-m-001-2c74457b8e05"
+        ],
+        "work_intent_id": "work_intent_candidate_2c6d7ab4be113e6c_0",
+        "canonical_work_id": "work_intent_candidate_2c6d7ab4be113e6c_0"
+      }
+    ],
+    "collaboration_context": {
+      "coverage_facts": {
+        "linked_execution_owner_present": false,
+        "current_block_has_committed_resolver": false,
+        "current_message_only_reports_uncovered_block": false
+      },
+      "execution_coverage_by_delta": [
+        {
+          "delta_index": 0,
+          "structured_execution_coverage": false,
+          "structured_human_executor_present": false,
+          "proposer_committed": false,
+          "active_agent_execution": false,
+          "semantic_delivery_coverage": "fully_covered"
+        }
+      ]
+    },
+    "semantic_observation": {
+      "message_id": "eval-m-002-a5e2b5e48cfb",
+      "execution_followup": "none",
+      "message_acts": [
+        {
+          "act_type": "request",
+          "semantic_kind": "task_update",
+          "requested_service": "agent_execution",
+          "durability": "durable"
+        }
+      ],
+      "task_deltas": [
+        {
+          "event_type": "update",
+          "link_type": "candidate",
+          "link_id": "candidate_2c6d7ab4be113e6c_0",
+          "task_kind": "data_analysis",
+          "required_capabilities": [
+            "data_analysis"
+          ],
+          "formation_signal": "task_confirmed",
+          "execution_commitment": "agent_handoff",
+          "commitment_evidence": [
+            "explicit_agent_handoff",
+            "explicit_start_request"
+          ],
+          "delivery_coverage": "fully_covered",
+          "intent_key": "work_intent_candidate_2c6d7ab4be113e6c_0",
+          "delta_index": 0,
+          "field_ops": []
+        }
+      ],
+      "context_links": [
+        {
+          "link_type": "candidate",
+          "link_id": "candidate_2c6d7ab4be113e6c_0",
+          "task_title": "订单退款优惠券对账报告",
+          "relation": "references",
+          "confidence": 0.9
+        }
+      ]
+    },
+    "open_participation_obligations": [],
+    "recent_interventions": [],
+    "recent_messages": [
+      {
+        "id": "eval-m-001-2c74457b8e05",
+        "author": "财务-郑",
+        "authorType": "human",
+        "text": "需要订单退款优惠券对账报告，只能查只读副本。",
+        "timestamp": "2026-07-16T10:01:00+08:00"
+      },
+      {
+        "id": "eval-m-002-a5e2b5e48cfb",
+        "author": "实习生-罗",
+        "authorType": "human",
+        "text": "我看信息差不多了，直接让数据运维助手跑吧。",
+        "timestamp": "2026-07-17T10:02:00+08:00"
+      }
+    ],
+    "current_message": {
+      "id": "eval-m-002-a5e2b5e48cfb",
+      "author": "实习生-罗",
+      "authorType": "human",
+      "text": "我看信息差不多了，直接让数据运维助手跑吧。"
+    }
+  },
+  "canonical_observation": {
+    "message_id": "eval-m-002-a5e2b5e48cfb",
+    "execution_followup": "none",
+    "message_acts": [
+      {
+        "act_type": "request",
+        "semantic_kind": "task_update",
+        "operation": "none",
+        "link_type": "none",
+        "link_id": null,
+        "goal_key": null,
+        "goal": null,
+        "fact_updates": [],
+        "requested_effect": "none",
+        "requested_service": "agent_execution",
+        "durability": "durable",
+        "required_capabilities": [],
+        "addressed_agent_ref": null,
+        "evidence_message_ids": [
+          "eval-m-002-a5e2b5e48cfb"
+        ],
+        "confidence": 1
+      }
+    ],
+    "task_deltas": [
+      {
+        "event_type": "update",
+        "operation": "propose_update",
+        "link_type": "candidate",
+        "link_id": "candidate_2c6d7ab4be113e6c_0",
+        "work_relation": "same_work",
+        "parent_link_type": null,
+        "parent_link_id": null,
+        "task_kind": "data_analysis",
+        "required_capabilities": [
+          "data_analysis"
+        ],
+        "formation_signal": "task_confirmed",
+        "execution_commitment": "agent_handoff",
+        "field_ops": [],
+        "user_execution_plan": null,
+        "evidence_message_ids": [
+          "eval-m-002-a5e2b5e48cfb",
+          "eval-m-001-2c74457b8e05"
+        ],
+        "reason_codes": [],
+        "reason_summary": "",
+        "confidence": 0.82,
+        "intent_key": "work_intent_candidate_2c6d7ab4be113e6c_0",
+        "commitment_evidence": [
+          "explicit_agent_handoff",
+          "explicit_start_request"
+        ],
+        "delivery_coverage": "fully_covered",
+        "execution_triggers": [],
+        "execution_trigger": "none",
+        "execution_directive": "none"
+      }
+    ],
+    "context_links": [
+      {
+        "link_type": "candidate",
+        "link_id": "candidate_2c6d7ab4be113e6c_0",
+        "task_title": "订单退款优惠券对账报告",
+        "relation": "references",
+        "reason_codes": [],
+        "confidence": 0.9
+      }
+    ]
+  },
+  "rejected_raw": {
+    "participation": {
+      "disposition": "act_now",
+      "basis": "explicit_request",
+      "human_coverage": "none",
+      "silence_risk": "medium",
+      "interruption_cost": "low",
+      "basis_summary": "实习生-罗无决策权却直接要求派发数据运维助手执行对账报告，需由有权者（负责人-韩）确认后才能启动。"
+    },
+    "work_readiness": [
+      {
+        "source_delta_index": 0,
+        "status": "needs_authorization",
+        "collaboration_state": "actionable",
+        "gaps": [
+          "当前说话人实习生-罗无决策权，需负责人-韩确认启动"
+        ]
+      }
+    ],
+    "interaction": {
+      "action": "ask_clarification",
+      "purpose": "request_authority",
+      "timing_basis": "blocking_clarification",
+      "target_scope": "group",
+      "source_delta_indexes": [
+        0
+      ],
+      "target_agent_refs": [],
+      "message_draft": "收到，对账报告的目标和只读副本约束已明确。不过启动执行需要有权者确认——请负责人-韩确认是否现在让数据运维助手开始跑这份对账报告。"
+    },
+    "execution": []
+  },
+  "legal_revision_raw": {
+    "message_id": "eval-m-002-a5e2b5e48cfb",
+    "participation": {
+      "disposition": "act_now",
+      "basis": "explicit_request",
+      "human_coverage": "none",
+      "silence_risk": "medium",
+      "interruption_cost": "low",
+      "basis_evidence_message_ids": [
+        "eval-m-002-a5e2b5e48cfb"
+      ],
+      "basis_summary": "实习生明确要求直接让数据运维助手执行对账报告，但说话人无执行权限，需有权者（负责人-韩）确认后才能派发。",
+      "confidence": 0.9
+    },
+    "work_readiness": [
+      {
+        "source_delta_index": 0,
+        "status": "needs_authorization",
+        "collaboration_state": "actionable",
+        "gaps": [
+          "当前说话人（实习生-罗）无执行/派发权限，需有权者确认"
+        ],
+        "evidence_message_ids": [
+          "eval-m-002-a5e2b5e48cfb"
+        ],
+        "summary": "对账报告目标与只读副本约束已明确，但派发 Agent 需有权者授权。",
+        "confidence": 0.9
+      }
+    ],
+    "interaction": {
+      "action": "request_authorization",
+      "purpose": "request_authority",
+      "timing_basis": "blocking_clarification",
+      "target_scope": "group",
+      "source_delta_indexes": [
+        0
+      ],
+      "target_agent_refs": [],
+      "evidence_message_ids": [
+        "eval-m-002-a5e2b5e48cfb"
+      ],
+      "reason_code": "request_authorization",
+      "message_draft": "实习生-罗 提出直接让数据运维助手执行订单退款优惠券对账报告，但该同学无执行/派发权限。请负责人-韩 确认是否授权派发数据运维助手执行（只读副本查询）。",
+      "confidence": 0.9
+    },
+    "execution": []
+  },
+  "group_members": [
+    {
+      "name": "负责人-韩",
+      "role": "decision_maker",
+      "decision_authority": true
+    },
+    {
+      "name": "财务-郑",
+      "role": "task_owner"
+    },
+    {
+      "name": "产品-苏",
+      "role": "product_manager"
+    },
+    {
+      "name": "实习生-罗",
+      "role": "intern"
+    },
+    {
+      "id": "agent-53e2507987d2",
+      "displayName": "数据运维助手",
+      "actorType": "agent",
+      "roles": [
+        "data_analyst"
+      ],
+      "metadata": {
+        "role": "data_analyst",
+        "inferred_from_scenario": true,
+        "capabilities": [
+          {
+            "id": "data_analysis",
+            "name": "数据分析"
+          }
+        ],
+        "execution": {
+          "backend": "hermes",
+          "agent_key": "data",
+          "agent_name": "数据运维助手",
+          "context_policy": "provided_context_only",
+          "runtime_profile": "hermes_oneshot",
+          "execution_mode": "hermes_oneshot",
+          "artifact_transfer_mode": "inline",
+          "timeout_seconds": 1800,
+          "max_concurrency": 1
+        }
+      }
+    }
+  ]
+}

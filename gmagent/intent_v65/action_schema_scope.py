@@ -26,6 +26,7 @@ from .action_lifecycle_interaction_scope import constrain_authorized_lifecycle_i
 from ..oneshot_entry.action_boundary import agent_interaction_reason
 from ..lifecycle_contract.facts import lifecycle_action_scope
 from .action_approval_schema import constrain_approval_schema
+from ..lifecycle_contract import selected_version
 
 def scoped_action_schema(
     observation: SemanticObservation,
@@ -58,7 +59,11 @@ def scoped_action_schema(
     if has_runtime_context and not explicit_agent_refs:
         allowed_execution.discard("invoke_agent")
     if has_runtime_context and not (explicit_agent_refs or gm_addressed):
-        if agent_interaction != "agent_execution_request":
+        # Asking for authority is not invoking an Agent or granting authority.
+        observed_handoff = selected_version() == "i14" and any(
+            d.execution_commitment == "agent_handoff" and "explicit_agent_handoff" in d.commitment_evidence
+            for d in observation.task_deltas)
+        if agent_interaction != "agent_execution_request" and not observed_handoff:
             allowed_interaction.discard("request_authorization")
         allowed_execution.discard("request_approval")
     if explicit_agent_refs:

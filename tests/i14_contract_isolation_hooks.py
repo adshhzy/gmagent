@@ -39,6 +39,13 @@ I14_CONTRACT_HOOKS = {
         ("        validate_action_wire_schema(\n", "        validate_schema_data(\n"),
     ],
     "intent_v65/action_schema_scope.py": [
+        ("from ..lifecycle_contract import selected_version\n", ""),
+        ('        # Asking for authority is not invoking an Agent or granting authority.\n'
+         '        observed_handoff = selected_version() == "i14" and any(\n'
+         '            d.execution_commitment == "agent_handoff" and "explicit_agent_handoff" in d.commitment_evidence\n'
+         '            for d in observation.task_deltas)\n', ""),
+        ('        if agent_interaction != "agent_execution_request" and not observed_handoff:\n',
+         '        if agent_interaction != "agent_execution_request":\n'),
         ("from .action_approval_schema import constrain_approval_schema\n", ""),
         ("    constrain_approval_schema(schema)\n", ""),
     ],
