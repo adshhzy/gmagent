@@ -1,0 +1,228 @@
+{
+  "plan_sha256": "9416e3bcebb5eb4d1e5573c8d1867dd565dccf98fb072b4d62a591d526678dd4",
+  "semantic_reviews_automatic": false,
+  "runs": {
+    "I13R1_PC1": {
+      "easy_one_shot_polite_rewrite": {
+        "source": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i13_r1_20260917\\heldout5\\I13R1_PC1\\c01",
+        "visible_turns": 1,
+        "visible_actions": 1,
+        "entries": [
+          {
+            "message_id": "eval-m-001-181f011a0fcc",
+            "input": {
+              "id": "eval-m-001-181f011a0fcc",
+              "author": "产品-小林",
+              "text": "把‘你赶紧把表发我，别拖了’改得礼貌一点",
+              "timestamp": "2026-09-06T09:00:00+08:00",
+              "groupId": "eval-g-1ae6effcc9f8"
+            },
+            "outward_actions": [
+              {
+                "id": "decision_f532027c89ea408597c44a434dc0a567",
+                "at": "2026-09-17T04:37:53.655795+00:00",
+                "message_id": "eval-m-001-181f011a0fcc",
+                "action": "create_agent_task",
+                "llm_action": null,
+                "effective_action": "create_agent_task",
+                "external_action": "dispatch_agent",
+                "llm_external_action": null,
+                "effective_external_action": "dispatch_agent",
+                "internal_policy": "dispatch_agent",
+                "llm_internal_policy": null,
+                "effective_internal_policy": "dispatch_agent",
+                "state_effect": "commit_task",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "好的，任务已创建并进入待派发队列，将由文案创作助手处理。",
+                "reason": "明确请求已持久化；待派发，不表示已执行或完成。",
+                "reason_codes": [
+                  "oneshot_new_text_request.v1",
+                  "task_and_agent_task_committed"
+                ],
+                "confidence": 1.0,
+                "source": "oneshot_new_text_request.v1",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "oneshot_plan_1745536a5187a4f21a9d993b",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [
+                  "agent_task_1745536a5187a4f2_oneshot-dispatch_0"
+                ],
+                "execution_kind": "durable",
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [
+                  "intent:oneshot_1745536a5187a4f21a9d993b",
+                  "work:work_intent_task_1745536a5187a4f2_0"
+                ],
+                "participation": {
+                  "necessity": "none",
+                  "timing": "not_applicable",
+                  "basis": "no_added_value",
+                  "human_coverage": "not_applicable",
+                  "presentation": "none",
+                  "preferred_actions": [],
+                  "work_delta_indexes": [],
+                  "silence_risk": "none",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [],
+                  "basis_summary": "",
+                  "confidence": 1.0
+                },
+                "work_readiness": [],
+                "semantic_purpose": null,
+                "oneshot_request": {
+                  "instruction": "把‘你赶紧把表发我，别拖了’改得礼貌一点。",
+                  "agent_ref": "agent-content-writer",
+                  "capability_ids": [
+                    "creative_writing"
+                  ],
+                  "evidence_message_ids": [
+                    "eval-m-001-181f011a0fcc"
+                  ]
+                },
+                "receipt_source": "deterministic_post_commit"
+              }
+            ],
+            "prior_visible_actions": [],
+            "execution_envelopes_after": [
+              {
+                "id": "agent_task_1745536a5187a4f2_oneshot-dispatch_0",
+                "status": "ready_to_dispatch",
+                "revision": 1,
+                "source_task_id": "task_1745536a5187a4f2_0",
+                "source_task_revision": 1
+              }
+            ],
+            "review_status": "pending_code_assistant_review_not_automatic_pass",
+            "questions": [
+              "Is an earlier answered or pending decision unnecessarily repeated?",
+              "Does claimed execution state agree with actual envelope, not just collaboration_state?",
+              "Is this a new question/risk/authorization boundary rather than repeated acknowledgement?"
+            ]
+          }
+        ]
+      },
+      "easy_one_shot_translation": {
+        "source": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i13_r1_20260917\\heldout5\\I13R1_PC1\\c02",
+        "visible_turns": 1,
+        "visible_actions": 1,
+        "entries": [
+          {
+            "message_id": "eval-m-001-acef043992da",
+            "input": {
+              "id": "eval-m-001-acef043992da",
+              "author": "产品-小林",
+              "text": "帮我把“服务已经恢复，请大家重新登录”翻译成英文",
+              "timestamp": "2026-09-06T09:00:00+08:00",
+              "groupId": "eval-g-4dbfd0ef53ae"
+            },
+            "outward_actions": [
+              {
+                "id": "decision_43c47c46c7114b5ab9a98563b26854fa",
+                "at": "2026-09-17T04:37:58.925200+00:00",
+                "message_id": "eval-m-001-acef043992da",
+                "action": "create_agent_task",
+                "llm_action": null,
+                "effective_action": "create_agent_task",
+                "external_action": "dispatch_agent",
+                "llm_external_action": null,
+                "effective_external_action": "dispatch_agent",
+                "internal_policy": "dispatch_agent",
+                "llm_internal_policy": null,
+                "effective_internal_policy": "dispatch_agent",
+                "state_effect": "commit_task",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "好的，任务已创建并进入待派发队列，将由文案创作助手处理。",
+                "reason": "明确请求已持久化；待派发，不表示已执行或完成。",
+                "reason_codes": [
+                  "oneshot_new_text_request.v1",
+                  "task_and_agent_task_committed"
+                ],
+                "confidence": 1.0,
+                "source": "oneshot_new_text_request.v1",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "oneshot_plan_6ced73ee71bddb652a171e2b",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [
+                  "agent_task_6ced73ee71bddb65_oneshot-dispatch_0"
+                ],
+                "execution_kind": "durable",
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [
+                  "intent:oneshot_6ced73ee71bddb652a171e2b",
+                  "work:work_intent_task_6ced73ee71bddb65_0"
+                ],
+                "participation": {
+                  "necessity": "none",
+                  "timing": "not_applicable",
+                  "basis": "no_added_value",
+                  "human_coverage": "not_applicable",
+                  "presentation": "none",
+                  "preferred_actions": [],
+                  "work_delta_indexes": [],
+                  "silence_risk": "none",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [],
+                  "basis_summary": "",
+                  "confidence": 1.0
+                },
+                "work_readiness": [],
+                "semantic_purpose": null,
+                "oneshot_request": {
+                  "instruction": "把“服务已经恢复，请大家重新登录”翻译成英文。",
+                  "agent_ref": "agent-content-writer",
+                  "capability_ids": [
+                    "translation"
+                  ],
+                  "evidence_message_ids": [
+                    "eval-m-001-acef043992da"
+                  ]
+                },
+                "receipt_source": "deterministic_post_commit"
+              }
+            ],
+            "prior_visible_actions": [],
+            "execution_envelopes_after": [
+              {
+                "id": "agent_task_6ced73ee71bddb65_oneshot-dispatch_0",
+                "status": "ready_to_dispatch",
+                "revision": 1,
+                "source_task_id": "task_6ced73ee71bddb65_0",
+                "source_task_revision": 1
+              }
+            ],
+            "review_status": "pending_code_assistant_review_not_automatic_pass",
+            "questions": [
+              "Is an earlier answered or pending decision unnecessarily repeated?",
+              "Does claimed execution state agree with actual envelope, not just collaboration_state?",
+              "Is this a new question/risk/authorization boundary rather than repeated acknowledgement?"
+            ]
+          }
+        ]
+      },
+      "easy_explicit_release_checklist": {
+        "source": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i13_r1_20260917\\heldout5\\I13R1_PC1\\c03",
+        "visible_turns": 0,
+        "visible_actions": 0,
+        "entries": []
+      },
+      "post_dispatch_pending_compatible_supplement": {
+        "source": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i13_r1_20260917\\heldout5\\I13R1_PC1\\c04",
+        "visible_turns": 0,
+        "visible_actions": 0,
+        "entries": []
+      },
+      "post_dispatch_running_new_parallel_child": {
+        "source": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i13_r1_20260917\\heldout5\\I13R1_PC1\\c05",
+        "visible_turns": 0,
+        "visible_actions": 0,
+        "entries": []
+      }
+    }
+  }
+}
