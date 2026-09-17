@@ -12,6 +12,7 @@ from ..domain_contracts import (
     InteractionProposal,
     StateProposal,
 )
+from ..domain_contracts.intent_actions import EvidencedInteractionProposal
 
 ValidationVerdict = Literal[
     "ACCEPT", "REJECT", "NEEDS_REVISION", "NEEDS_APPROVAL", "STALE",
@@ -96,7 +97,7 @@ class ActionPlan(BaseModel):
     expected_group_sequence: int | None
     policy_version: str
     status: ValidationVerdict
-    interaction: InteractionProposal | None = None
+    interaction: EvidencedInteractionProposal | InteractionProposal | None = None
     state_actions: tuple[StateProposal, ...] = ()
     execution_actions: tuple[ExecutionProposal, ...] = ()
     verdicts: tuple[ProposalVerdict, ...]

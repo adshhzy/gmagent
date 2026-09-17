@@ -25,6 +25,7 @@ INTERACTION_KEYS = {
     "action": "a", "purpose": "p", "timing_basis": "t",
     "target_scope": "s", "source_delta_indexes": "d",
     "target_agent_refs": "g", "message_draft": "m",
+    "answer_evidence": "b",
 }
 EXECUTION_KEYS = {
     "action": "a", "source_delta_indexes": "d",

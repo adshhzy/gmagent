@@ -19,7 +19,7 @@ _READINESS_FIELDS = {
 }
 _INTERACTION_FIELDS = {
     "action", "purpose", "timing_basis", "target_scope",
-    "source_delta_indexes", "target_agent_refs", "message_draft",
+    "source_delta_indexes", "target_agent_refs", "message_draft", "answer_evidence",
 }
 _EXECUTION_FIELDS = {
     "action", "source_delta_indexes", "target_agent_refs", "effect_level",

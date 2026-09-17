@@ -6,6 +6,7 @@ from .action_envelope import ActionDecisionEnvelope
 from .contracts import SemanticObservation
 from ..lifecycle_contract import selected_version
 from ..lifecycle_contract.answer_scope import permits_lifecycle_answer
+from .context_answer_contract import permits_context_answer
 
 def validate_answer_grounding(
     decision: ActionDecisionEnvelope,
@@ -28,7 +29,7 @@ def validate_answer_grounding(
             permits_lifecycle_answer(observation, payload or {}, interaction.source_delta_indexes)
             if selected_version() in {"i13", "i14"} else bool(envelopes)
         )
-        if not (lifecycle_query and bound_query):
+        if not (lifecycle_query and bound_query) and not permits_context_answer(interaction, observation, payload or {}):
             raise ValueError("realtime_query_requires_live_tool_or_agent")
     trusted = (payload or {}).get("trusted_action_facts") or {}
     if (

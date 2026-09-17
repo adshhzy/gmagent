@@ -39,6 +39,8 @@ I14_CONTRACT_HOOKS = {
         ("        validate_action_wire_schema(\n", "        validate_schema_data(\n"),
     ],
     "intent_v65/action_schema_scope.py": [
+        ("from .context_answer_contract import constrain_context_answer_schema\n", ""),
+        ("    constrain_context_answer_schema(schema, observation, payload)\n", ""),
         ("from ..lifecycle_contract import selected_version\n", ""),
         ('        # Asking for authority is not invoking an Agent or granting authority.\n'
          '        observed_handoff = selected_version() == "i14" and any(\n'
@@ -50,6 +52,7 @@ I14_CONTRACT_HOOKS = {
         ("    constrain_approval_schema(schema)\n", ""),
     ],
     "intent_v65/action_wire_codec_v693.py": [
+        ('    "answer_evidence": "b",\n', ""),
         ("from .action_approval_schema import constrain_approval_schema\n", ""),
         ("    constrain_approval_schema(schema, compact=True)\n", ""),
     ],
@@ -70,7 +73,14 @@ I14_CONTRACT_HOOKS = {
          '    if selected_version() == "i13":\n'),
     ],
     "intent_v65/answer_grounding.py": [
+        ("from .context_answer_contract import permits_context_answer\n", ""),
+        ('        if not (lifecycle_query and bound_query) and not permits_context_answer(interaction, observation, payload or {}):\n',
+         '        if not (lifecycle_query and bound_query):\n'),
         ('            if selected_version() in {"i13", "i14"} else bool(envelopes)\n',
          '            if selected_version() == "i13" else bool(envelopes)\n'),
+    ],
+    "intent_v65/action_wire_v69.py": [
+        ('    "source_delta_indexes", "target_agent_refs", "message_draft", "answer_evidence",\n',
+         '    "source_delta_indexes", "target_agent_refs", "message_draft",\n'),
     ],
 }

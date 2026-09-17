@@ -11,6 +11,7 @@ import copy
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+from .answer_evidence import AnswerEvidence
 
 from ..schema import ExecutionCommitment, IntentResult, MessageAct
 from ..task_delta_contract import (
@@ -324,6 +325,11 @@ class InteractionProposal(BaseModel):
     confidence: float = Field(ge=0, le=1)
 
 
+class EvidencedInteractionProposal(InteractionProposal):
+    # A separate wire variant preserves old envelopes without adding null fields.
+    answer_evidence: AnswerEvidence | None
+
+
 class StateProposal(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -359,7 +365,7 @@ class ExecutionProposal(BaseModel):
 class ActionProposalSet(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    interaction: InteractionProposal | None = None
+    interaction: EvidencedInteractionProposal | InteractionProposal | None = None
     # Compatibility field for stored V6.4 envelopes and non-provider callers.
     # V6.5 provider output leaves this empty: ActionPlan projects lifecycle
     # state mechanically from the immutable TaskDelta contract.

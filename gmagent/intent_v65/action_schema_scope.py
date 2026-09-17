@@ -27,6 +27,7 @@ from ..oneshot_entry.action_boundary import agent_interaction_reason
 from ..lifecycle_contract.facts import lifecycle_action_scope
 from .action_approval_schema import constrain_approval_schema
 from ..lifecycle_contract import selected_version
+from .context_answer_contract import constrain_context_answer_schema
 
 def scoped_action_schema(
     observation: SemanticObservation,
@@ -112,6 +113,7 @@ def scoped_action_schema(
     ):
         constrain_covered_active_update(schema)
     constrain_approval_schema(schema)
+    constrain_context_answer_schema(schema, observation, payload)
     return schema
 
 

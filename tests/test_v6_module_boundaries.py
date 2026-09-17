@@ -189,12 +189,17 @@ def test_split_orchestrators_remain_bounded() -> None:
         "lifecycle_contract/prompt_v14.py": 40,
         "intent_v65/collaboration_contract_i14.py": 75,
         "intent_v65/action_start_policy.py": 50,
-        "intent_v65/action_schema_scope.py": 150,
+        "intent_v65/action_schema_scope.py": 152,
         "intent_v65/action_revision_schema.py": 160,
         "intent_v65/action_revision_affordances.py": 30,
         "intent_v65/action_approval_schema.py": 75,
         "domain_contracts/approval_interaction.py": 30,
         "llm_http_transport.py": 130,
+        # I14r4: typed answer evidence, two schema hook lines; no text rules.
+        "domain_contracts/answer_evidence.py": 30,
+        "intent_v65/context_answer_contract.py": 85,
+        "intent_v65/answer_grounding.py": 48,
+        "lifecycle_contract/prompt.py": 84,
     })
     bounded.update({ROOT / "gmagent" / name: limit for name, limit in reviewed_limits.items()})
     actual = {

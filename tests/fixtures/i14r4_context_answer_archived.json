@@ -1,0 +1,271 @@
+{
+  "provenance": "Synthetic I14r3 c014 m5: initial payload, last raw Arbiter proposal and canonical observation. Original has no answer_evidence and remains invalid under the new protocol; tests explicitly construct annotated variants.",
+  "payload": {
+    "policy_context": {
+      "formation_policy": "auto_authorized"
+    },
+    "group_directory": [
+      {
+        "id": "业务-小吴",
+        "name": "业务-小吴",
+        "actor_type": "human",
+        "role": "business_owner",
+        "capability_ids": [],
+        "formation_authority": true
+      },
+      {
+        "id": "安全负责人-沈姐",
+        "name": "安全负责人-沈姐",
+        "actor_type": "human",
+        "role": "security_owner",
+        "capability_ids": [],
+        "formation_authority": true
+      },
+      {
+        "id": "数据-小莫",
+        "name": "数据-小莫",
+        "actor_type": "human",
+        "role": "data_engineer",
+        "capability_ids": [],
+        "formation_authority": false
+      },
+      {
+        "id": "运维-老钱",
+        "name": "运维-老钱",
+        "actor_type": "human",
+        "role": "operations",
+        "capability_ids": [],
+        "formation_authority": false
+      },
+      {
+        "id": "产品-小夏",
+        "name": "产品-小夏",
+        "actor_type": "human",
+        "role": "product_manager",
+        "capability_ids": [],
+        "formation_authority": false
+      }
+    ],
+    "trusted_action_facts": {
+      "actor_has_decision_authority": true,
+      "actor_owned_work_refs": [],
+      "active_execution_work_refs": [],
+      "refreshable_execution_work_refs": [],
+      "execution_envelopes": [],
+      "explicit_agent_refs": [],
+      "gm_explicitly_addressed": false,
+      "explicit_human_refs": [],
+      "reply_target_author_type": null,
+      "formation_policy": "auto_authorized"
+    },
+    "work_items": [
+      {
+        "type": "task",
+        "id": "task_5225a89c7b564fdd_0",
+        "title": "今晚十点只读副本切换",
+        "task_kind": "incident_response",
+        "required_capabilities": [
+          "database_cutover",
+          "monitoring"
+        ],
+        "status": "blocked",
+        "owner": null,
+        "accountable_owner": null,
+        "execution_owner": "数据-小莫",
+        "participants": [
+          "运维-老钱：盯监控"
+        ],
+        "reviewers": [],
+        "approvers": [],
+        "delivery_recipients": [],
+        "deadline": "今晚十点（2026-08-12T22:00+08:00）",
+        "objective": "今晚十点切换只读副本，先只读运行半小时验证",
+        "deliverable": null,
+        "scope": [],
+        "inputs": [],
+        "constraints": [
+          "先只读跑半小时；旧连接先别删"
+        ],
+        "dependencies": [
+          "老钱盯监控",
+          "新副本安全组未放行运维，无法连接（需先开通安全组）",
+          "变更单号未补齐（安全负责人已收到申请，需有人补变更单号）"
+        ],
+        "risks": [
+          "报表延迟需持续关注"
+        ],
+        "acceptance_criteria": [],
+        "has_unresolved_conflicts": false,
+        "conflicts": [],
+        "created_by": "数据-小莫",
+        "evidence_message_ids": [
+          "eval-m-001-e3d90f98204c",
+          "eval-m-002-23e5ec48bdbb",
+          "eval-m-004-68a6bf45f748"
+        ],
+        "work_intent_id": "work_intent_task_5225a89c7b564fdd_0",
+        "canonical_work_id": "work_intent_task_5225a89c7b564fdd_0"
+      }
+    ],
+    "collaboration_context": {
+      "coverage_facts": {
+        "linked_execution_owner_present": true,
+        "current_block_has_committed_resolver": false,
+        "current_message_only_reports_uncovered_block": false
+      }
+    },
+    "semantic_observation": {
+      "message_id": "eval-m-005-e5deadbf9e94",
+      "execution_followup": "status_query",
+      "message_acts": [
+        {
+          "act_type": "question",
+          "semantic_kind": "realtime_query",
+          "requested_service": "information",
+          "durability": "immediate"
+        }
+      ],
+      "task_deltas": [],
+      "context_links": [
+        {
+          "link_type": "task",
+          "link_id": "task_5225a89c7b564fdd_0",
+          "task_title": "今晚十点只读副本切换",
+          "relation": "asks_about",
+          "confidence": 0.85
+        }
+      ]
+    },
+    "open_participation_obligations": [],
+    "recent_interventions": [
+      {
+        "message_id": "eval-m-002-23e5ec48bdbb",
+        "action": "group_sync",
+        "external_action": "group_message",
+        "message_draft": "今晚十点只读副本切换前有个阻断项：新副本安全组还没放行运维，老钱连不上，切换无法验证。请安全组开通方（安全负责人-沈姐）确认放行范围与时间，并同步报表延迟的观察口径；放行后老钱再确认可连接。",
+        "source_work_refs": [
+          "work:work_intent_task_5225a89c7b564fdd_0"
+        ],
+        "participation_basis": "cross_role_blocker",
+        "interaction_action": "notify_coordination"
+      }
+    ],
+    "recent_messages": [
+      {
+        "id": "eval-m-002-23e5ec48bdbb",
+        "author": "运维-老钱",
+        "authorType": "human",
+        "text": "现在还动不了啊，新副本安全组没放我们，连都连不上。报表延迟也得看着。",
+        "timestamp": "2026-08-12T16:01:00+08:00"
+      },
+      {
+        "id": "eval-m-003-76364340ac4f",
+        "author": "产品-小夏",
+        "authorType": "human",
+        "text": "有人点咖啡吗，我五分钟后下单。",
+        "timestamp": "2026-08-12T16:01:20+08:00"
+      },
+      {
+        "id": "eval-m-004-68a6bf45f748",
+        "author": "安全负责人-沈姐",
+        "authorType": "human",
+        "text": "我看到申请了，还差变更单号，谁补一下？",
+        "timestamp": "2026-08-12T16:02:00+08:00"
+      },
+      {
+        "id": "eval-m-005-e5deadbf9e94",
+        "author": "业务-小吴",
+        "authorType": "human",
+        "text": "听说白名单下午已经过了？",
+        "timestamp": "2026-08-12T16:02:30+08:00"
+      }
+    ],
+    "current_message": {
+      "id": "eval-m-005-e5deadbf9e94",
+      "author": "业务-小吴",
+      "authorType": "human",
+      "text": "听说白名单下午已经过了？"
+    }
+  },
+  "raw": {
+    "participation": {
+      "disposition": "act_now",
+      "basis": "answerable_question",
+      "human_coverage": "none",
+      "silence_risk": "medium",
+      "interruption_cost": "low",
+      "basis_summary": "小吴在问白名单/安全组是否已放行，属对既有切换任务状态的直接询问；可信事实中无放行确认，需如实说明当前仍缺放行与变更单号，不能替安全负责人确认。"
+    },
+    "work_readiness": [],
+    "interaction": {
+      "action": "direct_answer",
+      "purpose": "answer_request",
+      "timing_basis": "explicit_user_question",
+      "target_scope": "group",
+      "source_delta_indexes": [],
+      "target_agent_refs": [],
+      "message_draft": "目前没有看到白名单/安全组已放行的确认：老钱仍反馈新副本连不上，沈姐那边也还差变更单号。放行状态以沈姐的确认和运维实际连通为准，建议沈姐确认放行范围与时间、并有人补上变更单号后再验证切换。"
+    },
+    "execution": []
+  },
+  "observation": {
+    "message_id": "eval-m-005-e5deadbf9e94",
+    "execution_followup": "status_query",
+    "message_acts": [
+      {
+        "act_type": "question",
+        "semantic_kind": "realtime_query",
+        "operation": "none",
+        "link_type": "none",
+        "link_id": null,
+        "goal_key": null,
+        "goal": null,
+        "fact_updates": [],
+        "requested_effect": "none",
+        "requested_service": "information",
+        "durability": "immediate",
+        "required_capabilities": [],
+        "addressed_agent_ref": null,
+        "evidence_message_ids": [
+          "eval-m-005-e5deadbf9e94"
+        ],
+        "confidence": 1
+      }
+    ],
+    "task_deltas": [],
+    "context_links": [
+      {
+        "link_type": "task",
+        "link_id": "task_5225a89c7b564fdd_0",
+        "task_title": "今晚十点只读副本切换",
+        "relation": "asks_about",
+        "reason_codes": [],
+        "confidence": 0.85
+      }
+    ]
+  },
+  "group_members": [
+    {
+      "name": "数据-小莫",
+      "role": "data_engineer"
+    },
+    {
+      "name": "运维-老钱",
+      "role": "operations"
+    },
+    {
+      "name": "安全负责人-沈姐",
+      "role": "security_owner",
+      "decision_authority": true
+    },
+    {
+      "name": "业务-小吴",
+      "role": "business_owner",
+      "decision_authority": true
+    },
+    {
+      "name": "产品-小夏",
+      "role": "product_manager"
+    }
+  ]
+}
