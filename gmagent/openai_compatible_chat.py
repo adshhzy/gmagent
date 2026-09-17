@@ -13,6 +13,7 @@ import httpx
 
 from .intent_skill import INTENT_SKILL_INSTRUCTIONS, TASK_DELTA_SKILL_INSTRUCTIONS
 from .llm_io_logging import emit_llm_io
+from .llm_http_transport import post_chat
 from .provider_response_protocol import (
     ProviderProtocolError, decode_response, observed_usage, validated_output,
 )
@@ -272,15 +273,14 @@ async def call_openai_compatible_structured_skill(
     endpoint = f"{base_url.rstrip('/')}/chat/completions"
     started = time.perf_counter()
     try:
-        async with httpx.AsyncClient(timeout=timeout_seconds) as client:
-            response = await client.post(
-                endpoint,
-                headers={
-                    "Authorization": f"Bearer {api_key}",
-                    "Content-Type": "application/json",
-                },
-                json=request_body,
-            )
+        response = await post_chat(
+            endpoint,
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json",
+            },
+            json=request_body, timeout_seconds=timeout_seconds,
+        )
     except Exception as exc:
         emit_llm_io(
             phase=f"gmagent.{output_name}",
@@ -294,6 +294,8 @@ async def call_openai_compatible_structured_skill(
         )
         raise
 
+    transport_meta = ({"transport_timing": deepcopy(response.extensions["gmagent_transport_timing"])}
+                      if "gmagent_transport_timing" in response.extensions else {})
     if response.status_code >= 400:
         emit_llm_io(
             phase=f"gmagent.{output_name}",
@@ -305,11 +307,14 @@ async def call_openai_compatible_structured_skill(
             status=response.status_code,
             error=f"provider HTTP {response.status_code}",
         )
-        raise OpenAICompatibleAPIError(
+        error = OpenAICompatibleAPIError(
             provider_label,
             response.status_code,
             response.text[:4000],
         )
+        if transport_meta:
+            error.response_meta = transport_meta
+        raise error
 
     try:
         body, evidence = decode_response(response, api_key)
@@ -317,6 +322,7 @@ async def call_openai_compatible_structured_skill(
         evidence.update(usage_meta, usage={k: v for k, v in usage_meta["usage"].items() if k != "raw"})
         output_text = validated_output(body, structured_output_mode, selected_tool_name, evidence)
     except ProviderProtocolError as exc:
+        exc.response_meta.update(transport_meta)
         emit_llm_io(
             phase=f"gmagent.{output_name}", provider=provider_label.lower(), model=model,
             request_body=request_body,
@@ -327,6 +333,7 @@ async def call_openai_compatible_structured_skill(
         raise
     response_meta = {
         "response_id": body.get("id"),
+        **transport_meta,
         **usage_meta,
         "finish_reason": _finish_reason(body),
         "structured_output_mode": structured_output_mode,

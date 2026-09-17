@@ -28,6 +28,7 @@ from .intent_v65.pipeline import (
 )
 from .model_catalog import is_model_accessible
 from .runtime.state_store import RuntimeStateStore
+from .llm_http_transport import scoped_chat_connections
 from .schema import ChatMessage, ChatMessageIn
 
 
@@ -117,6 +118,7 @@ class GMAgentEngineV65:
         )
         return {**result, "snapshot": self.snapshot()}
 
+    @scoped_chat_connections
     async def ingest_message(
         self,
         raw_message: ChatMessageIn | dict[str, Any],
@@ -163,6 +165,7 @@ class GMAgentEngineV65:
             batch_work_refs={},
         )
 
+    @scoped_chat_connections
     async def ingest_message_batch(
         self,
         raw_messages: list[ChatMessageIn | dict[str, Any]],
