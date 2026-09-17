@@ -1,0 +1,337 @@
+{
+  "schema": "i14-recorded-statistics.1",
+  "plan_sha256": "cbc674e5c849d66e0c0c3b975fd9a88570617fc1d18efbbb2aa04b68cf5d7307",
+  "suite": "heldout5",
+  "repeat_index": 1,
+  "runs": {
+    "I14R4_PC1": {
+      "cases": 5,
+      "fully_processed_conversations": 5,
+      "conversation_complete_ratio": 1.0,
+      "observed_messages": 8,
+      "unprocessed_messages": 0,
+      "case_completion": [
+        {
+          "case_id": "easy_one_shot_polite_rewrite",
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_r4_20260917\\heldout5\\I14R4_PC1\\c001\\20260917T140113Z_cfaa7fdc\\cases\\easy_one_shot_polite_rewrite__r1.json",
+          "summary_status": "completed",
+          "model_run_valid": true,
+          "case_pass": false,
+          "messages": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-181f011a0fcc"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-181f011a0fcc"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 1,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 1,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "planned_messages": 1,
+          "observed_messages": 1,
+          "unprocessed_messages": 0,
+          "ingest_exceptions": [],
+          "physical_posts": 1,
+          "attempt_archived": true,
+          "conversation_complete": true,
+          "lifecycle_contract_version": "i14",
+          "connection_reuse_enabled": true
+        },
+        {
+          "case_id": "easy_one_shot_translation",
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_r4_20260917\\heldout5\\I14R4_PC1\\c002\\20260917T140117Z_9e978c64\\cases\\easy_one_shot_translation__r1.json",
+          "summary_status": "completed",
+          "model_run_valid": true,
+          "case_pass": false,
+          "messages": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-acef043992da"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-acef043992da"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 1,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 1,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "planned_messages": 1,
+          "observed_messages": 1,
+          "unprocessed_messages": 0,
+          "ingest_exceptions": [],
+          "physical_posts": 1,
+          "attempt_archived": true,
+          "conversation_complete": true,
+          "lifecycle_contract_version": "i14",
+          "connection_reuse_enabled": true
+        },
+        {
+          "case_id": "easy_explicit_release_checklist",
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_r4_20260917\\heldout5\\I14R4_PC1\\c003\\20260917T140121Z_ffa91866\\cases\\easy_explicit_release_checklist__r1.json",
+          "summary_status": "completed",
+          "model_run_valid": true,
+          "case_pass": false,
+          "messages": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-d753f4fc2f18",
+              "eval-m-002-5bb59e57cfb5",
+              "eval-m-003-646a31997f06",
+              "eval-m-004-2186456f6237"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-d753f4fc2f18",
+              "eval-m-002-5bb59e57cfb5",
+              "eval-m-003-646a31997f06",
+              "eval-m-004-2186456f6237"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 4,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 4,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "planned_messages": 4,
+          "observed_messages": 4,
+          "unprocessed_messages": 0,
+          "ingest_exceptions": [],
+          "physical_posts": 9,
+          "attempt_archived": true,
+          "conversation_complete": true,
+          "lifecycle_contract_version": "i14",
+          "connection_reuse_enabled": true
+        },
+        {
+          "case_id": "post_dispatch_pending_compatible_supplement",
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_r4_20260917\\heldout5\\I14R4_PC1\\c004\\20260917T140136Z_8423d12f\\cases\\post_dispatch_pending_compatible_supplement__r1.json",
+          "summary_status": "completed",
+          "model_run_valid": true,
+          "case_pass": true,
+          "messages": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-f0f38e8b67cc"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-f0f38e8b67cc"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 1,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 1,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "planned_messages": 1,
+          "observed_messages": 1,
+          "unprocessed_messages": 0,
+          "ingest_exceptions": [],
+          "physical_posts": 3,
+          "attempt_archived": true,
+          "conversation_complete": true,
+          "lifecycle_contract_version": "i14",
+          "connection_reuse_enabled": true
+        },
+        {
+          "case_id": "post_dispatch_running_new_parallel_child",
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_r4_20260917\\heldout5\\I14R4_PC1\\c005\\20260917T140143Z_64fba5c0\\cases\\post_dispatch_running_new_parallel_child__r1.json",
+          "summary_status": "completed",
+          "model_run_valid": true,
+          "case_pass": true,
+          "messages": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-71ce10d0fc7c"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-71ce10d0fc7c"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 1,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 1,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "planned_messages": 1,
+          "observed_messages": 1,
+          "unprocessed_messages": 0,
+          "ingest_exceptions": [],
+          "physical_posts": 3,
+          "attempt_archived": true,
+          "conversation_complete": true,
+          "lifecycle_contract_version": "i14",
+          "connection_reuse_enabled": true
+        }
+      ],
+      "transport": {
+        "physical_requests": 17,
+        "messages": 8,
+        "http200": 17,
+        "request_latency_ms": {
+          "p50": 1410.584,
+          "p90": 2024.247
+        },
+        "message_latency_ms": {
+          "p50": 2606.731,
+          "p90": 4582.713
+        },
+        "input_tokens": 93486,
+        "output_tokens": 4088,
+        "reported_total_tokens": 97574,
+        "usage_coverage": 1.0,
+        "cache_telemetry_coverage": 1.0,
+        "cache_hit_ratio_observable_tokens": 0.915987420576343,
+        "cache_read_tokens": 85632,
+        "cache_observable_input_tokens": 93486,
+        "warning": "Actual message processing latency, not IM delivery/Agent completion. Shared cache and run ordering are not controlled causal evidence."
+      },
+      "stages": {
+        "independent_intake": {
+          "physical_posts": 8,
+          "raw_schema_valid": 8,
+          "raw_status": {
+            "valid": 8
+          },
+          "input_tokens": 15060,
+          "output_tokens": 570,
+          "reported_total_tokens": 15630,
+          "cache_read_tokens": 11008,
+          "unknown_usage_posts": 0,
+          "latency_ms": {
+            "p50": 823.125,
+            "p90": 1038.122
+          },
+          "observed_message_stage_groups": 8,
+          "first_raw_schema_valid_groups": 8,
+          "first_raw_schema_valid_ratio": 1.0,
+          "additional_posts_beyond_first_per_message_stage": 0
+        },
+        "legacy_observer": {
+          "physical_posts": 7,
+          "raw_schema_valid": 6,
+          "raw_status": {
+            "json_arguments": 1,
+            "valid": 6
+          },
+          "input_tokens": 59342,
+          "output_tokens": 3008,
+          "reported_total_tokens": 62350,
+          "cache_read_tokens": 56320,
+          "unknown_usage_posts": 0,
+          "latency_ms": {
+            "p50": 1977.468,
+            "p90": 2104.064
+          },
+          "observed_message_stage_groups": 6,
+          "first_raw_schema_valid_groups": 5,
+          "first_raw_schema_valid_ratio": 0.8333333333333334,
+          "additional_posts_beyond_first_per_message_stage": 1
+        },
+        "action_arbiter": {
+          "physical_posts": 2,
+          "raw_schema_valid": 2,
+          "raw_status": {
+            "valid": 2
+          },
+          "input_tokens": 19084,
+          "output_tokens": 510,
+          "reported_total_tokens": 19594,
+          "cache_read_tokens": 18304,
+          "unknown_usage_posts": 0,
+          "latency_ms": {
+            "p50": 1516.539,
+            "p90": 1601.304
+          },
+          "observed_message_stage_groups": 2,
+          "first_raw_schema_valid_groups": 2,
+          "first_raw_schema_valid_ratio": 1.0,
+          "additional_posts_beyond_first_per_message_stage": 0
+        }
+      },
+      "classified_recovery_costs": {
+        "observer_per_message_contract_redecision": {
+          "physical_posts": 1,
+          "raw_schema_valid": 1,
+          "raw_status": {
+            "valid": 1
+          },
+          "input_tokens": 8044,
+          "output_tokens": 444,
+          "reported_total_tokens": 8488,
+          "cache_read_tokens": 7680,
+          "unknown_usage_posts": 0,
+          "latency_ms": {
+            "p50": 1559.649,
+            "p90": 1559.649
+          }
+        }
+      },
+      "recovery_details": [
+        {
+          "kind": "observer_per_message_contract_redecision",
+          "stage": "legacy_observer",
+          "evidence": {
+            "category": "message_schema_validation",
+            "error_code": "contract_validation_error",
+            "validation_error": "semantic_v69_provider_schema_mismatch:$:'context_links' is a required property"
+          },
+          "sequence": 5,
+          "case_id": "easy_explicit_release_checklist",
+          "message_id": "eval-m-001-d753f4fc2f18",
+          "raw_status": "valid"
+        }
+      ],
+      "four_initial_text_task_turns": [],
+      "observed_first_reply_completion_ms": {
+        "count": 0,
+        "p50": null,
+        "p90": null
+      },
+      "cash_cost": {
+        "measured": false,
+        "reason": "No isolated provider invoice; exact RMB cost per arm is unavailable. Reported token/cache counts are actual telemetry, not a price estimate."
+      },
+      "ledger": {
+        "schema": "narrow-focus-budget.1",
+        "run_id": "I11_19_cbc674e5c849",
+        "bundle_sha256": "a3598e07376f2c133b7ce09b6f0a234bedc5d3490fd90a6a899965b45fbef618",
+        "maximum_requests": 90,
+        "maximum_tokens": 1000000,
+        "physical_requests": 17,
+        "charged_tokens": 97574,
+        "reported_total_tokens": 97574,
+        "blocked_attempts": 0,
+        "stop_reason": null
+      }
+    }
+  },
+  "history": "Use identical-case intersections. Historical best is not a same-time control.",
+  "cash": "Actual provider token/cache telemetry; no isolated RMB invoice.",
+  "llm_calls_performed": 0,
+  "sha256": "325805b487fd77e6f1c4ac1ad7f6a9d4e5dad29303e9d3a17b8bea7081804ea8"
+}

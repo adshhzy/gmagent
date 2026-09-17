@@ -1,0 +1,63 @@
+[
+  {
+    "case": "failed_query_same_request",
+    "old_file": "eval_i14_r3_20260917/main19/I14R3_PC1/c008/transport_raw_io.jsonl",
+    "new_file": "eval_i14_r4_20260917/main19/I14R4_PC1/c008/transport_raw_io.jsonl",
+    "old_sha256": "ca84fe178195450a6a0d96050a647e08310ca36bcfa4752bd23f8c705e458c73",
+    "new_sha256": "54620963ccc0dceaa195d952d355fc9931b46ec97b207510d4287c9a778802d9",
+    "old_sequence": 55,
+    "new_sequence": 56,
+    "system_equal": true,
+    "schema_equal": true,
+    "messages_equal": true,
+    "dynamic_equal": true,
+    "complete_request_equal": true,
+    "old_response_model": "deepseek-flash",
+    "new_response_model": "deepseek-flash",
+    "fingerprint_equal": true,
+    "new_tool_names": [
+      "emit_gm_agent_action_arbiter_v69"
+    ]
+  },
+  {
+    "case": "office_noise_scope",
+    "old_file": "eval_i14_r3_20260917/main19/I14R3_PC1/c012/transport_raw_io.jsonl",
+    "new_file": "eval_i14_r4_20260917/main19/I14R4_PC1/c012/transport_raw_io.jsonl",
+    "old_sha256": "8bf96a3e2a2ca55566760e04d0824fd33557420e5e32521a334490e6decaf313",
+    "new_sha256": "abbce2503f3d9aaaa0da572136f059004ebc0688e98caa1221c0684b02960e9a",
+    "old_sequence": 97,
+    "new_sequence": 98,
+    "system_equal": false,
+    "schema_equal": false,
+    "messages_equal": false,
+    "dynamic_equal": true,
+    "complete_request_equal": false,
+    "old_response_model": "deepseek-flash",
+    "new_response_model": "deepseek-flash",
+    "fingerprint_equal": true,
+    "new_tool_names": [
+      "emit_gm_agent_action_arbiter_v69"
+    ]
+  },
+  {
+    "case": "queued_status_protocol",
+    "old_file": "eval_i14_r3_20260917/boundary6_r1/I14R3_PC1/c005/transport_raw_io.jsonl",
+    "new_file": "eval_i14_r4_20260917/boundary6_r1/I14R4_PC1/c005/transport_raw_io.jsonl",
+    "old_sha256": "52701cbf81524901f3e1092c41326a48f635362c09ec536f8fa9c0f4e3afd7e2",
+    "new_sha256": "b8b9ffbe7cfae7a87e6f6d0e89dd138508518fd26c726338da0ac076953e998b",
+    "old_sequence": 47,
+    "new_sequence": 48,
+    "system_equal": true,
+    "schema_equal": true,
+    "messages_equal": false,
+    "dynamic_equal": false,
+    "complete_request_equal": false,
+    "old_response_model": "deepseek-flash",
+    "new_response_model": "deepseek-flash",
+    "fingerprint_equal": true,
+    "new_tool_names": [
+      "emit_gm_agent_action_arbiter_v69",
+      "execution"
+    ]
+  }
+]
