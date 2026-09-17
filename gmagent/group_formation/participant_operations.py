@@ -42,10 +42,17 @@ PENDING_RESOLUTION_PROMPT = (
 )
 
 
+LONG_EVIDENCE_PROMPT = (
+    "长文本：evidence仅取text内不超过40字的连续片段，不抄长段；"
+    "value仍保留完整用途或群名，不能因证据短而摘要、截断。"
+)
+
+
 def operation_instructions(payload):
     """Pending-only protocol guidance does not tax ordinary continuation calls."""
-    return OPERATION_PROMPT + (PENDING_RESOLUTION_PROMPT if any(
+    return (OPERATION_PROMPT + (PENDING_RESOLUTION_PROMPT if any(
         draft.get("pendingAmendments") for draft in payload.get("drafts", [])) else "")
+        + (LONG_EVIDENCE_PROMPT if len(payload.get("text", "")) > 120 else ""))
 
 
 class Operation(BaseModel):

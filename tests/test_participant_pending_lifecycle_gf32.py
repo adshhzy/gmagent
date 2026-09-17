@@ -150,9 +150,16 @@ def test_unknown_linked_recipient_rolls_back_restatement_and_resolution(setup):
         op("members", "拉上不存在人员", target="human", mode="add", value=["不存在人员"]),
         op("resolve_pending", "第一条全部补齐", mode="complete", value=[original["id"], 1])])
     assert edit.action == "edit"
-    with pytest.raises(ValueError, match="pending_resolution_effect_unfulfilled"):
-        service.apply(current, edit, mode, expected_revision=prior.revision, draft_id=prior.id)
-    assert service.repository.load(context, prior.id).model_dump() == prior.model_dump()
+    # GF34 changes the error transport, not permission: reject the entire
+    # batch and retain business state, but persist explicit refusal metadata.
+    saved = service.apply(current, edit, mode, expected_revision=prior.revision, draft_id=prior.id)
+    assert service.repository.load(context, prior.id) == saved
+    metadata = {"revision", "status", "issues", "pending_questions", "pending_requirements",
+                "routing_trace", "parser_mode", "source_message_ids", "operation_notice"}
+    assert saved.model_dump(exclude=metadata) == prior.model_dump(exclude=metadata)
+    assert saved.pending_requirements[:len(prior.pending_requirements)] == prior.pending_requirements
+    assert saved.routing_trace["rejectionCode"] == "pending_resolution_effect_unfulfilled"
+    assert saved.routing_trace["decisionAudit"]["effectiveOperations"] == []
     assert not registrations
 
 
@@ -215,9 +222,16 @@ def test_failed_linked_agent_recommendation_cannot_claim_pending_completion(setu
         op("resolve_pending", "第一条全部补齐", mode="complete", value=[identifier, 1])])
     assert edit.action == "edit"
     edit._recommendation_failure = {"code": "semantic_timeout"}
-    with pytest.raises(ValueError, match="pending_resolution_effect_unfulfilled"):
-        service.apply(current, edit, mode, expected_revision=prior.revision, draft_id=prior.id)
-    assert service.repository.load(context, prior.id).model_dump() == prior.model_dump()
+    # GF34: the same failed effect now produces audited clarification rather
+    # than an uncaught exception; no business write or completion is accepted.
+    saved = service.apply(current, edit, mode, expected_revision=prior.revision, draft_id=prior.id)
+    assert service.repository.load(context, prior.id) == saved
+    metadata = {"revision", "status", "issues", "pending_questions", "pending_requirements",
+                "routing_trace", "parser_mode", "source_message_ids", "operation_notice"}
+    assert saved.model_dump(exclude=metadata) == prior.model_dump(exclude=metadata)
+    assert saved.pending_requirements[:len(prior.pending_requirements)] == prior.pending_requirements
+    assert saved.routing_trace["rejectionCode"] == "pending_resolution_effect_unfulfilled"
+    assert saved.routing_trace["decisionAudit"]["effectiveOperations"] == []
     assert not registrations
 
 

@@ -1,5 +1,7 @@
 # 自然语言建群：最新版本交付与 IM 集成手册
 
+2026-09-18 **GF-34 零 Agent 完成与长字段证据**：[接入增量](group-formation-zero-and-long-fields-gf34.md)。修复零目标已按既有 forbidden/None 表示执行却被误拒；效果未落实时整批回滚并返回可审计澄清，不再直接抛该类异常。仅超过 120 字原句追加短证据生成提示，基础 prompt/schema 与 1024/3秒/零重试不变。无 HTTP/SQL 迁移，不改通用意图，不后处理修改模型提案。专项改善与旧集 16 轮退化见[本轮验证](../reports/20260918_gf34_validation.md)，仍不得视为商用通过或已部署。
+
 2026-09-17 **GF-33 输出预算与数量待办客观完成**：[接入增量](group-formation-output-budget-gf33.md)。建群小解析默认上限改为 **1024 token**（显式旧配置仍有效），legacy / 3 秒 / 零自动重试不变；不影响通用意图。广泛提示词改写实测退化后撤回，保留待办局部说明及合法结构槽投影；既有结构化上限要求不能被目标人数写入误清，错误 complete 整批回滚；同字段异值不隐清，同槽同值完整重申保留既定执行派生契约并单独审计。HTTP/SQL 不变。回归、真实对照、退化与未测项见[本轮报告](../reports/20260917_gf33_validation.md)，仍非商用验收或已部署声明。
 
 2026-09-16 **GF-32 待办闭环与生成协议修正**：[设计与接入增量](group-formation-pending-lifecycle-gf32.md)。不恢复后端语言裁决；完整只读提案的执行失败不再新增阻塞待办，模型可用 `resolve_pending` 显式关联本轮完整/部分重述。必须一起更新 schema、compiler、host、typed adapter；HTTP 端点与 SQL 不变。默认仍 legacy / 3 秒 / 256 输出 token / 不自动重读；仅有待办的业务修改让模型决策是否完成，查询和控制快捷入口不增加调用。候选效果、逐轮退化及未测项见[真实对照](../reports/20260916_gf32_evaluation.md)与[回归结果](../reports/20260916_gf32_validation.md)；同步不代表已部署或商用通过。

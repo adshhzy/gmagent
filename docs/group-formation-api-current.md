@@ -1,5 +1,7 @@
 # 自然语言建群：当前 API 参考
 
+2026-09-18 GF-34：[零 Agent 与长字段接入说明](group-formation-zero-and-long-fields-gf34.md)。API/SQL 不变；新增进入既有澄清通道的错误码 `pending_resolution_effect_unfulfilled`，位于 `routingTrace.rejectionCode`，`failureStage=execution`，业务整批回滚、`decisionAudit.effectiveOperations=[]`，拒绝元数据可保存。不得把 HTTP 200 当作完成或剥离 opaque 待办。明确 exact0/delta至0 的存储表示仍为 forbidden/target=None；无目标不普遍等于零，clear_target 与 exact0 不互换。重复事件不重复操作或发卡片。
+
 2026-09-17 GF-33：[1024 预算与数量待办完成](group-formation-output-budget-gf33.md)。HTTP/SQL/草稿版本不变；模型上下文 `pendingAmendments.quantityRequirements` 仅投影已有合法的 field/relation/value。新的客观完成冲突返回已有澄清卡片，`routingTrace.rejectionCode` 为 `pending_resolution_quantity_scope_unfulfilled/invalid`，`failureStage=execution`，原提案保留、`decisionAudit.effectiveOperations=[]`。业务回滚但拒绝审计与非执行待办元数据可保存，客户端采用返回的新 revision，不把 HTTP 200 当作业务成功。可选 `quantityCompletionAudit` 标记 `executionDerived=true`，表示既定同槽同值完整重申的派生完成，不是 LLM 新操作或邀请指令。
 
 2026-09-16 GF-32：[待办恢复协议](group-formation-pending-lifecycle-gf32.md)。HTTP 路径、草稿 schemaVersion 与 SQL 不变。内部新增 `resolve_pending/null/complete|partial/[待办ID,本批1起始操作序号...]`；typed 为 `kind=resolve_pending,requirement,mode,actionIndices`。`pendingAmendments` 增加 `textComplete`，原文最多展示 400 字；不完整来源不能声明完整完成。`pendingResolutionAudit` / `resolutionProgress` 是审计，不是执行指令。后端持有的版本、摘要和人选绑定不能由客户端生成；完整恢复必须与所关联修改同事务，创建另行确认。旧 opaque 记录不自动迁移、解析或解除。

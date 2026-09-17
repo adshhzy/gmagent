@@ -1359,7 +1359,7 @@ class ParticipantFormationService:
                 metrics["decisionAudit"].update(outcome="rejected", effectiveOperations=[])
                 metrics["decisionAudit"]["rejections"] = [{"code": str(exc), "stage": "execution"}]
             rejected = ParticipantEdit(action="clarify", semantic_metrics=metrics,
-                clarification_reason="本轮操作未执行：声明完成的待处理数量要求与实际结果不一致；原草稿和未完成要求已保留，请重新完整说明。")
+                clarification_reason="本轮操作未执行：声明完成的待处理要求与实际结果不一致；原草稿和未完成要求已保留，请重新完整说明。")
             return self.apply(context, rejected, mode, expected_revision=expected_revision, draft_id=draft_id)
         except FieldConstraintViolation as exc:
             rejected = rejection_edit(exc)

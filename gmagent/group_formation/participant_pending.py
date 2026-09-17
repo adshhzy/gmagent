@@ -13,7 +13,21 @@ import json
 
 
 class PendingResolutionConflict(ValueError):
-    """Objective stored-quantity mismatch; reject the complete proposed batch."""
+    """Objective completion/effect mismatch; reject the complete proposed batch."""
+
+
+def _stored_agent_target(draft):
+    """Read the existing zero-Agent storage representation without mutating it.
+
+    A missing target alone is unknown, not zero. The forbidden/empty tuple is
+    the host's established result of an explicit exact/delta-to-zero operation.
+    This is not permission to replace a maximum or clear-target operation.
+    """
+    if (draft.target_agents is None and draft.agent_policy == "forbidden"
+            and not draft.selected_agent_ids and draft.selected_agent_recommendation_id is None
+            and draft.agent_recommendation is None and not draft.agent_request):
+        return 0
+    return draft.target_agents
 
 
 def pending_source_digest(requirement):
@@ -129,7 +143,8 @@ def _validate_completed_quantity_scope(original, linked, draft, edit):
             return False
         relation, value = slot["relation"], slot["value"]
         mode, proposed = operation.get("mode"), operation.get("value")
-        actual = draft.agent_limit if slot["field"] == "max_agents" else getattr(draft, slot["field"])
+        actual = (draft.agent_limit if slot["field"] == "max_agents" else
+                  _stored_agent_target(draft) if slot["field"] == "target_agents" else getattr(draft, slot["field"]))
         if relation == "max":
             return mode == "max" and proposed == value and actual == value
         if relation == "exact":
@@ -144,7 +159,10 @@ def _validate_completed_quantity_scope(original, linked, draft, edit):
             return mode == "delta" and proposed == value and actual == getattr(edit, slot["field"])
         if relation in {"clear_max", "clear_target"}:
             cleared = 8 if slot["field"] == "max_agents" else None
-            return mode in {relation, "clear"} and proposed is None and actual == cleared
+            # Clearing a target still means stored None, not setting a zero
+            # target. Never let the zero read-view alter a clear operation.
+            stored = draft.agent_limit if slot["field"] == "max_agents" else getattr(draft, slot["field"])
+            return mode in {relation, "clear"} and proposed is None and stored == cleared
         return False
 
     if not all(any(covers(slot, operation) for operation in linked) for slot in slots):
@@ -267,7 +285,8 @@ def finish_pending_resolutions(context, prior, draft, edit, resolver, originals)
             cap = draft.agent_limit if target == "agent" else getattr(draft, maximum)
             if mode in {"exact", "delta"}:
                 expected = value if mode == "exact" else getattr(edit, exact)
-                return expected is not None and getattr(draft, exact) == expected
+                actual = _stored_agent_target(draft) if target == "agent" else getattr(draft, exact)
+                return expected is not None and actual == expected
             if mode == "max":
                 return cap == value
             if mode == "clear_target":
@@ -287,7 +306,7 @@ def finish_pending_resolutions(context, prior, draft, edit, resolver, originals)
     for resolution, original in zip(edit.pending_resolutions, originals):
         linked = [operations[index - 1] for index in resolution.operation_indices]
         if not all(fulfilled(operation) for operation in linked):
-            raise ValueError("pending_resolution_effect_unfulfilled")
+            raise PendingResolutionConflict("pending_resolution_effect_unfulfilled")
         if resolution.mode == "complete":
             _validate_completed_quantity_scope(original, linked, draft, edit)
         event = {"requirementId": resolution.requirement_id, "mode": resolution.mode,

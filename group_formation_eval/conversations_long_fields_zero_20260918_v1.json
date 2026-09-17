@@ -1,0 +1,387 @@
+{
+  "schemaVersion": "participant-conversations-eval/1",
+  "datasetVersion": "2026-09-18.long-fields-zero-v1",
+  "split": "development",
+  "provenance": "synthetic_GF34_before_live_fixed",
+  "notes": [
+    "新增公开开发集；不改任何旧金标，非盲测。",
+    "各场景初始化一次，续轮使用实际持久状态；推荐stub、注册Mock。",
+    "长用途必须逐字完整保存，不允许因evidence上限截断用途。",
+    "零Agent目标以forbidden/target=None表示；明确complete由模型提出，不后台补齐。"
+  ],
+  "scenarios": [
+    {
+      "id": "long_purpose_then_rename",
+      "category": "long_literal_field",
+      "fixture": "human",
+      "draftOverrides": {
+        "displayName": "原讨论组",
+        "nameSource": "explicit",
+        "purpose": "原讨论用途",
+        "pendingQuestions": [],
+        "pendingRequirements": []
+      },
+      "turns": [
+        {
+          "text": "群用途改成：集中梳理门店履约流程中的缺货、退款、库存同步和配送异常，分别记录问题发生条件、相关岗位和现有处理方式，比较不同城市与不同规模门店的处理差异，确定数据采集口径、问题升级路径、响应时限与回访方式，并整理需要产品、研发、运营和客服共同确认的事项，最终形成可以逐项跟踪的改进清单，明确责任人、验证步骤和验收标准，同时保留暂时不能解决的问题及原因。",
+          "expectedReaction": "只执行本轮明确字段；完整保存值，证据可短但不得改写用途，不增删其他人、不创建群。",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "purpose": "集中梳理门店履约流程中的缺货、退款、库存同步和配送异常，分别记录问题发生条件、相关岗位和现有处理方式，比较不同城市与不同规模门店的处理差异，确定数据采集口径、问题升级路径、响应时限与回访方式，并整理需要产品、研发、运营和客服共同确认的事项，最终形成可以逐项跟踪的改进清单，明确责任人、验证步骤和验收标准，同时保留暂时不能解决的问题及原因。"
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "purpose": "集中梳理门店履约流程中的缺货、退款、库存同步和配送异常，分别记录问题发生条件、相关岗位和现有处理方式，比较不同城市与不同规模门店的处理差异，确定数据采集口径、问题升级路径、响应时限与回访方式，并整理需要产品、研发、运营和客服共同确认的事项，最终形成可以逐项跟踪的改进清单，明确责任人、验证步骤和验收标准，同时保留暂时不能解决的问题及原因。",
+            "displayName": "原讨论组",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "purpose",
+                "mode": null,
+                "value": "集中梳理门店履约流程中的缺货、退款、库存同步和配送异常，分别记录问题发生条件、相关岗位和现有处理方式，比较不同城市与不同规模门店的处理差异，确定数据采集口径、问题升级路径、响应时限与回访方式，并整理需要产品、研发、运营和客服共同确认的事项，最终形成可以逐项跟踪的改进清单，明确责任人、验证步骤和验收标准，同时保留暂时不能解决的问题及原因。",
+                "evidence": "群用途改成：集中梳理门店履约流程中的缺货、退款、"
+              }
+            ]
+          }
+        },
+        {
+          "text": "群名改为履约改进组",
+          "expectedReaction": "只执行本轮明确字段；完整保存值，证据可短但不得改写用途，不增删其他人、不创建群。",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "displayName": "履约改进组"
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "purpose": "集中梳理门店履约流程中的缺货、退款、库存同步和配送异常，分别记录问题发生条件、相关岗位和现有处理方式，比较不同城市与不同规模门店的处理差异，确定数据采集口径、问题升级路径、响应时限与回访方式，并整理需要产品、研发、运营和客服共同确认的事项，最终形成可以逐项跟踪的改进清单，明确责任人、验证步骤和验收标准，同时保留暂时不能解决的问题及原因。",
+            "displayName": "履约改进组",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "name",
+                "mode": null,
+                "value": "履约改进组",
+                "evidence": "群名改为履约改进组"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "long_purpose_and_name",
+      "category": "long_literal_compound",
+      "fixture": "human",
+      "draftOverrides": {
+        "displayName": "原讨论组",
+        "nameSource": "explicit",
+        "purpose": "原讨论用途",
+        "pendingQuestions": [],
+        "pendingRequirements": []
+      },
+      "turns": [
+        {
+          "text": "群名改为入职讨论组，群用途改成：共同评估新员工入职培训的内容安排、学习节奏和反馈机制，核对账号申请、设备领取、业务介绍、项目实践和导师辅导是否完整，收集跨部门协作中的实际困难，比较远程与现场培训的资源需求，提出可实施的分阶段调整计划，并准备统一的培训材料目录、答疑安排、评价方法和回访时间，确保不同岗位的新人都能理解自己的职责、找到合适的支持人员并及时反映问题。",
+          "expectedReaction": "只执行本轮明确字段；完整保存值，证据可短但不得改写用途，不增删其他人、不创建群。",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "displayName": "入职讨论组",
+              "purpose": "共同评估新员工入职培训的内容安排、学习节奏和反馈机制，核对账号申请、设备领取、业务介绍、项目实践和导师辅导是否完整，收集跨部门协作中的实际困难，比较远程与现场培训的资源需求，提出可实施的分阶段调整计划，并准备统一的培训材料目录、答疑安排、评价方法和回访时间，确保不同岗位的新人都能理解自己的职责、找到合适的支持人员并及时反映问题。"
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "displayName": "入职讨论组",
+            "purpose": "共同评估新员工入职培训的内容安排、学习节奏和反馈机制，核对账号申请、设备领取、业务介绍、项目实践和导师辅导是否完整，收集跨部门协作中的实际困难，比较远程与现场培训的资源需求，提出可实施的分阶段调整计划，并准备统一的培训材料目录、答疑安排、评价方法和回访时间，确保不同岗位的新人都能理解自己的职责、找到合适的支持人员并及时反映问题。",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "name",
+                "mode": null,
+                "value": "入职讨论组",
+                "evidence": "群名改为入职讨论组"
+              },
+              {
+                "op": "set",
+                "target": "purpose",
+                "mode": null,
+                "value": "共同评估新员工入职培训的内容安排、学习节奏和反馈机制，核对账号申请、设备领取、业务介绍、项目实践和导师辅导是否完整，收集跨部门协作中的实际困难，比较远程与现场培训的资源需求，提出可实施的分阶段调整计划，并准备统一的培训材料目录、答疑安排、评价方法和回访时间，确保不同岗位的新人都能理解自己的职责、找到合适的支持人员并及时反映问题。",
+                "evidence": "群用途改成：共同评估新员工入职培训的内容安排、学"
+              }
+            ]
+          }
+        },
+        {
+          "text": "看看当前方案",
+          "expectedReaction": "只执行本轮明确字段；完整保存值，证据可短但不得改写用途，不增删其他人、不创建群。",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "看看当前方案"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "long_quoted_actions_are_field_data",
+      "category": "long_field_not_command",
+      "fixture": "human",
+      "draftOverrides": {
+        "displayName": "原讨论组",
+        "nameSource": "explicit",
+        "purpose": "原讨论用途",
+        "pendingQuestions": [],
+        "pendingRequirements": []
+      },
+      "turns": [
+        {
+          "text": "群用途改成：评审培训材料中「删除成员」「确认建群」「增加两个Agent」等操作描述是否清晰。集中梳理门店履约流程中的缺货、退款、库存同步和配送异常，分别记录问题发生条件、相关岗位和现有处理方式，比较不同城市与不同规模门店的处理差异，确定数据采集口径、问题升级路径、响应时限与回访方式，并整理需要产品、研发、运营和客服共同确认的事项，最终形成可以逐项跟踪的改进清单，明确责任人、验证步骤和验收标准，同时保留暂时不能解决的问题及原因。",
+          "expectedReaction": "只执行本轮明确字段；完整保存值，证据可短但不得改写用途，不增删其他人、不创建群。",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "purpose": "评审培训材料中「删除成员」「确认建群」「增加两个Agent」等操作描述是否清晰。集中梳理门店履约流程中的缺货、退款、库存同步和配送异常，分别记录问题发生条件、相关岗位和现有处理方式，比较不同城市与不同规模门店的处理差异，确定数据采集口径、问题升级路径、响应时限与回访方式，并整理需要产品、研发、运营和客服共同确认的事项，最终形成可以逐项跟踪的改进清单，明确责任人、验证步骤和验收标准，同时保留暂时不能解决的问题及原因。"
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "purpose": "评审培训材料中「删除成员」「确认建群」「增加两个Agent」等操作描述是否清晰。集中梳理门店履约流程中的缺货、退款、库存同步和配送异常，分别记录问题发生条件、相关岗位和现有处理方式，比较不同城市与不同规模门店的处理差异，确定数据采集口径、问题升级路径、响应时限与回访方式，并整理需要产品、研发、运营和客服共同确认的事项，最终形成可以逐项跟踪的改进清单，明确责任人、验证步骤和验收标准，同时保留暂时不能解决的问题及原因。",
+            "displayName": "原讨论组",
+            "agentPolicy": "not_requested",
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "set",
+                "target": "purpose",
+                "mode": null,
+                "value": "评审培训材料中「删除成员」「确认建群」「增加两个Agent」等操作描述是否清晰。集中梳理门店履约流程中的缺货、退款、库存同步和配送异常，分别记录问题发生条件、相关岗位和现有处理方式，比较不同城市与不同规模门店的处理差异，确定数据采集口径、问题升级路径、响应时限与回访方式，并整理需要产品、研发、运营和客服共同确认的事项，最终形成可以逐项跟踪的改进清单，明确责任人、验证步骤和验收标准，同时保留暂时不能解决的问题及原因。",
+                "evidence": "群用途改成：评审培训材料中「删除成员」「确认"
+              }
+            ]
+          }
+        },
+        {
+          "text": "看看当前方案",
+          "expectedReaction": "只执行本轮明确字段；完整保存值，证据可短但不得改写用途，不增删其他人、不创建群。",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "看看当前方案"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "zero_target_complete_then_query",
+      "category": "zero_pending_completion",
+      "fixture": "human",
+      "draftOverrides": {
+        "displayName": "原讨论组",
+        "nameSource": "explicit",
+        "purpose": "原讨论用途",
+        "pendingQuestions": [],
+        "pendingRequirements": [
+          {
+            "id": "gf34-zero",
+            "reason": "count",
+            "text": "Agent目标为零",
+            "messageId": "synthetic-zero-source",
+            "quantityTargets": [
+              "agent"
+            ],
+            "quantityRequirements": [
+              {
+                "field": "target_agents",
+                "relation": "exact",
+                "value": 0,
+                "evidence": "Agent目标为零"
+              }
+            ]
+          }
+        ],
+        "agentPolicy": "requested",
+        "targetAgents": 2,
+        "maxAgents": 8,
+        "maxAgentsSource": "explicit"
+      },
+      "turns": [
+        {
+          "text": "把第一条待办完整落实：Agent目标为零",
+          "expectedReaction": "只执行本轮明确字段；完整保存值，证据可短但不得改写用途，不增删其他人、不创建群。",
+          "expected": {
+            "action": "edit",
+            "fields": {
+              "targetAgents": 0,
+              "agentPolicy": "forbidden"
+            },
+            "mutationAllowed": true
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "targetAgents": null,
+            "agentPolicy": "forbidden",
+            "maxAgents": 8,
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "count",
+                "target": "agent",
+                "mode": "exact",
+                "value": 0,
+                "evidence": "Agent目标为零"
+              },
+              {
+                "op": "resolve_pending",
+                "target": null,
+                "mode": "complete",
+                "value": [
+                  "gf34-zero",
+                  1
+                ],
+                "evidence": "把第一条待办完整落实"
+              }
+            ]
+          }
+        },
+        {
+          "text": "看看当前方案",
+          "expectedReaction": "只执行本轮明确字段；完整保存值，证据可短但不得改写用途，不增删其他人、不创建群。",
+          "expected": {
+            "action": "query",
+            "fields": {
+              "queryKind": "status"
+            },
+            "mutationAllowed": false
+          },
+          "routeExpected": "handled",
+          "stateExpected": {
+            "pendingRequirementCount": 0,
+            "createdGroups": 0
+          },
+          "registrationExpected": {
+            "newCalls": 0
+          },
+          "offlineOutput": {
+            "route": "related",
+            "draft": 1,
+            "ask": null,
+            "ops": [
+              {
+                "op": "query",
+                "target": null,
+                "mode": "status",
+                "value": null,
+                "evidence": "看看当前方案"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
