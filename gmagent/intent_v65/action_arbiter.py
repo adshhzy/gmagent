@@ -41,7 +41,7 @@ from .action_wire_codec_v693 import (
 )
 from .action_wire_normalizer import normalize_action_wire_shape
 from .output_budget import action_output_budget
-from .schema_validation import validate_schema_data
+from .action_approval_schema import validate_action_wire_schema
 from .wire_version import action_wire_version
 from ..lifecycle_contract.prompt import lifecycle_instructions
 from ..lifecycle_contract.facts import acknowledgement_delta_indexes
@@ -101,7 +101,7 @@ async def arbitrate_action(
             data,
             task_delta_count=len(observation.task_deltas),
         )
-        validate_schema_data(
+        validate_action_wire_schema(
             data,
             domain_output_schema,
             error_prefix="action_provider_schema_mismatch",

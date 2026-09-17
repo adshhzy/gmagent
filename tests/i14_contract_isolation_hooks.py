@@ -1,6 +1,42 @@
 """Reviewed opt-in I1.4 inverses; no frozen legacy blob is re-baselined."""
 
 I14_CONTRACT_HOOKS = {
+    "intent_v65/action_revision_schema.py": [
+        ("from ..lifecycle_contract import selected_version\n"
+         "from .action_schema_execution import execution_actions, set_execution_actions\n", ""),
+        ('    if selected_version() == "i14":\n'
+         '        if (\n'
+         '            _requires_graph_confirmation(observation, payload)\n'
+         '            or requires_authorization_request(payload)\n'
+         '            or requires_safe_suggestion(payload)\n'
+         '        ):\n'
+         '            schema["properties"]["execution"]["maxItems"] = 0\n'
+         '        return schema\n', ""),
+        ('    if selected_version() == "i14":\n'
+         '        allowed = execution_actions(schema) - rejected\n'
+         '        set_execution_actions(schema, allowed)\n'
+         '        if not allowed:\n'
+         '            schema["properties"]["execution"].pop("minItems", None)\n'
+         '        return\n', ""),
+    ],
+    "intent_v65/action_arbiter.py": [
+        ("from .action_approval_schema import validate_action_wire_schema\n",
+         "from .schema_validation import validate_schema_data\n"),
+        ("        validate_action_wire_schema(\n", "        validate_schema_data(\n"),
+    ],
+    "intent_v65/action_revision_v65.py": [
+        ("from .action_approval_schema import validate_action_wire_schema\n",
+         "from .schema_validation import validate_schema_data\n"),
+        ("        validate_action_wire_schema(\n", "        validate_schema_data(\n"),
+    ],
+    "intent_v65/action_schema_scope.py": [
+        ("from .action_approval_schema import constrain_approval_schema\n", ""),
+        ("    constrain_approval_schema(schema)\n", ""),
+    ],
+    "intent_v65/action_wire_codec_v693.py": [
+        ("from .action_approval_schema import constrain_approval_schema\n", ""),
+        ("    constrain_approval_schema(schema, compact=True)\n", ""),
+    ],
     "intent_v65/action_blocker_consistency.py": [
         ("from ..lifecycle_contract import selected_version\n\n", ""),
         ('    if selected_version() == "i14":\n'

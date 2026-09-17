@@ -16,6 +16,8 @@ from .action_revision_suggestion import (
 from .action_schema_scope import scoped_action_schema
 from .action_schema_access import copy_interaction_variant
 from .contracts import SemanticObservation
+from ..lifecycle_contract import selected_version
+from .action_schema_execution import execution_actions, set_execution_actions
 
 
 _IMMUTABLE_EXECUTION_REJECTIONS = {
@@ -41,6 +43,14 @@ def scoped_revision_schema(
 
     schema = scoped_action_schema(observation, payload)
     _remove_execution_actions(schema, rejected_execution_actions(payload))
+    if selected_version() == "i14":
+        if (
+            _requires_graph_confirmation(observation, payload)
+            or requires_authorization_request(payload)
+            or requires_safe_suggestion(payload)
+        ):
+            schema["properties"]["execution"]["maxItems"] = 0
+        return schema
     if _requires_graph_confirmation(observation, payload):
         _constrain_graph_confirmation(schema, payload)
     elif requires_authorization_request(payload):
@@ -71,6 +81,12 @@ def _remove_execution_actions(
     rejected: set[str],
 ) -> None:
     if not rejected:
+        return
+    if selected_version() == "i14":
+        allowed = execution_actions(schema) - rejected
+        set_execution_actions(schema, allowed)
+        if not allowed:
+            schema["properties"]["execution"].pop("minItems", None)
         return
     items = schema["properties"]["execution"]["items"]
     variants = items.get("anyOf") or [items]

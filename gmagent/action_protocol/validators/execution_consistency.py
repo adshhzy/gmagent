@@ -5,6 +5,10 @@ from ...domain_contracts import (
     UnifiedMessageObservation,
 )
 from ..contracts import Violation
+from ...domain_contracts.approval_interaction import (
+    APPROVAL_INTERACTION_ACTIONS, has_visible_approval_interaction,
+)
+from ...lifecycle_contract import selected_version
 
 
 def validate_execution_consistency(
@@ -16,10 +20,10 @@ def validate_execution_consistency(
         and (
             decision.proposals.interaction is None
             or decision.proposals.interaction.action
-            not in {
-                "ask_clarification", "request_authorization",
-                "notify_coordination", "risk_reminder",
-            }
+            not in APPROVAL_INTERACTION_ACTIONS
+            or (selected_version() == "i14" and not has_visible_approval_interaction(
+                decision.proposals.interaction, proposal.source_delta_indexes,
+            ))
         )
     ):
         return (Violation(

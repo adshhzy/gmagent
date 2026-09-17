@@ -6,6 +6,7 @@ from copy import deepcopy
 from typing import Any
 
 from .compact_wire_schema import decode_object_keys, rename_object_keys
+from .action_approval_schema import constrain_approval_schema
 
 
 ROOT_KEYS = {
@@ -41,6 +42,7 @@ def compact_action_schema(domain_schema: dict[str, Any]) -> dict[str, Any]:
     for variant in _object_variants(properties["execution"]["items"]):
         rename_object_keys(variant, EXECUTION_KEYS)
     rename_object_keys(schema, ROOT_KEYS)
+    constrain_approval_schema(schema, compact=True)
     return schema
 
 

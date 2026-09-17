@@ -17,7 +17,7 @@ from .action_recovery_context import build_action_recovery_context
 from .action_arbiter_prompt_v65 import ACTION_ARBITER_V65_INSTRUCTIONS
 from .action_revision_schema import scoped_revision_schema
 from .action_wire_normalizer import normalize_action_wire_shape
-from .schema_validation import validate_schema_data
+from .action_approval_schema import validate_action_wire_schema
 from ..lifecycle_contract.prompt import lifecycle_instructions
 from ..lifecycle_contract.facts import acknowledgement_delta_indexes
 from ..lifecycle_contract.atomicity import is_atomic_lifecycle_rejection
@@ -51,7 +51,7 @@ async def revise_action_decision(
         except (json.JSONDecodeError, ValueError):
             text = repair_common_structured_json_syntax(raw)
         data = normalize_action_wire_shape(json.loads(text))
-        validate_schema_data(
+        validate_action_wire_schema(
             data, output_schema, error_prefix="action_provider_schema_mismatch",
         )
         result = parse_action_envelope_data(
