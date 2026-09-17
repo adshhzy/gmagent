@@ -1,0 +1,1921 @@
+{
+  "businessRequests": 32,
+  "providerRequests": 46,
+  "providerStatuses": {
+    "400": 4,
+    "200": 42
+  },
+  "inputTokens": 127865,
+  "outputTokens": 36927,
+  "providerShareWeightedPercent": 96.32,
+  "validationMaxMs": 0.44399999999999995,
+  "recommendationMaxMs": 165.38,
+  "persistenceMaxMs": 8.68,
+  "sameBodyRetries": 8,
+  "rows": [
+    {
+      "batch": "generic",
+      "case": "generic-first-1",
+      "apiMs": 4180.52,
+      "clientMs": 4181.58,
+      "httpStatus": 200,
+      "action": "special_scenario",
+      "providerMs": 4048.19,
+      "providerPercent": 96.83,
+      "formationProviderMs": 4048.19,
+      "formationOtherMs": 108.48,
+      "genericProviderMs": 0,
+      "genericOtherMs": 0,
+      "recommendationMs": 0.73,
+      "persistenceMs": 7.19,
+      "remainingLocalMs": 15.93,
+      "formationTotalMs": 4156.67,
+      "genericTotalMs": 0,
+      "formationModelDecisions": [
+        {
+          "decision": "start_group_formation",
+          "confidence": 0.82,
+          "status": "success"
+        }
+      ],
+      "validationMs": 0.217,
+      "validationFailures": [],
+      "formationProviderAttempts": 3,
+      "genericProviderAttempts": 0,
+      "sameRequestBodyOnRepeatedFormation200s": false,
+      "providerStatuses": [
+        400,
+        400,
+        200
+      ],
+      "providerRequestMs": [
+        145.26,
+        472.12,
+        3430.81
+      ],
+      "providerOutputTokens": [
+        null,
+        null,
+        866
+      ],
+      "inputTokens": 3106,
+      "outputTokens": 866,
+      "usageUnknownAttempts": 2,
+      "reasoningCharacters": [
+        0,
+        0,
+        0
+      ],
+      "persistedInterpretationMode": "structured_llm"
+    },
+    {
+      "batch": "generic",
+      "case": "generic-first-2",
+      "apiMs": 3713.42,
+      "clientMs": 3714.53,
+      "httpStatus": 200,
+      "action": "special_scenario",
+      "providerMs": 3671.51,
+      "providerPercent": 98.87,
+      "formationProviderMs": 3671.51,
+      "formationOtherMs": 30.09,
+      "genericProviderMs": 0,
+      "genericOtherMs": 0,
+      "recommendationMs": 0.55,
+      "persistenceMs": 3.34,
+      "remainingLocalMs": 7.93,
+      "formationTotalMs": 3701.6,
+      "genericTotalMs": 0,
+      "formationModelDecisions": [
+        {
+          "decision": "start_group_formation",
+          "confidence": 0.74,
+          "status": "success"
+        }
+      ],
+      "validationMs": 0.129,
+      "validationFailures": [],
+      "formationProviderAttempts": 1,
+      "genericProviderAttempts": 0,
+      "sameRequestBodyOnRepeatedFormation200s": false,
+      "providerStatuses": [
+        200
+      ],
+      "providerRequestMs": [
+        3671.51
+      ],
+      "providerOutputTokens": [
+        872
+      ],
+      "inputTokens": 3106,
+      "outputTokens": 872,
+      "usageUnknownAttempts": 0,
+      "reasoningCharacters": [
+        0
+      ],
+      "persistedInterpretationMode": "structured_llm"
+    },
+    {
+      "batch": "generic",
+      "case": "generic-first-3",
+      "apiMs": 3652.12,
+      "clientMs": 3653.08,
+      "httpStatus": 200,
+      "action": "special_scenario",
+      "providerMs": 3603.7,
+      "providerPercent": 98.67,
+      "formationProviderMs": 3603.7,
+      "formationOtherMs": 35.11,
+      "genericProviderMs": 0,
+      "genericOtherMs": 0,
+      "recommendationMs": 0.65,
+      "persistenceMs": 3.47,
+      "remainingLocalMs": 9.19,
+      "formationTotalMs": 3638.81,
+      "genericTotalMs": 0,
+      "formationModelDecisions": [
+        {
+          "decision": "start_group_formation",
+          "confidence": 0.72,
+          "status": "success"
+        }
+      ],
+      "validationMs": 0.205,
+      "validationFailures": [],
+      "formationProviderAttempts": 1,
+      "genericProviderAttempts": 0,
+      "sameRequestBodyOnRepeatedFormation200s": false,
+      "providerStatuses": [
+        200
+      ],
+      "providerRequestMs": [
+        3603.7
+      ],
+      "providerOutputTokens": [
+        910
+      ],
+      "inputTokens": 3106,
+      "outputTokens": 910,
+      "usageUnknownAttempts": 0,
+      "reasoningCharacters": [
+        0
+      ],
+      "persistedInterpretationMode": "structured_llm"
+    },
+    {
+      "batch": "generic",
+      "case": "generic-duplicate-first-1",
+      "apiMs": 3638.67,
+      "clientMs": 3639.67,
+      "httpStatus": 200,
+      "action": "special_scenario",
+      "providerMs": 3594.23,
+      "providerPercent": 98.78,
+      "formationProviderMs": 3594.23,
+      "formationOtherMs": 31.04,
+      "genericProviderMs": 0,
+      "genericOtherMs": 0,
+      "recommendationMs": 0.62,
+      "persistenceMs": 0.85,
+      "remainingLocalMs": 11.93,
+      "formationTotalMs": 3625.27,
+      "genericTotalMs": 0,
+      "formationModelDecisions": [
+        {
+          "decision": "start_group_formation",
+          "confidence": 0.72,
+          "status": "success"
+        }
+      ],
+      "validationMs": 0.161,
+      "validationFailures": [],
+      "formationProviderAttempts": 1,
+      "genericProviderAttempts": 0,
+      "sameRequestBodyOnRepeatedFormation200s": false,
+      "providerStatuses": [
+        200
+      ],
+      "providerRequestMs": [
+        3594.23
+      ],
+      "providerOutputTokens": [
+        871
+      ],
+      "inputTokens": 3106,
+      "outputTokens": 871,
+      "usageUnknownAttempts": 0,
+      "reasoningCharacters": [
+        0
+      ],
+      "persistedInterpretationMode": "structured_llm"
+    },
+    {
+      "batch": "generic",
+      "case": "generic-catalog-1",
+      "apiMs": 2813.14,
+      "clientMs": 2813.93,
+      "httpStatus": 200,
+      "action": "special_scenario",
+      "providerMs": 2762.59,
+      "providerPercent": 98.2,
+      "formationProviderMs": 2762.59,
+      "formationOtherMs": 31.14,
+      "genericProviderMs": 0,
+      "genericOtherMs": 0,
+      "recommendationMs": 0.23,
+      "persistenceMs": 7.46,
+      "remainingLocalMs": 11.72,
+      "formationTotalMs": 2793.73,
+      "genericTotalMs": 0,
+      "formationModelDecisions": [
+        {
+          "decision": "start_group_formation",
+          "confidence": 0.72,
+          "status": "success"
+        }
+      ],
+      "validationMs": 0.114,
+      "validationFailures": [],
+      "formationProviderAttempts": 1,
+      "genericProviderAttempts": 0,
+      "sameRequestBodyOnRepeatedFormation200s": false,
+      "providerStatuses": [
+        200
+      ],
+      "providerRequestMs": [
+        2762.59
+      ],
+      "providerOutputTokens": [
+        709
+      ],
+      "inputTokens": 2980,
+      "outputTokens": 709,
+      "usageUnknownAttempts": 0,
+      "reasoningCharacters": [
+        0
+      ],
+      "persistedInterpretationMode": "structured_llm"
+    },
+    {
+      "batch": "generic",
+      "case": "generic-catalog-20",
+      "apiMs": 3659.56,
+      "clientMs": 3660.6,
+      "httpStatus": 200,
+      "action": "special_scenario",
+      "providerMs": 3595.86,
+      "providerPercent": 98.26,
+      "formationProviderMs": 3595.86,
+      "formationOtherMs": 30.95,
+      "genericProviderMs": 0,
+      "genericOtherMs": 0,
+      "recommendationMs": 14.51,
+      "persistenceMs": 7.95,
+      "remainingLocalMs": 10.29,
+      "formationTotalMs": 3626.81,
+      "genericTotalMs": 0,
+      "formationModelDecisions": [
+        {
+          "decision": "start_group_formation",
+          "confidence": 0.82,
+          "status": "success"
+        }
+      ],
+      "validationMs": 0.146,
+      "validationFailures": [],
+      "formationProviderAttempts": 1,
+      "genericProviderAttempts": 0,
+      "sameRequestBodyOnRepeatedFormation200s": false,
+      "providerStatuses": [
+        200
+      ],
+      "providerRequestMs": [
+        3595.86
+      ],
+      "providerOutputTokens": [
+        914
+      ],
+      "inputTokens": 4177,
+      "outputTokens": 914,
+      "usageUnknownAttempts": 0,
+      "reasoningCharacters": [
+        0
+      ],
+      "persistedInterpretationMode": "structured_llm"
+    },
+    {
+      "batch": "generic",
+      "case": "generic-feedback-count",
+      "apiMs": 36.2,
+      "clientMs": 37.25,
+      "httpStatus": 200,
+      "action": "special_scenario",
+      "providerMs": 0,
+      "providerPercent": 0.0,
+      "formationProviderMs": 0,
+      "formationOtherMs": 0,
+      "genericProviderMs": 0,
+      "genericOtherMs": 0,
+      "recommendationMs": 24.22,
+      "persistenceMs": 0,
+      "remainingLocalMs": 11.98,
+      "formationTotalMs": 0,
+      "genericTotalMs": 0,
+      "formationModelDecisions": [],
+      "validationMs": 0,
+      "validationFailures": [],
+      "formationProviderAttempts": 0,
+      "genericProviderAttempts": 0,
+      "sameRequestBodyOnRepeatedFormation200s": false,
+      "providerStatuses": [],
+      "providerRequestMs": [],
+      "providerOutputTokens": [],
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "usageUnknownAttempts": 0,
+      "reasoningCharacters": [],
+      "persistedInterpretationMode": "deterministic"
+    },
+    {
+      "batch": "generic-extended",
+      "case": "generic-weak-1",
+      "apiMs": 6467.24,
+      "clientMs": 6468.32,
+      "httpStatus": 200,
+      "action": "skip",
+      "providerMs": 6285.07,
+      "providerPercent": 97.18,
+      "formationProviderMs": 3856.04,
+      "formationOtherMs": 111.98,
+      "genericProviderMs": 2429.03,
+      "genericOtherMs": 53.14,
+      "recommendationMs": 0.84,
+      "persistenceMs": 0,
+      "remainingLocalMs": 16.21,
+      "formationTotalMs": 3968.02,
+      "genericTotalMs": 2482.17,
+      "formationModelDecisions": [
+        {
+          "decision": "start_group_formation",
+          "confidence": 0.55,
+          "status": "success"
+        }
+      ],
+      "validationMs": 0.232,
+      "validationFailures": [],
+      "formationProviderAttempts": 3,
+      "genericProviderAttempts": 1,
+      "sameRequestBodyOnRepeatedFormation200s": false,
+      "providerStatuses": [
+        400,
+        400,
+        200,
+        200
+      ],
+      "providerRequestMs": [
+        259.53,
+        184.14,
+        3412.37,
+        2429.03
+      ],
+      "providerOutputTokens": [
+        null,
+        null,
+        857,
+        398
+      ],
+      "inputTokens": 7874,
+      "outputTokens": 1255,
+      "usageUnknownAttempts": 2,
+      "reasoningCharacters": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "persistedInterpretationMode": null
+    },
+    {
+      "batch": "generic-extended",
+      "case": "generic-weak-2",
+      "apiMs": 5455.33,
+      "clientMs": 5456.49,
+      "httpStatus": 200,
+      "action": "skip",
+      "providerMs": 5375.78,
+      "providerPercent": 98.54,
+      "formationProviderMs": 3497.69,
+      "formationOtherMs": 34.07,
+      "genericProviderMs": 1878.09,
+      "genericOtherMs": 33.31,
+      "recommendationMs": 0.57,
+      "persistenceMs": 0,
+      "remainingLocalMs": 11.6,
+      "formationTotalMs": 3531.76,
+      "genericTotalMs": 1911.4,
+      "formationModelDecisions": [
+        {
+          "decision": "start_group_formation",
+          "confidence": 0.62,
+          "status": "success"
+        }
+      ],
+      "validationMs": 0.133,
+      "validationFailures": [],
+      "formationProviderAttempts": 1,
+      "genericProviderAttempts": 1,
+      "sameRequestBodyOnRepeatedFormation200s": false,
+      "providerStatuses": [
+        200,
+        200
+      ],
+      "providerRequestMs": [
+        3497.69,
+        1878.09
+      ],
+      "providerOutputTokens": [
+        864,
+        288
+      ],
+      "inputTokens": 7874,
+      "outputTokens": 1152,
+      "usageUnknownAttempts": 0,
+      "reasoningCharacters": [
+        0,
+        0
+      ],
+      "persistedInterpretationMode": null
+    },
+    {
+      "batch": "generic-extended",
+      "case": "generic-weak-3",
+      "apiMs": 3354.29,
+      "clientMs": 3355.35,
+      "httpStatus": 200,
+      "action": "special_scenario",
+      "providerMs": 3305.57,
+      "providerPercent": 98.55,
+      "formationProviderMs": 3305.57,
+      "formationOtherMs": 32.22,
+      "genericProviderMs": 0,
+      "genericOtherMs": 0,
+      "recommendationMs": 0.55,
+      "persistenceMs": 7.45,
+      "remainingLocalMs": 8.5,
+      "formationTotalMs": 3337.79,
+      "genericTotalMs": 0,
+      "formationModelDecisions": [
+        {
+          "decision": "start_group_formation",
+          "confidence": 0.72,
+          "status": "success"
+        }
+      ],
+      "validationMs": 0.144,
+      "validationFailures": [],
+      "formationProviderAttempts": 1,
+      "genericProviderAttempts": 0,
+      "sameRequestBodyOnRepeatedFormation200s": false,
+      "providerStatuses": [
+        200
+      ],
+      "providerRequestMs": [
+        3305.57
+      ],
+      "providerOutputTokens": [
+        871
+      ],
+      "inputTokens": 3105,
+      "outputTokens": 871,
+      "usageUnknownAttempts": 0,
+      "reasoningCharacters": [
+        0
+      ],
+      "persistedInterpretationMode": "structured_llm"
+    },
+    {
+      "batch": "generic-extended",
+      "case": "generic-complex-1",
+      "apiMs": 4561.36,
+      "clientMs": 4562.29,
+      "httpStatus": 200,
+      "action": "special_scenario",
+      "providerMs": 4346.01,
+      "providerPercent": 95.28,
+      "formationProviderMs": 4346.01,
+      "formationOtherMs": 30.46,
+      "genericProviderMs": 0,
+      "genericOtherMs": 0,
+      "recommendationMs": 165.38,
+      "persistenceMs": 8.45,
+      "remainingLocalMs": 11.06,
+      "formationTotalMs": 4376.47,
+      "genericTotalMs": 0,
+      "formationModelDecisions": [
+        {
+          "decision": "start_group_formation",
+          "confidence": 0.93,
+          "status": "success"
+        }
+      ],
+      "validationMs": 0.173,
+      "validationFailures": [],
+      "formationProviderAttempts": 1,
+      "genericProviderAttempts": 0,
+      "sameRequestBodyOnRepeatedFormation200s": false,
+      "providerStatuses": [
+        200
+      ],
+      "providerRequestMs": [
+        4346.01
+      ],
+      "providerOutputTokens": [
+        1111
+      ],
+      "inputTokens": 4262,
+      "outputTokens": 1111,
+      "usageUnknownAttempts": 0,
+      "reasoningCharacters": [
+        0
+      ],
+      "persistedInterpretationMode": "structured_llm"
+    },
+    {
+      "batch": "generic-extended",
+      "case": "generic-complex-2",
+      "apiMs": 4462.24,
+      "clientMs": 4463.36,
+      "httpStatus": 200,
+      "action": "special_scenario",
+      "providerMs": 4281.8,
+      "providerPercent": 95.96,
+      "formationProviderMs": 4281.8,
+      "formationOtherMs": 30.92,
+      "genericProviderMs": 0,
+      "genericOtherMs": 0,
+      "recommendationMs": 134.84,
+      "persistenceMs": 4.65,
+      "remainingLocalMs": 10.03,
+      "formationTotalMs": 4312.72,
+      "genericTotalMs": 0,
+      "formationModelDecisions": [
+        {
+          "decision": "start_group_formation",
+          "confidence": 0.93,
+          "status": "success"
+        }
+      ],
+      "validationMs": 0.163,
+      "validationFailures": [],
+      "formationProviderAttempts": 1,
+      "genericProviderAttempts": 0,
+      "sameRequestBodyOnRepeatedFormation200s": false,
+      "providerStatuses": [
+        200
+      ],
+      "providerRequestMs": [
+        4281.8
+      ],
+      "providerOutputTokens": [
+        1095
+      ],
+      "inputTokens": 4262,
+      "outputTokens": 1095,
+      "usageUnknownAttempts": 0,
+      "reasoningCharacters": [
+        0
+      ],
+      "persistedInterpretationMode": "structured_llm"
+    },
+    {
+      "batch": "generic-extended",
+      "case": "generic-complex-3",
+      "apiMs": 3936.54,
+      "clientMs": 3937.75,
+      "httpStatus": 200,
+      "action": "special_scenario",
+      "providerMs": 3750.31,
+      "providerPercent": 95.27,
+      "formationProviderMs": 3750.31,
+      "formationOtherMs": 30.49,
+      "genericProviderMs": 0,
+      "genericOtherMs": 0,
+      "recommendationMs": 142.44,
+      "persistenceMs": 3.72,
+      "remainingLocalMs": 9.58,
+      "formationTotalMs": 3780.8,
+      "genericTotalMs": 0,
+      "formationModelDecisions": [
+        {
+          "decision": "start_group_formation",
+          "confidence": 0.93,
+          "status": "success"
+        }
+      ],
+      "validationMs": 0.155,
+      "validationFailures": [],
+      "formationProviderAttempts": 1,
+      "genericProviderAttempts": 0,
+      "sameRequestBodyOnRepeatedFormation200s": false,
+      "providerStatuses": [
+        200
+      ],
+      "providerRequestMs": [
+        3750.31
+      ],
+      "providerOutputTokens": [
+        1002
+      ],
+      "inputTokens": 4262,
+      "outputTokens": 1002,
+      "usageUnknownAttempts": 0,
+      "reasoningCharacters": [
+        0
+      ],
+      "persistedInterpretationMode": "structured_llm"
+    },
+    {
+      "batch": "legacy",
+      "case": "legacy-first-1",
+      "apiMs": 7951.18,
+      "clientMs": 7952.2,
+      "httpStatus": 200,
+      "action": "special_scenario",
+      "providerMs": 7588.83,
+      "providerPercent": 95.44,
+      "formationProviderMs": 7588.83,
+      "formationOtherMs": 340.73,
+      "genericProviderMs": 0,
+      "genericOtherMs": 0,
+      "recommendationMs": 2.74,
+      "persistenceMs": 3.78,
+      "remainingLocalMs": 15.1,
+      "formationTotalMs": 7929.56,
+      "genericTotalMs": 0,
+      "formationModelDecisions": [
+        {
+          "decision": null,
+          "confidence": null,
+          "status": "ModelFailoverExhausted"
+        }
+      ],
+      "validationMs": 0.44399999999999995,
+      "validationFailures": [
+        {
+          "status": "ValidationError",
+          "errors": [
+            {
+              "loc": [
+                "teamCompositionHints",
+                0,
+                "label"
+              ],
+              "type": "literal_error"
+            },
+            {
+              "loc": [
+                "teamCompositionHints",
+                1,
+                "label"
+              ],
+              "type": "literal_error"
+            }
+          ]
+        },
+        {
+          "status": "ValidationError",
+          "errors": [
+            {
+              "loc": [
+                "teamCompositionHints",
+                0,
+                "label"
+              ],
+              "type": "literal_error"
+            },
+            {
+              "loc": [
+                "teamCompositionHints",
+                1,
+                "label"
+              ],
+              "type": "literal_error"
+            }
+          ]
+        }
+      ],
+      "formationProviderAttempts": 2,
+      "genericProviderAttempts": 0,
+      "sameRequestBodyOnRepeatedFormation200s": true,
+      "providerStatuses": [
+        200,
+        200
+      ],
+      "providerRequestMs": [
+        3814.3,
+        3774.53
+      ],
+      "providerOutputTokens": [
+        866,
+        855
+      ],
+      "inputTokens": 3808,
+      "outputTokens": 1721,
+      "usageUnknownAttempts": 0,
+      "reasoningCharacters": [
+        0,
+        0
+      ],
+      "persistedInterpretationMode": "deterministic_fallback"
+    },
+    {
+      "batch": "legacy",
+      "case": "legacy-first-2",
+      "apiMs": 3312.32,
+      "clientMs": 3313.52,
+      "httpStatus": 200,
+      "action": "special_scenario",
+      "providerMs": 3262.8,
+      "providerPercent": 98.5,
+      "formationProviderMs": 3262.8,
+      "formationOtherMs": 31.14,
+      "genericProviderMs": 0,
+      "genericOtherMs": 0,
+      "recommendationMs": 0.57,
+      "persistenceMs": 7.1,
+      "remainingLocalMs": 10.71,
+      "formationTotalMs": 3293.94,
+      "genericTotalMs": 0,
+      "formationModelDecisions": [
+        {
+          "decision": "start_group_formation",
+          "confidence": 0.7,
+          "status": "success"
+        }
+      ],
+      "validationMs": 0.137,
+      "validationFailures": [],
+      "formationProviderAttempts": 1,
+      "genericProviderAttempts": 0,
+      "sameRequestBodyOnRepeatedFormation200s": false,
+      "providerStatuses": [
+        200
+      ],
+      "providerRequestMs": [
+        3262.8
+      ],
+      "providerOutputTokens": [
+        850
+      ],
+      "inputTokens": 1904,
+      "outputTokens": 850,
+      "usageUnknownAttempts": 0,
+      "reasoningCharacters": [
+        0
+      ],
+      "persistedInterpretationMode": "structured_llm"
+    },
+    {
+      "batch": "legacy",
+      "case": "legacy-first-3",
+      "apiMs": 7457.86,
+      "clientMs": 7458.78,
+      "httpStatus": 200,
+      "action": "special_scenario",
+      "providerMs": 7121.7,
+      "providerPercent": 95.49,
+      "formationProviderMs": 7121.7,
+      "formationOtherMs": 321.31,
+      "genericProviderMs": 0,
+      "genericOtherMs": 0,
+      "recommendationMs": 0.53,
+      "persistenceMs": 3.05,
+      "remainingLocalMs": 11.27,
+      "formationTotalMs": 7443.01,
+      "genericTotalMs": 0,
+      "formationModelDecisions": [
+        {
+          "decision": null,
+          "confidence": null,
+          "status": "ModelFailoverExhausted"
+        }
+      ],
+      "validationMs": 0.337,
+      "validationFailures": [
+        {
+          "status": "ValidationError",
+          "errors": [
+            {
+              "loc": [
+                "teamCompositionHints",
+                0,
+                "label"
+              ],
+              "type": "literal_error"
+            },
+            {
+              "loc": [
+                "teamCompositionHints",
+                1,
+                "label"
+              ],
+              "type": "literal_error"
+            }
+          ]
+        },
+        {
+          "status": "ValidationError",
+          "errors": [
+            {
+              "loc": [
+                "teamCompositionHints",
+                0,
+                "label"
+              ],
+              "type": "literal_error"
+            },
+            {
+              "loc": [
+                "teamCompositionHints",
+                1,
+                "label"
+              ],
+              "type": "literal_error"
+            }
+          ]
+        }
+      ],
+      "formationProviderAttempts": 2,
+      "genericProviderAttempts": 0,
+      "sameRequestBodyOnRepeatedFormation200s": true,
+      "providerStatuses": [
+        200,
+        200
+      ],
+      "providerRequestMs": [
+        3495.97,
+        3625.73
+      ],
+      "providerOutputTokens": [
+        863,
+        900
+      ],
+      "inputTokens": 3808,
+      "outputTokens": 1763,
+      "usageUnknownAttempts": 0,
+      "reasoningCharacters": [
+        0,
+        0
+      ],
+      "persistedInterpretationMode": "deterministic_fallback"
+    },
+    {
+      "batch": "legacy",
+      "case": "legacy-duplicate-first-1",
+      "apiMs": 7240.09,
+      "clientMs": 7241.08,
+      "httpStatus": 200,
+      "action": "special_scenario",
+      "providerMs": 6916.45,
+      "providerPercent": 95.53,
+      "formationProviderMs": 6916.45,
+      "formationOtherMs": 310.99,
+      "genericProviderMs": 0,
+      "genericOtherMs": 0,
+      "recommendationMs": 0.66,
+      "persistenceMs": 0.81,
+      "remainingLocalMs": 11.18,
+      "formationTotalMs": 7227.44,
+      "genericTotalMs": 0,
+      "formationModelDecisions": [
+        {
+          "decision": null,
+          "confidence": null,
+          "status": "ModelFailoverExhausted"
+        }
+      ],
+      "validationMs": 0.32699999999999996,
+      "validationFailures": [
+        {
+          "status": "ValidationError",
+          "errors": [
+            {
+              "loc": [
+                "teamCompositionHints",
+                0,
+                "label"
+              ],
+              "type": "literal_error"
+            },
+            {
+              "loc": [
+                "teamCompositionHints",
+                1,
+                "label"
+              ],
+              "type": "literal_error"
+            }
+          ]
+        },
+        {
+          "status": "ValidationError",
+          "errors": [
+            {
+              "loc": [
+                "teamCompositionHints",
+                0,
+                "label"
+              ],
+              "type": "literal_error"
+            },
+            {
+              "loc": [
+                "teamCompositionHints",
+                1,
+                "label"
+              ],
+              "type": "literal_error"
+            }
+          ]
+        }
+      ],
+      "formationProviderAttempts": 2,
+      "genericProviderAttempts": 0,
+      "sameRequestBodyOnRepeatedFormation200s": true,
+      "providerStatuses": [
+        200,
+        200
+      ],
+      "providerRequestMs": [
+        3621.79,
+        3294.66
+      ],
+      "providerOutputTokens": [
+        872,
+        870
+      ],
+      "inputTokens": 3808,
+      "outputTokens": 1742,
+      "usageUnknownAttempts": 0,
+      "reasoningCharacters": [
+        0,
+        0
+      ],
+      "persistedInterpretationMode": "deterministic_fallback"
+    },
+    {
+      "batch": "legacy",
+      "case": "legacy-catalog-1",
+      "apiMs": 2821.21,
+      "clientMs": 2822.22,
+      "httpStatus": 200,
+      "action": "special_scenario",
+      "providerMs": 2770.03,
+      "providerPercent": 98.19,
+      "formationProviderMs": 2770.03,
+      "formationOtherMs": 31.86,
+      "genericProviderMs": 0,
+      "genericOtherMs": 0,
+      "recommendationMs": 0.21,
+      "persistenceMs": 7.47,
+      "remainingLocalMs": 11.64,
+      "formationTotalMs": 2801.89,
+      "genericTotalMs": 0,
+      "formationModelDecisions": [
+        {
+          "decision": "start_group_formation",
+          "confidence": 0.62,
+          "status": "success"
+        }
+      ],
+      "validationMs": 0.121,
+      "validationFailures": [],
+      "formationProviderAttempts": 1,
+      "genericProviderAttempts": 0,
+      "sameRequestBodyOnRepeatedFormation200s": false,
+      "providerStatuses": [
+        200
+      ],
+      "providerRequestMs": [
+        2770.03
+      ],
+      "providerOutputTokens": [
+        700
+      ],
+      "inputTokens": 1778,
+      "outputTokens": 700,
+      "usageUnknownAttempts": 0,
+      "reasoningCharacters": [
+        0
+      ],
+      "persistedInterpretationMode": "structured_llm"
+    },
+    {
+      "batch": "legacy",
+      "case": "legacy-catalog-20",
+      "apiMs": 3881.29,
+      "clientMs": 3882.34,
+      "httpStatus": 200,
+      "action": "special_scenario",
+      "providerMs": 3816.9,
+      "providerPercent": 98.34,
+      "formationProviderMs": 3816.9,
+      "formationOtherMs": 31.97,
+      "genericProviderMs": 0,
+      "genericOtherMs": 0,
+      "recommendationMs": 14.59,
+      "persistenceMs": 4.81,
+      "remainingLocalMs": 13.02,
+      "formationTotalMs": 3848.87,
+      "genericTotalMs": 0,
+      "formationModelDecisions": [
+        {
+          "decision": "start_group_formation",
+          "confidence": 0.72,
+          "status": "success"
+        }
+      ],
+      "validationMs": 0.187,
+      "validationFailures": [],
+      "formationProviderAttempts": 1,
+      "genericProviderAttempts": 0,
+      "sameRequestBodyOnRepeatedFormation200s": false,
+      "providerStatuses": [
+        200
+      ],
+      "providerRequestMs": [
+        3816.9
+      ],
+      "providerOutputTokens": [
+        932
+      ],
+      "inputTokens": 2975,
+      "outputTokens": 932,
+      "usageUnknownAttempts": 0,
+      "reasoningCharacters": [
+        0
+      ],
+      "persistedInterpretationMode": "structured_llm"
+    },
+    {
+      "batch": "legacy",
+      "case": "legacy-feedback-count",
+      "apiMs": 36.57,
+      "clientMs": 37.46,
+      "httpStatus": 200,
+      "action": "special_scenario",
+      "providerMs": 0,
+      "providerPercent": 0.0,
+      "formationProviderMs": 0,
+      "formationOtherMs": 0,
+      "genericProviderMs": 0,
+      "genericOtherMs": 0,
+      "recommendationMs": 8.74,
+      "persistenceMs": 0,
+      "remainingLocalMs": 27.83,
+      "formationTotalMs": 0,
+      "genericTotalMs": 0,
+      "formationModelDecisions": [],
+      "validationMs": 0,
+      "validationFailures": [],
+      "formationProviderAttempts": 0,
+      "genericProviderAttempts": 0,
+      "sameRequestBodyOnRepeatedFormation200s": false,
+      "providerStatuses": [],
+      "providerRequestMs": [],
+      "providerOutputTokens": [],
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "usageUnknownAttempts": 0,
+      "reasoningCharacters": [],
+      "persistedInterpretationMode": "deterministic"
+    },
+    {
+      "batch": "legacy-extended",
+      "case": "legacy-weak-1",
+      "apiMs": 5352.3,
+      "clientMs": 5353.26,
+      "httpStatus": 200,
+      "action": "skip",
+      "providerMs": 5218.6900000000005,
+      "providerPercent": 97.5,
+      "formationProviderMs": 3146.18,
+      "formationOtherMs": 54.31,
+      "genericProviderMs": 2072.51,
+      "genericOtherMs": 56.99,
+      "recommendationMs": 0.71,
+      "persistenceMs": 0,
+      "remainingLocalMs": 21.6,
+      "formationTotalMs": 3200.49,
+      "genericTotalMs": 2129.5,
+      "formationModelDecisions": [
+        {
+          "decision": "start_group_formation",
+          "confidence": 0.55,
+          "status": "success"
+        }
+      ],
+      "validationMs": 0.208,
+      "validationFailures": [],
+      "formationProviderAttempts": 1,
+      "genericProviderAttempts": 1,
+      "sameRequestBodyOnRepeatedFormation200s": false,
+      "providerStatuses": [
+        200,
+        200
+      ],
+      "providerRequestMs": [
+        3146.18,
+        2072.51
+      ],
+      "providerOutputTokens": [
+        868,
+        398
+      ],
+      "inputTokens": 6647,
+      "outputTokens": 1266,
+      "usageUnknownAttempts": 0,
+      "reasoningCharacters": [
+        0,
+        0
+      ],
+      "persistedInterpretationMode": null
+    },
+    {
+      "batch": "legacy-extended",
+      "case": "legacy-weak-2",
+      "apiMs": 5383.03,
+      "clientMs": 5383.96,
+      "httpStatus": 200,
+      "action": "skip",
+      "providerMs": 5302.67,
+      "providerPercent": 98.51,
+      "formationProviderMs": 3534.11,
+      "formationOtherMs": 30.97,
+      "genericProviderMs": 1768.56,
+      "genericOtherMs": 33.67,
+      "recommendationMs": 0.63,
+      "persistenceMs": 0,
+      "remainingLocalMs": 15.09,
+      "formationTotalMs": 3565.08,
+      "genericTotalMs": 1802.23,
+      "formationModelDecisions": [
+        {
+          "decision": "start_group_formation",
+          "confidence": 0.62,
+          "status": "success"
+        }
+      ],
+      "validationMs": 0.164,
+      "validationFailures": [],
+      "formationProviderAttempts": 1,
+      "genericProviderAttempts": 1,
+      "sameRequestBodyOnRepeatedFormation200s": false,
+      "providerStatuses": [
+        200,
+        200
+      ],
+      "providerRequestMs": [
+        3534.11,
+        1768.56
+      ],
+      "providerOutputTokens": [
+        856,
+        292
+      ],
+      "inputTokens": 6647,
+      "outputTokens": 1148,
+      "usageUnknownAttempts": 0,
+      "reasoningCharacters": [
+        0,
+        0
+      ],
+      "persistedInterpretationMode": null
+    },
+    {
+      "batch": "legacy-extended",
+      "case": "legacy-weak-3",
+      "apiMs": 9558.98,
+      "clientMs": 9560.24,
+      "httpStatus": 200,
+      "action": "skip",
+      "providerMs": 9194.02,
+      "providerPercent": 96.18,
+      "formationProviderMs": 7411.22,
+      "formationOtherMs": 319.11,
+      "genericProviderMs": 1782.8,
+      "genericOtherMs": 34.1,
+      "recommendationMs": 0.79,
+      "persistenceMs": 0,
+      "remainingLocalMs": 10.96,
+      "formationTotalMs": 7730.33,
+      "genericTotalMs": 1816.9,
+      "formationModelDecisions": [
+        {
+          "decision": null,
+          "confidence": null,
+          "status": "ModelFailoverExhausted"
+        }
+      ],
+      "validationMs": 0.34199999999999997,
+      "validationFailures": [
+        {
+          "status": "ValidationError",
+          "errors": [
+            {
+              "loc": [
+                "teamCompositionHints",
+                0,
+                "label"
+              ],
+              "type": "literal_error"
+            },
+            {
+              "loc": [
+                "teamCompositionHints",
+                1,
+                "label"
+              ],
+              "type": "literal_error"
+            }
+          ]
+        },
+        {
+          "status": "ValidationError",
+          "errors": [
+            {
+              "loc": [
+                "teamCompositionHints",
+                0,
+                "label"
+              ],
+              "type": "literal_error"
+            },
+            {
+              "loc": [
+                "teamCompositionHints",
+                1,
+                "label"
+              ],
+              "type": "literal_error"
+            }
+          ]
+        }
+      ],
+      "formationProviderAttempts": 2,
+      "genericProviderAttempts": 1,
+      "sameRequestBodyOnRepeatedFormation200s": true,
+      "providerStatuses": [
+        200,
+        200,
+        200
+      ],
+      "providerRequestMs": [
+        3740.15,
+        3671.07,
+        1782.8
+      ],
+      "providerOutputTokens": [
+        875,
+        881,
+        301
+      ],
+      "inputTokens": 8550,
+      "outputTokens": 2057,
+      "usageUnknownAttempts": 0,
+      "reasoningCharacters": [
+        0,
+        0,
+        0
+      ],
+      "persistedInterpretationMode": null
+    },
+    {
+      "batch": "legacy-extended",
+      "case": "legacy-complex-1",
+      "apiMs": 9089.8,
+      "clientMs": 9090.86,
+      "httpStatus": 200,
+      "action": "special_scenario",
+      "providerMs": 8606.52,
+      "providerPercent": 94.68,
+      "formationProviderMs": 8606.52,
+      "formationOtherMs": 315.5,
+      "genericProviderMs": 0,
+      "genericOtherMs": 0,
+      "recommendationMs": 146.39,
+      "persistenceMs": 3.31,
+      "remainingLocalMs": 18.08,
+      "formationTotalMs": 8922.02,
+      "genericTotalMs": 0,
+      "formationModelDecisions": [
+        {
+          "decision": null,
+          "confidence": null,
+          "status": "ModelFailoverExhausted"
+        }
+      ],
+      "validationMs": 0.33,
+      "validationFailures": [
+        {
+          "status": "ValidationError",
+          "errors": [
+            {
+              "loc": [
+                "teamCompositionHints",
+                0,
+                "label"
+              ],
+              "type": "literal_error"
+            },
+            {
+              "loc": [
+                "teamCompositionHints",
+                1,
+                "label"
+              ],
+              "type": "literal_error"
+            }
+          ]
+        },
+        {
+          "status": "ValidationError",
+          "errors": [
+            {
+              "loc": [
+                "teamCompositionHints"
+              ],
+              "type": "too_long"
+            }
+          ]
+        }
+      ],
+      "formationProviderAttempts": 2,
+      "genericProviderAttempts": 0,
+      "sameRequestBodyOnRepeatedFormation200s": true,
+      "providerStatuses": [
+        200,
+        200
+      ],
+      "providerRequestMs": [
+        4169.65,
+        4436.87
+      ],
+      "providerOutputTokens": [
+        1117,
+        1199
+      ],
+      "inputTokens": 6120,
+      "outputTokens": 2316,
+      "usageUnknownAttempts": 0,
+      "reasoningCharacters": [
+        0,
+        0
+      ],
+      "persistedInterpretationMode": "deterministic_fallback"
+    },
+    {
+      "batch": "legacy-extended",
+      "case": "legacy-complex-2",
+      "apiMs": 9504.53,
+      "clientMs": 9505.53,
+      "httpStatus": 200,
+      "action": "special_scenario",
+      "providerMs": 9056.349999999999,
+      "providerPercent": 95.28,
+      "formationProviderMs": 9056.349999999999,
+      "formationOtherMs": 304.76,
+      "genericProviderMs": 0,
+      "genericOtherMs": 0,
+      "recommendationMs": 127.79,
+      "persistenceMs": 3.21,
+      "remainingLocalMs": 12.42,
+      "formationTotalMs": 9361.11,
+      "genericTotalMs": 0,
+      "formationModelDecisions": [
+        {
+          "decision": null,
+          "confidence": null,
+          "status": "ModelFailoverExhausted"
+        }
+      ],
+      "validationMs": 0.311,
+      "validationFailures": [
+        {
+          "status": "ValidationError",
+          "errors": [
+            {
+              "loc": [
+                "teamCompositionHints"
+              ],
+              "type": "too_long"
+            }
+          ]
+        },
+        {
+          "status": "ValidationError",
+          "errors": [
+            {
+              "loc": [
+                "teamCompositionHints",
+                0,
+                "label"
+              ],
+              "type": "literal_error"
+            },
+            {
+              "loc": [
+                "teamCompositionHints",
+                1,
+                "label"
+              ],
+              "type": "literal_error"
+            }
+          ]
+        }
+      ],
+      "formationProviderAttempts": 2,
+      "genericProviderAttempts": 0,
+      "sameRequestBodyOnRepeatedFormation200s": true,
+      "providerStatuses": [
+        200,
+        200
+      ],
+      "providerRequestMs": [
+        4661.57,
+        4394.78
+      ],
+      "providerOutputTokens": [
+        1091,
+        1026
+      ],
+      "inputTokens": 6120,
+      "outputTokens": 2117,
+      "usageUnknownAttempts": 0,
+      "reasoningCharacters": [
+        0,
+        0
+      ],
+      "persistedInterpretationMode": "deterministic_fallback"
+    },
+    {
+      "batch": "legacy-extended",
+      "case": "legacy-complex-3",
+      "apiMs": 143.76,
+      "clientMs": 144.79,
+      "httpStatus": 200,
+      "action": "special_scenario",
+      "providerMs": 0,
+      "providerPercent": 0.0,
+      "formationProviderMs": 0,
+      "formationOtherMs": 2.33,
+      "genericProviderMs": 0,
+      "genericOtherMs": 0,
+      "recommendationMs": 125.39,
+      "persistenceMs": 3.74,
+      "remainingLocalMs": 12.3,
+      "formationTotalMs": 2.33,
+      "genericTotalMs": 0,
+      "formationModelDecisions": [
+        {
+          "decision": null,
+          "confidence": null,
+          "status": "ModelFailoverExhausted"
+        }
+      ],
+      "validationMs": 0,
+      "validationFailures": [],
+      "formationProviderAttempts": 0,
+      "genericProviderAttempts": 0,
+      "sameRequestBodyOnRepeatedFormation200s": false,
+      "providerStatuses": [],
+      "providerRequestMs": [],
+      "providerOutputTokens": [],
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "usageUnknownAttempts": 0,
+      "reasoningCharacters": [],
+      "persistedInterpretationMode": "deterministic_fallback"
+    },
+    {
+      "batch": "control-0/legacy-complex",
+      "case": "legacy-complex-1",
+      "apiMs": 4536.13,
+      "clientMs": 4537.12,
+      "httpStatus": 200,
+      "action": "special_scenario",
+      "providerMs": 4323.43,
+      "providerPercent": 95.31,
+      "formationProviderMs": 4323.43,
+      "formationOtherMs": 54.19,
+      "genericProviderMs": 0,
+      "genericOtherMs": 0,
+      "recommendationMs": 128.92,
+      "persistenceMs": 8.68,
+      "remainingLocalMs": 20.91,
+      "formationTotalMs": 4377.62,
+      "genericTotalMs": 0,
+      "formationModelDecisions": [
+        {
+          "decision": null,
+          "confidence": null,
+          "status": "ModelFailoverExhausted"
+        }
+      ],
+      "validationMs": 0.329,
+      "validationFailures": [
+        {
+          "status": "ValidationError",
+          "errors": [
+            {
+              "loc": [
+                "teamCompositionHints",
+                0,
+                "label"
+              ],
+              "type": "literal_error"
+            },
+            {
+              "loc": [
+                "teamCompositionHints",
+                1,
+                "label"
+              ],
+              "type": "literal_error"
+            }
+          ]
+        }
+      ],
+      "formationProviderAttempts": 1,
+      "genericProviderAttempts": 0,
+      "sameRequestBodyOnRepeatedFormation200s": false,
+      "providerStatuses": [
+        200
+      ],
+      "providerRequestMs": [
+        4323.43
+      ],
+      "providerOutputTokens": [
+        1041
+      ],
+      "inputTokens": 3060,
+      "outputTokens": 1041,
+      "usageUnknownAttempts": 0,
+      "reasoningCharacters": [
+        0
+      ],
+      "persistedInterpretationMode": "deterministic_fallback"
+    },
+    {
+      "batch": "control-0/legacy-complex",
+      "case": "legacy-complex-2",
+      "apiMs": 4653.39,
+      "clientMs": 4654.72,
+      "httpStatus": 200,
+      "action": "special_scenario",
+      "providerMs": 4460.77,
+      "providerPercent": 95.86,
+      "formationProviderMs": 4460.77,
+      "formationOtherMs": 47.64,
+      "genericProviderMs": 0,
+      "genericOtherMs": 0,
+      "recommendationMs": 124.96,
+      "persistenceMs": 7.25,
+      "remainingLocalMs": 12.77,
+      "formationTotalMs": 4508.41,
+      "genericTotalMs": 0,
+      "formationModelDecisions": [
+        {
+          "decision": null,
+          "confidence": null,
+          "status": "ModelFailoverExhausted"
+        }
+      ],
+      "validationMs": 0.198,
+      "validationFailures": [
+        {
+          "status": "ValidationError",
+          "errors": [
+            {
+              "loc": [
+                "teamCompositionHints"
+              ],
+              "type": "too_long"
+            }
+          ]
+        }
+      ],
+      "formationProviderAttempts": 1,
+      "genericProviderAttempts": 0,
+      "sameRequestBodyOnRepeatedFormation200s": false,
+      "providerStatuses": [
+        200
+      ],
+      "providerRequestMs": [
+        4460.77
+      ],
+      "providerOutputTokens": [
+        1177
+      ],
+      "inputTokens": 3060,
+      "outputTokens": 1177,
+      "usageUnknownAttempts": 0,
+      "reasoningCharacters": [
+        0
+      ],
+      "persistedInterpretationMode": "deterministic_fallback"
+    },
+    {
+      "batch": "control-0/legacy-complex",
+      "case": "legacy-complex-3",
+      "apiMs": 4165.22,
+      "clientMs": 4166.2,
+      "httpStatus": 200,
+      "action": "special_scenario",
+      "providerMs": 3990.69,
+      "providerPercent": 95.81,
+      "formationProviderMs": 3990.69,
+      "formationOtherMs": 29.46,
+      "genericProviderMs": 0,
+      "genericOtherMs": 0,
+      "recommendationMs": 124.96,
+      "persistenceMs": 7.48,
+      "remainingLocalMs": 12.63,
+      "formationTotalMs": 4020.15,
+      "genericTotalMs": 0,
+      "formationModelDecisions": [
+        {
+          "decision": null,
+          "confidence": null,
+          "status": "ModelFailoverExhausted"
+        }
+      ],
+      "validationMs": 0.174,
+      "validationFailures": [
+        {
+          "status": "ValidationError",
+          "errors": [
+            {
+              "loc": [
+                "teamCompositionHints",
+                0,
+                "label"
+              ],
+              "type": "literal_error"
+            },
+            {
+              "loc": [
+                "teamCompositionHints",
+                1,
+                "label"
+              ],
+              "type": "literal_error"
+            }
+          ]
+        }
+      ],
+      "formationProviderAttempts": 1,
+      "genericProviderAttempts": 0,
+      "sameRequestBodyOnRepeatedFormation200s": false,
+      "providerStatuses": [
+        200
+      ],
+      "providerRequestMs": [
+        3990.69
+      ],
+      "providerOutputTokens": [
+        1032
+      ],
+      "inputTokens": 3060,
+      "outputTokens": 1032,
+      "usageUnknownAttempts": 0,
+      "reasoningCharacters": [
+        0
+      ],
+      "persistedInterpretationMode": "deterministic_fallback"
+    },
+    {
+      "batch": "control-1/legacy-complex",
+      "case": "legacy-complex-1",
+      "apiMs": 4245.39,
+      "clientMs": 4246.31,
+      "httpStatus": 200,
+      "action": "special_scenario",
+      "providerMs": 4030.9,
+      "providerPercent": 94.95,
+      "formationProviderMs": 4030.9,
+      "formationOtherMs": 53.93,
+      "genericProviderMs": 0,
+      "genericOtherMs": 0,
+      "recommendationMs": 136.39,
+      "persistenceMs": 7.37,
+      "remainingLocalMs": 16.8,
+      "formationTotalMs": 4084.83,
+      "genericTotalMs": 0,
+      "formationModelDecisions": [
+        {
+          "decision": "start_group_formation",
+          "confidence": 0.92,
+          "status": "success"
+        }
+      ],
+      "validationMs": 0.216,
+      "validationFailures": [],
+      "formationProviderAttempts": 1,
+      "genericProviderAttempts": 0,
+      "sameRequestBodyOnRepeatedFormation200s": false,
+      "providerStatuses": [
+        200
+      ],
+      "providerRequestMs": [
+        4030.9
+      ],
+      "providerOutputTokens": [
+        1021
+      ],
+      "inputTokens": 3060,
+      "outputTokens": 1021,
+      "usageUnknownAttempts": 0,
+      "reasoningCharacters": [
+        0
+      ],
+      "persistedInterpretationMode": "structured_llm"
+    },
+    {
+      "batch": "control-1/legacy-complex",
+      "case": "legacy-complex-2",
+      "apiMs": 9820.66,
+      "clientMs": 9821.71,
+      "httpStatus": 200,
+      "action": "special_scenario",
+      "providerMs": 9333.740000000002,
+      "providerPercent": 95.04,
+      "formationProviderMs": 9333.740000000002,
+      "formationOtherMs": 322.32,
+      "genericProviderMs": 0,
+      "genericOtherMs": 0,
+      "recommendationMs": 144.01,
+      "persistenceMs": 8.02,
+      "remainingLocalMs": 12.57,
+      "formationTotalMs": 9656.06,
+      "genericTotalMs": 0,
+      "formationModelDecisions": [
+        {
+          "decision": null,
+          "confidence": null,
+          "status": "ModelFailoverExhausted"
+        }
+      ],
+      "validationMs": 0.33999999999999997,
+      "validationFailures": [
+        {
+          "status": "ValidationError",
+          "errors": [
+            {
+              "loc": [
+                "teamCompositionHints",
+                0,
+                "label"
+              ],
+              "type": "literal_error"
+            },
+            {
+              "loc": [
+                "teamCompositionHints",
+                1,
+                "label"
+              ],
+              "type": "literal_error"
+            }
+          ]
+        },
+        {
+          "status": "ValidationError",
+          "errors": [
+            {
+              "loc": [
+                "teamCompositionHints"
+              ],
+              "type": "too_long"
+            }
+          ]
+        }
+      ],
+      "formationProviderAttempts": 2,
+      "genericProviderAttempts": 0,
+      "sameRequestBodyOnRepeatedFormation200s": true,
+      "providerStatuses": [
+        200,
+        200
+      ],
+      "providerRequestMs": [
+        4486.6,
+        4847.14
+      ],
+      "providerOutputTokens": [
+        1089,
+        1169
+      ],
+      "inputTokens": 6120,
+      "outputTokens": 2258,
+      "usageUnknownAttempts": 0,
+      "reasoningCharacters": [
+        0,
+        0
+      ],
+      "persistedInterpretationMode": "deterministic_fallback"
+    },
+    {
+      "batch": "control-1/legacy-complex",
+      "case": "legacy-complex-3",
+      "apiMs": 11341.15,
+      "clientMs": 11342.18,
+      "httpStatus": 200,
+      "action": "special_scenario",
+      "providerMs": 10901.38,
+      "providerPercent": 96.12,
+      "formationProviderMs": 10901.38,
+      "formationOtherMs": 297.89,
+      "genericProviderMs": 0,
+      "genericOtherMs": 0,
+      "recommendationMs": 125.14,
+      "persistenceMs": 4.26,
+      "remainingLocalMs": 12.48,
+      "formationTotalMs": 11199.27,
+      "genericTotalMs": 0,
+      "formationModelDecisions": [
+        {
+          "decision": null,
+          "confidence": null,
+          "status": "ModelFailoverExhausted"
+        }
+      ],
+      "validationMs": 0.32499999999999996,
+      "validationFailures": [
+        {
+          "status": "ValidationError",
+          "errors": [
+            {
+              "loc": [
+                "teamCompositionHints",
+                0,
+                "label"
+              ],
+              "type": "literal_error"
+            },
+            {
+              "loc": [
+                "teamCompositionHints",
+                1,
+                "label"
+              ],
+              "type": "literal_error"
+            }
+          ]
+        },
+        {
+          "status": "ValidationError",
+          "errors": [
+            {
+              "loc": [
+                "teamCompositionHints"
+              ],
+              "type": "too_long"
+            }
+          ]
+        }
+      ],
+      "formationProviderAttempts": 2,
+      "genericProviderAttempts": 0,
+      "sameRequestBodyOnRepeatedFormation200s": true,
+      "providerStatuses": [
+        200,
+        200
+      ],
+      "providerRequestMs": [
+        6175.73,
+        4725.65
+      ],
+      "providerOutputTokens": [
+        1030,
+        1128
+      ],
+      "inputTokens": 6120,
+      "outputTokens": 2158,
+      "usageUnknownAttempts": 0,
+      "reasoningCharacters": [
+        0,
+        0
+      ],
+      "persistedInterpretationMode": "deterministic_fallback"
+    }
+  ],
+  "schemaVersion": "legacy-latency-decomposition/1",
+  "commit": "2a39db40bca219fb58c7ddfe156ed2aa69a36241",
+  "model": "deepseek-v4-flash",
+  "realProvider": true,
+  "realIM": false,
+  "boundary": "v2 service HTTP only; provider time includes network and provider generation",
+  "semanticAccuracy": null,
+  "controlCaveat": "Sequential small samples, not randomized: use per-request stage evidence, not causal comparison of batch averages. retry=0 outputs are deterministic fallbacks."
+}
