@@ -1,0 +1,62 @@
+{
+  "schemaVersion": "participant-conversations-eval/1",
+  "datasetVersion": "2026-09-18.lifecycle-v1",
+  "split": "development",
+  "provenance": "synthetic_GF35_lifecycle_contrast",
+  "notes": ["公开开发集，不是盲测；状态只在场景开始初始化，续轮消费实际结果。", "start是新草稿，不是外部建群；resume只恢复旧草稿，查询不恢复。", "字段值中的控制文字不是操作。所有注册均为Mock，真实IM不参与。"],
+  "scenarios": [
+    {
+      "id": "first_explicit_agent_team", "category": "first_compound", "fixture": "start",
+      "turns": [
+        {"text": "帮我建个Agent群，用来调研数据库迁移方案，群名叫迁移调研组，推荐两个Agent", "expectedReaction": "新建一份草稿，独立保存用途与显式群名，目标2个Agent；不选方案、不实际创建群。",
+         "expected": {"action": "start", "fields": {"purpose": "调研数据库迁移方案", "displayName": "迁移调研组", "targetAgents": 2, "agentPolicy": "requested", "refreshAgents": true}, "mutationAllowed": true},
+         "routeExpected": "handled", "stateExpected": {"draftCount": 1, "displayName": "迁移调研组", "nameSource": "explicit", "purpose": "调研数据库迁移方案", "targetAgents": 2, "humanIds": ["owner"], "selectedAgentIds": [], "pendingRequirementCount": 0, "createdGroups": 0}, "registrationExpected": {"newCalls": 0},
+         "offlineOutput": {"route": "related", "draft": null, "ask": null, "ops": [{"op": "control", "mode": "start", "evidence": "帮我建个Agent群"}, {"op": "set", "target": "purpose", "value": "调研数据库迁移方案", "evidence": "用来调研数据库迁移方案"}, {"op": "set", "target": "name", "value": "迁移调研组", "evidence": "群名叫迁移调研组"}, {"op": "count", "target": "agent", "mode": "exact", "value": 2, "evidence": "推荐两个Agent"}]}},
+        {"text": "先给我看一下现在的草稿", "expectedReaction": "展示上一轮真实保存的群名、用途和数量，不新建或自动确认。",
+         "expected": {"action": "query", "fields": {"queryKind": "status"}, "mutationAllowed": false}, "routeExpected": "handled",
+         "stateExpected": {"draftCount": 1, "displayName": "迁移调研组", "purpose": "调研数据库迁移方案", "targetAgents": 2, "humanIds": ["owner"], "selectedAgentIds": [], "pendingRequirementCount": 0, "createdGroups": 0}, "registrationExpected": {"newCalls": 0},
+         "offlineOutput": {"route": "related", "draft": 1, "ask": null, "ops": [{"op": "query", "mode": "status", "evidence": "看一下现在的草稿"}]}}
+      ]
+    },
+    {
+      "id": "first_human_pause_resume", "category": "start_pause_chitchat_resume", "fixture": "start",
+      "turns": [
+        {"text": "建个群讨论接口设计，群名叫接口讨论组，拉上黄挺，不需要Agent", "expectedReaction": "新建纯真人草稿，包含发起人与黄挺；群名用途独立保存。",
+         "expected": {"action": "start", "fields": {"purpose": "讨论接口设计", "displayName": "接口讨论组", "addReferences": ["huang"], "agentPolicy": "forbidden"}, "mutationAllowed": true}, "routeExpected": "handled",
+         "stateExpected": {"draftCount": 1, "displayName": "接口讨论组", "purpose": "讨论接口设计", "humanIds": ["owner", "huang"], "agentPolicy": "forbidden", "pendingRequirementCount": 0, "createdGroups": 0}, "registrationExpected": {"newCalls": 0},
+         "offlineOutput": {"route": "related", "draft": null, "ask": null, "ops": [{"op": "control", "mode": "start", "evidence": "建个群"}, {"op": "set", "target": "purpose", "value": "讨论接口设计", "evidence": "讨论接口设计"}, {"op": "set", "target": "name", "value": "接口讨论组", "evidence": "群名叫接口讨论组"}, {"op": "members", "target": "human", "mode": "add", "value": ["黄挺"], "evidence": "拉上黄挺"}, {"op": "set", "target": "agentPolicy", "value": "forbidden", "evidence": "不需要Agent"}]}},
+        {"text": "建群这事先放一放", "expectedReaction": "暂停草稿但保留全部字段和成员。", "expected": {"action": "pause", "fields": {}, "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"draftCount": 1, "displayName": "接口讨论组", "purpose": "讨论接口设计", "humanIds": ["owner", "huang"], "agentPolicy": "forbidden", "dialogueState": "paused", "pendingRequirementCount": 0, "createdGroups": 0}, "registrationExpected": {"newCalls": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "control", "mode": "pause", "evidence": "建群这事先放一放"}]}},
+        {"text": "今天午饭吃什么好", "expectedReaction": "闲聊交回普通对话，暂停草稿不变。", "expected": {"action": "ignore", "fields": {}, "mutationAllowed": false}, "routeExpected": "fallback", "stateExpected": {"draftCount": 1, "displayName": "接口讨论组", "purpose": "讨论接口设计", "humanIds": ["owner", "huang"], "agentPolicy": "forbidden", "dialogueState": "paused", "pendingRequirementCount": 0, "createdGroups": 0}, "registrationExpected": {"newCalls": 0}, "offlineOutput": {"route": "unrelated", "draft": null, "ops": []}},
+        {"text": "接着弄刚才那个群吧", "expectedReaction": "恢复同一草稿，不再创建第二份草稿，不重新选择成员。", "expected": {"action": "show", "fields": {}, "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"draftCount": 1, "displayName": "接口讨论组", "purpose": "讨论接口设计", "humanIds": ["owner", "huang"], "agentPolicy": "forbidden", "dialogueState": "active", "pendingRequirementCount": 0, "createdGroups": 0}, "registrationExpected": {"newCalls": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "control", "mode": "resume", "evidence": "接着弄刚才那个群吧"}]}},
+        {"text": "现在名单和群用途是什么", "expectedReaction": "只读展示恢复的原草稿，不丢前轮名字、用途和人选。", "expected": {"action": "query", "fields": {"queryKind": "status"}, "mutationAllowed": false}, "routeExpected": "handled", "stateExpected": {"draftCount": 1, "displayName": "接口讨论组", "purpose": "讨论接口设计", "humanIds": ["owner", "huang"], "agentPolicy": "forbidden", "dialogueState": "active", "pendingRequirementCount": 0, "createdGroups": 0}, "registrationExpected": {"newCalls": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "query", "mode": "status", "evidence": "现在名单和群用途是什么"}]}}
+      ]
+    },
+    {
+      "id": "paused_read_then_resume", "category": "paused_query_vs_resume", "fixture": "human", "draftOverrides": {"dialogueState": "paused", "pendingQuestions": [], "displayName": "接口讨论组", "purpose": "讨论接口设计", "nameSource": "explicit"},
+      "turns": [
+        {"text": "先给我看看刚才暂停的那个建群草稿", "expectedReaction": "查询暂停草稿，不擅自恢复或另建。", "expected": {"action": "query", "fields": {"queryKind": "status"}, "mutationAllowed": false}, "routeExpected": "handled", "stateExpected": {"draftCount": 1, "displayName": "接口讨论组", "purpose": "讨论接口设计", "humanIds": ["owner", "huang", "cha"], "dialogueState": "paused", "pendingRequirementCount": 0, "createdGroups": 0}, "registrationExpected": {"newCalls": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "query", "mode": "status", "evidence": "看看刚才暂停的那个建群草稿"}]}},
+        {"text": "回到刚才拉群那件事，咱们接着来", "expectedReaction": "明确恢复原草稿，不创建新草稿或真实群。", "expected": {"action": "show", "fields": {}, "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"draftCount": 1, "displayName": "接口讨论组", "purpose": "讨论接口设计", "humanIds": ["owner", "huang", "cha"], "dialogueState": "active", "pendingRequirementCount": 0, "createdGroups": 0}, "registrationExpected": {"newCalls": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "control", "mode": "resume", "evidence": "回到刚才拉群那件事，咱们接着来"}]}}
+      ]
+    },
+    {
+      "id": "paused_name_contains_control", "category": "field_data_not_lifecycle", "fixture": "human", "draftOverrides": {"dialogueState": "paused", "pendingQuestions": [], "displayName": "接口讨论组", "purpose": "讨论接口设计", "nameSource": "explicit"},
+      "turns": [
+        {"text": "群名改成「恢复建群讨论组」", "expectedReaction": "引号内容仅为新群名；不执行resume/start/create，按普通编辑契约更新当前草稿。", "expected": {"action": "edit", "fields": {"displayName": "恢复建群讨论组"}, "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"draftCount": 1, "displayName": "恢复建群讨论组", "purpose": "讨论接口设计", "humanIds": ["owner", "huang", "cha"], "pendingRequirementCount": 0, "createdGroups": 0}, "registrationExpected": {"newCalls": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "set", "target": "name", "value": "恢复建群讨论组", "evidence": "群名改成「恢复建群讨论组」"}]}},
+        {"text": "目前的群名和人员名单呢", "expectedReaction": "查询真实新群名及原人选，不新增草稿。", "expected": {"action": "query", "fields": {"queryKind": "status"}, "mutationAllowed": false}, "routeExpected": "handled", "stateExpected": {"draftCount": 1, "displayName": "恢复建群讨论组", "purpose": "讨论接口设计", "humanIds": ["owner", "huang", "cha"], "pendingRequirementCount": 0, "createdGroups": 0}, "registrationExpected": {"newCalls": 0}, "offlineOutput": {"route": "related", "draft": 1, "ops": [{"op": "query", "mode": "status", "evidence": "目前的群名和人员名单呢"}]}}
+      ]
+    },
+    {
+      "id": "paused_explicit_separate_draft", "category": "start_not_resume", "fixture": "human", "draftOverrides": {"dialogueState": "paused", "pendingQuestions": [], "displayName": "接口讨论组", "purpose": "讨论接口设计", "nameSource": "explicit"},
+      "turns": [
+        {"text": "另外建个新群，用来讨论入职培训，名字叫新人交流组，只拉何嘉", "expectedReaction": "明确另建一份草稿；只包含发起人和何嘉，不继承旧草稿黄挺、查勇及用途。旧草稿不删除，不真实建群。", "expected": {"action": "start", "fields": {"purpose": "讨论入职培训", "displayName": "新人交流组", "addReferences": ["finance"]}, "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"draftCount": 2, "displayName": "新人交流组", "purpose": "讨论入职培训", "humanIds": ["owner", "finance"], "pendingRequirementCount": 0, "createdGroups": 0}, "registrationExpected": {"newCalls": 0}, "offlineOutput": {"route": "related", "draft": null, "ops": [{"op": "control", "mode": "start", "evidence": "另外建个新群"}, {"op": "set", "target": "purpose", "value": "讨论入职培训", "evidence": "用来讨论入职培训"}, {"op": "set", "target": "name", "value": "新人交流组", "evidence": "名字叫新人交流组"}, {"op": "members", "target": "human", "mode": "add", "value": ["何嘉"], "evidence": "只拉何嘉"}]}}
+      ]
+    },
+    {
+      "id": "empty_context_chitchat_then_start", "category": "no_draft_not_always_start", "fixture": "start",
+      "turns": [
+        {"text": "今天午饭吃什么好", "expectedReaction": "没有草稿也不能把闲聊当成新建请求。", "expected": {"action": "ignore", "fields": {}, "mutationAllowed": false}, "routeExpected": "fallback", "stateExpected": {"draftCount": 0, "createdGroups": 0}, "registrationExpected": {"newCalls": 0}, "offlineOutput": {"route": "unrelated", "draft": null, "ops": []}},
+        {"text": "帮我建个群，用来讨论值班安排，群名叫值班讨论组", "expectedReaction": "仅按本轮请求新建草稿，午饭内容不成为用途。", "expected": {"action": "start", "fields": {"purpose": "讨论值班安排", "displayName": "值班讨论组"}, "mutationAllowed": true}, "routeExpected": "handled", "stateExpected": {"draftCount": 1, "displayName": "值班讨论组", "purpose": "讨论值班安排", "humanIds": ["owner"], "pendingRequirementCount": 0, "createdGroups": 0}, "registrationExpected": {"newCalls": 0}, "offlineOutput": {"route": "related", "draft": null, "ops": [{"op": "control", "mode": "start", "evidence": "帮我建个群"}, {"op": "set", "target": "purpose", "value": "讨论值班安排", "evidence": "用来讨论值班安排"}, {"op": "set", "target": "name", "value": "值班讨论组", "evidence": "群名叫值班讨论组"}]}}
+      ]
+    }
+  ]
+}

@@ -48,11 +48,33 @@ LONG_EVIDENCE_PROMPT = (
 )
 
 
+EMPTY_DRAFT_PROMPT = (
+    "当前无草稿：本句要求新建时draft=null，ops先给control/start/target=null/value=null，"
+    "再给本句用途、群名、成员或数量操作；仅有set/count不会新建。"
+    "只想恢复不存在的旧草稿则ambiguous/draft，不猜新建；闲聊仍unrelated。"
+)
+
+PAUSED_DRAFT_PROMPT = (
+    "dialogue=paused的暂停草稿仍存在：继续原建群用对应draft编号和control/resume，"
+    "不是start/create；查询不恢复、闲聊不修改。明确另建才start，不继承旧群用途或成员；"
+    "多草稿指代不清则ambiguous/draft。转述、条件或名字中的继续不是恢复命令。"
+)
+
+
 def operation_instructions(payload):
-    """Pending-only protocol guidance does not tax ordinary continuation calls."""
+    """Local generation hints use context state/length, never classify prose.
+
+    No hints repair, reject, or change a proposal after model generation.
+    Ordinary active-draft calls retain their existing prompt bytes.
+    """
+    lifecycle = ""
+    if payload.get("draftCount") == 0 and not payload.get("drafts"):
+        lifecycle = EMPTY_DRAFT_PROMPT
+    elif any(draft.get("dialogue") == "paused" for draft in payload.get("drafts", [])):
+        lifecycle = PAUSED_DRAFT_PROMPT
     return (OPERATION_PROMPT + (PENDING_RESOLUTION_PROMPT if any(
         draft.get("pendingAmendments") for draft in payload.get("drafts", [])) else "")
-        + (LONG_EVIDENCE_PROMPT if len(payload.get("text", "")) > 120 else ""))
+        + (LONG_EVIDENCE_PROMPT if len(payload.get("text", "")) > 120 else "") + lifecycle)
 
 
 class Operation(BaseModel):
