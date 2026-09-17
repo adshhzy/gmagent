@@ -1,0 +1,178 @@
+TAP version 13
+# Subtest: late same-object responses never roll cards back to an older revision
+ok 1 - late same-object responses never roll cards back to an older revision
+  ---
+  duration_ms: 1.6147
+  type: 'test'
+  ...
+# Subtest: ordinary confirmation, privileged approval and unknown outcome use distinct actions
+ok 2 - ordinary confirmation, privileged approval and unknown outcome use distinct actions
+  ---
+  duration_ms: 0.8446
+  type: 'test'
+  ...
+# Subtest: browser timings distinguish receipt acceptance from matching card rendering
+ok 3 - browser timings distinguish receipt acceptance from matching card rendering
+  ---
+  duration_ms: 0.6325
+  type: 'test'
+  ...
+# Subtest: duplicate SSE completion and polling render the same receipt only once
+ok 4 - duplicate SSE completion and polling render the same receipt only once
+  ---
+  duration_ms: 0.5367
+  type: 'test'
+  ...
+# Subtest: new reply without a revision change invalidates the old card render cache
+ok 5 - new reply without a revision change invalidates the old card render cache
+  ---
+  duration_ms: 0.9054
+  type: 'test'
+  ...
+# Subtest: completion notices distinguish clarification and explanation from updates
+ok 6 - completion notices distinguish clarification and explanation from updates
+  ---
+  duration_ms: 0.662
+  type: 'test'
+  ...
+# Subtest: card labels old purpose as background and foregrounds effective constraints
+ok 7 - card labels old purpose as background and foregrounds effective constraints
+  ---
+  duration_ms: 0.8157
+  type: 'test'
+  ...
+# Subtest: pending item withdrawal is scoped to a current owner card and escapes source text
+ok 8 - pending item withdrawal is scoped to a current owner card and escapes source text
+  ---
+  duration_ms: 1.7921
+  type: 'test'
+  ...
+# Subtest: roster normalization and API serialization preserve host identity aliases on group switches
+ok 9 - roster normalization and API serialization preserve host identity aliases on group switches
+  ---
+  duration_ms: 1.0443
+  type: 'test'
+  ...
+# Subtest: member editor delta distinguishes human and Agent IDs, preserves the input and deduplicates
+ok 10 - member editor delta distinguishes human and Agent IDs, preserves the input and deduplicates
+  ---
+  duration_ms: 0.7052
+  type: 'test'
+  ...
+# Subtest: only the requester can edit the current draft; historical and terminal cards are read-only
+ok 11 - only the requester can edit the current draft; historical and terminal cards are read-only
+  ---
+  duration_ms: 0.7699
+  type: 'test'
+  ...
+# Subtest: operation outcome and exact targets are visible without treating limits as targets
+ok 12 - operation outcome and exact targets are visible without treating limits as targets
+  ---
+  duration_ms: 1.0048
+  type: 'test'
+  ...
+# Subtest: custom Agent target mismatch offers an explicit target-only adjustment to the owner
+ok 13 - custom Agent target mismatch offers an explicit target-only adjustment to the owner
+  ---
+  duration_ms: 0.9919
+  type: 'test'
+  ...
+# Subtest: operation notices remain escaped when rendering stored recommendation explanations
+ok 14 - operation notices remain escaped when rendering stored recommendation explanations
+  ---
+  duration_ms: 0.592
+  type: 'test'
+  ...
+# Subtest: human-only draft distinguishes counts and explicitly labels mock joins
+ok 15 - human-only draft distinguishes counts and explicitly labels mock joins
+  ---
+  duration_ms: 0.5632
+  type: 'test'
+  ...
+# Subtest: current pending questions are escaped, deduplicated against issues and revision scoped
+ok 16 - current pending questions are escaped, deduplicated against issues and revision scoped
+  ---
+  duration_ms: 0.6821
+  type: 'test'
+  ...
+# Subtest: paused and elapsed continuation windows preserve questions but hide immediate action prompts
+ok 17 - paused and elapsed continuation windows preserve questions but hide immediate action prompts
+  ---
+  duration_ms: 2.0255
+  type: 'test'
+  ...
+# Subtest: historical and terminal cards do not advertise continuation or treat old timestamps as current
+ok 18 - historical and terminal cards do not advertise continuation or treat old timestamps as current
+  ---
+  duration_ms: 1.5493
+  type: 'test'
+  ...
+# Subtest: continuation expiry invalidates the render cache once without repeated idle rerenders
+ok 19 - continuation expiry invalidates the render cache once without repeated idle rerenders
+  ---
+  duration_ms: 0.8836
+  type: 'test'
+  ...
+# Subtest: untrusted names, purposes and ambiguity labels remain escaped text
+ok 20 - untrusted names, purposes and ambiguity labels remain escaped text
+  ---
+  duration_ms: 0.5337
+  type: 'test'
+  ...
+# Subtest: mixed card distinguishes selected Agents from optional proposals
+ok 21 - mixed card distinguishes selected Agents from optional proposals
+  ---
+  duration_ms: 0.4847
+  type: 'test'
+  ...
+# Subtest: old participant cards are explicitly marked as history
+ok 22 - old participant cards are explicitly marked as history
+  ---
+  duration_ms: 0.4841
+  type: 'test'
+  ...
+# Subtest: created and historical cards do not invite the user to act on stale proposals
+ok 23 - created and historical cards do not invite the user to act on stale proposals
+  ---
+  duration_ms: 0.8321
+  type: 'test'
+  ...
+# Subtest: selection, missing metrics, blocked states and reasons have distinct presentation
+ok 24 - selection, missing metrics, blocked states and reasons have distinct presentation
+  ---
+  duration_ms: 0.959
+  type: 'test'
+  ...
+# Subtest: card replies retain the complete original text in a disclosure; ordinary chat is unchanged
+ok 25 - card replies retain the complete original text in a disclosure; ordinary chat is unchanged
+  ---
+  duration_ms: 0.7049
+  type: 'test'
+  ...
+# Subtest: synchronous editor results and asynchronous receipts bind the same source
+ok 26 - synchronous editor results and asynchronous receipts bind the same source
+  ---
+  duration_ms: 0.6537
+  type: 'test'
+  ...
+# Subtest: same draft revisions, read-only notices, replay and channel isolation
+ok 27 - same draft revisions, read-only notices, replay and channel isolation
+  ---
+  duration_ms: 0.3233
+  type: 'test'
+  ...
+# Subtest: display preserves unknown target, pending and names containing instructions safely
+ok 28 - display preserves unknown target, pending and names containing instructions safely
+  ---
+  duration_ms: 0.333
+  type: 'test'
+  ...
+1..28
+# tests 28
+# suites 0
+# pass 28
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 84.9446

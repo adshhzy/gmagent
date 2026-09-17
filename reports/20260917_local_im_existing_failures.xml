@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="5" skipped="0" tests="28" time="4.049" timestamp="2026-09-17T11:53:31.513748+08:00" hostname="DESKTOP-JQ7E817"><testcase classname="tests.test_participant_agent_target_policy" name="test_ordinary_target_tracks_manual_roster_then_bare_create" time="0.185" /><testcase classname="tests.test_participant_agent_target_policy" name="test_strict_target_requires_explicit_alignment_and_preserves_hard_caps" time="0.127"><failure message="AssertionError: assert (1 == 2)&#10; +  where 1 = ParticipantDraft(schema_version='participant-draft/2', id='pgd_1ac85b13e5624fa87fc3ea755e85', tenant_id='people-test',...ode': 'member_editor', 'semanticCalls': 0}, operation_notice='成员修改已保存。仅更新建群草稿，未发送邀请；普通 Agent 数量需求已按当前名单更新为 1，硬上限保持不变。').target_agents">tmp_path = WindowsPath('C:/Users/DWG/AppData/Local/Temp/pytest-of-DWG/pytest-2580/test_strict_target_requires_ex0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000219DF12AD80&gt;
+
+    def test_strict_target_requires_explicit_alignment_and_preserves_hard_caps(tmp_path, monkeypatch):
+        core, context, draft = with_two_agents(tmp_path, monkeypatch, strict=True)
+        service = core.participant_formation_service
+        draft = edit(service, context, draft, remove=[{"kind":"agent", "id":draft.selected_agent_ids[1]}])
+&gt;       assert draft.target_agents == 2 and draft.agent_target_policy == "strict" and draft.status == "needs_input"
+E       AssertionError: assert (1 == 2)
+E        +  where 1 = ParticipantDraft(schema_version='participant-draft/2', id='pgd_1ac85b13e5624fa87fc3ea755e85', tenant_id='people-test',...ode': 'member_editor', 'semanticCalls': 0}, operation_notice='成员修改已保存。仅更新建群草稿，未发送邀请；普通 Agent 数量需求已按当前名单更新为 1，硬上限保持不变。').target_agents
+
+tests\test_participant_agent_target_policy.py:51: AssertionError</failure></testcase><testcase classname="tests.test_participant_agent_target_policy" name="test_legacy_recovery_requires_scoped_source_evidence[True-False]" time="0.114"><failure message="AssertionError: assert ('needs_input' == 'created'&#10;  &#10;  - created&#10;  + needs_input)">tmp_path = WindowsPath('C:/Users/DWG/AppData/Local/Temp/pytest-of-DWG/pytest-2580/test_legacy_recovery_requires_0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000219DF038C80&gt;
+proof = True, strict = False
+
+    @pytest.mark.parametrize("proof,strict", [(True,False),(True,True),(False,False)])
+    def test_legacy_recovery_requires_scoped_source_evidence(tmp_path,monkeypatch,proof,strict):
+        core, context, draft = with_two_agents(tmp_path,monkeypatch,strict=strict)
+        service = core.participant_formation_service
+        def old_version(prior):
+            prior.agent_target_policy = "legacy"
+            prior.agent_target_history = []
+            prior.agent_selection_mode = "custom"
+            prior.selected_agent_recommendation_id = None
+            prior.selected_agent_ids = prior.selected_agent_ids[:1]
+            prior.parser_mode = "member_editor"
+            prior.source_message_ids.append("old-version-edit")
+            prior.revision += 1
+            service._resolve(prior,context)
+            prior.status = "needs_input"
+            return prior
+        draft = service.repository.mutate(replace(context,message_id="old-version-edit"),old_version,draft_id=draft.id)
+        service.source_text_lookup = lambda ctx,mid: ("必须恰好两个Agent" if strict else "加两个Agent") if proof and mid == "set-agent-target" else None
+        result = service.apply(replace(context,message_id="legacy-confirm"),ParticipantEdit(action="confirm"),
+            expected_revision=draft.revision,draft_id=draft.id)
+        if proof and not strict:
+&gt;           assert result.status == "created" and result.target_agents == 1
+E           AssertionError: assert ('needs_input' == 'created'
+E             
+E             - created
+E             + needs_input)
+
+tests\test_participant_agent_target_policy.py:81: AssertionError</failure></testcase><testcase classname="tests.test_participant_agent_target_policy" name="test_legacy_recovery_requires_scoped_source_evidence[True-True]" time="0.116" /><testcase classname="tests.test_participant_agent_target_policy" name="test_legacy_recovery_requires_scoped_source_evidence[False-False]" time="0.113" /><testcase classname="tests.test_participant_agent_target_policy" name="test_ordinary_manual_zero_can_create_pure_human_group" time="0.122" /><testcase classname="tests.test_participant_agent_target_policy" name="test_manual_edit_does_not_relax_hard_agent_limit" time="0.109"><failure message="AssertionError: assert 3 == 1&#10; +  where 3 = ParticipantDraft(schema_version='participant-draft/2', id='pgd_1ac85b13e5624fa87fc3ea755e85', tenant_id='people-test',...dEdit': {'max_agents': 1}, 'quantityStateRejectedEditHasOtherChanges': False, 'operations': []}, operation_notice=None).max_agents">tmp_path = WindowsPath('C:/Users/DWG/AppData/Local/Temp/pytest-of-DWG/pytest-2580/test_manual_edit_does_not_rela0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000219DCB44350&gt;
+
+    def test_manual_edit_does_not_relax_hard_agent_limit(tmp_path,monkeypatch):
+        core,context,draft = with_two_agents(tmp_path,monkeypatch)
+        service = core.participant_formation_service
+        draft = service.apply(replace(context,message_id="lower-hard-cap"),ParticipantEdit(action="edit",max_agents=1),
+            expected_revision=draft.revision,draft_id=draft.id)
+&gt;       assert draft.max_agents == 1
+E       AssertionError: assert 3 == 1
+E        +  where 3 = ParticipantDraft(schema_version='participant-draft/2', id='pgd_1ac85b13e5624fa87fc3ea755e85', tenant_id='people-test',...dEdit': {'max_agents': 1}, 'quantityStateRejectedEditHasOtherChanges': False, 'operations': []}, operation_notice=None).max_agents
+
+tests\test_participant_agent_target_policy.py:102: AssertionError</failure></testcase><testcase classname="tests.test_participant_agent_target_policy" name="test_bare_create_fastpath_does_not_swallow_other_speech_acts[\u522b\u5efa\u7fa4]" time="0.106" /><testcase classname="tests.test_participant_agent_target_policy" name="test_bare_create_fastpath_does_not_swallow_other_speech_acts[\u4ed6\u8bf4\u5efa\u7fa4]" time="0.102" /><testcase classname="tests.test_participant_agent_target_policy" name="test_bare_create_fastpath_does_not_swallow_other_speech_acts[\u5982\u679c\u53ef\u4ee5\u5c31\u5efa\u7fa4]" time="0.102" /><testcase classname="tests.test_participant_agent_target_policy" name="test_bare_create_fastpath_does_not_swallow_other_speech_acts[\u53e6\u5916\u5efa\u4e00\u4e2a\u7fa4]" time="0.101" /><testcase classname="tests.test_participant_agent_target_policy" name="test_multiple_or_expired_drafts_are_not_implicitly_created" time="0.115" /><testcase classname="tests.test_participant_agent_target_policy" name="test_live_core_source_lookup_is_actor_and_group_scoped" time="0.068" /><testcase classname="tests.test_participant_agent_target_policy" name="test_new_language_target_beats_older_manual_selection" time="0.123" /><testcase classname="tests.test_participant_agent_target_policy" name="test_alignment_http_is_revision_scoped_idempotent_and_does_not_create" time="0.297" /><testcase classname="tests.test_participant_continuation_integration" name="test_trusted_current_card_reply_resolves_draft_and_edits_members" time="0.090" /><testcase classname="tests.test_participant_continuation_integration" name="test_old_card_confirmation_does_not_execute_or_change_current_revision" time="0.107" /><testcase classname="tests.test_participant_continuation_integration" name="test_foreign_card_cannot_mutate_either_requesters_local_draft[actor]" time="0.109" /><testcase classname="tests.test_participant_continuation_integration" name="test_foreign_card_cannot_mutate_either_requesters_local_draft[group]" time="0.311" /><testcase classname="tests.test_participant_continuation_integration" name="test_explicit_group_name_updates_older_draft_without_touching_newer_draft" time="0.108" /><testcase classname="tests.test_participant_continuation_integration" name="test_semantic_agent_choice_is_one_llm_edit_and_never_creates_group" time="0.121" /><testcase classname="tests.test_participant_continuation_integration" name="test_llm_cannot_convert_semantic_choice_into_creation_authority" time="0.094"><failure message="AssertionError: assert ('created' != 'created')">tmp_path = WindowsPath('C:/Users/DWG/AppData/Local/Temp/pytest-of-DWG/pytest-2580/test_llm_cannot_convert_semant0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000219DF41AAB0&gt;
+
+    def test_llm_cannot_convert_semantic_choice_into_creation_authority(tmp_path, monkeypatch):
+        core = core_fixture(tmp_path, monkeypatch)
+    
+        async def overreach(request, **kwargs):
+            return ParticipantEdit(action="confirm"), {}
+    
+        monkeypatch.setattr("gmagent.group_formation.participants.run_structured_skill", overreach)
+    
+        async def run():
+            start = message(1, "拉韩舟、何嘉建一个销售复盘群")
+            first = await core.ingest_group_formation_event(start)
+            result = await core.ingest_group_formation_event(message(2, "就照刚才讨论的来吧", live_parse=True))
+            updated = result["analysis"]["groupDraft"]
+            assert updated["status"] != "created" and not updated["groupKey"]
+            assert {p["directoryId"] for p in updated["participants"]} == {"owner", "supply", "finance"}
+            assert all(p["invitationStatus"] == "not_sent" for p in updated["participants"])
+    
+&gt;       asyncio.run(run())
+
+tests\test_participant_continuation_integration.py:162: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Users\DWG\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Users\DWG\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\DWG\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def run():
+        start = message(1, "拉韩舟、何嘉建一个销售复盘群")
+        first = await core.ingest_group_formation_event(start)
+        result = await core.ingest_group_formation_event(message(2, "就照刚才讨论的来吧", live_parse=True))
+        updated = result["analysis"]["groupDraft"]
+&gt;       assert updated["status"] != "created" and not updated["groupKey"]
+E       AssertionError: assert ('created' != 'created')
+
+tests\test_participant_continuation_integration.py:158: AssertionError</failure></testcase><testcase classname="tests.test_participant_continuation_integration" name="test_parser_timeout_is_uncertain_not_a_proof_of_unrelated_chat" time="0.096"><failure message="AssertionError: assert {'schema_vers...mulator', ...} == {'schema_vers...mulator', ...}&#10;  &#10;  Omitting 39 identical items, use -vv to show&#10;  Differing items:&#10;  {'source_message_ids': ['people-m-1', 'people-m-2']} != {'source_message_ids': ['people-m-1']}&#10;  {'revision': 2} != {'revision': 1}&#10;  {'status': 'needs_input'} != {'status': 'ready'}&#10;  {'pending_requirements': [{'text': '午饭就吃面条吧', 'originalText': '午饭就吃面条吧', 'reason': 'unresolved', 'messageId': 'people-m-2', ...}]} != {'pending_requirements': []}...&#10;  &#10;  ...Full output truncated (5 lines hidden), use '-vv' to show">tmp_path = WindowsPath('C:/Users/DWG/AppData/Local/Temp/pytest-of-DWG/pytest-2580/test_parser_timeout_is_uncerta0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000219DF4B8650&gt;
+
+    def test_parser_timeout_is_uncertain_not_a_proof_of_unrelated_chat(tmp_path, monkeypatch):
+        core = core_fixture(tmp_path, monkeypatch)
+        calls = []
+    
+        async def timeout(request, **kwargs):
+            calls.append(request)
+            raise asyncio.TimeoutError()
+    
+        monkeypatch.setattr("gmagent.group_formation.participants.run_structured_skill", timeout)
+    
+        async def run():
+            start = message(1, "拉韩舟、何嘉建一个销售复盘群")
+            first = await core.ingest_group_formation_event(start)
+            before = stored(core, first, start).model_dump()
+            fallback = AsyncMock(return_value={"fallback": True})
+            with patch.object(core, "ingest_im_event", fallback):
+                weak = await core.ingest_group_formation_event(
+                    message(2, "午饭就吃面条吧", live_parse=True), fallback_to_core=True)
+            assert weak["handled"] is True
+            assert weak["analysis"]["groupDraft"]["routingTrace"]["failureCategory"] == "TimeoutError"
+            assert fallback.await_count == 0
+            assert stored(core, first, start).model_dump() == before
+            with patch.object(core, "ingest_im_event", side_effect=AssertionError("strong failure must stay in formation")):
+                strong = await core.ingest_group_formation_event(
+                    message(3, "那几位先等等，我还要想一想", reply=card_id(core, first), live_parse=True),
+                    fallback_to_core=True,
+                )
+            assert strong["handled"] is True
+            final = stored(core, first, start)
+            assert final.status != "created" and final.group_key is None
+            assert [p.model_dump() for p in final.participants] == before["participants"]
+            assert final.last_related_at == before["last_related_at"]
+            assert len(calls) == 2
+    
+&gt;       asyncio.run(run())
+
+tests\test_participant_continuation_integration.py:199: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Users\DWG\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Users\DWG\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\DWG\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def run():
+        start = message(1, "拉韩舟、何嘉建一个销售复盘群")
+        first = await core.ingest_group_formation_event(start)
+        before = stored(core, first, start).model_dump()
+        fallback = AsyncMock(return_value={"fallback": True})
+        with patch.object(core, "ingest_im_event", fallback):
+            weak = await core.ingest_group_formation_event(
+                message(2, "午饭就吃面条吧", live_parse=True), fallback_to_core=True)
+        assert weak["handled"] is True
+        assert weak["analysis"]["groupDraft"]["routingTrace"]["failureCategory"] == "TimeoutError"
+        assert fallback.await_count == 0
+&gt;       assert stored(core, first, start).model_dump() == before
+E       AssertionError: assert {'schema_vers...mulator', ...} == {'schema_vers...mulator', ...}
+E         
+E         Omitting 39 identical items, use -vv to show
+E         Differing items:
+E         {'source_message_ids': ['people-m-1', 'people-m-2']} != {'source_message_ids': ['people-m-1']}
+E         {'revision': 2} != {'revision': 1}
+E         {'status': 'needs_input'} != {'status': 'ready'}
+E         {'pending_requirements': [{'text': '午饭就吃面条吧', 'originalText': '午饭就吃面条吧', 'reason': 'unresolved', 'messageId': 'people-m-2', ...}]} != {'pending_requirements': []}...
+E         
+E         ...Full output truncated (5 lines hidden), use '-vv' to show
+
+tests\test_participant_continuation_integration.py:186: AssertionError</failure></testcase><testcase classname="tests.test_participant_continuation_integration" name="test_old_source_message_confirmation_is_revision_fenced" time="0.104" /><testcase classname="tests.test_participant_continuation_integration" name="test_valid_other_outbox_reply_is_not_captured_by_participant_module[payload0]" time="0.072" /><testcase classname="tests.test_participant_continuation_integration" name="test_valid_other_outbox_reply_is_not_captured_by_participant_module[payload1]" time="0.072" /><testcase classname="tests.test_participant_continuation_integration" name="test_new_request_llm_edit_creates_separate_draft_but_clarify_does_not[edit]" time="0.093" /><testcase classname="tests.test_participant_continuation_integration" name="test_new_request_llm_edit_creates_separate_draft_but_clarify_does_not[clarify]" time="0.090" /></testsuite></testsuites>

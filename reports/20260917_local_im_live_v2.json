@@ -1,0 +1,623 @@
+{
+  "schemaVersion": "local-im-integration-evidence/1",
+  "realModel": true,
+  "realRecommender": true,
+  "realIM": false,
+  "realExternalGroupCreated": false,
+  "semanticAccuracy": null,
+  "semanticAccuracyNote": "Diagnostic cases, no independent blind gold. Inspect each failure; handled/card is not semantic success.",
+  "samplesAreSmall": true,
+  "uniqueTurns": 15,
+  "repeatRequests": 1,
+  "dispositions": {
+    "handled": 10,
+    "unhandled": 5
+  },
+  "cardTurns": 3,
+  "recommendationTurns": 0,
+  "successfulAgentCardLatency": {
+    "n": 0,
+    "p50Ms": null,
+    "p95Ms": null,
+    "maxMs": null
+  },
+  "allResponseLatency": {
+    "n": 15,
+    "p50Ms": 1226.767,
+    "p95Ms": 5090.027,
+    "maxMs": 5090.027
+  },
+  "acceptanceLatency": {
+    "n": 15,
+    "p50Ms": 15.502,
+    "p95Ms": 46.37,
+    "maxMs": 46.37
+  },
+  "providerRequests": 11,
+  "providerStatuses": {
+    "200": 11
+  },
+  "providerInputTokens": 17087,
+  "providerOutputTokens": 3607,
+  "requestsWithUnknownUsage": 0,
+  "stageFailureCodes": {},
+  "cases": [
+    {
+      "case": "first-1",
+      "duplicate": false,
+      "disposition": "handled",
+      "observedMs": 5090.027,
+      "acceptanceMs": 17.147,
+      "queueMs": 4,
+      "deliveryMs": 5060.651,
+      "browserRenderMs": null,
+      "hasCard": true,
+      "hasRecommendation": false,
+      "recommendationStatus": null,
+      "recommendationFailure": {
+        "schemaVersion": "participant-recommendation-failure/1",
+        "stage": "interpretation",
+        "code": "semantic_contract_rejected",
+        "retryable": false,
+        "exceptionType": "FormationPreparationError",
+        "latencyMs": 3937
+      },
+      "decisionText": "建群草稿「调研数据库迁移方案群」：测试发起人。\n真人 1 位（包含你），Agent 0 个。\n已记住当前需要 2 个 Agent；Agent 推荐结果未通过约束校验。可稍后说“重新推荐Agent”，不会重复增加人数。真人名单已保留。\n请查看 Agent 推荐并选择，例如“选择第1个Agent方案”；推荐不等于已邀请。\nAgent目标数量为 2，当前已选 0；请补齐或调整选择，未将上限误当作目标人数。",
+      "draftId": "pgd_83c4474963798fa68118f306323f",
+      "revision": 1,
+      "purpose": "调研数据库迁移方案",
+      "displayName": "调研数据库迁移方案群",
+      "targetAgents": 2,
+      "maxAgents": 3,
+      "participants": [
+        "lab-owner"
+      ],
+      "persistedStateMatches": true,
+      "modelCalls": 2,
+      "providerMs": [
+        996.555,
+        3896.139
+      ],
+      "finishReasons": [
+        "tool_calls",
+        "tool_calls"
+      ]
+    },
+    {
+      "case": "first-2",
+      "duplicate": false,
+      "disposition": "handled",
+      "observedMs": 1259.505,
+      "acceptanceMs": 46.37,
+      "queueMs": 0,
+      "deliveryMs": null,
+      "browserRenderMs": null,
+      "hasCard": false,
+      "hasRecommendation": false,
+      "recommendationStatus": null,
+      "recommendationFailure": null,
+      "decisionText": "请引用对应建群卡片或说明群名，避免修改错误的草稿。",
+      "draftId": null,
+      "revision": null,
+      "purpose": null,
+      "displayName": null,
+      "targetAgents": null,
+      "maxAgents": null,
+      "participants": [],
+      "persistedStateMatches": null,
+      "modelCalls": 1,
+      "providerMs": [
+        1131.68
+      ],
+      "finishReasons": [
+        "tool_calls"
+      ]
+    },
+    {
+      "case": "first-3",
+      "duplicate": false,
+      "disposition": "handled",
+      "observedMs": 1426.589,
+      "acceptanceMs": 19.991,
+      "queueMs": 9,
+      "deliveryMs": null,
+      "browserRenderMs": null,
+      "hasCard": false,
+      "hasRecommendation": false,
+      "recommendationStatus": null,
+      "recommendationFailure": null,
+      "decisionText": "请引用对应建群卡片或说明群名，避免修改错误的草稿。",
+      "draftId": null,
+      "revision": null,
+      "purpose": null,
+      "displayName": null,
+      "targetAgents": null,
+      "maxAgents": null,
+      "participants": [],
+      "persistedStateMatches": null,
+      "modelCalls": 1,
+      "providerMs": [
+        1282.151
+      ],
+      "finishReasons": [
+        "tool_calls"
+      ]
+    },
+    {
+      "case": "complex-1",
+      "duplicate": false,
+      "disposition": "handled",
+      "observedMs": 1171.528,
+      "acceptanceMs": 15.502,
+      "queueMs": 11,
+      "deliveryMs": null,
+      "browserRenderMs": null,
+      "hasCard": false,
+      "hasRecommendation": false,
+      "recommendationStatus": null,
+      "recommendationFailure": null,
+      "decisionText": "本条操作超出解析输出预算，请分两句描述；原草稿未修改。",
+      "draftId": null,
+      "revision": null,
+      "purpose": null,
+      "displayName": null,
+      "targetAgents": null,
+      "maxAgents": null,
+      "participants": [],
+      "persistedStateMatches": null,
+      "modelCalls": 1,
+      "providerMs": [
+        1076.459
+      ],
+      "finishReasons": [
+        "length"
+      ]
+    },
+    {
+      "case": "complex-2",
+      "duplicate": false,
+      "disposition": "handled",
+      "observedMs": 1655.251,
+      "acceptanceMs": 16.008,
+      "queueMs": 11,
+      "deliveryMs": null,
+      "browserRenderMs": null,
+      "hasCard": false,
+      "hasRecommendation": false,
+      "recommendationStatus": null,
+      "recommendationFailure": null,
+      "decisionText": "本条操作缺少明确依据，原草稿已保留；请明确要修改的内容。",
+      "draftId": null,
+      "revision": null,
+      "purpose": null,
+      "displayName": null,
+      "targetAgents": null,
+      "maxAgents": null,
+      "participants": [],
+      "persistedStateMatches": null,
+      "modelCalls": 1,
+      "providerMs": [
+        1556.946
+      ],
+      "finishReasons": [
+        "tool_calls"
+      ]
+    },
+    {
+      "case": "flow-1",
+      "duplicate": false,
+      "disposition": "handled",
+      "observedMs": 1261.631,
+      "acceptanceMs": 15.777,
+      "queueMs": 9,
+      "deliveryMs": null,
+      "browserRenderMs": null,
+      "hasCard": false,
+      "hasRecommendation": false,
+      "recommendationStatus": null,
+      "recommendationFailure": null,
+      "decisionText": "本条操作超出解析输出预算，请分两句描述；原草稿未修改。",
+      "draftId": null,
+      "revision": null,
+      "purpose": null,
+      "displayName": null,
+      "targetAgents": null,
+      "maxAgents": null,
+      "participants": [],
+      "persistedStateMatches": null,
+      "modelCalls": 1,
+      "providerMs": [
+        1147.927
+      ],
+      "finishReasons": [
+        "length"
+      ]
+    },
+    {
+      "case": "flow-2",
+      "duplicate": false,
+      "disposition": "unhandled",
+      "observedMs": 87.988,
+      "acceptanceMs": 10.727,
+      "queueMs": 7,
+      "deliveryMs": null,
+      "browserRenderMs": null,
+      "hasCard": false,
+      "hasRecommendation": false,
+      "recommendationStatus": null,
+      "recommendationFailure": null,
+      "decisionText": null,
+      "draftId": null,
+      "revision": null,
+      "purpose": null,
+      "displayName": null,
+      "targetAgents": null,
+      "maxAgents": null,
+      "participants": [],
+      "persistedStateMatches": null,
+      "modelCalls": 0,
+      "providerMs": [],
+      "finishReasons": []
+    },
+    {
+      "case": "flow-3",
+      "duplicate": false,
+      "disposition": "unhandled",
+      "observedMs": 88.18,
+      "acceptanceMs": 11.205,
+      "queueMs": 7,
+      "deliveryMs": null,
+      "browserRenderMs": null,
+      "hasCard": false,
+      "hasRecommendation": false,
+      "recommendationStatus": null,
+      "recommendationFailure": null,
+      "decisionText": null,
+      "draftId": null,
+      "revision": null,
+      "purpose": null,
+      "displayName": null,
+      "targetAgents": null,
+      "maxAgents": null,
+      "participants": [],
+      "persistedStateMatches": null,
+      "modelCalls": 0,
+      "providerMs": [],
+      "finishReasons": []
+    },
+    {
+      "case": "flow-4",
+      "duplicate": false,
+      "disposition": "handled",
+      "observedMs": 1226.767,
+      "acceptanceMs": 10.788,
+      "queueMs": 6,
+      "deliveryMs": null,
+      "browserRenderMs": null,
+      "hasCard": false,
+      "hasRecommendation": false,
+      "recommendationStatus": null,
+      "recommendationFailure": null,
+      "decisionText": "请指定当前方案编号，或说明要选哪一套；没有自动选择。",
+      "draftId": null,
+      "revision": null,
+      "purpose": null,
+      "displayName": null,
+      "targetAgents": null,
+      "maxAgents": null,
+      "participants": [],
+      "persistedStateMatches": null,
+      "modelCalls": 1,
+      "providerMs": [
+        1057.683
+      ],
+      "finishReasons": [
+        "tool_calls"
+      ]
+    },
+    {
+      "case": "flow-5",
+      "duplicate": false,
+      "disposition": "unhandled",
+      "observedMs": 89.799,
+      "acceptanceMs": 10.302,
+      "queueMs": 8,
+      "deliveryMs": null,
+      "browserRenderMs": null,
+      "hasCard": false,
+      "hasRecommendation": false,
+      "recommendationStatus": null,
+      "recommendationFailure": null,
+      "decisionText": null,
+      "draftId": null,
+      "revision": null,
+      "purpose": null,
+      "displayName": null,
+      "targetAgents": null,
+      "maxAgents": null,
+      "participants": [],
+      "persistedStateMatches": null,
+      "modelCalls": 0,
+      "providerMs": [],
+      "finishReasons": []
+    },
+    {
+      "case": "human-1",
+      "duplicate": false,
+      "disposition": "handled",
+      "observedMs": 102.341,
+      "acceptanceMs": 16.187,
+      "queueMs": 11,
+      "deliveryMs": 74.41,
+      "browserRenderMs": null,
+      "hasCard": true,
+      "hasRecommendation": false,
+      "recommendationStatus": null,
+      "recommendationFailure": null,
+      "decisionText": "建群草稿「销售复盘群」：测试发起人、韩舟、何嘉。\n真人 3 位（包含你），Agent 0 个。\n请核对名单；可以继续说“加入某人”“去掉某人”，或“确认建群”。",
+      "draftId": "pgd_a46c9b13fc001952cdadfa395b89",
+      "revision": 1,
+      "purpose": "分析销售数据",
+      "displayName": "销售复盘群",
+      "targetAgents": null,
+      "maxAgents": 3,
+      "participants": [
+        "lab-owner",
+        "lab-han",
+        "lab-he"
+      ],
+      "persistedStateMatches": true,
+      "modelCalls": 0,
+      "providerMs": [],
+      "finishReasons": []
+    },
+    {
+      "case": "human-2",
+      "duplicate": false,
+      "disposition": "handled",
+      "observedMs": 4873.863,
+      "acceptanceMs": 12.985,
+      "queueMs": 10,
+      "deliveryMs": 4813.408,
+      "browserRenderMs": null,
+      "hasCard": true,
+      "hasRecommendation": false,
+      "recommendationStatus": null,
+      "recommendationFailure": {
+        "schemaVersion": "participant-recommendation-failure/1",
+        "stage": "interpretation",
+        "code": "semantic_contract_rejected",
+        "retryable": false,
+        "exceptionType": "FormationPreparationError",
+        "latencyMs": 3625
+      },
+      "decisionText": "建群草稿「销售复盘群」：测试发起人、韩舟、何嘉。\n真人 3 位（包含你），Agent 0 个。\n已记住当前需要 2 个 Agent；Agent 推荐结果未通过约束校验。可稍后说“重新推荐Agent”，不会重复增加人数。真人名单已保留。\n请查看 Agent 推荐并选择，例如“选择第1个Agent方案”；推荐不等于已邀请。\nAgent目标数量为 2，当前已选 0；请补齐或调整选择，未将上限误当作目标人数。",
+      "draftId": "pgd_a46c9b13fc001952cdadfa395b89",
+      "revision": 2,
+      "purpose": "分析销售数据",
+      "displayName": "销售复盘群",
+      "targetAgents": 2,
+      "maxAgents": 3,
+      "participants": [
+        "lab-owner",
+        "lab-han",
+        "lab-he"
+      ],
+      "persistedStateMatches": true,
+      "modelCalls": 2,
+      "providerMs": [
+        1082.843,
+        3577.585
+      ],
+      "finishReasons": [
+        "tool_calls",
+        "tool_calls"
+      ]
+    },
+    {
+      "case": "mixed-1",
+      "duplicate": false,
+      "disposition": "handled",
+      "observedMs": 1440.541,
+      "acceptanceMs": 17.152,
+      "queueMs": 11,
+      "deliveryMs": null,
+      "browserRenderMs": null,
+      "hasCard": false,
+      "hasRecommendation": false,
+      "recommendationStatus": null,
+      "recommendationFailure": null,
+      "decisionText": "请引用对应建群卡片或说明群名，避免修改错误的草稿。",
+      "draftId": null,
+      "revision": null,
+      "purpose": null,
+      "displayName": null,
+      "targetAgents": null,
+      "maxAgents": null,
+      "participants": [],
+      "persistedStateMatches": null,
+      "modelCalls": 1,
+      "providerMs": [
+        1316.956
+      ],
+      "finishReasons": [
+        "tool_calls"
+      ]
+    },
+    {
+      "case": "mixed-2",
+      "duplicate": false,
+      "disposition": "unhandled",
+      "observedMs": 86.92,
+      "acceptanceMs": 9.686,
+      "queueMs": 7,
+      "deliveryMs": null,
+      "browserRenderMs": null,
+      "hasCard": false,
+      "hasRecommendation": false,
+      "recommendationStatus": null,
+      "recommendationFailure": null,
+      "decisionText": null,
+      "draftId": null,
+      "revision": null,
+      "purpose": null,
+      "displayName": null,
+      "targetAgents": null,
+      "maxAgents": null,
+      "participants": [],
+      "persistedStateMatches": null,
+      "modelCalls": 0,
+      "providerMs": [],
+      "finishReasons": []
+    },
+    {
+      "case": "mixed-3",
+      "duplicate": false,
+      "disposition": "unhandled",
+      "observedMs": 89.529,
+      "acceptanceMs": 11.631,
+      "queueMs": 8,
+      "deliveryMs": null,
+      "browserRenderMs": null,
+      "hasCard": false,
+      "hasRecommendation": false,
+      "recommendationStatus": null,
+      "recommendationFailure": null,
+      "decisionText": null,
+      "draftId": null,
+      "revision": null,
+      "purpose": null,
+      "displayName": null,
+      "targetAgents": null,
+      "maxAgents": null,
+      "participants": [],
+      "persistedStateMatches": null,
+      "modelCalls": 0,
+      "providerMs": [],
+      "finishReasons": []
+    },
+    {
+      "case": "first-1",
+      "duplicate": true,
+      "disposition": "handled",
+      "observedMs": 17.899,
+      "acceptanceMs": 6.35,
+      "queueMs": 4,
+      "deliveryMs": 5060.651,
+      "browserRenderMs": null,
+      "hasCard": true,
+      "hasRecommendation": false,
+      "recommendationStatus": null,
+      "recommendationFailure": {
+        "schemaVersion": "participant-recommendation-failure/1",
+        "stage": "interpretation",
+        "code": "semantic_contract_rejected",
+        "retryable": false,
+        "exceptionType": "FormationPreparationError",
+        "latencyMs": 3937
+      },
+      "decisionText": "建群草稿「调研数据库迁移方案群」：测试发起人。\n真人 1 位（包含你），Agent 0 个。\n已记住当前需要 2 个 Agent；Agent 推荐结果未通过约束校验。可稍后说“重新推荐Agent”，不会重复增加人数。真人名单已保留。\n请查看 Agent 推荐并选择，例如“选择第1个Agent方案”；推荐不等于已邀请。\nAgent目标数量为 2，当前已选 0；请补齐或调整选择，未将上限误当作目标人数。",
+      "draftId": "pgd_83c4474963798fa68118f306323f",
+      "revision": 1,
+      "purpose": "调研数据库迁移方案",
+      "displayName": "调研数据库迁移方案群",
+      "targetAgents": 2,
+      "maxAgents": 3,
+      "participants": [
+        "lab-owner"
+      ],
+      "persistedStateMatches": true,
+      "modelCalls": null,
+      "providerMs": null,
+      "finishReasons": null
+    }
+  ],
+  "legacyComparison": {
+    "boundary": "Old v2 HTTP return vs new local host receipt+outbox delivery; no old browser/platform rendering measurement.",
+    "sameSyntheticRosterAndInput": true,
+    "allHTTP200IsNotSemanticSuccess": true,
+    "serviceResponseLatency": {
+      "n": 5,
+      "p50Ms": 7626.293,
+      "p95Ms": 8463.007,
+      "maxMs": 8463.007
+    },
+    "cases": [
+      {
+        "case": "first-1",
+        "httpStatus": 200,
+        "observedMs": 3564.765,
+        "action": "special_scenario",
+        "specialScenario": {
+          "scenarioType": "collaboration.group_formation",
+          "outcome": "handled",
+          "message": "我理解这次协作目标是：调研数据库迁移方案并输出分析报告与改进建议\n当前仅生成并保存组队方案，不会自动创建群或邀请成员。\n1. 精简方案：测试技术调研助手。必需能力覆盖 100%，预计成本 0 CNY\n2. 均衡方案：测试技术调研助手、测试架构设计助手、测试成本分析助手。必需能力覆盖 100%，预计成本 0 CNY\n3. 增强方案：测试技术调研助手、测试架构设计助手。必需能力覆盖 100%，预计成本 0 CNY\n会话 gfs_e4df314448644393bb0ee2d6f5575fc0 · 版本 1。可以说“再给我更多方案”“加入更多 Agent”“换一批”、“最多两个”“不要联网”或“选第二个方案”。",
+          "sessionId": "gfs_e4df314448644393bb0ee2d6f5575fc0",
+          "runId": null,
+          "requiresUserInput": false,
+          "terminal": false
+        }
+      },
+      {
+        "case": "first-2",
+        "httpStatus": 200,
+        "observedMs": 7626.293,
+        "action": "special_scenario",
+        "specialScenario": {
+          "scenarioType": "collaboration.group_formation",
+          "outcome": "handled",
+          "message": "我理解这次协作目标是：调研数据库迁移方案，比较可选方案并形成结论与改进建议\n当前仅生成并保存组队方案，不会自动创建群或邀请成员。\n1. 精简方案：测试技术调研助手。必需能力覆盖 100%，预计成本 0 CNY\n2. 均衡方案：测试技术调研助手、测试报告撰写助手、测试架构设计助手。必需能力覆盖 100%，预计成本 0 CNY\n3. 增强方案：测试技术调研助手、测试报告撰写助手、测试安全评审助手。必需能力覆盖 100%，预计成本 0 CNY\n会话 gfs_1619580308bd43258f2d603d057eb635 · 版本 1。可以说“再给我更多方案”“加入更多 Agent”“换一批”、“最多两个”“不要联网”或“选第二个方案”。",
+          "sessionId": "gfs_1619580308bd43258f2d603d057eb635",
+          "runId": null,
+          "requiresUserInput": false,
+          "terminal": false
+        }
+      },
+      {
+        "case": "first-3",
+        "httpStatus": 200,
+        "observedMs": 7302.83,
+        "action": "special_scenario",
+        "specialScenario": {
+          "scenarioType": "collaboration.group_formation",
+          "outcome": "handled",
+          "message": "我理解这次协作目标是：用来调研数据库迁移方案\n当前仅生成并保存组队方案，不会自动创建群或邀请成员。\n1. 精简方案：测试技术调研助手。必需能力覆盖 100%，预计成本 0 CNY\n2. 均衡方案：测试技术调研助手、测试安全评审助手。必需能力覆盖 100%，预计成本 0 CNY\n3. 增强方案：测试技术调研助手、测试成本分析助手。必需能力覆盖 100%，预计成本 0 CNY\n会话 gfs_855fc4a0a531436d9ccf582bc402c8ad · 版本 1。可以说“再给我更多方案”“加入更多 Agent”“换一批”、“最多两个”“不要联网”或“选第二个方案”。",
+          "sessionId": "gfs_855fc4a0a531436d9ccf582bc402c8ad",
+          "runId": null,
+          "requiresUserInput": false,
+          "terminal": false
+        }
+      },
+      {
+        "case": "complex-1",
+        "httpStatus": 200,
+        "observedMs": 8140.657,
+        "action": "special_scenario",
+        "specialScenario": {
+          "scenarioType": "collaboration.group_formation",
+          "outcome": "handled",
+          "message": "我理解这次协作目标是：调研数据库迁移方案。比较 PostgreSQL 和 MySQL 的兼容性、运维成本和安全风险，输出中文对比报告和迁移步骤。最多四个Agent，给三套方案，先给我看看\n当前仅生成并保存组队方案，不会自动创建群或邀请成员。\n1. 部分覆盖方案：测试技术调研助手。必需能力覆盖 25%，预计成本 0 CNY；缺口：data_analysis、report_generation、security_review\n2. 部分覆盖方案：测试技术调研助手、测试安全评审助手。必需能力覆盖 25%，预计成本 0 CNY；缺口：data_analysis、report_generation、security_review\n3. 部分覆盖方案：测试技术调研助手、测试成本分析助手。必需能力覆盖 25%，预计成本 0 CNY；缺口：data_analysis、report_generation、security_review\n会话 gfs_d5edcaebbf1241aeb8e343bea28bbfbc · 版本 1。可以说“再给我更多方案”“加入更多 Agent”“换一批”、“最多两个”“不要联网”或“选第二个方案”。",
+          "sessionId": "gfs_d5edcaebbf1241aeb8e343bea28bbfbc",
+          "runId": null,
+          "requiresUserInput": false,
+          "terminal": false
+        }
+      },
+      {
+        "case": "complex-2",
+        "httpStatus": 200,
+        "observedMs": 8463.007,
+        "action": "special_scenario",
+        "specialScenario": {
+          "scenarioType": "collaboration.group_formation",
+          "outcome": "handled",
+          "message": "我理解这次协作目标是：调研数据库迁移方案。比较 PostgreSQL 和 MySQL 的兼容性、运维成本和安全风险，输出中文对比报告和迁移步骤。最多四个Agent，给三套方案，先给我看看\n当前仅生成并保存组队方案，不会自动创建群或邀请成员。\n1. 部分覆盖方案：测试技术调研助手。必需能力覆盖 25%，预计成本 0 CNY；缺口：data_analysis、report_generation、security_review\n2. 部分覆盖方案：测试技术调研助手、测试安全评审助手。必需能力覆盖 25%，预计成本 0 CNY；缺口：data_analysis、report_generation、security_review\n3. 部分覆盖方案：测试技术调研助手、测试成本分析助手。必需能力覆盖 25%，预计成本 0 CNY；缺口：data_analysis、report_generation、security_review\n会话 gfs_83fcccf8cb33417f8dc17450ed84898d · 版本 1。可以说“再给我更多方案”“加入更多 Agent”“换一批”、“最多两个”“不要联网”或“选第二个方案”。",
+          "sessionId": "gfs_83fcccf8cb33417f8dc17450ed84898d",
+          "runId": null,
+          "requiresUserInput": false,
+          "terminal": false
+        }
+      }
+    ]
+  }
+}

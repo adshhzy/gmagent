@@ -1,0 +1,107 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自然语言建群 · 本地联调</title>
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:960px;margin:36px auto;padding:0 20px;background:#f5f7fa;color:#17243a}h1{font-size:26px}aside{color:#546379}form,article{background:white;border:1px solid #dce2eb;border-radius:12px;padding:20px;margin:18px 0}textarea,input,button{font:inherit;padding:10px;border:1px solid #bdc8d8;border-radius:6px}textarea{box-sizing:border-box;width:100%;min-height:85px;margin:12px 0}button{background:#245bc5;color:white;cursor:pointer}button:disabled{opacity:.5}#status{white-space:pre-wrap}h2{font-size:22px}h3{font-size:16px}pre{white-space:pre-wrap;overflow-wrap:anywhere}label{display:inline-block;margin-right:14px}</style>
+<h1>自然语言建群 · 本地联调</h1>
+<aside>官方 DeepSeek V4 Flash · 真实推荐与异步投递 · 合成通讯录：韩舟、何嘉和五位 Agent。此环境不执行真实建群或邀请。</aside>
+<form id="form"><label>来源群 <input id="channel" value="manual"></label><label><input type="checkbox" id="reply" checked> 回复当前卡片</label>
+<textarea id="text">帮我建个Agent群，用来调研数据库迁移方案，推荐两个Agent</textarea><button id="send">发送</button> <button type="button" id="recover">恢复本群卡片</button></form>
+<p id="status">等待消息</p><section id="cards"></section>
+<div id="editor" hidden><label>成员类型 <select id="kind"><option value="human">真人</option><option value="agent">Agent</option></select></label>
+<button id="load">查询可选成员</button><select id="candidate"></select><button id="add">添加</button><button id="remove">移除</button></div>
+<details><summary>本轮回执与计时</summary><pre id="raw"></pre></details>
+<script type="module">
+import {ParticipantCardState, cardHtml, sourceGroupKey} from '/participant-im-card.mjs';
+const state = new ParticipantCardState(), nodes = new Map();
+const form = document.querySelector('#form'), button = document.querySelector('#send');
+const status = document.querySelector('#status'), raw = document.querySelector('#raw');
+let lastReply = null, activeChannel = 'manual', currentDraft = null, candidates = [];
+const request = async (path, body) => {
+  const response = await fetch(path, body === undefined ? {} : {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if (!response.ok) throw new Error(`${response.status}: ${await response.text()}`);
+  return response.json();
+};
+async function poll(messageId) {
+    const channelAtStart = activeChannel;
+    const deadline = performance.now() + 60000;
+    while (performance.now() < deadline) {
+      const result = await request(`/lab/messages/${messageId}`);
+      if (activeChannel !== channelAtStart) return;
+      raw.textContent = JSON.stringify(result, null, 2);
+      for (const delivery of result.deliveries || []) {
+        const draft = delivery.payload.groupDraft;
+        if (!draft) continue;
+        const projection = state.accept(delivery, {tenantId:'formation-local-lab',platform:'synthetic-im',
+          requesterId:'lab-owner',originGroupKey:sourceGroupKey(result.receipt)});
+        if (projection.kind === 'card') {
+          let node = nodes.get(projection.key);
+          if (!node) {node=document.createElement('article'); nodes.set(projection.key,node); document.querySelector('#cards').append(node);}
+          node.innerHTML = cardHtml(projection.draft);
+          currentDraft = projection.draft;
+          document.querySelector('#editor').hidden = ['created','cancelled','blocked'].includes(currentDraft.status);
+          document.querySelector('#candidate').replaceChildren(); candidates = [];
+          lastReply = delivery.platformMessageId;
+          await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          await request(`/lab/rendered/${delivery.id}`, {});
+          status.textContent = `卡片已展示；消息提交到本地投递 ${delivery.deliveryMs.toFixed(0)} ms`;
+        }
+      }
+      if (['failed','discarded','unhandled'].includes(result.disposition)) {
+        status.textContent = {failed:'处理失败，请查看回执；没有回落旧建群。',discarded:'本轮已作废。',unhandled:'未命中建群；本地实验未执行通用意图。'}[result.disposition]; break;
+      }
+      if (result.disposition === 'handled' && result.deliveries.length) {
+        if (!result.deliveries.some(d => d.payload.groupDraft)) status.textContent = result.deliveries.map(d => d.payload.content || '').join('\n');
+        break;
+      }
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+    if (status.textContent.includes('等待处理')) status.textContent = '等待超时，业务可能仍在执行；保留回执，勿重复创建新消息。';
+}
+function clearChannel() {
+  const channel = document.querySelector('#channel').value;
+  if (channel !== activeChannel) {lastReply=null; currentDraft=null; document.querySelector('#cards').replaceChildren();
+    nodes.clear(); state.cards.clear(); state.deliveries.clear(); activeChannel=channel; document.querySelector('#editor').hidden=true;}
+}
+document.querySelector('#channel').onchange = clearChannel;
+document.querySelector('#recover').onclick = async () => {
+  clearChannel(); button.disabled=true;
+  try {
+    const history = await request(`/lab/history?channel=${encodeURIComponent(activeChannel)}`);
+    for (const messageId of history.messageIds) await poll(messageId);
+  } catch(error) {status.textContent=error.message;}
+  finally {button.disabled=false;}
+};
+form.onsubmit = async e => {
+  e.preventDefault(); button.disabled = true; clearChannel();
+  try {
+    const submitted = await request('/lab/messages', {text:document.querySelector('#text').value, channel:activeChannel,
+      replyToMessageId:document.querySelector('#reply').checked ? lastReply : null});
+    status.textContent = `已受理（${submitted.acceptanceMs.toFixed(0)} ms），等待处理及卡片投递…`;
+    await poll(submitted.messageId);
+  } catch (error) {status.textContent = `请求失败：${error.message}`;}
+  finally {button.disabled=false;}
+};
+document.querySelector('#load').onclick = async () => {
+  try {
+    const data = await request(`/lab/drafts/${encodeURIComponent(currentDraft.id)}/candidates?groupKey=${encodeURIComponent(currentDraft.originGroupKey)}&kind=${document.querySelector('#kind').value}`);
+    // A changed revision requires the new server draft before any edit.
+    if (data.draft.revision !== currentDraft.revision) throw new Error('草稿版本已变化，请先发送“看看当前名单”刷新卡片');
+    candidates = data.items; const select = document.querySelector('#candidate'); select.replaceChildren();
+    for (const [i,p] of candidates.entries()) {const option=document.createElement('option'); option.value=i;
+      option.textContent=`${p.displayName}${p.selected?'（已选）':''}${p.locked?'（不可移除）':''}`; select.append(option);}
+  } catch(error) {status.textContent=error.message;}
+};
+async function edit(mode) {
+  const person = candidates[Number(document.querySelector('#candidate').value)];
+  if (!person || !currentDraft) return;
+  if (mode === 'remove' && person.locked) {status.textContent='发起人不可移除'; return;}
+  const operationId = crypto.randomUUID();
+  try {
+    await request(`/lab/drafts/${encodeURIComponent(currentDraft.id)}/actions`, {groupKey:currentDraft.originGroupKey,command:{
+      action:'update_members',draftId:currentDraft.id,operationId,expectedRevision:currentDraft.revision,
+      add:mode==='add'?[{kind:person.kind,id:person.id}]:[],remove:mode==='remove'?[{kind:person.kind,id:person.id}]:[]}});
+    await poll(operationId);
+  } catch(error) {status.textContent=`编辑失败（操作 ${operationId}）：${error.message}`;}
+}
+document.querySelector('#add').onclick=()=>edit('add');
+document.querySelector('#remove').onclick=()=>edit('remove');
+</script></html>

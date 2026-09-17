@@ -1,0 +1,55 @@
+{
+  "localSimulation": true,
+  "realIM": false,
+  "browserVerified": true,
+  "refreshRecoveredRevision": 3,
+  "rows": [
+    {
+      "input": "拉韩舟和何嘉建一个销售复盘群，分析销售数据",
+      "draftId": "pgd_64ed624611d0d91fa6b641b6e2cb",
+      "revision": 1,
+      "purpose": "分析销售数据",
+      "members": [
+        "lab-owner",
+        "lab-han",
+        "lab-he"
+      ],
+      "deliveryMs": 154.513,
+      "browserRenderMs": 174.457,
+      "hasPlatformMessageMapping": true
+    },
+    {
+      "input": "编辑建群草稿成员（卡片操作）",
+      "draftId": "pgd_64ed624611d0d91fa6b641b6e2cb",
+      "revision": 2,
+      "purpose": "分析销售数据",
+      "members": [
+        "lab-owner",
+        "lab-han"
+      ],
+      "deliveryMs": 45.13,
+      "browserRenderMs": 177.129,
+      "hasPlatformMessageMapping": true
+    },
+    {
+      "input": "拉上何嘉",
+      "draftId": "pgd_64ed624611d0d91fa6b641b6e2cb",
+      "revision": 3,
+      "purpose": "分析销售数据",
+      "members": [
+        "lab-owner",
+        "lab-han",
+        "lab-he"
+      ],
+      "deliveryMs": 68.575,
+      "browserRenderMs": 181.549,
+      "hasPlatformMessageMapping": true
+    }
+  ],
+  "persistedFinalRevision": 3,
+  "persistedFinalMembers": [
+    "lab-owner",
+    "lab-han",
+    "lab-he"
+  ]
+}
