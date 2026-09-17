@@ -932,7 +932,9 @@ class ParticipantFormationService:
         self.continuation_metrics["llmCalls"] += 1
         try:
             payload = build_operation_context(context, candidates, self.resolver)
-            budget = setting("GM_PARTICIPANT_OPERATION_MAX_OUTPUT_TOKENS", 256, 128, 1024)
+            # GF-33: compound proposals need headroom; this is a ceiling, not
+            # a request to pad short decisions. Explicit host overrides remain.
+            budget = setting("GM_PARTICIPANT_OPERATION_MAX_OUTPUT_TOKENS", 1024, 128, 1024)
             protocol = os.getenv("GM_PARTICIPANT_OPERATION_PROTOCOL", "legacy").strip().lower()
             if protocol not in {"legacy", "typed", "typed_repair"}:
                 raise ValueError("unsupported_participant_operation_protocol")
@@ -1069,8 +1071,8 @@ class ParticipantFormationService:
         from .participant_field_constraints import (proposal_guards, check_guards, FieldConstraintViolation,
             rejection_edit)
         from .continuation import window_seconds
-        from .participant_pending import (pending_requirement, resolve_requirements,
-            validate_pending_resolutions, finish_pending_resolutions)
+        from .participant_pending import (PendingResolutionConflict, pending_requirement, resolve_requirements,
+            validate_pending_resolutions, finish_pending_resolutions, finish_quantity_bookkeeping)
         from .participant_recovery import identify_requirement, withdraw_items
         if not _edit_shape_valid(edit):
             raise ValueError("participant_edit_protocol_conflict")
@@ -1294,6 +1296,11 @@ class ParticipantFormationService:
                     context, prior, draft, edit, self.resolver, resolution_originals)
                 draft.routing_trace["pendingResolutionAudit"] = resolution_audit
                 self._resolve(draft, context)
+            elif edit.action == "edit" and draft.pending_requirements:
+                draft.pending_requirements, quantity_audit = finish_quantity_bookkeeping(context, draft, edit)
+                if quantity_audit:
+                    draft.routing_trace["quantityCompletionAudit"] = quantity_audit
+                    self._resolve(draft, context)
             new_ids = {p.directory_id for p in draft.participants}
             if edit.action == "confirm" and new_ids != old_ids:
                 draft.issues.append("可用成员名单已变化，请核对新版名单后再次确认建群。")
@@ -1342,6 +1349,18 @@ class ParticipantFormationService:
         except _QuantityConflict as exc:
             return self.apply(context, _quantity_rejection(edit, exc), mode,
                               expected_revision=expected_revision, draft_id=draft_id)
+        except PendingResolutionConflict as exc:
+            # The business transaction has rolled back. Record its refusal as
+            # non-executable source/audit, never run the unlinked remainder or
+            # treat a failed completion assertion as successful progress.
+            metrics = deepcopy(edit.semantic_metrics)
+            metrics.update(rejectionCode=str(exc), failureStage="execution")
+            if isinstance(metrics.get("decisionAudit"), dict):
+                metrics["decisionAudit"].update(outcome="rejected", effectiveOperations=[])
+                metrics["decisionAudit"]["rejections"] = [{"code": str(exc), "stage": "execution"}]
+            rejected = ParticipantEdit(action="clarify", semantic_metrics=metrics,
+                clarification_reason="本轮操作未执行：声明完成的待处理数量要求与实际结果不一致；原草稿和未完成要求已保留，请重新完整说明。")
+            return self.apply(context, rejected, mode, expected_revision=expected_revision, draft_id=draft_id)
         except FieldConstraintViolation as exc:
             rejected = rejection_edit(exc)
             metrics = deepcopy(edit.semantic_metrics)

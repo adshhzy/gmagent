@@ -30,8 +30,9 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts.evaluate_participant_operations import (
-    MUTATION_FIELDS, evaluate_cases, extract_usage, fixture_context, percentile,
-    positive_float, positive_int, score_edit,
+    DEFAULT_MAX_OUTPUT_TOKENS, MUTATION_FIELDS, evaluate_cases, extract_usage, fixture_context, percentile,
+    positive_float, positive_int, score_edit, validate_output_budget,
+    failure_category, failure_metadata, provider_failure_kind, provider_observations, raw_output_observations,
 )
 from scripts.participant_gold_revision import load_gold_dataset
 from scripts.participant_raw_proposal_metrics import diagnose_turn, summarize_raw_proposals
@@ -578,7 +579,8 @@ async def _provider_dispatch(payload, **kwargs):
     if turn_item is None:
         raise RuntimeError("semantic call outside the isolated evaluation scope")
     item = {**turn_item, "schemaValid": None, "rawSchemaValid": None,
-            "rawOutput": None, "semanticError": None, "meta": {}, "formatRepairs": []}
+            **raw_output_observations(None), "semanticError": None, "meta": {}, "formatRepairs": [],
+            "failureCategory": None, "parseCallbackCalled": False}
     started = time.perf_counter()
     item["semanticRequested"] = True
     item["inputSha256"] = fingerprint(payload)
@@ -586,8 +588,8 @@ async def _provider_dispatch(payload, **kwargs):
     original_parser = kwargs["parse_output"]
 
     def capture(raw):
-        item["rawOutput"] = raw[:3000]
-        item["rawOutputTruncated"] = len(raw) > 3000
+        item["parseCallbackCalled"] = True
+        item.update(raw_output_observations(raw))
         try:
             result = original_parser(raw)
         except Exception:
@@ -622,20 +624,22 @@ async def _provider_dispatch(payload, **kwargs):
         return capture(json.dumps(output, ensure_ascii=False)), {}
     except BaseException as exc:
         if not item.get("semanticError"):
-            item["semanticError"] = ("timeout" if isinstance(exc, (asyncio.CancelledError, TimeoutError))
-                else "schema_invalid" if item.get("schemaValid") is False else "provider_error")
+            item["semanticError"] = provider_failure_kind(exc, schema_invalid=item.get("schemaValid") is False)
+        item["failureCategory"] = failure_category(exc)
         item["exceptionType"] = type(exc).__name__
-        item["meta"] = {**getattr(exc, "response_meta", {}), **getattr(exc, "planner_meta", {}), **item.get("meta", {})}
+        item["meta"] = {**failure_metadata(exc), **item.get("meta", {})}
+        if not item["rawOutputKnown"]:
+            item.update(raw_output_observations(getattr(exc, "output_text", None), exc))
         raise
     finally:
+        item.update(provider_observations(item.get("meta", {})))
         fields = ("semanticRequested", "llmCalled", "schemaValid", "rawSchemaValid", "formatRepairs",
                   "operationOutput", "rawOutput", "rawOutputTruncated", "inputSha256", "inputCharacters",
+                  "rawOutputKnown", "rawOutputSha256", "outputCharacters", "parseCallbackCalled",
+                  "finishReason", "providerOutputTruncated", "actualMaxOutputTokens", "failureCategory",
                   "semanticError", "exceptionType", "meta")
         turn_item.update({key: item.get(key) for key in fields})
         usage = extract_usage(item.get("meta", {}))
-        if item.get("semanticError") and item.get("rawOutput") is None:
-            # Provider-level empty usage placeholders are not observed zero cost.
-            usage = {"inputTokens": None, "outputTokens": None, "totalTokens": None, "usageAvailable": False}
         turn_item.setdefault("semanticAttemptRecords", []).append({
             **{key: item.get(key) for key in fields if key != "meta"}, **usage,
             "latencyMs": round((time.perf_counter() - started) * 1000, 3)})
@@ -862,7 +866,9 @@ async def _replay_scenario(scenario, *, live, caller, repeat, real_recommender=F
                 ("selected_count", {"agentCount", "humanCount"}), ("proposal_count", {"proposalCounts"}))
                 if keys.intersection(turn["expected"].get("fields", {})) or keys.intersection(turn.get("stateExpected", {}))]
             for key in ("semanticRequested", "llmCalled", "schemaValid", "rawSchemaValid", "formatRepairs", "operationOutput", "rawOutput",
-                        "rawOutputTruncated", "inputSha256", "inputCharacters", "semanticError"):
+                        "rawOutputTruncated", "inputSha256", "inputCharacters", "semanticError",
+                        "rawOutputKnown", "rawOutputSha256", "outputCharacters", "parseCallbackCalled",
+                        "finishReason", "providerOutputTruncated", "actualMaxOutputTokens", "failureCategory"):
                 if key in capture:
                     row[key] = capture[key]
             if capture.get("semanticError"):
@@ -922,7 +928,7 @@ def summarize_execution_validation(rows):
     for row in rows:
         if not row.get("llmCalled"):
             continue
-        attempts = row.get("actual", {}).get("semanticMetrics", {}).get("semanticAttempts", [])
+        attempts = (row.get("actual") or {}).get("semanticMetrics", {}).get("semanticAttempts", [])
         first = outcome(attempts[0]) if attempts else None
         final = outcome(attempts[-1]) if attempts else None
         if first is None:
@@ -1011,7 +1017,8 @@ def summarize(rows, *, live, mode):
 
 async def evaluate_conversations(scenarios, *, mode="replay", live=False, model=None,
                                 timeout=3.0, concurrency=1, repeat=1, caller=None, real_recommender=False,
-                                parser_protocol="legacy"):
+                                parser_protocol="legacy", max_output_tokens=DEFAULT_MAX_OUTPUT_TOKENS):
+    validate_output_budget(max_output_tokens)
     if mode not in {"replay", "isolated"}:
         raise ValueError("mode must be replay or isolated")
     if concurrency not in {1, 2}:
@@ -1070,7 +1077,7 @@ async def evaluate_conversations(scenarios, *, mode="replay", live=False, model=
                 lookup[case["id"]] = (scenario["id"], index, "offlineOutput" in turn)
                 cases.append(case)
         result = await evaluate_cases(cases, live=live, model=model, timeout=timeout, repeat=repeat,
-                                      max_output_tokens=256, caller=caller)
+                                      max_output_tokens=max_output_tokens, caller=caller)
         rows = result["cases"]
         for row in rows:
             scenario_id, index, fixture_present = lookup[row["id"]]
@@ -1094,7 +1101,7 @@ async def evaluate_conversations(scenarios, *, mode="replay", live=False, model=
         environment = {"GM_GROUP_PROVISIONING_MODE": "mock", "GM_AGENT_ENVIRONMENT": "development",
                        "GM_PARTICIPANT_CONTINUATION_TIMEOUT_SECONDS": str(int(timeout)),
                        "GM_PARTICIPANT_OPERATION_PROTOCOL": parser_protocol,
-                       "GM_PARTICIPANT_OPERATION_MAX_OUTPUT_TOKENS": "256"}
+                       "GM_PARTICIPANT_OPERATION_MAX_OUTPUT_TOKENS": str(max_output_tokens)}
         if model:
             environment["GM_GROUP_FORMATION_LLM_MODEL"] = model
         # This scope exclusively substitutes the provider; offline cannot escape
@@ -1120,6 +1127,12 @@ async def evaluate_conversations(scenarios, *, mode="replay", live=False, model=
     summary.update(semanticAttempts=len(attempts), semanticRereadTurns=sum(row.get("semanticAttemptCount", 0) > 1 for row in rows),
         firstPassRawSchemaValidTurns=sum(row.get("firstPassRawSchemaValid") is True for row in rows),
         firstPassRawSchemaMeasuredTurns=sum(row.get("firstPassRawSchemaValid") is not None for row in rows))
+    provider_records = attempts if mode == "replay" else rows
+    summary["providerOutputTruncation"] = {
+        "measuredCalls": sum(a.get("providerOutputTruncated") is not None for a in provider_records),
+        "truncatedCalls": sum(a.get("providerOutputTruncated") is True for a in provider_records),
+        "unknownCalledAttempts": sum(bool(a.get("llmCalled")) and a.get("providerOutputTruncated") is None for a in provider_records),
+        "reportClippedOutputs": sum(a.get("rawOutputTruncated") is True for a in provider_records)}
     summary["tokenUsage"].update(
         notCalledTurns=sum(not row.get("llmCalled") for row in rows),
         unknownCalledTurns=sum(bool(row.get("llmCalled")) and not row.get("usageAvailable") for row in rows))
@@ -1136,7 +1149,7 @@ async def evaluate_conversations(scenarios, *, mode="replay", live=False, model=
         "elapsedSeconds": round(time.perf_counter() - started, 3),
         "experiment": {"selectedScenariosSha256": fingerprint(scenarios), "sourceSha256": source_hashes,
                        "sourceUnchangedAtEnd": unchanged},
-        "configuration": {"timeoutSeconds": timeout, "maxOutputTokens": 256, "retryLimit": 0,
+        "configuration": {"timeoutSeconds": timeout, "maxOutputTokens": max_output_tokens, "retryLimit": 0,
                           "parserProtocol": parser_protocol,
                           "concurrency": concurrency if mode == "replay" else 1, "repeat": repeat,
                           "model": model, "realRecommender": real_recommender,
@@ -1175,6 +1188,8 @@ def main(argv=None):
     parser.add_argument("--env-file", type=Path)
     parser.add_argument("--model")
     parser.add_argument("--timeout", type=positive_float, default=3)
+    parser.add_argument("--max-output-tokens", type=positive_int, default=DEFAULT_MAX_OUTPUT_TOKENS,
+                        help="parser output budget, 128-1024 (default 1024); 256 reproduces the historical budget")
     parser.add_argument("--concurrency", type=int, choices=(1, 2), default=1)
     parser.add_argument("--repeat", type=positive_int, default=1)
     parser.add_argument("--limit", type=positive_int)
@@ -1191,7 +1206,8 @@ def main(argv=None):
         dataset, scenarios = load_scenarios(args.cases, limit=args.limit, scenario_ids=ids)
         report = asyncio.run(evaluate_conversations(scenarios, mode=args.mode, live=args.live,
             model=args.model, timeout=args.timeout, concurrency=args.concurrency, repeat=args.repeat,
-            real_recommender=args.real_recommender, parser_protocol=args.parser_protocol))
+            real_recommender=args.real_recommender, parser_protocol=args.parser_protocol,
+            max_output_tokens=args.max_output_tokens))
     except ValueError as exc:
         parser.error(str(exc))
     report["dataset"] = {"sha256": fingerprint(args.cases.read_bytes()),

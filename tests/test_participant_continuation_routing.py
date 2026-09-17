@@ -181,7 +181,7 @@ def test_compact_prompt_excludes_diagnostics_and_bounds_recent_context(setup, mo
     assert secret not in json.dumps(request)
     assert options["retry_limit"] == 0 and options["retry_structured_output"] is False
     assert options["parse_output"] is parse_operation_result
-    assert options["max_output_tokens"] == 256
+    assert options["max_output_tokens"] == 1024  # GF-33 compound-output ceiling.
 
 
 def test_weak_answer_parsed_once_and_reused_through_standalone_module(tmp_path, monkeypatch):

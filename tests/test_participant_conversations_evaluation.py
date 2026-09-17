@@ -146,7 +146,7 @@ def test_live_calls_real_pipeline_only_when_needed_and_captures_usage():
     async def provider(payload, **kwargs):
         calls.append(payload)
         assert kwargs["timeout_seconds"] == 3 and kwargs["retry_limit"] == 0
-        assert kwargs["max_output_tokens"] == 256
+        assert kwargs["max_output_tokens"] == 1024  # GF33 explicit production/evaluation default.
         result = kwargs["parse_output"](json.dumps(operation(payload["text"]), ensure_ascii=False))
         assert isinstance(result, OperationResult)
         return result, {"provider": "synthetic-test-provider", "usage": {"input_tokens": 40, "output_tokens": 20}}

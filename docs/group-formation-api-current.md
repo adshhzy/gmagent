@@ -1,5 +1,7 @@
 # 自然语言建群：当前 API 参考
 
+2026-09-17 GF-33：[1024 预算与数量待办完成](group-formation-output-budget-gf33.md)。HTTP/SQL/草稿版本不变；模型上下文 `pendingAmendments.quantityRequirements` 仅投影已有合法的 field/relation/value。新的客观完成冲突返回已有澄清卡片，`routingTrace.rejectionCode` 为 `pending_resolution_quantity_scope_unfulfilled/invalid`，`failureStage=execution`，原提案保留、`decisionAudit.effectiveOperations=[]`。业务回滚但拒绝审计与非执行待办元数据可保存，客户端采用返回的新 revision，不把 HTTP 200 当作业务成功。可选 `quantityCompletionAudit` 标记 `executionDerived=true`，表示既定同槽同值完整重申的派生完成，不是 LLM 新操作或邀请指令。
+
 2026-09-16 GF-32：[待办恢复协议](group-formation-pending-lifecycle-gf32.md)。HTTP 路径、草稿 schemaVersion 与 SQL 不变。内部新增 `resolve_pending/null/complete|partial/[待办ID,本批1起始操作序号...]`；typed 为 `kind=resolve_pending,requirement,mode,actionIndices`。`pendingAmendments` 增加 `textComplete`，原文最多展示 400 字；不完整来源不能声明完整完成。`pendingResolutionAudit` / `resolutionProgress` 是审计，不是执行指令。后端持有的版本、摘要和人选绑定不能由客户端生成；完整恢复必须与所关联修改同事务，创建另行确认。旧 opaque 记录不自动迁移、解析或解除。
 
 2026-09-16 最新：[GF-31 客观执行边界](group-formation-objective-boundary-20260916.md)。HTTP 路径不变；内部模型协议新增成员 preserve、字段 keep、数量 keep_max/keep_target、精确 ID 的 withdraw_pending。Python 嵌入须同步 compiler/host/schema；客户端须保留 opaque 待办，不假定相似续聊可自动消除。历史“原句保护”不再授权后处理语义判断。

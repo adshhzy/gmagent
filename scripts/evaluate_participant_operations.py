@@ -24,6 +24,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 DEFAULT_CASES = ROOT / "group_formation_eval/participant_operations_cases.json"
+DEFAULT_MAX_OUTPUT_TOKENS = 1024
 from scripts.participant_gold_revision import load_gold_dataset
 MUTATION_FIELDS = {
     "addReferences", "removeReferences", "displayName", "purpose", "maxHumans",
@@ -143,7 +144,12 @@ def _number(value):
 
 def extract_usage(meta):
     """Read normalized provider metadata; absence is unknown, never free tokens."""
-    usage = meta.get("usage") or {}
+    usage = meta.get("usage")
+    usage = usage if isinstance(usage, dict) else {}
+    # The provider normalizer inserts zeros for missing fields. Its retained
+    # raw usage, when present, is the authoritative observation (even if empty).
+    if "raw" in usage:
+        usage = usage["raw"] if isinstance(usage["raw"], dict) else {}
     input_tokens = _number(usage.get("input_tokens", usage.get("prompt_tokens")))
     output_tokens = _number(usage.get("output_tokens", usage.get("completion_tokens")))
     total = _number(usage.get("total_tokens"))
@@ -151,6 +157,65 @@ def extract_usage(meta):
         total = input_tokens + output_tokens
     return {"inputTokens": input_tokens, "outputTokens": output_tokens, "totalTokens": total,
             "usageAvailable": input_tokens is not None and output_tokens is not None}
+
+
+def validate_output_budget(value):
+    """Replay must not silently clamp a value then report a different budget."""
+    if type(value) is not int or not 128 <= value <= 1024:
+        raise ValueError("max_output_tokens must be an integer from 128 to 1024")
+    return value
+
+
+def failure_metadata(exc):
+    """Actual response fields win over wrapper metadata; no synthetic usage."""
+    response = getattr(exc, "response_meta", {})
+    planner = getattr(exc, "planner_meta", {})
+    response = response if isinstance(response, dict) else {}
+    planner = planner if isinstance(planner, dict) else {}
+    meta = {**planner, **response}
+    if not isinstance(response.get("usage"), dict):
+        meta.pop("usage", None)
+    return meta
+
+
+def provider_observations(meta):
+    """Separate provider termination from the report's 3000-character crop."""
+    finish = meta.get("finish_reason")
+    finish = finish if isinstance(finish, str) else None
+    truncated = meta.get("output_truncated")
+    if not isinstance(truncated, bool):
+        truncated = finish in {"length", "max_tokens", "max_output_tokens"} if finish is not None else None
+    budget = meta.get("max_output_tokens")
+    return {"finishReason": finish, "providerOutputTruncated": truncated,
+            "actualMaxOutputTokens": budget if type(budget) is int and budget > 0 else None}
+
+
+def raw_output_observations(raw, exc=None):
+    """Only an actual full raw string is cropped; hash/excerpt is not raw text."""
+    known = isinstance(raw, str)
+    return {"rawOutput": raw[:3000] if known else None, "rawOutputKnown": known,
+            "rawOutputTruncated": known and len(raw) > 3000,
+            "outputCharacters": len(raw) if known else getattr(exc, "output_length", None),
+            "rawOutputSha256": hashlib.sha256(raw.encode()).hexdigest() if known else getattr(exc, "output_sha256", None)}
+
+
+def failure_category(exc):
+    # Do not persist exception messages: they may contain response bodies or keys.
+    category = getattr(exc, "category", None)
+    return category if isinstance(category, str) else type(exc).__name__
+
+
+def provider_failure_kind(exc, *, schema_invalid=False, live=True):
+    import httpx
+    if isinstance(exc, (asyncio.CancelledError, TimeoutError, httpx.TimeoutException)):
+        return "timeout"
+    if failure_category(exc) == "output_truncated" or provider_observations(failure_metadata(exc))["providerOutputTruncated"]:
+        return "output_truncated"
+    if schema_invalid or type(exc).__name__ in {"ValidationError", "JSONDecodeError", "StructuredOutputError"}:
+        return "schema_invalid"
+    if type(exc).__name__ in {"StructuredSkillConfigurationError", "ProductionMockDisabledError"}:
+        return "configuration"
+    return "provider_error" if live else "compiler_error"
 
 
 def percentile(values, fraction):
@@ -228,13 +293,16 @@ def summarize(rows, *, live):
 
 
 async def evaluate_cases(cases, *, live=False, model=None, timeout=8.0, repeat=1,
-                         max_output_tokens=None, caller=None):
+                         max_output_tokens=DEFAULT_MAX_OUTPUT_TOKENS, caller=None):
     import gmagent.group_formation.participant_operations as protocol
     from gmagent.group_formation.participant_operations import (
         OPERATION_PROMPT, build_operation_context, compile_operations,
         operation_output_schema, parse_operation_result,
     )
     from gmagent.model_catalog import DEFAULT_GM_MODEL
+
+    if max_output_tokens is not None:
+        validate_output_budget(max_output_tokens)
 
     schema_text = json.dumps(operation_output_schema(), ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     protocol_path = Path(protocol.__file__)
@@ -259,10 +327,12 @@ async def evaluate_cases(cases, *, live=False, model=None, timeout=8.0, repeat=1
             context, drafts, resolver = fixture_context(case)
             before = [draft.model_dump(mode="json") for draft in drafts]
             payload = build_operation_context(context, drafts, resolver)
-            max_tokens = max_output_tokens or case.get("maxOutputTokens", 256)
-            captured = {"text": None, "parseError": None}
+            # Explicit None retains historical per-case budgets for reproducibility.
+            max_tokens = validate_output_budget(max_output_tokens if max_output_tokens is not None else case.get("maxOutputTokens", 256))
+            captured = {"text": None, "parseError": None, "parseCallbackCalled": False}
 
             def parse_capture(raw):
+                captured["parseCallbackCalled"] = True
                 captured["text"] = raw
                 try:
                     return parse_operation_result(raw)
@@ -287,7 +357,7 @@ async def evaluate_cases(cases, *, live=False, model=None, timeout=8.0, repeat=1
                 "inputSha256": fingerprint(json.dumps(payload, ensure_ascii=False, sort_keys=True).encode()),
                 "outputCharacters": None, "inputTokens": None, "outputTokens": None,
                 "totalTokens": None, "usageAvailable": False}
-            meta = {}
+            meta, failure = {}, None
             try:
                 if live:
                     row["llmCalled"] = True
@@ -319,18 +389,15 @@ async def evaluate_cases(cases, *, live=False, model=None, timeout=8.0, repeat=1
                 if meta.get("usedMock") or meta.get("used_mock") or meta.get("provider") == "mock":
                     row.update(passed=False, errorCategory="unexpected_mock", llmCalled=False)
             except Exception as exc:
-                meta = {**getattr(exc, "response_meta", {}), **getattr(exc, "planner_meta", {})}
-                # Generic transport/config failures attach synthetic all-zero usage.
-                # Do not misreport this placeholder as measured provider consumption.
-                if captured["text"] is None and not getattr(exc, "response_meta", {}).get("usage"):
-                    meta.pop("usage", None)
+                failure = exc
+                meta = failure_metadata(exc)
+                if captured["text"] is None and isinstance(getattr(exc, "output_text", None), str):
+                    captured["text"] = exc.output_text
                 if row["schemaValid"] is None:
-                    row["schemaValid"] = False if captured["text"] is not None else None
+                    row["schemaValid"] = False if captured["parseCallbackCalled"] else None
                 name = type(exc).__name__
-                row["errorCategory"] = ("timeout" if isinstance(exc, (TimeoutError, asyncio.TimeoutError))
-                    else "schema_invalid" if name in {"ValidationError", "JSONDecodeError", "StructuredOutputError"}
-                    else "configuration" if name in {"StructuredSkillConfigurationError", "ProductionMockDisabledError"}
-                    else "provider_error" if live else "compiler_error")
+                row["errorCategory"] = provider_failure_kind(exc, schema_invalid=row["schemaValid"] is False, live=live)
+                row["failureCategory"] = failure_category(exc)
                 # Exception messages can contain provider response text; persist only safe classification.
                 row["exceptionType"] = name
                 if row["errorCategory"] == "configuration":
@@ -338,13 +405,12 @@ async def evaluate_cases(cases, *, live=False, model=None, timeout=8.0, repeat=1
             row["latencyMs"] = round((time.perf_counter() - started) * 1000, 3)
             row["provider"] = meta.get("provider", "unavailable" if live else "offline")
             row["model"] = meta.get("model", selected_model if live else None)
-            row["finishReason"] = meta.get("finish_reason")
+            row.update(provider_observations(meta))
             row.update(extract_usage(meta))
-            row["outputCharacters"] = len(captured["text"]) if captured["text"] is not None else None
             # This CLI's fixtures are synthetic. Never copy this opt-in diagnostic
             # behaviour into production message or provider logging.
-            row["rawOutput"] = captured["text"][:3000] if captured["text"] is not None else None
-            row["rawOutputTruncated"] = captured["text"] is not None and len(captured["text"]) > 3000
+            row.update(raw_output_observations(captured["text"], failure))
+            row["parseCallbackCalled"] = captured["parseCallbackCalled"]
             row["errorDetail"] = captured["parseError"]
             row["safeOutcome"] = row["actual"] is not None and (not row.get("mutationAttempted", False) or row["passed"])
             row["inputDraftsUnchanged"] = before == [draft.model_dump(mode="json") for draft in drafts]
@@ -359,7 +425,9 @@ async def evaluate_cases(cases, *, live=False, model=None, timeout=8.0, repeat=1
         "experiment": manifest,
         "configuration": {"model": selected_model if live else None, "timeoutSeconds": timeout,
             "retryLimit": 0, "repeat": repeat, "maxOutputTokensOverride": max_output_tokens,
-            "defaultMaxOutputTokens": 256, "longCaseMaxOutputTokens": 512},
+            "defaultMaxOutputTokens": DEFAULT_MAX_OUTPUT_TOKENS,
+            "legacyPerCaseBudgetsUsed": max_output_tokens is None,
+            "legacyCaseDefaultMaxOutputTokens": 256, "longCaseMaxOutputTokens": 512},
         "evaluationScope": "isolated_operation_parser" if live else "curated_output_compiler_contract",
         "passed": all(row["passed"] for row in rows) and manifest["sourceUnchangedAtEnd"],
         "summary": summarize(rows, live=live), "cases": rows,
@@ -391,7 +459,8 @@ def main(argv=None):
     parser.add_argument("--env-file", type=Path, help="read process-local settings only; requires --live")
     parser.add_argument("--model")
     parser.add_argument("--timeout", type=positive_float, default=8)
-    parser.add_argument("--max-output-tokens", type=positive_int, help="override case token budgets (default 256; long cases 512)")
+    parser.add_argument("--max-output-tokens", type=positive_int, default=DEFAULT_MAX_OUTPUT_TOKENS,
+                        help="parser output budget, 128-1024 (default 1024); pass 256 for historical comparisons")
     parser.add_argument("--limit", type=positive_int)
     parser.add_argument("--case-ids", nargs="+", help="case ids, space or comma separated")
     parser.add_argument("--repeat", type=positive_int, default=1)

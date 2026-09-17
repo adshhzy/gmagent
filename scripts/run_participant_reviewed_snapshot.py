@@ -25,6 +25,32 @@ HARNESS_FILES = (
 )
 DIAGNOSTIC_FILE = "gmagent/group_formation/participant_decision_diagnostics.py"
 DIAGNOSTIC_MODULE = "gmagent.group_formation.participant_decision_diagnostics"
+PROVIDER_ENV_KEYS = frozenset({
+    "DEEPSEEK_API_KEY", "DEEPSEEK_BASE_URL", "OPENAI_API_KEY", "OPENAI_BASE_URL",
+    "MODELARTS_API_KEY", "HUAWEI_MODELARTS_API_KEY", "MODELARTS_BASE_URL",
+    "DASHSCOPE_API_KEY", "BAILIAN_API_KEY", "BAILIAN_BASE_URL",
+    "VOLCENGINE_ARK_API_KEY", "ARK_API_KEY", "VOLCENGINE_ARK_BASE_URL",
+})
+
+
+def output_budget(value):
+    value = int(value)
+    if not 128 <= value <= 1024:
+        raise argparse.ArgumentTypeError("max output tokens must be from 128 to 1024")
+    return value
+
+
+def configure_evaluation_environment(env_file=None):
+    """Read credentials privately, never apply a service's logging/DB settings."""
+    if env_file:
+        from dotenv import dotenv_values
+        values = dotenv_values(env_file, interpolate=False)
+        for key in PROVIDER_ENV_KEYS:
+            if isinstance(values.get(key), str) and values[key]:
+                os.environ.setdefault(key, values[key])
+    # Also disable logging inherited from the process, not just from the file.
+    os.environ["GM_AGENT_LLM_IO_MODE"] = "off"
+    os.environ.pop("GM_AGENT_LLM_IO_LOG", None)
 
 
 def sha256(path):
@@ -99,6 +125,8 @@ def main(argv=None):
     parser.add_argument("--model")
     parser.add_argument("--parser-protocol", "--protocol", choices=("legacy", "typed", "typed_repair"), default="legacy")
     parser.add_argument("--timeout", type=int, choices=range(1, 9), default=3)
+    parser.add_argument("--max-output-tokens", type=output_budget, default=1024,
+                        help="parser output budget, 128-1024 (default 1024); explicitly use 256 for historical comparison")
     parser.add_argument("--concurrency", type=int, choices=(1, 2), default=1)
     parser.add_argument("--repeat", type=int, default=1)
     parser.add_argument("--limit", type=int)
@@ -118,15 +146,13 @@ def main(argv=None):
            or name.startswith("scripts.") for name in sys.modules):
         raise RuntimeError("snapshot runner requires a fresh process before business/harness imports")
     before = business_hashes(snapshot)
+    configure_evaluation_environment(env_file)
     sys.path.insert(0, str(snapshot))
     os.chdir(snapshot)
     inject_diagnostics(harness)
     evaluator = importlib.import_module("scripts.evaluate_participant_conversations")
     if Path(evaluator.__file__).resolve() != snapshot / HARNESS_FILES[0]:
         raise RuntimeError("wrong evaluation harness imported")
-    if env_file:
-        from dotenv import load_dotenv
-        load_dotenv(env_file, override=False)
     gold_loader = importlib.import_module("scripts.participant_gold_revision")
     dataset = gold_loader.load_gold_dataset(cases)
     conversation = dataset.get("schemaVersion") == "participant-conversations-eval/1"
@@ -138,7 +164,8 @@ def main(argv=None):
         report = asyncio.run(evaluator.evaluate_conversations(
             scenarios, mode="replay", live=args.live, model=args.model,
             timeout=args.timeout, concurrency=args.concurrency, repeat=args.repeat,
-            real_recommender=False, parser_protocol=args.parser_protocol))
+            real_recommender=False, parser_protocol=args.parser_protocol,
+            max_output_tokens=args.max_output_tokens))
         selection_metadata = {"fullScenarioCount": len(dataset["scenarios"]),
                               "selectedScenarioCount": len(scenarios)}
     elif dataset.get("schemaVersion") == "participant-operations-eval/1":
@@ -149,7 +176,7 @@ def main(argv=None):
         dataset, selected = operations.load_cases(cases, limit=args.limit, case_ids=ids)
         selected, excluded = select_operation_cases(selected, live=args.live)
         report = asyncio.run(operations.evaluate_cases(selected, live=args.live,
-            model=args.model, timeout=3, repeat=args.repeat, max_output_tokens=256))
+            model=args.model, timeout=3, repeat=args.repeat, max_output_tokens=args.max_output_tokens))
         selection_metadata = {"fullCaseCount": len(dataset["cases"]),
             "selectedCaseCount": len(selected), "excludedCompilerOnlyCases": excluded}
     else:
@@ -181,6 +208,7 @@ def main(argv=None):
         "recommendations": "synthetic_stub" if conversation else "not_exercised",
         "registration": "synthetic_mock" if conversation else "not_exercised",
         "realImExercised": False, "businessSourceFilesWritten": False,
+        "environmentPolicy": "provider-credentials-and-base-urls-only; LLM_IO_MODE=off; LLM_IO_LOG unset",
         "limitations": ["Reported commit is a provenance label, not byte validation of the git export.",
             "Missing legacy decision audit remains unknown, never a successful fidelity check."]}
     report["passed"] = bool(report["passed"]) and not changed

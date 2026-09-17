@@ -211,4 +211,4 @@ def test_guard_guidance_is_local_not_a_global_prompt_rewrite(setup, monkeypatch,
     payload, kwargs = calls[0]
     assert kwargs["instructions"] == base + (FIELD_GUARD_PROMPT if guarded else "")
     assert bool(payload.get("fieldGuards")) == guarded
-    assert len(FIELD_GUARD_PROMPT) <= 128 and kwargs["max_output_tokens"] == 256
+    assert len(FIELD_GUARD_PROMPT) <= 128 and kwargs["max_output_tokens"] == 1024

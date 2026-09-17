@@ -35,8 +35,8 @@ OPERATION_PROMPT = (
 
 PENDING_RESOLUTION_PROMPT = (
     "pendingAmendments仅为未执行的历史要求，不是当前指令。明确撤回用withdraw_pending，target/mode=null,value=[id]，不得附带其他动作。"
-    "本句重新提出旧要求时，先输出本句全部业务操作，再用resolve_pending/target=null/mode=complete或partial/value=[id,所对应op的1起始序号...]。"
-    "完整覆盖整条历史要求且textComplete=true才complete；只处理一部分用partial，未知余项保留。不得仅凭相似人名/字段判完成。"
+    "本句重新提出旧要求时，先输出本句全部业务操作，再用resolve_pending/target=null/mode=complete或partial/value=[id,所对应op的1起始序号...]；如[id,1,2]，整数平铺，不嵌套。"
+    "完整覆盖整条历史要求且textComplete=true才complete；只处理一部分用partial，未知余项保留。不得仅凭相似人名/字段判完成。quantityRequirements须逐字段/关系/值满足：exact目标不完成max上限，clear_target不撤max；未处理项仍待办，不能编造本句未授权的动作补齐。"
     "只链接本批set/members/count/select/answer_identity，不链接保护、query/control/recommend；证据仍是本句。恢复要求不得同批create，查询/确认不解除待办。"
     "同批查询放在resolve_pending后；另一条待办暂不处理只保留它，不输出pause/defer。"
 )
@@ -228,6 +228,23 @@ def _recent_referents(context, full):
     return set()
 
 
+def _pending_quantity_projection(item):
+    """Expose only existing, valid typed scope; opaque prose creates no slots.
+
+    Do not expose a valid prefix of an invalid record: the model might mistake
+    that prefix for the full requirement. The source record remains untouched.
+    """
+    from .participant_quantity_requirements import FIELD_SUBJECT, valid_slot
+
+    slots = item.get("quantityRequirements")
+    if (not isinstance(slots, list) or not slots or not all(valid_slot(slot) for slot in slots)
+            or len({slot["field"] for slot in slots}) != len(slots)
+            or item.get("quantityTargets") != sorted({FIELD_SUBJECT[slot["field"]] for slot in slots})):
+        return {}
+    return {"quantityRequirements": [{key: slot[key] for key in ("field", "relation", "value")}
+                                     for slot in slots]}
+
+
 def build_operation_context(context, drafts, resolver):
     from .continuation import recent_quantity_targets
     from .participant_recovery import focused_pending
@@ -268,7 +285,7 @@ def build_operation_context(context, drafts, resolver):
             "pendingAmendments": [{"id": item.get("id"),
                 "text": str(item.get("originalText", item.get("text", "")))[:400],
                 "textComplete": pending_source_complete(item),
-                "reason": str(item.get("reason", ""))[:24]}
+                "reason": str(item.get("reason", ""))[:24], **_pending_quantity_projection(item)}
                 for item in focused_pending(draft, context.text)],
             "pendingAmendmentCount": len(draft.pending_requirements),
             "proposals": [{"n": n + 1, "names": [a.display_name[:40] for a in p.agents[:8]],

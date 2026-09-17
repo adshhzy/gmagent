@@ -12,6 +12,10 @@ import hashlib
 import json
 
 
+class PendingResolutionConflict(ValueError):
+    """Objective stored-quantity mismatch; reject the complete proposed batch."""
+
+
 def pending_source_digest(requirement):
     """Bind the exact displayed pending record, not a semantic summary."""
     return hashlib.sha256(json.dumps(requirement, ensure_ascii=False, sort_keys=True,
@@ -103,6 +107,100 @@ def validate_pending_resolutions(context, draft, edit, resolver):
     return [deepcopy(registry[identifier]) for identifier in ids]
 
 
+def _validate_completed_quantity_scope(original, linked, draft, edit):
+    """Verify stored typed quantities, never derive completion from source prose.
+
+    An explicit complete assertion must satisfy every known quantity slot.
+    Unknown opaque text has no slots to validate. Partial resolution deliberately
+    does not call this: prerequisites may progress without fulfilling a slot.
+    """
+    if "quantityRequirements" not in original:
+        return
+    from .participant_quantity_requirements import FIELD_SUBJECT, valid_slot
+    slots = original["quantityRequirements"]
+    if (not isinstance(slots, list) or not slots or not all(valid_slot(slot) for slot in slots)
+            or len({slot["field"] for slot in slots}) != len(slots)
+            or original.get("quantityTargets") != sorted({FIELD_SUBJECT[slot["field"]] for slot in slots})):
+        raise PendingResolutionConflict("pending_resolution_quantity_scope_invalid")
+
+    def covers(slot, operation):
+        subject = FIELD_SUBJECT[slot["field"]]
+        if operation.get("op") != "count" or operation.get("target") != subject:
+            return False
+        relation, value = slot["relation"], slot["value"]
+        mode, proposed = operation.get("mode"), operation.get("value")
+        actual = draft.agent_limit if slot["field"] == "max_agents" else getattr(draft, slot["field"])
+        if relation == "max":
+            return mode == "max" and proposed == value and actual == value
+        if relation == "exact":
+            # A declared delta can achieve an existing absolute target. The
+            # compiler already bound its current base and fulfilled() checked
+            # the final effect; this does not rewrite either relation.
+            return mode in {"exact", "delta"} and actual == value
+        if relation == "delta":
+            # Stored delta slots contain no historical absolute base. Only an
+            # explicit same-delta restatement can complete them; do not infer
+            # equivalence from an unrelated exact value or a historical number.
+            return mode == "delta" and proposed == value and actual == getattr(edit, slot["field"])
+        if relation in {"clear_max", "clear_target"}:
+            cleared = 8 if slot["field"] == "max_agents" else None
+            return mode in {relation, "clear"} and proposed is None and actual == cleared
+        return False
+
+    if not all(any(covers(slot, operation) for operation in linked) for slot in slots):
+        raise PendingResolutionConflict("pending_resolution_quantity_scope_unfulfilled")
+
+
+def finish_quantity_bookkeeping(context, draft, edit):
+    """Retire fully restated typed slots only after their exact effects persist.
+
+    GF-26 compatibility: this is execution-derived bookkeeping, not an invented
+    resolve_pending proposal. Opaque sources, partial progress and deltas need
+    explicit completion/withdrawal. No source language participates here.
+    """
+    audit = edit.semantic_metrics.get("decisionAudit")
+    if (edit.action != "edit" or edit.pending_resolutions or not isinstance(audit, dict)
+            or audit.get("outcome") not in {"validated", "no_effect"}
+            or not isinstance(audit.get("proposedOperations"), list)):
+        return draft.pending_requirements, []
+    from .participant_quantity_requirements import FIELD_SUBJECT, valid_slot
+    retained, completed = [], []
+    for original in draft.pending_requirements:
+        slots = original.get("quantityRequirements")
+        if (original.get("reason") not in {"count", "count_base"} or original.get("opaque")
+                or original.get("resolutionProgress") or not isinstance(slots, list) or not slots
+                or not all(valid_slot(slot) for slot in slots)
+                or set(original) - {"id", "text", "originalText", "reason", "messageId",
+                                    "sourceTruncated", "quantityTargets", "quantityRequirements"}):
+            retained.append(original)
+            continue
+        linked = []
+        indices = []
+        for index, operation in enumerate(audit["proposedOperations"], 1):
+            if not isinstance(operation, dict) or operation.get("op") != "count":
+                continue
+            if any(isinstance(slot, dict) and slot.get("relation") != "delta"
+                   and operation.get("target") == FIELD_SUBJECT.get(slot.get("field"))
+                   and operation.get("mode") == slot.get("relation")
+                   and operation.get("value") == slot.get("value") for slot in slots):
+                linked.append(operation)
+                indices.append(index)
+        try:
+            _validate_completed_quantity_scope(original, linked, draft, edit)
+        except PendingResolutionConflict:
+            retained.append(original)
+            continue
+        if (any(slot["field"] in {"target_agents", "max_agents"} for slot in slots)
+                and edit.refresh_agents and (edit._recommendation_failure or draft.agent_recommendation_error)):
+            retained.append(original)
+            continue
+        completed.append({"kind": "typed_quantity_restatement", "executionDerived": True,
+            "requirementId": original.get("id"), "messageId": context.message_id,
+            "sourceDigest": pending_source_digest(original), "originalRequirement": deepcopy(original),
+            "operationIndices": indices, "matchedOperations": deepcopy(linked)})
+    return retained, completed
+
+
 def finish_pending_resolutions(context, prior, draft, edit, resolver, originals):
     """Finish explicit restatements only after their actual effects are valid.
 
@@ -190,6 +288,8 @@ def finish_pending_resolutions(context, prior, draft, edit, resolver, originals)
         linked = [operations[index - 1] for index in resolution.operation_indices]
         if not all(fulfilled(operation) for operation in linked):
             raise ValueError("pending_resolution_effect_unfulfilled")
+        if resolution.mode == "complete":
+            _validate_completed_quantity_scope(original, linked, draft, edit)
         event = {"requirementId": resolution.requirement_id, "mode": resolution.mode,
                  "operationIndices": resolution.operation_indices, "messageId": context.message_id,
                  "revision": draft.revision, "sourceDigest": resolution.source_digest}
@@ -289,6 +389,15 @@ def resolve_requirements(requirements, context, edit, resolver):
             from .participant_field_constraints import resolve_constraint
             requirement, resolved = resolve_constraint(requirement, context, edit)
         elif reason in {"count", "count_base"} and "quantityRequirements" in requirement:
+            metrics = getattr(edit, "semantic_metrics", {})
+            if (isinstance(metrics.get("decisionAudit"), dict)
+                    or isinstance(metrics.get("proposedLegacyEdit"), dict)):
+                # Defer model bookkeeping until actual final effects are known;
+                # a same-field write alone cannot prove completion. The finish
+                # step permits exact full typed restatements, not arbitrary new
+                # values. Direct APIs retain explicit replacement compatibility.
+                retained.append(requirement)
+                continue
             from .participant_quantity_requirements import resolve_scoped
             requirement, resolved = resolve_scoped(requirement, edit)
         elif reason == "name" and "namePending" in requirement:

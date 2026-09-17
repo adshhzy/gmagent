@@ -171,4 +171,4 @@ def test_typed_interpreter_persists_same_draft_without_changing_default(setup, m
     assert saved == service.repository.load(current)
     assert {p.directory_id for p in saved.participants} == {"owner","finance","qa"}
     assert saved.display_name == prior.display_name and saved.purpose == prior.purpose and not groups
-    assert len(calls)==1 and calls[0]["max_output_tokens"]==256 and calls[0]["retry_limit"]==0
+    assert len(calls)==1 and calls[0]["max_output_tokens"]==1024 and calls[0]["retry_limit"]==0

@@ -64,7 +64,7 @@ def test_latest_nine_utterances_resume_and_commit_the_real_draft(tmp_path, monke
         text = payload["text"]
         assert text in replacements, text
         calls.append(text)
-        assert kwargs["max_output_tokens"] == 256 and kwargs["retry_limit"] == 0
+        assert kwargs["max_output_tokens"] == 1024 and kwargs["retry_limit"] == 0
         return OperationResult.model_validate({"route": "related", "draft": 1,
             "ops": [{"evidence": text, **operation} for operation in replacements[text]]}), {}
 

@@ -60,7 +60,7 @@ def test_offline_all_fixtures_validate_without_network_service_or_database(monke
     for field in ("promptSha256", "schemaSha256", "protocolModuleSha256", "evaluationScriptSha256"):
         assert len(experiment[field]) == 64
     assert experiment["promptCharacters"] > 0 and experiment["schemaCharacters"] > 0
-    assert report["configuration"]["defaultMaxOutputTokens"] == 256
+    assert report["configuration"]["defaultMaxOutputTokens"] == 1024  # GF33; frozen case fields remain unchanged.
 
 
 def test_selection_and_limit_semantics_are_distinct_in_gold():
@@ -167,7 +167,7 @@ def test_fake_live_records_provider_usage_and_applies_single_call_budget():
 
     report = asyncio.run(evaluate_cases([case], live=True, caller=fake, repeat=2))
     assert report["passed"] and len(calls) == 2
-    assert all(call["max_output_tokens"] == 256 and call["retry_limit"] == 0
+    assert all(call["max_output_tokens"] == 1024 and call["retry_limit"] == 0
                and call["retry_structured_output"] is False for call in calls)
     assert report["summary"]["tokenUsage"]["totalTokens"] == 2570
     assert report["summary"]["outputTokens"] == {"p50": 85, "p95": 85}
