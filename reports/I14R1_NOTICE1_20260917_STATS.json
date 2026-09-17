@@ -1,0 +1,224 @@
+{
+  "schema": "i14-recorded-statistics.1",
+  "plan_sha256": "6bcb61787b9d858d04aa06b73a55a82c19e0319a98cd21714cd8135c22cc3173",
+  "suite": "notice1",
+  "repeat_index": 1,
+  "runs": {
+    "I14R1_PC1": {
+      "cases": 1,
+      "fully_processed_conversations": 1,
+      "conversation_complete_ratio": 1.0,
+      "observed_messages": 3,
+      "unprocessed_messages": 0,
+      "case_completion": [
+        {
+          "case_id": "diagnostic_running_first_notice_sequence",
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_20260917\\repair_r1\\notice1\\I14R1_PC1\\c001\\20260917T100014Z_b2e7114f\\cases\\diagnostic_running_first_notice_sequence__r1.json",
+          "summary_status": "completed",
+          "model_run_valid": true,
+          "case_pass": false,
+          "messages": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-c7dafeb0209a",
+              "eval-m-002-3af94aabee09",
+              "eval-m-003-9fbd00577beb"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-c7dafeb0209a",
+              "eval-m-002-3af94aabee09",
+              "eval-m-003-9fbd00577beb"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 3,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 3,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "planned_messages": 3,
+          "observed_messages": 3,
+          "unprocessed_messages": 0,
+          "ingest_exceptions": [],
+          "physical_posts": 11,
+          "attempt_archived": true,
+          "conversation_complete": true,
+          "lifecycle_contract_version": "i14",
+          "connection_reuse_enabled": true
+        }
+      ],
+      "transport": {
+        "physical_requests": 11,
+        "messages": 3,
+        "http200": 11,
+        "request_latency_ms": {
+          "p50": 1402.555,
+          "p90": 1739.38
+        },
+        "message_latency_ms": {
+          "p50": 4701.688,
+          "p90": 7207.615
+        },
+        "input_tokens": 82304,
+        "output_tokens": 2563,
+        "reported_total_tokens": 84867,
+        "usage_coverage": 1.0,
+        "cache_telemetry_coverage": 1.0,
+        "cache_hit_ratio_observable_tokens": 0.9160186625194401,
+        "cache_read_tokens": 75392,
+        "cache_observable_input_tokens": 82304,
+        "warning": "Actual message processing latency, not IM delivery/Agent completion. Shared cache and run ordering are not controlled causal evidence."
+      },
+      "stages": {
+        "independent_intake": {
+          "physical_posts": 3,
+          "raw_schema_valid": 3,
+          "raw_status": {
+            "valid": 3
+          },
+          "input_tokens": 5928,
+          "output_tokens": 162,
+          "reported_total_tokens": 6090,
+          "cache_read_tokens": 5376,
+          "unknown_usage_posts": 0,
+          "latency_ms": {
+            "p50": 977.442,
+            "p90": 1176.012
+          },
+          "observed_message_stage_groups": 3,
+          "first_raw_schema_valid_groups": 3,
+          "first_raw_schema_valid_ratio": 1.0,
+          "additional_posts_beyond_first_per_message_stage": 0
+        },
+        "legacy_observer": {
+          "physical_posts": 3,
+          "raw_schema_valid": 3,
+          "raw_status": {
+            "valid": 3
+          },
+          "input_tokens": 26540,
+          "output_tokens": 956,
+          "reported_total_tokens": 27496,
+          "cache_read_tokens": 25984,
+          "unknown_usage_posts": 0,
+          "latency_ms": {
+            "p50": 1628.389,
+            "p90": 1717.182
+          },
+          "observed_message_stage_groups": 3,
+          "first_raw_schema_valid_groups": 3,
+          "first_raw_schema_valid_ratio": 1.0,
+          "additional_posts_beyond_first_per_message_stage": 0
+        },
+        "action_arbiter": {
+          "physical_posts": 5,
+          "raw_schema_valid": 3,
+          "raw_status": {
+            "valid": 3,
+            "protocol": 1,
+            "schema": 1
+          },
+          "input_tokens": 49836,
+          "output_tokens": 1445,
+          "reported_total_tokens": 51281,
+          "cache_read_tokens": 44032,
+          "unknown_usage_posts": 0,
+          "latency_ms": {
+            "p50": 1529.579,
+            "p90": 1843.797
+          },
+          "observed_message_stage_groups": 3,
+          "first_raw_schema_valid_groups": 2,
+          "first_raw_schema_valid_ratio": 0.6666666666666666,
+          "additional_posts_beyond_first_per_message_stage": 2
+        }
+      },
+      "classified_recovery_costs": {
+        "additional_same_stage_unknown_reason": {
+          "physical_posts": 1,
+          "raw_schema_valid": 0,
+          "raw_status": {
+            "schema": 1
+          },
+          "input_tokens": 9811,
+          "output_tokens": 321,
+          "reported_total_tokens": 10132,
+          "cache_read_tokens": 9600,
+          "unknown_usage_posts": 0,
+          "latency_ms": {
+            "p50": 1529.579,
+            "p90": 1529.579
+          }
+        },
+        "provider_protocol_schema_repair": {
+          "physical_posts": 1,
+          "raw_schema_valid": 1,
+          "raw_status": {
+            "valid": 1
+          },
+          "input_tokens": 10504,
+          "output_tokens": 274,
+          "reported_total_tokens": 10778,
+          "cache_read_tokens": 9728,
+          "unknown_usage_posts": 0,
+          "latency_ms": {
+            "p50": 1402.555,
+            "p90": 1402.555
+          }
+        }
+      },
+      "recovery_details": [
+        {
+          "kind": "additional_same_stage_unknown_reason",
+          "stage": "action_arbiter",
+          "evidence": {},
+          "sequence": 10,
+          "case_id": "diagnostic_running_first_notice_sequence",
+          "message_id": "eval-m-003-9fbd00577beb",
+          "raw_status": "schema"
+        },
+        {
+          "kind": "provider_protocol_schema_repair",
+          "stage": "action_arbiter",
+          "evidence": {
+            "failure_category": "protocol_or_schema_invalid",
+            "validation_error": "action_provider_schema_mismatch:work_readiness:[{'source_delta_index': 0, 'status': 'not_applicable', 'collaboration_state': 'executing', 'gaps': []}] is expected to be empty"
+          },
+          "sequence": 11,
+          "case_id": "diagnostic_running_first_notice_sequence",
+          "message_id": "eval-m-003-9fbd00577beb",
+          "raw_status": "valid"
+        }
+      ],
+      "four_initial_text_task_turns": [],
+      "observed_first_reply_completion_ms": {
+        "count": 0,
+        "p50": null,
+        "p90": null
+      },
+      "cash_cost": {
+        "measured": false,
+        "reason": "No isolated provider invoice; exact RMB cost per arm is unavailable. Reported token/cache counts are actual telemetry, not a price estimate."
+      },
+      "ledger": {
+        "schema": "narrow-focus-budget.1",
+        "run_id": "I11_19_6bcb61787b9d",
+        "bundle_sha256": "341b319a4b10107b78a53de437a8b6197deb3b28d01af1b068ef526c73285718",
+        "maximum_requests": 24,
+        "maximum_tokens": 900000,
+        "physical_requests": 11,
+        "charged_tokens": 84867,
+        "reported_total_tokens": 84867,
+        "blocked_attempts": 0,
+        "stop_reason": null
+      }
+    }
+  },
+  "history": "Use identical-case intersections. Historical best is not a same-time control.",
+  "cash": "Actual provider token/cache telemetry; no isolated RMB invoice.",
+  "llm_calls_performed": 0,
+  "sha256": "b26c7a079ef403f69cd1021f2f4e677d0915114ec02454dbf8e46cc35bacdb17"
+}

@@ -1,0 +1,86 @@
+{
+  "schema": "i14-recorded-statistics.1",
+  "plan_sha256": "a6eb19067eae475d7a666d63bc59c7f055b5b9a10a2e442eca3e068c62ca6a64",
+  "suite": "batch2",
+  "repeat_index": 1,
+  "runs": {
+    "I13R1_PC1": {
+      "transport": {
+        "physical_requests": 11,
+        "messages": 0,
+        "http200": 11,
+        "request_latency_ms": {
+          "p50": 2297.14,
+          "p90": 4915.307
+        },
+        "message_latency_ms": {
+          "p50": null,
+          "p90": null
+        },
+        "input_tokens": 69166,
+        "output_tokens": 2146,
+        "reported_total_tokens": 71312,
+        "usage_coverage": 1.0,
+        "cache_telemetry_coverage": 1.0,
+        "cache_hit_ratio_observable_tokens": 0.9327126044588382,
+        "cache_read_tokens": 64512,
+        "cache_observable_input_tokens": 69166,
+        "warning": "Actual message processing latency, not IM delivery/Agent completion. Shared cache and run ordering are not controlled causal evidence."
+      },
+      "no_per_message_latency_claim": true,
+      "ledger": {
+        "schema": "narrow-focus-budget.1",
+        "run_id": "I12_BATCH_a6eb19067eae",
+        "bundle_sha256": "a6eb19067eae475d7a666d63bc59c7f055b5b9a10a2e442eca3e068c62ca6a64",
+        "maximum_requests": 20,
+        "maximum_tokens": 200000,
+        "physical_requests": 11,
+        "charged_tokens": 71312,
+        "reported_total_tokens": 71312,
+        "blocked_attempts": 0,
+        "stop_reason": null
+      }
+    },
+    "I14_PC1": {
+      "transport": {
+        "physical_requests": 11,
+        "messages": 0,
+        "http200": 11,
+        "request_latency_ms": {
+          "p50": 3276.657,
+          "p90": 5884.784
+        },
+        "message_latency_ms": {
+          "p50": null,
+          "p90": null
+        },
+        "input_tokens": 69094,
+        "output_tokens": 2164,
+        "reported_total_tokens": 71258,
+        "usage_coverage": 1.0,
+        "cache_telemetry_coverage": 1.0,
+        "cache_hit_ratio_observable_tokens": 0.9281268995860712,
+        "cache_read_tokens": 64128,
+        "cache_observable_input_tokens": 69094,
+        "warning": "Actual message processing latency, not IM delivery/Agent completion. Shared cache and run ordering are not controlled causal evidence."
+      },
+      "no_per_message_latency_claim": true,
+      "ledger": {
+        "schema": "narrow-focus-budget.1",
+        "run_id": "I12_BATCH_a6eb19067eae",
+        "bundle_sha256": "a6eb19067eae475d7a666d63bc59c7f055b5b9a10a2e442eca3e068c62ca6a64",
+        "maximum_requests": 20,
+        "maximum_tokens": 200000,
+        "physical_requests": 11,
+        "charged_tokens": 71258,
+        "reported_total_tokens": 71258,
+        "blocked_attempts": 0,
+        "stop_reason": null
+      }
+    }
+  },
+  "history": "Use identical-case intersections. Historical best is not a same-time control.",
+  "cash": "Actual provider token/cache telemetry; no isolated RMB invoice.",
+  "llm_calls_performed": 0,
+  "sha256": "c1d9e69ea5b2f43a70176ee4e68aaab860cd22e6680a46fe583b985a2603efa4"
+}

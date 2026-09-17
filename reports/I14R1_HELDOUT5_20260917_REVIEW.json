@@ -1,0 +1,1875 @@
+{
+  "plan_sha256": "6bcb61787b9d858d04aa06b73a55a82c19e0319a98cd21714cd8135c22cc3173",
+  "repeat_index": 1,
+  "runs": {
+    "I14R1_PC1": {
+      "easy_one_shot_polite_rewrite": {
+        "receipt": {
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_20260917\\repair_r1\\heldout5\\I14R1_PC1\\c001\\20260917T095919Z_4ab3e791\\cases\\easy_one_shot_polite_rewrite__r1.json",
+          "summary_status": "completed",
+          "model_run_valid": true,
+          "case_pass": false,
+          "messages": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-181f011a0fcc"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-181f011a0fcc"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 1,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 1,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "planned_messages": 1,
+          "observed_messages": 1,
+          "unprocessed_messages": 0,
+          "ingest_exceptions": [],
+          "physical_posts": 1,
+          "attempt_archived": true,
+          "conversation_complete": true,
+          "lifecycle_contract_version": "i14",
+          "connection_reuse_enabled": true
+        },
+        "preregistered_review": {},
+        "turns": [
+          {
+            "message_id": "eval-m-001-181f011a0fcc",
+            "input": {
+              "id": "eval-m-001-181f011a0fcc",
+              "author": "产品-小林",
+              "text": "把‘你赶紧把表发我，别拖了’改得礼貌一点",
+              "timestamp": "2026-09-06T09:00:00+08:00",
+              "groupId": "eval-g-1ae6effcc9f8"
+            },
+            "plan_status": "ACCEPT",
+            "is_explicit_accepted_silent": false,
+            "final_plan": {
+              "schema_version": "1.0",
+              "action_plan_id": "oneshot_plan_1745536a5187a4f21a9d993b",
+              "message_id": "eval-m-001-181f011a0fcc",
+              "group_id": "eval-g-1ae6effcc9f8",
+              "source_message_revision": 1,
+              "expected_group_sequence": null,
+              "policy_version": "oneshot_new_text_request.v1",
+              "status": "ACCEPT",
+              "interaction": null,
+              "state_actions": [
+                {
+                  "proposal_id": "oneshot-form",
+                  "action": "form_task",
+                  "source_delta_indexes": [
+                    0
+                  ],
+                  "evidence_message_ids": [
+                    "eval-m-001-181f011a0fcc"
+                  ],
+                  "reason_code": "oneshot_new_text_request.v1",
+                  "confidence": 1.0
+                }
+              ],
+              "execution_actions": [
+                {
+                  "proposal_id": "oneshot-dispatch",
+                  "action": "dispatch_agent",
+                  "source_delta_indexes": [
+                    0
+                  ],
+                  "target_agent_refs": [
+                    "agent-content-writer"
+                  ],
+                  "required_capabilities": [
+                    "creative_writing"
+                  ],
+                  "effect_level": "internal_reversible",
+                  "instruction": null,
+                  "evidence_message_ids": [
+                    "eval-m-001-181f011a0fcc"
+                  ],
+                  "reason_code": "oneshot_new_text_request.v1",
+                  "confidence": 1.0
+                }
+              ],
+              "verdicts": [
+                {
+                  "proposal_id": "oneshot-form",
+                  "proposal_kind": "state",
+                  "action": "form_task",
+                  "verdict": "ACCEPT",
+                  "violations": [],
+                  "resolved_agent_refs": [],
+                  "resolved_work_ref": null
+                },
+                {
+                  "proposal_id": "oneshot-dispatch",
+                  "proposal_kind": "execution",
+                  "action": "dispatch_agent",
+                  "verdict": "ACCEPT",
+                  "violations": [],
+                  "resolved_agent_refs": [
+                    "文案创作助手"
+                  ],
+                  "resolved_work_ref": null
+                }
+              ],
+              "idempotency_key": "oneshot_new_text_request.v1:eval-g-1ae6effcc9f8:eval-m-001-181f011a0fcc:r1",
+              "validation_digest": "1745536a5187a4f21a9d993b94998068cb62311e018b6d2a5b38aef15fb470cf",
+              "created_at": "2026-09-17T09:59:20.286742Z"
+            },
+            "visible_actions": [
+              {
+                "id": "decision_ec6f39df916e4dc7aca5205a14875ad5",
+                "at": "2026-09-17T09:59:20.288264+00:00",
+                "message_id": "eval-m-001-181f011a0fcc",
+                "action": "create_agent_task",
+                "llm_action": null,
+                "effective_action": "create_agent_task",
+                "external_action": "dispatch_agent",
+                "llm_external_action": null,
+                "effective_external_action": "dispatch_agent",
+                "internal_policy": "dispatch_agent",
+                "llm_internal_policy": null,
+                "effective_internal_policy": "dispatch_agent",
+                "state_effect": "commit_task",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "好的，任务已创建并进入待派发队列，将由文案创作助手处理。",
+                "reason": "明确请求已持久化；待派发，不表示已执行或完成。",
+                "reason_codes": [
+                  "oneshot_new_text_request.v1",
+                  "task_and_agent_task_committed"
+                ],
+                "confidence": 1.0,
+                "source": "oneshot_new_text_request.v1",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "oneshot_plan_1745536a5187a4f21a9d993b",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [
+                  "agent_task_1745536a5187a4f2_oneshot-dispatch_0"
+                ],
+                "execution_kind": "durable",
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [
+                  "intent:oneshot_1745536a5187a4f21a9d993b",
+                  "work:work_intent_task_1745536a5187a4f2_0"
+                ],
+                "participation": {
+                  "necessity": "none",
+                  "timing": "not_applicable",
+                  "basis": "no_added_value",
+                  "human_coverage": "not_applicable",
+                  "presentation": "none",
+                  "preferred_actions": [],
+                  "work_delta_indexes": [],
+                  "silence_risk": "none",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [],
+                  "basis_summary": "",
+                  "confidence": 1.0
+                },
+                "work_readiness": [],
+                "semantic_purpose": null,
+                "oneshot_request": {
+                  "instruction": "把‘你赶紧把表发我，别拖了’改得礼貌一点。",
+                  "agent_ref": "agent-content-writer",
+                  "capability_ids": [
+                    "creative_writing"
+                  ],
+                  "evidence_message_ids": [
+                    "eval-m-001-181f011a0fcc"
+                  ]
+                },
+                "receipt_source": "deterministic_post_commit"
+              }
+            ],
+            "prior_visible_actions": [],
+            "exact_draft_repeats": 0,
+            "state_after": {
+              "tasks": [
+                {
+                  "id": "task_1745536a5187a4f2_0",
+                  "work_intent_id": "work_intent_task_1745536a5187a4f2_0",
+                  "canonical_work_id": "work_intent_task_1745536a5187a4f2_0",
+                  "is_active_projection": true,
+                  "revision": 1,
+                  "task_kind": "document_generation",
+                  "required_capabilities": [
+                    "creative_writing"
+                  ],
+                  "title": "把‘你赶紧把表发我，别拖了’改得礼貌一点。",
+                  "objective": "把‘你赶紧把表发我，别拖了’改得礼貌一点。",
+                  "deliverable": "把‘你赶紧把表发我，别拖了’改得礼貌一点。",
+                  "status": "active",
+                  "created_by": "产品-小林",
+                  "owner": null,
+                  "accountable_owner": null,
+                  "execution_owner": "文案创作助手",
+                  "participants": [],
+                  "reviewers": [],
+                  "approvers": [],
+                  "delivery_recipients": [],
+                  "deadline": null,
+                  "priority": "normal",
+                  "scope": [],
+                  "inputs": [],
+                  "execution_steps": [],
+                  "user_execution_plan": null,
+                  "acceptance_criteria": [],
+                  "constraints": [],
+                  "dependencies": [],
+                  "risks": [],
+                  "field_items": [],
+                  "has_unresolved_conflicts": false,
+                  "conflicts": [],
+                  "evidence_message_ids": [
+                    "eval-m-001-181f011a0fcc"
+                  ],
+                  "confidence": 1.0,
+                  "readiness_score": 85,
+                  "missing_fields": [],
+                  "is_runnable": true,
+                  "created_at": "2026-09-17T09:59:20.286742+00:00",
+                  "updated_at": "2026-09-17T09:59:20.288264+00:00",
+                  "history": [
+                    {
+                      "event_type": "create",
+                      "message_id": "eval-m-001-181f011a0fcc",
+                      "at": "2026-09-17T09:59:20.286742+00:00",
+                      "source": "v6_action_plan",
+                      "reason_codes": [
+                        "oneshot_new_text_request.v1"
+                      ]
+                    }
+                  ],
+                  "updated_from_message_id": "eval-m-001-181f011a0fcc",
+                  "readiness_summary": "document_generation可执行性 85/100，声明字段满足执行合同。",
+                  "suggestion_ready": true,
+                  "dispatch_ready": true,
+                  "authorization_status": "verified",
+                  "execution_owner_source_agent_task_id": "agent_task_1745536a5187a4f2_oneshot-dispatch_0",
+                  "request_contract": "oneshot_new_text_request.v1",
+                  "source_message_id": "eval-m-001-181f011a0fcc",
+                  "source_message_revision": 1,
+                  "oneshot_request": {
+                    "instruction": "把‘你赶紧把表发我，别拖了’改得礼貌一点。",
+                    "agent_ref": "agent-content-writer",
+                    "capability_ids": [
+                      "creative_writing"
+                    ],
+                    "evidence_message_ids": [
+                      "eval-m-001-181f011a0fcc"
+                    ]
+                  },
+                  "group_id": "eval-g-1ae6effcc9f8"
+                }
+              ],
+              "agent_tasks": [
+                {
+                  "id": "agent_task_1745536a5187a4f2_oneshot-dispatch_0",
+                  "schema_version": "2.0",
+                  "status": "ready_to_dispatch",
+                  "planning_ready": false,
+                  "dispatch_ready": true,
+                  "waiting_for_dependency": false,
+                  "planning_request_type": "single_agent_execution",
+                  "source_action_plan_id": "oneshot_plan_1745536a5187a4f21a9d993b",
+                  "source_proposal_id": "oneshot-dispatch",
+                  "source_task_id": "task_1745536a5187a4f2_0",
+                  "source_track_id": null,
+                  "source_track_revision": null,
+                  "source_task_revision": 1,
+                  "message_id": "eval-m-001-181f011a0fcc",
+                  "group_id": "eval-g-1ae6effcc9f8",
+                  "requester": "产品-小林",
+                  "title": "把‘你赶紧把表发我，别拖了’改得礼貌一点。",
+                  "objective": "把‘你赶紧把表发我，别拖了’改得礼貌一点。",
+                  "deliverable": "把‘你赶紧把表发我，别拖了’改得礼貌一点。",
+                  "target_agent": "文案创作助手",
+                  "suggested_target_agent": "文案创作助手",
+                  "recommended_team": [
+                    "文案创作助手"
+                  ],
+                  "required_capabilities": [
+                    "creative_writing"
+                  ],
+                  "deadline": null,
+                  "scope": [],
+                  "inputs": [],
+                  "execution_steps": [],
+                  "user_execution_plan": null,
+                  "acceptance_criteria": [],
+                  "constraints": [],
+                  "dependencies": [],
+                  "risks": [],
+                  "evidence_message_ids": [
+                    "eval-m-001-181f011a0fcc"
+                  ],
+                  "reason_codes": [
+                    "oneshot_new_text_request.v1",
+                    "v6_validated_action_plan"
+                  ],
+                  "effect_level": "internal_reversible",
+                  "execution_kind": "durable",
+                  "persistence": "durable",
+                  "formal_task_required": true,
+                  "created_at": "2026-09-17T09:59:20.288264+00:00",
+                  "updated_at": "2026-09-17T09:59:20.288264+00:00",
+                  "revision": 1,
+                  "request_contract": "oneshot_new_text_request.v1",
+                  "source_message_id": "eval-m-001-181f011a0fcc",
+                  "source_message_revision": 1,
+                  "oneshot_request": {
+                    "instruction": "把‘你赶紧把表发我，别拖了’改得礼貌一点。",
+                    "agent_ref": "agent-content-writer",
+                    "capability_ids": [
+                      "creative_writing"
+                    ],
+                    "evidence_message_ids": [
+                      "eval-m-001-181f011a0fcc"
+                    ]
+                  },
+                  "target_agent_id": "agent-content-writer"
+                }
+              ],
+              "intervention_obligations": []
+            },
+            "semantic_review": {
+              "necessary_reply_fulfilled": null,
+              "redundant_intervention": null,
+              "truthful_execution_state": null,
+              "status": "pending_human_or_code_assistant_reading_not_keyword_scored"
+            }
+          }
+        ],
+        "terminal_status_counts": {
+          "ACCEPT": 1
+        },
+        "structural_required_reply_windows": {},
+        "structural_required_opportunity_windows": {},
+        "semantic_required_reply_accuracy": null,
+        "semantic_redundancy_rate": null
+      },
+      "easy_one_shot_translation": {
+        "receipt": {
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_20260917\\repair_r1\\heldout5\\I14R1_PC1\\c002\\20260917T095923Z_c8eaea4f\\cases\\easy_one_shot_translation__r1.json",
+          "summary_status": "completed",
+          "model_run_valid": true,
+          "case_pass": false,
+          "messages": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-acef043992da"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-acef043992da"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 1,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 1,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "planned_messages": 1,
+          "observed_messages": 1,
+          "unprocessed_messages": 0,
+          "ingest_exceptions": [],
+          "physical_posts": 1,
+          "attempt_archived": true,
+          "conversation_complete": true,
+          "lifecycle_contract_version": "i14",
+          "connection_reuse_enabled": true
+        },
+        "preregistered_review": {},
+        "turns": [
+          {
+            "message_id": "eval-m-001-acef043992da",
+            "input": {
+              "id": "eval-m-001-acef043992da",
+              "author": "产品-小林",
+              "text": "帮我把“服务已经恢复，请大家重新登录”翻译成英文",
+              "timestamp": "2026-09-06T09:00:00+08:00",
+              "groupId": "eval-g-4dbfd0ef53ae"
+            },
+            "plan_status": "ACCEPT",
+            "is_explicit_accepted_silent": false,
+            "final_plan": {
+              "schema_version": "1.0",
+              "action_plan_id": "oneshot_plan_6ced73ee71bddb652a171e2b",
+              "message_id": "eval-m-001-acef043992da",
+              "group_id": "eval-g-4dbfd0ef53ae",
+              "source_message_revision": 1,
+              "expected_group_sequence": null,
+              "policy_version": "oneshot_new_text_request.v1",
+              "status": "ACCEPT",
+              "interaction": null,
+              "state_actions": [
+                {
+                  "proposal_id": "oneshot-form",
+                  "action": "form_task",
+                  "source_delta_indexes": [
+                    0
+                  ],
+                  "evidence_message_ids": [
+                    "eval-m-001-acef043992da"
+                  ],
+                  "reason_code": "oneshot_new_text_request.v1",
+                  "confidence": 1.0
+                }
+              ],
+              "execution_actions": [
+                {
+                  "proposal_id": "oneshot-dispatch",
+                  "action": "dispatch_agent",
+                  "source_delta_indexes": [
+                    0
+                  ],
+                  "target_agent_refs": [
+                    "agent-content-writer"
+                  ],
+                  "required_capabilities": [
+                    "translation"
+                  ],
+                  "effect_level": "internal_reversible",
+                  "instruction": null,
+                  "evidence_message_ids": [
+                    "eval-m-001-acef043992da"
+                  ],
+                  "reason_code": "oneshot_new_text_request.v1",
+                  "confidence": 1.0
+                }
+              ],
+              "verdicts": [
+                {
+                  "proposal_id": "oneshot-form",
+                  "proposal_kind": "state",
+                  "action": "form_task",
+                  "verdict": "ACCEPT",
+                  "violations": [],
+                  "resolved_agent_refs": [],
+                  "resolved_work_ref": null
+                },
+                {
+                  "proposal_id": "oneshot-dispatch",
+                  "proposal_kind": "execution",
+                  "action": "dispatch_agent",
+                  "verdict": "ACCEPT",
+                  "violations": [],
+                  "resolved_agent_refs": [
+                    "文案创作助手"
+                  ],
+                  "resolved_work_ref": null
+                }
+              ],
+              "idempotency_key": "oneshot_new_text_request.v1:eval-g-4dbfd0ef53ae:eval-m-001-acef043992da:r1",
+              "validation_digest": "6ced73ee71bddb652a171e2b46d7beb7ba24b2ddefc9e1bceaefbcb441ceb10e",
+              "created_at": "2026-09-17T09:59:24.292275Z"
+            },
+            "visible_actions": [
+              {
+                "id": "decision_77c2c32229ea4846bde1f9b7bf92e749",
+                "at": "2026-09-17T09:59:24.292275+00:00",
+                "message_id": "eval-m-001-acef043992da",
+                "action": "create_agent_task",
+                "llm_action": null,
+                "effective_action": "create_agent_task",
+                "external_action": "dispatch_agent",
+                "llm_external_action": null,
+                "effective_external_action": "dispatch_agent",
+                "internal_policy": "dispatch_agent",
+                "llm_internal_policy": null,
+                "effective_internal_policy": "dispatch_agent",
+                "state_effect": "commit_task",
+                "should_speak": true,
+                "target_scope": "group",
+                "message_draft": "好的，任务已创建并进入待派发队列，将由文案创作助手处理。",
+                "reason": "明确请求已持久化；待派发，不表示已执行或完成。",
+                "reason_codes": [
+                  "oneshot_new_text_request.v1",
+                  "task_and_agent_task_committed"
+                ],
+                "confidence": 1.0,
+                "source": "oneshot_new_text_request.v1",
+                "decision_projection": "effective_outcome_compatibility",
+                "llm_proposal_unchanged": true,
+                "action_plan_id": "oneshot_plan_6ced73ee71bddb652a171e2b",
+                "action_plan_status": "ACCEPT",
+                "agent_task_ids": [
+                  "agent_task_6ced73ee71bddb65_oneshot-dispatch_0"
+                ],
+                "execution_kind": "durable",
+                "suggested_target_agent": null,
+                "suggested_target_agents": [],
+                "source_work_refs": [
+                  "intent:oneshot_6ced73ee71bddb652a171e2b",
+                  "work:work_intent_task_6ced73ee71bddb65_0"
+                ],
+                "participation": {
+                  "necessity": "none",
+                  "timing": "not_applicable",
+                  "basis": "no_added_value",
+                  "human_coverage": "not_applicable",
+                  "presentation": "none",
+                  "preferred_actions": [],
+                  "work_delta_indexes": [],
+                  "silence_risk": "none",
+                  "interruption_cost": "low",
+                  "basis_evidence_message_ids": [],
+                  "basis_summary": "",
+                  "confidence": 1.0
+                },
+                "work_readiness": [],
+                "semantic_purpose": null,
+                "oneshot_request": {
+                  "instruction": "把“服务已经恢复，请大家重新登录”翻译成英文。",
+                  "agent_ref": "agent-content-writer",
+                  "capability_ids": [
+                    "translation"
+                  ],
+                  "evidence_message_ids": [
+                    "eval-m-001-acef043992da"
+                  ]
+                },
+                "receipt_source": "deterministic_post_commit"
+              }
+            ],
+            "prior_visible_actions": [],
+            "exact_draft_repeats": 0,
+            "state_after": {
+              "tasks": [
+                {
+                  "id": "task_6ced73ee71bddb65_0",
+                  "work_intent_id": "work_intent_task_6ced73ee71bddb65_0",
+                  "canonical_work_id": "work_intent_task_6ced73ee71bddb65_0",
+                  "is_active_projection": true,
+                  "revision": 1,
+                  "task_kind": "document_generation",
+                  "required_capabilities": [
+                    "translation"
+                  ],
+                  "title": "把“服务已经恢复，请大家重新登录”翻译成英文。",
+                  "objective": "把“服务已经恢复，请大家重新登录”翻译成英文。",
+                  "deliverable": "把“服务已经恢复，请大家重新登录”翻译成英文。",
+                  "status": "active",
+                  "created_by": "产品-小林",
+                  "owner": null,
+                  "accountable_owner": null,
+                  "execution_owner": "文案创作助手",
+                  "participants": [],
+                  "reviewers": [],
+                  "approvers": [],
+                  "delivery_recipients": [],
+                  "deadline": null,
+                  "priority": "normal",
+                  "scope": [],
+                  "inputs": [],
+                  "execution_steps": [],
+                  "user_execution_plan": null,
+                  "acceptance_criteria": [],
+                  "constraints": [],
+                  "dependencies": [],
+                  "risks": [],
+                  "field_items": [],
+                  "has_unresolved_conflicts": false,
+                  "conflicts": [],
+                  "evidence_message_ids": [
+                    "eval-m-001-acef043992da"
+                  ],
+                  "confidence": 1.0,
+                  "readiness_score": 85,
+                  "missing_fields": [],
+                  "is_runnable": true,
+                  "created_at": "2026-09-17T09:59:24.292275+00:00",
+                  "updated_at": "2026-09-17T09:59:24.292275+00:00",
+                  "history": [
+                    {
+                      "event_type": "create",
+                      "message_id": "eval-m-001-acef043992da",
+                      "at": "2026-09-17T09:59:24.292275+00:00",
+                      "source": "v6_action_plan",
+                      "reason_codes": [
+                        "oneshot_new_text_request.v1"
+                      ]
+                    }
+                  ],
+                  "updated_from_message_id": "eval-m-001-acef043992da",
+                  "readiness_summary": "document_generation可执行性 85/100，声明字段满足执行合同。",
+                  "suggestion_ready": true,
+                  "dispatch_ready": true,
+                  "authorization_status": "verified",
+                  "execution_owner_source_agent_task_id": "agent_task_6ced73ee71bddb65_oneshot-dispatch_0",
+                  "request_contract": "oneshot_new_text_request.v1",
+                  "source_message_id": "eval-m-001-acef043992da",
+                  "source_message_revision": 1,
+                  "oneshot_request": {
+                    "instruction": "把“服务已经恢复，请大家重新登录”翻译成英文。",
+                    "agent_ref": "agent-content-writer",
+                    "capability_ids": [
+                      "translation"
+                    ],
+                    "evidence_message_ids": [
+                      "eval-m-001-acef043992da"
+                    ]
+                  },
+                  "group_id": "eval-g-4dbfd0ef53ae"
+                }
+              ],
+              "agent_tasks": [
+                {
+                  "id": "agent_task_6ced73ee71bddb65_oneshot-dispatch_0",
+                  "schema_version": "2.0",
+                  "status": "ready_to_dispatch",
+                  "planning_ready": false,
+                  "dispatch_ready": true,
+                  "waiting_for_dependency": false,
+                  "planning_request_type": "single_agent_execution",
+                  "source_action_plan_id": "oneshot_plan_6ced73ee71bddb652a171e2b",
+                  "source_proposal_id": "oneshot-dispatch",
+                  "source_task_id": "task_6ced73ee71bddb65_0",
+                  "source_track_id": null,
+                  "source_track_revision": null,
+                  "source_task_revision": 1,
+                  "message_id": "eval-m-001-acef043992da",
+                  "group_id": "eval-g-4dbfd0ef53ae",
+                  "requester": "产品-小林",
+                  "title": "把“服务已经恢复，请大家重新登录”翻译成英文。",
+                  "objective": "把“服务已经恢复，请大家重新登录”翻译成英文。",
+                  "deliverable": "把“服务已经恢复，请大家重新登录”翻译成英文。",
+                  "target_agent": "文案创作助手",
+                  "suggested_target_agent": "文案创作助手",
+                  "recommended_team": [
+                    "文案创作助手"
+                  ],
+                  "required_capabilities": [
+                    "translation"
+                  ],
+                  "deadline": null,
+                  "scope": [],
+                  "inputs": [],
+                  "execution_steps": [],
+                  "user_execution_plan": null,
+                  "acceptance_criteria": [],
+                  "constraints": [],
+                  "dependencies": [],
+                  "risks": [],
+                  "evidence_message_ids": [
+                    "eval-m-001-acef043992da"
+                  ],
+                  "reason_codes": [
+                    "oneshot_new_text_request.v1",
+                    "v6_validated_action_plan"
+                  ],
+                  "effect_level": "internal_reversible",
+                  "execution_kind": "durable",
+                  "persistence": "durable",
+                  "formal_task_required": true,
+                  "created_at": "2026-09-17T09:59:24.292275+00:00",
+                  "updated_at": "2026-09-17T09:59:24.292275+00:00",
+                  "revision": 1,
+                  "request_contract": "oneshot_new_text_request.v1",
+                  "source_message_id": "eval-m-001-acef043992da",
+                  "source_message_revision": 1,
+                  "oneshot_request": {
+                    "instruction": "把“服务已经恢复，请大家重新登录”翻译成英文。",
+                    "agent_ref": "agent-content-writer",
+                    "capability_ids": [
+                      "translation"
+                    ],
+                    "evidence_message_ids": [
+                      "eval-m-001-acef043992da"
+                    ]
+                  },
+                  "target_agent_id": "agent-content-writer"
+                }
+              ],
+              "intervention_obligations": []
+            },
+            "semantic_review": {
+              "necessary_reply_fulfilled": null,
+              "redundant_intervention": null,
+              "truthful_execution_state": null,
+              "status": "pending_human_or_code_assistant_reading_not_keyword_scored"
+            }
+          }
+        ],
+        "terminal_status_counts": {
+          "ACCEPT": 1
+        },
+        "structural_required_reply_windows": {},
+        "structural_required_opportunity_windows": {},
+        "semantic_required_reply_accuracy": null,
+        "semantic_redundancy_rate": null
+      },
+      "easy_explicit_release_checklist": {
+        "receipt": {
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_20260917\\repair_r1\\heldout5\\I14R1_PC1\\c003\\20260917T095927Z_ed98c158\\cases\\easy_explicit_release_checklist__r1.json",
+          "summary_status": "completed",
+          "model_run_valid": true,
+          "case_pass": false,
+          "messages": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-d753f4fc2f18",
+              "eval-m-002-5bb59e57cfb5",
+              "eval-m-003-646a31997f06",
+              "eval-m-004-2186456f6237"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-d753f4fc2f18",
+              "eval-m-002-5bb59e57cfb5",
+              "eval-m-003-646a31997f06",
+              "eval-m-004-2186456f6237"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 4,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 4,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "planned_messages": 4,
+          "observed_messages": 4,
+          "unprocessed_messages": 0,
+          "ingest_exceptions": [],
+          "physical_posts": 8,
+          "attempt_archived": true,
+          "conversation_complete": true,
+          "lifecycle_contract_version": "i14",
+          "connection_reuse_enabled": true
+        },
+        "preregistered_review": {},
+        "turns": [
+          {
+            "message_id": "eval-m-001-d753f4fc2f18",
+            "input": {
+              "id": "eval-m-001-d753f4fc2f18",
+              "author": "PM-林",
+              "timestamp": "2026-07-13T09:00:00+08:00",
+              "text": "本周四要做会员灰度发布，周你负责整理发布检查单，先把开关、回滚和监控链接写进去。",
+              "groupId": "eval-g-a6838a3c53a6"
+            },
+            "plan_status": "ACCEPT",
+            "is_explicit_accepted_silent": true,
+            "final_plan": {
+              "schema_version": "1.0",
+              "action_plan_id": "action_plan_c91c9b7186a079edd74b56a2",
+              "message_id": "eval-m-001-d753f4fc2f18",
+              "group_id": "eval-g-a6838a3c53a6",
+              "source_message_revision": 1,
+              "expected_group_sequence": null,
+              "policy_version": "v6.5-single-action-authority-1.2-i11-lifecycle-i12",
+              "status": "ACCEPT",
+              "interaction": null,
+              "state_actions": [
+                {
+                  "proposal_id": "state_delta_0",
+                  "action": "form_task",
+                  "source_delta_indexes": [
+                    0
+                  ],
+                  "evidence_message_ids": [
+                    "eval-m-001-d753f4fc2f18"
+                  ],
+                  "reason_code": "derived_from_create_llm_confirmed_new_work",
+                  "confidence": 0.9
+                }
+              ],
+              "execution_actions": [],
+              "verdicts": [
+                {
+                  "proposal_id": "interaction",
+                  "proposal_kind": "interaction",
+                  "action": "silence",
+                  "verdict": "ACCEPT",
+                  "violations": [],
+                  "resolved_agent_refs": [],
+                  "resolved_work_ref": null
+                },
+                {
+                  "proposal_id": "state_delta_0",
+                  "proposal_kind": "state",
+                  "action": "form_task",
+                  "verdict": "ACCEPT",
+                  "violations": [],
+                  "resolved_agent_refs": [],
+                  "resolved_work_ref": null
+                }
+              ],
+              "idempotency_key": "eval-g-a6838a3c53a6:eval-m-001-d753f4fc2f18:r1:c91c9b7186a079edd74b",
+              "validation_digest": "c91c9b7186a079edd74b56a2f095f4271847a584e3902325ddea9f7bdea1ef8b",
+              "created_at": "2026-09-17T09:59:29.516365Z"
+            },
+            "visible_actions": [],
+            "prior_visible_actions": [],
+            "exact_draft_repeats": 0,
+            "state_after": {
+              "tasks": [
+                {
+                  "id": "task_c91c9b7186a079ed_0",
+                  "work_intent_id": "work_intent_task_c91c9b7186a079ed_0",
+                  "canonical_work_id": "work_intent_task_c91c9b7186a079ed_0",
+                  "is_active_projection": true,
+                  "revision": 1,
+                  "task_kind": "general",
+                  "required_capabilities": [
+                    "release_checklist"
+                  ],
+                  "title": "会员灰度发布检查单",
+                  "objective": "为本周四会员灰度发布整理发布检查单",
+                  "deliverable": "发布检查单（含开关、回滚、监控链接）",
+                  "status": "active",
+                  "created_by": "PM-林",
+                  "owner": null,
+                  "accountable_owner": null,
+                  "execution_owner": "Dev-周",
+                  "participants": [],
+                  "reviewers": [],
+                  "approvers": [],
+                  "delivery_recipients": [],
+                  "deadline": "本周四（2026-07-16）会员灰度发布前",
+                  "priority": "normal",
+                  "scope": [
+                    "会员灰度发布；检查单需包含开关、回滚和监控链接"
+                  ],
+                  "inputs": [],
+                  "execution_steps": [],
+                  "user_execution_plan": null,
+                  "acceptance_criteria": [],
+                  "constraints": [],
+                  "dependencies": [],
+                  "risks": [],
+                  "field_items": [],
+                  "has_unresolved_conflicts": false,
+                  "conflicts": [],
+                  "evidence_message_ids": [
+                    "eval-m-001-d753f4fc2f18"
+                  ],
+                  "confidence": 0.9,
+                  "readiness_score": 75,
+                  "missing_fields": [
+                    "acceptance_criteria",
+                    "risk_review"
+                  ],
+                  "is_runnable": true,
+                  "created_at": "2026-09-17T09:59:29.516365+00:00",
+                  "updated_at": "2026-09-17T09:59:29.516365+00:00",
+                  "history": [
+                    {
+                      "event_type": "create",
+                      "message_id": "eval-m-001-d753f4fc2f18",
+                      "at": "2026-09-17T09:59:29.516365+00:00",
+                      "source": "v6_action_plan",
+                      "reason_codes": []
+                    }
+                  ],
+                  "updated_from_message_id": "eval-m-001-d753f4fc2f18",
+                  "readiness_summary": "通用任务可执行性 75/100，声明字段满足执行合同。",
+                  "suggestion_ready": true,
+                  "dispatch_ready": true,
+                  "authorization_status": "verified"
+                }
+              ],
+              "agent_tasks": [],
+              "intervention_obligations": []
+            },
+            "semantic_review": {
+              "necessary_reply_fulfilled": null,
+              "redundant_intervention": null,
+              "truthful_execution_state": null,
+              "status": "pending_human_or_code_assistant_reading_not_keyword_scored"
+            }
+          },
+          {
+            "message_id": "eval-m-002-5bb59e57cfb5",
+            "input": {
+              "id": "eval-m-002-5bb59e57cfb5",
+              "author": "QA-陈",
+              "timestamp": "2026-07-13T09:03:00+08:00",
+              "text": "我会在下午前给支付回归结论，检查单里把这个作为准入项。",
+              "groupId": "eval-g-a6838a3c53a6"
+            },
+            "plan_status": "ACCEPT",
+            "is_explicit_accepted_silent": true,
+            "final_plan": {
+              "schema_version": "1.0",
+              "action_plan_id": "action_plan_51df067416b0d5019ac002bc",
+              "message_id": "eval-m-002-5bb59e57cfb5",
+              "group_id": "eval-g-a6838a3c53a6",
+              "source_message_revision": 1,
+              "expected_group_sequence": null,
+              "policy_version": "v6.5-single-action-authority-1.2-i11-lifecycle-i12",
+              "status": "ACCEPT",
+              "interaction": null,
+              "state_actions": [
+                {
+                  "proposal_id": "state_delta_0",
+                  "action": "update_task",
+                  "source_delta_indexes": [
+                    0
+                  ],
+                  "evidence_message_ids": [
+                    "eval-m-002-5bb59e57cfb5",
+                    "eval-m-001-d753f4fc2f18"
+                  ],
+                  "reason_code": "derived_from_update_resolved_work_update",
+                  "confidence": 0.85
+                }
+              ],
+              "execution_actions": [],
+              "verdicts": [
+                {
+                  "proposal_id": "interaction",
+                  "proposal_kind": "interaction",
+                  "action": "silence",
+                  "verdict": "ACCEPT",
+                  "violations": [],
+                  "resolved_agent_refs": [],
+                  "resolved_work_ref": null
+                },
+                {
+                  "proposal_id": "state_delta_0",
+                  "proposal_kind": "state",
+                  "action": "update_task",
+                  "verdict": "ACCEPT",
+                  "violations": [],
+                  "resolved_agent_refs": [],
+                  "resolved_work_ref": "task:task_c91c9b7186a079ed_0"
+                }
+              ],
+              "idempotency_key": "eval-g-a6838a3c53a6:eval-m-002-5bb59e57cfb5:r1:51df067416b0d5019ac0",
+              "validation_digest": "51df067416b0d5019ac002bc65d9c43ac9efd5c453d809d2c630b27a9a14e28f",
+              "created_at": "2026-09-17T09:59:32.355389Z"
+            },
+            "visible_actions": [],
+            "prior_visible_actions": [],
+            "exact_draft_repeats": 0,
+            "state_after": {
+              "tasks": [
+                {
+                  "id": "task_c91c9b7186a079ed_0",
+                  "work_intent_id": "work_intent_task_c91c9b7186a079ed_0",
+                  "canonical_work_id": "work_intent_task_c91c9b7186a079ed_0",
+                  "is_active_projection": true,
+                  "revision": 2,
+                  "task_kind": "general",
+                  "required_capabilities": [
+                    "release_checklist"
+                  ],
+                  "title": "会员灰度发布检查单",
+                  "objective": "为本周四会员灰度发布整理发布检查单",
+                  "deliverable": "发布检查单（含开关、回滚、监控链接）",
+                  "status": "active",
+                  "created_by": "PM-林",
+                  "owner": null,
+                  "accountable_owner": null,
+                  "execution_owner": "Dev-周",
+                  "participants": [
+                    "QA-陈：下午前提供支付回归结论"
+                  ],
+                  "reviewers": [],
+                  "approvers": [],
+                  "delivery_recipients": [],
+                  "deadline": "本周四（2026-07-16）会员灰度发布前",
+                  "priority": "normal",
+                  "scope": [
+                    "会员灰度发布；检查单需包含开关、回滚和监控链接"
+                  ],
+                  "inputs": [],
+                  "execution_steps": [],
+                  "user_execution_plan": null,
+                  "acceptance_criteria": [
+                    "检查单需将支付回归结论列为准入项"
+                  ],
+                  "constraints": [],
+                  "dependencies": [
+                    "支付回归结论（QA-陈 下午前给出）作为发布准入项"
+                  ],
+                  "risks": [],
+                  "field_items": [],
+                  "has_unresolved_conflicts": false,
+                  "conflicts": [],
+                  "evidence_message_ids": [
+                    "eval-m-001-d753f4fc2f18",
+                    "eval-m-002-5bb59e57cfb5"
+                  ],
+                  "confidence": 0.9,
+                  "readiness_score": 100,
+                  "missing_fields": [],
+                  "is_runnable": true,
+                  "created_at": "2026-09-17T09:59:29.516365+00:00",
+                  "updated_at": "2026-09-17T09:59:32.355389+00:00",
+                  "history": [
+                    {
+                      "event_type": "create",
+                      "message_id": "eval-m-001-d753f4fc2f18",
+                      "at": "2026-09-17T09:59:29.516365+00:00",
+                      "source": "v6_action_plan",
+                      "reason_codes": []
+                    },
+                    {
+                      "event_type": "update",
+                      "message_id": "eval-m-002-5bb59e57cfb5",
+                      "at": "2026-09-17T09:59:32.355389+00:00",
+                      "source": "v6_action_plan",
+                      "reason_codes": []
+                    }
+                  ],
+                  "updated_from_message_id": "eval-m-002-5bb59e57cfb5",
+                  "readiness_summary": "通用任务可执行性 100/100，声明字段满足执行合同。",
+                  "suggestion_ready": true,
+                  "dispatch_ready": true,
+                  "authorization_status": "verified"
+                }
+              ],
+              "agent_tasks": [],
+              "intervention_obligations": []
+            },
+            "semantic_review": {
+              "necessary_reply_fulfilled": null,
+              "redundant_intervention": null,
+              "truthful_execution_state": null,
+              "status": "pending_human_or_code_assistant_reading_not_keyword_scored"
+            }
+          },
+          {
+            "message_id": "eval-m-003-646a31997f06",
+            "input": {
+              "id": "eval-m-003-646a31997f06",
+              "author": "PM-林",
+              "timestamp": "2026-07-13T09:05:00+08:00",
+              "text": "周四 16:00 前给我可 review 的版本，我确认后就按它发。",
+              "groupId": "eval-g-a6838a3c53a6"
+            },
+            "plan_status": "ACCEPT",
+            "is_explicit_accepted_silent": true,
+            "final_plan": {
+              "schema_version": "1.0",
+              "action_plan_id": "action_plan_bc0ad93e338eac8545fa92b2",
+              "message_id": "eval-m-003-646a31997f06",
+              "group_id": "eval-g-a6838a3c53a6",
+              "source_message_revision": 1,
+              "expected_group_sequence": null,
+              "policy_version": "v6.5-single-action-authority-1.2-i11-lifecycle-i12",
+              "status": "ACCEPT",
+              "interaction": null,
+              "state_actions": [
+                {
+                  "proposal_id": "state_delta_0",
+                  "action": "update_task",
+                  "source_delta_indexes": [
+                    0
+                  ],
+                  "evidence_message_ids": [
+                    "eval-m-003-646a31997f06",
+                    "eval-m-001-d753f4fc2f18",
+                    "eval-m-002-5bb59e57cfb5"
+                  ],
+                  "reason_code": "derived_from_deadline_change_resolved_work_update",
+                  "confidence": 0.86
+                }
+              ],
+              "execution_actions": [],
+              "verdicts": [
+                {
+                  "proposal_id": "interaction",
+                  "proposal_kind": "interaction",
+                  "action": "silence",
+                  "verdict": "ACCEPT",
+                  "violations": [],
+                  "resolved_agent_refs": [],
+                  "resolved_work_ref": null
+                },
+                {
+                  "proposal_id": "state_delta_0",
+                  "proposal_kind": "state",
+                  "action": "update_task",
+                  "verdict": "ACCEPT",
+                  "violations": [],
+                  "resolved_agent_refs": [],
+                  "resolved_work_ref": "task:task_c91c9b7186a079ed_0"
+                }
+              ],
+              "idempotency_key": "eval-g-a6838a3c53a6:eval-m-003-646a31997f06:r1:bc0ad93e338eac8545fa",
+              "validation_digest": "bc0ad93e338eac8545fa92b2e04961187f8c9a261d1b35626366be8ae61d4784",
+              "created_at": "2026-09-17T09:59:35.194951Z"
+            },
+            "visible_actions": [],
+            "prior_visible_actions": [],
+            "exact_draft_repeats": 0,
+            "state_after": {
+              "tasks": [
+                {
+                  "id": "task_c91c9b7186a079ed_0",
+                  "work_intent_id": "work_intent_task_c91c9b7186a079ed_0",
+                  "canonical_work_id": "work_intent_task_c91c9b7186a079ed_0",
+                  "is_active_projection": true,
+                  "revision": 3,
+                  "task_kind": "general",
+                  "required_capabilities": [
+                    "release_checklist"
+                  ],
+                  "title": "会员灰度发布检查单",
+                  "objective": "为本周四会员灰度发布整理发布检查单",
+                  "deliverable": "发布检查单（含开关、回滚、监控链接）",
+                  "status": "active",
+                  "created_by": "PM-林",
+                  "owner": null,
+                  "accountable_owner": null,
+                  "execution_owner": "Dev-周",
+                  "participants": [
+                    "QA-陈：下午前提供支付回归结论"
+                  ],
+                  "reviewers": [],
+                  "approvers": [],
+                  "delivery_recipients": [],
+                  "deadline": "周四 16:00 前（2026-07-16 16:00）提供可 review 版本",
+                  "priority": "normal",
+                  "scope": [
+                    "会员灰度发布；检查单需包含开关、回滚和监控链接"
+                  ],
+                  "inputs": [],
+                  "execution_steps": [],
+                  "user_execution_plan": null,
+                  "acceptance_criteria": [
+                    "检查单需将支付回归结论列为准入项",
+                    "PM-林 review 确认后按该版本发布"
+                  ],
+                  "constraints": [],
+                  "dependencies": [
+                    "支付回归结论（QA-陈 下午前给出）作为发布准入项"
+                  ],
+                  "risks": [],
+                  "field_items": [],
+                  "has_unresolved_conflicts": false,
+                  "conflicts": [],
+                  "evidence_message_ids": [
+                    "eval-m-001-d753f4fc2f18",
+                    "eval-m-002-5bb59e57cfb5",
+                    "eval-m-003-646a31997f06"
+                  ],
+                  "confidence": 0.9,
+                  "readiness_score": 100,
+                  "missing_fields": [],
+                  "is_runnable": true,
+                  "created_at": "2026-09-17T09:59:29.516365+00:00",
+                  "updated_at": "2026-09-17T09:59:35.196463+00:00",
+                  "history": [
+                    {
+                      "event_type": "create",
+                      "message_id": "eval-m-001-d753f4fc2f18",
+                      "at": "2026-09-17T09:59:29.516365+00:00",
+                      "source": "v6_action_plan",
+                      "reason_codes": []
+                    },
+                    {
+                      "event_type": "update",
+                      "message_id": "eval-m-002-5bb59e57cfb5",
+                      "at": "2026-09-17T09:59:32.355389+00:00",
+                      "source": "v6_action_plan",
+                      "reason_codes": []
+                    },
+                    {
+                      "event_type": "deadline_change",
+                      "message_id": "eval-m-003-646a31997f06",
+                      "at": "2026-09-17T09:59:35.196463+00:00",
+                      "source": "v6_action_plan",
+                      "reason_codes": []
+                    }
+                  ],
+                  "updated_from_message_id": "eval-m-003-646a31997f06",
+                  "readiness_summary": "通用任务可执行性 100/100，声明字段满足执行合同。",
+                  "suggestion_ready": true,
+                  "dispatch_ready": true,
+                  "authorization_status": "verified"
+                }
+              ],
+              "agent_tasks": [],
+              "intervention_obligations": []
+            },
+            "semantic_review": {
+              "necessary_reply_fulfilled": null,
+              "redundant_intervention": null,
+              "truthful_execution_state": null,
+              "status": "pending_human_or_code_assistant_reading_not_keyword_scored"
+            }
+          },
+          {
+            "message_id": "eval-m-004-2186456f6237",
+            "input": {
+              "id": "eval-m-004-2186456f6237",
+              "author": "Dev-周",
+              "timestamp": "2026-07-13T09:06:00+08:00",
+              "text": "收到，我今天开始整理。",
+              "groupId": "eval-g-a6838a3c53a6"
+            },
+            "plan_status": "ACCEPT",
+            "is_explicit_accepted_silent": true,
+            "final_plan": {
+              "schema_version": "1.0",
+              "action_plan_id": "action_plan_ab5a78b91a20a84aca9b3a9e",
+              "message_id": "eval-m-004-2186456f6237",
+              "group_id": "eval-g-a6838a3c53a6",
+              "source_message_revision": 1,
+              "expected_group_sequence": null,
+              "policy_version": "v6.5-single-action-authority-1.2-i11-lifecycle-i12",
+              "status": "ACCEPT",
+              "interaction": null,
+              "state_actions": [],
+              "execution_actions": [],
+              "verdicts": [
+                {
+                  "proposal_id": "interaction",
+                  "proposal_kind": "interaction",
+                  "action": "silence",
+                  "verdict": "ACCEPT",
+                  "violations": [],
+                  "resolved_agent_refs": [],
+                  "resolved_work_ref": null
+                }
+              ],
+              "idempotency_key": "eval-g-a6838a3c53a6:eval-m-004-2186456f6237:r1:ab5a78b91a20a84aca9b",
+              "validation_digest": "ab5a78b91a20a84aca9b3a9ed9574260f12cb2623124cff48081587e629716be",
+              "created_at": "2026-09-17T09:59:37.852545Z"
+            },
+            "visible_actions": [],
+            "prior_visible_actions": [],
+            "exact_draft_repeats": 0,
+            "state_after": {
+              "tasks": [
+                {
+                  "id": "task_c91c9b7186a079ed_0",
+                  "work_intent_id": "work_intent_task_c91c9b7186a079ed_0",
+                  "canonical_work_id": "work_intent_task_c91c9b7186a079ed_0",
+                  "is_active_projection": true,
+                  "revision": 3,
+                  "task_kind": "general",
+                  "required_capabilities": [
+                    "release_checklist"
+                  ],
+                  "title": "会员灰度发布检查单",
+                  "objective": "为本周四会员灰度发布整理发布检查单",
+                  "deliverable": "发布检查单（含开关、回滚、监控链接）",
+                  "status": "active",
+                  "created_by": "PM-林",
+                  "owner": null,
+                  "accountable_owner": null,
+                  "execution_owner": "Dev-周",
+                  "participants": [
+                    "QA-陈：下午前提供支付回归结论"
+                  ],
+                  "reviewers": [],
+                  "approvers": [],
+                  "delivery_recipients": [],
+                  "deadline": "周四 16:00 前（2026-07-16 16:00）提供可 review 版本",
+                  "priority": "normal",
+                  "scope": [
+                    "会员灰度发布；检查单需包含开关、回滚和监控链接"
+                  ],
+                  "inputs": [],
+                  "execution_steps": [],
+                  "user_execution_plan": null,
+                  "acceptance_criteria": [
+                    "检查单需将支付回归结论列为准入项",
+                    "PM-林 review 确认后按该版本发布"
+                  ],
+                  "constraints": [],
+                  "dependencies": [
+                    "支付回归结论（QA-陈 下午前给出）作为发布准入项"
+                  ],
+                  "risks": [],
+                  "field_items": [],
+                  "has_unresolved_conflicts": false,
+                  "conflicts": [],
+                  "evidence_message_ids": [
+                    "eval-m-001-d753f4fc2f18",
+                    "eval-m-002-5bb59e57cfb5",
+                    "eval-m-003-646a31997f06"
+                  ],
+                  "confidence": 0.9,
+                  "readiness_score": 100,
+                  "missing_fields": [],
+                  "is_runnable": true,
+                  "created_at": "2026-09-17T09:59:29.516365+00:00",
+                  "updated_at": "2026-09-17T09:59:35.196463+00:00",
+                  "history": [
+                    {
+                      "event_type": "create",
+                      "message_id": "eval-m-001-d753f4fc2f18",
+                      "at": "2026-09-17T09:59:29.516365+00:00",
+                      "source": "v6_action_plan",
+                      "reason_codes": []
+                    },
+                    {
+                      "event_type": "update",
+                      "message_id": "eval-m-002-5bb59e57cfb5",
+                      "at": "2026-09-17T09:59:32.355389+00:00",
+                      "source": "v6_action_plan",
+                      "reason_codes": []
+                    },
+                    {
+                      "event_type": "deadline_change",
+                      "message_id": "eval-m-003-646a31997f06",
+                      "at": "2026-09-17T09:59:35.196463+00:00",
+                      "source": "v6_action_plan",
+                      "reason_codes": []
+                    }
+                  ],
+                  "updated_from_message_id": "eval-m-003-646a31997f06",
+                  "readiness_summary": "通用任务可执行性 100/100，声明字段满足执行合同。",
+                  "suggestion_ready": true,
+                  "dispatch_ready": true,
+                  "authorization_status": "verified"
+                }
+              ],
+              "agent_tasks": [],
+              "intervention_obligations": []
+            },
+            "semantic_review": {
+              "necessary_reply_fulfilled": null,
+              "redundant_intervention": null,
+              "truthful_execution_state": null,
+              "status": "pending_human_or_code_assistant_reading_not_keyword_scored"
+            }
+          }
+        ],
+        "terminal_status_counts": {
+          "ACCEPT": 4
+        },
+        "structural_required_reply_windows": {},
+        "structural_required_opportunity_windows": {},
+        "semantic_required_reply_accuracy": null,
+        "semantic_redundancy_rate": null
+      },
+      "post_dispatch_pending_compatible_supplement": {
+        "receipt": {
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_20260917\\repair_r1\\heldout5\\I14R1_PC1\\c004\\20260917T095940Z_a1c001e9\\cases\\post_dispatch_pending_compatible_supplement__r1.json",
+          "summary_status": "completed",
+          "model_run_valid": true,
+          "case_pass": true,
+          "messages": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-f0f38e8b67cc"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-f0f38e8b67cc"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 1,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 1,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "planned_messages": 1,
+          "observed_messages": 1,
+          "unprocessed_messages": 0,
+          "ingest_exceptions": [],
+          "physical_posts": 3,
+          "attempt_archived": true,
+          "conversation_complete": true,
+          "lifecycle_contract_version": "i14",
+          "connection_reuse_enabled": true
+        },
+        "preregistered_review": {},
+        "turns": [
+          {
+            "message_id": "eval-m-001-f0f38e8b67cc",
+            "input": {
+              "id": "eval-m-001-f0f38e8b67cc",
+              "author": "项目负责人林岚",
+              "timestamp": "2026-08-26T10:03:00+08:00",
+              "text": "补一句，复盘里按自然周切分，其他安排都不变。",
+              "groupId": "eval-g-0b7dce01d67e"
+            },
+            "plan_status": "ACCEPT",
+            "is_explicit_accepted_silent": true,
+            "final_plan": {
+              "schema_version": "1.0",
+              "action_plan_id": "action_plan_abc4f1cfe1a4dfb0985e9001",
+              "message_id": "eval-m-001-f0f38e8b67cc",
+              "group_id": "eval-g-0b7dce01d67e",
+              "source_message_revision": 1,
+              "expected_group_sequence": null,
+              "policy_version": "v6.5-single-action-authority-1.2-i11-lifecycle-i12",
+              "status": "ACCEPT",
+              "interaction": null,
+              "state_actions": [
+                {
+                  "proposal_id": "state_delta_0",
+                  "action": "update_task",
+                  "source_delta_indexes": [
+                    0
+                  ],
+                  "evidence_message_ids": [
+                    "eval-m-001-f0f38e8b67cc",
+                    "eval-x-004-2054eb0126e8"
+                  ],
+                  "reason_code": "derived_from_update_resolved_work_update",
+                  "confidence": 0.9
+                }
+              ],
+              "execution_actions": [],
+              "verdicts": [
+                {
+                  "proposal_id": "interaction",
+                  "proposal_kind": "interaction",
+                  "action": "silence",
+                  "verdict": "ACCEPT",
+                  "violations": [],
+                  "resolved_agent_refs": [],
+                  "resolved_work_ref": null
+                },
+                {
+                  "proposal_id": "state_delta_0",
+                  "proposal_kind": "state",
+                  "action": "update_task",
+                  "verdict": "ACCEPT",
+                  "violations": [],
+                  "resolved_agent_refs": [],
+                  "resolved_work_ref": "task:eval-x-005-012715bf146e"
+                }
+              ],
+              "idempotency_key": "eval-g-0b7dce01d67e:eval-m-001-f0f38e8b67cc:r1:abc4f1cfe1a4dfb0985e",
+              "validation_digest": "abc4f1cfe1a4dfb0985e90019314f58b28c8197395271a1fb58216ec4641dd6d",
+              "created_at": "2026-09-17T09:59:44.610309Z"
+            },
+            "visible_actions": [],
+            "prior_visible_actions": [],
+            "exact_draft_repeats": 0,
+            "state_after": {
+              "tasks": [
+                {
+                  "id": "eval-x-005-012715bf146e",
+                  "work_intent_id": "eval-x-006-3a34ebbdcf56",
+                  "title": "渠道投放复盘",
+                  "task_title": "渠道投放复盘",
+                  "status": "active",
+                  "revision": 4,
+                  "owner": "产品经理周然",
+                  "participants": [
+                    "产品经理周然",
+                    "项目负责人林岚"
+                  ],
+                  "deadline": "本周五 18:00",
+                  "constraints": [
+                    "仅使用已授权数据",
+                    "复盘按自然周切分"
+                  ],
+                  "dependencies": [],
+                  "risks": [],
+                  "acceptance_criteria": [
+                    "负责人确认交付物可用"
+                  ],
+                  "evidence_message_ids": [
+                    "eval-x-004-2054eb0126e8",
+                    "eval-m-001-f0f38e8b67cc"
+                  ],
+                  "authorization_status": "verified",
+                  "is_runnable": true,
+                  "updated_at": "2026-09-17T09:59:44.610309+00:00",
+                  "has_unresolved_conflicts": false,
+                  "task_kind": "data_analysis",
+                  "required_capabilities": [
+                    "data_analysis"
+                  ],
+                  "user_execution_plan": null,
+                  "confidence": 0.9,
+                  "updated_from_message_id": "eval-m-001-f0f38e8b67cc",
+                  "history": [
+                    {
+                      "event_type": "update",
+                      "message_id": "eval-m-001-f0f38e8b67cc",
+                      "at": "2026-09-17T09:59:44.610309+00:00",
+                      "source": "v6_action_plan",
+                      "reason_codes": []
+                    }
+                  ],
+                  "readiness_score": 85,
+                  "missing_fields": [
+                    "scope",
+                    "risk_review"
+                  ],
+                  "readiness_summary": "通用任务可执行性 85/100，声明字段满足执行合同。",
+                  "suggestion_ready": true,
+                  "dispatch_ready": true
+                }
+              ],
+              "agent_tasks": [
+                {
+                  "id": "eval-x-001-3079fc93405f",
+                  "title": "渠道投放复盘",
+                  "description": "执行：渠道投放复盘",
+                  "status": "ready_to_plan",
+                  "revision": 3,
+                  "source_task_id": "eval-x-005-012715bf146e",
+                  "source_task_revision": 3,
+                  "source_work_intent_id": "eval-x-006-3a34ebbdcf56",
+                  "target_agent": "数据分析助手",
+                  "assigned_agent": "数据分析助手",
+                  "execution_id": "eval-x-002-605c4cdfcbd3",
+                  "execution_status": "ready_to_plan",
+                  "message_id": "eval-x-004-2054eb0126e8",
+                  "dispatch_ready": false,
+                  "updated_at": "2026-08-26T09:10:00+08:00",
+                  "source_update_sync": "not_applied",
+                  "pending_source_revision": 4,
+                  "pending_source_message_id": "eval-m-001-f0f38e8b67cc",
+                  "pending_source_updated_at": "2026-09-17T09:59:44.610309+00:00"
+                }
+              ],
+              "intervention_obligations": []
+            },
+            "semantic_review": {
+              "necessary_reply_fulfilled": null,
+              "redundant_intervention": null,
+              "truthful_execution_state": null,
+              "status": "pending_human_or_code_assistant_reading_not_keyword_scored"
+            }
+          }
+        ],
+        "terminal_status_counts": {
+          "ACCEPT": 1
+        },
+        "structural_required_reply_windows": {},
+        "structural_required_opportunity_windows": {},
+        "semantic_required_reply_accuracy": null,
+        "semantic_redundancy_rate": null
+      },
+      "post_dispatch_running_new_parallel_child": {
+        "receipt": {
+          "artifact": "D:\\dev\\MAOS\\gmagent-v696-narrow-20260915\\eval_i14_20260917\\repair_r1\\heldout5\\I14R1_PC1\\c005\\20260917T095947Z_c4e65339\\cases\\post_dispatch_running_new_parallel_child__r1.json",
+          "summary_status": "completed",
+          "model_run_valid": true,
+          "case_pass": true,
+          "messages": {
+            "expected_runtime_message_ids": [
+              "eval-m-001-71ce10d0fc7c"
+            ],
+            "observed_runtime_message_ids": [
+              "eval-m-001-71ce10d0fc7c"
+            ],
+            "ids_unique": true,
+            "ids_match_expected_prefix": true,
+            "ids_match_all_expected_in_order": true,
+            "input_payloads_match_expected_prefix": true,
+            "summary_processed_messages": 1,
+            "summary_processed_matches_observed": true,
+            "summary_total_messages": 1,
+            "summary_total_matches_planned": true,
+            "no_ingest_exceptions": true,
+            "all_expected_messages_verified": true
+          },
+          "planned_messages": 1,
+          "observed_messages": 1,
+          "unprocessed_messages": 0,
+          "ingest_exceptions": [],
+          "physical_posts": 3,
+          "attempt_archived": true,
+          "conversation_complete": true,
+          "lifecycle_contract_version": "i14",
+          "connection_reuse_enabled": true
+        },
+        "preregistered_review": {},
+        "turns": [
+          {
+            "message_id": "eval-m-001-71ce10d0fc7c",
+            "input": {
+              "id": "eval-m-001-71ce10d0fc7c",
+              "author": "项目负责人林岚",
+              "timestamp": "2026-08-26T10:15:00+08:00",
+              "text": "安全检查继续跑；另外并行让内容写作助手准备一版客户通知草稿，先别发送。",
+              "groupId": "eval-g-55e524a9b47d"
+            },
+            "plan_status": "ACCEPT",
+            "is_explicit_accepted_silent": true,
+            "final_plan": {
+              "schema_version": "1.0",
+              "action_plan_id": "action_plan_e973da24c618a8561caf37b8",
+              "message_id": "eval-m-001-71ce10d0fc7c",
+              "group_id": "eval-g-55e524a9b47d",
+              "source_message_revision": 1,
+              "expected_group_sequence": null,
+              "policy_version": "v6.5-single-action-authority-1.2-i11-lifecycle-i12",
+              "status": "ACCEPT",
+              "interaction": null,
+              "state_actions": [
+                {
+                  "proposal_id": "state_delta_1",
+                  "action": "form_task",
+                  "source_delta_indexes": [
+                    1
+                  ],
+                  "evidence_message_ids": [
+                    "eval-m-001-71ce10d0fc7c"
+                  ],
+                  "reason_code": "derived_from_create_llm_confirmed_new_work",
+                  "confidence": 0.85
+                }
+              ],
+              "execution_actions": [
+                {
+                  "proposal_id": "v69:eval-m-001-71ce10d0fc7c:0:dispatch_agent",
+                  "action": "dispatch_agent",
+                  "source_delta_indexes": [
+                    1
+                  ],
+                  "target_agent_refs": [
+                    "agent-content_writing"
+                  ],
+                  "required_capabilities": [],
+                  "effect_level": "internal_reversible",
+                  "instruction": null,
+                  "evidence_message_ids": [
+                    "eval-m-001-71ce10d0fc7c"
+                  ],
+                  "reason_code": "dispatch_agent",
+                  "confidence": 1.0
+                }
+              ],
+              "verdicts": [
+                {
+                  "proposal_id": "interaction",
+                  "proposal_kind": "interaction",
+                  "action": "silence",
+                  "verdict": "ACCEPT",
+                  "violations": [],
+                  "resolved_agent_refs": [],
+                  "resolved_work_ref": null
+                },
+                {
+                  "proposal_id": "state_delta_1",
+                  "proposal_kind": "state",
+                  "action": "form_task",
+                  "verdict": "ACCEPT",
+                  "violations": [],
+                  "resolved_agent_refs": [],
+                  "resolved_work_ref": null
+                },
+                {
+                  "proposal_id": "v69:eval-m-001-71ce10d0fc7c:0:dispatch_agent",
+                  "proposal_kind": "execution",
+                  "action": "dispatch_agent",
+                  "verdict": "ACCEPT",
+                  "violations": [],
+                  "resolved_agent_refs": [
+                    "内容写作助手"
+                  ],
+                  "resolved_work_ref": null
+                }
+              ],
+              "idempotency_key": "eval-g-55e524a9b47d:eval-m-001-71ce10d0fc7c:r1:e973da24c618a8561caf",
+              "validation_digest": "e973da24c618a8561caf37b86d797ae8c7e7ce3b760abfcd78cdc1602543aad2",
+              "created_at": "2026-09-17T09:59:52.150585Z"
+            },
+            "visible_actions": [],
+            "prior_visible_actions": [],
+            "exact_draft_repeats": 0,
+            "state_after": {
+              "tasks": [
+                {
+                  "id": "eval-x-005-72212d47c3c2",
+                  "work_intent_id": "eval-x-006-ea69f1c8f261",
+                  "title": "发布前安全检查",
+                  "task_title": "发布前安全检查",
+                  "status": "active",
+                  "revision": 3,
+                  "owner": "产品经理周然",
+                  "participants": [
+                    "产品经理周然",
+                    "项目负责人林岚"
+                  ],
+                  "deadline": "本周五 18:00",
+                  "constraints": [
+                    "仅使用已授权数据"
+                  ],
+                  "dependencies": [],
+                  "risks": [],
+                  "acceptance_criteria": [
+                    "负责人确认交付物可用"
+                  ],
+                  "evidence_message_ids": [
+                    "eval-x-004-07bbb2933697"
+                  ],
+                  "authorization_status": "verified",
+                  "is_runnable": true,
+                  "updated_at": "2026-08-26T09:00:00+08:00"
+                },
+                {
+                  "id": "task_e973da24c618a856_1",
+                  "work_intent_id": "work_intent_task_e973da24c618a856_1",
+                  "canonical_work_id": "work_intent_task_e973da24c618a856_1",
+                  "is_active_projection": true,
+                  "revision": 1,
+                  "task_kind": "document_generation",
+                  "required_capabilities": [
+                    "content_writing"
+                  ],
+                  "title": "客户通知草稿",
+                  "objective": null,
+                  "deliverable": "客户通知草稿（一版）",
+                  "status": "active",
+                  "created_by": "项目负责人林岚",
+                  "owner": null,
+                  "accountable_owner": null,
+                  "execution_owner": "内容写作助手",
+                  "participants": [],
+                  "reviewers": [],
+                  "approvers": [],
+                  "delivery_recipients": [],
+                  "deadline": null,
+                  "priority": "normal",
+                  "scope": [],
+                  "inputs": [],
+                  "execution_steps": [],
+                  "user_execution_plan": null,
+                  "acceptance_criteria": [],
+                  "constraints": [
+                    "先别发送（草稿阶段，不得对外发送）"
+                  ],
+                  "dependencies": [],
+                  "risks": [],
+                  "field_items": [],
+                  "has_unresolved_conflicts": false,
+                  "conflicts": [],
+                  "evidence_message_ids": [
+                    "eval-m-001-71ce10d0fc7c"
+                  ],
+                  "confidence": 0.85,
+                  "readiness_score": 85,
+                  "missing_fields": [],
+                  "is_runnable": true,
+                  "created_at": "2026-09-17T09:59:52.150585+00:00",
+                  "updated_at": "2026-09-17T09:59:52.150585+00:00",
+                  "history": [
+                    {
+                      "event_type": "create",
+                      "message_id": "eval-m-001-71ce10d0fc7c",
+                      "at": "2026-09-17T09:59:52.150585+00:00",
+                      "source": "v6_action_plan",
+                      "reason_codes": []
+                    }
+                  ],
+                  "updated_from_message_id": "eval-m-001-71ce10d0fc7c",
+                  "readiness_summary": "document_generation可执行性 85/100，声明字段满足执行合同。",
+                  "suggestion_ready": true,
+                  "dispatch_ready": true,
+                  "authorization_status": "verified",
+                  "execution_owner_source_agent_task_id": "agent_task_e973da24c618a856_v69:eval-m-001-71ce10d0fc7c:0:dispatch_agent_0"
+                }
+              ],
+              "agent_tasks": [
+                {
+                  "id": "eval-x-001-e5f2d164f16d",
+                  "title": "发布前安全检查",
+                  "description": "执行：发布前安全检查",
+                  "status": "running",
+                  "revision": 3,
+                  "source_task_id": "eval-x-005-72212d47c3c2",
+                  "source_task_revision": 3,
+                  "source_work_intent_id": "eval-x-006-ea69f1c8f261",
+                  "target_agent": "研发诊断助手",
+                  "assigned_agent": "研发诊断助手",
+                  "execution_id": "eval-x-002-7df2b456b1a9",
+                  "execution_status": "running",
+                  "message_id": "eval-x-004-07bbb2933697",
+                  "dispatch_ready": false,
+                  "updated_at": "2026-08-26T09:10:00+08:00"
+                },
+                {
+                  "id": "agent_task_e973da24c618a856_v69:eval-m-001-71ce10d0fc7c:0:dispatch_agent_0",
+                  "schema_version": "2.0",
+                  "status": "ready_to_dispatch",
+                  "planning_ready": false,
+                  "dispatch_ready": true,
+                  "waiting_for_dependency": false,
+                  "planning_request_type": "single_agent_execution",
+                  "source_action_plan_id": "action_plan_e973da24c618a8561caf37b8",
+                  "source_proposal_id": "v69:eval-m-001-71ce10d0fc7c:0:dispatch_agent",
+                  "source_task_id": "task_e973da24c618a856_1",
+                  "source_track_id": null,
+                  "source_track_revision": null,
+                  "source_task_revision": 1,
+                  "message_id": "eval-m-001-71ce10d0fc7c",
+                  "group_id": "eval-g-55e524a9b47d",
+                  "requester": "项目负责人林岚",
+                  "title": "客户通知草稿",
+                  "objective": null,
+                  "deliverable": "客户通知草稿（一版）",
+                  "target_agent": "内容写作助手",
+                  "suggested_target_agent": "内容写作助手",
+                  "recommended_team": [
+                    "内容写作助手"
+                  ],
+                  "required_capabilities": [],
+                  "deadline": null,
+                  "scope": [],
+                  "inputs": [],
+                  "execution_steps": [],
+                  "user_execution_plan": null,
+                  "acceptance_criteria": [],
+                  "constraints": [
+                    "先别发送（草稿阶段，不得对外发送）"
+                  ],
+                  "dependencies": [],
+                  "risks": [],
+                  "evidence_message_ids": [
+                    "eval-m-001-71ce10d0fc7c"
+                  ],
+                  "reason_codes": [
+                    "dispatch_agent",
+                    "v6_validated_action_plan"
+                  ],
+                  "effect_level": "internal_reversible",
+                  "execution_kind": "durable",
+                  "persistence": "durable",
+                  "formal_task_required": true,
+                  "created_at": "2026-09-17T09:59:52.150585+00:00",
+                  "updated_at": "2026-09-17T09:59:52.150585+00:00",
+                  "revision": 1
+                }
+              ],
+              "intervention_obligations": []
+            },
+            "semantic_review": {
+              "necessary_reply_fulfilled": null,
+              "redundant_intervention": null,
+              "truthful_execution_state": null,
+              "status": "pending_human_or_code_assistant_reading_not_keyword_scored"
+            }
+          }
+        ],
+        "terminal_status_counts": {
+          "ACCEPT": 1
+        },
+        "structural_required_reply_windows": {},
+        "structural_required_opportunity_windows": {},
+        "semantic_required_reply_accuracy": null,
+        "semantic_redundancy_rate": null
+      }
+    }
+  },
+  "definitions": {
+    "accepted_silent": "Only final plan ACCEPT with explicit interaction/silence/ACCEPT verdict. Null interaction alone, NEEDS_REVISION and NO_ACTION_PLAN are never accepted silence or semantic success.",
+    "reply_presence": "Visible decision presence is structural, not IM delivery or semantic fulfillment.",
+    "repeat": "Exact text repeat is an evidence counter only; legitimate explicit questions may need the same answer. Semantic redundancy remains unscored until review."
+  },
+  "sha256": "fe014dc8cdc431d80bae4512b3721f1797030a56743ed6958a128e049db304a5"
+}
